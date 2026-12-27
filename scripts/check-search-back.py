@@ -80,6 +80,7 @@ def capture(folder, output, phone):
     if len(zeros) != 3:
         raise ValueError(f"Expected three returns, got {zeros}")
     records, samples = [], []
+    tails, extra = [], []
     for zero in zeros:
         # Include the last iPad resting frame before the touch. An idle
         # simulator may have no samples for over a second before input.
@@ -87,6 +88,12 @@ def capture(folder, output, phone):
         end = int(np.searchsorted(pts, pts[zero]+258))+1
         records.append(dict(first=first, zero=zero, pts600=pts[first:end].tolist()))
         samples.append(frames[first:end])
+        if not phone:
+            # The selected tab is still changing size at 430 ms. Keep
+            # the central row through 650 ms without extending other traces.
+            last = int(np.searchsorted(pts, pts[zero]+390))+1
+            tails.append(pts[end:last].tolist())
+            extra.append(frames[end:last, :, :700])
     output.mkdir(parents=True, exist_ok=True)
     joined = np.concatenate(samples)
     if phone:
@@ -94,10 +101,100 @@ def capture(folder, output, phone):
         Image.fromarray(np.vstack(rows)).save(output / "strips.png")
         profiles = np.median(joined[:, :, 146:166], axis=2).astype(np.uint8)
         Image.fromarray(profiles).save(output / "rim.png")
+    else:
+        tail = np.concatenate(extra)
+        check_native_resolution(np.concatenate((joined[:, :, :700], tail)))
+        Image.fromarray(np.vstack(tail)).reduce(2).save(output / "lens-tail.png")
+        (output / "lens-tail.json").write_text(json.dumps(tails, indent=2)+"\n")
     picture = Image.fromarray(np.vstack(joined)).reduce(3 if phone else 2)
     picture.save(output / "controls.png")
     metadata = dict(sha256=digest, takes=records)
     (output / "frames.json").write_text(json.dumps(metadata, indent=2)+"\n")
+
+
+def lens_edge(frame, scale=1):
+    # Fit the visible dark contour using rows above and below the tab
+    # lettering. Compare several radii plus a flat edge during launch.
+    y = np.r_[14*scale:23*scale, 37*scale:46*scale]
+    x = np.arange(4*scale, 337*scale)
+    scores = []
+    for radius in (17, 19, 21, 23, 25, 28, None):
+        offset = np.zeros(len(y), dtype=int)
+        if radius:
+            arc = radius*scale - np.sqrt((radius*scale)**2 - (y+0.5-30*scale)**2)
+            offset = np.rint(arc).astype(int)
+        cols = x[None, :] + offset[:, None]
+        contrast = frame[y[:, None], cols-scale] - frame[y[:, None], cols]
+        scores.append(contrast.clip(-24, 24).mean(axis=0))
+    best = np.max(scores, axis=0)
+    i = best.argmax()
+    # Do not fill in the rim when it fades into the tab bar or when
+    # a different contour gives a comparably strong response.
+    if best[i] < 12 or best[i] - best[abs(x-x[i]) > 6*scale].max() < 2:
+        return None
+    return int(x[i])
+
+
+def check_native_resolution(frames):
+    # During capture, repeat the scan on the 2x source before discarding
+    # it. Only compare frames with unambiguous edges at both resolutions.
+    differences = []
+    for frame in frames:
+        lo = np.array(Image.fromarray(frame).reduce(2), dtype=np.int16)
+        hi = frame.astype(np.int16)
+        edges1 = (lens_edge(lo), lens_edge(lo[:, ::-1]))
+        edges2 = (lens_edge(hi, 2), lens_edge(hi[:, ::-1], 2))
+        if None not in edges1+edges2:
+            dl, dr = np.array(edges1) - np.array(edges2)/2
+            differences.append([abs(dl-dr)/2, abs(dl+dr)])
+    if not differences:
+        raise ValueError("No measurable iPad lens at both scales")
+    center, width = np.max(differences, axis=0)
+    print(f"Compared {len(differences)} samples at 1x and 2x. Max difference in points "
+          f"for center {center} and width {width}")
+
+
+def check_lens(output, takes, frames, create):
+    tails = json.loads((output / "lens-tail.json").read_text())
+    extras = np.array(Image.open(output / "lens-tail.png")).reshape(sum(map(len, tails)), 60, 350)
+    text = io.StringIO()
+    writer = csv.writer(text, lineterminator="\n")
+    writer.writerow(["take", "frame", "ms", "left", "right", "center", "width"])
+    offset = tail = measured = 0
+    for number, (take, times) in enumerate(zip(takes, tails, strict=True), 1):
+        first = take["first"]
+        pts = np.array(take["pts600"]+times)
+        ms = (pts-pts[take["zero"]-first])*1000/600
+        if min(np.diff(pts)) <= 0 or ms[-1] < 650:
+            raise ValueError("Missing or out-of-order lens timestamps")
+        n = len(take["pts600"])
+        pictures = np.concatenate((frames[offset:offset+n, :, :350], extras[tail:tail+len(times)]))
+        offset += n
+        tail += len(times)
+        for j, frame in enumerate(pictures.astype(np.int16)):
+            left = lens_edge(frame)
+            right = lens_edge(frame[:, ::-1])
+            if left is not None:
+                left = 230+left
+            if right is not None:
+                right = 580-right
+            center = width = None
+            if left is not None and right is not None:
+                center, width = (left+right)/2, right-left
+                if width <= 0:
+                    raise ValueError("Reversed lens edges")
+                measured += 1
+            if j in (0, len(ms)-1):
+                expected = (531, 49) if j == 0 else (304, 80)
+                if center is None or not np.allclose((center, width), expected, atol=2):
+                    raise ValueError("Unrecognized lens at a settled endpoint")
+            writer.writerow([number, first+j, round(ms[j], 1), left, right, center, width])
+    report = output / "lens.csv"
+    if create:
+        report.write_text(text.getvalue())
+    if report.read_text() != text.getvalue():
+        raise ValueError("Lens measurements differ from the iPad captures")
+    print(f"Verified both lens edges in {measured} of {offset+tail} iPad frames")
 
 
 def check(output, phone, create):
@@ -157,6 +254,8 @@ def check(output, phone, create):
         csv_path.write_text(text.getvalue())
     if csv_path.read_text() != text.getvalue() or not np.array_equal(np.array(Image.open(picture)), summary):
         raise ValueError("Measurements or contact sheet differ from the retained frames")
+    if not phone:
+        check_lens(output, takes, frames, create)
     print("Verified", count, "frames in", output.name)
 
 

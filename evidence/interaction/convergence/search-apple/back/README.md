@@ -27,6 +27,27 @@ On iPadOS 27.3 at 820 × 1180 pt and 2×, the central tab row remains visible. X
 
 Here zero is the last frame with the separate Search button. The [trace](pad/trace.csv) measures mean grayscale inside it at x 773–803 and y 39–69 pt. The signal falls from about 144 to 73 between successive samples, separated by 10.0, 11.7 and 13.3 ms. These gaps bound the observed change. They do not measure touch latency.
 
+### The moving selection lens
+
+**The center arrives before the lens finishes stretching.** In both taps the lens reaches Listen near x 304 by 67 ms. It keeps growing to 113–114 pt wide, compresses to 67 pt and recovers to about 81 pt. The [measurements](pad/lens.csv) retain the two visible edges independently. The table gives horizontal center and width in points, measured from the same button disappearance as above.
+
+| Elapsed | First tap, x / width | Second tap, x / width |
+| --- | ---: | ---: |
+| Before contact | 531.5 / 49 | 531.5 / 49 |
+| 0 ms | 397 / 72 | 386.5 / 75 |
+| 28.3 ms | 338 / 88 | 332 / 90 |
+| 66.7 ms | 304 / 106 | 302.5 / 107 |
+| 118.3 ms | 300 / 114 | 299.5 / 113 |
+| 201.7 ms | 297.5 / 95 | 298 / 94 |
+| 353.3 ms | 297.5 / 67 | 297.5 / 67 |
+| First frame at or after 650 ms | 304.5 / 81 | 304.5 / 81 |
+
+During the 300 ms press the lens reaches x 304.5 and a width of 115 pt **116.7 ms before zero**. At zero it is already moving past Listen, centered at x 296 with a width of 100 pt. The remaining travel includes a center near x 293.5 and a return to x 304. Measuring the motion only after button disappearance would miss most of the press.
+
+The grader checks the dark border above and below the lettering, sampling y 38–46 and 61–69 pt across x 230–580 pt. For each side it compares grayscale one point outside the candidate edge with the edge itself along circular arcs of radius 17–28 pt and a straight edge. It clips each difference to ±24, requires a mean of at least 12 and rejects a competing edge over 6 pt away if its score is within two levels. It reports the midpoint and width only when both edges resolve.
+
+The [additional frames](pad/lens-tail.png) and [timestamps](pad/lens-tail.json) continue each take immediately after the original 430 ms window through the first sample at or after 650 ms. Both edges resolved in 141 of 163 frames. Some borders blend into the rail, especially near 270–310 ms in the taps. Blank entries remain unmeasured. Repeating the scan at 2× on the source movies gave 138 samples measurable at both scales, with differences up to 1 pt in center and 2 pt in width. This tests sensitivity to downsampling. Optical edges may differ from the underlying layout.
+
 ## Read and reproduce the captures
 
 Both comparison sheets show the first retained frame, the sample nearest −40 ms, zero, the next frame, then samples nearest 50, 90, 120, 180, 235 and 400 ms. The [phone](phone/controls.png) and [tablet](pad/controls.png) strips preserve all 120 samples per device at one pixel per point. The [phone metadata](phone/frames.json) and [tablet metadata](pad/frames.json) give each movie’s SHA-256, zero-based source frames and presentation timestamps in units of 1/600 second. Idle periods can span many milliseconds between frames.
