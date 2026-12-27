@@ -115,6 +115,21 @@ def pulse_plan(data):
     return plan
 
 
+def check_ordered_pulses(rows, issues):
+    """Allow a retry of skipped work but never a stale or mixed-path presentation."""
+    if not rows or any(row.get("transaction") != 0 for row in rows):
+        issues.append("expected only command-buffer draws")
+    if any(type(row.get("presented_ms")) not in (int, float) or
+           not np.isfinite(row["presented_ms"]) or row["presented_ms"] < 0 for row in rows):
+        issues.append("invalid pulse presentation callbacks")
+        return
+    shown = sorted((r["presented_ms"], r["step"]) for r in rows if r.get("presented_ms", 0) > 0)
+    for (t, step), (next_t, next_step) in zip(shown, shown[1:]):
+        if step > next_step or (t == next_t and step != next_step):
+            issues.append("reversed or ambiguous pulse presentation")
+            break
+
+
 def pulse_metrics(data, timings, issues):
     """Keep a late first position separate from a jump straight to the next one."""
     plan = pulse_plan(data)
@@ -402,6 +417,8 @@ def measure(path, theme, app, chart, check_repeats=False, sweep=None, display=Fa
         if result["failed_buffers"] or result["pending"]:
             issues.append("incomplete callbacks")
     if pulses:
+        if sweep.get("ordered") and app == "layer":
+            check_ordered_pulses(rows, issues)
         result["pulses"] = pulse_metrics(data, timings, issues)
     if restart:
         issues.extend(stage+" before restart" for stage, offset in hold.items() if offset != 384)
@@ -457,6 +474,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("--check-recorded", action="store_true")
+    parser.add_argument("--ordered", action="store_true", help="Compare SwiftUI and the public ordered input hint after idle")
     parser.add_argument("--queued", action="store_true", help="Include the command-buffer-only layer probe")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--defer-repeats", action="store_true")
@@ -466,6 +484,8 @@ if __name__ == "__main__":
     mode.add_argument("--restart", action="store_true", help="Isolated sweeps with 48 reverse steps after idle")
     mode.add_argument("--pulses", action="store_true", help="Single wheel events and spaced pairs after idle")
     args = parser.parse_args()
+    if args.ordered and not args.pulses:
+        parser.error("--ordered requires --pulses")
     if args.queued:
         if not (args.display or args.restart):
             parser.error("--queued requires --display or --restart")
@@ -475,7 +495,9 @@ if __name__ == "__main__":
     isolated = args.isolated or restart
     sustained = args.sustained or isolated
     defer = args.defer_repeats or sustained
-    if args.pulses:
+    if args.ordered:
+        APPS = {"swiftui": "swiftui", "layer": "layer"}
+    elif args.pulses:
         APPS = {"swiftui": "swiftui", "gpui": "default", "updates-direct": "updates-direct"}
     elif not paired_restart:
         if defer:
@@ -484,7 +506,7 @@ if __name__ == "__main__":
             APPS["updates"] = "updates"
         if isolated:
             APPS.update({"deferred-direct": "deferred-direct", "updates-direct": "updates-direct"})
-    for app in ("updates-direct", "deferred", "updates", "layer", "queued"):
+    for app in ("gpui", "updates-direct", "deferred", "updates", "layer", "queued"):
         assert (args.root/"light"/app).exists() == (app in APPS), "Check the study mode"
     chart = reference("stripes" if sustained else "brick")
     order = (args.root/"reversed.txt").read_text().strip()
@@ -519,7 +541,7 @@ if __name__ == "__main__":
                 assert face.sum() > 2500
                 sweep = dict(order=[case] if isolated else rates, face=face, pixels={}, sets=[])
                 if restart:
-                    sweep.update(restart=True, pulses=args.pulses, recordings=recordings)
+                    sweep.update(restart=True, pulses=args.pulses, ordered=args.ordered, recordings=recordings)
                 if isolated:
                     sweep["launches"] = launches
             for app in apps:

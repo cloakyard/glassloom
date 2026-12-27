@@ -6,6 +6,7 @@ toggle=no
 reverse=no
 paired=no
 queued=no
+ordered=no
 unset GLASS_BUTTON_LEGACY_LAYER GLASS_BUTTON_INACTIVE GLASS_BUTTON_INTERRUPTS GLASS_BUTTON_QUEUED GLASS_BUTTON_MATERIAL GLASS_BUTTON_OPAQUE_PERCENT
 defer=no
 sustained=no
@@ -59,7 +60,15 @@ elif [ "${1:-}" = --presentation ] || [ "${1:-}" = --sustained ] || [ "${1:-}" =
                 ;;
             --adaptive) export GLASS_BUTTON_ADAPTIVE=1; verifier=verify-button-adaptive.py; shift ;;
             --display) export GLASS_BUTTON_DISPLAY=1; verifier=verify-button-display.py; shift ;;
-            --pulses) export GLASS_BUTTON_PULSES=1; shift ;;
+            --pulses)
+                export GLASS_BUTTON_PULSES=1
+                shift
+                if [ "${1:-}" = --ordered ]; then
+                    ordered=yes
+                    defer=no
+                    shift
+                fi
+                ;;
         esac
     fi
     if [ "$sustained" = no ]; then
@@ -133,7 +142,7 @@ elif [ "${1:-}" = --sizes ]; then
 fi
 if [ "${1:-}" = --keyboard-navigation ] && [ -z "${GLASS_BUTTON_TONES:-}${GLASS_BUTTON_DETAIL:-}" ]; then toggle=yes; shift; fi
 if [ "$#" -gt 1 ] || [[ ${1:-} == --* ]]; then
-    echo "Usage: scripts/compare-button --scroll-contrast|--input|--stripes [--display]|--sustained|--isolated [--restart [--queued]|--pulses|--display|--adaptive|--spacing [--display]]|--presentation [--legacy-layer|--defer-repeats|--display|--queued] [--reverse] [built-probe] or scripts/compare-button --tones|--detail|--settle|--scroll|--scroll-validation [built-probe] or scripts/compare-button --links|--variants [--keyboard-navigation] [built-probe] or scripts/compare-button --prominent [--tones|--sizes] [--keyboard-navigation] [built-probe] or scripts/compare-button [--inactive|--interrupts|--traversal|--recovery|--focus|--edges|--sizes] [--keyboard-navigation] [built-probe]" >&2
+    echo "Usage: scripts/compare-button --scroll-contrast|--input|--stripes [--display]|--sustained|--isolated [--restart [--queued]|--pulses [--ordered]|--display|--adaptive|--spacing [--display]]|--presentation [--legacy-layer|--defer-repeats|--display|--queued] [--reverse] [built-probe] or scripts/compare-button --tones|--detail|--settle|--scroll|--scroll-validation [built-probe] or scripts/compare-button --links|--variants [--keyboard-navigation] [built-probe] or scripts/compare-button --prominent [--tones|--sizes] [--keyboard-navigation] [built-probe] or scripts/compare-button [--inactive|--interrupts|--traversal|--recovery|--focus|--edges|--sizes] [--keyboard-navigation] [built-probe]" >&2
     exit 2
 fi
 if [ "$#" -eq 1 ]; then probe=$1; else
@@ -204,6 +213,7 @@ rates=(both)
 if [ "$isolated" = yes ]; then
     schedules=(gpui layer deferred-direct deferred updates-direct updates)
     if [ -n "${GLASS_BUTTON_PULSES:-}${GLASS_BUTTON_DISPLAY:-}" ]; then schedules=(gpui updates-direct); fi
+    if [ "$ordered" = yes ]; then schedules=(layer); fi
     if [ "${GLASS_BUTTON_ADAPTIVE:-}" = 1 ]; then schedules=(gpui adaptive timeout); fi
     if [ "$queued" = yes ]; then schedules=(gpui layer queued); fi
     rates=(60 120)
@@ -225,6 +235,7 @@ elif [ "${GLASS_BUTTON_SPACING:-}" = 1 ]; then
     set -- --spacing
     if [ "${GLASS_BUTTON_DISPLAY:-}" = 1 ]; then set -- "$@" --display; fi
 elif [ -n "${GLASS_BUTTON_DISPLAY:-}${GLASS_BUTTON_ADAPTIVE:-}" ]; then set --
+elif [ "$ordered" = yes ]; then set -- --pulses --ordered
 elif [ "${GLASS_BUTTON_PULSES:-}" = 1 ]; then set -- --pulses
 elif [ "${GLASS_BUTTON_RESTART:-}" = 1 ]; then set -- --restart
 elif [ "$isolated" = yes ]; then set -- --isolated

@@ -17,6 +17,26 @@ VERIFY = runpy.run_path(str(ROOT / "scripts/verify-button-presentation.py"))
 VERIFY["APPS"].update(deferred="deferred", updates="updates", queued="queued")
 
 
+class OrderedPulseTest(unittest.TestCase):
+    def test_retry_and_late_callbacks_do_not_invert_the_display(self):
+        rows = [dict(transaction=0, step=step, presented_ms=ms)
+                for step, ms in [(384, 0), (384, 20), (384, 20), (385, 41), (385, 40)]]
+        issues = []
+        VERIFY["check_ordered_pulses"](rows, issues)
+        self.assertEqual(issues, [])
+
+    def test_mixed_paths_tied_steps_and_missing_times_do_not_pass(self):
+        for bad in ({"transaction": 1}, {"presented_ms": 15}, {"presented_ms": 20},
+                    {"presented_ms": None}, {"presented_ms": -1}, {"presented_ms": float("nan")}):
+            with self.subTest(bad=bad):
+                first = dict(transaction=0, step=384, presented_ms=20)
+                second = dict(transaction=0, step=385, presented_ms=41)
+                second.update(bad)
+                issues = []
+                VERIFY["check_ordered_pulses"]([first, second], issues)
+                self.assertTrue(issues)
+
+
 class PresentationTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
