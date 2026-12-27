@@ -31,6 +31,8 @@ Applications can use the experimental surface on macOS Metal and on the separate
 
 **Web editor adoption · [#25](https://github.com/cloakyard/glassloom/issues/25).** The dev ZIP includes a [React 19 starter](../ports/web/README.md#try-the-react-editor). The [consumer test](../site/scripts/test-react-consumer.mjs) exercises the 26, 22 and 13 item catalogs, command availability, draft selection and artwork revocation. The local baseline uses Debian 13 with browser keyboard, mouse and emulated touch input. Next, pilot the sidebar in CloakIMG, CloakPDF and CloakResume. Verify each app's real shortcuts, focus, history and file changes before enabling it by default. Keep adaptive tabs, the selection lens and precision inspector in preview.
 
+**[Headless inspection for coding agents](../docs/agent-inspection.md) · proposed.** Start with a Web consumer that reports rendered pixels, control state and source locations after each edit. A local Volume experiment detected a deliberately undersized input on both replay paths. Median time from edit to checked screenshot was 208 ms with a live style update and 905 ms with a reload. Next, reject stale builds and replay motion before expanding to native windows. This measures development feedback only.
+
 ### 0.3 checkpoint · December 27, 2026
 
 | Area | Verified this run | Next check |
