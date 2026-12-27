@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import {checkContactExcursions} from "./test-contact-excursions.mjs";
 import {checkContactAxis} from "./test-contact-axis.mjs";
 import {checkContactMotion} from "./test-contact-motion.mjs";
 import {checkStepperClock} from "./test-stepper-clock.mjs";
@@ -156,6 +157,7 @@ export async function checkContactConsumer(page,src) {
     await checkStepperRepeat(page,src);
     await checkStepperClock(page,src);
     await checkContactAxis(page,src);
+    await checkContactExcursions(page,src);
     await page.evaluate(async src => {
       const {mountGlassButton} = await import(src);
       const button = document.body.appendChild(document.createElement("button"));

@@ -1,4 +1,4 @@
-import {sameBox,watchGesture} from "./contact.mjs";
+import {anyContactPoint,sameBox,watchGesture} from "./contact.mjs";
 import {menuMotion} from "./menu-motion.mjs";
 
 const clamp = (min, value, max) => Math.max(min, Math.min(max, value));
@@ -28,8 +28,9 @@ export function rowTouch(body, get, select, open, signal, keyOf = row => row.dat
   function valid(event) {
     if (!mounted()) return false;
     const {x,y,row} = press;
-    return Math.hypot(event.clientX-x,event.clientY-y) <= 10 &&
-      row.contains(row.getRootNode().elementFromPoint(event.clientX,event.clientY));
+    const root = row.getRootNode();
+    return !anyContactPoint(event,point => Math.hypot(point.clientX-x,point.clientY-y)>10 ||
+      !row.contains(root.elementFromPoint(point.clientX,point.clientY)));
   }
   function start(event, row) {
     const {pointerId,clientX:x,clientY:y} = event;
@@ -39,7 +40,7 @@ export function rowTouch(body, get, select, open, signal, keyOf = row => row.dat
     press = {key,row,x,y,events,checkRemoval:watchGesture(row,events.signal,cancel)};
     function track(e) {
       if (!mounted()) return cancel();
-      if (!press.moved && Math.hypot(e.clientX-x,e.clientY-y)<=10) return;
+      if (!press.moved && !anyContactPoint(e,p=>Math.hypot(p.clientX-x,p.clientY-y)>10)) return;
       press.moved = true;
       press.slide.move(e);
     }

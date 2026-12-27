@@ -85,22 +85,29 @@ function ignorePalm(element, down) {
 // native tap before closing so it cannot click through to the page.
 export function bindBackdropTap(dialog,signal,dismiss) {
   let press;
-  const reset = () => { press = undefined; };
+  const reset = () => {
+    press?.events.abort();
+    press = undefined;
+  };
+  signal.addEventListener("abort",reset,{once:true});
   function outside({clientX:x,clientY:y}) {
     const box = dialog.getBoundingClientRect();
     return x<box.left || x>=box.right || y<box.top || y>=box.bottom;
   }
   dialog.addEventListener("pointerdown",event => {
     reset();
-    if (event.isPrimary && event.button===0 && event.target===dialog && outside(event))
-      press = {touch:event.pointerType==="touch",x:event.clientX,y:event.clientY};
+    if (!event.isPrimary || event.button!==0 || event.target!==dialog || !outside(event)) return;
+    const events = new AbortController();
+    press = {touch:event.pointerType==="touch",id:event.pointerId,x:event.clientX,y:event.clientY,
+      events,check:watchGesture(dialog,events.signal,reset)};
   },{signal,capture:true});
   const moved = point => Math.max(Math.abs(point.clientX-press.x),Math.abs(point.clientY-press.y))>=6;
   dialog.addEventListener("pointermove",event => {
-    if (press?.touch && moved(event)) reset();
+    if (press?.touch && event.pointerId===press.id && anyContactPoint(event,moved)) reset();
   },{signal});
   dialog.addEventListener("pointercancel",reset,{signal});
   dialog.addEventListener("touchend",event => {
+    press?.check();
     if (!press?.touch || !event.cancelable) return;
     const point = event.changedTouches[0];
     const tap = !event.touches.length && point && !moved(point) && outside(point);
@@ -110,6 +117,7 @@ export function bindBackdropTap(dialog,signal,dismiss) {
     dismiss();
   },{signal,passive:false});
   dialog.addEventListener("click",event => {
+    press?.check();
     const tap = press && event.target===dialog && outside(event);
     reset();
     if (!tap) return;
@@ -329,6 +337,12 @@ function contactSamples(event) {
     (p.pointerType==null || p.pointerType===event.pointerType);
   for (const point of points) if (!valid(point)) return points.filter(valid);
   return points;
+}
+
+// For tap and hold eligibility, a single excursion cancels even when
+// the pointer returns to its origin before the next dispatched move.
+export function anyContactPoint(event,test) {
+  return test(event) || (event.type==="pointermove" && !!contactSamples(event)?.some(test));
 }
 
 // A second finger revokes ownership until both contacts lift. Native button
