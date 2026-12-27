@@ -28,7 +28,10 @@ enum Tracking {
     Idle,
     Requested,
     Drawing,
-    Submitted(Presentation),
+    Submitted {
+        frame: Presentation,
+        ticks: u8,
+    },
     Ordered,
     OrderedDraw,
 }
@@ -37,7 +40,7 @@ enum Tracking {
 pub(crate) struct Pacing {
     current: Option<Presentation>,
     tracking: Tracking,
-    defer_repeats: u8,
+    skip_repeat: bool,
 }
 
 impl Pacing {
@@ -53,7 +56,11 @@ impl Pacing {
     }
 
     pub(crate) fn invalidate(&mut self) {
-        self.defer_repeats = 0;
+        self.skip_repeat = false;
+        // A dirty redraw supersedes any receipt from the previous scene.
+        if matches!(self.tracking, Tracking::Submitted { .. }) {
+            self.tracking = Tracking::Idle;
+        }
         if let Some(current) = self.current.as_mut() {
             // Reuse the allocation only if no outstanding callback owns it.
             // A late callback for the old layer or image cannot retire this one.
@@ -66,32 +73,34 @@ impl Pacing {
     }
 
     pub(crate) fn should_repeat(&mut self) -> bool {
-        // Leave capacity for the next input instead of filling the other
-        // two slots of a triple-buffered layer with the previous image.
+        // Leave room for the next input on the first clean tick.
         // Dirty draws and explicit presentation never pass through here.
         if matches!(self.tracking, Tracking::Ordered | Tracking::OrderedDraw) {
             return false;
         }
-        if self.defer_repeats > 0 {
-            self.defer_repeats -= 1;
+        if std::mem::take(&mut self.skip_repeat) {
             return false;
         }
         !self.current.as_ref().is_some_and(Presentation::confirmed)
     }
 
     pub(crate) fn receipt(&mut self) -> Option<Presentation> {
-        // Start the short repeat guard only after successful encoding.
-        if matches!(self.tracking, Tracking::OrderedDraw) {
-            self.tracking = Tracking::Idle;
-            self.defer_repeats = 2;
-        }
-        // Only a successful encode can install a presentation callback.
-        if matches!(self.tracking, Tracking::Drawing) {
-            let frame = Presentation::default();
-            self.tracking = Tracking::Submitted(frame.clone());
-            return Some(frame);
-        }
-        self.current.clone()
+        // A callback belongs only to this successful input draw. Bound
+        // the wait by the number of other slots in the drawable queue.
+        let ticks = match self.tracking {
+            Tracking::Drawing => 1,
+            Tracking::OrderedDraw => {
+                self.skip_repeat = true;
+                2
+            }
+            _ => return self.current.clone(),
+        };
+        let frame = Presentation::default();
+        self.tracking = Tracking::Submitted {
+            frame: frame.clone(),
+            ticks,
+        };
+        Some(frame)
     }
 
     /// Three drawables. Merge input only until the asynchronous wake.
@@ -110,25 +119,37 @@ impl Pacing {
         // A subsequent input still dirties the window for its regular tick.
         if self.enabled()
             || matches!(self.tracking, Tracking::Requested | Tracking::Drawing)
-            || matches!(&self.tracking, Tracking::Submitted(frame) if !frame.confirmed())
+            || matches!(&self.tracking, Tracking::Submitted { frame, .. } if !frame.confirmed())
         {
             return false;
         }
-        self.defer_repeats = 0;
+        self.skip_repeat = false;
         self.tracking = Tracking::Requested;
         true
     }
 
-    /// A two-drawable window can block waiting for the early frame to
-    /// present. Coalesce only the very next animation tick while it is
-    /// outstanding. A lost presentation callback cannot stall the window.
+    /// Hold animation-only ticks while a fresh input frame is in flight.
+    /// Dirty changes and required presentation bypass this in Window.
+    /// A missing callback costs at most one tick with two drawables or
+    /// two with three. Further input on three drawables wakes immediately.
     pub(crate) fn advanced_tick(&mut self) -> bool {
         match std::mem::take(&mut self.tracking) {
             Tracking::Requested => {
                 self.tracking = Tracking::Drawing;
                 false
             }
-            Tracking::Submitted(frame) => !frame.confirmed(),
+            Tracking::Submitted { frame, ticks } => {
+                if frame.confirmed() {
+                    return false;
+                }
+                if ticks > 1 {
+                    self.tracking = Tracking::Submitted {
+                        frame,
+                        ticks: ticks - 1,
+                    };
+                }
+                true
+            }
             Tracking::Ordered => {
                 self.tracking = Tracking::OrderedDraw;
                 false
@@ -138,7 +159,7 @@ impl Pacing {
     }
 
     pub(crate) fn cancel_tracking(&mut self) {
-        self.defer_repeats = 0;
+        self.skip_repeat = false;
         self.tracking = Tracking::Idle;
     }
 }
@@ -154,18 +175,56 @@ mod tests {
         assert!(!pacing.request_ordered());
         assert!(!pacing.advanced_tick());
         pacing.invalidate();
-        assert!(pacing.receipt().is_none());
-        assert!(!pacing.should_repeat());
-        // A second input must not wait for two clean ticks.
+        let first = pacing.receipt().unwrap();
+        // A second input must not wait for the first drawable.
         assert!(pacing.request_ordered());
         assert!(!pacing.advanced_tick());
         pacing.invalidate();
-        pacing.receipt();
-        for _ in 0..2 {
-            assert!(!pacing.advanced_tick());
-            assert!(!pacing.should_repeat());
-        }
+        let second = pacing.receipt().unwrap();
+        first.presented(1.);
+        assert!(pacing.advanced_tick());
+        second.presented(2.);
+        assert!(!pacing.advanced_tick());
+        assert!(!pacing.should_repeat());
         assert!(pacing.should_repeat());
+    }
+
+    #[test]
+    fn ordered_animation_resumes_on_confirmation_or_after_two_ticks() {
+        for delay in 0..=2 {
+            let mut p = Pacing::default();
+            assert!(p.request_ordered());
+            assert!(!p.advanced_tick());
+            p.invalidate();
+            let receipt = p.receipt().unwrap();
+            receipt.presented(0.);
+            for _ in 0..delay {
+                assert!(p.advanced_tick());
+            }
+            if delay < 2 {
+                receipt.presented(1.);
+            }
+            assert!(!p.advanced_tick());
+            assert!(!p.advanced_tick());
+            assert!(!p.should_repeat());
+            assert!(p.should_repeat());
+        }
+    }
+
+    #[test]
+    fn a_dirty_draw_during_the_wait_releases_the_next_animation_tick() {
+        let mut p = Pacing::default();
+        assert!(p.request_ordered());
+        assert!(!p.advanced_tick());
+        p.invalidate();
+        let late = p.receipt().unwrap();
+        assert!(p.advanced_tick());
+        p.invalidate();
+        assert!(p.receipt().is_none());
+        assert!(!p.advanced_tick());
+        assert!(p.should_repeat());
+        late.presented(1.);
+        assert!(p.should_repeat());
     }
 
     #[test]
@@ -200,10 +259,10 @@ mod tests {
             p.advanced_tick();
             p.invalidate();
             p.receipt();
-            assert!(!p.should_repeat());
             match policy {
                 0 => p.invalidate(),
                 1 => {
+                    p.cancel_tracking();
                     assert!(p.request_tracking());
                     p.cancel_tracking();
                 }
