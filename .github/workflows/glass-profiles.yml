@@ -56,8 +56,10 @@ on:
       - 'site/scripts/test-tab-search.mjs'
       - 'site/scripts/test-search-pressure.mjs'
       - 'evidence/interaction/convergence/menu/*.png'
-      - 'evidence/interaction/convergence/search-apple/expansion.csv'
-      - 'evidence/interaction/convergence/search-apple/repeats/*/expansion.csv'
+      - 'scripts/check-search-tabs.py'
+      - 'scripts/check-search-repeats.py'
+      - 'scripts/check-search-close.py'
+      - 'evidence/interaction/convergence/search-apple/**'
       - 'scripts/check-catalog-slider.py'
       - 'evidence/interaction/apple-27/catalog/0.3/limits/**'
       - 'site/scripts/react-*.tsx'
@@ -200,6 +202,11 @@ jobs:
         run: node site/scripts/test-inspection.mjs
       - name: Verify shared control motion at 60 and 120 Hz
         run: node site/scripts/test-control-cadence.mjs
+      - name: Verify the SwiftUI tab layouts, three openings and both Close recordings
+        run: |
+          /usr/bin/python3 scripts/check-search-tabs.py
+          /usr/bin/python3 scripts/check-search-repeats.py
+          /usr/bin/python3 scripts/check-search-close.py
       - name: Check stepped slider endpoints on SwiftUI captures and the packaged Web control
         run: |
           /usr/bin/python3 scripts/check-catalog-slider.py

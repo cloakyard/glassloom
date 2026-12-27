@@ -22,6 +22,10 @@ Time zero is the last recorded frame before the tab bank shrank by over 10 pt. T
 
 At 820 × 1180 pt and 2×, the upper centered tab bar includes a magnifying glass. Selecting it adds a trailing Search button at (770, 36) measuring 36 × 36 pt. Tapping the trailing button hides the centered row and expands the field to (530, 32) measuring 280 × 44 pt. The field stays at the top while the keyboard appears. The focused field has no adjacent Close button. Tapping the page restores the centered tabs with Search selected. Tapping Listen then restores the starting state. The [native crops](pad.webp) and [accessibility frames](pad.json) show the initial row, Search selection, toolbar tap, focused field, dismissal and return in that order.
 
+## Repeated gestures
+
+The [three launches](repeats/README.md) show how recording intervals affect the first 40 ms. In [two returns from editing](close/README.md), Close travels toward the original magnifier, trailing the keyboard edge. Time zero is defined separately for each gesture.
+
 ## Reproduce
 
 Use macOS with Xcode 27.3 (27C47), XcodeGen, the 27.3 simulator runtime (24C64), FFmpeg, Python, NumPy and Pillow with WebP support. The [XCTest](../../../../reference/search-tabs/SearchTabsTests.swift) uses synthetic portrait taps on a disposable device. Run from a full checkout.
