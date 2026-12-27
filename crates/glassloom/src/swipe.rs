@@ -1,8 +1,13 @@
 //! Logical-edge actions for a single, bounded row.
-use crate::{GlassButton, GlassGeometryReader, GlassLayoutDirection, GlassSurface, focus::focus};
+use crate::{
+    GlassButton, GlassGeometryReader, GlassLayoutDirection, GlassSurface,
+    focus::focus,
+    touch::{self, Capture, Drag as Motion},
+};
 use gpui::{
-    AnyElement, App, Context, ElementId, FocusHandle, KeyDownEvent, MouseButton, Pixels, Point,
-    Rgba, SharedString, Window, div, prelude::*, px, rgb, rgba,
+    AnyElement, App, Axis, Bounds, Context, ElementId, Entity, FocusHandle, HitboxBehavior,
+    KeyDownEvent, MouseButton, Pixels, Point, Rgba, SharedString, Window, canvas, div, point,
+    prelude::*, px, rgb, rgba,
 };
 use std::rc::Rc;
 
@@ -60,7 +65,7 @@ impl Side {
     }
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, PartialEq)]
 struct Edges {
     width: f32,
     action_width: f32,
@@ -79,6 +84,7 @@ impl Edges {
 
 #[derive(Clone, Copy)]
 struct Drag {
+    direct: bool,
     down: Point<Pixels>,
     axis: Option<bool>,
     dx: f32,
@@ -99,10 +105,26 @@ enum Outcome {
 impl Swipe {
     fn start(&mut self, down: Point<Pixels>) {
         self.drag = Some(Drag {
+            direct: false,
             down,
             axis: None,
             dx: 0.,
         });
+    }
+
+    // GPUI has already awarded the horizontal axis. A return to the
+    // original point can close the tray but must never become a row tap.
+    fn start_direct(&mut self, origin: Pixels, at: Pixels) {
+        self.drag = Some(Drag {
+            direct: true,
+            down: point(origin, px(0.)),
+            axis: Some(true),
+            dx: f32::from(at - origin),
+        });
+    }
+
+    fn direct(self) -> bool {
+        self.drag.is_some_and(|drag| drag.direct)
     }
 
     fn update(&mut self, pos: Point<Pixels>) {
@@ -159,14 +181,23 @@ impl Swipe {
     }
 }
 
+#[derive(Clone, PartialEq)]
+struct Grip {
+    frame: Bounds<Pixels>,
+    edges: Edges,
+    primary: [Option<SharedString>; 2],
+}
+
 struct Row {
     focus: FocusHandle,
+    grip: Option<Grip>,
     swipe: Swipe,
     direction: GlassLayoutDirection,
 }
 
 impl Row {
     fn close(&mut self, cx: &mut Context<Self>) {
+        self.grip = None;
         if self.swipe.drag.is_some() || self.swipe.open.is_some() {
             self.swipe = Swipe::default();
             cx.notify();
@@ -174,8 +205,90 @@ impl Row {
     }
 }
 
+// Listen on the fixed row even when a full swipe carries the entire face
+// out of the clip. Only the translated face may begin a new contact.
+fn direct_input(
+    row: Entity<Row>,
+    grip: Grip,
+    offset: f32,
+    actions: [Option<Command>; 2],
+) -> impl IntoElement {
+    canvas(
+        move |bounds, w, _| {
+            let mut face = bounds;
+            face.origin.x += px(offset);
+            w.insert_hitbox(face.intersect(&bounds), HitboxBehavior::Normal)
+        },
+        move |_, hit, w, cx| {
+            if row.read(cx).grip.as_ref().is_some_and(|down| down != &grip) {
+                row.update(cx, |s, cx| {
+                    s.grip = None;
+                    if s.swipe.direct() {
+                        s.swipe.drag = None;
+                        cx.notify();
+                    }
+                });
+            }
+            let edges = grip.edges;
+            let targets = [hit];
+            touch::watch_drag(
+                w,
+                &targets,
+                &row,
+                |s| &mut s.grip,
+                move |_, _, _| grip.clone(),
+            );
+            touch::on_drag(
+                w,
+                Axis::Horizontal,
+                targets,
+                row,
+                move |s| {
+                    if s.swipe.direct() {
+                        Capture::Tracking
+                    } else if s.grip.is_some() && s.swipe.drag.is_none() && edges.counts != [0, 0] {
+                        Capture::Available
+                    } else {
+                        Capture::Blocked
+                    }
+                },
+                move |row, motion, w, cx| {
+                    if matches!(motion, Motion::Start { .. }) {
+                        focus(&row.read(cx).focus.clone(), w, cx);
+                    }
+                    let outcome = row.update(cx, |s, cx| {
+                        cx.notify();
+                        match motion {
+                            Motion::Start { origin, at } => s.swipe.start_direct(origin, at),
+                            Motion::Move(at) => s.swipe.update(point(at, px(0.))),
+                            Motion::End(at) => {
+                                s.grip = None;
+                                return s.swipe.release(point(at, px(0.)), edges);
+                            }
+                            Motion::Cancel => {
+                                s.grip = None;
+                                s.swipe.drag = None;
+                            }
+                        }
+                        None
+                    });
+                    if let Some(Outcome::Perform(side)) = outcome
+                        && let Some(run) = &actions[side as usize]
+                    {
+                        run(w, cx);
+                    }
+                },
+            );
+        },
+    )
+    .absolute()
+    .inset_0()
+    .size_full()
+}
+
 /// A glass-backed row. Size the parent, use a stable id per model item and put
 /// noninteractive content in the row. Use on_activate for a click or Return.
+/// Direct horizontal drags reveal actions. Vertical pans stay with the scroll host.
 /// Left and Right expose physical edges. Tab visits the exposed buttons.
 /// Escape cancels a pending drag or closes the actions without invoking one.
 #[derive(IntoElement)]
@@ -275,6 +388,7 @@ impl RenderOnce for GlassSwipeActions {
             .detach();
             Row {
                 focus,
+                grip: None,
                 swipe: Swipe::default(),
                 direction,
             }
@@ -285,6 +399,9 @@ impl RenderOnce for GlassSwipeActions {
         let primary = actions
             .each_ref()
             .map(|items| items.first().map(|a| a.run.clone()));
+        let labels = actions
+            .each_ref()
+            .map(|items| items.first().map(|a| a.label.clone()));
         let full = actions
             .each_ref()
             .map(|items| items.first().is_some_and(|a| a.full));
@@ -325,6 +442,9 @@ impl RenderOnce for GlassSwipeActions {
                     return;
                 }
                 let key = event.keystroke.key.as_str();
+                if keys.read(cx).grip.is_some() && !keys.read(cx).swipe.direct() {
+                    keys.update(cx, |s, _| s.grip = None);
+                }
                 let current = keys.read(cx);
                 let open = current.swipe.open;
                 if key == "escape" && (open.is_some() || current.swipe.drag.is_some()) {
@@ -343,6 +463,7 @@ impl RenderOnce for GlassSwipeActions {
                             }
                             if !event.is_held {
                                 keys.update(cx, |s, cx| {
+                                    s.grip = None;
                                     s.swipe.drag = None;
                                     s.swipe.open = open.is_none().then_some(side);
                                     cx.notify();
@@ -435,14 +556,19 @@ impl RenderOnce for GlassSwipeActions {
                         cell = cell.child(action.label);
                     } else {
                         cell = cell.child(
-                            GlassButton::new(("edge", i), action.label.clone(), move |w, cx| {
-                                if target.read(cx).swipe.open != Some(side) {
-                                    return;
-                                }
-                                focus(&stop, w, cx);
-                                target.update(cx, |s, cx| s.close(cx));
-                                (action.run)(w, cx);
-                            })
+                            // Replacing a command in an exposed tray must retire its press.
+                            GlassButton::new(
+                                (action.label.clone(), i * 2 + slot),
+                                action.label.clone(),
+                                move |w, cx| {
+                                    if target.read(cx).swipe.open != Some(side) {
+                                        return;
+                                    }
+                                    focus(&stop, w, cx);
+                                    target.update(cx, |s, cx| s.close(cx));
+                                    (action.run)(w, cx);
+                                },
+                            )
                             .content(div().text_color(rgb(0xffffff)).child(action.label))
                             .on_shared_surface(gpui::size(px(width), size.height)),
                         );
@@ -451,6 +577,16 @@ impl RenderOnce for GlassSwipeActions {
                 }
                 layer = layer.child(tray);
             }
+            let direct = direct_input(
+                row.clone(),
+                Grip {
+                    frame: g.frame,
+                    edges,
+                    primary: labels,
+                },
+                offset,
+                primary.clone(),
+            );
             let down = row.clone();
             let track = row.clone();
             let up = row.clone();
@@ -463,13 +599,17 @@ impl RenderOnce for GlassSwipeActions {
                 .child(plate)
                 .child(self.content)
                 .on_mouse_down(MouseButton::Left, move |e, w, cx| {
-                    focus(&handle, w, cx);
-                    down.update(cx, |s, _| s.swipe.start(e.position));
+                    let armed = down.update(cx, |s, _| s.grip.take().is_some());
+                    if !w.is_touch_tap() || armed {
+                        focus(&handle, w, cx);
+                        down.update(cx, |s, _| s.swipe.start(e.position));
+                    }
                     w.prevent_default();
                     cx.stop_propagation();
                 });
             layer
                 .child(body)
+                .child(direct)
                 .when(focused, |el| {
                     el.child(
                         div()
@@ -481,7 +621,7 @@ impl RenderOnce for GlassSwipeActions {
                     )
                 })
                 .on_mouse_move(move |e, _, cx| {
-                    if track.read(cx).swipe.drag.is_some() {
+                    if track.read(cx).swipe.drag.is_some_and(|d| !d.direct) {
                         track.update(cx, |s, cx| {
                             if e.pressed_button == Some(MouseButton::Left) {
                                 s.swipe.update(e.position);
@@ -493,7 +633,7 @@ impl RenderOnce for GlassSwipeActions {
                     }
                 })
                 .on_mouse_up(MouseButton::Left, move |e, w, cx| {
-                    if up.read(cx).swipe.drag.is_none() {
+                    if up.read(cx).swipe.drag.is_none_or(|d| d.direct) {
                         return;
                     }
                     let outcome = up.update(cx, |s, cx| {
@@ -510,7 +650,7 @@ impl RenderOnce for GlassSwipeActions {
                     }
                 })
                 .on_mouse_up_out(MouseButton::Left, move |_, _, cx| {
-                    if row.read(cx).swipe.drag.is_some() {
+                    if row.read(cx).swipe.drag.is_some_and(|d| !d.direct) {
                         row.update(cx, |s, cx| {
                             s.swipe.drag = None;
                             cx.notify();
@@ -535,6 +675,33 @@ mod tests {
         counts: [1, 2],
         full: [true, false],
     };
+
+    #[test]
+    fn direct_swipe_uses_the_final_position_once_and_cannot_turn_back_into_a_tap() {
+        let mut row = Swipe::default();
+        row.start_direct(px(50.), px(70.));
+        assert!(row.direct());
+        assert_eq!(
+            row.release(at(310.), EDGES),
+            Some(Outcome::Perform(Side::Left))
+        );
+        assert!(!row.direct());
+        assert_eq!(row.release(at(330.), EDGES), None);
+        row.start_direct(px(50.), px(350.));
+        assert_eq!(row.release(at(50.), EDGES), None);
+        assert_eq!(row.open, None);
+    }
+
+    #[test]
+    fn direct_swipe_respects_manual_actions_and_does_not_arm_the_opposite_edge() {
+        let mut row = Swipe::default();
+        row.start_direct(px(350.), px(100.));
+        assert_eq!(row.release(at(30.), EDGES), None);
+        assert_eq!(row.open, Some(Side::Right));
+        row.start_direct(px(30.), px(150.));
+        assert_eq!(row.release(at(350.), EDGES), None);
+        assert_eq!(row.open, None);
+    }
 
     #[test]
     fn swipe_commits_once_at_release_and_can_retreat_before_then() {
