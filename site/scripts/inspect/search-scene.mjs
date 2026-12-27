@@ -3,7 +3,7 @@ import {quiet} from "./contact.mjs";
 
 export const searchScenes = {
   "coast/search": {path:"/explore.html",name:"Search",source:"ports/web/example/explore.html#coast-query",
-    implementation:"ports/web/tab-search.mjs",scenarios:["submit","escape","back"]},
+    implementation:"ports/web/tab-search.mjs",scenarios:["submit","escape","back","resume"]},
 };
 
 // Only this known example's control geometry, enumerated stages and
@@ -25,8 +25,10 @@ function readSearch() {
   const wide = bar.hasAttribute("data-gl-search-wide");
   const tabs = get("[data-gl-tab-rail]");
   return {stage:["tabs","selected","editing"].includes(stage) ? stage : null,wide,
-    rail:box(tabs),field:box(field),hit:hit(stage==="tabs" ? trigger : field),
-    returnHit:stage==="tabs" ? null : hit(stage==="selected" ? back : close),
+    rail:box(tabs),field:box(field),back:box(back),
+    closeHidden:getComputedStyle(close).visibility==="hidden",
+    hit:hit(stage==="tabs" ? trigger : field),
+    returnHit:stage==="tabs" || (stage==="editing" && close.inert) ? null : hit(stage==="selected" ? back : close),
     route:get("#route").ariaSelected==="true",story:get(".story").checkVisibility(),
     lake:get("h1").textContent==="Lake Cove",query:field.value==="lake",
     matches:get(".results").querySelectorAll("button").length,
@@ -47,12 +49,18 @@ export async function replaySearch(page,scene,scenario,checkpoint,{viewport}) {
     const state = await quiet(page,read,s=>s.settled);
     observations.checkpoints.push({phase,...state});
     const tabs = stage==="tabs", editing = stage==="editing";
-    const width = wide ? (editing ? 280 : 44) :
+    const width = wide ? (editing ? 280 : tabs ? 49 : 44) :
       tabs ? 62 : viewport.width-(editing ? 72 : 116);
-    const want = {stage,wide,route:true,story:tabs,hit:true,settled:true,
-      returnHit:tabs ? null : true,query:typed,lake:phase==="final" && scenario==="submit",
-      inert:[!tabs,stage!=="selected",tabs,!editing]};
-    if (phase!=="initial") want.focused = tabs ? 0 : editing ? 2 : 1;
+    const want = {stage,wide,closeHidden:wide,route:true,story:tabs,hit:true,settled:true,
+      returnHit:tabs || (wide && editing) ? null : true,query:typed,lake:phase==="final" && scenario==="submit",
+      inert:[!tabs,stage!=="selected",tabs,wide || !editing]};
+    if (phase!=="initial") want.focused = tabs ? 0 : editing ? 2 : phase==="dismissed" ? -1 : 1;
+    if (wide) {
+      const center = viewport.width/2;
+      if (!editing) want.rail = [center-150,32,300,44];
+      if (stage==="selected") want.back = [center+97,32,49,44];
+      want.field = [tabs ? center+97 : viewport.width-10-width,32,width,44];
+    }
     if (!tabs) want.matches = typed ? 1 : 4;
     for (const [key,expected] of Object.entries(want)) {
       const actual = state[key];
@@ -72,6 +80,20 @@ export async function replaySearch(page,scene,scenario,checkpoint,{viewport}) {
     await capture("editing","editing");
     await page.keyboard.type("lake");
     await capture("filtered","editing",true);
+    if (scenario==="resume") {
+      if (wide) {
+        // Outside the results and command bar, even at short heights.
+        await page.touchscreen.tap(10,viewport.height-24);
+        await capture("dismissed","selected",true);
+      } else {
+        await button("Close").tap();
+        await capture("dismissed","tabs",true);
+        await button(scene.name).tap();
+        await capture("restored","selected",true);
+      }
+      await field.tap();
+      await capture("reopened","editing",true);
+    }
     await page.keyboard.press(scenario==="submit" ? "Enter" : "Escape");
   }
   await capture("final","tabs",scenario!=="back");

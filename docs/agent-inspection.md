@@ -15,7 +15,7 @@ node site/scripts/inspect.mjs list --json
 node site/scripts/inspect.mjs run audio/volume --scenario touch-cancel --capture frames
 node site/scripts/inspect.mjs run editor/title-size --scenario invalid-cancel --viewport 390x520 --capture frames
 node site/scripts/inspect.mjs run coast/search --scenario submit --viewport 402x874 --capture frames
-node site/scripts/inspect.mjs run coast/search --scenario back --viewport 820x1180 --capture frames
+node site/scripts/inspect.mjs run coast/search --scenario resume --viewport 820x1180 --capture frames
 node site/scripts/inspect.mjs watch audio/volume --scenario step-right --jsonl
 ```
 
@@ -27,7 +27,7 @@ On a Linux host missing browser libraries, use Playwright's `install --with-deps
 | `material/strength` | Same three scenarios | Vertical fader, Regular and Frosted labels and reversal beyond the upper limit |
 | `editor/title-size` | `step-undo`, `invalid-cancel` | Linked numeric field, range, heading size, focus, validation and undo availability |
 | `editor/views` | `key-return`, `drag-switch`, `drag-reverse`, `drag-cancel` | Grouped tab tracking, visible panel, keyboard focus, accessible selection, release and rollback |
-| `coast/search` | `submit`, `escape`, `back` | Search from Route, field and rail bounds, hit targets, focus, result count, keyboard submission and return to Route |
+| `coast/search` | `submit`, `escape`, `back`, `resume` | Search from Route, field and rail bounds, hit targets, focus, result count, keyboard submission and return to Route |
 | `scroll/soundings` | `wheel-overlap`, `touch-scroll`, `hold-scroll`, `touch-resize` | Nested scrolling, fixed overlay, hit order, fresh pixels, cancellation and recovery tap |
 | `player/position` | `stretch-return`, `regrip` | Moving glass thumb, elastic rail, value feedback, return without a change, second grip during recoil |
 | `player/repeat` | `drag-on`, `drag-cancel` | Switch travel, commit on release, rollback on cancellation |
@@ -44,7 +44,9 @@ The first scenario in each row is the default. Keyboard and mouse use browser in
 
 Drag the window width past 700 CSS pixels in [Coastline](integration.md#expand-search-from-the-tab-bar) to compare the two layouts. For a reproducible comparison, pass one viewport width per run. In `submit`, compare the `initial`, `selected`, `editing`, `filtered` and `final` images. The agent taps Route and Search, types the fixed query **lake** and presses Enter. Only the selected place changes. `escape` preserves the query and keeps North Pier. `back` returns before editing.
 
-Each `field` and `rail` array records left, top, width and height in CSS pixels. A `focused` value of 0, 1 or 2 identifies Search, Back or the input. A value of −1 means another element holds focus. The inspector samples settled frames. Use the [trajectory test](../evidence/interaction/convergence/search-web/README.md) for intermediate shapes and [WebKit on the simulators](../evidence/interaction/convergence/search-mobile/README.md) for the software keyboard.
+Use `resume` to check what survives dismissal. On a phone the agent taps Close, selects Search again and returns to editing. On a tablet it taps the background to restore the centered row and reopens the field at the trailing edge. Compare `filtered`, `dismissed` and `reopened`. The query must still match **lake**, the results must still contain one place when visible and Route must remain the return destination. The report includes a match flag for the fixed query. It omits user text.
+
+Each `field`, `rail` and `back` array records left, top, width and height in CSS pixels. A `focused` value of 0, 1 or 2 identifies Search, Back or the input. A value of −1 means another element holds focus. `returnHit` is null when the layout has no active Back or Close button. On the tablet, `closeHidden` must stay true. The inspector samples settled frames. Use the [trajectory test](../evidence/interaction/convergence/search-web/README.md) for intermediate shapes and [WebKit on the simulators](../evidence/interaction/convergence/search-mobile/README.md) for the software keyboard.
 
 ## Inspect native controls on macOS
 

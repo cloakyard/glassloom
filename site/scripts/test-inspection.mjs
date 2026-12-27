@@ -352,6 +352,22 @@ test("a moving tablet search lens submits every step and stops at rest",async t 
   }
 });
 
+test("tablet search catches a lost query when editing resumes",async t => {
+  const browser = await launch();
+  t.after(() => browser.close());
+  const config = {...options,scene:"coast/search",scenario:"resume",renderer:"opaque",capture:"never",
+    viewport:{width:820,height:1180},scale:1,reducedMotion:true};
+  const host = await openScene(browser,config,bundle,bundle.id);
+  try {
+    await host.page.evaluate(()=>document.querySelector("#coast-query").addEventListener("blur",event=>{
+      event.target.value="";
+    },{once:true}));
+    const result = await inspectScene(host,config,async()=>{});
+    assert.deepEqual(result.failures.map(c=>c.name),["dismissed.query","reopened.query","final.query"]);
+    assert.equal(result.images.size,0);
+  } finally { await host.context.close(); }
+});
+
 test("a lost Search submission cannot pass without restoring the previous tab",async t => {
   const browser = await launch();
   t.after(() => browser.close());
