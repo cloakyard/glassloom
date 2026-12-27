@@ -355,8 +355,8 @@ impl Motion {
         let pressure = Pressure::visible(self.pressure(now));
         self.drag_landing = false;
         self.carry = None;
-        self.pending_selection = None;
         if !touch {
+            self.pending_selection = None;
             self.pull = None;
             self.sweep = None;
         }
@@ -439,6 +439,14 @@ impl Motion {
         }
         // Same-tab mouse clicks still follow GPUI's native click path.
         next.filter(|&i| grip.touch || i != grip.index)
+    }
+
+    fn finish_action(&mut self, at: Option<Position>, now: Instant) -> Option<(usize, bool)> {
+        // A second touch can start and finish before the host paints the
+        // first change. Focus follows every hit, selection only a new one.
+        let previous = self.pending_selection.unwrap_or(self.current);
+        let index = self.finish(at, now)?;
+        Some((index, index != previous))
     }
 
     fn release(&mut self, now: Instant) {
@@ -574,8 +582,8 @@ impl Motion {
             };
         } else if current != self.current {
             self.current = current;
-            // The first render can accept the release a frame later. Its
-            // flight already started at lift. A correction is a new turn.
+            // Accept the previous release without restarting its flight
+            // or discarding a newer grip. A correction is a new turn.
             if pending == Some(current) {
                 return;
             }
@@ -959,18 +967,17 @@ impl BarLens {
                           at: Option<Position>,
                           w: &mut Window,
                           cx: &mut App| {
+                        let at = at.filter(|_| w.is_window_active());
                         let next = s.update(cx, |s, cx| {
-                            let next = s.finish(at, Instant::now());
+                            let next = s.finish_action(at, Instant::now());
                             cx.notify();
                             next
                         });
-                        if let Some(i) = next
-                            && w.is_window_active()
-                        {
+                        if let Some((i, changed)) = next {
                             if let Some(handle) = &focus {
                                 crate::focus::focus(handle, w, cx);
                             }
-                            if i != s.read(cx).current {
+                            if changed {
                                 select(tabs[i].0.clone(), w, cx);
                             }
                             cx.stop_propagation();
@@ -1929,6 +1936,70 @@ mod tests {
         assert_eq!(s.leg.unwrap().0, at(600));
         assert!(!s.drag_landing && s.velocity == 0.);
         assert_eq!(s.sample(at(600), style).rect, returning.rect);
+    }
+
+    #[test]
+    fn accepting_a_touch_selection_does_not_cancel_the_next_grip() {
+        let now = Instant::now();
+        let at = |ms| now + Duration::from_millis(ms);
+        let style = GlassTabLens::default();
+        let mut s = two_tabs();
+        let [home, away] = [s.boxes[0].center(), s.boxes[1].center()];
+        s.sample(now, style);
+        s.begin(1, away, true, now);
+        assert_eq!(s.finish(Some(away), at(66)), Some(1));
+        s.begin(1, away, true, at(68));
+        s.track(away - point(px(12.), px(0.)), at(76));
+        let before = s.sample(at(82), style);
+        s.sync(s.keys.clone(), 1, at(82));
+        assert!(s.grip.is_some_and(|g| g.dragging));
+        assert_eq!(s.sample(at(82), style), before);
+        assert_eq!(s.finish(Some(home), at(168)), Some(0));
+    }
+
+    #[test]
+    fn touch_changes_before_paint_follow_input_order_and_skip_reselections() {
+        let now = Instant::now();
+        let at = |ms| now + Duration::from_millis(ms);
+        let mut s = two_tabs();
+        s.sample(now, GlassTabLens::default());
+        let mut changes = Vec::new();
+        for (ms, i) in [(0, 1), (68, 1), (136, 0)] {
+            let p = s.boxes[i].center();
+            s.begin(i, p, true, at(ms));
+            let (destination, changed) = s.finish_action(Some(p), at(ms + 66)).unwrap();
+            if changed {
+                changes.push(destination);
+            }
+            assert_eq!(s.current, 0);
+        }
+        assert_eq!(changes, [1, 0]);
+    }
+
+    #[test]
+    fn a_cancel_does_not_erase_the_pending_touch_and_host_corrections_win() {
+        let now = Instant::now();
+        let at = |ms| now + Duration::from_millis(ms);
+        let style = GlassTabLens::default();
+        let mut s = two_tabs();
+        let p = s.boxes[1].center();
+        s.sample(now, style);
+        s.begin(1, p, true, now);
+        assert_eq!(s.finish_action(Some(p), at(66)), Some((1, true)));
+        s.begin(1, p, true, at(68));
+        assert_eq!(s.finish_action(None, at(78)), None);
+        assert_eq!(s.pending_selection, Some(1));
+        // The host declines the first request. A retry is a new change.
+        s.sync(s.keys.clone(), 0, at(82));
+        s.begin(1, p, true, at(90));
+        assert_eq!(s.finish_action(Some(p), at(156)), Some((1, true)));
+        s.sync(s.keys.clone(), 1, at(160));
+        assert!(s.pending_selection.is_none());
+        s.begin(1, p, true, at(170));
+        s.sync(s.keys.clone(), 0, at(180));
+        assert!(s.grip.is_none());
+        assert_eq!(s.finish_action(Some(p), at(200)), None);
+        assert_eq!(s.sample(at(1000), style).rect, s.boxes[0]);
     }
 
     #[test]
