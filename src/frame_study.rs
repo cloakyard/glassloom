@@ -161,7 +161,7 @@ impl Render for Study {
 
 pub fn run(path: PathBuf, width: u32, count: usize, mode: &str, hz: u32) {
     assert!(matches!(hz, 60 | 120));
-    assert!(matches!(width, 1920 | 3840) && matches!(count, 1 | 8 | 24));
+    assert!((960..=3840).contains(&width) && matches!(count, 1 | 8 | 24));
     assert!(
         matches!(mode, "opaque" | "independent" | "shared" | "renderer")
             && !(count == 1 && mode == "shared")
@@ -197,8 +197,11 @@ pub fn run(path: PathBuf, width: u32, count: usize, mode: &str, hz: u32) {
         )
         .to_image_data(cx.svg_renderer())
         .unwrap();
+        // Round in drawable pixels, just as frame_study.py does. Resizing
+        // even a single point can change the alignment of the mip chain.
+        let height = (width * 9 / 16) as f32 / 2.;
         let width = width as f32 / 2.;
-        let mut bounds = Bounds::centered(None, size(px(width), px(width * 9. / 16.)), cx);
+        let mut bounds = Bounds::centered(None, size(px(width), px(height)), cx);
         // AppKit rounds the top and bottom of a half-point frame independently.
         bounds.origin.x = bounds.origin.x.floor();
         bounds.origin.y = bounds.origin.y.floor();
