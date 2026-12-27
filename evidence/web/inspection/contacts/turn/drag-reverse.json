@@ -1,0 +1,143 @@
+{
+  "module": "glassloom-92b4eda1a504fc45",
+  "build": "167c2675485732c7b4822b97f1e26edad4d8388be6d59c2a114c1d11ad0adff5",
+  "cpu": "Apple M2 Max",
+  "os": "darwin 27.3.0",
+  "runs": [
+    {
+      "viewport": {
+        "width": 402,
+        "height": 874
+      },
+      "scale": 3,
+      "appearance": "light",
+      "reducedMotion": false,
+      "adapter": "hardware",
+      "renderer": "webgpu",
+      "replays": 1,
+      "frames": 5,
+      "checks": 97,
+      "exactRepaints": 0,
+      "scroll": []
+    },
+    {
+      "viewport": {
+        "width": 402,
+        "height": 874
+      },
+      "scale": 3,
+      "appearance": "light",
+      "reducedMotion": true,
+      "adapter": "hardware",
+      "renderer": "webgpu",
+      "replays": 1,
+      "frames": 5,
+      "checks": 97,
+      "exactRepaints": 0,
+      "scroll": []
+    },
+    {
+      "viewport": {
+        "width": 402,
+        "height": 874
+      },
+      "scale": 3,
+      "appearance": "dark",
+      "reducedMotion": false,
+      "adapter": "hardware",
+      "renderer": "webgpu",
+      "replays": 1,
+      "frames": 5,
+      "checks": 97,
+      "exactRepaints": 0,
+      "scroll": []
+    },
+    {
+      "viewport": {
+        "width": 402,
+        "height": 874
+      },
+      "scale": 3,
+      "appearance": "dark",
+      "reducedMotion": true,
+      "adapter": "hardware",
+      "renderer": "webgpu",
+      "replays": 1,
+      "frames": 5,
+      "checks": 97,
+      "exactRepaints": 0,
+      "scroll": []
+    },
+    {
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "scale": 2,
+      "appearance": "light",
+      "reducedMotion": false,
+      "adapter": "hardware",
+      "renderer": "webgpu",
+      "replays": 1,
+      "frames": 5,
+      "checks": 97,
+      "exactRepaints": 0,
+      "scroll": []
+    },
+    {
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "scale": 2,
+      "appearance": "light",
+      "reducedMotion": true,
+      "adapter": "hardware",
+      "renderer": "webgpu",
+      "replays": 1,
+      "frames": 5,
+      "checks": 97,
+      "exactRepaints": 0,
+      "scroll": []
+    },
+    {
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "scale": 2,
+      "appearance": "dark",
+      "reducedMotion": false,
+      "adapter": "hardware",
+      "renderer": "webgpu",
+      "replays": 1,
+      "frames": 5,
+      "checks": 97,
+      "exactRepaints": 0,
+      "scroll": []
+    },
+    {
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "scale": 2,
+      "appearance": "dark",
+      "reducedMotion": true,
+      "adapter": "hardware",
+      "renderer": "webgpu",
+      "replays": 1,
+      "frames": 5,
+      "checks": 97,
+      "exactRepaints": 0,
+      "scroll": []
+    }
+  ],
+  "scenario": "drag-reverse",
+  "chromium": "161.0.8219.4",
+  "device": {
+    "vendor": "apple",
+    "architecture": "metal-3",
+    "isFallbackAdapter": false
+  }
+}

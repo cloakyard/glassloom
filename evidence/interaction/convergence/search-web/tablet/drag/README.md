@@ -4,6 +4,8 @@ In Coastline, tap Search. Press Guide for 300 ms, sweep through Route to Saved, 
 
 The trailing edge of the [held lens](../hold/release/README.md) is still moving inward at pickup. The Web dock now lets that contraction finish as it transfers pressure into the sweep. A slower pickup leaves less space between the grip and the finger. A fast stroke can still pull ahead. Hit targets and the selected page stay fixed until release. The same response applies to ordinary wide tab docks.
 
+The [timed follow-up](timed/README.md) uses eight new turns with the positions and delivery times recorded by the app. It also replays the four original turns below, using the same inferred clock to isolate the effect of the new spring.
+
 ## Inspect a turn
 
 From the checkout, use Python 3 with Pillow and NumPy.

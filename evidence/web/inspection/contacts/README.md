@@ -1,5 +1,9 @@
 # Browser input, tab selection and nested scrolling
 
+## Tab drags after the reversal change
+
+On the same hardware and browser as the previous run, `glassloom-92b4eda1a504fc45` passed [reversal](turn/drag-reverse.json), [switch](turn/drag-switch.json) and [cancellation](turn/drag-cancel.json). The 24 runs, 104 frames and 2,040 checks matched the previous results, including the widths at the four switch checkpoints. For the interval between checkpoints, compare [both pauses on iPad](../../../interaction/convergence/search-web/tablet/drag/timed/README.md).
+
 ## Tab drags after the hold changes
 
 Chromium 161.0.8219.4 replayed the editor’s [reversal](hold/drag-reverse.json), [switch](hold/drag-switch.json) and [cancellation](hold/drag-cancel.json) on `glassloom-7bc8dc7574fb4452` with Apple M2 Max hardware WebGPU. Each path ran at 402 × 874 and 820 × 1180 in light and dark appearances, with and without reduced motion. All 24 replays passed 2,040 checks across 104 frames. These browser inputs check feedback and selection. The [SwiftUI comparisons](../../../interaction/convergence/search-web/tablet/drag/README.md) separately measure the moving outline.
