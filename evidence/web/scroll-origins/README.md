@@ -44,6 +44,8 @@ visible selection in each release frame against the binding.
 
 ## When the browser delivers a touch late
 
+The [later interruption study](../contact-interruptions/) adds cancellation, lost capture and immediate re-grips. Use the scripts at `fb4308fa` to reproduce the original 16 cases below.
+
 The [timing replay](timing.json) uses synthetic pointer events and a manual
 paint clock. Each trial compares immediate delivery with the same events
 queued until the first paint. A held press is sampled at 94 ms. The other
