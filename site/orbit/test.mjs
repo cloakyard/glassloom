@@ -322,16 +322,20 @@ async function check(engine,backend) {
       const assertBehind = async (selector,clip) => {
         // A quiet submission counter does not mean the last draw finished.
         // Drain it in the test only, then allow a full compositor frame.
-        const settled = await page.waitForFunction(async () => {
-          const last = window.submits;
-          const target = window.lastSubmitter;
-          if (!target) return false;
-          if (target.onSubmittedWorkDone) await target.onSubmittedWorkDone();
-          else target.finish();
-          await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
-          return last === window.submits && last;
+        await page.waitForFunction(()=>!!window.lastSubmitter);
+        const submits = await page.evaluate(async () => {
+          // Poll the resolved frame count. An async predicate can return
+          // a truthy promise even when its eventual result is false.
+          for (let i=0;i<120;i++) {
+            const last = window.submits;
+            const target = window.lastSubmitter;
+            if (target.onSubmittedWorkDone) await target.onSubmittedWorkDone();
+            else target.finish();
+            await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
+            if (last === window.submits) return last;
+          }
+          throw Error("Glass did not settle for paint comparison");
         });
-        const submits = await settled.jsonValue();
         const shown = await page.screenshot({clip,timeout:90000});
         await el(selector).evaluate(e=>e.style.visibility="hidden");
         let hidden;
@@ -358,14 +362,15 @@ async function check(engine,backend) {
       assert(await el("#playing").isVisible(),"Pressing the active tab changed panels");
       const queue = await point("#queue");
       await touch("touchMove",[(tab[0]+queue[0])/2,tab[1]]);
-      await page.waitForFunction(()=>{
+      // The press can reach full height before the grip has caught up
+      // to the finger. Require all three bounds on the same frame.
+      await page.waitForFunction(x=>{
         const bar = document.querySelector("#dock");
         const face = bar.querySelector(".gl-selection-face").getBoundingClientRect();
         return bar.hasAttribute("data-gl-tracking") && face.height>bar.offsetHeight+4 &&
-          face.width>bar.querySelector("#listen").offsetWidth*1.12;
-      });
-      const lens = await el(".gl-selection-face").boundingBox();
-      assert(Math.abs(lens.x + lens.width/2 - (tab[0]+queue[0])/2)<2);
+          face.width>bar.querySelector("#listen").offsetWidth*1.12 &&
+          Math.abs(face.x+face.width/2-x)<2;
+      },(tab[0]+queue[0])/2);
       await touch("touchMove",queue);
       await page.waitForSelector("#queue[data-gl-highlight]");
       assert(await el("#playing").isVisible());
@@ -427,9 +432,11 @@ async function check(engine,backend) {
       assert(Math.abs((await point("#thumb"))[0]-rail[0])<1,"Lens stayed at the old time");
       assert.equal(await el("#audio").evaluate(a=>a.currentTime),0);
       await touch("touchMove",[rail[0]+70,rail[1]]);
+      // Let the velocity stretch decay while the finger stays down.
+      // Match the touch cap in the media slider's endpoint checks.
       await page.waitForFunction(()=>{
         const thumb = document.querySelector("#thumb").getBoundingClientRect();
-        return thumb.height===36 && thumb.width===56;
+        return Math.abs(thumb.width-57)<.1 && Math.abs(thumb.height-37)<.1;
       });
       assert(await el("#seek").evaluate(e=>!e.matches(":focus-visible") &&
         getComputedStyle(e).webkitTapHighlightColor==="rgba(0, 0, 0, 0)"),"Scrub showed a touch rectangle");
