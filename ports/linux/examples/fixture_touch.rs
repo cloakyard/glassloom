@@ -761,7 +761,39 @@ fn replay(w: &mut Window, record: Record, mut contacts: Stream, step: usize) {
     });
 }
 
+// On the live desktop GNOME maps and focuses the window asynchronously.
+// Wait for the seat before sending the initial down, which would otherwise
+// be discarded while inactive. Keep the Xvfb/Sway fixture clocks unchanged.
+fn start(w: &mut Window, next: impl FnOnce(&mut Window, &mut App) + 'static) {
+    fn wait(
+        w: &mut Window,
+        deadline: std::time::Instant,
+        next: impl FnOnce(&mut Window, &mut App) + 'static,
+    ) {
+        w.on_next_frame(move |w, cx| {
+            if w.is_window_active() {
+                next(w, cx);
+            } else {
+                assert!(std::time::Instant::now() < deadline, "desktop window did not activate");
+                wait(w, deadline, next);
+            }
+        });
+    }
+    if desktop() {
+        wait(w, std::time::Instant::now() + std::time::Duration::from_secs(10), next);
+    } else {
+        w.on_next_frame(next);
+    }
+}
+
+fn desktop() -> bool {
+    std::env::args().any(|arg| arg == "--desktop")
+}
+
 fn main() {
+    // RUST_LOG=gpui_wgpu=info identifies the adapter used by this window.
+    // Keep the JSON on stdout independent of renderer diagnostics.
+    env_logger::init();
     Application::with_platform(gpui_linux::current_platform(false)).run(|cx| {
         if std::env::var_os("GLASS_TOUCH_NAVIGATION").is_some() {
             return navigation::open(cx);
@@ -789,7 +821,7 @@ fn main() {
             let record = Record::default();
             record.gain.set(50);
             let observations = record.clone();
-            w.on_next_frame(move |w, _| replay(w, observations, Stream::new(w), 0));
+            start(w, move |w, _| replay(w, observations, Stream::new(w), 0));
             cx.new(|_| Scene(record))
         })
         .detach_and_log_err(cx);

@@ -222,7 +222,7 @@ pub fn open(cx: &mut App) {
     cx.open_window(WindowOptions::default(), |w, cx| {
         let record = Rc::new(Record::default());
         let observations = record.clone();
-        w.on_next_frame(move |w, _| replay(w, observations, Stream::new(w), 0));
+        super::start(w, move |w, _| replay(w, observations, Stream::new(w), 0));
         cx.new(|_| Scene(record))
     })
     .detach_and_log_err(cx);

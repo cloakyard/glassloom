@@ -365,7 +365,7 @@ pub fn open(cx: &mut App) {
             step: 0,
             trace: Vec::new(),
         };
-        w.on_next_frame(move |w, _| w.on_next_frame(move |w, cx| replay.advance(w, cx)));
+        super::start(w, move |w, _| w.on_next_frame(move |w, cx| replay.advance(w, cx)));
         page
     })
     .detach_and_log_err(cx);

@@ -266,7 +266,7 @@ pub fn open(cx: &mut App) {
             contacts: Stream::new(w),
             trace: Vec::new(),
         };
-        w.on_next_frame(move |w, _| w.on_next_frame(move |w, cx| replay.advance(0, w, cx)));
+        super::start(w, move |w, _| w.on_next_frame(move |w, cx| replay.advance(0, w, cx)));
         view
     })
     .detach_and_log_err(cx);

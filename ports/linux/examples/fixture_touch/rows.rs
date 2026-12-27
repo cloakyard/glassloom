@@ -441,7 +441,7 @@ pub fn open(cx: &mut App, steps: &str) {
             trace: Vec::new(),
             after_mouse_move: Vec::new(),
         };
-        w.on_next_frame(move |w, _| w.on_next_frame(move |w, cx| replay.advance(w, cx)));
+        super::start(w, move |w, _| w.on_next_frame(move |w, cx| replay.advance(w, cx)));
         host
     })
     .detach_and_log_err(cx);

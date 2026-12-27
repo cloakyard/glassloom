@@ -406,7 +406,7 @@ pub fn open(cx: &mut App, steps: &str) {
             shared,
             trace: Vec::new(),
         };
-        w.on_next_frame(move |w, _| w.on_next_frame(move |w, cx| replay.advance(w, cx)));
+        super::start(w, move |w, _| w.on_next_frame(move |w, cx| replay.advance(w, cx)));
         cx.new(|_| Demo { notes, search })
     })
     .detach_and_log_err(cx);

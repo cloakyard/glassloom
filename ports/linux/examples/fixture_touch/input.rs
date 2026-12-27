@@ -140,18 +140,21 @@ impl Stream {
 fn check_subscription(w: &gpui::Window) -> (Touchscreens, u16) {
     use raw_window_handle::{HasWindowHandle, RawWindowHandle};
     let (conn, screen) = x11rb::connect(None).unwrap();
-    // The private Xvfb display has no window manager to grant keyboard focus.
     let RawWindowHandle::Xcb(handle) = HasWindowHandle::window_handle(w).unwrap().as_raw() else {
         panic!("expected a GPUI X11 window");
     };
-    conn.set_input_focus(
-        x11rb::protocol::xproto::InputFocus::PARENT,
-        handle.window.get(),
-        x11rb::CURRENT_TIME,
-    )
-    .unwrap()
-    .check()
-    .unwrap();
+    // A desktop window manager owns focus and may not have mapped the
+    // new XWayland surface yet. Only assign it on the private Xvfb display.
+    if !super::desktop() {
+        conn.set_input_focus(
+            x11rb::protocol::xproto::InputFocus::PARENT,
+            handle.window.get(),
+            x11rb::CURRENT_TIME,
+        )
+        .unwrap()
+        .check()
+        .unwrap();
+    }
     let version = conn.xinput_xi_query_version(2, 4).unwrap().reply().unwrap();
     let mut router = Touchscreens::new(version.major_version, version.minor_version).unwrap();
     let devices = conn.xinput_xi_query_device(0u16).unwrap().reply().unwrap();
