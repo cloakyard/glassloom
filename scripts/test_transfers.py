@@ -3,7 +3,7 @@ import unittest
 from unittest.mock import patch
 
 from blit_study import measure, sequence, verify
-from transfer_report import ALIGNED, MARGINS, MIXED, summary
+from transfer_report import ALIGNED, MARGINS, MIXED, circle_summary, summary
 
 
 class Transfers(unittest.TestCase):
@@ -65,6 +65,27 @@ class Transfers(unittest.TestCase):
         del self.margins["aligned-3-1"]
         with self.assertRaisesRegex(AssertionError, "margin matrix"):
             summary(self.rows, self.margins)
+
+    def test_circle_orders_full_frame_and_transfer_digest(self):
+        row = dict(max_rgb_error=0, pixels=1024, lenses=24, passes=1)
+        records = {f"shift-{n}": row.copy() for n in range(28)}
+        for size in ("960x540", "1920x1080", "1920x1088", "1918x1078", "3840x2160"):
+            case = dict(row, passes=8 if size in ("960x540", "1918x1078") else 1)
+            records[f"{size}-grid"] = dict(case, full_max_error=1, full_mean_error=.002)
+            records[f"{size}-reverse"] = case
+            records[f"{size}-continuous"] = dict(row, passes=8)
+        initial = circle_summary(records)
+        records["shift-0"]["pixels"] += 1
+        self.assertNotEqual(initial, circle_summary(records))
+        for key, update in (("shift-1", dict(max_rgb_error=1)),
+                            ("1920x1080-reverse", dict(pixels=900)),
+                            ("3840x2160-grid", dict(full_max_error=5)),
+                            ("1918x1078-grid", dict(full_mean_error=.1))):
+            with self.subTest(key=key), patch.dict(records[key], update), self.assertRaises(AssertionError):
+                circle_summary(records)
+        del records["shift-0"]
+        with self.assertRaisesRegex(AssertionError, "circle matrix"):
+            circle_summary(records)
 
     def test_substituted_case_or_submedian_change_is_detectable(self):
         digest = summary(self.rows, self.margins)["samples_sha256"]

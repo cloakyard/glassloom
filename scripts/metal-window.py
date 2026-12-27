@@ -59,8 +59,19 @@ def verify(root, binary):
         solid(shared)
     else:
         assert shared["lenses"] == 3 and 0 < shared["copies"] <= 3 and shared["copied_pixels"] > 0
-        for key in ("lenses", "copies", "copied_pixels"):
-            assert separate[key] == renderer[key]
+        # The renderer-only fixture requests continuous corners (spacing
+        # -1), while GlassSurface paints an ordinary circle. A full-depth
+        # circle can share more reads. Compare each to its own replay.
+        circles = root / "circles.json"
+        if binary or circles.exists():
+            shape = json.loads(circles.read_text())[f'{separate["width"]}x{separate["height"]}-grid']
+            assert shape["lenses"] == separate["lenses"] == 24
+            assert shape["passes"] == separate["copies"]
+            assert shape["pixels"] == separate["copied_pixels"]
+        else:
+            # Historical archives predate the circular scheduling path.
+            for key in ("lenses", "copies", "copied_pixels"):
+                assert separate[key] == renderer[key]
     dest = root / "window.json"
     if binary:
         dest.write_text(json.dumps(report, indent=2) + "\n")

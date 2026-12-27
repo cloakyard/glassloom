@@ -10,7 +10,8 @@ from glass_replay import lens_parameters
 
 def check_circles(metal, output):
     results = {}
-    for width, height, expected in ((1920, 1080, 1), (1920, 1088, 1), (1918, 1078, 8), (3840, 2160, 1)):
+    for width, height, scale, expected in ((960, 540, 1, 8), (1920, 1080, 2, 1), (1920, 1088, 2, 1),
+                                           (1918, 1078, 2, 8), (3840, 2160, 2, 1)):
         y, x = np.ogrid[:height, :width]
         art = Image.fromarray(np.stack([((x + 3*y) // 3) % 2, ((5*x - y) // 17) % 2,
                                         ((x // 8) ^ (y // 23)) % 2], -1).astype(np.uint8) * 255).convert("RGBA")
@@ -35,9 +36,9 @@ def check_circles(metal, output):
                 results[key].update(full_max_error=peak, full_mean_error=round(mean, 6))
             return passes
 
-        def circle(i, dx=0., dy=0., step=112, **kwargs):
-            return lens_parameters(width, height / 2 + (i // 8 - 1) * 168 + dy, .5,
-                                   cx=width / 2 + (i % 8 - 3.5) * step + dx, scale=2,
+        def circle(i, dx=0., dy=0., step=56 * scale, **kwargs):
+            return lens_parameters(width, height / 2 + (i // 8 - 1) * 84 * scale + dy, .5,
+                                   cx=width / 2 + (i % 8 - 3.5) * step + dx, scale=scale,
                                    capsule_size=(48, 48), dark=bool(i % 2), **kwargs)
 
         grid = [circle(i) for i in range(24)]

@@ -60,12 +60,34 @@ def summary(rows, margins):
                 samples_sha256=digest, runs=results)
 
 
+def circle_summary(records):
+    assert len(records) == 43, "Incomplete circle matrix"
+    for key, row in records.items():
+        assert row["max_rgb_error"] == 0 and row["pixels"] > 0, key
+        assert 1 <= row["passes"] <= row["lenses"], key
+    for size in ("960x540", "1920x1080", "1920x1088", "1918x1078", "3840x2160"):
+        grid = records[f"{size}-grid"]
+        reverse = records[f"{size}-reverse"]
+        assert grid["lenses"] == 24 and grid["passes"] == (8 if size in ("960x540", "1918x1078") else 1), size
+        assert all(reverse[field] == grid[field] for field in ("lenses", "passes", "pixels")), size
+        assert records[f"{size}-continuous"]["passes"] == 8, size
+        assert 0 <= grid["full_max_error"] <= 4 and 0 <= grid["full_mean_error"] < .1, size
+    digest = sha256(json.dumps(records, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    return dict(circle_checks=len(records), circles_sha256=digest)
+
+
 def verify(root):
-    return summary(*(json.loads((root / name).read_text()) for name in ("transfers.json", "margins.json")))
+    rows, margins = (json.loads((root / name).read_text()) for name in ("transfers.json", "margins.json"))
+    report = summary(rows, margins)
+    if ALIGNED <= margins.keys():
+        report.update(circle_summary(json.loads((root / "circles.json").read_text())))
+    return report
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    if not __debug__:
+        parser.error("Run without -O to validate the study")
     parser.add_argument("root", type=Path)
     parser.add_argument("--check-recorded", action="store_true")
     args = parser.parse_args()
