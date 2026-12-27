@@ -250,6 +250,7 @@ pub fn actions(scene: &str, scenario: &str) -> Vec<Action> {
         changes,
     };
     use self::Contact::{Cancel, Down, Move, Up};
+    let claim: &'static [&'static str] = &["drag-started", "drag-moved"];
     let scroll = |stage, input, offset, changes| Action {
         stage,
         input,
@@ -396,6 +397,17 @@ pub fn actions(scene: &str, scenario: &str) -> Vec<Action> {
             }
             events
         }
+        ("native/command", "lost-burst") => vec![
+            command("initial", Initial, 0),
+            command(
+                "lost",
+                Burst(&[Press(180, 82), Hover(180, 82), Release(180, 82)]),
+                0,
+            ),
+            command("press", Press(180, 82), 0),
+            command("release", Release(180, 82), 1),
+            command("final", WaitMs(420), 1),
+        ],
         ("native/command", "key-press") => vec![
             command("initial", Initial, 0),
             command("focus", FocusNext, 0),
@@ -530,6 +542,110 @@ pub fn actions(scene: &str, scenario: &str) -> Vec<Action> {
             tab("advance", Burst(&[ArrowRight, ArrowRight]), 2, 2),
             tab("final", WaitMs(720), 2, 2),
         ],
+        ("native/strength", "touch-far" | "touch-reverse" | "touch-cancel" | "touch-retry") => {
+            // The slider publishes each new stop during tracking. Cancellation
+            // restores the original binding exactly once, even beyond the rail.
+            let mut steps = vec![
+                slider("initial", Initial, 50., 0),
+                slider("press", sample(1, Down, 180, 90, &["begin"]), 50., 0),
+                slider("hold", WaitMs(170), 50., 0),
+                slider("mid", sample(1, Move, 245, 90, claim), 75., 1),
+                slider("cross", sample(1, Move, 340, 90, &["drag-moved"]), 100., 2),
+                slider("preview", WaitMs(170), 100., 2),
+            ];
+            if scenario == "touch-reverse" {
+                steps.extend([
+                    slider("reverse", sample(1, Move, 180, 90, &["drag-moved"]), 50., 3),
+                    slider("return", WaitMs(170), 50., 3),
+                ]);
+            }
+            let (release, value, changes) = match scenario {
+                "touch-far" => (sample(1, Up, 340, 90, &["drag-ended"]), 100., 2),
+                "touch-reverse" => (sample(1, Up, 180, 90, &["drag-ended"]), 50., 3),
+                _ => (sample(1, Cancel, 340, 90, &["drag-cancelled"]), 50., 3),
+            };
+            steps.push(slider("release", release, value, changes));
+            if scenario == "touch-retry" {
+                steps.extend([
+                    slider("rollback", WaitMs(260), 50., 3),
+                    slider("retry", sample(2, Down, 180, 90, &["begin"]), 50., 3),
+                    slider("regrip", WaitMs(170), 50., 3),
+                    slider("retry-drag", sample(2, Move, 115, 90, claim), 25., 4),
+                    slider("retry-preview", WaitMs(170), 25., 4),
+                    slider("commit", sample(2, Up, 115, 90, &["drag-ended"]), 25., 4),
+                    slider("final", WaitMs(260), 25., 4),
+                ]);
+            } else {
+                steps.push(slider("final", WaitMs(260), value, changes));
+            }
+            steps
+        }
+        ("native/soundings", "touch-on" | "touch-reverse" | "touch-cancel" | "touch-retry") => {
+            // The switch previews the destination without updating its host
+            // until the finger lifts. A cancelled contact never toggles it.
+            let mut steps = vec![
+                switch("initial", Initial, false),
+                switch("press", sample(1, Down, 171, 100, &["begin"]), false),
+                switch("hold", WaitMs(230), false),
+                switch("drag", sample(1, Move, 196, 100, claim), false),
+                switch("preview", WaitMs(180), false),
+            ];
+            if scenario == "touch-reverse" {
+                steps.extend([
+                    switch("reverse", sample(1, Move, 164, 100, &["drag-moved"]), false),
+                    switch("return", WaitMs(180), false),
+                ]);
+            }
+            let release = match scenario {
+                "touch-on" => sample(1, Up, 196, 100, &["drag-ended"]),
+                "touch-reverse" => sample(1, Up, 164, 100, &["drag-ended"]),
+                _ => sample(1, Cancel, 196, 100, &["drag-cancelled"]),
+            };
+            steps.push(switch("release", release, scenario == "touch-on"));
+            if scenario == "touch-retry" {
+                steps.extend([
+                    switch("rollback", WaitMs(520), false),
+                    switch("retry", sample(2, Down, 171, 100, &["begin"]), false),
+                    switch("regrip", WaitMs(230), false),
+                    switch("retry-drag", sample(2, Move, 196, 100, claim), false),
+                    switch("retry-preview", WaitMs(180), false),
+                    switch("commit", sample(2, Up, 196, 100, &["drag-ended"]), true),
+                ]);
+            }
+            steps.push(switch(
+                "final",
+                WaitMs(520),
+                matches!(scenario, "touch-on" | "touch-retry"),
+            ));
+            steps
+        }
+        ("native/strength", "restart-outside" | "restart-inside") => {
+            let inside = scenario == "restart-inside";
+            let (x, y, value, changes) = if inside {
+                (115, 90, 25., 1)
+            } else {
+                (337, 35, 50., 0)
+            };
+            vec![
+                slider("initial", Initial, 50., 0),
+                slider("press", Press(180, 90), 50., 0),
+                slider("hold", WaitMs(170), 50., 0),
+                slider(
+                    if inside { "restart" } else { "background" },
+                    Press(x, y),
+                    value,
+                    changes,
+                ),
+                slider(
+                    if inside { "second-hold" } else { "abandoned" },
+                    WaitMs(190),
+                    value,
+                    changes,
+                ),
+                slider("release", Release(x, y), value, changes),
+                slider("final", WaitMs(260), value, changes),
+            ]
+        }
         ("native/strength", "step-right") => vec![
             slider("initial", Initial, 50., 0),
             slider("focus", FocusNext, 50., 0),
@@ -740,7 +856,11 @@ impl Action {
             Input::Press(..)
                 if matches!(host.value, Control::Strength(_) | Control::Soundings(_)) =>
             {
-                check("pressHandled", json!(true), json!(host.press_handled))
+                check(
+                    "pressHandled",
+                    json!(self.stage != "background"),
+                    json!(host.press_handled),
+                )
             }
             Input::FocusNext | Input::ArrowRight | Input::Space => {
                 let focused = window.focused(cx).is_some_and(|focus| focus != host.root);

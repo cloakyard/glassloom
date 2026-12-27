@@ -47,7 +47,12 @@ impl Frame {
         let stationary_hold = scene == "native/views"
             && self.stage == "hold"
             && self.settings["reducedMotion"] == true;
-        if !stationary_hold && matches!(self.stage, "hold" | "preview" | "stretch" | "focus") {
+        if !stationary_hold
+            && matches!(
+                self.stage,
+                "hold" | "preview" | "stretch" | "focus" | "regrip" | "retry-preview"
+            )
+        {
             self.check("pixelsChanged", json!(true), json!(changed));
         }
         if scene == "native/scroll"
@@ -65,6 +70,7 @@ impl Frame {
         // travel at the checkpoints before release, including on reversal.
         let previous = match self.stage {
             "preview" => Some("hold"),
+            "retry-preview" => Some("regrip"),
             "return" if matches!(scenario, "drag-reverse" | "touch-reverse") => Some("preview"),
             "final" if scenario == "step-right" => Some("focus"),
             _ => None,
@@ -73,8 +79,19 @@ impl Frame {
             let reference = prior.iter().find(|f| f.stage == stage).unwrap();
             self.check("travel", json!(true), json!(reference.rgba != self.rgba));
         }
+        if self.stage == "rollback" {
+            self.check("restoredPixels", json!(true), json!(!changed));
+        }
         if self.stage == "final" && matches!(scene, "native/strength" | "native/soundings") {
-            let commits = matches!(scenario, "step-right" | "drag-on");
+            let commits = matches!(
+                scenario,
+                "step-right"
+                    | "drag-on"
+                    | "touch-on"
+                    | "touch-far"
+                    | "touch-retry"
+                    | "restart-inside"
+            );
             self.check("finalPixelsChanged", json!(commits), json!(changed));
         }
     }
@@ -126,6 +143,20 @@ impl Frame {
             }
         }
         match scene {
+            "native/strength"
+                if scenario.starts_with("touch-") || scenario.starts_with("restart-") =>
+            {
+                // Above the rail, away from ticks and labels. Exactly one of
+                // these stops may contain a cap, including in opaque mode.
+                let stop = self.state["value"].as_f64().unwrap();
+                for (name, x, level) in [
+                    ("quarter", 115, 25.),
+                    ("threeQuarters", 245, 75.),
+                    ("maximum", 310, 100.),
+                ] {
+                    region(self, name, [x - 6, 82, x + 6, 86], stop == level);
+                }
+            }
             "native/scroll" => {
                 let moved = self.state["value"].as_f64().unwrap_or_default() > 0.;
                 region(self, "backdrop", [12, 28, 68, 68], moved);
@@ -157,7 +188,7 @@ impl Frame {
                 if scenario != "key-press"
                     && matches!(
                         stage,
-                        "press" | "hold" | "exit" | "return" | "rest" | "final"
+                        "press" | "hold" | "exit" | "return" | "rest" | "final" | "lost"
                     )
                 {
                     let depressed = matches!(stage, "press" | "hold" | "return");
@@ -272,14 +303,16 @@ impl Frame {
         let center = thumb.map(|l| l[0] + l[2] / 2.);
         let stage = self.stage;
         let expected = match (slider, stage) {
-            (_, "initial" | "final") => {
+            (_, "initial" | "final" | "rollback" | "abandoned") => {
                 self.check("restingThumb", json!(null), json!(center));
                 return;
             }
-            (true, "hold" | "return") => 180.,
-            (true, "stretch") => 310.,
-            (false, "hold" | "return") => 171.,
-            (false, "preview") => 189.,
+            (true, "hold" | "return" | "regrip") => 180.,
+            (true, "mid") => 245.,
+            (true, "stretch" | "preview") => 310.,
+            (true, "retry-preview" | "second-hold") => 115.,
+            (false, "hold" | "return" | "regrip") => 171.,
+            (false, "preview" | "retry-preview") => 189.,
             _ => return,
         };
         // The switch is still settling at 160 ms. Check which end it
