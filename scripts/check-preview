@@ -419,6 +419,7 @@ mac_controls=evidence/interaction/apple-27/mac-0.3
 ordered_controls=evidence/interaction/apple-27/ordered-input
 "$python" scripts/ordered_wheel.py evidence/performance/metal/ordered-repeats --check-recorded
 "$python" scripts/ordered_depth.py evidence/performance/metal/ordered-depth --check-recorded
+"$python" scripts/ordered_depth.py evidence/performance/metal/cadence --cadence --check-recorded
 "$python" evidence/performance/metal/startup/review.py
 for order in forward reverse; do
     buttons=evidence/performance/metal/startup/buttons/$order

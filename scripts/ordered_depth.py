@@ -11,6 +11,53 @@ from paired_frames import check_focus, receipt
 
 
 VARIANTS = ("scheduled", "timed", "transaction", "flush")
+CADENCE_WINDOWS = ((1920, "independent"), (3840, "shared"))
+CADENCE_POLICIES = {120: ("default", "pause"), 60: ("default", "pause", "spacing", "phase")}
+
+
+def cadence_sequence():
+    return paired_orders([(width, mode, hz, 3, policy)
+                          for width, mode in CADENCE_WINDOWS
+                          for hz, policies in CADENCE_POLICIES.items() for policy in policies])
+
+
+def cadence_metrics(first, hz):
+    # Use consecutive first-visible scenes, including gaps across lost updates.
+    # These are estimates against the panel maximum, not actual scanout counts.
+    times = [first[i]["presented"] for i in sorted(first)]
+    gaps = [b-a for a, b in zip(times, times[1:])]
+    metrics = dict(gap_error_p95_ms=p95([abs(g-1000/hz) for g in gaps]) if gaps else None)
+    if hz == 60:
+        # Quantize to the closest tick and combine three or more into one bucket.
+        tick_ms = 1000/120
+        ticks = [1 if g < 1.5*tick_ms else 2 if g < 2.5*tick_ms else 3 for g in gaps]
+        paired = sum(t == 3 and (before == 1 or after == 1)
+                     for before, t, after in zip([0]+ticks, ticks, ticks[1:]+[0]))
+        metrics.update(short_gaps=ticks.count(1) if gaps else None,
+                       nominal_gaps=ticks.count(2) if gaps else None,
+                       long_gaps=ticks.count(3) if gaps else None,
+                       long_with_short_neighbor=paired if gaps else None)
+    return metrics
+
+
+def warmup_metrics(warmup, first, queued_at, order_valid, complete):
+    # Zero callbacks count per drawable. A step is skipped only if every
+    # submission was skipped, including any repeat that could have shown it.
+    unsubmitted = sorted(set(range(1, 25)) - warmup.keys())
+    skipped = sorted(i for i, times in warmup.items() if not any(times))
+    missing = sorted(unsubmitted + skipped)
+    # If the entire warmup was missed, use the first measured presentation.
+    visible = {i: row["presented"] for i, row in first.items()}
+    if order_valid:
+        visible.update((i, min(t for t in times if t)) for i, times in warmup.items() if any(times))
+    step = min(visible, default=None)
+    return dict(warmup_unsubmitted=len(unsubmitted), warmup_unsubmitted_updates=unsubmitted,
+                warmup_skipped=len(skipped), warmup_skipped_updates=skipped,
+                warmup_missing=len(missing), warmup_missing_updates=missing,
+                warmup_skipped_drawables=sum(times.count(0) for times in warmup.values()),
+                full_delivery_complete=complete and not missing, first_visible_step=step,
+                first_queue_to_first_visible_ms=round(visible[step]-queued_at, 3) if step else None,
+                first_queue_to_screen_ms=round(visible[1]-queued_at, 3) if 1 in visible else None)
 
 
 def startup_sequence():
@@ -44,10 +91,15 @@ def paired_orders(cases):
             yield name, order, width, mode, hz, limit, policy
 
 
-def measure(trace, width, mode, hz, limit, policy="default", *, startup=False):
+def measure(trace, width, mode, hz, limit, policy="default", *, startup=False, cadence=False):
     """Retain explicit skips and unsubmitted steps. Unknown callbacks invalidate ordering."""
     assert width in (1920, 3840) and mode in ("independent", "shared") and hz in (60, 120)
-    policies = ("startup", "minimum", "unsynced") if startup else VARIANTS
+    assert not (startup and cadence)
+    if cadence:
+        assert (width, mode) in CADENCE_WINDOWS and limit == 3 and trace["max_hz"] == 120
+        policies = CADENCE_POLICIES[hz]
+    else:
+        policies = ("startup", "minimum", "unsynced") if startup else VARIANTS
     assert policy in ("default", *policies), "Unknown presentation policy"
     if policy in ("minimum", "unsynced"):
         assert (width, mode, limit) == (1920, "independent", 3), "Unexpected diagnostic window"
@@ -69,6 +121,7 @@ def measure(trace, width, mode, hz, limit, policy="default", *, startup=False):
 
     transaction = policy in ("transaction", "flush")
     first, work, submitted, repeats = {}, set(), set(), []
+    warmup = {}
     last = total_gpu = 0
     for row in trace["drawables"]:
         assert "presented" in row, "Missing presentation callback"
@@ -80,6 +133,8 @@ def measure(trace, width, mode, hz, limit, policy="default", *, startup=False):
         assert last <= row["encoded"] and (i == 144 or row["encoded"] < starts[i+1]), "Reordered submission"
         last = row["encoded"]
         if i <= 24:
+            if cadence:
+                warmup.setdefault(i, []).append(row["presented"])
             continue
         total_gpu += row["gpu_ms"]
         if i in submitted:
@@ -103,9 +158,15 @@ def measure(trace, width, mode, hz, limit, policy="default", *, startup=False):
     def visible_p95(duration):
         return p95([duration(i, row) for i, row in first.items()]) if first else None
 
-    if startup:
+    if startup or cadence:
         assert type(trace.get("pre_input")) is int and trace["pre_input"] >= 0
         result.update(pre_input=trace["pre_input"], first_dispatch_ms=round(starts[1]-queued[1], 3))
+    if cadence:
+        delay = trace.get("delay_ms")
+        assert timestamp(delay) and (0 < delay < 1000 if policy == "default" else delay > 1000), \
+            "Unexpected startup delay"
+        result.update(delay_ms=delay, **cadence_metrics(first, hz))
+        result.update(warmup_metrics(warmup, first, queued[1], result["order_valid"], complete))
     return dict(**result, limit=limit, policy=policy, layer=layer,
                 lenses=lenses, copies=copies, pixels_per_draw=pixels,
                 missing_updates=missing, last_presented=max(first, default=None),
@@ -122,13 +183,20 @@ def measure(trace, width, mode, hz, limit, policy="default", *, startup=False):
                 post_gpu_p95_ms=visible_p95(lambda i, r: r["presented"]-r["gpu_end"]))
 
 
-def capture(root, binary, *, startup=False):
-    matrix = startup_sequence if startup else sequence
+def study_sequence(startup, cadence):
+    assert not (startup and cadence)
+    if cadence:
+        return cadence_sequence()
+    return startup_sequence() if startup else sequence()
+
+
+def capture(root, binary, *, startup=False, cadence=False):
+    matrix = study_sequence(startup, cadence)
     binary = binary.resolve(strict=True)
     digest = sha256(binary.read_bytes()).hexdigest()
     root.mkdir(parents=True, exist_ok=False)
     receipts = []
-    for name, _, width, mode, hz, limit, policy in matrix():
+    for name, _, width, mode, hz, limit, policy in matrix:
         path = root/name
         print(f"Capturing {name}", flush=True)
         subprocess.run([binary, "--frame-study", path.resolve(), str(width), "24", mode, str(hz)],
@@ -141,27 +209,27 @@ def capture(root, binary, *, startup=False):
         check_focus(path)
         trace["case"] = dict(width=width, count=24, mode=mode, hz=hz)
         path.write_text(json.dumps(trace, separators=(",", ":"))+"\n")
-        measure(trace, width, mode, hz, limit, policy, startup=startup)
+        measure(trace, width, mode, hz, limit, policy, startup=startup, cadence=cadence)
         receipts.append(receipt(path, digest))
     assert sha256(binary.read_bytes()).hexdigest() == digest, "Changed probe"
     (root/"captures.json").write_text(json.dumps(receipts, indent=2)+"\n")
 
 
-def verify(root, *, startup=False):
-    matrix = startup_sequence if startup else sequence
+def verify(root, *, startup=False, cadence=False):
+    matrix = study_sequence(startup, cadence)
     records = json.loads((root/"captures.json").read_text())
     assert records, "No capture receipts"
     digest = records[0]["probe_sha256"]
     assert len(digest) == 64 and bytes.fromhex(digest).hex() == digest
     runs, work, conditions = [], {}, None
-    for record, (name, order, width, mode, hz, limit, policy) in zip(records, matrix(), strict=True):
+    for record, (name, order, width, mode, hz, limit, policy) in zip(records, matrix, strict=True):
         path = root/name
         assert record == receipt(path, digest), f"Changed probe, trace or order at {name}"
         trace = json.loads(path.read_text())
         if conditions is None:
             conditions = environment(trace)
         assert conditions == environment(trace), f"Changed environment in {name}"
-        result = measure(trace, width, mode, hz, limit, policy, startup=startup)
+        result = measure(trace, width, mode, hz, limit, policy, startup=startup, cadence=cadence)
         shape = result["lenses"], result["copies"], result["pixels_per_draw"]
         assert work.setdefault((width, mode), shape) == shape, f"Changed workload in {name}"
         runs.append(dict(order=order, **result))
@@ -169,6 +237,12 @@ def verify(root, *, startup=False):
                     missing_updates=sum(len(r["missing_updates"]) for r in runs),
                     ties=sum(len(r["ties"]) for r in runs),
                     regressions=sum(len(r["regressions"]) for r in runs))
+    if cadence:
+        failures.update(full_incomplete_runs=sum(not r["full_delivery_complete"] for r in runs),
+                        warmup_missing=sum(r["warmup_missing"] for r in runs),
+                        warmup_unsubmitted=sum(r["warmup_unsubmitted"] for r in runs),
+                        warmup_skipped=sum(r["warmup_skipped"] for r in runs),
+                        warmup_skipped_drawables=sum(r["warmup_skipped_drawables"] for r in runs))
     return dict(conditions=conditions, probe_sha256=digest, warmup_updates=24, idle_ms=1000,
                 failures=failures, runs=runs)
 
@@ -181,19 +255,33 @@ def main():
     action = parser.add_mutually_exclusive_group()
     action.add_argument("--capture", type=Path, metavar="PROBE", help="Requires the instrumented depth probe")
     action.add_argument("--check-recorded", action="store_true")
-    parser.add_argument("--startup", action="store_true", help="Use the startup and synchronization experiment")
+    experiment = parser.add_mutually_exclusive_group()
+    experiment.add_argument("--startup", action="store_true", help="Use the startup and synchronization experiment")
+    experiment.add_argument("--cadence", action="store_true", help="Compare delayed startup and 60 Hz spacing")
     args = parser.parse_args()
     if args.capture:
-        capture(args.root, args.capture, startup=args.startup)
-    report = verify(args.root, startup=args.startup)
+        capture(args.root, args.capture, startup=args.startup, cadence=args.cadence)
+    report = verify(args.root, startup=args.startup, cadence=args.cadence)
     dest = args.root/"results.json"
     if args.check_recorded:
         assert json.loads(dest.read_text()) == report, "Recorded results differ"
     else:
         dest.write_text(json.dumps(report, indent=2)+"\n")
+    if args.cadence:
+        for r in report["runs"]:
+            gaps = (f" · short/nominal/long {r['short_gaps']}/{r['nominal_gaps']}/{r['long_gaps']}"
+                    f" · long next to short {r['long_with_short_neighbor']}" if r["target_hz"] == 60 else "")
+            print(f"{r['order']} {r['width']} px {r['target_hz']} Hz {r['policy']} · "
+                  f"warmup unsubmitted {r['warmup_unsubmitted_updates']}, skipped {r['warmup_skipped_updates']} · "
+                  f"first visible step {r['first_visible_step']} after {r['first_queue_to_first_visible_ms']} ms · "
+                  f"{r['presented']}/120 measured visible{gaps} · p95 gap error {r['gap_error_p95_ms']} ms · "
+                  f"step 1/p95 queue to screen {r['first_queue_to_screen_ms']}/{r['queue_to_screen_p95_ms']} ms")
     for limit, policy in dict.fromkeys((r["limit"], r["policy"]) for r in report["runs"]):
         group = [r for r in report["runs"] if (r["limit"], r["policy"]) == (limit, policy)]
-        print(f"{limit} drawables · {policy} · {sum(r['delivery_complete'] for r in group)}/{len(group)} complete · "
+        full = (f"{sum(r['full_delivery_complete'] for r in group)}/{len(group)} complete including warmup · "
+                f"{sum(r['warmup_skipped_drawables'] for r in group)} warmup drawables skipped · measured "
+                if args.cadence else "")
+        print(f"{limit} drawables · {policy} · {full}{sum(r['delivery_complete'] for r in group)}/{len(group)} complete · "
               f"{sum(len(r['ties']) for r in group)} ties · {sum(len(r['regressions']) for r in group)} reversals · "
               f"{sum(r['skipped'] for r in group)} skipped drawables · "
               f"{sum(r['within_budget'] for r in group)}/{len(group)} complete within p95 update budget")

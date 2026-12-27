@@ -6,7 +6,7 @@ import unittest
 from unittest.mock import patch
 
 from frame_study import check_pacing, grade
-from ordered_depth import capture, measure, sequence, startup_sequence, verify
+from ordered_depth import cadence_sequence, capture, measure, sequence, startup_sequence, verify
 from test_ordered_wheel import ordered
 
 
@@ -21,7 +21,124 @@ def run(trace):
     return measure(trace, 1920, "independent", 120, 2)
 
 
+def cadence_trial(width=1920, mode="independent", hz=60, policy="pause"):
+    trace = trial(width, mode, hz, 3, policy)
+    trace.update(delay_ms=50 if policy == "default" else 1200, pre_input=2)
+    return trace
+
+
+def cadence_run(trace):
+    case = trace["case"]
+    return measure(trace, case["width"], case["mode"], case["hz"], 3,
+                   trace["drawables"][0]["policy"], cadence=True)
+
+
 class OrderedDepth(unittest.TestCase):
+    def test_cadence_paired_capture(self):
+        cases = list(cadence_sequence())
+        self.assertEqual(len({c[0] for c in cases}), 24)
+        self.assertEqual([c[2:] for c in cases[:12]], [c[2:] for c in reversed(cases[12:])])
+        self.assertEqual({c[2:] for c in cases},
+                         {(w, m, hz, 3, p) for w, m in ((1920, "independent"), (3840, "shared"))
+                          for hz in (60, 120) for p in ("default", "pause", "spacing", "phase")
+                          if hz == 60 or p in ("default", "pause")})
+
+        def probe(command, *, env, check, timeout):
+            _, _, path, width, count, mode, hz = command
+            self.assertEqual(env["GLASS_FRAME_DRAWABLES"], "3")
+            trace = cadence_trial(int(width), mode, int(hz), env["GLASS_EXP_PRESENT"])
+            if env["GLASS_EXP_PRESENT"] == "pause":
+                trace["drawables"][1]["presented"] = 0
+                del trace["drawables"][2]
+            del trace["case"]
+            path.write_text(json.dumps(trace))
+
+        with TemporaryDirectory() as temp:
+            root = Path(temp)/"paired"
+            with patch("ordered_depth.subprocess.run", probe), patch("builtins.print"):
+                capture(root, Path(__file__), cadence=True)
+            report = verify(root, cadence=True)
+            self.assertEqual(len(report["runs"]), 24)
+            self.assertEqual(report["failures"], dict(incomplete_runs=0, missing_updates=0, ties=0,
+                             regressions=0, full_incomplete_runs=8, warmup_missing=16,
+                             warmup_skipped=8, warmup_unsubmitted=8, warmup_skipped_drawables=8))
+            for r in report["runs"]:
+                self.assertEqual(r["gap_error_p95_ms"], 0)
+                self.assertEqual(r["full_delivery_complete"], r["policy"] != "pause")
+                self.assertEqual(r["first_queue_to_screen_ms"], 21)
+                self.assertEqual((r["first_visible_step"], r["first_queue_to_first_visible_ms"]), (1, 21))
+                self.assertEqual(r.get("nominal_gaps"), 119 if r["target_hz"] == 60 else None)
+
+    def test_cadence_skipped_repeats_and_unsubmitted_warmup_steps(self):
+        trace = cadence_trial()
+        rows = trace["drawables"]
+        rows[0]["presented"] = 0
+        del rows[1]
+        rows.insert(0, dict(rows[0]))  # Both submissions skipped for step 1.
+        rows.insert(2, dict(rows[2], presented=0))  # Only the repeat presented step 3.
+        r = cadence_run(trace)
+        self.assertTrue(r["delivery_complete"])
+        self.assertFalse(r["full_delivery_complete"])
+        self.assertEqual((r["warmup_unsubmitted"], r["warmup_unsubmitted_updates"]), (1, [2]))
+        self.assertEqual((r["warmup_skipped"], r["warmup_skipped_updates"]), (1, [1]))
+        self.assertEqual((r["warmup_missing"], r["warmup_missing_updates"]), (2, [1, 2]))
+        self.assertEqual(r["warmup_skipped_drawables"], 3)
+        self.assertIsNone(r["first_queue_to_screen_ms"])
+        self.assertEqual((r["first_visible_step"], r["first_queue_to_first_visible_ms"]), (3, 54.333))
+
+    def test_cadence_missing_entire_warmup_or_entire_run(self):
+        trace = cadence_trial()
+        del trace["drawables"][:24]
+        r = cadence_run(trace)
+        self.assertEqual(r["warmup_unsubmitted_updates"], list(range(1, 25)))
+        self.assertEqual((r["first_visible_step"], r["first_queue_to_first_visible_ms"]), (25, 421))
+        for row in trace["drawables"]:
+            row["presented"] = 0
+        r = cadence_run(trace)
+        self.assertFalse(r["full_delivery_complete"])
+        self.assertIsNone(r["first_visible_step"])
+        self.assertIsNone(r["first_queue_to_first_visible_ms"])
+
+    def test_cadence_rejects_mixed_conditions(self):
+        for policy in ("default", "pause", "spacing", "phase"):
+            trace = cadence_trial(policy=policy)
+            for invalid in (0, 1000, True, None, float("inf"), float("nan"), 1234 if policy == "default" else 50):
+                with self.subTest(policy=policy, delay=invalid), self.assertRaises(AssertionError):
+                    cadence_run(dict(trace, delay_ms=invalid))
+            with self.assertRaises(AssertionError):
+                cadence_run(dict(trace, pre_input=True))
+            trace["drawables"][-1]["synchronized"] = False
+            with self.assertRaises(AssertionError):
+                cadence_run(trace)
+        for trace in (cadence_trial(hz=120, policy="phase"), cadence_trial(mode="shared"),
+                      cadence_trial(policy="startup"), dict(cadence_trial(), max_hz=144)):
+            with self.assertRaises(AssertionError):
+                cadence_run(trace)
+
+    def test_cadence_counts_both_neighbors_once_and_preserves_drops(self):
+        trace = cadence_trial()
+        rows = trace["drawables"]
+        # The first 8 intervals alternate long/short. Include a repeat
+        # of the first measured scene, then drop one unrelated submission.
+        for i in (25, 27, 29, 31):
+            rows[i]["presented"] += 1000/120
+        rows[70]["presented"] = 0
+        rows[0]["presented"] = 0
+        rows.insert(25, dict(rows[24], presented=rows[24]["presented"]+1))
+        r = cadence_run(trace)
+        self.assertEqual((r["short_gaps"], r["nominal_gaps"], r["long_gaps"]), (4, 109, 5))
+        self.assertEqual((r["long_with_short_neighbor"], r["gap_error_p95_ms"]), (4, 8.333))
+        self.assertEqual((r["missing_updates"], r["skipped"], r["repeated"]), ([71], 1, 1))
+        self.assertIsNone(r["first_queue_to_screen_ms"])
+        self.assertFalse(r["delivery_complete"])
+        rows[23]["presented"] = rows[24]["presented"]
+        r = cadence_run(trace)
+        self.assertFalse(r["full_delivery_complete"])
+        self.assertIsNone(r["first_visible_step"])
+        self.assertIsNone(r["first_queue_to_first_visible_ms"])
+        for field in ("gap_error_p95_ms", "short_gaps", "nominal_gaps", "long_gaps", "long_with_short_neighbor"):
+            self.assertIsNone(r[field])
+
     def test_distinct_clocks_and_first_visible_repeat(self):
         trace = trial()
         rows = trace["drawables"]

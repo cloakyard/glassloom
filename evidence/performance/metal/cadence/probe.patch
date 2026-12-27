@@ -1,0 +1,73 @@
+--- a/reference/FrameTrace.m
++++ b/reference/FrameTrace.m
+@@ -7,4 +7,6 @@
+ static NSMutableArray *buffers;
+ static NSMutableArray *wheels;
++static NSUInteger preInput;
++static CFTimeInterval firstDraw;
+ static CFTimeInterval epoch;
+
+@@ -138,5 +140,5 @@
+
+ void probe_frame_drawable(void *raw, void *commands, bool transaction, float imageX) {
+-    if (!frames) return;
++    if (!frames) { if (!preInput++) firstDraw = CACurrentMediaTime(); return; }
+     id<CAMetalDrawable> drawable = (__bridge id<CAMetalDrawable>)raw;
+     id<MTLCommandBuffer> buffer = (__bridge id<MTLCommandBuffer>)commands;
+@@ -146,4 +148,5 @@
+         @"lenses": @(lensCount), @"copies": @(copyCount), @"copied_pixels": @(copyPixels),
+         @"width": @(drawable.texture.width), @"height": @(drawable.texture.height),
++        @"policy": [NSString stringWithUTF8String:getenv("GLASS_EXP_PRESENT") ?: "default"],
+         @"transaction": @(transaction), @"limit": @(drawable.layer.maximumDrawableCount),
+         @"synchronized": @(drawable.layer.displaySyncEnabled)} mutableCopy];
+@@ -176,5 +179,5 @@
+     NSRect screenBounds = [screen convertRectToBacking:screen.frame];
+     @synchronized (buffers) {
+-        NSDictionary *trace = @{@"updates": frames, @"drawables": buffers, @"end": @(now_ms()),
++        NSDictionary *trace = @{@"pre_input": @(preInput), @"delay_ms": @((epoch-firstDraw)*1000), @"updates": frames, @"drawables": buffers, @"end": @(now_ms()),
+             @"scale": @(window.backingScaleFactor), @"screen_width": @(screenBounds.size.width),
+             @"screen_height": @(screenBounds.size.height), @"max_hz": @(screen.maximumFramesPerSecond),
+--- a/src/frame_study.rs
++++ b/src/frame_study.rs
+@@ -352,5 +352,11 @@
+         cx.spawn(async move |cx| {
+             cx.background_executor()
+-                .timer(Duration::from_millis(450))
++                .timer(Duration::from_millis(
++                    if std::env::var("GLASS_EXP_PRESENT").as_deref() == Ok("default") {
++                        450
++                    } else {
++                        1500
++                    },
++                ))
+                 .await;
+             handle.update(cx, |v, w, cx| v.advance(w, cx)).unwrap();
+--- a/.deps/gpui/src/platform/mac/metal_renderer.rs
++++ b/.deps/gpui/src/platform/mac/metal_renderer.rs
+@@ -341,4 +341,10 @@
+     }
+
++    fn trial() -> &'static str {
++        static TRIAL: std::sync::LazyLock<String> =
++            std::sync::LazyLock::new(|| std::env::var("GLASS_EXP_PRESENT").unwrap_or_default());
++        TRIAL.as_str()
++    }
++
+     fn new_layer(device: &metal::DeviceRef) -> metal::MetalLayer {
+         let layer = metal::MetalLayer::new();
+@@ -567,4 +573,15 @@
+                         command_buffer.wait_until_scheduled();
+                         drawable.present();
++                    } else if Self::trial() == "spacing" {
++                        let duration = 0.0125_f64;
++                        let _: () = unsafe {
++                            msg_send![command_buffer, presentDrawable:drawable afterMinimumDuration:duration]
++                        };
++                        command_buffer.commit();
++                    } else if Self::trial() == "phase" {
++                        unsafe extern "C" { fn CACurrentMediaTime() -> f64; }
++                        let at = unsafe { CACurrentMediaTime() } + 1.0 / 60.0;
++                        let _: () = unsafe { msg_send![command_buffer, presentDrawable:drawable atTime:at] };
++                        command_buffer.commit();
+                     } else {
+                         command_buffer.present_drawable(drawable);
