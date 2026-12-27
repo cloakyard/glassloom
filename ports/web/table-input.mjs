@@ -1,4 +1,4 @@
-import {auxiliaryPen, bindContact, sameBox, watchContact} from "./contact.mjs";
+import {anyContactPoint, auxiliaryPen, bindContact, sameBox, watchContact} from "./contact.mjs";
 import {rowTouch} from "./row-input.mjs";
 
 export const topInset = 5, bottomInset = 10;
@@ -168,21 +168,28 @@ export function bindTableBody(grid, body, thumb, line, {signal, reader, pick, dr
       }, opts);
     }
   }
+  // Only the first crossing chooses the axis. Once a vertical move
+  // owns the grip, keep lateral travel available for positioning the drop.
+  function rejectMove(point) {
+    if (auxiliaryPen(point)) return true;
+    if (drag.active || drag.ratio) return false;
+    const dy = Math.abs(point.clientY - drag.start);
+    if (drag.grip) {
+      const dx = Math.abs(point.clientX - drag.grip.x);
+      if (Math.hypot(dx,dy) < drag.grip.slop) return false;
+      if (dx > dy) return true;
+    } else if (dy < 4) return false;
+    drag.active = true;
+    return false;
+  }
   function track(event) {
     if (drag?.id !== event.pointerId) return;
-    if (auxiliaryPen(event)) return cancel();
+    const inspect = event.pointerType==="pen" || (!drag.active && !drag.ratio);
+    if (inspect && anyContactPoint(event,rejectMove)) return cancel();
     const box = currentBox();
     if (!box) return;
     if (drag.ratio) return scroll(drag.top + (event.clientY - drag.start) * drag.ratio);
-    if (!drag.active) {
-      const dy = Math.abs(event.clientY - drag.start);
-      if (drag.grip) {
-        const dx = Math.abs(event.clientX - drag.grip.x);
-        if (Math.hypot(dx,dy) < drag.grip.slop) return;
-        if (dx > dy) return cancel();
-      } else if (dy < 4) return;
-    }
-    drag.active = true;
+    if (!drag.active) return;
     drag.x = event.clientX;
     drag.y = event.clientY;
     drag.request = mark(box);

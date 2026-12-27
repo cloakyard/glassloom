@@ -1,4 +1,4 @@
-import {auxiliaryPen, watchGesture} from "./contact.mjs";
+import {anyContactPoint, auxiliaryPen, watchGesture} from "./contact.mjs";
 
 // Share one gesture state between pointer capture and cancellable touch input.
 // Leave native scrolling alone until a downward pull starts at the top edge.
@@ -44,17 +44,25 @@ export function mountRefreshable(target, {refresh, progress, threshold = 64, ena
       cancel();
     },options);
   }
+  // An upward start belongs to scrolling. A sideways exit can still
+  // cancel after pickup. Publish progress only at the delivered position.
+  function rejectMove(point) {
+    if (auxiliaryPen(point)) return true;
+    const dx = Math.abs(point.clientX - drag.x), dy = point.clientY - drag.y;
+    if (!drag.claimed && Math.max(dx, Math.abs(dy)) < 6) return false;
+    if (dx > 6 && dx > Math.abs(dy) || !drag.claimed && dy <= 0) return true;
+    drag.claimed = true;
+    return false;
+  }
   function move(contact, event) {
-    if (auxiliaryPen(contact) || !enabled() || !target.isConnected || !atTop(drag.node)) return cancel();
-    const dx = Math.abs(contact.clientX - drag.x), dy = contact.clientY - drag.y;
-    if (!drag.claimed && Math.max(dx, Math.abs(dy)) < 6) return;
-    if (dx > 6 && dx > Math.abs(dy) || !drag.claimed && dy <= 0) return cancel();
+    if (!enabled() || !target.isConnected || !atTop(drag.node) ||
+        anyContactPoint(contact,rejectMove)) return cancel();
+    if (!drag.claimed) return;
     if (event) {
       if (!event.cancelable) return cancel();
       event.preventDefault();
     }
-    drag.claimed = true;
-    progress(Math.max(0, Math.min(1, dy / threshold)));
+    progress(Math.max(0, Math.min(1, (contact.clientY - drag.y) / threshold)));
   }
   function finish(contact) {
     // A release alone cannot claim a swipe that the browser already handled.

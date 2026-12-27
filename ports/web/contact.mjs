@@ -339,10 +339,11 @@ function contactSamples(event) {
   return points;
 }
 
-// For tap and hold eligibility, a single excursion cancels even when
-// the pointer returns to its origin before the next dispatched move.
+// Inspect history in delivery order. The first excursion can both
+// disqualify a tap and decide which direction owns the rest of a drag.
 export function anyContactPoint(event,test) {
-  return test(event) || (event.type==="pointermove" && !!contactSamples(event)?.some(test));
+  if (event.type==="pointermove" && contactSamples(event)?.some(test)) return true;
+  return test(event);
 }
 
 // A second finger revokes ownership until both contacts lift. Native button
