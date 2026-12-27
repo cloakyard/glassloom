@@ -1,12 +1,13 @@
 //! Compare Glassloom controls over a photograph, with a movable sample of the material.
 use glassloom::{
-    GlassButton, GlassButtonSize, GlassCheckbox, GlassImage, GlassMenu, GlassSegmentedPicker,
-    GlassSheet, GlassSlider, GlassStepper, GlassSurface, GlassSwitch, GlassTextField, SheetAction,
+    GlassButton, GlassButtonSize, GlassCheckbox, GlassImage, GlassMaterial, GlassMenu,
+    GlassPairMotion, GlassSegmentedPicker, GlassSheet, GlassSlider, GlassStepper, GlassSurface,
+    GlassSwitch, GlassTextField, SheetAction,
     gpui::{
-        App, Application, Bounds, Context, CursorStyle, Entity, FocusHandle, FontWeight,
+        App, Application, Bounds, Context, CursorStyle, Div, Entity, FocusHandle, FontWeight,
         MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, Pixels, Point, Render,
-        WeakEntity, Window, WindowBounds, WindowOptions, div, linear_color_stop, linear_gradient,
-        point, prelude::*, px, rgb, rgba, size,
+        SharedString, WeakEntity, Window, WindowBounds, WindowOptions, div, linear_color_stop,
+        linear_gradient, point, prelude::*, px, rgb, rgba, size,
     },
 };
 
@@ -31,7 +32,7 @@ impl Default for Settings {
         Self {
             photo: 0,
             shape: 0,
-            strength: 0.32,
+            strength: 0.14,
             size: 3.,
             refraction: true,
             grid: false,
@@ -49,6 +50,8 @@ struct Studio {
     opener: FocusHandle,
     sheet: Option<GlassSheet>,
     grab: Option<Point<Pixels>>,
+    lift: GlassPairMotion,
+    heading_family: Option<SharedString>,
 }
 
 fn bind<T: 'static>(
@@ -64,6 +67,15 @@ fn bind<T: 'static>(
 }
 
 impl Studio {
+    fn heading(&self, points: f32) -> Div {
+        div()
+            .when_some(self.heading_family.clone(), |el, family| {
+                el.font_family(family)
+            })
+            .font_weight(FontWeight::SEMIBOLD)
+            .text_size(px(points))
+    }
+
     fn lens(&self, w: &Window) -> (Bounds<Pixels>, Point<Pixels>, Pixels) {
         let viewport = w.viewport_size();
         let d = 80. + 20. * self.settings.size as f32;
@@ -107,7 +119,7 @@ impl Studio {
     fn inspector(&self, w: &Window, cx: &Context<Self>) -> impl IntoElement {
         let s = &self.settings;
         let (surface, ink) = GlassSurface::at_strength(0.58, px(32.))
-            .content_backing(0.74)
+            .content_backing(0.52)
             .with_adaptive_foreground(w);
         let shape = GlassSegmentedPicker::new(
             "shape",
@@ -182,12 +194,7 @@ impl Studio {
             .child(surface)
             .child(
                 row()
-                    .child(
-                        div()
-                            .text_size(px(25.))
-                            .font_weight(FontWeight::SEMIBOLD)
-                            .child("Glass Studio"),
-                    )
+                    .child(self.heading(25.).child("Glass Studio"))
                     .child(div().opacity(0.65).child("0.3")),
             )
             .child(group().child("Lens shape").child(shape))
@@ -220,15 +227,21 @@ impl Render for Studio {
         let height = f32::from(viewport.height);
         let zoom = s.zoom as f32 / 100.;
         let (bounds, _, radius) = self.lens(w);
-        let (material, ink) = GlassSurface::at_strength(s.strength as f32, radius)
+        // Expand around the resting frame. Using that same frame for pointer
+        // offsets keeps a rapid re-grab from jumping during spring return.
+        self.lift
+            .set_target(px(if self.grab.is_some() { 8. } else { 0. }));
+        let lift = self.lift.gap(w, cx);
+        let face = bounds.dilate(lift);
+        let (material, ink) = GlassSurface::at_strength(s.strength as f32, radius + lift)
             .refraction(s.refraction)
             .with_adaptive_foreground(w);
         let lens = div()
             .absolute()
-            .left(bounds.origin.x)
-            .top(bounds.origin.y)
-            .w(bounds.size.width)
-            .h(bounds.size.height)
+            .left(face.origin.x)
+            .top(face.origin.y)
+            .w(face.size.width)
+            .h(face.size.height)
             .id("lens")
             .cursor(CursorStyle::OpenHand)
             .on_mouse_down(
@@ -250,7 +263,7 @@ impl Render for Studio {
                     .bg(ink)
                     .opacity(0.65)
                     .w(px(3.))
-                    .h(px(if self.grab.is_some() { 24. } else { 16. }))
+                    .h(px(16.) + lift)
             }));
         let view = cx.weak_entity();
         let place = move |x, y| {
@@ -262,10 +275,20 @@ impl Render for Studio {
                 });
             }
         };
-        let menu = GlassMenu::new("place", "Move lens")
-            .item("Left", place(0., 0.44))
-            .item("Center", place(0.5, 0.44))
-            .item("Right", place(1., 0.44));
+        let view = cx.weak_entity();
+        let preset = move |material: GlassMaterial| {
+            let change = bind(view.clone(), |s, strength| s.strength = strength);
+            move |w: &mut Window, cx: &mut App| change(f64::from(material.strength()), w, cx)
+        };
+        let menu = GlassMenu::toolbar_title("place", "Lens options")
+            .strength(0.86)
+            .item("Clear", preset(GlassMaterial::Clear))
+            .item("Regular", preset(GlassMaterial::Regular))
+            .item("Frosted", preset(GlassMaterial::Frosted))
+            .separator()
+            .item("Move left", place(0., 0.44))
+            .item("Center lens", place(0.5, 0.44))
+            .item("Move right", place(1., 0.44));
         let (bar, ink) = GlassSurface::at_strength(0.52, px(26.))
             .content_backing(0.56)
             .with_adaptive_foreground(w);
@@ -351,21 +374,13 @@ impl Render for Studio {
                     .w(px(width - PANEL - 88.))
                     .text_color(rgb(0xffffff))
                     .child(
-                        div()
-                            .text_size(px(13.))
-                            .font_weight(FontWeight::SEMIBOLD)
+                        self.heading(13.)
                             .child(format!("ICELAND     /     {:02}   of   02", s.photo + 1)),
                     )
-                    .child(
-                        div()
-                            .truncate()
-                            .text_size(px(44.))
-                            .font_weight(FontWeight::SEMIBOLD)
-                            .child(title.to_string()),
-                    ),
+                    .child(self.heading(44.).truncate().child(title.to_string())),
             )
             .child(lens)
-            .child(div().absolute().left(px(32.)).top(px(30.)).child(menu))
+            .child(div().absolute().left(px(28.)).top(px(24.)).child(menu))
             .child(
                 div()
                     .absolute()
@@ -451,8 +466,20 @@ fn main() {
                         }
                     })
                     .detach();
+                    // Resolve Linux's installed family once. Requesting a weight on
+                    // a missing default family can fall back to a regular face.
+                    #[cfg(gpui_accesskit)]
+                    let heading_family = {
+                        let fonts = window.text_system();
+                        let id = fonts.resolve_font(&Default::default());
+                        fonts.get_font_for_id(id).map(|font| font.family)
+                    };
+                    #[cfg(not(gpui_accesskit))]
+                    let heading_family = None;
                     Studio {
                         photos,
+                        heading_family,
+                        lift: GlassPairMotion::new(px(0.)),
                         settings: Settings::default(),
                         caption,
                         focus,
