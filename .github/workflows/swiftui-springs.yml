@@ -39,6 +39,8 @@ on:
       - 'site/scripts/replay-tab-input.mjs'
       - 'site/scripts/replay-touch.mjs'
       - 'scripts/check-springs*'
+      - 'scripts/check-button-load.mjs'
+      - 'evidence/interaction/apple-27/buttons/**/*.json'
 permissions:
   contents: read
 
@@ -290,6 +292,7 @@ jobs:
           sparse-checkout: |
             reference/interaction
             crates/glassloom/src
+            evidence/interaction/apple-27/buttons
             ports/web
             scripts
             site/scripts
