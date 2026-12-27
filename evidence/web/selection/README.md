@@ -2,6 +2,8 @@
 
 The packaged [folder tree](../../../ports/web/collections.mjs) used to rebuild the hierarchy and patch every row for each selection. A selection now updates the old and new cursor, including a visible ancestor of a hidden selection. The tree still evaluates host branch labels, publishes a fresh list of visible IDs and fully reconciles disclosure, host data updates and filtering. [Library](../../../ports/web/library.mjs) checks live labels and membership together in one pass, writing visibility and selection only when a value changes.
 
+See the [virtual table comparison](table.md) for scrolling and editing in a 10,000-row data set.
+
 ## Measurements
 
 [Raw samples](samples.json) pair `glassloom-136b32f18786b18f` with `glassloom-a6c716dcf1821d03`. Each timing is the median in milliseconds for a complete sequence. Each write count covers the list's descendants in a separate pass and was identical across engines.

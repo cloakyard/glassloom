@@ -6,6 +6,8 @@ import {join} from "node:path";
 import {chromium,firefox,webkit} from "playwright";
 
 const paths = process.argv.slice(2);
+const table = paths.at(-1)==="--table";
+if (table) paths.pop();
 assert.equal(paths.length,2,"Expected two output directories from ports/web/build.mjs");
 const assets = new Map();
 const versions = [];
@@ -100,6 +102,54 @@ async function setup(versions) {
   };
 }
 
+async function setupTable(versions) {
+  const packages = await Promise.all(versions.map(v=>import("/"+v+"/index.mjs")));
+  const items = Array.from({length:10000},(_,i)=>({id:"r"+i,label:"Row "+i,value:i}));
+  const offsets = [...Array.from({length:24},(_,i)=>i+1),...Array.from({length:24},(_,i)=>23-i)];
+  window.measure = ({version,observe}) => {
+    const host = document.body.appendChild(document.createElement("section"));
+    host.style.cssText = "width:720px;height:508px";
+    const states = [], changes = [];
+    let patches = 0;
+    const table = packages[version].mountTable(host,{label:"Inventory",items,density:"compact",selection:["r8"],
+      columns:[{id:"label"},{id:"id"},{id:"value"},{id:"edit",create:()=>document.createElement("input"),
+        patch(el,item) { patches++; el.setAttribute("aria-label",item.label); }}],
+      onChange:state=>changes.push(state.cursor)});
+    const grid = host.firstElementChild, body = grid.querySelector('[role="rowgroup"]');
+    const observer = new MutationObserver(()=>{});
+    function scroll(index) {
+      body.scrollTop = 5+index*24;
+      body.dispatchEvent(new Event("scroll"));
+      body.getBoundingClientRect();
+    }
+    try {
+      grid.focus();
+      scroll(0);
+      patches = 0;
+      if (observe) observer.observe(body,{attributes:true,subtree:true,childList:true,characterData:true});
+      const start = performance.now();
+      for (const index of offsets) {
+        scroll(index);
+        if (observe) {
+          const active = grid.getAttribute("aria-activedescendant");
+          const mounted = [...body.querySelectorAll('[role="row"]')];
+          if (document.activeElement!==grid || mounted.length!==20 || mounted[0].dataset.key!=="r"+index ||
+              active!==(index<=8 ? mounted[8-index].id : null)) throw Error("Focus or active row changed");
+          states.push([body.scrollTop,...mounted.map(node=>[node.dataset.key,node.dataset.glIndex,node.offsetTop,node.offsetHeight,
+            ...["selected","rowindex","posinset","setsize","level","label"].map(key=>node.getAttribute("aria-"+key)),
+            node.textContent,node.querySelector("input").getAttribute("aria-label")])]);
+        }
+      }
+      const ms = performance.now()-start;
+      return {ms,writes:observer.takeRecords().length,patches,changes,states};
+    } finally {
+      observer.disconnect();
+      table.destroy();
+      host.remove();
+    }
+  };
+}
+
 function median(values) {
   const sorted = [...values].sort((a,b)=>a-b);
   const middle = sorted.length/2;
@@ -117,11 +167,11 @@ for (const engine of [chromium,firefox,webkit]) {
       return assets.has(path) ? route.fulfill({body:assets.get(path),contentType:path.endsWith(".css")?"text/css":"text/javascript"}) : route.abort();
     });
     await page.goto("http://127.0.0.1/");
-    await page.evaluate(setup,versions);
+    await page.evaluate(table ? setupTable : setup,versions);
     const result = {browser:engine.name(),version:browser.version()};
-    for (const work of ["tree","library","filter"]) {
-      const samples = [[],[]], writes = [], states = [];
-      const changes = work==="filter" ? [...Array(7).fill(null),"r0"]
+    for (const work of table ? ["table"] : ["tree","library","filter"]) {
+      const samples = [[],[]], writes = [], states = [], patches = [];
+      const changes = table ? [] : work==="filter" ? [...Array(7).fill(null),"r0"]
         : [...Array.from({length:12},(_,i)=>"r"+(i+1)),...Array.from({length:7},(_,i)=>"r"+(511-i)),"r0"];
       // One observed pass, then one untimed warmup pair, then eight
       // measured pairs alternating the order within each pair.
@@ -130,14 +180,17 @@ for (const engine of [chromium,firefox,webkit]) {
         assert.deepEqual(sample.changes,changes);
         if (i===-2) {
           writes.push(sample.writes);
+          if (table) patches.push(sample.patches);
           states.push(sample.states);
         }
         if (i>=0) samples[version].push(Number(sample.ms.toFixed(3)));
       }
       assert.deepEqual(states[0],states[1]);
-      if (work!=="filter") assert.equal(writes[1],work==="tree"?80:40);
+      if (table) assert.deepEqual(patches,[48*20,48]);
+      else if (work!=="filter") assert.equal(writes[1],work==="tree"?80:40);
       assert(writes[0]>writes[1]);
-      result[work] = {steps:changes.length,writes,medianMs:samples.map(median),samplesMs:samples};
+      result[work] = {steps:table ? states[0].length : changes.length, writes, medianMs:samples.map(median),samplesMs:samples};
+      if (table) result[work].patches = patches;
     }
     assert.deepEqual(await page.pageErrors(),[]);
     results.push(result);

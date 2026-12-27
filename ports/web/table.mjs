@@ -131,6 +131,7 @@ export function mountTable(root, {label, columns: specs, items, selection = [], 
     stopHeaderMoves();
     for (const {cancel} of dividers) cancel();
   }
+  let revision = 0;
   function display() {
     stopResizing();
     input.cancel();
@@ -142,6 +143,7 @@ export function mountTable(root, {label, columns: specs, items, selection = [], 
       else cell.removeAttribute("aria-sort");
     }
     grid.setAttribute("aria-rowcount", model.rows.length + 1);
+    revision++;
     reader.update(model.rows, {preserveOffset: true});
     syncSelection();
     syncMove();
@@ -254,10 +256,15 @@ export function mountTable(root, {label, columns: specs, items, selection = [], 
       cell.style.paddingInlineStart = first
         ? (branch ? depth*13+"px" : "calc("+depth*13+"px + var(--gl-disclosure-width))") : "";
     });
-    renderers.set(row, cells);
+    renderers.set(row, {cells});
     return row;
   }
   function patchRow(row, entry, index) {
+    // A range shift only introduces new rows. Repatching retained
+    // editors on every scroll can overwrite a draft mid-keystroke.
+    // Every data, sort, disclosure or column update advances revision.
+    const renderer = renderers.get(row);
+    if (renderer.revision === revision) return;
     const {item, depth, branch, group} = entry;
     row.toggleAttribute("data-stripe", index % 2 === 1);
     row.setAttribute("aria-rowindex", index + 2);
@@ -269,8 +276,9 @@ export function mountTable(root, {label, columns: specs, items, selection = [], 
       ? branchLabel({id: item.id, name, expanded: open.has(item.id), count: item.children.length})
       : name;
     if (row.getAttribute("aria-label") !== accessible) row.setAttribute("aria-label", accessible);
-    renderers.get(row).update(slots.map((column, i) => ({id: column.id, column, first: column.id === primary, item, depth, branch,
+    renderer.cells.update(slots.map((column, i) => ({id: column.id, column, first: column.id === primary, item, depth, branch,
       movable: canMove() && group.length > 1 && i === slots.length - 1})));
+    renderer.revision = revision;
   }
   const available = () => grid.clientWidth - 37;
   function layout() {

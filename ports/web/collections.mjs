@@ -66,11 +66,13 @@ export function mountLazyCollection(root, {items, create, patch = () => {}, axis
   let pending, extent = 0, inset = 0, available = 0;
   const cells = mountForEach(content, row => create(row.item, row.index), (node, row) => {
     const {item, index} = row;
-    const track = inset + Math.floor(index / range.lanes) * stride;
-    const lane = range.lanes === 1 ? 0 : index % range.lanes * (cross + gap);
-    node.style.insetInlineStart = (horizontal ? track : lane) + "px";
-    node.style.top = (horizontal ? lane : track) + "px";
-    node.dataset.glIndex = index;
+    if (row.position) {
+      const track = inset + Math.floor(index / range.lanes) * stride;
+      const lane = range.lanes === 1 ? 0 : index % range.lanes * (cross + gap);
+      node.style.insetInlineStart = (horizontal ? track : lane) + "px";
+      node.style.top = (horizontal ? lane : track) + "px";
+      node.dataset.glIndex = index;
+    }
     patch(node, item, index);
   });
   const length = () => horizontal ? root.clientWidth : root.clientHeight;
@@ -146,8 +148,14 @@ export function mountLazyCollection(root, {items, create, patch = () => {}, axis
     const start = visible ? Math.min(data.length, Math.max(0, Math.floor((pos - inset + gap) / stride)) * tracks) : 0;
     const end = visible ? Math.min(data.length, Math.ceil((pos - inset + lengthPx) / stride) * tracks) : 0;
     if (!changed && start === range.start && end === range.end && tracks === range.lanes) return;
+    // Scrolling changes the range but not the position of retained
+    // tracks. Data, sizing, inset or lane changes still lay out every cell.
+    const layout = changed || tracks !== range.lanes;
+    const rows = data.slice(start, end).map((item, i) => {
+      const index = start + i;
+      return {id: item.id, item, index, position: layout || index < range.start || index >= range.end};
+    });
     range = {start, end, lanes: tracks};
-    const rows = data.slice(start, end).map((item, i) => ({id: item.id, item, index: start + i}));
     const active = root.getRootNode().activeElement;
     const restore = content.contains(active);
     cells.update(rows);

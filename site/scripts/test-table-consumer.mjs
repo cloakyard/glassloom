@@ -1,7 +1,56 @@
 import assert from "node:assert/strict";
 
+// A scroll should not write values from the backing model over a live
+// editor. A host update, even with the same objects, must still repatch it.
+async function checkTableScroll(page, src) {
+  const result = await page.evaluate(async src => {
+    const {mountTable} = await import(src);
+    const host = document.body.appendChild(document.createElement("div"));
+    host.style.cssText = "position:fixed;inset:0 auto auto 0;width:380px;height:153px";
+    const items = Array.from({length:32},(_,i)=>({id:"r"+i,label:"Row "+i}));
+    const patches = [];
+    const table = mountTable(host,{label:"Draft test",items,density:"compact",selection:["r2"],
+      columns:[{id:"label"},{id:"edit",create:()=>document.createElement("input"),
+        patch(el,item) { patches.push(item.id); el.value = item.label; }}]});
+    const grid = host.firstElementChild, body = grid.querySelector('[role="rowgroup"]');
+    const current = () => document.getElementById(grid.getAttribute("aria-activedescendant"));
+    const row = current(), input = row.querySelector("input");
+    const scroll = top => {
+      body.scrollTop = top;
+      body.dispatchEvent(new Event("scroll"));
+    };
+    const observer = new MutationObserver(()=>{});
+    try {
+      input.focus({preventScroll:true});
+      input.value = "in progress";
+      input.setSelectionRange(3,7);
+      observer.observe(row,{attributes:true,subtree:true,childList:true});
+      patches.length = 0;
+      scroll(29);
+      const draft = [document.activeElement===input,input.value,input.selectionStart,input.selectionEnd,
+        row===current(),observer.takeRecords().length,[...patches]];
+      items[2].label = "Updated";
+      table.update(items);
+      const changed = [row===current(),input.value,row.getAttribute("aria-label"),row.getAttribute("aria-rowindex")];
+      scroll(245);
+      const away = [document.activeElement===grid,current(),table.value.selection];
+      scroll(0);
+      const reentered = [current()!==row,current().dataset.key,current().getAttribute("aria-selected"),
+        current().querySelector("input").value];
+      return {draft,changed,away,reentered};
+    } finally {
+      observer.disconnect();
+      table.destroy();
+      host.remove();
+    }
+  },src);
+  assert.deepEqual(result,{draft:[true,"in progress",3,7,true,0,["r5","r6"]],
+    changed:[true,"Updated","Updated","4"],away:[true,null,["r2"]],reentered:[true,"r2","true","Updated"]});
+}
+
 // Exercise the installed ESM directory without importing any showcase code.
 export async function checkTableConsumer(page, src) {
+  await checkTableScroll(page,src);
   const result = await page.evaluate(async src => {
     const {mountTable, moveTableRow} = await import(src);
     const host = document.body.appendChild(document.createElement("div"));
