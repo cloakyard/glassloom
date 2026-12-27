@@ -1,6 +1,8 @@
 # Release workflow
 
-Run from a full checkout on Ubuntu 24.04 with the release Rust toolchain, Python 3.11 or newer, Git, curl and tar. The commands below use 0.2.0 as an example. Use a fresh output directory.
+Run from a full checkout on Ubuntu 24.04 with the release Rust toolchain, Python 3.11 or newer, Git, curl and tar. Use a fresh output directory.
+
+**During 0.3 development**, use `python3 scripts/check-registry prepare-dev target/glassloom-dev` for the [package rehearsal](../docs/integration.md#check-the-development-packages-on-mac). The workspace identifies as `0.3.0-dev.1`. Leave [stable-version](stable-version) at `0.2.0` while that is the published release. Public installation and download checks read this file independently of the workspace version. The reviewed candidate commands below use 0.2.0 as an example and require a checkout with the matching release inputs.
 
 Pushes to `dev` run **Development packages**. They rehearse the working tree with `prepare-dev`, then verify the archive manifest digest in every consumer job. The version may still match the last release. These artifacts are for testing only. Each desktop consumer builds the packaged slider and runs the Rust examples from its README. If either file changes, the consumer also checks the published 0.2 copy. Windows runs both feature configurations.
 
@@ -28,6 +30,7 @@ python3 scripts/registry_status.py --candidate target/glassloom-0.2.0
 
 - For a pending update, `registry_status.py` checks every previous version of that crate against the reviewed release manifests. Investigate missing, unexpected, yanked or mismatched entries before continuing.
 - After approval, use the command and directory printed by `registry_status.py`. If interrupted, repeat the check with the same trusted candidate to exclude completed uploads. Stop on a mismatch or yanked version.
-- Run **Release candidate** with **Install the released version from crates.io** enabled. Check the three desktop jobs and both Windows modes. Verify the versioned crate, slider and surface pages on docs.rs.
+- After all packages are published, verify the new version explicitly against its reviewed manifest. For the final 0.3 release, use `python3 scripts/registry_status.py --version 0.3.0 --require-published`. Once it passes, update `release/stable-version` to `0.3.0` in the release documentation change. Keep previous manifests intact.
+- Run **Release candidate** on the revision with the updated pin and enable **Install the released version from crates.io**. Confirm the logs name the new version. Check the three desktop jobs and both Windows modes. Verify the versioned crate, slider and surface pages on docs.rs.
 - Date the changelog, open a new Unreleased section, and update the README, setup guides and site together. Record the public results in the version’s verification file.
-- Publish the draft against the reviewed commit. Confirm the tag and download the Web ZIP signed out. With `SITE_URL` unset, run `npm --prefix site run test:release-links -- --published` to check production and the Web checksum.
+- Publish the draft against the reviewed commit. Confirm the tag and download the Web ZIP signed out. On the revision with the updated pin and with `SITE_URL` unset, run `npm --prefix site run test:release-links -- --published` to check production and the Web checksum.
