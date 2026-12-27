@@ -13,6 +13,35 @@ final class TouchTests: XCTestCase {
     func testTabTurnsDark() { tabs("dark", turns: true) }
     func testSlidersLight() { sliders("light") }
     func testSlidersDark() { sliders("dark") }
+    func testSliderRetapsLight() { sliderRetaps("light") }
+    func testSliderRetapsDark() { sliderRetaps("dark") }
+
+    private func sliderRetaps(_ appearance: String) {
+        let app = XCUIApplication()
+        app.launchEnvironment["GLASS_TOUCH_APPEARANCE"] = appearance
+        app.launchEnvironment["GLASS_TOUCH_SLIDER_RETAPS"] = "1"
+        XCUIDevice.shared.orientation = .portrait
+        app.launch()
+        let slider = app.sliders["Distance"]
+        guard slider.waitForExistence(timeout: 15), slider.isHittable else {
+            return XCTFail("Missing slider")
+        }
+        let label = app.staticTexts["Actions 0, selection 0, value 50"]
+        XCTAssertTrue(label.exists)
+        // At 50% the current thumb and the accessibility frame have
+        // the same center. Keep a long hold as the full-lift reference.
+        for taps in [0, 1, 2, 3, 2, 3] {
+            switch taps {
+            case 0: slider.press(forDuration: 0.7)
+            case 1: slider.tap()
+            case 2: slider.doubleTap()
+            default: slider.tap(withNumberOfTaps: 3, numberOfTouches: 1)
+            }
+            Thread.sleep(forTimeInterval: 0.85)
+            XCTAssertTrue(label.exists)
+            print("Slider taps", taps, slider.frame, label.label)
+        }
+    }
 
     func testPresentationsLight() { presentations("light") }
     func testPresentationsDark() { presentations("dark") }

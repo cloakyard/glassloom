@@ -10,7 +10,8 @@ final class TouchApplication: UIApplication {
     private let tabPosition = ProcessInfo.processInfo.environment["GLASS_TOUCH_TABS"] == "1"
     private let handoff = ProcessInfo.processInfo.environment["GLASS_TOUCH_HANDOFF"] == "1"
     private let buttons = ProcessInfo.processInfo.environment["GLASS_TOUCH_BUTTONS"] == "1"
-    private var buttonProbe: Bool { buttons || handoff }
+    private let sliderRetaps = ProcessInfo.processInfo.environment["GLASS_TOUCH_SLIDER_RETAPS"] == "1"
+    private var contactProbe: Bool { buttons || handoff || sliderRetaps }
     private var quantity = 0
     var scrollY: CGFloat = 0
     private let stepper = ProcessInfo.processInfo.environment["GLASS_TOUCH_STEPPER"] == "1"
@@ -56,7 +57,7 @@ final class TouchApplication: UIApplication {
     private var down: TimeInterval = 0
 
     private func read(_ model: InteractionModel) -> Bindings {
-        Bindings(actions: buttonProbe ? model.actions : nil,
+        Bindings(actions: contactProbe ? model.actions : nil,
                  quantity: handoff ? quantity : stepper ? model.actions : nil,
                  scrollY: handoff ? scrollY : nil,
                  slider: model.value, sliderEditing: model.sliderEditing,
@@ -116,11 +117,11 @@ final class TouchApplication: UIApplication {
             down = touch.timestamp
             samples.removeAll(keepingCapacity: true)
         case .moved:
-            if buttonProbe { probe.removeFromSuperlayer() }
+            if contactProbe { probe.removeFromSuperlayer() }
             color = .green
             phase = "move"
         case .ended, .cancelled:
-            if buttonProbe { probe.removeFromSuperlayer() }
+            if contactProbe { probe.removeFromSuperlayer() }
             color = .blue
             phase = touch.phase == .ended ? "up" : "cancel"
         default: return
@@ -137,8 +138,8 @@ final class TouchApplication: UIApplication {
         for (index, point) in contacts.enumerated() {
             let position = point.location(in: window)
             let last = index == contacts.count - 1
-            samples.append(Contact(origin: buttonProbe && phase == "down" ? down : nil,
-                                   tapCount: handoff && phase == "down" ? touch.tapCount : nil,
+            samples.append(Contact(origin: contactProbe && phase == "down" ? down : nil,
+                                   tapCount: (handoff || sliderRetaps) && phase == "down" ? touch.tapCount : nil,
                                    seconds: point.timestamp - down, x: position.x, y: position.y,
                                    phase: phase, bindings: last ? bindings : nil,
                                    delivered: last ? delivered : nil))
@@ -151,7 +152,7 @@ final class TouchApplication: UIApplication {
         // Keep each frame identifiable when the movie skips an entire
         // tap. The cyan index is zero-based. Only a tab drag needs a
         // separate x-coordinate above the phase marker.
-        if (tabPosition || buttonProbe) && phase == "down" {
+        if (tabPosition || contactProbe) && phase == "down" {
             sequence.frame = CGRect(x: 32 + 6 * CGFloat(gesture), y: marker.frame.minY - 24,
                                     width: 6, height: 6)
             sequence.backgroundColor = UIColor.cyan.cgColor
@@ -163,7 +164,7 @@ final class TouchApplication: UIApplication {
             if probe.superlayer == nil { window.layer.addSublayer(probe) }
         }
         CATransaction.commit()
-        if tabPosition || buttonProbe, phase == "down", let model { observePress(model) }
+        if tabPosition || contactProbe, phase == "down", let model { observePress(model) }
         if phase == "up" || phase == "cancel" {
             gesture += 1
             let file = URL.documentsDirectory.appendingPathComponent("gesture-\(gesture).json")
@@ -179,9 +180,9 @@ final class TouchApplication: UIApplication {
             // entire drag was delivered together. Identify this fixture's
             // rail by its starting position, independent of that state.
             let slider = points.first.map { abs($0.y - window.bounds.midY - 80) <= 22 } == true
-            let trackRelease = slider || tabPosition || buttonProbe
+            let trackRelease = slider || tabPosition || contactProbe
             let interval: Duration = trackRelease ? .milliseconds(16) : .milliseconds(100)
-            let limit: TimeInterval = tabPosition || buttonProbe ? 0.4 : 0.6
+            let limit: TimeInterval = tabPosition || contactProbe ? 0.4 : 0.6
             Task { @MainActor in
                 var result = points
                 let last = points.count - 1
@@ -201,7 +202,7 @@ final class TouchApplication: UIApplication {
                 } while !Task.isCancelled
                 // A new tap can interrupt the first release. Preserve its
                 // stamped readings without extending into the next press.
-                if trackRelease && (self.buttonProbe || self.down == start) { result[last].releaseMotion = motion }
+                if trackRelease && (self.contactProbe || self.down == start) { result[last].releaseMotion = motion }
                 if (self.stepper || self.handoff) && self.down == start { result[last].steps = self.steps }
                 self.save(result, to: file)
             }
@@ -450,6 +451,7 @@ final class InteractionScene: UIResponder, UIWindowSceneDelegate {
         let menu = ProcessInfo.processInfo.environment["GLASS_TOUCH_MENU"] == "1"
         let turns = ProcessInfo.processInfo.environment["GLASS_TOUCH_TAB_TURNS"] == "1"
         let tabs = ProcessInfo.processInfo.environment["GLASS_TOUCH_TABS"] == "1"
+        let sliderRetaps = ProcessInfo.processInfo.environment["GLASS_TOUCH_SLIDER_RETAPS"] == "1"
         let sliders = ProcessInfo.processInfo.environment["GLASS_TOUCH_SLIDERS"] == "1"
         let presentations = ProcessInfo.processInfo.environment["GLASS_TOUCH_PRESENTATIONS"] == "1"
         let buttons = ProcessInfo.processInfo.environment["GLASS_TOUCH_BUTTONS"] == "1"
@@ -481,6 +483,7 @@ final class InteractionScene: UIResponder, UIWindowSceneDelegate {
             window.rootViewController = UIHostingController(rootView: MenuStudy(scheme: scheme))
         } else {
             let model = InteractionModel()
+            if sliderRetaps { model.value = 0.5 }
             if scheme != nil { studyModel = model }
             window.rootViewController = UIHostingController(rootView: InteractionControls(
                 model: model, studyScheme: scheme))
@@ -506,6 +509,7 @@ final class InteractionScene: UIResponder, UIWindowSceneDelegate {
             "reduceTransparency": UIAccessibility.isReduceTransparencyEnabled,
             "increaseContrast": window.traitCollection.accessibilityContrast == .high
         ]
+        if sliderRetaps { conditions["sliderRetaps"] = true }
         if turns { conditions["tabTurnProbe"] = true }
         if let holds {
             conditions["requestedDwellMs"] = holds.split(separator: ",").compactMap { Int($0) }

@@ -7,9 +7,9 @@ root="$PWD"
 mkdir -p target
 run=$(mktemp -d "$PWD/target/touch-comparison.XXXXXX")
 case "${1:-}" in
-    --study|--stepper|--handoff|--buttons|--retaps|--dwell|--transitions|--menus|--tabs|--tab-turns|--sliders|--presentations) exploratory=yes ;;
+    --study|--stepper|--handoff|--buttons|--retaps|--dwell|--transitions|--menus|--tabs|--tab-turns|--sliders|--slider-retaps|--presentations) exploratory=yes ;;
     "") exploratory=no ;;
-    *) echo "Usage: $0 [--study|--stepper|--handoff|--buttons|--retaps|--dwell|--transitions|--menus|--tabs|--tab-turns|--sliders|--presentations iPhone|iPad]" >&2; exit 2 ;;
+    *) echo "Usage: $0 [--study|--stepper|--handoff|--buttons|--retaps|--dwell|--transitions|--menus|--tabs|--tab-turns|--sliders|--slider-retaps|--presentations iPhone|iPad]" >&2; exit 2 ;;
 esac
 if [ "$exploratory" = yes ]; then
     family=$2
@@ -82,6 +82,7 @@ for mode in $modes; do
     if [ "${1:-}" = --menus ]; then test_name=${test_name/Study/Menu}; fi
     if [ "${1:-}" = --tabs ]; then test_name=${test_name/Study/Tabs}; fi
     if [ "${1:-}" = --tab-turns ]; then test_name=${test_name/Study/TabTurns}; fi
+    if [ "${1:-}" = --slider-retaps ]; then test_name=${test_name/Study/SliderRetaps}; fi
     if [ "${1:-}" = --sliders ]; then test_name=${test_name/Study/Sliders}; fi
     if [ "${1:-}" = --presentations ]; then test_name=${test_name/Study/Presentations}; fi
     xcrun simctl io "$device" recordVideo --codec=h264 "$mode.mp4" > "$mode-recording.log" 2>&1 &
@@ -112,9 +113,23 @@ from pathlib import Path
 folder = Path(sys.argv[1])
 conditions = json.loads((folder/"conditions.json").read_text())
 print(conditions)
-fixture = {"--stepper":"stepper", "--buttons":"buttons", "--retaps":"buttons", "--dwell":"dwell", "--transitions":"dwell", "--tabs":"tabs", "--tab-turns":"tabs", "--sliders":"sliders", "--menus":"menu", "--presentations":"presentations"}[sys.argv[2]]
+fixture = {"--stepper":"stepper", "--buttons":"buttons", "--retaps":"buttons", "--dwell":"dwell", "--transitions":"dwell", "--tabs":"tabs", "--tab-turns":"tabs", "--sliders":"sliders", "--slider-retaps":"controls", "--menus":"menu", "--presentations":"presentations"}[sys.argv[2]]
 assert conditions["backdrop"] == folder.name and conditions["fixture"] == fixture
 assert not conditions["reduceMotion"] and not conditions["reduceTransparency"]
+if sys.argv[2] == "--slider-retaps":
+    assert conditions["sliderRetaps"] and conditions["releaseProbe"]
+    assert len(list(folder.glob("gesture-*.json"))) == 12
+    for index in range(1, 13):
+        down, up = json.loads((folder/f"gesture-{index}.json").read_text())
+        assert down["phase"] == "down" and up["phase"] == "up"
+        assert abs(down["x"] - conditions["width"]/2) <= 1
+        assert abs(down["y"] - conditions["height"]/2 - 80) <= 1
+        assert down["bindings"]["slider"] == up["bindings"]["slider"] == .5
+        if index in (1, 2, 4, 7, 9, 12):
+            settled = up["releaseMotion"][-1]
+            assert settled["elapsed"] >= .4 and not settled["bindings"]["sliderEditing"]
+            assert settled["bindings"]["slider"] == .5
+    sys.exit(0)
 if fixture == "stepper":
     assert len(list(folder.glob("gesture-*.json"))) == 10
     prior = 0
