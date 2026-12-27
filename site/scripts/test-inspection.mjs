@@ -28,6 +28,10 @@ test("the CLI advertises only registered scenarios and rejects unsupported targe
     ["run","audio/volume","--adapter","unknown"],["run","audio/volume","--hz","60"],
     ["run","player/position","--hz","144"],["watch","audio/volume","--viewport","9999x9999"]])
     assert.equal(cli(...args).status,2);
+  const matrix = join(root,"site/scripts/check-inspection-contacts.mjs");
+  const skipped = spawnSync(process.execPath,[matrix,"--scenario","step-right"],{encoding:"utf8"});
+  assert.equal(skipped.status,2);
+  assert.match(skipped.stderr,/Unknown contact scenario/);
 });
 
 test("a software canvas cannot satisfy the hardware WebGPU check",async t => {
@@ -65,6 +69,19 @@ test("all registered keyboard, mouse and touch paths produce named frames",async
           assert.equal(result.backend,"WebGPU");
           for (const {phase} of result.observations.checkpoints) assert(result.images.has(phase),phase);
           assert(new Set([...result.images.values()].map(sha256)).size > 1,"expected a visible transition");
+          if (scene==="scroll/soundings") {
+            // The normal pair shares one shadow composition. Only the
+            // forced artwork repaint may change the frame between captures.
+            const points = result.observations.checkpoints;
+            const i = points.findIndex(p=>p.phase==="scrolled");
+            const pair = points.slice(i-1,i+3);
+            assert.deepEqual(pair.map(p=>p.phase),["scrolled-no-shadow","scrolled","fresh","fresh-no-shadow"]);
+            assert.deepEqual(pair.map(p=>p.fixed.shadow && p.moving.shadow),[false,true,true,false]);
+            assert(pair.every(p=>p.scrollY===pair[0].scrollY));
+            assert.equal(pair[0].frames,pair[1].frames);
+            assert(pair[2].paints>pair[1].paints);
+            assert.equal(pair[2].frames,pair[3].frames);
+          }
         } finally { await host.context.close(); }
       });
     }
@@ -180,6 +197,62 @@ test("a stale nested scroll and a wrong repaint cannot pass from DOM geometry al
       assert.equal(result.observations.matchesFresh,false);
     } finally { await host.context.close(); }
   }
+});
+
+test("a scaled pre-resize chart fails even with correct contact and canvas geometry",async t => {
+  const browser = await launch();
+  t.after(() => browser.close());
+  // Stretch the last unresized raster until the forced repaint. Keep the
+  // new backing size, scroll offset, material measurements and inputs real.
+  const path = "site/scripts/inspect/fixtures/scroll.mjs";
+  const files = new Map(input.files);
+  const source = files.get(path).toString();
+  assert(source.includes("ctx.resetTransform();"));
+  files.set(path,Buffer.from(source.replace("ctx.resetTransform();",`
+    ctx.resetTransform();
+    if (!generation && (!chart.cache || chart.cache.width===el.width)) {
+      chart.cache = el.cloneNode();
+      chart.cache.getContext("2d").drawImage(el,0,0);
+    } else if (!generation) {
+      ctx.drawImage(chart.cache,0,0,el.width,el.height);
+    }
+  `)));
+  const broken = await build({files});
+  const config = {...options,scene:"scroll/soundings",scenario:"touch-resize",capture:"frames"};
+  const host = await openScene(browser,config,broken,broken.id);
+  try {
+    const {failures,observations} = await inspectScene(host,config,async()=>{});
+    assert.deepEqual(failures.map(c=>c.name),["fresh.pixels","fresh.composite","resized.composite"]);
+    assert(observations.repaint.withoutShadow.changedPixels>0);
+    assert(observations.repaint.beforeCancel.changedPixels>0);
+    const phases = Object.fromEntries(observations.checkpoints.map(p=>[p.phase,p]));
+    assert.deepEqual(phases.panning.viewport,[390,520]);
+    assert.deepEqual(phases.resized.viewport,[342,472]);
+    assert.equal(phases.resized.input.touch.active,1);
+    assert.equal(phases.scrolled.input.touch.cancel,1);
+    assert.deepEqual(phases.final.actions,{fixed:0,moving:1});
+  } finally { await host.context.close(); }
+});
+
+test("a pointer cancellation cannot stand in for an interrupted touch on resize",async t => {
+  const browser = await launch();
+  t.after(() => browser.close());
+  const config = {...options,scene:"scroll/soundings",scenario:"touch-resize",renderer:"opaque",
+    viewport:{width:240,height:240},scale:1,capture:"never"};
+  const host = await openScene(browser,config,bundle,bundle.id);
+  try {
+    // Hide only the terminal touch event. The real scroll still cancelled
+    // the pointer, and the next reverse pan and tap can both succeed.
+    await host.page.evaluate(()=>window.addEventListener("touchcancel",e=>e.stopImmediatePropagation(),
+      {capture:true,once:true}));
+    const {failures,observations} = await inspectScene(host,config,async()=>{});
+    assert(failures.some(c=>c.name==="scrolled.touch.active"));
+    assert(failures.some(c=>c.name==="scrolled.touch.cancel"));
+    assert(failures.every(c=>c.name.includes(".touch.")));
+    const last = observations.checkpoints.at(-1);
+    assert.equal(last.input.cancel,1);
+    assert.deepEqual(last.actions,{fixed:0,moving:1});
+  } finally { await host.context.close(); }
 });
 
 test("the editor cannot pass with broken selection or an occluded destination",async t => {

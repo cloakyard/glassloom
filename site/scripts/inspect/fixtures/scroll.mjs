@@ -12,7 +12,7 @@ function control(id) {
   });
   const {layer} = mountGlassButton(field,{invalidate:() => surface?.invalidate()});
   return {...layer,material(box,...args) {
-    trace.centers[id] = box.y + box.height/2;
+    trace.centers[id] = {x:box.x+box.width/2,y:box.y+box.height/2};
     return layer.material(box,...args);
   }};
 }
@@ -23,6 +23,7 @@ function chart(el,dark) {
   trace.paints++;
   trace.paintedY = water.scrollTop;
   const w = innerWidth, h = innerHeight;
+  trace.paintedSize = [w,h];
   const ctx = el.getContext("2d");
   ctx.setTransform(el.width/w,0,0,el.height/h,0,-trace.paintedY*el.height/h);
   const base = ctx.createLinearGradient(0,0,w,h);
