@@ -484,7 +484,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     return solid;
   }
   function drawGlass(current, backdrop, scale, dark, increased, solid, reuseOutput) {
-    let visible = true;
+    let visible = true, followSample = false;
     if (!solid && renderer) {
       try {
         const stack = [];
@@ -502,7 +502,13 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
           // no ResizeObserver event to keep the two clocks in sync.
           // A timestamp can predate contact. Follow pending pickup even
           // when the first sample has zero lift and no visible layer.
-          if (anchor.needsFrame?.()) scheduleGeometry();
+          if (anchor.needsFrame?.()) {
+            // Give the WebGL label fence first turn on the next frame.
+            // Otherwise a moving label invalidates even a ready read
+            // before its poll, starving the text until motion stops.
+            if (webglBound && labels) followSample = true;
+            else scheduleGeometry();
+          }
           if (current !== revision) return;
           if (anchor.enabled) {
             const enabled = anchor.enabled();
@@ -561,6 +567,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
       }
     }
     if (current !== revision) return;
+    if (followSample) scheduleGeometry();
     present(visible && !solid && !!renderer, dark, increased);
     if (current !== revision) return;
     const backend = webgpuReason ? "WebGL 2" : "WebGPU";

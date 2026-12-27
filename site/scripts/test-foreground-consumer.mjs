@@ -68,10 +68,11 @@ export async function checkForeground(page, src, backend) {
       await tick();
       await wait(() => north.style.color === a && south.style.color === b,phase);
     }
+    const panelLayer = shapeLayer(panel,() => ({strength}));
     try {
       surface = mountSurface({art,canvas,pixelRatio:1.5,overlay:true,shader:loadShader,scrollSource:host,
         appearance:() => "light",opaque:() => opaque,
-        layers:[moving("below"),shapeLayer(panel,() => ({strength})),moving("above")],
+        layers:[moving("below"),panelLayer,moving("above")],
         adaptiveForeground:adaptive,
         backdropKey:() => key,paintBackdrop(el) {
           const ctx = el.getContext("2d");
@@ -237,6 +238,32 @@ export async function checkForeground(page, src, backend) {
       north.style.top = "8px";
       await check("white","black","single tone");
       await wait(() => !north.dataset.glContrastBacking, "unneeded backing");
+      if (gl) {
+        // A moving label changes on every active geometry check. Give the
+        // previous WebGL read a non-blocking poll before moving it again.
+        // The GPU need not have finished by then on a software driver.
+        const waitSync = proto.clientWaitSync, before = copies;
+        let steps = 0, polls = 0, polledBeforeMove = false;
+        proto.clientWaitSync = function(fence, flags, timeout) {
+          if (timeout !== 0) throw Error("Blocking foreground wait");
+          polls++;
+          return waitSync.call(this,fence,flags,timeout);
+        };
+        panelLayer.needsFrame = () => {
+          if (steps === 1) polledBeforeMove = polls > 0;
+          north.style.top = (68 + steps++) + "px";
+          return steps < 2;
+        };
+        try {
+          surface.invalidate();
+          await wait(() => steps >= 2, "second active label position");
+          if (copies === before || !polledBeforeMove) throw Error("Active label moved before its first fence poll");
+          await wait(() => north.style.color === "black", "label at rest after motion");
+        } finally {
+          delete panelLayer.needsFrame;
+          proto.clientWaitSync = waitSync;
+        }
+      }
       north.style.top = "40px";
       surface.invalidate();
       await wait(() => north.dataset.glContrastBacking, "second mixed photo");

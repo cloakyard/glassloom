@@ -68,3 +68,29 @@ The [new sweep](search-cadence.json) used the extracted ZIP `483caf580053` on th
 When the boundary moved on every callback, **120 of 288** choices differed from the settled choices. Chromium WebGL 2 in dark appearance accounted for 32 of 36 observations in that condition. When the probe held each position for four callbacks, 96 choices differed on the first, 48 on the second and zero on the third and fourth. No extra reads followed recovery. Simulator and consumer tests ran concurrently. The sweep shows that lag persists and depends on scheduling. It cannot isolate a performance change between builds.
 
 The pixel test measures settled frames. It excludes antialiased edges, transitions between reads, touch and pointer input, oversized labels, accessibility overrides, other scales and physical screen output. It establishes neither a contrast guarantee for arbitrary content nor visual parity with native controls.
+
+### Moving a label over fixed glass
+
+A [paired WebGL 2 replay](moving-label.json) found that a label could stay white for an entire drag. Each new position invalidated the previous read before WebGL could check whether it had finished. The [surface](../../../../ports/web/surface.mjs) now schedules the next active geometry check after the renderer has booked its zero-timeout fence poll. A ready result can reach the label before the next draw.
+
+| Isolated Web module | Wrong colors in 48 draws | Completed reads during motion | Extra callbacks to final color |
+| --- | ---: | ---: | ---: |
+| `glassloom-9073601a6dee7105` | 24 | 23 | 2 |
+| `glassloom-0e3b21b3d7ae7e66` | 7 | 47 | 0 |
+
+Each row gives the result of **each** of two runs in Chromium 161.0.8219.4 and two in WebKit 27.2 on an M2 Max running macOS 27.3.1. Both browsers ran the builds in original, revised, revised, original order. Only `surface.mjs` changed. Both builds kept a single transfer in flight. The revised build completed more reads because it could start a new one on each draw.
+
+The [script](../../../../site/scripts/measure-moving-label.mjs) moves one `gl-legible` span over a stationary 240 × 48 CSS px Clear capsule at 2× in light appearance. Every six animation callbacks the label jumps between the black and white halves. The other moves advance 3 CSS px within a half. The expected inline color is white over black and black over white. The revised build still showed the previous color on the first draw after each of seven crossings. This measures DOM color at submission with scripted motion. Moving backgrounds, hardware touch, displayed pixels and WebGPU require separate checks.
+
+To repeat from the repository root with the site dependencies and both Playwright browsers installed, build the reference twice with the current surface substituted in the second copy. Compare the module identifiers and surface hashes in the output with the recorded run.
+
+```sh
+work=$(mktemp -d)
+mkdir "$work/source"
+git archive 4db910cbe LICENSE ports/web shaders/glass.wgsl crates/glassloom/src/calibration.rs |
+  tar -x -C "$work/source"
+node "$work/source/ports/web/build.mjs" "$work/before"
+cp ports/web/surface.mjs "$work/source/ports/web/surface.mjs"
+node "$work/source/ports/web/build.mjs" "$work/after"
+node site/scripts/measure-moving-label.mjs "$work/before" "$work/after" > "$work/moving-label.json"
+```
