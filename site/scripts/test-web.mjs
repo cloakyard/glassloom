@@ -1,3 +1,4 @@
+import {tabKey} from "./tab-key.mjs";
 import {disableGlassAPIs} from "./opaque-rendering.mjs";
 import { checkLibrary } from "./test-library.mjs";
 import { checkLayers } from "./test-layers.mjs";
@@ -35,8 +36,6 @@ const path = file => new URL("../../" + file, import.meta.url);
 const steps = (await readFile(path("ports/preferences-availability.steps"), "utf8")).trim().split("\n");
 const mac = JSON.parse(await readFile(path("evidence/interaction/preferences-availability/mac/observations.json")));
 assert.deepEqual(steps.map(line => line.split(":")[0]), mac.map(row => row.state));
-const keys = {tab: "Tab", "shift-tab": "Shift+Tab", escape: "Escape", left: "ArrowLeft",
-  right: "ArrowRight", space: "Space"};
 const results = {};
 const library = {};
 const navigation = {};
@@ -69,6 +68,9 @@ const gpu = process.argv.includes("--webgpu");
 const flags = ["--enable-unsafe-webgpu", "--use-angle=swiftshader", "--enable-features=Vulkan", "--use-vulkan=swiftshader"];
 
 async function replay(page) {
+  const tab = await tabKey(page);
+  const keys = {tab, "shift-tab": "Shift+" + tab, escape: "Escape", left: "ArrowLeft",
+    right: "ArrowRight", space: "Space"};
   const form = page.getByRole("form", {name: "Preferences"});
   const radio = name => form.getByRole("radio", {name});
   const previews = form.getByRole("switch", {name: mac[0].controls[0].name});
@@ -130,7 +132,7 @@ async function replay(page) {
   await previews.focus();
   await page.keyboard.press("Space");
   assert.equal(await previews.isChecked(), false);
-  await page.keyboard.press("Tab");
+  await page.keyboard.press(tab);
   await page.keyboard.press("ArrowUp");
   assert.equal(await repeats.inputValue(), "2");
   await volume.focus();
@@ -240,8 +242,9 @@ for (const engine of [chromium, firefox, webkit]) {
     await ping.evaluate(el => el.click());
     assert.equal(await ping.getAttribute("aria-checked"), "true");
     await page.keyboard.press("ArrowLeft");
-    await page.keyboard.press("Tab");
-    await page.keyboard.press("Shift+Tab");
+    const tab = await tabKey(page);
+    await page.keyboard.press(tab);
+    await page.keyboard.press("Shift+" + tab);
     assert(await ping.evaluate(el => el === document.activeElement));
     assert.deepEqual(errors, []);
     results[engine.name()] = {version: browser.version(), surface: accelerated ? "WebGPU" : "opaque", ...recording};

@@ -1,3 +1,4 @@
+import {tabKey} from "./tab-key.mjs";
 import {disableGlassAPIs} from "./opaque-rendering.mjs";
 import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
@@ -10,8 +11,6 @@ const url = new URL("/showcase/almanac/", process.env.SITE_URL || "http://localh
 const file = path => new URL("../../" + path, import.meta.url);
 const grader = fileURLToPath(file("scripts/verify-almanac.py"));
 const steps = (await readFile(file("ports/almanac.steps"), "utf8")).trim().split("\n").map(line => line.split(":"));
-const keys = {left: "ArrowLeft", right: "ArrowRight", pageup: "PageUp", pagedown: "PageDown",
-  home: "Home", end: "End", tab: "Tab", "shift-tab": "Shift+Tab", space: "Space", enter: "Enter", s: "s", escape: "Escape"};
 
 function observe(board, state) {
   const name = el => el.getAttribute("aria-label") ?? el.textContent.trim();
@@ -31,6 +30,9 @@ function observe(board, state) {
 }
 
 async function replay(page, folder, scale, live) {
+  const tab = await tabKey(page);
+  const keys = {left: "ArrowLeft", right: "ArrowRight", pageup: "PageUp", pagedown: "PageDown",
+    home: "Home", end: "End", tab, "shift-tab": "Shift+" + tab, space: "Space", enter: "Enter", s: "s", escape: "Escape"};
   const board = page.locator("#board");
   await page.goto(url.href);
   await page.waitForFunction(() => /^(WebGPU|Opaque)/.test(document.querySelector("#renderer").textContent));

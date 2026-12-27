@@ -1,3 +1,4 @@
+import {tabKey} from "./tab-key.mjs";
 import {disableGlassAPIs} from "./opaque-rendering.mjs";
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
@@ -117,6 +118,7 @@ async function keyboard(page, theme) {
   const record = await compare(page, directory);
   const focus = {};
   const key = chord => page.keyboard.press(chord);
+  const next = await tabKey(page);
   async function step(name, expected, last = false) {
     const swift = JSON.parse(await recording(directory + "/" + name + ".json"));
     const observed = await record(name, last);
@@ -131,26 +133,26 @@ async function keyboard(page, theme) {
   }
   await step("root");
   await tab(page, "Library").focus();
-  await key("Tab");
+  await key(next);
   await step("focused-open");
   await key("Space");
   await step("opened-space");
-  await key("Tab");
+  await key(next);
   await step("focused-back");
   await key("Space");
   // Move to an enabled link when Back becomes disabled at the root.
   await step("back-space", "Open album");
   await key("Enter");
   await step("reopen", "View photo");
-  await key("Tab");
-  await key("Shift+Tab");
+  await key(next);
+  await key("Shift+" + next);
   await step("focused-photo");
   await key("Space");
   await step("photo-space");
-  await key("Shift+Tab");
+  await key("Shift+" + next);
   await key("ArrowRight");
   await step("folders", "Folders");
-  await key("Tab");
+  await key(next);
   await key("Space");
   await step("favorites", "Hide sidebar");
   await tab(page, "Folders").press("Home");

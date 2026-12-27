@@ -1,3 +1,4 @@
+import {tabKey} from "./tab-key.mjs";
 import {disableGlassAPIs} from "./opaque-rendering.mjs";
 import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
@@ -71,7 +72,7 @@ async function viewer(page, live) {
   assert.equal(await page.evaluate(() => document.activeElement.dataset.fitFocus), "next");
   await label.evaluate(el => { el.textContent = "Next"; });
   await page.locator('[data-view="Full"]').waitFor();
-  await page.keyboard.press("Tab");
+  await page.keyboard.press(await tabKey(page));
   assert(await page.locator("#width").evaluate(el => el === document.activeElement));
   await page.keyboard.press("Home");
   await page.locator('[data-view="Icons"]').waitFor();

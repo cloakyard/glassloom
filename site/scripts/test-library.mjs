@@ -1,3 +1,4 @@
+import {tabKey} from "./tab-key.mjs";
 import {disableGlassAPIs} from "./opaque-rendering.mjs";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -72,7 +73,7 @@ async function navigation(page, theme) {
   await page.keyboard.press("p");
   assert(await focused(find(page)));
   await record("filtered");
-  await page.keyboard.press("Tab");
+  await page.keyboard.press(await tabKey(page));
   assert(await focused(list(page)));
   await record("tab");
   await button(page, "Next").click();
@@ -222,18 +223,19 @@ async function settings(page, theme, gpu) {
   await record("opened");
   await page.keyboard.press("Control+,");
   await record("reused");
+  const tab = await tabKey(page);
   await page.keyboard.type("atlas");
-  await page.keyboard.press("Tab");
+  await page.keyboard.press(tab);
   assert(await focused(modal(page).getByRole("switch", {name: "Show previews"})));
   await page.keyboard.press("Space");
-  await page.keyboard.press("Tab");
+  await page.keyboard.press(tab);
   await page.keyboard.press("ArrowRight");
   await page.keyboard.press("Escape");
   const medium = modal(page).getByRole("radio", {name: "Medium", checked: true});
   assert(await focused(medium), "Escape cancelled the size preview without leaving Settings");
   await page.keyboard.press("ArrowRight");
   await page.keyboard.press("Space");
-  await page.keyboard.press("Tab");
+  await page.keyboard.press(tab);
   const strength = modal(page).getByRole("slider", {name: "Glass strength", exact: true});
   assert(await focused(strength));
   await strength.press("End");
@@ -492,7 +494,7 @@ async function mobile(page) {
   await button(page, "Mark reviewed").tap();
   assert.equal(await page.locator("[data-totals]").innerText(), "Reviews: 1 · Removed: 0");
   assert(await focused(list(page)));
-  await page.keyboard.press("Tab");
+  await page.keyboard.press(await tabKey(page));
   assert(await focused(page.getByRole("link", {name: "New library tab"})));
   await button(page, "Place actions").tap();
   await page.getByRole("menuitem", {name: "Remove place…"}).tap();

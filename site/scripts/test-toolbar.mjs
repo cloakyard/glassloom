@@ -1,3 +1,4 @@
+import {tabKey} from "./tab-key.mjs";
 import {disableGlassAPIs} from "./opaque-rendering.mjs";
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
@@ -106,10 +107,11 @@ async function navigation(page, rtl) {
   assert(await bar.locator("[data-more]").isHidden());
   await bar.getByRole("button", {name: "Next"}).focus();
   await expectFocus("start");
-  await press("Tab", "tab");
-  await press("Tab", "tab-again");
-  await press("Shift+Tab", "backtab");
-  await press("Tab", "forward");
+  const tab = await tabKey(page);
+  await press(tab, "tab");
+  await press(tab, "tab-again");
+  await press("Shift+" + tab, "backtab");
+  await press(tab, "forward");
   await setWidth(532);
   await expectFocus("tight");
   await setWidth(360);

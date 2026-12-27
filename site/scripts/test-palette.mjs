@@ -1,3 +1,4 @@
+import {tabKey} from "./tab-key.mjs";
 import {disableGlassAPIs} from "./opaque-rendering.mjs";
 import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
@@ -19,8 +20,11 @@ async function replay(page, theme, dir) {
   const anchors = Object.fromEntries(native.filter(row => row.content).map(row => [row.step, row.content]));
   const positions = {...anchors, mirrored: anchors.left, ltr: anchors.left, flip: anchors.above,
     corner: [8, 121, 264, 216], again: anchors.below, reopened: anchors.below};
-  const keys = {dismiss: "Escape", "wrap-back": "Shift+Tab", wrap: "Tab", red: "End", green: "Tab",
-    blue: "Tab", opacity: "Tab", clear: "Home", cancel: "Escape", "red-again": "End", undo: "Home",
+  // The dialog traps plain Tab at its ends. Between the channel
+  // sliders, the browser handles native keyboard navigation.
+  const tab = await tabKey(page);
+  const keys = {dismiss: "Escape", "wrap-back": "Shift+Tab", wrap: "Tab", red: "End", green: tab,
+    blue: tab, opacity: tab, clear: "Home", cancel: "Escape", "red-again": "End", undo: "Home",
     "cancel-edit": "Home", closed: "Escape"};
   await page.goto(url.href);
   const board = page.locator(".board");
