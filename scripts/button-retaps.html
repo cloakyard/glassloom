@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Rapid taps · Glassloom</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--bg:#f2f2f7;--card:white;--ink:#18181c;--muted:#60616b;--rule:#dedfe6;--chip:#ebebef;--now:#006f66;--old:#a14913;--focus:#0064ce;--plot:#f0f6ff;font:16px/1.4 -apple-system,BlinkMacSystemFont,system-ui,sans-serif}
+:root.dark{color-scheme:dark;--bg:#101013;--card:#1c1c1e;--ink:#f6f6fa;--muted:#b5b5c1;--rule:#414148;--chip:#303035;--now:#64dfce;--old:#ffae74;--focus:#8bc4ff;--plot:#1a3045}
+body{background:var(--bg);color:var(--ink);margin:auto;padding:clamp(14px,3vw,38px);max-width:1100px}
+header,nav,.line,.group,.values,.transport,footer,.ranges{display:flex;align-items:center}
+header,.line,.transport,footer{justify-content:space-between;gap:10px;flex-wrap:wrap}
+header,footer,p,small{font-size:.89rem;color:var(--muted)}
+header b{color:var(--ink);font-size:.97rem;display:flex;align-items:center;gap:8px}
+h1,h2,p{margin:0}h1{font-size:clamp(2rem,5vw,2.8rem);letter-spacing:-.047em;line-height:1.1}h2{font-size:1.18rem;letter-spacing:-.025em}
+.line{margin:21px 0}.line p{margin-top:6px}
+section{padding:clamp(14px,2.1vw,24px);background:var(--card);border-radius:26px;box-shadow:0 2px 5px #00000005}
+nav{gap:10px;flex-wrap:wrap}
+.group,select{border-radius:23px;background:var(--chip)}
+.group{padding:0 3px}
+button,select,input{font:inherit;font-weight:540;color:inherit;cursor:pointer;margin:0;border:0;min-height:44px;accent-color:var(--now)}
+button{background:transparent;border-radius:23px;padding:0 15px}
+select{padding:0 29px 0 15px;font-size:.92rem;max-width:100%;text-overflow:ellipsis}
+.group button{position:relative;isolation:isolate;font-size:.9rem}
+.group button[aria-pressed=true]:before{content:"";position:absolute;inset:4px 0;border-radius:19px;background:var(--card);box-shadow:0 1px 6px #0002;z-index:-1}
+button:disabled{opacity:.36;cursor:default}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+button:active{color:var(--focus)}
+.inspect{display:grid;grid-template-columns:1.05fr 1fr;gap:clamp(16px,3.5vw,36px);align-items:center}
+.stage{background:white;border-radius:18px;overflow:hidden;display:grid;place-items:center;height:200px;border:1px solid var(--rule)}
+.dark .stage{background:black}
+#face{max-width:100%;max-height:196px;display:block;height:auto;object-fit:contain}
+.readout{font-variant-numeric:tabular-nums}
+.readout p{margin:5px 0 15px}
+.values{align-items:flex-end;justify-content:space-between;gap:8px;padding:10px 0 12px;border-top:1px solid var(--rule)}
+.values b{display:block;font-size:clamp(1.3rem,2.5vw,1.85rem);letter-spacing:-.045em;font-weight:630}
+.values span{font-size:.9rem;font-weight:570}
+.current{color:var(--now)}.earlier{color:var(--old)}
+.values i{display:inline-block;width:16px;border-top:3px solid currentColor;vertical-align:middle;margin-right:6px}
+.earlier i{border-top-style:dashed}.values .dot{border:0;width:8px;height:8px;border-radius:50%;background:currentColor}
+#difference{font-size:.91rem;font-weight:520}
+#plot{display:block;touch-action:pan-y;width:100%;height:220px;cursor:crosshair}
+.chart{margin-top:20px;padding-top:16px;border-top:1px solid var(--rule)}
+.ranges{flex:1;gap:10px}.ranges input{flex:1;min-width:0;width:100%}
+.transport{margin-top:5px}.transport button{background:var(--chip);font-size:.92rem}
+.transport #play{background:var(--ink);color:var(--card);min-width:103px}
+.transport output{font-size:.88rem;font-variant-numeric:tabular-nums;min-width:66px;text-align:right}
+#previous,#next{width:44px;font-size:1.35rem;line-height:1}
+aside{margin:20px 4px}aside p{max-width:85ch;margin-top:5px}
+footer{border-top:1px solid var(--rule);padding-top:14px}
+@media(max-width:790px){.inspect{grid-template-columns:1fr}.stage{height:155px}#face{max-height:154px}.values{padding:7px 0}.line{gap:16px}.readout p{margin-bottom:10px}#plot{height:193px}nav{width:100%}.ranges{flex-basis:100%;order:-1}.chart{margin-top:14px}#previous{margin-left:auto}}
+@media(max-width:540px){nav{display:grid;grid-template-columns:1fr 1fr}select{grid-column:1/-1;width:100%}.group button{flex:1;padding:0 5px}header{font-size:.78rem}.readout small{font-size:.81rem}.values span{font-size:.8rem}.values b{font-size:1.23rem}.group button{font-size:.83rem}#plot{height:172px}.stage{height:132px}#face{max-height:130px}}
+@media(forced-colors:active){.group button[aria-pressed=true]{outline:2px solid Highlight}}
+</style>
+<header><b><svg aria-hidden="true" viewBox="0 0 27 22" width="27" height="22" fill="none" stroke="var(--now)" stroke-width="2.1" stroke-linecap="round"><path d="M1 12h3c3 0 2-10 6-10s3 18 6 18 2-8 6-8h4"/></svg>Glassloom</b><span>SwiftUI · Simulator touch</span></header>
+<div class="line">
+  <div><h1>Rapid taps</h1><p>Inspect three taps on the same glass button.</p></div>
+  <nav aria-label="Recording">
+    <div class="group" role="group" aria-label="Simulator"><button id="phone">iPhone</button><button id="tablet">iPad</button></div>
+    <div class="group" role="group" aria-label="Appearance"><button id="light">Light</button><button id="dark">Dark</button></div>
+    <select id="label" aria-label="Button label"><option value="2">Go</option><option value="5">Soundings</option><option value="8">Save selected locations</option></select>
+  </nav>
+</div>
+<main><section>
+  <div class="inspect">
+    <div class="stage"><canvas id="face" role="img" aria-label="Original SwiftUI simulator frame"></canvas></div>
+    <div class="readout">
+      <h2 id="phase"></h2>
+      <p id="detail"></p>
+      <div class="values">
+        <div><span><i class="dot"></i>SwiftUI</span><b id="width"></b></div>
+        <div class="earlier"><span><i></i>Earlier</span><b id="earlier"></b></div>
+        <div class="current"><span><i></i>Current</span><b id="current"></b></div>
+      </div>
+      <div id="difference"></div>
+    </div>
+  </div>
+  <div class="chart">
+    <h2>Width change from rest <small>· pt</small></h2>
+    <canvas id="plot" role="img" aria-label="Dots show measured widths, dashed lines show the earlier model and solid lines show the revised model"></canvas>
+    <div class="transport">
+      <button id="play">Play ¼×</button>
+      <div class="ranges"><input type="range" id="frame" aria-label="Recorded frame" min="0" step="1"><output id="time" for="frame"></output></div>
+      <button id="previous" aria-label="Previous frame">‹</button><button id="next" aria-label="Next frame">›</button>
+    </div>
+  </div>
+</section>
+<aside><h2>Reading the comparison</h2>
+<p>Each dot belongs to a frame from the SwiftUI movie. The shaded bands show when the finger was down. Drag across the chart or use the arrow keys on the slider to step through the recorded frames.</p>
+<p>The lines connect Glassloom’s earlier and current predictions at those same times. Both use the original resting width and a 16 pt rise. This measures width only. Lighting, tint, screen latency and motion between samples remain unverified.</p>
+</aside></main>
+<footer><span id="device"></span><span>Standard motion and contrast</span></footer>
+<script>
+const data = /*MEASUREMENTS*/;
+const el = id=>document.getElementById(id);
+const plot = el("plot"), face = el("face"), slider = el("frame");
+let family="phone", appearance="light", sequence, image, index, timer, chartX;
+function graph() {
+  const w = plot.clientWidth, h = plot.clientHeight, d = window.devicePixelRatio;
+  plot.width = Math.round(d*w);
+  plot.height = Math.round(d*h);
+  const ctx = plot.getContext("2d");
+  ctx.scale(d,d);
+  const style = getComputedStyle(document.documentElement);
+  const color = name=>style.getPropertyValue("--"+name).trim();
+  const {frames,taps,rest} = sequence;
+  const x = chartX = ms=>32+(w-43)*ms/frames.at(-1).atMs;
+  const y = pt=>h-23-(pt+4)*(h-54)/20;
+  ctx.font = "12px -apple-system, system-ui, sans-serif";
+  ctx.textAlign="center";
+  for (const [i,t] of taps.entries()) {
+    ctx.fillStyle=color("plot");
+    ctx.fillRect(x(t.down),22,x(t.up)-x(t.down)-1,h-44);
+    ctx.fillStyle=color("focus");
+    ctx.fillText((w>510?"Tap ":"")+(i+1),x((t.down+t.up)/2),15);
+  }
+  function line(a,b,c,d,tint) {
+    ctx.beginPath();ctx.strokeStyle=color(tint);ctx.moveTo(a,b);ctx.lineTo(c,d);ctx.stroke();
+  }
+  ctx.fillStyle=color("muted");
+  for (const n of [-4,0,4,8,12,16]) {
+    line(32,y(n),w-11,y(n),"rule");ctx.fillText(n,14,y(n)+4);
+  }
+  for (let t=0;t<frames.at(-1).atMs;t+= w>540?100:200)
+    if (x(t)<w-18) ctx.fillText(t,x(t),h-4);
+  for (const key of ["earlier","current"]) {
+    ctx.beginPath();ctx.lineWidth=2.4;ctx.strokeStyle=color(key==="earlier"?"old":"now");
+    ctx.setLineDash(key==="earlier"?[6,4]:[]);
+    for (const f of frames) ctx.lineTo(x(f.atMs),y(f[key]-rest));
+    ctx.stroke();
+  }
+  ctx.lineWidth=1.2;
+  const pos=x(frames[index].atMs);
+  line(pos,22,pos,h-22,"focus");
+  frames.forEach((f,i)=>{
+    ctx.beginPath();ctx.arc(x(f.atMs),y(f.width-rest),i===index?5:3,0,2*Math.PI);
+    ctx.fillStyle=color(i===index?"focus":"ink");ctx.fill();ctx.strokeStyle=color("card");ctx.stroke();
+  });
+}
+function show(i) {
+  index=i;
+  const {frames,cellWidth:w,cellHeight:h,rest} = sequence;
+  const f=frames[i];
+  slider.value=i;
+  slider.setAttribute("aria-valuetext",Math.round(f.atMs)+" milliseconds, width "+f.width.toFixed(2)+" points");
+  el("phase").textContent=(f.phase==="press"?"Tap "+f.tap:"Release")+" · "+Math.round(f.elapsedMs)+" ms in";
+  el("time").textContent=Math.round(f.atMs)+" ms";
+  el("detail").textContent="Face width in points · "+rest.toFixed(2)+" pt at rest";
+  el("previous").disabled=i===0;
+  el("next").disabled=i===frames.length-1;
+  for (const key of ["width","earlier","current"]) el(key).textContent=f[key].toFixed(2);
+  const error=f.current-f.width;
+  el("difference").textContent=Math.abs(error)<.005?"Current width matches SwiftUI":
+    "Current face is "+Math.abs(error).toFixed(2)+" pt "+(error<0?"narrower":"wider")+" than SwiftUI";
+  if (image.naturalWidth) face.getContext("2d").drawImage(image,f.x,f.y,w,h,0,0,w,h);
+  graph();
+}
+function stop() {
+  clearTimeout(timer);timer=undefined;el("play").textContent="Play ¼×";
+}
+function select() {
+  stop();
+  for (const key of ["phone","tablet","light","dark"])
+    el(key).setAttribute("aria-pressed",String(key===family || key===appearance));
+  document.documentElement.classList.toggle("dark",appearance==="dark");
+  el("device").textContent=(family==="phone"?"iPhone 17 · iOS":"iPad A16 · iPadOS")+" 27.3 (24C64)";
+  sequence=data.find(s=>s.family===family && s.appearance===appearance && s.group===Number(el("label").value));
+  face.width=sequence.cellWidth;face.height=sequence.cellHeight;
+  slider.max=sequence.frames.length-1;
+  const frame=sequence.frames.findLastIndex(f=>f.phase==="press");
+  const source=image=new Image();
+  source.onload=()=>{
+    if (source!==image) return;
+    show(index);
+    // Extend the fixture's flat field around an uncropped native face.
+    const [r,g,b]=face.getContext("2d").getImageData(0,0,1,1).data;
+    face.parentElement.style.backgroundColor="rgb("+[r,g,b].join()+")";
+  };
+  source.src=sequence.image;
+  show(frame);
+}
+for (const key of ["phone","tablet"]) el(key).onclick=()=>{family=key;select();};
+for (const key of ["light","dark"]) el(key).onclick=()=>{appearance=key;select();};
+el("label").onchange=select;
+slider.oninput=()=>{stop();show(+slider.value);};
+el("previous").onclick=()=>{stop();show(index-1);};
+el("next").onclick=()=>{stop();show(index+1);};
+el("play").onclick=()=>{
+  if (timer!==undefined) return stop();
+  el("play").textContent="Pause";
+  const frames=sequence.frames;
+  function step(i) {
+    show(i);
+    if (i===frames.length-1) return stop();
+    timer=setTimeout(()=>step(i+1),4*(frames[i+1].atMs-frames[i].atMs));
+  }
+  step(0);
+};
+function seek(event) {
+  stop();
+  const pos=event.clientX-plot.getBoundingClientRect().left;
+  const distance=f=>Math.abs(chartX(f.atMs)-pos);
+  show(sequence.frames.reduce((best,f,i,a)=>distance(f)<distance(a[best]) ? i : best,0));
+}
+plot.onpointerdown=e=>{if (e.isPrimary && e.button===0) {plot.setPointerCapture(e.pointerId);seek(e);}};
+plot.onpointermove=e=>{if (plot.hasPointerCapture(e.pointerId)) seek(e);};
+window.addEventListener("resize",graph);
+select();
+</script>
+</html>
