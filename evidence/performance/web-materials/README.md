@@ -54,3 +54,9 @@ Each receipt records both sets of source hashes, browser versions, raw
 pairs, checksums and per-session medians. Pool the two sets of eight
 `beforeMs` and `afterMs` readings separately for each engine and layer
 count. Time saved is one minus the ratio of the new median to the old.
+
+## Packaged build
+
+The [consumer receipt](../../web/consumer.json) now records `glassloom-96ffc8cb99fc4e87`. Compared with the preceding receipt at `c42ee5a58`, only the version changed. On the same Mac, two invocations of `python3 scripts/package-web` produced identical 0.3 development ZIPs with SHA-256 `7deebe3dedbe52cab9de40c29f1858ba3049ad24fb6bdaab7def018da3cb319e`. All 80 checksums in the extracted archive passed.
+
+The extracted JavaScript modules and assets matched the source build. With `GLASSLOOM_WEB_PACKAGE` pointing to the extracted `glassloom-web` folder, all three engines reproduced the [original](../../interaction/apple-27/slider-returns-0.3/web/initial.txt), [repeat](../../interaction/apple-27/slider-returns-0.3/web/repeat.txt) and [re-grip](../../interaction/apple-27/slider-retaps/web.txt) reports exactly apart from the module version. The [React starter](../../../ports/web/README.md#try-the-react-editor) built from the ZIP. The [React tests](../../../site/scripts/test-react-consumer.mjs) passed the 26, 22 and 13 item catalog checks, with WebGPU and WebGL 2 exercised in Chromium and solid output in all three browsers.
