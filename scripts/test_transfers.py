@@ -1,4 +1,6 @@
 """Verify matched offsets and prevent quiet changes to the Metal workload."""
+import json
+from pathlib import Path
 import unittest
 from unittest.mock import patch
 
@@ -85,6 +87,24 @@ class Transfers(unittest.TestCase):
                 circle_summary(records)
         del records["shift-0"]
         with self.assertRaisesRegex(AssertionError, "circle matrix"):
+            circle_summary(records)
+
+    def test_travel_direction_and_fractional_scale(self):
+        folder = Path(__file__).resolve().parents[1] / "evidence/performance/metal/travel/offscreen"
+        records = json.loads((folder / "circles.json").read_text())
+        saved = json.loads((folder / "results.json").read_text())
+        report = circle_summary(records)
+        self.assertEqual(report["circle_checks"], 156)
+        self.assertEqual(report["circles_sha256"], saved["circles_sha256"])
+        for key, update in (("960x540-move-2", dict(passes=8)),
+                            ("1920x1080-return-4", dict(passes=1)),
+                            ("1440x810-grid", dict(passes=12)),
+                            ("2880x1620-grid", dict(full_max_error=5)),
+                            ("3840x2160-return-1", dict(max_rgb_error=1))):
+            with self.subTest(key=key), patch.dict(records[key], update), self.assertRaises(AssertionError):
+                circle_summary(records)
+        records["replacement"] = records.pop("1440x810-return-3")
+        with self.assertRaisesRegex(AssertionError, "1440x810-return-3"):
             circle_summary(records)
 
     def test_substituted_case_or_submedian_change_is_detectable(self):

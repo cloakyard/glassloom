@@ -51,6 +51,14 @@ struct Footprint {
     mip_levels: u32,
 }
 
+// Reserve a texel for filtering and two per finer level for downsampling.
+// An odd mip dimension shifts texel centers. Keep the existing three-block
+// minimum even when rounding barely changes the pitch.
+fn odd_halo(extent: u32, block: u32) -> f32 {
+    let pitch = extent as f32 / (extent / block) as f32;
+    (3. * pitch - 2.).max(3. * block as f32)
+}
+
 impl Lens {
     fn footprint(self, viewport: [u32; 2]) -> Footprint {
         let [x, y, w, h] = self.bounds;
@@ -96,10 +104,7 @@ impl Lens {
                     // half a block plus one base pixel for coordinate error.
                     (pad + 0.5 * block as f32 + 1., block)
                 } else {
-                    // On an odd mip grid allow a texel for filtering plus two
-                    // per finer level for downsampling. Keep the existing floor.
-                    let pitch = extent as f32 / texels as f32;
-                    (pad + (3. * pitch - 2.).max(3. * block as f32), ALIGN)
+                    (pad + odd_halo(extent, block), ALIGN)
                 };
                 let lo = self.bounds[i] - reach;
                 let hi = self.bounds[i] + self.bounds[i + 2] + reach;
@@ -137,7 +142,6 @@ fn radial_read(lens: Lens, viewport: [u32; 2], footprint: &mut Footprint) -> boo
     let radius = 0.5 * width;
     if !(lens.inward_padding().is_some()
         && !lens.shadow
-        && footprint.mip_levels == sampling::MAX_MIP + 1
         && width == height
         && radius >= 4.
         && lens.bend.is_finite()
@@ -159,18 +163,33 @@ fn radial_read(lens: Lens, viewport: [u32; 2], footprint: &mut Footprint) -> boo
     // after refraction is r * (sqrt(t*(2-t)) - .55*t). Its maximum is
     // r * (sqrt(1+.55^2)-.55) < .60*r. Deeper pixels stay within .45*r.
     // A circle has no shoulder shift. Detail reads the center ray and
-    // dispersion reweights the same 3x3 frost taps. Include the entire
-    // bilinear footprint on the aligned grid, plus a pixel for rounding.
-    let block = ALIGN as f32;
-    let reach = 0.60 * radius + lens.frost + 0.5 * block + 1.;
+    // dispersion reweights the same 3x3 frost taps.
+    let block = 1 << (footprint.mip_levels - 1);
+    let span = 0.60 * radius + lens.frost;
+    // No keyline or shadow. The shader discards fragments whose center
+    // is at least half a pixel outside. Add half a pixel for the texel.
+    footprint.write = [x - 1., y - 1., x + width + 1., y + height + 1.];
     for i in 0..2 {
-        if viewport[i] % ALIGN == 0 && viewport[i] >= 16 * ALIGN {
-            let center = lens.bounds[i] + radius;
-            let start = ((center - reach) / block).floor() * block;
-            let end = ((center + reach) / block).ceil() * block;
-            footprint.read[i] = footprint.read[i].max(start);
-            footprint.read[i + 2] = footprint.read[i + 2].min(end);
+        let extent = viewport[i];
+        if extent < 16 * block {
+            continue;
         }
+        let center = lens.bounds[i] + radius;
+        let (start, end) = if extent % block == 0 {
+            // Include both bilinear neighbors at the coarsest sampled
+            // level and a pixel for rounding, just as in the transfer.
+            let pitch = block as f32;
+            let reach = span + 0.5 * pitch + 1.;
+            (
+                ((center - reach) / pitch).floor() * pitch,
+                ((center + reach) / pitch).ceil() * pitch,
+            )
+        } else {
+            let reach = span + odd_halo(extent, block);
+            (center - reach, center + reach)
+        };
+        footprint.read[i] = footprint.read[i].max(start);
+        footprint.read[i + 2] = footprint.read[i + 2].min(end);
     }
     true
 }
@@ -233,25 +252,24 @@ pub fn plan_tagged(
 ) -> impl Iterator<Item = Pass> {
     let mut inputs = [Footprint::default(); WINDOW];
     let mut len = 0;
-    let mut circles = true;
+    let mut can_merge = true;
     for (lens, circular) in lenses {
         inputs[len] = lens.footprint(viewport);
-        circles &= circular && radial_read(lens, viewport, &mut inputs[len]);
+        can_merge &= circular && radial_read(lens, viewport, &mut inputs[len]);
         len += 1;
     }
     let mut blocked = [0_u32; WINDOW];
     for (i, next) in inputs[..len].iter().enumerate() {
+        can_merge &= next.mip_levels == inputs[0].mip_levels;
         for (j, prev) in inputs[..i].iter().enumerate() {
-            if intersects(next.read, prev.write)
-                || intersects(prev.read, next.write)
-                || intersects(next.write, prev.write)
-            {
+            let barrier = intersects(next.read, prev.write) || intersects(next.write, prev.write);
+            can_merge &= !barrier;
+            if barrier || intersects(prev.read, next.write) {
                 blocked[i] |= 1 << j;
             }
         }
     }
     let mut pending = ((1_u64 << len) - 1) as u32;
-    let independent = circles && blocked[..len].iter().all(|&mask| mask == 0);
     let mut passes = std::iter::from_fn(move || {
         if pending == 0 {
             return None;
@@ -284,12 +302,14 @@ pub fn plan_tagged(
     .peekable();
 
     // A single lens on the next row may be too expensive to add to a
-    // wide strip. Two complete strips can still touch. Join them only
-    // when all reads are independent and neither allocated area nor
-    // transferred area increases. Every eligible circle uses the same LOD.
+    // wide strip. Two complete strips can still touch. A later write
+    // cannot overtake an earlier read, but can share its snapshot as
+    // both reads happen before either write. All writes must be disjoint,
+    // no lens may read an earlier write and all must use the same depth.
+    // Keep both the texture area and the transfer cost bounded.
     std::iter::from_fn(move || {
         let mut pass = passes.next()?;
-        if independent {
+        if can_merge {
             while let Some(next) = passes.peek() {
                 let copy = union(pass.copy, next.copy);
                 let blit = union(pass.blit, next.blit);
@@ -537,7 +557,7 @@ mod tests {
     }
 
     #[test]
-    fn radial_reads_only_relax_the_aligned_axis_of_ordinary_regular_circles() {
+    fn radial_reads_only_relax_ordinary_regular_circles() {
         let viewport = [1920, 1080];
         let a = circle(520., 324.);
         let b = circle(632., 324.);
@@ -582,6 +602,72 @@ mod tests {
     }
 
     #[test]
+    fn moving_circle_strips_respect_the_direction_of_the_dependency() {
+        for (viewport, scale, pixels) in [([960, 540], 1., 138240), ([1920, 1080], 2., 552960)] {
+            let schedule = |dx: f32, reverse: bool| {
+                let grid = (0..24).map(|i| {
+                    let i = if reverse { 23 - i } else { i };
+                    let x = (260. + (i % 8) as f32 * 56. + dx) * scale;
+                    let y = (162. + (i / 8) as f32 * 84.) * scale;
+                    (
+                        Lens {
+                            bounds: [x, y, 48. * scale, 48. * scale],
+                            radius: 24. * scale,
+                            scale,
+                            frost: 8. * scale,
+                            bend: 45. * scale,
+                            ..circle(x, y)
+                        },
+                        true,
+                    )
+                });
+                plan_tagged(viewport, grid).collect::<Vec<_>>()
+            };
+            for reverse in [false, true] {
+                let passes = schedule(0., reverse);
+                assert_eq!(passes.len(), 1);
+                assert_eq!(passes[0].mask, 0xffffff);
+                assert_eq!(area(passes[0].blit), pixels);
+                assert_eq!(passes[0].mip_levels, if scale == 1. { 4 } else { 5 });
+            }
+            // Shift the 8 pt gaps across the coarsest mip grid. On one
+            // side each circle needs the original background. On the
+            // other side it must sample the previous circle's output.
+            for (dx, reverse) in [(2., false), (6., true)] {
+                assert_eq!(schedule(dx, reverse).len(), 1);
+                assert_eq!(schedule(dx, !reverse).len(), 8);
+            }
+        }
+    }
+
+    #[test]
+    fn radial_reads_keep_the_coarse_filter_halo_on_odd_axes() {
+        let lens = Lens {
+            bounds: [390., 243., 72., 72.],
+            scale: 1.5,
+            radius: 36.,
+            frost: 12.,
+            ..circle(390., 243.)
+        };
+        let viewport = [1440, 810];
+        let mut bounds = lens.footprint(viewport);
+        assert!(radial_read(lens, viewport, &mut bounds));
+        // 810 becomes 50 at LOD 4. Retain at least the original 48 px
+        // filter allowance beyond the furthest tap center.
+        assert!(bounds.read[1] <= 279. - 0.60 * 36. - 12. - 48.);
+        assert!(bounds.read[3] >= 279. + 0.60 * 36. + 12. + 48.);
+        let count = |offset: f32| {
+            let lower = Lens {
+                bounds: [390., 243. + offset, 72., 72.],
+                ..lens
+            };
+            plan_tagged(viewport, [(lens, true), (lower, true)].into_iter()).count()
+        };
+        assert_eq!(count(116.), 2);
+        assert_eq!(count(126.), 1);
+    }
+
+    #[test]
     fn independent_circle_rows_share_only_touching_strips() {
         let viewport = [3840, 2160];
         let grid = |step| {
@@ -603,26 +689,30 @@ mod tests {
     #[test]
     fn aligned_radial_reads_cover_every_tap_including_fractional_phases() {
         let viewport = [1920, 1088];
-        for radius in [4., 13.5, 24., 48., 80., 104.] {
-            for phase in 0..64 {
-                let x = 320. + phase as f32 / 4.;
-                let lens = Lens {
-                    bounds: [x, x, 2. * radius, 2. * radius],
-                    radius,
-                    bend: radius,
-                    ..circle(x, x)
-                };
-                let mut input = lens.footprint(viewport);
-                radial_read(lens, viewport, &mut input);
-                let [lo, _, hi, _] = input.read;
-                for depth in 0..=256 {
-                    let d = depth as f32 / 256.;
-                    let distance = radius * (1. - (d * (2. - d)).sqrt());
-                    let ray = radius * (1. - 0.55 * d) - distance;
-                    for side in [-1., 1.] {
-                        let at = x + radius + side * (ray + lens.frost);
-                        let first = (at / 16. - 0.5).floor() * 16.;
-                        assert!(lo <= first && first + 32. <= hi);
+        for frost in [0., 2.5, 8., 8.25, 16., 20.] {
+            for radius in [4., 13.5, 24., 48., 80., 104.] {
+                for phase in 0..64 {
+                    let x = 320. + phase as f32 / 4.;
+                    let lens = Lens {
+                        bounds: [x, x, 2. * radius, 2. * radius],
+                        radius,
+                        frost,
+                        bend: radius,
+                        ..circle(x, x)
+                    };
+                    let mut input = lens.footprint(viewport);
+                    assert!(radial_read(lens, viewport, &mut input));
+                    let [lo, _, hi, _] = input.read;
+                    let pitch = (1 << (input.mip_levels - 1)) as f32;
+                    for depth in 0..=256 {
+                        let d = depth as f32 / 256.;
+                        let distance = radius * (1. - (d * (2. - d)).sqrt());
+                        let ray = radius * (1. - 0.55 * d) - distance;
+                        for side in [-1., 1.] {
+                            let at = x + radius + side * (ray + lens.frost);
+                            let first = (at / pitch - 0.5).floor() * pitch;
+                            assert!(lo <= first && first + 2. * pitch <= hi);
+                        }
                     }
                 }
             }

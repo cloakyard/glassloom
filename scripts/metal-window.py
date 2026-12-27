@@ -60,8 +60,8 @@ def verify(root, binary):
     else:
         assert shared["lenses"] == 3 and 0 < shared["copies"] <= 3 and shared["copied_pixels"] > 0
         # The renderer-only fixture requests continuous corners (spacing
-        # -1), while GlassSurface paints an ordinary circle. A full-depth
-        # circle can share more reads. Compare each to its own replay.
+        # -1), while GlassSurface paints an ordinary circle. Circular
+        # lenses can share more reads. Compare each to its own replay.
         circles = root / "circles.json"
         if binary or circles.exists():
             shape = json.loads(circles.read_text())[f'{separate["width"]}x{separate["height"]}-grid']

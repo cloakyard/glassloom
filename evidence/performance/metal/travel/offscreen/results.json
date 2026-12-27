@@ -1,0 +1,201 @@
+{
+  "margin_checks": 41,
+  "measured_pairs": 192,
+  "samples_sha256": "1552d45b481eeb8c194d5676d727bce4cb4f944e85f33bf66ef6595f219ee24a",
+  "runs": [
+    {
+      "width": 1920,
+      "height": 1080,
+      "layout": "independent",
+      "copied_pixels": {
+        "untrimmed": 1658880,
+        "planned": 811008
+      },
+      "median_gpu_ms_by_first_draw": {
+        "untrimmed": {
+          "untrimmed": 1.492042,
+          "planned": 1.462708
+        },
+        "planned": {
+          "untrimmed": 1.545396,
+          "planned": 1.510312
+        },
+        "both": {
+          "untrimmed": 1.494209,
+          "planned": 1.493021
+        }
+      },
+      "faster_pairs": 14
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "layout": "shared",
+      "copied_pixels": {
+        "untrimmed": 3939840,
+        "planned": 1492992
+      },
+      "median_gpu_ms_by_first_draw": {
+        "untrimmed": {
+          "untrimmed": 0.878146,
+          "planned": 0.799854
+        },
+        "planned": {
+          "untrimmed": 0.863146,
+          "planned": 0.802938
+        },
+        "both": {
+          "untrimmed": 0.876125,
+          "planned": 0.800021
+        }
+      },
+      "faster_pairs": 24
+    },
+    {
+      "width": 1918,
+      "height": 1078,
+      "layout": "independent",
+      "copied_pixels": {
+        "untrimmed": 16540832,
+        "planned": 1105920
+      },
+      "median_gpu_ms_by_first_draw": {
+        "untrimmed": {
+          "untrimmed": 2.132625,
+          "planned": 1.653375
+        },
+        "planned": {
+          "untrimmed": 2.144104,
+          "planned": 1.630333
+        },
+        "both": {
+          "untrimmed": 2.132625,
+          "planned": 1.639791
+        }
+      },
+      "faster_pairs": 21
+    },
+    {
+      "width": 1918,
+      "height": 1078,
+      "layout": "shared",
+      "copied_pixels": {
+        "untrimmed": 6202812,
+        "planned": 1575936
+      },
+      "median_gpu_ms_by_first_draw": {
+        "untrimmed": {
+          "untrimmed": 0.977812,
+          "planned": 0.831104
+        },
+        "planned": {
+          "untrimmed": 0.985459,
+          "planned": 0.829979
+        },
+        "both": {
+          "untrimmed": 0.982396,
+          "planned": 0.830834
+        }
+      },
+      "faster_pairs": 22
+    },
+    {
+      "width": 3840,
+      "height": 2160,
+      "layout": "independent",
+      "copied_pixels": {
+        "untrimmed": 811008,
+        "planned": 698368
+      },
+      "median_gpu_ms_by_first_draw": {
+        "untrimmed": {
+          "untrimmed": 1.273771,
+          "planned": 1.296166
+        },
+        "planned": {
+          "untrimmed": 1.305396,
+          "planned": 1.317104
+        },
+        "both": {
+          "untrimmed": 1.301167,
+          "planned": 1.297333
+        }
+      },
+      "faster_pairs": 13
+    },
+    {
+      "width": 3840,
+      "height": 2160,
+      "layout": "shared",
+      "copied_pixels": {
+        "untrimmed": 1400832,
+        "planned": 1234944
+      },
+      "median_gpu_ms_by_first_draw": {
+        "untrimmed": {
+          "untrimmed": 0.795146,
+          "planned": 0.790896
+        },
+        "planned": {
+          "untrimmed": 0.834313,
+          "planned": 0.797813
+        },
+        "both": {
+          "untrimmed": 0.821313,
+          "planned": 0.793687
+        }
+      },
+      "faster_pairs": 13
+    },
+    {
+      "width": 3838,
+      "height": 2158,
+      "layout": "independent",
+      "copied_pixels": {
+        "untrimmed": 66259232,
+        "planned": 1136640
+      },
+      "median_gpu_ms_by_first_draw": {
+        "untrimmed": {
+          "untrimmed": 4.018854,
+          "planned": 1.266958
+        },
+        "planned": {
+          "untrimmed": 4.019938,
+          "planned": 1.979583
+        },
+        "both": {
+          "untrimmed": 4.019938,
+          "planned": 1.826125
+        }
+      },
+      "faster_pairs": 24
+    },
+    {
+      "width": 3838,
+      "height": 2158,
+      "layout": "shared",
+      "copied_pixels": {
+        "untrimmed": 24847212,
+        "planned": 1614848
+      },
+      "median_gpu_ms_by_first_draw": {
+        "untrimmed": {
+          "untrimmed": 1.886563,
+          "planned": 1.088479
+        },
+        "planned": {
+          "untrimmed": 1.845229,
+          "planned": 1.116375
+        },
+        "both": {
+          "untrimmed": 1.849479,
+          "planned": 1.090375
+        }
+      },
+      "faster_pairs": 23
+    }
+  ],
+  "circle_checks": 156,
+  "circles_sha256": "0da9d066452a31c1334fa823ad39ddd52304a0cfdd7707265c1bd50c0b10ea2c"
+}

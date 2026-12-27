@@ -10,8 +10,10 @@ from glass_replay import lens_parameters
 
 def check_circles(metal, output):
     results = {}
-    for width, height, scale, expected in ((960, 540, 1, 8), (1920, 1080, 2, 1), (1920, 1088, 2, 1),
-                                           (1918, 1078, 2, 8), (3840, 2160, 2, 1)):
+    for width, height, scale, expected in (
+        (960, 540, 1, 1), (1440, 810, 1.5, 8), (1920, 1080, 2, 1), (1920, 1088, 2, 1),
+        (1918, 1078, 2, 8), (2880, 1620, 3, 1), (3840, 2160, 2, 1), (3838, 2158, 2, 8),
+    ):
         y, x = np.ogrid[:height, :width]
         art = Image.fromarray(np.stack([((x + 3*y) // 3) % 2, ((5*x - y) // 17) % 2,
                                         ((x // 8) ^ (y // 23)) % 2], -1).astype(np.uint8) * 255).convert("RGBA")
@@ -45,7 +47,18 @@ def check_circles(metal, output):
         passes = check("grid", grid)
         assert passes == expected, (width, height, passes)
         assert check("reverse", grid[::-1]) == passes
-        assert check("continuous", [circle(i, continuous=(48, 48, 24)) for i in range(24)]) == 8
+        continuous = [circle(i, continuous=(48, 48, 24)) for i in range(24)]
+        assert check("continuous", continuous) == (12 if scale == 1.5 else 8)
+        # Travel a full mip block in device pixels. On the trailing
+        # side a later write can share an earlier read. Reversing order
+        # turns it into a read of an earlier write, which needs a barrier.
+        if (width, height) in ((960, 540), (1440, 810), (1920, 1080), (3840, 2160)):
+            for dx in range(1, 8 if scale == 1 else 16):
+                shifted = [circle(i, dx) for i in range(24)]
+                forward = check(f"move-{dx}", shifted)
+                reverse = check(f"return-{dx}", shifted[::-1])
+                if width in (960, 1920) and dx in (2 * scale, 6 * scale):
+                    assert (forward, reverse) == ((1, 8) if dx == 2 * scale else (8, 1))
         if width != 1920 or height != 1080:
             continue
         for dx in (0.25, 1., 1.5, 2., 4., 7.75, 8., 12., 15.75):

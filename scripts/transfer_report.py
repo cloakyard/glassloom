@@ -61,16 +61,29 @@ def summary(rows, margins):
 
 
 def circle_summary(records):
-    assert len(records) == 43, "Incomplete circle matrix"
+    # Preserve the first 43-case study, including its older 1x workload.
+    moving = "1440x810-grid" in records
+    assert len(records) == (156 if moving else 43), "Incomplete circle matrix"
     for key, row in records.items():
         assert row["max_rgb_error"] == 0 and row["pixels"] > 0, key
         assert 1 <= row["passes"] <= row["lenses"], key
-    for size in ("960x540", "1920x1080", "1920x1088", "1918x1078", "3840x2160"):
+    grids = {"960x540": 8, "1920x1080": 1, "1920x1088": 1, "1918x1078": 8, "3840x2160": 1}
+    if moving:
+        grids.update({"960x540": 1, "1440x810": 8, "2880x1620": 1, "3838x2158": 8})
+        for size in ("960x540", "1440x810", "1920x1080", "3840x2160"):
+            for dx in range(1, 8 if size == "960x540" else 16):
+                for direction in ("move", "return"):
+                    key = f"{size}-{direction}-{dx}"
+                    assert key in records and records[key]["lenses"] == 24, key
+        for size, scale in (("960x540", 1), ("1920x1080", 2)):
+            for dx, passes in ((2 * scale, (1, 8)), (6 * scale, (8, 1))):
+                assert tuple(records[f"{size}-{d}-{dx}"]["passes"] for d in ("move", "return")) == passes, size
+    for size, expected in grids.items():
         grid = records[f"{size}-grid"]
         reverse = records[f"{size}-reverse"]
-        assert grid["lenses"] == 24 and grid["passes"] == (8 if size in ("960x540", "1918x1078") else 1), size
+        assert grid["lenses"] == 24 and grid["passes"] == expected, size
         assert all(reverse[field] == grid[field] for field in ("lenses", "passes", "pixels")), size
-        assert records[f"{size}-continuous"]["passes"] == 8, size
+        assert records[f"{size}-continuous"]["passes"] == (12 if size == "1440x810" else 8), size
         assert 0 <= grid["full_max_error"] <= 4 and 0 <= grid["full_mean_error"] < .1, size
     digest = sha256(json.dumps(records, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
     return dict(circle_checks=len(records), circles_sha256=digest)
