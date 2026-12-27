@@ -306,17 +306,26 @@ impl Pressure {
         point
     }
 
-    fn release(&mut self, now: Instant, period: Duration, scale: f64, bounce: f64) {
+    fn turn(self, now: Instant, period: Duration) -> (Instant, GlassSpringSample) {
         let minimum = (period / 4).min(Duration::from_millis(72));
         let up = now.max(self.down + minimum);
-        // Compute the turn once, even if it falls between display ticks.
-        let response = GlassSpring::new(period.mul_f64(scale), bounce).unwrap();
+        (up, self.sample(up, period))
+    }
+
+    fn released(
+        mut self,
+        (up, point): (Instant, GlassSpringSample),
+        period: Duration,
+        scale: f64,
+        bounce: f64,
+    ) -> Self {
         self.up = Some(SpringRelease::new(
             up,
-            self.sample(up, period),
-            response,
+            point,
+            GlassSpring::new(period.mul_f64(scale), bounce).unwrap(),
             false,
         ));
+        self
     }
 
     fn landed(self, now: Instant) -> bool {
@@ -467,7 +476,7 @@ impl Motion {
 
     fn wake_release(&mut self, now: Instant) {
         if self.resting_release(now) {
-            self.last = Some(self.frame(now));
+            self.last = Some(self.frame(now, None));
         }
     }
 
@@ -593,10 +602,18 @@ impl Motion {
 
     fn land(&mut self, now: Instant, cancelled: bool) {
         let Some(grip) = self.grip else { return };
+        let period = self.period;
+        let turn = self
+            .press
+            .filter(|_| !cancelled)
+            .map(|p| p.turn(now, period));
         if grip.touch {
             // Sample the held center, width and pressure before dropping
             // the grip. Several moves can arrive after the last paint.
-            self.last = Some(self.frame(now));
+            // A short tap turns in the future. Until then, sample the
+            // visible frame at the actual release time.
+            let held = turn.and_then(|(up, point)| (up == now).then_some(point));
+            self.last = Some(self.frame(now, held));
             self.drag_landing = grip.dragging;
             if grip.dragging && !cancelled && !self.period.is_zero() {
                 self.carry = grip.center.carry(now);
@@ -624,21 +641,23 @@ impl Motion {
             }
         } else {
             let (scale, width_scale, bounce) = self.release_response(grip, now);
-            if (scale != width_scale || bounce != 0.25) && self.shoulder.is_none() {
-                self.shoulder = self.press;
-            }
-            if let Some(shoulder) = &mut self.shoulder {
-                shoulder.release(now, self.period, width_scale, bounce);
-            }
-            // Keep the backing on its own clock, including a re-grip.
-            if scale != 0.65 && self.backing.is_none() {
-                self.backing = self.press;
-            }
-            if let Some(press) = &mut self.press {
-                press.release(now, self.period, scale, 0.25);
-            }
-            if let Some(backing) = &mut self.backing {
-                backing.release(now, self.period, 0.65, 0.25);
+            // New axes share the full incoming sample, before any visible
+            // clamping. A caught shoulder or backing has its own history.
+            let common = self.press.zip(turn);
+            let release = |axis: Option<Pressure>, split: bool, scale, bounce| {
+                axis.map(|p| (p, p.turn(now, period)))
+                    .or_else(|| common.filter(|_| split))
+                    .map(|(p, turn)| p.released(turn, period, scale, bounce))
+            };
+            self.shoulder = release(
+                self.shoulder,
+                scale != width_scale || bounce != 0.25,
+                width_scale,
+                bounce,
+            );
+            self.backing = release(self.backing, scale != 0.65, 0.65, 0.25);
+            if let Some((press, turn)) = common {
+                self.press = Some(press.released(turn, period, scale, 0.25));
             }
             let paused = now.saturating_duration_since(grip.time).as_secs_f64();
             self.velocity *= (-paused / 0.04).exp();
@@ -974,7 +993,7 @@ impl Motion {
 
     fn sample(&mut self, now: Instant, style: GlassTabLens) -> Frame {
         self.period = style.duration;
-        let mut next = self.frame(now);
+        let mut next = self.frame(now, None);
         if !next.pointer
             && next.lift > 0.
             && style.expansion.width > 0.
@@ -1002,7 +1021,7 @@ impl Motion {
         next
     }
 
-    fn frame(&mut self, now: Instant) -> Frame {
+    fn frame(&mut self, now: Instant, held: Option<GlassSpringSample>) -> Frame {
         let period = self.period;
         if period.is_zero() {
             self.shoulder = None;
@@ -1101,7 +1120,8 @@ impl Motion {
                 let high = last.right().max(from.rect.right()) - next.rect.size.width;
                 next.rect.origin.x = (next.rect.origin.x + shift).max(low).min(high);
             }
-            next.lift = (self.pressure(now).value as f32).clamp(0., 1.05);
+            let pressure = held.unwrap_or_else(|| self.pressure(now));
+            next.lift = (pressure.value as f32).clamp(0., 1.05);
             if self.grip.is_none()
                 && !self.drag_landing
                 && next.rect != to
@@ -1653,7 +1673,8 @@ mod tests {
             assert!(s.resting_release(at(260)));
             let mut later = s.press.unwrap();
             later.up = None;
-            later.release(at(260), style.duration, 0.65, 0.25);
+            let turn = later.turn(at(260), style.duration);
+            later = later.released(turn, style.duration, 0.65, 0.25);
             s.backing = Some(later);
             assert!(!s.resting_release(at(260)));
             s.backing = None;
@@ -1789,6 +1810,41 @@ mod tests {
     }
 
     #[test]
+    fn a_moving_lift_branches_from_one_full_precision_turn_even_between_paints() {
+        let start = Instant::now();
+        let at = |ms| start + Duration::from_millis(ms);
+        let style = GlassTabLens::default();
+        for ms in [45, 71, 72, 73, 109, 180, 254, 840] {
+            let mut s = two_tabs();
+            let origin = s.sample(start, style).rect.center();
+            s.begin(0, origin, true, start);
+            if ms == 840 {
+                // The visible hold has slept, but its f64 clock still runs.
+                s.sample(at(720), style);
+                assert!(s.leg.is_none());
+            }
+            let up = at(ms);
+            s.track(
+                origin + point(px(28.), px(0.)),
+                up - Duration::from_millis(18),
+            );
+            let incoming = s.press.unwrap();
+            let turn = at(ms.max(72));
+            let expected = incoming.sample(turn, style.duration);
+            s.release(up);
+            for axis in [s.press, s.shoulder, s.backing] {
+                let axis = axis.unwrap();
+                assert_eq!(axis.sample(turn, style.duration), expected);
+                let before = turn - Duration::from_nanos(1);
+                assert_eq!(
+                    axis.sample(before, style.duration),
+                    incoming.sample(before, style.duration)
+                );
+            }
+        }
+    }
+
+    #[test]
     fn a_second_contact_catches_both_axes_on_the_inset_rail() {
         let now = Instant::now();
         let at = |ms| now + Duration::from_millis(ms);
@@ -1820,7 +1876,18 @@ mod tests {
                 if cancel {
                     s.cancel(at(376))
                 } else {
-                    s.release(at(376))
+                    // The second tap ends before minimum lift. Even at one
+                    // turn timestamp the layers now have distinct velocities.
+                    let turn = at(416);
+                    let points = |s: &Motion| {
+                        [s.press, s.shoulder, s.backing]
+                            .map(|p| p.unwrap().sample(turn, style.duration))
+                    };
+                    let incoming = points(&s);
+                    assert_ne!(incoming[0], incoming[1]);
+                    assert_ne!(incoming[0], incoming[2]);
+                    s.release(at(376));
+                    assert_eq!(points(&s), incoming);
                 }
                 assert_eq!(s.sample(at(376), style), up);
                 let still = s.sample(at(1200), style);
