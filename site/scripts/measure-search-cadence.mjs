@@ -7,7 +7,7 @@ import {launch,openScene} from "./inspect/browser.mjs";
 import {verifyAdapter} from "./inspect/adapter.mjs";
 import {build,sources} from "./inspect/package.mjs";
 
-function observe(traceFrames) {
+function observe({traceFrames,tabReturn}) {
   const bar = document.querySelector(".bar");
   let active, idle;
   const submit = GPUQueue.prototype.submit;
@@ -42,7 +42,27 @@ function observe(traceFrames) {
       run.next=requestAnimationFrame(sample);
     }
   };
-  bar.addEventListener("click",start,true);
+  if (tabReturn) {
+    // A tab takes the lens on down, before the synthetic click that
+    // commits it. Watch the inner face through its last visible scale.
+    const face=bar.querySelector(".gl-selection-face");
+    let transform=face.style.transform;
+    new MutationObserver(()=>{
+      const next=face.style.transform;
+      if (next!==transform && active?.rim) active.rim.push(performance.now());
+      transform=next;
+    }).observe(face,{attributes:true,attributeFilter:["style"]});
+    bar.addEventListener("pointerdown",event=>{
+      if (!event.target.closest("#guide")) return;
+      if (!event.isTrusted || event.pointerType!=="touch") throw Error("Expected touch");
+      start();
+      active.rim=[];
+    },true);
+    bar.addEventListener("pointerup",()=>{
+      if (active?.rim) active.up=performance.now();
+    },true);
+  }
+  bar.addEventListener("click",()=>{if (!active?.rim) start();},true);
   bar.addEventListener("keydown",e=>{if (e.key==="Escape") start();},true);
   return async stage=>{
     if (!active) throw Error("Missing activation");
@@ -57,12 +77,16 @@ function observe(traceFrames) {
     if (bar.dataset.glTabSearch!==stage || !run.updates.length || !run.submits.length ||
         !coordinates().every((v,i)=>v===[Number(stage!=="tabs"),Number(stage==="editing"),0,0][i]))
       throw Error("Incomplete "+stage+" transition");
+    if (tabReturn && stage==="tabs" && (!(run.up>=run.at) || !run.rim?.length ||
+        bar.querySelector("#guide").getAttribute("aria-selected")!=="true"))
+      throw Error("Incomplete tab return");
     idle = {count:0};
     await until(250);
     const count = idle.count;
     idle = null;
     const relative = values=>values.map(t=>Math.round((t-run.at)*10)/10);
     return {updates:relative(run.updates),submits:relative(run.submits),idle:count,
+      ...(run.rim && {up:relative([run.up])[0],rim:relative(run.rim)}),
       ...(traceFrames && {frames:relative(run.frames)})};
   };
 }
@@ -80,10 +104,17 @@ function summarize(report) {
   for (const device of report.devices) {
     const {cycles}=device;
     device.summary={};
-    for (const name of report.back ? ["selected","tabs"] : ["selected","editing","tabs"]) {
+    for (const name of report.back || report.tabReturn ? ["selected","tabs"] : ["selected","editing","tabs"]) {
       const phases=cycles.map(c=>c[name]);
       device.summary[name]={updates:intervals(phases,"updates"),submits:intervals(phases,"submits"),
         idleSubmits:phases.reduce((n,p)=>n+p.idle,0)};
+      if (report.tabReturn && name==="tabs") {
+        for (const phase of phases) {
+          assert(phase.up>=0 && phase.rim.length>1 && phase.rim.at(-1)>phase.up);
+        }
+        Object.assign(device.summary[name],{rim:intervals(phases,"rim"),
+          afterLiftMs:phases.map(p=>Math.round((p.rim.at(-1)-p.up)*10)/10)});
+      }
       if (report.traceFrames) {
         const gaps=[];
         for (const [cycle,{frames,updates,submits}] of phases.entries()) {
@@ -119,13 +150,17 @@ async function measure() {
   // original Close run and its saved timing files reproducible.
   const back = process.argv.includes("--back");
   const traceFrames = process.argv.includes("--frames");
+  const tabReturn = process.argv.includes("--tab-return");
+  assert(!(back && tabReturn),"Choose one return path");
   const steps = [["selected","[data-gl-search-field] button"]];
-  if (back) steps.push(["tabs","[data-gl-search-back]"]);
+  if (tabReturn) steps.push(["tabs","#guide"]);
+  else if (back) steps.push(["tabs","[data-gl-search-back]"]);
   else steps.push(["editing","#coast-query"],["tabs","[data-gl-search-close]"]);
-  const report = {...(back && {back}),...(traceFrames && {traceFrames}),module:bundle.version,
+  const report = {...(back && {back}),...(tabReturn && {tabReturn}),...(traceFrames && {traceFrames}),module:bundle.version,
     build:bundle.id,chromium:browser.version(),devices:[]};
   try {
     for (const [width,height,scale] of [[402,874,3],[820,1180,2]]) {
+      if (tabReturn && width<700) continue;
       const viewport = {width,height};
       const host = await openScene(browser,{scene:"coast/search",scenario:"submit",viewport,scale,
         appearance:"light",adapter:"hardware",renderer:"webgpu"},bundle,bundle.id);
@@ -133,12 +168,21 @@ async function measure() {
       try {
         await page.waitForSelector('#coast[data-renderer="WebGPU"]');
         const adapter = await verifyAdapter(page,"hardware");
-        const read = await page.evaluateHandle(observe,traceFrames);
+        const read = await page.evaluateHandle(observe,{traceFrames,tabReturn});
+        const touch=tabReturn && await host.context.newCDPSession(page);
         const cycles = [];
         for (let i=0;i<4;i++) {
           const phases = {};
           for (const [stage,selector] of steps) {
-            if (!back && width>=700 && stage==="tabs") await page.keyboard.press("Escape");
+            if (tabReturn && stage==="tabs") {
+              const box=await page.locator(selector).boundingBox();
+              const point={x:box.x+box.width/2,y:box.y+box.height/2};
+              await touch.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[point]});
+              // The recorded button stayed separate for 63–67 ms. Log
+              // actual delivery rather than assuming this requested wait.
+              await new Promise(resolve=>setTimeout(resolve,65));
+              await touch.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+            } else if (!back && width>=700 && stage==="tabs") await page.keyboard.press("Escape");
             else await page.locator(selector).tap();
             phases[stage] = await read.evaluate((finish,stage)=>finish(stage),stage);
             assert.equal(await page.locator("#coast").getAttribute("data-renderer"),"WebGPU");

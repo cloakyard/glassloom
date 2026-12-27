@@ -34,6 +34,8 @@ The native samples use thresholded outlines. DOM bounds omit refraction, shadows
 
 ## Navigation pressure
 
+Two [additional iPhone runs](../search-apple/back/phone/repeats/README.md) supplied six unseen Back contacts. Mean radius error fell from 2.529 to 0.390 px on those 77 samples. The first tap averaged 0.889 px, exceeding the 0.8 px calibration limit. Six initial Search presses showed a second rise before expansion. Their exact release times remain unknown.
+
 Back and Close have 48 pt resting faces on the recorded iPhone 17 running iOS 27.3. SwiftUI raises the rim earlier than on a standalone button. Search, Back and Close now use one direct-touch spring with a 260 ms period and 0.38 bounce. The longer side still gains 16 pt at rest under pressure. Tint has its own timing. Mouse, keyboard, pen and explicitly customized springs retain their original responses.
 
 The [comparison](navigation-pressure.json) uses 58 samples from three [Back](../search-apple/back/phone/trace.csv) and two [Close](../search-apple/close/close.csv) contacts. The measured mean absolute radius difference across samples fell from about 3.21 to 0.40 CSS px. Peak error fell from 7.01 to 2.29 px. Each browser produced the same rounded errors in both reading directions.
@@ -187,9 +189,28 @@ On `glassloom-ba4d20d544de8c85`, [Back](cadence/back.json) recorded 326 submissi
 
 A second pass added an independent animation callback during each active one-second sample. [Back](cadence/back-frames.json) recorded 330 updates and [Close](cadence/close-frames.json) recorded 399. There were 729 submissions in total and none across 30 idle windows of 250 ms. The longest interval between submissions was 18.8 ms. The longest interval between browser callbacks was also 18.8 ms. The original pause did not recur. Other development work was running during these measurements. Neither pass establishes the cause of the pause or measures a physical display.
 
+The `glassloom-0e13aa3f48e8caa2` repeat recorded 330 submissions for 330 updates on [Back](cadence/return-back.json) and 399 for 399 on [Close](cadence/return-close.json). The longest interval was 18.4 ms with no draws in the 30 idle windows. These button paths do not exercise the longer tablet landing.
+
 Use `--frames` to include the callback timestamps. Each phase’s `gaps` lists submission intervals over 25 ms, the cycle number starting at one, and any callbacks and updates strictly inside that interval. A callback very near an endpoint may be part of the same frame. Adding the callback can affect timing. The callback loop stops before the idle check.
 
 Run `node site/scripts/measure-search-cadence.mjs --back > target/back-cadence.json`. Omit `--back` to measure editing and Close. Use `--summarize target/back-cadence.json` to recompute the interval statistics from the saved samples.
+
+### Cost of the tablet return
+
+Run `node site/scripts/measure-search-cadence.mjs --frames --tab-return > target/landing.json` to follow a real-time Search to Guide switch at 820 × 1180 CSS px and 2×. The test uses Chromium touch events on the packaged Coastline page. It requests 65 ms between sending down and up. The following M2 Max WebGPU results use the observed event times. Each column combines three returns after a warm-up, with a one-second observation from down and a 250 ms idle window for each return.
+
+| Return to Guide | [Earlier](cadence/tab-before.json) | [Revised](cadence/tab-return.json) |
+| --- | ---: | ---: |
+| Observed contact | 85.1–85.5 ms | 84.2–87.0 ms |
+| Last face transform after up | 147.6–148.0 ms | 614.6–615.4 ms |
+| Changes to bar coordinates | 69 | 69 |
+| Changes to the face transform | 42 | 126 |
+| Queue submissions | 93 | 126 |
+| p95 submission interval | 16.8 ms | 18.2 ms |
+| Maximum submission interval | 16.9 ms | 18.7 ms |
+| Idle submissions | 0 | 0 |
+
+The [longer landing](tablet/README.md#full-landing-and-recovery) cost 11 additional submissions per return on average. Counting only changes to the bar would miss the continuing squeeze and recovery. A style observer records changes to the inner face transform without reading layout. Changes to pressure, bar coordinates, compositor motion and the renderer can coincide. Matching event counts alone cannot prove frame alignment. These measurements stop at the WebGPU queue. They do not measure GPU completion, display presentation, energy or physical touch latency. Other development tests ran concurrently.
 
 ## Reproduce
 

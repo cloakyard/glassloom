@@ -51,6 +51,7 @@ on:
       - 'site/scripts/test-inspection.mjs'
       - 'site/scripts/test-control-cadence.mjs'
       - 'site/scripts/measure-search-cadence.mjs'
+      - 'site/scripts/measure-back-pressure.mjs'
       - 'evidence/interaction/convergence/search-web/cadence/**'
       - 'site/scripts/test-foreground-history.mjs'
       - 'site/scripts/test-dock-startup.mjs'
@@ -61,6 +62,8 @@ on:
       - 'site/scripts/test-search-pressure.mjs'
       - 'site/scripts/test-search-modality.mjs'
       - 'site/scripts/test-search-tablet.mjs'
+      - 'site/scripts/test-tab-landing.mjs'
+      - 'evidence/interaction/convergence/desktop/ordinary/**'
       - 'site/scripts/test-coast-startup.mjs'
       - 'scripts/check-webkit-close.py'
       - 'evidence/interaction/convergence/search-mobile/close/**'
@@ -71,6 +74,7 @@ on:
       - 'scripts/check-search-repeats.py'
       - 'scripts/check-search-close.py'
       - 'scripts/check-search-back.py'
+      - 'scripts/check-search-back-pressure.py'
       - 'evidence/interaction/convergence/search-apple/**'
       - 'scripts/check-catalog-slider.py'
       - 'evidence/interaction/apple-27/catalog/0.3/limits/**'
@@ -176,7 +180,7 @@ jobs:
 
   optics:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -190,6 +194,7 @@ jobs:
             evidence/macos/contrast/metal
             evidence/web/glass
             evidence/interaction/convergence/menu
+            evidence/interaction/convergence/desktop/ordinary
             evidence/interaction/convergence/search-apple
             evidence/interaction/convergence/search-mobile/close
             evidence/interaction/convergence/search-web/cadence
@@ -229,6 +234,7 @@ jobs:
           /usr/bin/python3 scripts/check-search-repeats.py
           /usr/bin/python3 scripts/check-search-close.py
           /usr/bin/python3 scripts/check-search-back.py
+          /usr/bin/python3 scripts/check-search-back-pressure.py
           captures=evidence/interaction/convergence/search-mobile/close
           /usr/bin/python3 scripts/check-webkit-close.py "$captures" --json | diff -u "$captures/timing.json" -
       - name: Check stepped slider endpoints on SwiftUI captures and the packaged Web control
@@ -282,8 +288,11 @@ jobs:
           node site/scripts/test-dock-startup.mjs
           node site/scripts/test-tab-search.mjs
           node site/scripts/test-search-pressure.mjs
+          node site/scripts/measure-back-pressure.mjs
           node site/scripts/test-search-modality.mjs
           node site/scripts/test-search-tablet.mjs
+          node site/scripts/test-search-tablet.mjs --landing
+          node site/scripts/test-tab-landing.mjs
           node site/scripts/test-coast-startup.mjs
       - name: Typecheck and run the React editor from the extracted ZIP
         env:
