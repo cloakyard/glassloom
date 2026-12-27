@@ -46,6 +46,19 @@ The [30 repeated commands](reuse.json) produced the same three PNG hashes as the
 
 The first cold command in the new edit series took 34.45 s. The watcher now waits for consecutive matching metadata samples and backs off when idle. Median time outside the replay timer fell from 100 to 42 ms for immediate saves. Incremental builds took longer, leaving the end-to-end p95 essentially unchanged. Profiling the build and link steps is the next priority. These measurements cover the agent's development loop. They cannot establish a frame-rate or input-latency advantage over SwiftUI.
 
+## Running scenarios in parallel
+
+The [47-scenario comparison](suite.json) at `6cdeafdbc` used the same Mac and settings as above. The driver ran the full catalog at that revision with all PNGs enabled. It used a warm Rust build and started one fresh hidden GPUI process per scenario. One build supplied every process in each run. The runner checked the source fingerprint again before publishing the report.
+
+| Run order | One worker | Four workers | Identical initial and final PNGs | Identical intermediate PNGs |
+| --- | ---: | ---: | ---: | ---: |
+| One, then four | 47.794 s | 13.335 s | 94/94 | 127/246 |
+| Four, then one | 47.776 s | 13.336 s | 94/94 | 124/246 |
+
+Mean command time dropped from 47.78 to 13.34 seconds, **3.58× faster** across the two pairs. All four runs used the same executable and passed 3,117 checks on 340 frames each. Checkpoint order, inputs, values, callback counts and recognizer actions agreed. File hashes were recomputed for every capture. Intermediate pixels varied during animation. Waits use elapsed wall time, and the runner samples individual frames without controlling the presentation clock.
+
+The speedup applies to evaluating independent scenarios. It does not measure single-control latency, smoothness or GPU throughput. Two pairs are insufficient for percentile estimates. The [driver](../../../scripts/measure-inspect-suite.py) uses the checkout’s current catalog. Subsequent additions change the workload.
+
 ## Reproduce
 
 Use the [native inspector setup](../../../docs/agent-inspection.md#inspect-native-controls-on-macos) and run one command at a time. The edit driver removes its temporary workspace and Rust build when it exits.
@@ -54,4 +67,5 @@ Use the [native inspector setup](../../../docs/agent-inspection.md#inspect-nativ
 mkdir -p target
 python3 scripts/measure-inspect-macos.py > target/keyboard-times.json
 python3 scripts/measure-inspect-edits.py > target/edit-times.json
+python3 scripts/measure-inspect-suite.py > target/suite-times.json
 ```
