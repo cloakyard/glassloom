@@ -28,7 +28,7 @@ On `glassloom-8bb8b2bd99fa8b2d` the [WebGPU and WebGL 2 draws](hardware.json) bo
 | One | 180 ms | 215 ms | 180 ms | 114 pt | 114.80 pt |
 | Two | 185 ms | 218.3 ms | 185 ms | 116 pt | 114.83 pt |
 
-These are the widest sampled poses. Between-frame timing is unknown. The first hold still released at width 102.19 against SwiftUI’s 96 pt. The second released at 104.11 against 102 pt. Check contraction during longer holds and compare more label widths before changing the release curve.
+These are the widest sampled poses. Between-frame timing is unknown. The first hold still released at width 102.19 against SwiftUI’s 96 pt. The second released at 104.11 against 102 pt. The [later contraction study](release/README.md) compares these holds, a third 300 ms hold and two longer holds through 200 ms after lift. Other label widths still need native comparisons.
 
 The [ordinary tab test](../../../../../../site/scripts/test-tab-landing.mjs) also checks the 49 to 81 pt switch with no Search handlers, in both layout directions. It skips intermediate paints and checks width during travel, at the crest and after contraction in Chromium, WebKit and Firefox.
 
