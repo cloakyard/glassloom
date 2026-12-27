@@ -1,9 +1,10 @@
 import {fileURLToPath} from "node:url";
 import {parseArgs} from "node:util";
-import {catalog} from "./inspect/browser.mjs";
-import {runSession} from "./inspect/session.mjs";
+import {spawn} from "node:child_process";
 
-const usage = `node site/scripts/inspect.mjs list [--json]
+const usage = `node site/scripts/inspect.mjs list [--backend web|macos] [--json]
+node site/scripts/inspect.mjs run|watch SCENE --backend macos [--scenario NAME]
+  [--capture always|frames|failure|never] [--jsonl]
 node site/scripts/inspect.mjs run|watch SCENE [--scenario NAME] [--backend web]
   [--renderer webgpu|webgl|opaque] [--adapter software|hardware]
   [--capture always|frames|failure|never]
@@ -13,13 +14,13 @@ const root = fileURLToPath(new URL("../../",import.meta.url));
 const string = {type:"string"}, flag = {type:"boolean"};
 const send = record => console.log(JSON.stringify(record));
 
-function parse() {
+function parse(catalog) {
   const {values,positionals:[command,scene,...rest]} = parseArgs({allowPositionals:true,options:{
     scenario:string,hz:string,backend:string,renderer:string,adapter:string,capture:string,viewport:string,scale:string,
     appearance:string,"reduced-motion":flag,json:flag,jsonl:flag,help:flag
   }});
   if (values.help) return {command:"help"};
-  if (command === "list" && !scene && Object.keys(values).every(k => k === "json" || k === "jsonl"))
+  if (command === "list" && !scene && Object.keys(values).every(k => k === "json" || k === "jsonl" || (k === "backend" && values.backend === "web")))
     return {command};
   if (rest.length || !["run","watch"].includes(command) || !Object.hasOwn(catalog,scene)) return;
   const {scenario=catalog[scene].scenarios[0],renderer="webgpu",adapter="software",capture="always",scale="2",
@@ -37,9 +38,28 @@ function parse() {
     appearance,reducedMotion:!!values["reduced-motion"],viewport:{width,height}};
 }
 
+// Native-only checkouts do not need Playwright or a browser installation.
+function native(argv) {
+  const child = spawn("python3", [fileURLToPath(new URL("../../scripts/inspect-macos.py",import.meta.url)), ...argv],
+    {stdio:"inherit"});
+  for (const event of ["SIGINT","SIGTERM"]) process.once(event,() => child.kill(event));
+  return new Promise(resolve => {
+    child.once("error",() => {
+      console.error("The macOS inspector requires Python 3.");
+      resolve(2);
+    });
+    child.once("close",code => resolve(code ?? 1));
+  });
+}
+
 async function main() {
+  const argv = process.argv.slice(2);
+  if (argv.some((arg,i) => arg === "--backend=macos" || (arg === "--backend" && argv[i+1] === "macos")))
+    return native(argv);
+  const {catalog} = await import("./inspect/browser.mjs");
+  const {runSession} = await import("./inspect/session.mjs");
   let args;
-  try { args = parse(); } catch { /* Invalid invocation */ }
+  try { args = parse(catalog); } catch { /* Invalid invocation */ }
   if (!args || args.command === "help") {
     console.error(usage);
     return args ? 0 : 2;

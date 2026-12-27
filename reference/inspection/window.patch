@@ -1,0 +1,159 @@
+--- a/src/platform.rs
++++ b/src/platform.rs
+@@ -510,6 +510,14 @@
+     fn on_close(&self, callback: Box<dyn FnOnce()>);
+     fn on_appearance_changed(&self, callback: Box<dyn FnMut()>);
+     fn draw(&self, scene: &Scene);
++    #[cfg(all(target_os = "macos", glass_quads, not(feature = "macos-blade")))]
++    fn inspect_frame(
++        &self,
++        _scene: &Scene,
++        _viewport_size: Size<DevicePixels>,
++    ) -> (Vec<u8>, String, f64) {
++        panic!("inspection requires a native Metal window")
++    }
+     fn repeat_idle_frame(&self, scene: &Scene) {
+         self.repeat_last_frame(scene);
+     }
+--- a/src/platform/mac/platform.rs
++++ b/src/platform/mac/platform.rs
+@@ -16,7 +16,7 @@
+ use block::ConcreteBlock;
+ use cocoa::{
+     appkit::{
+-        NSApplication, NSApplicationActivationPolicy::NSApplicationActivationPolicyRegular,
++        NSApplication, NSApplicationActivationPolicy::NSApplicationActivationPolicyAccessory,
+         NSEventModifierFlags, NSMenu, NSMenuItem, NSModalResponse, NSOpenPanel, NSPasteboard,
+         NSPasteboardTypePNG, NSPasteboardTypeRTF, NSPasteboardTypeRTFD, NSPasteboardTypeString,
+         NSPasteboardTypeTIFF, NSSavePanel, NSWindow,
+@@ -492,6 +492,8 @@
+             (*app_delegate).set_ivar(MAC_PLATFORM_IVAR, self_ptr);
+ 
+             let pool = NSAutoreleasePool::new(nil);
++            // Keep the inspector out of the Dock while allowing an unordered NSWindow.
++            assert_eq!(app.setActivationPolicy_(NSApplicationActivationPolicyAccessory), YES);
+             app.run();
+             pool.drain();
+ 
+@@ -627,6 +629,10 @@
+         handle: AnyWindowHandle,
+         options: WindowParams,
+     ) -> Result<Box<dyn PlatformWindow>> {
++        anyhow::ensure!(
++            !options.show && !options.focus && options.tabbing_identifier.is_none(),
++            "inspection requires a hidden, unfocused, untabbed window"
++        );
+         let renderer_context = self.0.lock().renderer_context.clone();
+         Ok(Box::new(MacWindow::open(
+             handle,
+@@ -1386,9 +1392,6 @@
+ 
+ extern "C" fn did_finish_launching(this: &mut Object, _: Sel, _: id) {
+     unsafe {
+-        let app: id = msg_send![APP_CLASS, sharedApplication];
+-        app.setActivationPolicy_(NSApplicationActivationPolicyRegular);
+-
+         let notification_center: *mut Object =
+             msg_send![class!(NSNotificationCenter), defaultCenter];
+         let name = ns_string("NSTextInputContextKeyboardSelectionDidChangeNotification");
+--- a/src/platform/mac/window.rs
++++ b/src/platform/mac/window.rs
+@@ -1561,6 +1561,21 @@
+         this.renderer.draw(scene);
+     }
+ 
++    #[cfg(all(glass_quads, not(feature = "macos-blade")))]
++    fn inspect_frame(
++        &self,
++        scene: &crate::Scene,
++        viewport_size: Size<crate::DevicePixels>,
++    ) -> (Vec<u8>, String, f64) {
++        let mut this = self.0.lock();
++        unsafe {
++            let visible: BOOL = msg_send![this.native_window, isVisible];
++            assert_eq!(visible, NO, "inspector window became visible");
++            assert_eq!(this.native_window.isKeyWindow(), NO, "inspector window became key");
++        }
++        this.renderer.inspect_frame(scene, viewport_size)
++    }
++
+     #[cfg(not(feature = "macos-blade"))]
+     fn repeat_idle_frame(&self, scene: &crate::Scene) {
+         self.0.lock().renderer.repeat_last_frame(scene, true);
+--- a/src/window.rs
++++ b/src/window.rs
+@@ -2202,8 +2202,74 @@
+     #[cfg(target_os = "macos")]
+     pub fn confirmed_redraws(&self) -> bool {
+         self.platform_window.confirmed_redraws()
++    }
++
++    /// Send activation only to GPUI and its observers. Never order the NSWindow.
++    #[cfg(all(target_os = "macos", glass_quads, not(feature = "macos-blade")))]
++    pub fn inspect_activation(&mut self, active: bool, cx: &mut App) {
++        if self.active.replace(active) != active {
++            self.activation_observers
++                .clone()
++                .retain(&(), |callback| callback(self, cx));
++            self.refresh();
++        }
++    }
++
++    /// Redraw a hidden Metal window and read its scene without presenting a drawable.
++    /// Returns RGBA, device name, GPU milliseconds, pixel width and height, and
++    /// the counts of painted glass quads and all painted quads.
++    #[cfg(all(target_os = "macos", glass_quads, not(feature = "macos-blade")))]
++    pub fn inspect_frame(
++        &mut self,
++        cx: &mut App,
++    ) -> (Vec<u8>, String, f64, u32, u32, usize, usize) {
++        self.refresh();
++        self.draw(cx).clear();
++        let size = self.viewport_size.to_device_pixels(self.scale_factor());
++        let scene = &self.rendered_frame.scene;
++        let (rgba, device, gpu_ms) = self.platform_window.inspect_frame(scene, size);
++        self.needs_present.set(false);
++        (
++            rgba,
++            device,
++            gpu_ms,
++            size.width.into(),
++            size.height.into(),
++            self.inspected_glass_quads().count(),
++            scene.quads.len(),
++        )
++    }
++
++    #[cfg(all(target_os = "macos", glass_quads, not(feature = "macos-blade")))]
++    fn inspected_glass_quads(&self) -> impl Iterator<Item = &Quad> {
++        self.rendered_frame.scene.quads.iter().filter(|quad| quad.glass_scale > 0.)
++    }
++
++    /// Logical x, y, width, height, material strength and flags in scene order.
++    #[cfg(all(target_os = "macos", glass_quads, not(feature = "macos-blade")))]
++    pub fn inspect_lenses(&self) -> Vec<[f32; 6]> {
++        self.inspected_glass_quads()
++            .map(|quad| {
++                let bounds = quad.bounds;
++                let scale = quad.glass_scale;
++                [
++                    bounds.origin.x.0 / scale,
++                    bounds.origin.y.0 / scale,
++                    bounds.size.width.0 / scale,
++                    bounds.size.height.0 / scale,
++                    quad.glass_strength,
++                    f32::from(quad.glass_flags),
++                ]
++            })
++            .collect()
+     }
+ 
++    /// Whether the scene uses increased contrast.
++    #[cfg(all(target_os = "macos", glass_quads, not(feature = "macos-blade")))]
++    pub fn inspect_contrast(&self) -> bool {
++        self.increased_contrast
++    }
++
+     #[profiling::function]
+     fn present(&self) {
+         self.platform_window.draw(&self.rendered_frame.scene);
