@@ -63,6 +63,9 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Fixed
 
+- On wide Web tab bars, the trailing edge now contracts during a hold and carries that motion into a drag or release. [Inspect four iPad Search turns](docs/agent-inspection.md#diagnose-a-delayed-search-lens) with an offline viewer that pairs SwiftUI frames with the previous and current Web geometry.
+- [Web menu buttons](evidence/interaction/convergence/menu/README.md#held-trigger-and-slide) keep their pressed size as a slide opens the menu. A stationary hold reveals the menu after 200 ms.
+
 - [Touch menus](evidence/interaction/convergence/menu/README.md#return-from-a-settled-menu) keep more height when collapsing into an elongated button, including after a quick slide. Press again during the return to reopen from the visible shape.
 - [Search, Back and Close](evidence/interaction/convergence/search-web/onset/README.md) respond earlier under a finger. Rust and Web carry the same pressure and velocity through early release.
 - A [tab switch](evidence/interaction/convergence/desktop/ordinary/README.md#release-between-frames) now samples the moving rim at lift. Missing the preceding paint no longer changes its return.

@@ -72,9 +72,17 @@ node site/scripts/test-search-pressure.mjs
 node site/scripts/test-search-modality.mjs
 node site/scripts/test-search-tablet.mjs
 node site/scripts/test-search-tablet.mjs --landing
+node site/scripts/test-search-tablet.mjs --drag
+python3 scripts/check-search-hold-release.py
+python3 scripts/check-search-drag.py
+python3 scripts/check-tablet-drag.py --viewer target/search/drag.html
 node site/scripts/test-search-hold.mjs
 node site/scripts/test-tab-landing.mjs
 ```
+
+Open `target/search/drag.html` offline. Choose the slower or faster turn and its repeat. Jump to **Listen**, **Places** or **Lift**, then step one frame at a time. Compare both edges at the same moment on the SwiftUI strip and the two Web spans. Switch between center and width to separate a misplaced lens from one that opens too soon. Expand the phase table to check whether a change helped both directions. Shaded samples lack a complete native contour.
+
+The [drag replay](../evidence/interaction/convergence/search-web/tablet/drag/README.md) aligns both turns to the last detached Search button. The first changed pixels precede the inferred press by 15–45 ms. Avoid tuning the launch from this clock alone. For stationary contact, [five holds](../evidence/interaction/convergence/search-web/tablet/hold/release/README.md) isolate contraction before and after lift. The live browser checks use the current package. The Python commands regrade saved measurements.
 
 Open `target/search/returns.html` offline. Choose one of six taps. **By position** compares widths at the same eight centers. **By time** shows the width or center against time from inferred lift. Use the scrubber or arrow keys to inspect gaps in the native contours. Time playback runs at one eighth speed.
 
