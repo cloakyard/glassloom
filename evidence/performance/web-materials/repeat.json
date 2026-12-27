@@ -1,0 +1,376 @@
+{
+  "baseline": "c42ee5a58",
+  "hashes": {
+    "before": {
+      "glass.mjs": "577a597c8130ae643701585aec2885b8f8161d534dfd171efe45abcbf806b9ff",
+      "profiles.mjs": "5579a58dff07aadcf1150ac778287f595c84c71042cb7f7219ca09ef3819017c",
+      "parameters.mjs": "f4df2a96bdd1f964740e2e5c873eb1d3c7203d52a3931c50ab37393ca5209e57",
+      "material.mjs": "8b1660c65f6bbb5df99f86d4b0e11ff0a4f026fb6234217c6d7436fe229ef343"
+    },
+    "after": {
+      "glass.mjs": "0cfafa11700ce082281f84f5df9ef97711533c3cd49e222affb0baac1f782af4",
+      "profiles.mjs": "5a5d8cc0bca24bf5f2c75352c5546751be2fa03998a6ccb4effc675d696a3fcf",
+      "parameters.mjs": "f4df2a96bdd1f964740e2e5c873eb1d3c7203d52a3931c50ab37393ca5209e57",
+      "material.mjs": "8b1660c65f6bbb5df99f86d4b0e11ff0a4f026fb6234217c6d7436fe229ef343"
+    }
+  },
+  "results": {
+    "chromium": {
+      "version": "161.0.8219.4",
+      "plans": 192,
+      "uniforms": 3136,
+      "timing": [
+        {
+          "layers": 1,
+          "iterations": 64512,
+          "beforeMs": 40.5,
+          "afterMs": 37.399999998509884,
+          "pairs": [
+            {
+              "first": "before",
+              "beforeMs": 40.5,
+              "afterMs": 37.600000001490116,
+              "sum": 12365153.469526649
+            },
+            {
+              "first": "after",
+              "beforeMs": 40.399999998509884,
+              "afterMs": 37.70000000298023,
+              "sum": 12365153.469526649
+            },
+            {
+              "first": "before",
+              "beforeMs": 40.600000001490116,
+              "afterMs": 36.79999999701977,
+              "sum": 12365153.469526649
+            },
+            {
+              "first": "after",
+              "beforeMs": 40.79999999701977,
+              "afterMs": 37.70000000298023,
+              "sum": 12365153.469526649
+            },
+            {
+              "first": "before",
+              "beforeMs": 40.600000001490116,
+              "afterMs": 37.100000001490116,
+              "sum": 12365153.469526649
+            },
+            {
+              "first": "after",
+              "beforeMs": 40.399999998509884,
+              "afterMs": 37,
+              "sum": 12365153.469526649
+            },
+            {
+              "first": "before",
+              "beforeMs": 40.5,
+              "afterMs": 37.5,
+              "sum": 12365153.469526649
+            },
+            {
+              "first": "after",
+              "beforeMs": 40.400000005960464,
+              "afterMs": 37.29999999701977,
+              "sum": 12365153.469526649
+            }
+          ]
+        },
+        {
+          "layers": 24,
+          "iterations": 2688,
+          "beforeMs": 41.100000001490116,
+          "afterMs": 37.350000001490116,
+          "pairs": [
+            {
+              "first": "before",
+              "beforeMs": 41.20000000298023,
+              "afterMs": 36.600000001490116,
+              "sum": 20627949.38174362
+            },
+            {
+              "first": "after",
+              "beforeMs": 41,
+              "afterMs": 36.69999999552965,
+              "sum": 20627949.38174362
+            },
+            {
+              "first": "before",
+              "beforeMs": 41.399999998509884,
+              "afterMs": 38.400000005960464,
+              "sum": 20627949.38174362
+            },
+            {
+              "first": "after",
+              "beforeMs": 40.5,
+              "afterMs": 36.79999999701977,
+              "sum": 20627949.38174362
+            },
+            {
+              "first": "before",
+              "beforeMs": 41.20000000298023,
+              "afterMs": 37.399999998509884,
+              "sum": 20627949.38174362
+            },
+            {
+              "first": "after",
+              "beforeMs": 40.5,
+              "afterMs": 37.69999999552965,
+              "sum": 20627949.38174362
+            },
+            {
+              "first": "before",
+              "beforeMs": 40.600000001490116,
+              "afterMs": 37.30000000447035,
+              "sum": 20627949.38174362
+            },
+            {
+              "first": "after",
+              "beforeMs": 41.899999998509884,
+              "afterMs": 38.19999999552965,
+              "sum": 20627949.38174362
+            }
+          ]
+        }
+      ]
+    },
+    "firefox": {
+      "version": "162.0.1",
+      "plans": 192,
+      "uniforms": 3136,
+      "timing": [
+        {
+          "layers": 1,
+          "iterations": 64512,
+          "beforeMs": 53,
+          "afterMs": 36,
+          "pairs": [
+            {
+              "first": "before",
+              "beforeMs": 57,
+              "afterMs": 39,
+              "sum": 12365153.469526649
+            },
+            {
+              "first": "after",
+              "beforeMs": 54,
+              "afterMs": 36,
+              "sum": 12365153.469526649
+            },
+            {
+              "first": "before",
+              "beforeMs": 52,
+              "afterMs": 37,
+              "sum": 12365153.469526649
+            },
+            {
+              "first": "after",
+              "beforeMs": 56,
+              "afterMs": 36,
+              "sum": 12365153.469526649
+            },
+            {
+              "first": "before",
+              "beforeMs": 54,
+              "afterMs": 36,
+              "sum": 12365153.469526649
+            },
+            {
+              "first": "after",
+              "beforeMs": 52,
+              "afterMs": 36,
+              "sum": 12365153.469526649
+            },
+            {
+              "first": "before",
+              "beforeMs": 50,
+              "afterMs": 38,
+              "sum": 12365153.469526649
+            },
+            {
+              "first": "after",
+              "beforeMs": 51,
+              "afterMs": 36,
+              "sum": 12365153.469526649
+            }
+          ]
+        },
+        {
+          "layers": 24,
+          "iterations": 2688,
+          "beforeMs": 54,
+          "afterMs": 36,
+          "pairs": [
+            {
+              "first": "before",
+              "beforeMs": 54,
+              "afterMs": 36,
+              "sum": 20627949.38174362
+            },
+            {
+              "first": "after",
+              "beforeMs": 55,
+              "afterMs": 35,
+              "sum": 20627949.38174362
+            },
+            {
+              "first": "before",
+              "beforeMs": 53,
+              "afterMs": 37,
+              "sum": 20627949.38174362
+            },
+            {
+              "first": "after",
+              "beforeMs": 54,
+              "afterMs": 35,
+              "sum": 20627949.38174362
+            },
+            {
+              "first": "before",
+              "beforeMs": 53,
+              "afterMs": 36,
+              "sum": 20627949.38174362
+            },
+            {
+              "first": "after",
+              "beforeMs": 60,
+              "afterMs": 35,
+              "sum": 20627949.38174362
+            },
+            {
+              "first": "before",
+              "beforeMs": 54,
+              "afterMs": 36,
+              "sum": 20627949.38174362
+            },
+            {
+              "first": "after",
+              "beforeMs": 55,
+              "afterMs": 36,
+              "sum": 20627949.38174362
+            }
+          ]
+        }
+      ]
+    },
+    "webkit": {
+      "version": "27.2",
+      "plans": 192,
+      "uniforms": 3136,
+      "timing": [
+        {
+          "layers": 1,
+          "iterations": 64512,
+          "beforeMs": 36,
+          "afterMs": 24,
+          "pairs": [
+            {
+              "first": "before",
+              "beforeMs": 40,
+              "afterMs": 27,
+              "sum": 12365153.469526649
+            },
+            {
+              "first": "after",
+              "beforeMs": 36,
+              "afterMs": 27,
+              "sum": 12365153.469526649
+            },
+            {
+              "first": "before",
+              "beforeMs": 36,
+              "afterMs": 25,
+              "sum": 12365153.469526649
+            },
+            {
+              "first": "after",
+              "beforeMs": 36,
+              "afterMs": 23,
+              "sum": 12365153.469526649
+            },
+            {
+              "first": "before",
+              "beforeMs": 36,
+              "afterMs": 23,
+              "sum": 12365153.469526649
+            },
+            {
+              "first": "after",
+              "beforeMs": 35,
+              "afterMs": 23,
+              "sum": 12365153.469526649
+            },
+            {
+              "first": "before",
+              "beforeMs": 35,
+              "afterMs": 25,
+              "sum": 12365153.469526649
+            },
+            {
+              "first": "after",
+              "beforeMs": 35,
+              "afterMs": 22,
+              "sum": 12365153.469526649
+            }
+          ]
+        },
+        {
+          "layers": 24,
+          "iterations": 2688,
+          "beforeMs": 43,
+          "afterMs": 23,
+          "pairs": [
+            {
+              "first": "before",
+              "beforeMs": 43,
+              "afterMs": 23,
+              "sum": 20627949.38174362
+            },
+            {
+              "first": "after",
+              "beforeMs": 43,
+              "afterMs": 23,
+              "sum": 20627949.38174362
+            },
+            {
+              "first": "before",
+              "beforeMs": 44,
+              "afterMs": 24,
+              "sum": 20627949.38174362
+            },
+            {
+              "first": "after",
+              "beforeMs": 43,
+              "afterMs": 22,
+              "sum": 20627949.38174362
+            },
+            {
+              "first": "before",
+              "beforeMs": 43,
+              "afterMs": 23,
+              "sum": 20627949.38174362
+            },
+            {
+              "first": "after",
+              "beforeMs": 43,
+              "afterMs": 23,
+              "sum": 20627949.38174362
+            },
+            {
+              "first": "before",
+              "beforeMs": 40,
+              "afterMs": 23,
+              "sum": 20627949.38174362
+            },
+            {
+              "first": "after",
+              "beforeMs": 39,
+              "afterMs": 23,
+              "sum": 20627949.38174362
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
