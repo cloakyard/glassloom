@@ -4,7 +4,7 @@ use super::elasticity::{Axis, Carry, Response, Sweep};
 use super::*;
 use crate::{
     GlassCalibration, GlassSpring, GlassSpringSample, GlassSurface, Lens,
-    pair_motion::reduced_motion,
+    pair_motion::reduced_motion, spring::SpringRelease,
 };
 use gpui::{
     Bounds, ContentMask, Entity, Hitbox, HitboxBehavior, MouseButton, MouseDownEvent,
@@ -293,7 +293,7 @@ impl Grip {
 struct Pressure {
     down: Instant,
     from: GlassSpringSample,
-    up: Option<(Instant, GlassSpringSample, GlassSpring)>,
+    up: Option<SpringRelease>,
 }
 
 impl Pressure {
@@ -311,26 +311,21 @@ impl Pressure {
         let up = now.max(self.down + minimum);
         // Compute the turn once, even if it falls between display ticks.
         let response = GlassSpring::new(period.mul_f64(scale), bounce).unwrap();
-        self.up = Some((up, self.sample(up, period), response));
+        self.up = Some(SpringRelease::new(
+            up,
+            self.sample(up, period),
+            response,
+            false,
+        ));
     }
 
     fn landed(self, now: Instant) -> bool {
-        self.up.is_some_and(|(up, peak, response)| {
-            now >= up && (now - up).as_secs_f64() >= response.landing_seconds(peak, false)
-        })
+        self.up.is_some_and(|release| release.landed(now))
     }
 
     fn sample(self, now: Instant, period: Duration) -> GlassSpringSample {
-        if let Some((up, peak, response)) = self.up
-            && now >= up
-        {
-            if self.landed(now) {
-                return GlassSpringSample {
-                    value: 0.,
-                    velocity: 0.,
-                };
-            }
-            return response.sample(peak.value, 0., peak.velocity, now - up);
+        if let Some(sample) = self.up.as_ref().and_then(|r| r.sample(now)) {
+            return sample;
         }
         GlassSpring::new(period.mul_f64(0.65), 0.25)
             .unwrap()
@@ -620,10 +615,11 @@ impl Motion {
             {
                 let mut point = Pressure::visible(axis.sample(now, self.period));
                 point.velocity = 0.;
-                axis.up = Some((
+                axis.up = Some(SpringRelease::new(
                     now,
                     point,
                     GlassSpring::new(self.period.mul_f64(0.65), 0.25).unwrap(),
+                    false,
                 ));
             }
         } else {

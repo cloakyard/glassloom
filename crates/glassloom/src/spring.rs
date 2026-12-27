@@ -1,6 +1,6 @@
 //! Continuous-time response shared by the switch and toolbar. See also
 //! `ports/web/spring.mjs` and the SwiftUI reference in SpringSamples.swift.
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 /// One position and its instantaneous velocity in units per second.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -166,9 +166,91 @@ impl GlassSpring {
     }
 }
 
+/// A button plate or tab layer returning to rest. Fix the crossing on
+/// release so paint and input can both skip frames without missing a turn.
+/// The start may be in the future when a short tap has a minimum lift.
+#[derive(Clone, Copy)]
+pub(crate) struct SpringRelease {
+    start: Instant,
+    from: GlassSpringSample,
+    response: GlassSpring,
+    landing: f64,
+}
+
+impl SpringRelease {
+    pub(crate) fn new(
+        start: Instant,
+        from: GlassSpringSample,
+        response: GlassSpring,
+        compress: bool,
+    ) -> Self {
+        Self {
+            start,
+            from,
+            response,
+            landing: response.landing_seconds(from, compress),
+        }
+    }
+
+    pub(crate) fn landed(&self, now: Instant) -> bool {
+        now.checked_duration_since(self.start)
+            .is_some_and(|elapsed| elapsed.as_secs_f64() >= self.landing)
+    }
+
+    /// Before the turn the caller still owns the incoming press curve.
+    pub(crate) fn sample(&self, now: Instant) -> Option<GlassSpringSample> {
+        let t = now.checked_duration_since(self.start)?.as_secs_f64();
+        Some(if t >= self.landing {
+            GlassSpringSample {
+                value: 0.,
+                velocity: 0.,
+            }
+        } else {
+            self.response
+                .at_seconds(self.from.value, 0., self.from.velocity, t)
+        })
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn release_matches_the_analytical_curve_even_across_unpainted_turns() {
+        let start = Instant::now() + Duration::from_millis(72);
+        for bounce in [0., 0.25, 0.48, 0.90] {
+            for period in [0, 245, 380] {
+                let spring = GlassSpring::new(Duration::from_millis(period), bounce).unwrap();
+                for (value, velocity) in [(0., 0.), (0., 5.), (0.7, -12.), (1., 3.), (-0.1, 1.)] {
+                    for compress in [false, true] {
+                        let from = GlassSpringSample { value, velocity };
+                        let release = SpringRelease::new(start, from, spring, compress);
+                        let before = start - Duration::from_nanos(1);
+                        assert_eq!(release.sample(before), None);
+                        assert!(!release.landed(before));
+                        let crossing = spring.landing_seconds(from, compress);
+                        // Read a late frame first. A re-grip can arrive with an
+                        // earlier timestamp, including between two display ticks.
+                        for ms in [3000, 0, 8, 17, 70, 93, 147, 250, 750] {
+                            let dt = Duration::from_millis(ms);
+                            let done = dt.as_secs_f64() >= crossing;
+                            let expected = if done {
+                                GlassSpringSample {
+                                    value: 0.,
+                                    velocity: 0.,
+                                }
+                            } else {
+                                spring.sample(value, 0., velocity, dt)
+                            };
+                            assert_eq!(release.landed(start + dt), done);
+                            assert_eq!(release.sample(start + dt), Some(expected));
+                        }
+                    }
+                }
+            }
+        }
+    }
 
     #[test]
     fn landing_selects_a_zero_crossing_without_sampling_the_arc() {

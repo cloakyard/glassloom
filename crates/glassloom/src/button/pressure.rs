@@ -1,6 +1,6 @@
 //! The standalone plate's motion between direct contact events.
 //! Kept independent of the host window for scripts/check-springs.
-use crate::{GlassSpring, GlassSpringSample};
+use crate::{GlassSpring, GlassSpringSample, spring::SpringRelease};
 use std::time::{Duration, Instant};
 
 const REST: GlassSpringSample = GlassSpringSample {
@@ -11,14 +11,7 @@ const REST: GlassSpringSample = GlassSpringSample {
 pub(super) struct Lift {
     start: Instant,
     from: GlassSpringSample,
-    release: Option<Release>,
-}
-
-struct Release {
-    start: Instant,
-    from: GlassSpringSample,
-    curve: GlassSpring,
-    landing: f64,
+    release: Option<SpringRelease>,
 }
 
 impl Lift {
@@ -63,25 +56,12 @@ impl Lift {
         // Never keep growing after lift just to produce a visible pulse.
         let from = self.sample(now);
         let curve = Self::return_curve(from);
-        self.release = Some(Release {
-            start: now,
-            from,
-            curve,
-            landing: curve.landing_seconds(from, tapped),
-        });
+        self.release = Some(SpringRelease::new(now, from, curve, tapped));
     }
 
     pub(super) fn sample(&self, now: Instant) -> GlassSpringSample {
-        if let Some(release) = &self.release
-            && now >= release.start
-        {
-            let elapsed = now - release.start;
-            if elapsed.as_secs_f64() >= release.landing {
-                return REST;
-            }
-            return release
-                .curve
-                .sample(release.from.value, 0., release.from.velocity, elapsed);
+        if let Some(sample) = self.release.as_ref().and_then(|r| r.sample(now)) {
+            return sample;
         }
         self.loading(now).0
     }
