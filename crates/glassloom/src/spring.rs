@@ -229,15 +229,15 @@ impl SpringRelease {
     }
 }
 
-// Some Instant implementations round a 1 ns subtraction back to the
-// release time. Exercise both branches even on a coarser host clock.
+// On Windows, a strictly earlier Instant within one performance-counter
+// tick can still report zero elapsed time. Find a distinct incoming sample.
 #[cfg(test)]
 pub(crate) fn before_turn(turn: Instant) -> Instant {
-    [1, 100, 1_000]
+    [1, 100, 1_000, 10_000]
         .into_iter()
         .map(|ns| turn - Duration::from_nanos(ns))
-        .find(|&prior| prior < turn)
-        .expect("a distinct instant within one microsecond of the turn")
+        .find(|prior| prior.checked_duration_since(turn).is_none())
+        .expect("a distinct instant within ten microseconds of the turn")
 }
 
 #[cfg(test)]
@@ -247,6 +247,8 @@ mod tests {
     #[test]
     fn release_matches_the_analytical_curve_even_across_unpainted_turns() {
         let start = Instant::now() + Duration::from_millis(72);
+        let before = before_turn(start);
+        let adjacent = start - Duration::from_nanos(1);
         for bounce in [0., 0.25, 0.48, 0.90] {
             for period in [0, 245, 380] {
                 let spring = GlassSpring::new(Duration::from_millis(period), bounce).unwrap();
@@ -254,9 +256,14 @@ mod tests {
                     for compress in [false, true] {
                         let from = GlassSpringSample { value, velocity };
                         let release = SpringRelease::new(start, from, spring, compress);
-                        let before = before_turn(start);
                         assert_eq!(release.sample(before), None);
                         assert!(!release.landed(before));
+                        // If the host considers the adjacent timestamp simultaneous,
+                        // an immediate landing and a moving release both use t = 0.
+                        if adjacent.checked_duration_since(start) == Some(Duration::ZERO) {
+                            assert_eq!(release.sample(adjacent), release.sample(start));
+                            assert_eq!(release.landed(adjacent), release.landed(start));
+                        }
                         let crossing = spring.landing_seconds(from, compress);
                         // Read a late frame first. A re-grip can arrive with an
                         // earlier timestamp, including between two display ticks.
