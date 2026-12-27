@@ -19,6 +19,8 @@ The timestamps come from XCTest touches on iOS and iPadOS 27.3 simulators, both 
 
 The [browser replay](../../../site/scripts/replay-control-input.mjs) ran the 48 control gestures on `glassloom-8bb383e51bd21017` in Chromium 161, Firefox 162 and WebKit 27.2. Batching changed neither position nor tint at the measured frames. With delivered pickup and momentum enabled, all 32 slider strokes landed within 0.5 pt. The default precise seeker still differs from SwiftUI by up to 21.57 pt on fast releases.
 
+The [queued tab comparison](queued.json) used the same browsers and the [reversal recordings](../../interaction/apple-27/tabs/turns/README.md). In each engine both builds matched 148 selections and 112 change callbacks. The two builds returned identical geometry at 8,671 readings per engine. The same 1,069 readings fell inside the simulated queue and remained unobserved. This checks browser geometry against the earlier build. Native optical differences remain.
+
 ## Reproduce from the repository root
 
 ```sh
@@ -40,3 +42,5 @@ do
   node site/scripts/replay-control-input.mjs evidence/interaction/apple-27/sliders "$engine" --delivered-landings
 done
 ```
+
+To compare tab bounds, use the same [`--tab-turns` capture](../../../scripts/compare-touch) for each revision. The full raw captures are local. Run `node site/scripts/replay-tab-input.mjs "$capture" "$engine" "$output" --drag --queued` from each checkout, writing separate JSON files. Compare the arrays after removing only the `build` property from each appearance. The receipt hashes both appearances together in replay order using SHA-256 of Python's `json.dumps(rows, sort_keys=True, separators=(",", ":")).encode()`.

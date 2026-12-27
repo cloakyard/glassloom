@@ -1,0 +1,68 @@
+{
+  "before": "glassloom-10a04894113a42d3",
+  "after": "glassloom-8bb383e51bd21017",
+  "queueMs": 80,
+  "source": "compare-touch --tab-turns, iOS and iPadOS 27.3, light and dark",
+  "matches": [
+    {
+      "engine": "chromium",
+      "version": "161.0.8219.4",
+      "device": "iPhone",
+      "gestures": 74,
+      "callbacks": 58,
+      "readings": 4344,
+      "skipped": 557,
+      "sha256": "3bae049149fe075c32d5e3e78d25239e6ac3ee3794f7ec3432308de43e67e10a"
+    },
+    {
+      "engine": "chromium",
+      "version": "161.0.8219.4",
+      "device": "iPad",
+      "gestures": 74,
+      "callbacks": 54,
+      "readings": 4327,
+      "skipped": 512,
+      "sha256": "39e8cfedaf1088ab60534bcc2705fb2eef72929ac38b8b466c3bfee4b6d30ac3"
+    },
+    {
+      "engine": "firefox",
+      "version": "162.0.1",
+      "device": "iPhone",
+      "gestures": 74,
+      "callbacks": 58,
+      "readings": 4344,
+      "skipped": 557,
+      "sha256": "317979142154e0d7e23c97aef7d2403e2a8c957b4b2948093ef89b4a2a14be26"
+    },
+    {
+      "engine": "firefox",
+      "version": "162.0.1",
+      "device": "iPad",
+      "gestures": 74,
+      "callbacks": 54,
+      "readings": 4327,
+      "skipped": 512,
+      "sha256": "c32e042a75c5a7be2215ba4634133aa0b46943bd37b4ef69d6c39fcacd31e651"
+    },
+    {
+      "engine": "webkit",
+      "version": "27.2",
+      "device": "iPhone",
+      "gestures": 74,
+      "callbacks": 58,
+      "readings": 4344,
+      "skipped": 557,
+      "sha256": "363a41f4f58497775b3cf39ff2740fa9ceaaaf478da135088c8e62aa85f5b322"
+    },
+    {
+      "engine": "webkit",
+      "version": "27.2",
+      "device": "iPad",
+      "gestures": 74,
+      "callbacks": 54,
+      "readings": 4327,
+      "skipped": 512,
+      "sha256": "de1a693358bb170f0862626d40b94b4d443f20f6d87ae98a8aeb85ff323c7049"
+    }
+  ]
+}
