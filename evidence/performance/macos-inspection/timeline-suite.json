@@ -1,0 +1,220 @@
+{
+  "revision": "c640dfe1e5fa0929bacfbbee9f54d14db801d41c",
+  "command": "node site/scripts/inspect.mjs suite --backend macos --capture frames --jobs N",
+  "input": "504c4618a387a987b3bd5c97996c8fe693b92addaaad15f53e4fded61c15a83e",
+  "build": "a7728b4a2f3a3a96de4f00b3b518ce3b5da5fe95ae8a34a6746620aadfd4679b",
+  "settings": {
+    "adapter": "Apple M2 Max",
+    "renderer": "metal",
+    "scale": 2.0,
+    "viewport": {
+      "width": 360,
+      "height": 200
+    },
+    "nativeWindow": "hidden",
+    "activation": "simulated",
+    "appearance": "Light",
+    "reducedMotion": false,
+    "reducedTransparency": false,
+    "increasedContrast": false,
+    "backend": "macos",
+    "os": "macOS 27.3.1",
+    "capture": "frames",
+    "watch": false
+  },
+  "cases": 69,
+  "checks": 4305,
+  "frames": 477,
+  "samples": [
+    {
+      "jobs": 1,
+      "lockMs": 0.01,
+      "prepareMs": 21.26,
+      "buildMs": 308.0,
+      "replayMs": 60573.13,
+      "elapsedMs": 60983.87,
+      "wallMs": 61164.73,
+      "cliOverheadMs": 180.86,
+      "glides": [
+        {
+          "scenario": "fast-right",
+          "glideMs": 105.207583,
+          "glideObservedMs": 109.964916,
+          "value": 0.7192563528873434,
+          "travelPt": 12.252599735517629
+        },
+        {
+          "scenario": "fast-left",
+          "glideMs": 105.475125,
+          "glideObservedMs": 109.834292,
+          "value": 0.2806517176999721,
+          "travelPt": 12.275765947514135
+        },
+        {
+          "scenario": "slow-right",
+          "glideMs": 104.43154200000001,
+          "glideObservedMs": 108.985833,
+          "value": 0.676472378366596,
+          "travelPt": 1.4710381562893007
+        },
+        {
+          "scenario": "slow-left",
+          "glideMs": 105.302334,
+          "glideObservedMs": 109.99945899999999,
+          "value": 0.32355074363198333,
+          "travelPt": 1.4652114126473057
+        }
+      ]
+    },
+    {
+      "jobs": 4,
+      "lockMs": 0.0,
+      "prepareMs": 42.47,
+      "buildMs": 298.03,
+      "replayMs": 16619.33,
+      "elapsedMs": 17035.44,
+      "wallMs": 17145.04,
+      "cliOverheadMs": 109.6,
+      "glides": [
+        {
+          "scenario": "fast-right",
+          "glideMs": 105.400125,
+          "glideObservedMs": 111.615917,
+          "value": 0.7193688516739171,
+          "travelPt": 12.280949429734205
+        },
+        {
+          "scenario": "fast-left",
+          "glideMs": 105.038417,
+          "glideObservedMs": 110.662542,
+          "value": 0.28083120627858,
+          "travelPt": 12.230534825704947
+        },
+        {
+          "scenario": "slow-right",
+          "glideMs": 105.03475,
+          "glideObservedMs": 110.49425000000001,
+          "value": 0.6764587112227306,
+          "travelPt": 1.4675940360352162
+        },
+        {
+          "scenario": "slow-left",
+          "glideMs": 105.076125,
+          "glideObservedMs": 111.413459,
+          "value": 0.3235464743439176,
+          "travelPt": 1.466287273239872
+        }
+      ]
+    },
+    {
+      "jobs": 4,
+      "lockMs": 0.01,
+      "prepareMs": 57.23,
+      "buildMs": 333.39,
+      "replayMs": 16291.38,
+      "elapsedMs": 16761.63,
+      "wallMs": 16872.77,
+      "cliOverheadMs": 111.14,
+      "glides": [
+        {
+          "scenario": "fast-right",
+          "glideMs": 105.330541,
+          "glideObservedMs": 110.070333,
+          "value": 0.719321816592522,
+          "travelPt": 12.269096589222658
+        },
+        {
+          "scenario": "fast-left",
+          "glideMs": 105.118625,
+          "glideObservedMs": 109.6345,
+          "value": 0.2807983427797384,
+          "travelPt": 12.238816427413022
+        },
+        {
+          "scenario": "slow-right",
+          "glideMs": 105.144917,
+          "glideObservedMs": 111.960833,
+          "value": 0.676450614394015,
+          "travelPt": 1.4655536351988827
+        },
+        {
+          "scenario": "slow-left",
+          "glideMs": 105.23337500000001,
+          "glideObservedMs": 110.342209,
+          "value": 0.3235502411791257,
+          "travelPt": 1.4653380307674344
+        }
+      ]
+    },
+    {
+      "jobs": 1,
+      "lockMs": 0.01,
+      "prepareMs": 55.09,
+      "buildMs": 332.68,
+      "replayMs": 60596.73,
+      "elapsedMs": 61094.19,
+      "wallMs": 61265.58,
+      "cliOverheadMs": 171.39,
+      "glides": [
+        {
+          "scenario": "fast-right",
+          "glideMs": 105.210334,
+          "glideObservedMs": 111.25649999999999,
+          "value": 0.7192798558206774,
+          "travelPt": 12.258522474717818
+        },
+        {
+          "scenario": "fast-left",
+          "glideMs": 105.15316600000001,
+          "glideObservedMs": 111.580833,
+          "value": 0.28074862755730623,
+          "travelPt": 12.251344663465934
+        },
+        {
+          "scenario": "slow-right",
+          "glideMs": 105.308084,
+          "glideObservedMs": 111.295084,
+          "value": 0.6764470947674887,
+          "travelPt": 1.4646666893142455
+        },
+        {
+          "scenario": "slow-left",
+          "glideMs": 105.20025,
+          "glideObservedMs": 111.630667,
+          "value": 0.32354724266798945,
+          "travelPt": 1.466093655573762
+        }
+      ]
+    }
+  ],
+  "pairedImageHashes": [
+    {
+      "initial": {
+        "matched": 69,
+        "different": 0
+      },
+      "final": {
+        "matched": 69,
+        "different": 0
+      },
+      "intermediate": {
+        "matched": 145,
+        "different": 194
+      }
+    },
+    {
+      "initial": {
+        "matched": 69,
+        "different": 0
+      },
+      "final": {
+        "matched": 69,
+        "different": 0
+      },
+      "intermediate": {
+        "matched": 144,
+        "different": 195
+      }
+    }
+  ]
+}

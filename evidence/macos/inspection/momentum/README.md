@@ -61,6 +61,28 @@ The check requires both directions and speeds on each simulator in each appearan
 
 The earlier archives retain gestures 8–13 and the simulator settings. The replay uses the same [stroke parser](../../../../scripts/summary-slider-momentum.py) for gestures 9–12 and checks slider binding continuity from the preceding picker hold to the next switch press. It cannot verify the original XCTest logs or the other gestures from this subset.
 
+## Hidden Metal control
+
+The [timeline replay](replays.json) runs the actual Rust slider in a hidden GPUI window on an M2 Max, macOS 27.3.1, 2× scale, Light appearance and standard motion, transparency and contrast. Synthetic contacts traverse the macOS recognizer. The host advances one batch of display callbacks before drawing a sample to a private Metal texture. Movement timestamps are independent of rendering time.
+
+All 16 scenarios passed 924 checks across 110 frames, with 68 contact events and 46 value callbacks. The [fixture](../../../../reference/inspection/timeline.rs) starts at 50% on a 252 pt rail. Both fast and slow strokes move 33 pt, then 10 pt farther, then lift at that last timestamp. The last interval is 33 ms for quick movements and 165 ms for slower ones. This input isolates delivery and cancellation in the live control. The simulator strokes above have a different pickup and velocity history.
+
+| Release | Travel just after 100 ms | Travel at rest |
+| --- | ---: | ---: |
+| Quick right | +12.54 pt | +20 pt |
+| Quick left | −12.91 pt | −20 pt |
+| Slow right | +1.46 pt | 0 pt |
+| Slow left | −1.46 pt | 0 pt |
+
+Distances start at lift. Compare the rightward [lift](images/fast-right-lift.png), [glide](images/fast-right-glide.png) and [resting thumb](images/fast-right-final.png). The edited value, callback history, lens center when present, and final cap regions are checked separately. The other scenarios cover default and stepped sliders, Reduce Motion, rail presses, return to start, cancellation, re-grip, key takeover, Escape, host correction, resize and deactivation. Interruptions arrive before the first glide frame. Re-gripping partway through a displayed glide still needs a separate test.
+
+The [portable checker](../../../../scripts/check-inspect-captures.py) verifies the saved receipts, region assertions and PNG hashes. The [native inspector](../../../../docs/agent-inspection.md#inspect-a-slider-after-lift) needs a logged-in Mac with Metal. A hidden draw cannot establish presentation latency or a visual match to SwiftUI.
+
+```sh
+python3 scripts/check-inspect-captures.py
+python3 scripts/inspect-macos.py suite native/timeline --capture frames
+```
+
 ## Repeat
 
 Use the [simulator setup](../../../../docs/integration.md#compare-tab-motion-on-mac) with OS 27.3. Run the [study](../../../../scripts/compare-touch) from the repository root and pass the two reported directories to the [exporter](../../../../scripts/summary-slider-momentum.py).

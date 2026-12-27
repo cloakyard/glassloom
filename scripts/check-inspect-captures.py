@@ -9,13 +9,16 @@ import struct
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = ROOT / "evidence/macos/inspection"
-ARCHIVES = [BASE / name / "replays.json" for name in ("controls", "contacts", "selection")]
+ARCHIVES = [BASE / name / "replays.json" for name in ("controls", "contacts", "selection", "momentum")]
 CONTACTS = {"native/command": {"lost-burst"},
             "native/strength": {"restart-inside", "restart-outside", "touch-far", "touch-reverse",
                                 "touch-cancel", "touch-retry"},
             "native/soundings": {"touch-on", "touch-reverse", "touch-cancel", "touch-retry"}}
 SELECTION = {"native/check": {"click", "key-toggle", "touch-tap", "lost-burst", "restart-outside"},
              "native/range": {"restart-outside"}}
+GLIDES = {"fast-right", "fast-left", "slow-right", "slow-left"}
+TIMELINE = {"native/timeline": GLIDES | {"precise", "stepped", "reduced", "rail", "cancel", "return",
+                                        "regrip", "keyboard", "escape", "correction", "deactivate", "resize"}}
 REGRESSIONS = {"native/views": ("release", 1), "native/range": ("cancel", 2)}
 # Preserve the scope of this study even when the live catalog grows.
 SCENARIOS = {"native/scroll": 3, "native/range": 8, "native/command": 6,
@@ -159,6 +162,90 @@ def verify_contacts(before, after):
                 f"{scene} cancel and retry")
 
 
+def verify_timeline(name, frames):
+    """Verify the synthetic sample clock, live edit ownership and resting cap."""
+    steps = {p["stage"]: p for p in frames}
+    sign = -1 if name.endswith("-left") else 1
+    slow = name.startswith("slow-")
+    end_ms = 1665 if slow else 1533
+    lift = 0.7 if name == "stepped" else 0.5 + sign * 43 / 252
+    final, count = lift, 2
+    expected = []
+
+    def step(stage, event, value, changes, edits=2, actions=()):
+        expected.append(stage)
+        p = steps[stage]
+        rail = 180 if name == "resize" and stage in ("resize", "final") else 252
+        require(p["input"] == event and p.get("actions", []) == list(actions)
+                and p["railPt"] == rail and p["simulatedActive"] is (stage != "deactivate")
+                and p["changes"] == changes and abs(p["value"] - value) < 1e-6
+                and p["edits"] == [True, False, True, False][:edits]
+                and all(type(edit) is bool for edit in p["edits"]), f"{name} {stage} timeline")
+        if stage in ("lift", "glide"):
+            centers = [lens["x"] + lens["width"] / 2 for lens in p["lenses"]]
+            require(not centers or (len(centers) == 1 and abs(centers[0] - (54 + value * 252)) < 0.5),
+                    f"{name} {stage} thumb position")
+
+    def contact(stage, phase, x, ms, value, changes, edits, finger=1):
+        actions = {"down": ["begin"], "move": ["drag-moved"], "up": ["drag-ended"],
+                   "cancel": ["drag-cancelled"]}[phase]
+        if stage in ("drag", "drag-again"):
+            actions.insert(0, "drag-started")
+        args = dict(id=finger, phase=phase, x=x, y=100, timestampMs=ms)
+        step(stage, dict(kind="contact", args=args), value, changes, edits, actions)
+
+    step("initial", dict(kind="initial"), 0.5, 0, 0)
+    contact("press", "down", 130 if name == "rail" else 180, 1000, 0.5, 0, 0)
+    contact("drag", "move", 180 + sign * 33, 1500, 0.6 if name == "stepped" else 0.5 + sign * 33 / 252, 1, 1)
+    contact("move", "move", 180 + sign * 43, end_ms, lift, 2, 1)
+    if name == "cancel":
+        final, count = 0.5, 3
+        contact("cancel", "cancel", 223, end_ms, final, count, 2)
+    elif name == "return":
+        final, count = 0.5, 3
+        contact("reverse", "move", 180, end_ms + 33, final, count, 1)
+        contact("lift", "up", 180, end_ms + 33, final, count, 2)
+    else:
+        finished = name in ("precise", "stepped", "reduced", "rail")
+        contact("lift", "up", 180 + sign * 43, end_ms, lift, 2, 2 if finished else 1)
+    if name in GLIDES:
+        # Require a captured intermediate sample even if a busy machine
+        # could legitimately skip straight to the settled value in a live run.
+        sample = steps["glide"]
+        travel = sign * (sample["value"] - lift) * 252
+        require(100 <= sample["glideMs"] <= sample["glideObservedMs"] < 450
+                and 0 < travel < (5 if slow else 20.001), f"{name} missed glide")
+        step("glide", dict(kind="wait-ms", args=100), sample["value"], 3, 1)
+        final, count = (lift if slow else 0.5 + sign * 0.25), 4
+    elif name == "regrip":
+        contact("regrip", "down", 223, 1600, lift, 2, 2, 2)
+        contact("drag-again", "move", 180, 1690, 0.5, 3, 3, 2)
+        contact("abort", "cancel", 180, 1700, lift, 4, 4, 2)
+        count = 4
+    elif name == "keyboard":
+        final, count = lift + 0.01, 3
+        step("key", dict(kind="arrow-right"), final, count)
+        require(steps["key"]["focused"] is True, "timeline keyboard focus")
+    elif name == "escape":
+        final, count = 0.5, 3
+        step("escape", dict(kind="escape"), final, count)
+    elif name == "correction":
+        final = 0.25
+        step("correct", dict(kind="set-percent", args=25), final, count)
+    elif name == "resize":
+        step("resize", dict(kind="resize", args=180), final, count)
+    elif name == "deactivate":
+        for stage in ("deactivate", "reactivate"):
+            step(stage, dict(kind=stage), final, count)
+    step("final", dict(kind="wait-ms", args=500), final, count, 4 if name == "regrip" else 2)
+    x = round(180 + (final - 0.5) * steps["final"]["railPt"])
+    regions = {"originCap": {"bounds": [177, 94, 183, 96], "changed": x != 180}}
+    if x != 180:
+        regions["settledCap"] = {"bounds": [x - 3, 94, x + 3, 96], "changed": True}
+    require(list(steps) == expected and not steps["final"]["lenses"]
+            and steps["final"]["regions"] == regions, f"{name} stages or resting cap")
+
+
 def verify(path):
     doc = json.loads(path.read_bytes())
     require((doc["schema"], doc["phase"], doc["backend"]) == (1, "replay", "macos"), "wrong archive")
@@ -172,14 +259,23 @@ def verify(path):
             and settings["os"].startswith("macOS ") and all(type(settings[k]) is bool for k in preferences),
             "invalid capture settings")
     size = tuple(settings["scale"] * settings["viewport"][k] for k in ("width", "height"))
-    if "native/check" in doc["before"]["scenes"]:
-        cases, compare = SELECTION, verify_selection
-    elif "native/command" in doc["before"]["scenes"]:
-        cases, compare = CONTACTS, verify_contacts
+    if "before" not in doc:
+        # This is a new fixture with no recorded original failure.
+        require(not settings["reducedMotion"], "timeline needs moving controls")
+        used = verify_batch(doc["after"], False, TIMELINE)
+        for name, report in doc["after"]["scenes"]["native/timeline"]["scenarios"].items():
+            verify_timeline(name, report["checkpoints"])
+        originals = 0
     else:
-        cases, compare = None, verify_regressions
-    used = verify_batch(doc["before"], True, cases) | verify_batch(doc["after"], False, cases)
-    compare(doc["before"]["scenes"], doc["after"]["scenes"])
+        if "native/check" in doc["before"]["scenes"]:
+            cases, compare = SELECTION, verify_selection
+        elif "native/command" in doc["before"]["scenes"]:
+            cases, compare = CONTACTS, verify_contacts
+        else:
+            cases, compare = None, verify_regressions
+        used = verify_batch(doc["before"], True, cases) | verify_batch(doc["after"], False, cases)
+        compare(doc["before"]["scenes"], doc["after"]["scenes"])
+        originals = doc["before"]["totals"]["scenarios"]
     require(used == doc["images"].keys(), "missing or unused image entries")
     require(len({img["sha256"] for img in doc["images"].values()}) == len(used),
             "multiple names for identical PNGs")
@@ -192,7 +288,7 @@ def verify(path):
                 f"{name} PNG dimensions")
     totals = doc["after"]["totals"]
     print(f"Verified {totals['scenarios']} passing scenarios, {totals['checks']} checks, "
-          f"{doc['before']['totals']['scenarios']} original failures and {len(used)} PNGs.")
+          f"{originals} original failures and {len(used)} PNGs.")
 
 
 if __name__ == "__main__":

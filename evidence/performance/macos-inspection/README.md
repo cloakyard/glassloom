@@ -70,6 +70,19 @@ Four workers took **13.85 s on average**, down from 49.40 s for one worker. That
 
 The speedup applies to evaluating independent scenarios. It does not measure single-control latency, smoothness or GPU throughput. Two pairs are insufficient for percentile estimates. The [driver](../../../scripts/measure-inspect-suite.py) uses the checkout’s current catalog. Subsequent additions change the workload.
 
+## Including continuous slider releases
+
+On December 27, the [69-scenario run](timeline-suite.json) used macOS 27.3.1, Apple M2 Max, a 2× display, Light appearance and standard motion, contrast and transparency. Each run used the same warm executable to check 477 frames and 4,305 assertions. The [timeline fixture](../../../reference/inspection/timeline.rs) adds 16 interactions with synthetic contact timestamps. Its post-lift samples use elapsed wall time and one explicit GPUI frame at a time.
+
+| Order | One worker | Four workers | Matching initial and final PNGs | Matching intermediate PNGs |
+| --- | ---: | ---: | ---: | ---: |
+| One, then four | 61.165 s | 17.145 s | 138/138 | 145/339 |
+| Four, then one | 61.266 s | 16.873 s | 138/138 | 144/339 |
+
+Four workers reduced mean elapsed time from 61.22 to 17.01 seconds, a 3.60× speedup for the inspection suite. The driver compared callback histories and settled values exactly. Each of the four intermediate glide values had to agree with the response curve at its measured time. The raw report includes those samples. Intermediate images can differ when the spring is sampled at a different instant.
+
+The timed revision was `c640dfe1e`, before the [350 ms spring calibration](../../macos/inspection/momentum/README.md#rust-release-comparison). It used a 360 ms response for the quick release and the same 450 ms edit deadline. A rerun on the current checkout checks the new response. These timings measure the development loop. They cannot establish presentation smoothness or a performance lead over SwiftUI.
+
 ## Reproduce
 
 Use the [native inspector setup](../../../docs/agent-inspection.md#inspect-native-controls-on-macos) and run one command at a time. The edit driver removes its temporary workspace and Rust build when it exits.
