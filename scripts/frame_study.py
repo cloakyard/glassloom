@@ -47,6 +47,27 @@ def p95(values):
     return round(sorted(values)[math.ceil(.95 * len(values)) - 1], 3)
 
 
+def timestamp(value):
+    return type(value) in (int, float) and math.isfinite(value) and value >= 0
+
+
+# FrameTrace originally emitted gpu_ms alone. The buffering study added
+# the GPU clock endpoints before the wait and backdrop hooks were added.
+GPU_CLOCK = {"gpu_start", "gpu_end"}
+PACING_TRACE = {"confirmed_redraws", "drawable_wait_ms"}
+RENDER_TRACE = PACING_TRACE | {"lenses", "copies", "copied_pixels"}
+
+
+def check_backdrop(row, expected_lenses):
+    lenses, copies, pixels = (row.get(k) for k in ("lenses", "copies", "copied_pixels"))
+    assert all(type(n) is int for n in (lenses, copies, pixels)), "Incomplete backdrop counters"
+    assert lenses == expected_lenses, "Encoded lens count disagrees with the study mode"
+    # Each nonempty pass copies one rectangle for one or more lenses.
+    # The planner is free to combine lenses differently between builds.
+    assert (1 <= copies <= lenses if lenses else copies == 0), "Invalid backdrop copy count"
+    assert copies <= pixels <= copies * row["width"] * row["height"], "Invalid backdrop pixel count"
+
+
 def grade(trace, width, count, mode, hz):
     assert trace["case"] == dict(width=width, count=count, mode=mode, hz=hz)
     assert trace["key"] and trace["scale"] == 2 and trace["max_hz"] >= hz
@@ -54,8 +75,9 @@ def grade(trace, width, count, mode, hz):
     assert not trace["reduce_transparency"] and not trace["increase_contrast"]
     updates = trace["updates"]
     assert [frame for frame, _, _ in updates] == list(range(1, 145))
-    assert all(active for _, _, active in updates), "Window lost focus during the run"
+    assert all(active is True for _, _, active in updates), "Window lost focus during the run"
     starts = {frame: stamp for frame, stamp, _ in updates}
+    assert timestamp(trace["end"]) and all(map(timestamp, starts.values())), "Invalid study clock"
     assert all(starts[i] < starts[i+1] for i in range(1, 144))
     assert trace["end"] - starts[144] >= 1490
     # The first 24 updates prime the pipeline. Repeat submissions of the same
@@ -65,15 +87,33 @@ def grade(trace, width, count, mode, hz):
     displayed = []
     gpu = []
     idle = skipped = unknown = 0
-    for row in trace["drawables"]:
+    rows = trace["drawables"]
+    detailed = any(RENDER_TRACE.intersection(row) for row in rows)
+    gpu_clock = detailed or any(GPU_CLOCK.intersection(row) for row in rows)
+    expected_lenses = 0 if mode == "opaque" else count // 8 if mode == "shared" else count
+    for row in rows:
         assert (row["width"], row["height"]) == (width, width*9//16), "Wrong drawable size"
-        assert row["completed"] and 0 < row["gpu_ms"] < 1000
+        assert row["completed"] == 1 and timestamp(row["gpu_ms"]) and 0 < row["gpu_ms"] < 1000
         frame = -row["x"] / trace["scale"]
-        assert frame in starts and row["encoded"] >= starts[frame], "Unmatched scene"
-        if row["encoded"] >= trace["end"] - 1000:
+        encoded = row["encoded"]
+        assert frame in starts and timestamp(encoded) and starts[frame] <= encoded <= trace["end"], "Unmatched scene"
+        if detailed:
+            check_backdrop(row, expected_lenses)
+        # Even the earliest traces establish a lower bound on completion:
+        # the hook runs before commit, and gpu_ms measures execution only.
+        earliest_end = encoded + row["gpu_ms"]
+        if gpu_clock:
+            start, end = row.get("gpu_start"), row.get("gpu_end")
+            assert timestamp(start) and timestamp(end) and encoded <= start < end <= trace["end"], "Invalid GPU clock"
+            assert abs(end - start - row["gpu_ms"]) < .001, "GPU duration disagrees with clock endpoints"
+            earliest_end = end
+        assert earliest_end <= trace["end"], "GPU work exceeds trace interval"
+        if encoded >= trace["end"] - 1000:
             idle += 1
+        # A missing callback and an explicit skip (zero) are distinct.
+        assert "presented" not in row or timestamp(row["presented"]), "Invalid presentation timestamp"
         if row.get("presented"):
-            assert row["encoded"] <= row["presented"] <= trace["end"]
+            assert earliest_end <= row["presented"] <= trace["end"], "Invalid presentation time"
             displayed.append((row["presented"], frame))
         if frame <= 24:
             continue
@@ -90,6 +130,7 @@ def grade(trace, width, count, mode, hz):
     # time, and include repeats and warmup frames that could flash back later.
     displayed.sort()
     for (before, older), (after, newer) in zip(displayed, displayed[1:]):
+        assert before != after or older == newer, "Distinct scenes share a presentation timestamp"
         assert older <= newer, f"Stale scene {int(newer)} at {after} ms after {int(older)} at {before} ms"
     assert 144 in first, "Last update never reached the display"
     assert len(first) >= 2, "Too few presentations"
@@ -116,14 +157,16 @@ def grade(trace, width, count, mode, hz):
 
 def check_pacing(trace, pacing, *, legacy=False):
     rows = trace["drawables"]
-    if legacy and pacing == "standard" and not any("confirmed_redraws" in row for row in rows):
+    # Some archives recorded backdrop counts before the pacing hook existed.
+    if legacy and pacing == "standard" and not any(PACING_TRACE.intersection(row) for row in rows):
         return
     starts = {i: time for i, time, _ in trace["updates"]}
     for row in rows:
         assert row.get("confirmed_redraws") is (pacing == "confirmed"), "Mismatched redraw policy"
-        assert row["limit"] == 3 and row["synchronized"], "Expected synchronized triple buffering"
+        assert row.get("limit") == 3 and row.get("synchronized") is True, "Expected synchronized triple buffering"
         frame = -row["x"] / trace["scale"]
-        assert frame in starts and 0 <= row["drawable_wait_ms"] <= row["encoded"] - starts[frame], \
+        wait = row.get("drawable_wait_ms")
+        assert frame in starts and timestamp(wait) and wait <= row["encoded"] - starts[frame], \
             "Drawable wait exceeds the time since this update"
 
 

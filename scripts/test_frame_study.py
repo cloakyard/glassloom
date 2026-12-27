@@ -18,6 +18,12 @@ class Frames(unittest.TestCase):
     def report(self):
         return grade(self.trace, **self.case)
 
+    def add_render_trace(self):
+        for row in self.rows:
+            row.update(gpu_start=row["encoded"]+1, gpu_end=row["encoded"]+3,
+                       drawable_wait_ms=.2, confirmed_redraws=False, synchronized=True, limit=3,
+                       lenses=1, copies=1, copied_pixels=4096)
+
     def test_matrix(self):
         self.assertEqual(len(set(cases())), 32)
         self.assertEqual(p95(range(1, 121)), 114)
@@ -39,6 +45,68 @@ class Frames(unittest.TestCase):
             self.report()
         self.rows[-1] = dict(self.rows[2], presented=2500)
         with self.assertRaisesRegex(AssertionError, "Stale scene 142 "):
+            self.report()
+
+    def test_repeat_cannot_tie_a_different_scene_even_during_warmup(self):
+        self.rows.append(dict(self.rows[0], presented=self.rows[1]["presented"]))
+        with self.assertRaisesRegex(AssertionError, "Distinct scenes"):
+            self.report()
+
+    def test_clock_validation_includes_skips_repeats_and_warmup(self):
+        self.add_render_trace()
+        self.rows.reverse()
+        check_budget([self.report()])
+        row = self.rows[-1]
+        for change in (dict(gpu_start=None), dict(gpu_start=row["encoded"]-1),
+                       dict(gpu_end=float("nan")), dict(gpu_ms=1),
+                       dict(presented=row["gpu_start"]), dict(presented=None),
+                       dict(presented=0, gpu_start=3900, gpu_end=3902)):
+            self.rows.append(dict(row, **change))
+            with self.subTest(change=change), self.assertRaises(AssertionError):
+                self.report()
+            self.rows.pop()
+        for row in self.rows:
+            del row["gpu_start"], row["gpu_end"]
+        with self.assertRaisesRegex(AssertionError, "GPU clock"):
+            self.report()
+
+    def test_missing_redraw_policy_is_not_a_legacy_recording(self):
+        self.add_render_trace()
+        for row in self.rows:
+            del row["confirmed_redraws"]
+        with self.assertRaisesRegex(AssertionError, "redraw policy"):
+            check_pacing(self.trace, "standard", legacy=True)
+        for row in self.rows:
+            del row["drawable_wait_ms"]
+        check_pacing(self.trace, "standard", legacy=True)
+        check_budget([self.report()])
+
+    def test_legacy_duration_must_fit_before_presentation(self):
+        self.rows[-1]["presented"] = self.rows[-1]["encoded"]+1
+        with self.assertRaisesRegex(AssertionError, "presentation time"):
+            self.report()
+
+    def test_rendered_work_must_match_the_labeled_scene(self):
+        self.add_render_trace()
+        self.case["mode"] = self.trace["case"]["mode"] = "independent"
+        with self.assertRaisesRegex(AssertionError, "lens count"):
+            self.report()
+        for row in self.rows:
+            row.update(lenses=8, copies=3)
+        check_budget([self.report()])
+        for key, value in (("lenses", None), ("copies", 0), ("copies", 9),
+                           ("copied_pixels", 2), ("copied_pixels", 3*1920*1080+1)):
+            previous = self.rows[0][key]
+            self.rows[0][key] = value
+            with self.subTest(key=key, value=value), self.assertRaises(AssertionError):
+                self.report()
+            self.rows[0][key] = previous
+        self.case["mode"] = self.trace["case"]["mode"] = "opaque"
+        for row in self.rows:
+            row.update(lenses=0, copies=0, copied_pixels=0)
+        check_budget([self.report()])
+        self.rows[0]["copied_pixels"] = 1
+        with self.assertRaisesRegex(AssertionError, "pixel count"):
             self.report()
 
     def test_budget_cannot_hide_unseen_updates_or_idle_work(self):
@@ -101,13 +169,14 @@ class Frames(unittest.TestCase):
         self.assertEqual(len({name for name, *_ in runs}), 16)
         self.assertEqual([row[2:] for row in runs[:8]], [row[2:] for row in reversed(runs[8:])])
         self.trace["case"].update(width=1918, mode="independent", count=24)
+        self.add_render_trace()
         for row in self.rows:
-            row.update(width=1918, height=1078, lenses=24, copies=8, copied_pixels=1918 * 1078 * 8,
-                       drawable_wait_ms=0.2, confirmed_redraws=False, synchronized=True, limit=3)
+            row.update(width=1918, height=1078, lenses=24, copies=8, copied_pixels=1918 * 1078 * 8)
         self.assertEqual(measure(self.trace, 1918, 60, "after")["copies"], 8)
         with self.assertRaises(AssertionError):
             measure(self.trace, 1918, 60, "before")
-        self.rows.append(dict(self.rows[-1], encoded=3100, presented=3110, copied_pixels=0))
+        self.rows.append(dict(self.rows[-1], encoded=3100, presented=3110, gpu_start=3101, gpu_end=3103,
+                              copied_pixels=1918 * 1078 * 7))
         with self.assertRaisesRegex(AssertionError, "Backdrop work changed"):
             measure(self.trace, 1918, 60, "after")
 
