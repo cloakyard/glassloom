@@ -1,0 +1,566 @@
+{
+  "module": "glassloom-91d8d0e3c28f2831",
+  "build": "a9ddad3724e0c8c47955f7391e1484b00d282d9445bc2c75de7a6da9a12b04da",
+  "cpu": "Apple M2 Max",
+  "os": "darwin 27.3.0",
+  "runs": [
+    {
+      "viewport": {
+        "width": 402,
+        "height": 874
+      },
+      "scale": 3,
+      "appearance": "light",
+      "reducedMotion": false,
+      "adapter": "hardware",
+      "renderer": "webgpu",
+      "replays": 7,
+      "frames": 38,
+      "checks": 703,
+      "exactRepaints": 3,
+      "scroll": [
+        {
+          "scenario": "wheel-overlap",
+          "scrollY": 250,
+          "repaint": {
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "pixels": 3162132,
+            "withoutShadow": {
+              "changedPixels": 0,
+              "maxChannelDelta": 0
+            }
+          },
+          "updates": 1
+        },
+        {
+          "scenario": "touch-scroll",
+          "scrollY": 133,
+          "repaint": {
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "pixels": 3162132,
+            "withoutShadow": {
+              "changedPixels": 0,
+              "maxChannelDelta": 0
+            }
+          },
+          "updates": 18,
+          "firstMoveMs": 83,
+          "firstMoveWidth": 122.472412109375
+        },
+        {
+          "scenario": "hold-scroll",
+          "scrollY": 135,
+          "repaint": {
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "pixels": 3162132,
+            "withoutShadow": {
+              "changedPixels": 0,
+              "maxChannelDelta": 0
+            }
+          },
+          "updates": 25,
+          "firstMoveMs": 724,
+          "firstMoveWidth": 138
+        }
+      ],
+      "tabWidths": [
+        128,
+        154.85374450683594,
+        154.853759765625,
+        128
+      ]
+    },
+    {
+      "viewport": {
+        "width": 402,
+        "height": 874
+      },
+      "scale": 3,
+      "appearance": "light",
+      "reducedMotion": true,
+      "adapter": "hardware",
+      "renderer": "webgpu",
+      "replays": 7,
+      "frames": 38,
+      "checks": 703,
+      "exactRepaints": 3,
+      "scroll": [
+        {
+          "scenario": "wheel-overlap",
+          "scrollY": 250,
+          "repaint": {
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "pixels": 3162132,
+            "withoutShadow": {
+              "changedPixels": 0,
+              "maxChannelDelta": 0
+            }
+          },
+          "updates": 1
+        },
+        {
+          "scenario": "touch-scroll",
+          "scrollY": 133,
+          "repaint": {
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "pixels": 3162132,
+            "withoutShadow": {
+              "changedPixels": 0,
+              "maxChannelDelta": 0
+            }
+          },
+          "updates": 14,
+          "firstMoveMs": 84,
+          "firstMoveWidth": 122
+        },
+        {
+          "scenario": "hold-scroll",
+          "scrollY": 133,
+          "repaint": {
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "pixels": 3162132,
+            "withoutShadow": {
+              "changedPixels": 0,
+              "maxChannelDelta": 0
+            }
+          },
+          "updates": 14,
+          "firstMoveMs": 722,
+          "firstMoveWidth": 122
+        }
+      ],
+      "tabWidths": [
+        128,
+        128,
+        128,
+        128
+      ]
+    },
+    {
+      "viewport": {
+        "width": 402,
+        "height": 874
+      },
+      "scale": 3,
+      "appearance": "dark",
+      "reducedMotion": false,
+      "adapter": "hardware",
+      "renderer": "webgpu",
+      "replays": 7,
+      "frames": 38,
+      "checks": 703,
+      "exactRepaints": 3,
+      "scroll": [
+        {
+          "scenario": "wheel-overlap",
+          "scrollY": 250,
+          "repaint": {
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "pixels": 3162132,
+            "withoutShadow": {
+              "changedPixels": 0,
+              "maxChannelDelta": 0
+            }
+          },
+          "updates": 1
+        },
+        {
+          "scenario": "touch-scroll",
+          "scrollY": 133,
+          "repaint": {
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "pixels": 3162132,
+            "withoutShadow": {
+              "changedPixels": 0,
+              "maxChannelDelta": 0
+            }
+          },
+          "updates": 18,
+          "firstMoveMs": 82,
+          "firstMoveWidth": 122.36671447753906
+        },
+        {
+          "scenario": "hold-scroll",
+          "scrollY": 133,
+          "repaint": {
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "pixels": 3162132,
+            "withoutShadow": {
+              "changedPixels": 0,
+              "maxChannelDelta": 0
+            }
+          },
+          "updates": 24,
+          "firstMoveMs": 722,
+          "firstMoveWidth": 138
+        }
+      ],
+      "tabWidths": [
+        128,
+        154.85374450683594,
+        154.853759765625,
+        128
+      ]
+    },
+    {
+      "viewport": {
+        "width": 402,
+        "height": 874
+      },
+      "scale": 3,
+      "appearance": "dark",
+      "reducedMotion": true,
+      "adapter": "hardware",
+      "renderer": "webgpu",
+      "replays": 7,
+      "frames": 38,
+      "checks": 703,
+      "exactRepaints": 3,
+      "scroll": [
+        {
+          "scenario": "wheel-overlap",
+          "scrollY": 250,
+          "repaint": {
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "pixels": 3162132,
+            "withoutShadow": {
+              "changedPixels": 0,
+              "maxChannelDelta": 0
+            }
+          },
+          "updates": 1
+        },
+        {
+          "scenario": "touch-scroll",
+          "scrollY": 133,
+          "repaint": {
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "pixels": 3162132,
+            "withoutShadow": {
+              "changedPixels": 0,
+              "maxChannelDelta": 0
+            }
+          },
+          "updates": 14,
+          "firstMoveMs": 84,
+          "firstMoveWidth": 122
+        },
+        {
+          "scenario": "hold-scroll",
+          "scrollY": 133,
+          "repaint": {
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "pixels": 3162132,
+            "withoutShadow": {
+              "changedPixels": 0,
+              "maxChannelDelta": 0
+            }
+          },
+          "updates": 14,
+          "firstMoveMs": 724,
+          "firstMoveWidth": 122
+        }
+      ],
+      "tabWidths": [
+        128,
+        128,
+        128,
+        128
+      ]
+    },
+    {
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "scale": 2,
+      "appearance": "light",
+      "reducedMotion": false,
+      "adapter": "hardware",
+      "renderer": "webgpu",
+      "replays": 7,
+      "frames": 38,
+      "checks": 703,
+      "exactRepaints": 3,
+      "scroll": [
+        {
+          "scenario": "wheel-overlap",
+          "scrollY": 250,
+          "repaint": {
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "pixels": 3870400,
+            "withoutShadow": {
+              "changedPixels": 0,
+              "maxChannelDelta": 0
+            }
+          },
+          "updates": 1
+        },
+        {
+          "scenario": "touch-scroll",
+          "scrollY": 133,
+          "repaint": {
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "pixels": 3870400,
+            "withoutShadow": {
+              "changedPixels": 0,
+              "maxChannelDelta": 0
+            }
+          },
+          "updates": 18,
+          "firstMoveMs": 84,
+          "firstMoveWidth": 122.7105712890625
+        },
+        {
+          "scenario": "hold-scroll",
+          "scrollY": 133,
+          "repaint": {
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "pixels": 3870400,
+            "withoutShadow": {
+              "changedPixels": 0,
+              "maxChannelDelta": 0
+            }
+          },
+          "updates": 25,
+          "firstMoveMs": 724,
+          "firstMoveWidth": 138
+        }
+      ],
+      "tabWidths": [
+        128,
+        150,
+        150,
+        128
+      ]
+    },
+    {
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "scale": 2,
+      "appearance": "light",
+      "reducedMotion": true,
+      "adapter": "hardware",
+      "renderer": "webgpu",
+      "replays": 7,
+      "frames": 38,
+      "checks": 703,
+      "exactRepaints": 3,
+      "scroll": [
+        {
+          "scenario": "wheel-overlap",
+          "scrollY": 250,
+          "repaint": {
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "pixels": 3870400,
+            "withoutShadow": {
+              "changedPixels": 0,
+              "maxChannelDelta": 0
+            }
+          },
+          "updates": 1
+        },
+        {
+          "scenario": "touch-scroll",
+          "scrollY": 133,
+          "repaint": {
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "pixels": 3870400,
+            "withoutShadow": {
+              "changedPixels": 0,
+              "maxChannelDelta": 0
+            }
+          },
+          "updates": 14,
+          "firstMoveMs": 83,
+          "firstMoveWidth": 122
+        },
+        {
+          "scenario": "hold-scroll",
+          "scrollY": 133,
+          "repaint": {
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "pixels": 3870400,
+            "withoutShadow": {
+              "changedPixels": 0,
+              "maxChannelDelta": 0
+            }
+          },
+          "updates": 14,
+          "firstMoveMs": 723,
+          "firstMoveWidth": 122
+        }
+      ],
+      "tabWidths": [
+        128,
+        128,
+        128,
+        128
+      ]
+    },
+    {
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "scale": 2,
+      "appearance": "dark",
+      "reducedMotion": false,
+      "adapter": "hardware",
+      "renderer": "webgpu",
+      "replays": 7,
+      "frames": 38,
+      "checks": 703,
+      "exactRepaints": 3,
+      "scroll": [
+        {
+          "scenario": "wheel-overlap",
+          "scrollY": 250,
+          "repaint": {
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "pixels": 3870400,
+            "withoutShadow": {
+              "changedPixels": 0,
+              "maxChannelDelta": 0
+            }
+          },
+          "updates": 1
+        },
+        {
+          "scenario": "touch-scroll",
+          "scrollY": 133,
+          "repaint": {
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "pixels": 3870400,
+            "withoutShadow": {
+              "changedPixels": 0,
+              "maxChannelDelta": 0
+            }
+          },
+          "updates": 18,
+          "firstMoveMs": 84,
+          "firstMoveWidth": 123.0308837890625
+        },
+        {
+          "scenario": "hold-scroll",
+          "scrollY": 133,
+          "repaint": {
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "pixels": 3870400,
+            "withoutShadow": {
+              "changedPixels": 0,
+              "maxChannelDelta": 0
+            }
+          },
+          "updates": 24,
+          "firstMoveMs": 725,
+          "firstMoveWidth": 138
+        }
+      ],
+      "tabWidths": [
+        128,
+        150,
+        150,
+        128
+      ]
+    },
+    {
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "scale": 2,
+      "appearance": "dark",
+      "reducedMotion": true,
+      "adapter": "hardware",
+      "renderer": "webgpu",
+      "replays": 7,
+      "frames": 38,
+      "checks": 703,
+      "exactRepaints": 3,
+      "scroll": [
+        {
+          "scenario": "wheel-overlap",
+          "scrollY": 250,
+          "repaint": {
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "pixels": 3870400,
+            "withoutShadow": {
+              "changedPixels": 0,
+              "maxChannelDelta": 0
+            }
+          },
+          "updates": 1
+        },
+        {
+          "scenario": "touch-scroll",
+          "scrollY": 133,
+          "repaint": {
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "pixels": 3870400,
+            "withoutShadow": {
+              "changedPixels": 0,
+              "maxChannelDelta": 0
+            }
+          },
+          "updates": 14,
+          "firstMoveMs": 83,
+          "firstMoveWidth": 122
+        },
+        {
+          "scenario": "hold-scroll",
+          "scrollY": 133,
+          "repaint": {
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "pixels": 3870400,
+            "withoutShadow": {
+              "changedPixels": 0,
+              "maxChannelDelta": 0
+            }
+          },
+          "updates": 14,
+          "firstMoveMs": 724,
+          "firstMoveWidth": 122
+        }
+      ],
+      "tabWidths": [
+        128,
+        128,
+        128,
+        128
+      ]
+    }
+  ],
+  "chromium": "161.0.8219.4",
+  "device": {
+    "vendor": "apple",
+    "architecture": "metal-3",
+    "isFallbackAdapter": false
+  }
+}

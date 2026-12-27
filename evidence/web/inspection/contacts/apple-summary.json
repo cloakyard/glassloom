@@ -1,0 +1,362 @@
+{
+  "iPhone-light": {
+    "device": "iPhone18,3",
+    "os": "Version 27.3 (Build 24C64)",
+    "scale": 3,
+    "screenPt": [
+      402,
+      874
+    ],
+    "maximumFPS": 60,
+    "contacts": 24,
+    "actions": 15,
+    "rapidInputGapMs": [
+      0.0,
+      0.018
+    ],
+    "fixedDoubleTripleHold": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "scrollingDoubleTripleHold": [
+      1,
+      0,
+      1,
+      0,
+      1,
+      1
+    ],
+    "holds": [
+      {
+        "contact": 6,
+        "control": "fixed",
+        "durationMs": 233.333,
+        "restPt": 122.333,
+        "peakPt": 138.0,
+        "releaseMinPt": 119.333,
+        "finalPt": 122.0
+      },
+      {
+        "contact": 12,
+        "control": "scrolling",
+        "durationMs": 233.333,
+        "restPt": 122.333,
+        "peakPt": 138.0,
+        "releaseMinPt": 119.333,
+        "finalPt": 122.0
+      },
+      {
+        "contact": 16,
+        "control": "scrolling",
+        "durationMs": 733.333,
+        "restPt": 122.333,
+        "peakPt": 138.0,
+        "releaseMinPt": 119.333,
+        "finalPt": 122.0
+      }
+    ],
+    "upwardDrags": [
+      {
+        "contact": 17,
+        "firstMoveMs": 100.0,
+        "displacementPt": -148,
+        "scrollAtLiftPt": 138,
+        "scrollAtResetLiftPt": -32,
+        "scrollAtRecoveryPt": 0,
+        "actions": 0,
+        "actionsOnRecovery": [
+          1,
+          0
+        ]
+      },
+      {
+        "contact": 21,
+        "firstMoveMs": 750.0,
+        "displacementPt": -148,
+        "scrollAtLiftPt": 138,
+        "scrollAtResetLiftPt": -32,
+        "scrollAtRecoveryPt": 0,
+        "actions": 0,
+        "actionsOnRecovery": [
+          1,
+          0
+        ]
+      }
+    ],
+    "measuredWidths": 292
+  },
+  "iPhone-dark": {
+    "device": "iPhone18,3",
+    "os": "Version 27.3 (Build 24C64)",
+    "scale": 3,
+    "screenPt": [
+      402,
+      874
+    ],
+    "maximumFPS": 60,
+    "contacts": 24,
+    "actions": 15,
+    "rapidInputGapMs": [
+      0.0,
+      0.0
+    ],
+    "fixedDoubleTripleHold": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "scrollingDoubleTripleHold": [
+      1,
+      0,
+      1,
+      0,
+      1,
+      1
+    ],
+    "holds": [
+      {
+        "contact": 6,
+        "control": "fixed",
+        "durationMs": 233.333,
+        "restPt": 122.333,
+        "peakPt": 138.0,
+        "releaseMinPt": 119.333,
+        "finalPt": 122.0
+      },
+      {
+        "contact": 12,
+        "control": "scrolling",
+        "durationMs": 233.333,
+        "restPt": 122.333,
+        "peakPt": 138.0,
+        "releaseMinPt": 119.333,
+        "finalPt": 122.0
+      },
+      {
+        "contact": 16,
+        "control": "scrolling",
+        "durationMs": 733.333,
+        "restPt": 122.333,
+        "peakPt": 138.0,
+        "releaseMinPt": 119.333,
+        "finalPt": 122.0
+      }
+    ],
+    "upwardDrags": [
+      {
+        "contact": 17,
+        "firstMoveMs": 100.0,
+        "displacementPt": -148,
+        "scrollAtLiftPt": 138,
+        "scrollAtResetLiftPt": -32,
+        "scrollAtRecoveryPt": 0,
+        "actions": 0,
+        "actionsOnRecovery": [
+          1,
+          0
+        ]
+      },
+      {
+        "contact": 21,
+        "firstMoveMs": 750.0,
+        "displacementPt": -148,
+        "scrollAtLiftPt": 138,
+        "scrollAtResetLiftPt": -32,
+        "scrollAtRecoveryPt": 0,
+        "actions": 0,
+        "actionsOnRecovery": [
+          1,
+          0
+        ]
+      }
+    ],
+    "measuredWidths": 294
+  },
+  "iPad-light": {
+    "device": "iPad15,7",
+    "os": "Version 27.3 (Build 24C64)",
+    "scale": 2,
+    "screenPt": [
+      820,
+      1180
+    ],
+    "maximumFPS": 60,
+    "contacts": 24,
+    "actions": 15,
+    "rapidInputGapMs": [
+      0.0,
+      0.007
+    ],
+    "fixedDoubleTripleHold": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "scrollingDoubleTripleHold": [
+      1,
+      0,
+      1,
+      0,
+      1,
+      1
+    ],
+    "holds": [
+      {
+        "contact": 6,
+        "control": "fixed",
+        "durationMs": 233.333,
+        "restPt": 122.0,
+        "peakPt": 137.0,
+        "releaseMinPt": 119.0,
+        "finalPt": 121.0
+      },
+      {
+        "contact": 12,
+        "control": "scrolling",
+        "durationMs": 232.847,
+        "restPt": 122.0,
+        "peakPt": 137.0,
+        "releaseMinPt": 119.0,
+        "finalPt": 121.5
+      },
+      {
+        "contact": 16,
+        "control": "scrolling",
+        "durationMs": 733.333,
+        "restPt": 122.0,
+        "peakPt": 138.0,
+        "releaseMinPt": 119.0,
+        "finalPt": 122.0
+      }
+    ],
+    "upwardDrags": [
+      {
+        "contact": 17,
+        "firstMoveMs": 100.0,
+        "displacementPt": -148.0,
+        "scrollAtLiftPt": 130.5,
+        "scrollAtResetLiftPt": -31.5,
+        "scrollAtRecoveryPt": 0,
+        "actions": 0,
+        "actionsOnRecovery": [
+          1,
+          0
+        ]
+      },
+      {
+        "contact": 21,
+        "firstMoveMs": 750.0,
+        "displacementPt": -148.0,
+        "scrollAtLiftPt": 138,
+        "scrollAtResetLiftPt": -27.5,
+        "scrollAtRecoveryPt": 0,
+        "actions": 0,
+        "actionsOnRecovery": [
+          1,
+          0
+        ]
+      }
+    ],
+    "measuredWidths": 290
+  },
+  "iPad-dark": {
+    "device": "iPad15,7",
+    "os": "Version 27.3 (Build 24C64)",
+    "scale": 2,
+    "screenPt": [
+      820,
+      1180
+    ],
+    "maximumFPS": 60,
+    "contacts": 24,
+    "actions": 15,
+    "rapidInputGapMs": [
+      0.0,
+      0.011
+    ],
+    "fixedDoubleTripleHold": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "scrollingDoubleTripleHold": [
+      1,
+      0,
+      1,
+      0,
+      1,
+      1
+    ],
+    "holds": [
+      {
+        "contact": 6,
+        "control": "fixed",
+        "durationMs": 233.333,
+        "restPt": 122.0,
+        "peakPt": 138.0,
+        "releaseMinPt": 120.0,
+        "finalPt": 122.0
+      },
+      {
+        "contact": 12,
+        "control": "scrolling",
+        "durationMs": 233.333,
+        "restPt": 122.0,
+        "peakPt": 138.0,
+        "releaseMinPt": 120.0,
+        "finalPt": 122.0
+      },
+      {
+        "contact": 16,
+        "control": "scrolling",
+        "durationMs": 732.699,
+        "restPt": 122.0,
+        "peakPt": 138.0,
+        "releaseMinPt": 120.0,
+        "finalPt": 122.0
+      }
+    ],
+    "upwardDrags": [
+      {
+        "contact": 17,
+        "firstMoveMs": 100.0,
+        "displacementPt": -148.0,
+        "scrollAtLiftPt": 130.5,
+        "scrollAtResetLiftPt": -31.5,
+        "scrollAtRecoveryPt": 0,
+        "actions": 0,
+        "actionsOnRecovery": [
+          1,
+          0
+        ]
+      },
+      {
+        "contact": 21,
+        "firstMoveMs": 750.0,
+        "displacementPt": -148.0,
+        "scrollAtLiftPt": 138,
+        "scrollAtResetLiftPt": -31.5,
+        "scrollAtRecoveryPt": 0,
+        "actions": 0,
+        "actionsOnRecovery": [
+          1,
+          0
+        ]
+      }
+    ],
+    "measuredWidths": 292
+  }
+}

@@ -1,0 +1,151 @@
+[
+  {
+    "stage": "after",
+    "module": "glassloom-91d8d0e3c28f2831",
+    "build": "a9ddad3724e0c8c47955f7391e1484b00d282d9445bc2c75de7a6da9a12b04da",
+    "options": {
+      "scene": "scroll/soundings",
+      "scenario": "wheel-overlap",
+      "renderer": "webgpu",
+      "adapter": "hardware",
+      "viewport": {
+        "width": 390,
+        "height": 660
+      },
+      "scale": 2,
+      "appearance": "light",
+      "reducedMotion": false,
+      "capture": "frames"
+    },
+    "adapter": {
+      "vendor": "apple",
+      "architecture": "metal-3",
+      "isFallbackAdapter": false
+    },
+    "failedChecks": [],
+    "scrolled": {
+      "phase": "scrolled",
+      "scrollY": 250,
+      "paintedY": 250,
+      "frames": 4,
+      "paints": 2,
+      "actions": {
+        "fixed": 0,
+        "moving": 0
+      },
+      "input": {
+        "down": 0,
+        "cancel": 0,
+        "trusted": true
+      },
+      "readout": true,
+      "moving": {
+        "x": 195,
+        "y": 80,
+        "width": 122,
+        "height": 50,
+        "hit": false,
+        "visible": true,
+        "shadow": true,
+        "pressure": 0,
+        "faceWidth": 122,
+        "glassY": 80
+      },
+      "fixed": {
+        "x": 195,
+        "y": 80,
+        "width": 122,
+        "height": 50,
+        "hit": true,
+        "visible": true,
+        "shadow": true,
+        "pressure": 0,
+        "faceWidth": 122,
+        "glassY": 80
+      }
+    },
+    "sha256": "e5796023480dd635a119ac2f3b32087ff88d8e1f303173d710cfb83ad1be0103",
+    "delta": {
+      "changedPixels": 0,
+      "maxChannelDelta": 0
+    }
+  },
+  {
+    "stage": "before",
+    "module": "glassloom-11ef99070ca81159",
+    "build": "b03ab1bc100e563b84cdedf75a100ef3a04a7c85804209015965413c24699ce9",
+    "options": {
+      "scene": "scroll/soundings",
+      "scenario": "wheel-overlap",
+      "renderer": "webgpu",
+      "adapter": "hardware",
+      "viewport": {
+        "width": 390,
+        "height": 660
+      },
+      "scale": 2,
+      "appearance": "light",
+      "reducedMotion": false,
+      "capture": "frames"
+    },
+    "adapter": {
+      "vendor": "apple",
+      "architecture": "metal-3",
+      "isFallbackAdapter": false
+    },
+    "failedChecks": [
+      "scrolled.backdrop",
+      "scrolled.moving.glassY",
+      "fresh.pixels",
+      "fresh.composite",
+      "reset.backdrop",
+      "reset.moving.glassY"
+    ],
+    "scrolled": {
+      "phase": "scrolled",
+      "scrollY": 250,
+      "paintedY": 0,
+      "frames": 3,
+      "paints": 1,
+      "actions": {
+        "fixed": 0,
+        "moving": 0
+      },
+      "input": {
+        "down": 0,
+        "cancel": 0,
+        "trusted": true
+      },
+      "readout": true,
+      "moving": {
+        "x": 195,
+        "y": 80,
+        "width": 122,
+        "height": 50,
+        "hit": false,
+        "visible": true,
+        "shadow": true,
+        "pressure": 0,
+        "faceWidth": 122,
+        "glassY": 330
+      },
+      "fixed": {
+        "x": 195,
+        "y": 80,
+        "width": 122,
+        "height": 50,
+        "hit": true,
+        "visible": true,
+        "shadow": true,
+        "pressure": 0,
+        "faceWidth": 122,
+        "glassY": 80
+      }
+    },
+    "sha256": "d9233ee1383c2ada4eb7ebe18d8840ff585b9ec47e87aae0115bad871f6e720e",
+    "delta": {
+      "changedPixels": 1027475,
+      "maxChannelDelta": 159
+    }
+  }
+]
