@@ -31,7 +31,7 @@ export async function sampleTabClock(page,src) {
       ["prior-switch",76,[["down",-36,1]]],
       ["settled",1280,[["down",0,1],["up",180,1]]],
     ];
-    function replay(width,at,events,queued,dir) {
+    function replay(width,at,events,queued,dir,shrink=false) {
       const origin = now+1600;
       presented = now = origin;
       host.style.width = width+"px";
@@ -42,8 +42,9 @@ export async function sampleTabClock(page,src) {
       const root=host.firstChild,changes=[];
       if (dir) {
         root.dir=dir;
-        root.style.width="196px";
-        for (const tab of root.querySelectorAll("button")) tab.style.flexBasis="94px";
+        const sizes = shrink ? [158,52] : [94,94];
+        root.style.width=sizes[0]+sizes[1]+8+"px";
+        root.querySelectorAll("button").forEach((tab,i)=>tab.style.flexBasis=sizes[i]+"px");
       }
       const dock=mountTabDock(root,{selection:"clock-a",adaptive:{container:host},onChange:key=>changes.push(key)});
       const marker = dock.indicator;
@@ -92,6 +93,16 @@ export async function sampleTabClock(page,src) {
         presented=now=origin+at;
         seek();
         paint();
+        if (shrink) {
+          if (Math.abs(Math.abs(travel)-105)>.01 || !active) throw Error("Missing unequal tab landing");
+          const edges = [];
+          for (let ms=0;ms<=320;ms+=8) {
+            active.currentTime=ms;
+            const r=marker.getBoundingClientRect();
+            edges.push(travel>0 ? r.right-box.left : box.right-r.left);
+          }
+          return {selection:dock.value,changes,first:edges[0],peak:Math.max(...edges)};
+        }
         if (dir) {
           if (Math.abs(Math.abs(travel)-94)>.01) throw Error("Tab pitch changed");
           const times = active ? [0,8,16,32,48,64,96,160] : [0];
@@ -143,6 +154,13 @@ export async function sampleTabClock(page,src) {
             expected.every((v,i)=>Math.abs(r.travel[i]-v)<.12));
           records.push({width,dir,name:release?"landing":"restart",at,matched,onTime:a,queued:b});
         }
+        // With the outer shoulder already flush, any extra translation
+        // crosses the rail while the 158 pt marker shrinks to 52 pt.
+        const shrink = [["down",0,0],["move",700,1],["up",730,1]];
+        const a=replay(width,730,shrink,false,dir,true), b=replay(width,730,shrink,true,dir,true);
+        const matched=[a,b].every(r=>r.selection==="clock-b" && r.changes.join()==="clock-b" &&
+          Math.abs(r.first-210)<.05 && r.peak<=210.05);
+        records.push({width,dir,name:"shrink",at:730,matched,onTime:a,queued:b});
       }
       return records;
     } finally {

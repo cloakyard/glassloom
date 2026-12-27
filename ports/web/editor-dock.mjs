@@ -365,7 +365,7 @@ function glide(marker,from,to,y,width,nextWidth,speed,response,reversalImpulse,c
   // A critical spring trails steady motion by 2v / omega. This bound
   // fades the contribution away continuously as the lens comes to rest.
   const gap = carry && carry.velocity*travel>0 && carry.distance*travel>0
-    ? Math.min(Math.abs(carry.distance),Math.abs(travel),2*Math.abs(carry.velocity)/carry.wave.omega) : 0;
+    ? Math.min(Math.abs(carry.distance),Math.abs(travel),carry.room,2*Math.abs(carry.velocity)/carry.wave.omega) : 0;
   const lag = gap>=.02 ? Math.sign(travel)*gap : 0;
   const follow = lag && glideTrack(carry.wave,Math.min(carry.wave.omega,carry.velocity/lag),
     gap,p=>({translate:lag*(p-1)+"px"}));
@@ -567,7 +567,17 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       landing.started = now;
       if (!cancelled && landing.direct && drag.trail && spring.velocityWindow) {
         const point = sampleGrip(now);
-        landing.carry = {wave:spring.follow,distance:drag.offset-point.value,velocity:point.velocity};
+        // A shrinking lens can already touch the rail while its center
+        // still trails the finger. Even if follow finished immediately,
+        // the leading edge must fit at the current width. The slot spring
+        // can then interpolate both edges safely to the final rectangle.
+        let room = Infinity;
+        if (drag.slots) {
+          const left = last.x+drag.area.originX;
+          room = point.velocity>0 ? drag.slots.at(-1).box.right-left-last.width
+            : left-drag.slots[0].box.left;
+        }
+        landing.carry = {wave:spring.follow,distance:drag.offset-point.value,velocity:point.velocity,room};
       }
     }
     lens.release(cancelled,landing?.direct,drag?.touch,edge,now);

@@ -32,7 +32,7 @@ for (const engine of [chromium,firefox,webkit]) {
       const replay = tabs ? (i ? checkTabClock : sampleTabClock)
         : (i ? checkContactMotion : sampleContactMotion);
       const records = await replay(page,"/index.mjs");
-      assert.equal(records.length,tabs ? 36 : 37);
+      assert.equal(records.length,tabs ? 40 : 37);
       assert.deepEqual(await page.pageErrors(),[]);
       runs[i ? "current" : "earlier"] = {module:version,matched:records.filter(r=>r.matched).length,records};
       await page.close();
