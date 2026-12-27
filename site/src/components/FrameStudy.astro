@@ -1,9 +1,10 @@
 ---
-import study from "../../../evidence/performance/metal/results.json";
+import study from "../../../evidence/performance/metal/27.3.1/results.json";
 const resolutions = [[1920, "1080p"], [3840, "4K"]] as const;
 const rates = [60, 120];
 const labels = {opaque: "Opaque", independent: "Individual", shared: "Shared rows"};
 const idle = study.runs.reduce((n, run) => n + run.idle_submissions, 0);
+const os = study.conditions.os.replace(/^Version /, "macOS ");
 ---
 <section id="frame-times" class="measurement-study" tabindex="-1">
   <h2>How much does glass cost?</h2>
@@ -23,21 +24,22 @@ const idle = study.runs.reduce((n, run) => n + run.idle_submissions, 0);
   {resolutions.map(([width, name]) => rates.map(hz => {
     const rows = study.runs.filter(r => r.width === width && r.target_hz === hz)
       .sort((a,b) => a.controls - b.controls || Object.keys(labels).indexOf(a.mode) - Object.keys(labels).indexOf(b.mode));
-    const many = rows.filter(r => r.controls === 24);
-    const saving = Math.round(100 * (1 - many[2].gpu_p95_ms / many[1].gpu_p95_ms));
+    const shared = rows.find(r => r.controls === 24 && r.mode === "shared")!;
+    const individual = rows.find(r => r.controls === 24 && r.mode === "independent")!;
+    const saving = Math.round(100 * (1 - shared.gpu_p95_ms / individual.gpu_p95_ms));
     return <div data-size={width} data-hz={hz}>
-      <p>With 24 buttons at {name} and a requested {hz} Hz, shared rows cut p95 GPU time by {saving}%. The update still took {many[2].latency_p95_ms.toFixed(1)} ms to appear at p95, above the {(1000/hz).toFixed(1)} ms target.</p>
+      <p>With 24 buttons at {name} and a requested {hz} Hz, shared rows cut p95 GPU time by {saving}%. Time to screen was {shared.latency_p95_ms.toFixed(2)} ms at p95. In the shared run, {shared.over_budget} of {shared.presented} displayed updates exceeded the {(1000/hz).toFixed(2)} ms target.</p>
       <table class="metrics">
-        <caption>{name} · {hz} Hz requested · 120 updates per row after warm-up. Both times are p95. Rate counts distinct updates that reached the display.</caption>
+        <caption>{name} · {hz} Hz requested · {shared.updates} updates per row after warm-up. Both times are p95. Rate counts distinct updates that reached the display.</caption>
         <thead><tr><th scope="col">Buttons</th><th scope="col">GPU</th><th scope="col">To screen</th><th scope="col">Rate</th></tr></thead>
         <tbody>{rows.map(row =>
           <tr><th scope="row">{row.controls} · {labels[row.mode as keyof typeof labels]}</th>
-            <td>{row.gpu_p95_ms.toFixed(2)} ms</td><td>{row.latency_p95_ms.toFixed(1)} ms</td><td>{row.delivered_hz.toFixed(1)} Hz</td></tr>)}</tbody>
+            <td>{row.gpu_p95_ms.toFixed(2)} ms</td><td>{row.latency_p95_ms.toFixed(2)} ms</td><td>{row.delivered_hz.toFixed(1)} Hz</td></tr>)}</tbody>
       </table>
     </div>;
   }))}
-  <p>GPU time covers the Metal command buffer. Time to screen starts when GPUI changes the scene and ends at its first reported presentation. Across {study.runs.length} one-second idle checks, Metal received {idle} extra submissions.</p>
-  <p>{study.conditions.gpu} · The 4K window rendered all 3,840 × 2,160 pixels. Its outer edges extended beyond the built-in display.</p>
+  <p>GPU time covers each Metal command buffer. Time to screen starts when GPUI changes the scene and ends at its first reported presentation. The target is one interval at the requested rate. Across {study.runs.length} one-second idle checks, Metal received {idle} extra submissions.</p>
+  <p>{study.conditions.gpu} · {os} · Light appearance at {study.conditions.scale}×. The 4K window rendered all 3,840 × 2,160 pixels. Its outer edges extended beyond the built-in display.</p>
   <p><a href="/source/metal-frames.txt">Inspect the timings and missed intervals</a> · <a href="/guide/#measure-frame-times">Run the study</a></p>
 </section>
 <style>

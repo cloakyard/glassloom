@@ -158,10 +158,13 @@ async function checkPreviewFilm(page) {
   await checkTimings(page);
 }
 
+const metal = JSON.parse(await readFile(new URL("../../evidence/performance/metal/27.3.1/results.json", import.meta.url)));
+const metalOS = metal.conditions.os.replace(/^Version /,"macOS ").split(" (")[0];
+
 async function checkTimings(page) {
   const timings = page.locator("#performance");
   const panel = timings.locator("[data-run]:visible");
-  const { runs } = JSON.parse(await readFile(new URL("../../evidence/performance/metal/results.json", import.meta.url)));
+  const { runs } = metal;
   assert.equal(await panel.getAttribute("data-run"), "24-3840-120");
   for (const run of runs.filter(r => r.mode === "shared")) {
     for (const name of ["controls", "width", "target_hz"]) {
@@ -178,7 +181,9 @@ async function checkTimings(page) {
     const bars = await panel.locator(".result i").evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().width));
     assert(bars[0] > 0 && Math.abs(bars[1] / bars[0] - run.gpu_p95_ms / independent.gpu_p95_ms) < .001,
       "The bars should compare GPU times on a common scale");
+    assert((await panel.innerText()).includes(metalOS));
     const latency = await panel.locator(".latency").innerText();
+    assert(latency.includes((1000/run.target_hz).toFixed(2)+" ms"));
     for (const [index, r] of [independent, run].entries()) {
       assert(results[index].includes(r.gpu_p95_ms.toFixed(2) + " ms"));
       assert(latency.includes(r.latency_p95_ms.toFixed(2)));
@@ -2047,6 +2052,39 @@ async function checkDesktopContrast(page) {
   }
 }
 
+async function checkFrameTimes(page) {
+  const framesStudy = page.locator("#frame-times");
+  const resultLink = await framesStudy.locator("a[href^='/source/']").getAttribute("href");
+  const framesReport = await (await page.request.get(new URL(resultLink, origin).href)).json();
+  assert.deepEqual(framesReport,metal,"The timing link should serve the same measured runs");
+  assert.equal(framesReport.runs.length, 32);
+  assert((await framesStudy.innerText()).includes(metalOS));
+  for (const width of [3840, 1920]) {
+    await framesStudy.locator(`input[name=metal-width][value="${width}"]`).check();
+    for (const hz of [60, 120]) {
+      await framesStudy.locator(`input[name=metal-hz][value="${hz}"]`).check();
+      const panel = framesStudy.locator("[data-size]:visible");
+      assert.equal(await panel.count(), 1);
+      assert.equal(await panel.getAttribute("data-size"), String(width));
+      assert.equal(await panel.getAttribute("data-hz"), String(hz));
+      const rows = panel.locator("tbody tr");
+      const expected = framesReport.runs.filter(r => r.width === width && r.target_hz === hz);
+      assert.equal(await rows.count(), 8);
+      const shared = expected.find(r => r.controls === 24 && r.mode === "shared");
+      const summary = await panel.locator("p").innerText();
+      assert(summary.includes(shared.latency_p95_ms.toFixed(2)+" ms"));
+      assert(summary.includes(shared.over_budget+" of "+shared.presented));
+      assert(summary.includes((1000/hz).toFixed(2)+" ms"));
+      for (const r of expected) {
+        const label = {opaque: "Opaque", independent: "Individual", shared: "Shared rows"}[r.mode];
+        const row = rows.filter({hasText: `${r.controls} · ${label}`});
+        assert.deepEqual(await row.locator("td").allTextContents(),
+          [r.gpu_p95_ms.toFixed(2)+" ms", r.latency_p95_ms.toFixed(2)+" ms", r.delivered_hz.toFixed(1)+" Hz"]);
+      }
+    }
+  }
+}
+
 async function checkCaptures(page) {
   await page.goto(new URL("/showcase/studies/", origin).href);
   const queued = page.locator("#button-input [data-queued]");
@@ -2135,29 +2173,7 @@ async function checkCaptures(page) {
     assert.deepEqual(await table.locator("tbody td").allTextContents(),
       samples.flatMap(r => [String(r.drawables), r.latency_p95_ms.toFixed(1)+" ms", r.delivered_hz.toFixed(1)+" Hz"]));
   }
-  const framesStudy = page.locator("#frame-times");
-  const resultLink = await framesStudy.locator("a[href^='/source/']").getAttribute("href");
-  const framesReport = await (await page.request.get(new URL(resultLink, origin).href)).json();
-  assert.equal(framesReport.runs.length, 32);
-  for (const width of [3840, 1920]) {
-    await framesStudy.locator(`input[name=metal-width][value="${width}"]`).check();
-    for (const hz of [60, 120]) {
-      await framesStudy.locator(`input[name=metal-hz][value="${hz}"]`).check();
-      const panel = framesStudy.locator("[data-size]:visible");
-      assert.equal(await panel.count(), 1);
-      assert.equal(await panel.getAttribute("data-size"), String(width));
-      assert.equal(await panel.getAttribute("data-hz"), String(hz));
-      const rows = panel.locator("tbody tr");
-      const expected = framesReport.runs.filter(r => r.width === width && r.target_hz === hz);
-      assert.equal(await rows.count(), 8);
-      for (const r of expected) {
-        const label = {opaque: "Opaque", independent: "Individual", shared: "Shared rows"}[r.mode];
-        const row = rows.filter({hasText: `${r.controls} · ${label}`});
-        assert.deepEqual(await row.locator("td").allTextContents(),
-          [r.gpu_p95_ms.toFixed(2)+" ms", r.latency_p95_ms.toFixed(1)+" ms", r.delivered_hz.toFixed(1)+" Hz"]);
-      }
-    }
-  }
+  await checkFrameTimes(page);
   const slider = page.locator("#glass-slider");
   const sliderImages = slider.locator("img");
   assert.equal(await sliderImages.count(), 3);
@@ -3989,6 +4005,15 @@ for (const engine of [chromium, webkit, firefox]) {
     page.setDefaultTimeout(10000);
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
+    if (process.argv.includes("--metal-only")) {
+      await page.goto(new URL("/#performance", origin).href);
+      await checkTimings(page);
+      await page.goto(new URL("/showcase/studies/#frame-times", origin).href);
+      await checkFrameTimes(page);
+      assert.deepEqual(errors, []);
+      console.log(engine.name()+" passed the Metal comparisons, timing table and linked report.");
+      continue;
+    }
     for (const theme of ["light", "dark"]) {
       await page.emulateMedia({ colorScheme: theme });
       for (const [width, textSize] of [[1440, 16], [390, 16], [320, 32]]) {

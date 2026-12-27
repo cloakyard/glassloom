@@ -1,22 +1,39 @@
 ---
 import Icon from "./Icon.astro";
-import report from "../../../evidence/performance/metal/results.json";
+import report from "../../../evidence/performance/metal/27.3.1/results.json";
 
-type Trace = { scale: number, drawables: {x: number, gpu_ms: number}[] };
-const traces = import.meta.glob<Trace>("../../../evidence/performance/metal/*-{independent,shared}-*.json",
+type Trace = {
+  scale: number, os: string, updates: [number, number, boolean][],
+  drawables: {x: number, gpu_ms: number, presented?: number}[]
+};
+const traces = import.meta.glob<Trace>("../../../evidence/performance/metal/27.3.1/*-*.json",
   { eager: true, import: "default" });
+const os = report.conditions.os.replace(/^Version /, "macOS ").split(" (")[0];
 
 function verifyTrace(run: typeof report.runs[number]) {
   const name = [run.width, run.controls, run.mode, run.target_hz].join("-");
-  const trace = traces["../../../evidence/performance/metal/" + name + ".json"];
-  // Match scripts/frame_study.py. An update can have multiple submissions.
-  const times = trace.drawables.filter(d => -d.x / trace.scale > report.warmup_updates)
-    .map(d => d.gpu_ms).sort((a,b) => a - b);
-  const p95 = times[Math.ceil(times.length * .95) - 1];
-  if (!Number.isFinite(p95) || times.length !== run.submissions || Math.abs(p95 - run.gpu_p95_ms) > .000501) {
+  const trace = traces["../../../evidence/performance/metal/27.3.1/" + name + ".json"];
+  // GPU samples count submissions. Delay counts only the earliest
+  // presentation of each update, regardless of callback order.
+  const starts = new Map(trace.updates.map(([id, stamp]) => [id, stamp]));
+  const first = new Map<number, number>();
+  const gpu = [];
+  for (const d of trace.drawables) {
+    const id = -d.x / trace.scale;
+    if (id <= report.warmup_updates) continue;
+    gpu.push(d.gpu_ms);
+    if (d.presented) first.set(id, Math.min(first.get(id) ?? Infinity, d.presented));
+  }
+  const delays = Array.from(first, ([id, stamp]) => stamp - starts.get(id)!);
+  const p95 = (values: number[]) => values.sort((a,b) => a-b)[Math.ceil(values.length * .95) - 1];
+  if (trace.os !== report.conditions.os || gpu.length !== run.submissions || first.size !== run.presented ||
+      !(Math.abs(p95(gpu) - run.gpu_p95_ms) <= .000501) ||
+      !(Math.abs(p95(delays) - run.latency_p95_ms) <= .000501) ||
+      delays.filter(ms => ms > 1000/run.target_hz).length !== run.over_budget) {
     throw Error("Trace disagrees with the Metal report for " + name);
   }
 }
+report.runs.forEach(verifyTrace);
 
 const choices = [
   {name: "controls", label: "Buttons", options: [[8, "8"], [24, "24"]]},
@@ -27,8 +44,6 @@ const comparisons = report.runs.filter(r => r.mode === "shared").map(shared => {
   const individual = report.runs.find(other => other.mode === "independent"
     && choices.every(({name}) => other[name] === shared[name]));
   if (!individual) throw Error("Missing individual Metal trace");
-  verifyTrace(individual);
-  verifyTrace(shared);
   return {
     key: choices.map(({name}) => shared[name]).join("-"),
     individual, shared,
@@ -40,7 +55,7 @@ const initial = choices.map(({options}) => options[1][0]).join("-");
 <section id="performance" class="chapter" tabindex="-1" aria-labelledby="performance-title">
   <div class="method">
     <h2 id="performance-title">Share the glass in a toolbar</h2>
-    <p>Let each row of eight buttons share one surface. Compare GPU time as a photo moves behind the toolbar.</p>
+    <p>Compare GPU time and presentation delay as a photo moves behind the toolbar. Each shared row holds eight buttons.</p>
     <form hidden aria-label="Compare recorded Metal runs">
       {choices.map(({name, label, options}) => (
         <fieldset class="picker">
@@ -60,7 +75,7 @@ const initial = choices.map(({options}) => options[1][0]).join("-");
       {comparisons.map(({key, individual, shared, reduction}) => (
         <div hidden={key !== initial} data-run={key}>
           <strong>{reduction}% less GPU time at p95</strong>
-          <p>{report.conditions.gpu} · {shared.controls} buttons · {shared.width === 3840 ? "4K" : "1080p"} · {shared.target_hz} Hz requested</p>
+          <p>{report.conditions.gpu} · {os} · {shared.controls} buttons · {shared.width === 3840 ? "4K" : "1080p"} · {shared.target_hz} Hz requested</p>
           {[individual, shared].map(run => (
             <div class="result">
               <span>{run.mode === "independent" ? "Individual surfaces" : run.controls === 8 ? "One shared row" : "Three shared rows"}</span>
@@ -68,7 +83,7 @@ const initial = choices.map(({options}) => options[1][0]).join("-");
               <i aria-hidden="true" style={{width: 100 * run.gpu_p95_ms / individual.gpu_p95_ms + "%"}}></i>
             </div>
           ))}
-          <p class="latency">Time to screen at p95 went from {individual.latency_p95_ms.toFixed(2)} to {shared.latency_p95_ms.toFixed(2)} ms.</p>
+          <p class="latency">At p95, updates took {individual.latency_p95_ms.toFixed(2)} ms to reach the screen with individual surfaces and {shared.latency_p95_ms.toFixed(2)} ms with shared rows. The target was {(1000/shared.target_hz).toFixed(2)} ms.</p>
         </div>
       ))}
     </div>
