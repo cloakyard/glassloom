@@ -1,0 +1,75 @@
+"""Verify matched offsets and prevent quiet changes to the Metal workload."""
+import unittest
+from unittest.mock import patch
+
+from blit_study import measure, sequence, verify
+from transfer_report import summary
+
+
+class Transfers(unittest.TestCase):
+    def setUp(self):
+        self.rows = []
+        for width in (1920, 1918, 3840, 3838):
+            for layout in ("independent", "shared"):
+                height = width*9//16
+                passes = 8 if layout == "independent" else 3
+                old = width*height*passes
+                samples = [dict(first=mode, offset_px=offset, untrimmed=1., planned=.5)
+                           for offset in range(0, 24, 2) for mode in ("untrimmed", "planned")]
+                self.rows.append(dict(width=width, height=height, layout=layout, passes=passes,
+                                      copied_pixels=dict(planned=old if width == 3840 else 64, untrimmed=old),
+                                      max_rgb_error=0, gpu_ms=samples))
+        self.margins = {str(i): dict(size=[310, 510], passes=1, untrimmed_pixels=123000,
+                                     copied_pixels=8096, visible_pixels=3000, max_error=0) for i in range(25)}
+        for name in ("phase-832x640", "pitch-255", "clear-base", "transposed"):
+            self.margins[name] = dict(self.margins["0"], copied_pixels=123000)
+
+    def test_clock_order_and_offset(self):
+        r = summary(self.rows, self.margins)
+        self.assertEqual(r["measured_pairs"], 192)
+        self.assertEqual(r["runs"][0]["faster_pairs"], 24)
+        for change in (dict(first="untrimmed"), dict(offset_px=0),
+                       dict(planned=float("nan")), dict(untrimmed=0)):
+            samples = self.rows[-1]["gpu_ms"]
+            old = samples[-1]
+            samples[-1] = dict(old, **change)
+            with self.subTest(change=change), self.assertRaises(AssertionError):
+                summary(self.rows, self.margins)
+            samples[-1] = old
+
+    def test_unexpected_pixel_difference_and_changed_control(self):
+        original = self.margins["0"]
+        for change in (dict(copied_pixels=123000), dict(max_error=1), dict(visible_pixels=0)):
+            self.margins["0"] = dict(original, **change)
+            with self.subTest(change=change), self.assertRaises(AssertionError):
+                summary(self.rows, self.margins)
+        self.margins["0"] = original
+        self.rows[4]["copied_pixels"]["planned"] -= 1
+        with self.assertRaisesRegex(AssertionError, "aligned"):
+            summary(self.rows, self.margins)
+
+    def test_live_orders_and_aligned_control(self):
+        cases = list(sequence())
+        self.assertEqual(len({r[0] for r in cases}), 64)
+        self.assertEqual([r[2:] for r in cases[:32]], [r[2:] for r in reversed(cases[32:])])
+        costs = {(r["width"], r["layout"]): r for r in self.rows}
+        runs = []
+        for _, _, width, layout, _, build in cases:
+            item = costs[width, layout]
+            key = "planned" if build == "after" else "untrimmed"
+            runs.append(dict(width=width, height=item["height"], copies=item["passes"],
+                             build=build, pixels_per_draw=item["copied_pixels"][key]))
+        with patch("blit_study.verify_runs", return_value=dict(runs=runs)):
+            self.assertEqual(verify(None)["runs"], runs)
+            runs[16]["pixels_per_draw"] -= 1
+            with self.assertRaisesRegex(AssertionError, "Aligned"):
+                verify(None)
+
+    def test_changing_copy_count_fails(self):
+        draw = dict(lenses=24, copies=8, copied_pixels=8192)
+        trace = {"drawables": [draw, dict(draw)]}
+        with patch("blit_study.check_pacing"), patch("blit_study.grade", return_value={}):
+            self.assertEqual(measure(trace, 1920, "independent", 60)["pixels_per_draw"], 8192)
+            trace["drawables"][1]["copies"] = 7
+            with self.assertRaisesRegex(AssertionError, "workload"):
+                measure(trace, 1920, "independent", 60)
