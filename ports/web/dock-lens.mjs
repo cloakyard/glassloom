@@ -324,11 +324,11 @@ export function tabDockLayers(dock, options = {}) {
     const sx = (1+extra*lift+2*shoulder(grip)*(1-lift)/grip.width)*(1+strain-squeeze*(1-.5*sweep));
     const overY = geometry===direct && options.overhangY===undefined
       ? Math.min(overhangY,14/(grip.height+6)) : geometry.overhangY;
-    // The free release pulse exchanges equal fractions of width and
-    // height, preserving area to first order. Only the part still
-    // stretched by the grip has the stronger vertical compression.
+    // The free pulse trades width for height. The signed speed at
+    // the stop adds compression on arrival and relieves it on return.
+    // Scale only the visible pulse so a resting grip cannot jump.
     const pulse = autoElasticity && geometry!==pointer ? elasticity*(dock.releaseStrain ?? 0) : 0;
-    const flatten = strain>0 ? (strain-pulse)*1.6+pulse : strain*1.2;
+    const flatten = strain>0 ? (strain-pulse)*1.6+pulse*(1+(dock.edgeRate ?? 0)) : strain*1.2;
     const riseY = Math.max(lift,dock.verticalLift ?? 0);
     const sy = (1+overY*riseY-2*trim*(1-riseY)/grip.height)*(1-flatten-squeeze);
     face.style.scale = sx+" "+sy;

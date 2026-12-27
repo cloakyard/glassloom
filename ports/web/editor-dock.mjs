@@ -87,7 +87,7 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
   // The two axes share the same press. Horizontal momentum can shorten
   // the return along the bar while the top and bottom are still raised.
   const normal = spring.makeLift();
-  let verticalLift = 0, releaseStrain = 0;
+  let verticalLift = 0, releaseStrain = 0, edgeRate = 0;
   let magnifier;
   function setPressure(next) {
     if (next===value) return;
@@ -213,13 +213,19 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
     // widening and leaning into the stop. A fast switch carries the
     // width through the turn. A slower switch spreads early at the edge.
     let impact = 0, lean = 0;
+    edgeRate = 0;
     if (coast) {
       const phase = (now-coast.start)*spring.touchReturn.omega/1000;
       if (phase>=Math.PI || !pressure) coast = undefined;
       else {
         const {energy,edge,load,reach} = coast;
         const wave = Math.sin(phase), front = 1+Math.cos(phase);
-        impact = energy*wave*(load+(1-load)*edge*front**2);
+        const wall = (1-load)*edge;
+        impact = energy*wave*(load+wall*front**2);
+        // The leading edge first compresses the lens, then lets it
+        // rise while it is still wide. Use the phase derivative of
+        // sin(phase) * (1 + cos(phase)) / 2, even on a missed paint.
+        edgeRate = Math.min(1,energy)*wall*front*(2*front-3)/2;
         // At speed the trailing shoulder initially holds the rim back.
         // Both terms vanish at the end, even across a missed frame.
         const brake = Math.min(1,2*energy)*(.5*(1-load)+load*front);
@@ -262,6 +268,7 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
     get value() { return value; },
     get verticalLift() { return verticalLift; },
     get releaseStrain() { return releaseStrain; },
+    get edgeRate() { return edgeRate; },
     get plateLift() { return plateLift; },
     get deformation() { return deformation; },
     get sweep() { return sweep; },
@@ -344,10 +351,17 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
         const energy = stretch**2*(1-pull)*(1+edge);
         const extra = load*(1-pace)+(1-load)*edge*energy/2;
         if (extra) curve = spring.touchCurve(1+extra);
-        // A sweep spends some of the stored pressure along its path.
-        // Keep the full hold period perpendicular to that motion. An
-        // explicit releaseDuration still fixes both axes to one period.
-        if (load && pace) verticalCurve = spring.touchCurve(1+extra+load*pace);
+        // At rest and at full recoil the transverse spring follows
+        // its own period. Between them the two responses share load.
+        // Blend toward the midpoint of the short and long returns
+        // with zero slope at both ends of the energy interval.
+        if (pace && spring.releaseDuration===undefined) {
+          const transverse = extra+load*pace;
+          const fraction = Math.min(1,2*energy);
+          const coupling = (4*fraction*(1-fraction))**2;
+          const period = transverse+coupling*(.5-transverse);
+          if (period!==extra) verticalCurve = spring.touchCurve(1+period);
+        }
         if (energy>.001 && (load || edge) && (!coast || (now-coast.start)*spring.touchReturn.omega>=1000*Math.PI)) {
           const reach = Math.sign(stretch)*pace*edge*spring.lift;
           coast = {energy,edge,load,reach,start:now};
@@ -364,7 +378,7 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
       clock.reset();
       response.reset();
       normal.reset();
-      verticalLift = releaseStrain = 0;
+      verticalLift = releaseStrain = edgeRate = 0;
       magnifier = impulse = coast = undefined;
       spring.plate.reset();
       direct = false;
@@ -1065,6 +1079,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
   return {sync,marker,get lift() { return lens.value; },get deformation() { return lens.deformation; },
     get verticalLift() { return lens.verticalLift; },
     get releaseStrain() { return lens.releaseStrain; },
+    get edgeRate() { return lens.edgeRate; },
     get plateLift() { return lens.plateLift; },
     get sweep() { return lens.sweep; },
     get strain() { return lens.strain; },

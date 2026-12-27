@@ -119,9 +119,9 @@ Use `adaptive.spring.plateDuration` and `plateBounce` to tune the bar’s return
 
 For custom rendering, `dock.plateLift` measures the spread from rest (0) to fully pressed (1). A brief negative value down to −0.15 indicates compression. Touch and pen drive this value. Reduce Motion resets it to zero.
 
-During a moving touch release, the top and bottom of the lens can remain raised after its sides have settled. The default response depends on the ratio between the switch and press periods. An explicit `releaseDuration` sets the period for both axes. A second touch catches both springs at their current height and speed.
+During a moving touch release, the top and bottom of the lens can remain raised after its sides have settled. The default response depends on the ratio between the switch and press periods. At intermediate speeds the two responses share the remaining motion and their release periods move closer together. An explicit `releaseDuration` sets the period for both axes. A second touch catches both springs at their current height and speed.
 
-Use `dock.verticalLift` for the optical height and `dock.lift` for the width and magnification. Both range from 0 to 1. The positive part of `dock.strain` contributed by the release pulse is available as `dock.releaseStrain`. That part trades equal fractions of width and height. The grip can still compress the lens more strongly during a drag. Neither value changes hit testing.
+Use `dock.verticalLift` for the optical height and `dock.lift` for the width and magnification. Both range from 0 to 1. The positive part of `dock.strain` contributed by the release pulse is available as `dock.releaseStrain`. For the pulse alone, multiply that fraction by `1 + dock.edgeRate` to get the vertical compression before applying the default elasticity. This signed rate ranges from −1 to 1. The leading edge compresses the lens on arrival and lets it rise while still wide. These values leave hit testing unchanged.
 
 Drag across unequal tabs and pause. The touch lens keeps resizing from its visible width. Crossing a divider sets the new target width, even for a long label. During a quick reversal, both finger speed and lens speed determine how far the lens can trail. At either end the outer edge stays on the rail while the inside edge catches up.
 

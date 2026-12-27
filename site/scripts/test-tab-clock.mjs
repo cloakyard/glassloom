@@ -101,7 +101,7 @@ export async function sampleTabClock(page,src) {
             layers[0].material(area,2,false);
             const f=marker.firstChild.getBoundingClientRect();
             return [dock.lift,dock.verticalLift ?? dock.lift,dock.strain,dock.releaseStrain ?? 0,
-              f.width,f.height,b.getBoundingClientRect().height];
+              f.width,f.height,b.getBoundingClientRect().height,dock.edgeRate ?? 0];
           }
           const flying=read();
           const send=type=>{
@@ -214,6 +214,7 @@ export async function sampleTabClock(page,src) {
       const moves = [[86,7],[103,16],[120,25],[136,35],[153,44],[170,54],
         [186,64],[203,73],[220,82],[236,89],[253,94]];
       const stroke = [["down",0,0],...moves.map(([t,x])=>["move",t,x/94]),["up",254,1]];
+      const flick = [["down",0,0],...moves.map(([t,x])=>["move",t*1.5,x/94]),["up",400,1]];
       const held = [["down",0,0],["move",90,60/94],["move",690,1]];
       for (const width of [390,820]) for (const dir of ["ltr","rtl"]) {
         // Catch the pulse once during recoil and once after the
@@ -224,7 +225,7 @@ export async function sampleTabClock(page,src) {
         for (const [name,period,delay,fixed,delta,compact,wide] of [
           ["fast-rise",157.5,80,undefined,.3226,62.35,46.01],
           ["late-rise",157.5,220,undefined,.2695,59.09,40.95],
-          ["slow-rise",315,80,undefined,0,60.79,44.49],
+          ["slow-rise",315,80,undefined,0,63.64,46.58],
           ["fixed-rise",157.5,80,332.5,0,56.46,40.17],
         ]) {
           const spring={phoneSwitchDuration:period,tabletSwitchDuration:period,releaseDuration:fixed};
@@ -239,6 +240,29 @@ export async function sampleTabClock(page,src) {
             (delay===80 ? flying[3]>0 && flying[3]<=flying[2] : flying[0]===0 && flying[3]===0)) &&
             onTime.flying.every((v,i)=>Math.abs(v-queued.flying[i])<.05);
           records.push({width,dir,name,at,matched,onTime,queued});
+        }
+        // A partial flick should share lift between the two axes.
+        // The leading edge compresses on approach, then relaxes while
+        // the pulse is still wide. Test each spring on both layouts.
+        for (const [name,period,delay,rate,vertical,compact,wide] of [
+          ["flick-load",157.5,110,0,.5685,63.04,45.35],
+          ["flick-return",315,110,-1,.5080,63.26,45.19],
+          ["edge-arrive",315,40,1,.9131,61.26,45.70],
+          ["edge-unload",315,90,-1,.6737,63.38,46.13],
+        ]) {
+          const spring={phoneSwitchDuration:period,tabletSwitchDuration:period};
+          const path=name.startsWith("flick") ? flick : stroke;
+          const run=queued=>replay(width,path.at(-1)[1]+delay,path,queued,dir,"pulse",spring);
+          const onTime=run(false),queued=run(true);
+          const matched=[onTime,queued].every(({selection,changes,flying,caught,rest,pending})=>
+            selection==="clock-b" && changes.join()==="clock-b" && !pending &&
+            flying.every((v,i)=>Math.abs(v-caught[i])<.05) && flying[6]===rest[6] &&
+            Math.sign(flying[7])===rate && Math.abs(flying[7])<=1 && rest[7]===0 &&
+            Math.abs(flying[5]-(width===820?wide:compact))<.05 &&
+            Math.abs(flying[1]-vertical)<.001 && flying[3]>0 && flying[3]<=flying[2] &&
+            rest.slice(0,4).every(v=>v===0) && Math.abs(rest[5]-rest[6])<.05) &&
+            onTime.flying.every((v,i)=>Math.abs(v-queued.flying[i])<.05);
+          records.push({width,dir,name,at:path.at(-1)[1]+delay,matched,onTime,queued});
         }
         if (width===390) {
           // The first lift has no edge load. A second flick to the stop
