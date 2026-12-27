@@ -1,0 +1,83 @@
+--- a/patches/glass_pacing.rs
++++ b/patches/glass_pacing.rs
+@@ -3,10 +3,10 @@
+ use std::sync::{
+     Arc,
+-    atomic::{AtomicBool, Ordering},
++    atomic::{AtomicU8, Ordering},
+ };
+ use std::time::{Duration, Instant};
+
+ #[derive(Clone, Default)]
+-pub(crate) struct Presentation(Arc<AtomicBool>);
++pub(crate) struct Presentation(Arc<AtomicU8>);
+
+ impl Presentation {
+@@ -15,11 +15,17 @@
+         // devices never report a time. Both retain GPUI's normal fallback.
+         if seconds.is_finite() && seconds > 0. {
+-            self.0.store(true, Ordering::Relaxed);
++            self.0.store(2, Ordering::Relaxed);
++        } else {
++            let _ = self.0.compare_exchange(0, 1, Ordering::Relaxed, Ordering::Relaxed);
+         }
+     }
+
+     pub(crate) fn confirmed(&self) -> bool {
+-        self.0.load(Ordering::Relaxed)
++        self.0.load(Ordering::Relaxed) == 2
+     }
++
++    fn pending(&self) -> bool {
++        self.0.load(Ordering::Relaxed) == 0
++    }
+ }
+
+@@ -47,4 +53,5 @@
+     tracking: Tracking,
+     defer_repeats: u8,
++    idle_grace: u8,
+ }
+
+@@ -64,4 +71,5 @@
+         self.scene = None;
+         self.idle_refresh = None;
++        self.idle_grace = 0;
+         self.defer_repeats = 0;
+         // A dirty redraw supersedes any receipt from the previous scene.
+@@ -73,5 +81,5 @@
+             // A late callback for the old layer or image cannot retire this one.
+             if let Some(bit) = Arc::get_mut(&mut current.0) {
+-                *bit.get_mut() = false;
++                *bit.get_mut() = 0;
+             } else {
+                 *current = Presentation::default();
+@@ -99,4 +107,8 @@
+                 return true;
+             }
++            if self.idle_grace > 0 && self.scene.as_ref().is_some_and(Presentation::pending) {
++                self.idle_grace -= 1;
++                return false;
++            }
+             return self.should_repeat();
+         }
+@@ -139,4 +151,7 @@
+             }
+             _ => {
++                if self.scene.is_some() && self.idle_refresh.is_some() {
++                    self.idle_grace = 3;
++                }
+                 return self.current.as_ref().or(self.scene.as_ref()).cloned();
+             }
+@@ -180,4 +195,5 @@
+         self.scene = None;
+         self.idle_refresh = None;
++        self.idle_grace = 0;
+         self.defer_repeats = 0;
+         let wake = !matches!(self.tracking, Tracking::Ordered);
+@@ -219,4 +235,5 @@
+         self.scene = None;
+         self.idle_refresh = None;
++        self.idle_grace = 0;
+         self.defer_repeats = 0;
+         self.tracking = Tracking::Idle;

@@ -2,24 +2,41 @@
 // holds only this small receipt, never the renderer, view or drawable.
 use std::sync::{
     Arc,
-    atomic::{AtomicBool, Ordering},
+    atomic::{AtomicU8, Ordering},
 };
 use std::time::{Duration, Instant};
 
 #[derive(Clone, Default)]
-pub(crate) struct Presentation(Arc<AtomicBool>);
+pub(crate) struct Presentation(Arc<AtomicU8>);
 
 impl Presentation {
+    // The zero-initialized receipt can be shared by multiple attempts at
+    // one unchanged scene. A late skip must never erase a successful draw.
+    const PENDING: u8 = 0;
+    const SKIPPED: u8 = 1;
+    const SHOWN: u8 = 2;
+
     pub(crate) fn presented(&self, seconds: f64) {
         // Metal reports zero for a drawable it did not display. Some virtual
         // devices never report a time. Both retain GPUI's normal fallback.
         if seconds.is_finite() && seconds > 0. {
-            self.0.store(true, Ordering::Relaxed);
+            self.0.store(Self::SHOWN, Ordering::Relaxed);
+        } else {
+            let _ = self.0.compare_exchange(
+                Self::PENDING,
+                Self::SKIPPED,
+                Ordering::Relaxed,
+                Ordering::Relaxed,
+            );
         }
     }
 
     pub(crate) fn confirmed(&self) -> bool {
-        self.0.load(Ordering::Relaxed)
+        self.0.load(Ordering::Relaxed) == Self::SHOWN
+    }
+
+    fn pending(&self) -> bool {
+        self.0.load(Ordering::Relaxed) == Self::PENDING
     }
 }
 
@@ -46,6 +63,7 @@ pub(crate) struct Pacing {
     idle_refresh: Option<Instant>,
     tracking: Tracking,
     defer_repeats: u8,
+    idle_grace: u8,
 }
 
 impl Pacing {
@@ -63,6 +81,7 @@ impl Pacing {
     pub(crate) fn invalidate(&mut self) {
         self.scene = None;
         self.idle_refresh = None;
+        self.idle_grace = 0;
         self.defer_repeats = 0;
         // A dirty redraw supersedes any receipt from the previous scene.
         if matches!(self.tracking, Tracking::Submitted { .. }) {
@@ -71,8 +90,8 @@ impl Pacing {
         if let Some(current) = self.current.as_mut() {
             // Reuse the allocation only if no outstanding callback owns it.
             // A late callback for the old layer or image cannot retire this one.
-            if let Some(bit) = Arc::get_mut(&mut current.0) {
-                *bit.get_mut() = false;
+            if let Some(state) = Arc::get_mut(&mut current.0) {
+                *state.get_mut() = Presentation::PENDING;
             } else {
                 *current = Presentation::default();
             }
@@ -97,6 +116,12 @@ impl Pacing {
                 // extend that boost, even on a skipped presentation.
                 self.idle_refresh = None;
                 return true;
+            }
+            // A skipped drawable retries immediately. If the callback never
+            // arrives, allow another attempt after three idle opportunities.
+            if self.idle_grace > 0 && self.scene.as_ref().is_some_and(Presentation::pending) {
+                self.idle_grace -= 1;
+                return false;
             }
             return self.should_repeat();
         }
@@ -138,6 +163,11 @@ impl Pacing {
                 2
             }
             _ => {
+                // Arm only after a successful encode. This guard applies to
+                // speculative idle copies, never input or animation callbacks.
+                if self.scene.is_some() && self.idle_refresh.is_some() {
+                    self.idle_grace = 3;
+                }
                 return self.current.as_ref().or(self.scene.as_ref()).cloned();
             }
         };
@@ -179,6 +209,7 @@ impl Pacing {
         }
         self.scene = None;
         self.idle_refresh = None;
+        self.idle_grace = 0;
         self.defer_repeats = 0;
         let wake = !matches!(self.tracking, Tracking::Ordered);
         self.tracking = Tracking::Requested;
@@ -218,6 +249,7 @@ impl Pacing {
     pub(crate) fn cancel_tracking(&mut self) {
         self.scene = None;
         self.idle_refresh = None;
+        self.idle_grace = 0;
         self.defer_repeats = 0;
         self.tracking = Tracking::Idle;
     }
@@ -226,6 +258,60 @@ impl Pacing {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn missing_idle_receipt_allows_a_retry_after_three_ticks() {
+        let mut p = Pacing::default();
+        let start = Instant::now();
+        let idle = |p: &mut Pacing| p.repeat_at(true, || start);
+        assert!(idle(&mut p));
+        // No receipt was taken, for example because acquisition failed.
+        assert!(idle(&mut p));
+        let initial = p.receipt().unwrap();
+        for _ in 0..2 {
+            for _ in 0..3 {
+                assert!(!idle(&mut p));
+            }
+            assert!(idle(&mut p));
+            assert!(p.receipt().unwrap().pending());
+        }
+        initial.presented(0.);
+        assert!(idle(&mut p));
+        let retry = p.receipt().unwrap();
+        retry.presented(1.);
+        initial.presented(0.);
+        assert!(!idle(&mut p));
+        assert!(initial.confirmed());
+    }
+
+    #[test]
+    fn quiet_ticks_do_not_suppress_input_or_the_last_refresh() {
+        let mut p = Pacing::default();
+        let start = Instant::now();
+        assert!(p.repeat_at(true, || start));
+        let initial = p.receipt().unwrap();
+        assert!(!p.repeat_at(true, || start));
+        assert!(p.repeat_at(false, || start));
+        assert!(p.repeat_at(true, || start + Duration::from_millis(850)));
+        p.invalidate();
+        assert!(p.repeat_at(true, || start));
+        let replacement = p.receipt().unwrap();
+        initial.presented(1.);
+        assert!(replacement.pending());
+        assert!(p.request_ordered());
+        assert!(!p.advanced_tick());
+        p.invalidate();
+        let input = p.receipt().unwrap();
+        assert_eq!(p.idle_grace, 0);
+        replacement.presented(1.);
+        assert!(input.pending());
+        assert!(p.advanced_tick());
+        assert!(p.advanced_tick());
+        assert!(!p.advanced_tick());
+        assert!(!p.repeat_at(true, || start));
+        assert!(!p.repeat_at(true, || start));
+        assert!(p.repeat_at(true, || start));
+    }
 
     #[test]
     fn startup_keeps_retrying_until_this_scene_is_shown() {
