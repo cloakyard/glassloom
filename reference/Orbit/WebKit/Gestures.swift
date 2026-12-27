@@ -165,8 +165,27 @@ final class Gestures: XCTestCase {
             from.press(forDuration: 0.45, thenDragTo: to, withVelocity: 180, thenHoldForDuration: 0.35)
         }
         func choose(_ finish: String, in phase: String) {
+            // During WebKit's first layout the 44 pt button can already
+            // report hittable at 18 pt under a temporary page scale.
+            // Wait for two matching full-size frames before aiming a tap.
+            let button = control("Glass settings")
+            let web = app.webViews.firstMatch
+            var previous: CGRect?
+            let settled = NSPredicate { _, _ in
+                let viewport = web.frame
+                let frame = button.frame
+                guard (viewport.width > viewport.height) == (phase == "landscape"),
+                      viewport.contains(frame), min(frame.width, frame.height) >= 43.5,
+                      button.isHittable else {
+                    previous = nil
+                    return false
+                }
+                defer { previous = frame }
+                return frame == previous
+            }
+            wait(for: [XCTNSPredicateExpectation(predicate: settled, object: button)], timeout: 15)
             let ready = XCTDarwinNotificationExpectation(notificationName: "org.cloakyard.glass.menu.\(phase)")
-            center("Glass settings").tap()
+            button.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
             wait(for: [ready], timeout: 45)
             center(finish).tap()
         }
