@@ -13,7 +13,7 @@ mod metrics;
 pub use columns::{GlassNavigationColumn, GlassNavigationSplitView, GlassNavigationVisibility};
 pub use dock::{GlassTabAccessoryPlacement, GlassTabSection};
 pub use elasticity::GlassTabElasticity;
-pub use lens::GlassTabLens;
+pub use lens::{GlassTabLens, GlassTabMotion};
 pub use metrics::{GlassTabBarLayout, GlassTabBarMetrics};
 
 /// A typed path above an implicit root. Repeated destinations are valid.
@@ -144,6 +144,7 @@ pub struct GlassTabView<K: Eq + Clone + Into<ElementId> + 'static> {
     dock: Option<dock::Dock>,
     lens: Option<GlassTabLens>,
     elasticity: GlassTabElasticity,
+    motion: GlassTabMotion,
 }
 
 impl<K: Eq + Clone + Into<ElementId> + 'static> GlassTabView<K> {
@@ -160,6 +161,7 @@ impl<K: Eq + Clone + Into<ElementId> + 'static> GlassTabView<K> {
             dock: None,
             lens: None,
             elasticity: GlassTabElasticity::default(),
+            motion: GlassTabMotion::Automatic,
         }
     }
 
@@ -174,6 +176,15 @@ impl<K: Eq + Clone + Into<ElementId> + 'static> GlassTabView<K> {
     /// Tune width changes and touch resistance without affecting the hit targets.
     pub fn tab_elasticity(mut self, elasticity: GlassTabElasticity) -> Self {
         self.elasticity = elasticity.resolved();
+        self
+    }
+
+    /// Choose the response for the next press in either tab layout. A change
+    /// during a drag leaves that gesture and its landing on their initial
+    /// profile. Input routing, keyboard navigation and hit targets stay intact.
+    /// Reduce Motion and an explicit zero lens duration take precedence.
+    pub fn tab_motion(mut self, motion: GlassTabMotion) -> Self {
+        self.motion = motion;
         self
     }
 
@@ -232,9 +243,7 @@ impl<K: Eq + Clone + Into<ElementId> + 'static> RenderOnce for GlassTabView<K> {
         let lens = keys
             .iter()
             .position(|k| *k == self.selected)
-            .map(|current| {
-                lens::BarLens::new(&self.id, &keys, current, self.lens, self.elasticity, w, _cx)
-            });
+            .map(|current| lens::BarLens::new(&self, &keys, current, w, _cx));
         let moving = lens.as_ref().is_some_and(|lens| lens.moving);
         let has_lens = lens.is_some();
         let fill = rgb(if night { 0x393939 } else { 0xdedede });

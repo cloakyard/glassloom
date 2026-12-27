@@ -48,6 +48,22 @@ fn configure_editors(window: &mut Window, cx: &mut App) {
 }
 
 #[test]
+fn tab_motion_keeps_the_hosts_layout_and_selection() {
+    use glassloom::{GlassTab, GlassTabMotion, GlassTabView, gpui::div};
+    assert_eq!(GlassTabMotion::default(), GlassTabMotion::Automatic);
+    let tabs = GlassTabView::new("views", 2usize, |_, _, _| unreachable!())
+        .tab(GlassTab::new(1, "Map", div))
+        .tab(GlassTab::new(2, "Notes", div))
+        .tab_motion(GlassTabMotion::Touch);
+    assert!(tabs.bar_layout().is_none());
+    let dock = tabs.bar_metrics(Default::default());
+    let layout = dock.bar_layout().unwrap();
+    let dock = dock.tab_motion(GlassTabMotion::Pointer);
+    assert_eq!(dock.visible_selection(), Some(&2));
+    assert_eq!(dock.bar_layout(), Some(layout));
+}
+
+#[test]
 fn adjusting_tab_springs_preserves_host_selection_and_content_inset() {
     use glassloom::{GlassTab, GlassTabElasticity, GlassTabView, gpui::div};
     let tabs = GlassTabView::new("tabs", 2usize, |_, _, _| unreachable!())

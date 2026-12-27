@@ -227,7 +227,7 @@ impl<K: Eq + Clone + Into<ElementId> + 'static> GlassTabView<K> {
             .iter()
             .position(|k| Some(k) == selected.as_ref())
             .unwrap_or_default();
-        let lens = lens::BarLens::new(&self.id, &keys, current, self.lens, self.elasticity, w, cx);
+        let lens = lens::BarLens::new(&self, &keys, current, w, cx);
         let landing = lens::Landing::Dock {
             radius: m.selection_radius,
             opaque: dock.opaque,

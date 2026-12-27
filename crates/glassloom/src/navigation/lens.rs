@@ -15,6 +15,23 @@ use std::{
     time::{Duration, Instant},
 };
 
+/// Interaction feedback for the moving selection on a [`GlassTabView`].
+/// Override the optical size with [`GlassTabView::tab_lens`] and tune the
+/// touch response with [`GlassTabView::tab_elasticity`].
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum GlassTabMotion {
+    /// Follow each press's input device. The same window can switch between
+    /// mouse or trackpad input and direct touch.
+    #[default]
+    Automatic,
+    /// Use the raised touch lens, elastic follower, plate pull and release
+    /// response for mouse and trackpad drags as well as direct touch.
+    Touch,
+    /// Use compact pointer feedback with direct tracking and a steady
+    /// backing plate for all presses.
+    Pointer,
+}
+
 /// Optical size and timing, independent of the tab hit targets and bar inset.
 #[derive(Clone, Copy, Debug)]
 pub struct GlassTabLens {
@@ -214,7 +231,10 @@ struct Grip {
     index: usize,
     origin: Rect,
     at: Position,
-    touch: bool,
+    // Input ownership is independent of the optical response. Resolve
+    // the response at press time so a host edit cannot split a gesture.
+    touch_input: bool,
+    touch_motion: bool,
     time: Instant,
     first_move: Instant,
     width: Response,
@@ -238,7 +258,7 @@ impl Grip {
         }
         let end = if raw < edge { first } else { last };
         let extra = f32::from(raw - edge);
-        if self.touch {
+        if self.touch_motion {
             // Use the larger touch layout's gradual response. Tab width
             // must not change the force needed to pull the same end.
             let height = f32::from(end.size.height).max(44.) + 8.;
@@ -280,7 +300,7 @@ impl Grip {
             let span = f64::from(f32::from(b.center().x - a.center().x));
             let change = width(b) - width(a);
             let range = (1.5 * change.abs() / span).clamp(0.2, 1.);
-            if self.touch && range <= 0.5 {
+            if self.touch_motion && range <= 0.5 {
                 // A gap has no destination. Preserve the current fit.
                 return boxes
                     .iter()
@@ -433,6 +453,7 @@ struct Motion {
     boxes: Vec<Rect>,
     current: usize,
     grip: Option<Grip>,
+    motion: GlassTabMotion,
     elasticity: GlassTabElasticity,
     pull: Option<Response>,
     sweep: Option<Sweep>,
@@ -500,15 +521,22 @@ impl Motion {
         }
     }
 
-    fn begin(&mut self, index: usize, at: Position, touch: bool, now: Instant) {
+    fn begin(&mut self, index: usize, at: Position, touch_input: bool, now: Instant) {
+        let touch_motion = match self.motion {
+            GlassTabMotion::Automatic => touch_input,
+            GlassTabMotion::Touch => true,
+            GlassTabMotion::Pointer => false,
+        };
         self.wake_release(now);
         // Sample before replacing the grip. Even a cancelled contact can
         // still be descending from its last displayed depth.
         let pressure = Pressure::visible(self.pressure(now));
         self.drag_landing = false;
         self.carry = None;
-        if !touch {
+        if !touch_input && !touch_motion {
             self.pending_selection = None;
+        }
+        if !touch_motion {
             self.pull = None;
             self.sweep = None;
             self.recoil = None;
@@ -526,13 +554,14 @@ impl Motion {
             .map_or(self.boxes[index], |f| f.rect);
         // The Mac reference adds three points per edge. An expansion
         // proportional to the full tab would overinflate wide labels.
-        self.pointer_lens = (!touch).then(|| GlassTabLens::pointer(origin));
+        self.pointer_lens = (!touch_motion).then(|| GlassTabLens::pointer(origin));
         self.grip = Some(Grip {
             start: at,
             index,
             origin,
             at,
-            touch,
+            touch_input,
+            touch_motion,
             time: now,
             first_move: now,
             width: Response::new(Axis::Width, f64::from(f32::from(origin.size.width)), now),
@@ -557,7 +586,7 @@ impl Motion {
         };
         // The lens may be high above a bar that has already settled.
         // Continue the bar's own motion, including on repeated catches.
-        self.backing = if touch {
+        self.backing = if touch_motion {
             let plate = self
                 .backing
                 .map(|p| Pressure::visible(p.sample(now, self.period)))
@@ -573,7 +602,7 @@ impl Motion {
         self.shoulder = self
             .shoulder
             .take()
-            .filter(|_| touch && !self.custom_lens)
+            .filter(|_| touch_motion && !self.custom_lens)
             .map(|p| Pressure {
                 from: Pressure::visible(p.sample(now, self.period)),
                 ..press
@@ -583,19 +612,28 @@ impl Motion {
     }
 
     fn finish_action(&mut self, at: Option<Position>, now: Instant) -> Option<(usize, bool)> {
+        let next = at.and_then(|p| self.target(p));
+        self.finish_input(at, next, now)
+    }
+
+    fn finish_input(
+        &mut self,
+        at: Option<Position>,
+        next: Option<usize>,
+        now: Instant,
+    ) -> Option<(usize, bool)> {
         let grip = self.grip?;
         if let Some(at) = at
-            && grip.touch
+            && grip.touch_motion
             && at != grip.at
         {
-            // A touch can cross a stop on the up packet itself. Keep the
-            // existing hit test and use that packet for the motion too.
+            // The last packet may cross a stop. Keep the input device's
+            // hit test and use the final position for touch motion too.
             let delta = at - grip.start;
             if grip.dragging || delta.x.abs() >= delta.y.abs() {
                 self.track(at, now);
             }
         }
-        let next = at.and_then(|p| self.target(p));
         self.finish_target(next, now)
     }
 
@@ -605,11 +643,11 @@ impl Motion {
             self.cancel(now);
             return None;
         };
-        // A second touch can start and finish before the host paints the
+        // A second press can start and finish before the host paints the
         // first change. Focus follows every hit, selection only a new one.
         let previous = self.pending_selection.unwrap_or(self.current);
         self.release(now);
-        if grip.touch {
+        if grip.touch_input || grip.touch_motion {
             self.pending_selection = Some(index);
         }
         Some((index, index != previous))
@@ -630,7 +668,7 @@ impl Motion {
             .press
             .filter(|_| !cancelled)
             .map(|p| p.turn(now, period));
-        if grip.touch {
+        if grip.touch_motion {
             // Sample the held center, width and pressure before dropping
             // the grip. Several moves can arrive after the last paint.
             // A short tap turns in the future. Until then, sample the
@@ -733,7 +771,7 @@ impl Motion {
         } else {
             ((44. - f64::from(f32::from(grip.origin.size.height))) / 8.).clamp(0., 1.)
         };
-        if !grip.touch || self.period.is_zero() {
+        if !grip.touch_motion || self.period.is_zero() {
             return (0.65, 0.65, 0.25);
         }
         // Once the pressure has settled, a pause at the end of a
@@ -834,7 +872,7 @@ impl Motion {
                 let mut sampled = None;
                 let mut stretch =
                     || *sampled.get_or_insert_with(|| prior.map_or(0., |s| s.sample(now)));
-                if grip.touch && !self.custom_lens && !period.is_zero() {
+                if grip.touch_motion && !self.custom_lens && !period.is_zero() {
                     // A fast crossing of unequal labels carries width
                     // through the turn. Squaring the sweep energy keeps
                     // slow drags close to the normal resize period.
@@ -848,7 +886,7 @@ impl Motion {
                 } else {
                     grip.width.retarget(target, now, period);
                 }
-                let follow = if grip.touch {
+                let follow = if grip.touch_motion {
                     self.period.min(self.elasticity.follow_duration)
                 } else {
                     Duration::ZERO
@@ -878,7 +916,7 @@ impl Motion {
                         .retarget(load, now, period);
                 }
                 let delta = grip.center.target() - previous;
-                if grip.touch && delta != 0. {
+                if grip.touch_motion && delta != 0. {
                     // Identical timestamps are common in a coalesced packet.
                     // Keep their displacement. A long hold ages the previous
                     // speed, but should not dilute the first new movement.
@@ -896,7 +934,7 @@ impl Motion {
                         self.sweep = Some(Sweep::retarget(stretch(), now, self.velocity));
                     }
                     grip.time = now;
-                } else if !grip.touch && dt > 0. {
+                } else if !grip.touch_motion && dt > 0. {
                     self.velocity += (delta / dt - self.velocity) * -(-dt / 0.04).exp_m1();
                     grip.time = now;
                 }
@@ -927,6 +965,7 @@ impl Motion {
             *self = Self {
                 keys: std::mem::take(&mut self.keys),
                 current,
+                motion: self.motion,
                 elasticity: self.elasticity,
                 ..Self::default()
             };
@@ -972,6 +1011,7 @@ impl Motion {
             pending_selection: self.pending_selection,
             period: self.period,
             custom_lens: self.custom_lens,
+            motion: self.motion,
             elasticity: self.elasticity,
             ..Self::default()
         };
@@ -1130,7 +1170,7 @@ impl Motion {
             // the lens arrives. Continue the approach from its visible edges.
             let tracking = drag && self.grip.is_some_and(|g| g.origin == from.rect);
             let approach = self.grip.as_ref().filter(|g| {
-                g.touch && !self.custom_lens && !period.is_zero() && g.origin != from.rect
+                g.touch_motion && !self.custom_lens && !period.is_zero() && g.origin != from.rect
             });
             let travel = if tracking || to == from.rect {
                 1.
@@ -1278,16 +1318,16 @@ pub(super) struct BarLens {
 }
 
 impl BarLens {
-    pub fn new<K: Clone + Into<ElementId>>(
-        id: &ElementId,
+    pub fn new<K: Eq + Clone + Into<ElementId> + 'static>(
+        view: &GlassTabView<K>,
         keys: &[K],
         current: usize,
-        configured: Option<GlassTabLens>,
-        elasticity: GlassTabElasticity,
         w: &mut Window,
         cx: &mut App,
     ) -> Self {
-        let state = w.with_id(id.clone(), |w| {
+        let configured = view.lens;
+        let elasticity = view.elasticity;
+        let state = w.with_id(view.id.clone(), |w| {
             w.use_keyed_state("tab-lens", cx, |w, cx| {
                 cx.observe_window_activation(w, |s: &mut Motion, w, cx| {
                     if !w.is_window_active() {
@@ -1300,6 +1340,7 @@ impl BarLens {
             })
         });
         let moving = state.update(cx, |s, _| {
+            s.motion = view.motion;
             if s.elasticity != elasticity {
                 if s.elasticity.edge_travel != elasticity.edge_travel {
                     s.lean = None;
@@ -1426,7 +1467,7 @@ impl BarLens {
                 });
                 let mouse = state.clone();
                 w.on_mouse_event(move |e: &MouseMoveEvent, phase, _, cx| {
-                    if !phase.capture() || !mouse.read(cx).grip.is_some_and(|g| !g.touch) {
+                    if !phase.capture() || !mouse.read(cx).grip.is_some_and(|g| !g.touch_input) {
                         return;
                     }
                     mouse.update(cx, |s, cx| {
@@ -1447,9 +1488,9 @@ impl BarLens {
                         let at = at.filter(|_| w.is_window_active());
                         let next = s.update(cx, |s, cx| {
                             let now = Instant::now();
-                            let next = if s.grip.is_some_and(|g| !g.touch) {
+                            let next = if s.grip.is_some_and(|g| !g.touch_input) {
                                 let hit = at.and_then(|p| mouse_target(p, &targets.borrow(), w));
-                                s.finish_target(hit, now)
+                                s.finish_input(at, hit, now)
                             } else {
                                 s.finish_action(at, now)
                             };
@@ -1473,7 +1514,7 @@ impl BarLens {
                     if phase.capture()
                         && e.button == MouseButton::Left
                         && !w.is_touch_tap()
-                        && mouse.read(cx).grip.is_some_and(|g| !g.touch)
+                        && mouse.read(cx).grip.is_some_and(|g| !g.touch_input)
                     {
                         done(&mouse, Some(e.position), w, cx);
                     }
@@ -1502,7 +1543,7 @@ impl BarLens {
                         if !state
                             .read(cx)
                             .grip
-                            .is_some_and(|g| g.touch && g.start == e.start_position)
+                            .is_some_and(|g| g.touch_input && g.start == e.start_position)
                         {
                             return;
                         }
@@ -1776,6 +1817,134 @@ mod tests {
                 Bounds::new(point(px(116.), px(4.)), size(px(120.), px(44.))),
             ],
             ..Motion::default()
+        }
+    }
+
+    #[test]
+    fn a_motion_override_shares_the_stroke_without_changing_its_owner() {
+        use GlassTabMotion::*;
+        let start = Instant::now();
+        let at = |ms| start + Duration::from_millis(ms);
+        let bar = Bounds::new(point(px(0.), px(0.)), size(px(244.), px(52.)));
+        let drag = |motion, touch_input| {
+            let mut s = Motion {
+                motion,
+                ..two_tabs()
+            };
+            let contact = s.sample(start, s.style(None)).rect.center();
+            s.begin(0, contact, touch_input, start);
+            let mut samples = Vec::new();
+            // Hold, cross the gap, pull beyond the edge and reverse.
+            for (ms, dx) in [(260, 0.), (280, 45.), (300, 122.), (330, 182.), (360, 90.)] {
+                let at = at(ms);
+                s.track(contact + point(px(dx), px(0.)), at);
+                assert_eq!(s.grip.unwrap().touch_input, touch_input);
+                let style = s.style(None);
+                let frame = s.sample(at, style);
+                samples.push((frame.optical_bounds(style), s.plate(bar, at)));
+                assert_eq!(s.current, 0);
+            }
+            let hit = s.boxes[1].center();
+            assert_eq!(s.finish_input(Some(hit), Some(1), at(370)), Some((1, true)));
+            s.sync(s.keys.clone(), 1, at(370));
+            for ms in [385, 420, 460, 520, 1200] {
+                let style = s.style(None);
+                let frame = s.sample(at(ms), style);
+                samples.push((frame.optical_bounds(style), s.plate(bar, at(ms))));
+            }
+            assert_eq!(samples.last(), Some(&(s.boxes[1], bar)));
+            samples
+        };
+        let finger = drag(Automatic, true);
+        let mouse = drag(Automatic, false);
+        assert_ne!(mouse, finger);
+        assert!(finger[0].0.size.height > mouse[0].0.size.height);
+        assert!(finger[0].1.size.height > bar.size.height);
+        assert!(mouse.iter().all(|(_, plate)| *plate == bar));
+        for physical in [false, true] {
+            assert_eq!(drag(Touch, physical), finger);
+            assert_eq!(drag(Pointer, physical), mouse);
+        }
+    }
+
+    #[test]
+    fn changing_the_mode_applies_to_the_next_press_and_keeps_mouse_clipping() {
+        let mut s = Motion {
+            motion: GlassTabMotion::Touch,
+            ..two_tabs()
+        };
+        let now = Instant::now();
+        let at = |ms| now + Duration::from_millis(ms);
+        let start = s.sample(now, s.style(None)).rect.center();
+        s.begin(0, start, false, now);
+        s.motion = GlassTabMotion::Pointer;
+        let end = s.boxes[1].center();
+        s.track(end, at(60));
+        assert!(!s.sample(at(110), s.style(None)).pointer);
+        // The mouse released on an occluded label. It cannot commit or
+        // return a second time even while the contact lens is descending.
+        assert_eq!(s.finish_input(Some(end), None, at(120)), None);
+        assert_eq!(s.finish_input(Some(end), Some(1), at(121)), None);
+        assert!(!s.sample(at(125), s.style(None)).pointer);
+        s.begin(1, end, true, at(126));
+        assert!(s.grip.unwrap().touch_input);
+        assert!(s.sample(at(170), s.style(None)).pointer);
+        s.cancel(at(175));
+        assert_eq!(s.finish_action(Some(end), at(180)), None);
+        assert_eq!(s.sample(at(950), s.style(None)).rect, s.boxes[0]);
+    }
+
+    #[test]
+    fn touch_feedback_keeps_a_second_mouse_grip_before_the_first_change_paints() {
+        let mut s = Motion {
+            motion: GlassTabMotion::Touch,
+            ..two_tabs()
+        };
+        let now = Instant::now();
+        let at = |ms| now + Duration::from_millis(ms);
+        let home = s.sample(now, s.style(None)).rect.center();
+        let away = s.boxes[1].center();
+        s.begin(1, away, false, now);
+        assert_eq!(s.finish_input(Some(away), Some(1), at(60)), Some((1, true)));
+        s.begin(1, away, false, at(64));
+        s.sync(s.keys.clone(), 1, at(68));
+        assert!(s.grip.is_some_and(|g| !g.touch_input && g.touch_motion));
+        // A single up packet crosses the whole bar without a move event.
+        assert_eq!(
+            s.finish_input(Some(home), Some(0), at(132)),
+            Some((0, true))
+        );
+        assert!(s.drag_landing);
+        s.sync(s.keys.clone(), 0, at(140));
+        assert_eq!(s.sample(at(950), s.style(None)).rect, s.boxes[0]);
+    }
+
+    #[test]
+    fn reduced_motion_during_a_drag_removes_all_feedback_in_both_profiles() {
+        for motion in [GlassTabMotion::Touch, GlassTabMotion::Pointer] {
+            let mut s = Motion {
+                motion,
+                ..two_tabs()
+            };
+            let now = Instant::now();
+            let at = |ms| now + Duration::from_millis(ms);
+            let start = s.sample(now, s.style(None)).rect.center();
+            s.begin(0, start, motion == GlassTabMotion::Pointer, now);
+            let end = s.boxes[1].center();
+            s.track(end, at(144));
+            assert!(s.sample(at(160), s.style(None)).lift > 0.);
+            let reduced = GlassTabLens {
+                duration: Duration::ZERO,
+                ..s.style(None)
+            };
+            let frame = s.sample(at(161), reduced);
+            assert_eq!(frame.optical_bounds(reduced), s.boxes[1]);
+            assert_eq!(frame.lift, 0.);
+            assert!(s.sweep.is_none() && s.pull.is_none() && s.recoil.is_none());
+            assert_eq!(s.finish_action(Some(end), at(162)), Some((1, true)));
+            s.sync(s.keys.clone(), 1, at(162));
+            assert_eq!(s.sample(at(163), reduced).rect, s.boxes[1]);
+            assert!(s.leg.is_none());
         }
     }
 

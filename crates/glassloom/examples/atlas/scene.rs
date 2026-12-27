@@ -3,7 +3,7 @@ mod report;
 use glassloom::{
     GlassArrangementView, GlassButton, GlassButtonSize, GlassCanvas, GlassColor,
     GlassFieldClipboard, GlassGradient, GlassPath, GlassSurface, GlassTab,
-    GlassTabAccessoryPlacement, GlassTabSection, GlassTabView, GlassTextEditor,
+    GlassTabAccessoryPlacement, GlassTabMotion, GlassTabSection, GlassTabView, GlassTextEditor,
     GlassTextEditorMetrics, GlassTextInputBorderShape, GlassWindow,
     gpui::{
         App, Bounds, Context, Div, Entity, FillRule, Focusable, FontWeight, Render, Window,
@@ -31,6 +31,7 @@ struct Atlas {
     note: Entity<GlassTextEditor>,
     selected: usize,
     stop: usize,
+    motion: GlassTabMotion,
     options: Options,
 }
 
@@ -174,6 +175,14 @@ impl Atlas {
             note,
             selected: 0,
             stop: 0,
+            motion: std::env::args_os()
+                .skip(1)
+                .find_map(|flag| match flag.to_str()? {
+                    "--touch-motion" => Some(GlassTabMotion::Touch),
+                    "--pointer-motion" => Some(GlassTabMotion::Pointer),
+                    _ => None,
+                })
+                .unwrap_or_default(),
             options: Options::default(),
         }
     }
@@ -250,6 +259,7 @@ impl Render for Atlas {
         })
         .section(journal)
         .section(forecast)
+        .tab_motion(self.motion)
         .strength(strength)
         .minimized(o.mini)
         .bottom_accessory(move |placement| {
