@@ -40,31 +40,54 @@ def geometry(scale):
     return [round(n * scale) for n in (400, 260)]
 
 
+def slider_end(track, state, value, scale, disabled, *, dark, archived):
+    # Only the high sample is held. The earlier archived examples used
+    # the resting blue throughout a drag. New captures must show both tones.
+    rest, held = ((10, 132, 255), (34, 144, 255)) if dark else ((0, 122, 255), (0, 110, 231))
+    pressed = state.endswith("high")
+    expected_color = held if pressed and not archived else rest
+    rail = np.abs(track - expected_color).max(axis=1) <= 2
+    if SLIDER in disabled:
+        assert not rail.any() and not np.any(np.abs(track - held).max(axis=1) <= 2), (state, "slider still active")
+        return None
+
+    sample = round(73 * scale)
+    assert rail[sample], (state, "slider color")
+    center = (55 + 2.5 * value) * scale
+    half = 13.5 if pressed else (9.5 if archived else 10)
+    expected = center - half * scale
+    if not archived and not pressed:
+        # paint_thumb_cap casts a 14% black shadow with a 4 pt blur. Only
+        # near the cap, allow the two resting blues (B=255) to darken by
+        # the same factor on every channel. Keep the rail continuous.
+        shade = track[:, 2] / 255
+        nearby = np.abs(np.arange(len(track)) - expected) <= 3 * 4 * scale
+        rail |= nearby & (shade >= .86) & (np.abs(track - shade[:, None] * rest).max(axis=1) <= 2)
+        # The white cap itself must still be centered and 20 pt wide.
+        cap = np.flatnonzero(track.min(axis=1) >= 250)
+        assert len(cap) and np.all(np.diff(cap) == 1), (state, "slider cap")
+        assert abs(cap[0] - expected) <= 2, (state, "slider cap left")
+        assert abs(cap[-1] + 1 - (center + half * scale)) <= 2, (state, "slider cap right")
+    end = int(np.flatnonzero(rail)[-1]) + 1
+    assert abs(end - expected) <= 2, (state, "slider", end, expected)
+    if not archived:  # Earlier tick marks crossed the rail.
+        assert rail[sample:end].all(), (state, "slider gap")
+    return end
+
+
 def pixels(folder, state, value, scale, disabled, *, dark, archived):
     image = read_rgb(folder, state)
     assert list(image.shape[1::-1]) == geometry(scale), (state, image.shape)
     assert np.abs(image[8, 8] - (56, 143, 163)).max() <= 2, state
     # The gauge fills 320 pt. The thumb travels 250 pt and grows from
-    # 19 to 27 pt wide while held. Measure each independently.
+    # 20 to 27 pt wide while held. Measure each independently.
     line = image[round(116 * scale)]
     fill = np.flatnonzero(np.abs(line - (255, 182, 94)).max(axis=1) <= 2)
     assert len(fill) and abs(fill[0] - 40 * scale) <= 1, (state, "gauge start")
     gauge = int(fill[-1]) + 1
     assert abs(gauge - (40 + 3.2 * value) * scale) <= 1, (state, "gauge", gauge)
     track = image[round(77 * scale), :round(315 * scale)]
-    # Only the high sample is held. The earlier archived examples used
-    # the resting blue throughout a drag. New captures must show both tones.
-    rest, held = ((10, 132, 255), (34, 144, 255)) if dark else ((0, 122, 255), (0, 110, 231))
-    expected_color = held if state.endswith("high") and not archived else rest
-    accent = np.flatnonzero(np.abs(track - expected_color).max(axis=1) <= 2)
-    end = int(accent[-1]) + 1 if len(accent) else None
-    if SLIDER in disabled:
-        assert end is None and not np.any(np.abs(track - held).max(axis=1) <= 2), (state, "slider still active")
-    else:
-        assert np.max(np.abs(track[round(73 * scale)] - expected_color)) <= 2, (state, "slider color")
-        half = 13.5 if state.endswith("high") else 9.5
-        expected = (55 + 2.5 * value - half) * scale
-        assert end and abs(end - expected) <= 2, (state, "slider", end, expected)
+    end = slider_end(track, state, value, scale, disabled, dark=dark, archived=archived)
 
     # The orange stripe behind the material loses contrast as strength rises.
     def patch(left, right):

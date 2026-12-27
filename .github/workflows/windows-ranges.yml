@@ -22,6 +22,8 @@ on:
       - 'ports/windows/window_pixels.py'
       - 'ports/windows/renderer/**'
       - 'scripts/verify-ranges.py'
+      - 'scripts/test_linked_ranges.py'
+      - 'evidence/interaction/ranges/x11/1.25/**'
       - 'scripts/prepare'
       - 'scripts/install'
       - 'patches/gpui-0.2.2-windows-*.patch'
@@ -50,6 +52,7 @@ jobs:
             /*
             !/*/
             /crates/glassloom/
+            /evidence/interaction/ranges/x11/1.25/
             /licenses/
             /patches/
             /ports/windows/
@@ -110,6 +113,8 @@ jobs:
           python ports/windows/ranges.py target/debug/examples/ranges.exe target/ranges
       - name: Replay pen hover, cancellation, keyboard handoff and scale changes
         run: python ports/windows/ranges_pen.py target/debug/examples/ranges.exe target/ranges/pen
+      - name: Reject damaged rails, displaced caps and stale linked controls
+        run: python -m unittest discover -s scripts -p test_linked_ranges.py
       - name: Compare UI Automation, callback history and rendered pixels
         run: python scripts/verify-ranges.py --windows target/ranges
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
