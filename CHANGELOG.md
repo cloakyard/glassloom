@@ -63,6 +63,10 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Fixed
 
+- [Touch menus](evidence/interaction/convergence/menu/README.md#fast-command-return) now narrow and rebound into their trigger after a quick slide. Reopening during the return preserves the visible shape.
+- [Search, Back and Close](evidence/interaction/convergence/search-web/onset/README.md) respond earlier under a finger. Rust and Web carry the same pressure and velocity through early release.
+- A [tab switch](evidence/interaction/convergence/desktop/ordinary/README.md#release-between-frames) now samples the moving rim at lift. Missing the preceding paint no longer changes its return.
+
 - On wide Web and React docks, a [quick touch switch](docs/integration.md#tune-web-tab-motion) keeps stretching after release and compresses before settling. A small finger movement no longer cancels the rebound. Changing direction, disabling the tab or navigating by keyboard clears the old motion.
 - Cancelling a held [Rust tab](evidence/interaction/convergence/desktop/README.md#stationary-cancellation) stops the lens at rest on its first return. After a one-second hold, the standard bar requests 9 more frames at 60 Hz, down from 41.
 

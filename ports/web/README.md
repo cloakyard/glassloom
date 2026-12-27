@@ -156,7 +156,7 @@ On touch, the lens widens during a sweep in either direction. Reversing directio
 
 When a finger touches a different tab, `adaptive.spring.phoneSwitchDuration` controls travel on phone and short layouts (90% of `duration`, normally 315 ms). `adaptive.spring.tabletSwitchDuration` controls tablet and wide layouts (45%, normally 157.5 ms). Set either period to zero for immediate placement on that layout. Keyboard and pen switches use `duration`. Drag tracking and the initial press keep their own timing. The ratio between the switch and press periods influences how the lens settles. A faster switch takes longer to unload after a steady hold. Set `releaseDuration` to choose a fixed period for the release.
 
-On a tablet or wide layout, tap a different tab and lift quickly. If the switch outruns the press, the lens keeps widening after lift, compresses and settles. A second touch picks it up at its visible size. The same motion applies when you return from Search by tapping a tab. Set `adaptive.spring.releaseDuration` to choose a fixed return period and skip the extra rebound. Reduce Motion skips the spring.
+On a tablet or wide layout, tap a different tab and lift quickly. If the switch outruns the press, the lens keeps widening after lift, compresses and settles. A second touch picks it up at its visible size. The return uses the motion at lift even if the browser skipped a press frame. The same motion applies when you return from Search by tapping a tab. Set `adaptive.spring.releaseDuration` to choose a fixed return period and skip the extra rebound. Reduce Motion skips the spring.
 
 Small movements during a touch switch leave the lens moving toward its destination. Once the pointer moves at least 6 CSS pixels along either axis, the usual drag or scroll handling takes over. A finger already holding the selected tab can still move its lens immediately.
 
@@ -710,7 +710,7 @@ Hold a toolbar or command button to see it brighten and lift. The menu opens fro
 
 Only visible commands accept a slide. The highlight follows your finger while the labels stay still. Lifting chooses the row under your finger even if the highlight is catching up. Changing the list or disabling a command during a slide cancels the gesture. Set `--gl-menu-press` for the button wash and `--gl-menu-highlight` for the row fill. Reduce Motion skips the lift, reveal, glide and return.
 
-Dismissal releases the commands and restores focus immediately. An empty surface briefly folds back into the button. Tap the same button again to catch the surface mid-return when the button and panel bounds are unchanged. Reduce Motion skips both animations.
+Dismissal releases the commands and restores focus immediately. The visible outline narrows and widens into the button. A quick slide can reverse the opening while it is still expanding. Tap the same button again to catch the surface mid-return when the button and panel bounds are unchanged. Reduce Motion skips both animations.
 
 Touch command menus use a 15.625rem panel with 32px corners on screens up to 520 CSS pixels wide. Wider screens use 14rem and 24px corners. The menu leaves at least 6px on either side of the viewport. Set `--gl-menu-surface` for the translucent fill and `--gl-menu-blur` for the backdrop blur (default `4px`). Reduced transparency disables backdrop filtering. Increased contrast and forced colours use the system canvas.
 

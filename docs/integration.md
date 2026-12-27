@@ -775,7 +775,7 @@ For a slow first load, keep the original buttons in a read-only row until you at
 
 For one tap into editing, set `activation: "focus"`. To keep the compact presentation on a wide display, use `layout: "compact"` and place the bar at the bottom of your own layout. The default follows the width of the bar. Use `spring: {duration: 0}` for instant movement. Reduce Motion also settles the transitions immediately.
 
-Search, Back and Close share a faster lift on direct touch. For another navigation action, call `mountGlassButton(button, {navigation: true, invalidate})` on a button with one inner `span`. Keep its original hit area. Pass a custom `spring` or `touchScale` to override the default touch geometry. On a wide dock, a tab press picks up the selection from Search. Pressing Escape during a hold cancels that contact. Space on Back or Tab into the field also prevents the old contact from changing the destination on release.
+Search, Back and Close share an [80 ms initial lift](../evidence/interaction/convergence/search-web/onset/README.md) on direct touch. Lifting early or pressing again carries the current motion into the next response. For another navigation action, call `mountGlassButton(button, {navigation: true, invalidate})` on a button with one inner `span`. Keep its original hit area. Pass a custom `spring` or `touchScale` to override the default touch geometry. On a wide dock, a tab press picks up the selection from Search. Pressing Escape during a hold cancels that contact. Space on Back or Tab into the field also prevents the old contact from changing the destination on release.
 
 #### Drive Search from a Rust view
 

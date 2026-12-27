@@ -57,11 +57,16 @@ python3 scripts/check-webkit-close.py evidence/interaction/convergence/search-mo
 
 Read `closeHalfMs` alongside `keyboardHalfMs`. Compare `closeXPt` and `closeProgress` at `sampleMs`. The vertical fraction uses each host’s own keyboard height. A missing bracket produces `null`. These [saved timings](../evidence/interaction/convergence/search-mobile/close/timing.json) describe the recorded builds. To evaluate a local edit, capture a [new simulator pair](../evidence/interaction/convergence/search-mobile/README.md#reproduce-the-movie-comparison) or run `node site/scripts/test-search-pressure.mjs` to exercise the overlay keyboard in the current browser build.
 
+### Check motion on a shared Web surface
+
+Run `node site/scripts/test-control-cadence.mjs` for software rendering or add `--hardware` on a WebGPU and WebGL 2 host. The [hardware audit](../evidence/interaction/convergence/controls/README.md#hardware-re-grip-audit) tries two screen sizes, light and dark appearance, and simulated 60 and 120 Hz. It presses five controls, catches each return after six frames, skips a paint and cancels. A stale frame means the first draw used earlier styles. A missed frame means a style changed with no draw. Use an independent display trace to measure presentation latency.
+
 ### Diagnose a delayed Search lens
 
-Run these checks from the checkout with the site dependencies installed. These checks use the packaged controls with solid rendering. Set `GLASSLOOM_WEB_PACKAGE` to an extracted `glassloom-web` folder to inspect a particular build. Otherwise each command builds a temporary copy.
+Run these checks from the checkout with the site dependencies installed. The Python check uses NumPy and Pillow to verify the retained native recordings and [widths at matching positions](../evidence/interaction/convergence/search-web/tablet/repeats/README.md#comparing-shape-at-matched-positions). The browser checks use the packaged controls with solid rendering. Set `GLASSLOOM_WEB_PACKAGE` to an extracted `glassloom-web` folder to inspect a particular build. Otherwise each command builds a temporary copy.
 
 ```sh
+python3 scripts/check-tablet-repeats.py
 node site/scripts/test-search-pressure.mjs
 node site/scripts/test-search-modality.mjs
 node site/scripts/test-search-tablet.mjs
