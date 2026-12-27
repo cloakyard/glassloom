@@ -70,6 +70,13 @@ export async function checkSurfaceBudget(browser, url, src) {
   const report = {};
   for (const backend of ["WebGPU", "WebGL 2"]) {
     const page = await browser.newPage();
+    // A failed draw can shrink the canvas to 1x1 before the size assertion.
+    // Retain the original driver/renderer message, without another getError().
+    const warnings = [];
+    page.on("console",message => {
+      if (["warning","error"].includes(message.type())) warnings.push(message.text());
+    });
+    page.on("pageerror",error => warnings.push(error.message));
     try {
       await page.route("**/budget.html", route => route.fulfill({contentType:"text/html", body:"<body></body>"}));
       await page.goto(new URL("budget.html", url).href);
@@ -105,16 +112,23 @@ export async function checkSurfaceBudget(browser, url, src) {
           },
           onState(state) {
             if (!done || (!state.reason && !state.backend)) return;
-            ctx.drawImage(canvas,canvas.width-1,canvas.height-1,1,1,0,0,1,1);
-            done([state.reason || state.backend, art.width,art.height,canvas.width,canvas.height,
-              scale, ...ctx.getImageData(0,0,1,1).data]);
+            done(state);
             done = null;
           },
         });
         async function size(w,h) {
           art.style.width = w+"px"; art.style.height = h+"px";
           surface.invalidate();
-          return new Promise(resolve => done = resolve);
+          return new Promise((resolve,reject) => {
+            done = state => {
+              try {
+                if (state.reason) throw Error(`${w}×${h} CSS px, ${canvas.width}×${canvas.height} canvas, ${state.reason}: ${state.detail}`);
+                ctx.drawImage(canvas,canvas.width-1,canvas.height-1,1,1,0,0,1,1);
+                resolve([state.backend, art.width,art.height,canvas.width,canvas.height,
+                  scale, ...ctx.getImageData(0,0,1,1).data]);
+              } catch (error) { reject(error); }
+            };
+          });
         }
         try {
           await size(64,64);
@@ -128,6 +142,8 @@ export async function checkSurfaceBudget(browser, url, src) {
         .map(([w,h,s]) => [backend,w,h,w,h,s,202,84,36,255]));
       assert.equal(result.peak, 16384);
       report[backend] = {peakPixels:result.peak, restoredScale:result.frames.at(-1)[5]};
+    } catch (error) {
+      throw new Error([backend + " surface budget failed",error.message,...warnings.slice(-8)].join("\n"), {cause:error});
     } finally { await page.close(); }
   }
   return report;
