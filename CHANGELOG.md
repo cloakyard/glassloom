@@ -8,13 +8,16 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Added
 
+- [`GlassTabDrag`](docs/integration.md#drive-search-from-a-rust-view) brings the native tab lens to custom Rust rows. Estuary now previews a drag, supports reversal and switches pages on release.
+- Web and React can opt into [`foregroundHistory`](ports/web/README.md#adapt-text-to-the-glass) to restore measured text colors and backings when the same artwork returns.
+
 - [Estuary](docs/integration.md#drive-search-from-a-rust-view) demonstrates compact and wide Search in a GPUI photo library. `GlassTabSearch::frame` schedules redraws during motion and honors Reduce Motion.
 - [`GlassTabSearch`](docs/integration.md#drive-search-from-a-rust-view) gives Rust views the compact Search dock and wide toolbar motion. The host draws the controls and owns the query, focus and keyboard. A shared Rust and Web replay checks interrupted transitions in both reading directions.
 - [Coastline and `mountTabSearch`](docs/integration.md#expand-search-from-the-tab-bar) for the Web. Fold the tabs into the previous destination, expand the search field or move it to the edge of a tablet toolbar. The same input keeps its text when the keyboard closes.
 - [Desktop tab motion](docs/integration.md#tune-the-tab-lens) can follow the input device or use an explicit touch or pointer response. Compare `--touch-motion` and `--pointer-motion` in Atlas.
 - [Glass Studio](docs/integration.md#morph-a-glass-outline) and the [Web demo](examples/morph/README.md) keep a moving lens under your grip when the shape changes. Use `GlassMorph` or `createGlassMorph` for an interruptible transition with a shared width, height and radius response. Reduce Motion lands on the destination immediately.
 - The [Mac inspector](docs/agent-inspection.md#inspect-glass-studio) now grabs the capsule while a shape change is pending. The [simulator replay](reference/web-editor/README.md) tests the shipped Web editor with the iPhone and iPad keyboards, rotation, solid controls and one-step undo.
-- The [0.3 Cargo package](evidence/integration/0.3/packaged/README.md) includes twelve runnable examples. Glass Studio, Fieldwork and Lightbox share the packaged photos. JPEG decoding is enabled for the examples only.
+- The [0.3 Cargo package](evidence/integration/0.3/packaged/README.md) includes 13 runnable examples. Estuary, Glass Studio, Fieldwork and Lightbox share the packaged photos. JPEG decoding is enabled for the examples only.
 - [Moving Regular circles on Metal](evidence/performance/metal/travel/README.md) can share more backdrop copies. With 24 circles on an M2 Max, GPU time for the first displayed frames fell 26% at 1080p and 23% at 4K. Input latency still exceeded both refresh budgets.
 - [Inspect an installed starter](docs/agent-inspection.md#inspect-an-installed-starter) on macOS with `--starter-src`. Watch Glass Studio and Library edits, including photo replacements, without copying files back into the development checkout.
 - [Immediate-close comparisons](evidence/interaction/library-settings-return/fast-close/README.md) check profile updates and keyboard focus across resized Library windows. The Settings form now follows SwiftUI’s row spacing.
@@ -31,7 +34,7 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 - [Relative thumb pickup](docs/integration.md#add-a-glass-slider) for continuous desktop sliders. Use `.touch_pickup(true)` to preserve where the finger grabbed the thumb, take up small movements and ease through the original value on reversal. Combine it with momentum or use it alone.
 - [Touch momentum for continuous sliders](docs/integration.md#add-a-glass-slider) with `.touch_momentum(true)`. A slow release settles back at lift. A quick release carries the value forward. The [timeline fixture](docs/agent-inspection.md#inspect-native-controls-on-macos) checks the binding, editing callbacks and thumb pixels during interrupted and completed gestures.
 - [Headless Web inspection](docs/agent-inspection.md) in the development checkout. Agents can replay 24 interactions across nine scenes, inspect state and PNGs, and follow edits with a persistent watcher. The player samples slider, switch and button motion at 60 or 120 Hz on a virtual clock. WebGPU inspection supports an opt-in hardware adapter. [Scroll and tab replays](docs/agent-inspection.md#inspect-scrolling-and-grouped-tabs) check rendered pixels, input routing and the browser accessibility tree.
-- The installer can create [twelve standalone Rust apps](docs/integration.md#choose-a-desktop-starter) for macOS, Windows and Linux. New choices include Glass Studio, Library, Lightbox and Fieldwork. Use [`--export-bins`](docs/integration.md#build-and-export-all-12-starters) to keep each executable for testing.
+- The installer can create [13 standalone Rust apps](docs/integration.md#choose-a-desktop-starter) for macOS, Windows and Linux. New choices include Estuary, Glass Studio, Library, Lightbox and Fieldwork. Use [`--export-bins`](docs/integration.md#build-and-export-all-12-starters) to keep each executable for testing.
 - [Pull sheets and color separation](docs/integration.md#calibrate-a-shared-glass-profile) on desktop and Web. Use `GlassSurface::pull_sheet` or the Web material role `"pull-sheet"` for a moving sheet. [Keep a 0.2 copy of saved profiles](docs/integration.md#share-profiles-between-02-and-03) when testing the four new settings.
 - Web sliders can [coast after a finger drag](ports/web/README.md#let-a-slider-coast-after-lift). Opt in with `touch.momentum` on a media timeline or `touchMomentum` on a continuous touch slider. On tablets, `touch.dragThreshold: "delivered"` can start the drag earlier when the browser groups moves. With delivered sampling, [late input recovery](ports/web/README.md#recover-delayed-touch-input) can skip an expired gesture or finish a delayed drag without replaying its animation. Precise seeking stays the default.
 - [Orbit](site/orbit/README.md) brings the film’s player to an offline HTML file. Drag the sleeve, scrub three tracks and compare the same artwork with a native SwiftUI reference.
@@ -57,6 +60,9 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 - The Web sidebar can disable tools while search is open. Precision fields support arrow keys and optional deferred commits on blur.
 
 ### Fixed
+
+- [Submenu commands](evidence/interaction/convergence/menu/README.md#submenu-interruptions) no longer fire from an earlier press after a keyboard handoff, layout reversal or resize.
+- [Compact Search](evidence/interaction/convergence/search-web/README.md#back-before-editing) now distinguishes Back before editing from Close with a keyboard. The returning rail inherits the button’s lift without expanding the tab targets.
 
 - Compact Search keeps the query clear of returning tabs. Close travels toward the magnifier and releases its keyboard offset gradually on Web and in Rust. Coastline shows a read-only dock while the app loads.
 - [Adaptive text on WebGL 2](evidence/interaction/luminance/web/README.md#moving-a-label-over-fixed-glass) can update during continuous label motion. A light-to-dark crossing can still lag by a frame.

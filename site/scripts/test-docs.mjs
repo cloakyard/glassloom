@@ -67,10 +67,10 @@ for (const engine of [chromium, webkit, firefox]) {
     assert.match(await main.innerText(), /0\.3\.0-dev\.1/);
     await main.locator("#integrate-03-into-a-rust-app").waitFor();
     for (const name of ["slider", "field-cards", "adaptive-toolbar", "preferences", "forms", "touch-targets",
-      "indicators", "scroll-glass", "glass-studio", "library", "fieldwork", "lightbox"]) {
+      "indicators", "scroll-glass", "glass-studio", "library", "fieldwork", "lightbox", "tab-search"]) {
       assert(await main.locator("td code").filter({ hasText: new RegExp(`^${name}$`) }).count(), name);
     }
-    await main.locator("#build-and-export-all-12-starters").waitFor();
+    await main.locator("#build-and-export-all-starters").waitFor();
     assert.match(await main.innerText(), /scripts\/check-starters --export-bins/);
     for (const clone of clones) assert.match(clone, /git clone[^\n]*--branch dev\b/);
     assert(await staticPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));

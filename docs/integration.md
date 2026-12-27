@@ -26,7 +26,7 @@ iOS and iPadOS provide [native SwiftUI references](../reference/catalog/README.m
 | --- | --- |
 | A native Rust window on macOS, Windows or Linux | [Run the desktop starter](#run-the-development-slider) |
 | A movable glass lens over two photographs | [Try Glass Studio](#try-glass-studio) |
-| All 12 desktop examples as local executables | [Build and export the starters](#build-and-export-all-12-starters) |
+| All 13 desktop examples as local executables | [Build and export the starters](#build-and-export-all-starters) |
 | Field Notes, adaptive tabs or automatic label contrast | [Build the development Web package](#get-the-development-web-package) |
 | A React 19 sidebar and precision inspector | [Get the same Web package](#get-the-development-web-package), then [create the tone editor](#try-the-react-editor-on-dev) |
 | An existing Rust app | [Install the 0.3 library](#integrate-03-into-a-rust-app) and check its dependency path |
@@ -158,11 +158,12 @@ cargo run
 | `library` | Choose **Open Settings**, edit **Profile**, then close Settings with Cmd+W on Mac or Ctrl+W elsewhere and check the summary in the main window |
 | `glass-studio` | Choose **Next photo**, **Circle** and **Lens options → Clear**, then [drag the lens over the river](#try-glass-studio) |
 | `fieldwork` | Drag the zoom percentage, choose **Keep photo** and check that **Next photo** resets the zoom |
+| `tab-search` | In [Estuary](#drive-search-from-a-rust-view), drag the lens between albums, tap Search and type **coast** |
 | `lightbox` | Press D to cycle through sample devices and L to change the toolbar layout |
 
-Edit `src/main.rs` and its adjacent scene files. Glass Studio, Fieldwork and Lightbox embed their photos from `src/fieldwork/` at compile time. Their manifests enable JPEG decoding. The installer copies the library into `vendor/glassloom`. Run `cargo tree -p glassloom --depth 0` inside the generated app and look for `glassloom v0.3.0-dev.1` at that path. Save the lockfile after the first build. Run `cargo run --locked` to reopen the app.
+Edit `src/main.rs` and its adjacent scene files. Estuary, Glass Studio, Fieldwork and Lightbox embed their photos from `src/fieldwork/` at compile time. Their manifests enable JPEG decoding. The installer copies the library into `vendor/glassloom`. Run `cargo tree -p glassloom --depth 0` inside the generated app and look for `glassloom v0.3.0-dev.1` at that path. Save the lockfile after the first build. Run `cargo run --locked` to reopen the app.
 
-### Build and export all 12 starters
+### Build and export all starters
 
 From the checkout, run `python3 scripts/check-starters` to build each app with its own manifest and check the library documentation. The check shares a temporary copy of the library across builds. It opens no windows, so you still need to launch the apps to check rendering and input.
 
@@ -172,7 +173,7 @@ To keep the executables, use the following command with a directory that does no
 python3 scripts/check-starters --export-bins ../glassloom-apps
 ```
 
-After all checks pass, the script copies only the host’s development executables into that directory. File names use underscores in place of hyphens. macOS and Linux produce 12 executables each. Windows builds both variants for every starter, giving 24 executables. The apps still need the [platform runtime and graphics driver](#try-glassloom-03).
+After all checks pass, the script copies only the host’s development executables into that directory. File names use underscores in place of hyphens. macOS and Linux produce 13 executables each. Windows builds both variants for every starter, giving 26 executables. The apps still need the [platform runtime and graphics driver](#try-glassloom-03).
 
 | Host | Launch Glass Studio from the checkout |
 | --- | --- |
@@ -424,7 +425,7 @@ python3 scripts/check-registry prepare-dev "$candidate" &&
   python3 scripts/check-registry host --archives "$candidate/archives"
 ```
 
-The 0.3 candidate includes all twelve [desktop starters](#choose-a-desktop-starter). The [package check](../evidence/integration/0.3/packaged/README.md) builds them from the installed archive in a separate app. Look for `Built 12 examples`, the macOS slider accessibility result and the external API test result. For an editable app today, use the [source installer](#choose-a-desktop-starter). The 0.3 packages have not been published.
+The 0.3 candidate includes all 13 [desktop starters](#choose-a-desktop-starter). The [package check](../evidence/integration/0.3/packaged/README.md) builds them from the installed archive in a separate app. Look for `Built 13 examples`, the macOS slider accessibility result and the external API test result. For an editable app today, use the [source installer](#choose-a-desktop-starter). The 0.3 packages have not been published.
 
 To verify the same archives on another machine, copy the entire `archives` directory without regenerating the packages. Run these commands from the same checkout revision with the [platform prerequisites](#choose-your-desktop) installed.
 
@@ -776,7 +777,14 @@ For one tap into editing, set `activation: "focus"`. To keep the compact present
 
 #### Drive Search from a Rust view
 
-Try [Estuary](../crates/glassloom/examples/tab_search.rs), a two-photo library with an editable Search tab. Run these commands from a [prepared checkout](#try-glassloom-03) on macOS.
+Try [Estuary](../crates/glassloom/examples/tab_search.rs), a two-photo library with an editable Search tab. From a [prepared checkout](#try-glassloom-03), create a self-contained app with the two photos included. Use `python` in Git Bash on Windows.
+
+```sh
+python3 scripts/install --starter tab-search ../estuary
+cargo run --manifest-path ../estuary/Cargo.toml
+```
+
+To run the demo in the checkout on macOS instead, use the default, wide or reduced-motion layout.
 
 ```sh
 cargo run --locked -p glassloom --example tab_search
@@ -784,7 +792,9 @@ cargo run --locked -p glassloom --example tab_search -- --wide
 cargo run --locked -p glassloom --example tab_search -- --reduce-motion
 ```
 
-Click Search, then the field. Type **coast**. Escape returns to the previous tab. Press Command-F or Control-F to reopen the query, then Return to select Coast. Resize through 700 pt or start with `--wide` to try outside dismissal. The [captured Mac states](../evidence/interaction/convergence/search-mac/README.md) cover clicks and keyboard input. The example uses buttons for the three tabs and does not implement dragging across them.
+Click Search, then the field. Type **coast**. Escape returns to the previous tab. Press Command-F or Control-F to reopen the query, then Return to select Coast. Resize through 700 pt or start with `--wide` to try outside dismissal. Drag the selected lens from Library toward Coast and back to River. The photos change once you release over a destination. Release outside the row or press Escape to cancel. Compare the [compact and wide Mac captures](../evidence/interaction/convergence/search-mac/README.md#drag-and-reverse-direction).
+
+For a custom tab row, keep a [`GlassTabDrag`](../crates/glassloom/src/navigation/lens/drag.rs) beside the dock. Call `frame(selected, &slots, window, cx)` with stable tab rectangles in window coordinates. Draw the returned lens while keeping the page bound to the accepted selection. Route a successful `press` to `track` and then `release`. Consume the matching click and apply the returned index once. Call `cancel` when hiding or reordering tabs or losing the pointer. Keyboard and accessibility actions may select directly. Use `GlassTabDrag::new(GlassTabMotion::Touch)` for the touch response on desktop.
 
 In a GPUI render, call `dock.frame(stage, pane, window, cx)` once. It samples the motion, respects system Reduce Motion and requests another display frame while active. Reuse the returned frame for drawing and hit testing. The example below uses `sample` with explicit timestamps so it can also run headlessly.
 
@@ -809,7 +819,7 @@ fn main() {
 }
 ```
 
-Sample once at rest, then at each activation and display tick. Pass the current Reduce Motion setting in place of `false`. Request another frame while `active`. Skip drawing and hit testing if `sample` returns `None` for an invalid or undersized pane. Clip `tabs` to `rail`. Draw `pressed_field_plate(button_scale)` with the live button scale or `1.0` at rest. Call `hit_test` on the displayed frame. Forward ordinary tab hits to the host and wait for an accepted selection.
+Sample once at rest, then at each activation and display tick. Pass the current Reduce Motion setting in place of `false`. Request another frame while `active`. Skip drawing and hit testing if `sample` returns `None` for an invalid or undersized pane. Clip `tabs` to `rail`. Draw `pressed_field_plate(button_scale)` during selection and `pressed_rail_plate(back_scale)` during return. Supply the live scale of the corresponding button or `1.0` at rest. Keep the original rectangles for input. A settled compact Back before editing returns more quickly than Close after editing. Call `hit_test` on the displayed frame. Forward ordinary tab hits to the host and wait for an accepted selection.
 
 Focus the editor on entry to `Editing`. For one-tap editing, go straight there from `Tabs`. Back, Close and Escape return to `Tabs`. Let the input method handle Escape first during composition.
 
@@ -914,6 +924,8 @@ The 0.2 demo uses `backdropKey: () => true` for a fixed drawing. The development
 Serve the [development Web package](#get-the-development-web-package), open [Glass strength](http://127.0.0.1:8080/?glass) and choose **Automatic text contrast**. Move to **Clear**, choose **Switch background**, then try **Frosted**. With WebGPU or WebGL 2 active, the labels can switch between black and white independently.
 
 Pass `adaptiveForeground: () => enabled && labels` to `mountSurface`, where `labels` is an array or NodeList of transparent text elements. Call `surface.invalidate()` when the setting or label positions change. With React, pass `adaptiveForeground: enabled && [titleRef]` to `useEditorGlass`.
+
+If the same artwork recurs, opt in with `foregroundHistory: true` on the surface or React hook. Each `backdropKey` value must identify immutable artwork. For example, switch between two fixed gradients with `backdropKey: () => reversed`. When you edit the colors, assign a new key. Glassloom can reuse up to 16 completed decisions with matching glass and sample locations. First visits still need a GPU read. See the [key rules and measured behavior](../ports/web/README.md#adapt-text-to-the-glass).
 
 For mixed photos, load `layout.css` and put `gl-legible` on each short text span. Glassloom checks the opaque pixels under the span and adds a solid backing if neither black nor white reaches 4.5∶1 across them. The [readback limit](../ports/web/README.md#adapt-text-to-the-glass) is 64 KiB per box including row padding. Larger boxes and ordinary labels use five points, which can miss thin stripes. Keep a readable initial CSS color while waiting for the first result. Opaque mode, forced colors and stalled reads restore your styles.
 

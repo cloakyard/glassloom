@@ -99,7 +99,7 @@ cargo run
 
 Narrow the window and look for commands in More. Windows starts opaque. Close the app and run `cargo run --locked --features windows-glass` to try D3D11.
 
-[Choose from 12 desktop starters](docs/integration.md#choose-a-desktop-starter), including Glass Studio, Library, Fieldwork and Lightbox, or [add the library to your app](docs/integration.md#integrate-03-into-a-rust-app). To [build all 12 and keep the executables](docs/integration.md#build-and-export-all-12-starters), run `python3 scripts/check-starters --export-bins ../glassloom-apps` from the checkout. Choose a new output directory. The check builds for your host without opening windows.
+[Choose from 13 desktop starters](docs/integration.md#choose-a-desktop-starter), including Estuary, Glass Studio, Library, Fieldwork and Lightbox, or [add the library to your app](docs/integration.md#integrate-03-into-a-rust-app). To [build all 13 and keep the executables](docs/integration.md#build-and-export-all-starters), run `python3 scripts/check-starters --export-bins ../glassloom-apps` from the checkout. Choose a new output directory. The check builds for your host without opening windows.
 
 For **Web or React 19**, use Node.js LTS in the checkout. The browser build is independent of the desktop app.
 

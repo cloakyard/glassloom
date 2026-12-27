@@ -145,6 +145,7 @@ export const sources = [
   { path: "evidence/interaction/menu/linux/light/results.json", file: "component-menu-linux", label: "Menu comparison on Linux" },
   { path: "evidence/interaction/sheet/linux/light/results.json", file: "component-sheet-linux", label: "sheet comparison on Linux" },
   { path: "crates/glassloom/src/lib.rs", file: "lib.rs", label: "Rust surface API" },
+  { path: "crates/glassloom/examples/tab_search.rs", file: "tab-search.rs", label: "Estuary photo search and draggable tabs" },
   { path: "crates/glassloom/examples/surface.rs", file: "surface.rs", label: "Complete example application" },
   { path: "patches/gpui-0.2.2-metal-glass.patch", file: "metal.patch", label: "GPUI Metal renderer patch" },
   { path: "patches/gpui-0.2.2-glass-activation.patch", file: "activation.patch", label: "Metal window-activation patch" },
