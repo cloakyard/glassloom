@@ -55,6 +55,25 @@ for (const capped of [false,true]) {
   assert.deepEqual(pulse.sample(60,true),falling(55));
 }
 
+// A bouncier press will dip back into view. Reuse only the current
+// overshoot and continue scheduling through the first visible return.
+{
+  const spring = createSpring({duration:245,bounce:.65});
+  let solves = 0;
+  const pulse = createLift({...spring,sample(...args) {
+    solves++;
+    return spring.sample(...args);
+  }});
+  pulse.press(0);
+  assert.deepEqual(pulse.sample(96,true),{lift:1,moving:true});
+  const before = solves;
+  for (const t of [105,130,190,207]) assert.deepEqual(pulse.sample(t,true),{lift:1,moving:true});
+  assert.equal(solves,before,"A single overshoot was solved repeatedly");
+  assert.equal(pulse.sample(207).lift,spring.sample(0,1,0,207).value);
+  assert.equal(pulse.sample(216,true).lift,spring.sample(0,1,0,216).value);
+  assert(pulse.sample(216,true).lift<1);
+}
+
 // A 600 px/s sweep followed by a 300 px/s reversal. Coalescing or
 // splitting either leg must preserve the release velocity.
 for (const hz of [30,60,90,120,144]) {

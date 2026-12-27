@@ -80,13 +80,13 @@ export function createLift(response, minimumMs = 72, landing = response, precisi
   let curve = response, landed = Infinity, recovery, rebound, compressOnRelease;
   // A drag can keep painting after its pressure has settled. A capped
   // read may sleep earlier, while an uncapped face still shows overshoot.
-  let settledAt = 0, cappedAt = Infinity;
+  let settledAt = 0, cappedAt = Infinity, crestEnd = Infinity;
   const at = now => now>=landed ? {value:0,velocity:0} :
     curve.sample(from,target,velocity,Math.max(0,now-start));
   function retarget(next,now) {
     const point = at(now);
     start = now;
-    settledAt = cappedAt = Infinity;
+    settledAt = cappedAt = crestEnd = Infinity;
     // at() has already stopped at the selected crossing. Preserve the
     // visible compression and velocity if the user catches a returning cap.
     from = point.value;
@@ -123,8 +123,10 @@ export function createLift(response, minimumMs = 72, landing = response, precisi
     },
     sample(now, cap = false) {
       if (now >= release) retarget(0,release);
-      if (release===Infinity && (now>=settledAt || (cap && now>=cappedAt)))
-        return {lift:target,moving:false};
+      if (release===Infinity) {
+        if (now>=settledAt) return {lift:target,moving:false};
+        if (cap && now>=cappedAt && now<crestEnd) return {lift:1,moving:crestEnd!==Infinity};
+      }
       const p = at(now);
       // Spring energy decreases even through reversals. Bound both the
       // remaining speed and excursion instead of timing out a long hold.
@@ -141,11 +143,13 @@ export function createLift(response, minimumMs = 72, landing = response, precisi
       // Keep the analytical state for a release during the hidden arc.
       if (cap && target && moving && release===Infinity && p.value>=1 && curve.firstZero) {
         const crossing = curve.firstZero(p.value-1,p.velocity);
-        if (crossing===Infinity ||
-            Math.abs(curve.sample(p.value,1,p.velocity,crossing).velocity)<=tolerance) {
-          cappedAt = now;
-          return {lift:1,moving:false};
-        }
+        // Until this crossing the capped value stays exactly one.
+        // A visible second lobe still needs the original frame schedule.
+        const visible = crossing!==Infinity &&
+          Math.abs(curve.sample(p.value,1,p.velocity,crossing).velocity)>tolerance;
+        cappedAt = now;
+        crestEnd = visible ? now+crossing : Infinity;
+        return {lift:1,moving:visible};
       }
       // Catching a descending face can carry it just below zero. Only
       // a compressible solid cap or plate can display that part of the arc.
@@ -155,7 +159,7 @@ export function createLift(response, minimumMs = 72, landing = response, precisi
     },
     reset() {
       from = target = velocity = start = settledAt = 0;
-      release = landed = cappedAt = Infinity;
+      release = landed = cappedAt = crestEnd = Infinity;
       curve = response;
       recovery = rebound = compressOnRelease = undefined;
     },
