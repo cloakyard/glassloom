@@ -62,6 +62,8 @@ button.stats:disabled{cursor:default;color:var(--sub)}
 button.stats[aria-current=true]{background:white;color:#075da8;box-shadow:0 1px 5px #1016280b}
 #pairs{font-size:12px;color:var(--sub);padding:5px 6px 0}
 #source{font-size:13px;margin-top:14px}
+#inspect,#warning{color:#824214;background:#fff3df;font-size:13px}
+#inspect{margin-top:14px}#warning{margin-top:10px;border-radius:10px;padding:10px}
 figure{margin:16px 0}
 figure .stamp,figcaption{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
 figcaption{margin-top:8px;font-size:13px;color:var(--sub)}
@@ -81,6 +83,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
  <div><h1>Tab turns</h1><p>Follow the glass as a moving selection changes direction.</p></div>
  <div class="pick" id="platform" role="group" aria-label="Device"><button>iPad</button><button>iPhone</button></div>
 </header>
+<button id="inspect" hidden></button>
 <div class="tools">
  <select id="path" aria-label="Gesture with initial, pressed and final tab"></select>
  <div id="delivery" hidden class="pick" role="group" aria-label="Web input delivery">
@@ -101,6 +104,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
    <span id="tick"></span>
   </div>
   <p id="source"></p>
+  <p id="warning" hidden></p>
   <p id="delay" hidden>Web press and lift wait up to 80 ms. The SwiftUI recording stays unchanged. The comparison skips frames lost during the wait or missing a lens.</p>
  </article>
  <aside>
@@ -128,17 +132,40 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 </figure>
 <footer>The menu lists the selected, pressed and final tabs. Each bar spans the estimated horizontal lens width at the same scale as the recording. Its mark shows the center. WebKit replays the delivered inputs on a separate clock. The player shows the first 100 ms of press, the drag and up to nine release samples. It skips unreadable or unmatched frames. Choose a phase in the error table to jump to its first matched frame. A dash indicates no matched samples. Playback runs at quarter speed. Use the arrow keys to step through the samples.</footer>
 <script>
-const {devices,paths} = __STUDY__;
+const {devices,paths,landing} = __STUDY__;
 const $ = id=>document.getElementById(id);
 const names = ["SwiftUI","Web now","Previous"];
 const keys = ["native","after","before"];
-const phases = {press:"Press",drag:"Drag",release:"Lift"};
+const phases = landing ? {press:"Press",release:"Lift"} : {press:"Press",drag:"Drag",release:"Lift"};
 let device = "iPad", mode = "light", samples, index, timer, delayed = false;
 $("delivery").hidden = !devices.iPad.queue;
 const labels = devices.iPad.targets.map(t=>t.label);
+if (landing) {
+  document.title = "Glassloom · Tab landings";
+  document.querySelector("h1").textContent = "Tab landings";
+  document.querySelector("header p").textContent = "Compare the first frames after a sweep or a held press.";
+  $("path").setAttribute("aria-label","Gesture with initial and final tab");
+  document.querySelector("footer").textContent = "A sweep shows up to nine samples after lift. A hold also includes the first 100 ms of pressure. The chart starts at lift for sweeps and in Lift only mode. Dots mark the estimated SwiftUI rim. The two WebKit traces use the same delivered inputs. They overlap where the measurements agree. Missing or ambiguous frames are skipped. Select a phase to jump to its first matched sample.";
+}
 for (const [name,[start,from,to]] of Object.entries(paths)) {
-  const kind = name.startsWith("turn") ? "Turn" : "Continue";
-  $("path").add(new Option(kind+" · "+[start,from,to].map(i=>labels[i]).join(" → "),name));
+  const kind = landing ? (name.startsWith("press") ? "Hold" : name.split("-")[0]) :
+    name.startsWith("turn") ? "Turn" : "Continue";
+  const route = landing ? [start,to] : [start,from,to];
+  $("path").add(new Option(kind[0].toUpperCase()+kind.slice(1)+" · "+route.map(i=>labels[i]).join(" → "),name));
+}
+const flags = Object.entries(devices).flatMap(([family,d])=>d.clocks.filter(s=>s.jump).map(s=>({family,...s})));
+if (flags.length) {
+  let next = 0;
+  $("inspect").hidden = false;
+  $("inspect").textContent = flags.length===1 ? "Inspect a jump in the rim measurement" : "Inspect jumps in the rim measurements";
+  $("inspect").onclick = ()=>{
+    const s = flags[next++ % flags.length];
+    device = s.family;
+    mode = s.theme;
+    $("path").value = s.sweep;
+    if (delayed) $("delivery").firstElementChild.click();
+    refresh(false,s.frame);
+  };
 }
 function stop() {
   clearTimeout(timer);
@@ -152,8 +179,9 @@ function drawTrace() {
   const lift = samples.find(s=>s.phase==="release");
   const zoom = $("zoom");
   zoom.disabled = !lift;
-  const detail = lift && zoom.getAttribute("aria-pressed")==="true" && samples[index].phase==="release";
-  zoom.setAttribute("aria-pressed",!!detail);
+  zoom.hidden = samples[0].phase==="release";
+  const detail = lift && (zoom.hidden || zoom.getAttribute("aria-pressed")==="true") && samples[index].phase==="release";
+  zoom.setAttribute("aria-pressed",!!detail && !zoom.hidden);
   start = detail ? samples.indexOf(lift) : 0;
   const rows = samples.slice(start);
   const origin = detail ? lift.delivered-lift.elapsed : 0;
@@ -226,7 +254,10 @@ function display(n) {
   const sample = samples[index], record = devices[device];
   const [x0,,w] = record.crop, percent = x=>100*(x-x0)/w+"%";
   const phase = sample.phase || "drag";
-  $("ms").textContent = phases[phase]+" · "+Math.round(sample.delivered*1000)+" ms";
+  $("ms").textContent = phase==="release" ? "Lift +"+Math.round(sample.elapsed*1000)+" ms" :
+    phases[phase]+" · "+Math.round(sample.delivered*1000)+" ms";
+  $("warning").hidden = !sample.jump;
+  if (sample.jump) $("warning").textContent = "The estimated center jumped "+sample.jump+" pt since the previous matched release frame. Check the black marker against the recording. This measurement remains in the average.";
   for (const b of $("errors").children) {
     b.setAttribute("aria-current",b.dataset.phase===phase);
     if (b.dataset.phase===phase)
@@ -269,7 +300,7 @@ function refresh(reset=false,frame) {
   if (delayed) samples = samples.filter(s=>s.queued).map(s=>({...s,...s.queued}));
   $("delay").hidden = !delayed;
   $("scrub").max = samples.length-1;
-  $("selection").textContent = labels[selected]+" stays selected while dragging. "+
+  $("selection").textContent = labels[selected]+" stays selected while "+(down===up ? "holding. " : "dragging. ")+
     (selected===up ? "Lifting leaves it selected." : "Lifting selects "+labels[up]+".");
   $("errors").replaceChildren();
   for (const [phase,label] of Object.entries(phases)) {
@@ -334,6 +365,7 @@ $("play").onclick = ()=>{
   advance();
 };
 refresh();
+if (location.hash==="#inspect" && flags.length) $("inspect").click();
 new ResizeObserver(drawTrace).observe(trace);
 </script>
 </html>

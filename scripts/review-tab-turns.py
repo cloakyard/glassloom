@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the recorded turn pairs and optionally embed their SwiftUI crops in an offline review."""
+"""Check tab turns or landings and optionally embed SwiftUI crops in an offline review."""
 import argparse
 import base64
 import json
@@ -11,15 +11,19 @@ from PIL import Image
 HERE = Path(__file__).resolve().parent
 drag = runpy.run_path(str(HERE / 'measure-tab-drag.py'))
 trips = drag['TURNS']
+landings = {name: (0, 0, 2) if name.endswith("forward") else (2, 2, 0) for name in drag["SWEEPS"]}
+landings.update({name: (a, b, b) for name, (a, b) in drag["reader"]["TRIPS"].items()})
 
 
-def review(report, crops=None):
-    samples = report['samples']
+def review(report, crops=None, landing=False):
+    paths = landings if landing else trips
+    samples = [] if landing else report['samples']
     platform = report['conditions']['platform']
     seen = set()
     by_name = {}
     scale = report['conditions']['scale']
-    if drag["side_summary"](report["clocks"], report["builds"]) != report["phases"]:
+    summarize = drag["landing_summary"] if landing else drag["side_summary"]
+    if summarize(report["clocks"], report["builds"]) != report["phases"]:
         raise ValueError("Changed press or release measurements")
     if "queue" in report:
         queue = report["queue"]
@@ -30,21 +34,32 @@ def review(report, crops=None):
     combined = samples + [s for s in report["clocks"] if "native" in s]
     for s in sorted(combined, key=lambda s: s["frame"]):
         theme, name, packet = s['theme'], s['sweep'], s['packet']
-        if theme not in ('light', 'dark') or name not in trips or packet < 0:
+        if theme not in ('light', 'dark') or name not in paths or packet < 0:
             raise ValueError('Unexpected packet')
-        initial, origin, end = trips[name]
+        initial, origin, end = paths[name]
         key = (theme, name)
         phase = s.get('phase', 'drag')
-        direction = origin-initial if phase == 'press' else end-origin
+        if landing:
+            direction = end-initial
+        else:
+            direction = origin-initial if phase == 'press' else end-origin
         if (key, phase, packet) in seen or s['direction'] != (1 if direction > 0 else -1):
             raise ValueError('Repeated packet or wrong direction')
         seen.add((key, phase, packet))
         items = by_name.setdefault(key, [])
         if items and (s['delivered'] < items[-1]['delivered'] or s['frame'] <= items[-1]['frame']):
             raise ValueError('Movie frames and delivered clocks disagree')
+        if phase == "release" and items and items[-1].get("phase") == "release":
+            # A fading shoulder can resemble a rim on another tab. Mark
+            # large jumps for inspection without consulting either model
+            # or changing which frames contribute to the comparison.
+            jump = abs(s["native"][0]-items[-1]["native"][0])
+            if jump > min(t["rect"][2] for t in report["targets"]):
+                s["jump"] = round(jump, 2)
+                print(f"Inspect {platform} {theme} {name} frame {s['frame']}, {jump:.2f} pt between release samples")
         items.append(s)
         if crops:
-            index = tuple(trips).index(name) + 29
+            index = tuple(paths).index(name) + (15 if landing else 29)
             label = '' if phase == 'drag' else phase+'-'
             path = crops / theme / f'{index}-{label}{packet}.webp'
             with Image.open(path) as source:
@@ -52,6 +67,12 @@ def review(report, crops=None):
                     raise ValueError(f'Wrong scale for {path}')
                 source.load()
             s['image'] = base64.b64encode(path.read_bytes()).decode('ascii')
+    if landing:
+        if len(by_name) != 2*len(paths) or not all(
+                any(s["phase"] == "release" for s in items) for items in by_name.values()):
+            raise ValueError("Expected every landing in both appearances")
+        report["samples"] = []
+        return report
     if len({(s['theme'], s['sweep']) for s in samples}) != 2*len(trips):
         raise ValueError('Expected all eight paths in both appearances')
     if set(report["summary"]) != {"light", "dark", "all", "reversals", "continuations", *trips}:
@@ -75,22 +96,27 @@ def main():
     parser.add_argument('receipts', type=Path)
     parser.add_argument('--crops', type=Path)
     parser.add_argument('--output', type=Path)
+    parser.add_argument('--landings', action='store_true', help='Show sweeps and holds recorded with --landings --crops')
     args = parser.parse_args()
     if bool(args.crops) != bool(args.output):
         parser.error('Provide both --crops and --output, or neither to check measurements')
     data = {}
+    kind = 'landings' if args.landings else 'turns'
     for device, os in [('iPad', 'iPadOS'), ('iPhone', 'iOS')]:
-        record = json.loads((args.receipts / f'{device}-turns.json').read_text())
+        record = json.loads((args.receipts / f'{device}-{kind}.json').read_text())
+        if 'clocks' not in record:
+            parser.error("Record the matched frames with --crops")
         if record['conditions']['platform'] != os or (data and data['iPad']['builds'] != record['builds']):
             raise ValueError('Device or Web builds differ')
-        data[device] = review(record, args.crops and args.crops/device)
+        data[device] = review(record, args.crops and args.crops/device, args.landings)
         print(device, len(record['samples']), 'matched moves and',
-              sum(s['used'] for s in record['phases'].values()), 'matched press and release frames')
+              sum('native' in s for s in record['clocks']), 'matched press and release frames')
     if ("queue" in data["iPad"]) != ("queue" in data["iPhone"]):
         raise ValueError("Different delivery modes across devices")
     if args.output:
         template = (HERE / 'tab-turns.html').read_text()
-        encoded = json.dumps(dict(devices=data, paths=trips), separators=(',', ':'), allow_nan=False)
+        payload = dict(devices=data, paths=landings if args.landings else trips, landing=args.landings)
+        encoded = json.dumps(payload, separators=(',', ':'), allow_nan=False)
         args.output.write_text(template.replace('__STUDY__', encoded.replace('<', r'\u003c')))
 
 

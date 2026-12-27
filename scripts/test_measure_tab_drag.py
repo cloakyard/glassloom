@@ -1,5 +1,7 @@
 """Movement markers, paired trace clocks and ambiguous contact positions."""
 from copy import deepcopy
+from contextlib import redirect_stdout
+from io import StringIO
 from pathlib import Path
 import runpy
 import unittest
@@ -11,6 +13,33 @@ reader = runpy.run_path(str(Path(__file__).with_name("measure-tab-drag.py")))
 
 
 class TabDragTests(unittest.TestCase):
+    def test_landing_review_flags_native_jumps_without_removing_pairs(self):
+        viewer = runpy.run_path(str(Path(__file__).with_name("review-tab-turns.py")))
+        builds = {"before": "a", "after": "b"}
+        rows = []
+        for theme in ("light", "dark"):
+            for name, (initial, _, target) in viewer["landings"].items():
+                for packet in (0, 1):
+                    index = len(rows)
+                    # The two Web models disagree on every frame. Only a
+                    # change in the native observation should be flagged.
+                    rows.append(dict(theme=theme, sweep=name, packet=packet,
+                                     direction=1 if target > initial else -1,
+                                     delivered=index*.02, frame=index, phase="release",
+                                     native=[180 if index == 1 else 60, 95],
+                                     before=[60, 95], after=[180, 95]))
+        phases = reader["landing_summary"](rows, builds)
+        report = dict(builds=builds, clocks=rows, phases=phases, targets=[dict(rect=[0, 0, 90, 50])],
+                      conditions=dict(platform="iOS", scale=3))
+        with redirect_stdout(StringIO()):
+            checked = viewer["review"](report, landing=True)
+        self.assertEqual([s["frame"] for s in checked["clocks"] if "jump" in s], [1])
+        self.assertEqual(checked["phases"]["sweepRelease"]["used"], 40)
+        self.assertEqual(checked["phases"]["held"]["release"]["used"], 16)
+        rows[1]["native"][0] = 70
+        with self.assertRaisesRegex(ValueError, "Changed press or release"):
+            viewer["review"](report, landing=True)
+
     def test_marker_uses_the_bar_crop_only_for_the_contact(self):
         for scale in (2, 3):
             rows = np.zeros((3, 300*scale, 3), dtype=np.uint8)

@@ -191,7 +191,7 @@ def measure(recording, before, after, counts, turns=False, crops=None, sides=Non
         if turns:
             point = a["drag"][j]
             row.update(frame=frame, x=point["x"], delivered=point["delivered"])
-        if crops:
+        if crops and turns:
             Image.fromarray(bar).save(crops/theme/f"{i}-{j}.webp", lossless=True)
         yield row
 
@@ -236,6 +236,12 @@ def pair_queue(report, before, after):
     report["queue"] = dict(maxMs=80, phases=queue_summary(report))
 
 
+def landing_summary(sides, builds):
+    held = [s for s in sides if s["sweep"] in reader["TRIPS"]]
+    release = [s for s in sides if s["sweep"] in SWEEPS]
+    return dict(held=side_summary(held, builds), sweepRelease=reader["summary"](release, builds))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for key in ("recording", "before", "after"):
@@ -250,8 +256,8 @@ def main():
                         help="Add the same builds with --drag --queued at the matched turn frames")
     parser.add_argument("--held-out", action="store_true", help="independent recording unused for tuning")
     args = parser.parse_args()
-    if args.crops and not (args.turns and args.json):
-        parser.error("--crops requires --turns and --json")
+    if args.crops and not ((args.turns or args.landings) and args.json):
+        parser.error("--crops requires --json and either --turns or --landings")
     if args.queued and not (args.turns and args.json):
         parser.error("--queued requires --turns and --json")
     a, b = reader["load"](args.before), reader["load"](args.after)
@@ -273,20 +279,19 @@ def main():
     if not all(d["used"] for d in totals.values()):
         parser.error("Missing a whole sweep")
     if args.landings:
-        held = [s for s in sides if s["sweep"] in reader["TRIPS"]]
-        release = [s for s in sides if s["sweep"] in SWEEPS]
-        phases = dict(held=side_summary(held, builds), sweepRelease=reader["summary"](release, builds))
+        phases = landing_summary(sides, builds)
         if not all(r["used"] for r in (*phases["held"].values(), phases["sweepRelease"])):
             parser.error("No paired observations in a landing phase")
         print("landings", phases)
     if args.json:
         report = dict(role="held-out" if args.held_out else "calibration", conditions=a["dark"]["conditions"],
                       builds=builds, excluded=counts, summary=totals)
-        if args.turns:
+        if args.turns or args.crops:
             if a["dark"]["crop"] != a["light"]["crop"] or a["dark"]["targets"] != a["light"]["targets"]:
                 raise ValueError("Tab geometry changed across appearances")
-            report.update(crop=a["dark"]["crop"], targets=a["dark"]["targets"], samples=rows,
-                          clocks=sides, phases=side_summary(sides, builds))
+            report.update(crop=a["dark"]["crop"], targets=a["dark"]["targets"], clocks=sides)
+        if args.turns:
+            report.update(samples=rows, phases=side_summary(sides, builds))
         if args.queued:
             pair_queue(report, *(reader["load"](path) for path in args.queued))
         if args.landings:
