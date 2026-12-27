@@ -83,15 +83,20 @@ impl Lift {
                 .curve
                 .sample(release.from.value, 0., release.from.velocity, elapsed);
         }
+        self.loading(now).0
+    }
+
+    fn loading(&self, now: Instant) -> (GlassSpringSample, bool) {
         // Same continuous load as buttonLift in ports/web/spring.mjs.
         // A raised face responds sooner to a second grip. Decay its
         // inherited velocity separately so both position and speed agree
         // at the turn, even when the plate is compressed below rest.
         let t = now.saturating_duration_since(self.start).as_secs_f64();
-        if t == 0. {
-            return self.from;
-        }
         let GlassSpringSample { value, velocity } = self.from;
+        let stationary = value == 1. && velocity == 0.;
+        if t == 0. || stationary {
+            return (self.from, !stationary);
+        }
         let load = (t * (1. + Self::gain(value)) / 0.150).powi(6);
         let remaining = (-load).exp();
         // A quick re-grip can find pressure left in the plate. Discount
@@ -99,31 +104,41 @@ impl Lift {
         // compress. The extra response starts at zero with zero slope and
         // acts only on the fraction the ordinary press has yet to raise.
         let gain = Self::gain(value - velocity.abs() / 50.).min(1.);
-        let u = t / 0.0125;
-        let decay = (-u).exp();
-        let catch = gain * (1. - (1. + u) * decay);
-        let catch_speed = gain * u * decay / 0.0125;
+        let (catch, catch_speed) = if gain == 0. {
+            (0., 0.)
+        } else {
+            let u = t / 0.0125;
+            let decay = (-u).exp();
+            (gain * (1. - (1. + u) * decay), gain * u * decay / 0.0125)
+        };
         let rise = -(-load).exp_m1() + remaining * catch;
         let speed = remaining * (6. * load / t * (1. - catch) + catch_speed);
         let age = t / 0.025;
-        let tail = (-age).exp();
-        GlassSpringSample {
-            value: value + (1. - value) * rise + velocity * t * tail,
+        let tail = if velocity == 0. { 0. } else { (-age).exp() };
+        let carry = velocity * t * tail;
+        let sample = GlassSpringSample {
+            value: value + (1. - value) * rise + carry,
             velocity: (1. - value) * speed + velocity * (1. - age) * tail,
-        }
+        };
+        // After the carry peaks at age 1 both terms bound all future
+        // departures from full lift (catch is in 0..=1). Half the smaller
+        // f32 spacing around 1 is EPSILON / 4. Stop requesting paints only
+        // when the entire envelope fits, keeping the f64 state for release.
+        let envelope = (1. - value).abs() * remaining + carry.abs();
+        let moving = age < 1. || envelope as f32 >= f32::EPSILON / 4.;
+        (sample, moving)
     }
 
     pub(super) fn frame(&mut self, now: Instant, held: bool) -> (f32, bool) {
         if !held {
             self.release(now, false);
         }
-        let p = self.sample(now);
         if self.release.is_some() {
+            let p = self.sample(now);
             (p.value as f32, p != REST)
-        } else if p.velocity.hypot(40. * (p.value - 1.)) <= 4e-9 {
-            (1., false)
         } else {
-            (p.value as f32, true)
+            let (p, moving) = self.loading(now);
+            (p.value as f32, moving)
         }
     }
 }
@@ -131,6 +146,50 @@ impl Lift {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_settled_paint_keeps_the_unrounded_release_state() {
+        let start = Instant::now();
+        let at = |ms| start + Duration::from_millis(ms);
+        let mut plate = Lift::press(None, start);
+        for (down, stop) in [(0, 245), (301, 801)] {
+            if down != 0 {
+                plate = Lift::press(Some(&plate), at(down));
+                assert!(plate.sample(at(down)).velocity < 0.);
+            }
+            assert_eq!(plate.frame(at(stop), true), (1., false));
+            let next = at(stop + 1);
+            let turn = plate.sample(next);
+            assert_ne!(turn.velocity, 0.);
+            for ms in stop..=stop + 500 {
+                assert_eq!(plate.sample(at(ms)).value as f32, 1.);
+            }
+            plate.release(next, true);
+            assert_eq!(plate.sample(next), turn);
+            assert!(plate.frame(at(stop + 5), false).1);
+        }
+    }
+
+    #[test]
+    fn a_regrip_passing_through_full_height_still_needs_frames() {
+        let start = Instant::now();
+        let mut plate = Lift::press(None, start);
+        // The first millisecond still rounds to 1 but the velocity
+        // contribution continues to grow until 25 ms.
+        plate.from = GlassSpringSample {
+            value: 1.,
+            velocity: -4e-6,
+        };
+        assert_eq!(
+            plate.frame(start + Duration::from_millis(1), true),
+            (1., true)
+        );
+        assert!(plate.frame(start + Duration::from_millis(25), true).0 < 1.);
+        assert_eq!(
+            plate.frame(start + Duration::from_secs(1), true),
+            (1., false)
+        );
+    }
 
     #[test]
     fn weak_releases_stay_small_even_between_paints() {
