@@ -136,8 +136,11 @@ impl Pacing {
         if self.enabled() || matches!(self.tracking, Tracking::Ordered) {
             return false;
         }
+        // Both hints use the same dispatch source. Keep the most recent
+        // choice of guard without signaling an already pending wake again.
+        let wake = !matches!(self.tracking, Tracking::Requested);
         self.tracking = Tracking::Ordered;
-        true
+        wake
     }
 
     /// Merge successive input notifications into one main-queue wakeup.
@@ -152,8 +155,9 @@ impl Pacing {
         }
         self.scene = None;
         self.defer_repeats = 0;
+        let wake = !matches!(self.tracking, Tracking::Ordered);
         self.tracking = Tracking::Requested;
-        true
+        wake
     }
 
     /// Hold animation-only ticks while a fresh input frame is in flight.
@@ -286,6 +290,30 @@ mod tests {
         assert!(!p.repeat_allowed(false));
         p.set_enabled(false);
         assert!(p.repeat_allowed(false));
+    }
+
+    #[test]
+    fn slider_and_host_share_a_wake_but_keep_the_last_guard() {
+        for ordered_last in [true, false] {
+            let mut p = Pacing::default();
+            if ordered_last {
+                assert!(p.request_tracking());
+                assert!(!p.request_ordered());
+            } else {
+                assert!(p.request_ordered());
+                assert!(!p.request_tracking());
+            }
+            assert!(!p.advanced_tick());
+            p.invalidate();
+            let _pending = p.receipt().unwrap();
+            assert!(p.advanced_tick());
+            assert_eq!(p.advanced_tick(), ordered_last);
+            assert!(!p.advanced_tick());
+            assert!(p.request_tracking());
+            assert!(!p.request_ordered());
+            p.cancel_tracking();
+            assert!(p.request_ordered());
+        }
     }
 
     #[test]
