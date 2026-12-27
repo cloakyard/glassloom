@@ -1,16 +1,18 @@
 //! A photo library with Search in a compact dock or wide toolbar.
-//! Resize across 700 pt, or launch with --wide. Click Search twice, type
+//! Drag across tabs and lift to choose one. Release outside or press
+//! Escape to cancel. Resize across 700 pt, or launch with --wide. Click Search twice, type
 //! "coast" and press Return. Escape restores the last tab. Cmd/Ctrl+F
 //! goes directly to the editor. --reduce-motion disables travel locally.
 use glassloom::{
-    GlassButton, GlassImage, GlassMaterial, GlassPairMotion, GlassSearch, GlassSearchSubmit,
-    GlassSurface, GlassTabSearch, GlassTabSearchFrame, GlassTabSearchStage as Stage, GlassToolbar,
-    GlassToolbarMetrics,
+    GlassButton, GlassImage, GlassMaterial, GlassSearch, GlassSearchSubmit, GlassSurface,
+    GlassTabDrag, GlassTabMotion, GlassTabSearch, GlassTabSearchFrame,
+    GlassTabSearchStage as Stage, GlassTabSearchTarget, GlassToolbar, GlassToolbarMetrics,
     gpui::{
         App, Application, Bounds, Context, Div, Entity, EntityInputHandler, FocusHandle, Focusable,
-        FontWeight, Hsla, KeyDownEvent, PathBuilder, Pixels, Render, Window, WindowAppearance,
-        WindowBounds, WindowOptions, canvas, div, linear_color_stop, linear_gradient, point,
-        prelude::*, px, rgb, rgba, size,
+        FontWeight, HitboxBehavior, Hsla, KeyDownEvent, MouseButton, MouseDownEvent,
+        MouseMoveEvent, MouseUpEvent, PathBuilder, Pixels, Point, Render, TouchDragEvent,
+        TouchPhase, Window, WindowAppearance, WindowBounds, WindowOptions, canvas, div,
+        linear_color_stop, linear_gradient, point, prelude::*, px, rgb, rgba, size,
     },
 };
 use std::time::Instant;
@@ -140,6 +142,59 @@ fn symbol(symbol: Symbol, diameter: f32, color: Hsla) -> impl IntoElement {
     .flex_none()
 }
 
+fn tab_slots(area: Rect) -> [Rect; TABS.len()] {
+    let width = area.size.width / TABS.len() as f32;
+    std::array::from_fn(|index| {
+        Bounds::new(
+            area.origin + point(width * index as f32, px(0.)),
+            size(width, area.size.height),
+        )
+    })
+}
+
+#[derive(PartialEq, Eq, Debug)]
+enum Delivery {
+    Pass,
+    Consume,
+    Select(usize),
+}
+
+// A Tab press has a single owner. Capture the complete pointer sequence
+// before a button can arm. Promoted taps and keyboard activation remain
+// with GlassButton. A second device cannot release a held tab.
+fn route_drag(
+    drag: &mut GlassTabDrag,
+    phase: TouchPhase,
+    at: Point<Pixels>,
+    touch: Option<Point<Pixels>>,
+    visible: bool,
+    now: Instant,
+) -> Delivery {
+    if matches!(phase, TouchPhase::Started) {
+        return if visible
+            && touch.is_none_or(|origin| origin == at)
+            && drag.press(at, touch.is_some(), now)
+        {
+            Delivery::Consume
+        } else {
+            Delivery::Pass
+        };
+    }
+    if !drag.held() || drag.touch_origin() != touch {
+        return Delivery::Pass;
+    }
+    match phase {
+        TouchPhase::Moved => drag.track(at, now),
+        TouchPhase::Ended if visible => {
+            if let Some(index) = drag.release(at, now) {
+                return Delivery::Select(index);
+            }
+        }
+        _ => drag.cancel(now),
+    }
+    Delivery::Consume
+}
+
 struct Journal {
     root: FocusHandle,
     photos: [GlassImage; 2],
@@ -147,8 +202,9 @@ struct Journal {
     dock: GlassTabSearch,
     stage: Stage,
     tab: usize,
-    selection: GlassPairMotion,
+    selection: GlassTabDrag,
     reduced: bool,
+    trace: bool,
 }
 
 impl Journal {
@@ -157,6 +213,13 @@ impl Journal {
         focus(&root, window, cx);
         let search = cx.new(|cx| GlassSearch::new("Search photos", window, cx));
         cx.observe(&search, |_, _, cx| cx.notify()).detach();
+        cx.observe_window_activation(window, |s, w, cx| {
+            if !w.is_window_active() && s.selection.held() {
+                s.selection.cancel(Instant::now());
+                cx.notify();
+            }
+        })
+        .detach();
         let editor = search.read(cx).focus_handle(cx);
         cx.on_focus(&editor, window, |s, w, cx| {
             if s.stage == Stage::Selected {
@@ -188,12 +251,15 @@ impl Journal {
             dock: GlassTabSearch::default(),
             stage: Stage::Tabs,
             tab: 0,
-            selection: GlassPairMotion::new(px(0.)),
+            // Give the desktop pointer the same elastic follower as touch.
+            selection: GlassTabDrag::new(GlassTabMotion::Touch),
+            trace: std::env::var_os("GLASS_TRACE_FIXTURE").is_some(),
             reduced: std::env::args().any(|a| a == "--reduce-motion"),
         }
     }
 
     fn show(&mut self, stage: Stage, window: &mut Window, cx: &mut Context<Self>) {
+        self.selection.cancel(Instant::now());
         self.stage = stage;
         if stage == Stage::Editing {
             let editor = self.search.read(cx).focus_handle(cx);
@@ -207,11 +273,10 @@ impl Journal {
     }
 
     fn select(&mut self, tab: usize, w: &mut Window, cx: &mut Context<Self>) {
-        self.tab = tab;
-        self.selection.set_target(px(tab as f32 * 100.));
-        if self.reduced {
-            self.selection.finish();
+        if self.trace {
+            println!("destination {}", TABS[tab]);
         }
+        self.tab = tab;
         self.show(Stage::Tabs, w, cx);
     }
 
@@ -229,6 +294,13 @@ impl Journal {
         }
         match key {
             "f" if mods.platform || mods.control => self.show(Stage::Editing, w, cx),
+            "escape" if self.selection.held() => {
+                if self.trace {
+                    println!("cancel Escape");
+                }
+                self.selection.cancel(Instant::now());
+                cx.notify();
+            }
             "escape" if self.stage != Stage::Tabs => self.show(Stage::Tabs, w, cx),
             "left" | "right" if tabs => {
                 self.select((self.tab + if key == "left" { 2 } else { 1 }) % 3, w, cx)
@@ -346,6 +418,70 @@ impl Journal {
         album
     }
 
+    fn gesture(frame: GlassTabSearchFrame, cx: &Context<Self>) -> impl IntoElement + use<> {
+        let view = cx.weak_entity();
+        canvas(
+            |b, w, _| w.insert_hitbox(b, HitboxBehavior::Normal),
+            move |_, hit, w, _| {
+                let dispatch = move |phase, at, touch, w: &mut Window, cx: &mut App| {
+                    let _ = view.update(cx, |s, cx| {
+                        let visible = matches!(phase, TouchPhase::Started | TouchPhase::Ended)
+                            && s.stage == frame.stage
+                            && w.is_window_active()
+                            && frame.hit_test(at) == Some(GlassTabSearchTarget::Tabs)
+                            && hit.is_hovered_at(at, w);
+                        let delivery =
+                            route_drag(&mut s.selection, phase, at, touch, visible, Instant::now());
+                        if s.trace
+                            && !matches!(phase, TouchPhase::Moved | TouchPhase::Cancelled)
+                            && (delivery != Delivery::Pass || visible)
+                        {
+                            println!("tab {phase:?} {delivery:?}");
+                        }
+                        match delivery {
+                            Delivery::Pass => return,
+                            Delivery::Consume => cx.notify(),
+                            Delivery::Select(index) => s.select(index, w, cx),
+                        }
+                        w.prevent_default();
+                        cx.stop_propagation();
+                    });
+                };
+                let down = dispatch.clone();
+                w.on_mouse_event(move |e: &MouseDownEvent, p, w, cx| {
+                    if p.capture() && e.button == MouseButton::Left && !w.is_touch_tap() {
+                        down(TouchPhase::Started, e.position, None, w, cx);
+                    }
+                });
+                let track = dispatch.clone();
+                w.on_mouse_event(move |e: &MouseMoveEvent, p, w, cx| {
+                    if p.capture() {
+                        let phase = if e.pressed_button == Some(MouseButton::Left) {
+                            TouchPhase::Moved
+                        } else {
+                            TouchPhase::Cancelled
+                        };
+                        track(phase, e.position, None, w, cx);
+                    }
+                });
+                let up = dispatch.clone();
+                w.on_mouse_event(move |e: &MouseUpEvent, p, w, cx| {
+                    if p.capture() && e.button == MouseButton::Left && !w.is_touch_tap() {
+                        up(TouchPhase::Ended, e.position, None, w, cx);
+                    }
+                });
+                w.on_mouse_event(move |e: &TouchDragEvent, p, w, cx| {
+                    if p.capture() {
+                        dispatch(e.phase, e.position, Some(e.start_position), w, cx);
+                    }
+                });
+            },
+        )
+        .absolute()
+        .inset_0()
+        .size_full()
+    }
+
     fn controls(
         &mut self,
         frame: GlassTabSearchFrame,
@@ -360,32 +496,50 @@ impl Journal {
         let tint: Hsla = rgb(if dark { 0x67ccff } else { 0x0047bd }).into();
         let inset = rgba(if dark { 0xffffff22 } else { 0x12223818 });
         let mut bar = div().absolute().inset_0();
-        let x = self.selection.gap(w, cx) / 100.;
+        let active = tabs_active(&frame);
+        if !active {
+            self.selection.cancel(Instant::now());
+        }
+        let mut preview = false;
         if frame.rail_opacity > 0. {
             let mut rail = face(frame.rail).opacity(frame.rail_opacity);
-            let active = tabs_active(&frame);
             let area = frame.tabs;
-            let width = area.size.width / 3.;
             let shift = area.origin - frame.rail.origin;
             if frame.tabs_opacity > 0. {
+                let slots = tab_slots(area);
+                let width = slots[0].size.width;
+                let sample = if self.reduced {
+                    self.selection
+                        .sample(self.tab, &slots, Instant::now(), true)
+                } else {
+                    self.selection.frame(self.tab, &slots, w, cx)
+                }
+                .expect("positive tab sizes");
+                preview = sample.held;
+                let mut lens = sample.lens.inset(px(4.));
+                lens.origin -= area.origin;
+                let visible = if sample.held {
+                    1.
+                } else {
+                    (1. - frame.fold).max(0.)
+                };
                 let mut row = slot(Bounds::new(shift, area.size))
                     .flex()
                     .items_center()
                     .opacity(frame.tabs_opacity)
-                    .child(
-                        div()
-                            .absolute()
-                            .left(x * f32::from(width) + px(4.))
-                            .top(px(4.))
-                            .w(width - px(8.))
-                            .h(area.size.height - px(8.))
-                            .rounded_full()
-                            .bg(inset)
-                            .opacity((1. - frame.fold).max(0.)),
-                    );
+                    .child(slot(lens).rounded_full().bg(inset).opacity(visible).when(
+                        sample.lift > 0.,
+                        |el| {
+                            el.child(div().absolute().inset_0().opacity(sample.lift).child(
+                                GlassSurface::new(GlassMaterial::Clear, lens.size.height / 2.),
+                            ))
+                        },
+                    ))
+                    .when(active, |el| el.child(Self::gesture(frame, cx)));
                 for (i, title) in TABS.iter().copied().enumerate() {
                     let view = cx.weak_entity();
-                    let selected = self.tab == i && self.stage == Stage::Tabs;
+                    let selected =
+                        sample.highlight == Some(i) && (sample.held || self.stage == Stage::Tabs);
                     let color = if selected { tint } else { ink };
                     let content = div()
                         .flex()
@@ -410,7 +564,14 @@ impl Journal {
                         .content(content),
                     );
                 }
-                rail = rail.child(div().size_full().overflow_hidden().child(row));
+                // Clip the collapsing row only. A raised lens can extend
+                // beyond the plate, while the targets remain stationary.
+                rail = rail.child(
+                    div()
+                        .size_full()
+                        .when(!frame.wide && frame.fold > 0., |d| d.overflow_hidden())
+                        .child(row),
+                );
             }
             bar = bar.child(rail);
         }
@@ -424,7 +585,7 @@ impl Journal {
             bar = bar.child(
                 slot(frame.back)
                     .opacity(frame.back_opacity)
-                    .when(frame.wide, |d| {
+                    .when(frame.wide && !preview, |d| {
                         d.child(
                             div()
                                 .absolute()
@@ -441,7 +602,11 @@ impl Journal {
                         })
                         .on_shared_surface(frame.back.size)
                         .disabled(self.stage != Stage::Selected)
-                        .content(symbol(back, 21., tint)),
+                        .content(symbol(
+                            back,
+                            21.,
+                            if preview { ink } else { tint },
+                        )),
                     ),
             );
         }
@@ -649,5 +814,98 @@ mod tests {
         assert_eq!(results(0, Stage::Editing, "sand").next(), Some(1));
         assert_eq!(results(0, Stage::Editing, "   ").count(), 2);
         assert_eq!(results(1, Stage::Editing, "saffron").next(), None);
+    }
+}
+
+#[cfg(test)]
+mod gesture_tests {
+    use super::*;
+    use TouchPhase::{Cancelled, Ended, Moved, Started};
+
+    #[test]
+    fn one_owner_delivers_one_click_or_drag_on_compact_and_wide_strips() {
+        let t = Instant::now();
+        for width in [402., 820.] {
+            let pane = Bounds::new(Default::default(), size(px(width), px(700.)));
+            let mut dock = GlassTabSearch::default();
+            let f = dock.sample(Stage::Tabs, pane, t, false).unwrap();
+            let slots = tab_slots(f.tabs);
+            let [first, middle, last] = slots.map(|slot| slot.center());
+            for direct in [false, true] {
+                let mut drag = GlassTabDrag::new(GlassTabMotion::Touch);
+                drag.sample(0, &slots, t, false).unwrap();
+                let source = direct.then_some(first);
+                let other = (!direct).then_some(first);
+                assert_eq!(
+                    route_drag(&mut drag, Started, first, source, true, t),
+                    Delivery::Consume
+                );
+                assert_eq!(
+                    route_drag(&mut drag, Moved, last, source, false, t),
+                    Delivery::Consume
+                );
+                assert_eq!(
+                    route_drag(&mut drag, Ended, last, other, true, t),
+                    Delivery::Pass
+                );
+                assert_eq!(
+                    route_drag(&mut drag, Moved, middle, source, false, t),
+                    Delivery::Consume
+                );
+                assert_eq!(
+                    route_drag(&mut drag, Ended, middle, source, true, t),
+                    Delivery::Select(1)
+                );
+                assert_eq!(
+                    route_drag(&mut drag, Ended, middle, source, true, t),
+                    Delivery::Pass
+                );
+                drag.sample(1, &slots, t, false).unwrap();
+                assert_eq!(
+                    route_drag(&mut drag, Started, last, None, true, t),
+                    Delivery::Consume
+                );
+                assert_eq!(
+                    route_drag(&mut drag, Ended, last, None, true, t),
+                    Delivery::Select(2)
+                );
+                assert_eq!(
+                    route_drag(&mut drag, Ended, last, None, true, t),
+                    Delivery::Pass
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn hidden_slots_outside_lifts_lost_buttons_and_escape_cannot_activate() {
+        let t = Instant::now();
+        let slots = tab_slots(Bounds::new(Default::default(), size(px(290.), px(62.))));
+        let [a, _, c] = slots.map(|slot| slot.center());
+        let mut drag = GlassTabDrag::default();
+        drag.sample(0, &slots, t, false).unwrap();
+        assert_eq!(
+            route_drag(&mut drag, Started, a, None, false, t),
+            Delivery::Pass
+        );
+        for end in [Ended, Cancelled] {
+            route_drag(&mut drag, Started, a, None, true, t);
+            route_drag(&mut drag, Moved, c, None, true, t);
+            assert_eq!(
+                route_drag(&mut drag, end, c, None, false, t),
+                Delivery::Consume
+            );
+            assert_eq!(
+                route_drag(&mut drag, Ended, c, None, true, t),
+                Delivery::Pass
+            );
+        }
+        route_drag(&mut drag, Started, a, None, true, t);
+        route_drag(&mut drag, Moved, c, None, true, t);
+        drag.cancel(t);
+        assert_eq!(
+            route_drag(&mut drag, Ended, c, None, true, t),
+            Delivery::Pass
+        );
     }
 }

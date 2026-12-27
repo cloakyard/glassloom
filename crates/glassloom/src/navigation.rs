@@ -14,7 +14,7 @@ mod search;
 pub use columns::{GlassNavigationColumn, GlassNavigationSplitView, GlassNavigationVisibility};
 pub use dock::{GlassTabAccessoryPlacement, GlassTabSection};
 pub use elasticity::GlassTabElasticity;
-pub use lens::{GlassTabLens, GlassTabMotion};
+pub use lens::{GlassTabDrag, GlassTabDragFrame, GlassTabLens, GlassTabMotion};
 pub use metrics::{GlassTabBarLayout, GlassTabBarMetrics};
 pub use search::{GlassTabSearch, GlassTabSearchFrame, GlassTabSearchStage, GlassTabSearchTarget};
 

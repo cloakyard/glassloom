@@ -1,5 +1,8 @@
 //! One moving optical selection for the whole bar, including section gaps.
 //! Only the preview moves. A destination still belongs to the host.
+mod drag;
+pub use drag::{GlassTabDrag, GlassTabDragFrame};
+
 use super::elasticity::{Axis, Carry, Response, Sweep};
 use super::*;
 use crate::{
@@ -480,6 +483,18 @@ struct Motion {
 }
 
 impl Motion {
+    fn needs_frame(&self, frame: Frame, moving: bool, animated: bool, now: Instant) -> bool {
+        frame.stretch != 0.
+            || self.sweep.is_some()
+            || (moving && self.leg.is_some())
+            || self.pull.is_some_and(|p| p.moving(now))
+            || (animated
+                && self
+                    .grip
+                    .is_some_and(|g| g.width.moving(now) || g.center.moving(now)))
+            || (moving && self.grip.is_none())
+    }
+
     fn style(&self, configured: Option<GlassTabLens>) -> GlassTabLens {
         configured
             .or(self.pointer_lens)
@@ -1431,15 +1446,7 @@ impl BarLens {
                     s.sample(now, style)
                 });
                 let s = state.read(cx);
-                if frame.stretch != 0.
-                    || s.sweep.is_some()
-                    || (moving && s.leg.is_some())
-                    || s.pull.is_some_and(|p| p.moving(now))
-                    || (!style.duration.is_zero()
-                        && s.grip
-                            .is_some_and(|g| g.width.moving(now) || g.center.moving(now)))
-                    || (moving && s.grip.is_none())
-                {
+                if s.needs_frame(frame, moving, !style.duration.is_zero(), now) {
                     w.request_animation_frame();
                 }
                 if moving {
