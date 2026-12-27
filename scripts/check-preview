@@ -387,6 +387,7 @@ done
 "$python" scripts/resize_study.py evidence/performance/metal/resize --check-recorded
 for runtime in macOS iPhone iPad; do
     "$python" scripts/spring_bench.py "evidence/performance/springs/$runtime" --check-recorded
+    "$python" scripts/spring_bench.py --slider "evidence/performance/springs/slider/$runtime" --check-recorded
     for session in quiet repeat; do
         "$python" scripts/spring_bench.py "evidence/performance/springs/launch-order/$session/$runtime" --check-recorded
     done

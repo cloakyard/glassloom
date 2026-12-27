@@ -3,6 +3,22 @@
 // position in points and velocity in points per second.
 import SwiftUI
 
+// The optional input file lets the benchmark time the slider's smooth
+// responses using the same reference evaluator as the full matrix.
+if CommandLine.arguments.count == 3 && CommandLine.arguments[1] == "--slider" {
+    let text = try String(contentsOfFile: CommandLine.arguments[2], encoding: .utf8)
+    for line in text.split(separator: "\n") {
+        let row = line.split(separator: " ").map { Double($0)! }
+        precondition(row.count == 6)
+        let spring = Spring(duration: row[0], bounce: row[1])
+        let x = spring.value(fromValue: row[2], toValue: row[3], initialVelocity: row[4], time: row[5])
+        let v = spring.velocity(fromValue: row[2], toValue: row[3], initialVelocity: row[4], time: row[5])
+        precondition(x.isFinite && v.isFinite)
+        print(row[0], row[1], row[2], row[3], row[4], row[5], x, v)
+    }
+    exit(0)
+}
+
 // Include the exact response fitted to the desktop switch. Its damped
 // angular frequency is 9.2 rad/s with an exponential decay of 8.4/s.
 let omega = hypot(8.4, 9.2)

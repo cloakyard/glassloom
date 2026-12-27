@@ -22,7 +22,20 @@ WARMUP, PASSES = 8, 128
 N = 2480
 
 
-def inputs():
+def inputs(slider=False):
+    if slider:
+        # Keep the same number of independent inputs, outputs and passes.
+        # Sample at 240 Hz through the edit deadline (covers 60/120 Hz too)
+        # plus 15 between-tick interruptions. No terminal snap in a solver test.
+        times = [i/240 for i in range(109)] + [(i + .25)/120 for i in range(1, 46, 3)]
+        for sign in (1, -1):
+            for speed, applied in ((180, 1), (204, 1), (240, 1), (270, 5), (10/.033, 10)):
+                for t in times:
+                    yield .35, 0, 0, sign*(speed*.099 - applied), sign*speed*.25, t
+            for speed in (60, 70, 80, 90, 95):
+                for t in times:
+                    yield .45, 0, 0, 0, sign*speed, t
+        return
     omega = math.hypot(8.4, 9.2)
     for period, bounce in ((.35, 0), (.5, .15), (.35, .3), (math.tau/omega, 1-8.4/omega), (.245, .9)):
         for start, end, velocity in ((32, 4, 0), (4, 32, 75), (44, 0, 320), (0, 0, -90)):
@@ -30,9 +43,9 @@ def inputs():
                 yield period, bounce, start, end, velocity, time
 
 
-def errors(data):
+def errors(data, slider=False):
     maxima = {name: [0., 0.] for name in METHODS.values()}
-    for index, (line, expected) in enumerate(zip(data.splitlines(), inputs(), strict=True)):
+    for index, (line, expected) in enumerate(zip(data.splitlines(), inputs(slider), strict=True)):
         row = list(map(float, line.split()))
         assert len(row) == 14 and all(map(math.isfinite, row)), f"Invalid output at {index}"
         assert all(math.isclose(a, b, rel_tol=1e-14, abs_tol=1e-14)
@@ -47,7 +60,9 @@ def errors(data):
 
 
 def summary(capture, data):
-    checks = errors(data)
+    workload = capture.get("workload", "general")
+    assert workload in ("general", "slider"), "Unknown spring workload"
+    checks = errors(data, workload == "slider")
     assert capture["warmup"] == WARMUP and capture["passes"] == PASSES
     rounds = capture["rounds"]
     for row, order in zip(rounds, ORDERS, strict=True):
@@ -114,7 +129,7 @@ def compile_probe(work, simulator):
         subprocess.run(cmd, cwd=work, env=env, check=True)
 
 
-def run(work, simulator, smoke):
+def run(work, simulator, smoke, slider=False):
     host = dict(cpu=command("sysctl", "-n", "machdep.cpu.brand_string"),
                 os=command("sw_vers", "-productVersion"), build=command("sw_vers", "-buildVersion"),
                 xcode=command("xcodebuild", "-version"), swiftc=command("xcrun", "swiftc", "-version"),
@@ -122,7 +137,12 @@ def run(work, simulator, smoke):
     target = simulator_info(simulator) if simulator else dict(runtime="macOS")
     prefix = ["xcrun", "simctl", "spawn", simulator] if simulator else []
     compile_probe(work, simulator)
-    rows = command(*prefix, work / "samples").splitlines()
+    options = []
+    if slider:
+        matrix = work / "slider.txt"
+        matrix.write_text("".join(" ".join(map(str, row)) + "\n" for row in inputs(True)))
+        options = ["--slider", matrix]
+    rows = command(*prefix, work / "samples", *options).splitlines()
     input_path = work / "inputs.txt"
     input_path.write_text("\n".join(rows) + "\n")
     orders = () if smoke else ORDERS
@@ -141,8 +161,12 @@ def run(work, simulator, smoke):
     ids = {name: sha256((ROOT / name).read_bytes()).hexdigest() for name in SOURCES}
     binaries = {name: sha256((work / name).read_bytes()).hexdigest()
                 for name in ("samples", "libspringbench.dylib", "probe")}
-    return dict(host=host, target=target, sources_sha256=ids, binaries_sha256=binaries, utc=stamp,
-                warmup=WARMUP, passes=PASSES, rounds=rounds), data
+    capture = dict(host=host, target=target, sources_sha256=ids, binaries_sha256=binaries, utc=stamp,
+                   warmup=WARMUP, passes=PASSES, rounds=rounds)
+    if slider:
+        capture["workload"] = "slider"
+        capture["sources_sha256"]["scripts/spring_bench.py"] = sha256(Path(__file__).read_bytes()).hexdigest()
+    return capture, data
 
 
 def verify(root):
@@ -157,20 +181,24 @@ def main():
     action.add_argument("--capture", action="store_true")
     action.add_argument("--check-recorded", action="store_true")
     action.add_argument("--smoke", action="store_true", help="build and check the outputs without timing")
+    parser.add_argument("--slider", action="store_true",
+                        help="capture the slider release workload (automatically detected for recordings)")
     parser.add_argument("--simulator", metavar="UDID", help="run on a booted arm64 iPhone or iPad simulator")
     args = parser.parse_args()
     if (args.root is None) != args.smoke or args.simulator and args.check_recorded:
         parser.error("Use a directory with --capture or --check-recorded, and no directory with --smoke")
     if args.check_recorded:
+        if args.slider and json.loads((args.root / "capture.json").read_text()).get("workload") != "slider":
+            parser.error("Expected a slider spring recording")
         report = verify(args.root)
         assert report == json.loads((args.root / "results.json").read_text()), "Changed spring measurements"
     else:
         if args.root and args.root.exists():
             parser.error("Choose a new output directory")
         with tempfile.TemporaryDirectory() as path:
-            capture, data = run(Path(path), args.simulator, args.smoke)
+            capture, data = run(Path(path), args.simulator, args.smoke, args.slider)
         if args.smoke:
-            print(capture["target"], errors(data))
+            print(capture["target"], errors(data, args.slider))
             return
         report = summary(capture, data)
         args.root.mkdir(parents=True)

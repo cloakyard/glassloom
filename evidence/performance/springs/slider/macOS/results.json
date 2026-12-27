@@ -1,0 +1,77 @@
+{
+  "capture_sha256": "09a4d211dc001d29c35b05782d107c2668fa4a112217417c0546b1b3bea464d0",
+  "samples_sha256": "b2aa1cdbf6e105ba791bcd7b63366268d4580f0a752c886bb74882ae189a8a23",
+  "distinct_inputs": 2480,
+  "max_abs_error": {
+    "glassloom": {
+      "position_pt": 5.0774033866218815e-08,
+      "velocity_pt_s": 1.4576564097978917e-06
+    },
+    "swift_update": {
+      "position_pt": 0.0,
+      "velocity_pt_s": 0.0
+    },
+    "swift_queries": {
+      "position_pt": 0.0,
+      "velocity_pt_s": 0.0
+    }
+  },
+  "timed_samples_per_method": 3809280,
+  "ns_per_sample": {
+    "glassloom": {
+      "minimum": 5.1262,
+      "median": 5.2936,
+      "maximum": 9.5291
+    },
+    "swift_update": {
+      "minimum": 120.7114,
+      "median": 125.034,
+      "maximum": 163.8674
+    },
+    "swift_queries": {
+      "minimum": 177.5611,
+      "median": 179.3239,
+      "maximum": 184.9016
+    }
+  },
+  "paired_swift_over_glassloom": {
+    "swift_update": {
+      "all_pairs": {
+        "minimum": 17.1965,
+        "median": 23.449,
+        "maximum": 24.4948
+      },
+      "glassloom_first": {
+        "minimum": 17.1965,
+        "median": 22.6746,
+        "maximum": 24.1972
+      },
+      "swift_first": {
+        "minimum": 22.7183,
+        "median": 23.6281,
+        "maximum": 24.4948
+      },
+      "glassloom_faster": 12,
+      "tied": 0
+    },
+    "swift_queries": {
+      "all_pairs": {
+        "minimum": 19.4039,
+        "median": 34.0324,
+        "maximum": 35.1244
+      },
+      "glassloom_first": {
+        "minimum": 19.4039,
+        "median": 32.6527,
+        "maximum": 34.7193
+      },
+      "swift_first": {
+        "minimum": 31.151,
+        "median": 34.3959,
+        "maximum": 35.1244
+      },
+      "glassloom_faster": 12,
+      "tied": 0
+    }
+  }
+}

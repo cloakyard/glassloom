@@ -11,6 +11,10 @@ The primary comparison gives each solver one public call per sample.
 - A second SwiftUI control uses separate `value` and `velocity` queries,
   as in the [numerical reference](../../../reference/interaction/SpringSamples.swift).
 
+The [slider release benchmark](slider/README.md) isolates the 350 ms and
+450 ms smooth responses used by the touch slider. It uses the same timing
+protocol with a separate set of inputs and devices.
+
 ## Results
 
 On December 27, 2026, Glassloom took less wall time than SwiftUI's

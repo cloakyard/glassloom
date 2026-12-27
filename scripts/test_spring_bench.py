@@ -18,6 +18,22 @@ class SpringBench(unittest.TestCase):
     def data(self):
         return "\n".join(" ".join(map(str, row)) for row in self.samples).encode()
 
+    def test_slider_profiles_are_balanced_and_checked_separately(self):
+        rows = list(inputs(slider=True))
+        mirrored = set(rows)
+        self.assertEqual(len(mirrored), N)
+        self.assertEqual({p for p, *_ in rows}, {.35, .45})
+        self.assertEqual(max(row[-1] for row in rows), .45)
+        for duration, bounce, start, end, speed, time in rows:
+            self.assertEqual((bounce, start), (0, 0))
+            self.assertEqual(end == 0, duration == .45)
+            self.assertIn((duration, bounce, start, -end, -speed, time), mirrored)
+        self.samples = [list(row) + [0.] * 8 for row in rows]
+        with self.assertRaisesRegex(AssertionError, "Wrong sample"):
+            summary(self.capture, self.data())
+        self.capture["workload"] = "slider"
+        self.assertEqual(summary(self.capture, self.data())["distinct_inputs"], N)
+
     def test_order_balanced_pairs_and_ties(self):
         self.assertEqual(len(set(ORDERS)), 6)
         self.assertEqual(len(self.samples), N)
