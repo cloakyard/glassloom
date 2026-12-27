@@ -2600,7 +2600,9 @@ On macOS the helper wakes GPUI’s existing display queue once the event handler
 
 Use a visible key window with three Metal drawables and standard pacing. During a frame callback, during live resize, in a two-buffer window, with confirmed redraws or on other platforms the helper returns false. A callback that updates state can rely on the current draw. GPUI still handles the change because you called `cx.notify()`. Keep the normal display clock running.
 
-The [Mac comparison](../evidence/interaction/apple-27/ordered-input/README.md) checks both wheel directions in the window stream and in Metal. The [1080p study](../evidence/performance/metal/ordered-input/README.md) reached 119–120 distinct updates per second with 120 Hz requested, but display latency still exceeded one refresh period. Measure both on your target display. The [earlier layer request](research.md#metal-presentation-after-a-scroll-reversal) could show an older image after a newer one. Rebuild from a [prepared 0.3 checkout](#try-glassloom-03) to use the shared queue.
+On this path, Glassloom keeps the receipt for the last input scene. When Metal confirms the image reached the display, GPUI skips redundant presentations until the scene changes. If the first drawable never appears, the same scene can be retried. A new input does not wait for the old receipt. Run `./scripts/prepare` before rebuilding the [0.3 preview](#try-glassloom-03).
+
+The [Mac comparison](../evidence/interaction/apple-27/confirmed-input/README.md) checks reversals and new input after idle. The [1080p and 4K trials](../evidence/performance/metal/ordered-repeats/README.md) reached 120 distinct updates per second at 120 Hz. Each update still took several refresh periods to reach the display. Measure both throughput and latency on your target display.
 
 For a standalone button, [start the press on the rounded face](research.md#button-corners-and-drag-tracking). A press that begins in an empty corner stays inactive even if dragged inward. Once the press starts on the face, the entire rectangular bounds track the drag. Dragging out removes the pressed shading. Moving back in restores it and releasing inside fires once, including in a corner. Releasing outside cancels.
 
@@ -4099,6 +4101,14 @@ python3 scripts/verify-button-presentation.py evidence/interaction/button/scroll
 
 Check `before_restart` before interpreting the return. In `restart`, `link_wait_ms` measures the wait for the new display link to dispatch input. Each stage’s `first_change_ms` starts at that first event. A missing value means no change was observed. The two appearances each have a lossless frame atlas. Keep it alongside every trial’s index, timeline, mask crops and final screenshot crop.
 
+To check the public input hint after a pause, run the [ordered comparison](../evidence/interaction/apple-27/confirmed-input/README.md). Each fresh process starts with 384 wheel events. The test then waits at least two seconds before each single event or pair. Look for the first visible position and the final position separately. The two events may share a frame.
+
+```sh
+./scripts/compare-button --isolated --pulses --ordered
+study=evidence/interaction/apple-27/confirmed-input
+python3 scripts/verify-button-presentation.py "$study/pulses" --pulses --ordered --check-recorded
+```
+
 To test [single wheel events](research.md#single-wheel-events), leave the default redraw behavior in your app. The diagnostic probe also runs with repeats suppressed and no layer request. Keep the Mac display and accessibility settings from the isolated study.
 
 ```sh
@@ -4253,6 +4263,13 @@ Use `./scripts/compare-touch --study iPhone` or `./scripts/compare-touch --study
 Set `capture` to the recording directory containing the light and dark folders. With the site dependencies and Playwright Chromium installed, run `node site/scripts/replay-control-input.mjs "$capture"`. To use another installed Playwright browser, append `webkit` or `firefox`. Replay checks the packaged controls at 15, 30 and 60 Hz. When release samples are available it compares [both slider momentum modes](../ports/web/README.md#let-a-slider-coast-after-lift) during the first 125 ms, over the full release and at rest. These measurements are diagnostics. The command still fails if the default precise slider differs from SwiftUI by 0.5 pt or more at lift, at rest or at the next press.
 
 To test delivered pickup and momentum together, run `node site/scripts/replay-control-input.mjs evidence/interaction/apple-27/sliders webkit --delivered-landings`. The [27.3 replay](../evidence/interaction/apple-27/sliders/README.md) checks the settled position and next press against the same 0.5 pt tolerance. It reports lift separately. Fast strokes can continue beyond lift in SwiftUI, while the default precise slider stops there.
+
+For a quick return stroke, configure `mountMediaSlider` with `touch: {thumbOnly: true, dragThreshold: "delivered", momentum: {sampling: "delivered"}}`. The [Web slider guide](../ports/web/README.md#let-a-slider-coast-after-lift) explains when to choose this mode. With Playwright Chromium, Firefox and WebKit installed, replay the [recorded packets](../evidence/interaction/apple-27/slider-returns-0.3/README.md) in order. Use `--repeat` for the independent recording. These checks compare the settled SwiftUI label after each gesture and the Web input and commit events. They cannot establish the exact frame at which the thumb picked up.
+
+```sh
+node site/scripts/replay-slider-returns.mjs
+node site/scripts/replay-slider-returns.mjs --repeat
+```
 
 To inspect the video, run `python3 scripts/sample-touch.py "$capture/light.mp4" "$capture/light"` and repeat with `dark` in both paths. The reader pairs the visible drags with their numbered input logs and writes control crops and `timeline.json`. Use only the frames listed for that gesture. The reader flags a backwards clock or marker drift over 100 ms. The [iPad A16 study](https://github.com/cloakyard/glassloom/actions/runs/51636406045) uses iPadOS 26.5. These exploratory runs remain separate from the 27.x timing check.
 
@@ -4748,6 +4765,13 @@ Build the optimized probe using the [Metal study instructions](#run-the-metal-st
 python3 scripts/metal_link.py evidence/performance/metal/display-links --check-recorded
 study=evidence/performance/metal/layer-reuse
 python3 "$study/review.py" | diff -u "$study/summary.json" -
+```
+
+To compare redraw work after input, set `BEFORE` and `AFTER` to absolute paths to two separately built probes with presentation tracing enabled. The [32-trial study](../evidence/performance/metal/ordered-repeats/README.md) uses both launch orders. It checks every measured image, records the GPU cost of repeats and reports the delay from event enqueue to first presentation.
+
+```sh
+python3 scripts/ordered_wheel.py evidence/performance/metal/ordered-repeats --check-recorded
+python3 scripts/ordered_wheel.py target/wheel-comparison --capture "$BEFORE" "$AFTER"
 ```
 
 For new captures, run the clock series first. The subsequent layer experiment intentionally exercises a known failure. Its strict check exits with an error if any measured scene never reaches the display, timestamps conflict or the last second includes an idle submission. Keep failed traces for diagnosis. The recorded layer experiment failed this check in both launch orders.

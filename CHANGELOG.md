@@ -34,6 +34,7 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Fixed
 
+- The Web slider’s optional [delivered pickup](ports/web/README.md#let-a-slider-coast-after-lift) now follows consecutive short moves on a fast tablet return stroke. Automatic pickup and the default release behavior stay the same.
 - [Stepper arrows](evidence/interaction/apple-27/ordered-input/controls/README.md) follow the compact macOS 27.3 symbol across pressed, disabled and limit states. The hit areas and VoiceOver actions stay the same.
 - Web media sliders and switches hide the keyboard focus ring when a finger or pen takes over. The input keeps focus and the next keypress restores the ring.
 - Field Notes suppresses the rectangular browser tap flash. The tab lens lifts under touch or pen, previews the destination and returns on cancellation. A quick tap after a drag works even when the browser omits the click.
@@ -80,6 +81,8 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Changed
 
+- After a scroll, [the Mac input queue](evidence/performance/metal/ordered-repeats/README.md) stops redrawing an unchanged scene once Metal confirms it was displayed. A skipped image can still be retried. Run `./scripts/prepare` and rebuild to pick up the change.
+- Rust [switches, sliders and toolbar actions](evidence/performance/control-samples/README.md) reuse shared motion samples and skip calculations for resting channels. All 48,858 recorded sample states matched the previous implementation.
 - On macOS, [input redraws](evidence/interaction/apple-27/ordered-input/README.md) now use the same Metal queue as ordinary frames. The API stays the same. Run `./scripts/prepare` before rebuilding the preview. [Rust tabs](evidence/performance/tab-lens/handoff/README.md) share one pressure sample at lift when the three layers have followed the same press.
 - Switches, sliders and toolbar presses skip the velocity correction when it has no effect. [Rust tabs](evidence/performance/tab-lens/input/README.md) reuse a single spring sample per movement for tracking and retargeting. Reversing direction keeps the incoming velocity.
 - [Web controls](evidence/performance/web-lift/README.md) reuse a settled lift and skip calculations while an overshoot stays above the visible limit. A later dip still schedules a frame.
