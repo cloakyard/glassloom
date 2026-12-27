@@ -19,6 +19,13 @@ pub(crate) fn lift(from: f32, to: f32, velocity: f32, t: f32, duration: f32) -> 
     }
     let delta = to - from;
     let u = t / duration;
+    let travel = u * u * (3. - 2. * u);
+    let speed = 6. * delta * u * (1. - u) / duration;
+    // From rest there is no incoming pulse to brake. Keep the original
+    // expression at the precise handoff, including the sign of zero.
+    if velocity == 0. && t > 0. {
+        return ((from + delta * travel).clamp(0., 1.), speed);
+    }
     // A re-grip during braking can still be moving toward the new target
     // faster than a monotone cubic allows. Ease out on a rescaled clock.
     // Its initial rate matches the incoming velocity and its endpoint stays
@@ -32,8 +39,6 @@ pub(crate) fn lift(from: f32, to: f32, velocity: f32, t: f32, duration: f32) -> 
             velocity * (remaining / scale).powi(2),
         );
     }
-    let travel = u * u * (3. - 2. * u);
-    let speed = 6. * delta * u * (1. - u) / duration;
     let window = if velocity * delta < 0. {
         // Near a stop, shorten the braking time instead of clipping the
         // incoming velocity. The added pulse peaks at 4/27 of speed × window.
@@ -42,8 +47,9 @@ pub(crate) fn lift(from: f32, to: f32, velocity: f32, t: f32, duration: f32) -> 
     } else {
         duration
     };
-    if window == 0. {
-        return (from + delta * travel, speed);
+    // The pulse and its derivative are both zero after the braking window.
+    if t >= window {
+        return ((from + delta * travel).clamp(0., 1.), speed);
     }
     // Guard against rounding at the boundary of the braking window.
     let velocity = velocity.clamp(-3. * from / window, 3. * (1. - from) / window);
@@ -324,6 +330,21 @@ mod tests {
                     assert!((0.0..=1.0).contains(&value) && speed.is_finite());
                 }
                 assert_eq!(lift(from, 0., v, drop, drop), (0., 0.));
+            }
+        }
+    }
+
+    #[test]
+    fn lift_joins_the_base_cubic_at_the_end_of_braking() {
+        let duration = 0.205;
+        assert_eq!(lift(1., 0., 0., 0., duration).1.to_bits(), 0);
+        for (from, to, incoming) in [(0.4, 1., -2.), (0.6, 0., 2.), (0.99, 0., 5.)] {
+            for fraction in [0.5, 0.6, 0.95, 1.] {
+                let t = duration * fraction;
+                let continued = lift(from, to, incoming, t, duration);
+                let direct = lift(from, to, 0., t, duration);
+                assert_eq!(continued.0.to_bits(), direct.0.to_bits());
+                assert_eq!(continued.1.to_bits(), direct.1.to_bits());
             }
         }
     }
