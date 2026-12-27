@@ -442,8 +442,8 @@ async function initialize(gl, canvas, overlay, signal, standalone, lowMemory) {
     // behind all preceding lens draws on a cold driver. Resolve the ink
     // pipeline before uploads, and only for a stack that needs artwork.
     let count = 0;
-    for (const {layers} of batches) {
-      count += layers.length;
+    for (const {layers, lensCount} of batches) {
+      count += lensCount;
       if (!ink && layers.some(layer => layer.image)) {
         ink = link(gl, foreground);
         checkLink(gl, ink, "foreground");
@@ -451,7 +451,7 @@ async function initialize(gl, canvas, overlay, signal, standalone, lowMemory) {
         inkHeight = gl.getUniformLocation(ink, "canvasHeight");
       }
     }
-    if (!snapshot || source.width !== width || source.height !== height || (!count && capacityLevels > 1)) {
+    if (!snapshot || source.width !== width || source.height !== height || (!batches.length && capacityLevels > 1)) {
       resize(source.width, source.height);
     }
     try {
@@ -474,9 +474,9 @@ async function initialize(gl, canvas, overlay, signal, standalone, lowMemory) {
     if (next && next === retained) return;
     retained = next;
     prepareArtwork(batches, images, releaseImage);
-    // Each layer gets an aligned range so drawing an overlapping neighbor
-    // cannot overwrite the parameters retained for the next frame.
-    if (!count) {
+    // Each glass lens gets an aligned range. Ink uses its own box uniform.
+    // Keep a small existing buffer if a thumb briefly leaves its rail.
+    if (!batches.length || (!count && capacity > 32)) {
       releaseMaterials();
     } else if (count > capacity || (capacity > 32 && count < capacity / 4)) {
       // The buffer belongs to the visible layers. Keep the linked
@@ -586,7 +586,7 @@ async function initialize(gl, canvas, overlay, signal, standalone, lowMemory) {
       const {updates, layers, depth} = batch;
       const store = retained && batch === last;
       if (retained?.reuse && !store) {
-        slot += layers.length;
+        slot += batch.lensCount;
         continue;
       }
       if (previousDepth !== depth) {
@@ -606,15 +606,16 @@ async function initialize(gl, canvas, overlay, signal, standalone, lowMemory) {
       for (const {rect, values, image, content, artwork: entry, foregroundOnly} of layers) {
         if (store && !direct && !overlay) damage.push(rect);
         gl.scissor(rect.x, direct ? height - rect.y - rect.height : rect.y, rect.width, rect.height);
-        if (!sameMaterial(materials[slot], values)) {
-          gl.bufferSubData(block, slot * stride, values);
-          materials[slot] = values;
-        }
-        if (bound !== slot) {
-          gl.bindBufferRange(block, 0, uniforms, slot * stride, bytes);
-          bound = slot;
-        }
         if (!foregroundOnly) {
+          if (!sameMaterial(materials[slot], values)) {
+            gl.bufferSubData(block, slot * stride, values);
+            materials[slot] = values;
+          }
+          if (bound !== slot) {
+            gl.bindBufferRange(block, 0, uniforms, slot * stride, bytes);
+            bound = slot;
+          }
+          slot++;
           gl.drawArrays(gl.TRIANGLES, 0, 3);
           if (verifyRecovery) check("lens draw");
         }
@@ -632,7 +633,6 @@ async function initialize(gl, canvas, overlay, signal, standalone, lowMemory) {
           gl.bindTexture(tex, snapshot);
           gl.useProgram(glass);
         }
-        slot++;
       }
     }
     // Do not pin the last video frame after a switch to static artwork.

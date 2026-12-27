@@ -153,6 +153,7 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
         if (gl) {
           count(WebGL2RenderingContext.prototype, "createProgram", "compiles");
           count(WebGL2RenderingContext.prototype, "bufferSubData", "writes");
+          count(WebGL2RenderingContext.prototype, "bindBufferRange", "ranges");
           count(WebGL2RenderingContext.prototype, "texSubImage2D", "uploads");
           count(WebGL2RenderingContext.prototype, "texImage2D", "uploads");
           count(WebGL2RenderingContext.prototype, "texImage2D", "definitions");
@@ -823,7 +824,7 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
             gradient.addColorStop(1,"#0000ffc0");
             ink.fillStyle = gradient;
             ink.fillRect(0,0,w,h);
-            const lower = {x:0,y:0,width:w,height:h,radius:8,foreground:image,foregroundOnly:true};
+            const lower = {x:0,y:0,width:w,height:h,radius:8,foreground:image,foregroundOnly:true,foregroundKey:1};
             const upper = {x:75,y:43,width:130,height:56,radius:20};
             const read = () => {
               const pixels = new Uint8Array(w*h*4);
@@ -832,10 +833,16 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
             };
             renderer.draw(source,[lower]);
             const expected = read(), single = textures();
+            if ([...live.values()].includes("Buffer")) throw Error("Ink alone allocated glass uniforms");
             if (expected[0] === expected.at(-4) || (expected[3] < 255) !== alpha)
               throw Error("Missing edge or alpha contrast in the tile fixture");
-            work = {draws:0,storage:[]};
-            renderer.draw(source,[lower,upper]);
+            work = {draws:0,storage:[],ranges:0,writes:0};
+            renderer.draw(source,[lower,upper],1);
+            const alignment = ctx.getParameter(ctx.UNIFORM_BUFFER_OFFSET_ALIGNMENT);
+            const strideBytes = Math.ceil(28*4/alignment)*alignment;
+            if (work.ranges !== 1 || work.writes !== 1 ||
+                ctx.getBufferParameter(ctx.UNIFORM_BUFFER,ctx.BUFFER_SIZE) !== strideBytes)
+              throw Error("Expected one glass uniform slot for an ink rail and thumb");
             const frames = [...live].filter(([,type]) => type === "Framebuffer");
             if (frames.length !== 1 || textures() !== single + 1 || work.tileDraws !== 6)
               throw Error("Expected six bounded copies through one reusable texture");
@@ -854,6 +861,28 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
               if (row.some((v,i) => v !== expected[start+i]))
                 throw Error("Incorrect snapshot at row "+y+", alpha="+alpha);
             }
+            // Reusing the rail must advance the material cursor by zero.
+            // Compare a moved thumb to an unkeyed redraw at the same point.
+            const moved = {...upper,x:upper.x+9};
+            work = {draws:0,ranges:0,writes:0};
+            renderer.draw(source,[lower,moved],1);
+            if (work.draws !== 1 || work.tileDraws || work.ranges || work.writes !== 1)
+              throw Error("Rebound or recopied a stationary rail");
+            work = null;
+            const cached = read();
+            renderer.draw(source,[lower,moved]);
+            if (read().some((v,i) => v !== cached[i])) throw Error("Stale thumb after rail reuse");
+
+            // Paint identical ink directly on the lower panel and then as
+            // a separate rail. Either way, copy the covered pixels once.
+            const panel = {...lower,foregroundOnly:false};
+            renderer.draw(source,[panel,upper]);
+            const combined = read();
+            work = {draws:0,writes:0};
+            renderer.draw(source,[{...panel,foreground:undefined},lower,upper]);
+            if (work.tileDraws !== 6 || work.writes || read().some((v,i) => v !== combined[i]))
+              throw Error("Split rail changed the output or repeated covered work");
+            work = null;
             renderer.draw(source,[lower]);
             if (textures() !== single) throw Error("Retained a copy tile without overlap");
             renderer.destroy();

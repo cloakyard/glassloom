@@ -471,13 +471,17 @@ export function prepareLayers(lenses, width, height, snapshotSource = false, ins
     const read = item.foregroundOnly ? item.rect : sampleRegion(item.values, level, width, height);
     item.read = read;
     if (!writes.length || (!item.foregroundOnly && writes.some(r => intersects(r, read)))) {
-      batches.push({updates: writes, layers: [], depth: 0});
+      batches.push({updates: writes, layers: [], depth: 0, lensCount: 0});
       writes = [];
     }
     const batch = batches.at(-1);
     batch.depth = Math.max(batch.depth, level);
     batch.layers.push(item);
-    writes.push(item.rect);
+    if (!item.foregroundOnly) batch.lensCount++;
+    // Copy after the whole batch has drawn. A rail inside a panel is
+    // already blended into that scissor. Keep its paint and cache key, but
+    // avoid copying the same pixels twice. A protruding rail still writes.
+    if (!item.foregroundOnly || !writes.some(rect => covers(rect, item.rect))) writes.push(item.rect);
   }
   // Walk backwards so each snapshot includes every remaining reader.
   // An intervening panel can miss a write that a later lens still needs.
