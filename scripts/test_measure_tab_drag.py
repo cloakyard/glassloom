@@ -48,6 +48,11 @@ class TabDragTests(unittest.TestCase):
         with redirect_stdout(StringIO()):
             original = attach(data, path)
             row = next(r for r in data['iPad']['clocks'] if 'vertical' in r)
+            expected = [row['native'][0]-data['iPad']['crop'][0], row['native'][1]]
+            self.assertIn(expected, [s['rim'] for s in original])
+            row['native'][1] = 0
+            with self.assertRaisesRegex(ValueError, 'Invalid native width'):
+                attach(data, path)
             del row['native']
             marks = attach(data, path)
         self.assertEqual(len(marks), len(original))
@@ -55,6 +60,7 @@ class TabDragTests(unittest.TestCase):
         self.assertNotIn('vertical', row)
         self.assertNotIn('native', row)
         mark = next(s for s in marks if not s['horizontal'])
+        self.assertNotIn('rim', mark)
         self.assertEqual(mark['frame'], row['frame'])
         self.assertTrue(mark['image'])
         with TemporaryDirectory() as folder:

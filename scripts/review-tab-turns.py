@@ -162,6 +162,12 @@ def attach_heights(data, path, crops=None):
         # Keep the horizontal player and its sample population unchanged.
         if 'native' in row:
             row['vertical'] = vertical
+            center, span = row['native']
+            if not math.isfinite(center) or not math.isfinite(span) or span <= 0:
+                raise ValueError(f'Invalid native width for {filename}')
+            sample['rim'] = [center-origin, span]
+        else:
+            sample.pop('rim', None)
         sample.update(image=encoded, horizontal='native' in row, width=width, cropHeight=height)
     paired = sum(s['horizontal'] for s in marked)
     print(len(marked), 'manual height checks,', paired, 'with horizontal fits')

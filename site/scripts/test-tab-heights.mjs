@@ -54,8 +54,35 @@ for (const engine of [chromium,firefox,webkit]) {
             buttons("guides")[3].click();
             if (getComputedStyle(el("edges")).display!=="none") throw Error("Guides still visible");
           }
+          const sameFile=el("recording").dataset.file;
+          buttons("axes")[1].click();
+          if (el("recording").dataset.file!==sameFile) throw Error("Changed frame on width switch");
+          const fits=expected.filter(m=>m.horizontal);
+          const widths=["before","after"].map(k=>fits.length
+            ? (fits.reduce((n,m)=>n+Math.abs(m[k][2]-m.rim[1]),0)/fits.length).toFixed(2) : "—");
+          if (el("groups").querySelector('[aria-pressed="true"] b').textContent!==widths.join(" → "))
+            throw Error("Incorrect mean width error");
+          for (const row of buttons("rows")) {
+            row.click();
+            const s=expected.find(m=>m.file===el("recording").dataset.file);
+            for (const [i,key] of ["native","before","after"].entries()) {
+              buttons("guides")[i].click();
+              const hidden=getComputedStyle(el("edges")).display==="none";
+              if (!i && !s.horizontal) {
+                if (!hidden || row.children[1].textContent!=="—" || !el("delta").textContent.includes("No SwiftUI"))
+                  throw Error("Reported an unavailable width");
+                continue;
+              }
+              const x=i===0?s.rim[0]:s[key][0]+s[key][2]/2;
+              const w=i===0?s.rim[1]:s[key][2];
+              const bounds=el("edges").getBBox();
+              if (hidden || Math.abs(bounds.x+w/2-x)>.001 || Math.abs(bounds.width-w)>.001 ||
+                  row.children[i+1].textContent!==w.toFixed(1)) throw Error("Wrong width at "+s.file);
+            }
+          }
+          buttons("axes")[0].click();
           el("next").click();
-          if (samples[0].getAttribute("aria-pressed")!=="true") throw Error("Lost position at end of group");
+          if (buttons("rows")[0].getAttribute("aria-pressed")!=="true") throw Error("Lost position at end of group");
         }
       }
       if (seen.size!==marks.length) throw Error("Missed frames");

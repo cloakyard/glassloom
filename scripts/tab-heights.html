@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
-<title>Glassloom · Lens height after lift</title>
+<title>Glassloom · Lens size after lift</title>
 <style>
 :root{font:16px/1.45 system-ui,sans-serif;color:#1b1d24;background:#f3f4f7;font-variant-numeric:tabular-nums;--sub:#5b616d;--blue:#0665c7;--ink:#1b1d24}
 *{box-sizing:border-box}
@@ -50,11 +50,14 @@ footer div{font-size:12px;margin-top:6px}
 @media(max-width:770px){main{grid-template-columns:1fr}#groups{gap:6px}#groups button{padding:10px 12px}header{margin-bottom:14px}.row{min-height:44px}}
 </style>
 <header>
- <div><h1>Lens height after lift</h1><p id="subtitle"></p></div>
+ <div><h1>Lens size after lift</h1><p id="subtitle"></p></div>
  <div class="pick" id="models" role="group" aria-label="Implementation" hidden></div>
  <div class="pick" id="devices" role="group" aria-label="Simulator"></div>
 </header>
-<p id="summary"></p>
+<div class="line">
+ <p id="summary"></p>
+ <div class="pick" id="axes" role="group" aria-label="Measurement"></div>
+</div>
 <div id="groups" role="group" aria-label="Release type"></div>
 <main>
  <figure>
@@ -67,7 +70,7 @@ footer div{font-size:12px;margin-top:6px}
    <g id="edges"><path/><path/></g>
   </svg>
   <figcaption><small id="time"></small><small id="status"></small></figcaption>
-  <div id="guides" class="pick" role="group" aria-label="Height guides"></div>
+  <div id="guides" class="pick" role="group" aria-label="Rim guides"></div>
   <div aria-live="polite" id="delta"></div>
   <p id="note"></p>
  </figure>
@@ -78,8 +81,8 @@ footer div{font-size:12px;margin-top:6px}
  </section>
 </main>
 <footer>
- Choose a guide to place its top and bottom edges over the same recording. Use the arrow keys to step through the selected group.
- The marks are visual estimates. A frame labeled “Height only” has no horizontal fit. Each marked frame has equal weight.
+ Choose a guide to compare the edges on the same recording. Use the arrow keys to step through the selected group.
+ Height uses visual estimates. Width uses horizontal fits on these marked frames. A frame labeled “Height only” contributes only to the height averages.
  <div id="builds"></div>
 </footer>
 <script>
@@ -93,8 +96,12 @@ const unique = list=>[...new Set(list)];
 const deviceOf = s=>s.file.split("/")[0];
 const groupOf = s=>s.sweep.split("-")[0];
 const label = s=>(s.file.split("/")[1]==="light"?"Light":"Dark")+" · "+direction[s.sweep.split("-")[1]];
-const mean = (list,key)=>(list.reduce((sum,s)=>sum+Math.abs(s[key][3]-s.height),0)/list.length).toFixed(2);
-const height = (s,key)=>key==="native"?s.height:s[key][3];
+let across = false;
+const measured = s=>across?s.rim?.[1]:s.height;
+const span = (s,key)=>key==="native"?measured(s):s[key][across?2:3];
+const format = v=>v===undefined?"—":v.toFixed(1);
+const mean = (list,key)=>list.length
+  ? (list.reduce((sum,s)=>sum+Math.abs(span(s,key)-measured(s)),0)/list.length).toFixed(2) : "—";
 const signed = v=>(v>0?"+":"")+v.toFixed(1);
 let device = deviceOf(marks[0]), group = groupOf(marks[0]), guide = "native", rows, position;
 function button(container,caption,action) {
@@ -105,16 +112,20 @@ function button(container,caption,action) {
   return b;
 }
 function pressed(button,state) { button.setAttribute("aria-pressed",String(state)); }
+function refresh() {
+  const current=position;
+  populate();
+  if (current) { position=current; draw(); }
+}
 function compare(model) {
   const rust=model==="Rust";
-  const current=position;
   marks=rust ? originals.map(s=>({...s,...s.gpui})) : originals;
   for (const b of $("models").children) pressed(b,b.textContent===model);
   $("subtitle").textContent="SwiftUI simulator frames and "+(rust?"GPUI model bounds":"WebKit layout bounds")+", in points";
   $("builds").textContent=rust ? "GPUI · "+gpui.join(" → ") : builds.before.version+" → "+builds.after.version;
-  populate();
-  if (current) { position=current; draw(); }
+  refresh();
 }
+for (const axis of ["Height","Width"]) button($("axes"),axis,()=>{across=axis==="Width";refresh()});
 if (gpui) {
   $("models").hidden=false;
   for (const model of ["Web","Rust"]) button($("models"),model,()=>compare(model));
@@ -130,10 +141,12 @@ function populate() {
   const groups=unique(list.map(groupOf));
   if (!groups.includes(group)) group=groups[0];
   for (const b of $("devices").children) pressed(b,b.textContent===device);
-  $("summary").textContent="Mean absolute height error across "+list.length+" marks · Previous → Current";
+  for (const b of $("axes").children) pressed(b,(b.textContent==="Width")===across);
+  const matched=list.filter(s=>measured(s)!==undefined);
+  $("summary").textContent="Mean absolute "+(across?"width":"height")+" error across "+matched.length+" of "+list.length+" marks · Previous → Current";
   $("groups").replaceChildren();
   for (const key of groups) {
-    const records=list.filter(s=>groupOf(s)===key);
+    const records=matched.filter(s=>groupOf(s)===key);
     const b=button($("groups"),names[key],()=>select(key));
     const score=document.createElement("b");
     score.textContent=mean(records,"before")+" → "+mean(records,"after");
@@ -157,9 +170,9 @@ function select(key) {
     }
     const b=button($("rows"),"",()=>{position=i;draw()});
     b.className="row";
-    for (const value of [s.ms,s.height,s.before[3],s.after[3]]) {
+    for (const value of [s.ms,measured(s),span(s,"before"),span(s,"after")]) {
       const span=document.createElement("span");
-      span.textContent=value.toFixed(1);
+      span.textContent=format(value);
       b.append(span);
     }
   }
@@ -172,7 +185,8 @@ function draw() {
   $("status").textContent=s.horizontal?"Both axes":"Height only";
   $("count").textContent=(position+1)+" / "+rows.length;
   $("note").textContent=s.note;
-  $("delta").textContent="Error in points · Previous "+signed(s.before[3]-s.height)+" · Current "+signed(s.after[3]-s.height);
+  $("delta").textContent=measured(s)===undefined ? "No SwiftUI width fit for this frame."
+    : "Error in points · Previous "+signed(span(s,"before")-measured(s))+" · Current "+signed(span(s,"after")-measured(s));
   $("rows").querySelectorAll("button").forEach((b,i)=>pressed(b,i===position));
   $("crop").setAttribute("viewBox",[Math.min(s.width-w,Math.max(0,x-w/2)),0,w,s.cropHeight].join(" "));
   const image=$("recording");
@@ -185,15 +199,20 @@ function draw() {
   Object.keys(guides).forEach((key,i)=>{
     const b=$("guides").children[i];
     pressed(b,key===guide);
-    if (key!=="off") b.lastChild.textContent=height(s,key).toFixed(1);
+    if (key!=="off") b.lastChild.textContent=format(span(s,key));
   });
-  $("edges").style.display=guide==="off"?"none":"";
-  if (guide!=="off") {
+  const hidden=guide==="off" || span(s,guide)===undefined;
+  $("edges").style.display=hidden?"none":"";
+  if (!hidden) {
     const top=guide==="native"?s.top/s.scale:s[guide][1];
     const bottom=guide==="native"?s.bottom/s.scale:top+s[guide][3];
     const center=guide==="native"?x:s[guide][0]+s[guide][2]/2;
     $("edges").style.setProperty("--guide",guides[guide][1]);
-    for (const path of $("edges").children) path.setAttribute("d","M"+(center-9)+" "+top+"h18 M"+(center-9)+" "+bottom+"h18");
+    const mid=guide==="native" && across?s.rim[0]:center;
+    const half=span(s,guide)/2, y=(top+bottom)/2-9;
+    const lines=across ? "M"+(mid-half)+" "+y+"v18 M"+(mid+half)+" "+y+"v18"
+      : "M"+(center-9)+" "+top+"h18 M"+(center-9)+" "+bottom+"h18";
+    for (const path of $("edges").children) path.setAttribute("d",lines);
   }
 }
 function step(by) { position=(position+by+rows.length)%rows.length; draw(); }
