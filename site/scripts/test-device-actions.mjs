@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
+import {tabKey} from "./tab-key.mjs";
+import {waitForPresentation} from "./presentation-ready.mjs";
 import {readFile} from "node:fs/promises";
 import {disableGlassAPIs} from "./opaque-rendering.mjs";
 
 const file = path => readFile(new URL("../../"+path,import.meta.url),"utf8");
 const origin = process.env.SITE_URL || "http://localhost:4321";
-const keys = {space:"Space",down:"ArrowDown",tab:"Tab","shift-tab":"Shift+Tab",escape:"Escape",enter:"Enter"};
 
 function observe() {
   const visible = el => !!el.getClientRects().length;
@@ -32,6 +33,8 @@ function destinations() {
 }
 
 async function replay(page,name,live) {
+  const tab = await tabKey(page);
+  const keys = {space:"Space",down:"ArrowDown",tab,"shift-tab":"Shift+"+tab,escape:"Escape",enter:"Enter"};
   const path = "evidence/interaction/"+name+"/";
   const mac = JSON.parse(await file(path+"mac/results.json"));
   const linux = JSON.parse(await file(path+"linux/x11/1/observations.json"));
@@ -69,7 +72,10 @@ async function replay(page,name,live) {
         const kind = preview[step], visual = page.locator("[data-kind]");
         assert.equal(await visual.getAttribute("data-kind"),kind);
         if (["image","icon"].includes(kind)) {
-          await visual.evaluate(img => img.decode());
+          // The preview scales with its dialog from 94% on entry. Measure
+          // the settled artwork after the immediate focus checks above.
+          await Promise.all([visual.evaluate(img => img.decode()),
+            waitForPresentation(page.locator("dialog[open]"))]);
           const box = await visual.evaluate(el => el.getBoundingClientRect().toJSON());
           assert.equal(box.width,kind === "image" ? 68 : 40);
           assert.equal(box.height,box.width);
@@ -113,8 +119,13 @@ async function replay(page,name,live) {
   } else assert.equal(await page.locator("#total").innerText(),"2");
   await page.setViewportSize({width:360,height:720});
   await entry.tap();
-  if (sharing) await page.getByRole("button",{name:"Cancel"}).tap();
-  else await page.getByRole("menuitem",{name:"Take Photo"}).tap();
+  if (sharing) {
+    await waitForPresentation(page.locator("dialog[open]"));
+    await page.getByRole("button",{name:"Cancel"}).tap();
+  } else {
+    await waitForPresentation(page.getByRole("menu"));
+    await page.getByRole("menuitem",{name:"Take Photo"}).tap();
+  }
   assert(await entry.evaluate(el => el === document.activeElement));
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth+1));
   return {...result,touchReturn:true};

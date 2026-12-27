@@ -4,6 +4,14 @@ export function sameBox(a,b) {
   return a.left === b.left && a.top === b.top && a.width === b.width && a.height === b.height;
 }
 
+// macOS can reserve Tab for text fields and use Option+Tab to traverse
+// every control. Keep both forms inside modal focus loops. Other modified
+// shortcuts, including Alt+Tab on other hosts, stay with the platform.
+export function dialogNavigation(event) {
+  if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey) return false;
+  return !event.altKey || (event.key === "Tab" && /^Mac/.test(navigator.platform));
+}
+
 // A direct press can retain the previous ring. Firefox can also keep
 // :focus-visible off after returning from a touch menu. Only override
 // the input modality while this field has native focus.

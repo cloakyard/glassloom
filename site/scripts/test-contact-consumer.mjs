@@ -76,6 +76,21 @@ export async function checkContactConsumer(page,src) {
       throw Error("Sheet motion ignored placement or accessibility");
     dialog.querySelector("button").dispatchEvent(new KeyboardEvent("keydown",{key:"Tab",bubbles:true}));
     const skipped = document.activeElement === dialog.lastElementChild;
+    // macOS WebKit can use Option+Tab for button traversal. Keep the
+    // same focus loop and leave unrelated shortcuts to their owners.
+    const optionTab = /^Mac/.test(navigator.platform);
+    for (const [key,modifiers,handled] of [
+      ["Tab",{altKey:true,ctrlKey:true},false],["Tab",{metaKey:true},false],
+      ["Tab",{altKey:true,isComposing:true},false],["Escape",{altKey:true},false],
+      ["Tab",{altKey:true},optionTab],["Tab",{altKey:true,shiftKey:true},optionTab],
+    ]) {
+      const before = document.activeElement;
+      const event = new KeyboardEvent("keydown",{key,bubbles:true,cancelable:true,...modifiers});
+      before.dispatchEvent(event);
+      const expected = !handled ? before : modifiers.shiftKey ? dialog.lastElementChild : dialog.querySelector("button");
+      if (!dialog.open || event.defaultPrevented!==handled || document.activeElement!==expected)
+        throw Error("Incorrect modal navigation for "+key+" "+JSON.stringify(modifiers));
+    }
     const first = closeEvent();
     dialog.querySelector("button").click();
     await first;

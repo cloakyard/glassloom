@@ -1,5 +1,5 @@
 import {availableArea, intersect} from "./editing-viewport.mjs";
-import {bindBackdropTap,disabledRegion,touchActivation} from "./contact.mjs";
+import {bindBackdropTap,dialogNavigation,disabledRegion,touchActivation} from "./contact.mjs";
 import {touchMenuPosition} from "./menu-motion.mjs";
 import {mountTouchSlider} from "./slider.mjs";
 
@@ -210,7 +210,7 @@ export function mountPopover({opener, dialog, boundary, initial, fallbackFocus, 
   }, options);
   const resetBackdrop = bindBackdropTap(dialog,events.signal,() => dismiss("outside"));
   dialog.addEventListener("keydown", event => {
-    if (event.key !== "Tab" || event.ctrlKey || event.altKey || event.metaKey || event.defaultPrevented) return;
+    if (event.key !== "Tab" || !dialogNavigation(event)) return;
     const stops = [...dialog.querySelectorAll("button,input,select,textarea,a[href],[tabindex]")]
       .filter(el => el.tabIndex >= 0 && !el.matches(":disabled") && !el.closest("[inert]") &&
         el.getClientRects().length && getComputedStyle(el).visibility === "visible");

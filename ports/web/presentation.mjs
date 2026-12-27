@@ -1,4 +1,4 @@
-import {bindBackdropTap,bindContact} from "./contact.mjs";
+import {bindBackdropTap,bindContact,dialogNavigation} from "./contact.mjs";
 import {menuTiming} from "./menu-motion.mjs";
 
 const standard = menuTiming();
@@ -208,7 +208,7 @@ export function mountPresentation(dialog, {initial, closeButton, grip, scroller,
   }
   dialog.addEventListener("keydown",event => {
     if (sheet && event.target === grip) grip.dataset.glGrip = "keyboard";
-    if (event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (!dialogNavigation(event)) return;
     if (grip && event.target === grip && ["ArrowUp","ArrowDown","Home","End"].includes(event.key)) {
       // Step from the last committed detent, even during a live resize.
       cancel();
