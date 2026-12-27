@@ -327,43 +327,71 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock) {
   };
 }
 
-// Both edges travel together. If the destination changes width, interpolate
-// the actual bounds so a refracting layer sees the same pill as the DOM.
-function glide(marker,from,to,y,width,nextWidth,speed,response,reversalImpulse) {
-  const distance = to-from;
-  const span = Math.max(Math.abs(distance),Math.abs(to+nextWidth-from-width));
-  if (span < .02 || !response.omega) return;
-  const {omega,sample} = response;
-  // Input velocity belongs to the centre. An edge can be stationary
-  // (or moving the other way) when a wide tab lands on a narrower one.
-  const travel = distance+(nextWidth-width)/2;
-  const launch = !travel ? 0 : speed*travel < 0 ? omega*reversalImpulse : Math.min(omega,speed/travel);
-  // Match the exact derivative at each key using cubic Hermite segments.
-  // Uniform x control points make the easing parameter linear in time.
+// Represent one critical spring by cubic Hermite segments. Linear x
+// control points give each endpoint the analytical time derivative.
+function glideTrack(response,launch,span,frame) {
+  const interval = 250/response.omega;
+  const sample = ms => response.sample(0,1,launch,ms);
   const keys = [];
-  const interval = 250/omega;
   let previous;
   for (let i=0;i<=64;i++) {
-    const state = sample(0,1,launch,i*interval);
+    const state = sample(i*interval);
     const done = (1-state.value)*span < .02 || i === 64;
     const progress = done ? 1 : state.value;
-    const key = {transform:translate(from+distance*progress,y)};
-    if (width !== nextWidth) key.width = width+(nextWidth-width)*progress+"px";
     if (previous) {
       const factor = interval/(3000*(progress-previous.value));
       const a = previous.velocity*factor, b = done ? 1 : 1-state.velocity*factor;
       keys.at(-1).easing = "cubic-bezier("+1/3+","+a+","+2/3+","+b+")";
     }
-    keys.push(key);
+    keys.push({...frame(progress),offset:i*interval});
     if (done) break;
     previous = state;
   }
-  const animation = marker.animate(keys,(keys.length-1)*interval);
-  const state = () => sample(0,1,launch,Math.max(0,animation.currentTime));
-  return {animation, speed:() => travel*state().velocity,
-    // Keep padding in points when catching a changing width. Use the
-    // compositor clock and the same spring, without a layout read.
-    span:width===nextWidth ? undefined : () => width+(nextWidth-width)*state().value};
+  const duration = keys.at(-1).offset;
+  return {keys,duration,sample:ms=>ms<duration ? sample(ms) : {value:1,velocity:0}};
+}
+
+function glide(marker,from,to,y,width,nextWidth,speed,response,reversalImpulse,carry) {
+  const distance = to-from;
+  const span = Math.max(Math.abs(distance),Math.abs(to+nextWidth-from-width));
+  if (span < .02 || !response.omega) return;
+  const {omega} = response;
+  const travel = distance+(nextWidth-width)/2;
+  const launch = !travel ? 0 : speed*travel < 0 ? omega*reversalImpulse : Math.min(omega,speed/travel);
+  // A trailing lens still has two distances to cover at lift. Finish
+  // following the finger with its own velocity, while the slot spring
+  // snaps the remaining distance and resizes the shoulders. Reserve only
+  // travel towards the destination so neither part overshoots its center.
+  // A critical spring trails steady motion by 2v / omega. This bound
+  // fades the contribution away continuously as the lens comes to rest.
+  const gap = carry && carry.velocity*travel>0 && carry.distance*travel>0
+    ? Math.min(Math.abs(carry.distance),Math.abs(travel),2*Math.abs(carry.velocity)/carry.wave.omega) : 0;
+  const lag = gap>=.02 ? Math.sign(travel)*gap : 0;
+  const follow = lag && glideTrack(carry.wave,Math.min(carry.wave.omega,carry.velocity/lag),
+    gap,p=>({translate:lag*(p-1)+"px"}));
+  const slot = glideTrack(response,launch,span,p=>{
+    const key = {transform:translate(from+lag+(distance-lag)*p,y)};
+    if (width !== nextWidth) key.width = width+(nextWidth-width)*p+"px";
+    return key;
+  });
+  // One compositor animation keeps interruptions, snapshots and reduced
+  // motion atomic. Each property holds its endpoint on the longer clock.
+  const duration = Math.max(slot.duration,follow ? follow.duration : 0);
+  const keys = [];
+  for (const track of follow ? [slot,follow] : [slot]) {
+    if (track.duration<duration) track.keys.push({...track.keys.at(-1),offset:duration});
+    for (const key of track.keys) {
+      key.offset /= duration;
+      keys.push(key);
+    }
+  }
+  if (follow) keys.sort((a,b)=>a.offset-b.offset);
+  const animation = marker.animate(keys,duration);
+  const time = () => Math.max(0,animation.currentTime);
+  return {animation, speed() {
+    const t = time();
+    return (travel-lag)*slot.sample(t).velocity+(follow ? lag*follow.sample(t).velocity : 0);
+  }, span:width===nextWidth ? undefined : () => width+(nextWidth-width)*slot.sample(time()).value};
 }
 
 export function availableTab(tab) {
@@ -424,7 +452,8 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     if (animate) {
       const response = source==="touch" ?
         (spaciousDock(root) ? spring.tabletSwitch : spring.phoneSwitch) : spring.response;
-      motion = glide(marker,from,x,y,width,box.width,speed,response,spring.reversalImpulse);
+      motion = glide(marker,from,x,y,width,box.width,speed,response,spring.reversalImpulse,
+        visible ? undefined : landing?.carry);
       if (motion && source==="touch")
         lens.switchAt(started,x-from+(box.width-width)/2,(width+box.width)/2,spaciousDock(root),box.width-width);
       // The compositor starts at delivery. Give the travelling indicator
@@ -534,7 +563,13 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       edge = Math.max(0,1-Math.max(0,room)*spring.follow.omega/Math.abs(drag.speed));
     }
     const now = contactTime(drag?.touch,stamp);
-    if (landing && drag?.touch) landing.started = now;
+    if (landing && drag?.touch) {
+      landing.started = now;
+      if (!cancelled && landing.direct && drag.trail && spring.velocityWindow) {
+        const point = sampleGrip(now);
+        landing.carry = {wave:spring.follow,distance:drag.offset-point.value,velocity:point.velocity};
+      }
+    }
     lens.release(cancelled,landing?.direct,drag?.touch,edge,now);
     drag = null;
     root.removeAttribute("data-gl-tracking");
