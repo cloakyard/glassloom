@@ -83,6 +83,20 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
     drag = null;
     draw(opened*span(opened));
   }
+  // On macOS WebKit the native mouse press can move focus to an
+  // ancestor after pointerdown, cancelling the pull or closing the tray.
+  root.addEventListener("mousedown",event => {
+    if (event.button !== 0 || event.defaultPrevented) return;
+    if (button.contains(event.target)) {
+      if (drag) event.preventDefault();
+    } else if (opened && area.contains(event.target)) {
+      const action = event.target.closest("button");
+      if (action) {
+        event.preventDefault();
+        action.focus({preventScroll:true});
+      }
+    }
+  },{signal});
   const cancel = bindContact(button, {
     signal,
     begin() {

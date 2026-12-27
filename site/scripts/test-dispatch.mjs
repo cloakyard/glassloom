@@ -1,6 +1,8 @@
+import {waitForPresentation} from "./presentation-ready.mjs";
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 import {disableGlassAPIs} from "./opaque-rendering.mjs";
+import {tabKey} from "./tab-key.mjs";
 
 const url = new URL("/showcase/dispatch/",process.env.SITE_URL || "http://localhost:4321");
 const file = path => readFile(new URL("../../"+path,import.meta.url),"utf8");
@@ -30,9 +32,7 @@ function observe() {
 // These paths measure travel from a resting detent. The grip receives
 // focus before its slide from below the viewport has finished.
 async function restingGrip(page) {
-  await page.locator(".gl-sheet[open]").evaluate(async sheet => {
-    await Promise.all(sheet.getAnimations().map(animation => animation.finished));
-  });
+  await waitForPresentation(page.locator(".gl-sheet[open]"));
   return page.locator("#grip").boundingBox();
 }
 
@@ -113,13 +113,17 @@ async function replay(page,live) {
 // Hand control to the keyboard while a real pointer is still down. The
 // original release must not invoke Archive or snap a sheet a second time.
 export async function interruptions(page) {
+  const tab = await tabKey(page);
   await page.goto(url.href);
   const face = page.locator(".message:visible").first();
+  const focused = async locator => assert(await locator.evaluate(el => document.activeElement===el),
+    "Expected focus on "+locator);
   await face.scrollIntoViewIfNeeded();
   const box = await face.boundingBox();
   const pull = async () => {
     await page.mouse.move(box.x+box.width*.93,box.y+30);
     await page.mouse.down();
+    await focused(face);
     await page.mouse.move(box.x+box.width*.1,box.y+30);
     assert.equal((await page.evaluate(observe)).edges.length,1);
   };
@@ -135,7 +139,35 @@ export async function interruptions(page) {
   state = await page.evaluate(observe);
   assert.equal(state.count,4);
   assert.deepEqual(state.names,["Pin"]);
+  // The tray is in the page tab order. Its actions must remain available
+  // between pointerdown and click, including when the row has focus.
+  const pin = page.getByRole("button",{name:"Pin",exact:true});
+  await page.keyboard.press(tab);
+  await focused(pin);
   await page.keyboard.press("Escape");
+  await focused(face);
+  assert.equal(await face.getAttribute("aria-expanded"),"false");
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press(tab);
+  await focused(pin);
+  await page.keyboard.press("Enter");
+  await focused(face);
+  const stamp = face.locator(".stamp");
+  assert.equal(await stamp.textContent(),"Pinned");
+  await page.keyboard.press("ArrowLeft");
+  const unpin = page.getByRole("button",{name:"Unpin",exact:true});
+  await unpin.hover();
+  await page.mouse.down();
+  await focused(unpin);
+  await page.mouse.move(5,5);
+  await page.mouse.up();
+  assert.equal(await stamp.textContent(),"Pinned","An outside release activated Unpin");
+  await page.keyboard.press("Escape");
+  await focused(face);
+  await page.keyboard.press("ArrowLeft");
+  await unpin.click();
+  await focused(face);
+  assert.equal(await stamp.textContent(),"08:25");
   await face.click();
   const grip = page.locator("#grip");
   async function drag() {
