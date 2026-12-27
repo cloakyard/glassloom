@@ -12,6 +12,32 @@ typedef struct {
     double leading;
 } TextCell;
 
+// Geometry::read in mac.rs emits non-overlapping UTF-16 ranges in
+// logical order. Clipping leaves gaps and RTL can reverse the x positions.
+// The final caret can be a zero-length cell exactly at the requested index.
+static NSRect textCellFrame(const TextCell *cells, NSUInteger count, NSRange range) {
+    NSUInteger lo = 0, hi = count;
+    while (lo < hi) {
+        NSUInteger mid = lo + (hi - lo) / 2;
+        NSRange cell = cells[mid].range;
+        if (cell.location < range.location && NSMaxRange(cell) <= range.location) lo = mid + 1;
+        else hi = mid;
+    }
+    if (!range.length) {
+        if (lo == count || cells[lo].range.location > range.location) return NSZeroRect;
+        NSRect frame = cells[lo].frame;
+        frame.origin.x = cells[lo].leading;
+        frame.size.width = 1;
+        return frame;
+    }
+    NSRect frame = NSZeroRect;
+    NSUInteger end = NSMaxRange(range);
+    for (; lo < count && cells[lo].range.location < end; ++lo) {
+        if (cells[lo].range.length) frame = NSUnionRect(frame, cells[lo].frame);
+    }
+    return frame;
+}
+
 typedef struct {
     double x, y, width, height;
     size_t start, end;
@@ -24,6 +50,14 @@ typedef struct {
     size_t insertionLine;
     NSRect caret;
 } TextState;
+
+// At soft wraps or direction changes the live caret carries the affinity
+// chosen by the editor, even when no glyph at that offset is visible.
+static NSRect textRangeFrame(const TextState *state, NSData *data, NSRange range) {
+    if (!range.length && range.location == state->start && state->start == state->end)
+        return state->caret;
+    return textCellFrame(data.bytes, data.length / sizeof(TextCell), range);
+}
 
 typedef void (*TextAction)(void *, uint8_t, const uint8_t *, size_t, size_t);
 
@@ -77,26 +111,31 @@ typedef void (*TextAction)(void *, uint8_t, const uint8_t *, size_t, size_t);
     return [self validRange:range] ? [self.text substringWithRange:range] : nil;
 }
 - (NSRange)accessibilityRangeForIndex:(NSInteger)index {
-    if (!self.hasText || index < 0 || index > self.text.length) return NSMakeRange(NSNotFound, 0);
-    if (index == self.text.length) return NSMakeRange(index, 0);
-    return [self.text rangeOfComposedCharacterSequenceAtIndex:index];
+    if (!self.hasText || index < 0) return NSMakeRange(NSNotFound, 0);
+    NSUInteger offset = (NSUInteger)index;
+    NSString *text = self.text;
+    NSUInteger length = text.length;
+    if (offset > length) return NSMakeRange(NSNotFound, 0);
+    if (offset == length) return NSMakeRange(offset, 0);
+    return [text rangeOfComposedCharacterSequenceAtIndex:offset];
 }
 - (NSInteger)accessibilityLineForIndex:(NSInteger)index {
-    if (!self.hasText || index < 0 || index > self.text.length) return NSNotFound;
+    if (!self.hasText || index < 0 || (NSUInteger)index > self.text.length) return NSNotFound;
     const NSRange *lines = self.lines.bytes;
     NSUInteger count = self.lines.length / sizeof(NSRange);
     if (!count) return 0;
     NSUInteger lo = 0, hi = count;
     while (lo + 1 < hi) {
         NSUInteger mid = lo + (hi - lo) / 2;
-        if (lines[mid].location <= index) lo = mid;
+        if (lines[mid].location <= (NSUInteger)index) lo = mid;
         else hi = mid;
     }
     return lo;
 }
 - (NSRange)accessibilityRangeForLine:(NSInteger)line {
     if (line == 0 && self.hasText && !self.lines.length) return NSMakeRange(0, self.text.length);
-    if (line < 0 || line >= self.lines.length / sizeof(NSRange)) return NSMakeRange(NSNotFound, 0);
+    if (line < 0 || (NSUInteger)line >= self.lines.length / sizeof(NSRange))
+        return NSMakeRange(NSNotFound, 0);
     return ((const NSRange *)self.lines.bytes)[line];
 }
 - (NSInteger)accessibilityInsertionPointLineNumber {
@@ -111,21 +150,7 @@ typedef void (*TextAction)(void *, uint8_t, const uint8_t *, size_t, size_t);
 }
 - (NSRect)accessibilityFrameForRange:(NSRange)range {
     if (![self validRange:range] || self.hidden || !self.window) return NSZeroRect;
-    const TextCell *cells = self.cells.bytes;
-    BOOL insertion = range.length == 0 && range.location == self.snapshot.start &&
-        self.snapshot.start == self.snapshot.end;
-    NSRect frame = insertion ? self.snapshot.caret : NSZeroRect;
-    for (NSUInteger i = 0; !insertion && i < self.cells.length / sizeof(TextCell); ++i) {
-        TextCell cell = cells[i];
-        if (range.length == 0) {
-            if (!NSLocationInRange(range.location, cell.range) && range.location != cell.range.location) continue;
-            frame = cell.frame;
-            frame.origin.x = cell.leading;
-            frame.size.width = 1;
-            break;
-        }
-        if (NSIntersectionRange(range, cell.range).length) frame = NSUnionRect(frame, cell.frame);
-    }
+    NSRect frame = textRangeFrame(&_snapshot, _cells, range);
     if (NSIsEmptyRect(frame)) return NSZeroRect;
     NSView *host = self.superview;
     if (!host.isFlipped) frame.origin.y = NSHeight(host.bounds) - NSMaxY(frame);
@@ -136,8 +161,10 @@ typedef void (*TextAction)(void *, uint8_t, const uint8_t *, size_t, size_t);
     if (self.hidden || !self.window) return NSMakeRange(NSNotFound, 0);
     NSPoint local = [host convertPoint:[self.window convertPointFromScreen:point] fromView:nil];
     if (!host.isFlipped) local.y = NSHeight(host.bounds) - local.y;
-    const TextCell *cells = self.cells.bytes;
-    for (NSUInteger i = 0; i < self.cells.length / sizeof(TextCell); ++i) {
+    NSData *data = self.cells;
+    const TextCell *cells = data.bytes;
+    NSUInteger count = data.length / sizeof(TextCell);
+    for (NSUInteger i = 0; i < count; ++i) {
         if (NSPointInRect(local, cells[i].frame)) return cells[i].range;
     }
     return NSMakeRange(NSNotFound, 0);
