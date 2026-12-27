@@ -204,6 +204,8 @@ enum Input {
     FocusNext,
     SetPercent(u8),
     Resize(u16),
+    Disable,
+    ReduceMotion,
     Contact {
         id: u32,
         phase: Contact,
@@ -826,6 +828,14 @@ impl Input {
             FocusNext => window.focus_next(),
             Resize(rail_pt) => viewer(window).update(cx, |host, cx| {
                 host.timeline.rail_pt = rail_pt;
+                cx.notify();
+            }),
+            Disable | ReduceMotion => viewer(window).update(cx, |host, cx| {
+                if matches!(self, Disable) {
+                    host.timeline.disabled = true;
+                } else {
+                    host.timeline.reduced = true;
+                }
                 cx.notify();
             }),
             SetPercent(percent) => viewer(window).update(cx, |host, cx| {

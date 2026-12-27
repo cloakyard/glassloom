@@ -39,6 +39,11 @@ impl Frame {
         if let Some(initial) = prior.first() {
             self.surface(initial, scene, scenario);
         }
+        if scene == "native/timeline"
+            && (scenario.starts_with("glide-") || scenario.starts_with("pickup"))
+        {
+            self.timeline_cap();
+        }
         let initial = prior.first().unwrap_or(self);
         let changed = initial.rgba != self.rgba;
         let settings = initial.settings.clone();
@@ -94,6 +99,33 @@ impl Frame {
             );
             self.check("finalPixelsChanged", json!(commits), json!(changed));
         }
+    }
+
+    // Inspect the cap above the rail. Stay inside the keyboard ring even
+    // after a resize. Measure both edges so a stale thumb that overlaps
+    // the new value by only a few pixels cannot pass a small key step.
+    fn timeline_cap(&mut self) {
+        let scale = f64::from(self.width) / 360.;
+        let start = (94 * self.height / 200 * self.width * 4) as usize;
+        let row = &self.rgba[start..start + self.width as usize * 4];
+        let ink = |x: &usize| {
+            let index = *x * 4;
+            (0..3).any(|c| row[index + c].abs_diff(row[c]) >= 18)
+        };
+        let span = (98. * scale) as usize..(262. * scale) as usize;
+        let center = span
+            .clone()
+            .find(ink)
+            .zip(span.rev().find(ink))
+            .map(|(left, right)| (left + right + 1) as f64 / (2. * scale));
+        let value = self.state["value"].as_f64().unwrap();
+        let expected = 180. + self.state["railPt"].as_f64().unwrap() * (value - 0.5);
+        self.state["capCenterPt"] = json!(center);
+        self.check(
+            "capPosition",
+            json!(true),
+            json!(center.is_some_and(|x| (x - expected).abs() <= 0.75)),
+        );
     }
 
     // Compare bounded regions, so movement of a label or another control
@@ -479,7 +511,10 @@ fn main() {
         let handle = scenes::open(cx, &scene, &scenario);
         let contacts = gpui::InspectContacts::default();
         let mut frames = Vec::new();
-        for action in scenes::actions(&scene, &scenario) {
+        for mut action in scenes::actions(&scene, &scenario) {
+            if scene == "native/timeline" {
+                action.follow_glide(&scenario, &frames);
+            }
             let mut frame = handle
                 .update(cx, |_, w, cx| {
                     capture(&scene, &contacts, started, &action, w, cx)
@@ -493,8 +528,10 @@ fn main() {
                     })
                     .unwrap();
             }
-            let active =
-                !(scenario == "deactivate" && matches!(frame.stage, "deactivate" | "release"));
+            let active = !(scenario == "deactivate"
+                && matches!(frame.stage, "deactivate" | "release")
+                || scenario == "glide-deactivate"
+                    && matches!(frame.stage, "deactivate" | "handoff"));
             frame.check(
                 "simulatedActive",
                 json!(active),

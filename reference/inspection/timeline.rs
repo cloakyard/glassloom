@@ -11,7 +11,9 @@ use std::time::Instant;
 pub(super) struct Timeline {
     precise: bool,
     stepped: bool,
-    reduced: bool,
+    pickup: bool,
+    pub(super) disabled: bool,
+    pub(super) reduced: bool,
     edits: Vec<bool>,
     pub(super) rail_pt: u16,
     lifted: Option<Instant>,
@@ -24,6 +26,8 @@ impl Timeline {
         Self {
             precise: scenario == "precise",
             stepped: scenario == "stepped",
+            pickup: matches!(scenario, "pickup" | "pickup-return"),
+            disabled: false,
             reduced: scenario == "reduced",
             edits: Vec::new(),
             rail_pt: 252,
@@ -44,6 +48,8 @@ impl Timeline {
                 change(Control::Timeline(v), cx)
             })
             .touch_momentum(!self.precise)
+            .touch_pickup(self.pickup)
+            .disabled(self.disabled)
             .reduce_motion(self.reduced)
             .on_editing_change(move |active, _, cx| {
                 let _ = host.update(cx, |s, _| s.timeline.edits.push(active));
@@ -82,12 +88,33 @@ fn step(stage: &'static str, input: Input, value: f64, changes: usize) -> Action
 pub(super) fn actions(scenario: &str) -> Vec<Action> {
     use Contact::*;
     use Input::{ArrowRight, Deactivate, Escape, Initial, Reactivate, SetPercent, WaitMs};
-    let origin = if scenario == "rail" { 130 } else { 180 };
+    let takeover = scenario.strip_prefix("glide-");
+    let pickup = matches!(scenario, "pickup" | "pickup-return");
+    let origin = if pickup {
+        184
+    } else if scenario == "rail" {
+        130
+    } else {
+        180
+    };
     let left = scenario.ends_with("-left");
     let slow = scenario.starts_with("slow-");
     let stepped = scenario == "stepped";
-    let (x, end) = if left { (147, 137) } else { (213, 223) };
-    let fraction = |x: u16| f64::from(f32::from(x - 54) / 252.);
+    let (x, end) = if pickup {
+        (217, 227)
+    } else if left {
+        (147, 137)
+    } else {
+        (213, 223)
+    };
+    // The rim grip starts four points off center, then uses ten points of pickup.
+    let fraction = |x: u16| {
+        if pickup {
+            0.5 + f64::from(x - origin - 10) / 252.
+        } else {
+            f64::from(f32::from(x - 54) / 252.)
+        }
+    };
     let mid = if stepped { 0.6 } else { fraction(x) };
     let lift = if stepped { 0.7 } else { fraction(end) };
     let at = if slow { 665 } else { 533 };
@@ -109,17 +136,17 @@ pub(super) fn actions(scenario: &str) -> Vec<Action> {
         ));
         last = 0.5;
         changes = 3;
-    } else if scenario == "return" {
+    } else if matches!(scenario, "return" | "pickup-return") {
         steps.extend([
             step(
                 "reverse",
-                contact(1, Move, 180, at + 33, &["drag-moved"]),
+                contact(1, Move, origin, at + 33, &["drag-moved"]),
                 0.5,
                 3,
             ),
             step(
                 "lift",
-                contact(1, Up, 180, at + 33, &["drag-ended"]),
+                contact(1, Up, origin, at + 33, &["drag-ended"]),
                 0.5,
                 3,
             ),
@@ -133,40 +160,60 @@ pub(super) fn actions(scenario: &str) -> Vec<Action> {
             lift,
             2,
         ));
-        match scenario {
-            "fast-right" | "fast-left" | "slow-right" | "slow-left" => {
-                if !unsafe { crate::gpg_reduce_motion() } {
-                    steps.push(step("glide", WaitMs(100), lift, 3));
+        let motion = !unsafe { crate::gpg_reduce_motion() };
+        let coasts = matches!(
+            scenario,
+            "fast-right" | "fast-left" | "slow-right" | "slow-left" | "pickup"
+        );
+        if motion && (coasts || takeover.is_some()) {
+            changes += 1;
+            steps.push(step("glide", WaitMs(100), lift, changes));
+        }
+        let first_interrupt = steps.len();
+        match takeover.unwrap_or(scenario) {
+            _ if coasts => {
+                if motion {
                     // 10 pt in 33 ms projects 30 pt. Simultaneous lift
                     // subtracts the final 10 pt already applied on move.
                     if !slow {
-                        last = if left { 0.25 } else { 0.75 };
+                        last = lift + (if left { -20. } else { 20. }) / 252.;
                     }
-                    changes = 4;
+                    changes += 1;
                 }
             }
             "regrip" => {
+                let down = if takeover.is_some() { 700 } else { 600 };
                 steps.extend([
-                    step("regrip", contact(2, Down, end, 600, &["begin"]), lift, 2),
-                    step("drag-again", contact(2, Move, 180, 690, claim), 0.5, 3),
+                    step(
+                        "regrip",
+                        contact(2, Down, end, down, &["begin"]),
+                        lift,
+                        changes,
+                    ),
+                    step(
+                        "drag-again",
+                        contact(2, Move, 180, down + 90, claim),
+                        0.5,
+                        changes + 1,
+                    ),
                     step(
                         "abort",
-                        contact(2, Cancel, 180, 700, &["drag-cancelled"]),
+                        contact(2, Cancel, 180, down + 100, &["drag-cancelled"]),
                         lift,
-                        4,
+                        changes + 2,
                     ),
                 ]);
-                changes = 4;
+                changes += 2;
             }
             "keyboard" => {
                 last = lift + 0.01;
-                changes = 3;
+                changes += 1;
                 steps.push(step("key", ArrowRight, last, changes));
             }
             "escape" => {
-                if !unsafe { crate::gpg_reduce_motion() } {
+                if motion {
                     last = 0.5;
-                    changes = 3;
+                    changes += 1;
                 }
                 steps.push(step("escape", Escape, last, changes));
             }
@@ -175,16 +222,61 @@ pub(super) fn actions(scenario: &str) -> Vec<Action> {
                 steps.push(step("correct", SetPercent(25), last, changes));
             }
             "deactivate" => steps.extend([
-                step("deactivate", Deactivate, lift, 2),
-                step("reactivate", Reactivate, lift, 2),
+                step("deactivate", Deactivate, lift, changes),
+                step("reactivate", Reactivate, lift, changes),
             ]),
             "resize" => steps.push(step("resize", Input::Resize(180), lift, changes)),
+            "disable" => steps.push(step("disable", Input::Disable, lift, changes)),
+            "reduced" if takeover.is_some() => {
+                steps.push(step("reduce", Input::ReduceMotion, lift, changes))
+            }
             "precise" | "stepped" | "reduced" | "rail" => {}
             _ => panic!("unknown timeline scenario {scenario}"),
+        }
+        if takeover.is_some() {
+            // Give the outstanding callback another display opportunity
+            // before continuing the new gesture or reactivating the window.
+            let first = &steps[first_interrupt];
+            let handoff = Action {
+                stage: "handoff",
+                input: WaitMs(16),
+                expected: first.expected,
+                changes: first.changes,
+            };
+            steps.insert(first_interrupt + 1, handoff);
         }
     }
     steps.push(step("final", WaitMs(500), last, changes));
     steps
+}
+
+impl Action {
+    /// Resolve subsequent contacts and expected bindings from the displayed
+    /// sample before dispatch. Later changes cannot move this reference point.
+    pub fn follow_glide(&mut self, scenario: &str, prior: &[crate::Frame]) {
+        let Some(kind) = scenario.strip_prefix("glide-") else {
+            return;
+        };
+        let Some(sample) = prior.iter().find(|f| f.stage == "glide") else {
+            return;
+        };
+        let value = sample.state["value"].as_f64().unwrap();
+        if let Input::Contact {
+            x,
+            id: 2,
+            phase: Contact::Down,
+            ..
+        } = &mut self.input
+        {
+            *x = (54. + 252. * value).round() as u16;
+        }
+        self.expected = match kind {
+            "keyboard" => Control::Timeline(value + 0.01),
+            "escape" | "correction" => self.expected,
+            "regrip" if self.stage == "drag-again" => self.expected,
+            _ => Control::Timeline(value),
+        };
+    }
 }
 
 pub(super) fn advance(action: &Action, window: &mut Window, cx: &mut App) {
@@ -193,7 +285,11 @@ pub(super) fn advance(action: &Action, window: &mut Window, cx: &mut App) {
     }
     if matches!(
         action.input,
-        Input::WaitMs(_) | Input::SetPercent(_) | Input::Resize(_)
+        Input::WaitMs(_)
+            | Input::SetPercent(_)
+            | Input::Resize(_)
+            | Input::Disable
+            | Input::ReduceMotion
     ) {
         viewer(window).update(cx, |host, _| {
             let state = &mut host.timeline;
@@ -219,7 +315,8 @@ pub(super) fn verify(action: &Action, host: &Viewer, scenario: &str, frame: &mut
         || state.stepped
         || state.reduced
         || frame.settings["reducedMotion"] == true
-        || matches!(scenario, "return" | "rail"));
+        || matches!(scenario, "return" | "pickup-return" | "rail"));
+    let takeover = scenario.starts_with("glide-");
     let glide = action.stage == "glide";
     let elapsed = state.glide_ms.unwrap_or_default();
     // The clock is sampled before paint. At the duration boundary the paint
@@ -238,13 +335,17 @@ pub(super) fn verify(action: &Action, host: &Viewer, scenario: &str, frame: &mut
         "drag" | "move" | "reverse" | "glide" => 1,
         "lift" if active => 1,
         "drag-again" => 3,
-        "abort" | "final" if scenario == "regrip" => 4,
+        "abort" | "final" if matches!(scenario, "regrip" | "glide-regrip") => 4,
         _ => 2,
     };
     frame.state["railPt"] = json!(state.rail_pt);
     frame.state["changes"] = json!(host.changes);
     frame.state["edits"] = json!(state.edits);
     frame.state["value"] = json!(value);
+    if takeover {
+        frame.state["disabled"] = json!(state.disabled);
+        frame.state["reduceMotion"] = json!(state.reduced);
+    }
     if glide {
         frame.state["glideMs"] = json!(state.glide_ms);
         let direction = if scenario.ends_with("-left") { -1. } else { 1. };
@@ -261,6 +362,13 @@ pub(super) fn verify(action: &Action, host: &Viewer, scenario: &str, frame: &mut
             travel > 0. && travel < bound
         };
         frame.check("glideSample", json!(true), json!(moved));
+        if takeover {
+            frame.check("activeGlide", json!(true), json!(!settled && travel < 20.));
+        }
+    } else if takeover && state.glide_ms.is_some() {
+        // An interrupted edit must keep the exact published binding.
+        // An invisible rounding change can affect the next adjustment.
+        frame.check("value", json!(expected), json!(value));
     } else {
         // Fraction conversion on the rail uses f32. The projection uses f64.
         let rounded = |v: f64| (v * 1e6).round() / 1e6;
@@ -268,7 +376,7 @@ pub(super) fn verify(action: &Action, host: &Viewer, scenario: &str, frame: &mut
     }
     // A busy simulator host can miss the whole 450 ms glide. No duplicate
     // publication should occur if the first sample is already at rest.
-    if settled {
+    if settled && !takeover {
         edit_count = 2;
         changes = if slow { 2 } else { 3 };
     }

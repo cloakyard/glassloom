@@ -3,8 +3,10 @@ import argparse
 import hashlib
 import importlib.util
 import json
+import math
 import os
 from pathlib import Path
+import runpy
 import subprocess
 import sys
 import tempfile
@@ -24,6 +26,32 @@ def fixture_report(images, failures=()):
 
 
 class Inspection(unittest.TestCase):
+    def test_timed_takeover_guards(self):
+        benchmark = runpy.run_path(str(Path(__file__).with_name("measure-inspect-suite.py")))
+        check = benchmark["timeline_glide"]
+        self.assertEqual(set(benchmark["TAKEOVERS"]),
+                         {s for s in mac.CATALOG["native/timeline"]["scenarios"] if s.startswith("glide-")})
+        lift = .5 + 43 / 252
+        for t in (.105, .121):
+            omega = math.tau / .35
+            distance = 20 + ((.25 * 10 / .033 - omega * 20) * t - 20) * math.exp(-omega * t)
+            sample = lift + distance / 252
+            points = [dict(stage=s) for s in ("initial", "press", "drag", "move", "lift", "glide")]
+            points[3]["atMs"] = 55
+            points[4].update(value=lift, edits=[True], changes=2)
+            points[5].update(value=sample, edits=[True], changes=3, railPt=252,
+                             glideMs=t * 1000, glideObservedMs=t * 1000 + 4, atMs=t * 1000 + 60)
+            for stage in ("key", "handoff", "final"):
+                points.append(dict(stage=stage, value=sample + .01, edits=[True, False], changes=4,
+                                   capCenterPt=54 + 252 * (sample + .01), railPt=252,
+                                   disabled=False, reduceMotion=False, simulatedActive=True))
+            self.assertEqual(check("glide-keyboard", points)["value"], sample)
+            for k, stale in (("value", lift + .01), ("capCenterPt", 54 + sample * 252),
+                             ("changes", 5), ("edits", [True, False, False])):
+                with self.subTest(t=t, field=k), patch.dict(points[-2], {k: stale}):
+                    with self.assertRaises(ValueError):
+                        check("glide-keyboard", points)
+
     def test_watch_coalesces_writes_and_bounds_delay(self):
         for stale, revisions, delays in [
             (False, [1, 1, 1, 1, 1, 2, 3, 3], [.02, .04, .08, .15, .15, .02, .02]),
@@ -232,8 +260,50 @@ class Inspection(unittest.TestCase):
                     stages = {f["stage"]: f for f in frames}
                     self.assertEqual(stages["press"]["edits"], [])
                     self.assertEqual(stages["drag"]["edits"], [True])
-                    self.assertEqual(stages["final"]["edits"], [True, False] * (2 if scenario == "regrip" else 1))
-                    if scenario.startswith(("slow-", "fast-")) and not settings["reducedMotion"]:
+                    regrip = scenario in ("regrip", "glide-regrip")
+                    self.assertEqual(stages["final"]["edits"], [True, False] * (2 if regrip else 1))
+                    if scenario.startswith(("glide-", "pickup")):
+                        for f in frames:
+                            center = 180 + f["railPt"] * (f["value"] - .5)
+                            self.assertAlmostEqual(f["capCenterPt"], center, delta=.75)
+                    if scenario.startswith("pickup"):
+                        for stage, x, distance in (("press", 184, 0), ("drag", 217, 23), ("move", 227, 33)):
+                            self.assertEqual(stages[stage]["input"]["args"]["x"], x)
+                            self.assertAlmostEqual((stages[stage]["value"] - .5) * 252, distance, places=4)
+                        if scenario == "pickup-return":
+                            self.assertNotIn("glide", stages)
+                            self.assertEqual(stages["final"]["value"], .5)
+                            self.assertEqual(stages["final"]["changes"], 3)
+                    if scenario.startswith("glide-"):
+                        self.assertEqual("glide" in stages, not settings["reducedMotion"])
+                        sample = stages.get("glide", stages["lift"])
+                        if not settings["reducedMotion"]:
+                            self.assertEqual(sample["edits"], [True])
+                            self.assertEqual(sample["changes"], 3)
+                            self.assertGreater(sample["value"], stages["lift"]["value"])
+                        handoff = stages["handoff"]
+                        self.assertEqual(handoff["input"], {"kind": "wait-ms", "args": 16})
+                        self.assertEqual(handoff["edits"], [True, False])
+                        expected, changes = sample["value"], sample["changes"]
+                        if scenario == "glide-keyboard":
+                            expected, changes = expected + .01, changes + 1
+                        elif scenario == "glide-escape" and not settings["reducedMotion"]:
+                            expected, changes = .5, changes + 1
+                        elif scenario == "glide-correction":
+                            expected = .25
+                        for f in (handoff, stages["final"]):
+                            self.assertAlmostEqual(f["value"], expected, places=12)
+                            self.assertEqual(f["railPt"], 180 if scenario == "glide-resize" else 252)
+                            self.assertEqual(f["disabled"], scenario == "glide-disable")
+                            self.assertEqual(f["reduceMotion"], scenario == "glide-reduced")
+                        self.assertEqual(handoff["changes"], changes)
+                        self.assertEqual(stages["final"]["changes"], changes + (2 if regrip else 0))
+                        if regrip:
+                            self.assertEqual(stages["regrip"]["input"]["args"]["x"],
+                                             math.floor(54.5 + 252 * sample["value"]))
+                            self.assertEqual(stages["drag-again"]["edits"], [True, False, True])
+                            self.assertEqual(stages["abort"]["value"], sample["value"])
+                    if (scenario.startswith(("slow-", "fast-")) or scenario == "pickup") and not settings["reducedMotion"]:
                         self.assertEqual(stages["lift"]["edits"], [True])
                         self.assertGreaterEqual(stages["glide"]["glideMs"], 100)
                         lift = stages["lift"]["value"]
@@ -242,7 +312,7 @@ class Inspection(unittest.TestCase):
                             self.assertEqual(final, lift)
                         else:
                             self.assertAlmostEqual((final - lift) * 252,
-                                                   20 if scenario == "fast-right" else -20, places=4)
+                                                   -20 if scenario == "fast-left" else 20, places=4)
                 if scenario in ("lost-burst", "restart-outside") and name != "native/strength":
                     lost = next(f for f in frames if f["stage"] == "lost")
                     self.assertEqual(lost["changes"], 0)
