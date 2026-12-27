@@ -43,3 +43,18 @@ python3 scripts/compare-slider-scrubbing.py --check --traces evidence/macos/insp
 Each recording must meet the [release probe limits](../momentum/README.md#rust-release-comparison). Each settled relative value must also be less than 0.5 pt from the recorded value. Pass another four-run study export or archive directory to `--traces` to check it separately.
 
 The input checks require the two portrait simulator profiles above with standard motion, transparency and contrast. Every drag must follow the slider row, 80 pt below the viewport center, with 1 pt allowed for coordinate rounding. For [dispatch recordings](README.md), the checker also verifies packet membership, display-link coverage and summary counts. The four earlier recordings lack these extra readings. Run `python3 -m unittest scripts.test_slider_scrubbing` to exercise the input checks without Rust or a simulator.
+
+## Addendum on four repeat trials
+
+The [cadence study](../cadence/README.md) added 64 strokes on the same simulator profiles. It recorded model writes and continued observing display callbacks for at least 550 ms after lift. The table uses the same mean absolute errors in rail points as above. It includes delayed probes.
+
+| Mapping | Thumb grips | Lift | ≥100 ms | ≥600 ms |
+| --- | ---: | ---: | ---: | ---: |
+| Direct | 25/64 | 18.473 | 13.666 | 11.382 |
+| Relative | 64/64 | 0.516 | 0.393 | 0.000001 |
+
+All 32 slower releases moved after lift. Their largest early relative error was 0.212 pt. Trial 4 repeated the grouped final move on iPhone Dark, yet the binding advanced another 2.033 pt by the first probe. Grouping alone cannot explain the earlier miss.
+
+**Trial 1 failed both early limits.** The quick iPad Light return differed by 13.925 pt at 293.09 ms. No binding write occurred between 45.79 and 313.49 ms after lift. The trial mean reached 1.060 pt. Trials 2–4 passed. Across all four trials, every relative landing was within 0.000008 pt and both editing probes agreed on every stroke. These shared-host observations leave the cause of the delay open.
+
+Follow the [per-trial replay steps](../cadence/README.md#reproduce) to check each set independently. Run `python3 -m unittest scripts.test_slider_cadence` to verify the timing analysis and saved observations without Xcode or Rust.

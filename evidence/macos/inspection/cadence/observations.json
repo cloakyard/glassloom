@@ -1,0 +1,182 @@
+{
+  "columns": [
+    "minimum",
+    "median",
+    "maximum"
+  ],
+  "allCallbacks": 2599,
+  "setters": 2632,
+  "callbackGapsAtLeast100Ms": [
+    {
+      "trial": 1,
+      "family": "iPhone",
+      "appearance": "light",
+      "name": "slider-repeat-return",
+      "intervalFromUpMs": [
+        295.8991,
+        562.5341
+      ],
+      "probeMs": 104.18825
+    },
+    {
+      "trial": 1,
+      "family": "iPad",
+      "appearance": "light",
+      "name": "slider-repeat-return",
+      "intervalFromUpMs": [
+        45.0392,
+        287.4969
+      ],
+      "probeMs": 293.094208
+    }
+  ],
+  "handoffWindowCounts": {
+    "strokes": 64,
+    "delivered": 1552,
+    "coalesced": 55,
+    "callbacks": 897,
+    "moveDispatchChanges": 0,
+    "betweenDispatchChanges": 1078,
+    "groupedFinalMoves": 2,
+    "changedBetweenMoveAndUp": 31,
+    "changedDuringUp": 0
+  },
+  "byRequestedSpeed": {
+    "120": {
+      "strokes": 32,
+      "firstMoveToPickupMs": [
+        100.1104,
+        116.8833,
+        150.2504
+      ],
+      "finalMoveToNextWriteMs": [
+        0.5806,
+        1.34,
+        6.2912
+      ],
+      "finalMoveToUpMs": [
+        0.2142,
+        16.0333,
+        32.9072
+      ],
+      "upToFirstWriteMs": [
+        2.6944,
+        30.105,
+        30.9517
+      ],
+      "upToFirstCallbackChangeMs": [
+        13.1735,
+        46.1882,
+        61.888
+      ],
+      "writeToCallbackMs": [
+        10.4792,
+        16.1448,
+        32.8223
+      ],
+      "upToPeakMs": [
+        77.7935,
+        80.714,
+        81.7118
+      ],
+      "peakPt": [
+        1.3823,
+        1.778,
+        2.2638
+      ],
+      "landingPt": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "upToLastWriteMs": [
+        329.7237,
+        363.57,
+        364.571
+      ],
+      "upToEditEndMs": [
+        346.6885,
+        380.6622,
+        381.9162
+      ],
+      "probeMs": [
+        102.2473,
+        105.9868,
+        117.3031
+      ],
+      "probeSlipPt": [
+        0.0,
+        0.0,
+        0.1615
+      ]
+    },
+    "320": {
+      "strokes": 32,
+      "firstMoveToPickupMs": [
+        49.5913,
+        54.407,
+        70.6429
+      ],
+      "finalMoveToNextWriteMs": [
+        5.1857,
+        6.1993,
+        8.8542
+      ],
+      "finalMoveToUpMs": [
+        0.0825,
+        0.1002,
+        0.1981
+      ],
+      "upToFirstWriteMs": [
+        2.1098,
+        2.5578,
+        4.7846
+      ],
+      "upToFirstCallbackChangeMs": [
+        11.4154,
+        12.1534,
+        13.0104
+      ],
+      "writeToCallbackMs": [
+        6.8267,
+        9.6196,
+        10.9006
+      ],
+      "upToPeakMs": [
+        396.1326,
+        413.0809,
+        554.2803
+      ],
+      "peakPt": [
+        17.3065,
+        20.196,
+        21.3592
+      ],
+      "landingPt": [
+        17.3065,
+        20.196,
+        21.3592
+      ],
+      "upToLastWriteMs": [
+        396.1326,
+        413.0809,
+        554.2803
+      ],
+      "upToEditEndMs": [
+        412.535,
+        430.1582,
+        565.9318
+      ],
+      "probeMs": [
+        101.5333,
+        104.9395,
+        293.0942
+      ],
+      "probeSlipPt": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  }
+}
