@@ -170,7 +170,15 @@ Drag along the chart to inspect the original simulator frame. Use **Rim guides**
 
 The optional `--guard-release` keeps the original scores and adds a second comparison based on continuity of the SwiftUI rim. The player uses this second set by default. **Include flagged fits in averages** restores the unscreened scores for both builds without moving the playhead. Some jumps deserve inspection even when the filter keeps the frame. See the [unequal tab study](../evidence/interaction/apple-27/tabs/shoulders/README.md) for an example. Select a gesture in the release table to compare that path with the other paths on the same device and appearance. The [settling study](../evidence/interaction/apple-27/tabs/settling/README.md) shows how a change in width can improve both edge measurements while its center error rises.
 
-For a manual height check, pass `--heights` with the [height observations](../evidence/interaction/apple-27/tabs/settling/height.json) and their matching landing receipts. The viewer cross-checks each marked crop and shows the top and bottom guides only on the sampled frames. Choose **Check 14 lens heights** to step through them. Other recordings need their own height observations.
+For a manual height check, pass `--heights` with the [height observations](../evidence/interaction/apple-27/tabs/vertical/height.json) and their matching landing receipts. The landing player offers height guides on frames with a horizontal fit. The [height study](../evidence/interaction/apple-27/tabs/vertical/README.md) also keeps frames with readable top and bottom edges when the horizontal fit fails. Export the full set directly from the checked-in crops.
+
+```sh
+study=evidence/interaction/apple-27/tabs/vertical
+python3 scripts/review-tab-turns.py "$study" --landings --heights "$study/height.json" --height-output target/heights.html
+node site/scripts/test-tab-heights.mjs target/heights.html
+```
+
+Select a simulator and gesture, then use the arrow keys to step through the marked frames. Switch between **SwiftUI**, **Previous** and **Current** to move the guides on the same crop. Other recordings need their own observations.
 
 Compare only lenses visible in both builds. A missing frame contributes no error measurement. Reserve `--held-out` for independent recordings that did not inform the change.
 

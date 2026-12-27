@@ -1,5 +1,7 @@
 # Touch tab motion on 27.3
 
+The [height study](vertical/README.md) follows the top and bottom of the released lens across 56 marked frames. It includes flicks, fast sweeps and holds in both directions and appearances, including frames without a horizontal fit.
+
 The [settling study](settling/README.md) compares both edges of the glass after a hold, a sweep and a change of direction. It includes fresh iOS and iPadOS 27.3 recordings and mixed touch and mouse checks.
 
 The [unequal tab study](shoulders/README.md) follows the rim as the selection changes width at release. The [queued selection probe](../../touch/macos/pending-selection/README.md) covers repeated taps and drags across GPUI renders for switches and pickers.

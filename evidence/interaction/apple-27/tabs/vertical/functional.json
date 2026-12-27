@@ -1,0 +1,38 @@
+{
+  "build": "glassloom-5275d3ec3afd4e65",
+  "baseline": "glassloom-9ac4c0024e8f98ee",
+  "environment": "macOS 27.3.1",
+  "engines": [
+    "chromium 161.0.8219.4",
+    "firefox 162.0.1",
+    "webkit 27.2"
+  ],
+  "input": "Headless Playwright on mounted controls, constructed PointerEvent with matching separate moves or coalesced history. Input field starts at 5. A mismatch denotes different outcomes for the same movement. The pending-pan check samples the pressure marker before lift, without waiting for an actual repeat tick.",
+  "stepper": {
+    "pairs": 60,
+    "contacts": 120,
+    "before": {
+      "mismatches": 39,
+      "unwantedEdits": 39
+    },
+    "current": {
+      "mismatches": 0,
+      "unwantedEdits": 0
+    }
+  },
+  "pending": {
+    "pairs": 24,
+    "contacts": 48,
+    "before": {
+      "mismatches": 6,
+      "unwantedEdits": 6,
+      "armedOutside": 30
+    },
+    "current": {
+      "mismatches": 0,
+      "unwantedEdits": 0,
+      "armedOutside": 0
+    }
+  },
+  "idReuse": 27
+}
