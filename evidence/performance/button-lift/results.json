@@ -1,0 +1,87 @@
+{
+  "before": "6b3e896e9",
+  "after": "dce312446",
+  "matchedScheduledTicks": 2534,
+  "matchedEventStates": 38,
+  "columns": [
+    "heldBefore",
+    "heldAfter",
+    "releaseBoth"
+  ],
+  "controllerRequestsByHz": {
+    "60": {
+      "hold": [
+        16,
+        15,
+        23
+      ],
+      "regrip": [
+        53,
+        44,
+        26
+      ],
+      "catch_rise": [
+        46,
+        37,
+        23
+      ],
+      "catch_compression": [
+        49,
+        39,
+        22
+      ],
+      "cancel_regrip": [
+        46,
+        37,
+        10
+      ],
+      "brief": [
+        5,
+        5,
+        13
+      ],
+      "triple": [
+        12,
+        12,
+        19
+      ]
+    },
+    "120": {
+      "hold": [
+        31,
+        29,
+        45
+      ],
+      "regrip": [
+        106,
+        86,
+        51
+      ],
+      "catch_rise": [
+        91,
+        72,
+        46
+      ],
+      "catch_compression": [
+        97,
+        76,
+        44
+      ],
+      "cancel_regrip": [
+        92,
+        73,
+        20
+      ],
+      "brief": [
+        10,
+        10,
+        25
+      ],
+      "triple": [
+        24,
+        24,
+        38
+      ]
+    }
+  }
+}
