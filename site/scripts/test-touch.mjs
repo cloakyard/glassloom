@@ -1,3 +1,4 @@
+import {waitForPresentation} from "./presentation-ready.mjs";
 import assert from "node:assert/strict";
 import {checkDividers} from "./test-divider-touch.mjs";
 import {disableGlassAPIs} from "./opaque-rendering.mjs";
@@ -217,7 +218,7 @@ async function menus(page) {
   assert(first >= 44);
   // A row can have its final hit box while the opening mask still hides
   // the label. The menu intentionally ignores taps on invisible commands.
-  await menu.evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished)));
+  await waitForPresentation(menu);
   await row.tap();
   assert.equal(await term.innerText(),"Spring studio");
   await term.press("ArrowDown");
