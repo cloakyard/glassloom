@@ -18,10 +18,10 @@ const smooth = u => u<=0 ? 0 : u>=1 ? 1 : u*u*(3-2*u);
 
 // In the fast Layers slide on both 27.3 devices the shoulder spends
 // about 170 ms returning to its pinch, then another 100 ms widening
-// into the trigger. The long, almost stationary tail of the reveal
-// should contribute very little to the return. Give each opening
-// sample a decreasing share of the same 320 ms spring period.
-const returnTime = ms => -period*Math.expm1(-ms/(standard.duration/4));
+// into the trigger. Give the most time to the moving shoulder. The
+// almost stationary tail of the reveal contributes little, so releasing
+// a few frames earlier barely changes when the waist reaches the button.
+const returnTime = ms => -.9*period*Math.expm1(-Math.pow(ms/(period/4),1.25));
 function triggerReturn(win,end) {
   const duration = returnTime(end*10);
   if (!win.CSS.supports("animation-timing-function",standard.easing))
@@ -30,7 +30,7 @@ function triggerReturn(win,end) {
   // can still read its exact reveal phase from getComputedTiming().
   const stops = ["0"];
   for (let i=Math.ceil(end)-1;i>0;i--) {
-    const time = 100*(1-returnTime(i*10)/duration);
+    const time = 100*(1-phases[i].returnMs/duration);
     stops.push((1-i/end).toFixed(6)+" "+time.toFixed(5)+"%");
   }
   return {duration,easing:"linear("+stops.join(",")+",1)"};
@@ -67,7 +67,7 @@ function samples() {
     // The first drop is taller than it is wide. Draw in the shoulder
     // nearest the trigger before the body spreads across the commands.
     const pinch = smooth(ms/40)*Math.max(0,1-progress(40,160));
-    return {carry,pinch,lead:progress(12,310),widen:progress(43,285),unfurl:progress(83,230),
+    return {carry,pinch,returnMs:returnTime(ms),lead:progress(12,310),widen:progress(43,285),unfurl:progress(83,230),
       round,tip:round+1.16*smooth(ms/48)*(1-progress(65,190)),
       ink:smooth((ms-155)/100),
       shadow:24*progress(200,200),opacity:Math.min(1,ms/55),
@@ -120,9 +120,14 @@ function reveal(panel,box,source) {
   const pinchWidth = Math.min(48,travel*1.25,length*.4,Math.max(0,length-depth)*.7);
   const share = room ? .5+(start[opposite]-start[cross])/(3*room) : .5;
   phases ??= samples();
-  return phases.map(({carry,pinch,lead,widen,unfurl,round,tip,shadow,opacity,filter,ink})=>{
+  const frame = ({carry,pinch,lead,widen,unfurl,round,tip,shadow,opacity,filter,ink},pull=0)=>{
     const edges = start.map((v,i)=>i===near ? v*(1-unfurl)+travel*(carry-unfurl) :
       Math.abs(i-near)===2 ? v*(1-lead)-travel*(carry-lead) : v*(1-widen));
+    // The returning drop is taller and less pinched than the opening
+    // drop. Let the far edge trail the near corner as it rounds off.
+    // Limit this stretch to the same elongated triggers as the pinch.
+    edges[(near+2)%4] -= pull*Math.min(travel,pinchWidth)*Math.max(0,tip-round)/2;
+    pinch *= 1-pull/5;
     edges[cross] += pinch*pinchWidth*share;
     edges[opposite] += pinch*pinchWidth*(1-share);
     const inset = edges.map(v=>(v-shadow).toFixed(2)+"px").join(" ");
@@ -136,7 +141,21 @@ function reveal(panel,box,source) {
     const fit = smooth(1-Math.max((dx-5)/8,(dy-5)/14));
     return {clipPath:"inset("+inset+" round "+corners.join(" ")+")",opacity,filter,
       "--gl-menu-ink":ink*fit};
-  });
+  };
+  const frames = phases.map(p=>frame(p));
+  let last = 0;
+  return {frames,release(end) {
+    // Leave both samples bracketing the handoff untouched, then build
+    // tension over a quarter period. Re-gripping plays these same frames
+    // forward. A second short reversal must never add the stretch twice.
+    if (!pinchWidth || Math.floor(end)<=last) return;
+    last = Math.floor(end);
+    for (let i=1;i<last;i++) {
+      const phase = phases[i];
+      if (phase.pinch || phase.tip>phase.round)
+        frames[i] = frame(phase,smooth((last-i)*10/(period/4)));
+    }
+  }};
 }
 
 // The touch reference moves a single pill across stationary rows. Only
@@ -445,7 +464,7 @@ export function menuMotion(panel,signal,keys=panel) {
     const box = panel.getBoundingClientRect();
     if (!sameBox(box,origin.box)) {
       origin.box = box;
-      origin.frames = reveal(panel,box,origin.source);
+      origin.path = reveal(panel,box,origin.source);
     }
   },() => running?.effect?.target===panel && running.playState!=="finished" ? running : undefined);
   function stop() {
@@ -514,7 +533,7 @@ export function menuMotion(panel,signal,keys=panel) {
       stop();
       if (!from || signal.aborted || reduced.matches || elapsed<=0 ||
           reason==="destroy" || reason==="anchorHidden" || reason==="error") return;
-      const {button,box,source,frames} = from;
+      const {button,box,source,path} = from;
       const end = first ? elapsed/10 : Math.round(elapsed/10);
       if (!end) return;
       if (!panel.isConnected ||
@@ -528,7 +547,7 @@ export function menuMotion(panel,signal,keys=panel) {
       Object.assign(shell.style,{pointerEvents:"none",left:box.left+"px",top:box.top+"px",
         width:box.width+"px",height:box.height+"px"});
       panel.after(shell);
-      returning = {shell,button,source,box,end};
+      returning = {shell,button,source,box,end,path};
       // Closing is unconditional, even if a beforetoggle listener
       // vetoes the decoration, detaches the host or reopens the menu.
       try { shell.showPopover(); }
@@ -540,9 +559,10 @@ export function menuMotion(panel,signal,keys=panel) {
       }
       // Start a quick dismissal at the currently visible outline. No
       // flash of the fully open panel if the finger released early.
+      if (button) path.release(end);
       const reverse = first ? [first] : [];
       for (let i=Math.floor(end);i>=0;i--) {
-        const {clipPath,opacity,filter} = frames[i];
+        const {clipPath,opacity,filter} = path.frames[i];
         reverse.push({clipPath,opacity,filter,offset:1-i/end});
       }
       const timing = button ? triggerReturn(win,end) : {duration:Math.min(240,end*7),easing:"ease-out"};
@@ -578,10 +598,10 @@ export function menuMotion(panel,signal,keys=panel) {
       const elapsed = progress!=null && button===previous.button &&
         sameBox(source,previous.source) && sameBox(box,previous.box) ?
         previous.end*10*(1-progress) : 0;
-      const frames = reveal(panel,box,source);
+      const path = elapsed ? previous.path : reveal(panel,box,source);
       // A row context menu has a point origin and no button. Preserve
       // that geometry too so dismissal can return to the original touch.
-      origin = {button,source,box,frames};
+      origin = {button,source,box,path};
       if (button) {
         // Keep the opener visible through the first transparent frame.
         // Draw its existing ink in place until the new surface covers it.
@@ -591,7 +611,7 @@ export function menuMotion(panel,signal,keys=panel) {
         origin.fade = fade;
         button.setAttribute("data-gl-menu-covered","");
       }
-      play(panel,frames,true,elapsed);
+      play(panel,path.frames,true,elapsed);
     },
     branch(menu,back) {
       running?.cancel();

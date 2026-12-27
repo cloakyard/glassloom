@@ -39,7 +39,26 @@ The table uses WebKit 27.2 on macOS 27.3.1. Chromium 161.0.8219.4 and Firefox 16
 
 The [measurement script](scan-return.py) applies the first-contraction brightness rule to a larger 310 pt square to include the lower shoulder. The movie has uneven timestamps and no synchronized lift marker. We used the first widest visible frame as the start of the native return, at 86.518 s and 75.625 s respectively. The [samples](return.json) give elapsed milliseconds, width and height. Each change in dimensions within 320 ms counts once. The Web test uses delivered touch positions and intervals, starts at Web dismissal and samples the CSS clip at those offsets, excluding any shadow outside the panel. After the animation ends it uses the resting trigger dimensions. The test finds the narrowest Web frame separately at 1 ms steps.
 
-This calibrates a common curve on two simulator recordings. It does not establish display latency or pixel parity. The iPad still reaches minimum width 17 ms early. The measured height difference includes the Web row minimum. Other anchors, the complete opening trajectory, the held trigger’s scale through handoff, physical touch and Pencil need separate checks. Menus invoked at a point keep their previous timing.
+At this checkpoint the iPad reached minimum width 17 ms early. The measured height difference includes the Web row minimum.
+
+### Return from a settled menu
+
+**The drop stays taller on the way back.** Simply reversing the opening squeezed the returning drop too soon. The shared button return now lets the far edge trail the near corner and reduces the pinch on long triggers. Short movements build up less stretch. The timing curve spends less time on the nearly stationary end of the opening. Taking hold again follows the same outline forward. Round buttons keep the original outline and point anchors keep the original timing.
+
+We adjusted the response against the two fast slides above, then checked a different command without further tuning. XCTest slid up from Relief to Contours in an already open Layers menu on the same [iPhone](study/iPhone/light/gesture-17.json) and [iPad](study/iPad/light/gesture-17.json). The [second set of measurements](settled.json) starts at the last full-width frame before the first contraction of more than 2 pt, at 82.218 s and 71.180 s. The Web test finishes the opening before replaying the delivered row contacts. Both paths use the same sampling and threshold rules as the fast return.
+
+| Light appearance | Poses | SwiftUI pinch | Web pinch, before → after | Width mean absolute error | Height mean absolute error |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| iPhone 17, fast slide | 21 | 170 ms | 174 → 178 ms | 8.34 → 5.59 pt | 14.72 → 4.76 pt |
+| iPad A16, fast slide | 22 | 178 ms | 161 → 170 ms | 6.38 → 4.35 pt | 14.42 → 4.39 pt |
+| iPhone 17, settled | 22 | 200 ms | 209 → 189 ms | 18.52 → 3.98 pt | 10.81 → 4.43 pt |
+| iPad A16, settled | 24 | 182 ms | 209 → 189 ms | 20.95 → 6.54 pt | 16.15 → 7.36 pt |
+
+Across all 89 poses WebKit 27.2 mean error fell from 13.77 to 5.14 pt in width and from 14.07 to 5.29 pt in height. Both iPhone timing differences increased, by 4 ms for the fast slide and 2 ms for the settled menu in absolute terms. The largest timing difference across both devices fell from 27 to 11 ms. Timing depends on the selected film frame. There is no synchronized lift marker.
+
+Only `menu-motion.mjs` changed between `glassloom-ee23b82b94815bfd` and `glassloom-896af32bd63a66e8`. Chromium 161.0.8219.4 and Firefox 162.0.1 on macOS 27.3.1 agreed with WebKit within 0.01 pt and 1 ms. All 12 re-grips at minimum width passed. The test also reversed five times in succession at each of three anchors per viewport and engine. The 90 handoffs changed neither measured dimension by more than 0.001 CSS px. The two mirrored oblong buttons gave the same return shape. A square trigger kept its opening dimensions at the same phase of the return. All 54 earlier reversals, 360 submenu interruptions and 84 command comparisons passed. Both commands ran exactly once without a transition in all six reduced-motion trials.
+
+The comparison still uses the Web clip and the native outer contour. Composited glass edges, display latency, the complete opening trajectory, held trigger scale through handoff, physical touch and Pencil need separate checks.
 
 ## Submenu interruptions
 
@@ -91,9 +110,11 @@ node site/scripts/test-menu-interruptions.mjs "$work/before" --baseline
 node site/scripts/test-menu-interruptions.mjs "$work/after"
 ```
 
-For the fast return, use `13742e947` in place of `9b09c6ebb` and run `test-menu-handoff.mjs` on both outputs with the same baseline flag on the first. The packaged test reads the retained samples directly. With the original light recordings, FFmpeg and NumPy installed, regenerate those samples from the repository root.
+For the first fast return timing change, use `13742e947` in place of `9b09c6ebb`. For the return shape and settled comparison, use `1763637f9`. Run `test-menu-handoff.mjs` on both outputs with the same baseline flag on the first. The packaged test reads the retained samples directly. With the original light recordings, FFmpeg and NumPy installed, regenerate those samples from the repository root.
 
 ```sh
 python3 evidence/interaction/convergence/menu/scan-return.py \
+  target/touch-comparison.ADf2X5/light.mp4 target/touch-comparison.GS0xHF/light.mp4
+python3 evidence/interaction/convergence/menu/scan-return.py --settled \
   target/touch-comparison.ADf2X5/light.mp4 target/touch-comparison.GS0xHF/light.mp4
 ```

@@ -34,14 +34,16 @@ const devices = [
 ];
 const study = new URL("../../evidence/interaction/convergence/menu/",import.meta.url);
 const returns = JSON.parse(await readFile(new URL("return.json",study),"utf8"));
+const settled = JSON.parse(await readFile(new URL("settled.json",study),"utf8"));
 for (const [i,model] of ["iPhone","iPad"].entries()) {
-  const input = new URL("study/"+model+"/light/gesture-18.json",study);
-  const points = JSON.parse(await readFile(input,"utf8"));
-  devices[i].points = points.filter(p=>p.delivered!=null);
-  devices[i].samples = returns[model].samples;
+  for (const [name,id,samples] of [["quick",18,returns],["upward",17,settled]]) {
+    const input = new URL("study/"+model+"/light/gesture-"+id+".json",study);
+    const points = JSON.parse(await readFile(input,"utf8")).filter(p=>p.delivered!=null);
+    devices[i][name] = {points,samples:samples[model].samples};
+  }
 }
 
-async function examine({x,y,h,points,samples}) {
+async function examine({x,y,h,quick,upward}) {
   const {mountCommands} = await import("/index.mjs");
   const bar = document.querySelector("nav");
   bar.style.cssText = "position:fixed;left:"+x+"px;top:"+y+"px";
@@ -76,23 +78,73 @@ async function examine({x,y,h,points,samples}) {
     const {width,height} = node.getBoundingClientRect();
     return [width-left-right,height-top-bottom];
   };
-  function quickReturn(reduced) {
-    // The native film has no release clock. Align the first maximum
-    // width with the Web dismissal and sample the same elapsed times.
+  function regrip(mirrored,round) {
+    // Change direction several times before the panel settles. Reusing
+    // the stretched outline must neither reset nor compound the stretch.
+    bar.style.left = (mirrored ? 10 : x)+"px";
+    bar.style.top = (mirrored ? innerHeight-h-10 : y)+"px";
+    button.style.width = (round ? h : 119)+"px";
+    show();
+    seek(panel,40);
+    const opening = size();
+    let shoulder, maxShift=0, maxFade=0;
+    const compare = (a,b) => {
+      for (let i=0;i<2;i++) maxShift = Math.max(maxShift,Math.abs(a[i]-b[i]));
+    };
+    for (const [t,fraction] of [[205.25,.69],[68.5,.72],[72.25,.58],[93.75,.79],[165.5,.81]]) {
+      seek(panel,t);
+      seek(button,t);
+      const start = size();
+      menu.close();
+      const shell = document.querySelector(".gl-menu-return");
+      seek(shell,0);
+      compare(start,size(shell));
+      const time = shell.getAnimations()[0].effect.getTiming().duration*fraction;
+      seek(shell,time);
+      seek(button,time);
+      const before = size(shell), alpha = opacity(button);
+      show();
+      if (shell.isConnected) throw Error("Previous return survived a re-grip");
+      compare(before,size());
+      maxFade = Math.max(maxFade,Math.abs(opacity(button)-alpha));
+      seek(panel,40);
+      shoulder ??= size();
+      compare(shoulder,size());
+    }
+    seek(panel,0);
+    menu.close();
+    button.style.width = "119px";
+    return {opening,shoulder,maxShift,maxFade};
+  }
+  function commandReturn({points,samples},reduced,fromRow=false) {
+    // The films have no release clock. Align the full opening (the last
+    // wide frame for an already settled menu) with the Web dismissal.
     bar.style.left = x+"px";
     bar.style.top = y+"px";
+    const previous = actions.length;
+    if (fromRow) {
+      show();
+      for (const a of panel.getAnimations()) a.finish();
+      for (const a of button.getAnimations()) a.finish();
+    }
+    const source = document.elementFromPoint(points[0].x,points[0].y)?.closest("button");
+    if (source!==(fromRow ? panel.children[1] : button)) throw Error("Missed menu gesture origin");
     let began;
     for (const p of points) {
       const time = p.delivered*1000;
-      seek(button,time-(began ?? points[0].delivered*1000));
-      if (began!=null) seek(panel,time-began);
-      button.dispatchEvent(new PointerEvent("pointer"+p.phase,{pointerType:"touch",pointerId:7,
+      if (!fromRow) {
+        seek(button,time-(began ?? points[0].delivered*1000));
+        if (began!=null) seek(panel,time-began);
+      }
+      source.dispatchEvent(new PointerEvent("pointer"+p.phase,{pointerType:"touch",pointerId:7,
         isPrimary:true,clientX:p.x,clientY:p.y,bubbles:true,cancelable:true,buttons:p.phase==="up"?0:1}));
       if (began==null && panel.matches(":popover-open")) began = time;
     }
     const shell = document.querySelector(".gl-menu-return");
-    if (actions.length!==1 || actions[0]!=="Terrain" || panel.matches(":popover-open") || Boolean(shell)===reduced)
-      throw Error("Fast slide missed Terrain or ended on the wrong surface");
+    const expected = fromRow ? "Contours" : "Terrain";
+    if (actions.length!==previous+1 || actions[previous]!==expected || panel.matches(":popover-open") ||
+        Boolean(shell)===reduced)
+      throw Error("Slide missed its command or ended on the wrong surface");
     if (reduced) return;
     const [closing] = shell.getAnimations();
     const duration = closing.effect.getTiming().duration;
@@ -115,10 +167,12 @@ async function examine({x,y,h,points,samples}) {
     seek(button,pinch);
     const alpha = opacity(button);
     const resumed = show();
-    if (!resumed || shell.isConnected || actions.length!==1) throw Error("Failed to re-grip the fast return");
+    if (!resumed || shell.isConnected || actions.length!==previous+1) throw Error("Failed to re-grip the return");
     const after = size();
     if (before.some((v,i)=>Math.abs(v-after[i])>.1) || Math.abs(alpha-opacity(button))>.002)
       throw Error("Return jumped at its narrowest point");
+    seek(panel,0);
+    menu.close();
     return {duration,pinch,nativePinch:narrowest(samples),count:samples.length,
       width:width/samples.length,height:height/samples.length};
   }
@@ -128,7 +182,8 @@ async function examine({x,y,h,points,samples}) {
       if (show() || opacity(button)!==.8 || opacity(panel)!==1) throw Error("Reduced motion opened with a transition");
       menu.close();
       if (document.querySelector(".gl-menu-return")) throw Error("Reduced motion animated the return");
-      quickReturn(true);
+      commandReturn(quick,true);
+      commandReturn(upward,true,true);
       return {reduced:true};
     }
     for (const t of [8.5,17,33.5,40,54,55,59.25,90,223.5]) {
@@ -171,8 +226,10 @@ async function examine({x,y,h,points,samples}) {
     seek(panel,40);
     report.mirrored = size();
     menu.close();
+    report.grips = [regrip(false,false),regrip(true,false),regrip(true,true)];
     if (actions.length) throw Error("Unexpected action");
-    report.return = quickReturn(false);
+    report.return = commandReturn(quick,false);
+    report.settled = commandReturn(upward,false,true);
     menu.destroy();
     if (document.querySelector(".gl-menu-return") || button.getAnimations().length)
       throw Error("Unexpected action or unfinished menu");
@@ -206,8 +263,15 @@ for (const engine of [chromium,firefox,webkit]) {
         assert(result.drop.every((size,i)=>Math.abs(size-result.mirrored[i])<.1));
         const {count,pinch,nativePinch,width:widthError,height:heightError} = result.return;
         assert.equal(count,width===402 ? 21 : 22);
-        assert(Math.abs(pinch-nativePinch)<25,"Menu narrowed too early or too late");
-        assert(widthError<10 && heightError<16,"Menu lost the recorded return path");
+        assert(Math.abs(pinch-nativePinch)<10,"Menu narrowed too early or too late");
+        assert(widthError<6 && heightError<5,"Menu lost the recorded return path");
+        assert.equal(result.settled.count,width===402 ? 22 : 24);
+        assert(Math.abs(result.settled.pinch-result.settled.nativePinch)<15,"Settled return timing changed");
+        assert(result.settled.width<7 && result.settled.height<8,"Settled return lost its shape");
+        const [normal,mirrored,round] = result.grips;
+        assert(result.grips.every(r=>r.maxShift<.1 && r.maxFade<.002),"Re-grip changed the return");
+        assert(normal.shoulder.every((size,i)=>Math.abs(size-mirrored.shoulder[i])<.1));
+        assert(round.shoulder.every((size,i)=>Math.abs(size-round.opening[i])<.1));
       }
       await page.close();
     }
