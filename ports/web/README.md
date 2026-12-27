@@ -52,7 +52,9 @@ Call `tools.setItems(next)` with a nonempty array of new item records to add, re
 
 Arrow keys, Home and End move focus. Enter or Space chooses. Labels appear after `delay` milliseconds of hover (default 300) or immediately on keyboard focus. The search button stays outside the scrolling list and opens the full catalog. Calling `tools.update(id)` with the current tool preserves the scroll position while you browse.
 
-Call `tools.open()` from an app shortcut. Escape returns to the field you were editing with its selection intact. The catalog can move beside a floating keyboard or center in the zoomed viewport. It returns to the sidebar without clearing the query. A keyboard resize keeps the focused result in view. Call `tools.destroy()` before remounting.
+Call `tools.open()` from an app shortcut. Field Notes and the React editor use Control+K or Command+K. Escape returns to the field you were editing with its selection intact. When the rail and precision field share a container, clicking or tapping search also keeps a draft like `1.` and its selection. Dismissing search adds no undo entry.
+
+The catalog can move beside a floating keyboard or center in the zoomed viewport. It returns to the sidebar without clearing the query. A keyboard resize keeps the focused result in view. Call `tools.destroy()` before remounting.
 
 ### Try the React editor
 
@@ -1704,7 +1706,7 @@ The [results](../../evidence/web/library.json) cover light at 1.5× and dark at 
 
 ## Share Library Settings across tabs
 
-Open **Settings** with the button or use Control+comma or Command+comma with focus in the Library if the browser passes the shortcut through. Edit Profile, hide the previews, change the label size and drag Glass strength. The toolbar uses the same surface host as the other Web examples. Done and Escape close the dialog and restore focus. When a label size is being previewed, the first Escape cancels the preview.
+Open **Settings** with the button or use Control+comma or Command+comma with focus in the Library if the browser passes the shortcut through. Edit Profile, hide the previews, change the label size and drag Glass strength. The toolbar uses the same surface host as the other Web examples. During a strength drag or label size preview, the first Escape cancels that edit. Press Escape again or choose Done to close Settings. Opening from search returns focus to the results list so the next key leaves the filter intact.
 
 The [controller](library-settings.mjs) takes a Library root and an optional channel name and change listener. Use the [showcase markup](../../site/src/pages/showcase/library.astro) for the labelled dialog and segmented picker. The standalone package exports the controller.
 

@@ -96,8 +96,9 @@ const tools = mountIconRail(main,{container:main,section:true,selected:"title",i
   }});
 tools.launcher.setAttribute("aria-keyshortcuts","Control+K Meta+K");
 document.addEventListener("keydown", e => {
-  if (e.defaultPrevented || e.isComposing || e.altKey || e.shiftKey || e.repeat ||
-      !(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== "k" || document.querySelector("dialog[open]")) return;
+  if (e.defaultPrevented || e.isComposing || e.keyCode === 229 || e.repeat ||
+      e.shiftKey || e.altKey || e.ctrlKey === e.metaKey || e.key.toLowerCase() !== "k" ||
+      document.querySelector("dialog[open]")) return;
   e.preventDefault();
   tools.open();
 });

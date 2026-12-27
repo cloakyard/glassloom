@@ -2199,6 +2199,56 @@ export async function checkDraftReturn(page, draft, initial, undo) {
     assert.equal(await range.inputValue(),String(Number(draft)));
     assert(await undo.isDisabled(),action);
   };
+  // The editor owns only the unmodified Control or Command shortcut.
+  // Simulate IME metadata and a previously handled key independently of
+  // the browser's shortcuts. Use normal key presses for both real opens.
+  await field.evaluate(el => {
+    el.setSelectionRange(0,2,"backward");
+    for (const flags of [{isComposing:true}, {keyCode:229}, {repeat:true}, {shiftKey:true},
+                         {altKey:true}, {metaKey:true}, {handled:true}]) {
+      const key = new KeyboardEvent("keydown",{key:"k",ctrlKey:true,bubbles:true,cancelable:true,...flags});
+      if (flags.handled) key.preventDefault();
+      el.dispatchEvent(key);
+      if (key.defaultPrevented !== !!flags.handled || document.querySelector("dialog[open]"))
+        throw Error("Search intercepted another command "+JSON.stringify(flags));
+    }
+  });
+  await checkDraft("ignored shortcuts");
+  for (const shortcut of ["Control+k","Meta+k"]) {
+    await page.keyboard.press(shortcut);
+    await page.getByRole("searchbox").press("Escape");
+    assert(await field.evaluate(el => el === document.activeElement),shortcut);
+    await checkDraft(shortcut);
+  }
+  // A hover hint belongs to the pointer. Escape must still reach the
+  // focused editor even if the user rests the mouse over a different tool.
+  const launch = page.locator(".gl-rail .gl-find"), hint = page.locator(".gl-name");
+  await launch.hover();
+  await hint.waitFor();
+  await page.keyboard.press("Escape");
+  assert(await hint.isHidden());
+  assert.equal(await field.inputValue(),initial);
+  assert.equal(await range.inputValue(),initial);
+  assert(await undo.isDisabled());
+  // Opening the tool index by mouse or touch must preserve a pending
+  // edit just like the shortcut. Dismiss and type without refocusing.
+  for (const action of ["click","tap"]) {
+    await field.fill(draft);
+    await field.evaluate(el => el.setSelectionRange(0,2,"backward"));
+    await launch[action]();
+    const search = page.getByRole("searchbox");
+    assert(await search.evaluate(el => el === document.activeElement),action);
+    await search.fill("unmatched");
+    await page.keyboard.press("Escape");
+    assert(await field.evaluate(el => el === document.activeElement),action);
+    await checkDraft(action);
+    await page.keyboard.press("2");
+    assert.equal(await field.inputValue(),"2"+draft.slice(2));
+    await page.keyboard.press("Escape");
+    assert.equal(await field.inputValue(),initial);
+    assert(await undo.isDisabled());
+  }
+  await field.fill(draft);
   // A disabled input or inert inspector can blur synchronously. Neither
   // that blur nor keyboard commands inside a disabled group may commit.
   for (const action of ["disabled","inert","aria-disabled"]) {

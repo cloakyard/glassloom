@@ -26,7 +26,8 @@ export async function checkLibraryReturn(page, src) {
           <button type="button" role="radio">Small</button><button type="button" role="radio">Medium</button>
           <button type="button" role="radio">Large</button>
         </div>
-        <span data-percent></span><input type="range" name="strength" min="0" max="100" value="50">
+        <span data-percent style="display:block"></span>
+        <input type="range" name="strength" min="0" max="100" value="50">
         <button>Done</button>
       </form></dialog>`;
     const library = mountLibrary(root), settings = mountLibrarySettings(root);
@@ -60,12 +61,22 @@ export async function checkLibraryReturn(page, src) {
     // Resize with an active pen preview. A delayed up must not publish
     // the cancelled edit to the Library or move the selection.
     const strength = host.getByRole("slider");
-    const pen = (type,fraction) => strength.evaluate((el,[type,fraction])=>{
+    const pen = (type,fraction,reopen=false) => strength.evaluate(async (el,[type,fraction,reopen])=>{
+      let closed;
+      if (reopen) {
+        // A new contact can begin before the previous presentation's
+        // close event. Wait for that event before moving the pen again.
+        const modal = el.closest("dialog");
+        closed = new Promise(done => modal.addEventListener("close",done,{once:true}));
+        modal.close();
+        document.querySelector("#library-return [data-open-settings]").click();
+      }
       const box = el.getBoundingClientRect();
       el.dispatchEvent(new PointerEvent(type,{pointerId:54,pointerType:"pen",isPrimary:true,
         bubbles:true,cancelable:true,clientX:box.left+fraction*box.width,clientY:box.top+box.height/2}));
+      if (closed) await closed;
       return el.getAttribute("aria-valuetext");
-    },[type,fraction]);
+    },[type,fraction,reopen]);
     await pen("pointerdown",.5);
     assert.equal(await pen("pointermove",1),"100%");
     await page.setViewportSize(original);
@@ -73,6 +84,41 @@ export async function checkLibraryReturn(page, src) {
     assert.equal(await pen("pointerup",1),"50%");
     await host.getByRole("button",{name:"Done"}).press("Enter");
     await check(list);
+    // The first Escape rolls back the mouse drag. A late move and up
+    // cannot commit it, and only a second Escape dismisses the modal.
+    await list.press("Control+,");
+    await strength.evaluate(el => {
+      el.dataset.changes = "";
+      el.addEventListener("change",() => el.dataset.changes += el.value+" ");
+    });
+    const track = await strength.boundingBox(), y = track.y+track.height/2;
+    await page.mouse.move(track.x+track.width/2,y);
+    await page.mouse.down();
+    await page.mouse.move(track.x+track.width*.9,y);
+    assert(Number(await strength.inputValue())>80, "No mouse preview");
+    await page.keyboard.press("Escape");
+    await page.mouse.move(track.x+track.width*.25,y);
+    await page.mouse.up();
+    assert(await host.getByRole("dialog").isVisible());
+    assert.equal(await strength.inputValue(),"50");
+    assert.equal(await strength.getAttribute("data-changes"),"");
+    assert(await strength.evaluate(el=>el===document.activeElement));
+    await page.keyboard.press("Escape");
+    await check(list);
+
+    // A close and reopen in a single turn must not cancel this fresh
+    // stroke. Each release and the first keyboard step commit once.
+    await list.press("Control+,");
+    assert.equal(await pen("pointerdown",.5,true),"50%");
+    assert.equal(await pen("pointermove",0),"0%");
+    assert.equal(await pen("pointerup",0),"0%");
+    await page.keyboard.press("ArrowRight");
+    assert.equal(await strength.getAttribute("aria-valuetext"),"1%");
+    await pen("pointerdown",.5);
+    assert.equal(await pen("pointerup",.5),"50%");
+    assert.equal(await strength.getAttribute("data-changes"),"0 1 50 ");
+    await page.keyboard.press("Escape");
+    await check(opener);
     await opener.press("Enter");
     await profile.press("Escape");
     await check(opener);

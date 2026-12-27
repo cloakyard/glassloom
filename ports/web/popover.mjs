@@ -45,7 +45,7 @@ const transfers = new WeakSet();
 export const openingPopoverFrom = field => transfers.has(field);
 
 export function mountPopover({opener, dialog, boundary, initial, fallbackFocus, edge = "bottom",
-  adaptive = false, onOpen, onShow, onClose}) {
+  adaptive = false, preserveFocus, onOpen, onShow, onClose}) {
   const events = new AbortController();
   const options = {signal: events.signal};
   const win = opener.ownerDocument.defaultView;
@@ -168,9 +168,20 @@ export function mountPopover({opener, dialog, boundary, initial, fallbackFocus, 
     if (!tracking) schedule();
   }
   const touched = touchActivation(opener, events.signal);
+  // A launcher can temporarily borrow focus from a draft, like a
+  // keyboard shortcut. Keep it in the field through the button's default
+  // mousedown so showModal can save its native selection on activation.
+  function editing() {
+    if (!preserveFocus) return;
+    const field = opener.getRootNode().activeElement;
+    if (field && preserveFocus(field)) return field;
+  }
+  if (preserveFocus) opener.addEventListener("mousedown", event => {
+    if (event.button === 0 && editing()) event.preventDefault();
+  },options);
   function open(event) {
     if (active || events.signal.aborted || !commandAvailable(opener) || !opener.getClientRects().length) return;
-    source = event?.returnFocus;
+    source = event?.returnFocus ?? editing();
     if (!source) opener.focus({preventScroll: true});
     if (active || events.signal.aborted || !commandAvailable(opener)) return;
     dialog.toggleAttribute("data-gl-touch",touched(event));

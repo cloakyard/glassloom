@@ -103,10 +103,12 @@ export default function ToneEditor() {
     <canvas aria-hidden="true" ref={art} />
     <canvas aria-hidden="true" ref={canvas} hidden />
     <main ref={root} aria-label="Tone editor" onKeyDown={event => {
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
-        event.preventDefault();
-        rail.current?.open();
-      }
+      const key = event.nativeEvent;
+      if (event.defaultPrevented || key.isComposing || key.keyCode === 229 || key.repeat ||
+          key.shiftKey || key.altKey || key.ctrlKey === key.metaKey || key.key.toLowerCase() !== "k" ||
+          document.querySelector("dialog[open]")) return;
+      event.preventDefault();
+      rail.current?.open();
     }}>
       <IconRail ref={rail} items={tools} icon={icon} selected={tool}
         strings={{title:"Adjustments",browse:"All adjustments",search:"Search adjustments",

@@ -68,7 +68,9 @@ export function mountLibrarySettings(root, {channelName, onChange} = {}) {
   const {signal} = events;
   const state = {...initial};
   let beforeComposition;
-  const slider = mountTouchSlider(strength);
+  // The first Escape belongs to the drag, including a mouse press on
+  // the exposed rail. Keep its preview local until the pointer lifts.
+  const slider = mountTouchSlider(strength,{mouse:true,previewOnPress:true});
   const toggle = previews.parentElement.matches("[data-gl-switch]") ? mountSwitch(previews) : null;
   slider.setValue(state.strength);
   const change = share(channelName, (key, value) => {
@@ -95,8 +97,15 @@ export function mountLibrarySettings(root, {channelName, onChange} = {}) {
     root.toggleAttribute("data-hide-previews", !state.previews);
     onChange?.({...state});
   }
+  function cancelPreviews() {
+    slider.cancel();
+    toggle?.cancel();
+  }
   function open() {
     if (dialog.open || root.querySelector("dialog[open], [role=menu]:not([hidden])")) return;
+    // close() releases the modal synchronously but queues its close event.
+    // Retire the previous presentation before a new one can start editing.
+    cancelPreviews();
     // A shortcut from Find ends text entry. Give the native modal the
     // linked list as its return target before it saves the active element.
     // A key typed immediately after dismissal must not edit the filter.
@@ -117,8 +126,9 @@ export function mountLibrarySettings(root, {channelName, onChange} = {}) {
     trigger.focus({preventScroll: true});
     open();
   }, {signal});
-  dialog.addEventListener("close", slider.cancel, {signal});
-  if (toggle) dialog.addEventListener("close", toggle.cancel, {signal});
+  dialog.addEventListener("close", () => {
+    if (!dialog.open) cancelPreviews();
+  }, {signal});
   root.addEventListener("keydown", event => {
     if (event.key !== "," || !(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey ||
         event.isComposing || event.defaultPrevented) return;

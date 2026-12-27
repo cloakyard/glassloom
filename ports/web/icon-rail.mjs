@@ -150,7 +150,9 @@ export function mountIconRail(root, {items, strings, icon, onChoose, onIndexRead
     if (e.key === "Escape" && shown && !e.isComposing && !dialog.open && !e.defaultPrevented) {
       const visible = !hint.hidden;
       hide();
-      if (visible) {
+      // Hover does not own the keyboard. Hide the hint but let a
+      // focused editor or a different modal handle its own Escape.
+      if (visible && e.composedPath().includes(rail)) {
         e.preventDefault();
         e.stopPropagation();
       }
@@ -367,6 +369,7 @@ export function mountIconRail(root, {items, strings, icon, onChoose, onIndexRead
     if (dialog.open && field?.parentNode === results) revealButton(results,field);
   });
   const popup = mountPopover({opener:launcher, dialog, initial:search, adaptive:true,
+    preserveFocus:field => container.contains(field) && field.matches(".gl-precision input[role=spinbutton]"),
     edge:() => list.hidden ? "center" : "trailing",
     onOpen() { hide(); populate(); search.value = ""; filter(); resultSize.observe(results); },
     onClose() { resultSize.disconnect(); hide(); }});
