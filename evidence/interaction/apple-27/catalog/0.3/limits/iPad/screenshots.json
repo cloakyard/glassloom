@@ -1,0 +1,12 @@
+{
+  "light": [
+    "testBoundedSlider Lower limit.png",
+    "testBoundedSlider Upper limit.png",
+    "testContextMenu Long press menu.png"
+  ],
+  "dark": [
+    "testBoundedSlider Lower limit.png",
+    "testBoundedSlider Upper limit.png",
+    "testContextMenu Long press menu.png"
+  ]
+}

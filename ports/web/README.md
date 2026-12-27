@@ -1554,10 +1554,12 @@ Set `color` on the wrapper for the elapsed portion. Use `--gl-media-track` for t
 ```css
 .timeline {
   color-scheme: light dark;
-  color: #008aff;
-  --gl-media-track: light-dark(#12192324, #ffffff24);
+  color: light-dark(#0088ff, #0091ff);
+  --gl-media-track: light-dark(#00000019, #ffffff19);
 }
 ```
+
+These colors reproduce the [measured SwiftUI slider rail](../../evidence/interaction/apple-27/catalog/0.3/limits/README.md) on a white or black background. The remaining rail is translucent, so its color changes over a photograph. To see the same endpoint geometry, use a 280 px wide wrapper and an input with `min="0" max="1" step="0.25"` on a touchscreen.
 
 Use `spring: {minimumLift: 90, releaseDuration: 280, releaseBounce: 0.12}` to sustain a short tap for 90 ms and tune the return. The default minimum is 72 ms. On touch, the solid cap compresses slightly once after the glass clears. Re-gripping keeps its current size and velocity. With the default precise seeking, the value commits once at lift while the cap settles.
 

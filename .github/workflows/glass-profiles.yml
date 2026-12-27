@@ -48,6 +48,9 @@ on:
       - 'site/scripts/inspect.mjs'
       - 'site/scripts/inspect/**'
       - 'site/scripts/test-inspection.mjs'
+      - 'site/scripts/test-slider-endpoints.mjs'
+      - 'scripts/check-catalog-slider.py'
+      - 'evidence/interaction/apple-27/catalog/0.3/limits/**'
       - 'site/scripts/react-*.tsx'
       - 'site/scripts/test-*-consumer.mjs'
       - 'site/scripts/test-editing-viewport.mjs'
@@ -164,6 +167,7 @@ jobs:
             evidence/macos/contrast/metal
             evidence/web/glass
             evidence/interaction/apple-27/catalog/scroll-timing
+            evidence/interaction/apple-27/catalog/0.3/limits
             evidence/interaction/content/text
             evidence/interaction/content/photo
             evidence/interaction/content/layers
@@ -183,6 +187,10 @@ jobs:
           sudo apt-get install -y python3-numpy python3-pil libvulkan1
       - name: Replay inspection scenes and reject stale builds
         run: node site/scripts/test-inspection.mjs
+      - name: Check stepped slider endpoints on SwiftUI captures and the packaged Web control
+        run: |
+          /usr/bin/python3 scripts/check-catalog-slider.py
+          node site/scripts/test-slider-endpoints.mjs
       - name: Measure raised slider, switch and picker optics with vGPU
         working-directory: scripts/webgpu
         run: |

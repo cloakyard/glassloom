@@ -1,0 +1,223 @@
+{
+  "device": "com.apple.CoreSimulator.SimDeviceType.iPhone-17",
+  "input": "XCTest simulated touch and typing",
+  "plan": {
+    "testGlassButton": {
+      "page": "actions",
+      "targets": {
+        "Button": "glass hold, far drag and release, next tap, double tap, disabled tap"
+      }
+    },
+    "testBoundedSlider": {
+      "page": "adjustment",
+      "targets": {
+        "Slider": "hold a stepped thumb, drag beyond each end and verify both limits"
+      }
+    },
+    "testContextMenu": {
+      "page": "commands",
+      "targets": {
+        "Menu": "open, check the disabled entry and choose an enabled entry",
+        "contextMenu": "hold, dismiss outside, hold again and choose an action"
+      }
+    }
+  },
+  "modes": {
+    "light": {
+      "tests": {
+        "testBoundedSlider": "Passed",
+        "testContextMenu": "Passed",
+        "testGlassButton": "Passed"
+      },
+      "pages": {
+        "actions": {
+          "os": "Version 27.3 (Build 24C64)",
+          "appearance": "light",
+          "increaseContrast": false,
+          "reduceTransparency": false,
+          "platform": "iOS",
+          "width": 402,
+          "page": "actions",
+          "height": 874,
+          "reduceMotion": false,
+          "scale": 3,
+          "windowSample": 1,
+          "presented": false
+        },
+        "adjustment": {
+          "reduceMotion": false,
+          "width": 402,
+          "page": "adjustment",
+          "windowSample": 1,
+          "scale": 3,
+          "presented": false,
+          "reduceTransparency": false,
+          "height": 874,
+          "appearance": "light",
+          "platform": "iOS",
+          "os": "Version 27.3 (Build 24C64)",
+          "increaseContrast": false
+        },
+        "commands": {
+          "width": 402,
+          "windowSample": 1,
+          "scale": 3,
+          "appearance": "light",
+          "page": "commands",
+          "reduceTransparency": false,
+          "height": 874,
+          "increaseContrast": false,
+          "os": "Version 27.3 (Build 24C64)",
+          "platform": "iOS",
+          "reduceMotion": false,
+          "presented": false
+        }
+      },
+      "conditions": {
+        "testGlassButton": {
+          "os": "Version 27.3 (Build 24C64)",
+          "appearance": "light",
+          "increaseContrast": false,
+          "reduceTransparency": false,
+          "platform": "iOS",
+          "width": 402,
+          "page": "actions",
+          "height": 874,
+          "reduceMotion": false,
+          "scale": 3,
+          "windowSample": 1,
+          "presented": false
+        },
+        "testBoundedSlider": {
+          "reduceMotion": false,
+          "width": 402,
+          "page": "adjustment",
+          "windowSample": 1,
+          "scale": 3,
+          "presented": false,
+          "reduceTransparency": false,
+          "height": 874,
+          "appearance": "light",
+          "platform": "iOS",
+          "os": "Version 27.3 (Build 24C64)",
+          "increaseContrast": false
+        },
+        "testContextMenu": {
+          "width": 402,
+          "windowSample": 1,
+          "scale": 3,
+          "appearance": "light",
+          "page": "commands",
+          "reduceTransparency": false,
+          "height": 874,
+          "increaseContrast": false,
+          "os": "Version 27.3 (Build 24C64)",
+          "platform": "iOS",
+          "reduceMotion": false,
+          "presented": false
+        }
+      },
+      "status": 0,
+      "matchingConditions": true,
+      "automationWarnings": {}
+    },
+    "dark": {
+      "tests": {
+        "testBoundedSlider": "Passed",
+        "testContextMenu": "Passed",
+        "testGlassButton": "Passed"
+      },
+      "pages": {
+        "actions": {
+          "page": "actions",
+          "increaseContrast": false,
+          "scale": 3,
+          "presented": false,
+          "platform": "iOS",
+          "reduceTransparency": false,
+          "reduceMotion": false,
+          "width": 402,
+          "appearance": "dark",
+          "os": "Version 27.3 (Build 24C64)",
+          "height": 874,
+          "windowSample": 1
+        },
+        "adjustment": {
+          "platform": "iOS",
+          "windowSample": 1,
+          "page": "adjustment",
+          "increaseContrast": false,
+          "reduceTransparency": false,
+          "height": 874,
+          "scale": 3,
+          "presented": false,
+          "reduceMotion": false,
+          "appearance": "dark",
+          "os": "Version 27.3 (Build 24C64)",
+          "width": 402
+        },
+        "commands": {
+          "reduceMotion": false,
+          "reduceTransparency": false,
+          "height": 874,
+          "scale": 3,
+          "platform": "iOS",
+          "width": 402,
+          "os": "Version 27.3 (Build 24C64)",
+          "page": "commands",
+          "presented": false,
+          "windowSample": 1,
+          "appearance": "dark",
+          "increaseContrast": false
+        }
+      },
+      "conditions": {
+        "testGlassButton": {
+          "page": "actions",
+          "increaseContrast": false,
+          "scale": 3,
+          "presented": false,
+          "platform": "iOS",
+          "reduceTransparency": false,
+          "reduceMotion": false,
+          "width": 402,
+          "appearance": "dark",
+          "os": "Version 27.3 (Build 24C64)",
+          "height": 874,
+          "windowSample": 1
+        },
+        "testBoundedSlider": {
+          "platform": "iOS",
+          "windowSample": 1,
+          "page": "adjustment",
+          "increaseContrast": false,
+          "reduceTransparency": false,
+          "height": 874,
+          "scale": 3,
+          "presented": false,
+          "reduceMotion": false,
+          "appearance": "dark",
+          "os": "Version 27.3 (Build 24C64)",
+          "width": 402
+        },
+        "testContextMenu": {
+          "reduceMotion": false,
+          "reduceTransparency": false,
+          "height": 874,
+          "scale": 3,
+          "platform": "iOS",
+          "width": 402,
+          "os": "Version 27.3 (Build 24C64)",
+          "page": "commands",
+          "presented": false,
+          "windowSample": 1,
+          "appearance": "dark",
+          "increaseContrast": false
+        }
+      },
+      "status": 0,
+      "matchingConditions": true,
+      "automationWarnings": {}
+    }
+  }
+}

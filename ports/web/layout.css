@@ -144,12 +144,13 @@
   .gl-media-thumb { color: var(--gl-media-thumb, white); }
 }
 .gl-media-thumb {
-  position: absolute; top: 50%; inset-inline-start: var(--progress);
-  width: var(--thumb-width); height: var(--thumb-height); translate: -50% -50%;
+  /* Resolve the edge in layout. Rounding a half-pixel center before
+     translating a 37 px cap can shift the paint by two device pixels. */
+  position: absolute; top: 50%; inset-inline-start: calc(var(--progress) - var(--thumb-width) / 2);
+  width: var(--thumb-width); height: var(--thumb-height); translate: 0 -50%;
   border-radius: 999px; box-shadow: 0 1px 4px #05040832; background: currentColor;
 }
 .gl-media-slider:has(> input:dir(rtl)) .gl-media-rail { direction: rtl; --gl-media-direction: to left; }
-.gl-media-slider:has(> input:dir(rtl)) .gl-media-thumb { translate: 50% -50%; }
 .gl-media-thumb[data-gl-live][data-lift] {
   background: transparent; box-shadow: 0 4px 12px #10081123;
 }

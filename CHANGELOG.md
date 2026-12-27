@@ -10,6 +10,7 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 - [Ubuntu ARM64 support for testing in UTM](docs/integration.md#ubuntu-arm64-in-utm). Run the 0.3 Linux port with Mesa CPU Vulkan for a single command. Compare scripted gestures across Wayland and XWayland and check switch and slider behavior with AT-SPI.
 
+- The Web media slider now paints its thumb at the measured [SwiftUI endpoint centers](evidence/interaction/apple-27/catalog/0.3/limits/README.md). This fixes a half-pixel offset in both reading directions on the tested touch layouts.
 - Glass Studio can replay the filmed lens drag on macOS, X11 and Wayland. A [Metal comparison](evidence/macos/inspection/studio/README.md) checks hidden and visible frames at the same size. The Web inspector can resize the viewport during a touch scroll.
 - After ordered Metal input, a single idle refresh helped preserve the first movement after a pause. The [paired test](evidence/performance/metal/idle/ordered/README.md) measured 2.5% more total GPU time.
 - [Native macOS inspection](docs/agent-inspection.md#inspect-native-controls-on-macos) for coding agents. 93 scenarios across ten scenes report callbacks, lens bounds, changed regions and PNGs. The new `suite` command runs up to four scenarios in parallel from one verified build. Replay keys, pointer input, wheel scrolling and simulated contacts, including interrupted drags. The hidden Metal window leaves the foreground app in focus.
