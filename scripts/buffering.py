@@ -29,7 +29,8 @@ def capture(root, binary):
         path = root / filename(order, width, hz, mode, limit)
         print(f"Capturing {path.name}", flush=True)
         subprocess.run([binary, "--frame-study", path.resolve(), str(width), "24", mode, str(hz)],
-                       env={**os.environ, "GLASS_FRAME_DRAWABLES": str(limit), "GLASS_FRAME_PACING": "standard"}, check=True, timeout=30)
+                       env={**os.environ, "GLASS_FRAME_DRAWABLES": str(limit),
+                            "GLASS_FRAME_WHEEL": "0", "GLASS_FRAME_PACING": "standard"}, check=True, timeout=30)
         trace = json.loads(path.read_text())
         trace["case"] = dict(width=width, count=24, mode=mode, hz=hz)
         trace["order"] = order

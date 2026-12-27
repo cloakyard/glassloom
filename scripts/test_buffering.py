@@ -36,7 +36,8 @@ class BufferingTests(unittest.TestCase):
 
     def test_wait_is_split_before_aggregation_and_only_on_first_delivery(self):
         for row in self.rows:
-            row.update(confirmed_redraws=False, drawable_wait_ms=.75)
+            row.update(confirmed_redraws=False, drawable_wait_ms=.75,
+                       lenses=3, copies=3, copied_pixels=3939840)
         self.rows.extend(dict(row, drawable_wait_ms=0, presented=row["presented"]+2)
                          for row in self.rows[-24:])
         stages = self.report()["stages"]

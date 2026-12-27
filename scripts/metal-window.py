@@ -33,7 +33,8 @@ def verify(root, binary):
         confirmed = mode == "renderer"
         if binary:
             subprocess.run([binary, "--frame-study", path.resolve(), "1920", "24", mode, "60"],
-                           env={**os.environ, "GLASS_FRAME_PACING": "confirmed" if confirmed else "standard"},
+                           env={**os.environ, "GLASS_FRAME_WHEEL": "0",
+                                "GLASS_FRAME_PACING": "confirmed" if confirmed else "standard"},
                            check=True, timeout=45)
         trace = json.loads(path.read_text())
         if binary or any("drawable_wait_ms" in d for d in trace["drawables"]):
