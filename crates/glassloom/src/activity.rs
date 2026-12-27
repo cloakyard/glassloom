@@ -130,29 +130,68 @@ fn spoke_alpha(ms: f32, index: usize) -> f32 {
     0.06 + gain * 0.5
 }
 
+// Keep logical paths only while this indicator is painted in the same
+// place. Wait for a repeated key so scrolling or a stream of new values
+// can pass a freshly built path straight to GPUI without cloning it.
+struct Geometry<K, P> {
+    key: K,
+    paths: Option<Box<P>>,
+}
+
+impl<K: PartialEq, P: Clone> Geometry<K, P> {
+    fn sample(previous: Option<Self>, key: K, build: impl FnOnce() -> P) -> (P, Self) {
+        let Some(mut geometry) = previous.filter(|entry| entry.key == key) else {
+            return (build(), Self { key, paths: None });
+        };
+        if let Some(paths) = geometry.paths.as_deref() {
+            return (paths.clone(), geometry);
+        }
+        // The clone retains just the live vertices, without the builder's
+        // spare capacity. Moving controls keep only the key in their slot.
+        let paths = build();
+        geometry.paths = Some(Box::new(paths.clone()));
+        (paths, geometry)
+    }
+}
+
+pub(super) fn paths<K: PartialEq + 'static, P: Clone + 'static>(
+    w: &mut Window,
+    key: K,
+    build: impl FnOnce() -> P,
+) -> P {
+    w.with_global_id("indicator-paths".into(), |id, w| {
+        w.with_element_state(id, |state, _| Geometry::sample(state, key, build))
+    })
+}
+
 fn spinner(w: &mut Window, b: Bounds<Pixels>, ink: Hsla, ms: f32) {
     let center = b.center();
     let unit = b.size.width.min(b.size.height) / 32.;
-    for i in 0..8 {
-        let angle = i as f32 * TAU / 8.;
-        let at = |distance: f32, theta: f32| {
-            center
-                + point(
-                    unit * (distance * angle.sin() + 2. * theta.sin()),
-                    -unit * (distance * angle.cos() + 2. * theta.cos()),
-                )
-        };
-        // One filled capsule per spoke avoids overlapping translucent end caps.
-        let mut path = PathBuilder::fill();
-        path.move_to(at(14., angle - PI / 2.));
-        for j in 1..=8 {
-            path.line_to(at(14., angle - PI / 2. + PI * j as f32 / 8.));
-        }
-        for j in 0..=8 {
-            path.line_to(at(8., angle + PI / 2. + PI * j as f32 / 8.));
-        }
-        path.close();
-        if let Ok(path) = path.build() {
+    let spokes: [_; 8] = paths(w, b, || {
+        std::array::from_fn(|i| {
+            let angle = i as f32 * TAU / 8.;
+            let at = |distance: f32, theta: f32| {
+                center
+                    + point(
+                        unit * (distance * angle.sin() + 2. * theta.sin()),
+                        -unit * (distance * angle.cos() + 2. * theta.cos()),
+                    )
+            };
+            // One filled capsule per spoke avoids overlapping translucent end caps.
+            let mut path = PathBuilder::fill();
+            path.move_to(at(14., angle - PI / 2.));
+            for j in 1..=8 {
+                path.line_to(at(14., angle - PI / 2. + PI * j as f32 / 8.));
+            }
+            for j in 0..=8 {
+                path.line_to(at(8., angle + PI / 2. + PI * j as f32 / 8.));
+            }
+            path.close();
+            path.build().ok()
+        })
+    });
+    for (i, spoke) in spokes.into_iter().enumerate() {
+        if let Some(path) = spoke {
             w.paint_path(path, ink.opacity(spoke_alpha(ms, i)));
         }
     }
@@ -161,6 +200,50 @@ fn spinner(w: &mut Window, b: Bounds<Pixels>, ink: Hsla, ms: f32) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_repeated_geometry_retains_a_path_and_paint_gets_its_own_copy() {
+        let bounds = |x, side| Bounds::new(point(px(x), px(30.)), size(px(side), px(side)));
+        let mut previous = None;
+        let mut builds = 0;
+        for key in [
+            (bounds(10., 32.), 0.5f32, 5.),
+            (bounds(10.25, 32.), 0.5, 5.),
+            (bounds(10.25, 58.), 0.5, 5.),
+            (bounds(10.25, 58.), 0.5 + f32::EPSILON, 5.),
+            (bounds(10.25, 58.), 0.5 + f32::EPSILON, 5.5),
+        ] {
+            let before = builds;
+            for tick in 0..4 {
+                let (mut painted, entry) = Geometry::sample(previous, key, || {
+                    builds += 1;
+                    vec![key]
+                });
+                assert_eq!(painted, [key]);
+                painted.clear();
+                assert_eq!(entry.paths.is_some(), tick != 0);
+                assert_eq!(builds - before, (tick + 1).min(2));
+                previous = Some(entry);
+            }
+        }
+    }
+
+    #[test]
+    fn scrolling_does_not_clone_or_keep_transient_paths() {
+        struct Path;
+        impl Clone for Path {
+            fn clone(&self) -> Self {
+                panic!("unexpected clone while scrolling")
+            }
+        }
+        let mut prior = None;
+        for y in 0..120 {
+            let (_, next) = Geometry::sample(prior, px(y as f32), || Path);
+            assert!(next.paths.is_none());
+            prior = Some(next);
+        }
+    }
+
     #[test]
     fn bar_mirrors_at_both_ends_and_wraps_at_1900_ms() {
         for time in 0..950 {

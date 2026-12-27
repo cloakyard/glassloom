@@ -312,7 +312,7 @@ impl Indicator {
                             ink
                         };
                         activity::paint(w, _cx, bounds, circular, tint, ink, dark, reduced);
-                    } else if circular {
+                    } else if visible && circular {
                         // SwiftUI's 32 pt progress ring leaves a 22 pt opening.
                         let thickness = if gauge { 5.5 } else { 5. };
                         let track = if gauge {
@@ -336,14 +336,13 @@ impl Indicator {
                             progress_tint(tint, dark)
                         };
                         ring(w, bounds, fraction, thickness, color);
-                    } else {
+                    } else if visible {
                         let width = f32::from(bounds.size.width);
                         let mut fill = bar_style.filled_width(width, fraction);
                         // Only retain motion while displaying a numeric bar. A
                         // timer or waiting symbol must never become its origin.
                         if !gauge
                             && matches!(activity, Activity::Known)
-                            && visible
                             && !inactive
                             && !reduced
                             && !duration.is_zero()
@@ -617,18 +616,21 @@ fn ring(w: &mut Window, bounds: Bounds<Pixels>, fraction: f32, thickness: f32, t
     let point_at = |(sin, cos): (f32, f32)| center + point(radius * sin, -radius * cos);
     let start = point_at((0., 1.));
     let end = point_at((fraction * TAU).sin_cos());
-    let segments = (fraction * STEPS as f32).ceil() as usize;
-    let mut path = PathBuilder::stroke(px(thickness));
-    path.move_to(start);
-    for &vertex in &ARC[1..segments] {
-        path.line_to(point_at(vertex));
-    }
-    if full {
-        path.close();
-    } else {
-        path.line_to(end);
-    }
-    if let Ok(path) = path.build() {
+    let arc = activity::paths(w, (bounds, fraction, thickness), || {
+        let segments = (fraction * STEPS as f32).ceil() as usize;
+        let mut path = PathBuilder::stroke(px(thickness));
+        path.move_to(start);
+        for &vertex in &ARC[1..segments] {
+            path.line_to(point_at(vertex));
+        }
+        if full {
+            path.close();
+        } else {
+            path.line_to(end);
+        }
+        path.build().ok()
+    });
+    if let Some(path) = arc {
         w.paint_path(path, tint);
     }
     if full {
