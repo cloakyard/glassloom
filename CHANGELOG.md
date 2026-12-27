@@ -79,6 +79,9 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Changed
 
+- Switches, sliders and toolbar presses skip the velocity correction when it has no effect. [Rust tabs](evidence/performance/tab-lens/input/README.md) reuse a single spring sample per movement for tracking and retargeting. Reversing direction keeps the incoming velocity.
+- [Web controls](evidence/performance/web-lift/README.md) reuse a settled lift and skip calculations while an overshoot stays above the visible limit. A later dip still schedules a frame.
+
 - Metal restricts backdrop copies to the pixels a glass surface can sample. In [64 display runs on an M2 Max](evidence/performance/metal/transfers/live/README.md), GPU p95 improved in both launch orders for 10 of 16 workloads. Time from GPU completion to presentation still exceeded the frame budget at both refresh rates. The study isolates the copy change and excludes physical input latency.
 - Metal [copies selected controls directly](evidence/performance/metal/uploads/README.md) into the instance buffer. WebGPU and WebGL 2 [reuse unchanged material data](evidence/web/material-writes.json) when moving glass. Desktop progress indicators reuse stationary geometry.
 - On phone layouts the Web tab lens briefly contracts on both axes and rebounds less for a neighboring tab. [Tune the squeeze](ports/web/README.md#magnify-labels-under-a-moving-tab) with `switchCompression` or read `dock.compression` in a custom painter. [Replay a SwiftUI capture on Mac](docs/integration.md#compare-tab-motion-on-mac) to compare the bar and lens separately.

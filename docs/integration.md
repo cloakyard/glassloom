@@ -4728,6 +4728,36 @@ python3 scripts/frame_study.py target/my-frame-study --check-recorded
 
 Use a new output directory for each capture. To verify the saved results on any platform, run `python3 scripts/frame_study.py evidence/performance/metal/27.3.1 --check-recorded` from a full checkout. Use `python` on Windows. Expect `Verified 32 Metal frame studies`.
 
+### Compare Mac display links
+
+Build the optimized probe using the [Metal study instructions](#run-the-metal-study). Quit other demanding apps and let the foreground windows run without typing or scrolling. Each capture needs a fresh output directory. Use the same binary throughout, an active 2× light window, standard pacing and three synchronized drawables. Regrade the [recorded clocks](../evidence/performance/metal/display-links/README.md) and [rejected layer experiment](../evidence/performance/metal/layer-reuse/README.md) on any host.
+
+```sh
+python3 scripts/metal_link.py evidence/performance/metal/display-links --check-recorded
+study=evidence/performance/metal/layer-reuse
+python3 "$study/review.py" | diff -u "$study/summary.json" -
+```
+
+For new captures, run the clock series first. The subsequent layer experiment intentionally exercises a known failure. Its strict check exits with an error if any measured scene never reaches the display, timestamps conflict or the last second includes an idle submission. Keep failed traces for diagnosis. The recorded layer experiment failed this check in both launch orders.
+
+```sh
+probe="${CARGO_TARGET_DIR:-target}/release/glassloom-probe"
+python3 scripts/metal_link.py target/my-links/driver --capture "$probe"
+python3 scripts/metal_link.py target/my-links/driver --check-recorded
+for order in forward reverse; do
+    root="target/my-links/$order"
+    set --
+    if [ "$order" = reverse ]; then set -- --reverse; fi
+    python3 scripts/check-layer-reuse.py "$root/reuse-60.json" "$root/reuse-120.json" \
+        --before "$root/recreate-60.json" "$root/recreate-120.json" \
+        --capture "$probe" "$@" --output "$root/results.json"
+done
+```
+
+The clock experiment requires macOS 14 or later. It compares the normal GPUI clock with two [Core Animation frame latency preferences](https://developer.apple.com/documentation/quartzcore/cametaldisplaylink/preferredframelatency). These are requests. Use the drawable presentation times to check actual latency. The probe records which submissions consumed the callback's drawable and counts any ordinary acquisitions separately. The 48 windows cover 1080p and 4K, independent and shared lenses, 60 and 120 Hz requests and both launch orders. The experimental driver exists only in builds with `presentation-trace`. It does not change the clock in a consumer app.
+
+The layer experiment sends 144 local wheel events per window under 24 independent controls at 1080p. It counts accepted redraw hints, actual AppKit callbacks and display-link creation and disposal. The comparison keeps the display link running during transaction presentation for half the windows. This path is restricted to the probe. The grader requires all 120 measured updates to appear in order and checks the last second for idle submissions.
+
 ### Check a resized window
 
 Use two release probes with the same presentation instrumentation. The frame probe at `e11186388` accepts intermediate widths and still uses the earlier snapshot planner. The planner changed in `1d67098a4`. Use separate build directories and run `./scripts/prepare` in each checkout.

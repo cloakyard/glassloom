@@ -188,6 +188,12 @@ All 3,840 distinct updates reached the display across 3,927 submissions. No call
 
 For the [independent 4K run at 120 Hz](../evidence/performance/metal/27.3.1/3840-24-independent-120.json), the median drawable wait was 6.932 ms and median GPU execution took 2.360 ms. Another 28.601 ms elapsed between GPU completion and the first reported presentation. The same last interval was 29.170 ms for shared rows and 30.131 ms for opaque buttons. These medians come from the first presented drawable of each update. The longest stage was after GPU execution in all three cases. Each configuration ran once, so small differences between layouts need repeat trials.
 
+#### Core Animation display-link comparison
+
+In [48 matched runs](../evidence/performance/metal/display-links/README.md) the current GPUI clock delivered all 1,920 measured updates. The median of window p95s was 35.559 ms at 60 Hz and 38.895 ms at 120 Hz. The corresponding waits from GPU completion to display were 28.205 and 30.184 ms. The experimental driver used the exact drawable supplied by Core Animation for every measured submission. Neither latency preference shortened p95 time to screen in any matched case. It produced more regular gaps at 60 Hz, at the cost of more time in the queue. Keep the current clock and check the wait between GPU completion and presentation under interactive load.
+
+[Reusing the display link during AppKit transactions](../evidence/performance/metal/layer-reuse/README.md) avoided 144 replacements per window. None of the 480 measured transaction draws in that configuration reported positive presentation times. At 60 Hz, the existing restart policy also lost 22 scenes in each order. At 120 Hz it delivered every measured scene. An accepted redraw hint does not prove that the new image appeared. Keep the stop and restart in applications.
+
 #### Waiting for presentation confirmation
 
 Keep presentation confirmation opt-in. It reduced p95 time to screen in **14 of 32 cases in both launch orders**. Its p95 drawable wait fell in both orders for 20 cases. The table gives the median of the 16 case-level p95 delays at each rate, always comparing standard with confirmed.
@@ -879,6 +885,12 @@ On the inactive SwiftUI color chart the orange road crosses the rim closer to it
 During each drag we edited saturation and rim width, switched contrast, disabled motion, reversed direction, restored motion and released outside the control. High contrast preserved the original measured finish. Standard contrast recovered the edits. The switch changed its binding once on release. The slider kept focus and reported 75, 30 and 75 through both its host callback and AT-SPI. The [software shader check](../scripts/check_wgsl.py) compares the specialized and full paths at both scales with contrast on and off.
 
 ## Press, drag and release
+
+### Sharing work within one movement
+
+Each incoming [tab move](../evidence/performance/tab-lens/input/README.md) uses the same position, velocity and stretch to decide whether movement is starting again and to follow the new target. Reusing these samples within a single input packet saved 5,615 spring evaluations and 2,884 stretch evaluations. All 5,794 recorded move states and 1,944 release bounds were unchanged. A new input still retargets from its own clock.
+
+[Switches, sliders and toolbar presses](../evidence/performance/rust-lift/README.md) no longer calculate a velocity correction after braking ends. A paired CPU replay matched 612,612 generated inputs bit for bit. The median speedup for this calculation ranged from 1.14× on a re-grip to 1.75× on release. [Web controls](../evidence/performance/web-lift/README.md) can reuse a settled lift or a fully raised plate until a visible dip is due. All 47,490 sampled values and scheduling decisions matched with 47.6% fewer evaluations. These tests isolate arithmetic and scheduling. They do not establish screen latency.
 
 The same SwiftUI glass button, segmented picker and continuous slider were exercised with AppKit pointer events on macOS 27.2.1 (M2 Max, Aqua, 2×) and XCTest touch gestures on an iPhone 17 Pro simulator running iOS 26.2 (3×). The GPUI column comes from the working Rust strength slider on Metal. The picker and button use Apple's standard control styles. [Fixture](../reference/interaction/Controls.swift) · [macOS filmstrip](../evidence/interaction/macos/comparison.png) · [Touch and Reduce Motion filmstrip](../evidence/interaction/ios/comparison.png)
 
