@@ -2596,9 +2596,11 @@ cx.notify();
 glassloom::request_glass_frame(window);
 ```
 
-The function accepts `&Window`. It returns true when the active Mac view accepted a layer display request. On other platforms, hidden views and non-key windows, it returns false and GPUI keeps its usual scheduling. Always notify GPUI about the change. Call the helper once per input update and keep it out of render, layout and paint callbacks. It cannot guarantee when a frame will reach the screen.
+On macOS the helper wakes GPUI’s existing display queue once the event handler returns. Pass `&Window` after calling `cx.notify()`. A true result means that the queue accepted the request or combined it with an outstanding one. The next draw uses the latest pending state. Multiple changes can share a frame. Keep this call out of render, layout and paint callbacks.
 
-Keep the default for motion where every intermediate position matters. In the [drag and wheel comparison](research.md#drag-and-wheel-events-behind-a-button), the Mac layer request roughly halved the median time to the recorded frame, but the capture missed 37 of 1,152 positions versus one with normal scheduling. The [Metal presentation trace](research.md#metal-presentation-after-a-scroll-reversal) confirmed that the optional request also skipped more positions on the display. A successful request only means AppKit accepted the hint. Measure both paths on the target display. Leave GPUI’s repeat submissions enabled. In the [sustained input study](research.md#sustained-input-and-idle-redraws), suppressing them in the probe sometimes left the window showing an earlier frame after scrolling stopped.
+Use a visible key window with three Metal drawables and standard pacing. During a frame callback, during live resize, in a two-buffer window, with confirmed redraws or on other platforms the helper returns false. A callback that updates state can rely on the current draw. GPUI still handles the change because you called `cx.notify()`. Keep the normal display clock running.
+
+The [Mac comparison](../evidence/interaction/apple-27/ordered-input/README.md) checks both wheel directions in the window stream and in Metal. The [1080p study](../evidence/performance/metal/ordered-input/README.md) reached 119–120 distinct updates per second with 120 Hz requested, but display latency still exceeded one refresh period. Measure both on your target display. The [earlier layer request](research.md#metal-presentation-after-a-scroll-reversal) could show an older image after a newer one. Rebuild from a [prepared 0.3 checkout](#try-glassloom-03) to use the shared queue.
 
 For a standalone button, [start the press on the rounded face](research.md#button-corners-and-drag-tracking). A press that begins in an empty corner stays inactive even if dragged inward. Once the press starts on the face, the entire rectangular bounds track the drag. Dragging out removes the pressed shading. Moving back in restores it and releasing inside fires once, including in a corner. Releasing outside cancels.
 
@@ -3469,7 +3471,7 @@ Try the [solid menu study](research.md#opaque-menu-colors) by appending `-- --su
 
 Use `./scripts/compare-menu --textures` under the 2× conditions below to measure [textured backgrounds](../evidence/interaction/menu/textures/README.md). Add `--calibration target/glassloom.calibration` to apply your saved profile to Glassloom. The script keeps a copy alongside the paired captures. Pass `--textures --reduced` on the 1× host with the same settings as the solid sweep. Inspect host error independently of face, rim, corner and full-panel errors. Only the 2× run with transparency enabled measures live refraction.
 
-For a [native comparison](research.md#desktop-glass-menu), use a 2× Mac with Keyboard Navigation on, blue accent and standard contrast, motion and transparency. Run `./scripts/compare-menu` with the button replay’s recording permissions. Keep the test windows in front. The optional `--keyboard-navigation` flag uses Accessibility permission to enable the desktop preference temporarily and restore it after the SwiftUI captures. The default leaves system settings alone.
+For a [native comparison](research.md#desktop-glass-menu), use a 2× Mac with Keyboard Navigation on, blue accent and standard contrast, motion and transparency. Run `./scripts/compare-menu` with the button replay’s recording permissions. Keep the test windows in front. The optional `--keyboard-navigation` flag uses Accessibility permission to enable the desktop preference temporarily and restore it after both SwiftUI and GPUI have finished or on early exit. The default leaves system settings alone.
 
 For the three-level variant, run `./scripts/compare-menu --tree` under the same conditions. The replay opens Style and Weight, returns to the parent, reopens Weight, skips Medium and chooses Heavy. It reopens Layers, types “so” and presses Escape. The [grader](../scripts/verify-menu-native-tree.py) saves each application's action counts, visible focus ring, highlight bounds and image differences in `results.json` before reporting any mismatches. For the separate [1× opaque comparison](../evidence/interaction/menu/tree/previews/README.md), enable Reduce Motion and Reduce Transparency, leave Increase Contrast and Keyboard Navigation off and run `./scripts/compare-menu --tree --reduced`. Both keyboard comparisons use the US layout. The scripts check the recorded settings. The reduced run leaves desktop preferences untouched.
 
@@ -3889,9 +3891,9 @@ If you round a continuous value before storing it, holding the pointer still wil
 
 Add `.smooth_tracking(true)` to ease the thumb and filled track during a pointer drag. Keep `.step(5.)` for a discrete control. Its callback receives each snapped value immediately and the thumb can move between those positions on screen. Omit the step for continuous input. Keep `cx.notify()` in the callback. See the [stepped](research.md#stepped-slider-travel) and [continuous](research.md#continuous-slider-travel) comparisons.
 
-In a [two-buffer Metal window](#choose-metal-buffering), a smooth drag can wake GPUI’s display link early. Once Metal has a frame in flight, another edit still updates the binding and dirties the window. At most one animation tick can merge with the pending frame. Confirmed redraws retain their normal schedule. The public `request_glass_frame` helper still declines AppKit layer requests with two buffers.
+In a [two-buffer Metal window](#choose-metal-buffering), a smooth drag can wake GPUI’s display link early. Once Metal has a frame in flight, another edit still updates the binding and dirties the window. At most one animation tick can merge with the pending frame. Confirmed redraws retain their normal schedule. The public `request_glass_frame` helper declines early redraw requests with two buffers.
 
-Smooth tracking works on macOS, Windows and Linux, including a two-buffer Metal window. A reversal starts from the eased position at the time of the edit. The visual gap is capped at 6 pt and ends within 40 ms of the last drag update. Reduce Motion uses direct tracking. The optional Mac layer hint is independent of smoothing. For direct tracking with [an early redraw](research.md#slider-position-after-a-reversal), leave smoothing off and call `glassloom::request_glass_frame(window)` immediately after `cx.notify()` in the callback.
+Smooth tracking works on macOS, Windows and Linux, including a two-buffer Metal window. A reversal starts from the eased position at the time of the edit. The visual gap is capped at 6 pt and ends within 40 ms of the last drag update. Reduce Motion uses direct tracking. The optional Mac input hint works independently of smoothing. For direct tracking with [an early redraw](research.md#slider-position-after-a-reversal), leave smoothing off and call `glassloom::request_glass_frame(window)` immediately after `cx.notify()` in the callback.
 
 Arrow keys change the value by one step, or 1% of a continuous range. Page Up and Page Down move ten increments. Home and End select the limits. The example routes Tab at the window root. Use `.track_focus(&self.focus)` to supply a focus handle. Use `.on_editing_change(...)` to observe the start and end of tracking. When the slider has keyboard focus, Escape ends a mouse drag and keeps the last published value. On Mac, a field can keep keyboard focus during a mouse drag. In that case the field receives Escape and pointer tracking continues. Dragging past either end clamps the value.
 
@@ -3994,7 +3996,7 @@ python3 scripts/verify-linux-scroll.py "$study/linux/light" --linux light
 python3 scripts/verify-linux-scroll.py "$study/linux/dark" --linux dark
 ```
 
-Run `./scripts/compare-button --scroll-contrast` and repeat with `--reverse` to compare the two GPUI schedules in both orders. The report includes SwiftUI, normal GPUI and the layer request. The archived first run also includes a build with the previous shader. The command saves both appearances and exits unsuccessfully if a photo misses any limit. The earlier Camera recording misses several limits. The revised shader passed the later Camera replay. Check the saved evidence without changing it with these commands.
+Run `./scripts/compare-button --scroll-contrast` and repeat with `--reverse` to compare the two GPUI schedules in both orders. The report includes SwiftUI, normal GPUI and GPUI with the input hint. Older recordings used an AppKit layer request. The archived first run also includes a build with the previous shader. The command saves both appearances and exits unsuccessfully if a photo misses any limit. The earlier Camera recording misses several limits. The revised shader passed the later Camera replay. Check the saved evidence without changing it with these commands.
 
 ```sh
 study=evidence/interaction/button/scroll/contrast
@@ -4011,7 +4013,7 @@ To measure input handling, use a 2× Mac with Keyboard Navigation off, standard 
 ./scripts/compare-button --input --reverse
 ```
 
-Check both archived runs offline with the commands below. Each must reproduce the recorded results, including any misses. The report separates event handling, view updates, stream timestamps and the time spent inside the optional layer request. Add `--video` to regenerate the half-speed clips with FFmpeg.
+Check both archived runs offline with the commands below. Each must reproduce the recorded results, including any misses. The report separates event handling, view updates, stream timestamps and the time spent inside the optional redraw request. Add `--video` to regenerate the half-speed clips with FFmpeg.
 
 ```sh
 study=evidence/interaction/button/scroll/input
@@ -4019,7 +4021,17 @@ python3 scripts/verify-button-scroll.py "$study" --input --check-recorded
 python3 scripts/verify-button-scroll.py "$study/repeat" --input --check-recorded
 ```
 
-To check actual Metal presentation on a 2× Mac, run `./scripts/compare-button --presentation` and then `./scripts/compare-button --presentation --reverse`. The script builds the probe with the optional `presentation-trace` feature. Keep the fixture in front with standard display settings and Keyboard Navigation off. Each run compares four 48 pt Brick reversals per appearance in SwiftUI, GPUI and GPUI with the extra layer request. Only the two GPUI paths report Metal timestamps. A zero presentation timestamp marks a skipped drawable. Repeated drawables can contain the same position.
+To check actual Metal presentation on a 2× Mac, run `./scripts/compare-button --presentation` and then `./scripts/compare-button --presentation --reverse`. The script builds the probe with the optional `presentation-trace` feature. Keep the fixture in front with standard display settings and Keyboard Navigation off. Each run compares four 48 pt Brick reversals per appearance in SwiftUI, GPUI and GPUI with the shared input hint. Only the two GPUI paths report Metal timestamps. A zero presentation timestamp marks a skipped drawable. Repeated drawables can contain the same position.
+
+```sh
+for app in button button-reverse; do
+    root=evidence/interaction/apple-27/ordered-input/$app
+    python3 scripts/verify-button-presentation.py "$root" --check-recorded
+    python3 scripts/button_order.py "$root" --queue-only --check-recorded
+done
+```
+
+Use `python3 scripts/button_order.py "$capture" --queue-only` on each new capture directory. Inspect both the number of sampled steps and their order. Two different steps with the same Metal timestamp leave their order unresolved. The `layer` directory retains the original fixture name. It now contains the input hint on GPUI’s display queue. To reproduce the earlier transaction path, pass `--legacy-layer` to `--presentation`. Omit `--queue-only` when inspecting a historical run.
 
 ```sh
 study=evidence/interaction/button/scroll/presentation
@@ -4760,6 +4772,14 @@ The layer experiment sends 144 local wheel events per window under 24 independen
 
 The [queued variant](../evidence/performance/metal/layer-reuse/queued/README.md) keeps the link and changes how the drawable reaches the display. Use `--queued` without `--before` for this separate experiment. It displayed every measured update on this Mac, but the 120 Hz trials produced only 59.5–60 updates per second. Check the rate alongside the number of distinct displayed scenes.
 
+Use `--ordered` to measure the [0.3 preview input path](../evidence/performance/metal/ordered-input/README.md). For the opposite launch order, add `--reverse` and choose a new directory. Compare the actual displayed rate with input-to-display latency. A complete sequence can still arrive late. The optional `--min-rate-percent 95` check fails when either the update rate or the rate of distinct displayed images falls below 95% of the request. The [recorded slow case](../evidence/performance/metal/ordered-input/held-callbacks/forward/results.json) presented every change at only 40 Hz.
+
+```sh
+probe="${CARGO_TARGET_DIR:-target}/release/glassloom-probe"
+root=target/my-links/ordered
+python3 scripts/check-layer-reuse.py "$root/60.json" "$root/120.json" --ordered --min-rate-percent 95 --capture "$probe" --output "$root/results.json"
+```
+
 ### Check a resized window
 
 Use two release probes with the same presentation instrumentation. The frame probe at `e11186388` accepts intermediate widths and still uses the earlier snapshot planner. The planner changed in `1d67098a4`. Use separate build directories and run `./scripts/prepare` in each checkout.
@@ -4841,7 +4861,7 @@ On Metal, a positive presentation timestamp stops speculative redraws of the unc
 
 ## Choose Metal buffering
 
-GPUI uses three drawables by default. Keep that setting for general use. For windows with a small number of shared surfaces, test `GlassBuffering::Double` to see whether a shorter queue reduces the time to presentation. The setting applies to every element in that window. With two drawables, `request_glass_frame` skips the extra layer request to avoid leaving a stale frame after a quick reversal. On unsupported backends `apply` returns false and leaves the window alone.
+GPUI uses three drawables by default. Keep that setting for general use. For windows with a small number of shared surfaces, test `GlassBuffering::Double` to see whether a shorter queue reduces the time to presentation. The setting applies to every element in that window. With two drawables, `request_glass_frame` returns false. Smooth slider tracking can still use its own two-buffer wake. On unsupported backends `apply` returns false and leaves the window alone.
 
 ```rust
 use glassloom::GlassBuffering;

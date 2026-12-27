@@ -890,6 +890,8 @@ During each drag we edited saturation and rim width, switched contrast, disabled
 
 ### Sharing work within one movement
 
+At lift, the Rust tab lens can use one full-precision incoming pressure and velocity for height, width and backing. Each layer keeps its own return. A re-grip can leave three different starting points, so the controller checks that the histories agree before sharing. In a [replay of 216 releases](../evidence/performance/tab-lens/handoff/README.md) this reduced positive-time spring evaluations from 1,184 to 624. All 1,944 subsequent samples matched the prior implementation. This counts arithmetic work inside the handler. It leaves the optical comparison and frame-time measurement separate.
+
 Each incoming [tab move](../evidence/performance/tab-lens/input/README.md) uses the same position, velocity and stretch to decide whether movement is starting again and to follow the new target. Reusing these samples within a single input packet saved 5,615 spring evaluations and 2,884 stretch evaluations. All 5,794 recorded move states and 1,944 release bounds were unchanged. A new input still retargets from its own clock.
 
 [Switches, sliders and toolbar presses](../evidence/performance/rust-lift/README.md) no longer calculate a velocity correction after braking ends. A paired CPU replay matched 612,612 generated inputs bit for bit. The median speedup for this calculation ranged from 1.14× on a re-grip to 1.75× on release. [Web controls](../evidence/performance/web-lift/README.md) can reuse a settled lift or a fully raised plate until a visible dip is due. All 47,490 sampled values and scheduling decisions matched with 47.6% fewer evaluations. These tests isolate arithmetic and scheduling. They do not establish screen latency.
@@ -2869,6 +2871,14 @@ We compared `group.edge.diffusion=0` and `1` in the [2× Metal replay](https://g
 The measured face and exterior shadow stayed identical. The [portable replays](../evidence/linux/calibration/README.md#group-edge-diffusion) agreed on the direction of both rim measurements. Light text highlights barely changed. On the separate horizontal and vertical stripe patterns the mean displacement error fell in both appearances, while the worst individual error grew from 2.373 to 2.408 pt.
 
 For the three stacked photos above, mean error in the difference between paint orders rose from 9.245 to 9.403 in light mode and fell from 6.771 to 6.559 in dark mode. Average overlap error moved from 6.687 to 6.711 and 6.516 to 6.496 respectively. Diffusion stays opt-in. A new moving stack on a physical Mac would test whether this tradeoff persists on unseen content and a real display.
+
+### Input and animation on the Mac display queue
+
+In the [Mac 27.3.1 replay](../evidence/interaction/apple-27/mac-0.3/button/order.json), the same two regressions appeared in the window pixels and in the Metal presentation times. A newer transaction reached the display first and an older command buffer followed it. Tracking just the first appearance of each position missed the backward step. We now check adjacent observations as well. Distinct steps at one Metal timestamp leave their order unresolved.
+
+The [new input path](../evidence/interaction/apple-27/ordered-input/README.md) wakes the existing GPUI queue after a change. Further input can replace the pending state until the draw starts. A successful input draw installs a receipt specific to that drawable. While it is outstanding, three-drawable windows can hold up to two animation-only ticks. New dirty state, required presentation and explicit application callbacks still run. A late receipt cannot complete the next scene or another window.
+
+The [wheel study](../evidence/performance/metal/ordered-input/README.md) illustrates why this distinction matters. Deferring explicit callbacks delivered every requested position but limited three of four runs to 40 changes per second. The application used the callback to enqueue the next wheel event. Letting it run restored 119–120 distinct changes per second at 120 Hz. The update-to-display p95 was still about 40 ms.
 
 ### Brick redraw order on the display
 

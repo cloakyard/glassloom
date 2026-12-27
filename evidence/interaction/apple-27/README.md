@@ -29,6 +29,8 @@ python3 scripts/audit_interactions.py \
 
 ### Touch fixture
 
+A [separate 0.3 repeat](touch-0.3/README.md) covers 36 drags on iPhone and iPad under standard and reduced motion. Its 1,135 touch samples and the clock-reset investigation are kept separate from the aggregate below.
+
 The [64 recordings](contacts.json) count each device and condition separately. The latest eight add 72 interleaved button holds and 64 control contacts to the previous 1,044. The slider repeat uses 16 drags from these control recordings. They count once.
 
 | Fixture | Recordings | Contacts | Moved | Initially still ≥400 ms |
