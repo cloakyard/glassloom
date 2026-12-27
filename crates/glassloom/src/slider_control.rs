@@ -127,6 +127,27 @@ struct TouchEdit {
     restore: Change,
 }
 
+// A render can change or remove the listener while a drag is active.
+// Pair the end with the listener that received the begin. Only a live,
+// observed edit needs a subscription for removal from the window.
+#[derive(Default)]
+struct EditObserver {
+    next: Option<Editing>,
+    active: Option<(Editing, gpui::Subscription)>,
+}
+
+impl EditObserver {
+    fn begin(&mut self, on_remove: impl FnOnce() -> gpui::Subscription) -> Option<&Editing> {
+        let owner = self.next.clone()?;
+        let (owner, _) = self.active.insert((owner, on_remove()));
+        Some(owner)
+    }
+
+    fn finish(&mut self) -> Option<Editing> {
+        self.active.take().map(|(owner, _)| owner)
+    }
+}
+
 struct State {
     follow: Option<Follow>,
     focus: FocusHandle,
@@ -136,7 +157,7 @@ struct State {
     scale: GlassValueRange,
     last_pointer_value: Option<f64>,
     value: f64,
-    editing: Option<Editing>,
+    editing: EditObserver,
     touch: Option<TouchEdit>,
 }
 
@@ -144,7 +165,16 @@ impl State {
     fn begin_edit(&mut self, w: &mut Window, cx: &mut Context<Self>) {
         self.follow = None;
         self.last_pointer_value = None;
-        if let Some(edit) = &self.editing {
+        let observer = self.editing.begin(|| {
+            cx.on_release_in(w, |s, w, cx| {
+                // Removal ends observation. The absent control can no
+                // longer verify ownership of a touch preview to undo it.
+                if let Some(edit) = s.editing.finish() {
+                    edit(false, w, cx);
+                }
+            })
+        });
+        if let Some(edit) = observer {
             edit(true, w, cx);
         }
         cx.notify();
@@ -164,7 +194,7 @@ impl State {
                 (touch.restore)(touch.original, w, cx);
             }
             cx.notify();
-            if let Some(edit) = &self.editing {
+            if let Some(edit) = self.editing.finish() {
                 edit(false, w, cx);
             }
         }
@@ -243,6 +273,9 @@ impl GlassSlider {
         self
     }
     /// Notify the host on pointer down and once on release or interruption.
+    /// The listener that receives the start also receives the end, including
+    /// when the slider is removed from a still-open window. Replacing the
+    /// listener during a drag affects the next edit.
     /// Moving or resizing the track cancels a touch preview and keeps the
     /// last live mouse value. A key or accessibility action takes over from
     /// the displayed value, even when it is already at an end stop.
@@ -318,7 +351,7 @@ impl RenderOnce for GlassSlider {
                 scale,
                 last_pointer_value: None,
                 value,
-                editing: None,
+                editing: EditObserver::default(),
                 touch: None,
             }
         });
@@ -349,12 +382,12 @@ impl RenderOnce for GlassSlider {
                 || (s.value != value && (s.touch.is_some() || scale.step_size().is_some()));
             s.scale = scale;
             s.value = value;
-            s.editing = self.editing;
+            s.editing.next = self.editing;
             if (disabled || replaced) && s.thumb.is_pressed() {
                 s.touch = None;
                 s.follow = None;
                 s.thumb = GlassSliderThumb::default();
-                if let Some(edit) = s.editing.clone() {
+                if let Some(edit) = s.editing.finish() {
                     window.defer(cx, move |w, cx| edit(false, w, cx));
                 }
             }
@@ -783,6 +816,42 @@ mod tests {
 
     fn discrete(min: f64, max: f64, step: f64) -> GlassValueRange {
         GlassValueRange::new(min..=max).step(step)
+    }
+
+    #[test]
+    fn edit_owner_survives_replacement_until_a_single_end_then_regrips() {
+        use std::cell::Cell;
+        let removed = Rc::new(Cell::new(0));
+        let subscribe = || {
+            let removed = removed.clone();
+            gpui::Subscription::new(move || removed.set(removed.get() + 1))
+        };
+        let first: Editing = Rc::new(|_, _, _| {});
+        let second: Editing = Rc::new(|_, _, _| {});
+        let mut observer = EditObserver::default();
+        observer.next = Some(first.clone());
+        assert!(Rc::ptr_eq(observer.begin(subscribe).unwrap(), &first));
+        observer.next = Some(second.clone());
+        assert_eq!(removed.get(), 0);
+        assert!(Rc::ptr_eq(&observer.finish().unwrap(), &first));
+        assert!(observer.finish().is_none());
+        assert_eq!(removed.get(), 1);
+        assert!(Rc::ptr_eq(observer.begin(subscribe).unwrap(), &second));
+        observer.next = None;
+        assert!(Rc::ptr_eq(&observer.finish().unwrap(), &second));
+        assert_eq!(removed.get(), 2);
+    }
+
+    #[test]
+    fn adding_a_listener_during_an_unobserved_edit_cannot_send_an_unmatched_end() {
+        let mut observer = EditObserver::default();
+        assert!(
+            observer
+                .begin(|| panic!("unexpected subscription"))
+                .is_none()
+        );
+        observer.next = Some(Rc::new(|_, _, _| {}));
+        assert!(observer.finish().is_none());
     }
 
     #[test]
