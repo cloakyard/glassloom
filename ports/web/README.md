@@ -271,7 +271,7 @@ const surface = mountSurface({
 checkbox.addEventListener("change", surface.invalidate);
 ```
 
-Pass an array or NodeList for specific text, or `true` to color each visible layer target. A function can return either setting or `false` on each draw. Invalidate after moving text or changing the setting. Use `surface.setLayout({adaptiveForeground: newLabels})` to replace the targets without rebuilding the renderer.
+Pass an array or NodeList for specific text, or `true` to color each visible layer target. A function can return either setting or `false` on each draw. Invalidate after moving text or changing the setting, class or host color. Use `surface.setLayout({adaptiveForeground: newLabels})` to replace the targets without rebuilding the renderer.
 
 In React, pass label refs to `useEditorGlass`. For a label that crosses bright and dark areas, load `layout.css` and add `gl-legible` to the text itself.
 
@@ -284,13 +284,19 @@ useEditorGlass({
 return <div ref={panel}><span className="gl-legible" ref={title}>Exposure</span></div>;
 ```
 
-Keep the panel transparent so the label sees the sampled glass. If neither black nor white reaches 4.5∶1 across the samples, `gl-legible` adds a contrasting solid backing without resizing the label. Remove the class for color changes alone. The renderer clears the backing when contrast improves. Opaque mode, forced colors, suspension, revocation and teardown restore the original inline colors.
+Keep the panel transparent so the label sees the sampled glass. If neither black nor white reaches 4.5∶1 across the samples, `gl-legible` adds a contrasting solid backing without resizing the label. Remove the class for color changes alone. Leave `data-gl-contrast-backing` to the renderer. It clears the backing when contrast improves. Opaque mode, forced colors, suspension, revocation and teardown restore your latest inline color and priority. In React, call `invalidate()` on the returned controls after a style or position change if the hook inputs stay the same.
 
-WebGPU and WebGL 2 read five points per label asynchronously. Each surface reuses one readback buffer, resizes it as the sample count changes and releases it on suspension, solid fallback, revocation, teardown or disabling the feature. Glassloom chooses the stronger minimum contrast in linear sRGB and keeps the previous color when both choices reach 4.5 to 1.
+WebGPU and WebGL 2 read the rendered glass asynchronously. Glassloom chooses the stronger minimum contrast in linear sRGB and keeps the previous color when both choices reach 4.5∶1.
 
-With a stable [backdrop key](#reuse-an-unchanged-backdrop), moving a label or dragging a lens over it only resamples the affected labels. Glassloom checks both the covered and uncovered pixels, including changes that reach a label through another lens. In the [two-label replay](../../site/scripts/test-foreground-consumer.mjs), each renderer read 40 bytes initially, 20 when one label moved and zero across four moves between labels. Changing the glass beneath their shared panel refreshed both.
+- Ordinary targets use five points. A whole panel can miss small details under a word. See the [before and after captures](../../evidence/interaction/luminance/web/README.md).
+- For `gl-legible`, Glassloom checks all opaque pixels in the visible text box up to **64 KiB per distinct box**. Use the canvas resolution. Round each row of four-byte pixels up to a multiple of 256 bytes and multiply by height. Both backends use the same limit. Larger boxes fall back to five points.
+- Keep each span close to its text. Identical boxes share a GPU transfer, but each label still checks the returned pixels. The surface reuses one readback buffer and releases it on suspension, solid fallback, revocation, teardown or opt-out.
 
-Provide a legible initial color and check real text at the smallest supported size. Five points cannot cover every stroke. A stalled read restores the original styles after two seconds and stops polling. The next invalidation can sample again. Set `foregroundTimeoutMs` on the surface, `setLayout` or the React hook to change the deadline for subsequent reads. Zero disables the deadline.
+With a stable [backdrop key](#reuse-an-unchanged-backdrop), moving a label or dragging a lens over it only resamples the affected labels. Glassloom checks both the covered and uncovered pixels, including changes that reach a label through another lens. In the [two-label replay](../../site/scripts/test-foreground-consumer.mjs), ordinary labels needed 40 bytes initially, 20 when one label moved and zero across four moves between labels. A 240 × 64 pixel `gl-legible` span used the full padded budget. At 65 rows it returned to five points.
+
+Provide a legible initial color and check real text at the smallest supported size. Five points cannot cover every stroke. During [rapid changes](../../evidence/interaction/luminance/web/README.md#during-motion), the previous color and backing can persist until a read completes. For critical text over continuously changing video or a drag, use a fixed contrasting text and backing pair for the duration.
+
+A stalled read restores the original styles after two seconds and stops polling. The next invalidation can sample again. Set `foregroundTimeoutMs` on the surface, `setLayout` or the React hook to change the deadline for subsequent reads. Zero disables the deadline.
 
 ### Reuse an unchanged backdrop
 

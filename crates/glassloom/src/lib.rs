@@ -5,8 +5,9 @@
 //! Add a [`GlassSurface`] as the first child of a sized, relative container.
 //! Paint detailed content behind the container and add labels or controls after
 //! the surface. The host owns input and accessibility. Use
-//! [`GlassSurface::with_adaptive_foreground`] to pair text with a solid fallback,
-//! or [`GlassSurface::with_foreground_over`] when the backing color is known.
+//! [`GlassSurface::with_adaptive_foreground`] to pair text with a solid fallback.
+//! For a translucent surface, use [`GlassSurface::with_foreground_over`] with one
+//! known color or [`GlassSurface::with_foreground_over_samples`] for mixed artwork.
 //!
 //! - [`GlassMaterial`] selects Clear, Regular or Frosted. [`GlassSurface::at_strength`]
 //!   interpolates between them at 0, 0.5 and 1.

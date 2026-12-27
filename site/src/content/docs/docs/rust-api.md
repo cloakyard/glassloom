@@ -37,7 +37,7 @@ cargo tree --locked --features windows-glass -i glassloom -e features
 
 ## New in 0.3 development
 
-- [Choose black or white label text](/docs/put-glass-behind-content/#choose-label-contrast-on-desktop) with `GlassSurface::with_foreground_over` and a known background color.
+- [Choose label text and backing](/docs/put-glass-behind-content/#choose-label-contrast-on-desktop) with `GlassSurface::with_foreground_over` for one background color or `with_foreground_over_samples` for mixed artwork.
 - [Adapt a glass text button or toggle](/docs/add-a-toggle-button/) to a uniform background with `GlassButton::opaque_backdrop`.
 - [Set a prompt color and focus ring](/docs/edit-single-line-fields/#style-a-field-inside-a-card) on `GlassTextField`, `GlassSecureField`, `GlassTextEditor` and `GlassSearch`.
 - [Share a spring between toolbar pairs](/docs/group-two-toolbar-buttons/#animate-the-gap) with `GlassPairSpring` and `GlassPairMotion::with_spring`.

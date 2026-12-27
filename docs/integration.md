@@ -268,7 +268,7 @@ Read the returned JSON and open the PNG paths under `target/inspect/`. Use `node
 
 | Area | How to adopt the change |
 | --- | --- |
-| Label contrast | Pass a known background color to [`with_foreground_over`](#choose-label-contrast-on-desktop) for a label or [`GlassButton::opaque_backdrop`](#add-a-toggle-button) for a text button. On the Web, [select the labels to sample](#try-automatic-label-contrast). All are opt-in. |
+| Label contrast | [Supply one or more background colors](#choose-label-contrast-on-desktop) for a desktop label or use [`GlassButton::opaque_backdrop`](#add-a-toggle-button) for a text button. On the Web, [select the labels to sample](#try-automatic-label-contrast). All are opt-in. |
 | Fields | [Set the prompt color or focus ring](#style-a-field-inside-a-card) on a text, secure, search or multiline field without replacing its editing state. |
 | Tab selection | Adjust [desktop lens size and elasticity](#tune-the-tab-lens) or [Web switch compression](#tune-web-tab-motion). Keep the current page visible until release. |
 | Motion | [Share a spring](#animate-the-gap) between toolbar pairs or [retarget a spring](#retarget-a-custom-spring) with the current velocity. Desktop [menus](#add-a-glass-menu) and [linear progress bars](#show-progress-and-capacity) have their own durations. |
@@ -835,7 +835,9 @@ Serve the [development Web package](#get-the-development-web-package), open [Gla
 
 Pass `adaptiveForeground: () => enabled && labels` to `mountSurface`, where `labels` is an array or NodeList of transparent text elements. Call `surface.invalidate()` when the setting or label positions change. With React, pass `adaptiveForeground: enabled && [titleRef]` to `useEditorGlass`.
 
-For text over mixed photos, load `layout.css` and add `gl-legible` to the label. A solid backing appears if neither color reaches 4.5∶1 at the [five sample points](../ports/web/README.md#adapt-text-to-the-glass). Check the whole label and choose a readable initial CSS color. Opaque mode, forced colors and stalled reads restore your styles. On desktop, [supply a known background color](#choose-label-contrast-on-desktop).
+For mixed photos, load `layout.css` and put `gl-legible` on each short text span. Glassloom checks the opaque pixels under the span and adds a solid backing if neither black nor white reaches 4.5∶1 across them. The [readback limit](../ports/web/README.md#adapt-text-to-the-glass) is 64 KiB per box including row padding. Larger boxes and ordinary labels use five points, which can miss thin stripes. Keep a readable initial CSS color while waiting for the first result. Opaque mode, forced colors and stalled reads restore your styles.
+
+The [browser comparison](../evidence/interaction/luminance/web/README.md) shows the effect on stripes and moving boundaries. The [iPhone and iPad replay](../reference/luminance-web/README.md) checks the demo against two backgrounds with the option on and off. On desktop, [supply background colors](#choose-label-contrast-on-desktop).
 
 To increase the contrast of the material itself, set `increaseContrast: true` on `mountSurface` or `useEditorGlass`. This setting applies to all layers and works independently of the label sampling option. The browser’s increased contrast preference takes precedence.
 
@@ -1325,7 +1327,16 @@ fn title(window: &Window, cx: &App) -> impl IntoElement {
 
 The [surface example](../crates/glassloom/examples/surface.rs) applies both values. Glassloom estimates the interior fill using the material strength, content backing, active profile and window state. It picks black or white in linear light without reading the screen. Solid fallbacks retain their existing color pairs. Groups and invalid or translucent hints use the default policy.
 
-The estimate assumes a locally uniform backdrop. On a photo, verify the text over its entire area. Add `content_backing` or use an opaque treatment if neither color works. On the Web, [opt in per label](#try-automatic-label-contrast) to sample the rendered glass directly.
+For mixed artwork, use `with_foreground_over_samples` in place of the single-color call. Include the darkest and brightest colors behind the text and saturated details that blur together. Update the samples when the content or label moves.
+
+```rust
+let (surface, ink) = GlassSurface::new(GlassMaterial::Clear, px(38.))
+    .with_foreground_over_samples(&[rgb(0x193342), rgb(0x72bab1)], window, cx);
+```
+
+If one ink cannot cover the range, Glassloom increases the backing behind the surface. A requested `content_backing` is a minimum. Even with one color, a partial backing can increase. Mixed and partially backed fields target an estimated 5.5∶1 to allow for variation near the edge. Empty samples retain the default policy.
+
+The [Metal comparison](../evidence/interaction/luminance/metal/README.md) shows why both sides of an edge matter. Inspect fine details and the rim, especially if you cannot describe the whole backdrop. Use an opaque treatment when needed. On the Web, [opt in per label](#try-automatic-label-contrast) to sample the rendered glass directly.
 
 ## Choose a standard material
 
