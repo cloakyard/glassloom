@@ -191,6 +191,22 @@ class TouchMotionTests(unittest.TestCase):
                 read(pts, runs[:6]+runs[9:], folder)
             with self.assertRaisesRegex(ValueError, "complete drags"):
                 read(pts, runs[1:], folder)
+            # Even stamped release probes cannot borrow a frame beyond
+            # a clock reset. Keep the first reading and count the gap.
+            up = slot*200+150
+            pts[up+5] = 0
+            indices = np.full(len(pts), -1)
+            indices[up+2], indices[up+8] = 0, 1
+            trace = [point(0, 0, "down"), point(.5, 10), point(1.5, 10, "up")]
+            for sample in trace:
+                sample["bindings"] = {"slider": .5}
+            trace[-1]["releaseMotion"] = [dict(elapsed=t, bindings={"slider": .5}) for t in (.02, .08)]
+            (folder/(names[slot]+".json")).write_text(json.dumps(trace))
+            with patch("builtins.print"):
+                entries, _ = read(pts, runs, folder, (indices, np.zeros((len(pts), 1, 3)), 2))
+            release = entries["slider-forward"]["releaseFrames"]
+            self.assertEqual([r["frame"] for r in release["observed"]], [up+2])
+            self.assertEqual(release["missing"], 1)
 
     def test_stationary_grip_survives_a_missing_drag_marker_without_borrowing_frames(self):
         # One red frame for the stationary grip. The next drag starts
@@ -204,6 +220,41 @@ class TouchMotionTests(unittest.TestCase):
             select(pts, runs, [grip[0], point(.7, 30, "up")])
         with self.assertRaises(ValueError):
             select(pts, runs[:1]+runs[2:], grip)
+
+    def test_release_search_and_probes_stop_at_a_reset_inside_the_blue_marker(self):
+        runs = [(-1, 0), (0, 1), (1, 2), (2, 4)]
+        drag = [point(0, 0, "down"), point(.5, 1), point(.8, 10), point(1, 10, "up")]
+        inputs = [("slider", "gesture-1.json", drag, 0, 1)]
+        grip = [drag[0], point(1, 0, "up")]
+        # Frames 8 and 9 are exact timestamp matches for the two readers
+        # but follow a clock reset. Frame 5 is in the original release.
+        pts = np.array([0, .12, .62, .85, 1.12, 1.51, 1.03, 1.38, 1.52, 1.57])
+        for invalid in (1.03, np.nan, np.inf):
+            pts[6] = invalid
+            with self.subTest(invalid=invalid):
+                self.assertEqual(reader["release_stop"](pts, runs, 4), 6)
+                _, frames = reader["sample_drags"](pts, runs, inputs)
+                self.assertIn(("slider", "released", 0), frames[5])
+                hold = reader["slider_hold"](pts, runs[:2]+runs[3:], grip)
+                self.assertEqual(list(hold), [0, 3, 5])
+        # Too little material for a timed release. Keep the validated
+        # stroke and lift without assigning a frame from a later clock.
+        pts[5:7] = [1.20, 1.03]
+        entries, frames = reader["sample_drags"](pts, runs, inputs)
+        self.assertIn(("slider", "up", 0), frames[4])
+        self.assertNotIn("released", entries["slider"]["frames"])
+        self.assertLess(max(frames), 6)
+
+    def test_stationary_grip_requires_one_clock_only_from_rest_through_release(self):
+        runs = [(-1, 0), (0, 2), (2, 4)]
+        grip = [point(0, 0, "down"), point(.7, 0, "up")]
+        pts = np.array([2, 0, .1, .5, .8, .8, 1.25, .2])
+        self.assertEqual(list(reader["slider_hold"](pts, runs, grip)), [1, 3, 6])
+        for idx in (2, 3, 4):
+            broken = pts.copy()
+            broken[idx] = -.1
+            with self.subTest(idx=idx), self.assertRaisesRegex(ValueError, "Discontinuous"):
+                reader["slider_hold"](broken, runs, grip)
 
     def test_slider_chart_rejects_both_an_opaque_cap_and_a_missing_cap(self):
         check = reader["check_slider_hold"]

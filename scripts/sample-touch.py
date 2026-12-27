@@ -65,6 +65,15 @@ def drag_markers(runs, *, keep_gaps=False):
             if (b, c) == (1, 2) and (a == 0 or (keep_gaps and a == 2))]
 
 
+def release_stop(pts, runs, up):
+    """Keep only the continuous part of this blue marker, starting at lift."""
+    stop = next((i for _, i in runs if i > up), len(pts))
+    for i in range(up, stop):
+        if not np.isfinite(pts[i]) or (i > up and pts[i] < pts[i-1]):
+            return i
+    return stop
+
+
 def slider_drags(pts, runs, paths):
     names = {2: "beyond", 3: "return", 6: "steps", 7: "steps-return"}
     if len(paths) != 7 or len(drag_markers(runs)) != len(names):
@@ -215,7 +224,7 @@ def control_drags(pts, runs, folder, probes=None):
             timeline[name]["sliderBinding"] = binding
             print(name, "slider binding", binding)
             if probes is not None:
-                stop = next((i for _, i in runs if i > up), len(pts))
+                stop = release_stop(pts, runs, up)
                 report = release_frames(*probes, path[-1]["releaseMotion"], up, stop)
                 timeline[name]["releaseFrames"] = report
                 widths = [r["cap"]["widthPt"] for r in report.get("observed", []) if r["cap"]]
@@ -255,7 +264,7 @@ def sample_drags(pts, runs, inputs, *, keep_gaps=False):
             continue
         # Restrict searches to this gesture. A distant frame in the next
         # press must never stand in for a missing release.
-        stop = next((i for _, i in runs if i > u), len(pts))
+        stop = release_stop(pts, runs, u)
         for phase, lo, hi, moment in [("held", d, m, move-.08), ("mid", m, u, mid),
                                       ("dragged", m, u, up-.1), ("up", u, u+1, up),
                                       ("released", u, stop, up+.4)]:
@@ -292,7 +301,10 @@ def slider_hold(pts, runs, path):
             any(path[0][axis] != path[1][axis] for axis in ("x", "y"))):
         raise ValueError("Missing stationary first slider contact")
     down, up = runs[1][1], runs[2][1]
-    stop = runs[3][1] if len(runs) > 3 else len(pts)
+    grip = pts[down-1:up+1]
+    if not np.isfinite(grip).all() or np.any(np.diff(grip) < 0):
+        raise ValueError("Discontinuous movie clock during stationary grip")
+    stop = release_stop(pts, runs, up)
     # Use the last red frame and a blue frame from the same release.
     # One held frame is useful for optics, never for response timing.
     released = up + int(np.argmin(abs(pts[up:stop] - (pts[up]+.45))))
