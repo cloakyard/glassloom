@@ -1,0 +1,63 @@
+{
+  "module": "glassloom-ce8d5e4c4f8d543e",
+  "engines": {
+    "chromium": "161.0.8219.4",
+    "firefox": "162.0.1",
+    "webkit": "27.2"
+  },
+  "chromiumLTR": {
+    "count": 77,
+    "mean": 2.529,
+    "max": 6.776,
+    "contacts": [
+      {
+        "key": "1/1",
+        "count": 8,
+        "mean": 3.073,
+        "max": 5.892,
+        "worstMs": 73.3,
+        "lastRadius": 24.365
+      },
+      {
+        "key": "1/2",
+        "count": 8,
+        "mean": 2.969,
+        "max": 5.859,
+        "worstMs": 76.6,
+        "lastRadius": 24.45
+      },
+      {
+        "key": "1/3",
+        "count": 23,
+        "mean": 2.293,
+        "max": 6.776,
+        "worstMs": 96.7,
+        "lastRadius": 32
+      },
+      {
+        "key": "2/1",
+        "count": 8,
+        "mean": 3.007,
+        "max": 5.859,
+        "worstMs": 76.6,
+        "lastRadius": 24.45
+      },
+      {
+        "key": "2/2",
+        "count": 8,
+        "mean": 3.319,
+        "max": 6.124,
+        "worstMs": 81.7,
+        "lastRadius": 24.554
+      },
+      {
+        "key": "2/3",
+        "count": 22,
+        "mean": 1.958,
+        "max": 6.644,
+        "worstMs": 113.3,
+        "lastRadius": 32
+      }
+    ]
+  }
+}
