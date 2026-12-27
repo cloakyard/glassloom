@@ -39,6 +39,7 @@ enum Tracking {
 #[derive(Default)]
 pub(crate) struct Pacing {
     current: Option<Presentation>,
+    startup: Option<Presentation>,
     // Only for a successful ordered input submission. The same
     // receipt stays valid for any retries of this unchanged scene.
     last_input: Option<Presentation>,
@@ -59,6 +60,7 @@ impl Pacing {
     }
 
     pub(crate) fn invalidate(&mut self) {
+        self.startup = None;
         self.last_input = None;
         self.defer_repeats = 0;
         // A dirty redraw supersedes any receipt from the previous scene.
@@ -76,7 +78,26 @@ impl Pacing {
         }
     }
 
-    pub(crate) fn should_repeat(&mut self) -> bool {
+    /// On launch GPUI keeps the window warm for one second even without
+    /// input. Stop retrying that scene once a repeat reaches the display.
+    /// A skipped drawable or missing timestamp must leave retries enabled.
+    pub(crate) fn repeat_allowed(&mut self, before_input: bool) -> bool {
+        if !before_input {
+            self.startup = None;
+        }
+        if !self.should_repeat() {
+            return false;
+        }
+        if before_input && self.current.is_none() && self.last_input.is_none() {
+            return !self
+                .startup
+                .get_or_insert_with(Presentation::default)
+                .confirmed();
+        }
+        true
+    }
+
+    fn should_repeat(&mut self) -> bool {
         // An explicit callback can schedule input without dirtying this
         // scene. Reserve the following ticks for those changes.
         // Dirty draws and explicit presentation never pass through here.
@@ -103,7 +124,14 @@ impl Pacing {
                 self.defer_repeats = 2;
                 2
             }
-            _ => return self.current.clone().or_else(|| self.last_input.clone()),
+            _ => {
+                return self
+                    .current
+                    .as_ref()
+                    .or(self.last_input.as_ref())
+                    .or(self.startup.as_ref())
+                    .cloned();
+            }
         };
         let frame = Presentation::default();
         if matches!(self.tracking, Tracking::OrderedDraw) {
@@ -136,6 +164,7 @@ impl Pacing {
         {
             return false;
         }
+        self.startup = None;
         self.last_input = None;
         self.defer_repeats = 0;
         self.tracking = Tracking::Requested;
@@ -173,6 +202,7 @@ impl Pacing {
     }
 
     pub(crate) fn cancel_tracking(&mut self) {
+        self.startup = None;
         self.last_input = None;
         self.defer_repeats = 0;
         self.tracking = Tracking::Idle;
@@ -182,6 +212,62 @@ impl Pacing {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn startup_keeps_retrying_until_this_scene_is_shown() {
+        let mut p = Pacing::default();
+        assert!(p.repeat_allowed(true));
+        let initial = p.receipt().unwrap();
+        for time in [0., -1., f64::NAN, f64::INFINITY] {
+            initial.presented(time);
+            assert!(p.repeat_allowed(true));
+        }
+        p.invalidate();
+        assert!(p.repeat_allowed(true));
+        initial.presented(1.);
+        assert!(p.repeat_allowed(true));
+        p.receipt().unwrap().presented(2.);
+        assert!(!p.repeat_allowed(true));
+        // A mouse move can end startup without invalidating the scene.
+        assert!(p.repeat_allowed(false));
+        assert!(p.receipt().is_none());
+    }
+
+    #[test]
+    fn startup_receipt_cannot_acknowledge_ordered_input() {
+        let mut p = Pacing::default();
+        assert!(p.repeat_allowed(true));
+        let initial = p.receipt().unwrap();
+        assert!(p.request_ordered());
+        assert!(!p.repeat_allowed(false));
+        assert!(!p.advanced_tick());
+        p.invalidate();
+        let input = p.receipt().unwrap();
+        initial.presented(1.);
+        assert!(!p.repeat_allowed(false));
+        assert!(!p.repeat_allowed(false));
+        assert!(p.repeat_allowed(false));
+        input.presented(2.);
+        assert!(!p.repeat_allowed(false));
+    }
+
+    #[test]
+    fn startup_preserves_the_explicit_redraw_policy_and_cancellation() {
+        let mut p = Pacing::default();
+        assert!(p.repeat_allowed(true));
+        p.receipt().unwrap().presented(1.);
+        p.cancel_tracking();
+        assert!(p.repeat_allowed(true));
+        let previous = p.receipt().unwrap();
+        p.set_enabled(true);
+        previous.presented(2.);
+        assert!(p.repeat_allowed(true));
+        p.receipt().unwrap().presented(3.);
+        assert!(!p.repeat_allowed(true));
+        assert!(!p.repeat_allowed(false));
+        p.set_enabled(false);
+        assert!(p.repeat_allowed(false));
+    }
 
     #[test]
     fn input_merges_only_until_the_next_wake() {
