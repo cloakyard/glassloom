@@ -163,8 +163,10 @@ export async function checkContactConsumer(page,src) {
     await page.evaluate(async src => {
       const {mountGlassButton} = await import(src);
       const button = document.body.appendChild(document.createElement("button"));
-      button.style.cssText = "position:fixed;left:20px;top:20px;z-index:1000";
-      button.innerHTML = "<span>Soundings</span>";
+      // Keep both sides in the viewport and use integer boundaries even
+      // when the host font would give the face a fractional width.
+      button.style.cssText = "position:fixed;left:80px;top:20px;z-index:1000";
+      button.innerHTML = '<span style="width:128px">Soundings</span>';
       const face = button.firstChild;
       let clicks = 0;
       button.onclick = () => clicks++;
@@ -180,7 +182,7 @@ export async function checkContactConsumer(page,src) {
           await new Promise(requestAnimationFrame);
         }
       };
-      const send = (type,x=40) => button.dispatchEvent(new PointerEvent("pointer"+type,{
+      const send = (type,x=144) => button.dispatchEvent(new PointerEvent("pointer"+type,{
         isPrimary:true,bubbles:true,pointerType:"touch",pointerId:13,clientX:x,clientY:35,
       }));
       const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -201,15 +203,20 @@ export async function checkContactConsumer(page,src) {
         if (width()!==rest || Math.abs(scale()-(reduced?1:1+16/rest))>.015 || control.layer.target!==face ||
             (!reduced && draws<=2))
           throw Error("Button pressure changed its target or missed its optical face");
-        // The face stays up during a short excursion, including a hold
-        // outside the original hit area. Returning from farther out re-arms it.
-        send("move",20+rest+56);
-        await new Promise(resolve=>setTimeout(resolve,180));
-        if (!raised()) throw Error("Short excursion released the button");
-        send("move",20+rest+90);
-        await until(() => !face.style.getPropertyValue("--gl-pressure"));
-        send("move");
-        await until(raised);
+        // The last measured touch sample on either side keeps the plate
+        // up. One more pixel drops it. Neither move grows the action box.
+        const {left,right} = button.getBoundingClientRect();
+        for (const [edge,sign] of [[left,-1],[right,1]]) {
+          const x = edge+sign*64;
+          send("move",x);
+          await new Promise(resolve=>setTimeout(resolve,180));
+          if (!raised() || width()!==rest || button.contains(document.elementFromPoint(x,35)))
+            throw Error("Unexpected button feedback at "+sign*64+"px");
+          send("move",x+sign);
+          await until(() => !face.style.getPropertyValue("--gl-pressure"));
+          send("move");
+          await until(raised);
+        }
         button.disabled = true;
         await until(() => !face.style.getPropertyValue("--gl-pressure"));
         send("up");

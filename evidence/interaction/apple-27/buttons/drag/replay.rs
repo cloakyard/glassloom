@@ -4,14 +4,26 @@ mod recognizer;
 
 #[test]
 fn recorded_button_drags() {
+    replay_drags(false);
+}
+
+#[test]
+fn recorded_button_drags_side_exits() {
+    replay_drags(true);
+}
+
+fn replay_drags(exits: bool) {
     use gpui::point;
     use recognizer::{Action, Contacts, Phase};
     use std::{fs, path::PathBuf, time::Duration};
 
     let root = PathBuf::from(std::env::var_os("BUTTON_DRAGS").unwrap());
     let down = Instant::now();
-    let travel = down + Duration::from_millis(500);
-    let up = travel + Duration::from_millis(450);
+    let (folder, families, trials_per_file) = if exits {
+        (root.join("exits"), ["iPhone", "iPad"], 8)
+    } else {
+        (root, ["phone", "tablet"], 24)
+    };
     for (name, enabled, scroll, sparse, keep_exit) in [
         ("previous-pan", false, false, false, false),
         ("continuous", true, false, false, true),
@@ -23,15 +35,29 @@ fn recorded_button_drags() {
         let (mut claimed, mut matches, mut activated) = (0, 0, 0);
         let mut exit_error = Vec::new();
         let mut return_error = Vec::new();
-        for family in ["phone", "tablet"] {
+        for family in families {
             for appearance in ["light", "dark"] {
-                let path = root.join(format!("{family}-{appearance}.json"));
+                let path = folder.join(format!("{family}-{appearance}.json"));
                 let data: serde_json::Value =
                     serde_json::from_slice(&fs::read(path).unwrap()).unwrap();
                 let trials = data["gestures"].as_array().unwrap();
-                assert_eq!(trials.len(), 24);
+                assert_eq!(trials.len(), trials_per_file);
                 for row in trials.chunks_exact(8) {
                     for g in row {
+                        // The new study includes event timestamps. In the sparse
+                        // replay the endpoint substitutes for the first sample.
+                        let (travel, up) = if exits {
+                            let event = |key: &str| {
+                                down + Duration::from_secs_f64(g[key].as_f64().unwrap() / 1000.)
+                            };
+                            (event("firstMoveMs"), event("durationMs"))
+                        } else {
+                            (
+                                down + Duration::from_millis(500),
+                                down + Duration::from_millis(950),
+                            )
+                        };
+                        assert!(travel < up);
                         let dx = g["dx"].as_f64().unwrap() as f32;
                         let dy = g["dy"].as_f64().unwrap() as f32;
                         let scale = 10. / dx.hypot(dy);
@@ -61,14 +87,18 @@ fn recorded_button_drags() {
                                 false
                             }
                             Action::Drag(Phase::Started, start, at) => {
-                                let follows = inside(start)
-                                    && (inside(at)
-                                        || (keep_exit
-                                            && follows_exit(
-                                                target,
-                                                point(px(at[0]), px(at[1])),
-                                                travel - down,
-                                            )));
+                                let at_point = point(px(at[0]), px(at[1]));
+                                let retained = if keep_exit {
+                                    follows_exit(target, at_point, travel - down)
+                                } else {
+                                    // Before the new side study the first exit
+                                    // required a 500 ms hold and a 60 pt margin.
+                                    exits
+                                        && travel - down >= Duration::from_millis(500)
+                                        && !bounds.contains(&at_point)
+                                        && bounds.dilate(px(60.)).contains(&at_point)
+                                };
+                                let follows = inside(start) && (inside(at) || retained);
                                 let owns = enabled && hold.begin_drag(scroll, follows);
                                 claimed += usize::from(owns);
                                 // A successful drag or pan clears the preview.
@@ -94,6 +124,14 @@ fn recorded_button_drags() {
                         contacts.input(1, Phase::Moved, [dx, dy], &mut dispatch);
                         contacts.input(1, Phase::Ended, [dx, dy], &mut dispatch);
                         assert!(!hold.dragging);
+                        if exits {
+                            let inside_lift = g["requestedOutsidePt"].is_null();
+                            assert_eq!(fired, enabled && !scroll && inside_lift);
+                            assert_eq!(
+                                g["actions"].as_u64(),
+                                Some(u64::from(family == "iPhone" || inside_lift))
+                            );
+                        }
                         activated += usize::from(fired);
                         matches += usize::from(g["actions"].as_u64().unwrap() == u64::from(fired));
                         if let Some(dragged) = g["dragged"].as_f64() {
@@ -111,23 +149,33 @@ fn recorded_button_drags() {
                 }
             }
         }
-        assert_eq!((exit_error.len(), return_error.len()), (94, 2200));
+        let trial_count = 4 * trials_per_file;
+        assert_eq!(
+            (exit_error.len(), return_error.len()),
+            if exits { (32, 726) } else { (94, 2200) }
+        );
         let mean = |v: &[f64]| v.iter().sum::<f64>() / v.len() as f64;
         println!(
-            "{name}: {claimed} grips, {activated} actions, {matches}/96 decisions, exit {:.4} pt, release {:.4} pt",
+            "{name}: {claimed} grips, {activated} actions, {matches}/{trial_count} decisions, exit {:.4} pt, release {:.4} pt",
             mean(&exit_error),
             mean(&return_error)
         );
         if enabled && !scroll {
-            assert_eq!(
-                (claimed, activated, matches),
-                (if sparse && !keep_exit { 12 } else { 96 }, 12, 42)
-            );
+            let expected_grips = if sparse && !keep_exit {
+                if exits { 16 } else { 12 }
+            } else {
+                trial_count
+            };
+            assert_eq!(claimed, expected_grips);
+            assert_eq!((activated, matches), if exits { (8, 20) } else { (12, 42) });
             if keep_exit {
                 assert!(mean(&exit_error) < 1. && mean(&return_error) < 1.5);
             }
         } else {
-            assert_eq!((claimed, activated, matches), (0, 0, 30));
+            assert_eq!(
+                (claimed, activated, matches),
+                (0, 0, if exits { 12 } else { 30 })
+            );
         }
     }
 }

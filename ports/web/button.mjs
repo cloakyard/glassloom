@@ -102,15 +102,19 @@ export function mountGlassButton(button,{invalidate = () => {},touchScale,
     if (tracking || !e.isPrimary || e.button!==0 || auxiliaryPen(e) || disabled()) return;
     const opts = begin(e);
     const owns = event => event.pointerId===e.pointerId;
-    // Both simulators retained the raised glass through lifts 56 pt past
-    // the edge, even when the action was cancelled. Do not extend hit testing.
-    const margin = e.pointerType==="touch" ? 60 : 0;
+    // Both simulators kept the face raised 64 pt past either side.
+    // Only touch feedback extends this far. Leave vertical travel and
+    // the native button's action bounds unchanged.
+    const touch = e.pointerType==="touch";
+    const vertical = touch ? 60 : 0;
     win.addEventListener("pointermove",event => {
       if (!owns(event)) return;
       if (disabled() || auxiliaryPen(event) || (!direct && !(event.buttons&1))) return finish();
       const b = button.getBoundingClientRect();
-      pressure(event.clientX>=b.left-margin && event.clientX<b.right+margin &&
-        event.clientY>=b.top-margin && event.clientY<b.bottom+margin,true,e.pointerType==="touch" ? event.timeStamp : undefined);
+      const across = touch ? event.clientX>=b.left-64 && event.clientX<=b.right+64
+        : event.clientX>=b.left && event.clientX<b.right;
+      pressure(across && event.clientY>=b.top-vertical && event.clientY<b.bottom+vertical,
+        true,touch ? event.timeStamp : undefined);
     },opts);
     win.addEventListener("pointerup",event => { if (owns(event)) finish(false,e.pointerType==="touch" ? event.timeStamp : undefined); },opts);
   },{signal});

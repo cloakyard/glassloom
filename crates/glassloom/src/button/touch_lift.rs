@@ -100,17 +100,24 @@ impl Hold {
     }
 }
 
-// A coalesced first move can skip straight past the face. In the iOS and
-// iPadOS 27.3 drag study the plate stayed up through 56 pt of travel beyond
-// the edge after a 500 ms hold. Use that tested hold and the Web button's
-// 60 pt feedback margin. Neither value changes the physical action target.
+// The first delivered move can skip the entire distance to the edge.
+// Both SwiftUI simulators retained a side exit of 64 pt after a 200 ms
+// hold. Keep the longer dwell for vertical departures to protect pans.
+// Neither path enlarges the action target.
 fn follows_exit(target: HitTarget, at: Point<Pixels>, held: Duration) -> bool {
     let HitTarget::Face(face, _) = target else {
         return false;
     };
-    held >= Duration::from_millis(500)
-        && !face.contains(&at) // never turn a covered in-bounds point into a hit
-        && face.dilate(px(60.)).contains(&at)
+    // GPUI's right and bottom edges are inclusive on macOS and exclusive
+    // on Linux. Measure from each edge so both builds use the same limits.
+    let dx = (face.left() - at.x).max(at.x - face.right());
+    let dy = (face.top() - at.y).max(at.y - face.bottom());
+    if dy <= px(0.) {
+        // A covered in-bounds point still has to pass the ordinary hit test.
+        dx > px(0.) && dx <= px(64.) && held >= Duration::from_millis(200)
+    } else {
+        dx.max(dy) <= px(60.) && held >= Duration::from_millis(500)
+    }
 }
 
 // Register before the preview listener so bubble dispatch sees the winner.
@@ -357,7 +364,7 @@ mod tests {
             point(px(266.), px(48.)),
         ] {
             assert!(!target.admits(exit) && !target.tracks(exit));
-            assert!(!follows_exit(target, exit, Duration::from_millis(200)));
+            assert!(!follows_exit(target, exit, Duration::from_millis(199)));
             let follows = follows_exit(target, exit, held);
             assert!(follows);
             let now = Instant::now();
@@ -371,7 +378,7 @@ mod tests {
         }
         // A hit hidden by an overlay must still fail the ordinary hit test.
         assert!(!follows_exit(target, face.center(), held));
-        assert!(!follows_exit(target, point(px(287.), px(82.)), held));
+        assert!(!follows_exit(target, point(px(291.), px(82.)), held));
         assert!(!follows_exit(
             HitTarget::Shared,
             point(px(262.), px(82.)),
@@ -382,6 +389,31 @@ mod tests {
             point(px(262.), px(82.)),
             held
         ));
+    }
+
+    #[test]
+    fn first_side_sample_tracks_both_edges_after_a_short_hold() {
+        let face = Bounds::centered_at(point(px(180.), px(82.)), size(px(92.), px(28.)));
+        let target = HitTarget::Face(face, px(14.));
+        let short = Duration::from_millis(200);
+        for x in [70., 290.] {
+            let side = point(px(x), px(82.));
+            assert!(!follows_exit(target, side, Duration::from_millis(199)));
+            assert!(follows_exit(target, side, short));
+            assert!(!target.tracks(side));
+        }
+        for x in [69., 291.] {
+            assert!(!follows_exit(target, point(px(x), px(82.)), short));
+        }
+        for y in [8., 156.] {
+            let vertical = point(px(180.), px(y));
+            assert!(!follows_exit(target, vertical, short));
+            assert!(follows_exit(target, vertical, Duration::from_millis(500)));
+        }
+        for y in [7., 157.] {
+            let vertical = point(px(180.), px(y));
+            assert!(!follows_exit(target, vertical, Duration::from_millis(500)));
+        }
     }
 
     #[test]
