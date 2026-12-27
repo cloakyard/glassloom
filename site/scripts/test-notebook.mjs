@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 import {disableGlassAPIs} from "./opaque-rendering.mjs";
+import {waitForPresentation} from "./presentation-ready.mjs";
 
 const url = new URL("/showcase/notebook/", process.env.SITE_URL || "http://localhost:4321");
 const file = path => readFile(new URL("../../"+path, import.meta.url),"utf8");
@@ -107,9 +108,13 @@ async function touch(page) {
   await page.setViewportSize({width:375,height:812});
   await page.locator("#entry").tap();
   await page.locator("#commands button").nth(2).tap();
+  await waitForPresentation(page.getByRole("menu"));
   await page.getByRole("menuitem",{name:"Toggle Inspector"}).tap();
   assert(await page.locator("#desk").evaluate(el => el.hasAttribute("data-stacked")));
-  await page.locator("#tune").press("End");
+  // A narrow desk is stacked even when the inspector never opened.
+  // Verify focus from the touch before exercising the range by keyboard.
+  assert(await page.locator("#tune").evaluate(el => document.activeElement === el));
+  await page.keyboard.press("End");
   assert.equal(await page.locator("#strength").inputValue(),"100");
   await page.locator("#done").tap();
   assert.equal(await page.evaluate(() => document.activeElement.id),"title");
