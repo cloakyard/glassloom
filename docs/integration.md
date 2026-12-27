@@ -772,6 +772,37 @@ Pass the full app container and the same surface options used for [tab motion](#
 
 For one tap into editing, set `activation: "focus"`. To keep the compact presentation on a wide display, use `layout: "compact"` and place the bar at the bottom of your own layout. The default follows the width of the bar. Use `spring: {duration: 0}` for instant movement. Reduce Motion also settles the transitions immediately.
 
+#### Drive Search from a Rust view
+
+With the [0.3 Rust build](#integrate-03-into-a-rust-app), keep one `GlassTabSearch` per dock. It computes geometry, opacity and hit targets. Your view draws the controls, routes input and provides accessibility. Keep the previous tab key and one [`GlassSearch` entity](#search-a-collection) alive across stage changes.
+
+```rust
+use glassloom::{GlassTabSearch, GlassTabSearchStage as Stage};
+use glassloom::gpui::{Bounds, point, px, size};
+use std::time::{Duration, Instant};
+
+fn main() {
+    let mut dock = GlassTabSearch::default();
+    let pane = Bounds::new(point(px(0.), px(0.)), size(px(402.), px(874.)));
+    let now = Instant::now();
+    let tabs = dock.sample(Stage::Tabs, pane, now, false).unwrap();
+    let next = tabs.hit_test(tabs.field.center()).unwrap().stage();
+    assert_eq!(next, Stage::Selected);
+    dock.sample(next, pane, now, false);
+    let tick = now + Duration::from_millis(100);
+    let frame = dock.sample(next, pane, tick, false).unwrap();
+    assert!(frame.active && frame.field.size.width > tabs.field.size.width);
+}
+```
+
+Sample once at rest, then at each activation and display tick. Pass the current Reduce Motion setting in place of `false`. Request another frame while `active`. Skip drawing and hit testing if `sample` returns `None` for an invalid or undersized pane. Clip `tabs` to `rail`. Draw `pressed_field_plate(button_scale)` with the live button scale or `1.0` at rest. Call `hit_test` on the displayed frame. Forward ordinary tab hits to the host and wait for an accepted selection.
+
+Focus the editor on entry to `Editing`. For one-tap editing, go straight there from `Tabs`. Back, Close and Escape return to `Tabs`. Let the input method handle Escape first during composition.
+
+For an overlay keyboard, set `dock.keyboard_top` to `Some(top)` including accessories, in the same coordinates as `pane`. If the keyboard shrinks the pane, use `Some(pane.bottom())`. Both keep the compact field 8 points above the keyboard. Set it back to `None` when the keyboard hides.
+
+At a pane width of 700 logical pixels the row moves to the top. In this layout an outside tap while editing should restore `Selected`. Set `dock.compact = true` to keep the bottom row or `dock.wide_close = true` to add a desktop Close button. The [shared replay](../crates/glassloom/tests/tab_search.rs) checks interrupted motion and mirrored field edges. Native rendering, keyboard behavior and physical touch still need verification in your host.
+
 ### Tune Web tab motion
 
 In the [0.3 Web package](#get-the-development-web-package), the dock owns input and selection. Two glass layers draw the bar and lens. Load `layout.css` before `editor.css`. Use the [tab markup](../ports/web/README.md#group-tabs-and-arrange-panes) and import `mountTabDock`, `mountSurface` and `tabDockLayers` from the same `glassloom-<hash>/index.mjs`.

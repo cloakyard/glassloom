@@ -110,3 +110,34 @@ fn one_outline_drives_drawing_and_hit_testing_during_a_reversal() {
     assert!(current.radius > 8. && current.radius < bar.radius);
     assert_eq!(lens.sample(160., 52., 26., turn, true), Some(bar));
 }
+
+#[test]
+fn a_single_tab_search_controller_can_follow_a_resizable_pane() {
+    use glassloom::{
+        GlassTabSearch, GlassTabSearchFrame, GlassTabSearchStage as Stage,
+        GlassTabSearchTarget as Target,
+        gpui::{Bounds, point, size},
+    };
+    let mut dock = GlassTabSearch::default();
+    let now = std::time::Instant::now();
+    let pane = |w| Bounds::new(point(px(16.), px(8.)), size(px(w), px(874.)));
+    let tabs: GlassTabSearchFrame = dock.sample(Stage::Tabs, pane(402.), now, false).unwrap();
+    let action = tabs.hit_test(tabs.field.center()).unwrap();
+    assert_eq!(action, Target::Search);
+    let selected = dock.sample(action.stage(), pane(402.), now, true).unwrap();
+    assert_eq!(selected.stage, Stage::Selected);
+    let focus = selected.hit_test(selected.field.center()).unwrap();
+    assert_eq!(focus, Target::Field);
+    let wide = dock.sample(focus.stage(), pane(820.), now, true).unwrap();
+    assert!(wide.wide && wide.close.is_none());
+    assert_eq!(wide.field.size.width, px(280.));
+    dock.wide_close = true;
+    let desktop = dock.sample(wide.stage, pane(820.), now, false).unwrap();
+    let close = desktop.hit_test(desktop.close.unwrap().center()).unwrap();
+    assert_eq!(close, Target::Close);
+    assert_eq!(close.stage(), Stage::Tabs);
+    dock.compact = true;
+    let bottom = dock.sample(close.stage(), pane(820.), now, true).unwrap();
+    assert!(!bottom.wide);
+    assert_eq!(bottom.rail.origin, tabs.rail.origin);
+}

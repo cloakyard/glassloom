@@ -128,8 +128,8 @@ pub use menu::{GlassMenu, GlassMenuItems, GlassMenuSurface};
 pub use navigation::{
     GlassNavigationColumn, GlassNavigationLink, GlassNavigationSplitView, GlassNavigationStack,
     GlassNavigationVisibility, GlassTab, GlassTabAccessoryPlacement, GlassTabBarLayout,
-    GlassTabBarMetrics, GlassTabElasticity, GlassTabLens, GlassTabMotion, GlassTabSection,
-    GlassTabView,
+    GlassTabBarMetrics, GlassTabElasticity, GlassTabLens, GlassTabMotion, GlassTabSearch,
+    GlassTabSearchFrame, GlassTabSearchStage, GlassTabSearchTarget, GlassTabSection, GlassTabView,
 };
 mod morph;
 pub use morph::{GlassMorph, GlassMorphFrame};
