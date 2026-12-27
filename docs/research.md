@@ -173,6 +173,50 @@ The comparison script builds the app, captures both SwiftUI styles and writes la
 
 The [release probe](../src/frame_study.rs) moved one photograph a point per update under 1, 8 or 24 stationary 48 pt buttons. Opaque faces kept the same foreground controls. Individual Regular surfaces each sampled a backdrop. Shared rows used one horizontal group per eight buttons with 8 pt gaps and 32 pt spacing. Sharing changes the joins and the cost of sampling. It is appropriate when the buttons form a single toolbar.
 
+### December 27 performance audit
+
+The [32 standard runs](../evidence/performance/metal/27.3.1/results.json) used an Apple M2 Max on macOS 27.3.1 build 26C91, Metal driver 363.5.5, synchronized triple buffering and the built-in 3456 × 2234 display at 2×. The entire 4K drawable rendered, with its sides extending beyond the display. Each run discarded 24 warm-up updates, measured 120 and checked the last second of a 1.5 s pause. The scripted photo updates exclude physical input latency.
+
+| 24 buttons | Requested | Independent GPU p95 | Shared GPU p95 | Independent time to screen p95 | Shared time to screen p95 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1080p | 60 Hz | 1.822 ms | 1.554 ms | 29.097 ms | 29.121 ms |
+| 1080p | 120 Hz | 2.243 ms | 1.594 ms | 40.328 ms | 47.421 ms |
+| 4K | 60 Hz | 2.285 ms | 1.939 ms | 29.099 ms | 29.104 ms |
+| 4K | 120 Hz | 2.668 ms | 2.151 ms | 40.366 ms | 37.440 ms |
+
+All 3,840 distinct updates reached the display across 3,927 submissions. No callback was missing and no idle work was submitted. All 32 cases exceeded the one-refresh p95 target, including opaque controls. At 60 Hz the p95 range was 27.477–39.798 ms against 16.67 ms. At 120 Hz it was 37.440–48.786 ms against 8.33 ms. There were 189 and 48 estimated missed intervals respectively. These estimates count late gaps on a variable-refresh display, even when a later update catches up.
+
+For the [independent 4K run at 120 Hz](../evidence/performance/metal/27.3.1/3840-24-independent-120.json), the median drawable wait was 6.932 ms and median GPU execution took 2.360 ms. Another 28.601 ms elapsed between GPU completion and the first reported presentation. The same last interval was 29.170 ms for shared rows and 30.131 ms for opaque buttons. These medians come from the first presented drawable of each update. The longest stage was after GPU execution in all three cases. Each configuration ran once, so small differences between layouts need repeat trials.
+
+#### Waiting for presentation confirmation
+
+In the [confirmed redraw comparison](../evidence/performance/metal/27.3.1-confirmed/comparison.json), the median of the 16 case-level p95 delays at 120 Hz fell from 40.616 to 29.077 ms. At 60 Hz it fell from 32.447 to 27.718 ms. Drawable wait p95 decreased in 29 cases. Time to screen p95 improved in 22, increased in nine and was unchanged in one. The largest increase was 8.001 ms.
+
+The [confirmed runs](../evidence/performance/metal/27.3.1-confirmed/results.json) delivered all 3,840 measured updates in 3,922 submissions. Again there were no missing callbacks or idle submissions. Estimated missed intervals totaled 192 at 60 Hz and 21 at 120 Hz. All 32 p95 delays still exceeded one refresh. The full standard suite ran first, followed by the confirmed suite in a separate session on the same display. Neither order nor background activity was controlled across suites. Keep confirmation opt-in until both launch orders have been repeated with real input.
+
+#### Resizing the window by one point
+
+At 1918 × 1078, both axes require a full copy to keep the mip samples aligned. Treating every copied pixel as a possible read serialized 24 independent Regular lenses. The [planner](../patches/glass_region.rs) now bounds inward rays using the actual texel pitch after each mip dimension rounds down. It still checks earlier writes against reads in both directions. Neighboring and overlapping lenses keep their paint order.
+
+The [paired study](../evidence/performance/metal/resize/results.json) used the same frame probe and an unchanged 1920 × 1080 control. The baseline was `f4aaa235f` with the intermediate width support from `e11186388`. The comparison also included the deferred path allocation change and the new planner. Both used standard pacing. At the smaller size each submission copied **16,540,832 pixels in eight passes**, down from 49,622,496 in 24. The 1080p control stayed at 1,658,880 pixels in eight passes.
+
+| Requested and launch order | GPU p95 before → after | Time to screen p95 before → after |
+| --- | ---: | ---: |
+| 60 Hz, original first | 5.717 → 2.486 ms | 29.139 → 27.495 ms |
+| 60 Hz, revised first | 5.364 → 2.459 ms | 39.692 → 40.312 ms |
+| 120 Hz, original first | 5.713 → 2.577 ms | 40.317 → 40.488 ms |
+| 120 Hz, revised first | 5.732 → 2.558 ms | 40.405 → 40.464 ms |
+
+The GPU savings repeated in both orders. Presentation delay showed no consistent improvement. At 1080p the four GPU p95 values increased by 0.005–0.108 ms, with unchanged copy counts. All 1,920 paired updates were presented, with zero idle submissions. The [12 offscreen checks](../evidence/performance/metal/resize/replay.json) matched ordered full copies exactly in RGB, including reversed layers, a crossing lens, clipped grids and moving stripes. The common planner also serves D3D11. This run only exercised Metal.
+
+#### Allocation and interaction checks
+
+- [Metal path textures](../evidence/performance/metal/path-textures/README.md) now wait until a path first draws. A path-free 4K window avoided 161.875 MiB of allocated texture storage. The first path still needs both targets. A same-size update reused them.
+- [Tab scheduling](../evidence/performance/tab-lens/results.json) after a held release on the selected tab fell from 41 requests to 9 at 60 Hz and from 81 to 17 at 120 Hz. The deterministic controller replay matched 9,412 geometry samples. The [AppKit check](../evidence/performance/tab-lens/landing/results.json) used a synthetic pointer on Library. In both appearances the revised label and face matched the starting pixels at the 300 and 500 ms samples, while the old overlay was still visible. Both matched at 800 ms. This checks the flat tab bar at sampled times. Touch and the dock still need separate visual confirmation.
+- In the [WebGL 2 comparison](../evidence/web/webgl/rail-work.json), 12 direct frames with a changing rail over a panel took 120 draws instead of 156. Copies fell from 108 to 72 and peak uniform storage from 1,024 to 512 bytes. A layer reorder grew the buffer one extra time with unchanged peak capacity. All 144 paired frames matched exactly. These are Chromium SwiftShader work counts.
+
+### Earlier macOS 27.2.1 measurements
+
 The [32 traces and report](../evidence/performance/metal/results.json) came from an Apple M2 Max with the AGXMetalG14X driver 362.5.1 on macOS 27.2.1 build 26B131. Each window was active in Aqua at 2× with standard contrast and transparency. The Metal drawables measured 1,920 × 1,080 or 3,840 × 2,160 pixels. The 3,456 × 2,234 built-in display clipped the outer edges of the wider window. The central controls remained visible. A physical 4K display still needs a separate run.
 
 | 24 controls | Requested | Individual GPU p95 | Shared GPU p95 | Individual update to screen p95 | Shared update to screen p95 |
@@ -182,7 +226,7 @@ The [32 traces and report](../evidence/performance/metal/results.json) came from
 | 4K | 60 Hz | 8.30 ms | 2.01 ms | 39.00 ms | 29.08 ms |
 | 4K | 120 Hz | 6.52 ms | 2.35 ms | 40.44 ms | 40.53 ms |
 
-At 4K and a requested 120 Hz the shared rows used 64% less GPU time at p95. Both versions delivered 120 distinct updates per second. Each took about 40 ms from update to presentation at p95. The opaque control also took 37.41 ms. This separates throughput from latency. The next experiment should isolate queueing and presentation before changing the optical model. Each configuration ran once, so small differences need repeat trials.
+At 4K and a requested 120 Hz the shared rows used 64% less GPU time at p95. Both versions delivered 120 distinct updates per second. Each took about 40 ms from update to presentation at p95. The opaque control also took 37.41 ms. This separates throughput from latency. Each configuration ran once, so small differences need repeat trials.
 
 ### Metal backdrop copies
 
@@ -290,7 +334,7 @@ The [window policy](integration.md#compare-presentation-policies) stores one con
 
 On the [macOS 26.7.3 virtual runner](https://github.com/cloakyard/glassloom/actions/runs/50357155252/job/155349407601), the renderer fixture used confirmed redraws for 24 explicit lenses at 960 × 540. All 120 measured submissions used eight copies covering 552,960 pixels in total per submission. No frames were submitted in the final idle second. Reduce Transparency was enabled, so ordinary controls used their solid treatment. This check exercises the renderer and the measurement hooks. It cannot establish presentation latency on a physical display.
 
-The grader now inspects presentation order across all reported images, including repeated and warm-up images. Both archived studies passed that ordering check. The 32 standard runs still miss the latency budget. New frame studies report the p95 drawable wait across measured submissions. The paired buffering study uses just the first delivered image of each update for the stage breakdown. The old traces contain no separate drawable wait.
+The grader inspects presentation order across all reported images, including repeated and warm-up images. Both [macOS 27.3.1 policies](#waiting-for-presentation-confirmation) passed the ordering check. Their results report p95 drawable wait across measured submissions. The earlier macOS 27.2.1 traces lack that field. The paired buffering study uses the first delivered image of each update for the stage breakdown.
 
 ## Metal buffering
 

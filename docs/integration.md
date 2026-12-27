@@ -4612,7 +4612,7 @@ Run `python3 scripts/verify-layer-color.py` to regrade the Metal captures agains
 
 ### Read the toolbar comparison
 
-On an Apple M2 Max, sharing one surface per row of eight buttons reduced p95 GPU time from **6.52 to 2.35 ms**. Time to screen was nearly unchanged at **40.44 and 40.53 ms**. Both layouts drew 24 buttons over a moving photo at 4K with 120 Hz requested.
+On an Apple M2 Max running macOS 27.3.1, sharing one surface per row of eight buttons reduced p95 GPU time from **2.67 to 2.15 ms**. The corresponding p95 times to screen were **40.37 and 37.44 ms**. Both layouts drew 24 buttons over a moving photo at 4K with 120 Hz requested.
 
 - **GPU time** covers Metal command execution. At p95, 95% of measured submissions finished within the reported time.
 - **Time to screen** starts at the scene update and ends at its first reported presentation. It includes scheduling and presentation delay. A 120 Hz request gives a one-refresh target of 8.33 ms. Both layouts missed it.
@@ -4649,7 +4649,18 @@ python3 scripts/frame_study.py target/my-frame-study --capture "${CARGO_TARGET_D
 python3 scripts/frame_study.py target/my-frame-study --check-recorded
 ```
 
-Use a new output directory for each capture. To verify the saved results on any platform, run `python3 scripts/frame_study.py evidence/performance/metal --check-recorded` from a full checkout. Use `python` on Windows. Expect `Verified 32 Metal frame studies`.
+Use a new output directory for each capture. To verify the saved results on any platform, run `python3 scripts/frame_study.py evidence/performance/metal/27.3.1 --check-recorded` from a full checkout. Use `python` on Windows. Expect `Verified 32 Metal frame studies`.
+
+### Check a resized window
+
+Use two release probes with the same presentation instrumentation. The frame probe at `e11186388` accepts intermediate widths and still uses the earlier snapshot planner. The planner changed in `1d67098a4`. Use separate build directories and run `./scripts/prepare` in each checkout.
+
+```sh
+python3 scripts/resize_study.py target/my-resize-study --capture "$BEFORE_PROBE" "$AFTER_PROBE"
+python3 scripts/resize_study.py evidence/performance/metal/resize --check-recorded
+```
+
+The 16 captures compare 24 independent buttons at 1920 × 1080 and 1918 × 1078 in both launch orders at 60 and 120 Hz. Keep the probe windows active. The grader checks actual drawable sizes, copied pixels, callback order and idle submissions. To check the order of overlapping lenses on a moving striped backdrop, run `./scripts/replay-metal` and inspect the `resize-` entries in `batches.json`.
 
 ### Compare presentation policies
 
@@ -4663,7 +4674,12 @@ python3 scripts/frame_study.py target/confirmed-study --pacing confirmed --check
 
 The last command rechecks both sets of traces and writes `target/confirmed-study/comparison.json`. Each delta is confirmed minus standard, in milliseconds. Negative values mean lower p95 latency, GPU time or drawable wait for that case. Use fresh recordings from the same setup.
 
-The budget check uses the unrounded samples. It exits unsuccessfully if any confirmed case misses the one-refresh p95 budget, loses an update, lacks a measured presentation callback or submits work in the idle second. A repeat of an older scene after a newer one is a replay error even without this flag. The [archived timings](research.md#metal-frame-times) miss the latency budget. They predate the drawable wait measurement.
+The budget check uses the unrounded samples. It exits unsuccessfully if any confirmed case misses the one-refresh p95 budget, loses an update, lacks a measured presentation callback or submits work in the idle second. A repeat of an older scene after a newer one is a replay error even without this flag. Both [macOS 27.3.1 policies](research.md#waiting-for-presentation-confirmation) missed the latency budget. Regrade the matching traces, including drawable wait, with the following commands.
+
+```sh
+python3 scripts/frame_study.py evidence/performance/metal/27.3.1 --check-recorded
+python3 scripts/frame_study.py evidence/performance/metal/27.3.1-confirmed --pacing confirmed --check-recorded
+```
 
 To try the policy in an app, apply it after opening the window, outside render, layout and paint.
 

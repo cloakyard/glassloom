@@ -48,14 +48,14 @@ These Mac captures predate the latest [Regular rim adjustment](docs/research.md#
 
 ### What does a glass toolbar cost?
 
-In a [Metal test on an M2 Max](docs/research.md#metal-frame-times) I moved a photograph behind 24 buttons. Giving each row of eight buttons one shared surface reduced p95 GPU time by **64%**. Each button kept its own action and hit area. Sharing changes how the glass blends at the edges.
+In a [Metal test on an M2 Max running macOS 27.3.1](docs/research.md#metal-frame-times), moving a photograph behind 24 buttons took **19% less GPU time at p95** when each row of eight shared one surface. Each button kept its own action and hit area. Sharing changes how the glass blends at the edges.
 
 | 4K drawable, 120 Hz requested | GPU time at p95 | Update to screen at p95 |
 | --- | ---: | ---: |
-| 24 individual surfaces | 6.52 ms | 40.44 ms |
-| 3 shared rows | 2.35 ms | 40.53 ms |
+| 24 individual surfaces | 2.67 ms | 40.37 ms |
+| 3 shared rows | 2.15 ms | 37.44 ms |
 
-Both layouts delivered 120 distinct updates per second. Sharing reduced GPU work, but update-to-screen latency stayed near 40 ms. Each ran once on the built-in display, which clipped the outer edges of the 4K window. [See all 32 measurements](evidence/performance/metal/results.json) · [Build a shared toolbar](crates/glassloom/README.md#give-three-buttons-one-surface)
+The two layouts delivered 120 and 119 distinct updates per second respectively. Both missed the 8.33 ms update-to-screen target. Each ran once on the built-in display, which clipped the outer edges of the 4K window. [See all 32 measurements](evidence/performance/metal/27.3.1/results.json) · [Build a shared toolbar](crates/glassloom/README.md#give-three-buttons-one-surface)
 
 On the Web, [reuse the backdrop](ports/web/README.md#reuse-an-unchanged-backdrop) while a lens moves. In a [Chromium software GPU replay](evidence/web/consumer.json), eight 4 px moves took **4 WebGPU filter passes instead of 32**. WebGPU and WebGL 2 each reused the lower panel from the first drag and matched a full repaint pixel for pixel. [Try the moving lens](https://glassloom.cloakyard.com/showcase/interaction/).
 
