@@ -79,6 +79,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             "ctrl+Prior" => (104, true),
             "ctrl+Next" => (109, true),
             "p" => (25, false),
+            "Escape" => (1, false),
             "Tab" => (15, false),
             "space" => (57, false),
             "F1" => (59, false),

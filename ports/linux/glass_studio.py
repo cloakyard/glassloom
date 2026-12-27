@@ -7,6 +7,8 @@ Run as a regular user with the packages from ports/linux/Dockerfile.
     python3 ports/linux/glass_studio.py target/studio-drag --verify
     python3 ports/linux/glass_studio.py target/studio-river --river
     python3 ports/linux/glass_studio.py target/studio-river --river --verify
+    python3 ports/linux/glass_studio.py target/studio-grip --grip
+    python3 ports/linux/glass_studio.py target/studio-grip --grip --verify
 
 Use a new output directory for each run and --examples DIR for another build
 directory. The probe uses CPU Vulkan at 1×. Offline checks require Pillow and NumPy.
@@ -55,6 +57,31 @@ STOPS = {
     "clear": (380, 380, False),
 }
 
+# A constant grip leaves the pointer 55 pt left and 10 pt above centre.
+# When released the lens travels proportionally with the available space.
+GRIP_STOPS = {
+    "rest": (314, 259, False),
+    "compact-rest": (239, 237, False),
+    "anchor": (490, 420, False),
+    "compact-anchor": (415, 385, False),
+    "hold": (490, 420, True),
+    "compact-hold": (490, 420, True),
+    "compact-nudge": (492, 422, True),
+    "compact-clamp": (699.5, 529.5, True),
+    "expand": (815, 579.5, True),
+    "released": (490, 320, False),
+    "compact-released": (415, 295, False),
+    "restored": (490, 320, False),
+    "before-Escape": (275, 420, True),
+    "Escape": (490, 320, False),
+    "after-Escape": (490, 320, False),
+    "before-Tab": (340, 195, True),
+    "Tab": (340, 195, False),
+    "after-Tab": (340, 195, False),
+    "regrip": (340, 195, True),
+    "final": (490, 320, False),
+}
+
 # Clear circle, size 6, in the River delta demonstration. The first two
 # resting positions do not overlap, so each reveals the other's backdrop.
 RIVER_STOPS = {
@@ -79,10 +106,28 @@ def check(condition, message):
         raise AssertionError(message)
 
 
-def frame(folder, name):
+def frame(folder, name, size=(980, 640)):
     with Image.open(folder / f"{name}.png") as image:
-        check(image.size == (980, 640), f"{name}: unexpected window size {image.size}")
+        check(image.size == size, f"{name}: unexpected window size {image.size}")
         return np.asarray(image.convert("RGB"), dtype=np.int16)
+
+
+def capsule(name, changed, x, y, held):
+    # Ignore the 24 px software pointer in a headless Sway capture,
+    # even after it has left the resting capsule.
+    cols = np.flatnonzero(changed.sum(axis=0) >= 26)
+    rows = np.flatnonzero(changed.sum(axis=1) >= 26)
+    check(cols.size and rows.size, f"{name}: no visible lens")
+    left, right, top, bottom = map(int, (cols[0], cols[-1], rows[0], rows[-1]))
+    cx, cy = (left + right) / 2, (top + bottom) / 2
+    w, h = right - left + 1, bottom - top + 1
+    check(max(abs(cx - x), abs(cy - y)) <= 2,
+          f"{name}: expected centre {(x, y)}, saw {(cx, cy)}")
+    extra = 16 if held else 0
+    check(max(abs(w - 243 - extra), abs(h - 105 - extra)) <= 4,
+          f"{name}: incorrect lift or release {w}×{h}")
+    check(changed.sum() > w * h * .5, f"{name}: not enough changed pixels")
+    return [left, top, w, h]
 
 
 def verify(folder):
@@ -99,21 +144,7 @@ def verify(folder):
     bounds = {}
     for name, (x, y, held) in STOPS.items():
         changed = np.max(np.abs(load(name) - background), axis=2) > 5
-        # Ignore the 24 px software pointer in a headless Sway capture,
-        # even after it has left the resting capsule.
-        cols = np.flatnonzero(changed.sum(axis=0) >= 26)
-        rows = np.flatnonzero(changed.sum(axis=1) >= 26)
-        check(cols.size and rows.size, f"{name}: no visible lens")
-        left, right, top, bottom = map(int, (cols[0], cols[-1], rows[0], rows[-1]))
-        cx, cy = (left + right) / 2, (top + bottom) / 2
-        w, h = right - left + 1, bottom - top + 1
-        bounds[name] = [left, top, w, h]
-        check(max(abs(cx - x), abs(cy - y)) <= 2,
-              f"{name}: expected centre {(x, y)}, saw {(cx, cy)}")
-        extra = 16 if held else 0
-        check(max(abs(w - 243 - extra), abs(h - 105 - extra)) <= 4,
-              f"{name}: incorrect lift or release {w}×{h}")
-        check(changed.sum() > w * h * .5, f"{name}: not enough changed pixels")
+        bounds[name] = capsule(name, changed, x, y, held)
 
     panel = np.s_[60:448, 633:945]
     check(np.array_equal(rest[panel], clear[panel]), "drag changed the inspector")
@@ -121,6 +152,44 @@ def verify(folder):
     change = np.max(np.abs(rest[toggle] - load("off")[toggle]), axis=2)
     check((change > 30).sum() > 400, "switch did not respond to a fresh click")
     check(np.array_equal(rest[toggle], load("on")[toggle]), "switch did not turn back on")
+    return bounds
+
+
+def verify_grip(folder):
+    def load(name):
+        return frame(folder, name, (830, 590) if name.startswith("compact-") else (980, 640))
+
+    # Only compare against unobstructed pixels from the same client size.
+    # Resizing changes the photo crop, caption and inspector position.
+    backgrounds = {}
+    for prefix in ("", "compact-"):
+        name = prefix + "rest"
+        x, y, _ = GRIP_STOPS[name]
+        background = load(name).copy()
+        patch = np.s_[y-66:y+66, x-133:x+133]
+        background[patch] = load(prefix + "anchor")[patch]
+        backgrounds[prefix] = background
+    bounds = {}
+    for name, stop in GRIP_STOPS.items():
+        image = load(name)
+        background = backgrounds["compact-" if name.startswith("compact-") else ""]
+        changed = np.max(np.abs(image - background), axis=2) > 5
+        # Verify, then exclude, the keyboard focus ring around the menu.
+        menu = changed[20:70, 24:172]
+        if name in ("Tab", "after-Tab"):
+            check(menu.sum() > 500, f"{name}: keyboard focus did not reach the menu")
+            menu[:] = False
+        else:
+            check(not menu.any(), f"{name}: unexpected menu change")
+        bounds[name] = capsule(name, changed, *stop)
+    # These comparisons stay exact even when the software pointer differs.
+    for first, again in [("hold", "compact-hold"), ("released", "Escape"),
+                         ("Escape", "after-Escape"), ("Tab", "after-Tab")]:
+        check(bounds[first] == bounds[again], f"{again}: lens drifted from {first}")
+    start, end = bounds["compact-hold"], bounds["compact-nudge"]
+    check([end[i] - start[i] for i in range(2)] == [2, 2], "missed the 2 pt nudge after resize")
+    for first, again in [("released", "restored"), ("before-Tab", "regrip"), ("released", "final")]:
+        check(np.array_equal(load(first), load(again)), f"{again}: did not restore {first} pixels")
     return bounds
 
 
@@ -303,10 +372,66 @@ def baseline_drag(pointer, move, capture):
         capture(name, .65)
 
 
-def replay(backend, geometry, folder, route):
+def grip_drag(pointer, move, capture, resize, key):
+    # A still pointer must keep the same off-centre grip while the compositor
+    # resizes the client. Establish two clean backgrounds at each size first.
+    # Keep the software cursor within the part of both reference captures
+    # that will be replaced with the unobstructed photograph.
+    move(280, 255)
+    capture("rest")
+    resize(830, 590)
+    capture("compact-rest")
+    resize(980, 640)
+    move(490, 420)
+    pointer("press")
+    pointer("release")
+    capture("anchor", .6)
+    resize(830, 590)
+    capture("compact-anchor")
+    resize(980, 640)
+    move(435, 410)
+    pointer("press")
+    capture("hold", .6)
+    resize(830, 590)
+    capture("compact-hold")
+    move(437, 412)
+    capture("compact-nudge")
+    move(760, 575)
+    capture("compact-clamp")
+    resize(980, 640)
+    capture("expand")
+    move(435, 310)
+    pointer("release")
+    capture("released", .6)
+    resize(830, 590)
+    capture("compact-released")
+    resize(980, 640)
+    capture("restored")
+
+    # Escape rolls back. Transferring keyboard focus keeps the last valid
+    # position. Neither accepts a stale move or up from the old drag.
+    for shortcut, x, y in [("Escape", 220, 410), ("Tab", 285, 185)]:
+        move(435, 310)
+        pointer("press")
+        move(x, y)
+        capture(f"before-{shortcut}", .6)
+        key(shortcut)
+        capture(shortcut, .6)
+        move(510, 297)
+        pointer("release")
+        capture(f"after-{shortcut}", .6)
+    move(285, 185)
+    pointer("press")
+    capture("regrip", .6)
+    move(435, 310)
+    pointer("release")
+    capture("final", .6)
+
+
+def replay(backend, geometry, folder, route, pid, keyboard):
     frames = {}
     visible_snapshot(backend, geometry, folder / "launch.png")
-    with fixture_pointer(backend, 1, geometry) as pointer:
+    with fixture_pointer(backend, 1, lambda: geometry) as pointer:
         def move(x, y):
             pointer("move", x, y, delay=.008)
 
@@ -314,7 +439,35 @@ def replay(backend, geometry, folder, route):
             time.sleep(pause)
             frames[name] = read_frame(backend, geometry)
 
-        route(pointer, move, capture)
+        def key(name):
+            if backend == "x11":
+                subprocess.run(["xdotool", "key", name], check=True)
+            else:
+                keyboard.stdin.write(name.encode() + b"\n")
+                keyboard.stdin.flush()
+                check(keyboard.stdout.readline().strip() == b"ok", f"could not send {name}")
+
+        def resize(width, height):
+            nonlocal geometry
+            if backend == "x11":
+                subprocess.run(["xdotool", "windowsize", "--sync", geometry, str(width), str(height)],
+                               check=True, timeout=5)
+            else:
+                # Pin the top-left so the stationary pointer stays fixed
+                # relative to the window, even under Sway's centred resize.
+                origin = json.loads(geometry)
+                command = (f"[pid={pid}] resize set width {width} px height {height} px, "
+                           f"move position {origin['x']} px {origin['y']} px")
+                subprocess.run(["swaymsg", command], check=True, stdout=subprocess.DEVNULL)
+                origin.update(width=width, height=height)
+                wait_for(lambda: sway_window(pid) == origin, "resized client")
+                geometry = json.dumps(origin)
+            time.sleep(.25)
+
+        if route is grip_drag:
+            route(pointer, move, capture, resize, key)
+        else:
+            route(pointer, move, capture)
 
     # Avoid PNG encoding in the middle of the live gesture.
     for name, frame in frames.items():
@@ -358,6 +511,7 @@ def sway_window(pid):
 def session(backend, folder, examples, route):
     # This process runs on a dedicated session bus with a temporary HOME.
     with ExitStack() as stack:
+        keyboard = None
         if backend == "wayland":
             home = Path(os.environ["XDG_RUNTIME_DIR"])
             config = home / "sway.conf"
@@ -384,10 +538,10 @@ def session(backend, folder, examples, route):
             geometry = subprocess.check_output(["xdotool", "search", "--sync", "--onlyvisible",
                                                 "--pid", str(app.pid)], text=True, timeout=15).strip()
             check(geometry.isdigit(), "expected one Glass Studio window")
-        replay(backend, geometry, folder, route)
+        replay(backend, geometry, folder, route, app.pid, keyboard)
 
 
-def capture(backend, folder, examples, river):
+def capture(backend, folder, examples, route):
     folder.mkdir(parents=True)
     with tempfile.TemporaryDirectory() as home, (folder / "session.log").open("wb") as log:
         env = dict(os.environ)
@@ -399,8 +553,10 @@ def capture(backend, folder, examples, river):
                    WLR_BACKENDS="headless", WLR_RENDERER="pixman", WLR_LIBINPUT_NO_DEVICES="1")
         command = ["dbus-run-session", "--", sys.executable, "-B", __file__, str(folder),
                    "--examples", str(examples), "--session", backend]
-        if river:
+        if route is river_drag:
             command.append("--river")
+        elif route is grip_drag:
+            command.append("--grip")
         if backend == "x11":
             command = ["xvfb-run", "-a", "-s", "-screen 0 1024x720x24 -nolisten tcp", *command]
         run = subprocess.run(command, env=env, stdout=log, stderr=subprocess.STDOUT, timeout=100)
@@ -412,12 +568,15 @@ if __name__ == "__main__":
     parser.add_argument("output", type=Path)
     parser.add_argument("--examples", type=Path, default=ROOT / "ports/linux/target/debug/examples")
     parser.add_argument("--verify", action="store_true", help="check existing PNGs without opening a display")
-    parser.add_argument("--river", action="store_true", help="test Clear circle drags on River delta")
+    routes = parser.add_mutually_exclusive_group()
+    routes.add_argument("--river", action="store_true", help="test Clear circle drags on River delta")
+    routes.add_argument("--grip", action="store_true", help="test resize, Escape and Tab during a drag")
     parser.add_argument("--session", choices=BACKENDS, help=argparse.SUPPRESS)
     args = parser.parse_args()
     examples = args.examples.resolve()
+    route = grip_drag if args.grip else river_drag if args.river else baseline_drag
     if args.session:
-        session(args.session, args.output, examples, river_drag if args.river else baseline_drag)
+        session(args.session, args.output, examples, route)
     else:
         build = None
         for name in BACKENDS:
@@ -430,11 +589,14 @@ if __name__ == "__main__":
                       f"{name}: invalid binary SHA-256")
             else:
                 binary = digest(examples / "glass_studio")
-                capture(name, folder, examples, args.river)
+                capture(name, folder, examples, route)
                 check(binary == digest(examples / "glass_studio"), f"{name}: binary changed during capture")
             check(build in (None, binary), "X11 and Wayland builds differ")
             build = binary
-            if args.river:
+            if args.grip:
+                measurements = verify_grip(folder)
+                keys = measurements
+            elif args.river:
                 measurements, error, fraction = verify_river(folder)
                 keys = (*RIVER_STOPS, "off", "on")
             else:
@@ -444,6 +606,8 @@ if __name__ == "__main__":
             report = dict(backend=name, binary=binary, bounds=measurements, png_sha256=hashes)
             if args.river:
                 report.update(scenario="river", photo_mae=error, refraction_changed=fraction)
+            elif args.grip:
+                report.update(scenario="grip")
             if args.verify:
                 check(saved == report, f"{name}: images or measurements differ from {path}")
             else:

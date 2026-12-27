@@ -1,4 +1,4 @@
-"""Check the offline River delta grader without a running display."""
+"""Check the offline Glass Studio graders without a running display."""
 import unittest
 from unittest.mock import patch
 
@@ -9,6 +9,71 @@ if __package__:
     from . import glass_studio as studio
 else:
     import glass_studio as studio
+
+
+class GripFrames(unittest.TestCase):
+    def captures(self, replace=None, mutate=lambda *_: None):
+        def frame(_, name, size):
+            width, height = size
+            self.assertEqual(size, (830, 590) if name.startswith("compact-") else (980, 640))
+            source = replace.get(name, name) if replace else name
+            x, y, held = studio.GRIP_STOPS[source]
+            image = np.full((height, width, 3), 80 if width == 830 else 160, dtype=np.int16)
+            radius = 60 if held else 52
+            yy, xx = np.ogrid[:height, :width]
+            mask = np.maximum(0, np.abs(xx - x) - 69) ** 2 + (yy - y) ** 2 <= radius ** 2
+            image[mask] = 240
+            if name in ("Tab", "after-Tab"):
+                image[28:34, 30:162] = 255
+            mutate(name, image)
+            return image
+
+        with patch.object(studio, "frame", frame):
+            return studio.verify_grip(None)
+
+    def test_held_and_resting_resize(self):
+        bounds = self.captures()
+        self.assertEqual(bounds["hold"], bounds["compact-hold"])
+        self.assertNotEqual(bounds["released"], bounds["compact-released"])
+        self.assertEqual(bounds["released"], bounds["final"])
+
+    def test_missed_drag_or_stale_release(self):
+        for name, source in [
+            ("compact-hold", "compact-anchor"),
+            ("compact-nudge", "compact-hold"),
+            ("expand", "compact-clamp"),
+            ("Escape", "before-Escape"),
+            ("after-Escape", "anchor"),
+            ("Tab", "before-Tab"),
+            ("after-Tab", "released"),
+        ]:
+            error = "2 pt nudge" if name == "compact-nudge" else name
+            with self.subTest(name=name), self.assertRaisesRegex(AssertionError, error):
+                self.captures({name: source})
+
+    def test_small_drift_despite_position_tolerance(self):
+        for target in ("compact-hold", "after-Tab", "after-Escape"):
+            def shift(name, image):
+                if name == target:
+                    image[110:] = np.roll(image[110:], 1, axis=1)
+
+            with self.subTest(target=target), self.assertRaisesRegex(AssertionError, "drifted"):
+                self.captures(mutate=shift)
+
+    def test_menu_focus_and_return_pixels(self):
+        def change(name, image):
+            if name == "Tab":
+                image[28:34, 30:162] = 160
+
+        with self.assertRaisesRegex(AssertionError, "keyboard focus"):
+            self.captures(mutate=change)
+
+        def stale(name, image):
+            if name == "final":
+                image[360, 590] ^= 1
+
+        with self.assertRaisesRegex(AssertionError, "restore"):
+            self.captures(mutate=stale)
 
 
 class RiverFrames(unittest.TestCase):
