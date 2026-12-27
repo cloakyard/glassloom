@@ -49,6 +49,15 @@ export function lensParameters(lens) {
     || width <= 0 || height <= 0 || scale <= 0 || radius < 0) {
     throw new RangeError("Invalid glass geometry or finish");
   }
+  // Populate one fresh uniform block directly. Retained layers from
+  // earlier frames may still reference their own snapshots.
+  const values = new Float32Array(28);
+  values[0] = (x + width / 2) * scale;
+  values[1] = (y + height / 2) * scale;
+  values[2] = width * scale / 2;
+  values[3] = height * scale / 2;
+  values[4] = Math.min(radius, width / 2, height / 2) * scale;
+  values[5] = scale;
   // Zero members selects the flat background branch of the shared shader.
   if (standard !== undefined) {
     if (continuous || group) throw new RangeError("Standard materials use circular corners and no groups");
@@ -58,12 +67,13 @@ export function lensParameters(lens) {
       brightness: profile["material.brightness"], saturation: profile["material.saturation"],
       ...standard,
     } : standard, dark, contrast);
-    return new Float32Array([
-      (x + width / 2) * scale, (y + height / 2) * scale, width * scale / 2, height * scale / 2,
-      Math.min(radius, width / 2, height / 2) * scale, scale, 0, Math.fround(finish.blur) * scale,
-      finish.tint, Number(dark), 0, Number(contrast), finish.tone, 0, 0, 0,
-      0, 0, 0, 0, 0, 0, 0, 0, finish.saturation, 0, 0, 0,
-    ]);
+    values[7] = Math.fround(finish.blur) * scale;
+    values[8] = finish.tint;
+    values[9] = Number(dark);
+    values[11] = Number(contrast);
+    values[12] = finish.tone;
+    values[24] = finish.saturation;
+    return values;
   }
   // GPUI stores these four controls as normalized bytes. A shadow can
   // survive disabled refraction, but only between the two end stops.
@@ -74,15 +84,29 @@ export function lensParameters(lens) {
     ? (bevel==="tab" ? 16 : bevel==="selection" ? 8 : lens.role==="slider" ? 12 : 4) : 0;
   const split = sheetDepth ? (contrast ? 0 : dispersion * bend * scale)
     : active && !contrast && bend && (control || frost > 0 || (bend < 0 && zoom > 1)) ? dispersion * scale : 0;
-  return new Float32Array([
-    (x + width / 2) * scale, (y + height / 2) * scale, width * scale / 2, height * scale / 2,
-    Math.min(radius, width / 2, height / 2) * scale, scale, bend * scale, frost * scale,
-    s, Number(dark), Number(!active), Number(contrast), brightness, group ? span * scale / 2 : 0,
-    group ? spacing * scale : continuous ? -scale : 0, group ? members : 1,
-    split, 1 - opacity, sheetDepth ? -sheetDepth * scale : bend < 0 ? 1 - 1/zoom : 0,
-    Number(vertical) | (button ? 2 : 0) | control, edge(diffusion), rim, highlight, halo, saturation,
-    edge(falloff), edge(filter), edge(shadow, s > 0 && s < 1),
-  ]);
+  values[6] = bend * scale;
+  values[7] = frost * scale;
+  values[8] = s;
+  values[9] = Number(dark);
+  values[10] = Number(!active);
+  values[11] = Number(contrast);
+  values[12] = brightness;
+  values[13] = group ? span * scale / 2 : 0;
+  values[14] = group ? spacing * scale : continuous ? -scale : 0;
+  values[15] = group ? members : 1;
+  values[16] = split;
+  values[17] = 1 - opacity;
+  values[18] = sheetDepth ? -sheetDepth * scale : bend < 0 ? 1 - 1/zoom : 0;
+  values[19] = Number(vertical) | (button ? 2 : 0) | control;
+  values[20] = edge(diffusion);
+  values[21] = rim;
+  values[22] = highlight;
+  values[23] = halo;
+  values[24] = saturation;
+  values[25] = edge(falloff);
+  values[26] = edge(filter);
+  values[27] = edge(shadow, s > 0 && s < 1);
+  return values;
 }
 
 export const downsample = `

@@ -101,48 +101,52 @@ export class GlassProfiles {
 export function resolveLens({profiles, dark, active = true, role = "surface", group, strength,
   lift = 0, pressed = false, adjustInactive = true, refracts = true, width, height}) {
   const p = profiles?.forAppearance(dark) ?? defaults;
-  const theme = dark ? "dark" : "light";
   const button = role === "button";
   const sheet = role === "pull-sheet";
   if (!["surface", "button", "menu", "slider", "switch", "pull-sheet"].includes(role) || (group && role !== "surface")) {
     throw new RangeError("Invalid glass role");
   }
   if (!Number.isFinite(lift) || lift < 0 || lift > 1) throw new RangeError("Invalid glass lift");
-  const chosen = strength ?? (button ? p[`button.${theme}.strength`] : sheet ? 0 : .5);
+  const chosen = strength ?? (button ? (dark ? p["button.dark.strength"] : p["button.light.strength"]) : sheet ? 0 : .5);
   if (sheet && chosen !== 0) throw new RangeError("Pull sheets require Clear strength");
   if (!Number.isFinite(chosen)) throw new RangeError("Invalid glass strength");
   const s = Math.max(0, Math.min(1, chosen));
-  const curve = active ? "frost.active." : "frost.inactive.";
-  const clear = p[curve + "clear"], regular = p[curve + "regular"], frosted = p[curve + "frosted"];
+  // Use fixed keys on the live profile. These reads run for each lens,
+  // including every moving frame and every caller-supplied appearance.
+  const clear = active ? p["frost.active.clear"] : p["frost.inactive.clear"];
+  const regular = active ? p["frost.active.regular"] : p["frost.inactive.regular"];
+  const frosted = active ? p["frost.active.frosted"] : p["frost.inactive.frosted"];
   const frost = s <= .5 ? clear + (regular - clear) * s * 2 : regular + (frosted - regular) * (s * 2 - 1);
   const menu = role === "menu";
-  const scale = key => {
+  const scale = (key, groupKey) => {
     const base = p[key];
     if (!group || !active) return base;
     const {min, max} = glassParameters[key];
-    return Math.max(min, Math.min(max, base * p[key === "saturation" ? "group.saturation.scale" : "group." + key]));
+    return Math.max(min, Math.min(max, base * p[groupKey]));
   };
-  const local = key => menu ? p["menu." + key] : 1;
   const sheetDepth = sheet && active && refracts && p["refraction.scale"] > 0
     ? Math.min(p["sheet.depth"], width / 16, height / 4) : 0;
   let bend = sheet ? sheetDepth : p["surface.refraction"];
   if (!refracts) bend = 0;
   else if (!active) bend = role === "surface" && !group ? bend * p["inactive.refraction.scale"] / (1 + s) : 0;
   else if (group) bend *= p["group.refraction.scale"];
-  else if (role === "slider" || role === "switch") bend = -p[role + ".refraction"] * lift;
-  bend *= p["refraction.scale"] * local("refraction.scale");
+  else if (role === "slider") bend = -p["slider.refraction"] * lift;
+  else if (role === "switch") bend = -p["switch.refraction"] * lift;
+  bend *= p["refraction.scale"] * (menu ? p["menu.refraction.scale"] : 1);
   if (!active) bend = Math.min(bend, Math.min(width, height) * .625);
   let brightness = p.brightness;
-  if (button && pressed) brightness += p[`button.${theme}.press`];
+  if (button && pressed) brightness += dark ? p["button.dark.press"] : p["button.light.press"];
   if (button && !active && adjustInactive) brightness += p["button.inactive.brightness"];
-  if (menu) brightness += p[`menu.${theme}.brightness`];
+  if (menu) brightness += dark ? p["menu.dark.brightness"] : p["menu.light.brightness"];
   if (role === "slider" && active && !dark) brightness += Math.max(0, 1 - 2 * s) * p["slider.light.clear.brightness"];
   return {s, bend, button, sheetDepth, brightness: brightness / 255,
     dispersion: sheet ? p["sheet.dispersion"] : group ? 0 : role==="slider" || role==="switch"
       ? p["lift.dispersion"] * lift : p["surface.dispersion"],
-    frost: sheetDepth ? 0 : frost * scale("frost.scale") * local("frost.scale"),
-    saturation: Math.min(2, scale("saturation") * local("saturation.scale")),
-    rim: scale("rim.width.scale"), highlight: scale("highlight.scale"), halo: scale("halo.scale"),
+    frost: sheetDepth ? 0 : frost * scale("frost.scale", "group.frost.scale") * (menu ? p["menu.frost.scale"] : 1),
+    saturation: Math.min(2, scale("saturation", "group.saturation.scale") * (menu ? p["menu.saturation.scale"] : 1)),
+    rim: scale("rim.width.scale", "group.rim.width.scale"),
+    highlight: scale("highlight.scale", "group.highlight.scale"),
+    halo: scale("halo.scale", "group.halo.scale"),
     falloff: p["group.edge.falloff"], filter: p["group.edge.filter"],
     diffusion: p["group.edge.diffusion"], shadow: p["group.shadow"]};
 }
