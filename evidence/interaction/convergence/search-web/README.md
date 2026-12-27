@@ -34,6 +34,8 @@ The native samples use thresholded outlines. DOM bounds omit refraction, shadows
 
 ## Navigation pressure
 
+The [updated Web and Rust response](onset/README.md) brings all six repeated Back contacts within the 0.8 px mean radius limit. The following measurements describe the earlier response.
+
 Two [additional iPhone runs](../search-apple/back/phone/repeats/README.md) supplied six unseen Back contacts. Mean radius error fell from 2.529 to 0.390 px on those 77 samples. The first tap averaged 0.889 px, exceeding the 0.8 px calibration limit. Six initial Search presses showed a second rise before expansion. Their exact release times remain unknown.
 
 Back and Close have 48 pt resting faces on the recorded iPhone 17 running iOS 27.3. SwiftUI raises the rim earlier than on a standalone button. Search, Back and Close now use one direct-touch spring with a 260 ms period and 0.38 bounce. The longer side still gains 16 pt at rest under pressure. Tint has its own timing. Mouse, keyboard, pen and explicitly customized springs retain their original responses.
@@ -211,6 +213,17 @@ Run `node site/scripts/measure-search-cadence.mjs --frames --tab-return > target
 | Idle submissions | 0 | 0 |
 
 The [longer landing](tablet/README.md#full-landing-and-recovery) cost 11 additional submissions per return on average. Counting only changes to the bar would miss the continuing squeeze and recovery. A style observer records changes to the inner face transform without reading layout. Changes to pressure, bar coordinates, compositor motion and the renderer can coincide. Matching event counts alone cannot prove frame alignment. These measurements stop at the WebGPU queue. They do not measure GPU completion, display presentation, energy or physical touch latency. Other development tests ran concurrently.
+
+### Recheck after the touch changes
+
+The same M2 Max and browser on `glassloom-ee23b82b94815bfd` recorded
+[330 Back](cadence/touch-back.json) and [399 Close](cadence/touch-close.json)
+queue submissions against 729 bar updates. The longest submission
+interval across those paths was 18.3 ms. The [tablet path](cadence/touch-tab.json)
+again needed 126 submissions for three returns to Guide. The p95 interval
+was 17.9 ms and the longest was 18.5 ms. All 36 idle windows stayed
+quiet. These measurements include concurrent validation work. Neither
+the browser callbacks nor the queue timestamps measure actual scanout.
 
 ## Reproduce
 

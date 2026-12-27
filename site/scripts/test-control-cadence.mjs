@@ -2,8 +2,11 @@ import assert from "node:assert/strict";
 import {test} from "node:test";
 import {fileURLToPath} from "node:url";
 import {launch,openScene} from "./inspect/browser.mjs";
+import {verifyAdapter} from "./inspect/adapter.mjs";
 import {build,sources} from "./inspect/package.mjs";
 
+const hardware=process.argv.includes("--hardware");
+const adapter=hardware ? "hardware" : "software";
 const root = fileURLToPath(new URL("../../",import.meta.url));
 const bundle = await build(await sources(root));
 // Reuse the player layout with direct surface invalidation. The inspector's
@@ -15,18 +18,20 @@ const section = document.querySelector("section");
 section.insertAdjacentHTML("beforeend",'<div class="gl-segmented" role="radiogroup">'+
   '<button role="radio">Track</button><button role="radio">Album</button></div>');
 const group = section.lastElementChild;
+section.insertAdjacentHTML("beforeend",'<button type="button" id="navigation"><span>Back</span></button>');
 const options = {invalidate:()=>surface.invalidate()};
 const picker = mountPicker(group,i=>picker.update(i),options);
 picker.update(0);
 const surface = mountSurface({
   // Only scheduling is measured. Keep software shader work small
   // without changing hit targets, CSS geometry or the live draw path.
-  pixelRatio:.25,
+  pixelRatio:${hardware ? "devicePixelRatio" : ".25"},
   art:document.querySelector("#art"),canvas:document.querySelector("#lens"),shader:loadShader,
   layers:[editorLayer(section,()=>({continuous:true})),
     ...mountMediaSlider(document.querySelector("#position"),{...options,width:37,height:24}).layers,
     ...mountSwitch(document.querySelector("#repeat"),options).layers,
-    mountGlassButton(document.querySelector("#play"),options).layer,...picker.layers],
+    mountGlassButton(document.querySelector("#play"),options).layer,...picker.layers,
+    mountGlassButton(document.querySelector("#navigation"),{...options,navigation:true}).layer],
   paintBackdrop(canvas) {
     const ctx=canvas.getContext("2d");
     ctx.fillRect(0,0,canvas.width,canvas.height);
@@ -35,20 +40,41 @@ const surface = mountSurface({
 });
 `));
 
+async function device(page,renderer) {
+  if (renderer==="webgpu") return verifyAdapter(page,adapter);
+  const result=await page.evaluate(()=>{
+    const gl=document.querySelector("#lens").getContext("webgl2");
+    if (!gl || gl.isContextLost()) throw Error("Lost WebGL context");
+    const info=gl.getExtension("WEBGL_debug_renderer_info");
+    return info && gl.getParameter(info.UNMASKED_RENDERER_WEBGL);
+  });
+  assert(result && !/swiftshader|llvmpipe|lavapipe|warp|software/i.test(result),"Unconfirmed WebGL hardware");
+  return result;
+}
+
 test("direct contact updates the visible glass in the same frame",async t=>{
-  const browser=await launch();
+  const browser=await launch(adapter);
   t.after(()=>browser.close());
   t.diagnostic(bundle.version+" on Chromium "+browser.version());
+  const sizes=hardware ? [[402,874,3],[820,1180,2]] : [[390,520,1]];
+  const appearances=hardware ? ["light","dark"] : ["light"];
+  for (const [width,height,scale] of sizes) for (const appearance of appearances)
   for (const renderer of ["webgpu","webgl"]) for (const hz of [60,120]) {
-    const config={scene:"player/position",renderer,viewport:{width:390,height:520},scale:1,appearance:"light"};
+    const config={scene:"player/position",renderer,adapter,viewport:{width,height},scale,appearance};
     const host=await openScene(browser,config,bundle,bundle.id);
     try {
       const backend=renderer==="webgpu" ? "WebGPU" : "WebGL 2";
       await host.page.waitForSelector('section[data-mode="'+backend+'"]');
+      const gpu=hardware && await device(host.page,renderer);
+      if (hardware) {
+        const actual=await host.page.locator("#lens").evaluate(el=>[el.width,el.height]);
+        assert.deepEqual(actual,[width*scale,height*scale],"Unexpected render scale");
+      }
       const result=await host.page.evaluate(async ({renderer,hz})=>{
         await document.fonts.ready;
         await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
         const frames=new Map();
+        let last;
         let now=performance.now(), id=0, count=0, snapshot, submitted;
         performance.now=()=>now;
         window.requestAnimationFrame=fn=>{frames.set(++id,fn);return id;};
@@ -70,55 +96,77 @@ test("direct contact updates the visible glass in the same frame",async t=>{
             frames.delete(key);
             fn?.(now);
           }
-          if (count && submitted!==snapshot()) return "stale";
+          const previous=last;
+          last=snapshot();
+          if (count && submitted!==last) return "stale";
+          if (!count && previous && previous!==last) return "missed";
           // One WebGL frame issues multiple draw calls.
           return renderer==="webgl" && count ? 1 : count;
         }
         const trace={};
         for (const [name,selector,face] of [
-          ["button","#play","#play span"],["slider","#position",".gl-media-thumb"],
+          ["button","#play","#play span"],["navigation","#navigation","#navigation span"],
+          ["slider","#position",".gl-media-thumb"],
           ["switch","#repeat",".gl-switch-thumb"],["picker","[role=radio]","[role=radio]"]
         ]) {
           const input=document.querySelector(selector);
           const target=document.querySelector(face);
           const box=target.getBoundingClientRect();
           snapshot=()=>target.style.cssText+"|"+target.parentElement.style.cssText;
+          last=snapshot();
+          const canDrag=name!=="button" && name!=="navigation";
+          const initial=last;
           function touch(type,dx=0) {
             const event=new PointerEvent("pointer"+type,{pointerType:"touch",pointerId:4,isPrimary:true,
               bubbles:true,cancelable:true,clientX:box.x+box.width/2+dx,clientY:box.y+box.height/2,
-              buttons:type==="up" ? 0 : 1});
+              buttons:type==="up" || type==="cancel" ? 0 : 1});
             Object.defineProperty(event,"timeStamp",{value:now});
             input.dispatchEvent(event);
           }
           touch("down");
           // A delivered timestamp can match the initial frame clock.
           // The still-hidden thumb must follow the first positive sample.
-          tick(0);
+          if (["stale","missed"].includes(tick(0))) throw Error("Stale contact frame "+name);
           const press=Array.from({length:8},()=>tick());
-          tick(1500);
+          if (last===initial) throw Error("No visible press response "+name);
+          if (["stale","missed"].includes(tick(1500))) throw Error("Stale settling frame "+name);
           const held=tick();
           const drag=[];
-          if (name!=="button") {
+          if (canDrag) {
             for (let i=0;i<5;i++) {
               touch("move",24+3*i);
               drag.push(tick());
             }
-            tick(1500);
+            if (["stale","missed"].includes(tick(1500))) throw Error("Stale settling frame "+name);
             drag.push(tick());
           }
-          touch("up",name==="button" ? 0 : 36);
+          touch("up",canDrag ? 36 : 0);
           const release=Array.from({length:6},()=>tick());
-          tick(1500);
+          // Catch the returning lens before it comes to rest, miss a
+          // paint during the press and then cancel a second contact.
+          const caught=target.getBoundingClientRect();
+          const center=caught.x+caught.width/2-(box.x+box.width/2);
+          touch("down",center);
+          const interrupted=[tick(),tick(1000*2/hz),tick()];
+          touch("cancel",center);
+          interrupted.push(tick(),tick(1000*3/hz));
+          if (["stale","missed"].includes(tick(1500))) throw Error("Stale settling frame "+name);
           const idle=tick();
-          trace[name]={press,held,drag,release,idle,pending:frames.size};
+          trace[name]={press,held,drag,release,interrupted,idle,pending:frames.size};
         }
         return trace;
       },{renderer,hz});
+      if (hardware) {
+        assert.deepEqual(await device(host.page,renderer),gpu);
+        t.diagnostic(JSON.stringify({renderer,gpu,width,height,scale,appearance,hz}));
+      }
       assert.equal(host.errors,0);
       for (const [control,trace] of Object.entries(result))
         assert.deepEqual(trace,{
-          press:Array(8).fill(1),held:0,drag:control==="button" ? [] : [1,1,1,1,1,0],
-          release:Array(6).fill(1),idle:0,pending:0
+          press:Array(8).fill(1),held:0,drag:control==="button" || control==="navigation" ? [] : [1,1,1,1,1,0],
+          release:Array(6).fill(1),
+          // Slider cancellation restores the resting thumb immediately.
+          interrupted:control==="slider" ? [1,1,1,1,0] : Array(5).fill(1),idle:0,pending:0
         },control+" "+backend+" "+hz+" Hz");
     } finally { await host.context.close(); }
   }

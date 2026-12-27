@@ -24,3 +24,36 @@ Run `node --test site/scripts/test-control-cadence.mjs` with the site's Playwrig
 The run used macOS 27.3.1, Chromium 161.0.8219.4, software WebGPU and WebGL 2, a 390 × 520 CSS pixel viewport at 1×, light appearance and synthetic touch pointer events. The glass surface renders at 0.25 pixels per CSS pixel to limit software shading cost. A controlled clock delivers animation callbacks at 60 and 120 Hz. Each sequence includes a zero-time sample, the first eight press ticks, a 1.5 s jump to a settled hold, then five horizontal moves for the sliding controls. After another settle, it samples six release ticks and jumps to rest.
 
 The probe records WebGPU queue submissions or the presence of WebGL draw calls. It compares the face and parent inline styles at first submission with their values at the end of that tick. Physical display timing, raster fidelity, simultaneous contacts, real device latency and a like-for-like SwiftUI performance comparison remain unverified by this test.
+
+## Hardware re-grip audit
+
+Run the software test above, or use `node site/scripts/test-control-cadence.mjs --hardware`
+on a machine with Chromium WebGPU and WebGL 2 hardware support. The
+hardware run checks the adapter or ANGLE renderer and canvas dimensions.
+It fails if Chromium uses software rendering.
+
+The test adds a navigation button alongside the standalone button,
+stepped slider, switch and segmented picker. After six release frames,
+press the moving control again, skip an intervening frame, then cancel
+the second contact. A changed inline state must reach the first draw on
+that tick. At rest no draws or pending callbacks are allowed.
+
+On `glassloom-ee23b82b94815bfd`, Chromium 161.0.8219.4 on macOS 27.3.1
+used Apple Metal 3 WebGPU and ANGLE Metal on an M2 Max. Both renderers
+ran at 402 × 874 CSS px at 3× and 820 × 1180 at 2×. Each ran in light
+and dark appearance at simulated 60 and 120 Hz.
+
+| Active ticks per configuration | Press | Drag | Release | Re-grip and cancel |
+| --- | ---: | ---: | ---: | ---: |
+| Standalone button | 8 | — | 6 | 5 |
+| Navigation button | 8 | — | 6 | 5 |
+| Slider | 8 | 5 | 6 | 4 |
+| Switch | 8 | 5 | 6 | 5 |
+| Segmented picker | 8 | 5 | 6 | 5 |
+
+All 109 active ticks per configuration passed, 1,744 in total. The
+slider had already restored its thumb at the fifth interruption tick.
+All 80 final idle checks stayed quiet. The software run also passed
+at both rates and on both renderers. These tests check scheduling and
+style freshness at submission. They cannot establish display frame
+rate, input latency or optical agreement with SwiftUI.

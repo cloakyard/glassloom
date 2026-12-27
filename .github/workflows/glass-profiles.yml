@@ -68,6 +68,10 @@ on:
       - 'scripts/check-webkit-close.py'
       - 'evidence/interaction/convergence/search-mobile/close/**'
       - 'evidence/interaction/convergence/menu/*.png'
+      - 'evidence/interaction/convergence/menu/return.json'
+      - 'evidence/interaction/convergence/menu/study/*/light/gesture-18.json'
+      - 'evidence/interaction/convergence/search-web/tablet/repeats/**'
+      - 'scripts/check-tablet-repeats.py'
       - 'reference/search-tabs/**'
       - 'scripts/capture-search-tabs'
       - 'scripts/check-search-tabs.py'
@@ -198,6 +202,7 @@ jobs:
             evidence/interaction/convergence/search-apple
             evidence/interaction/convergence/search-mobile/close
             evidence/interaction/convergence/search-web/cadence
+            evidence/interaction/convergence/search-web/tablet/repeats
             evidence/interaction/apple-27/catalog/scroll-timing
             evidence/interaction/apple-27/catalog/0.3/limits
             evidence/interaction/content/text
@@ -235,6 +240,7 @@ jobs:
           /usr/bin/python3 scripts/check-search-close.py
           /usr/bin/python3 scripts/check-search-back.py
           /usr/bin/python3 scripts/check-search-back-pressure.py
+          /usr/bin/python3 scripts/check-tablet-repeats.py
           captures=evidence/interaction/convergence/search-mobile/close
           /usr/bin/python3 scripts/check-webkit-close.py "$captures" --json | diff -u "$captures/timing.json" -
       - name: Check stepped slider endpoints on SwiftUI captures and the packaged Web control
