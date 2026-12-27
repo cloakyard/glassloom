@@ -1,5 +1,6 @@
 //! A controlled horizontal slider. The lens changes shape independently of the hit area.
 mod momentum;
+mod pickup;
 
 use crate::{
     GlassSliderThumb, GlassSurface, GlassValueRange, focus,
@@ -11,7 +12,11 @@ use gpui::{
     MouseMoveEvent, MouseUpEvent, Pixels, SharedString, Window, WindowAppearance, canvas, div,
     fill, point, prelude::*, px, rgb, rgba, size,
 };
-use std::{cell::Cell, rc::Rc, time::Instant};
+use std::{
+    cell::Cell,
+    rc::Rc,
+    time::{Duration, Instant},
+};
 
 type Change = Rc<dyn Fn(f64, &mut Window, &mut App)>;
 type Editing = Rc<dyn Fn(bool, &mut Window, &mut App)>;
@@ -127,7 +132,51 @@ impl Follow {
 struct TouchEdit {
     original: f64,
     restore: Change,
-    tracker: Option<Box<momentum::Tracker>>,
+    scrub: Option<Box<Scrub>>,
+}
+
+// Only a thumb grip with an opt-in behavior needs this state. Capture the
+// pickup profile once so a window size-class change cannot remap a drag.
+struct Scrub {
+    pickup: Option<pickup::Pickup>,
+    tracker: Option<momentum::Tracker>,
+}
+
+fn points(x: Pixels) -> f64 {
+    f64::from(f32::from(x))
+}
+
+impl TouchEdit {
+    fn position(
+        &mut self,
+        scale: GlassValueRange,
+        bounds: Bounds<Pixels>,
+        x: Pixels,
+        at: Option<Duration>,
+    ) -> f64 {
+        let Some(scrub) = &mut self.scrub else {
+            return scale.at(bounds, x);
+        };
+        let next = if let Some(pickup) = &mut scrub.pickup {
+            let f = match at {
+                Some(at) => pickup.position(points(x), at),
+                None => pickup.lift(points(x)),
+            };
+            if f == (self.original - scale.min) / scale.span() {
+                self.original
+            } else if f >= 1. {
+                scale.max
+            } else {
+                scale.snap(scale.min + f * scale.span())
+            }
+        } else {
+            scale.at(bounds, x)
+        };
+        if let (Some(tracker), Some(at)) = (&mut scrub.tracker, at) {
+            tracker.record(points(x), (next - scale.min) / scale.span(), at);
+        }
+        next
+    }
 }
 
 // Allocate only for a moving release. A queued callback holds a weak reference
@@ -321,6 +370,7 @@ pub struct GlassSlider {
     ticks: bool,
     smooth_tracking: bool,
     touch_momentum: bool,
+    touch_pickup: bool,
     strength: f32,
     opaque: bool,
     reduce_motion: bool,
@@ -360,6 +410,7 @@ impl GlassSlider {
             ticks: cfg!(target_os = "macos"),
             smooth_tracking: false,
             touch_momentum: false,
+            touch_pickup: false,
             strength: 0.,
             opaque: false,
             reduce_motion: false,
@@ -416,6 +467,17 @@ impl GlassSlider {
     /// on desktop frame callbacks. Reduce Motion uses direct tracking.
     pub fn smooth_tracking(mut self, enabled: bool) -> Self {
         self.smooth_tracking = enabled;
+        self
+    }
+    /// Start a continuous thumb drag relative to the value at touch-down.
+    ///
+    /// Small finger movements take up the grip before the value changes.
+    /// Wider windows can absorb one additional outward sample. Once engaged,
+    /// the value eases through the original grip on a reversal. Independent
+    /// of [touch momentum](Self::touch_momentum) and visual smoothing.
+    /// Rail presses, mouse input and stepped ranges keep direct tracking.
+    pub fn touch_pickup(mut self, enabled: bool) -> Self {
+        self.touch_pickup = enabled;
         self
     }
     /// Continue a continuous slider's value after a direct thumb drag lifts.
@@ -483,6 +545,7 @@ impl RenderOnce for GlassSlider {
         }
         let reduced = self.reduce_motion || reduced_motion(cx);
         let smooth = self.smooth_tracking && !reduced && !disabled;
+        let pickup = self.touch_pickup && scale.step_size().is_none();
         let momentum = self.touch_momentum && !reduced && !disabled && scale.step_size().is_none();
         let preview = window
             .touch_preview_started_at(state.entity_id())
@@ -495,8 +558,8 @@ impl RenderOnce for GlassSlider {
             if disabled || replaced || s.value != value {
                 s.pending.cancel();
             }
-            if !momentum && let Some(touch) = &mut s.touch {
-                touch.tracker = None;
+            if !momentum && let Some(scrub) = s.touch.as_mut().and_then(|t| t.scrub.as_mut()) {
+                scrub.tracker = None;
             }
             if s.coast.is_some() && (!momentum || replaced || s.value != value || preview.is_some())
             {
@@ -762,56 +825,73 @@ impl RenderOnce for GlassSlider {
                                         .touch_preview_started_at(pressed.entity_id())
                                         .unwrap_or(now);
                                     focus::focus(&touch_focus, w, cx);
-                                    let next = scale.at(bounds, x);
-                                    pressed.update(cx, |s, cx| {
+                                    let next = pressed.update(cx, |s, cx| {
                                         s.thumb.claim_drag(origin, down, x, now);
-                                        let tracker = (momentum
-                                            && touch::ScrollGrip::Slider
-                                                .began_on_thumb(s.pending.part()))
-                                        .then(|| {
-                                            let mut tracker = momentum::Tracker::new(
-                                                f64::from(f32::from(origin)),
-                                                s.fraction(),
-                                            );
-                                            tracker.record(
-                                                f64::from(f32::from(x)),
-                                                (next - scale.min) / scale.span(),
-                                                time,
-                                            );
-                                            Box::new(tracker)
+                                        let grip = touch::ScrollGrip::Slider
+                                            .began_on_thumb(s.pending.part());
+                                        let scrub = (grip && (momentum || pickup)).then(|| {
+                                            let from = s.fraction();
+                                            let down = points(origin);
+                                            Box::new(Scrub {
+                                                pickup: pickup.then(|| {
+                                                    let size = w.viewport_size();
+                                                    pickup::Pickup::new(
+                                                        down,
+                                                        from,
+                                                        points(rail.start),
+                                                        points(length),
+                                                        pickup::wide_layout(
+                                                            points(size.width),
+                                                            points(size.height),
+                                                        ),
+                                                    )
+                                                }),
+                                                tracker: momentum
+                                                    .then(|| momentum::Tracker::new(down, from)),
+                                            })
                                         });
-                                        s.touch = Some(TouchEdit {
+                                        let mut edit = TouchEdit {
                                             original: s.value,
                                             restore: touch_change.clone(),
-                                            tracker,
-                                        });
+                                            scrub,
+                                        };
+                                        let next = edit.position(scale, bounds, x, Some(time));
+                                        s.touch = Some(edit);
                                         s.begin_edit(w, cx);
+                                        next
                                     });
                                     update(Input::Pointer(next), w, cx);
                                 }
                                 Drag::Move(x) => {
-                                    let next = scale.at(bounds, x);
-                                    pressed.update(cx, |s, cx| {
-                                        if let Some(tracker) =
-                                            s.touch.as_mut().and_then(|t| t.tracker.as_mut())
-                                        {
-                                            tracker.record(
-                                                f64::from(f32::from(x)),
-                                                (next - scale.min) / scale.span(),
-                                                time,
-                                            );
-                                        }
+                                    let next = pressed.update(cx, |s, cx| {
+                                        let next = s.touch.as_mut()?.position(
+                                            scale,
+                                            bounds,
+                                            x,
+                                            Some(time),
+                                        );
                                         s.thumb.move_to(x);
                                         cx.notify();
+                                        Some(next)
                                     });
-                                    update(Input::Drag(next), w, cx);
+                                    if let Some(next) = next {
+                                        update(Input::Drag(next), w, cx);
+                                    }
                                 }
                                 Drag::End(x) => {
-                                    update(Input::Pointer(scale.at(bounds, x)), w, cx);
+                                    let next = pressed.update(cx, |s, _| {
+                                        Some(s.touch.as_mut()?.position(scale, bounds, x, None))
+                                    });
+                                    let Some(next) = next else {
+                                        return;
+                                    };
+                                    update(Input::Pointer(next), w, cx);
                                     pressed.update(cx, |s, cx| {
                                         if let Some(touch) = s.touch.take()
                                             && s.value != touch.original
-                                            && let Some(tracker) = touch.tracker
+                                            && let Some(scrub) = touch.scrub
+                                            && scrub.pickup.as_ref().is_none_or(|p| p.engaged())
+                                            && let Some(tracker) = scrub.tracker
                                             && let Some(flight) = tracker.release(
                                                 f64::from(f32::from(x)),
                                                 s.fraction(),
@@ -1049,7 +1129,7 @@ mod tests {
         let touch = TouchEdit {
             original: 0.5,
             restore: Rc::new(|_, _, _| panic!("unexpected rollback")),
-            tracker: None,
+            scrub: None,
         };
         assert!(!mouse_edit(&thumb, Some(&touch)));
         thumb.release_at(now);
