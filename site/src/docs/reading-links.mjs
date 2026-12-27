@@ -387,5 +387,6 @@ export function readingLinks(html) {
     .replaceAll('href="integration.md#', 'href="/guide/#')
     .replaceAll('href="../artwork/Glassloom.icon"', 'href="https://github.com/cloakyard/glassloom/tree/dev/artwork/Glassloom.icon"')
     .replaceAll('href="../', 'href="https://github.com/cloakyard/glassloom/blob/dev/')
+    .replace(/href="(agent-inspection\.md)(?=#|")/g, 'href="https://github.com/cloakyard/glassloom/blob/dev/docs/$1')
     .replaceAll('href="research.md#', 'href="https://github.com/cloakyard/glassloom/blob/dev/docs/research.md#');
 }

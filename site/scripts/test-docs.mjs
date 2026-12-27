@@ -60,13 +60,18 @@ for (const engine of [chromium, webkit, firefox]) {
     await staticPage.goto("/docs/");
     await main.getByRole("link", { name: "0.3 development guide", exact: true }).click();
     await staticPage.waitForURL("**/docs/try-glassloom-03/");
+    const inspector = 'a[href^="https://github.com/cloakyard/glassloom/blob/dev/docs/agent-inspection.md#"]';
+    assert(await main.locator(inspector).count());
     const clones = await main.locator("pre").filter({ hasText: "git clone" }).allTextContents();
     assert.equal(clones.length, 2);
     assert.match(await main.innerText(), /0\.3\.0-dev\.1/);
     await main.locator("#integrate-03-into-a-rust-app").waitFor();
-    for (const name of ["slider", "field-cards", "adaptive-toolbar", "preferences", "forms", "touch-targets", "indicators", "scroll-glass"]) {
+    for (const name of ["slider", "field-cards", "adaptive-toolbar", "preferences", "forms", "touch-targets",
+      "indicators", "scroll-glass", "glass-studio", "library", "fieldwork", "lightbox"]) {
       assert(await main.locator("td code").filter({ hasText: new RegExp(`^${name}$`) }).count(), name);
     }
+    await main.locator("#build-and-export-all-12-starters").waitFor();
+    assert.match(await main.innerText(), /scripts\/check-starters --export-bins/);
     for (const clone of clones) assert.match(clone, /git clone[^\n]*--branch dev\b/);
     assert(await staticPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
     await main.getByRole("link", { name: "create the tone editor", exact: true }).click();
@@ -81,7 +86,8 @@ for (const engine of [chromium, webkit, firefox]) {
     // Repository-relative paths would resolve on the documentation host.
     for (const route of ["/guide/", "/roadmap/#glassloom-02"]) {
       await staticPage.goto(route);
-      const unresolved = staticPage.locator('a[href^="../"], a[href^="integration.md"], a[href^="roadmap.md"], a[href^="research.md"]');
+      const unresolved = staticPage.locator('a[href^="../"], a[href^="integration.md"], a[href^="roadmap.md"], a[href^="research.md"], a[href^="agent-inspection.md"]');
+      assert(await staticPage.locator(inspector).count(), route);
       assert.deepEqual(await unresolved.evaluateAll(links => links.map(a => a.getAttribute("href"))), [], route);
     }
     for (const anchor of ["replay-linked-range-input", "anchor-a-popover-and-edit-a-color",

@@ -51,7 +51,8 @@ function resolveLink(href, anchors) {
   }
   if (/^(?:roadmap|components)\.md(?:#|$)/.test(href)) return "/" + href.replace(".md", "/");
   if (/^(?:\.\.\/|[\w-]+\.md(?:#|$))/.test(href)) {
-    return new URL(href, "https://github.com/cloakyard/glassloom/blob/main/docs/integration.md").href;
+    const branch = /^agent-inspection\.md(?:#|$)/.test(href) ? "dev" : "main";
+    return new URL(href, `https://github.com/cloakyard/glassloom/blob/${branch}/docs/integration.md`).href;
   }
   return href;
 }
