@@ -619,26 +619,28 @@ impl Motion {
         } else {
             ((44. - f64::from(f32::from(grip.origin.size.height))) / 8.).clamp(0., 1.)
         };
-        if grip.touch
-            && !self.period.is_zero()
-            && !self.custom_lens
-            && !grip.dragging
-            && grip.index != self.current
-            && self
-                .press
-                .is_some_and(|p| now.saturating_duration_since(p.down) >= self.period.mul_f64(0.65))
-        {
-            self.release_lean(grip, now, 0.5);
-            let hold = 0.95 * (1. + load);
-            return (hold, hold);
+        if !grip.touch || self.period.is_zero() {
+            return (0.65, 0.65);
+        }
+        // Once the pressure has settled, a pause at the end of a
+        // drag unloads like a held selection. The backing still uses
+        // its own short return, even if no frame was drawn at rest.
+        let held = !self.custom_lens
+            && self.press.is_some_and(|p| {
+                now.saturating_duration_since(p.down) >= self.period.mul_f64(0.65)
+            });
+        let hold = if held { 0.95 * (1. + load) } else { 0.65 };
+        if !grip.dragging {
+            if held && grip.index != self.current {
+                self.release_lean(grip, now, 0.5);
+                return (hold, hold);
+            }
+            return (0.65, 0.65);
         }
         let speed = self.sweep.map_or(0., |s| f64::from(s.sample(now).abs()));
-        if !grip.touch || !grip.dragging || self.period.is_zero() {
-            return (0.65, 0.65);
-        }
         if speed <= 0.01 {
             self.release_lean(grip, now, 1.);
-            return (0.65, 0.65);
+            return (hold, hold);
         }
         let (first, last) = Grip::ends(&self.boxes);
         let (x, pull) = grip.position(&self.boxes, self.elasticity);
@@ -680,11 +682,16 @@ impl Motion {
         // At moderate speed the follower contributes to the lean.
         // At full compression the excess motion goes into widening.
         self.release_lean(grip, now, (1. + pace * (1. - fraction)) as f32);
-        let scale = |excess| 0.65 + pace * (0.95 * (1. + excess) - 0.65);
-        (
-            scale(period),
-            scale(if self.custom_lens { period } else { extra }),
-        )
+        // As the sweep builds, replace the hold with a moving
+        // release. At partial compression the shoulders close up to
+        // an eighth of a period sooner than on a fully loaded pass.
+        let width = if self.custom_lens {
+            period
+        } else {
+            extra - 0.125 * (1. - fraction)
+        };
+        let scale = |excess| hold + pace * (0.95 * (1. + excess) - hold);
+        (scale(period), scale(width))
     }
 
     fn track(&mut self, at: Position, now: Instant) {
@@ -706,7 +713,20 @@ impl Motion {
                 let (center, load) = grip.position(&self.boxes, self.elasticity);
                 let period = self.period.min(self.elasticity.duration);
                 let target = grip.target_width(&self.boxes, center);
-                grip.width.retarget(target, now, period);
+                if grip.touch && !self.custom_lens && !period.is_zero() {
+                    // A fast crossing of unequal labels carries width
+                    // through the turn. Squaring the sweep energy keeps
+                    // slow drags close to the normal resize period.
+                    // Sample once per new target so a repeated packet
+                    // cannot restart a resize as the sweep decays.
+                    if target != grip.width.target() {
+                        let stretch = self.sweep.map_or(0., |s| f64::from(s.sample(now)));
+                        let resize = period.mul_f64(1. + stretch.powi(4)).min(self.period);
+                        grip.width.retarget(target, now, resize);
+                    }
+                } else {
+                    grip.width.retarget(target, now, period);
+                }
                 let follow = if grip.touch {
                     self.period.min(self.elasticity.follow_duration)
                 } else {
@@ -2616,6 +2636,111 @@ mod tests {
             assert_eq!(s.sample(at(1100), style).lift, 0.);
             assert_eq!(s.plate(bar, at(1100)), bar);
         }
+    }
+
+    #[test]
+    fn a_paused_sweep_unloads_like_a_hold_and_leaves_the_backing_independent() {
+        let now = Instant::now();
+        let at = |ms| now + Duration::from_millis(ms);
+        let style = GlassTabLens::default();
+        let run = |height, drag: bool, paint: bool, custom, cancel: bool| {
+            let mut s = two_tabs();
+            for (i, tab) in s.boxes.iter_mut().enumerate() {
+                tab.origin.x = px(i as f32 * 94.);
+                tab.size = size(px(94.), px(height));
+            }
+            s.custom_lens = custom;
+            let start = s.sample(now, style).rect.center();
+            let end = s.boxes[1].center();
+            s.begin(
+                usize::from(!drag),
+                if drag { start } else { end },
+                true,
+                now,
+            );
+            if drag {
+                for (ms, dx) in STROKE {
+                    s.track(start + point(px(dx), px(0.)), at(ms));
+                    if paint {
+                        s.sample(at(ms), style);
+                    }
+                }
+            }
+            let up = at(1200);
+            if paint {
+                s.sample(up, style);
+                assert!(s.leg.is_none());
+            }
+            if cancel {
+                s.cancel(up);
+            } else {
+                assert_eq!(s.finish_action(Some(end), up), Some((1, true)));
+                s.sync(s.keys.clone(), 1, up);
+            }
+            assert!(s.recoil.is_none());
+            let frame = s.sample(at(1300), style);
+            assert_eq!(frame.width_lift, frame.lift);
+            let bar = s.boxes[1];
+            let rise = s.plate(bar, at(1300)).size.height - bar.size.height;
+            let depth = frame.lift;
+            // A new touch can catch the rim above an almost flat plate.
+            s.begin(1, end, true, at(1300));
+            assert_eq!(s.sample(at(1300), style), frame);
+            (depth, rise)
+        };
+        for height in [36., 40., 44., 54.] {
+            let held = run(height, false, true, false, false);
+            assert_eq!(held, run(height, true, true, false, false));
+            assert_eq!(held, run(height, true, false, false, false));
+            let explicit = run(height, true, true, true, false);
+            let cancelled = run(height, true, true, false, true);
+            assert!(held.0 > explicit.0 && held.0 > cancelled.0);
+            assert_eq!(held.1, explicit.1);
+            assert_eq!(held.1, cancelled.1);
+        }
+    }
+
+    #[test]
+    fn a_fast_width_change_carries_the_previous_fit_once_per_target() {
+        let now = Instant::now();
+        let at = |ms| now + Duration::from_millis(ms);
+        let style = GlassTabLens::default();
+        let run = |reverse: bool, custom, repeat: bool, instant: bool| {
+            let mut s = two_tabs();
+            let long = Bounds::new(point(px(0.), px(4.)), size(px(130.), px(36.)));
+            let short = Bounds::new(point(px(130.), px(4.)), size(px(66.), px(36.)));
+            s.boxes = if reverse {
+                vec![short, long]
+            } else {
+                vec![long, short]
+            };
+            s.current = usize::from(reverse);
+            s.custom_lens = custom;
+            if instant {
+                s.elasticity.duration = Duration::ZERO;
+            }
+            let start = s.sample(now, style).rect.center();
+            s.begin(s.current, start, true, now);
+            for (ms, dx) in STROKE {
+                s.track(start + point(px(dx), px(0.)), at(ms));
+            }
+            let end = short.center();
+            s.track(end, at(260));
+            if repeat {
+                for ms in (261..300).step_by(4) {
+                    s.track(end, at(ms));
+                    s.sample(at(ms), style);
+                }
+            }
+            let width = s.sample(at(300), style).rect.size.width;
+            assert_eq!(s.sample(at(720), style).rect, short);
+            assert_eq!(s.target(end), Some(1 - s.current));
+            width
+        };
+        let carried = run(false, false, false, false);
+        assert!(carried > run(false, true, false, false));
+        assert_eq!(carried, run(true, false, true, false));
+        assert_eq!(run(true, false, true, true), px(66.));
     }
 
     #[test]
