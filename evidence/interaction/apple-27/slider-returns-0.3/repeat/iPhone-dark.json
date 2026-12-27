@@ -1,0 +1,232 @@
+{
+  "revision": "6dab0bcc7df97d8bd5a35478ce18e0f83df800df",
+  "xcode": [
+    "Xcode 27.3",
+    "Build version 27C47"
+  ],
+  "xctest": "Test Case '-[TouchTests.TouchTests testSlidersDark]' passed (27.106 seconds).",
+  "testTargets": "Slider targets (75.0, 361.6666666666667, 252.0, 31.0) (75.0, 481.6666666666667, 252.0, 30.999999999999943)",
+  "deviceType": "com.apple.CoreSimulator.SimDeviceType.iPhone-17",
+  "conditions": {
+    "backdrop": "dark",
+    "device": "iPhone18,3",
+    "fixture": "sliders",
+    "height": 874,
+    "increaseContrast": false,
+    "markerY": 666,
+    "maximumFramesPerSecond": 60,
+    "os": "Version 27.3 (Build 24C64)",
+    "platform": "iOS",
+    "reduceMotion": false,
+    "reduceTransparency": false,
+    "releaseProbe": false,
+    "scale": 3,
+    "tabDirectionProbe": false,
+    "tabPositionProbe": false,
+    "tabPressProbe": false,
+    "tabReleaseProbe": false,
+    "tabSweepProbe": false,
+    "width": 402
+  },
+  "movieSHA256": "5fa13655717151d1609e8d718d53b3f6c9227a01e11f6bc56e697497436a9e44",
+  "timelineSHA256": "a078b2c2ba3f3e0c745526c09d7c6fc9469f170f35b0d05e9eea3e3eb18bb651",
+  "stationaryGripOptics": "Visible slider rail, backdrop and rim at 3 \u00d7. Still frames only.",
+  "gestures": {
+    "hold": {
+      "settledLabel": "Values 500 0",
+      "samples": 2,
+      "dispatches": 2,
+      "durationSec": 0.7000000000043656,
+      "stripTopPx": {
+        "rest": 0,
+        "lifted": 618,
+        "released": 1236
+      }
+    },
+    "beyond": {
+      "settledLabel": "Values 1000 0",
+      "samples": 97,
+      "dispatches": 79,
+      "durationSec": 2.516666666670062,
+      "movie": {
+        "file": "gesture-2.json",
+        "input": {
+          "samples": 97,
+          "duration": 2.516666666670062,
+          "travelPt": 154.0,
+          "firstMove": 0.5166666666700621,
+          "halfTravel": 1.247222222222869
+        },
+        "down": 10.311667,
+        "movementBegan": 10.845,
+        "up": 12.85,
+        "frames": {
+          "held": 10.756667,
+          "mid": 11.576667,
+          "dragged": 12.723333,
+          "up": 12.85,
+          "released": 13.256667
+        }
+      },
+      "lastMoveToLiftSec": 0.46666666666715173,
+      "stripTopPx": {
+        "held": 1854,
+        "mid": 2070,
+        "dragged": 2286,
+        "up": 2502,
+        "released": 2718
+      },
+      "releasedCap": {
+        "whitePx": [
+          737,
+          844
+        ],
+        "centerPt": 107.5,
+        "widthPt": 35.6667,
+        "offsetFrom216PtModel": -0.5
+      }
+    },
+    "return": {
+      "settledLabel": "Values 188 0",
+      "samples": 21,
+      "dispatches": 17,
+      "durationSec": 1.25,
+      "movie": {
+        "file": "gesture-3.json",
+        "input": {
+          "samples": 21,
+          "duration": 1.25,
+          "travelPt": 173.0,
+          "firstMove": 0.5166666666627862,
+          "halfTravel": 0.6354166302035082
+        },
+        "down": 14.741667,
+        "movementBegan": 15.278333,
+        "up": 15.998333,
+        "frames": {
+          "held": 15.191667,
+          "mid": 15.39,
+          "dragged": 15.89,
+          "up": 15.998333,
+          "released": 16.39
+        }
+      },
+      "lastMoveToLiftSec": 0.46666666666715173,
+      "stripTopPx": {
+        "held": 2934,
+        "mid": 3150,
+        "dragged": 3366,
+        "up": 3582,
+        "released": 3798
+      },
+      "releasedCap": {
+        "whitePx": [
+          215,
+          320
+        ],
+        "centerPt": -66.8333,
+        "widthPt": 35.0,
+        "offsetFrom216PtModel": 0.5587
+      }
+    },
+    "rail-tap": {
+      "settledLabel": "Values 188 0",
+      "samples": 2,
+      "dispatches": 2,
+      "durationSec": 0.06666666666569654
+    },
+    "rail-hold": {
+      "settledLabel": "Values 188 0",
+      "samples": 2,
+      "dispatches": 2,
+      "durationSec": 0.8000000000029104
+    },
+    "steps": {
+      "settledLabel": "Values 188 4",
+      "samples": 221,
+      "dispatches": 221,
+      "durationSec": 4.616666666661331,
+      "movie": {
+        "file": "gesture-6.json",
+        "input": {
+          "samples": 221,
+          "duration": 4.616666666661331,
+          "travelPt": 274.0,
+          "firstMove": 0.5166666666627862,
+          "halfTravel": 2.2706684791664884
+        },
+        "down": 20.348333,
+        "movementBegan": 20.878333,
+        "up": 24.976667,
+        "frames": {
+          "held": 20.79,
+          "mid": 22.625,
+          "dragged": 24.875,
+          "up": 24.976667,
+          "released": 25.373333
+        }
+      },
+      "lastMoveToLiftSec": 0.4666666666598758,
+      "stripTopPx": {
+        "held": 4014,
+        "mid": 4230,
+        "dragged": 4446,
+        "up": 4662,
+        "released": 4878
+      },
+      "releasedCap": {
+        "whitePx": [
+          737,
+          844
+        ],
+        "centerPt": 107.5,
+        "widthPt": 35.6667,
+        "offsetFrom216PtModel": -0.5
+      }
+    },
+    "steps-return": {
+      "settledLabel": "Values 188 0",
+      "samples": 35,
+      "dispatches": 29,
+      "durationSec": 1.4499999999970896,
+      "movie": {
+        "file": "gesture-7.json",
+        "input": {
+          "samples": 35,
+          "duration": 1.4499999999970896,
+          "travelPt": 274.00000000000006,
+          "firstMove": 0.5166666666627862,
+          "halfTravel": 0.736979166664014
+        },
+        "down": 26.878333,
+        "movementBegan": 27.406667,
+        "up": 28.35,
+        "frames": {
+          "held": 27.323333,
+          "mid": 27.626667,
+          "dragged": 28.241667,
+          "up": 28.35,
+          "released": 28.741667
+        }
+      },
+      "lastMoveToLiftSec": 0.434276250001858,
+      "stripTopPx": {
+        "held": 5094,
+        "mid": 5310,
+        "dragged": 5526,
+        "up": 5742,
+        "released": 5958
+      },
+      "releasedCap": {
+        "whitePx": [
+          91,
+          199
+        ],
+        "centerPt": -107.6667,
+        "widthPt": 36.0,
+        "offsetFrom216PtModel": 0.3333
+      }
+    }
+  },
+  "stripsSHA256": "53221e1b9fc490765021c70ab74f27df9142d970025dd1f97368bdde25b5c6fa"
+}

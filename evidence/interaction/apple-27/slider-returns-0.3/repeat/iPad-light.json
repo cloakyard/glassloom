@@ -1,0 +1,232 @@
+{
+  "revision": "6dab0bcc7df97d8bd5a35478ce18e0f83df800df",
+  "xcode": [
+    "Xcode 27.3",
+    "Build version 27C47"
+  ],
+  "xctest": "Test Case '-[TouchTests.TouchTests testSlidersLight]' passed (28.145 seconds).",
+  "testTargets": "Slider targets (284.0, 514.5, 252.0, 31.0) (284.0, 634.5, 252.0, 31.0)",
+  "deviceType": "com.apple.CoreSimulator.SimDeviceType.iPad-A16",
+  "conditions": {
+    "backdrop": "light",
+    "device": "iPad15,7",
+    "fixture": "sliders",
+    "height": 1180,
+    "increaseContrast": false,
+    "markerY": 819,
+    "maximumFramesPerSecond": 60,
+    "os": "Version 27.3 (Build 24C64)",
+    "platform": "iPadOS",
+    "reduceMotion": false,
+    "reduceTransparency": false,
+    "releaseProbe": false,
+    "scale": 2,
+    "tabDirectionProbe": false,
+    "tabPositionProbe": false,
+    "tabPressProbe": false,
+    "tabReleaseProbe": false,
+    "tabSweepProbe": false,
+    "width": 820
+  },
+  "movieSHA256": "fb6f7e0d6c034a4011ca4d8a8bcf6412271643c2ff6467283aff643d7ca5f9a7",
+  "timelineSHA256": "6251eea593300987f91b05a72c3a7d9b856f10abf945c99bfea751121173d0e4",
+  "stationaryGripOptics": "Visible slider rail, backdrop and rim at 2 \u00d7. Still frames only.",
+  "gestures": {
+    "hold": {
+      "settledLabel": "Values 500 0",
+      "samples": 2,
+      "dispatches": 2,
+      "durationSec": 0.7000000000043656,
+      "stripTopPx": {
+        "rest": 0,
+        "lifted": 412,
+        "released": 824
+      }
+    },
+    "beyond": {
+      "settledLabel": "Values 1000 0",
+      "samples": 97,
+      "dispatches": 79,
+      "durationSec": 2.516666666662786,
+      "movie": {
+        "file": "gesture-2.json",
+        "input": {
+          "samples": 97,
+          "duration": 2.516666666662786,
+          "travelPt": 154.0,
+          "firstMove": 0.5166666666627862,
+          "halfTravel": 1.2458333333324845
+        },
+        "down": 14.671667,
+        "movementBegan": 15.198333,
+        "up": 17.205,
+        "frames": {
+          "held": 15.116667,
+          "mid": 15.933333,
+          "dragged": 17.098333,
+          "up": 17.205,
+          "released": 17.6
+        }
+      },
+      "lastMoveToLiftSec": 0.46666666666715173,
+      "stripTopPx": {
+        "held": 1236,
+        "mid": 1380,
+        "dragged": 1524,
+        "up": 1668,
+        "released": 1812
+      },
+      "releasedCap": {
+        "whitePx": [
+          490,
+          564
+        ],
+        "centerPt": 107.5,
+        "widthPt": 37.0,
+        "offsetFrom216PtModel": -0.5
+      }
+    },
+    "return": {
+      "settledLabel": "Values 260 0",
+      "samples": 21,
+      "dispatches": 19,
+      "durationSec": 1.25,
+      "movie": {
+        "file": "gesture-3.json",
+        "input": {
+          "samples": 21,
+          "duration": 1.25,
+          "travelPt": 173.0,
+          "firstMove": 0.5165067916677799,
+          "halfTravel": 0.635280135418725
+        },
+        "down": 19.241667,
+        "movementBegan": 19.765,
+        "up": 20.505,
+        "frames": {
+          "held": 19.681667,
+          "mid": 19.881667,
+          "dragged": 20.398333,
+          "up": 20.505,
+          "released": 20.9
+        }
+      },
+      "lastMoveToLiftSec": 0.46666666666715173,
+      "stripTopPx": {
+        "held": 1956,
+        "mid": 2100,
+        "dragged": 2244,
+        "up": 2388,
+        "released": 2532
+      },
+      "releasedCap": {
+        "whitePx": [
+          172,
+          244
+        ],
+        "centerPt": -52.0,
+        "widthPt": 36.0,
+        "offsetFrom216PtModel": -0.16
+      }
+    },
+    "rail-tap": {
+      "settledLabel": "Values 260 0",
+      "samples": 2,
+      "dispatches": 2,
+      "durationSec": 0.06566762500006007
+    },
+    "rail-hold": {
+      "settledLabel": "Values 260 0",
+      "samples": 2,
+      "dispatches": 2,
+      "durationSec": 0.8000000000029104
+    },
+    "steps": {
+      "settledLabel": "Values 260 4",
+      "samples": 224,
+      "dispatches": 165,
+      "durationSec": 4.616666666661331,
+      "movie": {
+        "file": "gesture-6.json",
+        "input": {
+          "samples": 224,
+          "duration": 4.616666666661331,
+          "travelPt": 274.0,
+          "firstMove": 0.5,
+          "halfTravel": 2.2722222083296706
+        },
+        "down": 24.971667,
+        "movementBegan": 25.481667,
+        "up": 29.603333,
+        "frames": {
+          "held": 25.4,
+          "mid": 27.25,
+          "dragged": 29.5,
+          "up": 29.603333,
+          "released": 30.0
+        }
+      },
+      "lastMoveToLiftSec": 0.46666666666715173,
+      "stripTopPx": {
+        "held": 2676,
+        "mid": 2820,
+        "dragged": 2964,
+        "up": 3108,
+        "released": 3252
+      },
+      "releasedCap": {
+        "whitePx": [
+          490,
+          564
+        ],
+        "centerPt": 107.5,
+        "widthPt": 37.0,
+        "offsetFrom216PtModel": -0.5
+      }
+    },
+    "steps-return": {
+      "settledLabel": "Values 260 0",
+      "samples": 34,
+      "dispatches": 32,
+      "durationSec": 1.4499999999970896,
+      "movie": {
+        "file": "gesture-7.json",
+        "input": {
+          "samples": 34,
+          "duration": 1.4499999999970896,
+          "travelPt": 274.0,
+          "firstMove": 0.5166666666627862,
+          "halfTravel": 0.7373015872990003
+        },
+        "down": 31.53,
+        "movementBegan": 32.046667,
+        "up": 32.988333,
+        "frames": {
+          "held": 31.966667,
+          "mid": 32.266667,
+          "dragged": 32.881667,
+          "up": 32.988333,
+          "released": 33.381667
+        }
+      },
+      "lastMoveToLiftSec": 0.4508522499963874,
+      "stripTopPx": {
+        "held": 3396,
+        "mid": 3540,
+        "dragged": 3684,
+        "up": 3828,
+        "released": 3972
+      },
+      "releasedCap": {
+        "whitePx": [
+          60,
+          134
+        ],
+        "centerPt": -107.5,
+        "widthPt": 37.0,
+        "offsetFrom216PtModel": 0.5
+      }
+    }
+  },
+  "stripsSHA256": "ef44a4d369c7b3f19f402a83fc9545afc41db5b80ed50333226c3913a0ea72c5"
+}
