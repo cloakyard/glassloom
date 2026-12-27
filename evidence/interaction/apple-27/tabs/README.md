@@ -1,5 +1,7 @@
 # Touch tab motion on 27.3
 
+The [unequal tab study](shoulders/README.md) follows the rim as the selection changes width at release. The [queued selection probe](../../touch/macos/pending-selection/README.md) covers repeated taps and drags across GPUI renders for switches and pickers.
+
 The [moving release study](release/README.md) compares the Web and Rust responses to a fast lift, a pause and a change of direction. It also records a width constraint at the outside edge and two incorrect optical fits.
 
 The [delivery study](timing/README.md) tracks the moving selection when a press or lift waits in the browser queue. The [independent release comparison](landing/README.md) covers earlier changes after lifting from holds, sweeps and reversals. See the [earlier turn study](turns/README.md) for uneven labels, changes of direction during the switch and the first frames after lift.

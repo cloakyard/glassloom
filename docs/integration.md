@@ -150,9 +150,9 @@ To inspect changes of direction, record each family with `scripts/compare-touch 
 
 ```sh
 mkdir -p target/tab-landing
-python3 scripts/measure-tab-drag.py "$recording" "$before" "$after" --landings \
+python3 scripts/measure-tab-drag.py "$recording" "$before" "$after" --landings --guard-release \
   --json "target/tab-landing/$device-landings.json" --crops "target/tab-frames/$device"
-python3 scripts/measure-tab-drag.py "$recording" "$before" "$after" --turns \
+python3 scripts/measure-tab-drag.py "$recording" "$before" "$after" --turns --guard-release \
   --json "target/tab-landing/$device-turns.json" --crops "target/tab-frames/$device"
 ```
 
@@ -163,9 +163,12 @@ After both families finish, build the offline players from the same frame direct
 ```sh
 python3 scripts/review-tab-turns.py target/tab-landing --crops target/tab-frames --output target/turns.html
 python3 scripts/review-tab-turns.py target/tab-landing --landings --crops target/tab-frames --output target/landings.html
+node site/scripts/test-tab-review.mjs target/turns.html target/landings.html
 ```
 
 Drag along the chart to inspect the original simulator frame. Switch between center and width without moving the playhead. **Lift only** sets time zero to the delivered release. Sweeps already start there. The table jumps to the first matched sample of a phase. If a measured rim jumps farther than a tab width between release observations, select **Inspect** to check the fit against the movie. The [release comparison](../evidence/interaction/apple-27/tabs/release/README.md) shows how two such jumps affect the means.
+
+The optional `--guard-release` keeps the original scores and adds a second comparison based on continuity of the SwiftUI rim. The player uses this second set by default. **Include flagged fits in averages** restores the unscreened scores for both builds without moving the playhead. Some jumps deserve inspection even when the filter keeps the frame. See the [unequal tab study](../evidence/interaction/apple-27/tabs/shoulders/README.md) for an example. Select a gesture in the release table to compare that path with the other paths on the same device and appearance.
 
 Compare only lenses visible in both builds. A missing frame contributes no error measurement. Reserve `--held-out` for independent recordings that did not inform the change.
 
