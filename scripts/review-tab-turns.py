@@ -21,6 +21,7 @@ def review(report, crops=None, landing=False):
     platform = report['conditions']['platform']
     seen = set()
     by_name = {}
+    stable = {}
     scale = report['conditions']['scale']
     summarize = drag["landing_summary"] if landing else drag["side_summary"]
     if summarize(report["clocks"], report["builds"]) != report["phases"]:
@@ -64,15 +65,18 @@ def review(report, crops=None, landing=False):
             s["guardOmit"] = match["reason"]
             s["jump"] = round(abs(match["checks"][-1]["deltaPt"]), 2)
             print(f"Inspect {platform} {theme} {name} frame {s['frame']}, {s['guardOmit']}")
-        elif (phase == "release" and items and items[-1].get("phase") == "release"
-              and "jump" not in items[-1]):
-            # Retain the original single-slot warning even if the more
-            # conservative two-observation guard keeps this pair. Do not
-            # flag a return from the suspect frame as a second jump.
-            jump = abs(s["native"][0]-items[-1]["native"][0])
+        elif phase == "release":
+            # A fading rim can be mistaken for text on consecutive frames.
+            # Inspect each suspect fit against the last unflagged center,
+            # without mistaking the recovery for another jump. Inspection
+            # leaves both the raw and continuity-screened scores alone.
+            center = s["native"][0]
+            jump = abs(center-stable.get(key, center))
             if jump > min(t["rect"][2] for t in report["targets"]):
                 s["jump"] = round(jump, 2)
-                print(f"Inspect {platform} {theme} {name} frame {s['frame']}, {jump:.2f} pt between release samples")
+                print(f"Inspect {platform} {theme} {name} frame {s['frame']}, {jump:.2f} pt from last unflagged fit")
+            else:
+                stable[key] = center
         items.append(s)
         if crops:
             index = tuple(paths).index(name) + (15 if landing else 29)

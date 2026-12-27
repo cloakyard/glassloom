@@ -132,6 +132,20 @@ class TabDragTests(unittest.TestCase):
         self.assertEqual(guard["omitted"], 0)
         self.assertEqual(guard["phases"], report["phases"])
 
+    def test_consecutive_suspect_fits_do_not_move_the_inspection_reference(self):
+        review, report = self.landing_fixture()
+        rows = report["clocks"]
+        for packet, x in ((2, 210), (3, 160), (4, 62)):
+            rows.append(dict(rows[-1], frame=len(rows), delivered=len(rows)*.02,
+                             elapsed=(packet+1)*.02, packet=packet, native=[x, 95]))
+        report["phases"] = reader["landing_summary"](rows, report["builds"])
+        guard = report["releaseGuard"] = reader["release_guard"](report, landing=True)
+        with redirect_stdout(StringIO()):
+            review(report, landing=True)
+        self.assertEqual([s.get("jump") for s in rows[-3:]], [150, 100, None])
+        self.assertEqual(guard["omitted"], 1)
+        self.assertNotIn("guardOmit", rows[-2])
+
     def test_marker_uses_the_bar_crop_only_for_the_contact(self):
         for scale in (2, 3):
             rows = np.zeros((3, 300*scale, 3), dtype=np.uint8)

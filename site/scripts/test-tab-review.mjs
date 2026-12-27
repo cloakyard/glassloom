@@ -34,11 +34,12 @@ for (const engine of [chromium,firefox,webkit]) {
                 const frame=el("source").textContent;
                 button.click();
                 if (el("source").textContent!==frame) throw Error("Changing metric lost the movie frame");
-                const n=button.textContent==="Center" ? 0 : 1;
+                const measure=({Center:([x])=>x,Width:([,w])=>w,
+                  Left:([x,w])=>x-.5*w,Right:([x,w])=>x+.5*w})[button.textContent];
                 const rows=record.clocks.filter(r=>r.native && !r.guardOmit && r.phase==="release" &&
                   r.theme===appearance.textContent.toLowerCase() && (!delayed || r.queued));
                 const errors=["before","after"].map(k=>{
-                  const sum=rows.reduce((v,r)=>v+Math.abs(r.native[n]-(delayed ? r.queued : r)[k][n]),0);
+                  const sum=rows.reduce((v,r)=>v+Math.abs(measure(r.native)-measure((delayed ? r.queued : r)[k])),0);
                   return (sum/rows.length).toFixed(2);
                 });
                 const cells=el("aggregate").children;
@@ -53,12 +54,27 @@ for (const engine of [chromium,firefox,webkit]) {
                 if (el("path").value!==option.value || !el("ms").textContent.startsWith("Lift") ||
                     el("values").textContent.includes("NaN") || el("trace").innerHTML.includes("undefined"))
                   throw Error("Missing release for "+option.value);
+                const strip=el("native").getBoundingClientRect();
+                const [origin,,width]=record.crop;
+                for (const key of ["native","before","after",""]) {
+                  el("guides").value=key;
+                  el("guides").dispatchEvent(new Event("change"));
+                  if (el("rims").hidden!==!key) throw Error("Rim guide visibility");
+                  if (!key) continue;
+                  const [x,w]=samples[index][key];
+                  const bounds=el("rims").getBoundingClientRect();
+                  const scale=strip.width/width;
+                  if (Math.abs(bounds.left-strip.left-(x-w/2-origin)*scale)>.1 ||
+                      Math.abs(bounds.right-strip.left-(x+w/2-origin)*scale)>.1)
+                    throw Error("Misaligned "+key+" guides for "+option.value);
+                }
                 gestures++;
               }
             }
           }
           if (!el("screen").hidden) {
             el("inspect").click();
+            if (el("rims").hidden || el("guides").value!=="native") throw Error("Missing SwiftUI fit guides");
             const frame=el("source").textContent;
             const count=+el("aggregate").children[2].textContent;
             el("include").click();
