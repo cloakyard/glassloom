@@ -22,6 +22,24 @@ The native measurements follow thresholded image outlines. DOM bounds omit refra
 
 The same test checks touch and keyboard behavior at 402 × 874 and 820 × 1180. On the tablet, tapping non-focusable art must release the input before the browser handles the tap. A tap on another field must let that field take focus. From the restored tab row, ArrowLeft in right-to-left layout selects the next tab and dismisses Search. The controlled 60 and 120 Hz clocks also interrupt the launch at 16.7 ms, during the easing interval.
 
+## Search material on a matched background
+
+In Coastline’s light appearance the tablet bar used to look paler than the SwiftUI bar. The detached phone buttons had the opposite problem. The example now uses the same translucent wash on the tab plate, expanding field and circular caps. The selected tab has a deeper blue fill, and the foreground uses darker ink.
+
+The [paired probe](../../../../site/scripts/measure-search-glass.mjs) replaces just the landscape painter in an in-memory copy of the packaged example. The measured background must equal the reference RGB (25, 89, 128) on every row. It compares the median of each color channel in 14 fixed 6 × 6 pt patches away from text, symbols, shadows and the rim. The phone editing crop aligns the field to its native row because desktop Chromium has no software keyboard.
+
+| Sample | SwiftUI RGB | [Previous Web RGB](wash-before.json) | [Updated Web RGB](wash.json) |
+| --- | --- | --- | --- |
+| Phone tab plate | 121, 182, 218 | 147, 193, 223 | 122, 183, 216 |
+| Phone Search circle | 121, 181, 218 | 89, 161, 205 | 114, 180, 215 |
+| Phone editing field | 121, 181, 218 | 146, 193, 223 | 122, 183, 216 |
+| Tablet selected tab | 81, 154, 198 | 135, 176, 203 | 82, 153, 200 |
+| Tablet selected Search | 82, 154, 199 | 135, 176, 203 | 82, 153, 200 |
+
+Mean absolute error over the 42 channel medians fell from 17.83 to 1.83 levels out of 255. The largest difference fell from 54 to 7. Two consecutive updated runs produced identical reports. The baseline is the host at `af9d244fb`. The module identifier stayed the same because the styles belong to the example. Each report includes the HTML digest.
+
+The comparison used the [iOS and iPadOS 27.3 simulator rows](../search-apple/README.md) and synthetic touch in Chromium 161.0.8219.4 on macOS 27.3.1, M2 Max, hardware WebGPU. These are calibration samples from one light-mode background. They leave other backdrops, text contrast, bevels, dark appearance, moving pixels and physical displays unverified.
+
 ## Glass submission cadence
 
 On a Mac with Apple M2 Max, the tablet Search control moved across the toolbar in 33 sampled steps, but its refracted layer drew only 17 times. A translation leaves the size unchanged. The browser therefore sent no resize signal. When the animation ran before an already scheduled surface paint, that paint consumed the latest request. A moving layer can now request a geometry check for the next display tick. The first press also schedules a paint alongside the first movement.
@@ -57,6 +75,7 @@ The test builds a temporary Web package by default. Set `GLASSLOOM_WEB_PACKAGE` 
 On a machine with hardware WebGPU, capture real browser timestamps or recalculate summaries from a saved trace. The timing probe launches its own browser without a server.
 
 ```sh
+node site/scripts/measure-search-glass.mjs > target/wash.json
 node site/scripts/measure-search-cadence.mjs > target/queue.json
 node site/scripts/measure-search-cadence.mjs --summarize target/queue.json
 node --test --test-name-pattern 'moving tablet search' site/scripts/test-inspection.mjs

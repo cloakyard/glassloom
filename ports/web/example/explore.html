@@ -10,14 +10,23 @@
 <style>
 body { margin:0; overflow:hidden; }
 #coast {
-  --gl-editor-live-face: light-dark(#edf7ff57,#0a1a3070);
-  --gl-tab-wash: #e9f3fc5c;
-  --gl-editor-tint: light-dark(#00449d,#8bf1ff);
+  --gl-tab-wash: #d8ffff33;
+  --gl-editor-live-face: light-dark(var(--gl-tab-wash),#0a1a3070);
+  --gl-editor-tint: light-dark(#00275e,#8bf1ff);
   color-scheme: light dark;
   position:fixed; inset:0; isolation:isolate; overflow:hidden; width:100%; height:100dvh;
   background:#183f58; font: 500 16px/1.25 system-ui,sans-serif;
 }
 @media(prefers-color-scheme:dark){#coast { --gl-tab-wash:#0e213c70; }}
+/* Give the separate caps the same resting wash as the rail and field.
+   The Back cap already has the rail behind it. Preserve the touch tint. */
+@media(prefers-color-scheme:light) {
+  #coast { --gl-tab-selection:#005da855; }
+  #coast .bar:not([data-gl-search-wide],[data-gl-search-travel]) [data-gl-search-field] button.gl-button > span[data-gl-live],
+  #coast [data-gl-search-close].gl-button > span[data-gl-live] {
+    background-color:color-mix(in srgb,var(--gl-tab-wash),#ffffff80 calc(100% * var(--gl-touch-pressure,0)));
+  }
+}
 #coast > canvas { position:absolute; inset:0; width:100%; height:100%; z-index:-2; }
 #coast .heading { position:absolute; inset: max(28px,env(safe-area-inset-top)) 24px auto; display:flex; align-items:center; justify-content:space-between; }
 #coast .heading strong { color:white; letter-spacing:-.025em; font-size:21px; }

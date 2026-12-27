@@ -1,0 +1,110 @@
+{
+  "module": "glassloom-43a206b04b903471",
+  "html": "dbd8de0da9b54072bb6005ef4dda45ca8b653a4721b4dbfcc9daf44b0cb8a727",
+  "fixture": "62c1959c460068eb992497fd822584fde268387209e29b2d9d825601f659cb8d",
+  "browser": "161.0.8219.4",
+  "devices": {
+    "phone": {
+      "adapter": {
+        "vendor": "apple",
+        "architecture": "metal-3",
+        "isFallbackAdapter": false
+      },
+      "native": "3d322176790c003ab804cfa250e338d09aa9534a128b0c6a7cd5e20228d7bacd",
+      "stages": {
+        "tabs": {
+          "plate": {
+            "apple": [121,182,218],
+            "web": [122,183,216],
+            "delta": [1,1,-2]
+          },
+          "selection": {
+            "apple": [82,155,199],
+            "web": [82,153,200],
+            "delta": [0,-2,1]
+          },
+          "search": {
+            "apple": [121,181,218],
+            "web": [114,180,215],
+            "delta": [-7,-1,-3]
+          }
+        },
+        "selected": {
+          "field": {
+            "apple": [121,181,218],
+            "web": [122,183,216],
+            "delta": [1,2,-2]
+          },
+          "back": {
+            "apple": [119,179,216],
+            "web": [114,180,215],
+            "delta": [-5,1,-1]
+          }
+        },
+        "editing": {
+          "field": {
+            "apple": [121,181,218],
+            "web": [122,183,216],
+            "delta": [1,2,-2]
+          },
+          "close": {
+            "apple": [119,179,216],
+            "web": [114,180,215],
+            "delta": [-5,1,-1]
+          }
+        }
+      }
+    },
+    "pad": {
+      "adapter": {
+        "vendor": "apple",
+        "architecture": "metal-3",
+        "isFallbackAdapter": false
+      },
+      "native": "14142f741905ecf692970d8d9f0ecee4250b23638f23cb9ab02b70ad43af02a1",
+      "stages": {
+        "tabs": {
+          "plate": {
+            "apple": [121,181,218],
+            "web": [122,183,216],
+            "delta": [1,2,-2]
+          },
+          "selection": {
+            "apple": [81,154,198],
+            "web": [82,153,200],
+            "delta": [1,-1,2]
+          },
+          "search": {
+            "apple": [120,180,217],
+            "web": [122,183,216],
+            "delta": [2,3,-1]
+          }
+        },
+        "selected": {
+          "plate": {
+            "apple": [121,181,218],
+            "web": [122,183,216],
+            "delta": [1,2,-2]
+          },
+          "selection": {
+            "apple": [82,154,199],
+            "web": [82,153,200],
+            "delta": [0,-1,1]
+          },
+          "trailing": {
+            "apple": [119,179,215],
+            "web": [122,183,216],
+            "delta": [3,4,1]
+          }
+        },
+        "editing": {
+          "field": {
+            "apple": [121,181,218],
+            "web": [122,183,216],
+            "delta": [1,2,-2]
+          }
+        }
+      }
+    }
+  }
+}
