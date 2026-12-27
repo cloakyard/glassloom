@@ -76,11 +76,18 @@ node site/scripts/test-search-tablet.mjs --drag
 python3 scripts/check-search-hold-release.py
 python3 scripts/check-search-drag.py
 python3 scripts/check-tablet-drag.py --viewer target/search/drag.html
+python3 scripts/check-search-drag-clock.py
+python3 scripts/check-tablet-drag.py --timed --viewer target/search/timed.html
+python3 scripts/check-tablet-drag.py --dwell --viewer target/search/dwell.html
+node site/scripts/test-search-tablet.mjs --timed-drag
+node site/scripts/test-search-tablet.mjs --dwell
 node site/scripts/test-search-hold.mjs
 node site/scripts/test-tab-landing.mjs
 ```
 
-Open `target/search/drag.html` offline. Choose the slower or faster turn and its repeat. Jump to **Listen**, **Places** or **Lift**, then step one frame at a time. Compare both edges at the same moment on the SwiftUI strip and the two Web spans. Switch between center and width to separate a misplaced lens from one that opens too soon. Expand the phase table to check whether a change helped both directions. Shaded samples lack a complete native contour.
+Start with `target/search/timed.html`. The purple steps show the last position the app received. Jump to **Places**, choose **Width** and step through the pause. The lens can keep widening while the finger stays still. Repeat in `target/search/dwell.html` with the pauses exchanged. Both pages use [recorded touch positions and times](../evidence/interaction/convergence/search-web/tablet/drag/timed/README.md). The live commands replay the same samples against the current build.
+
+To inspect the older recordings, open `target/search/drag.html` offline. Choose the slower or faster turn and its repeat. Jump to **Listen**, **Places** or **Lift**, then step one frame at a time. Compare both edges at the same moment on the SwiftUI strip and the two Web spans. Switch between center and width to separate a misplaced lens from one that opens too soon. Expand the phase table to check whether a change helped both directions. Shaded samples lack a complete native contour.
 
 The [drag replay](../evidence/interaction/convergence/search-web/tablet/drag/README.md) aligns both turns to the last detached Search button. The first changed pixels precede the inferred press by 15–45 ms. Avoid tuning the launch from this clock alone. For stationary contact, [five holds](../evidence/interaction/convergence/search-web/tablet/hold/release/README.md) isolate contraction before and after lift. The live browser checks use the current package. The Python commands regrade saved measurements.
 
