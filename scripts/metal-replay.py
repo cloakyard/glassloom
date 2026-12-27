@@ -18,6 +18,7 @@ from glass_replay import (button_scene, button_tile, check_dispersion, check_pul
 from stripe_metrics import check_displacement
 from toolbar_layers import capture as split_layers, pair, panel_at, replay_layers
 from layer_travel import check_travel
+from metal_margins import check_blit_margins, measure_transfers
 from toolbar_motion import replay, shadow_delta, verify_toolbar
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -65,9 +66,12 @@ class Metal:
             for i, lens in enumerate(lenses):
                 for _, count, *region in self.schedule(w, h, [lens], mode, False):
                     yield i, count, *region
-        elif mode == "planned":
-            rows = ((ctypes.c_uint32 * 7) * len(lenses))()
+        elif mode in ("planned", "untrimmed"):
+            rows = ((ctypes.c_uint32 * 11) * len(lenses))()
             self.planner.plan_passes(w, h, b"".join(lenses), len(lenses), rows)
+            if mode == "untrimmed":
+                for row in rows:
+                    row[6:10] = row[2:6]
             yield from rows
         else:
             assert mode in ("full", "cropped")
@@ -75,7 +79,7 @@ class Metal:
                 region = (ctypes.c_uint32 * 4)(0, 0, w, h)
                 if mode == "cropped":
                     self.planner.plan_region(w, h, lens, region)
-                yield i, 1, *region, 5
+                yield i, 1, *region, *region, 5
 
     def draw(self, source, lenses, mode="planned", *, labels=False):
         w, h = source.size
@@ -84,14 +88,16 @@ class Metal:
         pixels = (ctypes.c_uint8 * len(bgra)).from_buffer(bgra)
         commands = []
         copied = passes = pending = 0
-        for i, count, x, y, width, height, levels in self.schedule(w, h, lenses, mode, labels):
-            assert 0 < x+width <= w and 0 < y+height <= h
+        for i, *fields in self.schedule(w, h, lenses, mode, labels):
+            count, x, y, width, height, left, top, cols, rows, levels = fields
+            assert x <= left < left + cols <= x + width <= w
+            assert y <= top < top + rows <= y + height <= h
             if not pending:
                 pending = count
-                copied += width*height
+                copied += cols*rows
                 passes += 1
             pending -= 1
-            commands.append(lenses[i] + bytes((ctypes.c_uint32 * 6)(count, x, y, width, height, levels)))
+            commands.append(lenses[i] + bytes((ctypes.c_uint32 * 10)(*fields)))
         assert pending == 0 and len(commands) == len(lenses)
         elapsed = self.api.render_replay(w, h, pixels, b"".join(commands), len(lenses), labels)
         if elapsed < 0:
@@ -190,7 +196,7 @@ def compare_regions(metal, output):
         lens = lens_parameters(256, 96.25, strength, cx=128.5, dark=False, scale=2,
                                button=button, continuous=(48, 48, 24))
         [row] = metal.schedule(256, 192, [lens], "planned", False)
-        assert list(row)[2:] == [0, 0, 256, 192, levels]
+        assert list(row)[2:] == [0, 0, 256, 192, 0, 0, 256, 192, levels]
         scene = Image.fromarray(np.roll(np.asarray(source), i * 32, axis=1))
         reuse.append((scene, lens, levels, metal.draw(scene, [lens], "full")[0]))
     # No reference draw between planned passes, so it cannot refresh the chain.
@@ -223,7 +229,7 @@ def compare_regions(metal, output):
     for name, lenses in [("over", [*circles, group]), ("under", [group, *circles])]:
         run("striped-" + name, source, lenses)
         assert 1 < batches["striped-" + name]["passes"] < len(lenses)
-    # Full-size copies are necessary on both axes at these sizes. Compare
+    # Full-size textures are necessary on both axes at these sizes. Compare
     # every pixel with one ordered full copy per lens, including a barrier
     # that overlaps two rows, at both ends of a moving, clipped grid.
     for w, h, scale in [(959, 719, 1), (959, 719, 2), (1918, 1078, 2)]:
@@ -274,6 +280,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("build", type=Path, help="GPUI OUT_DIR containing scene.h and stitched_shaders.metal")
     parser.add_argument("output", type=Path)
+    parser.add_argument("--transfers-only", action="store_true",
+                        help="Check stale margins and time paired snapshots without opening windows")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as tmp:
         metal = Metal(args.build, Path(tmp))
@@ -283,6 +291,10 @@ def main():
         print(host, flush=True)
         args.output.mkdir(parents=True, exist_ok=True)
         (args.output / "environment.json").write_text(json.dumps(host, indent=2) + "\n")
+        check_blit_margins(metal, args.output)
+        if args.transfers_only:
+            measure_transfers(metal, args.output)
+            return
         native, web = check_web_capsules(metal.render)
         for name, scores in native.items():
             print(name.title(), "vs SwiftUI", scores, flush=True)

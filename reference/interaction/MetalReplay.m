@@ -80,7 +80,7 @@ static Quad lens(const float *p, int w, int h) {
 // Source rectangles are planned by GPUI's Rust geometry using the same uniforms.
 typedef struct {
     float lens[28];
-    uint32_t count, x, y, width, height, levels;
+    uint32_t count, x, y, width, height, left, top, cols, rows, levels;
 } ReplayPass;
 
 // Zero selects the render target. All snapshots include at least level zero.
@@ -131,9 +131,9 @@ static BOOL encode(id<MTLCommandBuffer> commands, const ReplayPass *p, BOOL labe
     }
     if (!backdrop) return NO;
     id<MTLBlitCommandEncoder> blit = [commands blitCommandEncoder];
-    [blit copyFromTexture:target sourceSlice:0 sourceLevel:0 sourceOrigin:MTLOriginMake(p->x, p->y, 0)
-               sourceSize:MTLSizeMake(p->width, p->height, 1) toTexture:backdrop destinationSlice:0
-         destinationLevel:0 destinationOrigin:MTLOriginMake(0, 0, 0)];
+    [blit copyFromTexture:target sourceSlice:0 sourceLevel:0 sourceOrigin:MTLOriginMake(p->left, p->top, 0)
+               sourceSize:MTLSizeMake(p->cols, p->rows, 1) toTexture:backdrop destinationSlice:0
+         destinationLevel:0 destinationOrigin:MTLOriginMake(p->left - p->x, p->top - p->y, 0)];
     if (p->levels > 1) [blit generateMipmapsForTexture:backdrop];
     [blit endEncoding];
 

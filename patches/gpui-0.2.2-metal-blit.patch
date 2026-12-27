@@ -1,0 +1,31 @@
+--- a/src/platform/mac/metal_renderer.rs
++++ b/src/platform/mac/metal_renderer.rs
+@@ -630,5 +630,5 @@
+                                     lenses += pass.mask.count_ones();
+                                     copies += 1;
+-                                    pixels += u64::from(pass.copy[2]) * u64::from(pass.copy[3]);
++                                    pixels += u64::from(pass.blit[2]) * u64::from(pass.blit[3]);
+                                 }
+                                 command_encoder = new_command_encoder(
+@@ -1001,15 +1001,17 @@
+         let backdrop = pool.last().unwrap();
+         let blit = commands.new_blit_command_encoder();
+-        let origin = metal::MTLOrigin::default();
++        // Preserve the full mip grid and shader coordinates even when
++        // only a subrectangle can influence the scheduled lenses.
++        let [left, top, cols, rows] = pass.blit;
+         blit.copy_from_texture(
+             source,
+             0,
+             0,
+-            metal::MTLOrigin { x: u64::from(x), y: u64::from(y), z: 0 },
+-            metal::MTLSize::new(width, height, 1),
++            metal::MTLOrigin { x: u64::from(left), y: u64::from(top), z: 0 },
++            metal::MTLSize::new(u64::from(cols), u64::from(rows), 1),
+             backdrop,
+             0,
+             0,
+-            origin,
++            metal::MTLOrigin { x: u64::from(left - x), y: u64::from(top - y), z: 0 },
+         );
+         if levels > 1 {

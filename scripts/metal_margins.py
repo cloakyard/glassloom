@@ -67,3 +67,50 @@ def check_blit_margins(metal, output):
     check("clear-base", [lens(415.5, 319.25, 2, 0., **capsule)], trim=False)
     check("transposed", [lens(415.5, 319.25, 2, button=True, vertical=True)], trim=False)
     (output / "margins.json").write_text(json.dumps(report, indent=2) + "\n")
+
+
+def measure_transfers(metal, output):
+    """Time both copies in the same pipeline with the same texture and draw order."""
+    from pathlib import Path
+
+    rows = []
+    with Image.open(Path(__file__).resolve().parents[1] / "reference/groups/coffee.png") as photo:
+        art = photo.convert("RGBA")
+    for width in (1920, 1918, 3840, 3838):
+        height = width * 9 // 16
+        scene = np.asarray(art.resize((width, height), Image.Resampling.BILINEAR))
+        for layout in ("independent", "shared"):
+            if layout == "independent":
+                lenses = [lens_parameters(width, height/2 + row*168, .5, cx=width/2 + (col-3.5)*112,
+                                          dark=False, scale=2, continuous=(48, 48, 24))
+                          for row in (-1, 0, 1) for col in range(8)]
+            else:
+                lenses = [lens_parameters(width, height/2 + row*168, .5, dark=False, scale=2,
+                                          group=(8, 8, 32), group_radius=24) for row in (-1, 0, 1)]
+            # Warm both paths before timing. Explicitly compare both orders
+            # for the same offset and keep all measured command buffer times.
+            metal.api.reset_snapshot()
+            timings = []
+            counts = {}
+            for step in range(-1, 12):
+                source = Image.fromarray(np.roll(scene, step*2, axis=1))
+                for first in ("untrimmed", "planned"):
+                    second = "planned" if first == "untrimmed" else "untrimmed"
+                    pair = dict(first=first, offset_px=step*2)
+                    for mode in (first, second):
+                        pixels, copied, passes, elapsed = metal.draw(source, lenses, mode)
+                        assert counts.setdefault(mode, copied) == copied
+                        assert passes == (8 if layout == "independent" else 3) and elapsed > 0
+                        pair[mode] = round(elapsed, 6)
+                        if mode == first:
+                            reference = pixels
+                        else:
+                            np.testing.assert_array_equal(pixels, reference)
+                    if step >= 0:
+                        timings.append(pair)
+            assert (counts["planned"] == counts["untrimmed"]) == (width == 3840)
+            assert counts["planned"] <= counts["untrimmed"]
+            rows.append(dict(width=width, height=height, layout=layout, passes=passes,
+                             copied_pixels=counts, max_rgb_error=0, gpu_ms=timings))
+            print(width, layout, counts, "matched", len(timings), "pairs", flush=True)
+    (output / "transfers.json").write_text(json.dumps(rows, indent=2) + "\n")

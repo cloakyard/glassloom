@@ -173,7 +173,7 @@ def check_regular_scroll(render, theme):
 
 def lens_parameters(w, cy, strength, *, dark, cx=None, capsule_size=(248, 76),
                     scale=None, inactive=False, brightness=0., group=None, vertical=False, diameters=None,
-                    group_refraction_scale=1., group_edge=(0., 0.), group_shadow=0., group_diffusion=0.,
+                    group_refraction_scale=1., group_edge=(0., 0.), group_shadow=0., group_diffusion=0., group_radius=22,
                     switch=False, button=False, button_size=(100, 36), continuous=None,
                     finish=(1., 1., 1., 1.), contrast=False, dispersion=0., sheet_depth=0.):
     scale = w / 700 if scale is None else scale
@@ -191,7 +191,7 @@ def lens_parameters(w, cy, strength, *, dark, cx=None, capsule_size=(248, 76),
             half_width = (sum(diameters) + first + second) / 2
             radius, offset = max(diameters)/2, (first-second)/2
         else:
-            radius = 22
+            radius = group_radius
             offset = (members - 1) * (2*radius + gap) / 2
             half_width = radius + offset
     half_x, half_y = (radius, half_width) if vertical else (half_width, radius)

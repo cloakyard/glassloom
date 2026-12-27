@@ -45,6 +45,7 @@ type Rect = [u32; 4];
 #[derive(Clone, Copy, Default)]
 struct Footprint {
     copy: Rect,
+    blit: Rect,
     read: [f32; 4],
     write: [f32; 4],
     mip_levels: u32,
@@ -58,18 +59,19 @@ impl Lens {
         let write = [x - edge, y - edge, x + w + edge, y + h + edge];
         let last_mip = self.sampled_mip();
         let block = 1 << last_mip;
+        let pad = inward.unwrap_or_else(|| {
+            sampling::general_padding(self.scale, self.bend, self.frost, 10. * self.scale)
+        });
         let copy = if self.transposed_button() {
             [0, 0, viewport[0], viewport[1]]
         } else if block == ALIGN && inward.is_none() {
             region(viewport, self.bounds, self.scale, self.bend, self.frost)
         } else {
-            let pad = inward.unwrap_or_else(|| {
-                sampling::general_padding(self.scale, self.bend, self.frost, 10. * self.scale)
-            });
             let (left, width) = axis(viewport[0], x, w, pad, block);
             let (top, height) = axis(viewport[1], y, h, pad, block);
             [left, top, width, height]
         };
+        let mut blit = copy;
         let [left, top, width, height] = copy;
         let mut read = [
             left as f32,
@@ -77,26 +79,42 @@ impl Lens {
             (left + width) as f32,
             (top + height) as f32,
         ];
-        // An unaligned axis needs a full copy to preserve normalized UVs.
-        // That doesn't make the entire axis a read dependency. For inward
-        // rays, allow one coarsest texel for bilinear lookup and two
-        // texels per finer level for downsampling. Each finer pitch is
-        // at most half the next one. Their sum is bounded by the coarsest
-        // pitch minus one base pixel. Keep the existing three-block margin
-        // as a floor, including at 1x where neighboring rows just touch it.
-        if let Some(pad) = inward {
+        // The mip grid needs the whole unaligned axis, but the blit only
+        // needs source pixels that can reach a tap. At the coarsest level
+        // allow one texel for bilinear filtering and two per finer level
+        // for downsampling. Finer pitches sum to at most the coarsest
+        // pitch minus one base pixel. Keep the existing three-block floor.
+        if !self.transposed_button() {
             for i in 0..2 {
-                let texels = viewport[i] / block;
-                if texels >= 16 && viewport[i] % block != 0 {
-                    let pitch = viewport[i] as f32 / texels as f32;
-                    let reach = pad + (3. * pitch - 2.).max(3. * block as f32);
-                    read[i] = self.bounds[i] - reach;
-                    read[i + 2] = self.bounds[i] + self.bounds[i + 2] + reach;
+                let extent = viewport[i];
+                let texels = extent / block;
+                if texels < 16 || extent % block == 0 {
+                    continue;
+                }
+                let pitch = extent as f32 / texels as f32;
+                let reach = pad + (3. * pitch - 2.).max(3. * block as f32);
+                let lo = self.bounds[i] - reach;
+                let hi = self.bounds[i] + self.bounds[i + 2] + reach;
+                // Preserve scheduling. Only inward capsules have a tighter
+                // read dependency on this axis. General rays can still use
+                // a bounded transfer with the wider optical padding.
+                if inward.is_some() {
+                    read[i] = lo;
+                    read[i + 2] = hi;
+                }
+                if lo.is_finite() && hi.is_finite() && self.bounds[i + 2] > 0. {
+                    let start = lo as u32 / ALIGN * ALIGN;
+                    let end = (hi.ceil() as u32).saturating_add(ALIGN - 1) / ALIGN * ALIGN;
+                    if start < end.min(extent) {
+                        blit[i] = start;
+                        blit[i + 2] = end.min(extent) - start;
+                    }
                 }
             }
         }
         Footprint {
             copy,
+            blit,
             read,
             write,
             mip_levels: last_mip + 1,
@@ -124,7 +142,10 @@ fn area(rect: Rect) -> u64 {
 }
 
 pub struct Pass {
+    /// Texture rectangle. Its origin and size determine the normalized UVs.
     pub copy: Rect,
+    /// Source pixels required within that rectangle, in drawable coordinates.
+    pub blit: Rect,
     pub mask: u32,
     /// Required levels including the base image. A deeper cached texture may be reused.
     pub mip_levels: u32,
@@ -173,6 +194,7 @@ pub fn plan(viewport: [u32; 2], lenses: impl Iterator<Item = Lens>) -> impl Iter
         let first = pending.trailing_zeros() as usize;
         let mut pass = Pass {
             copy: inputs[first].copy,
+            blit: inputs[first].blit,
             mask: 1 << first,
             mip_levels: inputs[first].mip_levels,
         };
@@ -183,6 +205,7 @@ pub fn plan(viewport: [u32; 2], lenses: impl Iterator<Item = Lens>) -> impl Iter
             let combined = union(pass.copy, input.copy);
             if area(combined) <= area(pass.copy) + area(input.copy) {
                 pass.copy = combined;
+                pass.blit = union(pass.blit, input.blit);
                 pass.mask |= 1 << i;
                 pass.mip_levels = pass.mip_levels.max(input.mip_levels);
             }
@@ -425,7 +448,7 @@ mod tests {
 
     #[test]
     fn frame_study_keeps_neighbors_in_order_and_shares_across_rows() {
-        for viewport in [[1920, 1080], [3840, 2160]] {
+        for viewport in [[1920, 1080], [1918, 1078], [3840, 2160], [3838, 2158]] {
             let grid = (0..24).map(|i| {
                 circle(
                     viewport[0] as f32 / 2. - 440. + (i % 8) as f32 * 112.,
@@ -436,6 +459,56 @@ mod tests {
             assert_eq!(passes.len(), 8);
             for (col, pass) in passes.iter().enumerate() {
                 assert_eq!(pass.indices().collect::<Vec<_>>(), [col, col + 8, col + 16]);
+                assert_eq!(union(pass.copy, pass.blit), pass.copy);
+                match viewport[0] {
+                    3840 => assert_eq!(pass.blit, pass.copy),
+                    1920 => {
+                        assert_eq!(pass.copy[3], 1080);
+                        assert_eq!([pass.blit[1], pass.blit[3]], [256, 576]);
+                    }
+                    _ => {
+                        assert_eq!(pass.copy, [0, 0, viewport[0], viewport[1]]);
+                        assert!(pass.blit[2] <= 256 && pass.blit[3] <= 592);
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn transfer_covers_every_read_and_stays_inside_the_texture() {
+        // Compare each source interval with the ray and filter bounds at
+        // every mip phase, including very small targets and clipped edges.
+        for extent in (241..=272).chain(1072..=1088) {
+            for frost in [0., 1.5, 3., 6., 12., 60.] {
+                for x in [-80.5, 0., 114.25, extent as f32 - 15.5] {
+                    for flags in [0, 2, 3] {
+                        let lens = Lens {
+                            frost,
+                            flags,
+                            ..circle(x, x)
+                        };
+                        let f = lens.footprint([extent; 2]);
+                        assert_eq!(union(f.copy, f.blit), f.copy);
+                        let [left, top, width, height] = f.blit;
+                        assert_eq!((left, width), (top, height));
+                        assert!(width > 0 && left + width <= extent);
+                        let block = 1 << lens.sampled_mip();
+                        let texels = extent / block;
+                        if flags == 3 || texels < 16 || extent % block == 0 {
+                            assert_eq!(f.copy, f.blit);
+                            continue;
+                        }
+                        let rays = if flags == 0 {
+                            3. + frost.max(8.)
+                        } else {
+                            91. + (1.5 * frost).max(8.)
+                        };
+                        let reach = rays + 3. * extent as f32 / texels as f32 - 2.;
+                        assert!(left == 0 || left as f32 <= x - reach);
+                        assert!(left + width == extent || (left + width) as f32 >= x + 96. + reach);
+                    }
+                }
             }
         }
     }
