@@ -30,3 +30,39 @@ for name in ("phone", "pad"):
     verify(trace)
 PY
 ```
+
+## Isolating the artwork read
+
+On December 28, 2026, Xcode 27.3 (27C47) replayed the Web gestures above twice on each of three new simulators on macOS 27.3.1. Both launches used the HTML digest above. The first launch compared the panel with the source canvas. The second launched a fresh process, skipped the diagnostic artwork read and kept the 16 × 16 WebGL panel sample. All six runs used WebGL 2, kept live glass during seek, tab travel and rotation, and recorded no graphics errors. Both runs must pass. Only the first can verify changes from the backdrop.
+
+| Simulator | DOM frames with artwork read | DOM frames without artwork read | Initial canvas size in pixels with → without read | Still comparison |
+| --- | ---: | ---: | --- | --- |
+| iPhone 17, iOS 27.3 | [512](paired/phone/contact.json) | [582](paired/phone/panel.json) | 1072 × 2331 → 1136 × 2199 | [Frosted and Clear](paired/phone/stills.json) |
+| iPad A16, iPadOS 27.3 | [641](paired/pad/contact.json) | [706](paired/pad/panel.json) | 1318 × 1896 → 1348 × 1854 | [Frosted and Clear](paired/pad/stills.json) |
+| iPhone 17, iOS 26.2, compatibility only | [587](paired/phone-26/contact.json) | [575](paired/phone-26/panel.json) | 1136 × 2199 → 1136 × 2199 | [Frosted and Clear](paired/phone-26/stills.json) |
+
+On 27.3, the first two DOM samples in the second launch show a resize from 402 × 778 to 402 × 874 CSS px on iPhone and from 820 × 1128 to 820 × 1180 on iPad. Each first sample already had a live overlay. The first launches recorded only the final portrait size. Both 26.2 runs kept the 402 × 778 viewport until rotation. The two canvas sizes matched at the time of every panel read. Both modes sampled 256 visible pixels on every device. The three artwork comparisons each found 256 changed pixels.
+
+The [hosted iPhone](https://github.com/cloakyard/glassloom/actions/runs/52187003988/job/161377998879) reported an invalid artwork read before context loss. The [hosted iPad](https://github.com/cloakyard/glassloom/actions/runs/52187003988/job/161377998739) failed the first glass pass before reaching the panel probe. Neither error recurred here. The traces leave open whether initial resizing or artwork readback affects memory on those hosted 26.5 runners. Launch order, shader caches and concurrent simulator work also varied. Use these recordings to check rendering and input, leaving latency comparisons to separate runs.
+
+To recheck all six traces from the repository root, run the paired verifier.
+
+```sh
+python3 - <<'PY'
+import json, runpy
+from pathlib import Path
+
+check = runpy.run_path("reference/Orbit/WebKit/replay.py")["verify_pair"]
+root = Path("evidence/interaction/convergence/orbit-webkit/paired")
+for device in ("phone", "pad", "phone-26"):
+    folder = root / device
+    check(folder)
+    for name in ("contact", "panel"):
+        trace = json.loads((folder / (name + ".json")).read_text())
+        assert not any(trace[key] for key in ("contrast", "reducedMotion", "reducedTransparency", "graphics"))
+        assert all(sample["visible"] == 256 and (name == "panel" or sample["changed"] == 256)
+                   for sample in trace["pixels"])
+PY
+```
+
+In all six pairs of screenshots, every RGB value matched outside the system clock area. The two iPhone Clear pairs matched across the whole frame. The [comparison](compare.py) applies PNG orientation first and allows differences only in the left half of the top 24 pt on iPad or the top 47 pt on portrait iPhone. The receipts retain file hashes, upright dimensions and the exact bounds of any differences. To repeat with original or newly captured PNGs, install Pillow and run `python3 evidence/interaction/convergence/orbit-webkit/compare.py captures/iPhone` or supply the iPad folder. The JSON traces alone cannot regrade pixels.

@@ -67,7 +67,12 @@ For smaller controls, compare `ControlsLight.png` with `ControlsChanged.png` for
 
 In the movie, follow the selected segment from Playing to Favorites and back. Check that the lens crosses the lettering and the strip stays fixed. The dark switch follows the reset. Watch its rail through the lifted thumb in both directions. `PickerForward`, `PickerReturn`, `RepeatForward` and `RepeatReturn` show the release states. XCTest verifies each destination separately.
 
-For WebKit, check `pixels` in the trace for the first presentation. The test host compares 256 points inside the panel with the source artwork before the browser adds the text and cover art. It requires at least 192 visible samples and 32 changed samples. Inspect `OrbitFrosted.png` and `OrbitClear.png` alongside the movie for the final system composition. Compare the reported backing size with the viewport to identify a reduced-resolution retry.
+WebKit launches the same offline file twice. Check `pixels` in both traces for the first presentation. Read `graphics` for context loss, memory warnings and the backing sizes of the artwork and overlay before teardown.
+
+- In `contact.json`, the test compares 256 points inside the panel with the source artwork before the browser adds the text and cover art. It requires at least 192 visible samples and 32 changed samples. Inspect `OrbitFrosted.png` and `OrbitClear.png` alongside the movie for the final system composition.
+- In `panel.json`, the observer skips the diagnostic artwork read. The page still paints the same artwork. The test requires at least 192 visible panel samples and repeats the live slider, tab and rotation checks. Inspect `PanelFrosted.png` and `PanelClear.png` for this launch. A successful second launch cannot replace a failed first comparison.
+
+Compare the two runs on the same simulator before attributing a graphics failure to the observer. Launch order, shader warmup and memory pressure can affect the result. The [recorded pairs](../../evidence/interaction/convergence/orbit-webkit/README.md#isolating-the-artwork-read) include an offline verification command.
 
 The test waits for all four menu row centres to accept hits after the reveal in each orientation. `exposed` records that hit test and `stable` also requires visible ink and a settled clip. DOM samples include recording overhead. A stalled frame or a Solid fallback cannot verify live optics.
 

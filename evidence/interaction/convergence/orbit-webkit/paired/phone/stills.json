@@ -1,0 +1,29 @@
+{
+  "Frosted": {
+    "size": [
+      1206,
+      2622
+    ],
+    "changedBounds": [
+      170,
+      79,
+      276,
+      117
+    ],
+    "sha256": {
+      "OrbitFrosted.png": "0e99ec8a2e71e4e7dda4ec948851c015f6a3ad2cb25690d580ccc74c500c86c6",
+      "PanelFrosted.png": "027facb87f72cd711b774e3dc08ce531bbcc59a415e793299616ccf7f25c36e1"
+    }
+  },
+  "Clear": {
+    "size": [
+      2622,
+      1206
+    ],
+    "changedBounds": null,
+    "sha256": {
+      "OrbitClear.png": "ef6eccefdd4a5ac1c85189b3d32e862969c37c8b872106b7580e2c2acf1f15e2",
+      "PanelClear.png": "ef6eccefdd4a5ac1c85189b3d32e862969c37c8b872106b7580e2c2acf1f15e2"
+    }
+  }
+}
