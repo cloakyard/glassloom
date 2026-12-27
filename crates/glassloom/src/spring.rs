@@ -229,6 +229,17 @@ impl SpringRelease {
     }
 }
 
+// Some Instant implementations round a 1 ns subtraction back to the
+// release time. Exercise both branches even on a coarser host clock.
+#[cfg(test)]
+pub(crate) fn before_turn(turn: Instant) -> Instant {
+    [1, 100, 1_000]
+        .into_iter()
+        .map(|ns| turn - Duration::from_nanos(ns))
+        .find(|&prior| prior < turn)
+        .expect("a distinct instant within one microsecond of the turn")
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -243,7 +254,7 @@ mod tests {
                     for compress in [false, true] {
                         let from = GlassSpringSample { value, velocity };
                         let release = SpringRelease::new(start, from, spring, compress);
-                        let before = start - Duration::from_nanos(1);
+                        let before = before_turn(start);
                         assert_eq!(release.sample(before), None);
                         assert!(!release.landed(before));
                         let crossing = spring.landing_seconds(from, compress);

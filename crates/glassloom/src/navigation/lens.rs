@@ -1951,7 +1951,7 @@ mod tests {
             for axis in [s.press, s.shoulder, s.backing] {
                 let axis = axis.unwrap();
                 assert_eq!(axis.sample(turn, style.duration), expected);
-                let before = turn - Duration::from_nanos(1);
+                let before = crate::spring::before_turn(turn);
                 assert_eq!(
                     axis.sample(before, style.duration),
                     incoming.sample(before, style.duration)
