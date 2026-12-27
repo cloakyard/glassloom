@@ -180,13 +180,13 @@ node site/scripts/test-tab-heights.mjs target/heights.html
 
 Select a simulator and gesture, then use the arrow keys to step through the marked frames. Switch between **SwiftUI**, **Previous** and **Current** to move the guides on the same crop. Other recordings need their own observations.
 
-The [flick study](../evidence/interaction/apple-27/tabs/flick/README.md) adds a **Web** and **Rust** switch. Pass `--gpui` with the two model traces to compare both implementations at the same movie time. The Rust guides come from the optical bounds computed by GPUI before painting. They cannot measure GPU refraction or actual display latency.
+The [flick study](../evidence/interaction/apple-27/tabs/flick/README.md) and the [clearance study](../evidence/interaction/apple-27/tabs/clearance/README.md) include both **Web** and **Rust** traces. Switch between **Height** and **Width** to inspect the same frame. Width averages use marked frames with a horizontal fit. An em dash means the recording lacked a reliable fit. The Rust guides come from the optical bounds computed by GPUI before painting. They cannot measure GPU refraction or actual display latency.
 
 ```sh
-study=evidence/interaction/apple-27/tabs/flick
+study=evidence/interaction/apple-27/tabs/clearance
 python3 scripts/review-tab-turns.py "$study" --landings --heights "$study/height.json" \
-  --gpui "$study/gpui/cdd96e24.txt" "$study/gpui/93981487.txt" --height-output target/flick.html
-node site/scripts/test-tab-heights.mjs target/flick.html
+  --gpui "$study/gpui/b540f97c.txt" "$study/gpui/707317ae.txt" --height-output target/clearance.html
+node site/scripts/test-tab-heights.mjs target/clearance.html
 ```
 
 Compare only lenses visible in both builds. A missing frame contributes no error measurement. Reserve `--held-out` for independent recordings that did not inform the change.
@@ -1496,9 +1496,9 @@ The [two-tab example](../crates/glassloom/examples/navigation/scene.rs) keeps th
 
 In [0.3 from source](#try-glassloom-03), both desktop tab layouts use `GlassTabLens`. Drag across unequal labels to see the lens resize. Slide a finger past either end and the bar stretches toward it, then compresses on return. The page changes only on release over a tab. A gap or cancellation returns the lens to the host selection.
 
-Leave the lens unset for automatic sizing. A mouse adds 3 points per edge and magnifies the label under the center up to 1.14×. The label returns to its normal size at the tab boundary. Touch adds 21% to the width and 37% to the height and magnifies up to 1.17×. Neither changes the hit targets.
+Leave the lens unset for automatic sizing. A mouse adds 3 points per edge and magnifies the label under the center up to 1.14×. The label returns to its normal size at the tab boundary. A steady touch adds up to 11 points on each side and 10 points above and below, with up to 1.17× magnification. On small tabs each side is limited to one sixth of the width and each vertical inset to one third of the height. Hit targets stay fixed.
 
-Use `.tab_lens(GlassTabLens { magnification: 1.10, ..Default::default() })` to set one size and timing for both input methods. `GlassTabLens::default()` uses the touch dimensions and a 350 ms spring period. Set `duration` to `Duration::ZERO` for instant placement. The [Web equivalent](../ports/web/README.md#magnify-labels-under-a-moving-tab) uses two layers on one surface.
+Use `.tab_lens(GlassTabLens { magnification: 1.10, ..Default::default() })` to set one size and timing for both input methods. Passing `GlassTabLens::default()` explicitly adds 21% to the width and 37% to the height with a 350 ms spring period. Set `duration` to `Duration::ZERO` for instant placement. The [Web equivalent](../ports/web/README.md#magnify-labels-under-a-moving-tab) uses two layers on one surface.
 
 Call `.tab_elasticity(GlassTabElasticity { plate_travel: px(0.), ..Default::default() })` to keep the backing still while the lens moves. By default the bar can grow up to 3 logical pixels taller on press or wider on pull. The lens can travel another 2.75 logical pixels past an end tab’s center. Set `edge_travel` to zero to disable the pull while keeping the press.
 
@@ -1506,7 +1506,7 @@ Call `.tab_elasticity(GlassTabElasticity { plate_travel: px(0.), ..Default::defa
 
 On touch, the lens widens in either direction. Its velocity retains the direction of travel through a reversal. `GlassTabElasticity::sweep` sets the maximum fractional width change (default 0.10, range 0–0.25). Zero keeps only the small shoulder movement. Use `..Default::default()` in existing struct literals or supply `sweep` explicitly.
 
-Lift during a flick and the rim stays raised while the backing settles. At an end tab the remaining motion can briefly widen the rim. Catching it with another touch preserves that motion. A pause lets the stored speed decay, and a layout change discards the old pulse. The tab bounds used for hit testing stay fixed.
+Lift during a flick and the rim stays raised while the backing settles. At an end tab the remaining motion can briefly widen the rim. With automatic sizing the sides can settle while the top and bottom stay raised. Holding a different selection in a shorter slot gives it a longer descent. A second touch catches both axes at their current depth. A pause lets the stored speed decay, and a layout change discards the old pulse.
 
 ### Size split views
 
