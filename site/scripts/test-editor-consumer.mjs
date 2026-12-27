@@ -1707,12 +1707,15 @@ export async function checkPressMotion(page,src) {
         const rect = () => dock.indicator.getBoundingClientRect();
         const center = b=>(b.left+b.right)/2;
         const face = dock.indicator.firstChild;
-        function checkFill() {
+        function checkFill(opacity = 1) {
           const {foreground} = plate.material(box,2,false);
           const {width:w,height:h} = foreground;
           const pixels = foreground.getContext("2d").getImageData(0,Math.floor(h/2),w,1).data;
           let startPixel = w, endPixel = -1;
-          for (let x=0;x<w;x++) if (pixels[4*x+1]-pixels[4*x]>100) {
+          // The light plate already has a 10-level green cast. Scale
+          // only the expected green marker above that baseline as it fades.
+          const threshold = 10+90*opacity;
+          for (let x=0;x<w;x++) if (pixels[4*x+1]-pixels[4*x]>threshold) {
             startPixel = Math.min(startPixel,x);
             endPixel = x;
           }
@@ -1898,17 +1901,26 @@ export async function checkPressMotion(page,src) {
           // The distance to the destination must never pin the lens at
           // full pressure. The fill taking over from the shader should
           // have the same two edges, even on the inset tablet plate.
-          if (!(raised>0 && dock.lift>.15 && dock.lift<.35 && Math.abs(zoom()/raised-dock.lift)<.01))
+          const remaining = size===820 ? .72587 : .33725;
+          if (!(raised>0 && Math.abs(dock.lift-remaining)<.001 && Math.abs(zoom()/raised-dock.lift)<.01))
             throw Error("Magnification did not follow the release "+[size,dir,zoom(),raised,dock.lift]);
-          checkFill();
+          checkFill(1-remaining**2*(3-2*remaining));
           glide.currentTime = 200;
           const compressed = sample(100);
           if (compressed.width>=box.width || dock.plateLift>=0)
             throw Error("Released bar missed compression");
           const height = long.height-(size===820 ? 8 : 0);
-          if (layers[1].enabled() || Math.abs(face.getBoundingClientRect().height-height)>.1 ||
-              view.getBoundingClientRect().height!==long.height)
-            throw Error("Landing changed the touch target or kept the optical inset raised");
+          // The backing can compress while the slower hold is still
+          // unloading. Only the optical face may change height.
+          if (view.getBoundingClientRect().height!==long.height)
+            throw Error("Landing changed the touch target");
+          if (size===820) {
+            if (!layers[1].enabled() || Math.abs(dock.lift-.33725)>.001 ||
+                Math.abs(zoom()/raised-dock.lift)>.01 || face.getBoundingClientRect().height<=height)
+              throw Error("Backing compression cut off the held lens");
+            checkFill();
+          } else if (layers[1].enabled() || Math.abs(face.getBoundingClientRect().height-height)>.1)
+            throw Error("Phone landing kept the optical inset raised");
           // Catch the first negative lobe. Neither the backing nor the
           // outline should restart at the nearest resting position.
           const caught = rect();
@@ -1920,7 +1932,16 @@ export async function checkPressMotion(page,src) {
           send("up",center(caught));
           for (const animation of dock.indicator.getAnimations()) animation.finish();
           sample(600);
-          if (dock.plateLift || frames.size || dock.value!==view.id) throw Error("Plate kept drawing after release");
+          // At rest the plate draws the inset selection. The inactive
+          // DOM face is back at the full size of the hit target.
+          const {foreground} = plate.material(box,2,false);
+          const column = foreground.getContext("2d").getImageData(Math.floor(foreground.width/2),0,1,foreground.height).data;
+          let rows = 0;
+          for (let i=0;i<column.length;i+=4) if (column[i+1]-column[i]>100) rows++;
+          const inkHeight = rows*plate.paintBounds(box).height/foreground.height;
+          if (dock.plateLift || frames.size || dock.value!==view.id || layers[1].enabled() ||
+              Math.abs(face.getBoundingClientRect().height-long.height)>.1 || Math.abs(inkHeight-height)>1)
+            throw Error("Plate or lens did not settle after release "+[size,dir,inkHeight,height]);
           // Tap, catch the moving lens after most of the tap pressure
           // has gone, then drag and lift within the next two frames.
           send("down",to,edit);
