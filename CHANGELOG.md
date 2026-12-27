@@ -56,6 +56,10 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Fixed
 
+- [Web buttons, sliders, switches and segmented pickers](evidence/interaction/convergence/controls/README.md) now submit the current touch position and pressure on the same animation tick. A stepped slider can resume a drag from rest without drawing its previous shape first.
+- [Search](docs/integration.md#expand-search-from-the-tab-bar) shares the tablet tab bar and keeps keyboard focus when a split pane hides a control. Compact Search leaves 8 pt above the iPhone WebKit accessory. Use `wideClose: true` for an extra Close button on desktop.
+- Rapid desktop tab selections stay in order when a second click or touch arrives before the first paint.
+- [Coastline](evidence/interaction/convergence/search-web/README.md#search-material-on-a-matched-background) now uses one light-mode tint across the tab bar, Search and Close. The [Web inspector](docs/agent-inspection.md#inspect-the-search-transition) can dismiss and reopen a search to verify its query and focus.
 - Web glass can follow a moving layer on every animation step even when its size stays constant. The [tablet Search trace](evidence/interaction/convergence/search-web/README.md#glass-submission-cadence) recorded 99 GPU submissions for 99 updates, up from 51.
 - Removing the last glass layer from a live WebGPU canvas in [Firefox](evidence/web/hardware/README.md) now restores the bare backdrop. The empty frame needs one queue submission and no extra texture.
 - [Desktop split views and tables](evidence/macos/inspection/lost-release/README.md) drop the previous drag when the next left press arrives without a release. [Web tables](evidence/web/selection/reorder.md) reject moves while disabled and cancel a reorder when the host locks and reopens the panel during release.
