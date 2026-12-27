@@ -582,6 +582,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
   }
   // Sample from the last input, never the last paint. A batch of older
   // positions then follows the same path as individually delivered moves.
+  const atGrip = (point,offset) => Math.abs(point.value-offset)<.01 && Math.abs(point.velocity)<.5;
   function sampleGrip(now) {
     const {trail,offset,time} = drag;
     return trail ? spring.follow.sample(trail.value,offset,trail.velocity,Math.max(0,now-time))
@@ -645,7 +646,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     let offset = drag.offset;
     if (drag.trail) {
       const p = sampleGrip(now);
-      if (Math.abs(p.value-offset)<.01 && Math.abs(p.velocity)<.5) drag.trail = null;
+      if (atGrip(p,offset)) drag.trail = null;
       else offset = p.value;
     }
     const center = grip.left+grip.width/2+offset;
@@ -717,6 +718,14 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
         const step = Math.min(12,grip.width*.15);
         // A burst at one timestamp has distance but no sustained travel.
         // Admit finger speed over the first spring time constant.
+        // The next jump after a stationary hold starts a new stroke.
+        // Test the spring itself, even if a skipped frame kept its trail.
+        if (drag.firstTravel!==undefined && atGrip(point,drag.offset)) {
+          drag.speed = 0;
+          drag.firstTravel = time;
+          point.value = drag.offset;
+          point.velocity = 0;
+        }
         drag.firstTravel ??= time;
         const elapsed = Math.max(0,time-drag.firstTravel);
         const speed = Math.max(Math.abs(drag.speed)*Math.min(1,elapsed*omega/1000),Math.abs(point.velocity));

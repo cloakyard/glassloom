@@ -31,7 +31,7 @@ export async function sampleTabClock(page,src) {
       ["prior-switch",76,[["down",-36,1]]],
       ["settled",1280,[["down",0,1],["up",180,1]]],
     ];
-    function replay(width,at,events,queued) {
+    function replay(width,at,events,queued,dir) {
       const origin = now+1600;
       presented = now = origin;
       host.style.width = width+"px";
@@ -40,6 +40,11 @@ export async function sampleTabClock(page,src) {
         '<button id="clock-b" role="tab" aria-controls="clock-pb" style="flex:0 0 176px">Destinations</button>'+
         '</div></nav><section id="clock-pa"></section><section id="clock-pb"></section>';
       const root=host.firstChild,changes=[];
+      if (dir) {
+        root.dir=dir;
+        root.style.width="196px";
+        for (const tab of root.querySelectorAll("button")) tab.style.flexBasis="94px";
+      }
       const dock=mountTabDock(root,{selection:"clock-a",adaptive:{container:host},onChange:key=>changes.push(key)});
       const marker = dock.indicator;
       const [a,b] = root.querySelectorAll("button");
@@ -60,8 +65,20 @@ export async function sampleTabClock(page,src) {
         active.currentTime = Math.min(duration,now-launch);
         if (now-launch>=duration) active.onfinish?.();
       }
+      function paint() {
+        presented=now;
+        const batch=[...frames.values()];
+        frames.clear();
+        for (const tick of batch) tick(now);
+      }
       try {
         for (const [type,t,offset] of events) {
+          // Let a rendered hold go fully idle. The queued case must
+          // infer the same rest without that intermediate paint.
+          if (dir && !queued && origin+t-presented>500) {
+            now = presented+500;
+            paint();
+          }
           now = origin+(queued ? at : Math.max(0,t));
           seek();
           const e = new PointerEvent("pointer"+type,{bubbles:true,cancelable:true,
@@ -69,13 +86,22 @@ export async function sampleTabClock(page,src) {
           Object.defineProperty(e,"timeStamp",{value:origin+(queued ? t : Math.max(0,t))});
           start.dispatchEvent(e);
           seek();
+          if (dir && !queued) paint();
           if (type!=="up" && changes.length) throw Error("Early tab selection");
         }
         presented=now=origin+at;
         seek();
-        const batch=[...frames.values()];
-        frames.clear();
-        for (const tick of batch) tick(now);
+        paint();
+        if (dir) {
+          if (Math.abs(Math.abs(travel)-94)>.01) throw Error("Tab pitch changed");
+          const times = active ? [0,8,16,32,48,64,96,160] : [0];
+          const distance = times.map(ms=>{
+            if (active) active.currentTime=ms;
+            const r=marker.getBoundingClientRect();
+            return Math.sign(travel)*(r.left+r.width/2-x);
+          });
+          return {selection:dock.value,changes,travel:distance};
+        }
         const rect=marker.getBoundingClientRect(), face=marker.firstChild.getBoundingClientRect();
         return {selection:dock.value,changes,
           values:[dock.lift,dock.plateLift,dock.strain,dock.sweep,dock.tension,dock.flex,
@@ -99,6 +125,24 @@ export async function sampleTabClock(page,src) {
           r.changes.join()===(commit?"clock-b":"")) &&
           a.values.every((v,i)=>Math.abs(v-b.values[i])<(i<6 ? .001 : .1));
         records.push({width,name,at,matched,onTime:a,queued:b});
+      }
+      // Same rounded iPhone 27.3 stroke as GPUI navigation/lens.rs.
+      // Distances are model positions on a 94 pt pitch, not native rim
+      // measurements. Check both the lift position and residual velocity.
+      const moves = [[86,7],[103,16],[120,25],[136,35],[153,44],[170,54],
+        [186,64],[203,73],[220,82],[236,89],[253,94]];
+      const stroke = [["down",0,0],...moves.map(([t,x])=>["move",t,x/94]),["up",254,1]];
+      const held = [["down",0,0],["move",90,60/94],["move",690,1]];
+      for (const width of [390,820]) for (const dir of ["ltr","rtl"]) {
+        for (const events of [stroke,held]) {
+          const release = events===stroke, at=events.at(-1)[1];
+          const a=replay(width,at,events,false,dir), b=replay(width,at,events,true,dir);
+          const expected = release ? [59.107,63.143,67.007,73.859,79.346,83.535,88.870,92.880] : [82];
+          const matched = [a,b].every(r=>r.selection===(release?"clock-b":"clock-a") &&
+            r.changes.join()===(release?"clock-b":"") &&
+            expected.every((v,i)=>Math.abs(r.travel[i]-v)<.12));
+          records.push({width,dir,name:release?"landing":"restart",at,matched,onTime:a,queued:b});
+        }
       }
       return records;
     } finally {
