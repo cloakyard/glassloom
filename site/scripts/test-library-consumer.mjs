@@ -73,6 +73,10 @@ export async function checkLibraryReturn(page, src) {
     await profile.fill("Atlas");
     await profile.evaluate(el=>el.setSelectionRange(1,4,"backward"));
     await page.setViewportSize({width:390,height:600});
+    // WebKit can dispatch this first resize after setViewportSize resolves.
+    // Let it reach the dialog before starting the pen gesture below. Only
+    // the second resize should cancel that gesture.
+    await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
     assert.deepEqual(await profile.evaluate(el=>[el===document.activeElement,el.value,
       el.selectionStart,el.selectionEnd,el.selectionDirection]),[true,"Atlas",1,4,"backward"]);
     await page.keyboard.press("Escape");
