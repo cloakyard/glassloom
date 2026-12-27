@@ -81,6 +81,8 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Changed
 
+- On Mac, direct slider drags now [request a frame after the binding callback](evidence/interaction/apple-27/ordered-depth/README.md). Apps can keep using `cx.notify()` without a separate frame request. [Two-drawable windows](docs/integration.md#choose-metal-buffering) now accept `request_glass_frame` with standard pacing. Three drawables remain the default.
+- The [shared lift calculation](evidence/performance/rust-lift/limits/README.md) for switches, sliders and toolbar actions uses fewer divisions. Positions and velocities matched in all 631,092 numeric comparisons.
 - After a scroll, [the Mac input queue](evidence/performance/metal/ordered-repeats/README.md) stops redrawing an unchanged scene once Metal confirms it was displayed. A skipped image can still be retried. Run `./scripts/prepare` and rebuild to pick up the change.
 - Rust [switches, sliders and toolbar actions](evidence/performance/control-samples/README.md) reuse shared motion samples and skip calculations for resting channels. All 48,858 recorded sample states matched the previous implementation.
 - On macOS, [input redraws](evidence/interaction/apple-27/ordered-input/README.md) now use the same Metal queue as ordinary frames. The API stays the same. Run `./scripts/prepare` before rebuilding the preview. [Rust tabs](evidence/performance/tab-lens/handoff/README.md) share one pressure sample at lift when the three layers have followed the same press.

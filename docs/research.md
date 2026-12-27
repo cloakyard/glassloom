@@ -402,6 +402,8 @@ The grader inspects presentation order across all reported images, including rep
 
 ## Metal buffering
 
+The [0.3 input comparison](../evidence/performance/metal/ordered-depth/README.md) held the ordered wake and display synchronization constant while changing the drawable limit. The shorter queue improved update-to-display p95 in all eight pairs at 120 Hz. Seven pairs also improved when the clock included the wait to handle the event. At 60 Hz the shorter queue doubled the estimated missed slots. Three drawables remain the default. Four alternatives to normal presentation were tested separately. The two transaction variants lost 45 updates between them.
+
 The [paired release study](../evidence/performance/buffering/results.json) compared the default three Metal drawables with an explicit limit of two on the same M2 Max. Each of 48 windows drew 24 opaque, individually glazed or grouped buttons at 1080p or 4K. The test requested 60 and 120 Hz with display synchronization enabled. The second pass reversed both the scene order and the buffering order. The 4K drawable extended beyond the 3,456 px display. The study used the lower-level shared surface layout from the original benchmark.
 
 The [grader](../scripts/buffering.py) checks the drawable limit and display synchronization on every submission. It matches each update to its first presentation, splitting that sample at encoding completion, GPU start and GPU completion. Time before encoding completes includes any wait for a free drawable. This experiment does not isolate that wait. The final stage ends at Metal’s presentation timestamp. Percentiles of these stages cannot be added to obtain total latency.
@@ -3398,12 +3400,14 @@ done
 
 #### Slider position after a reversal
 
+The [0.3 comparison on macOS 27.3.1](../evidence/interaction/apple-27/ordered-depth/README.md) repeated the test with the ordered wake on both Metal queue depths. For ordinary direct drags, requesting the next frame inside the slider after the binding callback cut the median time to a recorded half-step from 37.05 to 13.46 ms with three drawables and from 28.19 to 14.74 ms with two. SwiftUI measured 19.93 ms in the latter series. Direct tracking can move ahead of the native thumb. Mean position error remained 4.803 pt with three drawables. The independent final screenshots all agreed with the recorded endpoints. The earlier measurements below used a different presentation path.
+
 We replayed the same fast drag and reversal on macOS 27.2.1 (26B131) at 2×. The continuous slider covered 0–10000 and the GPUI host rounded edits to integers. The last command returned the value to 5000. After stopping each ScreenCaptureKit stream, we took a separate picture of the window and measured the thumb again.
 
 The [original runs](../evidence/interaction/slider/tracking/results.json) exposed two separate problems.
 
 - A stationary drag could request the same fractional value repeatedly after the host returned a rounded value. The four original GPUI recordings logged 97–102 changes. Remembering the pointer value within a drag reduced that to 45, one for each of 44 moves and one for the second press at a fractional position. A reversal, new press or intervening keyboard or accessibility edit can request a previously used value again.
-- With two Metal buffers and an extra layer display request, both original screenshots showed a 27 pt lens 20 pt right of center. Suppressing repeated edits alone still left two dark runs 30 and 6 pt left of center. The frame helper now declines this request on a two-drawable layer, leaving the usual GPUI redraw pending.
+- With two Metal buffers and an extra layer display request, both original screenshots showed a 27 pt lens 20 pt right of center. Suppressing repeated edits alone still left two dark runs 30 and 6 pt left of center. That build declined the extra layer request on a two-drawable layer and kept the usual GPUI redraw pending.
 
 The [new replay](../scripts/compare-slider-motion) ran each configuration twice in each appearance, reversing launch order. In all 20 recordings the final frame and the independent screenshot showed a centered 19 pt thumb. Each of the 16 GPUI runs delivered 45 edits. The two-buffer helper declined every extra request.
 
@@ -3425,6 +3429,8 @@ python3 scripts/verify-slider-tracking.py evidence/interaction/slider/tracking -
 ```
 
 #### Continuous slider travel
+
+With [automatic frame requests](../evidence/interaction/apple-27/ordered-depth/README.md#where-the-thumb-leads-or-lags), the direction of the error changes. On the fast drag the direct center led SwiftUI by 2.09 pt and the smoothed center lagged by 0.90 pt on average. On the outward stroke, three-drawable smoothing raised absolute error from 4.19 to 4.81 pt. It cut error on the return from 4.84 to 3.42 pt. Both Glassloom paths used the same three-drawable limit. Compare both legs when adjusting the response.
 
 On [macOS 27.3.1](../evidence/interaction/apple-27/slider-pacing/README.md), advancing the display link during smooth two-drawable edits reduced mean center error from 7.238 to 5.205 pt on continuous drags and from 6.110 to 4.257 pt on stepped drags. The reversal still peaked about 17.5 ms later than SwiftUI. Three drawables remain the default. The table below covers the original tracking policy.
 

@@ -2598,7 +2598,7 @@ glassloom::request_glass_frame(window);
 
 On macOS the helper wakes GPUI’s existing display queue once the event handler returns. Pass `&Window` after calling `cx.notify()`. A true result means that the queue accepted the request or combined it with an outstanding one. The next draw uses the latest pending state. Multiple changes can share a frame. Keep this call out of render, layout and paint callbacks.
 
-Use a visible key window with three Metal drawables and standard pacing. During a frame callback, during live resize, in a two-buffer window, with confirmed redraws or on other platforms the helper returns false. A callback that updates state can rely on the current draw. GPUI still handles the change because you called `cx.notify()`. Keep the normal display clock running.
+Use a visible key window with [two or three Metal drawables](#choose-metal-buffering) and standard pacing. During a frame callback or live resize, with confirmed redraws or on other platforms the helper returns false. A callback that updates state can rely on the current draw. GPUI still handles the change because you called `cx.notify()`. Keep the normal display clock running.
 
 On this path, Glassloom keeps the receipt for the last input scene. When Metal confirms the image reached the display, GPUI skips redundant presentations until the scene changes. If the first drawable never appears, the same scene can be retried. A new input does not wait for the old receipt. Run `./scripts/prepare` before rebuilding the [0.3 preview](#try-glassloom-03).
 
@@ -3893,9 +3893,9 @@ If you round a continuous value before storing it, holding the pointer still wil
 
 Add `.smooth_tracking(true)` to ease the thumb and filled track during a pointer drag. Keep `.step(5.)` for a discrete control. Its callback receives each snapped value immediately and the thumb can move between those positions on screen. Omit the step for continuous input. Keep `cx.notify()` in the callback. See the [stepped](research.md#stepped-slider-travel) and [continuous](research.md#continuous-slider-travel) comparisons.
 
-In a [two-buffer Metal window](#choose-metal-buffering), a smooth drag can wake GPUI’s display link early. Once Metal has a frame in flight, another edit still updates the binding and dirties the window. At most one animation tick can merge with the pending frame. Confirmed redraws retain their normal schedule. The public `request_glass_frame` helper declines early redraw requests with two buffers.
+In a [two-buffer Metal window](#choose-metal-buffering), a smooth drag can wake GPUI’s display link early. Once Metal has a frame in flight, another edit still updates the binding and dirties the window. At most one animation tick can merge with the pending frame. Confirmed redraws retain their normal schedule. Direct drags and the public `request_glass_frame` helper can also wake the display queue with two buffers.
 
-Smooth tracking works on macOS, Windows and Linux, including a two-buffer Metal window. A reversal starts from the eased position at the time of the edit. The visual gap is capped at 6 pt and ends within 40 ms of the last drag update. Reduce Motion uses direct tracking. The optional Mac input hint works independently of smoothing. For direct tracking with [an early redraw](research.md#slider-position-after-a-reversal), leave smoothing off and call `glassloom::request_glass_frame(window)` immediately after `cx.notify()` in the callback.
+Smooth tracking works on macOS, Windows and Linux, including a two-buffer Metal window. A reversal starts from the eased position at the time of the edit. The visual gap is capped at 6 pt and ends within 40 ms of the last drag update. Reduce Motion uses direct tracking. For direct tracking, leave smoothing off. On Mac, the slider now [requests a frame automatically](../evidence/interaction/apple-27/ordered-depth/README.md) after the callback publishes a changed drag value. Keep updating the binding and calling `cx.notify()`. An existing call to `request_glass_frame` in that callback can share the same redraw.
 
 Arrow keys change the value by one step, or 1% of a continuous range. Page Up and Page Down move ten increments. Home and End select the limits. The example routes Tab at the window root. Use `.track_focus(&self.focus)` to supply a focus handle. Use `.on_editing_change(...)` to observe the start and end of tracking. When the slider has keyboard focus, Escape ends a mouse drag and keeps the last published value. On Mac, a field can keep keyboard focus during a mouse drag. In that case the field receives Escape and pointer tracking continues. Dragging past either end clamps the value.
 
@@ -4271,6 +4271,13 @@ node site/scripts/replay-slider-returns.mjs
 node site/scripts/replay-slider-returns.mjs --repeat
 ```
 
+For [repeated contacts on the same thumb](../evidence/interaction/apple-27/slider-retaps/README.md), use `--retaps`. This replays all four native recordings in each browser with a virtual clock. It checks that the thumb stays raised across immediate contacts, settles during the longer gaps and leaves the value unchanged. Use the second command to remeasure one archived appearance. For new SwiftUI recordings, run `./scripts/compare-touch --slider-retaps iPhone` and `./scripts/compare-touch --slider-retaps iPad` with Xcode and the simulator runtime installed.
+
+```sh
+node site/scripts/replay-slider-returns.mjs --retaps
+python3 scripts/measure-slider-retaps.py evidence/interaction/apple-27/slider-retaps/iPhone-light --check
+```
+
 To inspect the video, run `python3 scripts/sample-touch.py "$capture/light.mp4" "$capture/light"` and repeat with `dark` in both paths. The reader pairs the visible drags with their numbered input logs and writes control crops and `timeline.json`. Use only the frames listed for that gesture. The reader flags a backwards clock or marker drift over 100 ms. The [iPad A16 study](https://github.com/cloakyard/glassloom/actions/runs/51636406045) uses iPadOS 26.5. These exploratory runs remain separate from the 27.x timing check.
 
 To inspect a SwiftUI menu in light and dark mode, run `./scripts/compare-touch --menus iPhone` or `./scripts/compare-touch --menus iPad`. Each run records taps and slides from the button and from an open row. It includes a disabled command, a lift beyond the last row and a quick release. Check `device.txt` and the video timestamps before comparing frames.
@@ -4491,6 +4498,8 @@ python3 scripts/verify-web-glass.py --calibration target/glassloom.calibration -
 ```
 
 #### Replay slider motion
+
+For an offline comparison of [60 Mac recordings](../evidence/interaction/apple-27/ordered-depth/README.md), run `python3 evidence/interaction/apple-27/ordered-depth/review.py` with NumPy and Pillow installed. Open `target/slider-response.html`. **Redraw** compares the same callback before and after automatic frame requests. **Tracking** compares a direct drag with `.smooth_tracking(true)`. Change the queue depth to inspect both smooth runs. The slider under the menus moves all three recordings to the same time relative to the selected command.
 
 In the [workbench](#try-the-calibration-workbench), press **M** or choose **Slider**. Pick **Fast drag** from the phase menu, then press **P** to play or pause. Playback starts at ¼×. Use **[** and **]** to step through SwiftUI frames or drag the timeline to a specific millisecond. Seeking pauses playback.
 
@@ -4885,7 +4894,7 @@ On Metal, a positive presentation timestamp stops speculative redraws of the unc
 
 ## Choose Metal buffering
 
-GPUI uses three drawables by default. Keep that setting for general use. For windows with a small number of shared surfaces, test `GlassBuffering::Double` to see whether a shorter queue reduces the time to presentation. The setting applies to every element in that window. With two drawables, `request_glass_frame` returns false. Smooth slider tracking can still use its own two-buffer wake. On unsupported backends `apply` returns false and leaves the window alone.
+GPUI uses three drawables by default. Keep that setting for general use. For windows with a small number of shared surfaces, test `GlassBuffering::Double` to see whether a shorter queue reduces the time to presentation. The setting applies to every element in that window. With standard pacing, `request_glass_frame` works with either drawable count. Smooth slider tracking has a separate limit on queued animation ticks. On unsupported backends `apply` returns false and leaves the window alone.
 
 ```rust
 use glassloom::GlassBuffering;
@@ -4898,7 +4907,14 @@ let enabled = handle.update(cx, |_, window, _| {
 
 Call this outside render, layout and paint. `GlassBuffering::Triple.apply(window)` restores the pinned GPUI default. Both settings preserve display synchronization.
 
-On the measured Mac, two buffers saved about one refresh interval for the shared 4K toolbar at 120 Hz. With 24 independent surfaces, two buffers cut throughput to 70–73 updates per second. Check your own scene in both modes before opting in. The [buffering study](research.md#metal-buffering) includes the reversed launch order.
+The [ordered input study](../evidence/performance/metal/ordered-depth/README.md) compared 24 independent and grouped lenses at 1080p and 4K. At 120 Hz, two drawables reduced median trial p95 from event enqueue to Metal presentation from 48.82 to 40.43 ms. At 60 Hz the estimated missed refresh slots rose from 82 to 169. Both depths showed every change. In an [earlier continuous drawing test](research.md#metal-buffering) the shorter queue cut throughput to 70–73 updates per second for 24 independent surfaces. Check both rates in your own scene before opting in.
+
+To recheck both queue depths and the [recorded slider edits](../evidence/interaction/apple-27/ordered-depth/README.md), run these commands from the repository root.
+
+```sh
+python3 scripts/ordered_depth.py evidence/performance/metal/ordered-depth --check-recorded
+python3 scripts/verify-slider-tracking.py evidence/interaction/apple-27/ordered-depth/automatic --check-recorded
+```
 
 ```sh
 cargo run --locked -p glassloom --example toolbar -- --eight --double-buffered
