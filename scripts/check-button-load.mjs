@@ -5,16 +5,22 @@ import {readFileSync} from "node:fs";
 import {buttonLift} from "../ports/web/spring.mjs";
 
 const studies = {"retaps/initial":995,retaps:988,"retaps/validation":1030,"retaps/brief":1028,
-  dwell:2469,transitions:2305};
+  dwell:2469,transitions:2305,exits:1290};
 const singles = [];
 for (const [study,count] of Object.entries(studies)) {
   let samples = 0, error = 0, sequences = 0, matches = 0;
   const regrips = [], brief = [];
-  for (const device of ["phone","tablet"]) for (const mode of ["light","dark"]) {
+  const exits = study==="exits";
+  const devices = exits ? ["iPhone","iPad"] : ["phone","tablet"];
+  for (const device of devices) for (const mode of ["light","dark"]) {
     const file = "evidence/interaction/apple-27/buttons/"+study+"/"+device+"-"+mode+".json";
-    const {groups} = JSON.parse(readFileSync(file,"utf8"));
-    assert.equal(groups.length,study.startsWith("retaps") ? 9 : 18);
-    assert.equal(groups.flatMap(g=>g.taps).length,18);
+    const data = JSON.parse(readFileSync(file,"utf8"));
+    // A drag keeps one press clock through movement. Only the marked
+    // frames carry a timestamp. Exclude the unstamped endpoint width.
+    const groups = exits ? data.gestures.map(({rest,durationMs,press,release}) =>
+      ({rest,taps:[{down:0,up:durationMs,press,release}]})) : data.groups;
+    assert.equal(groups.length,exits ? 8 : study.startsWith("retaps") ? 9 : 18);
+    assert.equal(groups.flatMap(g=>g.taps).length,exits ? 8 : 18);
     for (const {taps,rest} of groups) {
       const plate = buttonLift();
       let observed = false, predicted = false, clock = -1;
@@ -55,6 +61,10 @@ for (const [study,count] of Object.entries(studies)) {
   }
   assert.equal(samples,count);
   if (study.startsWith("retaps")) assert(matches>=34);
+  if (exits) {
+    assert.equal(matches,32);
+    assert(error/samples<1);
+  }
   if (study==="retaps/brief") {
     assert.equal(brief.length,312);
     assert(brief.reduce((sum,x)=>sum+x,0)/brief.length<.17);

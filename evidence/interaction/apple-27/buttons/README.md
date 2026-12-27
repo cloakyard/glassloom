@@ -53,7 +53,7 @@ ordinary rise. The added displacement and speed both start at zero.
 This fitted response uses no tap count, size or device thresholds. From rest
 it contributes zero. The two sets of holds and the 94 eligible drags retained
 their earlier scores. Rust and Web predicted the same width gain within
-0.000001 pt at 7,787 stamped readings. That comparison covers the motion
+0.000001 pt at 10,105 stamped readings, including the [side exits](exits/README.md). That comparison covers the motion
 model. The Web label scales with its face and the Rust label stays fixed.
 The [Web interruption checks](../../../web/contact-interruptions/) and
 [AppKit replay](../../touch/macos/button-returns/) exercise input routing separately.

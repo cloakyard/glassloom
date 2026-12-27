@@ -25,6 +25,8 @@ The [Rust replay](../drag/replay.rs) on macOS 27.3.1 uses the observed first mov
 
 All three activated only on the eight inside lifts, matching 20 of 32 SwiftUI decisions. With scrolling enabled the pan took all 32 drags in both delivery patterns. The [hidden Mac window](../../../../macos/inspection/command/README.md#first-movement-outside-after-a-hold) separately checks pixels and action counts. The [Web test](../../../../../site/scripts/test-contact-consumer.mjs) checks both side limits, return and hit testing with simulated pointer events.
 
+The [spring check](../../../../../scripts/check-button-load.mjs) also scores the 564 stamped press and 726 stamped release widths, excluding the unstamped endpoints. Across these 1,290 frames the predicted width had 0.951 pt mean absolute error against SwiftUI. Across all 10,105 samples from taps, holds and exits, Rust and Web differed by at most 0.000000477 pt. This comparison covers the plate motion alone.
+
 The desktop cutoffs are Glassloom feedback choices. The recordings include intermediate input and do not determine the exact SwiftUI threshold or prove behavior on physical devices. The desktop action target stays fixed. Web retains native click handling.
 
 ## Repeat
@@ -37,6 +39,7 @@ Run each capture on a Mac with Xcode and the simulator runtime installed. For ea
 python3 scripts/measure-button-press.py RUN/light --button-exits
 python3 scripts/measure-button-press.py RUN/dark --button-exits
 python3 -m unittest discover -s scripts -p 'test_button_press.py'
+./scripts/check-springs
 ```
 
 The [desktop replay commands](../drag/README.md#repeat) run both the 96 original and 32 follow-up gestures.
