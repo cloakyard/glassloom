@@ -384,12 +384,14 @@ for theme in light dark; do
 done
 "$python" scripts/buffering.py evidence/performance/buffering --check-recorded
 "$python" scripts/frame_study.py evidence/performance/metal --check-recorded
+"$python" scripts/resize_study.py evidence/performance/metal/resize --check-recorded
+"$python" scripts/frame_study.py evidence/performance/metal/27.3.1 --check-recorded
 "$python" - <<'PY'
 import json
 from pathlib import Path
 
-runs = json.loads(Path("evidence/performance/metal/results.json").read_text())["runs"]
-print("Timing targets, separate from archive verification")
+runs = json.loads(Path("evidence/performance/metal/27.3.1/results.json").read_text())["runs"]
+print("macOS 27.3.1 timing targets, separate from archive verification")
 for hz in (60, 120):
     group = [r for r in runs if r["target_hz"] == hz]
     within = sum(r["latency_p95_ms"] <= 1000/hz for r in group)
