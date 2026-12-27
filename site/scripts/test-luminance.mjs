@@ -151,6 +151,32 @@ async function mount({fields,backend,theme}) {
     await window.move(0);
     return {idle,end};
   };
+  // Observe the DOM at frame callbacks without slowing down reads with
+  // screenshots. This does not measure the compositor or presentation time.
+  window.cadence = async (period,positions) => {
+    await window.move(-40);
+    const log = [];
+    for (const x of positions) {
+      offset = x;
+      const before = frames;
+      surface.invalidate();
+      for (let i=0; i<period; i++) {
+        await tick();
+        if (frames===before) throw Error("Missed scheduled draw");
+        log.push({x,values:values()});
+      }
+    }
+    let delay = 0;
+    while (!values().every(([ink,face])=>ink==="white" && face===null)) {
+      if (++delay>120) throw Error("No recovery after motion");
+      await tick();
+    }
+    const idle = reads;
+    for (let i=0;i<8;i++) await tick();
+    const extra = reads-idle;
+    await window.move(0);
+    return {log,delay,extra};
+  };
   window.teardown = ()=>{surface.destroy();return original();};
   return {adapter,width:art.width,height:art.height,reads,original:original()};
 }
@@ -227,6 +253,24 @@ try {
     const motion = {...await page.evaluate(()=>window.burst()),trace};
     assert.deepEqual(motion.end,trace.find(p=>p.x===40).values);
     assert.deepEqual(motion.idle,{frames:0,reads:0});
+    if (process.argv.includes("--cadence")) {
+      const positions = [-16,-8,0,8,16,40,16,8,0,-8,-16,-40,-16,-8,0,8,16,40];
+      const records = [];
+      for (const period of [1,4]) {
+        const result = await page.evaluate(([p,xs])=>window.cadence(p,xs),[period,positions]);
+        const mismatches = Array(period).fill(0);
+        for (const [i,{x,values}] of result.log.entries()) {
+          const expected = trace.find(p=>p.x===x).values;
+          for (const [col,[ink,face]] of values.entries()) {
+            if (ink!==expected[col][0] || face!==expected[col][1]) mismatches[i%period]++;
+          }
+        }
+        records.push({period,labelsPerCallback:positions.length*2,mismatches,
+          callbacksToFinalInk:result.delay,extraReads:result.extra});
+      }
+      console.log(stem,JSON.stringify(records));
+      await writeFile(join(out,stem+"-cadence.json"),JSON.stringify(records,null,2)+"\n");
+    }
     const off=await page.evaluate(()=>window.mode("off"));
     const after=await capture("off");
     assert.equal(sha(untouched),sha(after),"Disabling automatic ink changed the original pixels");

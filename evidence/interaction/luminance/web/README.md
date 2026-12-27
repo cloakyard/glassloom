@@ -48,4 +48,17 @@ node site/scripts/test-luminance-report.mjs "$work/report" "$work/chromium" "$wo
 
 The grader accepts an optional final path to the earlier Chromium capture directory for the paired sheet. It fails if a label misses the threshold or the expected area decision.
 
-This test measures settled frames. It excludes antialiased edges, transitions between reads, touch and pointer input, oversized labels, accessibility overrides, other scales and physical screen output. It establishes neither a contrast guarantee for arbitrary content nor visual parity with native controls.
+### During motion
+
+Append `--cadence` to each capture command to compare the inline color and backing with their settled values during 18 changes of direction or position. The extracted ZIP `72350a946a00` reproduced the static and stopped [contrast report](contrast.json) byte for byte. **While the boundary moved on every animation callback, the label could lag the background.** On this run 110 of 288 label observations differed from the settled choice for that position.
+
+| Browser and renderer | Different choices, light | Different choices, dark | Additional callbacks to the final choice |
+| --- | ---: | ---: | ---: |
+| Chromium WebGPU | 17/36 | 22/36 | 2 |
+| Chromium WebGL 2 | 13/36 | 16/36 | 3 |
+| WebKit WebGPU | 12/36 | 12/36 | 1 |
+| WebKit WebGL 2 | 10/36 | 8/36 | 2 |
+
+When the probe held each position for four callbacks, all 288 choices matched by the third callback. No additional reads completed over the eight callbacks following recovery in either sweep. These measurements describe DOM state during asynchronous GPU readback. A different choice can still be legible. Browser callbacks cannot establish the contrast or duration of a presented frame.
+
+The pixel test measures settled frames. It excludes antialiased edges, transitions between reads, touch and pointer input, oversized labels, accessibility overrides, other scales and physical screen output. It establishes neither a contrast guarantee for arbitrary content nor visual parity with native controls.
