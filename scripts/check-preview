@@ -402,6 +402,9 @@ for order in forward reverse; do
     "$python" scripts/check-layer-reuse.py "$d/queued-60.json" "$d/queued-120.json" --queued --check-recorded "$d/results.json"
 done
 "$python" evidence/performance/rust-lift/summary.py
+mac_controls=evidence/interaction/apple-27/mac-0.3
+"$python" scripts/verify-button-presentation.py "$mac_controls/button" --check-recorded
+"$python" scripts/verify-slider-tracking.py "$mac_controls/slider" --check-recorded
 "$python" scripts/verify-tab-landing.py evidence/performance/tab-lens/landing --check-recorded
 PYTHONPATH=scripts "$python" - <<'PY'
 import json
