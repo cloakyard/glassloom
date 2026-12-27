@@ -78,11 +78,15 @@ export function createLift(response, minimumMs = 72, landing = response, precisi
     throw new RangeError("Expected a nonnegative minimum lift time");
   let from = 0, target = 0, velocity = 0, start = 0, release = Infinity;
   let curve = response, landed = Infinity, recovery, rebound, compressOnRelease;
+  // A drag can keep painting after its pressure has settled. A capped
+  // read may sleep earlier, while an uncapped face still shows overshoot.
+  let settledAt = 0, cappedAt = Infinity;
   const at = now => now>=landed ? {value:0,velocity:0} :
     curve.sample(from,target,velocity,Math.max(0,now-start));
   function retarget(next,now) {
     const point = at(now);
     start = now;
+    settledAt = cappedAt = Infinity;
     // at() has already stopped at the selected crossing. Preserve the
     // visible compression and velocity if the user catches a returning cap.
     from = point.value;
@@ -119,6 +123,8 @@ export function createLift(response, minimumMs = 72, landing = response, precisi
     },
     sample(now, cap = false) {
       if (now >= release) retarget(0,release);
+      if (release===Infinity && (now>=settledAt || (cap && now>=cappedAt)))
+        return {lift:target,moving:false};
       const p = at(now);
       // Spring energy decreases even through reversals. Bound both the
       // remaining speed and excursion instead of timing out a long hold.
@@ -126,6 +132,9 @@ export function createLift(response, minimumMs = 72, landing = response, precisi
       const tolerance = Math.min(.05,precision*curve.omega);
       const speed = Math.hypot(p.velocity,curve.omega*(p.value-target));
       const moving = release !== Infinity || speed > tolerance;
+      // Only the damped springs expose firstZero. The nonlinear button
+      // load does not have this decreasing-energy guarantee.
+      if (!moving && curve.firstZero) settledAt = now;
       // A capped lens hides the overshoot. At the next crossing its
       // speed bounds every later speed and, divided by omega, every
       // later displacement. Sleep only if both are already negligible.
@@ -133,8 +142,10 @@ export function createLift(response, minimumMs = 72, landing = response, precisi
       if (cap && target && moving && release===Infinity && p.value>=1 && curve.firstZero) {
         const crossing = curve.firstZero(p.value-1,p.velocity);
         if (crossing===Infinity ||
-            Math.abs(curve.sample(p.value,1,p.velocity,crossing).velocity)<=tolerance)
+            Math.abs(curve.sample(p.value,1,p.velocity,crossing).velocity)<=tolerance) {
+          cappedAt = now;
           return {lift:1,moving:false};
+        }
       }
       // Catching a descending face can carry it just below zero. Only
       // a compressible solid cap or plate can display that part of the arc.
@@ -142,7 +153,12 @@ export function createLift(response, minimumMs = 72, landing = response, precisi
       const lift = rebound ? value : Math.max(0,value);
       return {lift:cap ? Math.min(1,lift) : lift, moving};
     },
-    reset() { from = target = velocity = start = 0; release = landed = Infinity; curve = response; recovery = rebound = compressOnRelease = undefined; },
+    reset() {
+      from = target = velocity = start = settledAt = 0;
+      release = landed = cappedAt = Infinity;
+      curve = response;
+      recovery = rebound = compressOnRelease = undefined;
+    },
   };
 }
 

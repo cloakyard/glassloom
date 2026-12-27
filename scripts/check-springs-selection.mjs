@@ -1,7 +1,59 @@
 import assert from "node:assert/strict";
 import {lensParameters} from "../ports/web/glass.mjs";
 import {selectionMotion} from "../ports/web/selection-motion.mjs";
-import {createSpring,dragSpeed,motionClock} from "../ports/web/spring.mjs";
+import {createLift,createSpring,dragSpeed,motionClock} from "../ports/web/spring.mjs";
+
+// A moving thumb can continue painting long after its pressure has gone
+// quiet. Reusing the visible value must not replace the analytical state.
+for (const capped of [false,true]) {
+  const response = createSpring({duration:245,bounce:.18});
+  let samples = 0;
+  const lift = createLift({...response,sample(...args) {
+    samples++;
+    return response.sample(...args);
+  }});
+  lift.press(0);
+  const held = capped ? 180 : 500;
+  assert.deepEqual(lift.sample(held,capped),{lift:1,moving:false});
+  const before = samples;
+  for (let i=1;i<=24;i++) assert.deepEqual(lift.sample(held+i,capped),{lift:1,moving:false});
+  assert.equal(samples,before,"Tracking kept solving a settled lift");
+  if (capped) assert(lift.sample(held+24).lift>1,"A capped read erased the overshoot");
+  assert.equal(lift.sample(48,capped).lift,response.sample(0,1,0,48).value);
+  const release = held+27;
+  const peak = response.sample(0,1,0,release);
+  lift.release(release);
+  const returning = response.sample(peak.value,0,peak.velocity,24);
+  assert.equal(lift.sample(release+24,capped).lift,returning.value);
+  lift.press(release+24);
+  const caught = response.sample(returning.value,1,returning.velocity,8);
+  assert.equal(lift.sample(release+32,capped).lift,caught.value);
+  lift.release(release+32,true);
+  assert.deepEqual(lift.sample(release+500,capped),{lift:0,moving:false});
+  lift.reset();
+  assert.deepEqual(lift.sample(0,capped),{lift:0,moving:false});
+}
+
+// The minimum visible pulse may outlast the time to rest. Its pending
+// release must wake even if the press already finished before the lift.
+{
+  const spring = createSpring({duration:20});
+  const pulse = createLift(spring,100);
+  const falling = start => {
+    const p = spring.sample(0,1,0,start);
+    return {lift:spring.sample(p.value,0,p.velocity,5).value,moving:true};
+  };
+  pulse.press(0);
+  assert.deepEqual(pulse.sample(50,true),{lift:1,moving:false});
+  pulse.release(55);
+  assert.deepEqual(pulse.sample(70,true),{lift:spring.sample(0,1,0,70).value,moving:true});
+  assert.deepEqual(pulse.sample(105,true),falling(100));
+  pulse.reset();
+  pulse.press(0);
+  assert.deepEqual(pulse.sample(50,true),{lift:1,moving:false});
+  pulse.release(55,true);
+  assert.deepEqual(pulse.sample(60,true),falling(55));
+}
 
 // A 600 px/s sweep followed by a 300 px/s reversal. Coalescing or
 // splitting either leg must preserve the release velocity.
