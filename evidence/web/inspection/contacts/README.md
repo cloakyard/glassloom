@@ -1,5 +1,7 @@
 # Browser input, tab selection and nested scrolling
 
+The [expanded suite](shadows/README.md) adds [resize during a live touch](resize.md) and checks that restored CSS shadows have settled before the scroll comparison. The original seven-scenario results follow.
+
 On December 27, 2026, an Apple M2 Max running macOS 27.3.1 and Chromium 161.0.8219.4 replayed the [shipped editor](../../../../ports/web/example/editor.html) and a [scroll fixture](../../../../site/scripts/inspect/fixtures/scroll.mjs) with the same Glassloom 0.3 modules, `glassloom-91d8d0e3c28f2831`. The fixture lives only in the development inspector. The editor uses the packaged HTML and JavaScript.
 
 ## Replay results

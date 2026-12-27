@@ -16,7 +16,7 @@ Centers are in CSS pixels. The inspector derives them from viewport size and liv
 
 All **42 resize comparisons** matched pixel for pixel in the final run. Each configuration compared a forced repaint with the held frame, the cancelled frame and a second pair without CSS shadows. The [runner](../../../../site/scripts/check-inspection-contacts.mjs) captures the two normal frames consecutively, with shadow-free captures on either side. Removing shadows must leave the frame counter and scroll offset unchanged. Shadow-free pixels must match exactly. The complete image allows a one-level channel difference.
 
-The separate `wheel-overlap` case can still exceed this limit on Metal at 3×. One capture differed at 1,171 pixels inside the two overlapping CSS shadows. The largest difference was two levels. The shadow-free images matched exactly. The revised order gave 18 exact wheel repeats, but the full hardware suite still stopped on this case in dark appearance.
+The separate `wheel-overlap` case initially exceeded this limit on Metal at 3×. One capture differed at 1,171 pixels inside the two overlapping CSS shadows. The largest difference was two levels. The shadow-free images matched exactly. [Waiting for the restored shadows to settle](shadows/README.md) resolved the discrepancy in the complete hardware and software suites.
 
 The [regression tests](../../../../site/scripts/test-inspection.mjs) reject a scaled copy of the old chart even when all coordinates agree. They also reject a missing `touchcancel` even when the pointer was cancelled and the recovery tap worked.
 

@@ -1,0 +1,2115 @@
+{
+  "module": "glassloom-64e6fbbd5caeb8aa",
+  "build": "2f4be4da2906074680da2c3ecab2fa460ddd568963b0cda5a6ac133c9325cd5e",
+  "cpu": "Apple M2 Max",
+  "os": "darwin 27.3.0",
+  "runs": [
+    {
+      "viewport": {
+        "width": 390,
+        "height": 520
+      },
+      "scale": 2,
+      "appearance": "light",
+      "reducedMotion": false,
+      "adapter": "software",
+      "renderer": "webgpu",
+      "replays": 8,
+      "frames": 47,
+      "checks": 1000,
+      "exactRepaints": 4,
+      "scroll": [
+        {
+          "scenario": "wheel-overlap",
+          "scrollY": 220,
+          "repaint": {
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "pixels": 811200,
+            "withoutShadow": {
+              "changedPixels": 0,
+              "maxChannelDelta": 0
+            }
+          },
+          "updates": 1
+        },
+        {
+          "scenario": "touch-scroll",
+          "scrollY": 133,
+          "repaint": {
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "pixels": 811200,
+            "withoutShadow": {
+              "changedPixels": 0,
+              "maxChannelDelta": 0
+            }
+          },
+          "updates": 17,
+          "firstMoveMs": 84,
+          "firstMoveWidth": 122.72935485839844
+        },
+        {
+          "scenario": "hold-scroll",
+          "scrollY": 133,
+          "repaint": {
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "pixels": 811200,
+            "withoutShadow": {
+              "changedPixels": 0,
+              "maxChannelDelta": 0
+            }
+          },
+          "updates": 22,
+          "firstMoveMs": 725,
+          "firstMoveWidth": 138
+        },
+        {
+          "scenario": "touch-resize",
+          "scrollY": 109,
+          "repaint": {
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "pixels": 645696,
+            "withoutShadow": {
+              "changedPixels": 0,
+              "maxChannelDelta": 0
+            },
+            "beforeCancel": {
+              "changedPixels": 0,
+              "maxChannelDelta": 0
+            }
+          },
+          "updates": 18,
+          "firstMoveMs": 84,
+          "firstMoveWidth": 122.88348388671875,
+          "resize": [
+            {
+              "phase": "panning",
+              "viewport": [
+                390,
+                520
+              ],
+              "art": [
+                780,
+                1040
+              ],
+              "lens": [
+                780,
+                1040
+              ],
+              "paintedSize": [
+                390,
+                520
+              ],
+              "scrollY": 133,
+              "paintedY": 133,
+              "actions": {
+                "fixed": 0,
+                "moving": 0
+              },
+              "pointerCancels": 1,
+              "pointerUps": 0,
+              "captured": false,
+              "trusted": true,
+              "touch": {
+                "active": 1,
+                "start": 1,
+                "cancel": 0,
+                "end": 0,
+                "sameContact": true,
+                "resizeHeld": false
+              },
+              "fixed": {
+                "x": 195,
+                "y": 40,
+                "glassX": 195,
+                "glassY": 40,
+                "hit": true,
+                "pressure": 0
+              },
+              "moving": {
+                "x": 195,
+                "y": 127,
+                "glassX": 195,
+                "glassY": 127,
+                "hit": true,
+                "pressure": 0
+              }
+            },
+            {
+              "phase": "resized",
+              "viewport": [
+                342,
+                472
+              ],
+              "art": [
+                684,
+                944
+              ],
+              "lens": [
+                684,
+                944
+              ],
+              "paintedSize": [
+                342,
+                472
+              ],
+              "scrollY": 109,
+              "paintedY": 109,
+              "actions": {
+                "fixed": 0,
+                "moving": 0
+              },
+              "pointerCancels": 1,
+              "pointerUps": 0,
+              "captured": false,
+              "trusted": true,
+              "touch": {
+                "active": 1,
+                "start": 1,
+                "cancel": 0,
+                "end": 0,
+                "sameContact": true,
+                "resizeHeld": true
+              },
+              "fixed": {
+                "x": 171,
+                "y": 40,
+                "glassX": 171,
+                "glassY": 40,
+                "hit": true,
+                "pressure": 0
+              },
+              "moving": {
+                "x": 171,
+                "y": 127,
+                "glassX": 171,
+                "glassY": 127,
+                "hit": true,
+                "pressure": 0
+              }
+            },
+            {
+              "phase": "scrolled",
+              "viewport": [
+                342,
+                472
+              ],
+              "art": [
+                684,
+                944
+              ],
+              "lens": [
+                684,
+                944
+              ],
+              "paintedSize": [
+                342,
+                472
+              ],
+              "scrollY": 109,
+              "paintedY": 109,
+              "actions": {
+                "fixed": 0,
+                "moving": 0
+              },
+              "pointerCancels": 1,
+              "pointerUps": 0,
+              "captured": false,
+              "trusted": true,
+              "touch": {
+                "active": 0,
+                "start": 1,
+                "cancel": 1,
+                "end": 0,
+                "sameContact": true,
+                "resizeHeld": true
+              },
+              "fixed": {
+                "x": 171,
+                "y": 40,
+                "glassX": 171,
+                "glassY": 40,
+                "hit": true,
+                "pressure": 0
+              },
+              "moving": {
+                "x": 171,
+                "y": 127,
+                "glassX": 171,
+                "glassY": 127,
+                "hit": true,
+                "pressure": 0
+              }
+            },
+            {
+              "phase": "reset",
+              "viewport": [
+                342,
+                472
+              ],
+              "art": [
+                684,
+                944
+              ],
+              "lens": [
+                684,
+                944
+              ],
+              "paintedSize": [
+                342,
+                472
+              ],
+              "scrollY": 0,
+              "paintedY": 0,
+              "actions": {
+                "fixed": 0,
+                "moving": 0
+              },
+              "pointerCancels": 1,
+              "pointerUps": 0,
+              "captured": false,
+              "trusted": true,
+              "touch": {
+                "active": 0,
+                "start": 2,
+                "cancel": 1,
+                "end": 1,
+                "sameContact": true,
+                "resizeHeld": true
+              },
+              "fixed": {
+                "x": 171,
+                "y": 40,
+                "glassX": 171,
+                "glassY": 40,
+                "hit": true,
+                "pressure": 0
+              },
+              "moving": {
+                "x": 171,
+                "y": 236,
+                "glassX": 171,
+                "glassY": 236,
+                "hit": true,
+                "pressure": 0
+              }
+            },
+            {
+              "phase": "final",
+              "viewport": [
+                342,
+                472
+              ],
+              "art": [
+                684,
+                944
+              ],
+              "lens": [
+                684,
+                944
+              ],
+              "paintedSize": [
+                342,
+                472
+              ],
+              "scrollY": 0,
+              "paintedY": 0,
+              "actions": {
+                "fixed": 0,
+                "moving": 1
+              },
+              "pointerCancels": 1,
+              "pointerUps": 1,
+              "captured": false,
+              "trusted": true,
+              "touch": {
+                "active": 0,
+                "start": 3,
+                "cancel": 1,
+                "end": 2,
+                "sameContact": true,
+                "resizeHeld": true
+              },
+              "fixed": {
+                "x": 171,
+                "y": 40,
+                "glassX": 171,
+                "glassY": 40,
+                "hit": true,
+                "pressure": 0
+              },
+              "moving": {
+                "x": 171,
+                "y": 236,
+                "glassX": 171,
+                "glassY": 236,
+                "hit": true,
+                "pressure": 0
+              }
+            }
+          ]
+        }
+      ],
+      "tabWidths": [
+        128,
+        154.85374450683594,
+        154.85372924804688,
+        128
+      ]
+    },
+    {
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "scale": 2,
+      "appearance": "dark",
+      "reducedMotion": true,
+      "adapter": "software",
+      "renderer": "webgpu",
+      "replays": 8,
+      "frames": 47,
+      "checks": 1000,
+      "exactRepaints": 4,
+      "scroll": [
+        {
+          "scenario": "wheel-overlap",
+          "scrollY": 250,
+          "repaint": {
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "pixels": 3870400,
+            "withoutShadow": {
+              "changedPixels": 0,
+              "maxChannelDelta": 0
+            }
+          },
+          "updates": 1
+        },
+        {
+          "scenario": "touch-scroll",
+          "scrollY": 133,
+          "repaint": {
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "pixels": 3870400,
+            "withoutShadow": {
+              "changedPixels": 0,
+              "maxChannelDelta": 0
+            }
+          },
+          "updates": 7,
+          "firstMoveMs": 84,
+          "firstMoveWidth": 122
+        },
+        {
+          "scenario": "hold-scroll",
+          "scrollY": 133,
+          "repaint": {
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "pixels": 3870400,
+            "withoutShadow": {
+              "changedPixels": 0,
+              "maxChannelDelta": 0
+            }
+          },
+          "updates": 7,
+          "firstMoveMs": 724,
+          "firstMoveWidth": 122
+        },
+        {
+          "scenario": "touch-resize",
+          "scrollY": 109,
+          "repaint": {
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "pixels": 3495616,
+            "withoutShadow": {
+              "changedPixels": 0,
+              "maxChannelDelta": 0
+            },
+            "beforeCancel": {
+              "changedPixels": 0,
+              "maxChannelDelta": 0
+            }
+          },
+          "updates": 9,
+          "firstMoveMs": 84,
+          "firstMoveWidth": 122,
+          "resize": [
+            {
+              "phase": "panning",
+              "viewport": [
+                820,
+                1180
+              ],
+              "art": [
+                1640,
+                2360
+              ],
+              "lens": [
+                1640,
+                2360
+              ],
+              "paintedSize": [
+                820,
+                1180
+              ],
+              "scrollY": 133,
+              "paintedY": 133,
+              "actions": {
+                "fixed": 0,
+                "moving": 0
+              },
+              "pointerCancels": 1,
+              "pointerUps": 0,
+              "captured": false,
+              "trusted": true,
+              "touch": {
+                "active": 1,
+                "start": 1,
+                "cancel": 0,
+                "end": 0,
+                "sameContact": true,
+                "resizeHeld": false
+              },
+              "fixed": {
+                "x": 410,
+                "y": 340,
+                "glassX": 410,
+                "glassY": 340,
+                "hit": true,
+                "pressure": 0
+              },
+              "moving": {
+                "x": 410,
+                "y": 457,
+                "glassX": 410,
+                "glassY": 457,
+                "hit": true,
+                "pressure": 0
+              }
+            },
+            {
+              "phase": "resized",
+              "viewport": [
+                772,
+                1132
+              ],
+              "art": [
+                1544,
+                2264
+              ],
+              "lens": [
+                1544,
+                2264
+              ],
+              "paintedSize": [
+                772,
+                1132
+              ],
+              "scrollY": 109,
+              "paintedY": 109,
+              "actions": {
+                "fixed": 0,
+                "moving": 0
+              },
+              "pointerCancels": 1,
+              "pointerUps": 0,
+              "captured": false,
+              "trusted": true,
+              "touch": {
+                "active": 1,
+                "start": 1,
+                "cancel": 0,
+                "end": 0,
+                "sameContact": true,
+                "resizeHeld": true
+              },
+              "fixed": {
+                "x": 386,
+                "y": 316,
+                "glassX": 386,
+                "glassY": 316,
+                "hit": true,
+                "pressure": 0
+              },
+              "moving": {
+                "x": 386,
+                "y": 457,
+                "glassX": 386,
+                "glassY": 457,
+                "hit": true,
+                "pressure": 0
+              }
+            },
+            {
+              "phase": "scrolled",
+              "viewport": [
+                772,
+                1132
+              ],
+              "art": [
+                1544,
+                2264
+              ],
+              "lens": [
+                1544,
+                2264
+              ],
+              "paintedSize": [
+                772,
+                1132
+              ],
+              "scrollY": 109,
+              "paintedY": 109,
+              "actions": {
+                "fixed": 0,
+                "moving": 0
+              },
+              "pointerCancels": 1,
+              "pointerUps": 0,
+              "captured": false,
+              "trusted": true,
+              "touch": {
+                "active": 0,
+                "start": 1,
+                "cancel": 1,
+                "end": 0,
+                "sameContact": true,
+                "resizeHeld": true
+              },
+              "fixed": {
+                "x": 386,
+                "y": 316,
+                "glassX": 386,
+                "glassY": 316,
+                "hit": true,
+                "pressure": 0
+              },
+              "moving": {
+                "x": 386,
+                "y": 457,
+                "glassX": 386,
+                "glassY": 457,
+                "hit": true,
+                "pressure": 0
+              }
+            },
+            {
+              "phase": "reset",
+              "viewport": [
+                772,
+                1132
+              ],
+              "art": [
+                1544,
+                2264
+              ],
+              "lens": [
+                1544,
+                2264
+              ],
+              "paintedSize": [
+                772,
+                1132
+              ],
+              "scrollY": 0,
+              "paintedY": 0,
+              "actions": {
+                "fixed": 0,
+                "moving": 0
+              },
+              "pointerCancels": 1,
+              "pointerUps": 0,
+              "captured": false,
+              "trusted": true,
+              "touch": {
+                "active": 0,
+                "start": 2,
+                "cancel": 1,
+                "end": 1,
+                "sameContact": true,
+                "resizeHeld": true
+              },
+              "fixed": {
+                "x": 386,
+                "y": 316,
+                "glassX": 386,
+                "glassY": 316,
+                "hit": true,
+                "pressure": 0
+              },
+              "moving": {
+                "x": 386,
+                "y": 566,
+                "glassX": 386,
+                "glassY": 566,
+                "hit": true,
+                "pressure": 0
+              }
+            },
+            {
+              "phase": "final",
+              "viewport": [
+                772,
+                1132
+              ],
+              "art": [
+                1544,
+                2264
+              ],
+              "lens": [
+                1544,
+                2264
+              ],
+              "paintedSize": [
+                772,
+                1132
+              ],
+              "scrollY": 0,
+              "paintedY": 0,
+              "actions": {
+                "fixed": 0,
+                "moving": 1
+              },
+              "pointerCancels": 1,
+              "pointerUps": 1,
+              "captured": false,
+              "trusted": true,
+              "touch": {
+                "active": 0,
+                "start": 3,
+                "cancel": 1,
+                "end": 2,
+                "sameContact": true,
+                "resizeHeld": true
+              },
+              "fixed": {
+                "x": 386,
+                "y": 316,
+                "glassX": 386,
+                "glassY": 316,
+                "hit": true,
+                "pressure": 0
+              },
+              "moving": {
+                "x": 386,
+                "y": 566,
+                "glassX": 386,
+                "glassY": 566,
+                "hit": true,
+                "pressure": 0
+              }
+            }
+          ]
+        }
+      ],
+      "tabWidths": [
+        128,
+        128,
+        128,
+        128
+      ]
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 520
+      },
+      "scale": 2,
+      "appearance": "light",
+      "reducedMotion": false,
+      "adapter": "software",
+      "renderer": "webgl",
+      "replays": 8,
+      "frames": 47,
+      "checks": 1000,
+      "exactRepaints": 4,
+      "scroll": [
+        {
+          "scenario": "wheel-overlap",
+          "scrollY": 220,
+          "repaint": {
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "pixels": 811200,
+            "withoutShadow": {
+              "changedPixels": 0,
+              "maxChannelDelta": 0
+            }
+          },
+          "updates": 1
+        },
+        {
+          "scenario": "touch-scroll",
+          "scrollY": 133,
+          "repaint": {
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "pixels": 811200,
+            "withoutShadow": {
+              "changedPixels": 0,
+              "maxChannelDelta": 0
+            }
+          },
+          "updates": 16,
+          "firstMoveMs": 84,
+          "firstMoveWidth": 122.75341796875
+        },
+        {
+          "scenario": "hold-scroll",
+          "scrollY": 133,
+          "repaint": {
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "pixels": 811200,
+            "withoutShadow": {
+              "changedPixels": 0,
+              "maxChannelDelta": 0
+            }
+          },
+          "updates": 23,
+          "firstMoveMs": 724,
+          "firstMoveWidth": 138
+        },
+        {
+          "scenario": "touch-resize",
+          "scrollY": 109,
+          "repaint": {
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "pixels": 645696,
+            "withoutShadow": {
+              "changedPixels": 0,
+              "maxChannelDelta": 0
+            },
+            "beforeCancel": {
+              "changedPixels": 0,
+              "maxChannelDelta": 0
+            }
+          },
+          "updates": 19,
+          "firstMoveMs": 82,
+          "firstMoveWidth": 122.74371337890625,
+          "resize": [
+            {
+              "phase": "panning",
+              "viewport": [
+                390,
+                520
+              ],
+              "art": [
+                780,
+                1040
+              ],
+              "lens": [
+                780,
+                1040
+              ],
+              "paintedSize": [
+                390,
+                520
+              ],
+              "scrollY": 133,
+              "paintedY": 133,
+              "actions": {
+                "fixed": 0,
+                "moving": 0
+              },
+              "pointerCancels": 1,
+              "pointerUps": 0,
+              "captured": false,
+              "trusted": true,
+              "touch": {
+                "active": 1,
+                "start": 1,
+                "cancel": 0,
+                "end": 0,
+                "sameContact": true,
+                "resizeHeld": false
+              },
+              "fixed": {
+                "x": 195,
+                "y": 40,
+                "glassX": 195,
+                "glassY": 40,
+                "hit": true,
+                "pressure": 0
+              },
+              "moving": {
+                "x": 195,
+                "y": 127,
+                "glassX": 195,
+                "glassY": 127,
+                "hit": true,
+                "pressure": 0
+              }
+            },
+            {
+              "phase": "resized",
+              "viewport": [
+                342,
+                472
+              ],
+              "art": [
+                684,
+                944
+              ],
+              "lens": [
+                684,
+                944
+              ],
+              "paintedSize": [
+                342,
+                472
+              ],
+              "scrollY": 109,
+              "paintedY": 109,
+              "actions": {
+                "fixed": 0,
+                "moving": 0
+              },
+              "pointerCancels": 1,
+              "pointerUps": 0,
+              "captured": false,
+              "trusted": true,
+              "touch": {
+                "active": 1,
+                "start": 1,
+                "cancel": 0,
+                "end": 0,
+                "sameContact": true,
+                "resizeHeld": true
+              },
+              "fixed": {
+                "x": 171,
+                "y": 40,
+                "glassX": 171,
+                "glassY": 40,
+                "hit": true,
+                "pressure": 0
+              },
+              "moving": {
+                "x": 171,
+                "y": 127,
+                "glassX": 171,
+                "glassY": 127,
+                "hit": true,
+                "pressure": 0
+              }
+            },
+            {
+              "phase": "scrolled",
+              "viewport": [
+                342,
+                472
+              ],
+              "art": [
+                684,
+                944
+              ],
+              "lens": [
+                684,
+                944
+              ],
+              "paintedSize": [
+                342,
+                472
+              ],
+              "scrollY": 109,
+              "paintedY": 109,
+              "actions": {
+                "fixed": 0,
+                "moving": 0
+              },
+              "pointerCancels": 1,
+              "pointerUps": 0,
+              "captured": false,
+              "trusted": true,
+              "touch": {
+                "active": 0,
+                "start": 1,
+                "cancel": 1,
+                "end": 0,
+                "sameContact": true,
+                "resizeHeld": true
+              },
+              "fixed": {
+                "x": 171,
+                "y": 40,
+                "glassX": 171,
+                "glassY": 40,
+                "hit": true,
+                "pressure": 0
+              },
+              "moving": {
+                "x": 171,
+                "y": 127,
+                "glassX": 171,
+                "glassY": 127,
+                "hit": true,
+                "pressure": 0
+              }
+            },
+            {
+              "phase": "reset",
+              "viewport": [
+                342,
+                472
+              ],
+              "art": [
+                684,
+                944
+              ],
+              "lens": [
+                684,
+                944
+              ],
+              "paintedSize": [
+                342,
+                472
+              ],
+              "scrollY": 0,
+              "paintedY": 0,
+              "actions": {
+                "fixed": 0,
+                "moving": 0
+              },
+              "pointerCancels": 1,
+              "pointerUps": 0,
+              "captured": false,
+              "trusted": true,
+              "touch": {
+                "active": 0,
+                "start": 2,
+                "cancel": 1,
+                "end": 1,
+                "sameContact": true,
+                "resizeHeld": true
+              },
+              "fixed": {
+                "x": 171,
+                "y": 40,
+                "glassX": 171,
+                "glassY": 40,
+                "hit": true,
+                "pressure": 0
+              },
+              "moving": {
+                "x": 171,
+                "y": 236,
+                "glassX": 171,
+                "glassY": 236,
+                "hit": true,
+                "pressure": 0
+              }
+            },
+            {
+              "phase": "final",
+              "viewport": [
+                342,
+                472
+              ],
+              "art": [
+                684,
+                944
+              ],
+              "lens": [
+                684,
+                944
+              ],
+              "paintedSize": [
+                342,
+                472
+              ],
+              "scrollY": 0,
+              "paintedY": 0,
+              "actions": {
+                "fixed": 0,
+                "moving": 1
+              },
+              "pointerCancels": 1,
+              "pointerUps": 1,
+              "captured": false,
+              "trusted": true,
+              "touch": {
+                "active": 0,
+                "start": 3,
+                "cancel": 1,
+                "end": 2,
+                "sameContact": true,
+                "resizeHeld": true
+              },
+              "fixed": {
+                "x": 171,
+                "y": 40,
+                "glassX": 171,
+                "glassY": 40,
+                "hit": true,
+                "pressure": 0
+              },
+              "moving": {
+                "x": 171,
+                "y": 236,
+                "glassX": 171,
+                "glassY": 236,
+                "hit": true,
+                "pressure": 0
+              }
+            }
+          ]
+        }
+      ],
+      "tabWidths": [
+        128,
+        154.85374450683594,
+        154.85372924804688,
+        128
+      ]
+    },
+    {
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "scale": 2,
+      "appearance": "dark",
+      "reducedMotion": true,
+      "adapter": "software",
+      "renderer": "webgl",
+      "replays": 8,
+      "frames": 47,
+      "checks": 1000,
+      "exactRepaints": 4,
+      "scroll": [
+        {
+          "scenario": "wheel-overlap",
+          "scrollY": 250,
+          "repaint": {
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "pixels": 3870400,
+            "withoutShadow": {
+              "changedPixels": 0,
+              "maxChannelDelta": 0
+            }
+          },
+          "updates": 1
+        },
+        {
+          "scenario": "touch-scroll",
+          "scrollY": 133,
+          "repaint": {
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "pixels": 3870400,
+            "withoutShadow": {
+              "changedPixels": 0,
+              "maxChannelDelta": 0
+            }
+          },
+          "updates": 5,
+          "firstMoveMs": 84,
+          "firstMoveWidth": 122
+        },
+        {
+          "scenario": "hold-scroll",
+          "scrollY": 133,
+          "repaint": {
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "pixels": 3870400,
+            "withoutShadow": {
+              "changedPixels": 0,
+              "maxChannelDelta": 0
+            }
+          },
+          "updates": 5,
+          "firstMoveMs": 724,
+          "firstMoveWidth": 122
+        },
+        {
+          "scenario": "touch-resize",
+          "scrollY": 109,
+          "repaint": {
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "pixels": 3495616,
+            "withoutShadow": {
+              "changedPixels": 0,
+              "maxChannelDelta": 0
+            },
+            "beforeCancel": {
+              "changedPixels": 0,
+              "maxChannelDelta": 0
+            }
+          },
+          "updates": 7,
+          "firstMoveMs": 84,
+          "firstMoveWidth": 122,
+          "resize": [
+            {
+              "phase": "panning",
+              "viewport": [
+                820,
+                1180
+              ],
+              "art": [
+                1640,
+                2360
+              ],
+              "lens": [
+                1640,
+                2360
+              ],
+              "paintedSize": [
+                820,
+                1180
+              ],
+              "scrollY": 133,
+              "paintedY": 133,
+              "actions": {
+                "fixed": 0,
+                "moving": 0
+              },
+              "pointerCancels": 1,
+              "pointerUps": 0,
+              "captured": false,
+              "trusted": true,
+              "touch": {
+                "active": 1,
+                "start": 1,
+                "cancel": 0,
+                "end": 0,
+                "sameContact": true,
+                "resizeHeld": false
+              },
+              "fixed": {
+                "x": 410,
+                "y": 340,
+                "glassX": 410,
+                "glassY": 340,
+                "hit": true,
+                "pressure": 0
+              },
+              "moving": {
+                "x": 410,
+                "y": 457,
+                "glassX": 410,
+                "glassY": 457,
+                "hit": true,
+                "pressure": 0
+              }
+            },
+            {
+              "phase": "resized",
+              "viewport": [
+                772,
+                1132
+              ],
+              "art": [
+                1544,
+                2264
+              ],
+              "lens": [
+                1544,
+                2264
+              ],
+              "paintedSize": [
+                772,
+                1132
+              ],
+              "scrollY": 109,
+              "paintedY": 109,
+              "actions": {
+                "fixed": 0,
+                "moving": 0
+              },
+              "pointerCancels": 1,
+              "pointerUps": 0,
+              "captured": false,
+              "trusted": true,
+              "touch": {
+                "active": 1,
+                "start": 1,
+                "cancel": 0,
+                "end": 0,
+                "sameContact": true,
+                "resizeHeld": true
+              },
+              "fixed": {
+                "x": 386,
+                "y": 316,
+                "glassX": 386,
+                "glassY": 316,
+                "hit": true,
+                "pressure": 0
+              },
+              "moving": {
+                "x": 386,
+                "y": 457,
+                "glassX": 386,
+                "glassY": 457,
+                "hit": true,
+                "pressure": 0
+              }
+            },
+            {
+              "phase": "scrolled",
+              "viewport": [
+                772,
+                1132
+              ],
+              "art": [
+                1544,
+                2264
+              ],
+              "lens": [
+                1544,
+                2264
+              ],
+              "paintedSize": [
+                772,
+                1132
+              ],
+              "scrollY": 109,
+              "paintedY": 109,
+              "actions": {
+                "fixed": 0,
+                "moving": 0
+              },
+              "pointerCancels": 1,
+              "pointerUps": 0,
+              "captured": false,
+              "trusted": true,
+              "touch": {
+                "active": 0,
+                "start": 1,
+                "cancel": 1,
+                "end": 0,
+                "sameContact": true,
+                "resizeHeld": true
+              },
+              "fixed": {
+                "x": 386,
+                "y": 316,
+                "glassX": 386,
+                "glassY": 316,
+                "hit": true,
+                "pressure": 0
+              },
+              "moving": {
+                "x": 386,
+                "y": 457,
+                "glassX": 386,
+                "glassY": 457,
+                "hit": true,
+                "pressure": 0
+              }
+            },
+            {
+              "phase": "reset",
+              "viewport": [
+                772,
+                1132
+              ],
+              "art": [
+                1544,
+                2264
+              ],
+              "lens": [
+                1544,
+                2264
+              ],
+              "paintedSize": [
+                772,
+                1132
+              ],
+              "scrollY": 0,
+              "paintedY": 0,
+              "actions": {
+                "fixed": 0,
+                "moving": 0
+              },
+              "pointerCancels": 1,
+              "pointerUps": 0,
+              "captured": false,
+              "trusted": true,
+              "touch": {
+                "active": 0,
+                "start": 2,
+                "cancel": 1,
+                "end": 1,
+                "sameContact": true,
+                "resizeHeld": true
+              },
+              "fixed": {
+                "x": 386,
+                "y": 316,
+                "glassX": 386,
+                "glassY": 316,
+                "hit": true,
+                "pressure": 0
+              },
+              "moving": {
+                "x": 386,
+                "y": 566,
+                "glassX": 386,
+                "glassY": 566,
+                "hit": true,
+                "pressure": 0
+              }
+            },
+            {
+              "phase": "final",
+              "viewport": [
+                772,
+                1132
+              ],
+              "art": [
+                1544,
+                2264
+              ],
+              "lens": [
+                1544,
+                2264
+              ],
+              "paintedSize": [
+                772,
+                1132
+              ],
+              "scrollY": 0,
+              "paintedY": 0,
+              "actions": {
+                "fixed": 0,
+                "moving": 1
+              },
+              "pointerCancels": 1,
+              "pointerUps": 1,
+              "captured": false,
+              "trusted": true,
+              "touch": {
+                "active": 0,
+                "start": 3,
+                "cancel": 1,
+                "end": 2,
+                "sameContact": true,
+                "resizeHeld": true
+              },
+              "fixed": {
+                "x": 386,
+                "y": 316,
+                "glassX": 386,
+                "glassY": 316,
+                "hit": true,
+                "pressure": 0
+              },
+              "moving": {
+                "x": 386,
+                "y": 566,
+                "glassX": 386,
+                "glassY": 566,
+                "hit": true,
+                "pressure": 0
+              }
+            }
+          ]
+        }
+      ],
+      "tabWidths": [
+        128,
+        128,
+        128,
+        128
+      ]
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 520
+      },
+      "scale": 2,
+      "appearance": "light",
+      "reducedMotion": false,
+      "adapter": "software",
+      "renderer": "opaque",
+      "replays": 8,
+      "frames": 47,
+      "checks": 908,
+      "exactRepaints": 4,
+      "scroll": [
+        {
+          "scenario": "wheel-overlap",
+          "scrollY": 220,
+          "repaint": {
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "pixels": 811200,
+            "withoutShadow": {
+              "changedPixels": 0,
+              "maxChannelDelta": 0
+            }
+          },
+          "updates": 1
+        },
+        {
+          "scenario": "touch-scroll",
+          "scrollY": 133,
+          "repaint": {
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "pixels": 811200,
+            "withoutShadow": {
+              "changedPixels": 0,
+              "maxChannelDelta": 0
+            }
+          },
+          "updates": 12,
+          "firstMoveMs": 86,
+          "firstMoveWidth": 122.7152099609375
+        },
+        {
+          "scenario": "hold-scroll",
+          "scrollY": 133,
+          "repaint": {
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "pixels": 811200,
+            "withoutShadow": {
+              "changedPixels": 0,
+              "maxChannelDelta": 0
+            }
+          },
+          "updates": 19,
+          "firstMoveMs": 724,
+          "firstMoveWidth": 138
+        },
+        {
+          "scenario": "touch-resize",
+          "scrollY": 109,
+          "repaint": {
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "pixels": 645696,
+            "withoutShadow": {
+              "changedPixels": 0,
+              "maxChannelDelta": 0
+            },
+            "beforeCancel": {
+              "changedPixels": 0,
+              "maxChannelDelta": 0
+            }
+          },
+          "updates": 19,
+          "firstMoveMs": 83,
+          "firstMoveWidth": 122.81378173828125,
+          "resize": [
+            {
+              "phase": "panning",
+              "viewport": [
+                390,
+                520
+              ],
+              "art": [
+                780,
+                1040
+              ],
+              "lens": null,
+              "paintedSize": [
+                390,
+                520
+              ],
+              "scrollY": 133,
+              "paintedY": 133,
+              "actions": {
+                "fixed": 0,
+                "moving": 0
+              },
+              "pointerCancels": 1,
+              "pointerUps": 0,
+              "captured": false,
+              "trusted": true,
+              "touch": {
+                "active": 1,
+                "start": 1,
+                "cancel": 0,
+                "end": 0,
+                "sameContact": true,
+                "resizeHeld": false
+              },
+              "fixed": {
+                "x": 195,
+                "y": 40,
+                "glassX": null,
+                "glassY": null,
+                "hit": true,
+                "pressure": 0
+              },
+              "moving": {
+                "x": 195,
+                "y": 127,
+                "glassX": null,
+                "glassY": null,
+                "hit": true,
+                "pressure": 0
+              }
+            },
+            {
+              "phase": "resized",
+              "viewport": [
+                342,
+                472
+              ],
+              "art": [
+                684,
+                944
+              ],
+              "lens": null,
+              "paintedSize": [
+                342,
+                472
+              ],
+              "scrollY": 109,
+              "paintedY": 109,
+              "actions": {
+                "fixed": 0,
+                "moving": 0
+              },
+              "pointerCancels": 1,
+              "pointerUps": 0,
+              "captured": false,
+              "trusted": true,
+              "touch": {
+                "active": 1,
+                "start": 1,
+                "cancel": 0,
+                "end": 0,
+                "sameContact": true,
+                "resizeHeld": true
+              },
+              "fixed": {
+                "x": 171,
+                "y": 40,
+                "glassX": null,
+                "glassY": null,
+                "hit": true,
+                "pressure": 0
+              },
+              "moving": {
+                "x": 171,
+                "y": 127,
+                "glassX": null,
+                "glassY": null,
+                "hit": true,
+                "pressure": 0
+              }
+            },
+            {
+              "phase": "scrolled",
+              "viewport": [
+                342,
+                472
+              ],
+              "art": [
+                684,
+                944
+              ],
+              "lens": null,
+              "paintedSize": [
+                342,
+                472
+              ],
+              "scrollY": 109,
+              "paintedY": 109,
+              "actions": {
+                "fixed": 0,
+                "moving": 0
+              },
+              "pointerCancels": 1,
+              "pointerUps": 0,
+              "captured": false,
+              "trusted": true,
+              "touch": {
+                "active": 0,
+                "start": 1,
+                "cancel": 1,
+                "end": 0,
+                "sameContact": true,
+                "resizeHeld": true
+              },
+              "fixed": {
+                "x": 171,
+                "y": 40,
+                "glassX": null,
+                "glassY": null,
+                "hit": true,
+                "pressure": 0
+              },
+              "moving": {
+                "x": 171,
+                "y": 127,
+                "glassX": null,
+                "glassY": null,
+                "hit": true,
+                "pressure": 0
+              }
+            },
+            {
+              "phase": "reset",
+              "viewport": [
+                342,
+                472
+              ],
+              "art": [
+                684,
+                944
+              ],
+              "lens": null,
+              "paintedSize": [
+                342,
+                472
+              ],
+              "scrollY": 0,
+              "paintedY": 0,
+              "actions": {
+                "fixed": 0,
+                "moving": 0
+              },
+              "pointerCancels": 1,
+              "pointerUps": 0,
+              "captured": false,
+              "trusted": true,
+              "touch": {
+                "active": 0,
+                "start": 2,
+                "cancel": 1,
+                "end": 1,
+                "sameContact": true,
+                "resizeHeld": true
+              },
+              "fixed": {
+                "x": 171,
+                "y": 40,
+                "glassX": null,
+                "glassY": null,
+                "hit": true,
+                "pressure": 0
+              },
+              "moving": {
+                "x": 171,
+                "y": 236,
+                "glassX": null,
+                "glassY": null,
+                "hit": true,
+                "pressure": 0
+              }
+            },
+            {
+              "phase": "final",
+              "viewport": [
+                342,
+                472
+              ],
+              "art": [
+                684,
+                944
+              ],
+              "lens": null,
+              "paintedSize": [
+                342,
+                472
+              ],
+              "scrollY": 0,
+              "paintedY": 0,
+              "actions": {
+                "fixed": 0,
+                "moving": 1
+              },
+              "pointerCancels": 1,
+              "pointerUps": 1,
+              "captured": false,
+              "trusted": true,
+              "touch": {
+                "active": 0,
+                "start": 3,
+                "cancel": 1,
+                "end": 2,
+                "sameContact": true,
+                "resizeHeld": true
+              },
+              "fixed": {
+                "x": 171,
+                "y": 40,
+                "glassX": null,
+                "glassY": null,
+                "hit": true,
+                "pressure": 0
+              },
+              "moving": {
+                "x": 171,
+                "y": 236,
+                "glassX": null,
+                "glassY": null,
+                "hit": true,
+                "pressure": 0
+              }
+            }
+          ]
+        }
+      ],
+      "tabWidths": [
+        128,
+        134,
+        134,
+        128
+      ]
+    },
+    {
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "scale": 2,
+      "appearance": "dark",
+      "reducedMotion": true,
+      "adapter": "software",
+      "renderer": "opaque",
+      "replays": 8,
+      "frames": 47,
+      "checks": 908,
+      "exactRepaints": 4,
+      "scroll": [
+        {
+          "scenario": "wheel-overlap",
+          "scrollY": 250,
+          "repaint": {
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "pixels": 3870400,
+            "withoutShadow": {
+              "changedPixels": 0,
+              "maxChannelDelta": 0
+            }
+          },
+          "updates": 1
+        },
+        {
+          "scenario": "touch-scroll",
+          "scrollY": 133,
+          "repaint": {
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "pixels": 3870400,
+            "withoutShadow": {
+              "changedPixels": 0,
+              "maxChannelDelta": 0
+            }
+          },
+          "updates": 8,
+          "firstMoveMs": 84,
+          "firstMoveWidth": 122
+        },
+        {
+          "scenario": "hold-scroll",
+          "scrollY": 133,
+          "repaint": {
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "pixels": 3870400,
+            "withoutShadow": {
+              "changedPixels": 0,
+              "maxChannelDelta": 0
+            }
+          },
+          "updates": 7,
+          "firstMoveMs": 723,
+          "firstMoveWidth": 122
+        },
+        {
+          "scenario": "touch-resize",
+          "scrollY": 109,
+          "repaint": {
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "pixels": 3495616,
+            "withoutShadow": {
+              "changedPixels": 0,
+              "maxChannelDelta": 0
+            },
+            "beforeCancel": {
+              "changedPixels": 0,
+              "maxChannelDelta": 0
+            }
+          },
+          "updates": 9,
+          "firstMoveMs": 84,
+          "firstMoveWidth": 122,
+          "resize": [
+            {
+              "phase": "panning",
+              "viewport": [
+                820,
+                1180
+              ],
+              "art": [
+                1640,
+                2360
+              ],
+              "lens": null,
+              "paintedSize": [
+                820,
+                1180
+              ],
+              "scrollY": 133,
+              "paintedY": 133,
+              "actions": {
+                "fixed": 0,
+                "moving": 0
+              },
+              "pointerCancels": 1,
+              "pointerUps": 0,
+              "captured": false,
+              "trusted": true,
+              "touch": {
+                "active": 1,
+                "start": 1,
+                "cancel": 0,
+                "end": 0,
+                "sameContact": true,
+                "resizeHeld": false
+              },
+              "fixed": {
+                "x": 410,
+                "y": 340,
+                "glassX": null,
+                "glassY": null,
+                "hit": true,
+                "pressure": 0
+              },
+              "moving": {
+                "x": 410,
+                "y": 457,
+                "glassX": null,
+                "glassY": null,
+                "hit": true,
+                "pressure": 0
+              }
+            },
+            {
+              "phase": "resized",
+              "viewport": [
+                772,
+                1132
+              ],
+              "art": [
+                1544,
+                2264
+              ],
+              "lens": null,
+              "paintedSize": [
+                772,
+                1132
+              ],
+              "scrollY": 109,
+              "paintedY": 109,
+              "actions": {
+                "fixed": 0,
+                "moving": 0
+              },
+              "pointerCancels": 1,
+              "pointerUps": 0,
+              "captured": false,
+              "trusted": true,
+              "touch": {
+                "active": 1,
+                "start": 1,
+                "cancel": 0,
+                "end": 0,
+                "sameContact": true,
+                "resizeHeld": true
+              },
+              "fixed": {
+                "x": 386,
+                "y": 316,
+                "glassX": null,
+                "glassY": null,
+                "hit": true,
+                "pressure": 0
+              },
+              "moving": {
+                "x": 386,
+                "y": 457,
+                "glassX": null,
+                "glassY": null,
+                "hit": true,
+                "pressure": 0
+              }
+            },
+            {
+              "phase": "scrolled",
+              "viewport": [
+                772,
+                1132
+              ],
+              "art": [
+                1544,
+                2264
+              ],
+              "lens": null,
+              "paintedSize": [
+                772,
+                1132
+              ],
+              "scrollY": 109,
+              "paintedY": 109,
+              "actions": {
+                "fixed": 0,
+                "moving": 0
+              },
+              "pointerCancels": 1,
+              "pointerUps": 0,
+              "captured": false,
+              "trusted": true,
+              "touch": {
+                "active": 0,
+                "start": 1,
+                "cancel": 1,
+                "end": 0,
+                "sameContact": true,
+                "resizeHeld": true
+              },
+              "fixed": {
+                "x": 386,
+                "y": 316,
+                "glassX": null,
+                "glassY": null,
+                "hit": true,
+                "pressure": 0
+              },
+              "moving": {
+                "x": 386,
+                "y": 457,
+                "glassX": null,
+                "glassY": null,
+                "hit": true,
+                "pressure": 0
+              }
+            },
+            {
+              "phase": "reset",
+              "viewport": [
+                772,
+                1132
+              ],
+              "art": [
+                1544,
+                2264
+              ],
+              "lens": null,
+              "paintedSize": [
+                772,
+                1132
+              ],
+              "scrollY": 0,
+              "paintedY": 0,
+              "actions": {
+                "fixed": 0,
+                "moving": 0
+              },
+              "pointerCancels": 1,
+              "pointerUps": 0,
+              "captured": false,
+              "trusted": true,
+              "touch": {
+                "active": 0,
+                "start": 2,
+                "cancel": 1,
+                "end": 1,
+                "sameContact": true,
+                "resizeHeld": true
+              },
+              "fixed": {
+                "x": 386,
+                "y": 316,
+                "glassX": null,
+                "glassY": null,
+                "hit": true,
+                "pressure": 0
+              },
+              "moving": {
+                "x": 386,
+                "y": 566,
+                "glassX": null,
+                "glassY": null,
+                "hit": true,
+                "pressure": 0
+              }
+            },
+            {
+              "phase": "final",
+              "viewport": [
+                772,
+                1132
+              ],
+              "art": [
+                1544,
+                2264
+              ],
+              "lens": null,
+              "paintedSize": [
+                772,
+                1132
+              ],
+              "scrollY": 0,
+              "paintedY": 0,
+              "actions": {
+                "fixed": 0,
+                "moving": 1
+              },
+              "pointerCancels": 1,
+              "pointerUps": 1,
+              "captured": false,
+              "trusted": true,
+              "touch": {
+                "active": 0,
+                "start": 3,
+                "cancel": 1,
+                "end": 2,
+                "sameContact": true,
+                "resizeHeld": true
+              },
+              "fixed": {
+                "x": 386,
+                "y": 316,
+                "glassX": null,
+                "glassY": null,
+                "hit": true,
+                "pressure": 0
+              },
+              "moving": {
+                "x": 386,
+                "y": 566,
+                "glassX": null,
+                "glassY": null,
+                "hit": true,
+                "pressure": 0
+              }
+            }
+          ]
+        }
+      ],
+      "tabWidths": [
+        128,
+        128,
+        128,
+        128
+      ]
+    }
+  ],
+  "chromium": "161.0.8219.4"
+}

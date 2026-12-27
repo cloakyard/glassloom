@@ -170,6 +170,41 @@ test("repaint comparison reports even a one-level change in one pixel",async () 
   assert.deepEqual(await compareRepaint(before,await png(7)),{changedPixels:1,maxChannelDelta:1});
 });
 
+test("the first normal scroll capture waits for the restored shadows without recapturing",async t => {
+  const browser = await launch();
+  t.after(() => browser.close());
+  const config = {...options,scene:"scroll/soundings",scenario:"wheel-overlap",capture:"frames"};
+  const host = await openScene(browser,config,bundle,bundle.id);
+  const {page} = host;
+  try {
+    // Count presentation opportunities after the first shadow override is
+    // removed. Pixel rounding itself depends on the Chromium raster path.
+    await page.evaluate(()=>{
+      window.restoredFrames = 0;
+      const observer = new MutationObserver(changes=>{
+        if (!changes.some(c=>[...c.removedNodes].some(n=>
+          n.nodeName==="STYLE" && n.textContent.includes("box-shadow")))) return;
+        observer.disconnect();
+        requestAnimationFrame(function tick() {
+          if (++window.restoredFrames<4) requestAnimationFrame(tick);
+        });
+      });
+      observer.observe(document.head,{childList:true});
+    });
+    const capture = page.screenshot.bind(page), frames = [];
+    t.mock.method(page,"screenshot",async options=>{
+      frames.push(await page.evaluate(()=>window.restoredFrames));
+      return capture(options);
+    });
+    const {images,failures} = await inspectScene(host,config,async()=>{});
+    assert.deepEqual(failures,[]);
+    assert.equal(frames.length,images.size);
+    const i = [...images.keys()].indexOf("scrolled");
+    assert.equal(frames[i-1],0);
+    assert(frames[i]>=2,"the first normal screenshot preceded shadow rasterization");
+  } finally { await host.context.close(); }
+});
+
 test("a stale nested scroll and a wrong repaint cannot pass from DOM geometry alone",async t => {
   const browser = await launch();
   t.after(() => browser.close());

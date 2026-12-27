@@ -110,6 +110,11 @@ export async function replayScroll(page,scene,scenario,onCheckpoint,options) {
     // The checkpoint guard also checks that restoring CSS kept this frame.
     const plain = phase==="scrolled" && capture==="frames" ?
       await withoutShadow("scrolled-no-shadow",point) : null;
+    // Restoring box-shadow changes computed style before Chromium has
+    // finished rasterizing it. Give this normal frame the same settling
+    // window as the forced repaint. Keep the original observation for
+    // the checkpoint guard, so a late glass update still fails.
+    if (plain) await quiet(page,read);
     observations.checkpoints.push({phase,...point});
     const {scrollY,paintedY} = point;
     const verify = (prop,...args) => check(phase+"."+prop,...args);

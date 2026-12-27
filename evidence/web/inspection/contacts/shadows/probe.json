@@ -1,0 +1,280 @@
+{
+  "module": "glassloom-ed5617ad3691f041",
+  "build": "b7daf29829612ddbba304cd3326e1fa615848cc88d74a3595c2c28b2ac43285a",
+  "cpu": "Apple M2 Max",
+  "os": "darwin 27.3.0",
+  "chromium": "161.0.8219.4",
+  "device": {
+    "vendor": "apple",
+    "architecture": "metal-3",
+    "isFallbackAdapter": false
+  },
+  "options": {
+    "scene": "scroll/soundings",
+    "scenario": "wheel-overlap",
+    "adapter": "hardware",
+    "renderer": "webgpu",
+    "appearance": "dark",
+    "reducedMotion": true,
+    "viewport": {
+      "width": 402,
+      "height": 874
+    },
+    "scale": 3
+  },
+  "clip": {
+    "x": 110,
+    "y": 130,
+    "width": 182,
+    "height": 120
+  },
+  "stationary": {
+    "frames": 4,
+    "paints": 2,
+    "paintedY": 250,
+    "scrollY": 250,
+    "moving": [
+      201,
+      187
+    ],
+    "fixed": [
+      201,
+      187
+    ]
+  },
+  "runs": [
+    {
+      "shadows": 0,
+      "settle": false,
+      "pairs": [
+        {
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        },
+        {
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        },
+        {
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        },
+        {
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        },
+        {
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        },
+        {
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        },
+        {
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        },
+        {
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        },
+        {
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        },
+        {
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        },
+        {
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        },
+        {
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        }
+      ],
+      "firstPair": [
+        "3e82b2f52db6fe1831b398762ac740666e69794dc447168a5d1e8969922725d4",
+        "3e82b2f52db6fe1831b398762ac740666e69794dc447168a5d1e8969922725d4"
+      ]
+    },
+    {
+      "shadows": 1,
+      "settle": false,
+      "pairs": [
+        {
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        },
+        {
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        },
+        {
+          "changedPixels": 563,
+          "maxChannelDelta": 1
+        },
+        {
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        },
+        {
+          "changedPixels": 563,
+          "maxChannelDelta": 1
+        },
+        {
+          "changedPixels": 563,
+          "maxChannelDelta": 1
+        },
+        {
+          "changedPixels": 563,
+          "maxChannelDelta": 1
+        },
+        {
+          "changedPixels": 563,
+          "maxChannelDelta": 1
+        },
+        {
+          "changedPixels": 563,
+          "maxChannelDelta": 1
+        },
+        {
+          "changedPixels": 563,
+          "maxChannelDelta": 1
+        },
+        {
+          "changedPixels": 563,
+          "maxChannelDelta": 1
+        },
+        {
+          "changedPixels": 563,
+          "maxChannelDelta": 1
+        }
+      ],
+      "firstPair": [
+        "711520998ade0536cad7bfc5107c888c07429b6751666ad6853f54d9d8787b55",
+        "711520998ade0536cad7bfc5107c888c07429b6751666ad6853f54d9d8787b55"
+      ]
+    },
+    {
+      "shadows": 2,
+      "settle": false,
+      "pairs": [
+        {
+          "changedPixels": 661,
+          "maxChannelDelta": 2
+        },
+        {
+          "changedPixels": 661,
+          "maxChannelDelta": 2
+        },
+        {
+          "changedPixels": 661,
+          "maxChannelDelta": 2
+        },
+        {
+          "changedPixels": 661,
+          "maxChannelDelta": 2
+        },
+        {
+          "changedPixels": 661,
+          "maxChannelDelta": 2
+        },
+        {
+          "changedPixels": 661,
+          "maxChannelDelta": 2
+        },
+        {
+          "changedPixels": 661,
+          "maxChannelDelta": 2
+        },
+        {
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        },
+        {
+          "changedPixels": 661,
+          "maxChannelDelta": 2
+        },
+        {
+          "changedPixels": 661,
+          "maxChannelDelta": 2
+        },
+        {
+          "changedPixels": 661,
+          "maxChannelDelta": 2
+        },
+        {
+          "changedPixels": 661,
+          "maxChannelDelta": 2
+        }
+      ],
+      "firstPair": [
+        "ae1e503d2b6c6c9a7cb06ba77b7bbaf8ae1a738ffe728c6e7a83762218a7c541",
+        "ab046525121b534663be4f5fd5d4d32852cda8cfca804203cc70b8b420bc1c9e"
+      ]
+    },
+    {
+      "shadows": 2,
+      "settle": true,
+      "pairs": [
+        {
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        },
+        {
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        },
+        {
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        },
+        {
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        },
+        {
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        },
+        {
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        },
+        {
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        },
+        {
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        },
+        {
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        },
+        {
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        },
+        {
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        },
+        {
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        }
+      ],
+      "firstPair": [
+        "ab046525121b534663be4f5fd5d4d32852cda8cfca804203cc70b8b420bc1c9e",
+        "ab046525121b534663be4f5fd5d4d32852cda8cfca804203cc70b8b420bc1c9e"
+      ]
+    }
+  ],
+  "plain": "3e82b2f52db6fe1831b398762ac740666e69794dc447168a5d1e8969922725d4"
+}
