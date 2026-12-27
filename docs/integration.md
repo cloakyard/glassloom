@@ -4766,6 +4766,21 @@ python3 scripts/frame_study.py target/my-frame-study --check-recorded
 
 Use a new output directory for each capture. To verify the saved results on any platform, run `python3 scripts/frame_study.py evidence/performance/metal/27.3.1 --check-recorded` from a full checkout. Use `python` on Windows. Expect `Verified 32 Metal frame studies`.
 
+### Check Metal paths and Web materials
+
+For path-heavy scenes on Mac, run `./scripts/prepare` before rebuilding 0.3. On supported Apple silicon GPUs the renderer uses tile memory for the 4× multisample attachment. It keeps the resolved texture available for subsequent draws. Other devices keep the private attachment. The [allocation comparison](../evidence/performance/metal/transient-paths/README.md) tests reuse and resizing. The [upload comparison](../evidence/performance/metal/path-upload/README.md) checks clipping, overlaps and buffer growth.
+
+The [chart comparison](../evidence/performance/metal/path-scenes/README.md) adds a clipped vector chart beneath 24 controls and records both the time to encode the path pass and the time to display. Regrade the saved runs on any platform with Python 3. Open `target/path-performance.html` to compare both changes together or isolate either change. Pick a drawable size, requested rate, launch order and layout, then scrub through the 120 updates.
+
+```sh
+python3 scripts/path_frames.py evidence/performance/metal/path-scenes --check-recorded
+python3 scripts/path_frames.py evidence/performance/metal/path-scenes/targets --check-recorded
+python3 scripts/path_frames.py evidence/performance/metal/path-scenes/uploads --check-recorded
+python3 evidence/performance/metal/path-scenes/review.py
+```
+
+To compare [Web material preparation](../evidence/performance/web-materials/README.md) from a full checkout with the site dependencies and Playwright installed, run `node site/scripts/test-material-preparation.mjs c42ee5a58`. Add `--time` to measure CPU work on a quiet host. Use the [Web frame study](#measure-frame-times) separately for rendering costs.
+
 ### Compare Mac display links
 
 Build the optimized probe using the [Metal study instructions](#run-the-metal-study). Quit other demanding apps and let the foreground windows run without typing or scrolling. Each capture needs a fresh output directory. Use the same binary throughout, an active 2× light window, standard pacing and three synchronized drawables. Regrade the [recorded clocks](../evidence/performance/metal/display-links/README.md) and [rejected layer experiment](../evidence/performance/metal/layer-reuse/README.md) on any host.
