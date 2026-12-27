@@ -17,7 +17,41 @@ The [scanner](scan-lift.py) uses the brightness rule below in a 200 × 130 pt cr
 
 The test started a slide at 45, 93, 158 and 198 ms with synthetic touch and pen input. Across 48 trials, the largest dimension change at the handoff fell from 16.67 to under 0.02 CSS px. All 48 buttons were still settling at 20 ms and reached resting width by 40 ms. All 48 Reduce Motion trials skipped both animations. The 84 command comparisons, 360 submenu interruptions, 54 reversals and 102 re-grips also passed.
 
-The red marker and native rim share a movie clock. The Web comparison uses paused animation times and the transformed button rectangle. This leaves native input latency, composited edges during overlap, a timed hold under load, dark-mode geometry and physical touch or Pencil unverified.
+The red marker and native rim share a movie clock. The Web comparison uses paused animation times and the transformed button rectangle. This leaves native input latency, composited edges during overlap, a timed hold under load and physical touch or Pencil unverified.
+
+## Dark mode holds and turns
+
+**The trigger follows the recorded width more closely in dark mode. The iPad height error increased on all four holds.** We replayed the dark [iPhone 17](study/iPhone/dark/conditions.json) and [iPad A16](study/iPad/dark/conditions.json) simulator movies from the same SwiftUI study on iOS and iPadOS 27.3. The browser used synthetic touch, a matching viewport and scale, dark color scheme and the same Layers button dimensions. The table gives mean absolute error against the recorded outline in points.
+
+| Trigger | Poses through 200 ms | Width error | Height error |
+| --- | ---: | ---: | ---: |
+| iPhone 17 | 42 | 2.68 → 1.15 | 0.71 → 0.44 |
+| iPad A16 | 48 | 2.29 → 1.95 | 0.86 → 1.17 |
+
+The [eighth iPad contact](study/iPad/dark/gesture-8.json) already showed a raised 119.5 × 52.5 pt button on the first red frame. It narrowed after 183 ms. The seven other holds narrowed after 219–238 ms. This early case contributes 15 poses and averages 4.49 pt of width error and 2.49 pt of height error. The other 33 tablet poses average 0.79 and 0.57 pt respectively. The table includes every case.
+
+These results compare `glassloom-8bb8b2bd99fa8b2d` with `glassloom-7bc8dc7574fb4452` in WebKit 27.2 on macOS 27.3.1. Chromium 161.0.8219.4 and Firefox 162.0.1 agreed within 0.01 pt. The maximum jump fell from 16.67 to under 0.02 CSS px across 48 dark touch and pen handoffs. All 48 reduced-motion trials skipped both animations. At the first narrow point on gesture 18, the iPhone outline measured 77.33 × 87.33 pt against a Web clip of 71.62 × 78.58 CSS px. The iPad measured 73 × 78.5 pt against 71.74 × 77.37 CSS px. These checks compare geometry. They leave color, shadows and overlap ungraded.
+
+### Timing the return from the end of contact
+
+The [SwiftUI fixture](../../../../reference/interaction/TouchApp.swift) paints a red marker on press, green on movement and blue on release or cancellation. All eight [recorded transitions](dark/markers.json) ended in a confirmed release. The red-to-blue interval differed from app delivery by less than 10 ms on every path. The first blue frame and the widest frame coincide on settled returns. On fast slides, the menu continues widening for another 10–27 ms after blue.
+
+The [browser replay](../../../../site/scripts/test-menu-handoff.mjs) now compares both starting points on the same set of return frames. Each pair gives mean absolute width and height errors in points on WebKit. The native pinch times start at blue. Web timing starts at dismissal.
+
+| Fast slide | Poses | Blue to peak | Native / Web pinch | Errors from peak | Errors from blue |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| iPhone, light | 21 | 10 ms | 180 / 178 ms | 5.59 / 4.76 | 7.12 / 9.43 |
+| iPad, light | 22 | 12 ms | 190 / 170 ms | 4.35 / 4.39 | 7.92 / 6.16 |
+| iPhone, dark | 20 | 10 ms | 195 / 180 ms | 5.00 / 6.53 | 8.74 / 12.03 |
+| iPad, dark | 21 | 27 ms | 180 / 170 ms | 11.86 / 15.44 | 4.00 / 3.53 |
+
+On the dark tablet the Web pinch appears 17 ms late when aligned to peak width and 10 ms early when aligned to blue. Repeat with app presentation timestamps before changing the spring. Blue marks a visible response to delivery and can trail the input event. On the settled dark returns the native minima were 187 and 188 ms against 189 ms on Web. Mean width and height errors were 6.38 and 7.70 pt across 20 phone poses and 3.37 and 7.35 pt across 19 tablet poses.
+
+### Inspect the dark outlines
+
+The [scanner](../../../../scripts/check-menu-dark.py) retains 436 [timestamped](dark/frames.json) 310 pt square masks. The crops start at pixels (202, 570) and (594, 692). A green cutoff alone lost up to 8 pt of the dim returning shoulder when the threshold changed. The stored masks instead use weighted RGB values of at least 62, 63 and 64 on a 0–255 scale, with weights 0.21, 0.72 and 0.07. The [samples](dark/samples.json) use 63 and require more than 6 pt of coverage per row or column. Changing the cutoff by one altered dimensions by at most 0.5 pt across 435 frames. The remaining iPad width varied by 1.5 pt at 49 ms in gesture 18.
+
+The masks run left to right in four columns. The scanner retains distinct presentation times through the first 200 ms or until contraction exceeds 2 pt, whichever comes first. It reports the narrowest sampled width through 300 ms. Return samples use the same rule as the light study below. For a fresh extraction from these two pairs of recordings, pass `--capture PHONE_DARK TABLET_DARK PHONE_LIGHT TABLET_LIGHT --output NEW_DIRECTORY` to the scanner. The seek offsets belong to these movies.
 
 ## First contraction
 
@@ -54,7 +88,7 @@ All **84 command comparisons** matched the native selection, callback count and 
 
 The table uses WebKit 27.2 on macOS 27.3.1. Chromium 161.0.8219.4 and Firefox 162.0.1 agreed to within 0.01 pt and gave the same minimum times. The baseline was `glassloom-0e13aa3f48e8caa2`. Applying just the menu change produced `glassloom-a44745198526953e`, with identical results to the combined build `glassloom-ee23b82b94815bfd`. Both passed all 54 opening reversals, the 360 submenu interruptions below and 84 recorded command comparisons. The [handoff test](../../../../site/scripts/test-menu-handoff.mjs) also reopened each of the six returns at its narrowest point. The size changed by less than 0.1 CSS px and trigger opacity by less than 0.002. All six reduced-motion trials chose Terrain exactly once and skipped the return.
 
-The [measurement script](scan-return.py) applies the first-contraction brightness rule to a larger 310 pt square to include the lower shoulder. The movie has uneven timestamps and no synchronized lift marker. We used the first widest visible frame as the start of the native return, at 86.518 s and 75.625 s respectively. The [samples](return.json) give elapsed milliseconds, width and height. Each change in dimensions within 320 ms counts once. The Web test uses delivered touch positions and intervals, starts at Web dismissal and samples the CSS clip at those offsets, excluding any shadow outside the panel. After the animation ends it uses the resting trigger dimensions. The test finds the narrowest Web frame separately at 1 ms steps.
+The [measurement script](scan-return.py) applies the first-contraction brightness rule to a larger 310 pt square to include the lower shoulder. The movie has uneven timestamps. We used the first widest visible frame as the start of the native return, at 86.518 s and 75.625 s respectively. The [samples](return.json) give elapsed milliseconds, width and height. Each change in dimensions within 320 ms counts once. The Web test uses delivered touch positions and intervals, starts at Web dismissal and samples the CSS clip at those offsets, excluding any shadow outside the panel. After the animation ends it uses the resting trigger dimensions. The test finds the narrowest Web frame separately at 1 ms steps.
 
 At this checkpoint the iPad reached minimum width 17 ms early. The measured height difference includes the Web row minimum.
 
@@ -71,7 +105,7 @@ We adjusted the response against the two fast slides above, then checked a diffe
 | iPhone 17, settled | 22 | 200 ms | 209 → 189 ms | 18.52 → 3.98 pt | 10.81 → 4.43 pt |
 | iPad A16, settled | 24 | 182 ms | 209 → 189 ms | 20.95 → 6.54 pt | 16.15 → 7.36 pt |
 
-Across all 89 poses WebKit 27.2 mean error fell from 13.77 to 5.14 pt in width and from 14.07 to 5.29 pt in height. Both iPhone timing differences increased, by 4 ms for the fast slide and 2 ms for the settled menu in absolute terms. The largest timing difference across both devices fell from 27 to 11 ms. Timing depends on the selected film frame. There is no synchronized lift marker.
+Across all 89 poses WebKit 27.2 mean error fell from 13.77 to 5.14 pt in width and from 14.07 to 5.29 pt in height. Both iPhone timing differences increased, by 4 ms for the fast slide and 2 ms for the settled menu in absolute terms. The largest timing difference across both devices fell from 27 to 11 ms when aligned to peak width. The [blue marker comparison](#timing-the-return-from-the-end-of-contact) uses a separate origin.
 
 Only `menu-motion.mjs` changed between `glassloom-ee23b82b94815bfd` and `glassloom-896af32bd63a66e8`. Chromium 161.0.8219.4 and Firefox 162.0.1 on macOS 27.3.1 agreed with WebKit within 0.01 pt and 1 ms. All 12 re-grips at minimum width passed. The test also reversed five times in succession at each of three anchors per viewport and engine. The 90 handoffs changed neither measured dimension by more than 0.001 CSS px. The two mirrored oblong buttons gave the same return shape. A square trigger kept its opening dimensions at the same phase of the return. All 54 earlier reversals, 360 submenu interruptions and 84 command comparisons passed. Both commands ran exactly once without a transition in all six reduced-motion trials.
 
@@ -105,7 +139,9 @@ With the site dependencies and Playwright browsers installed, run from the repos
 
 ```sh
 node ports/web/build.mjs target/menu-replay
+python3 scripts/check-menu-dark.py
 node site/scripts/test-menu-handoff.mjs target/menu-replay
+node site/scripts/test-menu-handoff.mjs target/menu-replay --dark
 node site/scripts/test-menu-interruptions.mjs target/menu-replay
 for engine in chromium firefox webkit
 do
