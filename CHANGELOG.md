@@ -8,6 +8,9 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Added
 
+- [Glass Studio](docs/integration.md#morph-a-glass-outline) and the [Web demo](examples/morph/README.md) keep a moving lens under your grip when the shape changes. Use `GlassMorph` or `createGlassMorph` for an interruptible transition with a shared width, height and radius response. Reduce Motion lands on the destination immediately.
+- The [Mac inspector](docs/agent-inspection.md#inspect-glass-studio) now grabs the capsule while a shape change is pending. The [simulator replay](reference/web-editor/README.md) tests the shipped Web editor with the iPhone and iPad keyboards, rotation, solid controls and one-step undo.
+- The [0.3 Cargo package](evidence/integration/0.3/packaged/README.md) includes twelve runnable examples. Glass Studio, Fieldwork and Lightbox share the packaged photos. JPEG decoding is enabled for the examples only.
 - [Moving Regular circles on Metal](evidence/performance/metal/travel/README.md) can share more backdrop copies. With 24 circles on an M2 Max, GPU time for the first displayed frames fell 26% at 1080p and 23% at 4K. Input latency still exceeded both refresh budgets.
 - [Inspect an installed starter](docs/agent-inspection.md#inspect-an-installed-starter) on macOS with `--starter-src`. Watch Glass Studio and Library edits, including photo replacements, without copying files back into the development checkout.
 - [Immediate-close comparisons](evidence/interaction/library-settings-return/fast-close/README.md) check profile updates and keyboard focus across resized Library windows. The Settings form now follows SwiftUI’s row spacing.
@@ -50,6 +53,8 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Fixed
 
+- Removing the last glass layer from a live WebGPU canvas in [Firefox](evidence/web/hardware/README.md) now restores the bare backdrop. The empty frame needs one queue submission and no extra texture.
+- [Desktop split views and tables](evidence/macos/inspection/lost-release/README.md) drop the previous drag when the next left press arrives without a release. [Web tables](evidence/web/selection/reorder.md) reject moves while disabled and cancel a reorder when the host locks and reopens the panel during release.
 - [Web tables](evidence/web/selection/table.md) preserve drafts, focus and selected text in rows that stay visible while scrolling. A 48-step scroll through 10,000 rows needed 48 editor updates, down from 960.
 - [Standalone glass buttons](evidence/interaction/apple-27/buttons/exits/README.md) stay raised through a touch excursion 64 pt past either side on desktop after a short hold, or 64 CSS pixels on Web. Scroll views retain panning. Desktop requires release inside to activate. Web keeps native click handling.
 - [Place Library](docs/agent-inspection.md#inspect-place-library) saves the latest profile before a fast close. Three headless Mac scenarios now check the real Library and Settings windows.

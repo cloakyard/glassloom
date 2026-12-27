@@ -187,6 +187,20 @@ For a custom animation, import `createSpring` from the packaged `index.mjs`. Cal
 
 Resetting a draft to its committed value restores the host preview through `onCancel` (or `onPreview` when omitted). Resetting a committed change calls `onCommit` once. Opening search with `tools.open()` and dismissing it preserves the draft and selection even with blur commits enabled.
 
+### Morph a lens
+
+The [drag example](../../examples/morph/README.md) uses the same [outline response](../../evidence/interaction/morph/README.md) as Glass Studio. Import `createGlassMorph` from the packaged `index.mjs`. Keep one instance for each lens. Sample when the target changes and at each paint until `active` is false.
+
+```js
+const outline = createGlassMorph();
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+const sample = shape => outline.sample(shape, performance.now(), reduced.matches);
+sample({width: 240, height: 96, radius: 48});
+const frame = sample({width: 144, height: 144, radius: 72});
+```
+
+Use `frame.width`, `frame.height` and `frame.radius` for both the DOM hit area and the layer. Coordinates are CSS pixels, time is monotonic milliseconds. On reversal call the same sampler with the new destination. To hold the current shape, pass the last displayed frame as the target and `true` as the third argument. Resume with the requested target on release. A missing or nonfinite length, nonpositive size or nonfinite time throws a `RangeError`.
+
 ### Limit backdrop uploads
 
 In plain JavaScript call `surface.setLayout({layers, scrollSource, maxBackdropPixels})` to replace the ordered layers, scroll listener or pixel budget in place. Omitted options stay unchanged. Pass a fresh array for layer changes. The surface disposes removed layers and keeps shared ones. Pass `pixelRatio: undefined` to resume display tracking. Layout changes retain permission to paint. [Revoke artwork](#revoke-artwork-before-switching-files) before changing files.
@@ -466,7 +480,7 @@ To repeat the [Orca checks](../../evidence/web/interaction-access.json), serve t
 | Recorded engine | Tested behaviour |
 | --- | --- |
 | Chromium 161 | WebGPU and WebGL 2 on SwiftShader, opaque mode, shader integrity failure, WebGPU device replacement and recovery from WebGL context loss. |
-| Firefox 162.0.1 and WebKit 27.2 | Opaque controls with both GPU APIs disabled. Hardware acceleration on these engines remains unverified. |
+| Firefox 162.0.1 and WebKit 27.2 | Opaque controls with both GPU APIs disabled. The separate [M2 Max study](../../evidence/web/hardware/README.md) checks WebKit and Chromium on WebGPU and WebGL 2 and Firefox on the bare WebGPU frame. |
 
 The [consumer test](../../site/scripts/test-web-consumer.mjs) compares two fresh builds byte for byte. In CI, the second build comes from the extracted Web ZIP. It checks every file against `SHA256SUMS`, matches the app against the fresh build and serves the extracted files under a nested path. To repeat this locally, set `GLASSLOOM_WEB_PACKAGE` to the extracted `glassloom-web` directory before running the test.
 
@@ -892,6 +906,8 @@ Use permanent nonempty string IDs, unique across the whole tree. Give each row a
 `table.ids` returns every expanded ID in display order. `table.value` reports selection, cursor, expanded IDs, sort and fitted columns. Use `onChange(state)` for user changes. Shift extends a range and Control or Command toggles a row in multiple selection mode. A collapsed child remains selected. Replacing the data drops deleted IDs.
 
 `create(item)` builds a custom cell element and `patch(element, item)` updates it. A mounted cell keeps its element across moves. [Scrolling](../../evidence/web/selection/table.md) runs `patch` only for rows entering the viewport, preserving unfinished edits in rows that remain visible. Call `table.update(items)` after a data or label change, even if the same objects remain in the array. Sorting, disclosure and column changes can also run `patch` again. Keep drafts in the app if they must survive these updates or scrolling out of view.
+
+Use `aria-disabled="true"` on the table or its container while the host locks row order. Disabling the table during release cancels the operation even if the host re-enables it in the same event. After unlocking, start a new drag or issue a new keyboard or form command. See the [interrupted reorder checks](../../evidence/web/selection/reorder.md).
 
 If focus returns to a cell editor, the table shifts or the page freezes while the grid takes focus, the press leaves selection unchanged. Losing pointer capture also cancels the press. If `onChange` moves focus away or calls `table.update(items)` after selection, the pending drag ends. A late release sends no move request, even if the row IDs match.
 
@@ -1867,4 +1883,4 @@ For overlap the replay checks three photos, three offsets, both appearances and 
 
 Run `python3 scripts/verify-web-motion.py --capture` from the repository root to compare both renderers with SwiftUI and each other. Across 516 scrolling frames and 72 paint orders on SwiftShader, the largest regional mean difference between WebGL 2 and WebGPU was 0.469/255 in the overlap. The replay also checks nested clips at 1×, 1.25×, 1.5× and 2×.
 
-SwiftShader is a software adapter. Physical GPU performance and recovery, arbitrary group shapes, physical touch, VoiceOver, Narrator and Rust/Wasm integration remain open.
+SwiftShader is a software adapter. See the [M2 Max study](../../evidence/web/hardware/README.md) for hardware results and the [iPhone and iPad replay](../../reference/web-editor/README.md) for simulator input. Mobile GPUs, arbitrary group shapes, physical touch, VoiceOver, Narrator and Rust/Wasm integration remain open.

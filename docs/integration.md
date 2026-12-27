@@ -118,6 +118,23 @@ To compare the two windows, choose **Next photo** once from a fresh launch. Leav
 
 For comparable feedback, include the platform, photo, shape, strength and whether the problem appeared on press, during movement or after release. In UTM, capture the visible VM window from macOS for color comparisons. The UTM 5.0.9 screenshot export brightened the entire desktop in this setup.
 
+### Morph a glass outline
+
+Change the shape or size in Studio, then choose a different destination before the motion finishes. Grab the moving edge to hold its current outline through the drag. Release to finish the change. The [browser example](../examples/morph/README.md) runs locally with the same response.
+
+Keep one `GlassMorph` per independently changing surface. Sample once during GPUI render and use the result for the surface, clip and rounded hit area. The host supplies the position. Width and height must be finite and positive. The radius is clamped to the smaller half dimension.
+
+```rust
+// view.outline is initialized with glassloom::GlassMorph::default().
+if let Some(face) = view.outline.frame(width, height, radius, window, cx) {
+    let size = gpui::size(gpui::px(face.width as f32), gpui::px(face.height as f32));
+    let corner = gpui::px(face.radius as f32);
+    // Draw and hit-test the same size and corner radius.
+}
+```
+
+The GPUI helper follows Reduce Motion and requests frames only while moving. For an external clock use `sample(width, height, radius, instant, reduce_motion)`. Passing the visible dimensions and `true` holds the shape and discards velocity. On a normal change the lens carries its velocity into the new target. See [Glass Studio](../crates/glassloom/examples/glass_studio.rs) for the complete pickup and release path and [the replay](../evidence/interaction/morph/README.md) for the measured limits.
+
 ### Choose a desktop starter
 
 From the development checkout, choose a fresh destination per app. Omit `--starter` for the slider. In Git Bash on Windows use `python` in place of `python3`. In [Ubuntu ARM64 on UTM](#ubuntu-arm64-in-utm), launch from the checkout with `./scripts/ubuntu-software-vulkan cargo run --manifest-path ../places/Cargo.toml` after installation.
@@ -223,7 +240,7 @@ python3 scripts/inspect-macos.py run native/scroll --scenario touch-cancel --cap
 python3 scripts/inspect-macos.py watch native/soundings --scenario drag-reverse --jsonl
 ```
 
-The suite builds once for all 110 scenarios. Check the top-level `status` and examine each case in `results`. A source edit during a run makes the whole suite stale. Repeat after saving or use `watch` to follow a single interaction.
+The suite builds once for all 111 scenarios. Check the top-level `status` and examine each case in `results`. A source edit during a run makes the whole suite stale. Repeat after saving or use `watch` to follow a single interaction.
 
 For a single replay, open the images listed in `artifacts` and read `observations.checkpoints`. The slider should reach 100 and return to 50. When the switch reverses, its lens should move both ways with no change to the host value. The tab preview should return to Today without changing the panel. In the scroll scene, the content moves 48 pt behind a fixed glass panel. After cancellation, the next tap should fire exactly once.
 
@@ -407,7 +424,19 @@ python3 scripts/check-registry prepare-dev "$candidate" &&
   python3 scripts/check-registry host --archives "$candidate/archives"
 ```
 
-Look for the macOS slider accessibility result and the external API test result. A successful spring comparison alone covers solver output. It cannot confirm that the app presented every frame.
+The 0.3 candidate includes all twelve [desktop starters](#choose-a-desktop-starter). The [package check](../evidence/integration/0.3/packaged/README.md) builds them from the installed archive in a separate app. Look for `Built 12 examples`, the macOS slider accessibility result and the external API test result. For an editable app today, use the [source installer](#choose-a-desktop-starter). The 0.3 packages have not been published.
+
+To verify the same archives on another machine, copy the entire `archives` directory without regenerating the packages. Run these commands from the same checkout revision with the [platform prerequisites](#choose-your-desktop) installed.
+
+```sh
+# Linux with an accessible display session
+python3 scripts/check-registry host --archives target/candidate/archives
+
+# Windows with Git Bash, builds opaque and D3D11 examples
+python scripts/check-registry windows --archives target/candidate/archives
+```
+
+Use the actual path to the copied archives in place of `target/candidate/archives`. A successful spring comparison alone covers solver output. It cannot confirm that the app presented every frame.
 
 ## Try Glassloom 0.2
 
@@ -2100,7 +2129,7 @@ The nested example and the [inspector host](../crates/glassloom/examples/scroll_
 
 During a drag the view previews the new size. Since 0.2, `.on_resize` fires once on release if the displayed size changed. Escape, focus loss, contact cancellation or a change to the axis, layout direction or limits discards the preview. Keyboard and accessibility changes commit immediately.
 
-**On 0.3 development builds**, moving or resizing the split view on either axis also cancels the drag. For example, mirroring a sidebar can move a nested horizontal divider sideways while its height stays the same. Releasing the pointer keeps the previous preference, including equal sharing. In 0.2, only changes along the resize axis cancel the drag.
+**On 0.3 development builds**, a new left press [cancels an unfinished mouse drag](../evidence/macos/inspection/lost-release/README.md) before the next target handles the press. This also protects table rows from committing on an unrelated release. Moving or resizing the split view on either axis also cancels the drag. For example, mirroring a sidebar can move a nested horizontal divider sideways while its height stays the same. Releasing the pointer keeps the previous preference, including equal sharing. In 0.2, only changes along the resize axis cancel the drag.
 
 On a Mac with Xcode, Rust and Python 3, run `./scripts/compare-split-access` from a graphical session with Accessibility permission. Keep the windows in front. A separate client operates the [nested dividers](../evidence/interaction/splits/macos/accessibility/splits.json) and [resizable inspector](../evidence/interaction/splits/macos/accessibility/scroll_bars.json) through the system Accessibility API. It checks focus, range limits, grip positions and notifications. Run `./scripts/compare-split-access --check-recorded` on any desktop to check the saved observations.
 
@@ -4834,7 +4863,7 @@ Use this matrix to choose a preview backend. Follow the setup instructions for [
 | macOS Metal | Live glass, Clear, Regular and composed Frosted. SwiftUI comparisons on an M2 Max at 2×. | Pointer, keyboard and selected accessibility actions, including AXSlider. Screen reader announcements remain open. | [32 runs at 1080p and 4K](research.md#metal-frame-times). No idle submissions. All runs exceeded the p95 latency budget. |
 | Linux wgpu | Cargo selects the Linux renderer. X11 and Wayland on Mesa llvmpipe at 1× and 2× in light and dark. | Keyboard, AT-SPI actions and slider interruption checked. Physical input devices and screen readers still need testing. | Software Vulkan only. Hardware timing and fractional scaling remain open. |
 | Windows | Opaque by default. Opt-in D3D11 glass passed [18 WARP readbacks](https://github.com/cloakyard/glassloom/actions/runs/49068128200) against SwiftUI, including high contrast and inactive windows. | The 96 DPI light Settings replay matched 13 SwiftUI states. Keyboard and selected [UI Automation checks](../release/0.2.0/verification.md) cover focus and text. Screen reader and physical input checks remain open. | Physical GPU timing remains open. |
-| Web prototype | [Glass in motion](../site/src/pages/showcase/layers.astro), [Place Library](../site/src/pages/showcase/library.astro) and [Settings](../site/src/pages/showcase/web.astro) with an app-provided backdrop, WebGPU, a WebGL 2 fallback and an opaque mode. The Web module ships separately from the desktop crates. | Keyboard, pointer and [emulated touch](../evidence/web/library.json) in Chromium, Firefox and WebKit. [Orca and zoom](../evidence/web/access.json) cover the Library on X11. [Pinyin](../evidence/web/ime.json) covers Chromium and Firefox. Physical touch remains open. | Chromium software comparisons cover [WebGPU capsules](../evidence/web/glass/results.json), [WebGL 2 capsules](../evidence/web/webgl/results.json) and [scrolling, overlap and scaling](../evidence/web/motion/results.json). Hardware timings remain open. |
+| Web prototype | [Glass in motion](../site/src/pages/showcase/layers.astro), [Place Library](../site/src/pages/showcase/library.astro) and [Settings](../site/src/pages/showcase/web.astro) with an app-provided backdrop, WebGPU, a WebGL 2 fallback and an opaque mode. The Web module ships separately from the desktop crates. | Keyboard, pointer and [emulated touch](../evidence/web/library.json) in Chromium, Firefox and WebKit. [Orca and zoom](../evidence/web/access.json) cover the Library on X11. [Pinyin](../evidence/web/ime.json) covers Chromium and Firefox. Physical touch remains open. | Chromium software comparisons cover [WebGPU capsules](../evidence/web/glass/results.json), [WebGL 2 capsules](../evidence/web/webgl/results.json) and [scrolling, overlap and scaling](../evidence/web/motion/results.json). [M2 Max](../evidence/web/hardware/README.md) covers Chromium and WebKit queue timing and recovery. Mobile hardware remains open. |
 
 ### Recheck the archived comparisons
 
