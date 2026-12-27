@@ -170,7 +170,14 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
   const row = node => node?.closest?.('button[role^="menuitem"]:enabled:not([aria-disabled=true])');
   const fits = () => panel.clientHeight > 0 && panel.scrollHeight <= panel.clientHeight &&
     panel.scrollWidth <= panel.clientWidth;
-  let start, bounds, active, owner, point, frame, choices, light;
+  let start, bounds, direction, active, owner, point, frame, choices, light;
+  function measurePress() {
+    bounds = panel.getBoundingClientRect();
+    direction = win.getComputedStyle(panel).direction;
+  }
+  // Mirroring can change row contents without moving the outer rectangle.
+  const matchesPress = () => sameBox(bounds,panel.getBoundingClientRect()) &&
+    direction===win.getComputedStyle(panel).direction;
   const hit = event => {
     const item = row(panel.getRootNode().elementFromPoint(event.clientX,event.clientY));
     if (!item || !panel.contains(item)) return;
@@ -227,7 +234,7 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
       if (!item || !panel.contains(item)) return false;
       start = item;
       choices = watchChoices(panel,cancel);
-      bounds = panel.getBoundingClientRect();
+      measurePress();
       panel.setAttribute("data-gl-sliding","");
       preview(event);
     },
@@ -237,8 +244,7 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
     },
     end({axis}) {
       const item = active;
-      const valid = item && !choices.changed() && panel.contains(start) && !start.disabled && fits() &&
-        sameBox(panel.getBoundingClientRect(),bounds);
+      const valid = item && !choices.changed() && panel.contains(start) && !start.disabled && fits() && matchesPress();
       const tap = !axis && !!valid && item===start;
       clear();
       // Keep taps on the browser's native click path. A slide owns just
@@ -255,10 +261,19 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
     onResize();
   };
   const size = new win.ResizeObserver(measure);
-  function stop() {
-    cancel();
+  function interrupt() {
+    if (!owner && !start) return;
+    // A keyboard handoff or a new branch owns the menu now. Disarm the
+    // previous opener before cancelling its contact so its cancellation
+    // cannot dismiss the new commands. Consume any late pointer click.
+    const previous = owner;
     owner = undefined;
+    previous?.cancel?.();
+    cancel();
     clear();
+  }
+  function stop() {
+    interrupt();
     size.disconnect();
     panel.removeAttribute("data-gl-slide");
   }
@@ -267,7 +282,7 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
   function hold() {
     if (!fits()) return;
     const token = owner = {};
-    bounds = panel.getBoundingClientRect();
+    measurePress();
     function release() {
       if (owner!==token) return;
       owner = undefined;
@@ -284,7 +299,7 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
       end() {
         if (owner!==token) return;
         const item = active;
-        const valid = item && !choices.changed() && fits() && sameBox(bounds,panel.getBoundingClientRect());
+        const valid = item && !choices.changed() && fits() && matchesPress();
         release();
         if (valid) item.click();
       },
@@ -294,8 +309,10 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
   // A single contact can reveal a menu, browse and invoke a command.
   // Bind to the opener since a finger retains capture through the reveal.
   function attach(opener,open,close) {
-    let shown, timer, anchor, pressure;
+    let shown, timer, anchor, anchorDirection, pressure;
     const expanded = () => opener.getAttribute("aria-expanded")==="true";
+    const anchored = () => sameBox(anchor,opener.getBoundingClientRect()) &&
+      anchorDirection===win.getComputedStyle(opener).direction;
     function settle() {
       pressure?.cancel();
       pressure = undefined;
@@ -305,25 +322,29 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
       // Measure the original button, even if a quick slide interrupted
       // the press. A real move of its parent still cancels the opening.
       settle();
-      if (shown || expanded() || opener.matches(':disabled,[aria-disabled="true"]') ||
-          !sameBox(anchor,opener.getBoundingClientRect())) return;
+      if (shown || expanded() || opener.matches(':disabled,[aria-disabled="true"]') || !anchored()) return;
+      // Opening resets the previous menu. Preserve this same gesture
+      // across that reset only when it initiated the opening itself.
+      owner = undefined;
       open();
       if (signal.aborted || !expanded()) return;
       shown = true;
-      owner = opener;
+      owner = grip;
       choices = watchChoices(panel,cancelOpener);
-      bounds = panel.getBoundingClientRect();
+      measurePress();
     }
     opener.setAttribute("data-gl-menu-trigger","");
     signal.addEventListener("abort",()=>opener.removeAttribute("data-gl-menu-trigger"),{once:true});
     opener.addEventListener("contextmenu",event => {
-      if (owner===opener) event.preventDefault();
+      if (owner===grip && shown) event.preventDefault();
     },{signal});
     const cancelOpener = bindContact(opener,{
       signal,capture:false,
       begin(event,lifetime) {
         if (!(event.buttons&1) || !["touch","pen"].includes(event.pointerType) || expanded()) return false;
+        owner = grip;
         anchor = opener.getBoundingClientRect();
+        anchorDirection = win.getComputedStyle(opener).direction;
         shown = false;
         opener.setAttribute("data-gl-menu-pressed","");
         // The held SwiftUI trigger grows from 119 × 51 to about
@@ -353,18 +374,17 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
           win.clearTimeout(timer);
           if (event.type!=="pointerup") show();
         }
-        if (owner!==opener) return;
+        if (!shown || owner!==grip) return;
         panel.setAttribute("data-gl-sliding","");
         preview(event);
       },
       end({axis}) {
-        if (!shown) return;
-        if (owner!==opener) return false;
+        if (owner!==grip) return false;
         const item = active;
         owner = undefined;
+        if (!shown) return !expanded() && anchored();
         const valid = expanded() && !choices.changed() && !opener.matches(':disabled,[aria-disabled="true"]') &&
-          sameBox(bounds,panel.getBoundingClientRect()) &&
-          sameBox(anchor,opener.getBoundingClientRect());
+          matchesPress() && anchored();
         clear();
         // A slide past the last command clears the highlight. The
         // menu stays available for a fresh choice or an outside tap.
@@ -373,16 +393,18 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
         return false;
       },
       cancel() {
-        if (owner!==opener) return;
+        if (owner!==grip) return;
         owner = undefined;
+        if (!shown) return;
         clear();
         close();
       },
     });
+    const grip = {cancel:cancelOpener};
   }
   signal.addEventListener("abort",stop,{once:true});
-  return {stop,attach,hold,watch() {
-    cancel();
+  return {stop,attach,hold,interrupt,watch() {
+    interrupt();
     measure();
     size.observe(panel);
   }};
@@ -437,6 +459,9 @@ export function menuMotion(panel,signal,keys=panel) {
   // Command bars capture navigation on their root before it can
   // reach the popup, including when focus is still on the trigger.
   keys.addEventListener("keydown",event=>{
+    if (!event.isComposing && !event.defaultPrevented && !event.altKey && !event.ctrlKey && !event.metaKey &&
+        (event.key.length===1 || event.key.startsWith("Arrow") || ["Home","End","Enter","Tab"].includes(event.key)))
+      rows.interrupt();
     if (!panel.hasAttribute("data-gl-menu-direct")) return;
     // A keyboard handoff must expose the focused command immediately.
     // Escape instead returns from the current visible outline.

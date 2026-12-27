@@ -1,0 +1,179 @@
+// Replay the packaged overflow menu. Explicit pointer events allow a late
+// compatibility click after keyboard navigation, cancellation or reflow.
+import assert from "node:assert/strict";
+import {readdir} from "node:fs/promises";
+import {join} from "node:path";
+import {chromium,firefox,webkit} from "playwright";
+
+const folder = process.argv.slice(2).find(arg=>!arg.startsWith("--")) || process.env.GLASSLOOM_WEB_PACKAGE;
+assert(folder,"Pass a packaged Web directory");
+const [version] = (await readdir(folder)).filter(n=>/^glassloom-[a-f0-9]{16}$/.test(n));
+assert(version,"Missing Web module");
+
+async function replay() {
+  const {mountToolbar} = await import("/index.mjs");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const results = [];
+  const center = el => {
+    const {x,y,width,height} = el.getBoundingClientRect();
+    return {clientX:x+width/2,clientY:y+height/2};
+  };
+  const finish = el => el.getAnimations({subtree:true}).forEach(a=>a.finish());
+  const check = (condition,message) => { if (!condition) throw Error(message); };
+  function keyboard(key) {
+    document.activeElement.dispatchEvent(new KeyboardEvent("keydown",{key,bubbles:true,cancelable:true}));
+  }
+
+  async function trial(name,dir,pointerType) {
+    const root = document.createElement("div");
+    root.dir = dir;
+    root.className = "gl-toolbar";
+    root.style.cssText = "position:fixed;top:32px;left:30px;width:172px";
+    root.innerHTML = '<button data-toolbar-title>Map</button><div class="gl-control-group" aria-label="Layers">'+
+      '<button>Terrain</button><button>Relief</button></div><button data-more>More</button>';
+    document.body.append(root);
+    const actions = [];
+    for (const el of root.querySelectorAll(".gl-control-group button")) el.onclick = ()=>actions.push(el.textContent);
+    const toolbar = mountToolbar(root,{titleWidth:120});
+    const opener = root.querySelector("[data-more]"), dialog = root.querySelector("dialog");
+    const group = () => dialog.querySelector("button[aria-haspopup=menu]");
+    const send = (target,type,at=target,buttons=type==="pointerup"?0:1) => {
+      target.dispatchEvent(new PointerEvent(type,{pointerType,pointerId:7,button:0,isPrimary:true,buttons,
+        bubbles:true,cancelable:true,...(at.nodeType ? center(at) : at)}));
+    };
+    const release = (target,at=target) => {
+      send(target,"pointerup",at);
+      target.dispatchEvent(new MouseEvent("click",{bubbles:true,cancelable:true,detail:1}));
+    };
+    const clean = () => !opener.hasAttribute("data-gl-menu-pressed") && !dialog.hasAttribute("data-gl-sliding") &&
+      !dialog.querySelector("[data-gl-preview]") && !dialog.style.getPropertyValue("--gl-menu-contact");
+    const press = () => {
+      const rest = center(opener);
+      send(opener,"pointerdown");
+      const lift = opener.getAnimations().find(a=>a.effect.getKeyframes().some(k=>k.scale));
+      check(!!lift!==reduced,"incorrect pressure animation");
+      if (lift) { lift.pause(); lift.currentTime = 175; }
+      return rest;
+    };
+    const slide = () => {
+      const at = press();
+      send(opener,"pointermove",{...at,clientY:at.clientY+18});
+      finish(dialog);
+      check(dialog.open && group(),"missing More menu");
+      send(opener,"pointermove",group());
+      check(group().hasAttribute("data-gl-preview"),"missing group preview");
+    };
+    try {
+      if (name==="shift") {
+        const at = press();
+        root.style.left = "33px";
+        release(opener,at);
+        check(!dialog.open && clean(),"moved opener accepted a stale tap");
+        return;
+      }
+      slide();
+      if (name==="branch") {
+        const prior = center(group());
+        group().focus();
+        keyboard(dir==="rtl" ? "ArrowLeft" : "ArrowRight");
+        await Promise.resolve(); // Drain observers watching the old command list.
+        release(opener,prior);
+        check(dialog.open && clean() && document.activeElement.textContent==="Terrain",
+          "held trigger dismissed the keyboard branch");
+        // Reverse before the first branch animation completes.
+        keyboard(dir==="rtl" ? "ArrowRight" : "ArrowLeft");
+        check(document.activeElement===group() && !actions.length,"lost parent on immediate return");
+        return;
+      }
+      if (name==="resize") {
+        root.style.width = "380px";
+        toolbar.refresh({live:true});
+        check(!dialog.open && opener.hidden && clean(),"reflow kept trigger pressure");
+        root.style.width = "172px";
+        toolbar.refresh({live:true});
+        opener.click();
+        release(opener);
+        check(dialog.open && group() && clean() && !actions.length,"old lift affected reopened menu");
+        return;
+      }
+      if (name==="cancel" || name==="barrel") {
+        if (name==="cancel") send(opener,"pointercancel");
+        else send(opener,"pointermove",group(),3);
+        release(opener);
+        check(!dialog.open && clean() && !actions.length,"cancelled press survived");
+        // Re-grip the same trigger during the return animation.
+        slide();
+        send(opener,"lostpointercapture");
+        release(opener);
+        check(!dialog.open && clean() && !actions.length,"lost capture during return");
+        return;
+      }
+      release(opener,group());
+      finish(dialog);
+      const [back,first,last] = dialog.querySelectorAll("button");
+      check(back.hasAttribute("data-back") && dialog.open && !actions.length,"group release missed submenu");
+      send(first,"pointerdown");
+      if (name==="keyboard") {
+        first.focus();
+        keyboard("ArrowDown");
+        check(document.activeElement===last,"failed to move keyboard focus");
+      } else if (name==="mirror") {
+        root.dir = dir==="rtl" ? "ltr" : "rtl";
+      } else if (name==="reverse") {
+        for (const button of [last,first,last]) {
+          send(first,"pointermove",button);
+          check(button.hasAttribute("data-gl-preview"),"wrong direction-change preview");
+        }
+      }
+      release(first,name==="reverse" ? last : first);
+      if (name!=="reverse") {
+        check(dialog.open && clean() && !actions.length,"old press invoked a command after handoff");
+        send(last,"pointerdown");
+        release(last);
+      }
+      check(!dialog.open && clean() && actions.join()==="Relief","fresh release did not deliver exactly once");
+    } finally {
+      toolbar.destroy();
+      root.remove();
+    }
+  }
+  for (const dir of ["ltr","rtl"]) for (const pointer of ["pen","touch"]) {
+    for (const name of ["branch","keyboard","mirror","shift","resize","reverse","cancel","barrel"]) {
+      if (name==="barrel" && pointer!=="pen") continue;
+      const row = {name,dir,pointer};
+      try { await trial(name,dir,pointer); }
+      catch (error) { row.error = error.message; }
+      results.push(row);
+    }
+  }
+  return results;
+}
+
+async function run(engine) {
+  const browser = await engine.launch();
+  const rows = [];
+  try {
+    for (const viewport of [{width:402,height:874},{width:820,height:1180}]) {
+      const page = await browser.newPage({viewport,hasTouch:true});
+      await page.route("http://localhost/**",route=>{
+        const path = new URL(route.request().url()).pathname;
+        if (path==="/") return route.fulfill({contentType:"text/html",
+          body:'<!DOCTYPE html><link rel="stylesheet" href="layout.css"><link rel="stylesheet" href="commands.css"><body></body>'});
+        return route.fulfill({path:join(folder,version,path)});
+      });
+      await page.goto("http://localhost/");
+      for (const reducedMotion of ["no-preference","reduce"]) {
+        await page.emulateMedia({reducedMotion});
+        for (const result of await page.evaluate(replay)) rows.push({width:viewport.width,reducedMotion,...result});
+      }
+      assert.deepEqual(await page.pageErrors(),[]);
+      await page.close();
+    }
+    const failures = rows.filter(r=>r.error);
+    const counts = {};
+    for (const row of failures) counts[row.name] = (counts[row.name] ?? 0) + 1;
+    console.log(version,engine.name(),browser.version(),rows.length-failures.length+"/"+rows.length,"failure counts",counts);
+    if (failures.length && !process.argv.includes("--baseline")) throw Error(JSON.stringify(failures.slice(0,4)));
+  } finally { await browser.close(); }
+}
+for (const engine of [chromium,firefox,webkit]) await run(engine);
