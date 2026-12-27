@@ -201,6 +201,8 @@ node site/scripts/test-tab-review.mjs target/trajectory.html
 
 Use the crop directory from the matching recording for `$captures`. **Rust** shows the release phase only. Switching from **Web** during a hold jumps to the nearest available release sample. The native fit and the set of excluded jumps are shared. Partial traces remain available in the marked height review.
 
+Use **Play from start** on the turn or landing page to include every available sample. Choose **1×** to follow the recorded input times or **⅛×** to inspect the first few frames after lift. A slow display can skip samples during playback. Pause and use the arrow keys to see each matched frame. Open a landing page with `#rust-motion` to start on the forward flick with the current GPUI rim guides.
+
 The [paused sweep study](../evidence/interaction/apple-27/tabs/span/README.md) includes the original marked crops. To compare a width fit with a second reading of the same rim, select **Width** and switch between **Automatic** and **Traced**. The recording, frame and guide stay fixed. The traced guide uses the row where the edges were read. Each average uses only the readings available for that method.
 
 ```sh
@@ -1534,6 +1536,8 @@ Lift during a flick and the rim stays raised while the backing settles. At an en
 
 When you sweep quickly across unequal labels, the automatically sized rim takes longer to fit the next slot. Repeated updates at the same target width leave that transition running. Pause before lifting and the rim settles like a held selection as the stored speed decays. Shorter slots give the raised rim a longer descent. The backing still returns on its own schedule. A second touch catches both axes at their current depth. A layout change discards the old pulse.
 
+At a moving release the rim can continue toward an end even after the sides start to close. This [outward motion](../evidence/interaction/apple-27/tabs/return/README.md) peaks halfway through the lens period, travels at most 1.75 pt and respects a smaller `edge_travel` setting. The hit targets stay fixed. Automatic sizing also reduces vertical compression when there is room for the glass to widen.
+
 ### Size split views
 
 Give the view a bounded parent. Set `GlassNavigationSplitView::new(sidebar, detail).sidebar_width(px(176.))` to reserve a column. Pass `.detail_only(true)` to remove it and let the detail fill the view. See the [SwiftUI comparison](research.md#navigation-and-restoration) for the two-column baseline.
@@ -1661,6 +1665,8 @@ div().relative().size_full().child(inbox).child(details)
 ```
 
 Use `Height` for points, `Fraction` for a share of the host, or `Medium` and `Large` for half and full height. The sheet resolves stops again on resize. Put scrollable content inside the supplied content area. At the scroll boundary the sheet can take the next wheel event. Use `select` to change the stop from code and `on_change` to observe committed changes.
+
+Dragging the handle previews the height. Releasing it commits the selected stop. Escape while dragging cancels the preview and keeps the sheet open. A programmatic selection supersedes the drag. If the host presents the sheet again, the new handle needs a fresh press. See the [sheet and refresh checks](../evidence/interaction/touch/macos/pending-selection/README.md#sheet-handles-and-pull-to-refresh).
 
 A `GlassPresentation::full_screen_cover("Trip reader")` fills its host and leaves the desktop window mode alone. Render it after the sheet. Pass the opening button’s focus handle to `present` and call `dismiss` on the cover to restore that button. With `.interactive_dismissal(false)`, supply an explicit way to close the presentation.
 
@@ -2032,7 +2038,7 @@ The future runs on the background executor. Encoded input uses the image formats
 
 - Use `load` to replace the current request and clear the previous image. An obsolete result cannot overwrite the new one.
 - Use `refresh` to keep the last good image visible. It returns false while busy. Failure and cancellation leave that image intact.
-- Wrap the viewport with `GlassRefreshable::new(id, content, refresh)`. The content closure receives pull progress from zero to one. Enable the gesture only at the top of the scroll range while idle. Releasing below the 64-point default threshold or outside the viewport cancels. Route an accessible button to the same action.
+- Wrap the viewport with `GlassRefreshable::new(id, content, refresh)`. The content closure receives pull progress from zero to one. Enable the gesture only at the top of the scroll range while idle. Direct downward pulls can start over a swipe row. A tap or horizontal swipe stays with the row, and an upward pan can scroll. Releasing below the 64-point default threshold or outside the viewport cancels. Route an accessible button to the same action.
 
 ## Draw a path in a canvas
 
