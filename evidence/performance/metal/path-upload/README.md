@@ -15,7 +15,7 @@ On an Apple M2 Max, macOS 27.3.1 (26C91), Rust 1.101.0, the [first run](first.cs
 | 24 overlapping paths | 2,304 | 1 | 13,014.5 | 5,419.5 | 2.35× | 2.40× |
 | 64 overlapping paths | 12,288 | 1 | 61,017.8 | 28,807.2 | 2.08× | 2.12× |
 
-The [driver](measure.py) reverses just the upload patch in a temporary copy and extracts the old vector loops, actual vertex and sprite layouts and instance buffer type. The [harness](bench.rs) mirrors private path inputs with synthetic coordinates, colors and clip bounds. The dense case avoids a temporary copy of 1,277,952 vertex bytes and 16 sprite bytes per batch. The number of bytes sent to the final buffer is unchanged. Each timing excludes path tessellation, GPU execution and presentation. The [live scene](../path-scenes/README.md) measures those stages separately.
+The [driver](measure.py) reverses just the upload patch in a temporary copy and extracts the old vector loops, actual vertex and sprite layouts and instance buffer type. The [harness](bench.rs) mirrors private path inputs with synthetic coordinates, colors and clip bounds. The dense case avoids a temporary copy of 1,277,952 vertex bytes and 16 sprite bytes per batch. The number of bytes sent to the final buffer is unchanged. Each timing excludes path tessellation, GPU execution and presentation. The [live scene](../path-scenes/README.md) records CPU encoding, GPU execution and presentation separately.
 
 Before timing, the harness compares both complete buffers byte for byte, including alignment gaps and untouched space. It checks empty input, an empty vertex list, a buffer ending exactly at the last sprite, a one-byte shortfall for each uploader and offset overflow. Failed writes must leave the buffer untouched.
 

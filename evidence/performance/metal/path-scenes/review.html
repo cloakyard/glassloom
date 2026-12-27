@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glassloom 0.3 · Metal performance</title>
+<style>
+* {box-sizing:border-box}
+body {margin:0;background:#f4f5f9;color:#181d27;font:16px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main {max-width:1080px;margin:auto;padding:40px 4vw}
+h1 {font-size:clamp(34px,5vw,50px);letter-spacing:-.045em;line-height:1.1;margin:.2em 0}
+p {color:#4b5363;margin:12px 0;max-width:76ch}
+small, label {font-size:13px;color:#525d71;font-weight:550}
+header small {text-transform:uppercase;letter-spacing:.09em;font-size:12px}
+.controls,.figures,.top,.legend {display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.controls {margin:24px 0 15px}
+.controls label:first-child {flex:1.28}
+label {display:grid;gap:4px;min-width:0;flex:1}
+select {min-height:44px;color:inherit;background:#fff;border:1px solid #d2d7e0;padding:9px 11px;border-radius:14px;font:600 15px system-ui;cursor:pointer;width:100%;min-width:0}
+section,article {background:white;border:1px solid #e3e5ef;border-radius:20px;min-width:0}
+article {flex:1;padding:15px 19px}
+article strong {font-size:27px;font-weight:650;display:block;letter-spacing:-.025em}
+section {padding:20px 24px;margin:14px 0}
+.top {justify-content:space-between}
+.top label {max-width:245px}
+.legend {font-size:14px}
+.legend span:before {content:"";display:inline-block;width:15px;height:3px;background:#777d90;vertical-align:middle;margin-right:6px;border-radius:2px}
+.legend span:last-child:before {background:#005bda}
+svg {display:block;width:100%;margin-top:15px;touch-action:pan-y;cursor:crosshair;overflow:visible}
+.current {color:#005bda}
+input {cursor:pointer;width:100%;accent-color:#005bda;min-height:34px;margin:0}
+.reading {font-size:15px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+table {border-collapse:collapse;width:100%;font-size:14px;margin-top:14px}
+th,td {font-weight:500;text-align:right;padding:9px 5px;border-top:1px solid #e6e8f0}
+th:first-child,td:first-child {text-align:left}
+td:not(:first-child){white-space:nowrap}
+td:last-child {color:#005bda}
+th {color:#535e73;font-size:13px}
+footer p,section p {font-size:14px}
+summary {color:#005bda;cursor:pointer;font-size:15px;font-weight:550}
+@media(max-width:720px) {
+  main {padding-top:22px}
+  label {flex-basis:42%}
+  .controls label:first-child {flex-basis:100%}
+  section {padding:14px}
+  article {flex:1 0 42%;padding:11px 13px}
+  article strong {font-size:22px}
+  .top label {max-width:none;flex-basis:100%}
+  table {font-size:12px}
+  td,th {padding:8px 3px}
+  .reading {font-size:13px;gap:7px}
+}
+</style>
+<main>
+<header><small>Glassloom 0.3 · Apple M2 Max · macOS 27.3.1</small>
+<h1>Drawing paths under glass</h1>
+<p>Compare 120 updates in two recorded Mac windows. Both draw the same contour chart beneath 24 controls. Each run starts after 24 warmup updates.</p></header>
+<div class="controls">
+<label>Comparison<select id="study"><option value="full">Both changes</option><option value="isolated">Storage only</option><option value="uploads">Upload only</option></select></label>
+<label>Drawable<select id="width"><option value="3840">4K</option><option value="1920">1080p</option></select></label>
+<label>Requested rate<select id="hz"><option>120</option><option>60</option></select></label>
+<label>Lens layout<select id="layout"><option value="independent">Individual</option><option value="shared">Shared rows</option></select></label>
+<label>Launch order<select id="order"><option value="forward">Before first</option><option value="reverse">Revised first</option></select></label>
+</div>
+<p id="scope"></p>
+<div class="figures" id="figures"></div>
+<section>
+<div class="top">
+<div class="legend"><span>Before</span><span class="current">Revised</span></div>
+<label>Time per update<select id="metric"><option>Path encoding</option><option>GPU execution</option><option>Drawable wait</option><option>GPU end to display</option><option>Update to display</option></select></label>
+</div>
+<svg id="plot" role="img" aria-label="120 consecutive update timings in milliseconds"></svg>
+<input type="range" id="index" min="0" max="119" value="59" aria-label="Select a measured update">
+<div class="reading" id="reading"></div>
+<p id="note"></p>
+<table><thead><tr><th>Trial summary</th><th>Before</th><th>Revised</th></tr></thead><tbody id="table"></tbody></table>
+</section>
+<footer>
+<p>Timings come from scripted wheel input at 2×. The 4K drawable extends beyond the 3456 × 2234 display. The final timestamp is Metal presentation. Physical input and panel scanout are outside this measurement.</p>
+<details><summary>Reading the results</summary>
+<p>Each comparison uses two of the same three binaries. Switch the comparison to isolate each change. Storage totals cover the two path textures. They exclude the rest of the application.</p>
+<p>Each point uses the first drawable shown for that update. The two windows ran separately. Path encoding spans the pass into the intermediate texture and reopening the main encoder. The table includes all measured submissions for its path median, including repeated scenes. Other timings use the first displayed drawable. Stages overlap and percentiles cannot be added.</p>
+<p>Estimated misses count long gaps relative to the requested refresh period. The display can vary its refresh rate. The target is one period from the app update to presentation.</p></details>
+</footer></main>
+<script>
+const data=TRACE_DATA;
+const $=id=>document.getElementById(id);
+const chart=$("plot"), range=$("index");
+const notes=[
+  "Time on the CPU preparing the path pass. Geometry construction in the view takes place earlier.",
+  "GPU execution covers the full frame, including the glass, photo and chart.",
+  "Time the renderer waited for a free Metal drawable.",
+  "Time between GPU completion and the presentation timestamp.",
+  "The dashed line is the one-refresh target for the requested rate."
+];
+let rows=[], w=0, height=0;
+function inspect() {
+  const i=+range.value, k=$("metric").selectedIndex;
+  const [a,b]=rows.map(r=>r.samples[i][k].toFixed(3));
+  const x=49+i*(w-56)/119;
+  $("marker").setAttribute("x1",x);
+  $("marker").setAttribute("x2",x);
+  $("reading").innerHTML=`<b>Update ${i+1}</b><span>Before ${a} ms</span><span class="current">Revised ${b} ms</span>`;
+}
+function plot() {
+  w=Math.max(244,chart.clientWidth);
+  height=w<480?180:212;
+  chart.setAttribute("viewBox",`0 0 ${w} ${height+26}`);
+  const k=$("metric").selectedIndex, budget=1000/+$("hz").value;
+  const series=rows.map(r=>r.samples.map(point=>point[k]));
+  const peak=Math.max(...series.flat(),k===4?budget:0);
+  const unit=10**Math.floor(Math.log10(peak/4));
+  const step=Math.ceil(peak/4/unit)*unit;
+  const x=i=>49+i*(w-56)/119, y=t=>height+6-height*t/(4*step);
+  let drawing="";
+  for(let i=0;i<5;i++){
+    const at=y(step*i);
+    drawing+=`<path d="M49 ${at}H${w-7}" stroke="#e0e4ef"/><text x="40" y="${at+4}" text-anchor="end" font-size="11" fill="#535e73">${+(step*i).toFixed(3)}</text>`;
+  }
+  if(k===4)drawing+=`<path d="M49 ${y(budget)}H${w-7}" stroke="#8c5800" stroke-dasharray="5 4"/>`;
+  for(const [n,points] of series.entries()){
+    const path=points.map((v,i)=>x(i)+","+y(v)).join(" ");
+    drawing+=`<polyline points="${path}" fill="none" stroke="${n?"#005bda":"#777d90"}" stroke-width="1.7" stroke-linejoin="round"/>`;
+  }
+  chart.innerHTML=drawing+`<line id="marker" y1="4" y2="${height+7}" stroke="#252c42"/><text x="25" y="${height+24}" font-size="11" fill="#535e73">ms</text>`;
+  $("note").textContent=notes[k];
+  inspect();
+}
+function update(){
+  const study=$("study").value;
+  $("scope").textContent=study==="full"?
+    "The revised build writes geometry directly into the Metal buffer and uses tile memory for multisampling.":
+    study==="isolated" ? "Both builds upload geometry directly. Only the revised build uses tile memory for multisampling." :
+    "Both builds use private multisample textures. Only the revised build uploads geometry directly.";
+  rows=["before","after"].map(build=>data[study][[$("order").value,$("width").value,$("layout").value,$("hz").value,build].join("-")]);
+  const [a,b]=rows, memory=r=>(r.resolve_bytes+r.msaa_bytes)/1048576;
+  const card=(label,value,note)=>`<article><small>${label}</small><strong>${value}</strong><small>${note}</small></article>`;
+  $("figures").innerHTML=card("Path storage",memory(b).toFixed(1)+" MiB","Previously "+memory(a).toFixed(1)+" MiB")+
+    card("Path encoding",b.path_encode_median_ms.toFixed(3)+" ms","Median from "+a.path_encode_median_ms.toFixed(3)+" ms")+
+    card("Shown",b.presented+"/120",b.idle_submissions+" idle submissions")+
+    card("Display p95",b.latency_p95_ms.toFixed(2)+" ms","Target "+(1000/b.target_hz).toFixed(2)+" ms");
+  const fields=[
+    ["Path encoding · median","path_encode_median_ms"],["GPU · p95","first_gpu_p95_ms"],
+    ["Drawable wait · p95","drawable_wait_p95_ms"],["GPU end to display · p95","post_gpu_p95_ms"],
+    ["Update to display · p95","latency_p95_ms"],["Enqueue to display · p95","queue_to_screen_p95_ms"],
+    ["Estimated missed slots","estimated_missed_slots"],["Over budget","over_budget"]
+  ];
+  $("table").innerHTML=fields.map(([title,key])=>`<tr><td>${title}</td>${rows.map(r=>`<td>${key.endsWith("ms")?r[key].toFixed(3)+" ms":r[key]}</td>`).join("")}</tr>`).join("");
+  plot();
+}
+chart.onpointermove=chart.onpointerdown=e=>{
+  range.value=Math.round((e.clientX-chart.getBoundingClientRect().left-49)*119/(w-56));
+  inspect();
+};
+range.oninput=inspect;
+document.querySelectorAll("select").forEach(el=>el.onchange=update);
+window.onresize=plot;
+update();
+</script></html>
