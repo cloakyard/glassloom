@@ -119,6 +119,7 @@ impl Travel {
 }
 
 struct Session {
+    backdrop: crate::touch::Backdrop,
     restore: ReturnFocus,
     scope: FocusHandle,
     travel: Cell<Travel>,
@@ -271,6 +272,7 @@ impl GlassPresentation {
         }
         let scope = cx.focus_handle().tab_stop(!self.full_screen);
         self.session.replace(Some(Rc::new(Session {
+            backdrop: Default::default(),
             restore: ReturnFocus::capture(opener, w),
             scope: scope.clone(),
             travel: Cell::new(Travel::Rest),
@@ -286,6 +288,7 @@ impl GlassPresentation {
         let Some(active) = self.session.take() else {
             return;
         };
+        active.backdrop.retire();
         active.restore.clone().restore(w, cx);
         w.refresh();
         if let Some(handler) = &self.dismissed {
@@ -352,6 +355,7 @@ impl RenderOnce for Panel {
             build,
         } = self;
         let scope = active.scope.clone();
+        let backdrop = active.backdrop.clone();
         let watch = active.clone();
         w.use_keyed_state(&scope, cx, move |w, cx| {
             cx.observe_window_activation(w, move |_: &mut (), w, cx| {
@@ -511,6 +515,7 @@ impl RenderOnce for Panel {
         let face = face.on_scroll(scroll);
         #[cfg(not(gpui_accesskit))]
         let face = face.on_scroll_wheel(scroll);
+        let tap = panel.clone();
         let outside = panel.clone();
         let root = div()
             .id(id)
@@ -523,10 +528,13 @@ impl RenderOnce for Panel {
                     .absolute()
                     .inset_0()
                     .bg(rgba(0x18243566))
+                    .child(
+                        backdrop.taps(!full && panel.interactive, move |w, cx| tap.dismiss(w, cx)),
+                    )
                     .on_mouse_down(MouseButton::Left, move |_, w, cx| {
                         w.prevent_default();
                         cx.stop_propagation();
-                        if !full && outside.interactive {
+                        if !w.is_touch_tap() && !full && outside.interactive {
                             outside.dismiss(w, cx);
                         }
                     }),

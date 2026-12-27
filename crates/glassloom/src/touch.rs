@@ -1,7 +1,7 @@
 //! Directional edits share GPUI's competition with taps and scrolling.
 //! The control owns the edit so a redraw can revoke it before a late up.
 use gpui::{Along, App, Axis, Entity, Hitbox, Pixels, TouchDragEvent, TouchPhase, Window};
-use std::{cell::Cell, time::Duration};
+use std::{cell::Cell, rc::Rc, time::Duration};
 
 // Measured at the first decisive movement, not at the eventual lift.
 pub(crate) const SCROLL_HOLD: Duration = Duration::from_millis(150);
@@ -222,6 +222,76 @@ pub(crate) fn target(
     w.insert_hitbox(hit, gpui::HitboxBehavior::Normal)
 }
 
+/// The outside area belongs to a particular presentation. GPUI can still
+/// dispatch the last painted frame after the host has already reopened it.
+#[derive(Clone, Default)]
+pub(crate) struct Backdrop(Rc<Cell<Outside>>);
+
+#[derive(Clone, Copy, Default)]
+enum Outside {
+    #[default]
+    Idle,
+    Down(gpui::Point<Pixels>),
+    Retired,
+}
+
+impl Backdrop {
+    pub(crate) fn retire(&self) {
+        self.0.set(Outside::Retired);
+    }
+
+    fn begin(&self, at: Option<gpui::Point<Pixels>>) {
+        if !matches!(self.0.get(), Outside::Retired) {
+            self.0.set(at.map_or(Outside::Idle, Outside::Down));
+        }
+    }
+
+    fn take(&self) -> Option<gpui::Point<Pixels>> {
+        let Outside::Down(at) = self.0.get() else {
+            return None;
+        };
+        self.0.set(Outside::Idle);
+        Some(at)
+    }
+
+    /// A direct tap is delivered as two mouse events after the finger lifts.
+    /// Both endpoints must still belong to the exposed backdrop.
+    pub(crate) fn taps<F: Fn(&mut Window, &mut App) + 'static>(
+        &self,
+        enabled: bool,
+        dismiss: F,
+    ) -> impl gpui::IntoElement + use<F> {
+        use gpui::{HitboxBehavior, MouseUpEvent, canvas, prelude::*};
+        let backdrop = self.clone();
+        canvas(
+            |bounds, w, _| w.insert_hitbox(bounds, HitboxBehavior::Normal),
+            move |_, hit, w, _| {
+                if !enabled {
+                    backdrop.begin(None);
+                    return;
+                }
+                let down = backdrop.clone();
+                drag_offer(w, &[hit.clone()], move |at, _, _| down.begin(at));
+                w.on_mouse_event(move |e: &MouseUpEvent, phase, w, cx| {
+                    if phase.bubble()
+                        && w.is_touch_tap()
+                        && let Some(origin) = backdrop.take()
+                        && w.is_window_active()
+                        && contains(&hit, origin, w)
+                        && contains(&hit, e.position, w)
+                    {
+                        dismiss(w, cx);
+                        cx.stop_propagation();
+                    }
+                });
+            },
+        )
+        .absolute()
+        .inset_0()
+        .size_full()
+    }
+}
+
 pub(crate) enum Capture {
     Available,
     Tracking,
@@ -439,6 +509,27 @@ mod tests {
             action.pending.0.set(Some(0));
             assert!(action.accepts(true));
         }
+    }
+
+    #[test]
+    fn a_closed_backdrop_can_neither_dismiss_nor_rearm_before_repaint() {
+        let session = Backdrop::default();
+        let painted = session.clone();
+        let down = gpui::point(gpui::px(24.), gpui::px(40.));
+        painted.begin(Some(down));
+        session.retire();
+        assert!(painted.take().is_none());
+        painted.begin(Some(down));
+        assert!(painted.take().is_none());
+
+        let next = Backdrop::default();
+        assert!(next.take().is_none());
+        next.begin(Some(down));
+        next.begin(None);
+        assert!(next.take().is_none());
+        next.begin(Some(down));
+        assert_eq!(next.take(), Some(down));
+        assert!(next.take().is_none());
     }
 
     #[test]

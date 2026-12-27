@@ -33,7 +33,9 @@ pub enum GlassPopoverDismissal {
     AnchorHidden,
 }
 
+#[derive(Clone)]
 struct Session {
+    backdrop: crate::touch::Backdrop,
     restore: ReturnFocus,
     scope: FocusHandle,
 }
@@ -142,6 +144,7 @@ impl GlassPopover {
         }
         self.anchor.take();
         self.session.replace(Some(Session {
+            backdrop: Default::default(),
             restore: ReturnFocus::capture(opener, w),
             scope: cx.focus_handle(),
         }));
@@ -157,6 +160,7 @@ impl GlassPopover {
         let Some(session) = self.session.take() else {
             return;
         };
+        session.backdrop.retire();
         self.anchor.take();
         w.refresh();
         session.restore.restore(w, cx);
@@ -190,7 +194,7 @@ impl GlassPopover {
         id: impl Into<ElementId>,
         build: impl FnOnce() -> E,
     ) -> AnyElement {
-        let Some(scope) = self.session.borrow().as_ref().map(|s| s.scope.clone()) else {
+        let Some(session) = self.session.borrow().clone() else {
             return div().absolute().into_any_element();
         };
         let popover = self.clone();
@@ -209,7 +213,7 @@ impl GlassPopover {
                             .session
                             .borrow()
                             .as_ref()
-                            .is_some_and(|s| s.scope == scope);
+                            .is_some_and(|s| s.scope == session.scope);
                         if current {
                             popover.close(GlassPopoverDismissal::AnchorHidden, w, cx);
                         }
@@ -218,7 +222,7 @@ impl GlassPopover {
                     return None;
                 };
                 let mut layer = popover
-                    .layer(id, anchor, bounds, scope, content, w)
+                    .layer(id, anchor, bounds, session, content, w)
                     .into_any_element();
                 layer.prepaint_as_root(
                     bounds.origin,
@@ -245,10 +249,11 @@ impl GlassPopover {
         id: ElementId,
         anchor: Bounds<Pixels>,
         bounds: Bounds<Pixels>,
-        scope: FocusHandle,
+        session: Session,
         content: AnyElement,
         w: &Window,
     ) -> impl IntoElement + use<> {
+        let scope = session.scope;
         let placement = place(bounds, anchor, self.extent, self.edge, self.direction);
         let panel = placement.panel;
         let (surface, ink) = GlassSurface::at_strength(self.strength, px(18.))
@@ -259,9 +264,12 @@ impl GlassPopover {
             Some([tone, _]) => rgb(u32::from(tone) * 0x010101),
             None => crate::GlassColor::adaptive(0xececf0, 0x39393e).resolve(w),
         };
+        let tap = self.clone();
         let outside = self.clone();
         let dismiss = move |_: &gpui::MouseDownEvent, w: &mut Window, cx: &mut App| {
-            outside.close(GlassPopoverDismissal::Outside, w, cx);
+            if !w.is_touch_tap() {
+                outside.close(GlassPopoverDismissal::Outside, w, cx);
+            }
             w.prevent_default();
             cx.stop_propagation();
         };
@@ -309,6 +317,9 @@ impl GlassPopover {
                     .absolute()
                     .inset_0()
                     .occlude()
+                    .child(session.backdrop.taps(true, move |w, cx| {
+                        tap.close(GlassPopoverDismissal::Outside, w, cx)
+                    }))
                     .on_mouse_down(MouseButton::Left, dismiss.clone())
                     .on_mouse_down(MouseButton::Right, dismiss),
             )
