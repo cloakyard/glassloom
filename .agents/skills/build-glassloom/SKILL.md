@@ -19,7 +19,7 @@ For the must-have search and selection workflow, run `scripts/compare-linux --li
 
 ## Inspect the Web examples
 
-Use the [inspection guide](../../../docs/agent-inspection.md) for local Chromium setup. Run `node site/scripts/inspect.mjs list --json` from the repository root. Choose a registered scenario and run it with `--capture frames` to see input checkpoints. Inspect the returned PNGs and failure values before editing the host or shared implementation. Use `watch` to repeat after saves. Accept only the newest generation's clean replay with status `passed`. Keep inspection feedback separate from native comparisons, package tests and performance evidence.
+Use the [inspection guide](../../../docs/agent-inspection.md) for local Chromium setup. Run `node site/scripts/inspect.mjs list --json` from the repository root. Choose a registered scenario and run it with `--capture frames` to see input checkpoints. Inspect the returned PNGs and failure values before editing the host or shared implementation. Use `player/position`, `player/repeat` or `player/play` with `--hz 60` or `--hz 120` for virtual motion. Check `--reduced-motion` separately. Use `watch` to repeat after saves. With WebGPU, `--adapter hardware` requires a confirmed non-fallback canvas device. Accept only the newest generation's clean replay with status `passed`. Keep inspection feedback separate from native comparisons, package tests and performance evidence.
 
 ## Build a surface
 

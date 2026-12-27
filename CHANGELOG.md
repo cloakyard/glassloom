@@ -8,7 +8,7 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Added
 
-- [Headless Web inspection](docs/agent-inspection.md) in the development checkout. Agents can replay eight interactions on the Volume slider, Glass strength fader and Field Notes title size, inspect state and PNGs, and follow edits with a persistent watcher.
+- [Headless Web inspection](docs/agent-inspection.md) in the development checkout. Agents can replay 13 interactions on six controls, inspect state and PNGs, and follow edits with a persistent watcher. The player samples slider, switch and button motion at 60 or 120 Hz on a virtual clock. WebGPU inspection supports an opt-in hardware adapter.
 - The installer can create [eight standalone Rust apps](docs/integration.md#choose-a-desktop-starter) for macOS, Windows and Linux. Pass `--starter` to start with touch targets, forms, adaptive toolbars, scrolling glass or animated indicators.
 - [Pull sheets and color separation](docs/integration.md#calibrate-a-shared-glass-profile) on desktop and Web. Use `GlassSurface::pull_sheet` or the Web material role `"pull-sheet"` for a moving sheet. [Keep a 0.2 copy of saved profiles](docs/integration.md#share-profiles-between-02-and-03) when testing the four new settings.
 - Web sliders can [coast after a finger drag](ports/web/README.md#let-a-slider-coast-after-lift). Opt in with `touch.momentum` on a media timeline or `touchMomentum` on a continuous touch slider. On tablets, `touch.dragThreshold: "delivered"` can start the drag earlier when the browser groups moves. With delivered sampling, [late input recovery](ports/web/README.md#recover-delayed-touch-input) can skip an expired gesture or finish a delayed drag without replaying its animation. Precise seeking stays the default.
@@ -34,6 +34,9 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 - The Web sidebar can disable tools while search is open. Precision fields support arrow keys and optional deferred commits on blur.
 
 ### Fixed
+
+- Web media sliders keep their recoil when a drag returns to its starting value. Catching a moving thumb preserves its stretch and the offset of the rail.
+- Cancelling a switch drag with Escape and releasing over a label no longer activates the switch. A new label press works even if the cancelled gesture ended outside the control.
 
 - The Web editor keeps the focused precision field and its validation message above the footer when both fit. In a shorter panel, the field keeps priority. Press Escape to restore the last committed value.
 - The Web slider’s optional [delivered pickup](ports/web/README.md#let-a-slider-coast-after-lift) now follows consecutive short moves on a fast tablet return stroke. Automatic pickup and the default release behavior stay the same.

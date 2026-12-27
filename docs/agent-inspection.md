@@ -22,12 +22,35 @@ On a Linux host missing browser libraries, use Playwright's `install --with-deps
 | `audio/volume` | `step-right`, `drag-return`, `touch-cancel` | Horizontal range, focus, accessible value, target edges and input events |
 | `material/strength` | Same three scenarios | Vertical fader, Regular and Frosted labels and reversal beyond the upper limit |
 | `editor/title-size` | `step-undo`, `invalid-cancel` | Linked numeric field, range, heading size, focus, validation and undo availability |
+| `player/position` | `stretch-return`, `regrip` | Moving glass thumb, elastic rail, value feedback, return without a change, second grip during recoil |
+| `player/repeat` | `drag-on`, `drag-cancel` | Switch travel, commit on release, rollback on cancellation |
+| `player/play` | `press-exit` | Press, leave the button, return and cancel without activation |
 
-The first scenario in each row is the default. Keyboard and mouse use browser input. The drag holds for two animation frames before moving beyond the maximum and returning. A simulated Chromium touch previews 100%, then cancels back to 50% without a committed change. These examples use native range inputs. The moving media thumb, physical touch and system accessibility announcements need separate checks.
+The first scenario in each row is the default. Keyboard and mouse use browser input. In the two range examples, the drag holds for two animation frames before moving beyond the maximum and returning. A simulated Chromium touch previews 100%, then cancels back to 50% without a committed change.
 
 - `--capture always` saves the last viewport. Use `frames` for named checkpoints, `failure` for completed replays with failed assertions or `never` for structured state alone. Capturing intermediate frames changes timing.
-- `--renderer webgpu` requests WebGPU. Use `webgl` for WebGL 2 or `opaque` to disable both APIs. The runner requests SwiftShader for glass. A different observed mode cannot pass.
-- `--appearance dark`, `--reduced-motion`, `--viewport 1024x768` and `--scale 1` change the environment. Defaults are light, normal motion, 390 × 520 CSS pixels for ranges or 390 × 844 for the editor, and 2× scale. Scale accepts 1, 2 or 3.
+- `--renderer webgpu` requests WebGPU. Use `webgl` for WebGL 2 or `opaque` to disable both APIs. A different observed mode cannot pass.
+- The default `--adapter software` requests SwiftShader. Use `--adapter hardware` with WebGPU for local GPU acceleration. The runner follows the device configured on the glass canvas. A fallback or unidentifiable device cannot pass. Check `adapter` for vendor, architecture and fallback status.
+- `--appearance dark`, `--reduced-motion`, `--viewport 1024x768` and `--scale 1` change the environment. Defaults are light, normal motion, 390 × 520 CSS pixels for ranges and the player or 390 × 844 for the editor, and 2× scale. Scale accepts 1, 2 or 3.
+
+## Inspect motion
+
+The [player](../site/scripts/inspect/fixtures/player.mjs) mounts three controls from the current Web build on one surface. These commands capture the glass at the same points in each gesture.
+
+```sh
+node site/scripts/inspect.mjs run player/position --scenario stretch-return --hz 120 --capture frames
+node site/scripts/inspect.mjs run player/position --scenario regrip --reduced-motion --capture frames
+node site/scripts/inspect.mjs run player/repeat --scenario drag-cancel --capture frames
+node site/scripts/inspect.mjs watch player/play --scenario press-exit --adapter hardware --capture frames
+```
+
+Read `observations.checkpoints` in order. For the slider, compare [held](../evidence/web/inspection/player-held.png), [stretched](../evidence/web/inspection/player-stretched.png) and [recoil](../evidence/web/inspection/player-recoil.png). The hit target stays fixed while the silhouette changes. During recoil the cap can compress even after the glass layer disappears. A return to 50% should end with zero change events. During a re-grip, look for two grips and one release at `caught`. These counts come from the slider's ownership callbacks.
+
+- `ms` is elapsed gesture time. Only player scenes accept `--hz 60` (default) or `--hz 120`. A local clock steps synthetic touch pointer events and animation callbacks. The runner checks the starting hit before dispatch and flushes the surface at checkpoints. It skips painting intervening ticks. These samples cannot establish physical touch routing, actual frame delivery or screen reader behavior.
+- `center`, `width` and `height` describe the visible element in CSS pixels. `centerSpeed` and `widthSpeed` are signed changes per second from the last two virtual frames. Compare geometry at the same time across rates. Speed estimates can differ with the sample interval.
+- `material` records the layer requested at draw time, including lens opacity and magnification for a lifted thumb. `invalidations` counts cumulative control requests. `pending` counts queued animation callbacks. Check for a quiet finish and use the PNG to assess the visible result.
+
+Run `node site/scripts/check-inspection-motion.mjs` for software WebGPU, WebGL 2 and opaque rendering. Add `--hardware` to require an additional verified hardware WebGPU pass. The [measurements and limits](../evidence/web/inspection/README.md) include SwiftUI references on iPhone and iPad.
 
 ## Reading a result
 
@@ -38,7 +61,7 @@ The first scenario in each row is the default. Keyboard and mouse use browser in
 
 A single run exits 0 on a pass, 1 on a failed or unobservable replay, and 2 for invalid usage or startup failure. A watcher keeps running after errors. Treat `failed`, `stale`, `blocked`, `timeout` and `unsupported` as unsuccessful. On a package failure, run `node ports/web/build.mjs` with a new scratch output directory to see compiler diagnostics locally. The agent report omits raw page and build errors.
 
-The watcher monitors the [packager inputs](../site/scripts/inspect/package.mjs), including the shader, calibration catalog and example files. It coalesces saves, cancels superseded runs and limits a generation to 15 seconds. Only an inline stylesheet edit on a previously passing Volume keyboard run with default capture qualifies for a live preview. Other changes get a clean replay directly. Restart the command after editing the inspector itself.
+The watcher monitors the [packager inputs](../site/scripts/inspect/package.mjs), including the shader, calibration catalog, example files and player fixture. It coalesces saves, cancels superseded runs and limits a generation to 15 seconds. Only an inline stylesheet edit on a previously passing Volume keyboard run with default capture qualifies for a live preview. Other changes get a clean replay directly. Restart the command after editing the inspector itself.
 
 ## A regression found during development
 
@@ -52,20 +75,29 @@ Use a trusted checkout and synthetic fixtures only. The build executes repositor
 
 ## Measuring the watcher
 
-Run `node site/scripts/measure-inspection.mjs` to reproduce the [watcher measurement](../evidence/performance/web-inspection/watcher.json). The [benchmark](../site/scripts/measure-inspection.mjs) alternates 30 changes to the position of the Volume label in a temporary copy. Moving the lens by three CSS pixels tests a change that can bypass a size observer. Each replay must see the intended position, a different full image from the previous edit and matching preview and replay images. A failed check stops the benchmark.
+The [benchmark](../site/scripts/measure-inspection.mjs) alternates 30 changes to the position of the Volume label in a temporary copy. Moving the lens by three CSS pixels tests a change that can bypass a size observer. Every generation must see the intended position, a different image from the previous edit and matching preview and replay PNGs.
 
-On December 27, 2026, all 30 previews matched the clean results on an Apple M2 Max, macOS 27.3.1, Chromium 161.0.8219.4, WebGPU with SwiftShader requested, light appearance, 390 × 520 CSS pixels at 2×. The input was one Right arrow press after each edit.
+```sh
+node site/scripts/measure-inspection.mjs --adapter hardware
+node site/scripts/measure-inspection.mjs --adapter software
+```
+
+On December 27, 2026, all 60 previews matched their clean replays on the same Apple M2 Max running macOS 27.3.1, Chromium 161.0.8219.4, WebGPU, light appearance, 390 × 520 CSS pixels at 2×. Each edit was followed by one Right arrow press.
 
 | From file write to result | Median | p95 | Maximum | Initial p95 target |
 | --- | ---: | ---: | ---: | ---: |
-| Provisional preview | 174 ms | 202 ms | 210 ms | Under 250 ms |
-| Clean replay | 1,041 ms | 1,086 ms | 1,103 ms | Under 1,000 ms |
+| [Apple Metal](../evidence/performance/web-inspection/hardware.json) preview | 162 ms | 165 ms | 165 ms | Under 250 ms |
+| Apple Metal clean replay | 372 ms | 388 ms | 390 ms | Under 1,000 ms |
+| [SwiftShader requested](../evidence/performance/web-inspection/software.json) preview | 173 ms | 189 ms | 189 ms | Under 250 ms |
+| SwiftShader requested clean replay | 1,037 ms | 1,074 ms | 1,085 ms | Under 1,000 ms |
 
-Both times start at the same write and include file notification, debounce, packaging, input, checks and saving the PNG. Browser launch, the first cold run and agent reasoning are excluded. The preview uses the previously checked page. It can render while the packager runs, but the package must confirm the exact stylesheet change before publication. The fresh context starts in parallel and still exceeds the target. These timings measure feedback on one software-rendered Web fixture. They establish no hardware or SwiftUI speed comparison.
+Both times start at the same write and include file notification, debounce, packaging, input, checks and saving the PNG. Browser launch, the first cold run and agent reasoning are excluded. The preview uses the previously checked page. It can render while the packager runs, but the package must confirm the exact stylesheet change before publication. The fresh context starts in parallel.
+
+On this fixture, hardware reduced clean replay p95 by 64% relative to the software request. The software path still exceeded the target, as in the [earlier run](../evidence/performance/web-inspection/watcher.json). These times measure local agent feedback. They cannot establish application frame rate or an advantage over SwiftUI.
 
 ## Architecture for broader inspection
 
-The remaining sections describe future work. Public registration for other apps, a virtual clock, native runners, a request protocol and MCP access are still planned.
+The remaining sections describe future work. Public registration for other apps, a clock beyond the player fixture, native runners, a request protocol and MCP access are still planned.
 
 Expose the same operations to command-line agents, editor integrations and eventually MCP clients. Use versioned JSON lines for requests and replies, including a request ID and deadline. Keep large artifacts in the session directory and return relative paths, dimensions and content hashes. A single run should exit unsuccessfully if a required check fails or cannot be observed.
 
@@ -96,7 +128,7 @@ For motion, replay timestamped press, hold, drag past an edge, reversal, release
 | Runner | First useful observation | Remaining proof |
 | --- | --- | --- |
 | Rust without a display | Sample state and physics at exact times. | The pinned GPUI test window discards its scene. A model pass cannot certify text, glass pixels or hit routing in a real window. |
-| Web without a display | Reuse the [packaged consumer test](../site/scripts/test-web-consumer.mjs) for real browser layout, input, accessibility snapshots and screenshots. Record WebGPU or fallback and adapter. | Repeat on hardware and in the other engines. |
+| Web without a display | Reuse the [packaged consumer test](../site/scripts/test-web-consumer.mjs) for real browser layout, input, accessibility snapshots and screenshots. Record WebGPU or fallback and adapter. | Extend the Chromium hardware run to other engines and GPUs. |
 | Linux | Start with an isolated display using [compare-linux](../scripts/compare-linux), pointer input and AT-SPI. | Probe the Linux pin's headless renderer separately. Require a patterned backdrop, glass on/off difference and agreement with the isolated window before trusting offscreen captures. |
 | macOS | Use [Metal replay](../scripts/metal-replay.py) for isolated material fixtures. Capture an app-owned AppKit window for full GPUI, keyboard focus and accessibility. | Exercise key-window transitions and measure actual Metal presentation with [FrameTrace](../reference/FrameTrace.m). |
 | Windows | Begin with [software-rendered fixtures](../scripts/verify-windows.py). Use a dedicated desktop or VM for the focused application window and UI Automation. | Check hardware D3D11, real input routing and presentation. |
@@ -128,7 +160,7 @@ This measures local feedback latency. It excludes browser startup, file watching
 ## Delivery order and acceptance tests
 
 1. **Web proof in two consumers.** The checkout now includes scene discovery, single and watched replays, registered source hints, structured failures and frame captures. Regression tests cover a 24 px input, duplicate IDs, stale observations, superseded edits, blocked content and failed build recovery. Initial targets on the pilot machine are p95 below 250 ms for style-only edits and one second for reloads over at least 30 warm runs per path. Retain slow samples.
-2. **Shared motion and composition.** Add the moving media slider, a switch, a button group and an overlay above scrolling content. Catch a wrong spring, blocked hit, stale backdrop and missed accessibility update. Require repeatable checkpoints in both a fixture and an embedded app. Compare virtual samples with live input before expanding the matrix.
+2. **Shared motion and composition.** The moving media slider, switch and button now share a fixture. Extend the checks to a group and an overlay above scrolling content. Catch stale backdrops and missed accessibility updates. Require repeatable checkpoints in both a fixture and an embedded app. Compare virtual samples with live input before expanding the matrix.
 3. **Native observation.** Implement the same failure cases on macOS and isolated Linux, then Windows. Measure incremental rebuild, first valid frame and screenshot separately before setting native budgets. Prototype true offscreen GPUI rendering in parallel with the windowed checks. Permit a thin local MCP adapter once the command contract is stable.
 4. **Scale across controls.** Extend [the interaction audit](../scripts/audit_interactions.py) with per-scene capabilities and last successful replay by backend, input and state. Begin with the [must-have workflows](roadmap.md#component-priorities-for-10). Track missing scenes, actions and actual executions separately. The existing 122 directed targets across 134 components describe simulator test plans. They give no automatic inspection or parity credit.
 
