@@ -48,6 +48,15 @@ Use `resume` to check what survives dismissal. On a phone the agent taps Close, 
 
 Each `field`, `rail` and `back` array records left, top, width and height in CSS pixels. A `focused` value of 0, 1 or 2 identifies Search, Back or the input. A value of −1 means another element holds focus. `returnHit` is null when the layout has no active Back or Close button. On the tablet, `closeHidden` must stay true. The inspector samples settled frames. Use the [trajectory test](../evidence/interaction/convergence/search-web/README.md) for intermediate shapes and [WebKit on the simulators](../evidence/interaction/convergence/search-mobile/README.md) for the software keyboard.
 
+For a frame-by-frame comparison of Close above the phone keyboard, run the following commands from the checkout with NumPy and Pillow installed. They verify the stored SwiftUI and WebKit samples without booting a simulator.
+
+```sh
+python3 scripts/check-search-close.py
+python3 scripts/check-webkit-close.py evidence/interaction/convergence/search-mobile/close --json
+```
+
+Read `closeHalfMs` alongside `keyboardHalfMs`. Compare `closeXPt` and `closeProgress` at `sampleMs`. The vertical fraction uses each host’s own keyboard height. A missing bracket produces `null`. These [saved timings](../evidence/interaction/convergence/search-mobile/close/timing.json) describe the recorded builds. To evaluate a local edit, capture a [new simulator pair](../evidence/interaction/convergence/search-mobile/README.md#reproduce-the-movie-comparison) or run `node site/scripts/test-search-pressure.mjs` to exercise the overlay keyboard in the current browser build.
+
 ## Inspect native controls on macOS
 
 Run from a trusted 0.3 checkout in a logged-in Mac session with WindowServer, Metal, Xcode, stable Rust, Git, Python 3.11 or newer, curl and tar. The Python runner needs no browser, Screen Recording or Accessibility permission. For a [sparse Rust checkout](integration.md#run-the-development-slider), run `git sparse-checkout add reference/inspection crates/glassloom/examples` to include the scenes, Glass Studio and both embedded photographs. Add `site/scripts` and use the site's [Node version](../site/.node-version) for the Node entry point and regression suite.

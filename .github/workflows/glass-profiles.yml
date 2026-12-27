@@ -211,7 +211,8 @@ jobs:
           /usr/bin/python3 scripts/check-search-tabs.py
           /usr/bin/python3 scripts/check-search-repeats.py
           /usr/bin/python3 scripts/check-search-close.py
-          /usr/bin/python3 scripts/check-webkit-close.py evidence/interaction/convergence/search-mobile/close
+          captures=evidence/interaction/convergence/search-mobile/close
+          /usr/bin/python3 scripts/check-webkit-close.py "$captures" --json | diff -u "$captures/timing.json" -
       - name: Check stepped slider endpoints on SwiftUI captures and the packaged Web control
         run: |
           /usr/bin/python3 scripts/check-catalog-slider.py

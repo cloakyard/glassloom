@@ -35,10 +35,10 @@ Across the two app launches in each movie, the old unstyled controls matched 12 
 
 ### Reproduce the movie comparison
 
-The [Close verifier](../../../../scripts/check-webkit-close.py) recomputes both traces and the contact sheet from the saved samples with Python, NumPy and Pillow. For new simulator recordings, use extracted package directories and fresh output paths on a Mac with FFmpeg, XcodeGen and the 27.3 simulator installed.
+The [Close verifier](../../../../scripts/check-webkit-close.py) recomputes both traces and the contact sheet from the saved samples with Python, NumPy and Pillow. Pass `--json` to print [machine-readable timings](close/timing.json) for both WebKit movies and the two SwiftUI reference takes. Missing measurements produce `null` when no adjacent pair brackets the requested value. For new simulator recordings, use extracted package directories and fresh output paths on a Mac with FFmpeg, XcodeGen and the 27.3 simulator installed.
 
 ```sh
-python3 scripts/check-webkit-close.py evidence/interaction/convergence/search-mobile/close
+python3 scripts/check-webkit-close.py evidence/interaction/convergence/search-mobile/close --json
 python3 scripts/check-webkit-search --record-video "$OLD_PACKAGE" iPhone-17 target/phone-old
 python3 scripts/check-webkit-search --record-video "$NEW_PACKAGE" iPhone-17 target/phone-new
 python3 scripts/check-webkit-close.py target/close-check --capture target/phone-old target/phone-new

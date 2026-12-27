@@ -146,12 +146,42 @@ def measure(meta, crops, profiles):
     return output.getvalue(), indices, times[indices].round(1).tolist()
 
 
+def motion(rows, edge_column):
+    # Never interpolate across a missing × or extrapolate beyond the
+    # visible mark. A later contact can produce several crossings.
+    def first_crossing(axis, value, field, digits):
+        for a, b in zip(rows, rows[1:]):
+            if not (a[axis] and b[axis] and a[field] and b[field]):
+                continue
+            left, right = float(a[axis]), float(b[axis])
+            if left <= value <= right and right > left:
+                x, y = float(a[field]), float(b[field])
+                return round(x+(y-x)*(value-left)/(right-left), digits)
+        return None
+
+    return dict(samples=len(rows),
+                closeHalfMs=first_crossing("closeProgress", .5, "ms", 1),
+                keyboardHalfMs=first_crossing(edge_column, .5, "ms", 1),
+                closeXPt=first_crossing("ms", 108.3, "closeX", 2),
+                closeProgress=first_crossing("ms", 108.3, "closeProgress", 4))
+
+
+def reference():
+    path = Path(__file__).resolve().parents[1]/"evidence/interaction/convergence/search-apple/close/close.csv"
+    with path.open() as stream:
+        samples = list(csv.DictReader(stream))
+    return [motion([row for row in samples if row["take"] == take], "keyboardProgress")
+            for take in sorted({row["take"] for row in samples})]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path, help="saved comparison directory")
     parser.add_argument("--capture", type=Path, nargs=2, metavar=("BEFORE", "AFTER"),
                         help="folders from check-webkit-search --record-video")
+    parser.add_argument("--json", action="store_true", help="print verified timings and both SwiftUI references")
     args = parser.parse_args()
+    metrics = {}
     if args.capture:
         args.output.mkdir(parents=True, exist_ok=False)
     pictures, positions = [], []
@@ -182,7 +212,11 @@ def main():
         right = np.array(Image.fromarray(controls).reduce(SCALE))
         bars = np.hstack((rail, right)).reshape(n, 2*RADIUS, WIDTH)
         pictures.append(Image.fromarray(np.vstack(bars[indices])))
-        print(label, meta["package"], len(crops), "samples with zero at frame", meta["zero"])
+        if args.json:
+            metrics[label] = dict(package=meta["package"],
+                                  **motion(list(csv.DictReader(io.StringIO(text))), "accessoryProgress"))
+        else:
+            print(label, meta["package"], len(crops), "samples with zero at frame", meta["zero"])
     sheet = Image.new("L", (2*WIDTH+8, len(TIMES)*(2*RADIUS+4)-4), 28)
     for i, panel in enumerate(pictures):
         for j in range(len(TIMES)):
@@ -196,6 +230,8 @@ def main():
         metadata.write_text(timing)
     if metadata.read_text() != timing or not np.array_equal(np.array(Image.open(comparison)), np.array(sheet)):
         raise ValueError("The comparison does not match the sampled controls")
+    if args.json:
+        print(json.dumps(dict(sampleMs=108.3, swiftUI=reference(), webKit=metrics), indent=2))
 
 
 if __name__ == "__main__":

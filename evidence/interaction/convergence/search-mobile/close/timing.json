@@ -1,0 +1,37 @@
+{
+  "sampleMs": 108.3,
+  "swiftUI": [
+    {
+      "samples": 28,
+      "closeHalfMs": 90.5,
+      "keyboardHalfMs": 71.9,
+      "closeXPt": 357.5,
+      "closeProgress": 0.6185
+    },
+    {
+      "samples": 28,
+      "closeHalfMs": 95.0,
+      "keyboardHalfMs": 85.5,
+      "closeXPt": 356.83,
+      "closeProgress": 0.6185
+    }
+  ],
+  "webKit": {
+    "before": {
+      "package": "glassloom-9073601a6dee7105",
+      "samples": 35,
+      "closeHalfMs": 72.0,
+      "keyboardHalfMs": 69.1,
+      "closeXPt": 366.83,
+      "closeProgress": 0.725
+    },
+    "after": {
+      "package": "glassloom-c7d326642df4b8ab",
+      "samples": 43,
+      "closeHalfMs": 63.7,
+      "keyboardHalfMs": 65.3,
+      "closeXPt": 358.83,
+      "closeProgress": 0.7566
+    }
+  }
+}
