@@ -26,34 +26,41 @@ pub(crate) fn lift(from: f32, to: f32, velocity: f32, t: f32, duration: f32) -> 
     if velocity == 0. && t > 0. {
         return ((from + delta * travel).clamp(0., 1.), speed);
     }
-    // A re-grip during braking can still be moving toward the new target
-    // faster than a monotone cubic allows. Ease out on a rescaled clock.
-    // Its initial rate matches the incoming velocity and its endpoint stays
-    // fixed. At rate 1 this joins the fastest ordinary cubic exactly.
-    let rate = velocity * duration / (3. * delta);
-    if rate > 1. {
-        let scale = 1. + (rate - 1.) * u;
-        let remaining = (1. - u) / scale;
-        return (
-            from + delta * (1. - remaining.powi(3)),
-            velocity * (remaining / scale).powi(2),
-        );
-    }
-    let window = if velocity * delta < 0. {
-        // Near a stop, shorten the braking time instead of clipping the
-        // incoming velocity. The added pulse peaks at 4/27 of speed × window.
-        let margin = if velocity > 0. { 1. - from } else { from };
-        (duration * 0.5).min(3. * margin / velocity.abs())
+    // Only the boundary in the direction of travel can limit speed.
+    // The incoming pulse peaks at 4/27 of speed × window.
+    let margin = if velocity > 0. { 1. - from } else { from };
+    let limit = 3. * margin;
+    let (window, v) = if velocity * delta < 0. {
+        // When turning away, shorten the braking clock near a stop.
+        // A negative launch rate cannot need the fast monotone curve.
+        let window = (duration * 0.5).min(limit / velocity.abs());
+        if t >= window {
+            return ((from + delta * travel).clamp(0., 1.), speed);
+        }
+        (window, 1. - t / window)
     } else {
-        duration
+        // For an ordinary launch use the same clock as the base cubic.
+        // Only divide to find the rate when its magnitude can exceed one.
+        let distance = velocity * duration;
+        let span = 3. * delta;
+        if distance.abs() > span.abs() {
+            // A fast catch uses a rescaled clock. The signed check also
+            // handles opposite signs when velocity × delta rounds to -0.
+            let rate = distance / span;
+            if rate > 1. {
+                let scale = 1. + (rate - 1.) * u;
+                let remaining = (1. - u) / scale;
+                return (
+                    from + delta * (1. - remaining.powi(3)),
+                    velocity * (remaining / scale).powi(2),
+                );
+            }
+        }
+        (duration, 1. - u)
     };
-    // The pulse and its derivative are both zero after the braking window.
-    if t >= window {
-        return ((from + delta * travel).clamp(0., 1.), speed);
-    }
-    // Guard against rounding at the boundary of the braking window.
-    let velocity = velocity.clamp(-3. * from / window, 3. * (1. - from) / window);
-    let v = (1. - t / window).max(0.);
+    // Preserve the signed zero at handoff and guard against rounding at
+    // the limit, including on the shortened braking clock.
+    let velocity = velocity.abs().min(limit / window).copysign(velocity);
     (
         (from + delta * travel + velocity * t * v * v).clamp(0., 1.),
         speed + velocity * v * (3. * v - 2.),
@@ -345,6 +352,26 @@ mod tests {
                 let direct = lift(from, to, 0., t, duration);
                 assert_eq!(continued.0.to_bits(), direct.0.to_bits());
                 assert_eq!(continued.1.to_bits(), direct.1.to_bits());
+            }
+        }
+    }
+
+    #[test]
+    fn a_launch_near_the_speed_limit_preserves_its_sign_and_initial_rate() {
+        for (from, to) in [(0.125_f32, 1.), (0.875, 0.), (0.4, 1.), (0.6, 0.)] {
+            for duration in [0.09, 0.125, 0.205] {
+                let limit = 3. * (to - from) / duration;
+                for speed in [limit.next_down(), limit, limit.next_up()] {
+                    let turn = lift(from, to, speed, 0., duration);
+                    let rate = speed * duration / (3. * (to - from));
+                    let expected = if rate > 1. {
+                        speed
+                    } else {
+                        speed.clamp(-3. * from / duration, 3. * (1. - from) / duration)
+                    };
+                    assert_eq!(turn, (from, expected));
+                    assert_eq!(lift(from, to, speed, duration, duration), (to, 0.));
+                }
             }
         }
     }
