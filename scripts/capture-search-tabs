@@ -1,19 +1,21 @@
 #!/bin/bash
 # Run only on a disposable device, with the system keyboard and portrait layout.
 set -eu
-usage() { echo "Usage: $0 iPhone-17|iPad-A16 NEW_OUTPUT_FOLDER [RRGGBB]" >&2; exit 2; }
+usage() { echo "Usage: $0 iPhone-17|iPad-A16 NEW_OUTPUT_FOLDER [RRGGBB|back]" >&2; exit 2; }
 [[ $# == 2 || $# == 3 ]] || usage
 case "${1:-}" in
   iPhone-17|iPad-A16) ;;
   *) usage ;;
 esac
-if [[ $# == 3 ]]; then [[ $3 =~ ^[[:xdigit:]]{6}$ ]] || usage; fi
+if [[ $# == 3 ]]; then [[ $3 == back || $3 =~ ^[[:xdigit:]]{6}$ ]] || usage; fi
 root=$(cd "$(dirname "$0")/.." && pwd)
 mkdir -p "$(dirname "$2")"
 mkdir "$2"
 cd "$2"
 cp "$root"/reference/search-tabs/{SearchTabs.swift,SearchTabsTests.swift,project.yml} .
-if [[ $# == 3 ]]; then
+if [[ ${3:-} == back ]]; then
+    cp "$root/reference/search-tabs/SearchBackTests.swift" SearchTabsTests.swift
+elif [[ $# == 3 ]]; then
     # Change only this disposable copy. Preserve the reference's taps and timings.
     python3 - "$3" <<'PY'
 from pathlib import Path
@@ -41,7 +43,7 @@ trap 'exit 1' HUP INT TERM
 xcrun simctl boot "$device"
 xcodebuild -quiet build-for-testing -scheme SearchTabs -destination "id=$device" -derivedDataPath build
 xcrun simctl bootstatus "$device" -b >boot.log
-if [[ $# == 3 ]]; then
+if [[ $# == 3 && $3 != back ]]; then
     xcrun simctl ui "$device" appearance light
 else
     xcrun simctl io "$device" recordVideo --codec=h264 movie.mov >movie.log 2>&1 &
