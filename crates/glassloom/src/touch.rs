@@ -6,6 +6,44 @@ use std::time::Duration;
 // Measured at the first decisive movement, not at the eventual lift.
 pub(crate) const SCROLL_HOLD: Duration = Duration::from_millis(150);
 
+/// Direct contacts can arrive in a burst before the host renders. As in the
+/// tab bar, let each release see the last request until that one render.
+/// Painting, keyboard input and accessibility still use the host's value.
+pub(crate) struct Selection<T> {
+    pub(crate) committed: T,
+    pending: Option<T>,
+}
+
+impl<T: Copy + Eq> Selection<T> {
+    pub(crate) fn new(committed: T) -> Self {
+        Self {
+            committed,
+            pending: None,
+        }
+    }
+
+    pub(crate) fn for_touch(&self) -> T {
+        self.pending.unwrap_or(self.committed)
+    }
+
+    pub(crate) fn request(&mut self, value: T) -> bool {
+        if value == self.for_touch() {
+            return false;
+        }
+        self.pending = Some(value);
+        true
+    }
+
+    /// An unrelated change supersedes the gesture. Acknowledging the
+    /// previous touch must leave a later touch in control.
+    pub(crate) fn sync(&mut self, value: T, tracking_touch: bool) -> bool {
+        let pending = self.pending.take();
+        let changed = self.committed != value;
+        self.committed = value;
+        changed && !(tracking_touch && pending == Some(value))
+    }
+}
+
 /// A horizontal control in a scrolling parent can keep a vertical exit
 /// without starting a horizontal edit. The down hit belongs to the original
 /// preview, even if the lens grows or the selection changes before slop.
@@ -286,6 +324,28 @@ pub(crate) fn tap_regions(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn pending_selection_expires_on_acceptance_rejection_and_host_takeover() {
+        let mut selection = Selection::new(0);
+        let changes: Vec<_> = [1, 1, 0]
+            .into_iter()
+            .filter(|&i| selection.request(i))
+            .collect();
+        assert_eq!(changes, [1, 0]);
+        assert!(!selection.sync(0, false));
+        assert!(selection.request(1));
+        assert_eq!(selection.committed, 0);
+        assert!(!selection.sync(0, false)); // Rejected, allow retry.
+        assert!(selection.request(1));
+        assert!(!selection.sync(1, true)); // A second direct drag stays active.
+        assert!(selection.sync(0, true)); // Later host edits always win.
+        assert!(selection.request(1));
+        assert!(selection.sync(2, true)); // Different destination.
+        assert_eq!(selection.for_touch(), 2);
+        assert!(selection.request(1));
+        assert!(selection.sync(1, false)); // Desktop input still resets.
+    }
 
     #[test]
     fn vertical_exit_uses_the_original_grip_and_the_age_at_first_movement() {

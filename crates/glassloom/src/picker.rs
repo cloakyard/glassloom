@@ -101,7 +101,7 @@ fn adjacent(enabled: &[bool], mut index: usize, forward: bool) -> usize {
 struct PickerState {
     focus: FocusHandle,
     interaction: Interaction,
-    selected: usize,
+    selected: crate::touch::Selection<usize>,
 }
 
 impl PickerState {
@@ -110,6 +110,19 @@ impl PickerState {
             self.interaction = next;
             cx.notify();
         }
+    }
+
+    fn finish(&mut self, index: usize, touch: bool, cx: &mut Context<Self>) -> bool {
+        self.set(Interaction::default(), cx);
+        if !touch {
+            return index != self.selected.committed;
+        }
+        let changed = self.selected.request(index);
+        if changed {
+            // Expanded taps may have had no drag or pressed state to clear.
+            cx.notify();
+        }
+        changed
     }
 }
 
@@ -137,7 +150,7 @@ fn track_contact(
             (enabled.get(index) == Some(&true) && hit.is_hovered_at(at, w)).then_some(index)
         };
         let input = state.read(cx).interaction;
-        let selected = state.read(cx).selected;
+        let selected = state.read(cx).selected.committed;
         let contact = match event.phase {
             TouchPhase::Started => {
                 if input.origin.is_some() || input.contact.is_some() {
@@ -187,16 +200,16 @@ fn track_contact(
                 ..Interaction::default()
             }
         };
-        if input != next {
-            state.update(cx, |s, cx| s.set(next, cx));
-        }
         cx.stop_propagation();
         if matches!(event.phase, TouchPhase::Ended)
             && w.is_window_active()
             && let Some(index) = pressed
-            && index != state.read(cx).selected
         {
-            select(index, w, cx);
+            if state.update(cx, |s, cx| s.finish(index, true, cx)) {
+                select(index, w, cx);
+            }
+        } else if input != next {
+            state.update(cx, |s, cx| s.set(next, cx));
         }
     });
 }
@@ -315,7 +328,7 @@ impl RenderOnce for GlassSegmentedPicker {
             PickerState {
                 focus,
                 interaction: Interaction::default(),
-                selected: self.selected,
+                selected: crate::touch::Selection::new(self.selected),
             }
         });
         let count = self.labels.len();
@@ -325,17 +338,15 @@ impl RenderOnce for GlassSegmentedPicker {
         }
         let selected = self.selected;
         let focus = state.read(cx).focus.clone();
-        let interaction = if state.read(cx).selected != selected {
-            Interaction::default()
-        } else {
-            state.read(cx).interaction.reconcile(&enabled)
-        };
-        if state.read(cx).selected != selected || state.read(cx).interaction != interaction {
-            state.update(cx, |s, cx| {
-                s.selected = selected;
-                s.set(interaction, cx);
-            });
-        }
+        let interaction = state.update(cx, |s, cx| {
+            let interaction = if s.selected.sync(selected, s.interaction.contact.is_some()) {
+                Interaction::default()
+            } else {
+                s.interaction.reconcile(&enabled)
+            };
+            s.set(interaction, cx);
+            interaction
+        });
         let cursor = interaction.cursor(selected, &enabled);
         let disabled = cursor.is_none();
         if disabled {
@@ -674,9 +685,15 @@ impl RenderOnce for GlassSegmentedPicker {
                         crate::request_glass_frame(window);
                     })
                     .on_mouse_up(MouseButton::Left, move |_, w, cx| {
-                        let armed = up.read(cx).interaction.origin.is_some();
-                        up.update(cx, |s, cx| s.set(Interaction::default(), cx));
-                        if armed && !checked {
+                        let changed = up.update(cx, |s, cx| {
+                            if s.interaction.origin.is_some() {
+                                s.finish(index, w.is_touch_tap(), cx)
+                            } else {
+                                s.set(Interaction::default(), cx);
+                                false
+                            }
+                        });
+                        if changed {
                             action(index, w, cx);
                         }
                     });
@@ -779,11 +796,8 @@ impl RenderOnce for GlassSegmentedPicker {
                 gpui::Axis::Horizontal,
                 count,
                 move |index, w, cx| {
-                    if enabled[index] {
-                        state.update(cx, |s, cx| s.set(Interaction::default(), cx));
-                        if selected != index {
-                            action(index, w, cx);
-                        }
+                    if enabled[index] && state.update(cx, |s, cx| s.finish(index, true, cx)) {
+                        action(index, w, cx);
                     }
                 },
             )
