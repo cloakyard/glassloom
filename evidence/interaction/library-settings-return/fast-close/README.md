@@ -49,3 +49,50 @@ Repeat with `dark`. Run `PYTHONPATH=scripts python3 -m unittest test_library_set
 to grade the saved 1× X11 example and check that stale screenshots and
 misrouted input are rejected. Physical keyboards, hardware graphics,
 screen readers and packaged apps remain to be checked.
+
+## Visible SwiftUI and Glassloom windows
+
+On macOS 27.3.1 (26C91), M2 Max, at 2×, both apps passed the [same ten
+checks in light and dark](macos/results.json). The driver sent process-targeted
+Command shortcuts and keystrokes and used AXPress to invoke buttons. It read
+AX text values and captured individual windows with ScreenCaptureKit. SwiftUI
+reused the Settings window. Glassloom created a fresh window on each open.
+Both returned keyboard focus to the original Library, preserved the profile
+and ignored the stray key after each close.
+
+The [initial layout](macos/before.png) placed the changed profile text
+[66 points below its position in Library](macos/before.json), compared with
+70 in SwiftUI. The form now uses eight-point spacing and accounts for
+the extra tracking area around the slider. The [updated panel](macos/light/gpui/opened.png)
+and the [SwiftUI panel](macos/light/swiftui/opened.png) both measure 70 in
+both appearances. This is a relative vertical offset between two window
+captures, including each window's chrome. It does not quantify optical
+similarity. The focus ring, field border and thumb shadow still differ.
+
+The grader registers the changed glyphs across the two windows within each
+app and requires the two apps to agree on the offset. It allows one level
+of compositing noise on unchanged pixels and requires at least 95% overlap
+of the changed glyph masks. The observed overlap was 100% in SwiftUI and
+100% and 99.385% in Glassloom. The keystrokes have no deliberate pause
+between the last character and close. The OS still controls dispatch timing.
+
+Run on a 2× Mac desktop with Accessibility and Screen Recording permission,
+Pillow and a US keyboard layout. To grade the archived pairs, run only
+the second command.
+
+```sh
+./scripts/compare-library --settings-fast-close
+python3 scripts/verify-library-settings-fast-close.py evidence/interaction/library-settings-return/fast-close/macos --macos
+```
+
+## Windows replay
+
+The Windows job runs the following steps with 96 DPI and light appearance.
+It reads the active UI Automation edit value, checks each window handle
+and compares the captured profile changes. The saved Windows samples test
+the reader independently. A live run is required to validate rapid close.
+
+```powershell
+python ports/windows/library.py --settings-fast-close target/debug/examples/library.exe target/windows-study/settings-fast-close
+python scripts/verify-library-settings-fast-close.py target/windows-study/settings-fast-close --windows
+```

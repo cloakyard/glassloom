@@ -199,6 +199,44 @@ def operate(window, operation, role, name, *value):
                     str(window), operation, role, name, *value], check=True, timeout=20)
 
 
+def settings_fast_close(executable, output):
+    """Exercise the same two unpaced edit/close bursts as the Linux replay."""
+    with desktop(executable, output, inspect_controls=True) as (capture, key, _, _, resize):
+        owner = capture("initial", "Place Library", 1)
+
+        def library(stage):
+            if capture(stage, "Place Library", 1) != owner:
+                raise RuntimeError(f"{stage}: wrong Library window")
+
+        key(owner, ord("F"), ctrl=True)
+        key(owner, ord("P"))
+        operate(owner, "invoke", "Button", "Next")
+        key(owner, ord("F"), ctrl=True)
+        library("selected")
+        resize(owner, -100, 0)
+        library("compact")
+        for index, profile in enumerate(("ATLAS", "SHORE")):
+            if index == 0:
+                key(owner, 0xBC, ctrl=True)
+            else:
+                operate(owner, "invoke", "Button", "Open Settings")
+            panel = capture(("opened", "reopened")[index], "Library Settings", 2)
+            key(panel, ord("A"), ctrl=True, settle=0)
+            for letter in profile:
+                key(panel, ord(letter), settle=0)
+            key(panel, ord("W"), ctrl=True, settle=0)
+            library(("returned", "restored")[index])
+            key(owner, ord("Z"))
+            library(("guard", "second-guard")[index])
+            if index == 0:
+                resize(owner, 100, 0)
+                library("expanded")
+        key(owner, ord("F"), ctrl=True)
+        key(owner, ord("A"), ctrl=True)
+        key(owner, ord("K"))
+        library("refocused")
+
+
 def settings_return(executable, output):
     with desktop(executable, output, inspect_controls=True) as (capture, key, _, _, _):
         def library(state, count):

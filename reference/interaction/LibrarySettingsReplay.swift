@@ -8,6 +8,7 @@ func replaySettings(app: AXUIElement, library: AXUIElement, running: NSRunningAp
 {
   let pid = running.processIdentifier
   let assistive = mode == "--settings-access"
+  let fastClose = mode == "--settings-fast-close"
   func windows() -> [AXUIElement] { attribute(app, kAXWindowsAttribute) as? [AXUIElement] ?? [] }
   func settings() async throws -> AXUIElement {
     for _ in 0..<40 {
@@ -44,7 +45,7 @@ func replaySettings(app: AXUIElement, library: AXUIElement, running: NSRunningAp
     try mouse(p, .leftMouseUp)
     try await pause()
   }
-  let cursor = CGEvent(source: nil)?.location
+  let cursor = fastClose ? nil : CGEvent(source: nil)?.location
   defer { if let cursor { CGWarpMouseCursorPosition(cursor) } }
   var states = [[String: Any]]()
   var secondLinkAction = "pending"
@@ -83,6 +84,14 @@ func replaySettings(app: AXUIElement, library: AXUIElement, running: NSRunningAp
       "state": state, "window": win.windowID, "title": win.title ?? "", "windows": windows().count,
       "focusedRole": focus, "labels": labels, "scale": filter.pointPixelScale,
     ]
+    if fastClose {
+      let fields = tree(w).filter { role($0) == "AXTextField" }
+      guard fields.count == 1, let value = attribute(fields[0], kAXValueAttribute) as? String else {
+        throw Failure("Expected a single text field at " + state)
+      }
+      row["entry"] = value
+      row["size"] = [bounds.width, bounds.height]
+    }
     if assistive {
       if let active = attribute(app, kAXFocusedUIElementAttribute) {
         row["focusedNames"] = names(active as! AXUIElement)
@@ -115,6 +124,46 @@ func replaySettings(app: AXUIElement, library: AXUIElement, running: NSRunningAp
       ],
       options: [.prettyPrinted, .sortedKeys]
     ).write(to: out.appendingPathComponent("observations.json"))
+  }
+  if fastClose {
+    // Send keys only to this process. AXPress changes no pointer position.
+    func invoke(_ name: String) throws {
+      try press(find(library) { role($0) == "AXButton" && names($0).contains(name) })
+    }
+    key(pid, 3, .maskCommand)
+    try await pause()
+    key(pid, 35) // p
+    try await pause()
+    try invoke("Next")
+    try await snap("selected", library)
+    try resize(library, 580)
+    try await snap("compact", library)
+    let profiles: [[CGKeyCode]] = [[0, 17, 37, 0, 1], [1, 4, 31, 15, 14]] // atlas, shore
+    for (index, profile) in profiles.enumerated() {
+      if index == 0 {
+        key(pid, 43, .maskCommand)
+      } else {
+        try invoke("Open Settings")
+      }
+      let panel = try await settings()
+      try await snap(index == 0 ? "opened" : "reopened", panel)
+      key(pid, 0, .maskCommand)
+      for code in profile { key(pid, code) }
+      key(pid, 13, .maskCommand)
+      try await snap(index == 0 ? "returned" : "restored", library)
+      key(pid, 6) // z
+      try await snap(index == 0 ? "guard" : "second-guard", library)
+      if index == 0 {
+        try resize(library, 680)
+        try await snap("expanded", library)
+      }
+    }
+    key(pid, 3, .maskCommand)
+    try await pause()
+    key(pid, 0, .maskCommand)
+    key(pid, 40) // k
+    try await snap("refocused", library)
+    return
   }
   if mode == "--settings-return" {
     key(pid, 3, .maskCommand)

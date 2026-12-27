@@ -3,7 +3,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 study=windows
-case "${1:-}" in --actions|--settings|--settings-return|--toolbar-drag|--toolbar-motion|--toolbar-hit) study=${1#--}; shift ;; esac
+case "${1:-}" in --actions|--settings|--settings-return|--settings-fast-close|--toolbar-drag|--toolbar-motion|--toolbar-hit) study=${1#--}; shift ;; esac
 ./scripts/prepare
 cargo build --locked -p glassloom --example library
 cargo build --locked -p glassloom-probe
@@ -15,7 +15,9 @@ xcrun swiftc -parse-as-library reference/interaction/LibraryReference.swift -o "
 xcrun swiftc -parse-as-library reference/interaction/LibraryReplay.swift reference/interaction/LibraryActions.swift reference/interaction/LibrarySettingsReplay.swift reference/interaction/LibraryToolbarDrag.swift reference/interaction/ControlRecording.swift -o "$run/replay"
 reader=LibraryReadback
 if [ "$study" != windows ]; then reader=LibraryActionReadback; fi
-xcrun swiftc "reference/interaction/$reader.swift" -o "$run/read-library-text"
+if [ "$study" != settings-fast-close ]; then
+    xcrun swiftc "reference/interaction/$reader.swift" -o "$run/read-library-text"
+fi
 pid=
 trap '[ -z "$pid" ] || kill "$pid" 2>/dev/null || true' EXIT
 for theme in light dark; do
@@ -30,10 +32,12 @@ for theme in light dark; do
         kill "$pid"
         wait "$pid" || true
         pid=
-        "$run/read-library-text" "$dir"
+        if [ "$study" != settings-fast-close ]; then "$run/read-library-text" "$dir"; fi
     done
 done
-if [ "$study" != windows ]; then
+if [ "$study" = settings-fast-close ]; then
+    "${PYTHON:-python3}" scripts/verify-library-settings-fast-close.py "$run" --macos
+elif [ "$study" != windows ]; then
     "${PYTHON:-python3}" "scripts/verify-library-$study.py" "$run"
 else
     "${PYTHON:-python3}" scripts/verify-library.py "$run"

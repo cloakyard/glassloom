@@ -1,0 +1,110 @@
+{
+  "light": {
+    "swiftui": {
+      "changedPixels": {
+        "firstEdit": 4626,
+        "secondEdit": 4716,
+        "reopenedField": 2304,
+        "filter": 16265
+      },
+      "sha256": {
+        "selected": "c0505155f4e69e04a5c1ecad3c47b173dfc5a8d939b0784995a526d505720a81",
+        "compact": "156193fd0788ce65c93fc92f394f1e1a7355ed6125d75e33f51a54514d3df7a5",
+        "opened": "8654d765548c13c22dd742c40697c06ba3cb491984dc296a490cc4879f0cb191",
+        "returned": "c8d48637d7f450ae3a2268e9ab203a5d2c263e02bc7c574334037a95a63c8d62",
+        "guard": "c8d48637d7f450ae3a2268e9ab203a5d2c263e02bc7c574334037a95a63c8d62",
+        "expanded": "1fc49b7be92d0d02f038995f96ae62c5cbb8fcafd89725e37e98beed961a203f",
+        "reopened": "87c49d75ae0a1d90e4bd445634b93d757874ae73c9f9e9394bec8e0732a00942",
+        "restored": "f317cffcc8e1805c3f531c4c929ebf1bfd168b3366b52a51ce2154c96e64763b",
+        "second-guard": "f317cffcc8e1805c3f531c4c929ebf1bfd168b3366b52a51ce2154c96e64763b",
+        "refocused": "2b5e5838d59bf926cbc6a926645aff515fc9e2c6f2c2024eba8c6212b9447800"
+      },
+      "os": "Version 27.3.1 (Build 26C91)",
+      "scale": 2,
+      "settingsWindowReused": true,
+      "summaryOffsetPt": 70,
+      "changedGlyphOverlap": 1.0,
+      "keyboardUIMode": 0
+    },
+    "gpui": {
+      "changedPixels": {
+        "firstEdit": 4713,
+        "secondEdit": 4829,
+        "reopenedField": 1235,
+        "filter": 14237
+      },
+      "sha256": {
+        "selected": "8291ca6b0082b8bb0551ca41e67af0eaf33b5aca72d2e203d3a2f5953e68fd88",
+        "compact": "944cd8611a14d7b1c3defba493259043cc1d94b150d95a166eafe18a6688839b",
+        "opened": "f438a3a51e798a4e116443ec68734e3afcd86f32de55090212c6920d4cb5e039",
+        "returned": "68418c3158b181d5214a96efdf92462159e9ab578135e065808d24c1123affd5",
+        "guard": "68418c3158b181d5214a96efdf92462159e9ab578135e065808d24c1123affd5",
+        "expanded": "d5b4fedd67d3590078fd08980db6b33cefbbb970034007256bb88f3b9839ba6d",
+        "reopened": "b607eaccd893121600c59a6bfcc39bd84a13a7e75dc77c6bea4da543ae6adbb9",
+        "restored": "5065409f341b71ffa109532bb5c789b3c03b8050deb2be81cde5b6d0daa93633",
+        "second-guard": "5065409f341b71ffa109532bb5c789b3c03b8050deb2be81cde5b6d0daa93633",
+        "refocused": "cdc6a846f7e2bacb5886046635c2445ba40c14eaba1e8815172e28b67d12570e"
+      },
+      "os": "Version 27.3.1 (Build 26C91)",
+      "scale": 2,
+      "settingsWindowReused": false,
+      "summaryOffsetPt": 70,
+      "changedGlyphOverlap": 1.0,
+      "keyboardUIMode": 0
+    }
+  },
+  "dark": {
+    "swiftui": {
+      "changedPixels": {
+        "firstEdit": 4888,
+        "secondEdit": 4970,
+        "reopenedField": 2304,
+        "filter": 16258
+      },
+      "sha256": {
+        "selected": "2fcc99440a0bb80bbe04a9c40241ff6280443683eefc1c4dd7224067e1fdc7dd",
+        "compact": "5284841548a1e3cb68135fba72e52c64ec7e342f320614c73478c7f76cc7eaed",
+        "opened": "cf30587d25b1cfcf82d09067390713cce5b9db7dece6720831c165a5c5fbb9e5",
+        "returned": "2b8a8a0c2d9e589d4e3a61bf9e4f757b462ba5b2550d1a5a40a766e92a193b6d",
+        "guard": "2b8a8a0c2d9e589d4e3a61bf9e4f757b462ba5b2550d1a5a40a766e92a193b6d",
+        "expanded": "50f48aa8cf1574451c672ac3be427f998bb09f1a404560c571ba03b639e26870",
+        "reopened": "6c551503663280ba45e0a4aad168d0cca3f3455feb9bcce9241fd82789e32c28",
+        "restored": "6ee553efc797e8749a12aea77cd4c7bcc5c6d830a7280b98ad1c695fe7c83495",
+        "second-guard": "6ee553efc797e8749a12aea77cd4c7bcc5c6d830a7280b98ad1c695fe7c83495",
+        "refocused": "8da9b5e723d00e62bb922b4374825337868af38aa95fe5a25207c3d8c3527e77"
+      },
+      "os": "Version 27.3.1 (Build 26C91)",
+      "scale": 2,
+      "settingsWindowReused": true,
+      "summaryOffsetPt": 70,
+      "changedGlyphOverlap": 1.0,
+      "keyboardUIMode": 0
+    },
+    "gpui": {
+      "changedPixels": {
+        "firstEdit": 4684,
+        "secondEdit": 4798,
+        "reopenedField": 1229,
+        "filter": 14232
+      },
+      "sha256": {
+        "selected": "ef29332b95f1762cca98de2af7dc4a170ef31ae98c63df56c403317415baba7c",
+        "compact": "4e06c364c852bf6b8b38d8b727017d1b5bf9d4b6bbc7a1e7dfce047d44b35575",
+        "opened": "35c852388c9b57fc147a1808300c70e920f0b60c3468561828498557d422ac3d",
+        "returned": "253cc00ebf69aaf91ba88cfabe4f302be86404c990ba646175ec19363da5777b",
+        "guard": "253cc00ebf69aaf91ba88cfabe4f302be86404c990ba646175ec19363da5777b",
+        "expanded": "8afec327fee7c96ed1f0a313980ff198fab70b941316333f5ad5e8efbcfa6b5d",
+        "reopened": "97b6280cf5eac8a31ae90979737f4f79b388fc3b6f4809283944a44fd95a9ed2",
+        "restored": "fbac104523520cf02ced1ecaf2116a2cfb74d007c569e77cb2e51d1c55077283",
+        "second-guard": "fbac104523520cf02ced1ecaf2116a2cfb74d007c569e77cb2e51d1c55077283",
+        "refocused": "e9154e29d91bb95da73fea6ef8e29e024730e716902e3dc65a7c501914a1633d"
+      },
+      "os": "Version 27.3.1 (Build 26C91)",
+      "scale": 2,
+      "settingsWindowReused": false,
+      "summaryOffsetPt": 70,
+      "changedGlyphOverlap": 0.99385,
+      "keyboardUIMode": 0
+    }
+  }
+}

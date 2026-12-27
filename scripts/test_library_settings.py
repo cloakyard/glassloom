@@ -110,3 +110,41 @@ class FastCloseTest(unittest.TestCase):
                 (folder / "observations.json").write_text(json.dumps(data))
                 with self.assertRaises(ValueError):
                     fast["grade"](folder, "x11", 1, "light")
+
+    def test_mac_profile_alignment_in_both_appearances(self):
+        mac = archive.parent / "macos"
+        recorded = json.loads((mac / "results.json").read_text())
+        for theme in ("light", "dark"):
+            pair = {}
+            for app in ("swiftui", "gpui"):
+                pair[app] = fast["grade"](mac / theme / app, app, 2, theme)
+                self.assertEqual(pair[app], recorded[theme][app])
+            self.assertEqual(pair["gpui"]["summaryOffsetPt"], pair["swiftui"]["summaryOffsetPt"])
+            self.assertTrue(pair["swiftui"]["settingsWindowReused"])
+            self.assertFalse(pair["gpui"]["settingsWindowReused"])
+
+    def test_windows_normalization_checks_real_edit_values_and_focus(self):
+        # Recorded UI Automation values exercise the actual Windows provider
+        # before testing invalid metadata. This is not a live desktop replay.
+        source = archive.parents[1] / "windows/light/observations.json"
+        rows = {row["state"]: row for row in json.loads(source.read_text())["states"]}
+        for name, role, value in (("first", "entry", ""), ("first-filtered", "entry", "p"),
+                                  ("settings", "entry", "Home"), ("second-return", "frame", "la"),
+                                  ("second-refocused", "entry", "k")):
+            row = fast["windows_row"](rows[name])
+            self.assertEqual((row["focusedRole"], row["entry"], row["scale"]), (role, value, 1))
+        for change in ("duplicate", "wrong_name", "focus", "dpi"):
+            with self.subTest(change=change):
+                row = deepcopy(rows["settings"])
+                ui = row["automation"]
+                edit, = [item for item in ui["controls"] if item["role"] == "Edit"]
+                if change == "duplicate":
+                    ui["controls"].append(edit)
+                elif change == "wrong_name":
+                    edit["name"] = "Find places"
+                elif change == "focus":
+                    ui["focused"] = {"role": "Button", "name": "Next"}
+                else:
+                    row["dpi"] = 144
+                with self.assertRaises(ValueError):
+                    fast["windows_row"](row)

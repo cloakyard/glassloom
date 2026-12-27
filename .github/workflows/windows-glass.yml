@@ -393,6 +393,10 @@ jobs:
         run: python ports/windows/library.py --settings-access target/debug/examples/library.exe target/windows-study/settings-access
       - name: Verify keyboard routing after closing two windows
         run: python ports/windows/library.py --settings-return target/debug/examples/library.exe target/windows-study/settings-return
+      - name: Check immediate close after typing in compact and expanded Library windows
+        run: |
+          python ports/windows/library.py --settings-fast-close target/debug/examples/library.exe target/windows-study/settings-fast-close
+          python scripts/verify-library-settings-fast-close.py target/windows-study/settings-fast-close --windows
       - name: Replay form layout and keyboard input
         run: python ports/windows/layouts.py forms target/debug/examples/forms.exe target/windows-study/forms
       - name: Replay sidebar sections and keyboard scrolling

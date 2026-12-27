@@ -171,7 +171,7 @@ impl Render for SettingsView {
             .size_full()
             .flex()
             .flex_col()
-            .gap(px(6.))
+            .gap(px(8.))
             .text_size(px(13.))
             .line_height(px(16.))
             .p(px(16.))
@@ -193,7 +193,7 @@ impl Render for SettingsView {
                 control_row()
                     .flex()
                     .items_center()
-                    .gap(px(12.))
+                    .gap(px(8.))
                     .child(GlassText::new("previews-label", "Show previews"))
                     .child(GlassSwitch::new(
                         "previews",
@@ -219,25 +219,33 @@ impl Render for SettingsView {
                     })
                 },
             )))
-            .child(GlassText::new("strength-label", "Glass strength"))
+            // The ticked slider reserves four extra points on each side
+            // for tracking. Keep the visible eight-point row spacing.
             .child(
-                control_row().child(
-                    GlassSlider::new(
-                        "strength",
-                        "Glass strength",
-                        0.0..=1.0,
-                        p.strength,
-                        move |v, _, cx| {
-                            slider.update(cx, |p, cx| {
-                                p.strength = v;
-                                cx.notify();
-                            })
-                        },
+                div()
+                    .flex()
+                    .flex_col()
+                    .gap(px(4.))
+                    .child(GlassText::new("strength-label", "Glass strength"))
+                    .child(
+                        control_row().child(
+                            GlassSlider::new(
+                                "strength",
+                                "Glass strength",
+                                0.0..=1.0,
+                                p.strength,
+                                move |v, _, cx| {
+                                    slider.update(cx, |p, cx| {
+                                        p.strength = v;
+                                        cx.notify();
+                                    })
+                                },
+                            )
+                            .step(0.05)
+                            .ticks(true),
+                        ),
                     )
-                    .step(0.05)
-                    .ticks(true),
-                ),
+                    .child(GlassText::new("settings-summary", p.summary())),
             )
-            .child(GlassText::new("settings-summary", p.summary()))
     }
 }

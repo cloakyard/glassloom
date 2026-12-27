@@ -3,17 +3,17 @@
     "changedPixels": {
       "firstEdit": 1499,
       "secondEdit": 1439,
-      "reopenedField": 324,
+      "reopenedField": 318,
       "filter": 3548
     },
     "sha256": {
       "selected": "fd51b049f1fd8f7ddb75077f9fccb004bfbc0268a870475e69dd1d3374297cc7",
       "compact": "d0f1e89be8dccb365c116f8f0a0eb3e919a6e6e44983e6d4852ed34e67294068",
-      "opened": "0257f2290cc6c77543f4b831b238828f9c9767091556eea6ed75d2ea50e1c0ad",
+      "opened": "c68ae3f4bfdd0ef78d89aa8909b10a96dc3897ca5a0324cc816866b8e22380c2",
       "returned": "3d4dc82297b78a5c3d52459a6f8dd9aa867576276ed3b58eb41799262510d8b0",
       "guard": "3d4dc82297b78a5c3d52459a6f8dd9aa867576276ed3b58eb41799262510d8b0",
       "expanded": "8bd2f42d99f69cd4415a9c34cc1b7c3cacbd17dc09d4f86fed765b82769d618d",
-      "reopened": "29d6c2d1ee9d744c41381c7ed515aa277aa13ee02e3b8261d38dfca1f387e445",
+      "reopened": "baf3464a50a4ca3488611229bbb843b20791a3d6df56882fbc43565979634184",
       "restored": "bd8df558536ac263bb4d6e5189f0cab638a0a16695f0164a622b86e6d67b7ed7",
       "second-guard": "bd8df558536ac263bb4d6e5189f0cab638a0a16695f0164a622b86e6d67b7ed7",
       "refocused": "61fadc6c7986fa245d71335814f1d8b20ec829f7512b4a5acb61975f03369d44"
@@ -23,17 +23,17 @@
     "changedPixels": {
       "firstEdit": 5110,
       "secondEdit": 4796,
-      "reopenedField": 1197,
+      "reopenedField": 1158,
       "filter": 14155
     },
     "sha256": {
       "selected": "61a563e84939ebf289e3136893aa1406f9d53fffcae62bf14df52d9e1c642b48",
       "compact": "5036769415c35e6c9a6b5fe1cebaf1b3ecfb252a03c92051dfba34c6e4e8eec7",
-      "opened": "a8174824f941f96a3faa85193ee65905325cdbfcef4dfde132439ddf3fe863fd",
+      "opened": "91af49c3294e61a65b53670f4c184b67a63faae1fa140398c3454815414d7478",
       "returned": "44018465576316775aca908d9979a8836e81fe5149b1bb5abdef86f6c4f0d36b",
       "guard": "44018465576316775aca908d9979a8836e81fe5149b1bb5abdef86f6c4f0d36b",
       "expanded": "010ede7962a7d211ecf26209e341bc20ddd9b212503cd078f8bf0395f9a55b9b",
-      "reopened": "94282c5ab0453697aa1d0dd38a3d2c2dd6f504da0ba751ffa782c0db78481370",
+      "reopened": "03e67be7429cdcf715da66bc308abd8db566c9775dad1364794fa8d6f437b2dd",
       "restored": "d059f63b102384dfcb8dac0e9e4a048d750907b01073653e91157fb68bd12483",
       "second-guard": "d059f63b102384dfcb8dac0e9e4a048d750907b01073653e91157fb68bd12483",
       "refocused": "e026751b9106d0a58a6aa5bb99f56e5e5f6f32477c2ca5d414a50076d0c69947"
@@ -43,17 +43,17 @@
     "changedPixels": {
       "firstEdit": 1499,
       "secondEdit": 1439,
-      "reopenedField": 324,
+      "reopenedField": 318,
       "filter": 3548
     },
     "sha256": {
       "selected": "de866d034147ffa01120eb0b07232ae221e0ea6c94b863406eae0bcbce8181b6",
       "compact": "29f4691b4c0a00bedd5be59d4b016e240b181ab0da002bb31661ff33f6f2569c",
-      "opened": "e8534b73a04b9f9e3aa4ec596c7a22aef7dbacb7cd1527baf3256a53bb8adef3",
+      "opened": "5c093205c76b9296a8b731c131a5d7e242f405cdc9ddd39e416583e9e2510d69",
       "returned": "fa866f3c0b377da2b5e7e3df9ea3d60d04a3d04732e6d768e4fccf5c07cb9e9f",
       "guard": "fa866f3c0b377da2b5e7e3df9ea3d60d04a3d04732e6d768e4fccf5c07cb9e9f",
       "expanded": "86b2926021590aebbfa7d2e3b65bf7035e3ad90bd891a1452809016245014c64",
-      "reopened": "b6bf136c91382af1e638fc31ddd724d59aedd6aa5dd95023a90a9bf6edd07654",
+      "reopened": "3c8aa6bb8ee4db47ad8f12923467944f107cd87048ba04c0f292c2b7904687d3",
       "restored": "644d8d9f3333a7ec1fbb80a8a8ac0374a6b4e357a4a5c6650160788e1c104518",
       "second-guard": "644d8d9f3333a7ec1fbb80a8a8ac0374a6b4e357a4a5c6650160788e1c104518",
       "refocused": "f078863bcc52c5052fb0cdb419711386ab884785f9cda97b7ffccf58650cca02"
@@ -63,17 +63,17 @@
     "changedPixels": {
       "firstEdit": 5110,
       "secondEdit": 4796,
-      "reopenedField": 1197,
+      "reopenedField": 1158,
       "filter": 14155
     },
     "sha256": {
       "selected": "13151a04bda361eb2c292327ae4e7d85c35e74132a6f26edb9980b2d85efcf71",
       "compact": "a89b2a0998de00dd7536c287a0d443e057f14c69cfdaf0f00e23695964f8988c",
-      "opened": "ee464bcc5b3e596b5a5425b455fe9f8193d729582b5704eca9568873e3d5ffbc",
+      "opened": "5712af03e5be32814cb742144f23654903c9698e5680f20c560b47f1dc9c93df",
       "returned": "841f98e92994b3f16ff0efb3039a03c7bbec4b6fcbab89f47da08c2bc99f897f",
       "guard": "841f98e92994b3f16ff0efb3039a03c7bbec4b6fcbab89f47da08c2bc99f897f",
       "expanded": "5024f77610b435e46cea455cdb843a1a832c6e4a3d76fe0e0b47cc964d5edf4f",
-      "reopened": "6ba9c932954f2f3131736596f02f18b76e19e1b5f0567a028fa54b1eef2ab87b",
+      "reopened": "cad54832d06b5644204acc518f76ee4d2b721aff3bfd8be95f7b72d6ebaba4d0",
       "restored": "d7a4fd7ee424cd73369dfb01e6841c15aa8929ab0af5399dbe732d95df588f4a",
       "second-guard": "d7a4fd7ee424cd73369dfb01e6841c15aa8929ab0af5399dbe732d95df588f4a",
       "refocused": "a5e50fc5b5a9e0355311a8fa23dd7584253f7a9ec7f65fe7fb9182fde25b1860"

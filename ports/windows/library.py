@@ -3,7 +3,7 @@ import argparse
 from pathlib import Path
 
 from desktop import desktop
-from library_workflows import accessibility, actions, navigation, settings_access, settings_return, toolbar_drag
+from library_workflows import accessibility, actions, navigation, settings_access, settings_fast_close, settings_return, toolbar_drag
 from range_automation import Ranges
 
 
@@ -87,6 +87,7 @@ if __name__ == "__main__":
     parser.add_argument("executable", type=Path)
     parser.add_argument("output", type=Path)
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--settings-fast-close", dest="replay", action="store_const", const=settings_fast_close)
     mode.add_argument("--settings-return", dest="replay", action="store_const", const=settings_return)
     for flag, func in (("slider", slider), ("settings-access", settings_access), ("accessibility", accessibility), ("surface", surface), ("navigation", navigation), ("actions", actions), ("toolbar-drag", toolbar_drag)):
         mode.add_argument("--" + flag, dest="replay", action="store_const", const=func)
