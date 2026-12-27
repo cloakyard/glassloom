@@ -49,17 +49,17 @@ def read_run(folder, entries, output):
     return dict(model=model.replace("-", " "), platform=platform, input=report["input"], images=images)
 
 
-def add_screenshots(path, runs, records, output):
+def add_screenshots(path, runs, records, output, *, group="states"):
     """Use only listed XCTest attachments from cases with matching launch receipts."""
     folder = path.resolve().parent
     manifest = folder / "screenshots.json"
-    if not manifest.is_file():
-        return
     report = json.loads(path.read_text())
     model = report["device"].split(".")[-1].replace("-", " ")
     run = next((run for run in runs if run["model"] == model), None)
     if not run:
         raise ValueError(f"No matching reference device for {model}")
+    if not manifest.is_file():
+        return
     for mode, files in json.loads(manifest.read_text()).items():
         if mode not in ("light", "dark"):
             raise ValueError(f"Unknown appearance in {manifest}")
@@ -71,7 +71,7 @@ def add_screenshots(path, runs, records, output):
             result = records[component][run["platform"]][mode]
             if result["test"] != test or result["status"] != "Passed":
                 continue
-            state = run.setdefault("states", {}).setdefault(test, {}).setdefault(title, {})
+            state = run.setdefault(group, {}).setdefault(test, {}).setdefault(title, {})
             if mode in state:
                 raise ValueError(f"Duplicate {mode} capture for {name}")
             info = report["modes"][mode]["conditions"][test]
@@ -97,6 +97,8 @@ def main():
     parser.add_argument("--output", type=Path, default=components.ROOT / "target/catalog-review.html")
     parser.add_argument("--interactions", type=Path, action="append", default=[],
                         help="interactions.json from compare-catalog, repeat for the other device")
+    parser.add_argument("--recheck", type=Path, action="append", nargs="+", default=[],
+                        help="one set of separate repeat interactions.json files, repeat for another attempt")
     args = parser.parse_args()
     output = args.output.resolve()
     if len(args.catalog) != 2 or output.suffix.lower() != ".html":
@@ -108,6 +110,17 @@ def main():
     records = audit.catalog_results(args.interactions)
     for path in args.interactions:
         add_screenshots(path, runs, records, output)
+    for index, paths in enumerate(args.recheck, start=1):
+        repeats = audit.catalog_results(paths)
+        label = f"Recheck {index}"
+        for component, devices in repeats.items():
+            if not devices.keys() <= records.get(component, {}).keys():
+                parser.error(f"Cannot recheck {component} without the original device run")
+        for path in paths:
+            add_screenshots(path, runs, repeats, output, group=label)
+        for entry in entries:
+            if entry["component"] in repeats:
+                entry.setdefault("rechecks", {})[label] = repeats[entry["component"]]
     for entry in entries:
         if entry["component"] in records:
             entry["catalogTests"] = records[entry["component"]]

@@ -98,6 +98,8 @@ const labels={page:"Reference page",configured:"Configured only",excluded:"Outsi
 if (entries.some(e=>e.catalogTests)) {
   filter.add(new Option("XCTest passed in all four runs","passed"));
   filter.add(new Option("Catalog XCTest still open","open"));
+  filter.add(new Option("Incomplete or failed XCTest","unmatched"));
+  if (entries.some(e=>e.rechecks)) filter.add(new Option("Cases run again","rechecked"));
 }
 for (const name of new Set(entries.map(e=>e.review))) group.add(new Option(name,name));
 function display(entry) {
@@ -115,12 +117,19 @@ function display(entry) {
   const devices=get("devices"), notes=get("notes");
   const state=get("state");
   const test=Object.values(entry.catalogTests || {})[0]?.light.test;
-  const titles=new Set(runs.flatMap(run=>Object.keys(run.states?.[test] || {})));
-  state.hidden=!titles.size;
   state.replaceChildren();
   if (page) state.add(new Option("Reference page",""));
-  for (const title of titles) state.add(new Option("XCTest · "+title,title));
-  state.onchange=()=>showImages(devices,page,test,state.value);
+  for (const source of ["states",...Object.keys(entry.rechecks || {})]) {
+    const titles=new Set(runs.flatMap(run=>Object.keys(run[source]?.[test] || {})));
+    for (const title of titles) {
+      const label=source==="states"?"XCTest":source;
+      const option=new Option(label+" · "+title,title);
+      option.dataset.source=source;
+      state.add(option);
+    }
+  }
+  state.hidden=state.length<2;
+  state.onchange=()=>showImages(devices,page,test,state.value,state.selectedOptions[0]?.dataset.source);
   state.onchange();
   notes.replaceChildren();
   if (entry.catalogTests) {
@@ -138,8 +147,16 @@ function display(entry) {
         const {status,os}=modes[mode];
         add(box,"span",[mode==="light" ? "Light" : "Dark",status,os?.replace(/^Version /,"")].filter(Boolean).join(" · "))
           .className=status==="Passed"?"pass":"warn";
+        for (const [attempt,devices] of Object.entries(entry.rechecks || {})) {
+          const repeat=devices[platform]?.[mode];
+          if (repeat && repeat.status!=="Missing") {
+            add(box,"span",[attempt,mode,repeat.status,repeat.os?.replace(/^Version /,"")].filter(Boolean).join(" · "))
+              .className=repeat.status==="Passed"?"pass":"warn";
+          }
+        }
       }
     }
+    if (entry.rechecks) add(notes,"p","The filters use the original results. Rechecks are separate executions.");
     add(notes,"p","XCTest sent simulated touch and typing to SwiftUI. A case can cover several controls. Its captures may show a different screen from the reference page.");
   }
   add(notes,"h2","Checks still open");
@@ -154,10 +171,10 @@ function display(entry) {
   get("limits").textContent=page ? [...new Set(runs.map(r=>r.input))].join(" · ")+
     ". Open a capture for the full PNG. Pages can contain several controls or hide them at compact widths. "+
     "These stills cannot establish motion, input, accessibility or Glassloom parity." :
-    titles.size ? "This entry uses a separate app scene. Open an XCTest capture for the full PNG." :
+    state.length ? "This entry uses a separate app scene. Open an XCTest capture for the full PNG." :
     "This entry needs a different host. No capture is expected in this catalog.";
 }
-function showImages(devices,page,test,state) {
+function showImages(devices,page,test,state,source) {
   devices.replaceChildren();
   if (!page && !state) return;
   for (const run of runs) {
@@ -165,7 +182,7 @@ function showImages(devices,page,test,state) {
     add(article,"h2",run.model+" · "+run.platform+" Simulator");
     const pair=add(article,"div");
     pair.className="pair";
-    const images=state ? run.states?.[test]?.[state] : run.images[page];
+    const images=state ? run[source]?.[test]?.[state] : run.images[page];
     for (const mode of ["light","dark"]) {
       const item=images?.[mode] || {error:"No matching case capture"};
       const fig=add(pair,"figure");
@@ -199,6 +216,8 @@ function search() {
     return (!term || [e.component,...e.rust].some(n=>n.toLowerCase().includes(term))) &&
       (!group.value || e.review===group.value) && (!filter.value || scope===filter.value ||
         filter.value===(e.passed?"passed":"open") ||
+        (filter.value==="unmatched" && e.catalogTests && !e.passed) ||
+        (filter.value==="rechecked" && e.rechecks) ||
         filter.value===(scripted?"script":"none") ||
         (filter.value==="missing" && page && runs.some(r=>Object.values(r.images[page]).some(i=>i.error))));
   });

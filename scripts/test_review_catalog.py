@@ -59,6 +59,15 @@ class ReviewCatalogTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.read()
 
+    def test_recheck_keeps_both_captures_with_the_same_title(self):
+        self.path.write_text(json.dumps(self.report))
+        run = dict(model="iPhone 17", platform="iOS")
+        records = audit.catalog_results([self.path])
+        add_screenshots(self.path, [run], records, self.root / "index.html")
+        add_screenshots(self.path, [run], records, self.root / "index.html", group="Recheck 1")
+        self.assertEqual(run["states"], run["Recheck 1"])
+        self.assertIsNot(run["states"], run["Recheck 1"])
+
 
 if __name__ == "__main__":
     unittest.main()
