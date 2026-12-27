@@ -1,0 +1,100 @@
+{
+  "revision": "8221eb7e6aaec7b2ebdb59939085f9d8295f22fa",
+  "command": "node site/scripts/inspect.mjs suite --backend macos --capture frames --jobs N",
+  "input": "52140d283d9cad5c781f599098ef147d0968750eac1c534e5280781dd8897b4c",
+  "build": "49787fa00009235631f0ded9b5a7fd63d614063bd458e21969a6d73ab77c5b1a",
+  "settings": {
+    "adapter": "Apple M2 Max",
+    "renderer": "metal",
+    "scale": 2.0,
+    "viewport": {
+      "width": 360,
+      "height": 200
+    },
+    "nativeWindow": "hidden",
+    "activation": "simulated",
+    "appearance": "Light",
+    "reducedMotion": false,
+    "reducedTransparency": false,
+    "increasedContrast": false,
+    "backend": "macos",
+    "os": "macOS 27.3.1",
+    "capture": "frames",
+    "watch": false
+  },
+  "cases": 53,
+  "checks": 3381,
+  "frames": 367,
+  "samples": [
+    {
+      "jobs": 1,
+      "lockMs": 0.0,
+      "prepareMs": 21.33,
+      "buildMs": 290.68,
+      "replayMs": 48880.36,
+      "elapsedMs": 49270.91,
+      "wallMs": 49358.56,
+      "cliOverheadMs": 87.65
+    },
+    {
+      "jobs": 4,
+      "lockMs": 0.01,
+      "prepareMs": 19.79,
+      "buildMs": 289.44,
+      "replayMs": 13366.08,
+      "elapsedMs": 13749.84,
+      "wallMs": 13838.15,
+      "cliOverheadMs": 88.31
+    },
+    {
+      "jobs": 4,
+      "lockMs": 0.01,
+      "prepareMs": 21.14,
+      "buildMs": 294.96,
+      "replayMs": 13386.64,
+      "elapsedMs": 13776.68,
+      "wallMs": 13864.75,
+      "cliOverheadMs": 88.07
+    },
+    {
+      "jobs": 1,
+      "lockMs": 0.01,
+      "prepareMs": 20.09,
+      "buildMs": 293.13,
+      "replayMs": 48961.36,
+      "elapsedMs": 49348.65,
+      "wallMs": 49436.76,
+      "cliOverheadMs": 88.11
+    }
+  ],
+  "pairedImageHashes": [
+    {
+      "initial": {
+        "matched": 53,
+        "different": 0
+      },
+      "final": {
+        "matched": 53,
+        "different": 0
+      },
+      "intermediate": {
+        "matched": 139,
+        "different": 122
+      }
+    },
+    {
+      "initial": {
+        "matched": 53,
+        "different": 0
+      },
+      "final": {
+        "matched": 53,
+        "different": 0
+      },
+      "intermediate": {
+        "matched": 141,
+        "different": 120
+      }
+    }
+  ]
+}

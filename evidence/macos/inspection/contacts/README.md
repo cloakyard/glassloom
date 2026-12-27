@@ -31,4 +31,4 @@ python3 scripts/inspect-macos.py run native/strength --scenario restart-inside -
 python3 scripts/inspect-macos.py run native/command --scenario lost-burst --capture frames
 ```
 
-On any platform, run `python3 scripts/check-inspect-captures.py` with Python 3.11 or newer. It checks the two saved control studies, including the original failures, image hashes, rollback and successful retries.
+On any platform, run `python3 scripts/check-inspect-captures.py` with Python 3.11 or newer. It checks the saved control studies, including the original failures, image hashes, rollback and successful retries.

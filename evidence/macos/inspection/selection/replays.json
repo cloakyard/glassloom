@@ -1,0 +1,361 @@
+{
+  "schema": 1,
+  "phase": "replay",
+  "backend": "macos",
+  "settings": {
+    "adapter": "Apple M2 Max",
+    "renderer": "metal",
+    "scale": 2.0,
+    "viewport": {
+      "width": 360,
+      "height": 200
+    },
+    "nativeWindow": "hidden",
+    "activation": "simulated",
+    "appearance": "Light",
+    "reducedMotion": false,
+    "reducedTransparency": false,
+    "increasedContrast": false,
+    "backend": "macos",
+    "os": "macOS 27.3.1",
+    "capture": "frames",
+    "watch": false
+  },
+  "after": {
+    "input": "52140d283d9cad5c781f599098ef147d0968750eac1c534e5280781dd8897b4c",
+    "build": "49787fa00009235631f0ded9b5a7fd63d614063bd458e21969a6d73ab77c5b1a",
+    "totals": {
+      "scenes": 2,
+      "scenarios": 6,
+      "frames": 27,
+      "checks": 264,
+      "failures": 0,
+      "callbacks": 7,
+      "contacts": 2,
+      "actions": 2,
+      "uniqueImages": 9
+    },
+    "scenes": {
+      "native/check": {
+        "source": "reference/inspection/scenes.rs",
+        "implementation": "crates/glassloom/src/checkbox.rs",
+        "scenarios": {
+          "click": {
+            "status": "passed",
+            "checked": 38,
+            "failures": [],
+            "timings": {
+              "replayMs": 289.79,
+              "firstFrameMs": 105.857417,
+              "encodeMs": 21.203875
+            },
+            "checkpoints": [
+              {"input":{"kind":"initial"},"value":false,"changes":0,"checked":7,"stage":"initial","simulatedActive":true,"lenses":[],"quads":2,"drawAndReadbackMs":2.628208,"gpuDrawMs":0.09595833398634568,"differentFromInitial":false,"atMs":105.857417,"image":"images/check-lost-burst-after-lost.png"},
+              {"input":{"kind":"press","args":[128,100]},"value":false,"changes":0,"pressHandled":true,"checked":11,"stage":"press","simulatedActive":true,"lenses":[],"quads":3,"drawAndReadbackMs":1.327042,"gpuDrawMs":0.04187499871477485,"regions":{"box":{"bounds":[123,95,133,105],"changed":true},"counter":{"bounds":[120,128,248,155],"changed":false},"label":{"bounds":[145,90,215,110],"changed":false}},"differentFromInitial":true,"atMs":110.04091700000001,"image":"images/check-click-press.png"},
+              {"input":{"kind":"release","args":[128,100]},"value":true,"changes":1,"checked":10,"stage":"release","simulatedActive":true,"lenses":[],"quads":2,"drawAndReadbackMs":2.846083,"gpuDrawMs":0.9322499972768128,"regions":{"box":{"bounds":[123,95,133,105],"changed":true},"counter":{"bounds":[120,128,248,155],"changed":true},"label":{"bounds":[145,90,215,110],"changed":false}},"differentFromInitial":true,"atMs":115.88137499999999,"image":"images/check-lost-burst-before-lost.png"},
+              {"input":{"kind":"wait-ms","args":120},"value":true,"changes":1,"checked":10,"stage":"final","simulatedActive":true,"lenses":[],"quads":2,"drawAndReadbackMs":1.878291,"gpuDrawMs":0.06270833546295762,"regions":{"box":{"bounds":[123,95,133,105],"changed":true},"counter":{"bounds":[120,128,248,155],"changed":true},"label":{"bounds":[145,90,215,110],"changed":false}},"differentFromInitial":true,"atMs":244.54737500000002,"image":"images/check-lost-burst-before-lost.png"}
+            ]
+          },
+          "key-toggle": {
+            "status": "passed",
+            "checked": 41,
+            "failures": [],
+            "timings": {
+              "replayMs": 160.37,
+              "firstFrameMs": 107.168666,
+              "encodeMs": 16.469958
+            },
+            "checkpoints": [
+              {"input":{"kind":"initial"},"value":false,"changes":0,"checked":7,"stage":"initial","simulatedActive":true,"lenses":[],"quads":2,"drawAndReadbackMs":2.8124170000000004,"gpuDrawMs":0.11320832709316164,"differentFromInitial":false,"atMs":107.168666,"image":"images/check-lost-burst-after-lost.png"},
+              {"input":{"kind":"focus-next"},"value":false,"changes":0,"focused":true,"checked":12,"stage":"focus","simulatedActive":true,"lenses":[],"quads":3,"drawAndReadbackMs":1.552,"gpuDrawMs":0.044166663428768516,"regions":{"box":{"bounds":[123,95,133,105],"changed":false},"counter":{"bounds":[120,128,248,155],"changed":false},"label":{"bounds":[145,90,215,110],"changed":false}},"differentFromInitial":true,"atMs":111.679208,"image":"images/check-key-toggle-focus.png"},
+              {"input":{"kind":"space"},"value":true,"changes":1,"focused":true,"checked":11,"stage":"activate","simulatedActive":true,"lenses":[],"quads":3,"drawAndReadbackMs":1.818917,"gpuDrawMs":0.389000000723172,"regions":{"box":{"bounds":[123,95,133,105],"changed":true},"counter":{"bounds":[120,128,248,155],"changed":true},"label":{"bounds":[145,90,215,110],"changed":false}},"differentFromInitial":true,"atMs":117.042041,"image":"images/check-key-toggle-activate.png"},
+              {"input":{"kind":"space"},"value":false,"changes":2,"focused":true,"checked":11,"stage":"final","simulatedActive":true,"lenses":[],"quads":3,"drawAndReadbackMs":1.152667,"gpuDrawMs":0.04325000190874562,"regions":{"box":{"bounds":[123,95,133,105],"changed":false},"counter":{"bounds":[120,128,248,155],"changed":true},"label":{"bounds":[145,90,215,110],"changed":false}},"differentFromInitial":true,"atMs":121.482541,"image":"images/check-key-toggle-final.png"}
+            ]
+          },
+          "touch-tap": {
+            "status": "passed",
+            "checked": 50,
+            "failures": [],
+            "timings": {
+              "replayMs": 481.7,
+              "firstFrameMs": 128.108666,
+              "encodeMs": 20.478375
+            },
+            "checkpoints": [
+              {"input":{"kind":"initial"},"value":false,"changes":0,"checked":7,"stage":"initial","simulatedActive":true,"lenses":[],"quads":2,"drawAndReadbackMs":2.864292,"gpuDrawMs":0.07675000233575702,"differentFromInitial":false,"atMs":128.108666,"image":"images/check-lost-burst-after-lost.png"},
+              {"input":{"kind":"contact","args":{"id":1,"phase":"down","x":170,"y":100}},"value":false,"changes":0,"actions":["begin"],"checked":11,"stage":"press","simulatedActive":true,"lenses":[],"quads":3,"drawAndReadbackMs":1.265542,"gpuDrawMs":0.0425000034738332,"regions":{"box":{"bounds":[123,95,133,105],"changed":true},"counter":{"bounds":[120,128,248,155],"changed":false},"label":{"bounds":[145,90,215,110],"changed":false}},"differentFromInitial":true,"atMs":132.87525,"image":"images/check-click-press.png"},
+              {"input":{"kind":"wait-ms","args":170},"value":false,"changes":0,"checked":11,"stage":"hold","simulatedActive":true,"lenses":[],"quads":3,"drawAndReadbackMs":1.667541,"gpuDrawMs":0.15700000221841037,"regions":{"box":{"bounds":[123,95,133,105],"changed":true},"counter":{"bounds":[120,128,248,155],"changed":false},"label":{"bounds":[145,90,215,110],"changed":false}},"differentFromInitial":true,"atMs":309.602583,"image":"images/check-click-press.png"},
+              {"input":{"kind":"contact","args":{"id":1,"phase":"up","x":170,"y":100}},"value":true,"changes":1,"actions":["tap"],"checked":11,"stage":"release","simulatedActive":true,"lenses":[],"quads":2,"drawAndReadbackMs":2.253167,"gpuDrawMs":0.40695833013160154,"regions":{"box":{"bounds":[123,95,133,105],"changed":true},"counter":{"bounds":[120,128,248,155],"changed":true},"label":{"bounds":[145,90,215,110],"changed":false}},"differentFromInitial":true,"atMs":315.03675,"image":"images/check-lost-burst-before-lost.png"},
+              {"input":{"kind":"wait-ms","args":120},"value":true,"changes":1,"checked":10,"stage":"final","simulatedActive":true,"lenses":[],"quads":2,"drawAndReadbackMs":1.7012500000000002,"gpuDrawMs":0.05820833030156791,"regions":{"box":{"bounds":[123,95,133,105],"changed":true},"counter":{"bounds":[120,128,248,155],"changed":true},"label":{"bounds":[145,90,215,110],"changed":false}},"differentFromInitial":true,"atMs":441.74145799999997,"image":"images/check-lost-burst-before-lost.png"}
+            ]
+          },
+          "lost-burst": {
+            "status": "passed",
+            "checked": 49,
+            "failures": [],
+            "timings": {
+              "replayMs": 277.59,
+              "firstFrameMs": 96.93375,
+              "encodeMs": 19.801667
+            },
+            "checkpoints": [
+              {"input":{"kind":"initial"},"value":false,"changes":0,"checked":7,"stage":"initial","simulatedActive":true,"lenses":[],"quads":2,"drawAndReadbackMs":2.732542,"gpuDrawMs":0.07599999662488699,"differentFromInitial":false,"atMs":96.93375,"image":"images/check-lost-burst-after-lost.png"},
+              {"input":{"kind":"burst","args":[{"kind":"press","args":[128,100]},{"kind":"hover","args":[128,100]},{"kind":"release","args":[128,100]}]},"value":false,"changes":0,"pressRoute":["handled"],"checked":11,"stage":"lost","simulatedActive":true,"lenses":[],"quads":2,"drawAndReadbackMs":1.281042,"gpuDrawMs":0.042333333112765104,"regions":{"box":{"bounds":[123,95,133,105],"changed":false},"counter":{"bounds":[120,128,248,155],"changed":false},"label":{"bounds":[145,90,215,110],"changed":false}},"differentFromInitial":false,"atMs":101.272125,"image":"images/check-lost-burst-after-lost.png"},
+              {"input":{"kind":"press","args":[128,100]},"value":false,"changes":0,"pressHandled":true,"checked":11,"stage":"press","simulatedActive":true,"lenses":[],"quads":3,"drawAndReadbackMs":1.246458,"gpuDrawMs":0.04612500197254121,"regions":{"box":{"bounds":[123,95,133,105],"changed":true},"counter":{"bounds":[120,128,248,155],"changed":false},"label":{"bounds":[145,90,215,110],"changed":false}},"differentFromInitial":true,"atMs":105.767792,"image":"images/check-click-press.png"},
+              {"input":{"kind":"release","args":[128,100]},"value":true,"changes":1,"checked":10,"stage":"release","simulatedActive":true,"lenses":[],"quads":2,"drawAndReadbackMs":1.918166,"gpuDrawMs":0.5093333311378956,"regions":{"box":{"bounds":[123,95,133,105],"changed":true},"counter":{"bounds":[120,128,248,155],"changed":true},"label":{"bounds":[145,90,215,110],"changed":false}},"differentFromInitial":true,"atMs":110.87958400000001,"image":"images/check-lost-burst-before-lost.png"},
+              {"input":{"kind":"wait-ms","args":120},"value":true,"changes":1,"checked":10,"stage":"final","simulatedActive":true,"lenses":[],"quads":2,"drawAndReadbackMs":1.806167,"gpuDrawMs":0.059083329688292,"regions":{"box":{"bounds":[123,95,133,105],"changed":true},"counter":{"bounds":[120,128,248,155],"changed":true},"label":{"bounds":[145,90,215,110],"changed":false}},"differentFromInitial":true,"atMs":237.514625,"image":"images/check-lost-burst-before-lost.png"}
+            ]
+          },
+          "restart-outside": {
+            "status": "passed",
+            "checked": 49,
+            "failures": [],
+            "timings": {
+              "replayMs": 280.96,
+              "firstFrameMs": 98.07683300000001,
+              "encodeMs": 20.579832999999997
+            },
+            "checkpoints": [
+              {"input":{"kind":"initial"},"value":false,"changes":0,"checked":7,"stage":"initial","simulatedActive":true,"lenses":[],"quads":2,"drawAndReadbackMs":2.722792,"gpuDrawMs":0.03908333746949211,"differentFromInitial":false,"atMs":98.07683300000001,"image":"images/check-lost-burst-after-lost.png"},
+              {"input":{"kind":"burst","args":[{"kind":"press","args":[128,100]},{"kind":"press","args":[337,35]},{"kind":"release","args":[128,100]}]},"value":false,"changes":0,"pressRoute":["handled","background"],"checked":11,"stage":"lost","simulatedActive":true,"lenses":[],"quads":2,"drawAndReadbackMs":1.316667,"gpuDrawMs":0.027624999347608536,"regions":{"box":{"bounds":[123,95,133,105],"changed":false},"counter":{"bounds":[120,128,248,155],"changed":false},"label":{"bounds":[145,90,215,110],"changed":false}},"differentFromInitial":false,"atMs":102.601292,"image":"images/check-lost-burst-after-lost.png"},
+              {"input":{"kind":"press","args":[128,100]},"value":false,"changes":0,"pressHandled":true,"checked":11,"stage":"press","simulatedActive":true,"lenses":[],"quads":3,"drawAndReadbackMs":1.3325,"gpuDrawMs":0.03275000199209899,"regions":{"box":{"bounds":[123,95,133,105],"changed":true},"counter":{"bounds":[120,128,248,155],"changed":false},"label":{"bounds":[145,90,215,110],"changed":false}},"differentFromInitial":true,"atMs":106.90204200000001,"image":"images/check-click-press.png"},
+              {"input":{"kind":"release","args":[128,100]},"value":true,"changes":1,"checked":10,"stage":"release","simulatedActive":true,"lenses":[],"quads":2,"drawAndReadbackMs":1.847958,"gpuDrawMs":0.15174999862210825,"regions":{"box":{"bounds":[123,95,133,105],"changed":true},"counter":{"bounds":[120,128,248,155],"changed":true},"label":{"bounds":[145,90,215,110],"changed":false}},"differentFromInitial":true,"atMs":111.795792,"image":"images/check-lost-burst-before-lost.png"},
+              {"input":{"kind":"wait-ms","args":120},"value":true,"changes":1,"checked":10,"stage":"final","simulatedActive":true,"lenses":[],"quads":2,"drawAndReadbackMs":2.2885,"gpuDrawMs":0.21924999600742012,"regions":{"box":{"bounds":[123,95,133,105],"changed":true},"counter":{"bounds":[120,128,248,155],"changed":true},"label":{"bounds":[145,90,215,110],"changed":false}},"differentFromInitial":true,"atMs":239.308917,"image":"images/check-lost-burst-before-lost.png"}
+            ]
+          }
+        }
+      },
+      "native/range": {
+        "source": "reference/inspection/scenes.rs",
+        "implementation": "crates/glassloom/src/picker.rs",
+        "scenarios": {
+          "restart-outside": {
+            "status": "passed",
+            "checked": 37,
+            "failures": [],
+            "timings": {
+              "replayMs": 175.98,
+              "firstFrameMs": 126.734625,
+              "encodeMs": 14.751167
+            },
+            "checkpoints": [
+              {"input":{"kind":"initial"},"value":0,"changes":0,"checked":7,"stage":"initial","simulatedActive":true,"lenses":[{"x":84.0,"y":88.0,"width":192.0,"height":24.0,"strength":0.5,"flags":0}],"quads":5,"drawAndReadbackMs":3.6717910000000002,"gpuDrawMs":0.9847499968600459,"differentFromInitial":false,"atMs":126.734625,"image":"images/range-restart-outside-after-lost.png"},
+              {"input":{"kind":"burst","args":[{"kind":"press","args":[244,100]},{"kind":"press","args":[337,35]},{"kind":"release","args":[244,100]}]},"value":0,"changes":0,"checked":10,"stage":"lost","simulatedActive":true,"lenses":[{"x":84.0,"y":88.0,"width":192.0,"height":24.0,"strength":0.5,"flags":0}],"quads":5,"drawAndReadbackMs":1.636875,"gpuDrawMs":0.1941666632774286,"regions":{"near":{"bounds":[90,93,142,107],"changed":false},"middle":{"bounds":[154,93,206,107],"changed":false},"far":{"bounds":[218,93,270,107],"changed":false}},"differentFromInitial":false,"atMs":131.15354200000002,"image":"images/range-restart-outside-after-lost.png"},
+              {"input":{"kind":"press","args":[244,100]},"value":0,"changes":0,"checked":10,"stage":"press","simulatedActive":true,"lenses":[{"x":84.0,"y":88.0,"width":192.0,"height":24.0,"strength":0.5,"flags":0}],"quads":5,"drawAndReadbackMs":1.4580000000000002,"gpuDrawMs":0.1990000018849969,"regions":{"near":{"bounds":[90,93,142,107],"changed":false},"middle":{"bounds":[154,93,206,107],"changed":false},"far":{"bounds":[218,93,270,107],"changed":true}},"differentFromInitial":true,"atMs":135.489417,"image":"images/range-restart-outside-press.png"},
+              {"input":{"kind":"release","args":[244,100]},"value":2,"changes":1,"checked":10,"stage":"final","simulatedActive":true,"lenses":[{"x":84.0,"y":88.0,"width":192.0,"height":24.0,"strength":0.5,"flags":0}],"quads":5,"drawAndReadbackMs":1.4925,"gpuDrawMs":0.19662499835249037,"regions":{"near":{"bounds":[90,93,142,107],"changed":true},"middle":{"bounds":[154,93,206,107],"changed":false},"far":{"bounds":[218,93,270,107],"changed":true}},"differentFromInitial":true,"atMs":139.792,"image":"images/range-restart-outside-before-lost.png"}
+            ]
+          }
+        }
+      }
+    }
+  },
+  "before": {
+    "totals": {
+      "scenes": 2,
+      "scenarios": 3,
+      "frames": 14,
+      "checks": 135,
+      "failures": 21,
+      "callbacks": 5,
+      "contacts": 0,
+      "actions": 0,
+      "uniqueImages": 7
+    },
+    "scenes": {
+      "native/check": {
+        "source": "reference/inspection/scenes.rs",
+        "implementation": "crates/glassloom/src/checkbox.rs",
+        "scenarios": {
+          "lost-burst": {
+            "input": "af00e30dd5088c0ddc1bc35680a3a54150c1efb2b05417c7c7a5ef35e9d64149",
+            "build": "09f5afc426943ab0fd7d9d94f242be9b58be2d10ddd22df35c952b04c9542820",
+            "status": "failed",
+            "checked": 49,
+            "failures": [
+              {
+                "check": "lost.value",
+                "expected": false,
+                "actual": true
+              },
+              {
+                "check": "lost.changes",
+                "expected": 0,
+                "actual": 1
+              },
+              {
+                "check": "press.value",
+                "expected": false,
+                "actual": true
+              },
+              {
+                "check": "press.changes",
+                "expected": 0,
+                "actual": 1
+              },
+              {
+                "check": "release.value",
+                "expected": true,
+                "actual": false
+              },
+              {
+                "check": "release.changes",
+                "expected": 1,
+                "actual": 2
+              },
+              {
+                "check": "final.value",
+                "expected": true,
+                "actual": false
+              },
+              {
+                "check": "final.changes",
+                "expected": 1,
+                "actual": 2
+              }
+            ],
+            "timings": {
+              "replayMs": 272.91,
+              "firstFrameMs": 91.77241599999999,
+              "encodeMs": 19.047708
+            },
+            "checkpoints": [
+              {"input":{"kind":"initial"},"value":false,"changes":0,"checked":7,"stage":"initial","simulatedActive":true,"lenses":[],"quads":2,"drawAndReadbackMs":2.9554579999999997,"gpuDrawMs":0.3409999990253709,"differentFromInitial":false,"atMs":91.77241599999999,"image":"images/check-lost-burst-after-lost.png"},
+              {"input":{"kind":"burst","args":[{"kind":"press","args":[128,100]},{"kind":"hover","args":[128,100]},{"kind":"release","args":[128,100]}]},"value":true,"changes":1,"pressRoute":["handled"],"checked":11,"stage":"lost","simulatedActive":true,"lenses":[],"quads":2,"drawAndReadbackMs":1.883625,"gpuDrawMs":0.19708333275048062,"regions":{"box":{"bounds":[123,95,133,105],"changed":true},"counter":{"bounds":[120,128,248,155],"changed":true},"label":{"bounds":[145,90,215,110],"changed":false}},"differentFromInitial":true,"atMs":96.877625,"image":"images/check-lost-burst-before-lost.png"},
+              {"input":{"kind":"press","args":[128,100]},"value":true,"changes":1,"pressHandled":true,"checked":11,"stage":"press","simulatedActive":true,"lenses":[],"quads":3,"drawAndReadbackMs":1.374625,"gpuDrawMs":0.05400000372901559,"regions":{"box":{"bounds":[123,95,133,105],"changed":true},"counter":{"bounds":[120,128,248,155],"changed":true},"label":{"bounds":[145,90,215,110],"changed":false}},"differentFromInitial":true,"atMs":101.422791,"image":"images/before-check-lost-burst-press.png"},
+              {"input":{"kind":"release","args":[128,100]},"value":false,"changes":2,"checked":10,"stage":"release","simulatedActive":true,"lenses":[],"quads":2,"drawAndReadbackMs":1.1685,"gpuDrawMs":0.04145833372604102,"regions":{"box":{"bounds":[123,95,133,105],"changed":false},"counter":{"bounds":[120,128,248,155],"changed":true},"label":{"bounds":[145,90,215,110],"changed":false}},"differentFromInitial":true,"atMs":105.744458,"image":"images/before-check-lost-burst-release.png"},
+              {"input":{"kind":"wait-ms","args":120},"value":false,"changes":2,"checked":10,"stage":"final","simulatedActive":true,"lenses":[],"quads":2,"drawAndReadbackMs":1.441416,"gpuDrawMs":0.02916666562668979,"regions":{"box":{"bounds":[123,95,133,105],"changed":false},"counter":{"bounds":[120,128,248,155],"changed":true},"label":{"bounds":[145,90,215,110],"changed":false}},"differentFromInitial":true,"atMs":232.639458,"image":"images/before-check-lost-burst-release.png"}
+            ]
+          },
+          "restart-outside": {
+            "input": "af00e30dd5088c0ddc1bc35680a3a54150c1efb2b05417c7c7a5ef35e9d64149",
+            "build": "09f5afc426943ab0fd7d9d94f242be9b58be2d10ddd22df35c952b04c9542820",
+            "status": "failed",
+            "checked": 49,
+            "failures": [
+              {
+                "check": "lost.value",
+                "expected": false,
+                "actual": true
+              },
+              {
+                "check": "lost.changes",
+                "expected": 0,
+                "actual": 1
+              },
+              {
+                "check": "press.value",
+                "expected": false,
+                "actual": true
+              },
+              {
+                "check": "press.changes",
+                "expected": 0,
+                "actual": 1
+              },
+              {
+                "check": "release.value",
+                "expected": true,
+                "actual": false
+              },
+              {
+                "check": "release.changes",
+                "expected": 1,
+                "actual": 2
+              },
+              {
+                "check": "final.value",
+                "expected": true,
+                "actual": false
+              },
+              {
+                "check": "final.changes",
+                "expected": 1,
+                "actual": 2
+              }
+            ],
+            "timings": {
+              "replayMs": 287.6,
+              "firstFrameMs": 103.553833,
+              "encodeMs": 22.957
+            },
+            "checkpoints": [
+              {"input":{"kind":"initial"},"value":false,"changes":0,"checked":7,"stage":"initial","simulatedActive":true,"lenses":[],"quads":2,"drawAndReadbackMs":2.653834,"gpuDrawMs":0.04995833296561614,"differentFromInitial":false,"atMs":103.553833,"image":"images/check-lost-burst-after-lost.png"},
+              {"input":{"kind":"burst","args":[{"kind":"press","args":[128,100]},{"kind":"press","args":[337,35]},{"kind":"release","args":[128,100]}]},"value":true,"changes":1,"pressRoute":["handled","background"],"checked":11,"stage":"lost","simulatedActive":true,"lenses":[],"quads":2,"drawAndReadbackMs":1.9248340000000002,"gpuDrawMs":0.1871250060503371,"regions":{"box":{"bounds":[123,95,133,105],"changed":true},"counter":{"bounds":[120,128,248,155],"changed":true},"label":{"bounds":[145,90,215,110],"changed":false}},"differentFromInitial":true,"atMs":108.348208,"image":"images/check-lost-burst-before-lost.png"},
+              {"input":{"kind":"press","args":[128,100]},"value":true,"changes":1,"pressHandled":true,"checked":11,"stage":"press","simulatedActive":true,"lenses":[],"quads":3,"drawAndReadbackMs":1.466459,"gpuDrawMs":0.04424999497132376,"regions":{"box":{"bounds":[123,95,133,105],"changed":true},"counter":{"bounds":[120,128,248,155],"changed":true},"label":{"bounds":[145,90,215,110],"changed":false}},"differentFromInitial":true,"atMs":112.759166,"image":"images/before-check-lost-burst-press.png"},
+              {"input":{"kind":"release","args":[128,100]},"value":false,"changes":2,"checked":10,"stage":"release","simulatedActive":true,"lenses":[],"quads":2,"drawAndReadbackMs":1.32075,"gpuDrawMs":0.02649999805726111,"regions":{"box":{"bounds":[123,95,133,105],"changed":false},"counter":{"bounds":[120,128,248,155],"changed":true},"label":{"bounds":[145,90,215,110],"changed":false}},"differentFromInitial":true,"atMs":117.10145800000001,"image":"images/before-check-lost-burst-release.png"},
+              {"input":{"kind":"wait-ms","args":120},"value":false,"changes":2,"checked":10,"stage":"final","simulatedActive":true,"lenses":[],"quads":2,"drawAndReadbackMs":1.905833,"gpuDrawMs":0.05304166552377865,"regions":{"box":{"bounds":[123,95,133,105],"changed":false},"counter":{"bounds":[120,128,248,155],"changed":true},"label":{"bounds":[145,90,215,110],"changed":false}},"differentFromInitial":true,"atMs":244.602958,"image":"images/before-check-lost-burst-release.png"}
+            ]
+          }
+        }
+      },
+      "native/range": {
+        "source": "reference/inspection/scenes.rs",
+        "implementation": "crates/glassloom/src/picker.rs",
+        "scenarios": {
+          "restart-outside": {
+            "input": "af00e30dd5088c0ddc1bc35680a3a54150c1efb2b05417c7c7a5ef35e9d64149",
+            "build": "09f5afc426943ab0fd7d9d94f242be9b58be2d10ddd22df35c952b04c9542820",
+            "status": "failed",
+            "checked": 37,
+            "failures": [
+              {
+                "check": "lost.value",
+                "expected": 0,
+                "actual": 2
+              },
+              {
+                "check": "lost.changes",
+                "expected": 0,
+                "actual": 1
+              },
+              {
+                "check": "press.value",
+                "expected": 0,
+                "actual": 2
+              },
+              {
+                "check": "press.changes",
+                "expected": 0,
+                "actual": 1
+              },
+              {
+                "check": "press.near",
+                "expected": false,
+                "actual": true
+              }
+            ],
+            "timings": {
+              "lockMs": 0.0,
+              "prepareMs": 19.77,
+              "buildMs": 282.63,
+              "replayMs": 452.76,
+              "firstFrameMs": 119.968333,
+              "encodeMs": 14.829,
+              "elapsedMs": 823.4
+            },
+            "checkpoints": [
+              {"input":{"kind":"initial"},"value":0,"changes":0,"checked":7,"stage":"initial","simulatedActive":true,"lenses":[{"x":84.0,"y":88.0,"width":192.0,"height":24.0,"strength":0.5,"flags":0}],"quads":5,"drawAndReadbackMs":3.492625,"gpuDrawMs":0.9032499947352335,"differentFromInitial":false,"atMs":119.968333,"image":"images/range-restart-outside-after-lost.png"},
+              {"input":{"kind":"burst","args":[{"kind":"press","args":[244,100]},{"kind":"press","args":[337,35]},{"kind":"release","args":[244,100]}]},"value":2,"changes":1,"checked":10,"stage":"lost","simulatedActive":true,"lenses":[{"x":84.0,"y":88.0,"width":192.0,"height":24.0,"strength":0.5,"flags":0}],"quads":5,"drawAndReadbackMs":1.504834,"gpuDrawMs":0.2037083322647959,"regions":{"near":{"bounds":[90,93,142,107],"changed":true},"middle":{"bounds":[154,93,206,107],"changed":false},"far":{"bounds":[218,93,270,107],"changed":true}},"differentFromInitial":true,"atMs":124.31854100000001,"image":"images/range-restart-outside-before-lost.png"},
+              {"input":{"kind":"press","args":[244,100]},"value":2,"changes":1,"checked":10,"stage":"press","simulatedActive":true,"lenses":[{"x":84.0,"y":88.0,"width":192.0,"height":24.0,"strength":0.5,"flags":0}],"quads":6,"drawAndReadbackMs":1.4488750000000001,"gpuDrawMs":0.19824999617412686,"regions":{"near":{"bounds":[90,93,142,107],"changed":true},"middle":{"bounds":[154,93,206,107],"changed":false},"far":{"bounds":[218,93,270,107],"changed":true}},"differentFromInitial":true,"atMs":128.49087500000002,"image":"images/before-range-restart-outside-press.png"},
+              {"input":{"kind":"release","args":[244,100]},"value":2,"changes":1,"checked":10,"stage":"final","simulatedActive":true,"lenses":[{"x":84.0,"y":88.0,"width":192.0,"height":24.0,"strength":0.5,"flags":0}],"quads":5,"drawAndReadbackMs":1.452959,"gpuDrawMs":0.19941666687373072,"regions":{"near":{"bounds":[90,93,142,107],"changed":true},"middle":{"bounds":[154,93,206,107],"changed":false},"far":{"bounds":[218,93,270,107],"changed":true}},"differentFromInitial":true,"atMs":132.84183299999998,"image":"images/range-restart-outside-before-lost.png"}
+            ]
+          }
+        }
+      }
+    }
+  },
+  "images": {
+    "images/before-check-lost-burst-press.png": {"sha256":"eda941ea8d5891016b3065ad78057b80a7adb5476e09d88a7a25d958b04e1079","width":720,"height":400},
+    "images/before-check-lost-burst-release.png": {"sha256":"c53074bc153a6e65ed50ed998c00f5cf87d6b24d5d1e855e490333cfad7c5bc4","width":720,"height":400},
+    "images/before-range-restart-outside-press.png": {"sha256":"b40649d3089d06ffad9e17a032d5c3dfdf207838b782c7fe8c434104c08367f9","width":720,"height":400},
+    "images/check-click-press.png": {"sha256":"5a7af492c6f82dc46b72a156541673526503bbd8bfd223263bf9445a7fe068ed","width":720,"height":400},
+    "images/check-key-toggle-activate.png": {"sha256":"7480152fd25d1500a004699fb149179e7a62403519469a00115995d87d4695d3","width":720,"height":400},
+    "images/check-key-toggle-final.png": {"sha256":"12075e7e67489aeafaa1cd19e51efef8f5ac595242f363cfab92610860fa47c8","width":720,"height":400},
+    "images/check-key-toggle-focus.png": {"sha256":"4c220eada37615c048c7f49d14252d1a6ea056526a62ed04418a1908054d2cee","width":720,"height":400},
+    "images/check-lost-burst-after-lost.png": {"sha256":"82c4bff3dccde931cfbc1ba7fbe1054b72ba488f167f747fff4dac33bb5d1b90","width":720,"height":400},
+    "images/check-lost-burst-before-lost.png": {"sha256":"b6627572d494f48548c18aff49ecdac063ce6ff8ca6e4905744ce37ef8013fca","width":720,"height":400},
+    "images/range-restart-outside-after-lost.png": {"sha256":"17fa005f8d55de72e1cab6c1dbbd94b0d9ebbf8bef5fb9a479683b41aff1f5d5","width":720,"height":400},
+    "images/range-restart-outside-before-lost.png": {"sha256":"9a6dc61965f78db71f8ae6642c0b249e8bdcfdd7fabbb986f3c7ccb693efd8e6","width":720,"height":400},
+    "images/range-restart-outside-press.png": {"sha256":"64bfb822cbdbad25f19bd34ffd87cec08bd9ed89bac38bb366ba7e1d47aa8a40","width":720,"height":400}
+  }
+}

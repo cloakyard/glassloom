@@ -57,6 +57,17 @@ The [47-scenario comparison](suite.json) at `6cdeafdbc` used the same Mac and se
 
 Mean command time dropped from 47.78 to 13.34 seconds, **3.58× faster** across the two pairs. All four runs used the same executable and passed 3,117 checks on 340 frames each. Checkpoint order, inputs, values, callback counts and recognizer actions agreed. File hashes were recomputed for every capture. Intermediate pixels varied during animation. Waits use elapsed wall time, and the runner samples individual frames without controlling the presentation clock.
 
+### Expanded catalog with the checkbox
+
+The [53-scenario repeat](suite-expanded.json) at `8221eb7e6` added the [checkbox and picker interruption cases](../../macos/inspection/selection/README.md). The same driver and settings checked 3,381 assertions and 367 frames per run. Each job count ran twice with the order reversed.
+
+| Run order | One worker | Four workers | Identical initial and final PNGs | Identical intermediate PNGs |
+| --- | ---: | ---: | ---: | ---: |
+| One, then four | 49.359 s | 13.838 s | 106/106 | 139/261 |
+| Four, then one | 49.437 s | 13.865 s | 106/106 | 141/261 |
+
+Four workers took **13.85 s on average**, down from 49.40 s for one worker. That is 3.57× faster for this catalog. The driver verified matching checkpoint order, input, activation, value and callback counts across every run. It also checked focus, handled presses and recognizer actions where reported.
+
 The speedup applies to evaluating independent scenarios. It does not measure single-control latency, smoothness or GPU throughput. Two pairs are insufficient for percentile estimates. The [driver](../../../scripts/measure-inspect-suite.py) uses the checkout’s current catalog. Subsequent additions change the workload.
 
 ## Reproduce

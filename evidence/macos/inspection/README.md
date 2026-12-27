@@ -1,6 +1,8 @@
 # Hidden GPUI controls and SwiftUI touch references
 
-The [latest 11 cases](contacts/README.md) add direct slider and switch gestures and reproduce two lost mouse presses. The [iPhone and iPad recordings](slider-switch.md) track the corresponding SwiftUI values through lift and follow-up samples.
+The [checkbox and picker study](selection/README.md) covers three interrupted presses across six mouse, keyboard and direct contact scenarios.
+
+The [11 slider, switch and button cases](contacts/README.md) add direct slider and switch gestures and reproduce two lost mouse presses. The [iPhone and iPad recordings](slider-switch.md) track the corresponding SwiftUI values through lift and follow-up samples.
 
 The [expanded native study](controls/README.md) covers seven scenes and documents two failed interactions before their fixes. The [SwiftUI tab study](tab-turns.md) follows selection through lift on iPhone and iPad.
 

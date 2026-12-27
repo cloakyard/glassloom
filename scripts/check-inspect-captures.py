@@ -9,11 +9,13 @@ import struct
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = ROOT / "evidence/macos/inspection"
-ARCHIVES = [BASE / name / "replays.json" for name in ("controls", "contacts")]
+ARCHIVES = [BASE / name / "replays.json" for name in ("controls", "contacts", "selection")]
 CONTACTS = {"native/command": {"lost-burst"},
             "native/strength": {"restart-inside", "restart-outside", "touch-far", "touch-reverse",
                                 "touch-cancel", "touch-retry"},
             "native/soundings": {"touch-on", "touch-reverse", "touch-cancel", "touch-retry"}}
+SELECTION = {"native/check": {"click", "key-toggle", "touch-tap", "lost-burst", "restart-outside"},
+             "native/range": {"restart-outside"}}
 REGRESSIONS = {"native/views": ("release", 1), "native/range": ("cancel", 2)}
 # Preserve the scope of this study even when the live catalog grows.
 SCENARIOS = {"native/scroll": 3, "native/range": 8, "native/command": 6,
@@ -30,15 +32,15 @@ def fingerprints(batch):
         require(re.fullmatch(r"[0-9a-f]{64}", batch[key]), f"invalid {key} fingerprint")
 
 
-def verify_batch(batch, before, contacts):
-    # The original contact failures came from two separate development builds.
-    individual = before and contacts
+def verify_batch(batch, before, cases):
+    # The later studies preserve source and build IDs for each original failure.
+    individual = before and cases is not None
     if not individual:
         fingerprints(batch)
     scenes = batch["scenes"]
-    if not before and contacts:
-        require({k: set(v["scenarios"]) for k, v in scenes.items()} == CONTACTS,
-                "incomplete contact study")
+    if not before and cases is not None:
+        require({k: set(v["scenarios"]) for k, v in scenes.items()} == cases,
+                "incomplete archived scenario set")
     elif not before:
         require({k: len(v["scenarios"]) for k, v in scenes.items()} == SCENARIOS,
                 "incomplete control study")
@@ -110,19 +112,14 @@ def verify_regressions(before, after):
         require(a[-1]["image"] != b[-1]["image"], f"{scene} unchanged final capture")
 
 
-def verify_contacts(before, after):
-    # The slider eventually reached 25 even before the fix. Compare the
-    # second hold, where the old press prevented it from following the click.
-    regressions = {
-        "native/command": ("lost-burst", "lost", (1, 1), (0, 0), (1, 1)),
-        "native/strength": ("restart-inside", "second-hold", (50, 0), (25, 1), (25, 1)),
-    }
-    require(before.keys() == regressions.keys(), "expected button and slider failures")
-    for scene, (name, stage, wrong, fixed, final) in regressions.items():
-        originals = before[scene]["scenarios"]
-        require(list(originals) == [name], f"{scene} original scenario")
-        old = originals[name]
-        a, b = old["checkpoints"], after[scene]["scenarios"][name]["checkpoints"]
+def compare_interrupted(before, after, regressions):
+    originals = {(scene, name): trace for scene, entry in before.items()
+                 for name, trace in entry["scenarios"].items()}
+    require(originals.keys() == regressions.keys(), "unexpected original failure set")
+    for (scene, name), (stage, wrong, fixed, final) in regressions.items():
+        old = originals[scene, name]
+        a = old["checkpoints"]
+        b = after[scene]["scenarios"][name]["checkpoints"]
         require([(p["stage"], p["input"]) for p in a] == [(p["stage"], p["input"]) for p in b]
                 and a[0]["image"] == b[0]["image"], f"{name} mismatched inputs")
         index = [p["stage"] for p in a].index(stage)
@@ -131,6 +128,27 @@ def verify_contacts(before, after):
                 f"{name} missing original failure")
         for frame, expected in ((a[index], wrong), (b[index], fixed), (b[-1], final)):
             require((frame["value"], frame["changes"]) == expected, f"{name} interaction")
+
+
+def verify_selection(before, after):
+    compare_interrupted(before, after, {
+        ("native/check", "lost-burst"): ("lost", (True, 1), (False, 0), (True, 1)),
+        ("native/check", "restart-outside"): ("lost", (True, 1), (False, 0), (True, 1)),
+        ("native/range", "restart-outside"): ("lost", (2, 1), (0, 0), (2, 1)),
+    })
+    for name in ("lost-burst", "restart-outside"):
+        frames = after["native/check"]["scenarios"][name]["checkpoints"]
+        route = ["handled"] if name == "lost-burst" else ["handled", "background"]
+        require(frames[1]["pressRoute"] == route, f"{name} incorrect hit targets")
+
+
+def verify_contacts(before, after):
+    # The slider eventually reached 25 even before the fix. Compare the
+    # second hold, where the old press prevented it from following the click.
+    compare_interrupted(before, after, {
+        ("native/command", "lost-burst"): ("lost", (1, 1), (0, 0), (1, 1)),
+        ("native/strength", "restart-inside"): ("second-hold", (50, 0), (25, 1), (25, 1)),
+    })
     for scene, final in (("native/strength", (25, 4)), ("native/soundings", (True, 1))):
         frames = after[scene]["scenarios"]["touch-retry"]["checkpoints"]
         steps = {f["stage"]: f for f in frames}
@@ -154,9 +172,13 @@ def verify(path):
             and settings["os"].startswith("macOS ") and all(type(settings[k]) is bool for k in preferences),
             "invalid capture settings")
     size = tuple(settings["scale"] * settings["viewport"][k] for k in ("width", "height"))
-    contacts = "native/command" in doc["before"]["scenes"]
-    used = verify_batch(doc["before"], True, contacts) | verify_batch(doc["after"], False, contacts)
-    compare = verify_contacts if contacts else verify_regressions
+    if "native/check" in doc["before"]["scenes"]:
+        cases, compare = SELECTION, verify_selection
+    elif "native/command" in doc["before"]["scenes"]:
+        cases, compare = CONTACTS, verify_contacts
+    else:
+        cases, compare = None, verify_regressions
+    used = verify_batch(doc["before"], True, cases) | verify_batch(doc["after"], False, cases)
     compare(doc["before"]["scenes"], doc["after"]["scenes"])
     require(used == doc["images"].keys(), "missing or unused image entries")
     require(len({img["sha256"] for img in doc["images"].values()}) == len(used),
@@ -170,7 +192,7 @@ def verify(path):
                 f"{name} PNG dimensions")
     totals = doc["after"]["totals"]
     print(f"Verified {totals['scenarios']} passing scenarios, {totals['checks']} checks, "
-          f"both original failures and {len(used)} PNGs.")
+          f"{doc['before']['totals']['scenarios']} original failures and {len(used)} PNGs.")
 
 
 if __name__ == "__main__":

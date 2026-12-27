@@ -225,6 +225,13 @@ class Inspection(unittest.TestCase):
                     self.assertEqual(frames[-2]["value"], frames[-1]["value"])
                 if name == "native/tabs":
                     self.assertIn("firstShadow", frames[-1]["regions"])
+                if name == "native/check":
+                    self.assertEqual(set(frames[-1]["regions"]), {"label", "box", "counter"})
+                    self.assertEqual(frames[-1]["changes"], 2 if scenario == "key-toggle" else 1)
+                if scenario in ("lost-burst", "restart-outside") and name != "native/strength":
+                    lost = next(f for f in frames if f["stage"] == "lost")
+                    self.assertEqual(lost["changes"], 0)
+                    self.assertEqual(frames[-1]["changes"], 1)
                 if scenario == "lost-button":
                     self.assertEqual(frames[-1]["changes"], 0)
                 if scenario == "cancel-retry":
@@ -239,6 +246,7 @@ class Inspection(unittest.TestCase):
                 if scenario == "deactivate":
                     self.assertEqual([f["stage"] for f in frames if not f["simulatedActive"]],
                                      ["deactivate", "release"])
+
     @unittest.skipUnless(sys.platform == "darwin", "requires a macOS Metal session")
     def test_watch_recovers(self):
         # Only edit a synthetic copy. Share the serialized build cache as an
