@@ -1,0 +1,51 @@
+# Adaptive foreground on Apple silicon
+
+**All 352 measured label cases reached 4.5∶1 after the change.** A narrow white detail used to disappear into white letters. A moving edge could obscure the first or last letter. The same scenes now get a local solid backing where one ink alone is insufficient.
+
+![A thin stripe and three split positions before and after scanning the label](edges.png)
+
+## What changed
+
+[Five samples](before.json) missed details between the sample points. The [revised build](contrast.json) checks the entire small label box when the app supplies label elements with the `gl-legible` class and loads `layout.css`. Each of these boxes fits the 64 KiB limit. [Integration example](../../../../ports/web/README.md#adapt-text-to-the-glass)
+
+| Public Web module | Static cases below 4.5∶1 | Moving edge stops below 4.5∶1 | Fully covered glyph pixels below 4.5∶1 |
+| --- | ---: | ---: | ---: |
+| `glassloom-641c2cd8096f0b8e` | 8 / 240 | 28 / 112 | 3,126 / 257,136 |
+| `glassloom-3fd6eacff934d684` | 0 / 240 | 0 / 112 | 0 / 257,136 |
+
+The new minimum was 4.9225∶1 on blue with dark Regular glass. During the edge sweep it was 5.1727∶1 at −16 CSS px in light Regular. The backing appeared in 84 static cases and 76 edge stops. Both engines and both backends made the same ink and backing choices for each appearance. Disabling adaptation restored the original pixels byte for byte. Destruction restored inline color, priority and backing state.
+
+**The whole-panel shortcut has a different scope.** With `adaptiveForeground: true` and a transparent panel, all 240 ink choices matched the five sampled points. Across the actual glyphs, 80 cases still had a low-contrast pixel. The panel attribute alone paints no backing. For text over detailed imagery, pass individual label elements and style them with `gl-legible`.
+
+## Captures
+
+![Clear and Regular labels in light and dark appearances over all 15 fields](labels.png)
+
+The sheets use unscaled crops from headed Chromium WebGPU screenshots. Playwright ran Chromium 161.0.8219.4 and WebKit 27.2 on an Apple M2 Max under macOS 27.3.1 (26C91). WebGPU reported a non-fallback Apple adapter in each browser. WebGL 2 reported ANGLE Metal on Apple M2 Max in Chromium and Apple GPU in WebKit. Both modules came from the development package builder.
+
+The public surface hosted untinted 160 × 48 CSS px capsules at 2× with a centered 17 px semibold system label. Material strengths were 0 and 0.5. Nine solids and two centered splits follow the [SwiftUI simulator matrix](../apple/README.md). The additional fields use alternating 8 px stripes, a [photo](../../../../reference/groups/coffee.png), the same photo with a dark and light overlay, and a 3 px white line beginning 5 px right of center.
+
+This opt-in foreground behavior differs from the stationary SwiftUI default, which followed appearance on iOS and iPadOS 27.3. **Optical differences remain.** For example, the bare center on black in light appearance measured `#202020` on Clear in both the browser and the [iPad simulator](../apple/pad.csv). On Regular, the browser gave `#6B6B6B` against the simulator’s `#858585`. Dark Regular over white measured `#ACACAC` against `#B9B9B9`. These are spot checks of the bare center against stroke-area samples.
+
+## Measurement and replay
+
+The [capture script](../../../../site/scripts/test-luminance.mjs) drives the package through `mountSurface`, `setLayout` and `invalidate`. Input was scripted. It moves the black-to-white boundary through seven positions from −40 to +40 CSS px, revisits four on the way back and checks the result after five more changes on consecutive animation frames. Each burst settled on white ink without a backing. Eight subsequent animation callbacks per run caused no extra draw or read.
+
+The [grader](../../../../site/scripts/test-luminance-report.mjs) pairs each text screenshot with the same scene with only the ink hidden. It checks the pixels that were pure white in a white-on-black text mask and pure black in the reversed mask. The intersection yields 757 pixels in Chromium and 704 in WebKit per label. It verifies the actual ink and solid fills and measures the minimum linear sRGB contrast against the backing or glass at the same coordinates. Static choices also have to match the independently measured luminance extremes of the entire box.
+
+Each JSON row gives the bare glass center RGB, ink, backing, minimum ratio, covered pixels and count below 4.5∶1. Its `panel` array gives the whole-panel ink, requested backing attribute, unbacked minimum and low pixel count. The `steps` list covers the seven unique positions for each material. The earlier report retains the failing pixels and decisions.
+
+From the repository root on an Apple silicon Mac with the site dependencies and Playwright browsers installed, use a fresh output folder.
+
+```sh
+work=target/luma/web/replay
+mkdir -p "$work"
+node ports/web/build.mjs "$work/package"
+node site/scripts/test-luminance.mjs "$work/package" "$work/chromium" chromium
+node site/scripts/test-luminance.mjs "$work/package" "$work/webkit" webkit
+node site/scripts/test-luminance-report.mjs "$work/report" "$work/chromium" "$work/webkit"
+```
+
+The grader accepts an optional final path to the earlier Chromium capture directory for the paired sheet. It fails if a label misses the threshold or the expected area decision.
+
+This test measures settled frames. It excludes antialiased edges, transitions between reads, touch and pointer input, oversized labels, accessibility overrides, other scales and physical screen output. It establishes neither a contrast guarantee for arbitrary content nor visual parity with native controls.
