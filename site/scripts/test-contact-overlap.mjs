@@ -37,7 +37,7 @@ export async function checkContactOverlap(page,src) {
       } finally { await session.detach(); }
     }
     await fixture.evaluate(({controls,edits})=>{
-      for (const el of controls) for (const source of ["touch","pen"]) for (const late of [true,false]) {
+      for (const el of controls) for (const source of ["touch","pen"]) for (const order of ["late","lost","queued"]) {
         const b = el.getBoundingClientRect();
         const send = (pointerType,type)=>el.dispatchEvent(new PointerEvent(type,{
           pointerType,pointerId:pointerType==="mouse" ? 1 : 8,isPrimary:true,bubbles:true,cancelable:true,
@@ -49,12 +49,21 @@ export async function checkContactOverlap(page,src) {
           el.dispatchEvent(new MouseEvent("click",{bubbles:true,cancelable:true,detail:1}));
         };
         send(source,"pointerdown");
-        if (!late) send(source,"lostpointercapture");
+        if (order==="lost") send(source,"lostpointercapture");
         send("mouse","pointerdown");
-        if (!late) lift(source);
+        if (order==="lost") lift(source);
+        if (order==="queued") send(source,"pointerup");
         lift("mouse");
-        if (late) lift(source);
-        if (edits.splice(0).length!==1) throw Error("Overlapping "+source+" activation");
+        if (order==="late") lift(source);
+        if (edits.splice(0).length!==1) throw Error("Overlapping "+source+" activation on "+order);
+        if (order==="queued") {
+          // An ordinary activation can precede delivery of the old click.
+          el.click();
+          if (edits.splice(0).length!==1) throw Error("Lost assistive activation");
+          el.dispatchEvent(new PointerEvent("click",{pointerType:source,pointerId:8,
+            detail:1,bubbles:true,cancelable:true}));
+          if (edits.length) throw Error("Stale "+source+" click outlived the replacement");
+        }
         // No old guard may suppress the next reuse or assistive activation.
         send(source,"pointerdown");
         lift(source);

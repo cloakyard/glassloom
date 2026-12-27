@@ -309,16 +309,14 @@ export function bindContact(element, {signal, begin, move, end, cancel, capture 
   // vice versa. Keep only one primary ID per type, even if a browser
   // loses the release or reuses the ID on its next press.
   function revoke(type,id) {
-    (interrupted ??= new Map()).set(type,id);
-    suppress = true;
+    suppress = {type,id};
+    (interrupted ??= new Map()).set(type,suppress);
   }
   element.addEventListener("pointerup",event => {
     // WebKit reports a touch click as a mouse click. Resolve ownership
     // on the preceding pointerup while the original ID is still known.
-    if (event.isPrimary && interrupted?.get(event.pointerType)===event.pointerId) {
-      interrupted.delete(event.pointerType);
-      suppress = true;
-    }
+    const old = interrupted?.get(event.pointerType);
+    if (event.isPrimary && old && old.id===event.pointerId) suppress = old;
   },{signal,capture:true});
   function finish(event,stamp) {
     if (!contact) return starting?.abort();
@@ -394,7 +392,7 @@ export function bindContact(element, {signal, begin, move, end, cancel, capture 
   element.addEventListener("pointerdown",event => {
     if (!event.isPrimary || event.button !== 0 || contact || starting || auxiliaryPen(event)) return;
     const {pointerType:type,pointerId:id} = event;
-    interrupted?.delete(type);
+    if (interrupted?.get(type)?.id===id) interrupted.delete(type);
     if (disabledRegion(element)) {
       // A disabled panel can reopen before the compatibility click.
       revoke(type,id);
@@ -458,10 +456,17 @@ export function bindContact(element, {signal, begin, move, end, cancel, capture 
     if (contact && retainPan(contact)) event.preventDefault();
   },{signal,passive:false});
   element.addEventListener("click",event => {
-    if ((!suppress || event.detail === 0) && !disabledRegion(element)) return;
+    // A delayed click can arrive after the replacement has already
+    // lifted. Consume its own ID without clearing the other handoff.
+    const old = interrupted?.get(event.pointerType);
+    const blocked = old && old.id===event.pointerId ? old : suppress;
+    if ((!blocked || event.detail === 0) && !disabledRegion(element)) return;
     event.preventDefault();
     event.stopImmediatePropagation();
-    suppress = false;
+    if (event.detail && blocked) {
+      if (blocked.type) interrupted.delete(blocked.type);
+      if (blocked===suppress) suppress = false;
+    }
   },{signal,capture:true});
   signal.addEventListener("abort",() => finish(),{once:true});
   return stamp => finish(undefined,contact?.touch && Number.isFinite(stamp) ? stamp : undefined);
