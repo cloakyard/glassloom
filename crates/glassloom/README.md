@@ -27,6 +27,12 @@ cargo run
 
 Import GPUI through `glassloom::gpui` to keep the window and element types compatible. The Linux example starts the application with `glassloom::gpui_linux`. Cargo selects both packages for you.
 
+## Explore the 0.3 examples
+
+The 0.3 package includes twelve runnable examples. From a directory with the extracted package, run `cargo run --example library` to edit settings across windows or `cargo run --example glass_studio` to drag a lens over a photograph. On Windows append `--features windows-glass` to try the experimental renderer. The examples use the same platform setup as the slider.
+
+For an existing app, copy the example entry point and its matching subdirectory from `examples/`. Keep the `fieldwork/` photographs beside the source for `glass_studio`, `fieldwork` and `lightbox`. Those three apps also need `cargo add image@0.25 --no-default-features --features jpeg`. Ordinary Glassloom consumers do not need to enable JPEG.
+
 ## Put glass behind a label
 
 Place the surface first in a sized, relative container. The label stays sharp as the material samples the content behind it. Pass the current window on each render so the foreground follows the appearance.

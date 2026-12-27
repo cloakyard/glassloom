@@ -96,17 +96,23 @@ def install_library(dest, target):
     (dest / "Cargo.toml").write_text(manifest.replace("../../.deps/", ""), encoding="utf-8")
 
 
-def install_starter(dest, starter):
+def install_starter(dest, starter, *, registry=False):
     examples = LIB / "examples"
     stem = starter.replace("-", "_")
-    sources = [(examples / f"{stem}.rs", dest / "main.rs")]
+    entry = f"{stem}.rs" if registry else "main.rs"
+    sources = [(examples / f"{stem}.rs", dest / entry)]
     sources.extend((examples / name, dest / name) for name in STARTERS[starter])
     for source, output in sources:
         output.parent.mkdir(parents=True, exist_ok=True)
         if source.suffix == ".rs":
             # gpui_accesskit is set by the example workspace build script.
             code = source.read_text(encoding="utf-8")
-            output.write_text(code.replace("gpui_accesskit", 'target_os = "linux"'), encoding="utf-8")
+            code = code.replace("gpui_accesskit", 'target_os = "linux"')
+            if registry:
+                # Both the regular and explicit X11 launch paths use the
+                # crate's public re-export in a registry consumer.
+                code = code.replace("gpui_linux::", "glassloom::gpui_linux::")
+            output.write_text(code, encoding="utf-8", newline="\n")
         else:
             shutil.copyfile(source, output)
 

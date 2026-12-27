@@ -1,6 +1,6 @@
 # Glassloom 0.3 development rehearsal
 
-This checkpoint covers local development packages on Apple silicon, macOS
+The [latest rehearsal](packaged/README.md) installs all twelve examples from Cargo on Mac and Linux. The earlier checkpoint below covers local development packages on Apple silicon, macOS
 27.3.1 (26C91), Xcode 27.3 (27C47) and stable Rust 1.101.0. It used
 the 0.3.0-dev.1 sources on December 27, 2026. The registry rehearsal
 used the Rust tree from `7489e0264`. No artifacts were published.

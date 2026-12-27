@@ -140,22 +140,45 @@ class RegistryTests(unittest.TestCase):
             self.assertEqual((candidate / "src/bin/surface.rs").read_bytes(),
                              (check["LIB"] / "examples/surface.rs").read_bytes())
 
-    def test_development_starter_uses_the_checkout_and_only_the_public_dependency(self):
+    def test_registry_examples_include_the_installer_inventory_and_keep_the_old_slider(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            output = root / "main.rs"
-            # A new version can be rehearsed before its snapshot exists.
-            snapshot = root / "release"
-            check["stage_slider"](output, snapshot, development=True)
-            current = output.read_bytes()
-            self.assertIn(b"glassloom::gpui_linux::current_platform(", current)
-            self.assertNotIn(b"gpui_accesskit", current)
-            snapshot.mkdir()
-            (snapshot / "slider.rs").write_bytes(b"fn main() {}")
-            check["stage_slider"](output, snapshot, development=True)
-            self.assertEqual(output.read_bytes(), current)
-            check["stage_slider"](output, snapshot, development=False)
-            self.assertEqual(output.read_bytes(), b"fn main() {}")
+            starters = runpy.run_path(str(check["ROOT"] / "scripts/install"))["STARTERS"]
+            examples = root / "examples"
+            examples.mkdir()
+            release = root / "0.2.0"
+            release.mkdir()
+            (release / "slider.rs").write_text("fn main() {}")
+            check["stage_starters"](examples, release, development=False)
+            self.assertEqual(list(examples.iterdir()), [examples / "slider.rs"])
+            self.assertEqual((examples / "slider.rs").read_text(), "fn main() {}")
+            check["stage_starters"](examples, release, development=True)
+            self.assertIn("glassloom::gpui_linux::current_platform(", (examples / "slider.rs").read_text())
+            self.assertIn("glassloom::gpui_linux::linux_platform(", (examples / "library.rs").read_text())
+            for path in examples.rglob("*.rs"):
+                code = path.read_text(encoding="utf-8")
+                self.assertNotIn("gpui_accesskit", code)
+                self.assertNotIn("glassloom::glassloom::", code)
+            package = {"targets": [{"kind": ["example"], "name": name.replace("-", "_")}
+                                   for name in starters]}
+            names = check["installed_starters"](package, root)
+            self.assertEqual(names, sorted(path.stem for path in examples.glob("*.rs")))
+            self.assertEqual(len(names), 12)
+            photo = examples / "fieldwork/river.jpg"
+            self.assertEqual(photo.read_bytes(), (check["LIB"] / "examples/fieldwork/river.jpg").read_bytes())
+            photo.unlink()
+            with self.assertRaisesRegex(ValueError, "fieldwork/river.jpg"):
+                check["installed_starters"](package, root)
+            package["targets"].pop()
+            with self.assertRaisesRegex(ValueError, "starter mismatch"):
+                check["installed_starters"](package, root)
+
+    def test_jpeg_is_only_an_example_dependency(self):
+        doc = tomllib.loads(check["package_manifest"]((check["LIB"] / "Cargo.toml").read_text())
+                            + check["EXAMPLE_DEPS"])
+        self.assertEqual(doc["dev-dependencies"],
+                         {"image": {"version": "0.25", "default-features": False, "features": ["jpeg"]}})
+        self.assertNotIn("jpeg", doc["dependencies"]["image"].get("features", []))
 
     @unittest.skipUnless(shutil.which("cargo"), "requires Cargo")
     def test_updated_examples_cannot_hide_a_broken_upgrade(self):

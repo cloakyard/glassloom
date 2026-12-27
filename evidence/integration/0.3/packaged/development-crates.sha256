@@ -1,0 +1,13 @@
+380b3b808f5c509019f703a5a320d33abb6cfebb0a097418375c9b7db788320f  glassloom-0.3.0-dev.1.crate
+238459b5622f44938928d8fddc12c8f5e25c9c729835fbc55958309314fec91f  glassloom-derive-refineable-0.3.0-dev.1.crate
+a8a83e603ebac86638b5da103caa6842d7103e2ad677bc3c4657630722ba77c5  glassloom-gpui-0.3.0-dev.1.crate
+945ba6623122292e4e84cb668c3629414e2c8a8e5fb11c3aa787fe55e419fde8  glassloom-gpui-desktop-0.3.0-dev.1.crate
+2c2b06c7066343eecfbd3e3a9d2318caa3c2bf67ccc56924b1561dedc832a64e  glassloom-gpui-linux-0.3.0-dev.1.crate
+44ee01f3f578541130d768d6b972555993d94484a88c6e0443b61e6438193978  glassloom-gpui-macros-0.3.0-dev.1.crate
+efe37ab3f56e6cf4d4a9a5188b1912fb7a14e764263052dfd6ca2ff0fdea4d42  glassloom-gpui-shared-string-0.3.0-dev.1.crate
+719ef335c8a6e20cc1bbbd4e1ced8bf2db4ff7053081181428159d04645ced76  glassloom-gpui-util-0.3.0-dev.1.crate
+b04b76456c99f86a4e2c232b043806964da2f59ab2ea7cc28610a03927997fb6  glassloom-gpui-wgpu-0.3.0-dev.1.crate
+2aa6f1c1dfb0fd0786f3068f8e408123b73e435b770ffce0cb010be8dd38b8b1  glassloom-http-client-0.3.0-dev.1.crate
+b122a4da7c29e441c95d88c54cc001747d36bd7b7d239d60857be482c6bf8a8d  glassloom-refineable-0.3.0-dev.1.crate
+31038c78a082a00d504ad14a753a5926cb4889db52f1ba99208099c33c20e624  glassloom-scheduler-0.3.0-dev.1.crate
+a7bdc635e499b1f897748d010502a0373074fcb72a600e3bbd3f4815134a1ef4  glassloom-sum-tree-0.3.0-dev.1.crate
