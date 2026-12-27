@@ -32,6 +32,27 @@ One mixed-input case remains open in Chromium 161.0.8219.4. After a touch tap an
 
 The native samples use thresholded outlines. DOM bounds omit refraction, shadows and ink. Neither test measures presentation latency. Tablet motion, keyboard travel, reversals against SwiftUI, dark appearance and physical touch still need separate checks.
 
+## Closing above an overlay keyboard
+
+The [controlled replay](close.json) compares two Coastline builds with the [two iPhone 17 SwiftUI recordings](../search-apple/close/README.md). The browser supplies an overlay keyboard that vanishes in one geometry update. The field previously fell the entire 308 px on release. It now starts at y = 514 and follows the Close spring toward y = 822. The magnifier and Close share a final center. The returning tab row clips its contents to the rail and stays inert while invisible.
+
+| Mean absolute difference from SwiftUI | Previous | Current | Largest current difference |
+| --- | ---: | ---: | ---: |
+| Horizontal center | 6.23–6.24 px | 0.62 px | 1.30 px |
+| Vertical center | 176.75–176.76 px | 8.20 px | 28.52 px |
+| Radius | 9.64 px | 0.91 px | 1.75 px |
+
+These are CSS pixels against SwiftUI points at 402 × 874. Each direction in each browser contributes 34 comparisons, including repeated positions. The [test](../../../../site/scripts/test-search-pressure.mjs) uses opaque rendering, synthetic touch, a 220 ms hold and a controlled clock on macOS 27.3.1. The browser clock starts at pointer release. The SwiftUI clock starts on the last frame before the keyboard moves. The return period of 360 ms was chosen using these recordings. The comparison describes that fit. A new recording is needed to test generalization.
+
+For each visible tab row, the test checks clipping and an 8 px gap to the field, with 0.1 px rounding tolerance. The previous row failed at all 34 timestamps. The new row passed all 34 in both directions on Chromium, Firefox and WebKit. This checks the clipping rule and control geometry. The [iPhone WebKit movie](../search-mobile/README.md#return-from-editing) shows what happens when the browser also pans the page. It has a different starting height and tap duration.
+
+Run from the repository root after installing the site dependencies and browsers. Supply extracted Web package directories to repeat both measurements, or omit the arguments and environment variable to test a fresh build.
+
+```sh
+GLASSLOOM_WEB_PACKAGE="$NEW_PACKAGE" node site/scripts/test-search-pressure.mjs \
+  --compare "$OLD_PACKAGE" target/search-close.json
+```
+
 ## Search material on a matched background
 
 Coastline’s light appearance now uses one neutral wash on the tab plate, expanding field and separate caps. A translucent black selection lets the backdrop influence its hue. Across **35 patches on four backgrounds**, mean absolute channel error fell from 15.45 to 5.16 levels out of 255. The largest difference fell from 54 to 29.
@@ -91,7 +112,7 @@ The other three phases had as many calls as updates in both runs. Total queue ca
 
 ### Live queue timing after handoff changes
 
-The [latest M2 Max run](handoff-cadence.json) used `glassloom-9073601a6dee7105`, headless Chromium 161.0.8219.4 and hardware WebGPU. After warmup, three cycles of selection, editing and return per viewport produced 417 submissions for 417 motion updates and none across 18 idle windows. No measured gap within a gesture exceeded 19 ms. The table gives p95 time between submissions in milliseconds.
+The [handoff run](handoff-cadence.json) used `glassloom-9073601a6dee7105`, headless Chromium 161.0.8219.4 and hardware WebGPU. After warmup, three cycles of selection, editing and return per viewport produced 417 submissions for 417 motion updates and none across 18 idle windows. No measured gap within a gesture exceeded 19 ms. The table gives p95 time between submissions in milliseconds.
 
 | Viewport | Select | Edit | Return |
 | --- | ---: | ---: | ---: |
@@ -99,6 +120,17 @@ The [latest M2 Max run](handoff-cadence.json) used `glassloom-9073601a6dee7105`,
 | 820 × 1180 at 2× | 17.6 | 18.0 | 18.3 |
 
 The browser consumer suite ran concurrently. These gaps exceeded 16.7 ms at p95. The probe does not measure display presentation time, actual missed refreshes or performance relative to SwiftUI.
+
+### Live queue timing after the Close changes
+
+The [repeat](close-cadence.json) used the same Mac, browser and three cycles per viewport with `glassloom-c7d326642df4b8ab`. WebGPU received 399 submissions for 399 observed position updates. All 18 idle windows stayed quiet. The shorter return used 66 updates on the phone layout and 69 on the tablet, down from 75 each. The following intervals are p95 milliseconds between queue submissions.
+
+| Viewport | Select | Edit | Return |
+| --- | ---: | ---: | ---: |
+| 402 × 874 at 3× | 17.5 | 17.2 | 17.2 |
+| 820 × 1180 at 2× | 17.3 | 17.5 | 17.4 |
+
+The longest measured interval was 18.6 ms. The browser consumer and inspection suites ran concurrently. Changing the spring changes the number of samples per gesture. These counts cannot establish lower cost per frame or a performance advantage over SwiftUI.
 
 ## Reproduce
 

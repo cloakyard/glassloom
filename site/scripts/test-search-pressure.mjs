@@ -2,14 +2,22 @@
 // make the first millisecond of the transition directly observable.
 import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
-import {mkdtemp,rm} from "node:fs/promises";
+import {mkdtemp,readFile,readdir,rm,writeFile} from "node:fs/promises";
 import {tmpdir} from "node:os";
 import {join,resolve} from "node:path";
 import {fileURLToPath} from "node:url";
 import {chromium,firefox,webkit} from "playwright";
 import {disableGlassAPIs} from "./opaque-rendering.mjs";
 
-function trace(rtl) {
+// The native movies start their clock on the last stationary keyboard
+// frame. The replay uses pointer release as zero. Keep repeated positions.
+const csv=new URL("../../evidence/interaction/convergence/search-apple/close/close.csv",import.meta.url);
+const samples=(await readFile(csv,"utf8")).trim().split("\n").slice(1)
+  .map(line=>line.split(",").map(Number)).filter(row=>row[2]>=0);
+assert.equal(samples.length,34);
+const times=[...new Set(samples.map(row=>row[2]))].sort((a,b)=>a-b);
+
+function trace({rtl,times}) {
   document.documentElement.dir=rtl ? "rtl" : "ltr";
   const bar=document.querySelector("[data-gl-tab-search]");
   const field=bar.querySelector("[data-gl-search-field]");
@@ -73,15 +81,70 @@ function trace(rtl) {
   const at60=edges();
   const selected=settle();
   touch("click",bar.querySelector("[data-gl-search-back]"));
-  return {cancelled,held,released,first,input,hits,at120,at60,selected,returned:settle()};
+  const returned=settle();
+
+  // A host may remove an overlay keyboard in a single geometry event.
+  // Keep the dock above it, then follow the actual control, in CSS px.
+  const keyboard=navigator.virtualKeyboard;
+  const close=bar.querySelector("[data-gl-search-close]");
+  const rail=bar.querySelector("[data-gl-tab-rail]");
+  const tabs=rail.querySelector(".gl-destinations");
+  function keys(top) {
+    keyboard.boundingRect=new DOMRect(0,top,innerWidth,innerHeight-top);
+    keyboard.dispatchEvent(new Event("geometrychange"));
+  }
+  function read() {
+    const mark=close.firstElementChild.getBoundingClientRect();
+    const r=rail.getBoundingClientRect(), f=field.getBoundingClientRect();
+    const x=mark.x+mark.width/2;
+    return {x:rtl ? innerWidth-x : x,y:mark.y+mark.height/2,radius:mark.height/2,
+      gap:rtl ? r.left-f.right : f.left-r.right,
+      clipped:getComputedStyle(rail).overflowX==="clip",
+      visible:Number(getComputedStyle(tabs).opacity)>0,inert:tabs.inert};
+  }
+  touch("click");
+  settle();
+  term.focus({preventScroll:true});
+  keys(546);
+  term.value="77";
+  term.dispatchEvent(new Event("input",{bubbles:true}));
+  settle();
+  touch("pointerdown",close);
+  tick(220);
+  const raised=read();
+  touch("pointerup",close);
+  touch("click",close);
+  keys(innerHeight);
+  let last=0;
+  const path=times.map(ms=>{
+    tick(ms-last);
+    last=ms;
+    return read();
+  });
+  const end=settle(), idle=frames.size;
+  return {cancelled,held,released,first,input,hits,at120,at60,selected,returned,raised,path,end,idle};
 }
 
-async function test(engine,folder) {
+function compare(path) {
+  const result={};
+  for (const [key,index] of [["x",3],["y",4],["radius",5]]) {
+    const deltas=samples.map(row=>Math.abs(path[times.indexOf(row[2])][key]-row[index]));
+    const mean=deltas.reduce((a,b)=>a+b,0)/deltas.length;
+    result[key]={mean:+mean.toFixed(2),max:+Math.max(...deltas).toFixed(2)};
+  }
+  return result;
+}
+
+async function test(engine,folder,baseline=false) {
   const browser=await engine.launch();
   try {
     const page=await browser.newPage({viewport:{width:402,height:874},hasTouch:true});
     page.setDefaultTimeout(5000);
     await page.addInitScript(disableGlassAPIs);
+    await page.addInitScript(()=>Object.defineProperty(navigator,"virtualKeyboard",{
+      configurable:true,value:new EventTarget()
+    }));
+    const report={engine:engine.name(),version:browser.version()};
     await page.route("http://localhost/**",route=>route.fulfill({
       path:join(folder,new URL(route.request().url()).pathname)}));
     const load=async()=>{
@@ -90,9 +153,26 @@ async function test(engine,folder) {
     };
     for (const rtl of [false,true]) {
       await load();
-      const {cancelled,held,released,first,input,hits,at120,at60,selected,returned}=await page.evaluate(trace,rtl);
+      const {cancelled,held,released,first,input,hits,at120,at60,selected,returned,raised,path,end,idle}=await page.evaluate(trace,{rtl,times});
       const name=engine.name()+(rtl ? " RTL" : " LTR");
+      const error=compare(path);
+      const overlapping=samples.filter(row=>{
+        const p=path[times.indexOf(row[2])];
+        return p.visible && (!p.clipped || p.gap<7.9);
+      }).length;
+      report[rtl?"rtl":"ltr"]={error,releaseY:+path[0].y.toFixed(2),overlapping};
+      if (baseline) continue;
       const rest=["tabs",false,"",false,319,381,791,853];
+      assert.deepEqual(end,rest,name+" close");
+      assert.equal(idle,0,name+" pending frames");
+      assert(Math.abs(raised.radius-32)<1 && Math.abs(raised.y-514)<.1,name+" pickup "+JSON.stringify(raised));
+      assert(Math.abs(path[0].y-raised.y)<.1,name+" release jump");
+      for (const p of path) {
+        assert.equal(p.inert,!p.visible,name+" hidden tab activation");
+        assert(p.clipped && (!p.visible || p.gap>=7.9),name+" tab overlap "+JSON.stringify(p));
+      }
+      assert(error.x.mean<1.5 && error.y.mean<12 && error.radius.mean<3 &&
+        error.x.max<2 && error.y.max<31 && error.radius.max<3,name+" "+JSON.stringify(error));
       assert.deepEqual(cancelled,rest,name+" cancellation");
       assert.deepEqual(returned,rest,name+" return");
       assert.deepEqual(selected,["selected",true,"",true,88,374,798,846],name+" selection");
@@ -115,10 +195,21 @@ async function test(engine,folder) {
     await page.getByRole("button",{name:"Search",exact:true}).press("Enter");
     assert.equal(await bar.getAttribute("data-gl-tab-search"),"selected");
     assert.equal((await bar.locator("[data-gl-search-field]").boundingBox()).height,48);
+    const input=bar.locator("input");
+    await input.fill("77");
+    await page.evaluate(()=>{
+      const k=navigator.virtualKeyboard;
+      k.boundingRect=new DOMRect(0,546,402,328);
+      k.dispatchEvent(new Event("geometrychange"));
+    });
+    assert.equal((await input.boundingBox()).y,490);
     await page.keyboard.press("Escape");
     assert.equal(await bar.getAttribute("data-gl-tab-search"),"tabs");
+    assert.equal((await bar.locator("[data-gl-search-field]").boundingBox()).y,791);
+    assert.equal(await input.inputValue(),"77");
     assert.deepEqual(await page.pageErrors(),[]);
-    console.log(engine.name(),browser.version(),"touch handoff, cancellation, RTL and reduced keyboard passed");
+    console.log(engine.name(),browser.version(),baseline ? "baseline" : "touch handoff, Close, RTL and reduced motion passed",report.ltr.error);
+    return report;
   } finally { await browser.close(); }
 }
 
@@ -127,9 +218,19 @@ const scratch=supplied ? null : await mkdtemp(join(tmpdir(),"glassloom-pressure-
 try {
   const folder=supplied ? resolve(supplied) : join(scratch,"web");
   if (!supplied) execFileSync(process.execPath,[fileURLToPath(new URL("../../ports/web/build.mjs",import.meta.url)),folder]);
-  const runs=await Promise.allSettled([chromium,firefox,webkit].map(engine=>test(engine,folder)));
-  const failures=runs.filter(r=>r.status==="rejected").map(r=>r.reason);
-  if (failures.length) throw new AggregateError(failures,"Search pressure checks failed");
+  async function run(dir,baseline=false) {
+    const [module]=(await readdir(dir)).filter(name=>/^glassloom-[a-f0-9]{16}$/.test(name));
+    assert(module);
+    const runs=await Promise.allSettled([chromium,firefox,webkit].map(engine=>test(engine,dir,baseline)));
+    const failures=runs.filter(r=>r.status==="rejected").map(r=>r.reason);
+    if (failures.length) throw new AggregateError(failures,"Search pressure checks failed");
+    return {module,results:runs.map(r=>r.value)};
+  }
+  const after=await run(folder);
+  if (process.argv[2]==="--compare") {
+    const before=await run(resolve(process.argv[3]),true);
+    await writeFile(process.argv[4],JSON.stringify({samples:samples.length,before,after},null,2)+"\n");
+  }
 } finally {
   if (scratch) await rm(scratch,{recursive:true,force:true});
 }

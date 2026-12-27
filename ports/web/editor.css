@@ -476,6 +476,8 @@
   --edge: calc(var(--outer) + (var(--inset) - var(--outer)) * var(--fold));
   --span: calc(100% - 2 * var(--outer) - var(--rest) - 8px);
   --tuck: calc(min(46px,12%) * var(--gl-search-pull,0));
+  --field-start: calc((100% - var(--outer) - var(--rest)) * (1 - var(--fold)) +
+    (var(--inset) + 60px) * var(--fold) - (var(--inset) + 52px) * var(--edit));
   display: block;
   position: relative;
   container-type: inline-size;
@@ -493,26 +495,29 @@
 }
 [data-gl-tab-rail] {
   inset-inline-start: var(--edge);
-  width: max(44px,var(--span) * (1 - var(--fold)) + 48px * var(--fold));
+  width: max(44px,min(var(--span) * (1 - var(--fold)) + 48px * var(--fold),
+    var(--field-start) - var(--edge) - 8px));
 }
 [data-gl-tab-rail] > .gl-destinations[data-gl-dock] {
   width: calc(100cqi - 2 * var(--outer) - var(--rest) - 8px);
   --gl-tab-height: calc(var(--rest) - 8px);
   --gl-dock-radius: calc(var(--rest) / 2);
 }
+/* A dismissal restores the destinations before the query has folded
+   away. Bound their paint and pointer targets by the moving rail. */
+[data-gl-search-travel]:not([data-gl-search-wide]) [data-gl-tab-rail],
 [data-gl-tab-rail]:has(> [inert]) { overflow: clip; }
 [data-gl-tab-search]:not([data-gl-search-wide]) [data-gl-tab-rail] {
   opacity: clamp(0,3 - 2 * var(--fold) - var(--edit),1);
 }
-[data-gl-tab-rail] > .gl-destinations[inert] {
+[data-gl-tab-search]:not([data-gl-search-wide]) [data-gl-tab-rail] > .gl-destinations {
   opacity: clamp(0,1 - 2 * var(--fold),1);
 }
 [data-gl-tab-search] > [data-gl-search-field] {
   --grip: calc(var(--rest) * var(--gl-search-grip,0) / 2);
   inset-block: calc(-1 * var(--grip));
   height: calc(var(--side) + 2 * var(--grip));
-  inset-inline-start: calc((100% - var(--outer) - var(--rest)) * (1 - var(--fold)) +
-    (var(--inset) + 60px) * var(--fold) - (var(--inset) + 52px) * var(--edit) - var(--grip));
+  inset-inline-start: calc(var(--field-start) - var(--grip));
   inset-inline-end: calc(var(--edge) + (64px - var(--inset)) * var(--edit) + var(--tuck) - var(--grip));
 }
 [data-gl-tab-search] button.gl-button { width: var(--side); }
@@ -555,6 +560,15 @@
   inset-inline-end: 8px;
   opacity: var(--edit);
   transform: scale(max(.01,var(--edit)));
+}
+/* The returning × travels to the magnifier center. Its face keeps
+   the normal button release until the two symbols meet. */
+[data-gl-tab-search]:not([data-gl-search-wide]) > button[data-gl-search-close] {
+  width: 48px;
+  height: 48px;
+  inset-inline-end: calc(28px - 20px * min(1,var(--fold)));
+  opacity: min(1,2 * var(--edit));
+  transform: scale(clamp(.01,8 * var(--edit),1));
 }
 [data-gl-tab-search] [inert] { pointer-events: none; }
 [data-gl-tab-search] :is(input,button):focus-visible {
@@ -655,7 +669,6 @@
 [data-gl-search-wide][data-gl-search-travel] [data-gl-search-field] button.gl-button svg {
   scale: calc(.78 + .22 * (var(--fold) - var(--edit)));
 }
-[data-gl-search-wide] [data-gl-tab-rail] > .gl-destinations[inert] { opacity: 1; }
 [data-gl-tab-search][data-gl-search-wide][data-gl-search-travel] [data-gl-tab-rail] {
   background-color: transparent;
   box-shadow: none;

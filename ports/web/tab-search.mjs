@@ -9,7 +9,11 @@ import {editorLayer} from "./surface.mjs";
 // caption and return control. Never integrate from the last display frame.
 export function searchTransition(spring) {
   const {duration=400,bounce=.09} = spring ?? {};
-  const wave = createSpring({duration,bounce});
+  const opening = createSpring({duration,bounce});
+  // A settled Close reaches half travel in about 93 ms on the two
+  // SwiftUI recordings. Explicit timings apply in both directions.
+  const returning = spring?.duration===undefined ? createSpring({duration:360,bounce}) : opening;
+  let wave = opening;
   // On the compact bar, pressure launches the leading edge immediately.
   // The trailing edge tucks inward, then relaxes on a slower clock.
   const peak = duration/4;
@@ -49,6 +53,7 @@ export function searchTransition(spring) {
     start = time;
     from = state.value;
     impulse = !!next && !state.moving;
+    wave = !next && !state.moving ? returning : opening;
     speed = impulse ? wave.omega*1.1 : state.velocity;
     pull = state.pull;
     rate = state.rate;
@@ -85,6 +90,7 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
   const vars = ["--gl-search-fold","--gl-search-edit","--gl-search-shift","--gl-search-pull","--gl-search-grip"];
   const styles = vars.map(name=>[name,root.style.getPropertyValue(name),root.style.getPropertyPriority(name)]);
   let resizing = 0, wide = false, frame = 0, value = 0, focus = 0, pull = 0, grip = 0, stage = "tabs", composing = false, shift = 0;
+  let releaseShift = 0, releaseFrom = 0;
   const live = () => !signal.aborted;
   const idle = () => live() && value===0;
   const row = () => live() && (wide ? focus===0 : value===0);
@@ -119,6 +125,10 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
     const next = Math.min(1.02,Math.max(0,a.value));
     const editing = Math.min(1,next,Math.max(0,b.value));
     const tuck = Math.max(0,Math.min(next*2,a.pull));
+    if (releaseFrom) {
+      place(releaseShift*Math.min(1,editing/releaseFrom));
+      if (!editing) releaseFrom = 0;
+    }
     // The compact field replaces the pressed face. Inherit its actual
     // expansion until the field takes the label, without a layout read.
     const carry = next>0 && next<.5 ? (trigger.scale-1)*(1-2*next)**2 : 0;
@@ -132,6 +142,9 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
     pull = tuck;
     root.style.setProperty(vars[3],String(pull));
     root.toggleAttribute("data-gl-search-travel",next>0);
+    // The logical stage changes before a clipped returning tab can
+    // receive input. Keep invisible destinations out of the tab order.
+    if (stage==="tabs" && !wide && (value>=.5)!==(next>=.5)) bar.inert = next>=.5;
     value = next;
     focus = editing;
     root.style.setProperty(vars[0],String(value));
@@ -145,7 +158,7 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
   }
   function semantics() {
     open.inert = stage!=="tabs";
-    bar.inert = stage==="editing" || (stage==="selected" && !wide);
+    bar.inert = stage==="editing" || (!wide && (stage==="selected" || value>=.5));
     input.inert = stage==="tabs";
     back.inert = stage!=="selected";
     close.inert = stage!=="editing" || (wide && !wideClose);
@@ -155,8 +168,19 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
   }
   // Account for an overlay keyboard OR a reduced visual viewport once.
   // Use the unshifted bar to avoid feedback on successive resize events.
+  function place(next) {
+    if (next===shift || (next!==0 && Math.abs(next-shift)<.1)) return;
+    shift = next;
+    root.style.setProperty(vars[2],-shift+"px");
+    invalidate();
+  }
   function fit() {
     if (!live()) return;
+    // A panning WebKit viewport already supplies most of the travel.
+    // Relax only our correction as the keyboard leaves. An overlay
+    // keyboard instead gives the bar its entire displacement here.
+    if (releaseFrom && !wide && (win.visualViewport?.scale ?? 1)===1) return;
+    releaseFrom = 0;
     let next = 0;
     if (stage==="editing" && (win.visualViewport?.scale ?? 1)===1) {
       const area = availableArea(win);
@@ -176,10 +200,7 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
       const inset = wide ? 0 : 7;
       next = Math.max(docked ? -pan : 0,Math.min(rect.top+shift-area.top+pan,railBottom-inset-bottom+8));
     }
-    if (Math.abs(next-shift)<.1) return;
-    shift = next;
-    root.style.setProperty(vars[2],-shift+"px");
-    invalidate();
+    place(next);
   }
   // The two controls alternate inertness as part of the transition.
   // Check the shared ancestor for inertness and each control for both
@@ -198,7 +219,14 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
     composing = false;
     semantics();
     const now = clock.input(stamp);
-    draw(fold.to(+(stage!=="tabs"),now,reduced.matches),edit.to(+(stage==="editing"),now,reduced.matches));
+    const a = fold.to(+(stage!=="tabs"),now,reduced.matches);
+    const b = edit.to(+(stage==="editing"),now,reduced.matches);
+    if (next==="editing") releaseFrom = 0;
+    if (wasEditing && !wide && shift) {
+      releaseFrom = Math.max(0,Math.min(1,a.value,b.value));
+      releaseShift = shift;
+    }
+    draw(a,b);
     // The first sample is still the rest position. Prime the surface
     // now so it sees the first displacement on the same display tick.
     if (frame) invalidate();
