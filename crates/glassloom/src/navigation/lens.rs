@@ -1,6 +1,6 @@
 //! One moving optical selection for the whole bar, including section gaps.
 //! Only the preview moves. A destination still belongs to the host.
-use super::elasticity::{Axis, Response, Sweep};
+use super::elasticity::{Axis, Carry, Response, Sweep};
 use super::*;
 use crate::{
     GlassCalibration, GlassSpring, GlassSpringSample, GlassSurface, Lens,
@@ -171,6 +171,7 @@ struct Grip {
     at: Position,
     touch: bool,
     time: Instant,
+    first_move: Instant,
     width: Response,
     center: Response,
     dragging: bool,
@@ -322,6 +323,7 @@ struct Motion {
     // corresponding pressure on the backing.
     backing: Option<Pressure>,
     drag_landing: bool,
+    carry: Option<Carry>,
     pending_selection: Option<usize>,
     period: Duration,
     velocity: f64,
@@ -352,6 +354,7 @@ impl Motion {
         // still be descending from its last displayed depth.
         let pressure = Pressure::visible(self.pressure(now));
         self.drag_landing = false;
+        self.carry = None;
         self.pending_selection = None;
         if !touch {
             self.pull = None;
@@ -373,6 +376,7 @@ impl Motion {
             at,
             touch,
             time: now,
+            first_move: now,
             width: Response::new(Axis::Width, f64::from(f32::from(origin.size.width)), now),
             center: Response::new(Axis::Center, f64::from(f32::from(origin.center().x)), now),
             dragging: false,
@@ -452,6 +456,9 @@ impl Motion {
             // the grip. Several moves can arrive after the last paint.
             self.last = Some(self.frame(now));
             self.drag_landing = grip.dragging;
+            if grip.dragging && !cancelled && !self.period.is_zero() {
+                self.carry = grip.center.carry(now);
+            }
         }
         self.grip = None;
         if let Some(pull) = &mut self.pull {
@@ -506,8 +513,21 @@ impl Motion {
                 let (a, b) = Grip::ends(&self.boxes);
                 let edge = self.elasticity.edge_travel;
                 let limits = (a.center().x - edge, b.center().x + edge);
+                // The finger can move faster than the lens during a turn.
+                // Admit its speed over one time constant. Same-time packets
+                // from rest still count as one step, even after a long hold.
+                let mut speed = 0.;
+                if !follow.is_zero() && f64::from(f32::from(center)) != previous {
+                    if !grip.center.moving(now) {
+                        grip.first_move = now;
+                        self.velocity = 0.;
+                    }
+                    let elapsed = now.saturating_duration_since(grip.first_move).as_secs_f64();
+                    let omega = std::f64::consts::TAU / follow.as_secs_f64();
+                    speed = self.velocity.abs() * (elapsed * omega).min(1.);
+                }
                 grip.center
-                    .follow(center, grip.origin.size.width, limits, now, follow);
+                    .follow(center, grip.origin.size.width, limits, speed, now, follow);
                 if !period.is_zero()
                     && self.elasticity.plate_travel > px(0.)
                     && (load != 0. || self.pull.is_some())
@@ -561,6 +581,7 @@ impl Motion {
             }
             if self.drag_landing {
                 self.drag_landing = false;
+                self.carry = None;
                 self.velocity = 0.;
             }
             if self.grip.take().is_some() {
@@ -698,6 +719,15 @@ impl Motion {
             let mix = |a: Pixels, b: Pixels| a + (b - a) * travel;
             next.rect.origin.x = mix(from.rect.left(), to.left());
             next.rect.size.width = mix(from.rect.size.width, to.size.width);
+            if let Some(carry) = self.carry {
+                let shift = carry.shift(distance, travel, t);
+                // When shrinking to a short outer label, the center can
+                // catch up before the trailing shoulder has room to follow.
+                let (first, last) = Grip::ends(&self.boxes);
+                let low = first.left().min(from.rect.left());
+                let high = last.right().max(from.rect.right()) - next.rect.size.width;
+                next.rect.origin.x = (next.rect.origin.x + shift).max(low).min(high);
+            }
             next.lift = (self.pressure(now).value as f32).clamp(0., 1.05);
             if self.grip.is_none()
                 && !self.drag_landing
@@ -719,6 +749,7 @@ impl Motion {
                     self.press = None;
                     self.backing = None;
                     self.drag_landing = false;
+                    self.carry = None;
                 }
                 if self.grip.is_none() {
                     self.velocity = 0.;
@@ -867,6 +898,7 @@ impl BarLens {
                         s.press = None;
                         s.backing = None;
                         s.drag_landing = false;
+                        s.carry = None;
                         s.velocity = 0.;
                         s.leg = None;
                     }
@@ -1198,6 +1230,22 @@ fn draw<K>(
 mod tests {
     use super::*;
 
+    // Rounded iOS 27.3 turn study, light iPhone stroke 36. Use only the
+    // delivered times and offsets to isolate tracking from the initial tap.
+    const STROKE: [(u64, f32); 11] = [
+        (86, 7.),
+        (103, 16.),
+        (120, 25.),
+        (136, 35.),
+        (153, 44.),
+        (170, 54.),
+        (186, 64.),
+        (203, 73.),
+        (220, 82.),
+        (236, 89.),
+        (253, 94.),
+    ];
+
     fn two_tabs() -> Motion {
         Motion {
             keys: vec!["a".into(), "b".into()],
@@ -1436,16 +1484,21 @@ mod tests {
                 s.sample(ms(770), style).rect.size.width,
                 turning.rect.size.width
             );
-            assert_eq!(s.sample(ms(1110), style).rect, long);
-            s.track(middle, ms(1120));
-            assert_eq!(s.sample(ms(1500), style).rect.size.width, px(105.));
-            s.track(short.center(), ms(1510));
-            for n in (1510..1920).step_by(5) {
+            // The fast reversal leaves a fraction of a point of travel
+            // after the label already fits. The follower can take 1.9 periods.
+            let late = s.sample(ms(1110), style).rect;
+            assert_eq!(late.size, long.size);
+            assert!((late.left() - long.left()).abs() < px(0.025));
+            assert_eq!(s.sample(ms(1180), style).rect, long);
+            s.track(middle, ms(1190));
+            assert_eq!(s.sample(ms(1490), style).rect.size.width, px(105.));
+            s.track(short.center(), ms(1570));
+            for n in (1570..1980).step_by(5) {
                 let frame = s.sample(ms(n), style);
                 assert!(
                     frame.rect.left() >= short.left() && frame.rect.left() < short.left() + px(0.5)
                 );
-                if n < 1810 {
+                if n < 1870 {
                     assert!(frame.rect.size.width >= short.size.width);
                 } else {
                     // Width lands within 300 ms. The critical follower
@@ -1453,14 +1506,14 @@ mod tests {
                     assert_eq!(frame.rect.size, short.size);
                 }
             }
-            assert_eq!(s.sample(ms(1920), style).rect, short);
+            assert_eq!(s.sample(ms(1980), style).rect, short);
             assert_eq!(s.current, usize::from(!reverse));
             assert_eq!(
-                s.finish(Some(short.center()), ms(1930)),
+                s.finish(Some(short.center()), ms(1990)),
                 Some(usize::from(reverse))
             );
-            s.sync(s.keys.clone(), usize::from(reverse), ms(1930));
-            assert_eq!(s.sample(ms(1930), style).rect, short);
+            s.sync(s.keys.clone(), usize::from(reverse), ms(1990));
+            assert_eq!(s.sample(ms(1990), style).rect, short);
         }
     }
 
@@ -1535,9 +1588,9 @@ mod tests {
         let rested = s.sample(drag + Duration::from_millis(340), style);
         assert_eq!(rested.rect.center(), at);
         let lag = at.x - moving.rect.center().x;
-        // The first twelve-point step has already accelerated the lens.
-        // This is a continuous sweep, with slightly more lag than a jump.
-        assert!(lag > px(12.) && lag < px(14.));
+        // The finger is moving faster than the lens after 32 ms. Both
+        // ports admit 3 * 0.032 * (12 / 0.04) * (1 - exp(-1)) points.
+        assert!((lag - px(18.205)).abs() < px(0.001));
         assert_eq!(rested.stretch, 0.);
         let a = moving.optical_bounds(style);
         let b = rested.optical_bounds(style);
@@ -1677,20 +1730,7 @@ mod tests {
                     s.begin(from, start, true, now);
                 }
                 let start = painted.boxes[from].center();
-                // Rounded iOS 27.3 turn-study stroke, reflected on unequal tabs.
-                for (ms, dx) in [
-                    (86, 7.),
-                    (103, 16.),
-                    (120, 25.),
-                    (136, 35.),
-                    (153, 44.),
-                    (170, 54.),
-                    (186, 64.),
-                    (203, 73.),
-                    (220, 82.),
-                    (236, 89.),
-                    (253, 94.),
-                ] {
+                for (ms, dx) in STROKE {
                     let pos = start + point(px(dx * sign), px(0.));
                     painted.track(pos, at(ms));
                     queued.track(pos, at(ms));
@@ -1716,6 +1756,109 @@ mod tests {
                 }
                 let destination = if cancel { from } else { 1 - from };
                 assert_eq!(queued.last.unwrap().rect, queued.boxes[destination]);
+            }
+        }
+    }
+
+    #[test]
+    fn a_moving_lens_finishes_tracking_on_its_own_clock() {
+        let now = Instant::now();
+        let at = |ms| now + Duration::from_millis(ms);
+        let style = GlassTabLens::default();
+        for (from, sign) in [(0, 1.), (1, -1.)] {
+            let mut s = two_tabs();
+            s.boxes = [0., 94.]
+                .map(|x| Bounds::new(point(px(x), px(0.)), size(px(94.), px(44.))))
+                .into();
+            s.current = from;
+            let start = s.sample(now, style).rect.center();
+            s.begin(from, start, true, now);
+            for (ms, dx) in STROKE {
+                s.track(start + point(px(dx * sign), px(0.)), at(ms));
+            }
+            let end = s.boxes[1 - from].center();
+            assert_eq!(s.finish(Some(end), at(254)), Some(1 - from));
+            s.sync(s.keys.clone(), 1 - from, at(254));
+            // Web dock's analytical center for the same 94 pt displacement.
+            // The 215 ms follower covers 34.447 pt of the final 34.893 pt.
+            for (ms, dx) in [
+                (0, 59.10735),
+                (16, 67.00707),
+                (32, 73.85855),
+                (64, 83.53512),
+                (160, 92.87975),
+            ] {
+                let center = s.sample(at(254 + ms), style).rect.center().x;
+                assert!(
+                    ((center - start.x) * sign - px(dx)).abs() < px(0.001),
+                    "{ms}: {center:?}"
+                );
+            }
+            assert_eq!(s.sample(at(1100), style).rect.center(), end);
+            assert!(s.carry.is_none());
+        }
+    }
+
+    #[test]
+    fn packets_at_one_time_share_the_step_limit_even_after_a_pause() {
+        let now = Instant::now();
+        let at = |ms| now + Duration::from_millis(ms);
+        let style = GlassTabLens::default();
+        for paint in [false, true] {
+            let mut s = two_tabs();
+            let start = s.sample(now, style).rect.center();
+            s.begin(0, start, true, now);
+            for (ms, dx, sign) in [
+                (100, 60., 1.),
+                (100, 90., 1.),
+                (710, 40., -1.),
+                (710, 0., -1.),
+            ] {
+                let p = start + point(px(dx), px(0.));
+                s.track(p, at(ms));
+                let x = s.grip.unwrap().center.pixels(at(ms));
+                assert_eq!((p.x - x) * sign, px(12.));
+                if paint {
+                    s.sample(at(ms), style);
+                    if dx == 90. {
+                        s.sample(at(600), style);
+                    }
+                }
+            }
+            s.cancel(at(732));
+            assert!(s.carry.is_none());
+        }
+    }
+
+    #[test]
+    fn release_speed_cannot_push_a_shrinking_face_through_the_rail() {
+        let now = Instant::now();
+        let at = |ms| now + Duration::from_millis(ms);
+        let style = GlassTabLens::default();
+        for widths in [[158., 52.], [52., 158.]] {
+            let mut s = two_tabs();
+            let mut left = px(0.);
+            for (rect, width) in s.boxes.iter_mut().zip(widths) {
+                rect.origin.x = left;
+                rect.size.width = px(width);
+                left = rect.right();
+            }
+            s.current = usize::from(widths[0] < widths[1]);
+            let next = 1 - s.current;
+            let start = s.sample(now, style).rect.center();
+            let end = s.boxes[next].center();
+            s.begin(s.current, start, true, now);
+            s.track(end, at(700));
+            assert_eq!(s.finish(Some(end), at(730)), Some(next));
+            s.sync(s.keys.clone(), next, at(730));
+            let carry = s.carry.take().unwrap();
+            for ms in (730..1100).step_by(4) {
+                let width = s.sample(at(ms), style).rect.size.width;
+                s.carry = Some(carry);
+                let rect = s.sample(at(ms), style).rect;
+                s.carry = None;
+                assert_eq!(rect.size.width, width);
+                assert!(rect.left() >= px(0.) && rect.right() <= px(210.));
             }
         }
     }

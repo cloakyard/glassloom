@@ -109,6 +109,27 @@ pub(super) struct Response {
     period: Duration,
 }
 
+// At lift, some of the remaining travel belongs to the moving follower.
+// Keep that part on its original clock. The slot still owns all resizing.
+#[derive(Clone, Copy)]
+pub(super) struct Carry {
+    wave: GlassSpring,
+    lag: f64,
+    velocity: f64,
+}
+
+impl Carry {
+    pub fn shift(self, distance: f64, progress: f32, elapsed: Duration) -> Pixels {
+        if distance * self.lag <= 0. || distance.abs() < 0.02 {
+            return px(0.);
+        }
+        let lag = self.lag.abs().min(distance.abs()).copysign(distance);
+        let speed = self.wave.launch(lag, self.velocity, 0.);
+        let followed = self.wave.sample(0., lag, speed, elapsed).value;
+        px((followed - lag * f64::from(progress)) as f32)
+    }
+}
+
 impl Response {
     pub fn new(axis: Axis, value: f64, now: Instant) -> Self {
         Self {
@@ -176,6 +197,7 @@ impl Response {
         target: Pixels,
         width: Pixels,
         limits: (Pixels, Pixels),
+        finger_speed: f64,
         now: Instant,
         period: Duration,
     ) {
@@ -190,10 +212,8 @@ impl Response {
         let omega = std::f64::consts::TAU / period.as_secs_f64();
         let span = f64::from(f32::from(width));
         let step = (span * 0.15).min(12.);
-        let gap = (3. * self.from.velocity.abs() / omega)
-            .min(44.)
-            .min(span * 0.6)
-            .max(step);
+        let speed = self.from.velocity.abs().max(finger_speed);
+        let gap = (3. * speed / omega).min(44.).min(span * 0.6).max(step);
         // The velocity must respect the same limits as the displacement.
         // Otherwise a fast flick can coast through an unloaded end.
         let low = (x - gap).max(f64::from(f32::from(limits.0))).min(x);
@@ -204,6 +224,23 @@ impl Response {
             .from
             .velocity
             .clamp((low - at) * omega, (high - at) * omega);
+    }
+
+    pub fn carry(self, now: Instant) -> Option<Carry> {
+        let point = self.sample(now);
+        let gap = self.target - point.value;
+        if self.period.is_zero() || gap * point.velocity <= 0. {
+            return None;
+        }
+        // A critical spring trails steady travel by 2v/omega. Fade the
+        // contribution as the follower slows, even before its gap closes.
+        let steady = point.velocity.abs() * self.period.as_secs_f64() / std::f64::consts::PI;
+        let lag = gap.abs().min(steady);
+        (lag >= 0.02).then(|| Carry {
+            wave: GlassSpring::smooth(self.period),
+            lag: lag.copysign(gap),
+            velocity: point.velocity,
+        })
     }
 
     pub fn pixels(self, now: Instant) -> Pixels {
