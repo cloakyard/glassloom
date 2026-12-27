@@ -1,0 +1,1346 @@
+[
+  {
+    "file": "iPad/light/23-release-1.webp",
+    "height": 50.5,
+    "scale": 2,
+    "x": 517,
+    "top": 45.5,
+    "bottom": 146.5,
+    "note": "Distinct projecting lens rim.",
+    "sweep": "fast-forward",
+    "frame": 4941,
+    "ms": 44.76,
+    "before": [
+      206.3735,
+      22.4987,
+      101.5748,
+      51.0026
+    ],
+    "after": [
+      206.3735,
+      22.4987,
+      101.5748,
+      51.0026
+    ]
+  },
+  {
+    "file": "iPad/light/23-release-3.webp",
+    "height": 51.0,
+    "scale": 2,
+    "x": 524,
+    "top": 45,
+    "bottom": 147,
+    "note": "Distinct projecting lens rim.",
+    "sweep": "fast-forward",
+    "frame": 4945,
+    "ms": 83.63,
+    "before": [
+      218.0729,
+      23.8185,
+      87.1098,
+      48.363
+    ],
+    "after": [
+      218.0729,
+      23.8185,
+      87.1098,
+      48.363
+    ]
+  },
+  {
+    "file": "iPad/light/23-release-5.webp",
+    "height": 47.5,
+    "scale": 2,
+    "x": 527,
+    "top": 48.5,
+    "bottom": 143.5,
+    "note": "Distinct projecting lens rim.",
+    "sweep": "fast-forward",
+    "frame": 4947,
+    "ms": 119.85,
+    "before": [
+      224.4889,
+      24.8675,
+      77.051,
+      46.265
+    ],
+    "after": [
+      224.4889,
+      24.8675,
+      77.051,
+      46.265
+    ]
+  },
+  {
+    "file": "iPad/light/24-release-1.webp",
+    "height": 50.5,
+    "scale": 2,
+    "x": 135,
+    "top": 45.5,
+    "bottom": 146.5,
+    "note": "Distinct projecting lens rim.",
+    "sweep": "fast-back",
+    "frame": 5118,
+    "ms": 45.3,
+    "before": [
+      17.9527,
+      22.7633,
+      105.3128,
+      50.4735
+    ],
+    "after": [
+      17.9527,
+      22.7633,
+      105.3128,
+      50.4735
+    ]
+  },
+  {
+    "file": "iPad/light/24-release-3.webp",
+    "height": 51.0,
+    "scale": 2,
+    "x": 129,
+    "top": 45,
+    "bottom": 147,
+    "note": "Distinct projecting lens rim.",
+    "sweep": "fast-back",
+    "frame": 5122,
+    "ms": 84.35,
+    "before": [
+      20.1875,
+      24.0866,
+      90.2272,
+      47.8268
+    ],
+    "after": [
+      20.1875,
+      24.0866,
+      90.2272,
+      47.8268
+    ]
+  },
+  {
+    "file": "iPad/light/24-release-5.webp",
+    "height": 47.5,
+    "scale": 2,
+    "x": 126,
+    "top": 48.5,
+    "bottom": 143.5,
+    "note": "Distinct projecting lens rim.",
+    "sweep": "fast-back",
+    "frame": 5124,
+    "ms": 120.58,
+    "before": [
+      23.9881,
+      25.0517,
+      79.3576,
+      45.8966
+    ],
+    "after": [
+      23.9881,
+      25.0517,
+      79.3576,
+      45.8966
+    ]
+  },
+  {
+    "file": "iPad/light/25-release-2.webp",
+    "height": 52.0,
+    "scale": 2,
+    "x": 326,
+    "top": 44,
+    "bottom": 148,
+    "note": "Faint outer rim. Followed the contour inward from the curved shoulders.",
+    "sweep": "press-next",
+    "frame": 5279,
+    "ms": 73.64,
+    "before": [
+      89.1721,
+      21.9238,
+      148.1725,
+      52.1525
+    ],
+    "after": [
+      89.1721,
+      21.9238,
+      148.1725,
+      52.1525
+    ]
+  },
+  {
+    "file": "iPad/light/25-release-5.webp",
+    "height": 47.5,
+    "scale": 2,
+    "x": 326,
+    "top": 48.5,
+    "bottom": 143.5,
+    "note": "Low contrast as the opaque fill takes over. The central outline is diffuse.",
+    "sweep": "press-next",
+    "frame": 5282,
+    "ms": 127.96,
+    "before": [
+      91.6281,
+      24.1897,
+      143.2484,
+      47.6205
+    ],
+    "after": [
+      91.6281,
+      24.1897,
+      143.2484,
+      47.6205
+    ]
+  },
+  {
+    "file": "iPad/light/26-release-2.webp",
+    "height": 52.0,
+    "scale": 2,
+    "x": 124,
+    "top": 44,
+    "bottom": 148,
+    "note": "Faint outer rim. Followed the contour inward from the curved shoulders.",
+    "sweep": "press-back",
+    "frame": 5433,
+    "ms": 62.07,
+    "before": [
+      19.2112,
+      21.4825,
+      84.2882,
+      53.0349
+    ],
+    "after": [
+      19.2112,
+      21.4825,
+      84.2882,
+      53.0349
+    ]
+  },
+  {
+    "file": "iPad/light/26-release-5.webp",
+    "height": 47.0,
+    "scale": 2,
+    "x": 128,
+    "top": 49,
+    "bottom": 143,
+    "note": "Low contrast as the opaque fill takes over. The central outline is diffuse.",
+    "sweep": "press-back",
+    "frame": 5440,
+    "ms": 116.4,
+    "before": [
+      24.1168,
+      23.7045,
+      79.6096,
+      48.5911
+    ],
+    "after": [
+      24.1168,
+      23.7045,
+      79.6096,
+      48.5911
+    ]
+  },
+  {
+    "file": "iPad/light/17-release-2.webp",
+    "height": 48.5,
+    "scale": 2,
+    "x": 528,
+    "top": 47.5,
+    "bottom": 144.5,
+    "note": "Distinct projecting lens rim.",
+    "sweep": "flick-forward",
+    "frame": 3883,
+    "ms": 73.59,
+    "before": [
+      221.4978,
+      22.5955,
+      84.7776,
+      50.8091
+    ],
+    "after": [
+      221.4978,
+      23.5289,
+      84.7776,
+      48.9421
+    ]
+  },
+  {
+    "file": "iPad/light/17-release-5.webp",
+    "height": 42.0,
+    "scale": 2,
+    "x": 528,
+    "top": 54,
+    "bottom": 138,
+    "note": "Inset edge, separated from the surrounding plate by only a few pixels.",
+    "sweep": "flick-forward",
+    "frame": 3887,
+    "ms": 128.23,
+    "before": [
+      227.0059,
+      24.5624,
+      72.5697,
+      46.8751
+    ],
+    "after": [
+      227.0059,
+      26.1431,
+      72.5697,
+      43.7138
+    ]
+  },
+  {
+    "file": "iPad/light/18-release-2.webp",
+    "height": 51.5,
+    "scale": 2,
+    "x": 123,
+    "top": 44.5,
+    "bottom": 147.5,
+    "note": "Distinct projecting lens rim.",
+    "sweep": "flick-back",
+    "frame": 4041,
+    "ms": 61.17,
+    "before": [
+      18.469,
+      22.167,
+      89.4549,
+      51.666
+    ],
+    "after": [
+      18.469,
+      22.9094,
+      89.4549,
+      50.1813
+    ]
+  },
+  {
+    "file": "iPad/light/18-release-5.webp",
+    "height": 42.5,
+    "scale": 2,
+    "x": 124,
+    "top": 53.5,
+    "bottom": 138.5,
+    "note": "Inset edge, separated from the surrounding plate by only a few pixels.",
+    "sweep": "flick-back",
+    "frame": 4047,
+    "ms": 113.61,
+    "before": [
+      24.3892,
+      24.0742,
+      76.0375,
+      47.8515
+    ],
+    "after": [
+      24.3892,
+      25.5501,
+      76.0375,
+      44.8998
+    ]
+  },
+  {
+    "file": "iPad/dark/23-release-1.webp",
+    "height": 51.0,
+    "scale": 2,
+    "x": 519,
+    "top": 45,
+    "bottom": 147,
+    "note": "Distinct projecting lens rim.",
+    "sweep": "fast-forward",
+    "frame": 4938,
+    "ms": 43.53,
+    "before": [
+      207.3824,
+      22.3253,
+      100.7369,
+      51.3495
+    ],
+    "after": [
+      207.3824,
+      22.3379,
+      100.7369,
+      51.3242
+    ]
+  },
+  {
+    "file": "iPad/dark/23-release-3.webp",
+    "height": 49.0,
+    "scale": 2,
+    "x": 525,
+    "top": 47,
+    "bottom": 145,
+    "note": "Distinct projecting lens rim.",
+    "sweep": "fast-forward",
+    "frame": 4941,
+    "ms": 79.97,
+    "before": [
+      218.1304,
+      23.5574,
+      87.2133,
+      48.8853
+    ],
+    "after": [
+      218.1304,
+      23.5887,
+      87.2133,
+      48.8226
+    ]
+  },
+  {
+    "file": "iPad/dark/23-release-5.webp",
+    "height": 45.5,
+    "scale": 2,
+    "x": 527,
+    "top": 50.5,
+    "bottom": 141.5,
+    "note": "The lens nearly coincides with the plate at centre. Checked the outline against the shoulders.",
+    "sweep": "fast-forward",
+    "frame": 4944,
+    "ms": 116.16,
+    "before": [
+      224.5833,
+      24.6784,
+      77.2081,
+      46.6433
+    ],
+    "after": [
+      224.5833,
+      24.7265,
+      77.2081,
+      46.5471
+    ]
+  },
+  {
+    "file": "iPad/dark/24-release-1.webp",
+    "height": 49.0,
+    "scale": 2,
+    "x": 139,
+    "top": 47,
+    "bottom": 145,
+    "note": "Distinct projecting lens rim.",
+    "sweep": "fast-back",
+    "frame": 5097,
+    "ms": 45.38,
+    "before": [
+      18.1749,
+      22.4256,
+      100.7971,
+      51.1489
+    ],
+    "after": [
+      18.1749,
+      22.4279,
+      100.7971,
+      51.1442
+    ]
+  },
+  {
+    "file": "iPad/dark/24-release-3.webp",
+    "height": 50.0,
+    "scale": 2,
+    "x": 128,
+    "top": 46,
+    "bottom": 146,
+    "note": "Distinct projecting lens rim.",
+    "sweep": "fast-back",
+    "frame": 5104,
+    "ms": 83.67,
+    "before": [
+      20.9948,
+      23.729,
+      86.8913,
+      48.5419
+    ],
+    "after": [
+      20.9948,
+      23.7347,
+      86.8913,
+      48.5306
+    ]
+  },
+  {
+    "file": "iPad/dark/24-release-5.webp",
+    "height": 47.0,
+    "scale": 2,
+    "x": 125,
+    "top": 49,
+    "bottom": 143,
+    "note": "Faint outer rim. Followed the contour inward from the curved shoulders.",
+    "sweep": "fast-back",
+    "frame": 5107,
+    "ms": 119.91,
+    "before": [
+      24.5975,
+      24.8061,
+      77.1006,
+      46.3878
+    ],
+    "after": [
+      24.5975,
+      24.8146,
+      77.1006,
+      46.3708
+    ]
+  },
+  {
+    "file": "iPad/dark/25-release-2.webp",
+    "height": 52.5,
+    "scale": 2,
+    "x": 326,
+    "top": 43.5,
+    "bottom": 148.5,
+    "note": "Faint outer rim. Followed the contour inward from the curved shoulders.",
+    "sweep": "press-next",
+    "frame": 5255,
+    "ms": 75.62,
+    "before": [
+      89.256,
+      22.0021,
+      148.0042,
+      51.9958
+    ],
+    "after": [
+      89.256,
+      22.0021,
+      148.0042,
+      51.9958
+    ]
+  },
+  {
+    "file": "iPad/dark/25-release-5.webp",
+    "height": 47.0,
+    "scale": 2,
+    "x": 326,
+    "top": 49,
+    "bottom": 143,
+    "note": "Low contrast as the opaque fill takes over. The central outline is diffuse.",
+    "sweep": "press-next",
+    "frame": 5258,
+    "ms": 129.92,
+    "before": [
+      91.7179,
+      24.2714,
+      143.0686,
+      47.4571
+    ],
+    "after": [
+      91.7179,
+      24.2714,
+      143.0686,
+      47.4571
+    ]
+  },
+  {
+    "file": "iPad/dark/26-release-2.webp",
+    "height": 52.0,
+    "scale": 2,
+    "x": 124,
+    "top": 44,
+    "bottom": 148,
+    "note": "Faint outer rim. Followed the contour inward from the curved shoulders.",
+    "sweep": "press-back",
+    "frame": 5406,
+    "ms": 73.16,
+    "before": [
+      20.2374,
+      21.9046,
+      83.4038,
+      52.1907
+    ],
+    "after": [
+      20.2374,
+      21.9046,
+      83.4038,
+      52.1907
+    ]
+  },
+  {
+    "file": "iPad/dark/26-release-5.webp",
+    "height": 47.0,
+    "scale": 2,
+    "x": 128,
+    "top": 49,
+    "bottom": 143,
+    "note": "Low contrast as the opaque fill takes over. The central outline is diffuse.",
+    "sweep": "press-back",
+    "frame": 5411,
+    "ms": 127.44,
+    "before": [
+      24.9945,
+      24.1682,
+      78.6257,
+      47.6636
+    ],
+    "after": [
+      24.9945,
+      24.1682,
+      78.6257,
+      47.6636
+    ]
+  },
+  {
+    "file": "iPad/dark/17-release-2.webp",
+    "height": 48.5,
+    "scale": 2,
+    "x": 528,
+    "top": 47.5,
+    "bottom": 144.5,
+    "note": "Distinct projecting lens rim.",
+    "sweep": "flick-forward",
+    "frame": 3866,
+    "ms": 75.39,
+    "before": [
+      221.4619,
+      22.6834,
+      84.6261,
+      50.6332
+    ],
+    "after": [
+      221.4619,
+      23.6634,
+      84.6261,
+      48.6731
+    ]
+  },
+  {
+    "file": "iPad/dark/17-release-5.webp",
+    "height": 42.0,
+    "scale": 2,
+    "x": 528,
+    "top": 54,
+    "bottom": 138,
+    "note": "Inset edge, separated from the surrounding plate by only a few pixels.",
+    "sweep": "flick-forward",
+    "frame": 3872,
+    "ms": 129.7,
+    "before": [
+      226.9275,
+      24.6228,
+      72.5423,
+      46.7544
+    ],
+    "after": [
+      226.9275,
+      26.2417,
+      72.5423,
+      43.5167
+    ]
+  },
+  {
+    "file": "iPad/dark/18-release-2.webp",
+    "height": 55.0,
+    "scale": 2,
+    "x": 128,
+    "top": 41,
+    "bottom": 151,
+    "note": "Distinct projecting lens rim.",
+    "sweep": "flick-back",
+    "frame": 4042,
+    "ms": 59.77,
+    "before": [
+      18.3369,
+      22.1489,
+      90.3645,
+      51.7022
+    ],
+    "after": [
+      18.3369,
+      22.8823,
+      90.3645,
+      50.2355
+    ]
+  },
+  {
+    "file": "iPad/dark/18-release-5.webp",
+    "height": 49.5,
+    "scale": 2,
+    "x": 126,
+    "top": 46.5,
+    "bottom": 145.5,
+    "note": "Distinct projecting lens rim.",
+    "sweep": "flick-back",
+    "frame": 4045,
+    "ms": 112.2,
+    "before": [
+      24.1093,
+      24.0464,
+      76.6102,
+      47.9073
+    ],
+    "after": [
+      24.1093,
+      25.5354,
+      76.6102,
+      44.9292
+    ]
+  },
+  {
+    "file": "iPhone/light/23-release-1.webp",
+    "height": 63.0,
+    "scale": 3,
+    "x": 791,
+    "top": 49.5,
+    "bottom": 238.5,
+    "note": "Followed the dark lens contour beside the refracted icon highlight.",
+    "sweep": "fast-forward",
+    "frame": 5740,
+    "ms": 41.02,
+    "before": [
+      197.3664,
+      16.3406,
+      134.1951,
+      63.3188
+    ],
+    "after": [
+      197.3664,
+      17.1584,
+      134.1951,
+      61.6831
+    ]
+  },
+  {
+    "file": "iPhone/light/23-release-3.webp",
+    "height": 63.67,
+    "scale": 3,
+    "x": 805,
+    "top": 48.5,
+    "bottom": 239.5,
+    "note": "The lens nearly coincides with the plate at centre. Checked the outline against the shoulders.",
+    "sweep": "fast-forward",
+    "frame": 5744,
+    "ms": 75.24,
+    "before": [
+      205.428,
+      17.8411,
+      129.054,
+      60.3177
+    ],
+    "after": [
+      205.428,
+      16.874,
+      129.054,
+      62.2521
+    ]
+  },
+  {
+    "file": "iPhone/light/23-release-5.webp",
+    "height": 62.0,
+    "scale": 3,
+    "x": 812,
+    "top": 51,
+    "bottom": 237,
+    "note": "Inset edge, separated from the surrounding plate by only a few pixels.",
+    "sweep": "fast-forward",
+    "frame": 5746,
+    "ms": 108.51,
+    "before": [
+      213.7596,
+      17.0328,
+      115.2271,
+      61.9343
+    ],
+    "after": [
+      213.7596,
+      16.7892,
+      115.2271,
+      62.4216
+    ]
+  },
+  {
+    "file": "iPhone/light/24-release-1.webp",
+    "height": 63.0,
+    "scale": 3,
+    "x": 279,
+    "top": 49.5,
+    "bottom": 238.5,
+    "note": "Inset edge, separated from the surrounding plate by only a few pixels.",
+    "sweep": "fast-back",
+    "frame": 5941,
+    "ms": 39.03,
+    "before": [
+      21.6409,
+      16.2831,
+      134.1972,
+      63.4337
+    ],
+    "after": [
+      21.6409,
+      17.0983,
+      134.1972,
+      61.8033
+    ]
+  },
+  {
+    "file": "iPhone/light/24-release-3.webp",
+    "height": 64.0,
+    "scale": 3,
+    "x": 259,
+    "top": 48,
+    "bottom": 240,
+    "note": "The lens nearly coincides with the plate at centre. Checked the outline against the shoulders.",
+    "sweep": "fast-back",
+    "frame": 5944,
+    "ms": 73.99,
+    "before": [
+      19.5075,
+      17.7175,
+      128.0772,
+      60.5649
+    ],
+    "after": [
+      19.5075,
+      16.9703,
+      128.0772,
+      62.0593
+    ]
+  },
+  {
+    "file": "iPhone/light/24-release-5.webp",
+    "height": 62.0,
+    "scale": 3,
+    "x": 250,
+    "top": 51,
+    "bottom": 237,
+    "note": "Inset edge, separated from the surrounding plate by only a few pixels.",
+    "sweep": "fast-back",
+    "frame": 5946,
+    "ms": 110.29,
+    "before": [
+      25.4236,
+      17.1892,
+      113.8426,
+      61.6216
+    ],
+    "after": [
+      25.4236,
+      17.0366,
+      113.8426,
+      61.9269
+    ]
+  },
+  {
+    "file": "iPhone/light/25-release-2.webp",
+    "height": 67.33,
+    "scale": 3,
+    "x": 531,
+    "top": 43,
+    "bottom": 245,
+    "note": "Distinct projecting lens rim.",
+    "sweep": "press-next",
+    "frame": 6127,
+    "ms": 61.29,
+    "before": [
+      119.2041,
+      14.8416,
+      115.5919,
+      66.3168
+    ],
+    "after": [
+      119.2041,
+      14.8416,
+      115.5919,
+      66.3168
+    ]
+  },
+  {
+    "file": "iPhone/light/25-release-5.webp",
+    "height": 58.33,
+    "scale": 3,
+    "x": 531,
+    "top": 56.5,
+    "bottom": 231.5,
+    "note": "Settled fill boundary. Read the steepest inset transition.",
+    "sweep": "press-next",
+    "frame": 6132,
+    "ms": 114.34,
+    "before": [
+      123.3568,
+      18.6318,
+      107.2865,
+      58.7365
+    ],
+    "after": [
+      123.3568,
+      18.6318,
+      107.2865,
+      58.7365
+    ]
+  },
+  {
+    "file": "iPhone/light/26-release-2.webp",
+    "height": 67.33,
+    "scale": 3,
+    "x": 238,
+    "top": 43,
+    "bottom": 245,
+    "note": "Distinct projecting lens rim.",
+    "sweep": "press-back",
+    "frame": 6321,
+    "ms": 58.57,
+    "before": [
+      21.8926,
+      14.6104,
+      116.0929,
+      66.7793
+    ],
+    "after": [
+      21.8926,
+      14.6104,
+      116.0929,
+      66.7793
+    ]
+  },
+  {
+    "file": "iPhone/light/26-release-5.webp",
+    "height": 58.33,
+    "scale": 3,
+    "x": 246,
+    "top": 56.5,
+    "bottom": 231.5,
+    "note": "Settled fill boundary. Read the steepest inset transition.",
+    "sweep": "press-back",
+    "frame": 6327,
+    "ms": 111.0,
+    "before": [
+      27.9989,
+      18.4472,
+      107.6952,
+      59.1056
+    ],
+    "after": [
+      27.9989,
+      18.4472,
+      107.6952,
+      59.1056
+    ]
+  },
+  {
+    "file": "iPhone/light/17-release-2.webp",
+    "height": 71.0,
+    "scale": 3,
+    "x": 817,
+    "top": 37.5,
+    "bottom": 250.5,
+    "note": "Distinct projecting lens rim.",
+    "sweep": "flick-forward",
+    "frame": 4425,
+    "ms": 57.74,
+    "before": [
+      211.575,
+      15.6312,
+      122.4881,
+      64.7377
+    ],
+    "after": [
+      211.575,
+      14.5623,
+      122.4881,
+      66.8754
+    ]
+  },
+  {
+    "file": "iPhone/light/17-release-5.webp",
+    "height": 65.0,
+    "scale": 3,
+    "x": 822,
+    "top": 46.5,
+    "bottom": 241.5,
+    "note": "Faint outer rim. Followed the contour inward from the curved shoulders.",
+    "sweep": "flick-forward",
+    "frame": 4428,
+    "ms": 110.65,
+    "before": [
+      218.5447,
+      17.9898,
+      109.7775,
+      60.0204
+    ],
+    "after": [
+      218.5447,
+      16.1558,
+      109.7775,
+      63.6884
+    ]
+  },
+  {
+    "file": "iPhone/light/18-release-2.webp",
+    "height": 70.67,
+    "scale": 3,
+    "x": 246,
+    "top": 38,
+    "bottom": 250,
+    "note": "Distinct projecting lens rim.",
+    "sweep": "flick-back",
+    "frame": 4640,
+    "ms": 58.26,
+    "before": [
+      20.1107,
+      16.0087,
+      124.2678,
+      63.9825
+    ],
+    "after": [
+      20.1107,
+      15.006,
+      124.2678,
+      65.9879
+    ]
+  },
+  {
+    "file": "iPhone/light/18-release-5.webp",
+    "height": 64.67,
+    "scale": 3,
+    "x": 241,
+    "top": 47,
+    "bottom": 241,
+    "note": "Faint outer rim. Followed the contour inward from the curved shoulders.",
+    "sweep": "flick-back",
+    "frame": 4643,
+    "ms": 112.74,
+    "before": [
+      26.0768,
+      17.9453,
+      110.0183,
+      60.1095
+    ],
+    "after": [
+      26.0768,
+      16.1993,
+      110.0183,
+      63.6014
+    ]
+  },
+  {
+    "file": "iPhone/dark/23-release-1.webp",
+    "height": 62.67,
+    "scale": 3,
+    "x": 780,
+    "top": 50,
+    "bottom": 238,
+    "note": "Inset edge, separated from the surrounding plate by only a few pixels.",
+    "sweep": "fast-forward",
+    "frame": 5878,
+    "ms": 43.93,
+    "before": [
+      198.5565,
+      16.4505,
+      133.7056,
+      63.099
+    ],
+    "after": [
+      198.5565,
+      17.0868,
+      133.7056,
+      61.8264
+    ]
+  },
+  {
+    "file": "iPhone/dark/23-release-3.webp",
+    "height": 62.33,
+    "scale": 3,
+    "x": 806,
+    "top": 50.5,
+    "bottom": 237.5,
+    "note": "Followed the dark lens contour beside the refracted icon highlight.",
+    "sweep": "fast-forward",
+    "frame": 5882,
+    "ms": 80.4,
+    "before": [
+      207.2682,
+      17.6644,
+      126.4142,
+      60.6713
+    ],
+    "after": [
+      207.2682,
+      16.7463,
+      126.4142,
+      62.5074
+    ]
+  },
+  {
+    "file": "iPhone/dark/23-release-5.webp",
+    "height": 59.33,
+    "scale": 3,
+    "x": 814,
+    "top": 55,
+    "bottom": 233,
+    "note": "Inset contour. Used the inner dark line, excluding the outer plate.",
+    "sweep": "fast-forward",
+    "frame": 5886,
+    "ms": 114.7,
+    "before": [
+      214.8013,
+      17.1603,
+      113.3145,
+      61.6794
+    ],
+    "after": [
+      214.8013,
+      17.0379,
+      113.3145,
+      61.9242
+    ]
+  },
+  {
+    "file": "iPhone/dark/24-release-1.webp",
+    "height": 62.67,
+    "scale": 3,
+    "x": 281,
+    "top": 50,
+    "bottom": 238,
+    "note": "Inset edge, separated from the surrounding plate by only a few pixels.",
+    "sweep": "fast-back",
+    "frame": 6072,
+    "ms": 40.23,
+    "before": [
+      22.5324,
+      16.3183,
+      134.2644,
+      63.3634
+    ],
+    "after": [
+      22.5324,
+      17.1616,
+      134.2644,
+      61.6768
+    ]
+  },
+  {
+    "file": "iPhone/dark/24-release-3.webp",
+    "height": 63.0,
+    "scale": 3,
+    "x": 260,
+    "top": 49.5,
+    "bottom": 238.5,
+    "note": "The lens nearly coincides with the plate at centre. Checked the outline against the shoulders.",
+    "sweep": "fast-back",
+    "frame": 6076,
+    "ms": 77.14,
+    "before": [
+      19.6688,
+      17.8697,
+      128.3755,
+      60.2606
+    ],
+    "after": [
+      19.6688,
+      16.8873,
+      128.3755,
+      62.2253
+    ]
+  },
+  {
+    "file": "iPhone/dark/24-release-5.webp",
+    "height": 61.0,
+    "scale": 3,
+    "x": 252,
+    "top": 52.5,
+    "bottom": 235.5,
+    "note": "Inset edge, separated from the surrounding plate by only a few pixels.",
+    "sweep": "fast-back",
+    "frame": 6078,
+    "ms": 111.93,
+    "before": [
+      25.5234,
+      17.089,
+      114.1372,
+      61.822
+    ],
+    "after": [
+      25.5234,
+      16.9191,
+      114.1372,
+      62.1619
+    ]
+  },
+  {
+    "file": "iPhone/dark/25-release-2.webp",
+    "height": 67.33,
+    "scale": 3,
+    "x": 531,
+    "top": 43,
+    "bottom": 245,
+    "note": "Distinct projecting lens rim.",
+    "sweep": "press-next",
+    "frame": 6264,
+    "ms": 67.68,
+    "before": [
+      119.7856,
+      15.3772,
+      114.4289,
+      65.2456
+    ],
+    "after": [
+      119.7856,
+      15.3772,
+      114.4289,
+      65.2456
+    ]
+  },
+  {
+    "file": "iPhone/dark/25-release-5.webp",
+    "height": 58.0,
+    "scale": 3,
+    "x": 531,
+    "top": 57,
+    "bottom": 231,
+    "note": "Settled fill boundary. Read the steepest inset transition.",
+    "sweep": "press-next",
+    "frame": 6268,
+    "ms": 122.1,
+    "before": [
+      123.7977,
+      19.0293,
+      106.4047,
+      57.9414
+    ],
+    "after": [
+      123.7977,
+      19.0293,
+      106.4047,
+      57.9414
+    ]
+  },
+  {
+    "file": "iPhone/dark/26-release-2.webp",
+    "height": 64.67,
+    "scale": 3,
+    "x": 240,
+    "top": 47,
+    "bottom": 241,
+    "note": "The lens nearly coincides with the plate at centre. Checked the outline against the shoulders.",
+    "sweep": "press-back",
+    "frame": 6456,
+    "ms": 63.41,
+    "before": [
+      22.5292,
+      15.0205,
+      115.2038,
+      65.959
+    ],
+    "after": [
+      22.5292,
+      15.0205,
+      115.2038,
+      65.959
+    ]
+  },
+  {
+    "file": "iPhone/dark/26-release-5.webp",
+    "height": 58.0,
+    "scale": 3,
+    "x": 246,
+    "top": 57,
+    "bottom": 231,
+    "note": "Settled fill boundary. Read the steepest inset transition.",
+    "sweep": "press-back",
+    "frame": 6461,
+    "ms": 116.45,
+    "before": [
+      28.4855,
+      18.7438,
+      107.0381,
+      58.5123
+    ],
+    "after": [
+      28.4855,
+      18.7438,
+      107.0381,
+      58.5123
+    ]
+  },
+  {
+    "file": "iPhone/dark/17-release-2.webp",
+    "height": 69.67,
+    "scale": 3,
+    "x": 814,
+    "top": 39.5,
+    "bottom": 248.5,
+    "note": "Distinct projecting lens rim.",
+    "sweep": "flick-forward",
+    "frame": 4554,
+    "ms": 56.16,
+    "before": [
+      210.0587,
+      15.7618,
+      123.9905,
+      64.4764
+    ],
+    "after": [
+      210.0587,
+      14.7652,
+      123.9905,
+      66.4696
+    ]
+  },
+  {
+    "file": "iPhone/dark/17-release-5.webp",
+    "height": 63.67,
+    "scale": 3,
+    "x": 820,
+    "top": 48.5,
+    "bottom": 239.5,
+    "note": "Faint outer rim. Followed the contour inward from the curved shoulders.",
+    "sweep": "flick-forward",
+    "frame": 4557,
+    "ms": 109.96,
+    "before": [
+      218.0612,
+      17.8835,
+      110.2492,
+      60.233
+    ],
+    "after": [
+      218.0612,
+      16.0532,
+      110.2492,
+      63.8936
+    ]
+  },
+  {
+    "file": "iPhone/dark/18-release-2.webp",
+    "height": 69.33,
+    "scale": 3,
+    "x": 248,
+    "top": 40,
+    "bottom": 248,
+    "note": "Distinct projecting lens rim.",
+    "sweep": "flick-back",
+    "frame": 4776,
+    "ms": 59.76,
+    "before": [
+      20.0077,
+      15.6371,
+      121.4411,
+      64.7258
+    ],
+    "after": [
+      20.0077,
+      14.531,
+      121.4411,
+      66.938
+    ]
+  },
+  {
+    "file": "iPhone/dark/18-release-5.webp",
+    "height": 61.67,
+    "scale": 3,
+    "x": 243,
+    "top": 51.5,
+    "bottom": 236.5,
+    "note": "The lens nearly coincides with the plate at centre. Checked the outline against the shoulders.",
+    "sweep": "flick-back",
+    "frame": 4781,
+    "ms": 113.88,
+    "before": [
+      26.006,
+      18.1806,
+      109.0812,
+      59.6388
+    ],
+    "after": [
+      26.006,
+      16.3934,
+      109.0812,
+      63.2131
+    ]
+  }
+]

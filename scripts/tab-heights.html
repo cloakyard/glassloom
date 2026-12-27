@@ -19,6 +19,7 @@ header,.line,figcaption{justify-content:space-between}
 header{margin-bottom:24px}
 header p{margin-top:6px}
 .pick{gap:2px;padding:3px;background:#e6e8ed;border-radius:25px}
+.pick[hidden]{display:none}
 .pick button{padding:0 14px;border-radius:24px;font-weight:550}
 .pick button[aria-pressed=true]{background:var(--ink);color:white}
 #groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px;margin:9px 0 15px}
@@ -49,7 +50,8 @@ footer div{font-size:12px;margin-top:6px}
 @media(max-width:770px){main{grid-template-columns:1fr}#groups{gap:6px}#groups button{padding:10px 12px}header{margin-bottom:14px}.row{min-height:44px}}
 </style>
 <header>
- <div><h1>Lens height after lift</h1><p>SwiftUI simulator recordings and two Web builds, in points</p></div>
+ <div><h1>Lens height after lift</h1><p id="subtitle"></p></div>
+ <div class="pick" id="models" role="group" aria-label="Implementation" hidden></div>
  <div class="pick" id="devices" role="group" aria-label="Simulator"></div>
 </header>
 <p id="summary"></p>
@@ -81,7 +83,8 @@ footer div{font-size:12px;margin-top:6px}
  <div id="builds"></div>
 </footer>
 <script>
-const {marks,builds} = __STUDY__;
+const {marks:originals,builds,gpui} = __STUDY__;
+let marks=originals;
 const $ = id=>document.getElementById(id);
 const names = {fast:"Fast sweep",flick:"Flick",press:"Hold",sweep:"Sweep",medium:"Medium sweep",repeat:"Repeat"};
 const guides = {native:["SwiftUI","#a6315b"],before:["Previous","#7a602f"],after:["Current","#0665c7"],off:["Hide","#343944"]};
@@ -102,6 +105,20 @@ function button(container,caption,action) {
   return b;
 }
 function pressed(button,state) { button.setAttribute("aria-pressed",String(state)); }
+function compare(model) {
+  const rust=model==="Rust";
+  const current=position;
+  marks=rust ? originals.map(s=>({...s,...s.gpui})) : originals;
+  for (const b of $("models").children) pressed(b,b.textContent===model);
+  $("subtitle").textContent="SwiftUI simulator frames and "+(rust?"GPUI model bounds":"WebKit layout bounds")+", in points";
+  $("builds").textContent=rust ? "GPUI · "+gpui.join(" → ") : builds.before.version+" → "+builds.after.version;
+  populate();
+  if (current) { position=current; draw(); }
+}
+if (gpui) {
+  $("models").hidden=false;
+  for (const model of ["Web","Rust"]) button($("models"),model,()=>compare(model));
+}
 for (const d of unique(marks.map(deviceOf))) button($("devices"),d,()=>{device=d; populate()});
 for (const [key,[name,color]] of Object.entries(guides)) {
   const b=button($("guides"),name,()=>{guide=key; draw()});
@@ -186,7 +203,6 @@ document.addEventListener("keydown",e=>{
   if (e.altKey || e.ctrlKey || e.metaKey) return;
   if (e.key==="ArrowLeft" || e.key==="ArrowRight") { e.preventDefault(); step(e.key==="ArrowRight"?1:-1); }
 });
-$("builds").textContent=builds.before.version+" → "+builds.after.version;
-populate();
+compare(gpui && location.hash==="#rust" ? "Rust" : "Web");
 </script>
 </html>

@@ -1,5 +1,7 @@
 # Touch tab motion on 27.3
 
+The [flick study](flick/README.md) compares Web and Rust release geometry on the same 56 SwiftUI frames. It includes a replay of the delivered contacts and the remaining height deficit on iPad.
+
 The [height study](vertical/README.md) follows the top and bottom of the released lens across 56 marked frames. It includes flicks, fast sweeps and holds in both directions and appearances, including frames without a horizontal fit.
 
 The [settling study](settling/README.md) compares both edges of the glass after a hold, a sweep and a change of direction. It includes fresh iOS and iPadOS 27.3 recordings and mixed touch and mouse checks.

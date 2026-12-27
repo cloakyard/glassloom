@@ -1,0 +1,114 @@
+{
+  "sources": {
+    "project.yml": "8709be39171a586101239b4166219db52fd93d4927371bd845e2dc80d6a6b4bd",
+    "Controls.swift": "1f772dc7e3f05ca724142f9218d34c38e247cdb9a90c658d982e2d5d22eb3b8d",
+    "TouchApp.swift": "0fca7490f7fd1131e68c7838efe04b9536973c7a055b3986b06d9a066648193e",
+    "TouchTests.swift": "f3ea04721358b259e91a0a0a83137e7bb32b1b1a9711e86855c3381df009583d"
+  },
+  "toolchain": "Xcode 27.3\nBuild version 27C47",
+  "trial": "turns",
+  "runs": [
+    {
+      "family": "iPhone",
+      "mode": "light",
+      "test": "TabTurnsLight",
+      "movie": {
+        "codec_name": "h264",
+        "width": 1206,
+        "height": 2622,
+        "duration": "154.961667",
+        "nb_frames": "8103"
+      },
+      "movieSHA256": "47e1cb73c5e641bd9d09677f19b6a84496701ee53455d1511566b1145dd6901b",
+      "contactsSHA256": "1dc7e08762dbeb4ab9130032c23f773fa6514464487a041ba180819ffd0dc3d1",
+      "gestures": 37,
+      "deliveredTurnMoves": 131,
+      "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-3 com.apple.CoreSimulator.SimDeviceType.iPhone-17",
+      "releaseMotion": 184,
+      "releaseVisible": 183,
+      "firstNineVisible": 72
+    },
+    {
+      "family": "iPhone",
+      "mode": "dark",
+      "test": "TabTurnsDark",
+      "movie": {
+        "codec_name": "h264",
+        "width": 1206,
+        "height": 2622,
+        "duration": "149.055000",
+        "nb_frames": "8148"
+      },
+      "movieSHA256": "721ec32b1d6b0f6b9b59ddceb2b31685f4629b6854bdee8f8afd880f61c2deff",
+      "contactsSHA256": "28ee1debde9ec9eade7a5c56477c68a9b998522e86b8f7ed4909be14f643380f",
+      "gestures": 37,
+      "deliveredTurnMoves": 132,
+      "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-3 com.apple.CoreSimulator.SimDeviceType.iPhone-17",
+      "releaseMotion": 182,
+      "releaseVisible": 182,
+      "firstNineVisible": 72
+    },
+    {
+      "family": "iPad",
+      "mode": "light",
+      "test": "TabTurnsLight",
+      "movie": {
+        "codec_name": "h264",
+        "width": 1640,
+        "height": 2360,
+        "duration": "139.375000",
+        "nb_frames": "6811"
+      },
+      "movieSHA256": "87522656a4bf3f145448131539d2282bcdb91655e86e055ba186479b4841827f",
+      "contactsSHA256": "b9c75fcb97bb87c27a726bd9db6f7d9fe6670fc15c72fdfa714cfaf2f4569843",
+      "gestures": 37,
+      "deliveredTurnMoves": 132,
+      "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-3 com.apple.CoreSimulator.SimDeviceType.iPad-A16",
+      "releaseMotion": 177,
+      "releaseVisible": 175,
+      "firstNineVisible": 72
+    },
+    {
+      "family": "iPad",
+      "mode": "dark",
+      "test": "TabTurnsDark",
+      "movie": {
+        "codec_name": "h264",
+        "width": 1640,
+        "height": 2360,
+        "duration": "134.713333",
+        "nb_frames": "6781"
+      },
+      "movieSHA256": "113bebd1b5d3aeaa5a9a332059c5b67c42506b2655f42e5d927984f4c220f552",
+      "contactsSHA256": "4505dca087fa10a319934031a835b69db97823197ccc4e7c65c4c0408309fd89",
+      "gestures": 37,
+      "deliveredTurnMoves": 133,
+      "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-3 com.apple.CoreSimulator.SimDeviceType.iPad-A16",
+      "releaseMotion": 182,
+      "releaseVisible": 178,
+      "firstNineVisible": 71
+    }
+  ],
+  "fixture": "scripts/compare-touch --tab-turns",
+  "runnerSHA256": "f00ec06501d26accfdcecffd45815e1b6d22d8cdfaa24a9ec35bb0b51602046a",
+  "runnerChanges": "Prepared scratch paths, reused one generic iOS Simulator build, external simulator setup and teardown.",
+  "releaseCheck": "Cyan contact, blue release and magenta clock rows only. No rim or model measurements.",
+  "springs": [
+    {
+      "family": "iPad",
+      "source": "xcrun simctl spawn",
+      "size": 203980,
+      "nativeSHA256": "58558f1039f993287a25a38d4cbb4f6a6fa8540946d32c4c9e896cb124757737",
+      "count": 2480
+    },
+    {
+      "family": "iPhone",
+      "source": "xcrun simctl spawn",
+      "size": 203980,
+      "nativeSHA256": "58558f1039f993287a25a38d4cbb4f6a6fa8540946d32c4c9e896cb124757737",
+      "count": 2480
+    }
+  ],
+  "springSamplesSHA256": "98111e456e72bfa036f5016b4ce08603c861b66331e0ad7db78f0c8aaf5dde83",
+  "springRunnerSHA256": "8d8173694703fbad6b49d9cb847a31e62bd27b8d607c953a5f80373fe8c6d629"
+}

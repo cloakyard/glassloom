@@ -6,6 +6,7 @@ import json
 import math
 from pathlib import Path
 import runpy
+from statistics import mean
 
 from PIL import Image
 
@@ -167,6 +168,51 @@ def attach_heights(data, path, crops=None):
     return marked
 
 
+def attach_gpui(data, marks, paths):
+    """Pair GPUI model bounds by the exact same delivered release packets."""
+    before, after = paths
+    if before.parent != after.parent or before.stem == after.stem:
+        raise ValueError('Use two different GPUI runs from the same contact study')
+    clocks = {}
+    for device, report in data.items():
+        for row in report['clocks']:
+            if row['phase'] == 'release':
+                i = 15 + tuple(landings).index(row['sweep'])
+                clocks[f"{device}/{row['theme']}/{i}-release-{row['packet']}.webp"] = report, row
+    inputs = (before.parent / 'contacts.txt').read_text().splitlines()
+    checks = [line for line in inputs if line.startswith('check ')]
+    results = [p.read_text().splitlines() for p in paths]
+    paired = {}
+    errors = {}
+    for i, (check, a, b) in enumerate(zip(checks, *results, strict=True)):
+        _, time, index, _, name = check.split()
+        report, row = clocks.pop(name)
+        if int(index) != i or float(time) != row['delivered']:
+            raise ValueError(f'GPUI clock mismatch at {name}')
+        x0, y0, _, height = report['crop']
+        pair = paired[name] = {}
+        for key, line in [('before', a), ('after', b)]:
+            tag, number, *values = line.split()
+            center, w, h, x, y = map(float, values)
+            if (tag != 'REPLAY' or int(number) != i or w <= 0
+                    or not all(map(math.isfinite, (center, w, h, x, y)))
+                    or abs(x+w/2-center) > .001 or not 0 <= y-y0 < y-y0+h <= height):
+                raise ValueError(f'Invalid GPUI bounds at {name}')
+            pair[key] = [x-x0, y-y0, w, h]
+        if 'native' in row:
+            group = name.split('/')[0], row['sweep'].split('-')[0]
+            errors.setdefault(group, []).append([abs(box[2]-row['native'][1]) for box in pair.values()])
+    for mark in marks:
+        mark['gpui'] = paired[mark['file']]
+    for (device, gesture), widths in errors.items():
+        subset = [m for m in marks if m['file'].startswith(device+'/') and m['sweep'].startswith(gesture+'-')]
+        heights = [[abs(box[3]-m['height']) for box in m['gpui'].values()] for m in subset]
+        for metric, samples in [('width', widths), ('height', heights)]:
+            if samples:
+                print('GPUI', device, gesture, metric, len(samples), 'MAE', *[round(mean(v), 3) for v in zip(*samples)])
+    return [before.stem, after.stem]
+
+
 def export_player(output, template, payload):
     encoded = json.dumps(payload, separators=(',', ':'), allow_nan=False)
     output.write_text((HERE / template).read_text().replace('__STUDY__', encoded.replace('<', r'\u003c')))
@@ -180,11 +226,13 @@ def main():
     parser.add_argument('--landings', action='store_true', help='Show sweeps and holds recorded with --landings --crops')
     parser.add_argument('--heights', type=Path, help='Check and display a marked subset of release heights')
     parser.add_argument('--height-output', type=Path, help='Export every marked frame, including height-only observations')
+    parser.add_argument('--gpui', nargs=2, type=Path, metavar=('BEFORE', 'AFTER'),
+                        help='Check a GPUI replay pair and include its bounds in the height viewer')
     args = parser.parse_args()
     if args.heights and not args.landings:
         parser.error('Use --heights with --landings')
-    if args.height_output and not args.heights:
-        parser.error('Provide --heights to export a height review')
+    if (args.height_output or args.gpui) and not args.heights:
+        parser.error('Provide --heights for the height review')
     if args.height_output and args.height_output == args.output:
         parser.error('Choose separate files for the two players')
     if bool(args.crops) != bool(args.output):
@@ -206,8 +254,9 @@ def main():
         raise ValueError("Different release guards across devices")
     if args.heights:
         marks = attach_heights(data, args.heights, args.crops)
+        gpui = attach_gpui(data, marks, args.gpui) if args.gpui else None
         if args.height_output:
-            export_player(args.height_output, 'tab-heights.html', dict(marks=marks, builds=data['iPad']['builds']))
+            export_player(args.height_output, 'tab-heights.html', dict(marks=marks, builds=data['iPad']['builds'], gpui=gpui))
     if args.output:
         payload = dict(devices=data, paths=landings if args.landings else trips, landing=args.landings)
         export_player(args.output, 'tab-turns.html', payload)

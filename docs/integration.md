@@ -180,6 +180,15 @@ node site/scripts/test-tab-heights.mjs target/heights.html
 
 Select a simulator and gesture, then use the arrow keys to step through the marked frames. Switch between **SwiftUI**, **Previous** and **Current** to move the guides on the same crop. Other recordings need their own observations.
 
+The [flick study](../evidence/interaction/apple-27/tabs/flick/README.md) adds a **Web** and **Rust** switch. Pass `--gpui` with the two model traces to compare both implementations at the same movie time. The Rust guides come from the optical bounds computed by GPUI before painting. They cannot measure GPU refraction or actual display latency.
+
+```sh
+study=evidence/interaction/apple-27/tabs/flick
+python3 scripts/review-tab-turns.py "$study" --landings --heights "$study/height.json" \
+  --gpui "$study/gpui/cdd96e24.txt" "$study/gpui/93981487.txt" --height-output target/flick.html
+node site/scripts/test-tab-heights.mjs target/flick.html
+```
+
 Compare only lenses visible in both builds. A missing frame contributes no error measurement. Reserve `--held-out` for independent recordings that did not inform the change.
 
 ### Check the development packages on Mac
@@ -1496,6 +1505,8 @@ Call `.tab_elasticity(GlassTabElasticity { plate_travel: px(0.), ..Default::defa
 `GlassTabElasticity::follow_duration` controls the touch trail (215 ms) and `duration` controls resizing and rebound (300 ms). The lens period caps both. For sparse moves the trail can span up to 12 pt or 15% of the lens width, whichever is smaller. At speed that limit grows to 44 pt or 60% of the width, whichever is smaller. Mouse tracking stays direct.
 
 On touch, the lens widens in either direction. Its velocity retains the direction of travel through a reversal. `GlassTabElasticity::sweep` sets the maximum fractional width change (default 0.10, range 0–0.25). Zero keeps only the small shoulder movement. Use `..Default::default()` in existing struct literals or supply `sweep` explicitly.
+
+Lift during a flick and the rim stays raised while the backing settles. At an end tab the remaining motion can briefly widen the rim. Catching it with another touch preserves that motion. A pause lets the stored speed decay, and a layout change discards the old pulse. The tab bounds used for hit testing stay fixed.
 
 ### Size split views
 

@@ -70,6 +70,30 @@ class TabDragTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Unknown or repeated release crop'):
             attach(data, path)
 
+    def test_gpui_and_web_share_clocks_but_keep_independent_bounds(self):
+        root = Path(__file__).resolve().parents[1]
+        source = root/'evidence/interaction/apple-27/tabs/flick'
+        viewer = runpy.run_path(str(root/'scripts/review-tab-turns.py'))
+        data = {d: json.loads((source/f'{d}-landings.json').read_text()) for d in ('iPad', 'iPhone')}
+        marks = json.loads((source/'height.json').read_text())
+        original = deepcopy(marks)
+        with TemporaryDirectory() as folder, redirect_stdout(StringIO()):
+            study = copytree(source/'gpui', Path(folder)/'study')
+            runs = [study/name for name in ('cdd96e24.txt', '93981487.txt')]
+            attach = viewer['attach_gpui']
+            attach(data, marks, runs)
+            self.assertEqual([m['after'] for m in marks], [m['after'] for m in original])
+            self.assertTrue(all(m['gpui']['after'] != m['after'] for m in marks))
+            sample = runs[1].read_text()
+            runs[1].write_text(sample.replace('REPLAY 0 ', 'REPLAY 1 ', 1))
+            with self.assertRaisesRegex(ValueError, 'Invalid GPUI bounds'):
+                attach(data, marks, runs)
+            runs[1].write_text(sample)
+            contacts = study/'contacts.txt'
+            contacts.write_text(contacts.read_text().replace('check ', 'check 1', 1))
+            with self.assertRaisesRegex(ValueError, 'GPUI clock mismatch'):
+                attach(data, marks, runs)
+
     def test_release_guard_keeps_raw_pairs_and_does_not_reject_the_recovery(self):
         for sign in (-1, 1):
             clocks = []

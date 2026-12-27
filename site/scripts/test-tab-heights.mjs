@@ -14,7 +14,7 @@ for (const engine of [chromium,firefox,webkit]) {
       await page.setViewportSize({width,height:820});
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
     }
-    const result = await page.evaluate(async()=>{
+    const inspect = () => page.evaluate(async()=>{
       const el=id=>document.getElementById(id);
       const buttons=id=>[...el(id).querySelectorAll("button")];
       const seen=new Set();
@@ -61,6 +61,27 @@ for (const engine of [chromium,firefox,webkit]) {
       if (seen.size!==marks.length) throw Error("Missed frames");
       return {checked:seen.size,independent};
     });
+    const result = await inspect();
+    if (await page.locator("#models").isVisible()) {
+      await page.locator("#next").click();
+      await page.locator("#guides button").nth(2).click();
+      const file=await page.locator("#recording").getAttribute("data-file");
+      const toggle=async name=>{
+        await page.getByRole("button",{name,exact:true}).click();
+        assert.equal(await page.locator("#recording").getAttribute("data-file"),file);
+        assert.equal(await page.locator("#guides button").nth(2).getAttribute("aria-pressed"),"true");
+        const height=await page.evaluate(rust=>{
+          const s=originals.find(m=>m.file===document.getElementById("recording").dataset.file);
+          return (rust?s.gpui:s).after[3].toFixed(1);
+        },name==="Rust");
+        assert.equal(await page.locator("#guides b").last().textContent(),height);
+      };
+      await toggle("Rust");
+      await toggle("Web");
+      await toggle("Rust");
+      assert.deepEqual(await inspect(),result);
+      result.rust=result.checked;
+    }
     await page.keyboard.press("ArrowLeft");
     assert.equal(await page.locator("#rows button").last().getAttribute("aria-pressed"),"true");
     await page.keyboard.press("ArrowRight");
