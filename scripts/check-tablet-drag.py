@@ -112,7 +112,8 @@ def audit(directory, viewer):
         require(x < min(8, prior_x) and w < min(7, prior_w) and peak_x < 30 and peak_w < 15,
                 f"outward regression on take {index+1}")
         if viewer:
-            records.append(dict(frames=[f[:8] for f in frames], strip=strip(source, rows[0][0], len(rows))))
+            records.append(dict(frames=[f[:8] for f in frames], start=start-lift, reverse=turn-lift,
+                                strip=strip(source, rows[0][0], len(rows))))
     for phase, frames in phase_rows.items():
         values = [score(frames, -math.inf, math.inf, col) for col in (4, 6)]
         print(phase, values[0][0], "before → after (mean / peak pt)",

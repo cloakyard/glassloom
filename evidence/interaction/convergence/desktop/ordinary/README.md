@@ -108,6 +108,14 @@ The [held Search comparison](../../search-web/tablet/hold/release/README.md) use
 
 The dock now preserves the compressed width when a new press takes over. The replay covers widths of 49, 81, 100, 128 and 155 px at 60, 100, 125, 150 and 240 ms after lift. Each runs twice, once at 120 Hz and once mirrored without intermediate paints. On `glassloom-577840400288fb5c`, all 150 cases across Chromium, WebKit and Firefox on macOS 27.3.1 kept the center and width within 0.1 CSS px. These are synthetic touch continuity checks. They do not compare the five sizes with native optics.
 
+### Starting the drag one millisecond later
+
+The default wide dock starts contracting 227.5 ms after the initial press. A drag starting just before this point used to discard the wave. A drag starting just after it kept the whole wave. Delaying an otherwise identical swipe by 1 ms could move the center by **20.27 px** and change width by **17.92 px**. The dock now blends the two responses over half a press period. The first drag sample determines how much momentum carries through the stroke.
+
+The [replay](../../../../../site/scripts/test-tab-landing.mjs) starts the drag at 227 and 228 ms after a touch on the first of four tabs. It moves 8 px to take control, then another 154 px over 300 ms at 120 Hz. In Chromium, WebKit and Firefox on macOS 27.3.1, the largest differences across both layout directions fell to 0.32 px for center and 0.33 px for width, rounding up to hundredths. The previous and current modules were `glassloom-577840400288fb5c` and `glassloom-7bc8dc7574fb4452`. Each release selected the third tab once. Each cancellation left the original selection unchanged.
+
+The automated check also straddles the start and end of the blend at 170/171 and 284/285 ms. These checks measure continuity for the same synthetic path. They leave the exact native response at these contact times open.
+
 ### Taking over a tap
 
 A 0.1 px horizontal move used to take over a moving tab as a drag and

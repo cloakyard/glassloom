@@ -17,7 +17,7 @@ Open the HTML file offline. Choose a recording, switch between **Center** and **
 
 ## Results
 
-Xcode 27.3 drove two continuous synthetic touches on each of two disposable iPad A16 simulators with iPadOS 27.3, light appearance, portrait, 820 × 1180 pt at 2×. The slower path took 1,180 ms and the faster path 740 ms. Chromium 161.0.8219.4 ran the packaged Coastline page on macOS 27.3.1 with Apple M2 Max graphics. The [previous WebGPU](previous.json) package was `glassloom-8bb8b2bd99fa8b2d`. Both [WebGPU](webgpu.json) and [WebGL 2](webgl.json) used `glassloom-577840400288fb5c` for the new comparison.
+Xcode 27.3 drove two continuous synthetic touches on each of two disposable iPad A16 simulators with iPadOS 27.3, light appearance, portrait, 820 × 1180 pt at 2×. The slower path took 1,180 ms and the faster path 740 ms. Chromium 161.0.8219.4 ran the packaged Coastline page on macOS 27.3.1 with Apple M2 Max graphics. The [previous WebGPU](previous.json) package was `glassloom-8bb8b2bd99fa8b2d`. Both [WebGPU](webgpu.json) and [WebGL 2](webgl.json) used `glassloom-7bc8dc7574fb4452` for the new comparison.
 
 Each cell shows mean absolute error in points from the SwiftUI outline. Each phase includes its last frame. The outward phase starts after the initial hold and includes the pause before reversal. The reverse phase ends at inferred lift. The final row includes every measured frame after lift, including the first 66.7 ms.
 

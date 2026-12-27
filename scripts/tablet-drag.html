@@ -118,7 +118,7 @@ function draw(){
  $('summary').textContent='Mean absolute '+label+' error · '+paired.length+' samples';
  $('mean').innerHTML='<b style="color:'+colors[1]+'">'+fmt(err(2))+'</b> → <b style="color:'+colors[2]+'">'+fmt(err(4))+'</b> <span>pt</span>';
  $('heading').textContent='Lens '+label+' (pt)';
- const [start,reverse]=take.selectedIndex%2?[-440,-180]:[-880,-360];
+ const {start,reverse}=records[take.selectedIndex];
  $('caption').textContent='Mean absolute '+label+' error (pt) · '+take.selectedOptions[0].text;
  $('schedule').textContent='Relative to inferred lift, the scheduled sweep toward Places starts at '+start+' ms and reverses at '+reverse+' ms. The buttons show the observed turn times. After lift includes the full settling motion.';
  $('phases').innerHTML=[['Press and hold',-Infinity,start],['Outward',start,reverse],['Reverse',reverse,0],['After lift',0,Infinity]].map(([name,a,b])=>{

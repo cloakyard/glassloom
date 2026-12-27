@@ -181,6 +181,16 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
     // with zero compression and zero compression speed.
     const remaining = Math.max(0,1-2*t/curve.end);
     compression = Math.min(1,compression+impulse.load*pressure*remaining**2);
+    // A pickup between launch and contraction carries part of the free
+    // wave. The rest decays from the last painted pose just like an
+    // immediate drag. Neither edge should jump at the phase boundary.
+    if (rimReturn?.carry) {
+      const {carry,dragAt,pickup} = rimReturn;
+      const fade = (1-pickup)*Math.exp(-Math.max(0,now-dragAt)/65);
+      outline = outline*pickup+carry.outline*fade;
+      slip = slip*pickup+carry.slip*fade;
+      spread = spread*pickup+carry.spread*fade;
+    }
   }
   function relaxOutline(now,interrupted=false) {
     if (interrupted) catchRim();
@@ -194,12 +204,18 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
     rimShift = rimWidth = 0;
     rimReturn = undefined;
   }
+  // Hand off over half a press period centered on the start of the
+  // inward bend. Keep the same fraction for this entire stroke.
+  function pickupAt(now) {
+    return ease(2*(now-rimReturn.start)/spring.pressPeriod-1.5);
+  }
   // The shoulder recovers over five quarters of the press period.
   // Sample it at contact time too, even if no frame ran since press.
   function shoulderLoad(now) {
     if (!rimReturn?.shoulder) return 0;
     const age = (now-rimReturn.start)/spring.pressPeriod;
-    return age<1 ? 0 : 1-ease((age-2)*.8);
+    const pickup = rimReturn.pickup ?? pickupAt(now);
+    return pickup*(1-ease((age-2)*.8));
   }
   function landRim(now,restraint) {
     rimShift = rimWidth = 0;
@@ -212,7 +228,7 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
       // the plate frees the trailing edge before the lens itself falls.
       const t = elapsed/spring.pressPeriod;
       if (t<1) return;
-      const fall = shoulderLoad(now);
+      const fall = 1-ease((t-2)*.8);
       if (!fall) {
         rimReturn = undefined;
         return;
@@ -443,8 +459,15 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
       // A coalesced move can include a long hold. Age the stretch from
       // the last displacement, even when the whole packet arrived late.
       const at = Math.min(time,win.performance.now());
-      if (shoulderLoad(at)) rimReturn.dragAt ??= at;
-      else relaxOutline(at,!!rimReturn?.shoulder);
+      if (!rimReturn?.shoulder) relaxOutline(at);
+      else if (rimReturn.dragAt===undefined) {
+        const pickup = pickupAt(at);
+        if (pickup) {
+          rimReturn.dragAt = at;
+          rimReturn.pickup = pickup;
+          if (pickup<1) rimReturn.carry = {outline,slip:slip+rimShift,spread:spread+rimWidth};
+        } else relaxOutline(at,true);
+      }
       turnFrom = touch && (travel || turnFrom) ? stretchAt(at) : 0;
       smoothing = touch;
       const peak = face.hasAttribute("data-gl-mouse") ? 650 : 560;

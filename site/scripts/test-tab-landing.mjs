@@ -90,6 +90,25 @@ async function replay([{targets,from,to,down,up,release},options]) {
     if (document.elementFromPoint(mapX(down.x),down.y)!==tabs[to]) throw Error("Missed target");
     contact("pointerdown",down);
     tick(down.delivered*1000);
+    if (options?.pickup!==undefined) {
+      const {pickup}=options;
+      for (let i=1;i*1000/120<pickup;i++) tick(i*1000/120);
+      const path=[tick(pickup)];
+      // Same two-slot stroke every time. Compare equal offsets from
+      // pickup, with the start of the drag shifted by just one ms.
+      for (let i=0;i<=36;i++) {
+        const time=pickup+300*i/36;
+        now=1000+time;
+        contact("pointermove",{x:down.x+8+154*i/36,y:down.y,seconds:time/1000});
+        path.push(tick(time));
+        if (changes.length || dock.value!==targets[from].label) throw Error("Committed during pickup");
+      }
+      tick(pickup+350);
+      contact(cancel?"pointercancel":"pointerup",{x:down.x+162,y:down.y,seconds:(pickup+350)/1000});
+      tick(pickup+350);
+      const rest=tick(pickup+2500);
+      return {changes,selected:dock.value,rest,idle:frames.size,path};
+    }
     const held=options?.times?.map(tick);
     let tracking;
     if (jitter) {
@@ -174,7 +193,8 @@ async function check(engine,folder,module,baseline) {
       await page.goto("http://localhost/");
       const r=await page.evaluate(replay,[trace,options]);
       const change=options?.change;
-      const index=options?.cancel || change==="disable"?trace.from:change==="key"?trace.to-1:trace.to;
+      const index=options?.cancel || change==="disable" ? trace.from :
+        change==="key" ? trace.to-1 : options?.pickup!==undefined ? 2 : trace.to;
       const {label,rect:[x,,w]}=trace.targets[index];
       if (change) {
         assert.equal(r.changes[0],trace.targets[trace.to].label);
@@ -275,6 +295,17 @@ async function check(engine,folder,module,baseline) {
         close(caught.before,caught.after,"catch "+slot+" px rim at "+catchAt);
         close(caught.before,mirrored.caught.before,"mirror recovery");
         close(caught.after,mirrored.caught.after,"mirror catch");
+      }
+      // Straddle the beginning, middle and end of the pressure handoff.
+      // A hard branch at 227.5 ms caused a 20 px shift on the same drag.
+      for (const mirror of [false,true]) for (const pickup of [170,227,284]) {
+        const a=await run(hold,{pickup,mirror});
+        const b=await run(hold,{pickup:pickup+1,mirror});
+        for (const [i,pose] of a.path.entries()) {
+          assert(pose.every((v,k)=>Math.abs(v-b.path[i][k])<.5),
+            "Discontinuous pickup at "+pickup+" ms, pose "+i);
+        }
+        if (pickup===227) for (const t of [pickup,pickup+1]) await run(hold,{pickup:t,mirror,cancel:true});
       }
       // Cap each route as well as the aggregate so an improvement to
       // short hops cannot hide a bad two-slot or variable-width landing.
