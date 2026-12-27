@@ -23,8 +23,16 @@ pub fn run(dir: PathBuf, dark: bool) {
         cx.spawn(async move |cx| {
             let mut states = String::new();
             let sampling = std::env::var("GLASS_NAVIGATION_MOTION").as_deref() == Ok("1");
+            let release = std::env::var("GLASS_NAVIGATION_RELEASE").as_deref() == Ok("1");
+            let steps = if release {
+                // Press the already selected Library tab. Compare the
+                // label and plate before and after the old flight deadline.
+                "rest\nlibrary 272 12"
+            } else {
+                include_str!("../reference/interaction/navigation.steps")
+            };
             let mut samples = String::new();
-            for line in include_str!("../reference/interaction/navigation.steps").lines() {
+            for line in steps.lines() {
                 let mut fields = line.split_whitespace();
                 let name = fields.next().unwrap();
                 let coords: Vec<_> = fields.map(|s| px(s.parse().unwrap())).collect();
@@ -44,19 +52,30 @@ pub fn run(dir: PathBuf, dark: bool) {
                                 crate::mac::strength_pointer(w, phase, position)
                             })
                             .unwrap();
-                        if phase == 2
-                            && sampling
-                            && matches!(name, "album" | "back" | "collapsed" | "expanded")
-                        {
+                        let delays: &[u64] = match phase {
+                            0 if release => &[400],
+                            2 if release => &[80, 300, 500, 800],
+                            2 if sampling
+                                && matches!(name, "album" | "back" | "collapsed" | "expanded") =>
+                            {
+                                &[20, 100, 200, 350]
+                            }
+                            _ => &[],
+                        };
+                        if !delays.is_empty() {
                             let start = std::time::Instant::now();
-                            for delay in [20, 100, 200, 350] {
+                            for &delay in delays {
                                 cx.background_executor()
                                     .timer(
                                         Duration::from_millis(delay)
                                             .saturating_sub(start.elapsed()),
                                     )
                                     .await;
-                                let frame = format!("{name}-{delay}");
+                                let frame = if phase == 0 {
+                                    String::from("held")
+                                } else {
+                                    format!("{name}-{delay}")
+                                };
                                 let requested = start.elapsed().as_secs_f64() * 1000.;
                                 let capture = handle
                                     .update(cx, |_, w, _| {
@@ -86,7 +105,7 @@ pub fn run(dir: PathBuf, dark: bool) {
                     .unwrap();
                 assert!(capture.await.unwrap());
             }
-            if sampling {
+            if sampling || release {
                 std::fs::write(dir.join("samples.txt"), samples).unwrap();
             }
             std::fs::write(dir.join("states.txt"), states).unwrap();
