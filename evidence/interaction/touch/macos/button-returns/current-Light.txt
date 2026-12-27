@@ -1,0 +1,112 @@
+ax {"Soundings":{"focused":false,"role":"AXButton","top":67.5,"value":null}}
+sample 0
+elapsed 154.806
+ax {"Soundings":{"focused":false,"role":"AXButton","top":67.5,"value":null}}
+sample 1
+elapsed 1.395
+ax {"Soundings":{"focused":false,"role":"AXButton","top":67.5,"value":null}}
+sample 2
+elapsed 63.103
+ax {"Soundings":{"focused":false,"role":"AXButton","top":67.5,"value":null}}
+sample 3
+elapsed 580.339
+ax {"Soundings":{"focused":false,"role":"AXButton","top":67.5,"value":null}}
+sample 4
+elapsed 154.905
+ax {"Soundings":{"focused":false,"role":"AXButton","top":67.5,"value":null}}
+sample 5
+elapsed 16.281
+ax {"Soundings":{"focused":false,"role":"AXButton","top":67.5,"value":null}}
+sample 6
+elapsed 62.429
+ax {"Soundings":{"focused":false,"role":"AXButton","top":67.5,"value":null}}
+sample 7
+elapsed 577.537
+ax {"Soundings":{"focused":false,"role":"AXButton","top":67.5,"value":null}}
+sample 8
+elapsed 154.628
+ax {"Soundings":{"focused":false,"role":"AXButton","top":67.5,"value":null}}
+sample 9
+elapsed 35.132
+ax {"Soundings":{"focused":false,"role":"AXButton","top":67.5,"value":null}}
+sample 10
+elapsed 64.252
+ax {"Soundings":{"focused":false,"role":"AXButton","top":67.5,"value":null}}
+sample 11
+elapsed 575.909
+ax {"Soundings":{"focused":false,"role":"AXButton","top":67.5,"value":null}}
+sample 12
+elapsed 61.498
+ax {"Soundings":{"focused":false,"role":"AXButton","top":67.5,"value":null}}
+sample 13
+elapsed 1.236
+ax {"Soundings":{"focused":false,"role":"AXButton","top":67.5,"value":null}}
+sample 14
+elapsed 62.796
+ax {"Soundings":{"focused":false,"role":"AXButton","top":67.5,"value":null}}
+sample 15
+elapsed 2.162
+ax {"Soundings":{"focused":false,"role":"AXButton","top":67.5,"value":null}}
+sample 16
+elapsed 62.875
+ax {"Soundings":{"focused":false,"role":"AXButton","top":67.5,"value":null}}
+sample 17
+elapsed 576.398
+ax {"Soundings":{"focused":false,"role":"AXButton","top":67.5,"value":null}}
+sample 18
+elapsed 186.981
+ax {"Soundings":{"focused":false,"role":"AXButton","top":67.5,"value":null}}
+sample 19
+elapsed 41.292
+ax {"Soundings":{"focused":false,"role":"AXButton","top":67.5,"value":null}}
+sample 20
+elapsed 71.769
+ax {"Soundings":{"focused":false,"role":"AXButton","top":67.5,"value":null}}
+sample 21
+elapsed 577.569
+ax {"Soundings":{"focused":false,"role":"AXButton","top":67.5,"value":null}}
+sample 22
+elapsed 313.291
+ax {"Soundings":{"focused":false,"role":"AXButton","top":67.5,"value":null}}
+sample 23
+elapsed 533.837
+ax {"Soundings":{"focused":false,"role":"AXButton","top":67.5,"value":null}}
+sample 24
+elapsed 336.119
+ax {"Soundings":{"focused":false,"role":"AXButton","top":67.5,"value":null}}
+sample 25
+elapsed 637.936
+ax {"Soundings":{"focused":false,"role":"AXButton","top":67.5,"value":null}}
+replay complete
+
+initial press
+turn tapped=false elapsed=154.739 lift=0.700364
+regrip released=true value=0.71879185
+turn tapped=true elapsed=63.128 lift=1.057338
+activated 1
+initial press
+turn tapped=false elapsed=154.933 lift=0.703078
+regrip released=true value=0.74056429
+turn tapped=true elapsed=62.474 lift=0.962132
+activated 2
+initial press
+turn tapped=false elapsed=154.636 lift=0.698915
+regrip released=true value=0.49666252
+turn tapped=true elapsed=64.267 lift=0.892011
+activated 3
+initial press
+turn tapped=true elapsed=61.518 lift=0.004747
+activated 4
+regrip released=true value=0.00532166
+turn tapped=true elapsed=62.830 lift=0.019702
+activated 5
+regrip released=true value=0.02201800
+turn tapped=true elapsed=62.924 lift=0.116877
+activated 6
+initial press
+turn tapped=false elapsed=186.997 lift=0.976569
+initial press
+turn tapped=false elapsed=313.320 lift=1.000000
+initial press
+turn tapped=true elapsed=336.191 lift=1.000000
+activated 7
