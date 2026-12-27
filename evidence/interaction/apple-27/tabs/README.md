@@ -1,5 +1,7 @@
 # Touch tab motion on 27.3
 
+The [moving release study](release/README.md) compares the Web and Rust responses to a fast lift, a pause and a change of direction. It also records a width constraint at the outside edge and two incorrect optical fits.
+
 The [delivery study](timing/README.md) tracks the moving selection when a press or lift waits in the browser queue. The [independent release comparison](landing/README.md) covers earlier changes after lifting from holds, sweeps and reversals. See the [earlier turn study](turns/README.md) for uneven labels, changes of direction during the switch and the first frames after lift.
 
 XCTest drove SwiftUI in both appearances on iPhone 17 at 3× and iPad (A16) at 2×, using iOS and iPadOS 27.3 simulators (24C64). These repeat recordings were reserved for validation. WebKit 27.2 replayed the contact packets on macOS 27.3.1. The table shows mean absolute horizontal errors in points.
