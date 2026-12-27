@@ -225,6 +225,52 @@ The [mouse checks](layers-mouse.txt) passed all 13 ordinary cases on both
 revisions. They replace only the tested input with GPUI mouse events.
 Setup and retries still use the AppKit direct-contact bridge.
 
+## Sheet handles and pull to refresh
+
+The [pull probe](pending_pulls.rs) uses the same window size and compares
+synthetic direct contacts to GPUI mouse events. Each check covers the whole
+sequence, including any retry. The earlier refresh implementation never
+received direct drags, so missing a retry could fail an otherwise quiet case.
+
+| Study and input | [Earlier](21534529.txt) | [Recheck](718323ad.txt) |
+| --- | --- | --- |
+| Sheet handle, direct | 3/21 | 21/21 |
+| Sheet handle, mouse | 18/20 | 20/20 |
+| Refresh, direct | 3/19 | 19/19 |
+| Refresh, mouse | 11/13 | 13/13 |
+
+The reduced-motion sheet starts at 240 pt between 120 and 360 pt stops.
+Pressing its handle at (195, 194) and moving up 32 pt previously stepped
+to 360 and called the host before lift. It now reports a 272 pt layout
+while held and returns to 240 on release, without a callback. Moving up
+92 pt then reversing to 92 pt below the start now commits 120 once.
+A final movement delivered only at lift can also change the selected stop.
+
+Escape, cancellation and a repeated selection discard the preview. A new
+selection or Down key must survive the old lift. The `immediate` case
+dismisses and reopens the sheet just before lift. The `queued` case sends
+an entire drag after reopening. Both verify that the old painted frame is
+still in use. Neither may change the replacement sheet. The later `regrip`
+on a painted handle must produce [360, 240].
+
+All 41 sheet results on `718323ad` were unchanged with the local
+reduced-motion override turned off. To repeat this check, change
+`.reduce_motion(true)` to `.reduce_motion(false)` and both `wait(120)`
+and `wait(90)` to `wait(258)` in the temporary example before compiling.
+Run the two sheet commands. These extra waits allow settling.
+
+The 320 × 280 pt vertical scroll view starts at the top. A 32 pt pull
+shows 50% progress and an 84 pt pull arms the 64 pt threshold. A release
+outside, retreat, sideways turn or interrupted host must cancel the pull.
+A quick upward pan must scroll more than 30 pt. In the last three direct
+cases, a nested swipe row accepts a tap (2) or horizontal swipe (3), while
+the refresh wrapper receives the downward pull (1).
+
+The probe reads host layout, progress and callbacks. It does not measure
+rendered pixels or animation time. Physical trackpad scrolling, pull to
+dismiss, native detent physics and automatic detection of an idle scroll
+view are outside the test. The host still controls when refresh is enabled.
+
 ## Reproduce
 
 Run from a prepared checkout with an active macOS desktop. Each probe uses
@@ -242,6 +288,7 @@ revision below. The earlier runs exit 1 when a regression is reproduced.
 | `pending_drags` | `b540f97c` | `6a781857` |
 | `pending_targets` | `a5384af3` | `82f62314` |
 | `pending_layers` | `84f6b323` | `3570754b` |
+| `pending_pulls` | `21534529` | `718323ad` |
 
 ```sh
 (
@@ -275,6 +322,10 @@ revision below. The earlier runs exit 1 when a regression is reproduced.
     for mode in --row --popover --sheet; do
       "$probe" "$mode" --mouse || result=1
     done
+  elif [ "$example" = pending_pulls ]; then
+    "$probe" --sheet --mouse || result=1
+    "$probe" --pull --direct || result=1
+    "$probe" --pull --mouse || result=1
   else
     "$probe" --expanded || result=1
   fi
