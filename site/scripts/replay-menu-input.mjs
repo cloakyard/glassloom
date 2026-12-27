@@ -65,15 +65,15 @@ async function replay({anchor,paths,results,disabled}) {
       }
       const source = document.elementFromPoint(points[0].x,points[0].y)?.closest("button");
       if (source!==(fromRow ? popup.children[1] : opener)) throw Error("Missed origin for "+results[index].name);
-      let opening, began;
+      let opening, began, hold;
       for (const p of points) {
         const time = p.seconds*1000;
         // Allow the opener's own hold timer to fire before a slow drag.
         // Step the mask separately so CPU stalls cannot reveal a row early.
-        if (time>=260 && !open() && !opening) {
-          await new Promise(resolve=>setTimeout(resolve,270));
+        if (hold!=null && time>=hold && !open() && !opening) {
+          await new Promise(resolve=>setTimeout(resolve,hold+10));
           if (!open()) throw Error("Hold failed to open "+results[index].name);
-          began = 260;
+          began = hold;
         }
         if (!fromRow && open()) {
           opening ??= popup.getAnimations().find(a=>a.effect.getKeyframes()[0].clipPath);
@@ -86,6 +86,10 @@ async function replay({anchor,paths,results,disabled}) {
         const event = new PointerEvent("pointer"+p.phase,{pointerType:"touch",pointerId:1,isPrimary:true,
           clientX:p.x,clientY:p.y,bubbles:true,cancelable:true,buttons:p.phase==="up"?0:1});
         source.dispatchEvent(event);
+        if (!fromRow && p.phase==="down") {
+          const lift = opener.getAnimations().find(a=>a.effect.getKeyframes().some(f=>f.scale));
+          hold = lift.effect.getTiming().duration;
+        }
         if (began==null && open()) began = time;
       }
       outcomes.push({open:open(),actions:actions.splice(0)});

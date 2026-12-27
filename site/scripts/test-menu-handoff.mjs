@@ -33,9 +33,11 @@ const devices = [
   {width:820,height:1180,scale:2,x:440.5,y:374.5,h:51.5,drop:await nativeDrop("iPad",2)},
 ];
 const study = new URL("../../evidence/interaction/convergence/menu/",import.meta.url);
+const lifts = JSON.parse(await readFile(new URL("lift.json",study),"utf8"));
 const returns = JSON.parse(await readFile(new URL("return.json",study),"utf8"));
 const settled = JSON.parse(await readFile(new URL("settled.json",study),"utf8"));
 for (const [i,model] of ["iPhone","iPad"].entries()) {
+  devices[i].lift = Object.values(lifts[model]).flatMap(path=>path.samples);
   for (const [name,id,samples] of [["quick",18,returns],["upward",17,settled]]) {
     const input = new URL("study/"+model+"/light/gesture-"+id+".json",study);
     const points = JSON.parse(await readFile(input,"utf8")).filter(p=>p.delivered!=null);
@@ -43,7 +45,7 @@ for (const [i,model] of ["iPhone","iPad"].entries()) {
   }
 }
 
-async function examine({x,y,h,quick,upward}) {
+async function examine({x,y,h,lift,quick,upward}) {
   const {mountCommands} = await import("/index.mjs");
   const bar = document.querySelector("nav");
   bar.style.cssText = "position:fixed;left:"+x+"px;top:"+y+"px";
@@ -176,9 +178,60 @@ async function examine({x,y,h,quick,upward}) {
     return {duration,pinch,nativePinch:narrowest(samples),count:samples.length,
       width:width/samples.length,height:height/samples.length};
   }
+  function press(pointerType) {
+    const send = (phase,dy=0) => button.dispatchEvent(new PointerEvent("pointer"+phase,
+      {pointerType,pointerId:21,isPrimary:true,clientX:x+59,clientY:y+25+dy,
+        bubbles:true,cancelable:true,buttons:phase==="cancel"?0:1}));
+    send("down");
+    return send;
+  }
+  function triggerLift() {
+    const send = press("touch");
+    const hold = button.getAnimations().find(a=>a.effect.getKeyframes().some(f=>f.scale));
+    let width = 0, height = 0;
+    for (const [ms,w,h] of lift) {
+      seek(button,ms);
+      const rect = button.getBoundingClientRect();
+      width += Math.abs(w-rect.width);
+      height += Math.abs(h-rect.height);
+    }
+    send("cancel");
+    const count = lift.length;
+    return {count,hold:hold.effect.getTiming().duration,width:width/count,height:height/count};
+  }
+  function slideLift(reduced) {
+    // Open from partial and full pressure. The painted button should
+    // not jump even though the panel uses its original layout anchor.
+    let jump = 0, count = 0, settling = 0;
+    const rest = button.getBoundingClientRect();
+    for (const pointerType of ["touch","pen"]) for (const ms of [45,93,158,198]) {
+      const send = press(pointerType);
+      if (reduced && button.getAnimations().length) throw Error("Reduced motion lifted the trigger");
+      seek(button,ms);
+      const before = button.getBoundingClientRect();
+      send("move",15);
+      if (!panel.matches(":popover-open")) throw Error("No slide reveal");
+      if (reduced && (button.getAnimations().length || panel.getAnimations().length))
+        throw Error("Reduced motion animated the slide");
+      seek(button,0);
+      const after = button.getBoundingClientRect();
+      jump = Math.max(jump,Math.abs(before.width-after.width),Math.abs(before.height-after.height));
+      seek(button,20);
+      const mid = button.getBoundingClientRect().width;
+      if (mid>rest.width && mid<after.width) settling++;
+      seek(button,40);
+      if (button.getBoundingClientRect().width!==rest.width) throw Error("Lift outlasted the pinch");
+      seek(panel,0);
+      send("cancel",15);
+      if (panel.matches(":popover-open") || button.getAnimations().length) throw Error("Slide leaked");
+      count++;
+    }
+    return {jump,count,settling};
+  }
   const report = {reversals:0,misses:[],maxJump:0};
   try {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      slideLift(true);
       if (show() || opacity(button)!==.8 || opacity(panel)!==1) throw Error("Reduced motion opened with a transition");
       menu.close();
       if (document.querySelector(".gl-menu-return")) throw Error("Reduced motion animated the return");
@@ -186,6 +239,8 @@ async function examine({x,y,h,quick,upward}) {
       commandReturn(upward,true,true);
       return {reduced:true};
     }
+    report.lift = triggerLift();
+    report.slide = slideLift(false);
     for (const t of [8.5,17,33.5,40,54,55,59.25,90,223.5]) {
       const opening = show();
       const item = panel.querySelector("button");
@@ -256,6 +311,12 @@ for (const engine of [chromium,firefox,webkit]) {
       assert.deepEqual(await page.pageErrors(),[]);
       console.log(version,engine.name(),browser.version(),width,JSON.stringify({native:device.drop,...result}));
       if (!reduced && !process.argv.includes("--baseline")) {
+        assert.equal(result.lift.count,width===402 ? 44 : 43);
+        assert.equal(result.lift.hold,200);
+        assert(result.lift.width<1.6 && result.lift.height<.6,"Held menu drifted from the trigger");
+        assert.equal(result.slide.count,8);
+        assert.equal(result.slide.settling,result.slide.count);
+        assert(result.slide.jump<.1,"Trigger changed size at handoff");
         assert.equal(result.reversals,9);
         assert(result.maxJump<.002);
         assert(Math.abs(result.drop[0]-device.drop[0])<4);

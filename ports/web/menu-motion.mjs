@@ -360,8 +360,9 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
     }
     function show() {
       win.clearTimeout(timer);
-      // Measure the original button, even if a quick slide interrupted
-      // the press. A real move of its parent still cancels the opening.
+      // Take the visible lift into the fade, but measure and place the
+      // menu with the button at rest. A moved parent still cancels.
+      const lift = pressure && anchor.width>0 ? opener.getBoundingClientRect().width/anchor.width : 1;
       settle();
       if (shown || expanded() || opener.matches(':disabled,[aria-disabled="true"]') || !anchored()) return;
       // Opening resets the previous menu. Preserve this same gesture
@@ -373,6 +374,12 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
       owner = grip;
       choices = watchChoices(panel,cancelOpener);
       measurePress();
+      if (lift>1 && !reduced.matches) {
+        // The shoulder narrows in the first 40 ms of the reveal. A
+        // quick slide may hand off only part of the lift to this pinch.
+        pressure = opener.animate([{scale:String(lift)},{scale:"1"}],
+          {duration:40,easing:"ease-in",composite:"add"});
+      }
     }
     opener.setAttribute("data-gl-menu-trigger","");
     signal.addEventListener("abort",()=>opener.removeAttribute("data-gl-menu-trigger"),{once:true});
@@ -388,18 +395,16 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
         anchorDirection = win.getComputedStyle(opener).direction;
         shown = false;
         opener.setAttribute("data-gl-menu-pressed","");
-        // The held SwiftUI trigger grows from 119 × 51 to about
-        // 136 × 58 pt. Bound the reach for wide toolbar titles. Let
-        // the pressure subside before the menu replaces the button.
-        const hold = 260;
+        // On both 27.3 devices the trigger reaches its shoulder near
+        // 120 ms and holds until the menu pulls away around 200 ms.
+        const hold = 200;
         if (!reduced.matches && opener.animate) {
-          const scale = 1+Math.min(.14,17/Math.max(1,anchor.width,anchor.height));
+          const scale = 1+Math.min(.135,17/Math.max(1,anchor.width,anchor.height));
           pressure = opener.animate([
-            {scale:"1",easing:"cubic-bezier(.3,0,.3,1)"},
-            {scale:String(scale),offset:.62},
-            {scale:String(scale),offset:.78,easing:"ease-in-out"},
-            {scale:"1"},
-          ],{duration:hold,composite:"add"});
+            {scale:"1",easing:"cubic-bezier(.55,0,.65,1)"},
+            {scale:String(scale),offset:.7},
+            {scale:String(scale)},
+          ],{duration:hold,fill:"forwards",composite:"add"});
           reduced.addEventListener("change",settle,{signal:lifetime});
         }
         timer = win.setTimeout(show,hold);

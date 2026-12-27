@@ -2,6 +2,23 @@
 
 **The menu narrows as it pulls away from a wide trigger.** The previous Web mask stayed at least as wide as the trigger. The new [shared reveal](../../../../ports/web/menu-motion.mjs) compresses the long axis, moving the outside shoulder farther toward the center of the destination. The effect scales down for short travel and disappears on a round icon or point anchor. The rows stay at their final coordinates.
 
+## Held trigger and slide
+
+**A slide could shrink the button by 16.67 CSS px in a single frame.** The press previously ended just before the panel was positioned. The opener now carries its visible scale into the first 40 ms of the reveal. It still anchors the panel at its resting bounds. A stationary hold starts the reveal after 200 ms, down from 260 ms.
+
+The [SwiftUI touch study](study/) recorded Layers on iPhone 17 and iPad A16 simulators with iOS and iPadOS 27.3 (24C64). In light appearance the wide trigger reached most of its lift around 120 ms. The first frame more than 2 pt narrower than the peak appeared 206–236 ms after the first visible red touch marker. A single pressure curve and hold time serve both sizes.
+
+| Trigger | Native frames | Mean absolute width error | Mean absolute height error |
+| --- | ---: | ---: | ---: |
+| iPhone 17 | 44 | 2.26 → 1.37 pt | 0.76 → 0.53 pt |
+| iPad A16 | 43 | 2.88 → 1.24 pt | 1.07 → 0.40 pt |
+
+The [scanner](scan-lift.py) uses the brightness rule below in a 200 × 130 pt crop centered on the button. The [samples](lift.json) retain distinct presentation timestamps through 200 ms from the red marker on gestures 5, 7, 8 and 18. Each row gives elapsed milliseconds, width and height. Repeated dimensions at different times count because they measure how long the button stays raised. The [browser test](../../../../site/scripts/test-menu-handoff.mjs) steps the painted button bounds at those offsets. The table uses WebKit 27.2 on macOS 27.3.1. Chromium 161.0.8219.4 and Firefox 162.0.1 agreed within 0.01 pt. Only the menu module changed between `glassloom-8bb8b2bd99fa8b2d` and `glassloom-2a0e60a1fa187040`.
+
+The test started a slide at 45, 93, 158 and 198 ms with synthetic touch and pen input. Across 48 trials, the largest dimension change at the handoff fell from 16.67 to under 0.02 CSS px. All 48 buttons were still settling at 20 ms and reached resting width by 40 ms. All 48 Reduce Motion trials skipped both animations. The 84 command comparisons, 360 submenu interruptions, 54 reversals and 102 re-grips also passed.
+
+The red marker and native rim share a movie clock. The Web comparison uses paused animation times and the transformed button rectangle. This leaves native input latency, composited edges during overlap, a timed hold under load, dark-mode geometry and physical touch or Pencil unverified.
+
 ## First contraction
 
 The [SwiftUI fixture](../../../../reference/interaction/TouchTests.swift) ran on iPhone 17 and iPad A16 simulators with iOS and iPadOS 27.3 (24C64), Xcode 27.3, macOS 27.3.1 (26C91). In the light appearance XCTest pressed Layers for 0.1 seconds and slid toward Terrain. Both triggers measured 119 pt wide. The table compares the narrow part of the first drop in the recorded video with the Web clip at its 40 ms contraction keyframe.
@@ -58,7 +75,7 @@ Across all 89 poses WebKit 27.2 mean error fell from 13.77 to 5.14 pt in width a
 
 Only `menu-motion.mjs` changed between `glassloom-ee23b82b94815bfd` and `glassloom-896af32bd63a66e8`. Chromium 161.0.8219.4 and Firefox 162.0.1 on macOS 27.3.1 agreed with WebKit within 0.01 pt and 1 ms. All 12 re-grips at minimum width passed. The test also reversed five times in succession at each of three anchors per viewport and engine. The 90 handoffs changed neither measured dimension by more than 0.001 CSS px. The two mirrored oblong buttons gave the same return shape. A square trigger kept its opening dimensions at the same phase of the return. All 54 earlier reversals, 360 submenu interruptions and 84 command comparisons passed. Both commands ran exactly once without a transition in all six reduced-motion trials.
 
-The comparison still uses the Web clip and the native outer contour. Composited glass edges, display latency, the complete opening trajectory, held trigger scale through handoff, physical touch and Pencil need separate checks.
+The comparison still uses the Web clip and the native outer contour. Composited glass edges, display latency, the complete opening trajectory, physical touch and Pencil need separate checks.
 
 ## Submenu interruptions
 
@@ -110,9 +127,11 @@ node site/scripts/test-menu-interruptions.mjs "$work/before" --baseline
 node site/scripts/test-menu-interruptions.mjs "$work/after"
 ```
 
-For the first fast return timing change, use `13742e947` in place of `9b09c6ebb`. For the return shape and settled comparison, use `1763637f9`. Run `test-menu-handoff.mjs` on both outputs with the same baseline flag on the first. The packaged test reads the retained samples directly. With the original light recordings, FFmpeg and NumPy installed, regenerate those samples from the repository root.
+For the first fast return timing change, use `13742e947` in place of `9b09c6ebb`. For the return shape and settled comparison, use `1763637f9`. For the held trigger and slide, use `8d6cb71b9`. Run `test-menu-handoff.mjs` on both outputs with the same baseline flag on the first. The packaged test reads the retained samples directly. With the original light recordings, FFmpeg and NumPy installed, regenerate those samples from the repository root.
 
 ```sh
+python3 evidence/interaction/convergence/menu/scan-lift.py \
+  target/touch-comparison.ADf2X5/light.mp4 target/touch-comparison.GS0xHF/light.mp4
 python3 evidence/interaction/convergence/menu/scan-return.py \
   target/touch-comparison.ADf2X5/light.mp4 target/touch-comparison.GS0xHF/light.mp4
 python3 evidence/interaction/convergence/menu/scan-return.py --settled \
