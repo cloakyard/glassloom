@@ -110,7 +110,7 @@ async function waitForLink(gl, program, extension, signal) {
 let verifiedSource;
 class UnsupportedPass extends Error {}
 
-export async function openWebGLRenderer(canvas, shader, signal, overlay = false, context, standalone = false, lowMemory = false) {
+export async function openWebGLRenderer(canvas, shader, signal, overlay = false, context, standalone = false, options = {}) {
   let reason = "webgl-context";
   try {
     signal?.throwIfAborted();
@@ -129,13 +129,13 @@ export async function openWebGLRenderer(canvas, shader, signal, overlay = false,
       verifiedSource = code;
     }
     reason = "webgl-pipeline";
-    return {renderer: await initialize(gl, canvas, overlay && gl.getContextAttributes().alpha, signal, standalone, lowMemory)};
+    return {renderer: await initialize(gl, canvas, overlay && gl.getContextAttributes().alpha, signal, standalone, options)};
   } catch (error) {
     return {reason, error};
   }
 }
 
-async function initialize(gl, canvas, overlay, signal, standalone, lowMemory) {
+async function initialize(gl, canvas, overlay, signal, standalone, {lowMemory = false, warmArtwork = false}) {
   const tex = gl.TEXTURE_2D, block = gl.UNIFORM_BUFFER;
   const limit = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), gl.getParameter(gl.MAX_RENDERBUFFER_SIZE),
     ...gl.getParameter(gl.MAX_VIEWPORT_DIMS));
@@ -430,6 +430,11 @@ async function initialize(gl, canvas, overlay, signal, standalone, lowMemory) {
     tick = requestAnimationFrame(poll);
     request.submitted();
   }
+  function bindInk() {
+    checkLink(gl, ink, "foreground");
+    box = gl.getUniformLocation(ink, "box");
+    inkHeight = gl.getUniformLocation(ink, "canvasHeight");
+  }
   function draw(source, lenses, painting, inspect, reuseOutput = false, current) {
     if (disposed) throw new Error("Glass renderer disposed");
     const plan = prepareLayers(lenses, source.width, source.height, overlay || painting !== undefined, inspect, current);
@@ -439,17 +444,13 @@ async function initialize(gl, canvas, overlay, signal, standalone, lowMemory) {
       releaseFrames();
       return false;
     }
-    // Querying LINK_STATUS in the middle of the first pass can block
-    // behind all preceding lens draws on a cold driver. Resolve the ink
-    // pipeline before uploads, and only for a stack that needs artwork.
+    // Dynamic artwork and layers added after setup still work on demand.
     let count = 0;
     for (const {layers, lensCount} of batches) {
       count += lensCount;
       if (!ink && layers.some(layer => layer.image)) {
         ink = link(gl, foreground);
-        checkLink(gl, ink, "foreground");
-        box = gl.getUniformLocation(ink, "box");
-        inkHeight = gl.getUniformLocation(ink, "canvasHeight");
+        bindInk();
       }
     }
     if (!snapshot || source.width !== width || source.height !== height || (!batches.length && capacityLevels > 1)) {
@@ -658,14 +659,20 @@ async function initialize(gl, canvas, overlay, signal, standalone, lowMemory) {
     glass = link(gl, glassFragment(compact));
     const warmCopy = !overlay && !copy;
     if (warmCopy) copy = link(gl, backdrop);
+    // Start known artwork alongside the glass. A synchronous LINK_STATUS
+    // on first draw can otherwise stall input for hundreds of milliseconds.
+    const warmInk = warmArtwork && !ink;
+    if (warmInk) ink = link(gl, foreground);
     await waitForLink(gl, glass, extension, request);
     if (warmCopy && extension) await waitForLink(gl, copy, extension, request);
+    if (warmInk && extension) await waitForLink(gl, ink, extension, request);
     request?.throwIfAborted();
     checkLink(gl, glass, "glass");
     if (warmCopy) {
       checkLink(gl, copy, "backdrop");
       copyOrigin = gl.getUniformLocation(copy, "origin");
     }
+    if (warmInk) bindInk();
     glassHeight = gl.getUniformLocation(glass, "canvasHeight");
     lastHeight = 0;
     const index = gl.getUniformBlockIndex(glass, "GlassParameters");

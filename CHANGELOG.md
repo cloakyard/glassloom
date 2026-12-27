@@ -56,6 +56,7 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Fixed
 
+- [WebGL 2 startup](evidence/interaction/convergence/search-mobile/startup/README.md#webgl-2-startup-calls) prepares the artwork for tab docks, switches, segmented pickers and media sliders alongside the glass. This avoids waiting for a separate shader link during the first draw or press. Plain surfaces still skip the artwork program.
 - [Web buttons, sliders, switches and segmented pickers](evidence/interaction/convergence/controls/README.md) now submit the current touch position and pressure on the same animation tick. A stepped slider can resume a drag from rest without drawing its previous shape first.
 - [Search](docs/integration.md#expand-search-from-the-tab-bar) shares the tablet tab bar and keeps keyboard focus when a split pane hides a control. Compact Search leaves 8 pt above the iPhone WebKit accessory. Use `wideClose: true` for an extra Close button on desktop.
 - Rapid desktop tab selections stay in order when a second click or touch arrives before the first paint.

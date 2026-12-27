@@ -3,7 +3,7 @@ import {controlFocus,watchFormReset,afterFormReset} from "./contact.mjs";
 import {artwork,capsule,controlProfile} from "./dock-lens.mjs";
 import {controlLift,createSpring,dragSpeed,motionClock} from "./spring.mjs";
 import {GlassProfiles} from "./profiles.mjs";
-import {editorLayer} from "./surface.mjs";
+import {editorLayer,usesArtwork} from "./surface.mjs";
 
 // Keep the range's hit box and end stops still. The rail and thumb can
 // stretch together, then sleep during a stationary hold.
@@ -213,7 +213,7 @@ function layers({win,signal,rail,thumb,width,touch,pointer,fraction},motion) {
           ctx.fill();
         }
       })};
-    }),enabled,paintBounds},
+    }),enabled,paintBounds,[usesArtwork]:true},
     {...editorLayer(thumb,(box,scale) => {
       const lift = Number(thumb.dataset.lift);
       // A lifted thumb stays clear even when its enclosing player is frosted.

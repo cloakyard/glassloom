@@ -1,4 +1,4 @@
-import {editorLayer} from "./surface.mjs";
+import {editorLayer,usesArtwork} from "./surface.mjs";
 import {GlassProfiles} from "./profiles.mjs";
 import {spaciousDock,tabGlideLift} from "./editor-space.mjs";
 
@@ -457,7 +457,7 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
       bend:-geometry.edgeDepth*lift,magnification:1+(geometry.zoom-1)*lift,
       dispersion:(options.dispersion ?? .75)*lift};
   });
-  return [{...layer,
+  return [{...layer,[usesArtwork]:true,
     paintBounds(box) {
       return outset || inset || shift ? {x:box.x-outset+shift,y:box.y+inset,width:box.width+2*outset,height:box.height-2*inset} : box;
     },

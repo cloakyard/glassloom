@@ -3,6 +3,10 @@ import {getWebGLContext, openGlassRenderer, resizeCanvas} from "./glass.mjs";
 import {materialPaint} from "./material.mjs";
 import {trackForeground} from "./foreground.mjs";
 
+// Mark layers that supply canvas artwork. Keep this internal hint through
+// layer spreads without evaluating a material or reading layout at startup.
+export const usesArtwork = Symbol("usesArtwork");
+
 // Resolve the fallback's radius on each draw, after media queries and
 // layout have run. The current shader takes one circular radius per lens.
 export function shapeLayer(target, finish = () => ({})) {
@@ -332,7 +336,10 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
         webglBound = true;
         const {openWebGLRenderer} = await import("./webgl.mjs");
         if (signal.aborted || reduced.matches || opaque()) return;
-        next = await openWebGLRenderer(canvas, load, signal, overlay, gl, preferStandalone, recoveryScale === 1);
+        next = await openWebGLRenderer(canvas, load, signal, overlay, gl, preferStandalone, {
+          lowMemory: recoveryScale === 1,
+          warmArtwork: layers.some(layer => layer[usesArtwork]),
+        });
         if (!signal.aborted && next.reason === "webgl-pipeline") preferStandalone = false;
       }
       if (signal.aborted) next.renderer?.destroy();

@@ -2,7 +2,7 @@ import {bindContact,controlFocus,heldVertical,sameBox,watchFormReset} from "./co
 import {selectionMotion} from "./selection-motion.mjs";
 import {createSpring} from "./spring.mjs";
 import {artwork,capsule,controlProfile} from "./dock-lens.mjs";
-import {editorLayer} from "./surface.mjs";
+import {editorLayer,usesArtwork} from "./surface.mjs";
 
 // Only allocate textures when the host uses a glass surface. The coloured
 // rail belongs below the lens, the returning white thumb belongs above it.
@@ -21,7 +21,7 @@ function switchLayers(rail,thumb,enabled,zoom,dispersion,profiles,needsFrame) {
       // Keep the exposed end at full height. Only the refracted pixels
       // under the thumb narrow. Lift alone never changes this texture.
       return {foregroundOnly:true,...track(box,scale,color,fill(color))};
-    }),enabled},
+    }),enabled,[usesArtwork]:true},
     {...editorLayer(thumb,(box,scale) => {
       const lift = Number(thumb.dataset.lift);
       return {role:"switch",controlBevel:"track",strength:0,profiles,lift,lensOpacity:lift*(2-lift),

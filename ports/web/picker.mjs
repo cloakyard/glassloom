@@ -1,6 +1,7 @@
 import {bindContact,disabledRegion,heldVertical,sameBox,watchChoices} from "./contact.mjs";
 import {selectionMotion} from "./selection-motion.mjs";
 import {artwork,capsule,controlProfile} from "./dock-lens.mjs";
+import {usesArtwork} from "./surface.mjs";
 
 // Rasterize the text strip only when a label, selection, font or layout
 // changes. The optical face can then cross glyphs without moving the DOM.
@@ -14,7 +15,7 @@ function pickerLayers(group,choices,state,options,needsFrame) {
   const reset = () => group.removeAttribute("data-gl-picker-ink");
   let bounds, rendered;
   return [
-    {target:group,enabled,material(box,scale,dark) {
+    {target:group,enabled,[usesArtwork]:true,material(box,scale,dark) {
       const style = win.getComputedStyle(group);
       const rtl = style.direction==="rtl";
       const step = box.width/choices.length;
