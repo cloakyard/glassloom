@@ -288,13 +288,22 @@ class Inspection(unittest.TestCase):
                             center = 180 + f["railPt"] * (f["value"] - .5)
                             self.assertAlmostEqual(f["capCenterPt"], center, delta=.75)
                     if scenario.startswith("pickup"):
-                        for stage, x, distance in (("press", 184, 0), ("drag", 217, 23), ("move", 227, 33)):
+                        down = {"pickup-inside": 189, "pickup-edge": 190}.get(scenario, 184)
+                        first = 217 if down == 184 else 222
+                        travel = 42 if scenario == "pickup-edge" else 23
+                        for stage, x, distance in (("press", down, 0), ("drag", first, travel),
+                                                   ("move", first + 10, travel + 10)):
                             self.assertEqual(stages[stage]["input"]["args"]["x"], x)
                             self.assertAlmostEqual((stages[stage]["value"] - .5) * 252, distance, places=4)
                         if scenario == "pickup-return":
                             self.assertNotIn("glide", stages)
                             self.assertEqual(stages["final"]["value"], .5)
                             self.assertEqual(stages["final"]["changes"], 3)
+                        elif scenario == "pickup-edge":
+                            self.assertNotIn("glide", stages)
+                            self.assertEqual(stages["lift"]["edits"], [True, False])
+                            self.assertEqual(stages["final"]["value"], stages["move"]["value"])
+                            self.assertEqual(stages["final"]["changes"], 2)
                     if scenario.startswith("glide-"):
                         self.assertEqual("glide" in stages, not settings["reducedMotion"])
                         sample = stages.get("glide", stages["lift"])
@@ -324,7 +333,8 @@ class Inspection(unittest.TestCase):
                                              math.floor(54.5 + 252 * sample["value"]))
                             self.assertEqual(stages["drag-again"]["edits"], [True, False, True])
                             self.assertEqual(stages["abort"]["value"], sample["value"])
-                    if (scenario.startswith(("slow-", "fast-")) or scenario == "pickup") and not settings["reducedMotion"]:
+                    coasts = scenario.startswith(("slow-", "fast-")) or scenario in ("pickup", "pickup-inside")
+                    if coasts and not settings["reducedMotion"]:
                         self.assertEqual(stages["lift"]["edits"], [True])
                         self.assertGreaterEqual(stages["glide"]["glideMs"], 100)
                         lift = stages["lift"]["value"]

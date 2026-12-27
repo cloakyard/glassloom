@@ -52,6 +52,7 @@ CATALOG = {
                                        "precise", "stepped", "reduced", "cancel", "regrip",
                                        "keyboard", "correction", "deactivate", "return", "escape",
                                        "rail", "resize", "pickup", "pickup-return",
+                                       "pickup-inside", "pickup-edge",
                                        "glide-regrip", "glide-keyboard", "glide-correction", "glide-escape",
                                        "glide-disable", "glide-resize", "glide-deactivate", "glide-reduced"]),
     "native/soundings": dict(name="Soundings", source=f"{NATIVE}/scenes.rs",

@@ -26,7 +26,7 @@ impl Timeline {
         Self {
             precise: scenario == "precise",
             stepped: scenario == "stepped",
-            pickup: matches!(scenario, "pickup" | "pickup-return"),
+            pickup: scenario.starts_with("pickup"),
             disabled: false,
             reduced: scenario == "reduced",
             edits: Vec::new(),
@@ -89,27 +89,21 @@ pub(super) fn actions(scenario: &str) -> Vec<Action> {
     use Contact::*;
     use Input::{ArrowRight, Deactivate, Escape, Initial, Reactivate, SetPercent, WaitMs};
     let takeover = scenario.strip_prefix("glide-");
-    let pickup = matches!(scenario, "pickup" | "pickup-return");
-    let origin = if pickup {
-        184
-    } else if scenario == "rail" {
-        130
-    } else {
-        180
-    };
     let left = scenario.ends_with("-left");
     let slow = scenario.starts_with("slow-");
     let stepped = scenario == "stepped";
-    let (x, end) = if pickup {
-        (217, 227)
-    } else if left {
-        (147, 137)
-    } else {
-        (213, 223)
+    // Only the down coordinate differs. The resting cap spans [170, 190).
+    // Lifting it must not change which contact owns the thumb.
+    let (origin, x, end) = match scenario {
+        "pickup-inside" => (189, 222, 232),
+        "pickup-edge" => (190, 222, 232),
+        "pickup" | "pickup-return" => (184, 217, 227),
+        "rail" => (130, 213, 223),
+        _ if left => (180, 147, 137),
+        _ => (180, 213, 223),
     };
-    // The rim grip starts four points off center, then uses ten points of pickup.
     let fraction = |x: u16| {
-        if pickup {
+        if matches!(scenario, "pickup" | "pickup-return" | "pickup-inside") {
             0.5 + f64::from(x - origin - 10) / 252.
         } else {
             f64::from(f32::from(x - 54) / 252.)
@@ -163,7 +157,7 @@ pub(super) fn actions(scenario: &str) -> Vec<Action> {
         let motion = !unsafe { crate::gpg_reduce_motion() };
         let coasts = matches!(
             scenario,
-            "fast-right" | "fast-left" | "slow-right" | "slow-left" | "pickup"
+            "fast-right" | "fast-left" | "slow-right" | "slow-left" | "pickup" | "pickup-inside"
         );
         if motion && (coasts || takeover.is_some()) {
             changes += 1;
@@ -230,7 +224,7 @@ pub(super) fn actions(scenario: &str) -> Vec<Action> {
             "reduced" if takeover.is_some() => {
                 steps.push(step("reduce", Input::ReduceMotion, lift, changes))
             }
-            "precise" | "stepped" | "reduced" | "rail" => {}
+            "precise" | "stepped" | "reduced" | "rail" | "pickup-edge" => {}
             _ => panic!("unknown timeline scenario {scenario}"),
         }
         if takeover.is_some() {
@@ -315,7 +309,10 @@ pub(super) fn verify(action: &Action, host: &Viewer, scenario: &str, frame: &mut
         || state.stepped
         || state.reduced
         || frame.settings["reducedMotion"] == true
-        || matches!(scenario, "return" | "pickup-return" | "rail"));
+        || matches!(
+            scenario,
+            "return" | "pickup-return" | "rail" | "pickup-edge"
+        ));
     let takeover = scenario.starts_with("glide-");
     let glide = action.stage == "glide";
     let elapsed = state.glide_ms.unwrap_or_default();

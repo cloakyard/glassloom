@@ -181,7 +181,7 @@ impl ScrollGrip {
                 } else if contains(&hit, at, w) {
                     // Measure against the painted thumb before the pending
                     // press can lift or retarget it. Rail hits use absolute x.
-                    let on_thumb = thumb.contains(&at);
+                    let on_thumb = in_bounds(thumb, at);
                     let offset = if on_thumb {
                         at.x - thumb.center().x
                     } else {
@@ -214,11 +214,14 @@ pub(crate) fn preview_press(w: &mut Window, owner: gpui::EntityId, part: usize, 
     }
 }
 
+// GPUI includes both ends of a Bounds. Assign a shared edge to the
+// surface that starts there, including where a thumb meets its rail.
+fn in_bounds(bounds: gpui::Bounds<Pixels>, at: gpui::Point<Pixels>) -> bool {
+    bounds.contains(&at) && at.x < bounds.right() && at.y < bounds.bottom()
+}
+
 fn contains(hit: &Hitbox, at: gpui::Point<Pixels>, w: &Window) -> bool {
-    hit.bounds.contains(&at)
-        && at.x < hit.bounds.right()
-        && at.y < hit.bounds.bottom()
-        && hit.is_hovered_at(at, w)
+    in_bounds(hit.bounds, at) && hit.is_hovered_at(at, w)
 }
 
 pub(crate) fn target(
@@ -515,6 +518,18 @@ pub(crate) fn tap_regions(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn thumb_and_rail_do_not_share_the_trailing_edge() {
+        use gpui::{Bounds, point, px, size};
+        let thumb = Bounds::centered_at(point(px(180.), px(100.)), size(px(20.), px(20.)));
+        let grip = |x, y| in_bounds(thumb, point(px(x), px(y)));
+        assert!(grip(170., 90.));
+        assert!(grip(189.5, 109.5));
+        assert!(!grip(190., 100.));
+        assert!(!grip(180., 110.));
+        assert!(!grip(169.5, 100.));
+    }
 
     #[test]
     fn a_button_requires_its_own_down_even_when_temporarily_disabled() {

@@ -22,7 +22,7 @@ TAKEOVERS = {
     "glide-deactivate": ["deactivate", "handoff", "reactivate", "final"],
     "glide-reduced": ["reduce", "handoff", "final"],
 }
-GLIDES = {"fast-right", "fast-left", "slow-right", "slow-left", "pickup"} | TAKEOVERS.keys()
+GLIDES = {"fast-right", "fast-left", "slow-right", "slow-left", "pickup", "pickup-inside"} | TAKEOVERS.keys()
 SAMPLED_DESTINATIONS = TAKEOVERS.keys() - {"glide-correction", "glide-escape"}
 
 
