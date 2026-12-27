@@ -225,6 +225,10 @@ was 17.9 ms and the longest was 18.5 ms. All 36 idle windows stayed
 quiet. These measurements include concurrent validation work. Neither
 the browser callbacks nor the queue timestamps measure actual scanout.
 
+### Nine tablet returns after the width change
+
+[One](cadence/transit-1.json), [two](cadence/transit-2.json) and [three](cadence/transit-3.json) each replayed three Search to Guide returns under Chromium WebGPU on the M2 Max. The live clock recorded 126 submissions per run, 42 per gesture, as before. The p95 submission intervals were 17.2, 17.0 and 17.0 ms. The longest gap was 18.4 ms. All idle windows recorded zero submissions. These samples end at the queue, so they cannot establish a display deadline or a speed advantage over SwiftUI. See [matching positions](tablet/repeats/README.md#width-at-the-same-position) for the controlled geometry comparison.
+
 ## Reproduce
 
 From the repository root, install the test dependencies once and run the public package test.

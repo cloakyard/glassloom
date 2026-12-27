@@ -6,6 +6,10 @@ The [XCTest](../../../../reference/search-web/SearchWebTests.swift) opens `explo
 
 A separate `testSubmit` launches a fresh copy of the app on North Pier, types `Lake` and taps the software keyboard’s Search key. It checks that the list filters to Lake Cove, the keyboard and field disappear, and the destination reads Lake Cove in Lake district. This guards against the same Return key reopening Search when focus returns to the dock. Each report records the destination under `submitted`, separately from the eleven captured states.
 
+## Search after the tablet width change
+
+The [iPhone 17](transit/phone.json) and [iPad A16](transit/pad.json) each passed expansion and software keyboard submission in portrait WKWebView on 27.3, using Xcode 27.3 on macOS 27.3.1. Both submitted Lake Cove. All 49 settled rectangles in 11 states matched the preceding build. On `glassloom-8bb8b2bd99fa8b2d` both first stills showed live glass. The earlier phone launch showed the fallback, so repeat cold launches before drawing a conclusion. The remaining crop differences were confined to blinking insertion carets.
+
 ## Touch onset recheck
 
 The [iPhone 17](onset/phone.json) and [iPad A16](onset/pad.json) simulators passed the expansion and submission tests with `glassloom-ee23b82b94815bfd` in portrait WKWebView on iOS and iPadOS 27.3. All 49 accessibility rectangles across 11 settled states matched the earlier [phone](back/phone.json) and [tablet](back/pad.json) reports. Both software keyboards submitted **Lake Cove**.
