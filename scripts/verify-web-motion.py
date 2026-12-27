@@ -1,7 +1,9 @@
 """Compare browser scroll and ordered layers against the desktop SwiftUI recordings."""
 import argparse
+from hashlib import sha256
 import json
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import tempfile
@@ -16,6 +18,7 @@ from toolbar_motion import MASKS, TRAVEL, comparison_strip, measure
 
 ROOT = Path(__file__).resolve().parents[1]
 SAVED = ROOT / "evidence/web/motion"
+APPLE = ROOT / "evidence/web/hardware/motion/results.json"
 PHOTOS = ("coffee", "chelsea", "rocket")
 
 
@@ -24,12 +27,14 @@ def pixels(path):
         return np.asarray(image.convert("RGB"))
 
 
-def capture(folder, *, webgl=False):
+def capture(folder, *, webgl=False, apple=False):
     folder.mkdir()
     # The native replay reads RGB bytes without applying a second ICC transform.
     for name in (*PHOTOS, "page-light", "page-dark"):
         Image.fromarray(pixels(ART / (name + ".png"))).save(folder / (name + ".png"))
     flags = ["--webgl"] if webgl else []
+    if apple:
+        flags.append("--apple-gpu")
     subprocess.run(["node", "site/scripts/capture-web-glass.mjs", folder, "--motion", *flags],
                    cwd=ROOT, check=True)
     adapter = json.loads((folder / "browser.json").read_text())["adapter"]
@@ -67,6 +72,7 @@ def compare_backends(gpu, gl):
             views = [layer_views(folder, theme, photo)[:, :, 2:] for folder in (gpu, gl)]
             compare(f"{theme}-{photo}", *views, {"crossing": crossing, "overlap": overlap})
     print("WebGL 2 vs WebGPU · worst frame mean absolute RGB differences / 255", maxima)
+    return maxima
 
 
 def travel(folder, source, theme, scene):
@@ -119,35 +125,105 @@ def grade(folder, source=None):
         recorded.write_text(json.dumps(report, indent=2) + "\n")
     else:
         assert report == saved, "Browser evidence is stale"
+    return report
+
+
+def runtime_hashes():
+    modules = ("glass", "webgl", "glass-glsl", "profiles", "parameters", "material")
+    files = ["shaders/glass.wgsl", *(f"ports/web/{name}.mjs" for name in modules)]
+    return {name: sha256((ROOT / name).read_bytes()).hexdigest() for name in files}
+
+
+def hardware_report(work, maxima, gpu, gl):
+    """Retain both grades and the complete RGB fingerprints without duplicating the atlases."""
+    def host(*args):
+        return subprocess.check_output(args, text=True).strip()
+
+    for backend, result in (("webgpu", gpu), ("webgl", gl)):
+        paths = sorted((work / backend).glob("*-*.png"))
+        result["rgbSha256"] = {p.name: sha256(pixels(p)).hexdigest() for p in paths
+                               if p.name.startswith(("light-", "dark-"))}
+    return dict(macOS=host("sw_vers", "-productVersion"), build=host("sw_vers", "-buildVersion"),
+                processor=host("sysctl", "-n", "machdep.cpu.brand_string"), sourceSha256=runtime_hashes(),
+                webgpu=gpu, webgl=gl, worstFrameMean=maxima)
+
+
+def check_hardware(report):
+    """Audit the saved measurements. Recomputing raw pixel scores requires a new capture."""
+    gpu, gl = report["webgpu"], report["webgl"]
+    assert gpu["browser"]["chromium"] == gl["browser"]["chromium"]
+    device, context = gpu["browser"]["adapter"], gl["browser"]["adapter"]
+    assert device["vendor"] == "apple" and device["architecture"].startswith("metal-")
+    assert device["isFallbackAdapter"] is False and context["api"] == "WebGL 2"
+    assert report["processor"].startswith("Apple M")
+    assert "ANGLE Metal Renderer: " + report["processor"] in context["renderer"]
+    assert report["sourceSha256"] == runtime_hashes(), "Runtime changed. Repeat the hardware study."
+    errors = report["worstFrameMean"]
+    assert set(errors) == {*MASKS, "crossing", "overlap"} and all(0 <= n < 1 for n in errors.values())
+    original = json.loads((SAVED / "results.json").read_text())
+    for backend in (gpu, gl):
+        assert backend["scales"] == original["scales"]
+        hashes = backend["rgbSha256"]
+        scenes = ("photo", "text", *(photo + "-layers" for photo in PHOTOS))
+        assert set(hashes) == {f"{theme}-{scene}.png" for theme in ("light", "dark") for scene in scenes}
+        assert all(re.fullmatch("[0-9a-f]{64}", value) for value in hashes.values())
+        for theme in ("light", "dark"):
+            for scene in ("photo", "text"):
+                row = backend["motion"][theme][scene]
+                baseline = original["motion"][theme][scene]
+                assert all(row[k] == baseline[k] for k in ("steps", "adjacent"))
+                assert 0 <= row["face"] < min(row["previous"], 12 if scene == "photo" else 6)
+                assert 0 <= row["rim"] < 14
+            for photo in PHOTOS:
+                layers = backend["layers"][theme][photo]
+                rows = [layers[str(offset)] for offset in OFFSETS]
+                assert all(r["shadow"]["outer_shadow"] < r["default"]["outer_shadow"] for r in rows)
+                for profile in ("default", "shadow"):
+                    assert np.mean([r[profile]["overlap"] for r in rows]) < 17
+                    assert min(r[profile]["order_correlation"] for r in rows) > .5
+    print(report["processor"], "WebGPU and WebGL 2 motion, scales and order passed")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--capture", action="store_true", help="compare WebGPU and WebGL 2 on Chromium SwiftShader")
+    mode.add_argument("--capture", action="store_true", help="compare Chromium WebGPU and WebGL 2 (default SwiftShader)")
     mode.add_argument("--input", type=Path, help="grade an existing raw browser capture")
+    parser.add_argument("--apple-gpu", action="store_true", help="check the Apple GPU report, or capture on Metal")
     parser.add_argument("--write", action="store_true", help="update the archive after all comparisons pass")
     options = parser.parse_args()
+    if options.apple_gpu and options.input:
+        parser.error("Hardware verification requires both live Chromium backends")
     if options.capture or options.input:
         with tempfile.TemporaryDirectory() as tmp:
             work = Path(tmp)
             source = options.input
             if options.capture:
+                if options.apple_gpu:
+                    runtime = runtime_hashes()
                 source, gl = work / "webgpu", work / "webgl"
-                capture(source)
-                capture(gl, webgl=True)
-                compare_backends(source, gl)
-                # Keep just the reviewed WebGPU archive. Require the same
-                # SwiftUI registration and motion tests on the fallback.
+                capture(source, apple=options.apple_gpu)
+                capture(gl, webgl=True, apple=options.apple_gpu)
+                maxima = compare_backends(source, gl)
+                # Require the same SwiftUI registration and motion tests on the fallback.
                 alternate = work / "graded-webgl"
                 alternate.mkdir()
-                grade(alternate, gl)
+                gl_grade = grade(alternate, gl)
             output = work / "graded"
             output.mkdir()
-            grade(output, source)
-            if options.write:
+            gpu_grade = grade(output, source)
+            if options.apple_gpu:
+                report = hardware_report(work, maxima, gpu_grade, gl_grade)
+                assert report["sourceSha256"] == runtime, "Runtime changed during capture"
+                check_hardware(report)
+                if options.write:
+                    APPLE.parent.mkdir(parents=True, exist_ok=True)
+                    APPLE.write_text(json.dumps(report, indent=2) + "\n")
+            elif options.write:
                 shutil.copytree(output, SAVED, dirs_exist_ok=True)
     elif options.write:
         parser.error("Use --capture or --input with --write")
+    elif options.apple_gpu:
+        check_hardware(json.loads(APPLE.read_text()))
     else:
         grade(SAVED)

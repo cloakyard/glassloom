@@ -6,6 +6,7 @@ import { join } from "node:path";
 const dir = process.argv[2];
 const motion = process.argv.includes("--motion");
 const webgl = process.argv.includes("--webgl");
+const apple = process.argv.includes("--apple-gpu");
 const profile = process.argv.indexOf("--calibration");
 const calibration = profile < 0 ? null : await readFile(process.argv[profile + 1], "utf8");
 const batches = process.argv.includes("--batches");
@@ -14,10 +15,13 @@ const materials = process.argv.includes("--materials");
 const engine = process.argv.find(arg => arg.startsWith("--engine="))?.slice(9) ?? "chromium";
 if (!["chromium","firefox","webkit"].includes(engine) || (!materials && engine !== "chromium"))
   throw Error("Use --materials with --engine=chromium, firefox or webkit");
+if (apple && (!motion || engine !== "chromium")) throw Error("Use --apple-gpu with Chromium --motion");
 const inputs = motion || batches || regions || materials ? [] : JSON.parse(await readFile(join(dir, "inputs.json")));
-const browser = await ({chromium,firefox,webkit})[engine].launch({args: engine !== "chromium" ? [] : webgl ? ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] : [
+const software = webgl ? ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] : [
   "--enable-unsafe-webgpu", "--use-angle=swiftshader", "--enable-features=Vulkan", "--use-vulkan=swiftshader",
-]});
+];
+const args = engine !== "chromium" ? [] : apple ? ["--enable-gpu"] : software;
+const browser = await ({chromium,firefox,webkit})[engine].launch({args});
 try {
   const page = await browser.newPage();
   page.on("console", msg => console.warn(msg.text().slice(0, 450)));
@@ -61,6 +65,10 @@ try {
     return {vendor, architecture, isFallbackAdapter};
   }, {code: shader, webgl, calibration, materials});
   console.log(browser.version(), adapter);
+  if (apple && (webgl ? !/ANGLE Metal Renderer: Apple M\d/.test(adapter.renderer) :
+    adapter.vendor !== "apple" || !adapter.architecture?.startsWith("metal-") || adapter.isFallbackAdapter !== false)) {
+    throw Error("Motion requires an Apple GPU on the active Chromium renderer");
+  }
   const info = {[engine]: browser.version(), adapter};
   await writeFile(join(dir, "browser.json"), JSON.stringify(info, null, 2) + "\n");
   // These SwiftUI charts use active individual capsules. Require the fast
