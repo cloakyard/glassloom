@@ -17,6 +17,19 @@ CLI = ["node", mac.ROOT / "site/scripts/inspect.mjs", "--backend", "macos"]
 
 
 class Inspection(unittest.TestCase):
+    def test_watch_coalesces_writes_and_bounds_delay(self):
+        for stale, revisions, delays in [
+            (False, [1, 1, 1, 1, 1, 2, 3, 3], [.02, .04, .08, .15, .15, .02, .02]),
+            (False, [2, 2], [.02]),
+            (True, [1, 1], [.02]),
+            (False, [None, None, 2, 2], [.02] * 3),
+            (False, [2, 3, 4, 5, 6], [.02] * 4),
+        ]:
+            with self.subTest(revisions=revisions), patch.object(mac, "revision", side_effect=revisions), \
+                    patch.object(mac.time, "sleep") as sleep:
+                mac.wait_for_save(1, stale)
+                self.assertEqual([call.args[0] for call in sleep.call_args_list], delays)
+
     @unittest.skipUnless(os.name == "posix", "requires Unix executable permissions")
     def test_stable_binary(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(mac, "CARGO", Path(tmp)):

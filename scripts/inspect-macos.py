@@ -80,6 +80,23 @@ def revision():
         return None
 
 
+def wait_for_save(before, stale):
+    # Agents often save as soon as they receive a result. Back off quickly
+    # when idle and coalesce adjacent writes without starving a busy editor.
+    current = revision()
+    delay = .02
+    while not stale and before == current:
+        time.sleep(delay)
+        delay = min(delay * 2, .15)
+        current = revision()
+    for _ in range(4):
+        time.sleep(.02)
+        latest = revision()
+        if latest is not None and latest == current:
+            return
+        current = latest
+
+
 def write_changed(dest, data):
     if not dest.is_file() or dest.read_bytes() != data:
         dest.parent.mkdir(parents=True, exist_ok=True)
@@ -315,10 +332,7 @@ def main():
         result = replay(args, directory, generation)
         if args.command == "run":
             return 0 if result["status"] == "passed" else 1
-        if result["status"] != "stale":
-            while before == revision():
-                time.sleep(.15)
-        time.sleep(.08)
+        wait_for_save(before, result["status"] == "stale")
 
 
 if __name__ == "__main__":
