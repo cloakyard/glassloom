@@ -121,7 +121,7 @@ def inspect(record, jobs):
     for (scene, scenario), case in zip(CASES, cases):
         label = f"{scene}/{scenario}"
         frames = case["observations"]["checkpoints"]
-        width, height = (980, 640) if scene == "native/studio" else (360, 200)
+        width, height = {"native/studio": (980, 640), "native/library": (680, 400)}.get(scene, (360, 200))
         expected = dict(settings, viewport=dict(width=width, height=height))
         require(case["status"] == "passed" and not case["failures"] and case["settings"] == expected, label)
         require(case["checked"] == sum(p["checked"] for p in frames), label + " checks")
@@ -139,12 +139,15 @@ def inspect(record, jobs):
             key = f"{label}/{stage}"
             path = folder / scene / scenario / "replay" / (stage + ".png")
             require(ROOT / image["path"] == path, key + " path")
+            panel = scene == "native/library" and frame["window"] == "settings"
+            size = (440, 218) if panel else (width, height)
             require((image["width"], image["height"]) ==
-                    (width * settings["scale"], height * settings["scale"]), key + " size")
+                    tuple(n * settings["scale"] for n in size), key + " size")
             digest = hashlib.sha256(path.read_bytes()).hexdigest()
             require(digest == image["sha256"], key + " hash")
             images[key] = digest
-            state[key] = {k: frame[k] for k in ("stage", "input", "value", "changes", "checked", "simulatedActive")}
+            specific = ("window", "windows", "viewport") if scene == "native/library" else ("changes",)
+            state[key] = {k: frame[k] for k in ("stage", "input", "value", "checked", "simulatedActive", *specific)}
             if scene == "native/studio":
                 for k in ("held", "rootFocused", "resetFocused", "inspector"):
                     state[key][k] = frame[k]

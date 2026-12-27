@@ -61,6 +61,9 @@ CATALOG = {
                                         "touch-reverse", "touch-cancel", "touch-retry",
                                         "touch-short", "touch-short-return", "touch-short-left",
                                         "touch-short-tie", "touch-short-tie-left"]),
+    "native/library": dict(name="Place Library", source=f"{NATIVE}/library.rs",
+                           implementation="crates/glassloom/examples/library/scene.rs",
+                           scenarios=["settings-return", "settings-reopen", "settings-fast-close"]),
     "native/studio": dict(name="Glass Studio", source=f"{NATIVE}/studio.rs",
                           implementation="crates/glassloom/examples/glass_studio.rs",
                           scenarios=["drag-reverse", "off-center", "corner-clamp", "lost-button",
@@ -81,6 +84,7 @@ def paths():
     # deliberately not an input. Prepare the locked renderer independently.
     for name in ["Cargo.toml", "Cargo.lock", "crates/glassloom/Cargo.toml",
                  "crates/glassloom/build.rs", "crates/glassloom/src", "crates/glassloom/examples/slider.rs",
+                 "crates/glassloom/examples/library",
                  "crates/glassloom/examples/glass_studio.rs", "crates/glassloom/examples/fieldwork/coast.jpg",
                  "crates/glassloom/examples/fieldwork/river.jpg",
                  "scripts/prepare", "scripts/renderer-patches.py", "patches", "ports/windows/renderer", NATIVE]:
@@ -176,7 +180,7 @@ def prepare(files, log):
     sync(workspace / "crates", {
         **{k.removeprefix("crates/"): v for k, v in files.items() if k.startswith("crates/")},
         **{f"glassloom/examples/inspection/{name}": files[f"{NATIVE}/{name}"]
-           for name in ("main.rs", "scenes.rs", "scroll.rs", "timeline.rs", "studio.rs")},
+           for name in ("main.rs", "library.rs", "scenes.rs", "scroll.rs", "timeline.rs", "studio.rs")},
     })
     for name in ("Cargo.toml", "Cargo.lock"):
         write_changed(workspace / name, files[name])
@@ -264,6 +268,18 @@ def validate_report(data, capture):
         raise ValueError("incomplete capture")
 
 
+def frame_viewport(scene, settings, point):
+    if scene != "native/library":
+        return settings["viewport"]
+    # Validate the reported role and dimensions even in capture=never.
+    viewport = {"library": dict(width=680, height=400),
+                "settings": dict(width=440, height=218)}[point["window"]]
+    if (point["viewport"] != viewport or
+            point["stage"] in ("initial", "final") and point["window"] != "library"):
+        raise ValueError("invalid Library window")
+    return viewport
+
+
 def run_case(binary, case, capture, watch, output, log):
     step = "metal-replay"
     try:
@@ -277,14 +293,17 @@ def run_case(binary, case, capture, watch, output, log):
             validate_report(data, capture)
             data["settings"].update(backend="macos", os="macOS " + platform.mac_ver()[0],
                                     capture=capture, watch=watch)
+            settings = data["settings"]
+            viewports = {f["stage"]: frame_viewport(case["scene"], settings, f)
+                         for f in data["observations"]["checkpoints"]}
             for stage in data.pop("images"):
                 path = scratch / (stage + ".png")
                 image = path.read_bytes()
                 width, height = struct.unpack(">II", image[16:24])
-                settings = data["settings"]
+                viewport = viewports[stage]
                 if (not image.startswith(b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR")
                         or not image.endswith(b"\x00\x00\x00\x00IEND\xaeB\x60\x82")
-                        or [width, height] != [settings["viewport"][d] * settings["scale"]
+                        or [width, height] != [viewport[d] * settings["scale"]
                                                for d in ("width", "height")]):
                     raise ValueError("invalid capture")
                 dest = output / "replay" / path.name
@@ -342,12 +361,14 @@ def run_suite(binary, args, output):
                    status="passed" if passed == len(cases) else "failed")
     # A display or accessibility setting may change while the suite runs.
     if passed == len(cases):
-        # Only Studio has its own viewport. Every compact scene still shares
-        # the same size, and display/accessibility settings span both hosts.
+        # Secondary windows have their own image sizes. Display settings
+        # span every host, including the compact scenes.
+        hosts = {"native/studio": dict(width=980, height=640),
+                 "native/library": dict(width=680, height=400)}
         compact = next((c["settings"].get("viewport") for c in cases
-                        if c["scene"] != "native/studio"), None)
+                        if c["scene"] not in hosts), None)
         for case in cases:
-            viewport = dict(width=980, height=640) if case["scene"] == "native/studio" else compact
+            viewport = hosts.get(case["scene"], compact)
             if case["settings"] != dict(cases[0]["settings"], viewport=viewport):
                 summary.update(status="failed", reason="settings-changed")
                 break

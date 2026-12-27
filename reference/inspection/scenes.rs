@@ -19,6 +19,9 @@ mod slider;
 #[path = "timeline.rs"]
 mod timeline;
 
+#[path = "library.rs"]
+pub(crate) mod library;
+
 #[path = "studio.rs"]
 mod studio;
 

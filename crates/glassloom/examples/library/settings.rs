@@ -115,14 +115,8 @@ impl Settings {
                     w.focus(&focus, cx);
                     #[cfg(not(gpui_accesskit))]
                     w.focus(&focus);
-                    cx.observe(&field, |view: &mut SettingsView, field, cx| {
-                        let text = field.read(cx).text().to_owned();
-                        if view.prefs.read(cx).profile != text {
-                            view.prefs.update(cx, |p, cx| {
-                                p.profile = text;
-                                cx.notify();
-                            });
-                        }
+                    cx.observe(&field, |view: &mut SettingsView, _, cx| {
+                        view.save_profile(cx)
                     })
                     .detach();
                     cx.observe(&prefs, |_, _, cx| cx.notify()).detach();
@@ -137,10 +131,23 @@ impl Settings {
     }
 }
 
-struct SettingsView {
+pub(super) struct SettingsView {
     system_background: bool,
     prefs: Entity<Preferences>,
-    field: Entity<GlassTextField>,
+    pub(super) field: Entity<GlassTextField>,
+}
+
+impl SettingsView {
+    fn save_profile(&self, cx: &mut App) {
+        let text = self.field.read(cx).text();
+        if self.prefs.read(cx).profile != text {
+            let profile = text.to_owned();
+            self.prefs.update(cx, |prefs, cx| {
+                prefs.profile = profile;
+                cx.notify();
+            });
+        }
+    }
 }
 
 impl Render for SettingsView {
@@ -173,7 +180,12 @@ impl Render for SettingsView {
             })
             .text_color(rgb(if dark { 0xf7f7f8 } else { 0x202124 }))
             .key_context("LibrarySettings")
-            .on_action(|_: &CloseWindow, w, _| w.remove_window())
+            .on_action(cx.listener(|view, _: &CloseWindow, w, cx| {
+                // A batched edit and close can retire the view before the
+                // field observer runs. Persist the current text first.
+                view.save_profile(cx);
+                w.remove_window();
+            }))
             .on_key_down(glassloom::GlassButton::handle_tab)
             .child(GlassText::new("profile-label", "Profile"))
             .child(self.field.clone())

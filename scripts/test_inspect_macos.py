@@ -26,10 +26,12 @@ def fixture_report(images, failures=()):
 
 
 class Inspection(unittest.TestCase):
-    def test_studio_watch_inputs(self):
+    def test_example_watch_inputs(self):
         # Both photographs are compiled into the real app even when the
         # recording only visits its first photograph.
         paths = [mac.CATALOG["native/studio"]["implementation"],
+                 mac.CATALOG["native/library"]["implementation"],
+                 "crates/glassloom/examples/library/settings.rs",
                  "crates/glassloom/examples/fieldwork/coast.jpg",
                  "crates/glassloom/examples/fieldwork/river.jpg"]
         _, files = mac.sources()
@@ -67,6 +69,14 @@ class Inspection(unittest.TestCase):
                 self.assertEqual(result["status"], "failed" if change else "passed")
                 if change:
                     self.assertEqual(result["reason"], "settings-changed")
+
+    def test_library_capture_requires_the_right_window(self):
+        library, panel = dict(width=680, height=400), dict(width=440, height=218)
+        for role, size, stage in (("settings", library, "opened"), ("library", panel, "returned"),
+                                  ("settings", panel, "final"), ("settings", panel, "initial")):
+            with self.subTest(role=role, stage=stage), self.assertRaises(ValueError):
+                mac.frame_viewport("native/library", {"viewport": library},
+                                   dict(stage=stage, window=role, viewport=size))
 
     def test_timed_takeover_guards(self):
         benchmark = runpy.run_path(str(Path(__file__).with_name("measure-inspect-suite.py")))
@@ -237,14 +247,15 @@ class Inspection(unittest.TestCase):
             (cwd / "report.json").write_text(json.dumps(data))
 
         for change in ({"checked": None}, {"checked": 0}, {"settings": None},
-                       {"failures": {}}, {"images": ["../x"]}, {"settings": {"scale": 3}}):
+                       {"failures": {}}, {"images": ["../x"]}, {"settings": {"scale": 3}},
+                       {"settings": {"scale": 3, "viewport": {"width": 1, "height": 1}}}):
             with self.subTest(change=change), tempfile.TemporaryDirectory() as tmp, \
                     patch.object(mac, "run", side_effect=simulate):
                 args = argparse.Namespace(scene="native/scroll", jobs=2, capture="never")
                 result = mac.run_suite(Path(tmp) / "binary", args, Path(tmp))
                 self.assertEqual(result["status"], "failed")
                 self.assertEqual([c["scenario"] for c in result["results"]], [first, second, third])
-                if isinstance(change.get("settings"), dict):
+                if isinstance(change.get("settings"), dict) and "viewport" in change["settings"]:
                     self.assertEqual(result["reason"], "settings-changed")
                 else:
                     self.assertEqual(result["passed"], 2)
@@ -277,14 +288,33 @@ class Inspection(unittest.TestCase):
                 settings = record["settings"]
                 self.assertEqual(settings["nativeWindow"], "hidden")
                 self.assertEqual(settings["activation"], "simulated")
-                if name != "native/studio":
+                if name not in ("native/studio", "native/library"):
                     self.assertEqual(settings["viewport"], {"width": 360, "height": 200})
                 frames = record["observations"]["checkpoints"]
                 self.assertEqual(record["checked"], sum(f["checked"] for f in frames))
                 self.assertEqual([a["stage"] for a in record["artifacts"]], [f["stage"] for f in frames])
                 self.assertGreaterEqual(len(frames), 3)
                 self.assertEqual((frames[0]["stage"], frames[-1]["stage"]), ("initial", "final"))
-                if name == "native/studio":
+                if name == "native/library":
+                    self.assertEqual(settings["viewport"], {"width": 680, "height": 400})
+                    stages = {f["stage"]: f for f in frames}
+                    for point in frames:
+                        panel = point["stage"] in ("opened", "edited", "toggle", "large", "reopened")
+                        self.assertEqual(point["window"], "settings" if panel else "library")
+                        self.assertEqual(point["windows"], 2 if panel else 1)
+                    self.assertEqual(stages["opened"]["value"]["profile"], "Home")
+                    self.assertEqual(stages["edited"]["value"]["profile"], "atlas")
+                    for stage in ("returned", "guard", "find", "final"):
+                        point = stages[stage]
+                        self.assertEqual(point["value"]["profile"], "atlas")
+                        self.assertEqual(point["value"]["query"], "i" if stage == "final" else "p")
+                        self.assertEqual(point["value"]["selected"], None if scenario == "settings-return" else "Pine")
+                        self.assertEqual(point["focused"], "search" if stage in ("find", "final") else "window")
+                    if scenario == "settings-reopen":
+                        self.assertEqual(stages["reopened"]["value"]["profile"], "atlas")
+                        self.assertFalse(stages["protected"]["value"]["previews"])
+                        self.assertEqual(stages["protected"]["value"]["label"], "Large")
+                elif name == "native/studio":
                     self.assertEqual(settings["viewport"], {"width": 980, "height": 640})
                     stages = {f["stage"]: f for f in frames}
                     river = scenario in ("river-circle", "river-tile")
@@ -456,13 +486,14 @@ class Inspection(unittest.TestCase):
                     self.assertEqual(frames[-1]["changes"], 0)
                 if scenario == "cancel-retry":
                     self.assertEqual(frames[-1]["changes"], 1)
-                for item in record["artifacts"]:
+                for frame, item in zip(frames, record["artifacts"], strict=True):
                     path = mac.ROOT / item["path"]
                     self.assertTrue(path.is_relative_to(mac.ROOT / "target/inspect" / report["session"]))
                     self.assertEqual(path.stat().st_mode & 0o077, 0)
                     self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), item["sha256"])
                     for axis in ("width", "height"):
-                        self.assertEqual(item[axis], settings["scale"] * settings["viewport"][axis])
+                        size = frame["viewport"] if name == "native/library" else settings["viewport"]
+                        self.assertEqual(item[axis], settings["scale"] * size[axis])
                 if scenario == "deactivate":
                     self.assertEqual([f["stage"] for f in frames if not f["simulatedActive"]],
                                      ["deactivate"] if name == "native/timeline" else ["deactivate", "release"])

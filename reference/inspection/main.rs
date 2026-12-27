@@ -437,16 +437,44 @@ fn capture(
     cx: &mut App,
 ) -> Frame {
     let actions = action.apply(w, cx, contacts, started.elapsed());
-    let before = Instant::now();
-    let (rgba, device, gpu, width, height, _, quads) = w.inspect_frame(cx);
-    let readback = millis(before);
-    let stage = action.stage;
-    let scale = w.scale_factor();
-    let (viewport_width, viewport_height) = if scene == "native/studio" {
+    let viewport = if scene == "native/studio" {
         (980, 640)
     } else {
         (360, 200)
     };
+    let (mut frame, lenses) = read_frame(action.stage, viewport, w, cx, |w, cx| {
+        action.observe(w, cx, actions)
+    });
+    let stage = action.stage;
+    if matches!(scene, "native/strength" | "native/soundings") {
+        frame.geometry(scene == "native/strength", &lenses, scenario);
+    } else if scene == "native/timeline" {
+        if matches!(stage, "initial" | "final") || w.reduced_transparency() {
+            frame.check("restingThumb", json!(0), json!(lenses.len()));
+        }
+    } else if scene == "native/check" {
+        frame.check("flatFace", json!(0), json!(lenses.len()));
+    } else if scene != "native/tabs" {
+        frame.check(
+            "glassPainted",
+            json!(!w.reduced_transparency()),
+            json!(!lenses.is_empty()),
+        );
+    }
+    frame
+}
+
+fn read_frame(
+    stage: &'static str,
+    (viewport_width, viewport_height): (u32, u32),
+    w: &mut Window,
+    cx: &mut App,
+    observe: impl FnOnce(&mut Window, &App) -> (Value, Vec<Value>),
+) -> (Frame, Vec<[f32; 6]>) {
+    let before = Instant::now();
+    let (rgba, device, gpu, width, height, _, quads) = w.inspect_frame(cx);
+    let readback = millis(before);
+    let scale = w.scale_factor();
     let settings = json!({
         "adapter": device, "renderer": "metal", "scale": scale,
         "viewport": {"width": viewport_width, "height": viewport_height},
@@ -456,7 +484,7 @@ fn capture(
         "reducedTransparency": w.reduced_transparency(),
         "increasedContrast": w.inspect_contrast(),
     });
-    let (mut state, failures) = action.observe(w, cx, actions);
+    let (mut state, failures) = observe(w, cx);
     let lenses = w.inspect_lenses();
     state["stage"] = json!(stage);
     state["simulatedActive"] = json!(w.is_window_active());
@@ -475,21 +503,6 @@ fn capture(
         state,
         failures,
     };
-    if matches!(scene, "native/strength" | "native/soundings") {
-        frame.geometry(scene == "native/strength", &lenses, scenario);
-    } else if scene == "native/timeline" {
-        if matches!(stage, "initial" | "final") || w.reduced_transparency() {
-            frame.check("restingThumb", json!(0), json!(lenses.len()));
-        }
-    } else if scene == "native/check" {
-        frame.check("flatFace", json!(0), json!(lenses.len()));
-    } else if scene != "native/tabs" {
-        frame.check(
-            "glassPainted",
-            json!(!w.reduced_transparency()),
-            json!(!lenses.is_empty()),
-        );
-    }
     frame.check(
         "size",
         json!([
@@ -500,7 +513,7 @@ fn capture(
     );
     let painted = frame.rgba.chunks_exact(4).any(|p| p != &frame.rgba[..4]);
     frame.check("paint", json!(true), json!(painted));
-    frame
+    (frame, lenses)
 }
 
 fn report(frames: Vec<Frame>, capture: &str) {
@@ -546,6 +559,9 @@ fn main() {
     let scenario = args.next().unwrap();
     let mode = args.next().unwrap();
     Application::new().run(move |cx: &mut App| {
+        if scene == "native/library" {
+            return scenes::library::run(cx, scenario, mode, started);
+        }
         let handle = scenes::open(cx, &scene, &scenario);
         let contacts = gpui::InspectContacts::default();
         let mut frames = Vec::new();

@@ -192,3 +192,33 @@
              let style = self
                  .rendered_frame
                  .cursor_style(self)
+--- a/src/app.rs
++++ b/src/app.rs
+@@ -945,6 +945,18 @@
+         options: crate::WindowOptions,
+         build_root_view: impl FnOnce(&mut Window, &mut App) -> Entity<V>,
+     ) -> anyhow::Result<WindowHandle<V>> {
++        // Include secondary windows created by the example's own presenter.
++        let mut options = options;
++        if let Some(crate::WindowBounds::Windowed(bounds)) = options.window_bounds.as_mut() {
++            // A half-point screen center can expand a hidden window by one point.
++            bounds.origin = crate::point(crate::px(128.), crate::px(128.));
++        }
++        let options = crate::WindowOptions {
++            show: false,
++            focus: false,
++            titlebar: None,
++            ..options
++        };
+         self.update(|cx| {
+             let id = cx.windows.insert(None);
+             let handle = WindowHandle::new(id);
+--- a/src/window.rs
++++ b/src/window.rs
+@@ -4762,5 +4762,5 @@
+     pub fn activate_window(&self) {
+-        self.platform_window.activate();
++        // Leave activation to the inspector, including repeated show requests.
+     }
+ 
+     /// Minimize the current window at the platform level.

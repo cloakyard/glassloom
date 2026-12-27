@@ -1,4 +1,4 @@
-//! Open independent library windows, filter the list and navigate the results.
+// Open independent library windows, filter the list and navigate the results.
 #[path = "settings.rs"]
 mod settings;
 use glassloom::{
