@@ -11,6 +11,18 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 LIB = ROOT / "crates/glassloom"
+# Only examples that work with the app's normal dependencies. Keep supporting
+# files explicit so a local scratch file cannot end up in a generated app.
+STARTERS = {
+    "slider": (),
+    "field-cards": ("scene.rs",),
+    "adaptive-toolbar": ("scene.rs", "sweep.rs", "bidi.tsv"),
+    "preferences": ("scene.rs",),
+    "forms": ("scene.rs",),
+    "touch-targets": ("scene.rs",),
+    "indicators": ("scene.rs",),
+    "scroll-glass": ("scene.rs",),
+}
 
 
 def keep_linux_runtime(tree):
@@ -79,15 +91,27 @@ def install_library(dest, target):
     (dest / "Cargo.toml").write_text(manifest.replace("../../.deps/", ""), encoding="utf-8")
 
 
-def install_app(dest, target):
+def install_starter(dest, starter):
+    examples = LIB / "examples"
+    stem = starter.replace("-", "_")
+    sources = [(examples / f"{stem}.rs", dest / "main.rs")]
+    sources.extend((examples / stem / name, dest / stem / name) for name in STARTERS[starter])
+    for source, output in sources:
+        output.parent.mkdir(parents=True, exist_ok=True)
+        if source.suffix == ".rs":
+            # gpui_accesskit is set by the example workspace build script.
+            code = source.read_text(encoding="utf-8")
+            output.write_text(code.replace("gpui_accesskit", 'target_os = "linux"'), encoding="utf-8")
+        else:
+            shutil.copyfile(source, output)
+
+
+def install_app(dest, target, starter="slider"):
     linux = target == "linux"
     dest.mkdir()
     (dest / "vendor").mkdir()
     install_library(dest / "vendor/glassloom", target)
-    (dest / "src").mkdir()
-    example = (LIB / "examples/slider.rs").read_text(encoding="utf-8")
-    (dest / "src/main.rs").write_text(
-        example.replace('gpui_accesskit', 'target_os = "linux"'), encoding="utf-8")
+    install_starter(dest / "src", starter)
     (dest / ".gitignore").write_text("/target/\n")
     manifest = """[package]
 name = "glassloom-app"
@@ -118,8 +142,11 @@ def main():
     parser.add_argument("destination", type=Path, help="new directory, e.g. ../my-app")
     parser.add_argument("--platform", choices=["macos", "linux", "windows"],
                         default={"Darwin": "macos", "Linux": "linux", "Windows": "windows"}.get(platform.system()))
-    parser.add_argument("--library-only", action="store_true",
-                        help="install a Cargo path dependency for an existing application")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--starter", choices=STARTERS, default="slider",
+                      help="choose a runnable example (default: slider)")
+    mode.add_argument("--library-only", action="store_true",
+                      help="install a Cargo path dependency for an existing application")
     args = parser.parse_args()
     if not args.platform:
         parser.error("choose --platform macos, linux or windows to prepare sources on this host")
@@ -129,9 +156,11 @@ def main():
     path.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=path.parent) as work:
         stage = Path(work) / "install"
-        install = install_library if args.library_only else install_app
         try:
-            install(stage, args.platform)
+            if args.library_only:
+                install_library(stage, args.platform)
+            else:
+                install_app(stage, args.platform, args.starter)
         except subprocess.CalledProcessError as error:
             sys.exit(f"Renderer preparation failed (exit {error.returncode}).")
         if os.path.lexists(path):

@@ -1,6 +1,7 @@
 """Failure paths must never leave a half-installed renderer or overwrite an app."""
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -56,3 +57,37 @@ class Installer(unittest.TestCase):
 
     def test_unsupported_backend(self):
         self.reject("web", "invalid choice")
+
+    def test_starter_cannot_be_combined_with_library_or_a_path(self):
+        for args in (["--starter", "slider", "--library-only"], ["--starter", "../slider"]):
+            result = subprocess.run([sys.executable, INSTALL, *args, self.dest], cwd=self.root,
+                                    capture_output=True, text=True)
+            self.assertEqual(result.returncode, 2)
+            self.assertFalse(self.dest.exists())
+
+    def test_all_starters_are_self_contained_on_each_desktop(self):
+        import runpy
+        import tomllib
+        from unittest.mock import patch
+
+        installer = runpy.run_path(str(INSTALL))
+        app = installer["install_app"]
+        for starter in installer["STARTERS"]:
+            for platform in ("macos", "windows", "linux"):
+                dest = self.root / platform / starter
+                dest.parent.mkdir(exist_ok=True)
+                with self.subTest(starter=starter, platform=platform), patch.dict(
+                        app.__globals__, install_library=lambda path, target: path.mkdir()):
+                    app(dest, platform, starter)
+                    manifest = tomllib.loads((dest / "Cargo.toml").read_text())
+                    self.assertEqual("gpui_linux" in manifest["dependencies"], platform == "linux")
+                    self.assertEqual("windows-glass" in manifest.get("features", {}), platform == "windows")
+                    src = dest / "src"
+                    self.assertTrue((src / "main.rs").is_file())
+                    for path in src.rglob("*.rs"):
+                        code = path.read_text(encoding="utf-8")
+                        self.assertNotIn("gpui_accesskit", code)
+                        for relative in re.findall(r'(?:path = |include_str!\()"([^"]+)"', code):
+                            dependency = (path.parent / relative).resolve()
+                            self.assertTrue(dependency.is_relative_to(src.resolve()))
+                            self.assertTrue(dependency.is_file(), relative)
