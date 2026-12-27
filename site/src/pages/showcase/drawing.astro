@@ -110,10 +110,6 @@ const pixels = await readFile("../crates/glassloom/examples/images/coast.rgba");
     const opacity = faded ? [.2, .85, .45] : [1, 1, 1];
     const offsets = [0, shifted ? .68 : .36, 1];
     const rasterize = createGradient(colors.map((hex, i) => [offsets[i], parseInt(hex.slice(1), 16), opacity[i]]));
-    const tile = document.createElement("canvas");
-    tile.width = Math.round(160 * scale);
-    tile.height = Math.round(112 * scale);
-    const paint = tile.getContext("2d")!;
     [
       {type: "linear", from: [Number(shifted), .5], to: [Number(!shifted), .5]},
       {type: "radial", center, outer: 76},
@@ -122,6 +118,12 @@ const pixels = await readFile("../crates/glassloom/examples/images/coast.rgba");
       {type: "radial", center, inner: 20, outer: 54},
       {type: "angular", center, start: 45, sweep: 240},
     ].forEach((geometry, i) => {
+      // WebKit can defer reading the source of drawImage. Keep each tile
+      // intact so a later gradient cannot overwrite an earlier draw.
+      const tile = document.createElement("canvas");
+      tile.width = Math.round(160 * scale);
+      tile.height = Math.round(112 * scale);
+      const paint = tile.getContext("2d")!;
       paint.putImageData(rasterize(160, 112, scale, geometry), 0, 0);
       ctx.drawImage(tile, 24 + i % 3 * 176, i < 3 ? 40 : 168, 160, 112);
     });

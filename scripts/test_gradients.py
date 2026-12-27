@@ -21,6 +21,16 @@ class GradientTest(unittest.TestCase):
             with self.subTest(name=name), self.assertRaises(AssertionError):
                 study["compare"](self.native, dict(self.trial, shifted=state), 2)
 
+    def test_deferred_draw_cannot_substitute_the_next_tile_in_both_frames(self):
+        # A reused WebKit source canvas showed the radial tile where the
+        # horizontal one belonged. Matching bookends alone would miss this.
+        state = self.trial["standard"].copy()
+        tiles = dict(study["tiles"](state))
+        tiles["horizontal"][:] = tiles["radial"]
+        trial = dict(self.trial, standard=state, restored=state.copy())
+        with self.assertRaisesRegex(AssertionError, "standard.*horizontal"):
+            study["compare"](self.native, trial, 2)
+
     def test_opacity_and_appearance_are_measured_separately(self):
         for key in ("blue", "adaptive", "coral"):
             state = self.trial["translucent"].copy()
