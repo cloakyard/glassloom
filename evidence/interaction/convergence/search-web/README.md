@@ -32,6 +32,25 @@ One mixed-input case remains open in Chromium 161.0.8219.4. After a touch tap an
 
 The native samples use thresholded outlines. DOM bounds omit refraction, shadows and ink. Neither test measures presentation latency. Tablet motion, keyboard travel, reversals against SwiftUI, dark appearance and physical touch still need separate checks.
 
+## Back before editing
+
+On iPhone 17 with iOS 27.3, the [two SwiftUI taps](../search-apple/back/README.md) returned halfway in 61–63 ms. Close with the keyboard open took 91–95 ms. Compact Back now uses a 260 ms spring period with 0.18 bounce after selection has settled. Its leading plate inherits the measured button lift. Both inner edges continue past the resting position, then return together. The rail gains up to 3 px and the field narrows by up to 4 px. The button keeps its original hit area.
+
+The [measured differences](back.json) compare `glassloom-c7d326642df4b8ab` with `glassloom-ce8d5e4c4f8d543e`. Each number below is the largest mean absolute error across Chromium 161, Firefox 162 and WebKit 27.2, including mirrored runs. The replay uses a 402 × 874 CSS px viewport on macOS 27.3.1.
+
+| Inner edge | Before | Current | Worst current sample |
+| --- | ---: | ---: | ---: |
+| Search, tap | 19.56 px | 1.42 px | 10.86 px |
+| Search, hold | 17.58 px | 1.49 px | 10.25 px |
+| Rail, tap | 21.43 px | 2.10 px | 19.28 px |
+| Rail, hold | 18.84 px | 2.23 px | 17.89 px |
+
+The [test](../../../../site/scripts/test-search-pressure.mjs) dispatches a 100 ms synthetic touch for each tap and a 300 ms hold on an opaque surface. The desktop clock starts at release. SwiftUI starts on the last frame before the row expands. We retain both tap sequences, including repeated positions, and sample all 29 hold timestamps. Five hold samples have merged inner rims and contribute only outer edges. This gives 54 tap and 24 hold observations per inner edge in each browser and direction.
+
+The captures also informed the fit. The replay checks 374 reversal times, shared 60 and 120 Hz samples, custom durations and reduced motion. It cannot establish physical touch latency. The short Web tap only reached a 24.67 px radius at release, versus 28.67–29 pt in SwiftUI. The outer rail still misses by up to 13.47 px on a hold. The [tablet recording](../search-apple/back/README.md) uses a separate top toolbar and needs its own moving comparison.
+
+To repeat with a prior unpacked package, set `GLASSLOOM_WEB_PACKAGE` to the current package and run `node site/scripts/test-search-pressure.mjs --compare /path/to/previous/glassloom-web target/back.json`.
+
 ## Closing above an overlay keyboard
 
 The [controlled replay](close.json) compares two Coastline builds with the [two iPhone 17 SwiftUI recordings](../search-apple/close/README.md). The browser supplies an overlay keyboard that vanishes in one geometry update. The field previously fell the entire 308 px on release. It now starts at y = 514 and follows the Close spring toward y = 822. The magnifier and Close share a final center. The returning tab row clips its contents to the rail and stays inert while invisible.
@@ -131,6 +150,16 @@ The [repeat](close-cadence.json) used the same Mac, browser and three cycles per
 | 820 × 1180 at 2× | 17.3 | 17.5 | 17.4 |
 
 The longest measured interval was 18.6 ms. The browser consumer and inspection suites ran concurrently. Changing the spring changes the number of samples per gesture. These counts cannot establish lower cost per frame or a performance advantage over SwiftUI.
+
+### Back landing and idle work
+
+Three measured select-and-return cycles after warmup on each viewport used real Chromium 161 WebGPU submissions on M2 Max, macOS 27.3.1. Playwright supplied synthetic taps. The [first implementation](back-clipped.json) clipped the negative part of the spring at rest. In all three phone returns, two small updates arrived after a quiet interval of about 218 ms. This was a gap in motion updates, not a GPU stall.
+
+The [revised landing](back-cadence.json) exposed the rebound and stopped before the next crossing. Compact Back submitted 66 times for 66 updates, up from 39 for 39. Its p95 gap was 17.6 ms, maximum 18.0 ms. The extra work draws the visible rebound. All four phases together submitted 331 times for 331 updates and stayed quiet across 12 idle windows. The tablet Back p95 was 18.7 ms.
+
+The [ordinary Close recheck](close-recheck.json) used the same build and method. It recorded 401 submissions for 400 updates, including one extra submission in the wide return, and zero submissions across 18 idle windows. The longest gap was 18.4 ms. Neither trace measures GPU completion or display presentation. Hardware presentation at 60 and 120 Hz and a matched SwiftUI trace remain open.
+
+Run `node site/scripts/measure-search-cadence.mjs --back > target/back-cadence.json`. Omit `--back` to measure editing and Close. Use `--summarize target/back-cadence.json` to recompute the interval statistics from the saved samples.
 
 ## Reproduce
 

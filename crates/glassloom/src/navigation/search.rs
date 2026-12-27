@@ -291,6 +291,13 @@ impl GlassTabSearch {
         let left = ((width - 83.) * (1. - f) + 88. * f - 80. * e).max(0.);
         let right = width - edge - 36. * e - tuck;
         let field = rect(left, y, (right - left).max(side), side);
+        // A compact Back carries the two inner rims past rest. Keep the
+        // original field and tab slots for input throughout the landing.
+        let recoil = if self.fold.back {
+            (-360. * fold).clamp(0., 4.)
+        } else {
+            0.
+        };
         Some(GlassTabSearchFrame {
             stage,
             wide,
@@ -300,14 +307,14 @@ impl GlassTabSearch {
             rail: rect(
                 edge,
                 y,
-                (span * (1. - f) + 48. * f).min(left - edge - 8.).max(44.),
+                (span * (1. - f) + 48. * f).min(left - edge - 8.).max(44.) + 0.75 * recoil,
                 side,
             ),
             rail_opacity: (3. - 2. * f - e).clamp(0., 1.),
             tabs: rect(21., (y + side / 2. - 31.).max(0.), span, 62.),
             tabs_opacity: (1. - 2. * f).max(0.),
             field,
-            field_plate: field,
+            field_plate: rect(left + recoil, y, (right - left).max(side) - recoil, side),
             input_opacity: (2. * f - 0.55).clamp(0., 1.),
             back: rect(edge, y, side, side),
             back_opacity: (3. * f.min(1.) - 2. - e).max(0.),
@@ -370,7 +377,7 @@ impl Axis {
         if self.target != target {
             self.launch = open && self.start.is_none();
             self.returning = !open && self.start.is_none();
-            self.back = back && self.returning;
+            self.back = (back && self.returning) || (open && self.back && state.value < 0.);
             self.target = target;
             self.from = state;
             if self.launch {
@@ -397,7 +404,7 @@ impl Axis {
             // The settled Close passes halfway at about 93 ms. Preserve
             // the ordinary period on a mid-flight reversal.
             // Without a keyboard, compact Back reaches halfway in 61–63 ms.
-            let (period, bounce) = if self.back {
+            let (period, bounce) = if self.back && self.returning {
                 (Duration::from_millis(260), 0.18)
             } else if self.returning {
                 (Duration::from_millis(360), 0.09)
@@ -422,10 +429,12 @@ impl Axis {
             }
             state.velocity *= scale;
             pull.velocity *= scale;
-            if (state.value - self.target).abs() > 0.0005
-                || state.velocity.abs() > 0.005
-                || pull.value.abs() > 0.001
-                || pull.velocity.abs() > 0.01
+            let landed = self.back && self.returning && time >= 0.375;
+            if !landed
+                && ((state.value - self.target).abs() > 0.0005
+                    || state.velocity.abs() > 0.005
+                    || pull.value.abs() > 0.001
+                    || pull.velocity.abs() > 0.01)
             {
                 return (state, pull);
             }
@@ -610,6 +619,44 @@ mod tests {
             other.sample(Tabs, bounds, start, false).unwrap();
             let frame = other.sample(Tabs, bounds, at(63), false).unwrap();
             assert!(frame.fold > 0.65);
+        }
+    }
+
+    #[test]
+    fn back_rebounds_once_without_translating_hit_targets() {
+        let start = Instant::now();
+        let at = |ms| start + Duration::from_millis(ms);
+        for direction in [
+            GlassLayoutDirection::LeftToRight,
+            GlassLayoutDirection::RightToLeft,
+        ] {
+            let mut dock = GlassTabSearch {
+                direction,
+                ..Default::default()
+            };
+            let rest = dock.sample(Tabs, phone(), start, false).unwrap();
+            dock.sample(Selected, phone(), start, true).unwrap();
+            dock.sample(Tabs, phone(), start, false).unwrap();
+            let mut sparse = dock.clone();
+            for ms in 185..=430 {
+                let frame = dock.sample(Tabs, phone(), at(ms), false).unwrap();
+                assert_eq!(frame.field, rest.field);
+                assert_eq!(frame.tabs, rest.tabs);
+                let extra = rest.field.size.width - frame.field_plate.size.width;
+                assert!((px(0.)..=px(4.)).contains(&extra));
+                if ms == 236 {
+                    assert!(extra > px(3.6));
+                    assert!(frame.rail.size.width > rest.rail.size.width + px(2.7));
+                    let mut reverse = dock.clone();
+                    let changed = reverse.sample(Selected, phone(), at(ms), false).unwrap();
+                    assert_eq!(changed.field_plate, frame.field_plate);
+                    assert_eq!(changed.rail, frame.rail);
+                }
+                if ms >= 375 {
+                    assert_eq!(frame, rest);
+                }
+            }
+            assert_eq!(sparse.sample(Tabs, phone(), at(415), false), Some(rest));
         }
     }
 

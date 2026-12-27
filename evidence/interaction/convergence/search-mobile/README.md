@@ -6,6 +6,10 @@ The [XCTest](../../../../reference/search-web/SearchWebTests.swift) opens `explo
 
 A separate `testSubmit` launches a fresh copy of the app on North Pier, types `Lake` and taps the software keyboard’s Search key. It checks that the list filters to Lake Cove, the keyboard and field disappear, and the destination reads Lake Cove in Lake district. This guards against the same Return key reopening Search when focus returns to the dock. Each report records the destination under `submitted`, separately from the eleven captured states.
 
+## Settled recheck after Back
+
+With the [revised rebound](../search-web/README.md#back-before-editing), WKWebView on the iPhone 17 and iPad A16 simulators running 27.3 matched all 49 earlier rectangles in 11 settled states. The [phone](back/phone.json) and [tablet](back/pad.json) reports include the module name and page checksums. The system Search key submitted “Lake Cove” in both trials. These captures check settled layout and keyboard operation. They do not sample the rebound itself.
+
 ## Return from editing
 
 The December 28 recording compares the prior preview (`glassloom-9073601a6dee7105`) and the current build (`glassloom-c7d326642df4b8ab`). Both ran in a WKWebView on disposable iPhone 17 simulators at 3×, light portrait, iOS 27.3, Xcode 27.3 (27C47), macOS 27.3.1 on M2 Max. The [phone](close/phone.webp) and [iPad A16](close/pad.webp) repeated the [five](close/phone.json) and [six](close/pad.json) settled states from the previous build. All 11 accessibility snapshots matched and both software keyboards submitted **Lake** to open Lake Cove. The tablet used iPadOS 27.3 at 2×. The phone’s first still used opaque controls. The tablet’s first still showed the translucent toolbar.

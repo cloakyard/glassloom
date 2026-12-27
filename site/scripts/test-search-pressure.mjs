@@ -5,7 +5,7 @@ import {execFileSync} from "node:child_process";
 import {mkdtemp,readFile,readdir,rm,writeFile} from "node:fs/promises";
 import {tmpdir} from "node:os";
 import {join,resolve} from "node:path";
-import {fileURLToPath} from "node:url";
+import {fileURLToPath,pathToFileURL} from "node:url";
 import {chromium,firefox,webkit} from "playwright";
 import {disableGlassAPIs} from "./opaque-rendering.mjs";
 
@@ -102,7 +102,8 @@ function trace({rtl,times,backTimes}) {
       last=ms;
       const r=rail.getBoundingClientRect(), f=field.getBoundingClientRect();
       const pair=box=>rtl ? [innerWidth-box.right,innerWidth-box.left] : [box.left,box.right];
-      return [...pair(r),...pair(f),r.height/2];
+      return [...pair(r),...pair(f),r.height/2,...pair(button.getBoundingClientRect()),
+        bar.hasAttribute("data-gl-search-travel")];
     });
     return {radius,path};
   }
@@ -176,6 +177,39 @@ function backError({path},held) {
   return result;
 }
 
+// Check the analytic spring independently of the browser layout. A
+// skipped callback must not change where the next contact takes over.
+async function checkReversals(dir,module) {
+  const {searchTransition}=await import(pathToFileURL(join(dir,module,"tab-search.mjs")));
+  function returning(back,spring) {
+    const fold=searchTransition(spring);
+    fold.to(1,0,true);
+    fold.to(0,0,false,back);
+    return fold;
+  }
+  const at60=returning(true), at120=returning(true);
+  for (let n=1;n<=60;n++) {
+    at120.sample((2*n-1)*1000/120);
+    assert.deepEqual(at120.sample(n*1000/60),at60.sample(n*1000/60));
+  }
+  const dense=returning(true);
+  for (let ms=1;ms<375;ms++) {
+    const sparse=returning(true);
+    const before=dense.sample(ms);
+    assert.deepEqual(sparse.sample(ms),before);
+    assert.deepEqual(sparse.to(1,ms),before,"Back reversal at "+ms+" ms");
+    assert.equal(sparse.sample(ms+1000).value,1);
+  }
+  assert.equal(dense.sample(375).moving,false);
+  assert.equal(returning(true).sample(236,true).value,0);
+  assert.equal(returning(true,{duration:0}).sample(0).moving,false);
+  const spring={duration:330,bounce:.21};
+  for (const ms of [0,63,125,210,380,1000]) {
+    assert.deepEqual(returning(true,spring).sample(ms),returning(false,spring).sample(ms));
+  }
+  console.log("Compact Back passed 374 reversals, paired clocks and custom timing");
+}
+
 async function test(engine,folder,baseline=false) {
   const browser=await engine.launch();
   try {
@@ -208,7 +242,16 @@ async function test(engine,folder,baseline=false) {
       assert.deepEqual(tapped,rest,name+" back tap");
       for (const [input,stats] of [[tap,back.tap],[press,back.press]]) {
         assert(Math.abs(input.path[0][4]-input.radius)<.1,name+" lost Back lift");
-        assert(stats.searchLeft.mean<3 && stats.searchLeft.max<12,name+" Search return "+JSON.stringify(stats));
+        for (const [i,ms] of backTimes.entries()) {
+          const [,,left,,,hitStart,hitEnd,travel]=input.path[i];
+          if (ms>=187) {
+            assert(Math.abs(hitStart-319)<.1 && Math.abs(hitEnd-381)<.1,name+" Back moved the target "+ms);
+            assert(left>=318.95 && left<=323.05,name+" excessive recoil "+left);
+          }
+          if (ms>=230 && ms<=240) assert(left>322.6 && travel,name+" missing Back rebound "+left);
+          if (ms>=375) assert(!travel && Math.abs(left-319)<.1,name+" second swing "+ms);
+        }
+        assert(stats.searchLeft.mean<2 && stats.searchLeft.max<12,name+" Search return "+JSON.stringify(stats));
         assert(stats.leadingRight.mean<4 && stats.searchRight.max<1,name+" Back rail "+JSON.stringify(stats));
       }
       assert(Math.abs(press.radius-32)<1,name+" held Back radius");
@@ -270,6 +313,7 @@ try {
   async function run(dir,baseline=false) {
     const [module]=(await readdir(dir)).filter(name=>/^glassloom-[a-f0-9]{16}$/.test(name));
     assert(module);
+    if (!baseline) await checkReversals(dir,module);
     const runs=await Promise.allSettled([chromium,firefox,webkit].map(engine=>test(engine,dir,baseline)));
     const failures=runs.filter(r=>r.status==="rejected").map(r=>r.reason);
     if (failures.length) throw new AggregateError(failures,"Search pressure checks failed");

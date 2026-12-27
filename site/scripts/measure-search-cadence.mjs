@@ -19,7 +19,8 @@ function observe() {
   };
   // Style mutations are batched until the end of the callback. Ignore
   // layout-only changes and avoid forcing style or geometry reads.
-  const coordinates = ()=>["fold","edit","pull"].map(key=>+bar.style.getPropertyValue("--gl-search-"+key));
+  const coordinates = ()=>["fold","edit","pull","recoil"].map(key=>
+    parseFloat(bar.style.getPropertyValue("--gl-search-"+key) || "0"));
   let previous = coordinates();
   new MutationObserver(()=>{
     const next = coordinates();
@@ -41,7 +42,7 @@ function observe() {
     const run = active;
     active = null;
     if (bar.dataset.glTabSearch!==stage || !run.updates.length || !run.submits.length ||
-        !coordinates().every((v,i)=>v===[Number(stage!=="tabs"),Number(stage==="editing"),0][i]))
+        !coordinates().every((v,i)=>v===[Number(stage!=="tabs"),Number(stage==="editing"),0,0][i]))
       throw Error("Incomplete "+stage+" transition");
     idle = {count:0};
     await until(250);

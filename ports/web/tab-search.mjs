@@ -18,7 +18,7 @@ export function searchTransition(spring) {
   // for a reversal, a wide toolbar or a developer-supplied duration.
   const compactBack = spring?.duration===undefined
     ? createSpring({duration:260,bounce:spring?.bounce ?? .18}) : opening;
-  let wave = opening;
+  let wave = opening, rebound = false;
   // On the compact bar, pressure launches the leading edge immediately.
   // The trailing edge tucks inward, then relaxes on a slower clock.
   const peak = duration/4;
@@ -45,9 +45,14 @@ export function searchTransition(spring) {
       }
       state.velocity *= scale;
       tail.velocity *= scale;
-      if (Math.abs(state.value-target) > .0005 || Math.abs(state.velocity) > .005 ||
-          Math.abs(tail.value) > .001 || Math.abs(tail.velocity) > .01)
-        return {...state,pull:tail.value,rate:tail.velocity,moving:true};
+      // The first negative lobe carries the rail about 4 px past rest.
+      // Stop before the next crossing could briefly reopen the field.
+      const landed = rebound && target===0 && elapsed>=375;
+      if (!landed && (Math.abs(state.value-target) > .0005 || Math.abs(state.velocity) > .005 ||
+          Math.abs(tail.value) > .001 || Math.abs(tail.velocity) > .01)) {
+        const recoil = rebound ? Math.min(4,Math.max(0,-360*state.value)) : 0;
+        return {...state,pull:tail.value,rate:tail.velocity,moving:true,recoil};
+      }
     }
     moving = false;
     return {value:target,velocity:0,pull:0,rate:0,moving};
@@ -59,6 +64,8 @@ export function searchTransition(spring) {
     from = state.value;
     impulse = !!next && !state.moving;
     wave = next || state.moving ? opening : back ? compactBack : returning;
+    rebound = (wave===compactBack && wave!==opening && spring?.bounce===undefined) ||
+      (!!next && !!state.recoil);
     speed = impulse ? wave.omega*1.1 : state.velocity;
     pull = state.pull;
     rate = state.rate;
@@ -92,13 +99,14 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
   const events = new AbortController(), {signal} = events;
   const original = [bar,input,open,back,close].map(el=>[el,el.inert]);
   const expanded = open.getAttribute("aria-expanded");
-  const vars = ["--gl-search-fold","--gl-search-edit","--gl-search-shift","--gl-search-pull","--gl-search-grip","--gl-search-back-lift"];
+  const vars = ["--gl-search-fold","--gl-search-edit","--gl-search-shift","--gl-search-pull","--gl-search-grip","--gl-search-back-lift","--gl-search-recoil"];
   const styles = vars.map(name=>[name,root.style.getPropertyValue(name),root.style.getPropertyPriority(name)]);
   let resizing = 0, wide = false, frame = 0, value = 0, focus = 0, pull = 0, grip = 0, stage = "tabs", composing = false, shift = 0;
-  let releaseShift = 0, releaseFrom = 0, backLift = 0;
+  let releaseShift = 0, releaseFrom = 0, backLift = 0, recoil = 0;
   const live = () => !signal.aborted;
-  const idle = () => live() && value===0;
-  const row = () => live() && (wide ? focus===0 : value===0);
+  const traveling = () => value>0 || recoil>0;
+  const idle = () => live() && !traveling();
+  const row = () => live() && (wide ? focus===0 : !traveling());
   // On the tablet Search shares the plate. Preserve the last real tab
   // for return while its visible selection moves to the end slot.
   const tabs = tabDockLayers(dock,{...lens,enabled:()=>row() && (lens.enabled?.() ?? true)},
@@ -119,9 +127,9 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
   const when = (layer,test) => ({...layer,enabled:()=>test() && (layer.enabled?.() ?? true)});
   const layers = [
     ...tabs.map(layer=>when(layer,row)),
-    when(editorLayer(rail,lens.finish),()=>live() && !wide && value>0 && value<1),
+    when(editorLayer(rail,lens.finish),()=>live() && !wide && traveling() && value<1),
     when(trigger.layer,()=>idle() && !wide),
-    {...when(editorLayer(field,lens.finish),()=>live() && value>0),
+    {...when(editorLayer(field,lens.finish),()=>live() && traveling()),
       needsFrame:()=>live() && !!frame},
     when(previous.layer,()=>live() && !wide && value>=1 && focus<1),
     when(cancel.layer,()=>live() && (!wide || wideClose) && focus>0),
@@ -142,7 +150,12 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
     const lift = stage==="tabs" && !wide ? Math.max(0,previous.scale-1)*Math.max(0,2*next-1) : 0;
     // Register the next geometry update before the surface's paint.
     if (a.moving || b.moving || buttons.some(button=>button.layer.needsFrame())) queue();
-    if (next===value && editing===focus && tuck===pull && carry===grip && lift===backLift) return;
+    const extra = wide ? 0 : a.recoil ?? 0;
+    if (next===value && editing===focus && tuck===pull && carry===grip && lift===backLift && extra===recoil) return;
+    if (extra!==recoil) {
+      recoil = extra;
+      root.style.setProperty(vars[6],recoil+"px");
+    }
     if (lift!==backLift) {
       backLift = lift;
       root.style.setProperty(vars[5],String(lift));
@@ -153,7 +166,7 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
     }
     pull = tuck;
     root.style.setProperty(vars[3],String(pull));
-    root.toggleAttribute("data-gl-search-travel",next>0);
+    root.toggleAttribute("data-gl-search-travel",next>0 || recoil>0);
     // The logical stage changes before a clipped returning tab can
     // receive input. Keep invisible destinations out of the tab order.
     if (stage==="tabs" && !wide && (value>=.5)!==(next>=.5)) bar.inert = next>=.5;

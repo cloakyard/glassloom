@@ -1,0 +1,926 @@
+{
+  "samples": 34,
+  "backSamples": 83,
+  "before": {
+    "module": "glassloom-c7d326642df4b8ab",
+    "results": [
+      {
+        "engine": "chromium",
+        "version": "161.0.8219.4",
+        "ltr": {
+          "error": {
+            "x": {
+              "mean": 0.62,
+              "max": 1.28
+            },
+            "y": {
+              "mean": 8.2,
+              "max": 28.52
+            },
+            "radius": {
+              "mean": 0.91,
+              "max": 1.75
+            }
+          },
+          "releaseY": 514,
+          "overlapping": 0,
+          "back": {
+            "tap": {
+              "leadingLeft": {
+                "count": 54,
+                "mean": 2.6,
+                "max": 10.25
+              },
+              "leadingRight": {
+                "count": 54,
+                "mean": 21.43,
+                "max": 62.75
+              },
+              "searchLeft": {
+                "count": 54,
+                "mean": 19.56,
+                "max": 55.63
+              },
+              "searchRight": {
+                "count": 54,
+                "mean": 0.54,
+                "max": 1.37
+              },
+              "upperExtent": {
+                "count": 54,
+                "mean": 1.36,
+                "max": 5
+              }
+            },
+            "press": {
+              "leadingLeft": {
+                "count": 29,
+                "mean": 4.33,
+                "max": 15.89
+              },
+              "leadingRight": {
+                "count": 24,
+                "mean": 18.84,
+                "max": 71.89
+              },
+              "searchLeft": {
+                "count": 24,
+                "mean": 17.58,
+                "max": 63.34
+              },
+              "searchRight": {
+                "count": 29,
+                "mean": 0.68,
+                "max": 1.86
+              },
+              "upperExtent": {
+                "count": 29,
+                "mean": 2.15,
+                "max": 8
+              }
+            }
+          }
+        },
+        "rtl": {
+          "error": {
+            "x": {
+              "mean": 0.62,
+              "max": 1.28
+            },
+            "y": {
+              "mean": 8.2,
+              "max": 28.52
+            },
+            "radius": {
+              "mean": 0.91,
+              "max": 1.75
+            }
+          },
+          "releaseY": 514,
+          "overlapping": 0,
+          "back": {
+            "tap": {
+              "leadingLeft": {
+                "count": 54,
+                "mean": 2.6,
+                "max": 10.25
+              },
+              "leadingRight": {
+                "count": 54,
+                "mean": 21.43,
+                "max": 62.75
+              },
+              "searchLeft": {
+                "count": 54,
+                "mean": 19.56,
+                "max": 55.63
+              },
+              "searchRight": {
+                "count": 54,
+                "mean": 0.54,
+                "max": 1.37
+              },
+              "upperExtent": {
+                "count": 54,
+                "mean": 1.36,
+                "max": 5
+              }
+            },
+            "press": {
+              "leadingLeft": {
+                "count": 29,
+                "mean": 4.33,
+                "max": 15.89
+              },
+              "leadingRight": {
+                "count": 24,
+                "mean": 18.84,
+                "max": 71.89
+              },
+              "searchLeft": {
+                "count": 24,
+                "mean": 17.58,
+                "max": 63.34
+              },
+              "searchRight": {
+                "count": 29,
+                "mean": 0.68,
+                "max": 1.86
+              },
+              "upperExtent": {
+                "count": 29,
+                "mean": 2.15,
+                "max": 8
+              }
+            }
+          }
+        }
+      },
+      {
+        "engine": "firefox",
+        "version": "162.0.1",
+        "ltr": {
+          "error": {
+            "x": {
+              "mean": 0.62,
+              "max": 1.3
+            },
+            "y": {
+              "mean": 8.2,
+              "max": 28.52
+            },
+            "radius": {
+              "mean": 0.91,
+              "max": 1.75
+            }
+          },
+          "releaseY": 514,
+          "overlapping": 0,
+          "back": {
+            "tap": {
+              "leadingLeft": {
+                "count": 54,
+                "mean": 2.6,
+                "max": 10.27
+              },
+              "leadingRight": {
+                "count": 54,
+                "mean": 21.42,
+                "max": 62.75
+              },
+              "searchLeft": {
+                "count": 54,
+                "mean": 19.56,
+                "max": 55.63
+              },
+              "searchRight": {
+                "count": 54,
+                "mean": 0.54,
+                "max": 1.37
+              },
+              "upperExtent": {
+                "count": 54,
+                "mean": 1.36,
+                "max": 5
+              }
+            },
+            "press": {
+              "leadingLeft": {
+                "count": 29,
+                "mean": 4.34,
+                "max": 15.9
+              },
+              "leadingRight": {
+                "count": 24,
+                "mean": 18.84,
+                "max": 71.89
+              },
+              "searchLeft": {
+                "count": 24,
+                "mean": 17.58,
+                "max": 63.35
+              },
+              "searchRight": {
+                "count": 29,
+                "mean": 0.68,
+                "max": 1.85
+              },
+              "upperExtent": {
+                "count": 29,
+                "mean": 2.15,
+                "max": 8
+              }
+            }
+          }
+        },
+        "rtl": {
+          "error": {
+            "x": {
+              "mean": 0.62,
+              "max": 1.3
+            },
+            "y": {
+              "mean": 8.2,
+              "max": 28.52
+            },
+            "radius": {
+              "mean": 0.91,
+              "max": 1.75
+            }
+          },
+          "releaseY": 514,
+          "overlapping": 0,
+          "back": {
+            "tap": {
+              "leadingLeft": {
+                "count": 54,
+                "mean": 2.6,
+                "max": 10.27
+              },
+              "leadingRight": {
+                "count": 54,
+                "mean": 21.42,
+                "max": 62.75
+              },
+              "searchLeft": {
+                "count": 54,
+                "mean": 19.56,
+                "max": 55.63
+              },
+              "searchRight": {
+                "count": 54,
+                "mean": 0.54,
+                "max": 1.37
+              },
+              "upperExtent": {
+                "count": 54,
+                "mean": 1.36,
+                "max": 5
+              }
+            },
+            "press": {
+              "leadingLeft": {
+                "count": 29,
+                "mean": 4.34,
+                "max": 15.9
+              },
+              "leadingRight": {
+                "count": 24,
+                "mean": 18.84,
+                "max": 71.89
+              },
+              "searchLeft": {
+                "count": 24,
+                "mean": 17.58,
+                "max": 63.35
+              },
+              "searchRight": {
+                "count": 29,
+                "mean": 0.68,
+                "max": 1.85
+              },
+              "upperExtent": {
+                "count": 29,
+                "mean": 2.15,
+                "max": 8
+              }
+            }
+          }
+        }
+      },
+      {
+        "engine": "webkit",
+        "version": "27.2",
+        "ltr": {
+          "error": {
+            "x": {
+              "mean": 0.62,
+              "max": 1.28
+            },
+            "y": {
+              "mean": 8.2,
+              "max": 28.52
+            },
+            "radius": {
+              "mean": 0.91,
+              "max": 1.75
+            }
+          },
+          "releaseY": 514,
+          "overlapping": 0,
+          "back": {
+            "tap": {
+              "leadingLeft": {
+                "count": 54,
+                "mean": 2.6,
+                "max": 10.25
+              },
+              "leadingRight": {
+                "count": 54,
+                "mean": 21.43,
+                "max": 62.75
+              },
+              "searchLeft": {
+                "count": 54,
+                "mean": 19.56,
+                "max": 55.63
+              },
+              "searchRight": {
+                "count": 54,
+                "mean": 0.54,
+                "max": 1.37
+              },
+              "upperExtent": {
+                "count": 54,
+                "mean": 1.36,
+                "max": 5
+              }
+            },
+            "press": {
+              "leadingLeft": {
+                "count": 29,
+                "mean": 4.33,
+                "max": 15.89
+              },
+              "leadingRight": {
+                "count": 24,
+                "mean": 18.84,
+                "max": 71.89
+              },
+              "searchLeft": {
+                "count": 24,
+                "mean": 17.58,
+                "max": 63.34
+              },
+              "searchRight": {
+                "count": 29,
+                "mean": 0.68,
+                "max": 1.86
+              },
+              "upperExtent": {
+                "count": 29,
+                "mean": 2.15,
+                "max": 8
+              }
+            }
+          }
+        },
+        "rtl": {
+          "error": {
+            "x": {
+              "mean": 0.62,
+              "max": 1.28
+            },
+            "y": {
+              "mean": 8.2,
+              "max": 28.52
+            },
+            "radius": {
+              "mean": 0.91,
+              "max": 1.75
+            }
+          },
+          "releaseY": 514,
+          "overlapping": 0,
+          "back": {
+            "tap": {
+              "leadingLeft": {
+                "count": 54,
+                "mean": 2.6,
+                "max": 10.25
+              },
+              "leadingRight": {
+                "count": 54,
+                "mean": 21.43,
+                "max": 62.75
+              },
+              "searchLeft": {
+                "count": 54,
+                "mean": 19.56,
+                "max": 55.63
+              },
+              "searchRight": {
+                "count": 54,
+                "mean": 0.54,
+                "max": 1.37
+              },
+              "upperExtent": {
+                "count": 54,
+                "mean": 1.36,
+                "max": 5
+              }
+            },
+            "press": {
+              "leadingLeft": {
+                "count": 29,
+                "mean": 4.33,
+                "max": 15.89
+              },
+              "leadingRight": {
+                "count": 24,
+                "mean": 18.84,
+                "max": 71.89
+              },
+              "searchLeft": {
+                "count": 24,
+                "mean": 17.58,
+                "max": 63.34
+              },
+              "searchRight": {
+                "count": 29,
+                "mean": 0.68,
+                "max": 1.86
+              },
+              "upperExtent": {
+                "count": 29,
+                "mean": 2.15,
+                "max": 8
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "after": {
+    "module": "glassloom-ce8d5e4c4f8d543e",
+    "results": [
+      {
+        "engine": "chromium",
+        "version": "161.0.8219.4",
+        "ltr": {
+          "error": {
+            "x": {
+              "mean": 0.62,
+              "max": 1.28
+            },
+            "y": {
+              "mean": 8.2,
+              "max": 28.52
+            },
+            "radius": {
+              "mean": 0.91,
+              "max": 1.75
+            }
+          },
+          "releaseY": 514,
+          "overlapping": 0,
+          "back": {
+            "tap": {
+              "leadingLeft": {
+                "count": 54,
+                "mean": 2.1,
+                "max": 8.86
+              },
+              "leadingRight": {
+                "count": 54,
+                "mean": 2.1,
+                "max": 19.28
+              },
+              "searchLeft": {
+                "count": 54,
+                "mean": 1.42,
+                "max": 10.86
+              },
+              "searchRight": {
+                "count": 54,
+                "mean": 0.15,
+                "max": 0.51
+              },
+              "upperExtent": {
+                "count": 54,
+                "mean": 0.88,
+                "max": 4.33
+              }
+            },
+            "press": {
+              "leadingLeft": {
+                "count": 29,
+                "mean": 3.15,
+                "max": 13.45
+              },
+              "leadingRight": {
+                "count": 24,
+                "mean": 2.23,
+                "max": 17.87
+              },
+              "searchLeft": {
+                "count": 24,
+                "mean": 1.49,
+                "max": 10.25
+              },
+              "searchRight": {
+                "count": 29,
+                "mean": 0.17,
+                "max": 0.88
+              },
+              "upperExtent": {
+                "count": 29,
+                "mean": 0.93,
+                "max": 4.46
+              }
+            }
+          }
+        },
+        "rtl": {
+          "error": {
+            "x": {
+              "mean": 0.62,
+              "max": 1.28
+            },
+            "y": {
+              "mean": 8.2,
+              "max": 28.52
+            },
+            "radius": {
+              "mean": 0.91,
+              "max": 1.75
+            }
+          },
+          "releaseY": 514,
+          "overlapping": 0,
+          "back": {
+            "tap": {
+              "leadingLeft": {
+                "count": 54,
+                "mean": 2.1,
+                "max": 8.86
+              },
+              "leadingRight": {
+                "count": 54,
+                "mean": 2.1,
+                "max": 19.28
+              },
+              "searchLeft": {
+                "count": 54,
+                "mean": 1.42,
+                "max": 10.86
+              },
+              "searchRight": {
+                "count": 54,
+                "mean": 0.15,
+                "max": 0.51
+              },
+              "upperExtent": {
+                "count": 54,
+                "mean": 0.88,
+                "max": 4.33
+              }
+            },
+            "press": {
+              "leadingLeft": {
+                "count": 29,
+                "mean": 3.15,
+                "max": 13.45
+              },
+              "leadingRight": {
+                "count": 24,
+                "mean": 2.23,
+                "max": 17.87
+              },
+              "searchLeft": {
+                "count": 24,
+                "mean": 1.49,
+                "max": 10.25
+              },
+              "searchRight": {
+                "count": 29,
+                "mean": 0.17,
+                "max": 0.88
+              },
+              "upperExtent": {
+                "count": 29,
+                "mean": 0.93,
+                "max": 4.46
+              }
+            }
+          }
+        }
+      },
+      {
+        "engine": "firefox",
+        "version": "162.0.1",
+        "ltr": {
+          "error": {
+            "x": {
+              "mean": 0.62,
+              "max": 1.3
+            },
+            "y": {
+              "mean": 8.2,
+              "max": 28.52
+            },
+            "radius": {
+              "mean": 0.91,
+              "max": 1.75
+            }
+          },
+          "releaseY": 514,
+          "overlapping": 0,
+          "back": {
+            "tap": {
+              "leadingLeft": {
+                "count": 54,
+                "mean": 2.11,
+                "max": 8.87
+              },
+              "leadingRight": {
+                "count": 54,
+                "mean": 2.1,
+                "max": 19.28
+              },
+              "searchLeft": {
+                "count": 54,
+                "mean": 1.42,
+                "max": 10.85
+              },
+              "searchRight": {
+                "count": 54,
+                "mean": 0.15,
+                "max": 0.5
+              },
+              "upperExtent": {
+                "count": 54,
+                "mean": 0.88,
+                "max": 4.32
+              }
+            },
+            "press": {
+              "leadingLeft": {
+                "count": 29,
+                "mean": 3.15,
+                "max": 13.47
+              },
+              "leadingRight": {
+                "count": 24,
+                "mean": 2.23,
+                "max": 17.89
+              },
+              "searchLeft": {
+                "count": 24,
+                "mean": 1.48,
+                "max": 10.25
+              },
+              "searchRight": {
+                "count": 29,
+                "mean": 0.17,
+                "max": 0.87
+              },
+              "upperExtent": {
+                "count": 29,
+                "mean": 0.93,
+                "max": 4.46
+              }
+            }
+          }
+        },
+        "rtl": {
+          "error": {
+            "x": {
+              "mean": 0.62,
+              "max": 1.3
+            },
+            "y": {
+              "mean": 8.2,
+              "max": 28.52
+            },
+            "radius": {
+              "mean": 0.91,
+              "max": 1.75
+            }
+          },
+          "releaseY": 514,
+          "overlapping": 0,
+          "back": {
+            "tap": {
+              "leadingLeft": {
+                "count": 54,
+                "mean": 2.11,
+                "max": 8.87
+              },
+              "leadingRight": {
+                "count": 54,
+                "mean": 2.1,
+                "max": 19.28
+              },
+              "searchLeft": {
+                "count": 54,
+                "mean": 1.42,
+                "max": 10.85
+              },
+              "searchRight": {
+                "count": 54,
+                "mean": 0.15,
+                "max": 0.5
+              },
+              "upperExtent": {
+                "count": 54,
+                "mean": 0.88,
+                "max": 4.32
+              }
+            },
+            "press": {
+              "leadingLeft": {
+                "count": 29,
+                "mean": 3.15,
+                "max": 13.47
+              },
+              "leadingRight": {
+                "count": 24,
+                "mean": 2.23,
+                "max": 17.89
+              },
+              "searchLeft": {
+                "count": 24,
+                "mean": 1.48,
+                "max": 10.25
+              },
+              "searchRight": {
+                "count": 29,
+                "mean": 0.17,
+                "max": 0.87
+              },
+              "upperExtent": {
+                "count": 29,
+                "mean": 0.93,
+                "max": 4.46
+              }
+            }
+          }
+        }
+      },
+      {
+        "engine": "webkit",
+        "version": "27.2",
+        "ltr": {
+          "error": {
+            "x": {
+              "mean": 0.62,
+              "max": 1.28
+            },
+            "y": {
+              "mean": 8.2,
+              "max": 28.52
+            },
+            "radius": {
+              "mean": 0.91,
+              "max": 1.75
+            }
+          },
+          "releaseY": 514,
+          "overlapping": 0,
+          "back": {
+            "tap": {
+              "leadingLeft": {
+                "count": 54,
+                "mean": 2.1,
+                "max": 8.86
+              },
+              "leadingRight": {
+                "count": 54,
+                "mean": 2.1,
+                "max": 19.28
+              },
+              "searchLeft": {
+                "count": 54,
+                "mean": 1.42,
+                "max": 10.86
+              },
+              "searchRight": {
+                "count": 54,
+                "mean": 0.15,
+                "max": 0.51
+              },
+              "upperExtent": {
+                "count": 54,
+                "mean": 0.88,
+                "max": 4.33
+              }
+            },
+            "press": {
+              "leadingLeft": {
+                "count": 29,
+                "mean": 3.15,
+                "max": 13.45
+              },
+              "leadingRight": {
+                "count": 24,
+                "mean": 2.23,
+                "max": 17.87
+              },
+              "searchLeft": {
+                "count": 24,
+                "mean": 1.49,
+                "max": 10.25
+              },
+              "searchRight": {
+                "count": 29,
+                "mean": 0.17,
+                "max": 0.88
+              },
+              "upperExtent": {
+                "count": 29,
+                "mean": 0.93,
+                "max": 4.46
+              }
+            }
+          }
+        },
+        "rtl": {
+          "error": {
+            "x": {
+              "mean": 0.62,
+              "max": 1.28
+            },
+            "y": {
+              "mean": 8.2,
+              "max": 28.52
+            },
+            "radius": {
+              "mean": 0.91,
+              "max": 1.75
+            }
+          },
+          "releaseY": 514,
+          "overlapping": 0,
+          "back": {
+            "tap": {
+              "leadingLeft": {
+                "count": 54,
+                "mean": 2.1,
+                "max": 8.86
+              },
+              "leadingRight": {
+                "count": 54,
+                "mean": 2.1,
+                "max": 19.28
+              },
+              "searchLeft": {
+                "count": 54,
+                "mean": 1.42,
+                "max": 10.86
+              },
+              "searchRight": {
+                "count": 54,
+                "mean": 0.15,
+                "max": 0.51
+              },
+              "upperExtent": {
+                "count": 54,
+                "mean": 0.88,
+                "max": 4.33
+              }
+            },
+            "press": {
+              "leadingLeft": {
+                "count": 29,
+                "mean": 3.15,
+                "max": 13.45
+              },
+              "leadingRight": {
+                "count": 24,
+                "mean": 2.23,
+                "max": 17.87
+              },
+              "searchLeft": {
+                "count": 24,
+                "mean": 1.49,
+                "max": 10.25
+              },
+              "searchRight": {
+                "count": 29,
+                "mean": 0.17,
+                "max": 0.88
+              },
+              "upperExtent": {
+                "count": 29,
+                "mean": 0.93,
+                "max": 4.46
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}
