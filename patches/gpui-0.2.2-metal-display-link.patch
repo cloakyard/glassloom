@@ -1,0 +1,80 @@
+--- a/src/gpui.rs
++++ b/src/gpui.rs
+@@ -50,2 +50,25 @@
+ pub static GLASS_RECREATE_LINK: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
++
++/// Probe-only single-window display driver.
++#[cfg(all(target_os = "macos", feature = "glass-presentation-trace"))]
++mod probe_link {
++    use std::{ffi::c_void, sync::OnceLock};
++
++    type Step = unsafe extern "C" fn(*mut c_void);
++    type Configure = unsafe extern "C" fn(*mut c_void, *mut c_void, Option<Step>);
++    type Acquire = unsafe extern "C" fn(*mut c_void) -> *mut c_void;
++    pub(crate) static DRIVER: OnceLock<(Configure, Acquire)> = OnceLock::new();
++
++    /// # Safety
++    /// Configure must call step on the main thread with the original view
++    /// only while registered, never synchronously during (un)registration.
++    /// Acquire returns null or a unique drawable of the supplied layer
++    /// borrowed until the current step returns.
++    pub unsafe fn install_probe_link(configure: Configure, acquire: Acquire) {
++        DRIVER.set((configure, acquire)).unwrap();
++    }
++}
++#[cfg(all(target_os = "macos", feature = "glass-presentation-trace"))]
++#[doc(hidden)]
++pub use probe_link::install_probe_link;
+
+--- a/src/platform/mac/window.rs
++++ b/src/platform/mac/window.rs
+@@ -512,2 +512,14 @@
+         }
++        #[cfg(all(feature = "glass-presentation-trace", not(feature = "macos-blade")))]
++        if let Some((configure, _)) = crate::probe_link::DRIVER.get() {
++            use foreign_types::ForeignTypeRef;
++            unsafe {
++                configure(
++                    self.native_view.as_ptr().cast(),
++                    self.renderer.layer().as_ptr().cast(),
++                    Some(step),
++                );
++            }
++            return;
++        }
+         let display_id = unsafe { display_id_for_screen(self.native_window.screen()) };
+@@ -522,2 +534,6 @@
+     fn stop_display_link(&mut self) {
++        #[cfg(all(feature = "glass-presentation-trace", not(feature = "macos-blade")))]
++        if let Some((configure, _)) = crate::probe_link::DRIVER.get() {
++            unsafe { configure(self.native_view.as_ptr().cast(), std::ptr::null_mut(), None) };
++        }
+         #[cfg(not(feature = "macos-blade"))]
+@@ -982,5 +998,5 @@
+         let mut this = self.0.lock();
++        this.stop_display_link();
+         this.renderer.destroy();
+         let window = this.native_window;
+-        this.display_link.take();
+         unsafe {
+@@ -2332,2 +2348,6 @@
+         lock.renderer.set_presents_with_transaction(false);
++        #[cfg(all(feature = "glass-presentation-trace", not(feature = "macos-blade")))]
++        if crate::probe_link::DRIVER.get().is_some() && resizing != YES && !recreate {
++            return;
++        }
+         if lock.display_link.is_none() {
+--- a/src/platform/mac/metal_renderer.rs
++++ b/src/platform/mac/metal_renderer.rs
+@@ -463,3 +463,10 @@
+         let wait = crate::GLASS_DRAWABLE_WAIT_TRACE.get().map(|trace| (trace, std::time::Instant::now()));
+-        let drawable = if let Some(drawable) = layer.next_drawable() {
++        #[cfg(feature = "glass-presentation-trace")]
++        let next = crate::probe_link::DRIVER.get().and_then(|(_, acquire)| unsafe {
++            let raw = acquire(layer.as_ptr().cast());
++            (!raw.is_null()).then(|| metal::MetalDrawableRef::from_ptr(raw.cast()))
++        }).or_else(|| layer.next_drawable());
++        #[cfg(not(feature = "glass-presentation-trace"))]
++        let next = layer.next_drawable();
++        let drawable = if let Some(drawable) = next {
+             drawable

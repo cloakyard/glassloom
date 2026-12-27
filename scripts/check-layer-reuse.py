@@ -4,7 +4,8 @@ from hashlib import sha256
 import json
 from pathlib import Path
 
-from frame_study import check_pacing, environment, grade, p95, timestamp
+from paired_frames import check_focus
+from frame_study import capture_case, check_pacing, environment, grade, p95, timestamp
 
 
 def measure(trace, hz, *, recreate=False):
@@ -83,16 +84,39 @@ def verify(after, before=None):
     return dict(conditions=conditions, warmup_updates=24, idle_ms=1000, runs=runs)
 
 
+def capture(after, before, binary, reverse):
+    binary = binary.resolve(strict=True)
+    if len(set(after+before)) != 4 or any(p.exists() for p in after+before):
+        raise ValueError("Use four new trace paths")
+    for index, hz in enumerate((60, 120)):
+        policies = [(before[index], "recreate"), (after[index], "1")]
+        if bool(index) != reverse:
+            policies.reverse()
+        for path, layer in policies:
+            path.parent.mkdir(exist_ok=True, parents=True)
+            print(f"Capturing {path}", flush=True)
+            capture_case(path, binary, 1920, 24, "independent", hz, wheel=True, layer=layer)
+            check_focus(path)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     if not __debug__:
         parser.error("Run without -O to validate the frame study")
     parser.add_argument("after", type=Path, nargs=2, help="GLASS_FRAME_LAYER=1 traces at 60 then 120 Hz")
     parser.add_argument("--before", type=Path, nargs=2, help="GLASS_FRAME_LAYER=recreate at 60 then 120 Hz")
+    parser.add_argument("--capture", type=Path, metavar="PROBE")
+    parser.add_argument("--reverse", action="store_true", help="Start at 60 Hz with reuse and 120 Hz with recreation")
     action = parser.add_mutually_exclusive_group()
     action.add_argument("--output", type=Path)
     action.add_argument("--check-recorded", type=Path)
     args = parser.parse_args()
+    if args.capture:
+        if args.check_recorded or not args.before or (args.output and args.output.exists()):
+            parser.error("Capture needs --before, four fresh paths and an optional new --output")
+        capture(args.after, args.before, args.capture, args.reverse)
+    elif args.reverse:
+        parser.error("Use --reverse with --capture")
     report = verify(args.after, args.before)
     if args.check_recorded:
         assert report == json.loads(args.check_recorded.read_text()), "Recorded layer study differs"

@@ -108,6 +108,22 @@ class LayerReuse(unittest.TestCase):
             with self.assertRaisesRegex(AssertionError, "Backdrop work"):
                 verify(after, before)
 
+    def test_capture_alternates_launch_order_and_protects_existing_traces(self):
+        capture = checker["capture"]
+        with TemporaryDirectory() as tmp:
+            before, after = [[Path(tmp)/f"{link}-{hz}.json" for hz in (60, 120)] for link in ("old", "new")]
+            runs = []
+            def save(path, binary, width, count, mode, hz, *, wheel, layer):
+                runs.append((hz, layer))
+                self.assertTrue(wheel)
+                path.write_text(json.dumps(fixture(hz, layer == "recreate")))
+            with patch.dict(capture.__globals__, {"capture_case": save, "print": lambda *_, **kw: None}):
+                capture(after, before, Path(__file__), True)
+                self.assertEqual(runs, [(60, "1"), (60, "recreate"), (120, "recreate"), (120, "1")])
+                self.assertEqual(len(verify(after, before)["runs"]), 4)
+                with self.assertRaises(ValueError):
+                    capture(after, before, Path(__file__), False)
+
     def test_recorded_result_is_bound_to_the_input_files(self):
         with TemporaryDirectory() as folder:
             paths = [Path(folder)/f"{hz}.json" for hz in (60, 120)]

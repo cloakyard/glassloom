@@ -8,6 +8,79 @@ static NSMutableArray *buffers;
 static NSMutableArray *wheels;
 static CFTimeInterval epoch;
 
+// Single-window experiment only. Core Animation owns the drawable until
+// the delegate returns. Only one submission may consume it per tick.
+typedef void (*FrameStep)(void *);
+static int requestedLatency;
+static float actualLatency;
+static NSUInteger starts, ticks;
+static __unsafe_unretained id<CAMetalDrawable> offered;
+static BOOL consumed;
+static double deadline, targetPresentation;
+
+API_AVAILABLE(macos(14.0))
+@interface ProbeFrameDriver : NSObject <CAMetalDisplayLinkDelegate>
+@property(nonatomic, weak) NSView *view;
+@property(nonatomic, strong) CAMetalDisplayLink *link;
+@property(nonatomic, assign) FrameStep step;
+@end
+
+@implementation ProbeFrameDriver
+- (void)metalDisplayLink:(CAMetalDisplayLink *)link needsUpdate:(CAMetalDisplayLinkUpdate *)update {
+    NSView *view = self.view;
+    if (!view || self.link != link || !self.step || offered) return;
+    @autoreleasepool {
+        ++ticks;
+        consumed = NO;
+        offered = update.drawable;
+        deadline = update.targetTimestamp;
+        targetPresentation = update.targetPresentationTimestamp;
+        self.step((__bridge void *)view);
+        offered = nil;
+    }
+}
+@end
+
+bool probe_frame_latency(int latency) {
+    if (@available(macOS 14.0, *)) {
+        requestedLatency = latency;
+        return true;
+    }
+    return false;
+}
+
+void probe_frame_driver(void *host, void *layer, FrameStep step) {
+    if (@available(macOS 14.0, *)) {
+        static ProbeFrameDriver *driver;
+        NSView *view = (__bridge NSView *)host;
+        if (driver && driver.view && driver.view != view) abort();
+        driver.step = NULL;
+        driver.link.delegate = nil;
+        [driver.link invalidate];
+        driver = nil;
+        if (!step) return;
+        CAMetalDisplayLink *link = [[CAMetalDisplayLink alloc]
+            initWithMetalLayer:(__bridge CAMetalLayer *)layer];
+        driver = [ProbeFrameDriver new];
+        driver.view = view;
+        driver.link = link;
+        driver.step = step;
+        link.delegate = driver;
+        link.preferredFrameLatency = requestedLatency;
+        actualLatency = link.preferredFrameLatency;
+        int rate = MAX(1, view.window.screen.maximumFramesPerSecond);
+        link.preferredFrameRateRange = CAFrameRateRangeMake(MIN(60, rate), rate, rate);
+        [link addToRunLoop:NSRunLoop.mainRunLoop forMode:NSRunLoopCommonModes];
+        ++starts;
+    }
+}
+
+void *probe_frame_acquire(void *layer) {
+    if (!offered || consumed || (__bridge void *)offered.layer != layer) return NULL;
+    consumed = YES;
+    return (__bridge void *)offered;
+}
+
 // Only the single-window layer experiment registers this hook. Count
 // actual CV link lifetimes, independently of a request being accepted.
 typedef struct {
@@ -74,6 +147,11 @@ void probe_frame_drawable(void *raw, void *commands, bool transaction, float ima
         @"width": @(drawable.texture.width), @"height": @(drawable.texture.height),
         @"transaction": @(transaction), @"limit": @(drawable.layer.maximumDrawableCount),
         @"synchronized": @(drawable.layer.displaySyncEnabled)} mutableCopy];
+    if (consumed && offered == drawable) {
+        row[@"link_tick"] = @(ticks);
+        row[@"link_deadline"] = @((deadline - epoch) * 1000);
+        row[@"link_target"] = @((targetPresentation - epoch) * 1000);
+    }
     [buffers addObject:row];
     [buffer addCompletedHandler:^(id<MTLCommandBuffer> result) {
         @synchronized (buffers) {
@@ -106,6 +184,12 @@ bool probe_frame_finish(void *host, const char *path) {
             @"appearance": view.effectiveAppearance.name, @"key": @(window.isKeyWindow),
             @"reduce_transparency": @(NSWorkspace.sharedWorkspace.accessibilityDisplayShouldReduceTransparency),
             @"increase_contrast": @(NSWorkspace.sharedWorkspace.accessibilityDisplayShouldIncreaseContrast)};
+        if (requestedLatency) {
+            NSMutableDictionary *info = [trace mutableCopy];
+            info[@"metal_link"] = @{@"latency": @(actualLatency), @"starts": @(starts),
+                                    @"ticks": @(ticks)};
+            trace = info;
+        }
         if (wheels) {
             NSMutableDictionary *input = [trace mutableCopy];
             input[@"wheel_queued"] = wheels;

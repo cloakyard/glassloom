@@ -14,6 +14,13 @@ use std::{
 
 unsafe extern "C" {
     fn probe_frame_link(event: u8);
+    fn probe_frame_latency(latency: i32) -> bool;
+    fn probe_frame_driver(
+        host: *mut c_void,
+        layer: *mut c_void,
+        step: Option<unsafe extern "C" fn(*mut c_void)>,
+    );
+    fn probe_frame_acquire(layer: *mut c_void) -> *mut c_void;
     fn probe_frame_wheel_queued(frame: u32);
     fn probe_frame_start(frame: u32, active: bool);
     fn probe_frame_wait(milliseconds: f64, confirmed: bool);
@@ -245,6 +252,23 @@ pub fn run(path: PathBuf, width: u32, count: usize, mode: &str, hz: u32) {
         }
         _ => panic!("GLASS_FRAME_LAYER must be 0, 1 or recreate"),
     };
+    match std::env::var("GLASS_FRAME_LINK").as_deref() {
+        Err(std::env::VarError::NotPresent) | Ok("0") => {}
+        Ok(n @ ("1" | "2")) => {
+            assert!(!wheel && pacing == GlassFramePacing::Standard);
+            assert_eq!(buffering, Some(GlassBuffering::Triple));
+            // The one-window delegate borrows exactly one drawable per
+            // main-thread update and invalidates before window teardown.
+            unsafe {
+                assert!(
+                    probe_frame_latency(n.parse().unwrap()),
+                    "requires macOS 14+"
+                );
+                gpui::install_probe_link(probe_frame_driver, probe_frame_acquire);
+            }
+        }
+        _ => panic!("GLASS_FRAME_LINK must be 0, 1 or 2"),
+    }
     let shared = mode == "shared";
     let opaque = mode == "opaque";
     gpui::GLASS_DRAWABLE_WAIT_TRACE
