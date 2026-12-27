@@ -73,7 +73,7 @@ export function dockOptions(options) {
 // The inner face can lift and stretch without moving the contact bounds
 // or scaling the selection's translation. The GPU reads this
 // same face. A stationary finger needs no frames after the lift settles.
-function lensFeedback(face,win,spring,invalidate,advance,span,clock) {
+function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) {
   let frame = 0, held = false, value = 0, grip;
   let direct = false, plateLift = 0, heldSince, coast;
   let travel = 0, turnFrom = 0, lastMove = 0, pull = 0, deformation = 0, sweep = 0, strain = 0;
@@ -214,6 +214,11 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock) {
     const limit = Math.min(8,width/4);
     const x = Math.min(4,pad+Math.abs(stretch))+Math.max(-limit,Math.min(limit,spread/2));
     const y = pad-.35*Math.abs(stretch);
+    // The rail stops the marker, not the raised rim. At most the
+    // extra horizontal padding can shift toward the moving shoulder.
+    // Keep it in slip so a new press can catch the painted offset.
+    const room = Math.max(0,2*x);
+    if (room) slip += Math.max(-room,Math.min(room,deflection()));
     // A new impulse or a reversal can be exactly zero at this instant.
     const turning = smoothing && (travel || turnFrom) && now-lastMove<320;
     const animate = moving || carried?.moving || stretch || turning;
@@ -265,6 +270,8 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock) {
       grip = box;
       response.press(started);
       direct = face.hasAttribute("data-gl-direct");
+      if (direct && slip && !impulse?.speed)
+        impulse = {start:started,from:outline,compression,slip,spread,speed:0};
       // A quick tap can finish its pressure pulse mid-glide. Carry the
       // extra zoom on its own spring so neither the grip's padding nor
       // the bar jumps when a second touch catches and releases it.
@@ -364,11 +371,17 @@ function glide(marker,from,to,y,width,nextWidth,speed,response,reversalImpulse,c
   // travel towards the destination so neither part overshoots its center.
   // A critical spring trails steady motion by 2v / omega. This bound
   // fades the contribution away continuously as the lens comes to rest.
+  // The leading shoulder already moves by half the change in width.
+  // Transfer only the remaining speed to the center. Growth slows that
+  // center down, contraction frees it to catch up to the contact.
+  const pace = carry && Math.max(0,Math.abs(carry.velocity)-carry.resize/2);
   const gap = carry && carry.velocity*travel>0 && carry.distance*travel>0
-    ? Math.min(Math.abs(carry.distance),Math.abs(travel),carry.room,2*Math.abs(carry.velocity)/carry.wave.omega) : 0;
-  const lag = gap>=.02 ? Math.sign(travel)*gap : 0;
-  const follow = lag && glideTrack(carry.wave,Math.min(carry.wave.omega,carry.velocity/lag),
-    gap,p=>({translate:lag*(p-1)+"px"}));
+    ? Math.min(Math.abs(carry.distance),Math.abs(travel),2*pace/carry.wave.omega) : 0;
+  const allowed = gap && Math.min(gap,carry.room);
+  const lag = allowed>=.02 ? Math.sign(travel)*allowed : 0;
+  const blocked = gap>=.02 ? Math.sign(travel)*gap-lag : 0;
+  const rate = gap && Math.min(carry.wave.omega,pace/gap);
+  const follow = lag && glideTrack(carry.wave,rate,allowed,p=>({translate:lag*(p-1)+"px"}));
   const slot = glideTrack(response,launch,span,p=>{
     const key = {transform:translate(from+lag+(distance-lag)*p,y)};
     if (width !== nextWidth) key.width = width+(nextWidth-width)*p+"px";
@@ -388,10 +401,21 @@ function glide(marker,from,to,y,width,nextWidth,speed,response,reversalImpulse,c
   if (follow) keys.sort((a,b)=>a.offset-b.offset);
   const animation = marker.animate(keys,duration);
   const time = () => Math.max(0,animation.currentTime);
-  return {animation, speed() {
-    const t = time();
-    return (travel-lag)*slot.sample(t).velocity+(follow ? lag*follow.sample(t).velocity : 0);
-  }, span:width===nextWidth ? undefined : () => width+(nextWidth-width)*slot.sample(time()).value};
+  return {
+    animation,
+    speed() {
+      const t = time();
+      return (travel-lag)*slot.sample(t).velocity+(follow ? lag*follow.sample(t).velocity : 0);
+    },
+    // As the slot closes, the part of the follower that cannot fit
+    // in the rail loads the rim instead. Start with zero displacement
+    // and velocity. The clocks meet again at rest.
+    deflection:blocked ? () => {
+      const t = time(), p = slot.sample(t).value;
+      return blocked*p*(carry.wave.sample(0,1,rate,t).value-p);
+    } : undefined,
+    span:width===nextWidth ? undefined : () => width+(nextWidth-width)*slot.sample(time()).value,
+  };
 }
 
 export function availableTab(tab) {
@@ -413,7 +437,8 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
   face.className = "gl-selection-face";
   marker.append(face);
   const clock = motionClock(win);
-  const lens = lensFeedback(face,win,spring,invalidate,advance,() => motion?.span?.() ?? last?.width,clock);
+  const lens = lensFeedback(face,win,spring,invalidate,advance,() => motion?.span?.() ?? last?.width,
+    clock,() => motion?.deflection?.() ?? 0);
   marker.setAttribute("aria-hidden","true");
   marker.hidden = true;
   const original = root.hidden;
@@ -577,7 +602,8 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
           room = point.velocity>0 ? drag.slots.at(-1).box.right-left-last.width
             : left-drag.slots[0].box.left;
         }
-        landing.carry = {wave:spring.follow,distance:drag.offset-point.value,velocity:point.velocity,room};
+        landing.carry = {wave:spring.follow,distance:drag.offset-point.value,velocity:point.velocity,
+          resize:drag.resize ? sampleWidth(now).velocity : 0,room};
       }
     }
     lens.release(cancelled,landing?.direct,drag?.touch,edge,now);
