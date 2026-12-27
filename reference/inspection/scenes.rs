@@ -1,6 +1,7 @@
 //! Native examples driven through GPUI's rendered hit targets and key handlers.
 use glassloom::{
-    GlassButton, GlassSegmentedPicker, GlassSwitch, GlassTab, GlassTabSection, GlassTabView,
+    GlassButton, GlassCheckbox, GlassSegmentedPicker, GlassSwitch, GlassTab, GlassTabSection,
+    GlassTabView,
     gpui::{
         self, App, Bounds, Context, FocusHandle, KeyDownEvent, KeyUpEvent, Keystroke, MouseButton,
         MouseDownEvent, MouseMoveEvent, MouseUpEvent, PlatformInput, Render, Window, WindowBounds,
@@ -21,6 +22,7 @@ enum Control {
     Strength(f64),
     Soundings(bool),
     Command(usize),
+    Check(bool),
     Range(usize),
     Views(usize),
     Flat(usize),
@@ -57,6 +59,22 @@ impl Render for Viewer {
             Control::Scroll(_) => self
                 .scroll
                 .render(move |_, cx| change(Control::Scroll(0.), cx)),
+            Control::Check(checked) => centered()
+                .relative()
+                .track_focus(&self.root)
+                .child(div().w(px(120.)).h(px(44.)).flex().items_center().child(
+                    GlassCheckbox::new("soundings", "Soundings", checked, move |v, _, cx| {
+                        change(Control::Check(v), cx)
+                    }),
+                ))
+                .child(
+                    div()
+                        .absolute()
+                        .left(px(120.))
+                        .top(px(128.))
+                        .text_color(rgb(0xffffff))
+                        .child(format!("Changes {}", self.changes)),
+                ),
             Control::Command(count) => centered()
                 .flex_col()
                 .gap(px(12.))
@@ -130,6 +148,7 @@ pub fn open(cx: &mut App, scene: &str) -> gpui::AnyWindowHandle {
         "native/tabs" => Control::Flat(0),
         "native/scroll" => Control::Scroll(0.),
         "native/command" => Control::Command(0),
+        "native/check" => Control::Check(false),
         "native/range" => Control::Range(0),
         "native/strength" => Control::Strength(50.),
         "native/soundings" => Control::Soundings(false),
@@ -146,7 +165,7 @@ pub fn open(cx: &mut App, scene: &str) -> gpui::AnyWindowHandle {
         },
         move |window, cx| {
             let root = cx.focus_handle().tab_stop(false);
-            if matches!(value, Control::Strength(_)) {
+            if matches!(value, Control::Strength(_) | Control::Check(_)) {
                 window.focus(&root);
             }
             cx.new(|_| Viewer {
@@ -235,6 +254,12 @@ pub fn actions(scene: &str, scenario: &str) -> Vec<Action> {
         stage,
         input,
         expected: Control::Range(selected),
+        changes,
+    };
+    let check = |stage, input, changes| Action {
+        stage,
+        input,
+        expected: Control::Check(changes % 2 == 1),
         changes,
     };
     let command = |stage, input, count| Action {
@@ -397,6 +422,53 @@ pub fn actions(scene: &str, scenario: &str) -> Vec<Action> {
             }
             events
         }
+        ("native/check", "click" | "lost-burst" | "restart-outside") => {
+            let mut steps = vec![check("initial", Initial, 0)];
+            if scenario == "lost-burst" {
+                steps.push(check(
+                    "lost",
+                    Burst(&[Press(128, 100), Hover(128, 100), Release(128, 100)]),
+                    0,
+                ));
+            } else if scenario == "restart-outside" {
+                steps.push(check(
+                    "lost",
+                    Burst(&[Press(128, 100), Press(337, 35), Release(128, 100)]),
+                    0,
+                ));
+            }
+            steps.extend([
+                check("press", Press(128, 100), 0),
+                check("release", Release(128, 100), 1),
+                check("final", WaitMs(120), 1),
+            ]);
+            steps
+        }
+        ("native/check", "key-toggle") => vec![
+            check("initial", Initial, 0),
+            check("focus", FocusNext, 0),
+            check("activate", Space, 1),
+            check("final", Space, 2),
+        ],
+        ("native/check", "touch-tap") => vec![
+            check("initial", Initial, 0),
+            // Tap the visible label rather than the 16 pt mark.
+            check("press", sample(1, Down, 170, 100, &["begin"]), 0),
+            check("hold", WaitMs(170), 0),
+            check("release", sample(1, Up, 170, 100, &["tap"]), 1),
+            check("final", WaitMs(120), 1),
+        ],
+        ("native/range", "restart-outside") => vec![
+            picker("initial", Initial, 0, 0),
+            picker(
+                "lost",
+                Burst(&[Press(244, 100), Press(337, 35), Release(244, 100)]),
+                0,
+                0,
+            ),
+            picker("press", Press(244, 100), 0, 0),
+            picker("final", Release(244, 100), 2, 1),
+        ],
         ("native/command", "lost-burst") => vec![
             command("initial", Initial, 0),
             command(
@@ -752,9 +824,22 @@ impl Input {
                 );
             }
             Burst(inputs) => {
+                let mut routes = vec![];
                 for input in inputs {
                     assert!(input.apply(window, cx, contacts, timestamp).is_empty());
+                    if matches!(input, Press(..)) {
+                        let entity = viewer(window);
+                        let host = entity.read(cx);
+                        if matches!(host.value, Control::Check(_)) {
+                            routes.push(if host.press_handled {
+                                "handled"
+                            } else {
+                                "background"
+                            });
+                        }
+                    }
                 }
+                return routes;
             }
             ArrowRight | Space | Escape => {
                 let key = match self {
@@ -853,8 +938,19 @@ impl Action {
         check("changes", json!(self.changes), json!(host.changes));
         match self.input {
             Input::Contact { expect, .. } => check("actions", json!(expect), json!(actions)),
+            Input::Burst(inputs) if matches!(host.value, Control::Check(_)) => {
+                let expected = if matches!(inputs[1], Input::Press(..)) {
+                    json!(["handled", "background"])
+                } else {
+                    json!(["handled"])
+                };
+                check("pressRoute", expected, json!(actions));
+            }
             Input::Press(..)
-                if matches!(host.value, Control::Strength(_) | Control::Soundings(_)) =>
+                if matches!(
+                    host.value,
+                    Control::Strength(_) | Control::Soundings(_) | Control::Check(_)
+                ) =>
             {
                 check(
                     "pressHandled",

@@ -183,6 +183,18 @@ impl Frame {
                     );
                 }
             }
+            "native/check" => {
+                let selected = self.state["value"] == true;
+                let changed = self.state["changes"].as_u64().unwrap() != 0;
+                region(
+                    self,
+                    "box",
+                    [123, 95, 133, 105],
+                    selected || matches!(stage, "press" | "hold"),
+                );
+                region(self, "counter", [120, 128, 248, 155], changed);
+                region(self, "label", [145, 90, 215, 110], false);
+            }
             "native/command" => {
                 region(self, "counter", [120, 107, 240, 140], value > 0);
                 if scenario != "key-press"
@@ -264,12 +276,16 @@ impl Frame {
             "native/range" => {
                 let pressed = match stage {
                     "press" if matches!(scenario, "lost-button" | "escape-burst") => Some(0),
+                    "press" if scenario == "restart-outside" => Some(2),
                     "hold" | "return" => Some(0),
                     "mid" => Some(1),
                     "cross" | "far" | "preview" => Some(2),
                     _ => None,
                 };
-                if pressed.is_some() || stage == "final" {
+                if pressed.is_some()
+                    || stage == "final"
+                    || stage == "lost" && scenario == "restart-outside"
+                {
                     for (i, name) in ["near", "middle", "far"].into_iter().enumerate() {
                         let left = 84 + 64 * i as u32;
                         // Exclude the keyboard ring and antialiased dividers.
@@ -372,6 +388,8 @@ fn capture(
     };
     if matches!(scene, "native/strength" | "native/soundings") {
         frame.geometry(scene == "native/strength", &lenses);
+    } else if scene == "native/check" {
+        frame.check("flatFace", json!(0), json!(lenses.len()));
     } else if scene != "native/tabs" {
         frame.check(
             "glassPainted",
