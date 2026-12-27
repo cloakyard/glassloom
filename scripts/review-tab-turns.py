@@ -112,15 +112,17 @@ def review(report, crops=None, landing=False):
     return report
 
 
-def attach_heights(data, path):
-    """Cross-check a manually marked subset against the paired release clocks."""
+def attach_heights(data, path, crops=None):
+    """Match the vertical marks by recording time, independently of the horizontal fit."""
     available = {}
     for device, study in data.items():
         for row in study['clocks']:
             row.pop('vertical', None)
-            if row['phase'] == 'release' and 'native' in row:
+            if row['phase'] == 'release' and all(k in row for k in ('frame', 'before', 'after')):
                 index = 15 + tuple(landings).index(row['sweep'])
                 filename = f"{device}/{row['theme']}/{index}-release-{row['packet']}.webp"
+                if filename in available:
+                    raise ValueError(f'Ambiguous release clock for {filename}')
                 available[filename] = (study, row)
     marked = json.loads(path.read_text())
     if not marked:
@@ -143,18 +145,31 @@ def attach_heights(data, path):
             if image.size != (width*scale, height*scale):
                 raise ValueError(f'Wrong height crop size for {filename}')
             image.load()
-        if 'image' in row and base64.b64decode(row['image']) != crop.read_bytes():
+        raw = crop.read_bytes()
+        encoded = base64.b64encode(raw).decode('ascii')
+        if (('image' in row and row['image'] != encoded)
+                or (crops and 'image' not in row and (crops/filename).read_bytes() != raw)):
             raise ValueError(f'Different native recording for {filename}')
         vertical = dict(native=[top/scale, bottom/scale], note=sample['note'])
         for key in ('before', 'after'):
             x, y, w, h = sample[key]
             center, span = row[key]
-            if (not all(map(math.isfinite, (x, y, w, h))) or not 0 <= y < y+h <= height
+            if (not all(map(math.isfinite, (x, y, w, h, center, span))) or w <= 0 or not 0 <= y < y+h <= height
                     or abs(x+w/2+origin-center) > .001 or abs(w-span) > .001):
                 raise ValueError(f'Web bounds do not match {key} for {filename}')
             vertical[key] = [y, y+h]
-        row['vertical'] = vertical
-    print(len(marked), 'manual height checks')
+        # Keep the horizontal player and its sample population unchanged.
+        if 'native' in row:
+            row['vertical'] = vertical
+        sample.update(image=encoded, horizontal='native' in row, width=width, cropHeight=height)
+    paired = sum(s['horizontal'] for s in marked)
+    print(len(marked), 'manual height checks,', paired, 'with horizontal fits')
+    return marked
+
+
+def export_player(output, template, payload):
+    encoded = json.dumps(payload, separators=(',', ':'), allow_nan=False)
+    output.write_text((HERE / template).read_text().replace('__STUDY__', encoded.replace('<', r'\u003c')))
 
 
 def main():
@@ -164,9 +179,14 @@ def main():
     parser.add_argument('--output', type=Path)
     parser.add_argument('--landings', action='store_true', help='Show sweeps and holds recorded with --landings --crops')
     parser.add_argument('--heights', type=Path, help='Check and display a marked subset of release heights')
+    parser.add_argument('--height-output', type=Path, help='Export every marked frame, including height-only observations')
     args = parser.parse_args()
     if args.heights and not args.landings:
         parser.error('Use --heights with --landings')
+    if args.height_output and not args.heights:
+        parser.error('Provide --heights to export a height review')
+    if args.height_output and args.height_output == args.output:
+        parser.error('Choose separate files for the two players')
     if bool(args.crops) != bool(args.output):
         parser.error('Provide both --crops and --output, or neither to check measurements')
     data = {}
@@ -185,12 +205,12 @@ def main():
     if ("releaseGuard" in data["iPad"]) != ("releaseGuard" in data["iPhone"]):
         raise ValueError("Different release guards across devices")
     if args.heights:
-        attach_heights(data, args.heights)
+        marks = attach_heights(data, args.heights, args.crops)
+        if args.height_output:
+            export_player(args.height_output, 'tab-heights.html', dict(marks=marks, builds=data['iPad']['builds']))
     if args.output:
-        template = (HERE / 'tab-turns.html').read_text()
         payload = dict(devices=data, paths=landings if args.landings else trips, landing=args.landings)
-        encoded = json.dumps(payload, separators=(',', ':'), allow_nan=False)
-        args.output.write_text(template.replace('__STUDY__', encoded.replace('<', r'\u003c')))
+        export_player(args.output, 'tab-turns.html', payload)
 
 
 if __name__ == '__main__':

@@ -5,6 +5,8 @@ from io import StringIO
 import json
 from pathlib import Path
 import runpy
+from shutil import copytree
+from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
@@ -35,6 +37,37 @@ class TabDragTests(unittest.TestCase):
             attach(data, path)
         row['frame'] += 1
         with self.assertRaisesRegex(ValueError, "Invalid native height or frame"):
+            attach(data, path)
+
+    def test_height_only_mark_does_not_create_a_horizontal_fit(self):
+        root = Path(__file__).resolve().parents[1]
+        source = root/'evidence/interaction/apple-27/tabs/settling'
+        attach = runpy.run_path(str(root/'scripts/review-tab-turns.py'))['attach_heights']
+        data = {d: json.loads((source/f'{d}-landings.json').read_text()) for d in ('iPad', 'iPhone')}
+        path = source/'height.json'
+        with redirect_stdout(StringIO()):
+            original = attach(data, path)
+            row = next(r for r in data['iPad']['clocks'] if 'vertical' in r)
+            del row['native']
+            marks = attach(data, path)
+        self.assertEqual(len(marks), len(original))
+        self.assertEqual(sum(not s['horizontal'] for s in marks), 1)
+        self.assertNotIn('vertical', row)
+        self.assertNotIn('native', row)
+        mark = next(s for s in marks if not s['horizontal'])
+        self.assertEqual(mark['frame'], row['frame'])
+        self.assertTrue(mark['image'])
+        with TemporaryDirectory() as folder:
+            crops = copytree(source/'height', Path(folder)/'extracted')
+            (crops/mark['file']).write_bytes(b'wrong recording')
+            with self.assertRaisesRegex(ValueError, 'Different native recording'):
+                attach(data, path, crops)
+        data['iPad']['clocks'].append(deepcopy(row))
+        with self.assertRaisesRegex(ValueError, 'Ambiguous release clock'):
+            attach(data, path)
+        data['iPad']['clocks'].pop()
+        del row['frame']
+        with self.assertRaisesRegex(ValueError, 'Unknown or repeated release crop'):
             attach(data, path)
 
     def test_release_guard_keeps_raw_pairs_and_does_not_reject_the_recovery(self):

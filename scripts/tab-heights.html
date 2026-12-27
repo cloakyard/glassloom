@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>Glassloom · Lens height after lift</title>
+<style>
+:root{font:16px/1.45 system-ui,sans-serif;color:#1b1d24;background:#f3f4f7;font-variant-numeric:tabular-nums;--sub:#5b616d;--blue:#0665c7;--ink:#1b1d24}
+*{box-sizing:border-box}
+body{margin:auto;padding:clamp(12px,3vw,42px);max-width:1080px}
+h1,h2,p,figure{margin:0}
+h1{font-size:clamp(26px,4vw,38px);letter-spacing:-.045em;line-height:1.15}
+h2{font-size:18px;letter-spacing:-.02em}
+p,small,footer{font-size:14px;color:var(--sub)}
+button{font:inherit;font-size:14px;cursor:pointer;color:inherit;border:none;background:transparent;padding:0;min-height:40px}
+button:focus-visible{outline:3px solid #be4079;outline-offset:2px;z-index:1}
+header,.line,nav,figcaption,.pick{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,.line,figcaption{justify-content:space-between}
+header{margin-bottom:24px}
+header p{margin-top:6px}
+.pick{gap:2px;padding:3px;background:#e6e8ed;border-radius:25px}
+.pick button{padding:0 14px;border-radius:24px;font-weight:550}
+.pick button[aria-pressed=true]{background:var(--ink);color:white}
+#groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px;margin:9px 0 15px}
+#groups button{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap;padding:13px 15px;border-radius:16px;background:white}
+#groups b{font-size:16px;letter-spacing:-.02em}
+#groups button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--blue);color:var(--blue);background:#f6faff}
+main{display:grid;gap:15px;grid-template-columns:1fr 1fr;align-items:start}
+figure,section{padding:clamp(12px,2vw,20px);min-width:0;background:white;border-radius:21px}
+nav button{width:42px;font-size:21px;background:#f0f2f6;border-radius:22px}
+#crop{display:block;width:100%;aspect-ratio:2;margin:12px 0;border-radius:12px;overflow:hidden;background:#eef0f4}
+#edges path{fill:none;stroke-width:1;vector-effect:non-scaling-stroke}
+#edges path:first-child{stroke:white;stroke-width:4}
+#edges path:last-child{stroke:var(--guide);stroke-width:2}
+#guides{margin:14px 0;border-radius:14px;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+#guides button{border-radius:11px;font-size:13px;padding:6px 0;color:var(--guide)}
+#guides b{display:block;font-size:16px}
+#guides [aria-pressed=true]{background:var(--guide);color:white}
+#delta{font-size:15px;margin-bottom:6px;font-weight:600}
+#rows{margin-top:5px}
+.row{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;align-items:center;text-align:right;width:100%;padding:0 8px;min-height:35px;border-radius:8px}
+.row :first-child{text-align:left}
+.row:not(button){font-size:12px;color:var(--sub);min-height:26px}
+.row[aria-pressed=true]{background:#e6f1ff;color:#094f99;font-weight:600}
+.row:hover{background:#eef5ff}
+#rows h3{font-size:13px;font-weight:600;margin:8px 0 2px;padding:5px 8px 0;border-top:1px solid #e2e6ed}
+footer{margin:16px 0;overflow-wrap:anywhere}
+footer div{font-size:12px;margin-top:6px}
+@media(max-width:770px){main{grid-template-columns:1fr}#groups{gap:6px}#groups button{padding:10px 12px}header{margin-bottom:14px}.row{min-height:44px}}
+</style>
+<header>
+ <div><h1>Lens height after lift</h1><p>SwiftUI simulator recordings and two Web builds, in points</p></div>
+ <div class="pick" id="devices" role="group" aria-label="Simulator"></div>
+</header>
+<p id="summary"></p>
+<div id="groups" role="group" aria-label="Release type"></div>
+<main>
+ <figure>
+  <div class="line">
+   <h2 id="gesture"></h2>
+   <nav aria-label="Frame"><button id="prev" aria-label="Previous frame">←</button><button id="next" aria-label="Next frame">→</button></nav>
+  </div>
+  <svg id="crop" role="img" aria-label="SwiftUI recording around the marked column">
+   <image id="recording"/>
+   <g id="edges"><path/><path/></g>
+  </svg>
+  <figcaption><small id="time"></small><small id="status"></small></figcaption>
+  <div id="guides" class="pick" role="group" aria-label="Height guides"></div>
+  <div aria-live="polite" id="delta"></div>
+  <p id="note"></p>
+ </figure>
+ <section>
+  <div class="line"><h2>Marked frames</h2><small id="count"></small></div>
+  <div class="row"><span>Lift + ms</span><span>SwiftUI</span><span>Previous</span><span>Current</span></div>
+  <div id="rows"></div>
+ </section>
+</main>
+<footer>
+ Choose a guide to place its top and bottom edges over the same recording. Use the arrow keys to step through the selected group.
+ The marks are visual estimates. A frame labeled “Height only” has no horizontal fit. Each marked frame has equal weight.
+ <div id="builds"></div>
+</footer>
+<script>
+const {marks,builds} = __STUDY__;
+const $ = id=>document.getElementById(id);
+const names = {fast:"Fast sweep",flick:"Flick",press:"Hold",sweep:"Sweep",medium:"Medium sweep",repeat:"Repeat"};
+const guides = {native:["SwiftUI","#a6315b"],before:["Previous","#7a602f"],after:["Current","#0665c7"],off:["Hide","#343944"]};
+const direction = {next:"Next",back:"Back",first:"First",last:"Last",forward:"Forward"};
+const unique = list=>[...new Set(list)];
+const deviceOf = s=>s.file.split("/")[0];
+const groupOf = s=>s.sweep.split("-")[0];
+const label = s=>(s.file.split("/")[1]==="light"?"Light":"Dark")+" · "+direction[s.sweep.split("-")[1]];
+const mean = (list,key)=>(list.reduce((sum,s)=>sum+Math.abs(s[key][3]-s.height),0)/list.length).toFixed(2);
+const height = (s,key)=>key==="native"?s.height:s[key][3];
+const signed = v=>(v>0?"+":"")+v.toFixed(1);
+let device = deviceOf(marks[0]), group = groupOf(marks[0]), guide = "native", rows, position;
+function button(container,caption,action) {
+  const b=document.createElement("button");
+  b.textContent=caption;
+  b.onclick=action;
+  container.append(b);
+  return b;
+}
+function pressed(button,state) { button.setAttribute("aria-pressed",String(state)); }
+for (const d of unique(marks.map(deviceOf))) button($("devices"),d,()=>{device=d; populate()});
+for (const [key,[name,color]] of Object.entries(guides)) {
+  const b=button($("guides"),name,()=>{guide=key; draw()});
+  b.style.setProperty("--guide",color);
+  if (key!=="off") b.append(document.createElement("b"));
+}
+function populate() {
+  const list=marks.filter(s=>deviceOf(s)===device);
+  const groups=unique(list.map(groupOf));
+  if (!groups.includes(group)) group=groups[0];
+  for (const b of $("devices").children) pressed(b,b.textContent===device);
+  $("summary").textContent="Mean absolute height error across "+list.length+" marks · Previous → Current";
+  $("groups").replaceChildren();
+  for (const key of groups) {
+    const records=list.filter(s=>groupOf(s)===key);
+    const b=button($("groups"),names[key],()=>select(key));
+    const score=document.createElement("b");
+    score.textContent=mean(records,"before")+" → "+mean(records,"after");
+    b.append(score);
+    b.dataset.group=key;
+  }
+  select(group);
+}
+function select(key) {
+  group=key;
+  rows=marks.filter(s=>deviceOf(s)===device && groupOf(s)===group)
+            .sort((a,b)=>a.file.split("/")[1]===b.file.split("/")[1]?a.frame-b.frame:a.file.includes("/light/")?-1:1);
+  position=0;
+  for (const b of $("groups").children) pressed(b,b.dataset.group===group);
+  $("rows").replaceChildren();
+  for (const [i,s] of rows.entries()) {
+    if (!i || label(rows[i-1])!==label(s)) {
+      const h=document.createElement("h3");
+      h.textContent=label(s);
+      $("rows").append(h);
+    }
+    const b=button($("rows"),"",()=>{position=i;draw()});
+    b.className="row";
+    for (const value of [s.ms,s.height,s.before[3],s.after[3]]) {
+      const span=document.createElement("span");
+      span.textContent=value.toFixed(1);
+      b.append(span);
+    }
+  }
+  draw();
+}
+function draw() {
+  const s=rows[position], x=s.x/s.scale, w=Math.min(s.width,2*s.cropHeight);
+  $("gesture").textContent=label(s);
+  $("time").textContent="Frame "+s.frame+" · "+s.ms.toFixed(1)+" ms after lift";
+  $("status").textContent=s.horizontal?"Both axes":"Height only";
+  $("count").textContent=(position+1)+" / "+rows.length;
+  $("note").textContent=s.note;
+  $("delta").textContent="Error in points · Previous "+signed(s.before[3]-s.height)+" · Current "+signed(s.after[3]-s.height);
+  $("rows").querySelectorAll("button").forEach((b,i)=>pressed(b,i===position));
+  $("crop").setAttribute("viewBox",[Math.min(s.width-w,Math.max(0,x-w/2)),0,w,s.cropHeight].join(" "));
+  const image=$("recording");
+  if (image.dataset.file!==s.file) {
+    image.setAttribute("width",s.width);
+    image.setAttribute("height",s.cropHeight);
+    image.setAttribute("href","data:image/webp;base64,"+s.image);
+    image.dataset.file=s.file;
+  }
+  Object.keys(guides).forEach((key,i)=>{
+    const b=$("guides").children[i];
+    pressed(b,key===guide);
+    if (key!=="off") b.lastChild.textContent=height(s,key).toFixed(1);
+  });
+  $("edges").style.display=guide==="off"?"none":"";
+  if (guide!=="off") {
+    const top=guide==="native"?s.top/s.scale:s[guide][1];
+    const bottom=guide==="native"?s.bottom/s.scale:top+s[guide][3];
+    const center=guide==="native"?x:s[guide][0]+s[guide][2]/2;
+    $("edges").style.setProperty("--guide",guides[guide][1]);
+    for (const path of $("edges").children) path.setAttribute("d","M"+(center-9)+" "+top+"h18 M"+(center-9)+" "+bottom+"h18");
+  }
+}
+function step(by) { position=(position+by+rows.length)%rows.length; draw(); }
+$("prev").onclick=()=>step(-1);
+$("next").onclick=()=>step(1);
+document.addEventListener("keydown",e=>{
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.key==="ArrowLeft" || e.key==="ArrowRight") { e.preventDefault(); step(e.key==="ArrowRight"?1:-1); }
+});
+$("builds").textContent=builds.before.version+" → "+builds.after.version;
+populate();
+</script>
+</html>

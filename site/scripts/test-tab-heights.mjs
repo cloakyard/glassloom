@@ -1,0 +1,73 @@
+// Run on the standalone --height-output file produced by review-tab-turns.py.
+import assert from "node:assert/strict";
+import {pathToFileURL} from "node:url";
+import {chromium,firefox,webkit} from "playwright";
+
+const path = process.argv[2];
+assert(path,"Pass the height review HTML file");
+for (const engine of [chromium,firefox,webkit]) {
+  const browser = await engine.launch();
+  try {
+    const page = await browser.newPage();
+    await page.goto(pathToFileURL(path).href);
+    for (const width of [320,390,1120]) {
+      await page.setViewportSize({width,height:820});
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
+    }
+    const result = await page.evaluate(async()=>{
+      const el=id=>document.getElementById(id);
+      const buttons=id=>[...el(id).querySelectorAll("button")];
+      const seen=new Set();
+      let independent=0;
+      for (const d of buttons("devices")) {
+        d.click();
+        for (const b of buttons("groups")) {
+          b.click();
+          const expected=marks.filter(m=>m.file.startsWith(d.textContent+"/") && m.sweep.startsWith(b.dataset.group+"-"));
+          const score=["before","after"].map(k=>(expected.reduce((n,m)=>
+            n+Math.abs(m[k][3]-m.height),0)/expected.length).toFixed(2));
+          if (b.lastChild.textContent!==score.join(" → ")) throw Error("Incorrect mean height error");
+          const samples=buttons("rows");
+          if (samples.length!==expected.length) throw Error("Wrong number of marks");
+          for (const row of samples) {
+            row.click();
+            const image=el("recording");
+            const s=expected.find(m=>m.file===image.dataset.file);
+            if (!s || seen.has(s.file)) throw Error("Missing or repeated frame");
+            seen.add(s.file);
+            const check=new Image();
+            check.src=image.getAttribute("href");
+            await check.decode();
+            if (check.naturalHeight!==s.cropHeight*s.scale || check.naturalWidth!==s.width*s.scale ||
+                !check.src.endsWith(s.image) || !el("time").textContent.includes(s.frame)) throw Error("Incorrect crop");
+            if ((el("status").textContent==="Height only")!==!s.horizontal) throw Error("Missing fit misreported");
+            if (!s.horizontal) independent++;
+            for (const [i,key] of ["native","before","after"].entries()) {
+              buttons("guides")[i].click();
+              const bounds=el("edges").getBBox();
+              const top=i===0?s.top/s.scale:s[key][1];
+              const bottom=i===0?s.bottom/s.scale:s[key][1]+s[key][3];
+              const x=i===0?s.x/s.scale:s[key][0]+s[key][2]/2;
+              if (Math.abs(bounds.y-top)>.001 || Math.abs(bounds.y+bounds.height-bottom)>.001 ||
+                  Math.abs(bounds.x+bounds.width/2-x)>.001) throw Error("Misplaced guide at "+s.file);
+            }
+            buttons("guides")[3].click();
+            if (getComputedStyle(el("edges")).display!=="none") throw Error("Guides still visible");
+          }
+          el("next").click();
+          if (samples[0].getAttribute("aria-pressed")!=="true") throw Error("Lost position at end of group");
+        }
+      }
+      if (seen.size!==marks.length) throw Error("Missed frames");
+      return {checked:seen.size,independent};
+    });
+    await page.keyboard.press("ArrowLeft");
+    assert.equal(await page.locator("#rows button").last().getAttribute("aria-pressed"),"true");
+    await page.keyboard.press("ArrowRight");
+    assert.equal(await page.locator("#rows button").first().getAttribute("aria-pressed"),"true");
+    assert.deepEqual(await page.pageErrors(),[]);
+    console.log(engine.name(),result);
+  } finally {
+    await browser.close();
+  }
+}

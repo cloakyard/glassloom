@@ -165,9 +165,12 @@ def measure(recording, before, after, counts, turns=False, crops=None, sides=Non
                 native = reader["rim"](bar, scale, targets)
                 if native is not None:
                     row["native" if paired else "nativeOnly"] = native
-                    if crops and paired:
-                        name = "-".join(map(str, key))
-                        Image.fromarray(bar).save(crops/theme/f"{name}.webp", lossless=True)
+                # The top and bottom can remain readable after either
+                # shoulder disappears. Preserve the stamped release for
+                # independent height checks without inventing a center.
+                if crops and paired and (native is not None or row["phase"] == "release"):
+                    name = "-".join(map(str, key))
+                    Image.fromarray(bar).save(crops/theme/f"{name}.webp", lossless=True)
             continue
         stamp = marker(markers, scale, before["crop"][0], turns)
         if stamp is None:
