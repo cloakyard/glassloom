@@ -775,6 +775,8 @@ For a slow first load, keep the original buttons in a read-only row until you at
 
 For one tap into editing, set `activation: "focus"`. To keep the compact presentation on a wide display, use `layout: "compact"` and place the bar at the bottom of your own layout. The default follows the width of the bar. Use `spring: {duration: 0}` for instant movement. Reduce Motion also settles the transitions immediately.
 
+Search, Back and Close share a faster lift on direct touch. For another navigation action, call `mountGlassButton(button, {navigation: true, invalidate})` on a button with one inner `span`. Keep its original hit area. Pass a custom `spring` or `touchScale` to override the default touch geometry. On a wide dock, a tab press picks up the selection from Search. Pressing Escape during a hold cancels that contact. Space on Back or Tab into the field also prevents the old contact from changing the destination on release.
+
 #### Drive Search from a Rust view
 
 Try [Estuary](../crates/glassloom/examples/tab_search.rs), a two-photo library with an editable Search tab. From a [prepared checkout](#try-glassloom-03), create a self-contained app with the two photos included. Use `python` in Git Bash on Windows.
@@ -795,6 +797,10 @@ cargo run --locked -p glassloom --example tab_search -- --reduce-motion
 Click Search, then the field. Type **coast**. Escape returns to the previous tab. Press Command-F or Control-F to reopen the query, then Return to select Coast. Resize through 700 pt or start with `--wide` to try outside dismissal. Drag the selected lens from Library toward Coast and back to River. The photos change once you release over a destination. Release outside the row or press Escape to cancel. Compare the [compact and wide Mac captures](../evidence/interaction/convergence/search-mac/README.md#drag-and-reverse-direction).
 
 For a custom tab row, keep a [`GlassTabDrag`](../crates/glassloom/src/navigation/lens/drag.rs) beside the dock. Call `frame(selected, &slots, window, cx)` with stable tab rectangles in window coordinates. Draw the returned lens while keeping the page bound to the accepted selection. Route a successful `press` to `track` and then `release`. Consume the matching click and apply the returned index once. Call `cancel` when hiding or reordering tabs or losing the pointer. Keyboard and accessibility actions may select directly. Use `GlassTabDrag::new(GlassTabMotion::Touch)` for the touch response on desktop.
+
+To draw finger feedback on custom controls, keep one [`GlassNavigationPressure`](../crates/glassloom/src/navigation/pressure.rs) per button. Start with `GlassNavigationPressure::default()`. On the owning contact call `press(bounds.size, now)`, then `release(now)` on lift or `cancel(now)` if interrupted. The host decides whether to activate the action. Keep the unscaled bounds for hit testing.
+
+Read `let feedback = pressure.frame(window, cx);` while drawing. Apply `feedback.tint` to the face and `feedback.scale` around its center. During the compact transition use `pressed_field_plate(feedback.scale)` on the Search frame for Open or `pressed_rail_plate(feedback.scale)` for Back. Keep sampling after lift. In a headless test, use `pressure.sample(now, reduce_motion)` and advance the clock while `active` is true. Reduce Motion keeps the face at its original size and applies the held tint immediately.
 
 In a GPUI render, call `dock.frame(stage, pane, window, cx)` once. It samples the motion, respects system Reduce Motion and requests another display frame while active. Reuse the returned frame for drawing and hit testing. The example below uses `sample` with explicit timestamps so it can also run headlessly.
 

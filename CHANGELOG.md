@@ -8,6 +8,8 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Added
 
+- [`GlassNavigationPressure`](docs/integration.md#drive-search-from-a-rust-view) gives Rust hosts the touch response of Search, Back and Close on the Web. Standalone Web navigation buttons can opt in with `navigation: true`.
+
 - [`GlassTabDrag`](docs/integration.md#drive-search-from-a-rust-view) brings the native tab lens to custom Rust rows. Estuary now previews a drag, supports reversal and switches pages on release.
 - Web and React can opt into [`foregroundHistory`](ports/web/README.md#adapt-text-to-the-glass) to restore measured text colors and backings when the same artwork returns.
 
@@ -60,6 +62,9 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 - The Web sidebar can disable tools while search is open. Precision fields support arrow keys and optional deferred commits on blur.
 
 ### Fixed
+
+- On tablets the [selection lens](evidence/interaction/convergence/search-web/tablet/README.md) now lifts from Search and uses the current pressure when painting. A keyboard action during a hold keeps control after the finger lifts.
+- Search recovers a [missed Space activation](evidence/interaction/convergence/search-web/modality/README.md) after touch in Chromium. A delayed click from the same contact cannot reopen the field.
 
 - [Submenu commands](evidence/interaction/convergence/menu/README.md#submenu-interruptions) no longer fire from an earlier press after a keyboard handoff, layout reversal or resize.
 - [Compact Search](evidence/interaction/convergence/search-web/README.md#back-before-editing) now distinguishes Back before editing from Close with a keyboard. The returning rail inherits the button’s lift without expanding the tab targets.
