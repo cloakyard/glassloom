@@ -1,4 +1,4 @@
-import {anyContactPoint, auxiliaryPen, bindContact, sameBox, watchContact} from "./contact.mjs";
+import {anyContactPoint, auxiliaryPen, bindContact, disabledRegion, sameBox, watchContact} from "./contact.mjs";
 import {rowTouch} from "./row-input.mjs";
 
 export const topInset = 5, bottomInset = 10;
@@ -27,7 +27,7 @@ export function bindMoveForm(form, grid, signal, submit) {
   }
   form.addEventListener("submit", event => {
     event.preventDefault();
-    if (!range || !field.reportValidity()) return;
+    if (!range || disabledRegion(grid) || disabledRegion(form) || !field.reportValidity()) return;
     submit(field.valueAsNumber);
     if (!signal.aborted) grid.focus();
   }, options);
@@ -158,7 +158,7 @@ export function bindTableBody(grid, body, thumb, line, {signal, reader, pick, dr
         }
       }
       const top = body.scrollTop;
-      drag = {...data, id: event.pointerId, capture, start: event.clientY, top, offset: top, events, box, rtl};
+      drag = {...data, id: event.pointerId, capture, start: event.clientY, top, offset: top, events, box, rtl, checkRemoval};
       win.addEventListener("scroll", e => {
         if (e.target !== body) currentBox();
       }, opts);
@@ -224,7 +224,7 @@ export function bindTableBody(grid, body, thumb, line, {signal, reader, pick, dr
   },open,signal);
   const cancel = () => { revision++; touch.cancel(); finish(true); };
   thumb.addEventListener("pointerdown", event => {
-    if (drag || !event.isPrimary || event.button || auxiliaryPen(event)) return;
+    if (drag || !event.isPrimary || event.button || auxiliaryPen(event) || disabledRegion(thumb)) return;
     event.preventDefault();
     press(event,body.getBoundingClientRect(),start => {
       const ratio = sync();
@@ -234,7 +234,7 @@ export function bindTableBody(grid, body, thumb, line, {signal, reader, pick, dr
   body.addEventListener("pointerdown", event => {
     if (drag || !event.isPrimary || event.button || auxiliaryPen(event) || event.target.closest("button,input,textarea,select,a,[contenteditable]")) return;
     const row = event.target.closest(".gl-table-row");
-    if (!row) return;
+    if (!row || disabledRegion(event.target)) return;
     const box = body.getBoundingClientRect();
     if (!inside(event.clientX, event.clientY, box)) return;
     const id = row.dataset.key;
@@ -269,9 +269,14 @@ export function bindTableBody(grid, body, thumb, line, {signal, reader, pick, dr
   grid.addEventListener("pointermove", track, options);
   // watchContact observes cancellation and capture loss even off-grid.
   grid.addEventListener("pointerup", event => {
-    if (drag?.id !== event.pointerId) return;
+    const pending = drag;
+    if (!pending || pending.id !== event.pointerId) return;
     track(event);
-    finish(false,event);
+    // A host can lock and reopen the panel during pointerup, after the
+    // window capture listener ran. Drain those mutations before committing.
+    if (drag !== pending) return;
+    pending.checkRemoval();
+    if (drag === pending) finish(false,event);
   }, options);
   grid.addEventListener("keydown", event => {
     if (!drag || event.defaultPrevented || event.isComposing) return;

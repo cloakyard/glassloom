@@ -1,4 +1,5 @@
 import {mountLazyCollection, mountForEach} from "./collections.mjs";
+import {disabledRegion} from "./contact.mjs";
 import {bindDivider} from "./panes.mjs";
 import {rowMenu} from "./row-input.mjs";
 import {bindColumnMove, bindMoveForm, bindTableBody, topInset, bottomInset} from "./table-input.mjs";
@@ -315,6 +316,7 @@ export function mountTable(root, {label, columns: specs, items, selection = [], 
       button.textContent = column.label;
       button.toggleAttribute("data-trailing", !!column.trailing);
       if (column.sortable !== false) button.onclick = event => {
+        if (disabledRegion(button)) return;
         const descending = sort?.id === column.id && !sort.descending;
         update(items, {sort: {id: column.id, descending}});
         if (!reorderableColumns || event.detail) grid.focus({preventScroll: true});
@@ -409,7 +411,7 @@ export function mountTable(root, {label, columns: specs, items, selection = [], 
   }
 
   function keydown(event) {
-    if (event.defaultPrevented || event.isComposing) return;
+    if (event.defaultPrevented || event.isComposing || disabledRegion(event.target)) return;
     if (reorderableColumns) headerKey(event);
     if (event.defaultPrevented || event.target !== grid || !reader.count) return;
     const {key} = event;
@@ -502,7 +504,7 @@ export function mountTable(root, {label, columns: specs, items, selection = [], 
   body.tabIndex = -1;
   body.addEventListener("focus", () => grid.focus({preventScroll: true}), {signal});
   body.addEventListener("click", event => {
-    if (event.target.closest(".gl-table-disclosure")) {
+    if (event.target.closest(".gl-table-disclosure") && !disabledRegion(event.target)) {
       grid.focus({preventScroll: true});
       disclose(event.target.closest(".gl-table-row").dataset.key);
     }

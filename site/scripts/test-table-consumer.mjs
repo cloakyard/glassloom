@@ -213,7 +213,7 @@ export async function checkTableConsumer(page, src) {
   return {rows: 10000, positions, group, columns: await checkColumnMoves(page, src),
     interruptedDrags: ["release", "edge", "thumb", "appMove", "headerShift", "headerFocus",
       "redirectFocus", "selectionFocus", "selectionUpdate", "freeze", "focusFreeze",
-      "focusCaptureLoss", "focusRelease", "focusShift", "panelLock", "inert"],
+      "focusCaptureLoss", "focusRelease", "focusShift", "panelLock", "inert", "lockedStart", "reopen", "releaseLock"],
     builtThroughJump: result.jump[1], rowHeights: [result.density[0],result.density[5]],
     editorSelection: result.retained.slice(2, 4)};
 }
@@ -375,6 +375,56 @@ async function interruptDrags(page, grid) {
     [type,"redirect",true,[]], [type,"capture-loss",false,[]], [type,"release",false,[]],
     [type,"shift",false,[]], [type,"inert",false,[]], [type,"drop",false,[request]]
   ]));
+
+  // A disabled panel can reopen before release. A host can also lock and
+  // unlock inside pointerup, after window capture and before grid bubble.
+  // Neither case may move a row, and a new edit must still work.
+  assert.deepEqual(await grid.evaluate(grid => {
+    const {host,table,moves,moveForm} = window.inventory;
+    table.setDensity("comfortable");
+    table.select("row/1");
+    grid.focus();
+    const row = grid.querySelector('.gl-table-row[data-key="row/1"]');
+    const grip = row.querySelector(".gl-table-move");
+    const {left,top,width,height} = grip.getBoundingClientRect();
+    const marker = grid.querySelector(".gl-table-line");
+    const result = [];
+    const lock = () => host.setAttribute("aria-disabled","true");
+    const unlock = () => host.removeAttribute("aria-disabled");
+    const record = (type,action,preview=false) => result.push([type,action,moves.splice(0),preview,marker.hidden,
+      document.activeElement===grid,grid.getAttribute("aria-activedescendant")===row.id,
+      row.getAttribute("aria-selected"),table.value.selection]);
+    for (const pointerType of ["mouse","pen","touch"]) {
+      const point = (type,y) => grip.dispatchEvent(new PointerEvent(type, {bubbles:true, cancelable:true,
+        pointerType, pointerId:19, isPrimary:true, buttons:type==="pointerup"?0:1, clientX:left+width/3, clientY:y}));
+      for (const action of ["locked","reopen","late-lock","retry"]) {
+        if (action==="locked" || action==="reopen") lock();
+        point("pointerdown",top+height/2);
+        if (action==="reopen") unlock();
+        point("pointermove",top-height+10);
+        const preview = !marker.hidden;
+        if (action==="late-lock") grip.addEventListener("pointerup",()=>{lock();unlock();},{once:true});
+        point("pointerup",top-height+10);
+        unlock();
+        record(pointerType,action,preview);
+      }
+    }
+    for (const type of ["keyboard","form"]) for (const action of ["locked","retry"]) {
+      if (action==="locked") lock();
+      if (type==="form") {
+        moveForm.elements.position.value = "1";
+        moveForm.requestSubmit();
+      } else grid.dispatchEvent(new KeyboardEvent("keydown",{key:"ArrowUp",altKey:true,bubbles:true,cancelable:true}));
+      unlock();
+      record(type,action);
+    }
+    table.setDensity("compact");
+    return result;
+  }), ["mouse","pen","touch","keyboard","form"].flatMap(type =>
+    (type==="keyboard" || type==="form" ? ["locked","retry"] : ["locked","reopen","late-lock","retry"]).map(action =>
+      [type,action,action==="retry" ? [request] : [],
+        ["mouse","pen","touch"].includes(type) && ["late-lock","retry"].includes(action),
+        true,true,true,"true",["row/1"]])));
 
   // Simulate an ancestor reflow between the last move and the release.
   // No resize notification can reach the table in this interval.
