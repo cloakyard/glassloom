@@ -45,6 +45,9 @@ on:
       - 'site/scripts/check-backdrop-reuse.mjs'
       - 'site/scripts/check-surface-scale.mjs'
       - 'site/scripts/opaque-rendering.mjs'
+      - 'site/scripts/inspect.mjs'
+      - 'site/scripts/inspect/**'
+      - 'site/scripts/test-inspection.mjs'
       - 'site/scripts/react-*.tsx'
       - 'site/scripts/test-*-consumer.mjs'
       - 'site/scripts/test-editing-viewport.mjs'
@@ -176,6 +179,8 @@ jobs:
           npm ci --prefix site --ignore-scripts --no-audit --no-fund
           site/node_modules/.bin/playwright install --with-deps --only-shell chromium firefox webkit
           sudo apt-get install -y python3-numpy python3-pil libvulkan1
+      - name: Replay inspection scenes and reject stale builds
+        run: node site/scripts/test-inspection.mjs
       - name: Measure raised slider, switch and picker optics with vGPU
         working-directory: scripts/webgpu
         run: |

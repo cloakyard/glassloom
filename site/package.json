@@ -17,6 +17,8 @@
     "test:film-delivery": "node scripts/test-film-delivery.mjs",
     "test:release-links": "node scripts/test-release-links.mjs",
     "test:docs": "node scripts/test-docs.mjs",
+    "inspect": "node scripts/inspect.mjs",
+    "test:inspect": "node scripts/test-inspection.mjs",
     "test:web": "node scripts/test-web.mjs",
     "test:web-consumer": "node scripts/test-web-consumer.mjs",
     "test:react-consumer": "node scripts/test-react-consumer.mjs",
