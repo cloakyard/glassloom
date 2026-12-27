@@ -1,0 +1,13 @@
+--- a/src/window.rs
++++ b/src/window.rs
+@@ -1087,4 +1087,10 @@
+                     && !needs_present.get()
+                     && !invalidator.is_dirty()
++                    // An on_next_frame callback can generate new input.
++                    // Defer only animation notifications. If a callback
++                    // shares the batch, preserve the full delivery order.
++                    && RefCell::borrow(&next_frame_callbacks)
++                        .iter()
++                        .all(|callback| matches!(callback, FrameCallback::Notify(_)))
+                 {
+                     return;

@@ -112,6 +112,20 @@ def capture(after, before, binary, reverse, *, queued=False, ordered=False):
             check_focus(path)
 
 
+def require_rate(report, percent):
+    """A slow producer can present every step and still miss the requested cadence."""
+    if not 0 < percent <= 100:
+        raise ValueError("Rate percentage must be in (0, 100]")
+    errors = []
+    for run in report["runs"]:
+        hz = run["target_hz"]
+        for key in ("update_hz", "delivered_hz"):
+            if not run[key] >= hz * percent / 100:
+                errors.append(f"{run['policy']} {hz} Hz {key}={run[key]}")
+    if errors:
+        raise ValueError(f"Below {percent:g}% of requested cadence: " + ", ".join(errors))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     if not __debug__:
@@ -126,7 +140,11 @@ def main():
     action = parser.add_mutually_exclusive_group()
     action.add_argument("--output", type=Path)
     action.add_argument("--check-recorded", type=Path)
+    parser.add_argument("--min-rate-percent", type=float,
+                        help="Check both updated and displayed rates as a percentage of each target")
     args = parser.parse_args()
+    if args.min_rate_percent is not None and not 0 < args.min_rate_percent <= 100:
+        parser.error("Use a --min-rate-percent above zero and at most 100")
     if args.capture:
         if args.check_recorded or (args.output and args.output.exists()):
             parser.error("Capture needs fresh paths and an optional new --output")
@@ -141,6 +159,12 @@ def main():
             print(json.dumps(report, indent=2), file=output)
     else:
         print(json.dumps(report, indent=2))
+    # Preserve the measured trace and ordinary report even on a cadence miss.
+    if args.min_rate_percent is not None:
+        try:
+            require_rate(report, args.min_rate_percent)
+        except ValueError as error:
+            raise SystemExit(str(error)) from None
 
 
 if __name__ == "__main__":

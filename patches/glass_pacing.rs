@@ -40,7 +40,7 @@ enum Tracking {
 pub(crate) struct Pacing {
     current: Option<Presentation>,
     tracking: Tracking,
-    skip_repeat: bool,
+    defer_repeats: u8,
 }
 
 impl Pacing {
@@ -56,7 +56,7 @@ impl Pacing {
     }
 
     pub(crate) fn invalidate(&mut self) {
-        self.skip_repeat = false;
+        self.defer_repeats = 0;
         // A dirty redraw supersedes any receipt from the previous scene.
         if matches!(self.tracking, Tracking::Submitted { .. }) {
             self.tracking = Tracking::Idle;
@@ -73,12 +73,14 @@ impl Pacing {
     }
 
     pub(crate) fn should_repeat(&mut self) -> bool {
-        // Leave room for the next input on the first clean tick.
+        // An explicit callback can schedule input without dirtying this
+        // scene. Keep both free slots available for those changes.
         // Dirty draws and explicit presentation never pass through here.
         if matches!(self.tracking, Tracking::Ordered | Tracking::OrderedDraw) {
             return false;
         }
-        if std::mem::take(&mut self.skip_repeat) {
+        if self.defer_repeats > 0 {
+            self.defer_repeats -= 1;
             return false;
         }
         !self.current.as_ref().is_some_and(Presentation::confirmed)
@@ -90,7 +92,7 @@ impl Pacing {
         let ticks = match self.tracking {
             Tracking::Drawing => 1,
             Tracking::OrderedDraw => {
-                self.skip_repeat = true;
+                self.defer_repeats = 2;
                 2
             }
             _ => return self.current.clone(),
@@ -123,7 +125,7 @@ impl Pacing {
         {
             return false;
         }
-        self.skip_repeat = false;
+        self.defer_repeats = 0;
         self.tracking = Tracking::Requested;
         true
     }
@@ -159,7 +161,7 @@ impl Pacing {
     }
 
     pub(crate) fn cancel_tracking(&mut self) {
-        self.skip_repeat = false;
+        self.defer_repeats = 0;
         self.tracking = Tracking::Idle;
     }
 }
@@ -186,7 +188,27 @@ mod tests {
         second.presented(2.);
         assert!(!pacing.advanced_tick());
         assert!(!pacing.should_repeat());
+        assert!(!pacing.should_repeat());
         assert!(pacing.should_repeat());
+    }
+
+    #[test]
+    fn explicit_callbacks_can_run_without_replaying_the_old_scene() {
+        let mut p = Pacing::default();
+        for _ in 0..120 {
+            assert!(p.request_ordered());
+            assert!(!p.advanced_tick());
+            p.invalidate();
+            let _receipt = p.receipt().unwrap();
+            for _ in 0..2 {
+                // Window still runs a queued on_next_frame callback when
+                // animation-only notifications could have been held.
+                assert!(p.advanced_tick());
+                assert!(!p.should_repeat());
+            }
+        }
+        assert!(!p.advanced_tick());
+        assert!(p.should_repeat());
     }
 
     #[test]
@@ -206,6 +228,7 @@ mod tests {
             }
             assert!(!p.advanced_tick());
             assert!(!p.advanced_tick());
+            assert!(!p.should_repeat());
             assert!(!p.should_repeat());
             assert!(p.should_repeat());
         }

@@ -28,6 +28,21 @@ def fixture(hz=60, recreate=False):
 
 
 class LayerReuse(unittest.TestCase):
+    def test_a_full_sequence_can_be_too_slow_at_either_stage(self):
+        check = checker["require_rate"]
+        runs = [dict(policy='reuse', **measure(fixture(hz), hz)) for hz in (60, 120)]
+        check(dict(runs=runs), 95)
+        for index in (0, 1):
+            for key in ("delivered_hz", "update_hz"):
+                with self.subTest(index=index, key=key):
+                    trials = [dict(row) for row in runs]
+                    trials[index][key] = 40.
+                    with self.assertRaisesRegex(ValueError, key):
+                        check(dict(runs=trials), 95)
+        for value in (float("nan"), float("inf"), -10, 0, 101):
+            with self.assertRaises(ValueError):
+                check(dict(runs=runs), value)
+
     def test_counts_actual_callbacks_and_distinct_presentations(self):
         trace = fixture()
         trace["drawables"][48]["transaction"] = False
