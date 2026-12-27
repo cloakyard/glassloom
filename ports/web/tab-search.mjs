@@ -63,7 +63,7 @@ export function searchTransition(spring) {
 // Keep one real input across both presentations. The keyboard can move
 // the whole bar without restarting the spring or changing the selection.
 export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
-  activation="select",layout="automatic",spring={},...lens} = {}) {
+  activation="select",layout="automatic",wideClose=false,spring={},...lens} = {}) {
   const rail = root.querySelector(":scope > [data-gl-tab-rail]");
   const bar = dock.indicator?.parentElement;
   const field = root.querySelector(":scope > [data-gl-search-field]");
@@ -71,7 +71,7 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
   const open = field?.querySelector("button");
   const back = root.querySelector(":scope > button[data-gl-search-back]");
   const close = root.querySelector(":scope > button[data-gl-search-close]");
-  if (!["automatic","compact"].includes(layout) || !bar || bar.parentElement !== rail || !input || !["select","focus"].includes(activation) ||
+  if (typeof wideClose!=="boolean" || !["automatic","compact"].includes(layout) || !bar || bar.parentElement !== rail || !input || !["select","focus"].includes(activation) ||
       ![open,back,close].every(el=>el?.matches("button[type=button]:not(.gl-button)") &&
         el.childElementCount===1 && el.firstElementChild.tagName==="SPAN") ||
       root.hasAttribute("data-gl-tab-search"))
@@ -88,7 +88,10 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
   const live = () => !signal.aborted;
   const idle = () => live() && value===0;
   const row = () => live() && (wide ? focus===0 : value===0);
-  const tabs = tabDockLayers(dock,{...lens,enabled:()=>row() && (lens.enabled?.() ?? true)});
+  // On the tablet Search shares the plate. Preserve the last real tab
+  // for return while its visible selection moves to the end slot.
+  const tabs = tabDockLayers(dock,{...lens,enabled:()=>row() && (lens.enabled?.() ?? true)},
+    ()=>wide ? {button:back,progress:value} : null);
   const trigger = mountGlassButton(open,{invalidate});
   const cancel = mountGlassButton(close,{invalidate});
   const previous = mountGlassButton(back,{invalidate});
@@ -98,11 +101,11 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
   const layers = [
     ...tabs.map(layer=>when(layer,row)),
     when(editorLayer(rail,lens.finish),()=>live() && !wide && value>0 && value<1),
-    when(trigger.layer,idle),
+    when(trigger.layer,()=>idle() && !wide),
     {...when(editorLayer(field,lens.finish),()=>live() && value>0),
-      needsFrame:()=>!!frame},
-    when(previous.layer,()=>live() && value>=1 && focus<1),
-    when(cancel.layer,()=>live() && focus>0),
+      needsFrame:()=>live() && !!frame},
+    when(previous.layer,()=>live() && !wide && value>=1 && focus<1),
+    when(cancel.layer,()=>live() && (!wide || wideClose) && focus>0),
   ];
   function draw(a,b) {
     const next = Math.min(1.02,Math.max(0,a.value));
@@ -130,7 +133,8 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
     bar.inert = stage==="editing" || (stage==="selected" && !wide);
     input.inert = stage==="tabs";
     back.inert = stage!=="selected";
-    close.inert = stage!=="editing";
+    close.inert = stage!=="editing" || (wide && !wideClose);
+    close.toggleAttribute("data-gl-search-hidden",wide && !wideClose);
     open.setAttribute("aria-expanded",String(stage!=="tabs"));
     root.dataset.glTabSearch = stage;
   }
@@ -142,9 +146,20 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
     if (stage==="editing" && (win.visualViewport?.scale ?? 1)===1) {
       const area = availableArea(win);
       const rect = root.getBoundingClientRect();
+      // WebKit can pan client rects with the keyboard and still report a
+      // visual offset. In client coordinates the top is pageTop - scrollY.
+      // Other engines already satisfy that identity, so pan stays zero.
+      const view = win.visualViewport;
+      const pan = view?.pageTop == null ? 0 :
+        Math.max(0,Math.min(view.offsetTop,view.offsetTop + win.scrollY - view.pageTop));
+      const bottom = area.bottom - pan;
+      const railBottom = rect.bottom + shift;
+      // Only a bottom dock may give back excess browser pan. An inline
+      // field or a tablet toolbar should never chase the keyboard down.
+      const docked = !wide && railBottom >= bottom - rect.height;
       // The compact field sits seven pixels inside the resting rail.
       const inset = wide ? 0 : 7;
-      next = Math.max(0,Math.min(rect.top+shift-area.top,rect.bottom+shift-inset-area.bottom+8));
+      next = Math.max(docked ? -pan : 0,Math.min(rect.top+shift-area.top+pan,railBottom-inset-bottom+8));
     }
     if (Math.abs(next-shift)<.1) return;
     shift = next;
@@ -183,9 +198,14 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
   function resize() {
     const next = layout==="automatic" && root.clientWidth>=700;
     if (next!==wide) {
+      // A split pane can hide the current keyboard target. Only move
+      // focus when that specific control becomes unavailable.
+      const owner = root.getRootNode().activeElement;
       wide = next;
       root.toggleAttribute("data-gl-search-wide",wide);
       semantics();
+      if (owner===close && close.inert && stage==="editing") input.focus({preventScroll:true});
+      if (bar.inert && bar.contains(owner) && stage==="selected") back.focus({preventScroll:true});
       invalidate();
     }
     fit();
@@ -202,9 +222,19 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
   });
   size.observe(root);
   const select = stamp=>change(activation==="select" ? "selected" : "editing",stamp);
+  root.addEventListener("pointerdown",e=>{
+    if (e.isPrimary) root.toggleAttribute("data-gl-search-touch",e.pointerType==="touch" || e.pointerType==="pen");
+  },{signal,capture:true});
+  input.addEventListener("blur",()=>root.removeAttribute("data-gl-search-touch"),{signal});
   open.addEventListener("click",e=>select(e.timeStamp),{signal});
   back.addEventListener("click",e=>change("tabs",e.timeStamp),{signal});
   input.addEventListener("focus",e=>change("editing",e.timeStamp),{signal});
+  // A keyboard user can tab directly out of the editor. Reveal the
+  // destinations again without overriding the browser's focus target.
+  root.addEventListener("focusout",e=>{
+    if (wide && stage==="editing" && e.relatedTarget && !root.contains(e.relatedTarget))
+      change("selected",e.timeStamp,false);
+  },{signal});
   // On a tablet, tapping outside the field returns to the Search
   // destination. Do not steal focus from the control being tapped.
   doc.addEventListener("pointerdown",e=>{
@@ -228,6 +258,7 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
   input.addEventListener("compositionstart",()=>{composing=true;},{signal});
   input.addEventListener("compositionend",()=>{composing=false;},{signal});
   root.addEventListener("keydown",e=>{
+    if (e.key==="Tab" || e.key==="Escape") root.removeAttribute("data-gl-search-touch");
     if (stage==="tabs" || e.defaultPrevented || composing || e.isComposing || e.keyCode===229 ||
         e.key!=="Escape" || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
     e.preventDefault();
@@ -251,9 +282,11 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
       if (expanded===null) open.removeAttribute("aria-expanded");
       else open.setAttribute("aria-expanded",expanded);
       for (const args of styles) root.style.setProperty(...args);
+      close.removeAttribute("data-gl-search-hidden");
       delete root.dataset.glTabSearch;
       delete root.dataset.glSearchWide;
       delete root.dataset.glSearchTravel;
+      delete root.dataset.glSearchTouch;
       for (const button of [trigger,cancel,previous]) button.destroy();
       for (const layer of layers) layer.destroy?.();
       invalidate();

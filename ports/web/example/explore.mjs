@@ -68,7 +68,8 @@ export function mountCoast(root,shader) {
     get("h1").textContent = names[selected];
     get(".story p").textContent = id==="guide" ? ["A walk along the water","Follow the western shore","A still morning by the lake","Where the cliffs meet the sea"][selected]
       : id==="route" ? ["2.4 km · 32 min","1.6 km · 20 min","3.5 km · 45 min","4 km · 50 min"][selected] : "Saved to Coastal walks";
-    get("[data-gl-search-back] span").replaceChildren(get("#"+id+" svg").cloneNode(true));
+    get("[data-gl-search-back] span").replaceChildren(get("#"+id+" svg").cloneNode(true),
+      get("[data-gl-search-field] svg").cloneNode(true));
     invalidate();
   }
   const dock = mountTabDock(get(".tabs"),{adaptive:{container:root,invalidate},onChange:show});

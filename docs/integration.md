@@ -741,7 +741,9 @@ The sidebar and inspector need only `editor.css`. For the tab dock, load `layout
 
 Try [Coastline](../site/src/pages/showcase/explore.astro) or open [explore.html](http://127.0.0.1:8080/explore.html) from the [development Web package](#get-the-development-web-package). Drag from Guide to Route and lift. Choose Search. The tabs fold into the Route symbol. Tap the field to expand it across the available width. Type **lake** and choose Lake Cove to return to Route. Open **Places**, slide to another stop and lift.
 
-At a bar width of 700 CSS pixels or more, Search moves to the trailing edge of the upper toolbar. Tap it again to edit. Tap the artwork to dismiss the keyboard and keep Search selected. Close or Escape brings the tabs back with your query intact. The example leaves the query in your own search input.
+At 700 CSS pixels of bar width, Search joins the centered tab group. Select the magnifying glass to move the selection and reveal a second button at the trailing edge. Tap that button to edit. Tap the artwork or move keyboard focus outside the bar to restore the tabs with Search still selected. Choose a tab or press Escape in the bar to return. Your input keeps its query.
+
+On wide layouts, the field has no adjacent Close button by default. Pass `wideClose: true` for a visible Close action while editing. Compact layouts always include Close. The [example](../ports/web/example/explore.html) keeps the previous tab symbol and the magnifier in the Back button’s face and uses CSS to show the appropriate one. Its compact bar applies `--gl-search-shift` to the bottom inset and disables the default translation. This keeps the visible and accessible bounds aligned above the WebKit keyboard. Apply that shift only once.
 
 Load `layout.css` before `editor.css`. Copy the `.bar` markup from `explore.html`, including the corresponding tab panels elsewhere in the page. Keep the search input mounted. Give each of the three buttons a single `span` for its face and a localized accessible name. Import `mountTabDock`, `mountTabSearch` and `mountSurface` from the same versioned `index.mjs`.
 

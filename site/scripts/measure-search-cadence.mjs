@@ -26,11 +26,13 @@ function observe() {
     if (active && next.some((value,i)=>value!==previous[i])) active.updates.push(performance.now());
     previous = next;
   }).observe(bar,{attributes:true,attributeFilter:["style"]});
-  bar.addEventListener("click",()=>{
+  const start = ()=>{
     active = {at:performance.now(),updates:[],submits:[]};
-  },true);
+  };
+  bar.addEventListener("click",start,true);
+  bar.addEventListener("keydown",e=>{if (e.key==="Escape") start();},true);
   return async stage=>{
-    if (!active) throw Error("Missing click");
+    if (!active) throw Error("Missing activation");
     const until = async ms=>{
       const deadline = performance.now()+ms;
       while (performance.now()<deadline) await new Promise(requestAnimationFrame);
@@ -98,7 +100,8 @@ async function measure() {
         for (let i=0;i<4;i++) {
           const phases = {};
           for (const [stage,selector] of [["selected","[data-gl-search-field] button"],["editing","#coast-query"],["tabs","[data-gl-search-close]"]]) {
-            await page.locator(selector).tap();
+            if (width>=700 && stage==="tabs") await page.keyboard.press("Escape");
+            else await page.locator(selector).tap();
             phases[stage] = await read.evaluate((finish,stage)=>finish(stage),stage);
             assert.equal(await page.locator("#coast").getAttribute("data-renderer"),"WebGPU");
           }

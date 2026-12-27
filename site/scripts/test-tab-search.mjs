@@ -55,7 +55,7 @@ const html = `<!doctype html><meta name="viewport" content="width=device-width,i
   </div>
   <button id="back" type="button" data-gl-search-back inert><span>Back</span></button>
   <button id="close" type="button" data-gl-search-close inert><span>×</span></button>
-</main></footer>`;
+</main></footer><input id="after" aria-label="After search">`;
 
 async function mount() {
   const {mountTabDock,mountTabSearch} = await import("/index.mjs");
@@ -76,6 +76,7 @@ async function mount() {
     selected:dock.value,changes:[...changes],destinations:[...destinations],
     expanded:document.querySelector("#find").getAttribute("aria-expanded"),
     inert:["nav","#term","#find","#back","#close"].map(s=>document.querySelector(s).inert),
+    closeHidden:getComputedStyle(document.querySelector("#close")).visibility==="hidden",
     tabs:rect("nav"),field:rect("[data-gl-search-field]"),open:rect("#find"),
     close:rect("#close"),back:rect("#back"),input:rect("#term"),
   });
@@ -91,14 +92,14 @@ async function settle(page,state) {
 
 // Check phone bounds and the focused tablet field against the 27.3
 // simulator captures in evidence/interaction/convergence/search-apple.
-// Other tablet bounds reflect the two-tab fixture, a 44px touch target
-// centered on the native 36pt button and an explicit Close control.
+// The tablet reserves the final 49 px slot inside the plate and keeps
+// the trailing hit target centered on the native button.
 function verify(s,state,width,rtl=false) {
   const tablet=width===820;
   const checks={
-    tabs:tablet ? {tabs:[260,248,44],open:[516,44,44]} : {tabs:[21,290,62],open:[319,62,62]},
-    selected:tablet ? {tabs:[260,248,44],field:[766,44,44],back:[516,44,44]} : {field:[88,286,48],back:[28,48,48]},
-    editing:tablet ? {field:[530,280,44],close:[478,44,44]} : {field:[8,330,48],close:[346,48,48]},
+    tabs:tablet ? {tabs:[260,300,44],open:[507,49,44]} : {tabs:[21,290,62],open:[319,62,62]},
+    selected:tablet ? {tabs:[260,300,44],field:[766,44,44],back:[507,49,44]} : {field:[88,286,48],back:[28,48,48]},
+    editing:tablet ? {field:[530,280,44]} : {field:[8,330,48],close:[346,48,48]},
   }[state];
   for (const [name,[x,w,h]] of Object.entries(checks)) {
     const [left,span,height]=s[name];
@@ -109,7 +110,8 @@ function verify(s,state,width,rtl=false) {
   assert.equal(s.state,state);
   assert.equal(s.expanded,String(state!=="tabs"));
   const hidden=state==="editing" || (state==="selected" && !tablet);
-  assert.deepEqual(s.inert,[hidden,state==="tabs",state!=="tabs",state!=="selected",state!=="editing"]);
+  assert.deepEqual(s.inert,[hidden,state==="tabs",state!=="tabs",state!=="selected",tablet || state!=="editing"]);
+  assert.equal(s.closeHidden,tablet);
   assert.equal(s.selected,"trips");
   assert.deepEqual(s.destinations,[]);
   if (state==="tabs") {
@@ -219,7 +221,7 @@ async function exercise(page,width) {
   const editing=await settle(page,"editing");
   verify(editing,"editing",width);
   console.log(width,JSON.stringify({tabs:tabs.tabs,trigger:tabs.open,selected:selected.field,
-    editing:editing.field,close:editing.close}));
+    editing:editing.field,close:editing.closeHidden ? null : editing.close}));
 
   const input=page.locator("#term");
   await input.fill("Harbor");
@@ -240,7 +242,8 @@ async function exercise(page,width) {
     assert.deepEqual(await input.evaluate(el=>[el.value,el.selectionStart,el.selectionEnd,el.selectionDirection]),
       ["Harbor",1,5,"backward"]);
   }
-  await tap("close");
+  if (width===820) await page.keyboard.press("Escape");
+  else await tap("close");
   const closed=await settle(page,"tabs");
   verify(closed,"tabs",width);
   assert.deepEqual(closed.changes,["selected","editing","tabs"]);
@@ -273,6 +276,37 @@ async function exercise(page,width) {
   assert.deepEqual(instant,[[1,0],[1,1],[0,0]]);
 
   if (width===820) {
+    // Escape must remain available if the layout hides the current
+    // keyboard target. Do not redirect a Tab leaving the search region.
+    await tap("find");
+    if (page.context().browser().browserType().name()==="chromium") {
+      await page.emulateMedia({forcedColors:"active",reducedMotion:"reduce"});
+      await page.locator("#back").focus();
+      assert.deepEqual(await page.evaluate(()=>["#trips","#back > span"].map(selector=>{
+        const style=getComputedStyle(document.querySelector(selector));
+        // Forced colors can retain a computed width even on outline:none.
+        return style.outlineStyle==="none" ? null : [style.outlineStyle,style.outlineWidth];
+      })),[null,["solid","2px"]]);
+      await page.emulateMedia({forcedColors:"none",reducedMotion:"reduce"});
+    }
+    await page.locator("#trips").focus();
+    await resize(402);
+    assert.equal((await read()).active,"back");
+    await tap("term");
+    await page.locator("#close").focus();
+    assert.equal((await read()).active,"close");
+    await resize(820);
+    assert.equal((await read()).active,"term");
+    await page.keyboard.press("Tab");
+    const departed=await read();
+    assert.equal(departed.active,"after");
+    assert.equal(departed.state,"selected");
+    assert.equal(departed.inert[0],false);
+    assert.equal(await input.inputValue(),"Harbor");
+    await page.locator("#back").focus();
+    await page.keyboard.press("Escape");
+    verify(await read(),"tabs",820,true);
+
     // A tap elsewhere on the tablet restores the centered row. The next
     // tab tap must change destination once without opening the keyboard.
     await tap("find");
@@ -342,9 +376,13 @@ async function exercise(page,width) {
       shift:[root.style.getPropertyValue("--gl-search-shift"),root.style.getPropertyPriority("--gl-search-shift")],
       active:view.layers.filter(layer=>layer.enabled()).length,
     };
-    const next=remount(root,dock,{activation:"focus",spring:{duration:0}});
+    const next=remount(root,dock,{activation:"focus",wideClose:true,spring:{duration:0}});
     root.querySelector("#find").click();
     result.direct=[next.stage,next.progress,next.editing,document.activeElement.id];
+    const close=root.querySelector("#close");
+    if (close.inert || getComputedStyle(close).visibility==="hidden") throw Error("Missing opt-in Close");
+    close.click();
+    if (next.stage!=="tabs") throw Error("Opt-in Close did not restore the tabs");
     next.destroy();
     dock.destroy();
     return result;

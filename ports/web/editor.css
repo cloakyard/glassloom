@@ -579,33 +579,91 @@
   --rest: 44px;
   --outer: calc(50% - 150px);
   --side: 44px;
-  --edge: calc(var(--outer) * (1 - var(--fold)) + 10px * var(--fold));
-  --span: 248px;
+  --edge: calc((var(--outer) + 4px) * (1 - var(--fold)) + 10px * var(--fold));
   --tuck: 0px;
 }
+/* One centered plate. Its last slot is also the origin of the trailing
+   field. Keep the dock's full optical width while reserving the hit box. */
 [data-gl-search-wide] [data-gl-tab-rail] {
-  inset-inline-start: calc(50% - 150px);
-  width: 248px;
+  inset-inline-start: var(--outer);
+  width: 300px;
   opacity: clamp(0,1 - 2 * var(--edit),1);
 }
 [data-gl-search-wide] [data-gl-tab-rail] > .gl-destinations[data-gl-dock] {
-  width: 248px;
+  width: 100%;
   --gl-tab-height: 44px;
   --gl-dock-padding: 0px;
+  padding-inline: 4px 53px;
+  font-size: 17px;
+}
+[data-gl-search-wide] .gl-destinations [role=tab]:has(> span) > svg { display: none; }
+[data-gl-search-wide] .gl-destinations .gl-selection {
+  opacity: clamp(0,1 - var(--fold),1);
+}
+[data-gl-search-wide] .gl-destinations .gl-selection-face { inset-block: 4px; }
+[data-gl-search-wide][data-gl-tab-search=selected] .gl-destinations[data-gl-dock]:not(:has([data-gl-highlight])) [role=tab] {
+  color: inherit;
 }
 [data-gl-search-wide] > [data-gl-search-field] {
   inset-inline-start: auto;
-  width: calc(44px + 236px * var(--edit));
+  width: calc(49px - 5px * min(1,var(--fold)) + 236px * var(--edit));
   inset-inline-end: var(--edge);
+}
+[data-gl-search-wide] [data-gl-search-field] button.gl-button {
+  width: calc(49px - 5px * min(1,var(--fold)));
 }
 [data-gl-search-wide] [data-gl-search-field] input {
   padding-inline-end: calc(14px * var(--edit));
   opacity: var(--edit);
 }
-[data-gl-search-wide] > [data-gl-search-back] { inset-inline-start: calc(50% + 106px); }
+[data-gl-search-wide] > button.gl-button[data-gl-search-back] {
+  inset-inline-start: calc(50% + 97px);
+  width: 49px;
+  opacity: calc(clamp(0,3 * var(--fold),1) * clamp(0,1 - 2 * var(--edit),1));
+  transform: none;
+  color: var(--gl-editor-tint, light-dark(#0047c1,#1ad3ff));
+}
+[data-gl-search-wide] button.gl-button[data-gl-search-back] > span,
+[data-gl-search-wide] [data-gl-search-field] button.gl-button > span {
+  background: none;
+  box-shadow: none;
+}
+[data-gl-search-wide] button.gl-button[data-gl-search-back] > span {
+  height: 36px;
+  min-height: 36px;
+  align-self: center;
+}
+[data-gl-search-wide]:not(:has([data-gl-tab-ink])) button.gl-button[data-gl-search-back] > span {
+  background: light-dark(#00000016,#ffffff1e);
+}
+[data-gl-search-wide] button.gl-button[data-gl-search-back] svg,
+[data-gl-search-wide] [data-gl-search-field] button.gl-button svg {
+  scale: .78;
+}
+[data-gl-search-wide][data-gl-search-travel] [data-gl-search-field] button.gl-button svg {
+  scale: calc(.78 + .22 * (var(--fold) - var(--edit)));
+}
 [data-gl-search-wide] [data-gl-tab-rail] > .gl-destinations[inert] { opacity: 1; }
-[data-gl-search-wide][data-gl-search-travel] [data-gl-tab-rail] {
+[data-gl-tab-search][data-gl-search-wide][data-gl-search-travel] [data-gl-tab-rail] {
   background-color: transparent;
   box-shadow: none;
 }
 [data-gl-search-wide] > [data-gl-search-close] { inset-inline-end: calc(62px + 236px * var(--edit)); }
+[data-gl-search-wide] > [data-gl-search-hidden] { visibility: hidden; }
+/* Text fields match :focus-visible even after a direct tap. Leave the
+   insertion point visible, restoring the ring for keyboard navigation. */
+@media (forced-colors: none) and (prefers-contrast: no-preference) {
+  [data-gl-tab-search][data-gl-search-touch] input:focus-visible { outline: none; }
+}
+@media (forced-colors: active), (prefers-contrast: more) {
+  [data-gl-search-wide][data-gl-tab-search=selected] .gl-destinations [aria-selected=true]:not(:focus-visible) {
+    outline: none;
+  }
+  [data-gl-search-wide][data-gl-tab-search=selected] button.gl-button[data-gl-search-back] > span {
+    outline: 2px solid Highlight;
+    outline-offset: -1px;
+  }
+  [data-gl-search-wide][data-gl-tab-search=selected] [data-gl-search-back]:focus-visible {
+    outline-offset: 1px;
+  }
+}
