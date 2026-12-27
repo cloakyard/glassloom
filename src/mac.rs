@@ -109,7 +109,11 @@ pub fn place_native(window: &Window, bounds: Bounds<Pixels>, mode: super::Mode, 
 }
 
 pub fn collection_wheel(window: &Window, x: f64, y: f64, dx: i32, dy: i32) {
-    assert!(unsafe { probe_collection_wheel(host(window), x, y, dx, dy) });
+    assert!(try_collection_wheel(window, x, y, dx, dy));
+}
+
+pub fn try_collection_wheel(window: &Window, x: f64, y: f64, dx: i32, dy: i32) -> bool {
+    unsafe { probe_collection_wheel(host(window), x, y, dx, dy) }
 }
 
 pub fn strength_pointer(window: &Window, phase: u8, point: gpui::Point<Pixels>) {

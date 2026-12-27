@@ -1,7 +1,11 @@
 """Use a synthetic clock to distinguish wheel dispatch, scene updates and repeated images."""
+import json
+from pathlib import Path
+import tempfile
 import unittest
+from unittest.mock import patch
 
-from wheel_pacing import measure, sequence
+from wheel_pacing import capture_run, measure, sequence
 
 
 class WheelPacing(unittest.TestCase):
@@ -48,3 +52,20 @@ class WheelPacing(unittest.TestCase):
         self.trace["end"] = 4000
         with self.assertRaisesRegex(AssertionError, "post-input idle"):
             self.report()
+
+    def test_only_identified_interruptions_get_one_retry(self):
+        with tempfile.TemporaryDirectory() as tmp, patch("frame_study.subprocess.run") as run:
+            path = Path(tmp) / "trace.json"
+            interrupted = {"interrupted": True}
+            results = iter([interrupted, self.trace, interrupted, interrupted])
+            run.side_effect = lambda *a, **kw: path.write_text(json.dumps(next(results)))
+            with patch("builtins.print"):
+                capture_run(path, "probe", 1920, "independent", 60)
+                self.assertEqual(json.loads(path.read_text()), self.trace)
+                with self.assertRaises(InterruptedError):
+                    capture_run(path, "probe", 1920, "independent", 60)
+            self.assertEqual(run.call_count, 4)
+            run.side_effect = RuntimeError("encoding failed")
+            with self.assertRaisesRegex(RuntimeError, "encoding failed"):
+                capture_run(path, "probe", 1920, "independent", 60)
+            self.assertEqual(run.call_count, 5)

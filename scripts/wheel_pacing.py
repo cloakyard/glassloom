@@ -67,6 +67,20 @@ def verify(root):
     return dict(conditions=conditions, warmup_updates=24, idle_ms=1000, runs=runs)
 
 
+def capture_run(path, binary, width, mode, hz):
+    # Retry only a positively identified interruption. Preserve any genuine
+    # performance miss, missing callback or failed presentation for grading.
+    for attempt in range(2):
+        try:
+            capture_case(path, binary, width, 24, mode, hz, "confirmed", wheel=True)
+            return
+        except InterruptedError as error:
+            if attempt:
+                raise
+            print(f"{error}. Retrying in a new window.", flush=True)
+            path.unlink()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
@@ -79,7 +93,7 @@ def main():
         args.root.mkdir(parents=True, exist_ok=False)
         for name, _, width, mode, hz, build in sequence():
             print(f"Capturing {name}", flush=True)
-            capture_case(args.root / name, probes[build], width, 24, mode, hz, "confirmed", wheel=True)
+            capture_run(args.root / name, probes[build], width, mode, hz)
     report = verify(args.root)
     dest = args.root / "results.json"
     if args.check_recorded:

@@ -28,9 +28,17 @@ unsafe extern "C" {
 
 const LAST: u32 = 144;
 
+#[derive(Clone, Copy, PartialEq)]
+enum Wheel {
+    Off,
+    Ready,
+    Pending,
+    Interrupted,
+}
+
 struct Study {
     frame: u32,
-    wheel: bool,
+    wheel: Wheel,
     hz: u32,
     deadline: Option<Instant>,
     count: usize,
@@ -42,7 +50,17 @@ struct Study {
 }
 
 impl Study {
+    fn interrupt(&mut self) {
+        self.wheel = Wheel::Interrupted;
+        if let Some(end) = self.end.take() {
+            let _ = end.send(());
+        }
+    }
+
     fn advance(&mut self, w: &mut Window, cx: &mut Context<Self>) {
+        if self.end.is_none() {
+            return;
+        }
         // Request updates on real GPUI display callbacks. A late callback
         // advances once and skips elapsed deadlines instead of bursting.
         let now = Instant::now();
@@ -56,12 +74,15 @@ impl Study {
             deadline += period;
         }
         self.deadline = Some(deadline);
-        if self.wheel {
+        if self.wheel == Wheel::Ready {
             // Route through this view's AppKit queue, outside GPUI's update.
             // The X coordinate identifies the event above the toolbar.
             let next = self.frame + 1;
             unsafe { probe_frame_wheel_queued(next) };
-            crate::mac::collection_wheel(w, 16. + f64::from(next), 48., -1, 0);
+            self.wheel = Wheel::Pending;
+            if !crate::mac::try_collection_wheel(w, 16. + f64::from(next), 48., -1, 0) {
+                self.interrupt();
+            }
         } else {
             self.update_scene(w, cx);
         }
@@ -108,10 +129,18 @@ impl Render for Study {
             .inset_0()
             .size_full(),
         );
-        if self.wheel {
+        if self.wheel != Wheel::Off {
             root = root.on_scroll_wheel(cx.listener(|this, event: &gpui::ScrollWheelEvent, w, cx| {
-                assert_eq!(event.position, point(px(17. + this.frame as f32), px(48.)));
-                assert!(matches!(event.delta, gpui::ScrollDelta::Pixels(d) if d == point(px(-1.), px(0.))));
+                // Never panic across an AppKit callback on unrelated user input.
+                if this.wheel != Wheel::Pending
+                    || event.position != point(px(17. + this.frame as f32), px(48.))
+                    || !matches!(event.delta, gpui::ScrollDelta::Pixels(d) if d == point(px(-1.), px(0.)))
+                    || !w.is_window_active()
+                {
+                    this.interrupt();
+                    return;
+                }
+                this.wheel = Wheel::Ready;
                 this.update_scene(w, cx);
             }));
         }
@@ -237,7 +266,7 @@ pub fn run(path: PathBuf, width: u32, count: usize, mode: &str, hz: u32) {
                 |_, cx| {
                     cx.new(|_| Study {
                         frame: 0,
-                        wheel,
+                        wheel: if wheel { Wheel::Ready } else { Wheel::Off },
                         hz,
                         deadline: None,
                         count,
@@ -274,7 +303,11 @@ pub fn run(path: PathBuf, width: u32, count: usize, mode: &str, hz: u32) {
                 .timer(Duration::from_millis(if wheel { 2500 } else { 1500 }))
                 .await;
             handle
-                .update(cx, |_, w, _| {
+                .update(cx, |view, w, _| {
+                    if view.wheel == Wheel::Interrupted {
+                        std::fs::write(&path, r#"{"interrupted":true}"#).unwrap();
+                        return;
+                    }
                     let path = CString::new(path.as_os_str().as_encoded_bytes()).unwrap();
                     assert!(unsafe { probe_frame_finish(crate::mac::host(w), path.as_ptr()) });
                 })

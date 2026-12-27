@@ -30,6 +30,8 @@ def capture_case(path, binary, width, count, mode, hz, pacing="standard", *, whe
                         "GLASS_FRAME_WHEEL": "1" if wheel else "0"},
                    check=True, timeout=30)
     trace = json.loads(path.read_text())
+    if wheel and trace == {"interrupted": True}:
+        raise InterruptedError(f"Unrelated wheel input or focus loss in {path.name}")
     trace["case"] = dict(width=width, count=count, mode=mode, hz=hz)
     path.write_text(json.dumps(trace, separators=(",", ":"))+"\n")
 
