@@ -34,13 +34,18 @@ async function replay(page, live) {
   await page.waitForFunction(() => /^(WebGPU|Opaque)/.test(document.querySelector("#renderer").textContent));
   assert.equal(await page.locator(".gl-doc-board canvas").last().isVisible(), live);
   const field = page.locator("#editor"), query = page.locator("#query");
+  // Replay the same line, document and page movements using the native
+  // textarea shortcuts. Plain PageUp on macOS only scrolls the viewport.
+  const mac = process.platform === "darwin";
+  const lineStart = mac ? "Meta+ArrowLeft" : "Home", lineEnd = mac ? "Meta+ArrowRight" : "End";
+  const top = mac ? "Meta+ArrowUp" : "Control+Home", bottom = mac ? "Meta+ArrowDown" : "Control+End";
   const key = {
-    title:"Shift+End",bold:"Control+b",mixed:"Shift+ArrowDown",undoformat:"Control+z",redoformat:"Control+Shift+z",
-    italic:"Control+i",lineend:"End",newline:"Enter",typex:"x",typexy:"y",undotype:"Control+z",
-    redotype:"Control+Shift+z",top:"Control+Home",across:"Shift+ArrowDown",two:"Shift+End",
-    uncut:"Control+z",recut:"Control+Shift+z",last:"Control+End",lastline:"Shift+Home",page:"PageUp",
-    begin:"Control+Home",emoji:"End",grapheme:"Shift+ArrowLeft",removeemoji:"Backspace",undoemoji:"Control+z",
-    wrapend:"End",wrapnext:"ArrowRight",wrapstart:"Home",wrapselect:"Shift+End",
+    title:"Shift+"+lineEnd,bold:"Control+b",mixed:"Shift+ArrowDown",undoformat:"Control+z",redoformat:"Control+Shift+z",
+    italic:"Control+i",lineend:lineEnd,newline:"Enter",typex:"x",typexy:"y",undotype:"Control+z",
+    redotype:"Control+Shift+z",top,across:"Shift+ArrowDown",two:"Shift+"+lineEnd,
+    uncut:"Control+z",recut:"Control+Shift+z",last:bottom,lastline:"Shift+"+lineStart,page:mac ? "Alt+PageUp" : "PageUp",
+    begin:top,emoji:lineEnd,grapheme:"Shift+ArrowLeft",removeemoji:"Backspace",undoemoji:"Control+z",
+    wrapend:lineEnd,wrapnext:"ArrowRight",wrapstart:lineStart,wrapselect:"Shift+"+lineEnd,
   };
   const controls = {uniform:"Bold",underline:"Underline",center:"Align center",right:"Align right",left:"Align left",
     plain:"Plain",cut:"Cut",paste:"Paste",first:"Next",second:"Next",third:"Next",wrapped:"Next",
@@ -88,7 +93,7 @@ async function replay(page, live) {
       await query.selectText(); await query.press("z");
       assert.equal(await query.inputValue(), "z");
     } else if (step === "queryundo") {
-      await query.press("Control+z"); assert.equal(await query.inputValue(), "Blue");
+      await query.press("ControlOrMeta+z"); assert.equal(await query.inputValue(), "Blue");
     } else assert.equal(step,"start");
 
     const {range, ...actual} = await field.evaluate(observe);
@@ -138,7 +143,7 @@ async function drafts(page) {
       assert(await field.evaluate(el => el === document.activeElement && !el.value));
       await field.fill(state === "draft" ? "North" : "Lake");
       await tap("save");
-    } else if (["select","replace"].includes(state)) await field.press("Control+a");
+    } else if (["select","replace"].includes(state)) await field.press("ControlOrMeta+a");
     else if (["first","remaining"].includes(state)) await picker.selectOption("Draft 1");
     else if (["back","reopen"].includes(state)) await picker.selectOption("Draft 2");
     else if (["close","closed","home"].includes(state)) await tap("close");
