@@ -1,0 +1,158 @@
+"""Exercise the ordered depth grader offline without allocating a drawable."""
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+
+from frame_study import check_pacing, grade
+from ordered_depth import capture, measure, sequence, verify
+from test_ordered_wheel import ordered
+
+
+def trial(width=1920, mode="independent", hz=120, limit=2, policy="default"):
+    trace = ordered(width, mode, hz)
+    for row in trace["drawables"]:
+        row.update(limit=limit, policy=policy, transaction=policy in ("transaction", "flush"))
+    return trace
+
+
+def run(trace):
+    return measure(trace, 1920, "independent", 120, 2)
+
+
+class OrderedDepth(unittest.TestCase):
+    def test_distinct_clocks_and_first_visible_repeat(self):
+        trace = trial()
+        rows = trace["drawables"]
+        for i in range(24):
+            rows[i]["presented"] = trace["updates"][i][1]+7
+        for index in range(143, 23, -1):
+            t = trace["updates"][index][1]
+            rows[index]["presented"] = 0
+            rows.insert(index+1, dict(rows[index], encoded=t+3, drawable_wait_ms=.75,
+                                     gpu_start=t+4, gpu_end=t+5, gpu_ms=1, presented=t+7))
+        result = run(trace)
+        self.assertTrue(result["delivery_complete"] and result["within_budget"])
+        expected = dict(presented=120, repeated=120, endpoint_repeats=1, skipped=120,
+                        total_gpu_ms=360, repeated_gpu_ms=120, queue_to_handler_p95_ms=1,
+                        queue_to_screen_p95_ms=8, latency_p95_ms=7, update_to_encode_p95_ms=3,
+                        drawable_wait_p95_ms=.75, encoded_to_gpu_p95_ms=1, first_gpu_p95_ms=1, post_gpu_p95_ms=2)
+        self.assertEqual({k: result[k] for k in expected}, expected)
+
+    def test_dropped_submissions_and_endpoint_are_measured_failures(self):
+        trace = trial()
+        for i in range(1, 145):
+            trace["drawables"][i-1]["presented"] = trace["updates"][i-1][1]+6
+        for i in range(136, 145):
+            trace["drawables"][i-1]["presented"] = 0
+            trace["wheel_queued"][i-1][1] -= 3
+        del trace["drawables"][26]
+        result = run(trace)
+        self.assertEqual((result["skipped"], result["unseen"], result["unsubmitted"]), (9, 9, 1))
+        self.assertEqual(result["missing_updates"], [27, *range(136, 145)])
+        self.assertEqual((result["presented"], result["last_presented"]), (110, 135))
+        self.assertEqual((result["queue_to_handler_p95_ms"], result["queue_to_screen_p95_ms"]), (4, 7))
+        self.assertFalse(result["delivery_complete"] or result["within_budget"])
+        with self.assertRaises(AssertionError):
+            grade(trace, 1920, 24, "independent", 120, wheel=True)
+        with self.assertRaises(AssertionError):
+            check_pacing(trace, "standard")
+
+    def test_no_measured_presentations_or_only_one(self):
+        trace = trial()
+        for row in trace["drawables"]:
+            row["presented"] = 0
+        empty = run(trace)
+        self.assertEqual((empty["presented"], empty["skipped"], empty["gpu_p95_ms"]), (0, 120, 2))
+        for name in ("last_presented", "delivered_hz", "queue_to_screen_p95_ms", "latency_p95_ms",
+                     "interval_p95_ms", "post_gpu_p95_ms", "estimated_missed_slots"):
+            self.assertIsNone(empty[name])
+        trace["drawables"][-1]["presented"] = trace["updates"][-1][1]+10
+        single = run(trace)
+        self.assertIsNone(single["delivered_hz"])
+        self.assertEqual((single["presented"], single["latency_p95_ms"]), (1, 10))
+
+    def test_distinct_ties_and_flashbacks_invalidate_all_display_metrics(self):
+        trace = trial()
+        rows = trace["drawables"]
+        rows[23]["presented"] = rows[24]["presented"]
+        rows[47]["presented"] = rows[48]["presented"]+1
+        result = run(trace)
+        self.assertEqual(result["ties"], [[rows[24]["presented"], 24, 25]])
+        self.assertEqual(result["regressions"], [[rows[48]["presented"], 49, rows[47]["presented"], 48]])
+        self.assertFalse(result["order_valid"] or result["delivery_complete"] or result["within_budget"])
+        self.assertEqual((result["timed_updates"], result["queue_to_handler_p95_ms"]), (120, 1))
+        for name in ("presented", "last_presented", "post_gpu_p95_ms", "queue_to_screen_p95_ms",
+                     "delivered_hz", "latency_p95_ms", "drawable_wait_p95_ms", "over_budget"):
+            self.assertIsNone(result[name])
+        with self.assertRaises(AssertionError):
+            grade(trace, 1920, 24, "independent", 120, wheel=True)
+
+    def test_invalid_clocks_or_missing_receipts_still_fail_including_warmup(self):
+        for value in (-1, None, float("nan"), True):
+            with self.subTest(value=value), self.assertRaises(AssertionError):
+                trace = trial()
+                trace["drawables"][0]["presented"] = value
+                run(trace)
+        for key in ("presented", "policy", "gpu_start", "transaction", "limit", "drawable_wait_ms"):
+            with self.subTest(key=key), self.assertRaises(AssertionError):
+                trace = trial()
+                del trace["drawables"][1][key]
+                run(trace)
+        for key in ("wheel_queued", "drawables", "updates"):
+            with self.subTest(key=key), self.assertRaises(AssertionError):
+                trace = trial()
+                trace[key][45:47] = reversed(trace[key][45:47])
+                run(trace)
+
+    def test_submission_identity_even_if_skipped_and_work_must_remain_fixed(self):
+        for invalid in (dict(limit=3), dict(policy="timed"), dict(transaction=True), dict(synchronized=False),
+                        dict(confirmed_redraws=True), dict(copied_pixels=2048), dict(drawable_wait_ms=2),
+                        dict(x=-2, presented=0), dict(link_tick=1)):
+            with self.subTest(invalid=invalid), self.assertRaises(AssertionError):
+                trace = trial()
+                trace["drawables"][-1].update(invalid)
+                run(trace)
+        trace = trial()
+        trace["layer"]["callbacks"] = 1
+        with self.assertRaises(AssertionError):
+            run(trace)
+        for policy in ("transaction", "flush", "scheduled", "timed", "bogus"):
+            with self.subTest(policy=policy), self.assertRaises(AssertionError):
+                trace = trial(policy=policy)
+                for row in trace["drawables"]:
+                    row["transaction"] = policy in ("scheduled", "timed")
+                measure(trace, 1920, "independent", 120, 2, policy)
+
+    def test_reversed_matrix_capture_tracks_probe_and_files(self):
+        cases = list(sequence())
+        self.assertEqual(len({name for name, *_ in cases}), 48)
+        self.assertEqual([c[2:] for c in cases[:24]], [c[2:] for c in reversed(cases[24:])])
+
+        def probe(command, *, env, check, timeout):
+            _, _, path, width, count, mode, hz = command
+            self.assertEqual(count, "24")
+            self.assertEqual(env["GLASS_FRAME_LAYER"], "ordered")
+            trace = trial(int(width), mode, int(hz), int(env["GLASS_FRAME_DRAWABLES"]), env["GLASS_EXP_PRESENT"])
+            del trace["case"]
+            if "flush" in path.name and hz == "120":
+                rows = trace["drawables"]
+                rows[23]["presented"] = rows[24]["presented"]
+            path.write_text(json.dumps(trace))
+
+        with TemporaryDirectory() as temp:
+            root = Path(temp)/"trial"
+            with patch("ordered_depth.subprocess.run", probe), patch("builtins.print"):
+                capture(root, Path(__file__))
+            report = verify(root)
+            self.assertEqual(len(report["runs"]), 48)
+            self.assertEqual(report["failures"], dict(incomplete_runs=2, missing_updates=0, ties=2, regressions=0))
+            path = root/cases[0][0]
+            path.write_text(path.read_text()+" ")
+            with self.assertRaises(AssertionError):
+                verify(root)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -73,7 +73,7 @@ def check_backdrop(row, expected_lenses):
     assert copies <= pixels <= copies * row["width"] * row["height"], "Invalid backdrop pixel count"
 
 
-def grade(trace, width, count, mode, hz, *, wheel=False):
+def grade(trace, width, count, mode, hz, *, wheel=False, record_failed_delivery=False):
     assert trace["case"] == dict(width=width, count=count, mode=mode, hz=hz)
     assert ("wheel_queued" in trace) == wheel, "Wrong input source"
     assert trace["key"] and trace["scale"] == 2 and trace["max_hz"] >= hz
@@ -135,14 +135,29 @@ def grade(trace, width, count, mode, hz, *, wheel=False):
     # Completion callbacks may arrive in any order. Sort by actual display
     # time, and include repeats and warmup frames that could flash back later.
     displayed.sort()
+    ties, regressions = [], []
     for (before, older), (after, newer) in zip(displayed, displayed[1:]):
-        assert before != after or older == newer, "Distinct scenes share a presentation timestamp"
-        assert older <= newer, f"Stale scene {int(newer)} at {after} ms after {int(older)} at {before} ms"
-    assert 144 in first, "Last update never reached the display"
-    assert len(first) >= 2, "Too few presentations"
+        if before == after and older != newer:
+            assert record_failed_delivery, "Distinct scenes share a presentation timestamp"
+            ties.append([before, int(older), int(newer)])
+        elif older > newer:
+            assert record_failed_delivery, f"Stale scene {int(newer)} at {after} ms after {int(older)} at {before} ms"
+            regressions.append([before, int(older), after, int(newer)])
+    # Only a policy experiment can retain failed delivery as an outcome.
+    # Positive timestamps do not prove visibility if the order is ambiguous.
+    timed = len(first)
+    order_valid = not ties and not regressions
+    delivery = {}
+    if record_failed_delivery:
+        delivery = dict(ties=ties, regressions=regressions, order_valid=order_valid, timed_updates=timed)
+        if not order_valid:
+            first.clear()
+    else:
+        assert 144 in first, "Last update never reached the display"
+        assert len(first) >= 2, "Too few presentations"
     times = [first[i] for i in sorted(first)]
     gaps = [b-a for a, b in zip(times, times[1:])]
-    assert min(gaps) > 0, "Out-of-order scene presentations"
+    assert all(gap > 0 for gap in gaps), "Out-of-order scene presentations"
     latencies = [stamp-starts[i] for i, stamp in first.items()]
     period = 1000/hz
     # Measured against requested cadence. ProMotion may change scanout
@@ -150,18 +165,21 @@ def grade(trace, width, count, mode, hz, *, wheel=False):
     # Resolve ties consistently when a 60 Hz gap spans three 120 Hz
     # ticks. Small differences in floating point timestamps straddle 25 ms.
     missed = sum(max(0, math.floor(round(gap/period, 2)+.5)-1) for gap in gaps)
-    return dict(width=width, height=width*9//16, controls=count, mode=mode, target_hz=hz,
-                updates=120, presented=len(first), unsubmitted=120-len(submitted),
-                unseen=len(submitted)-len(first), submissions=len(gpu), skipped=skipped,
-                missing_callbacks=unknown, idle_submissions=idle, estimated_missed_slots=missed,
-                delivered_hz=round(1000 * (len(times)-1) / (times[-1]-times[0]), 2),
+    return dict(**delivery, width=width, height=width*9//16, controls=count, mode=mode, target_hz=hz,
+                updates=120, presented=timed if order_valid else None, unsubmitted=120-len(submitted),
+                unseen=len(submitted)-timed, submissions=len(gpu), skipped=skipped,
+                missing_callbacks=unknown, idle_submissions=idle, estimated_missed_slots=missed if gaps else None,
+                delivered_hz=round(1000 * (len(times)-1) / (times[-1]-times[0]), 2) if gaps else None,
                 update_hz=round(119000/(starts[144]-starts[25]), 2),
-                gpu_p95_ms=p95(gpu), latency_median_ms=round(statistics.median(latencies), 3),
-                latency_p95_ms=p95(latencies), over_budget=sum(t > period for t in latencies),
-                interval_p95_ms=p95(gaps), longest_interval_ms=round(max(gaps), 3))
+                gpu_p95_ms=p95(gpu) if gpu else None,
+                latency_median_ms=round(statistics.median(latencies), 3) if latencies else None,
+                latency_p95_ms=p95(latencies) if latencies else None,
+                over_budget=sum(t > period for t in latencies) if order_valid else None,
+                interval_p95_ms=p95(gaps) if gaps else None, longest_interval_ms=round(max(gaps), 3) if gaps else None)
 
 
-def check_pacing(trace, pacing, *, legacy=False):
+def check_pacing(trace, pacing, *, legacy=False, limit=3):
+    assert type(limit) is int and limit in (2, 3), "Invalid drawable limit"
     rows = trace["drawables"]
     # Some archives recorded backdrop counts before the pacing hook existed.
     if legacy and pacing == "standard" and not any(PACING_TRACE.intersection(row) for row in rows):
@@ -169,7 +187,8 @@ def check_pacing(trace, pacing, *, legacy=False):
     starts = {i: time for i, time, _ in trace["updates"]}
     for row in rows:
         assert row.get("confirmed_redraws") is (pacing == "confirmed"), "Mismatched redraw policy"
-        assert row.get("limit") == 3 and row.get("synchronized") is True, "Expected synchronized triple buffering"
+        assert type(row.get("limit")) is int and row["limit"] == limit and row.get("synchronized") is True, \
+            "Expected synchronized triple buffering" if limit == 3 else "Expected synchronized double buffering"
         frame = -row["x"] / trace["scale"]
         wait = row.get("drawable_wait_ms")
         assert frame in starts and timestamp(wait) and wait <= row["encoded"] - starts[frame], \
