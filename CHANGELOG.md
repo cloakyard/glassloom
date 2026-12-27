@@ -113,6 +113,9 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Changed
 
+- The [Metal renderer](evidence/performance/metal/backdrop-pool/README.md) reuses up to eight backdrop textures within the existing base pixel limit. Mixed rows with five to eight tested sizes required no new textures after warmup.
+- [macOS editors](evidence/performance/text-ranges/README.md) locate short accessibility ranges directly in logical text order, including wrapped lines and right-to-left runs.
+
 - [Mac scrolling](evidence/performance/metal/idle/README.md) keeps one late refresh after movement stops. In 16 trials this cut GPU time on redraws of the already visible endpoint by 93.7%. All 40 returns from short pauses displayed the first new position in a separate comparison.
 - Smooth sliders and their host share a pending frame request on Mac windows using two Metal drawables.
 - [Web buttons, tabs, switches and sliders](evidence/performance/web-lift/settling/README.md) skip unnecessary settling calculations. The pressure replay took 10.6–19.1% less CPU time across three browser engines and all 106,668 readings matched.

@@ -68,6 +68,8 @@ python3 scripts/inspect-macos.py watch native/views --scenario lost-button --cap
 
 ### Inspect Place Library
 
+For the [Linux two-window check](../evidence/interaction/library-settings-return/fast-close/README.md#repeat), use `./scripts/compare-studio-linux --library-settings-fast-close`. It tests consecutive edit and close events at two display scales. The compositor decides which events arrive in a single update.
+
 ```sh
 python3 scripts/inspect-macos.py suite native/library --capture frames --jobs 3
 python3 scripts/inspect-macos.py watch native/library --scenario settings-fast-close --capture failure --jsonl
@@ -96,6 +98,8 @@ Use these four replays to check interruptions. Each one starts in a fresh window
 | `escape` | Escape restores the position from before pickup. Further motion and mouse-up have no effect until a new press. |
 | `deactivate` | Simulated deactivation and a focus transfer to Reset each end a drag. An old release cannot move the lens after either interruption. |
 | `regrip-rim` | Press the lifted outer rim before the old release paints. The center remains at (500, 420) until the pointer moves. |
+
+For real Linux window resizes and keyboard interruption, [run the X11 and Wayland grip replay](../evidence/linux/glass-studio-grip/README.md#repeat). It uses isolated displays and checks actual window pixels.
 
 Run `python3 scripts/inspect-macos.py run native/studio --scenario river-circle --capture frames` for the clear lens in the film. Repeat with `river-tile` to change only the silhouette. Both start with the lens parked over the controls to expose the original photo. The first press centers the lens over the river. Check the 200 → 216 → 200 pt footprint before pickup, during the hold and after the release spring settles. At rest the four corner samples stay clear for the circle and change for the rounded tile.
 

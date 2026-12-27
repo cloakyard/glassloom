@@ -111,3 +111,22 @@ to repeat the tests and open the local image viewer. Preserve each result
 bundle and its exported images. Give each set of reruns its own
 `--recheck` argument. The original failures stay visible when a later
 attempt passes.
+
+## Glass actions and tab placement
+
+A separate run on fresh [iPhone 17](iPhone-glass-actions.json) and
+[iPad A16](iPad-glass-actions.json) simulators passed 12 of 12 executions.
+The button test covered a hold, release outside, another tap and disabled
+input. Both interactive buttons separated and rejoined. The selected
+destination appeared at the bottom on iPhone and in the top bar on iPad.
+Returning to Map dispatched the second action on each device. The 16
+captured frames show settled states in both appearances. Use the
+[recorded reversals](../../tabs/turns/gpui/README.md) for moving lens
+measurements. These repeats add no new component targets.
+
+```sh
+for device in iPhone iPad; do
+  ./scripts/compare-catalog "$device" --interactions --screenshots \
+    --test testTabActions --test testJoinedGlass --test testGlassButton
+done
+```

@@ -34,3 +34,21 @@ python3 scripts/compare-studio-metal.py target/studio-metal.json target/studio-v
 ```
 
 Keep the local screenshots with the JSON for review. Only the measurements and hashes are archived here. See the [Linux checks](../../../linux/glass-studio/README.md) for the 1× software Vulkan run.
+
+## Interrupted drags in the hidden window
+
+The [December 27 replay](grip.json) passed all 11 Studio cases, with
+1,475 checks across 116 frames. The four new cases added 541 checks
+and 46 frames. Before the fix, resize failed five checks, Escape failed
+18, focus transfer failed 19 and a second press on the expanded rim
+failed four. All four now pass. The receipt records each checkpoint’s
+viewport, lens center, focus, grip and PNG digest. The full catalog run
+passed 7,354 checks across 763 frames in 100 scenarios.
+
+Run the suite above for Studio alone or run the complete catalog with
+`python3 scripts/inspect-macos.py suite --capture frames --jobs 4`.
+For the resize case the harness drives the normal GPUI bounds handler
+directly while a simulated mouse button is down. Deactivation is also
+simulated. See the [Linux compositor replay](../../../linux/glass-studio-grip/README.md)
+for a real window resize with virtual desktop input. The earlier visible
+Mac comparison covers the two River shapes only.
