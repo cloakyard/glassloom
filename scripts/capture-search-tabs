@@ -1,0 +1,33 @@
+#!/bin/bash
+# Run only on a disposable device, with the system keyboard and portrait layout.
+set -eu
+case "${1:-}" in
+  iPhone-17|iPad-A16) ;;
+  *) echo "Usage: $0 iPhone-17|iPad-A16 NEW_OUTPUT_FOLDER" >&2; exit 2 ;;
+esac
+root=$(cd "$(dirname "$0")/.." && pwd)
+mkdir -p "$(dirname "$2")"
+mkdir "$2"
+cd "$2"
+cp "$root"/reference/search-tabs/{SearchTabs.swift,SearchTabsTests.swift,project.yml} .
+xcodegen generate
+device=$(xcrun simctl create "Glassloom Search Tabs" "com.apple.CoreSimulator.SimDeviceType.$1" com.apple.CoreSimulator.SimRuntime.iOS-27-3)
+rec=
+cleanup() {
+    if [ -n "$rec" ]; then kill -INT "$rec" || true; wait "$rec" || true; fi
+    xcrun simctl shutdown "$device" || true
+    xcrun simctl delete "$device"
+}
+trap cleanup EXIT
+trap 'exit 1' HUP INT TERM
+xcrun simctl boot "$device"
+xcodebuild -quiet build-for-testing -scheme SearchTabs -destination "id=$device" -derivedDataPath build
+xcrun simctl bootstatus "$device" -b >boot.log
+xcrun simctl io "$device" recordVideo --codec=h264 movie.mov >movie.log 2>&1 &
+rec=$!
+xcodebuild test-without-building -scheme SearchTabs -destination "id=$device" -derivedDataPath build \
+  -parallel-testing-enabled NO -resultBundlePath run.xcresult >run.log 2>&1 || { tail -40 run.log; exit 1; }
+kill -INT "$rec"
+wait "$rec"
+rec=
+xcrun xcresulttool export attachments --path run.xcresult --output-path attachments
