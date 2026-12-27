@@ -65,6 +65,12 @@ export async function checkLayers(browser, backend) {
     await position("0%");
     const start = await stage.screenshot();
     await scroll.press("End");
+    // The label rounds 299/300 to 100% while WebKit may still be
+    // scrolling. Compare the layers only at the actual end of travel.
+    await page.waitForFunction(() => {
+      const el = document.querySelector(".lens-stage .scroll");
+      return el.scrollTop === el.scrollHeight - el.clientHeight;
+    });
     await position("100%");
     assert.equal(await page.locator("#offset").inputValue(), "100");
     assert(!start.equals(await stage.screenshot()), "Scrolling must repaint the backdrop");
