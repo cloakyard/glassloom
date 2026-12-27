@@ -1,0 +1,130 @@
+diff --git a/patches/glass_pacing.rs b/patches/glass_pacing.rs
+index 5a510d47e..84474dfb9 100644
+--- a/patches/glass_pacing.rs
++++ b/patches/glass_pacing.rs
+@@ -2,23 +2,35 @@
+ // holds only this small receipt, never the renderer, view or drawable.
+ use std::sync::{
+     Arc,
+-    atomic::{AtomicBool, Ordering},
++    atomic::{AtomicU8, Ordering},
+ };
+
+ #[derive(Clone, Default)]
+-pub(crate) struct Presentation(Arc<AtomicBool>);
++pub(crate) struct Presentation(Arc<AtomicU8>);
++
++const PENDING: u8 = 0;
++const SKIPPED: u8 = 1;
++const DISPLAYED: u8 = 2;
+
+ impl Presentation {
+     pub(crate) fn presented(&self, seconds: f64) {
+-        // Metal reports zero for a drawable it did not display. Some virtual
+-        // devices never report a time. Both retain GPUI's normal fallback.
++        // A retry can display the same scene. A late zero from another
++        // drawable must never undo a successful presentation.
+         if seconds.is_finite() && seconds > 0. {
+-            self.0.store(true, Ordering::Relaxed);
++            self.0.store(DISPLAYED, Ordering::Relaxed);
++        } else if seconds == 0. {
++            let _ = self
++                .0
++                .compare_exchange(PENDING, SKIPPED, Ordering::Relaxed, Ordering::Relaxed);
+         }
+     }
+
+     pub(crate) fn confirmed(&self) -> bool {
+-        self.0.load(Ordering::Relaxed)
++        self.0.load(Ordering::Relaxed) == DISPLAYED
++    }
++
++    fn skipped(&self) -> bool {
++        self.0.load(Ordering::Relaxed) == SKIPPED
+     }
+ }
+
+@@ -69,7 +81,7 @@ impl Pacing {
+             // Reuse the allocation only if no outstanding callback owns it.
+             // A late callback for the old layer or image cannot retire this one.
+             if let Some(bit) = Arc::get_mut(&mut current.0) {
+-                *bit.get_mut() = false;
++                *bit.get_mut() = PENDING;
+             } else {
+                 *current = Presentation::default();
+             }
+@@ -84,6 +96,10 @@ impl Pacing {
+             return false;
+         }
+         if self.defer_repeats > 0 {
++            if self.last_input.as_ref().is_some_and(Presentation::skipped) {
++                self.defer_repeats = 0;
++                return true;
++            }
+             self.defer_repeats -= 1;
+             return false;
+         }
+@@ -153,7 +169,9 @@ impl Pacing {
+                 false
+             }
+             Tracking::Submitted { frame, ticks } => {
+-                if frame.confirmed() {
++                // A zero timestamp releases the input guard on the next
++                // regular tick. Stay on the ordinary queue for the retry.
++                if frame.confirmed() || (self.last_input.is_some() && frame.skipped()) {
+                     return false;
+                 }
+                 if ticks > 1 {
+@@ -226,15 +244,37 @@ mod tests {
+         assert!(p.should_repeat());
+     }
+
++    #[test]
++    fn known_skip_allows_retry_without_waiting_out_the_guard() {
++        for delay in 0..=3 {
++            let mut p = Pacing::default();
++            assert!(p.request_ordered());
++            assert!(!p.advanced_tick());
++            p.invalidate();
++            let initial = p.receipt().unwrap();
++            for tick in 0..delay {
++                if tick < 2 {
++                    assert!(p.advanced_tick());
++                } else {
++                    assert!(!p.advanced_tick());
++                    assert!(!p.should_repeat());
++                }
++            }
++            initial.presented(0.);
++            assert!(!p.advanced_tick());
++            assert!(p.should_repeat());
++            let retry = p.receipt().unwrap();
++            retry.presented(1.);
++            initial.presented(0.);
++            assert!(!p.should_repeat());
++            p.invalidate();
++            assert!(p.should_repeat());
++        }
++    }
++
+     #[test]
+     fn retries_can_confirm_only_the_unchanged_input_scene() {
+-        for time in [
+-            None,
+-            Some(0.),
+-            Some(-1.),
+-            Some(f64::NAN),
+-            Some(f64::INFINITY),
+-        ] {
++        for time in [None, Some(-1.), Some(f64::NAN), Some(f64::INFINITY)] {
+             let mut p = Pacing::default();
+             assert!(p.request_ordered());
+             assert!(!p.advanced_tick());
+@@ -290,7 +330,6 @@ mod tests {
+             assert!(!p.advanced_tick());
+             p.invalidate();
+             let receipt = p.receipt().unwrap();
+-            receipt.presented(0.);
+             for _ in 0..delay {
+                 assert!(p.advanced_tick());
+             }

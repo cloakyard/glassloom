@@ -414,6 +414,16 @@ mac_controls=evidence/interaction/apple-27/mac-0.3
 "$python" scripts/verify-slider-tracking.py "$mac_controls/slider" --check-recorded
 "$python" scripts/button_order.py "$mac_controls/button" --check-recorded
 ordered_controls=evidence/interaction/apple-27/ordered-input
+"$python" scripts/ordered_wheel.py evidence/performance/metal/ordered-repeats --check-recorded
+confirmed=evidence/interaction/apple-27/confirmed-input
+for app in button button-reverse; do
+    "$python" scripts/verify-button-presentation.py "$confirmed/$app" --check-recorded
+    "$python" scripts/button_order.py "$confirmed/$app" --queue-only --check-recorded
+done
+for app in pulses fast-pulses; do
+    "$python" scripts/verify-button-presentation.py "$confirmed/$app" --pulses --ordered --check-recorded
+done
+"$python" "$confirmed/review.py" | diff -u "$confirmed/comparison.json" -
 "$python" scripts/verify-stepper.py "$ordered_controls/controls/stepper" --check-recorded
 for controls in "$ordered_controls" "$ordered_controls/repeats"; do
     for app in button button-reverse; do

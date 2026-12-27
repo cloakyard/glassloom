@@ -1,0 +1,184 @@
+{
+  "pulses": {
+    "swiftui": {
+      "stream": {
+        "first": {
+          "missing": 4,
+          "before": 24,
+          "single": 4,
+          "late": 4
+        },
+        "settled": {
+          "count": 36,
+          "median_ms": 27.849,
+          "p95_ms": 33.141,
+          "maximum_ms": 34.156
+        }
+      }
+    },
+    "layer": {
+      "stream": {
+        "first": {
+          "late": 7,
+          "before": 25,
+          "single": 4
+        },
+        "settled": {
+          "count": 36,
+          "median_ms": 16.425,
+          "p95_ms": 31.48,
+          "maximum_ms": 32.866
+        }
+      },
+      "metal": {
+        "first": {
+          "missing": 16,
+          "late": 3,
+          "before": 13,
+          "single": 4
+        },
+        "settled": {
+          "count": 36,
+          "median_ms": 29.056,
+          "p95_ms": 65.792,
+          "maximum_ms": 65.807
+        }
+      },
+      "first_displayed_submission": {
+        "2": 12,
+        "1": 24
+      },
+      "after_first_skipped": {
+        "count": 12,
+        "median_ms": 64.072,
+        "p95_ms": 65.807,
+        "maximum_ms": 65.807
+      },
+      "already_retrying_at_callback": 0,
+      "callback_to_next_encode": {
+        "count": 12,
+        "median_ms": 22.148,
+        "p95_ms": 30.148,
+        "maximum_ms": 30.148
+      },
+      "pulse_draws": 170,
+      "idle_repeats_after_sweep": 0,
+      "sweep": {
+        "dark/layer/120": {
+          "submissions": 384,
+          "displayed": 384,
+          "missing": []
+        },
+        "dark/layer/60": {
+          "submissions": 384,
+          "displayed": 384,
+          "missing": []
+        },
+        "light/layer/120": {
+          "submissions": 384,
+          "displayed": 384,
+          "missing": []
+        },
+        "light/layer/60": {
+          "submissions": 384,
+          "displayed": 384,
+          "missing": []
+        }
+      }
+    }
+  },
+  "fast-pulses": {
+    "swiftui": {
+      "stream": {
+        "first": {
+          "missing": 3,
+          "before": 24,
+          "single": 4,
+          "late": 5
+        },
+        "settled": {
+          "count": 36,
+          "median_ms": 25.34,
+          "p95_ms": 33.386,
+          "maximum_ms": 37.641
+        }
+      }
+    },
+    "layer": {
+      "stream": {
+        "first": {
+          "late": 7,
+          "before": 25,
+          "single": 4
+        },
+        "settled": {
+          "count": 36,
+          "median_ms": 19.791,
+          "p95_ms": 32.829,
+          "maximum_ms": 38.49
+        }
+      },
+      "metal": {
+        "first": {
+          "missing": 9,
+          "late": 9,
+          "before": 14,
+          "single": 4
+        },
+        "settled": {
+          "count": 36,
+          "median_ms": 32.475,
+          "p95_ms": 57.472,
+          "maximum_ms": 70.58
+        }
+      },
+      "first_displayed_submission": {
+        "2": 6,
+        "1": 24,
+        "3": 5,
+        "4": 1
+      },
+      "after_first_skipped": {
+        "count": 12,
+        "median_ms": 55.699,
+        "p95_ms": 70.58,
+        "maximum_ms": 70.58
+      },
+      "already_retrying_at_callback": 0,
+      "callback_to_next_encode": {
+        "count": 12,
+        "median_ms": 4.147,
+        "p95_ms": 9.979,
+        "maximum_ms": 9.979
+      },
+      "pulse_draws": 225,
+      "idle_repeats_after_sweep": 0,
+      "sweep": {
+        "dark/layer/120": {
+          "submissions": 384,
+          "displayed": 383,
+          "missing": [
+            1
+          ]
+        },
+        "dark/layer/60": {
+          "submissions": 384,
+          "displayed": 384,
+          "missing": []
+        },
+        "light/layer/120": {
+          "submissions": 384,
+          "displayed": 383,
+          "missing": [
+            1
+          ]
+        },
+        "light/layer/60": {
+          "submissions": 384,
+          "displayed": 384,
+          "missing": []
+        }
+      }
+    }
+  }
+}
