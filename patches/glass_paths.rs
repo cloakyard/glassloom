@@ -1,5 +1,7 @@
 //! Stream path geometry to the same managed instance buffer as other Metal draws.
-use super::{InstanceBuffer, Path, PathRasterizationVertex, PathSprite, ScaledPixels};
+use super::{
+    InstanceBuffer, Path, PathRasterizationStyle, PathRasterizationVertex, PathSprite, ScaledPixels,
+};
 use std::mem::{MaybeUninit, size_of};
 
 /// Reserve all slots before the first write. An oversized draw will be retried
@@ -25,29 +27,48 @@ fn slots<T>(
     Some((unsafe { std::slice::from_raw_parts_mut(start, count) }, end))
 }
 
+/// The first stream holds geometry, the second one fill and clip per path.
+/// Return the vertex count, the second binding offset and the end of both.
 pub(super) fn vertices(
     paths: &[Path<ScaledPixels>],
     buffer: &mut InstanceBuffer,
     offset: usize,
-) -> Option<(usize, usize)> {
+) -> Option<(usize, usize, usize)> {
+    if paths.is_empty() {
+        return Some((0, offset, offset));
+    }
+    // The shader indexes both streams with 32-bit unsigned integers.
+    u32::try_from(paths.len()).ok()?;
     let count = paths
         .iter()
         .try_fold(0usize, |n, path| n.checked_add(path.vertices.len()))?;
-    let (mut out, end) = slots::<PathRasterizationVertex>(buffer, offset, count)?;
-    for path in paths {
-        let bounds = path.clipped_bounds();
+    u32::try_from(count).ok()?;
+    let bytes = count.checked_mul(size_of::<PathRasterizationVertex>())?;
+    let style_offset = offset.checked_add(bytes)?.checked_next_multiple_of(256)?;
+
+    // Reserve the trailing stream first. If it fits, the preceding vertex
+    // range fits too. A short buffer is retried without touching either.
+    let (styles, end) = slots::<PathRasterizationStyle>(buffer, style_offset, paths.len())?;
+    for (slot, path) in styles.iter_mut().zip(paths) {
+        slot.write(PathRasterizationStyle {
+            color: path.color,
+            bounds: path.clipped_bounds(),
+        });
+    }
+
+    let (mut out, _) = slots::<PathRasterizationVertex>(buffer, offset, count)?;
+    for (index, path) in paths.iter().enumerate() {
         let (head, tail) = out.split_at_mut(path.vertices.len());
         for (slot, v) in head.iter_mut().zip(&path.vertices) {
             slot.write(PathRasterizationVertex {
                 xy_position: v.xy_position,
                 st_position: v.st_position,
-                color: path.color,
-                bounds,
+                style_index: index as u32,
             });
         }
         out = tail;
     }
-    Some((count, end))
+    Some((count, style_offset, end))
 }
 
 pub(super) fn sprites(
