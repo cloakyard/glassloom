@@ -860,6 +860,11 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
                 .set(probe_button_allow_repeat)
                 .expect("install the repeat filter once");
         }
+        if std::env::var("GLASS_BUTTON_LEGACY_LAYER").as_deref() == Ok("1")
+            || std::env::var("GLASS_BUTTON_QUEUED").as_deref() == Ok("1")
+        {
+            gpui::GLASS_REUSE_LINK.set(false).unwrap();
+        }
         if std::env::var("GLASS_BUTTON_QUEUED").as_deref() == Ok("1") {
             gpui::GLASS_QUEUE_LAYER
                 .set(true)

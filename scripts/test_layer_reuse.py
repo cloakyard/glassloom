@@ -121,6 +121,20 @@ class LayerReuse(unittest.TestCase):
         with self.assertRaisesRegex(AssertionError, "No layer callbacks"):
             measure(trace, 60, queued=True)
 
+    def test_ordered_wake_has_no_layer_callback_or_transaction(self):
+        trace = fixture()
+        with self.assertRaisesRegex(AssertionError, "queued"):
+            measure(trace, 60, ordered=True)
+        for row in trace["drawables"]:
+            row["transaction"] = False
+        with self.assertRaisesRegex(AssertionError, "AppKit callback"):
+            measure(trace, 60, ordered=True)
+        trace["layer"]["callbacks"] = 0
+        self.assertEqual(measure(trace, 60, ordered=True)["presented"], 120)
+        trace["layer"]["requests"] -= 1
+        with self.assertRaisesRegex(AssertionError, "request rejected"):
+            measure(trace, 60, ordered=True)
+
     def test_capture_alternates_launch_order_and_protects_existing_traces(self):
         capture = checker["capture"]
         with TemporaryDirectory() as tmp:

@@ -243,6 +243,12 @@ pub fn run(path: PathBuf, width: u32, count: usize, mode: &str, hz: u32) {
     let wheel = std::env::var("GLASS_FRAME_WHEEL").as_deref() == Ok("1");
     let layer_request = match std::env::var("GLASS_FRAME_LAYER").as_deref() {
         Err(std::env::VarError::NotPresent) | Ok("0") => false,
+        Ok("ordered") => {
+            assert!(wheel && pacing == GlassFramePacing::Standard);
+            assert_eq!(buffering, Some(GlassBuffering::Triple));
+            gpui::GLASS_LINK_TRACE.set(probe_frame_link).unwrap();
+            true
+        }
         Ok(mode @ ("1" | "queued" | "recreate")) => {
             assert!(wheel && pacing == GlassFramePacing::Standard);
             assert_eq!(buffering, Some(GlassBuffering::Triple));
@@ -251,7 +257,7 @@ pub fn run(path: PathBuf, width: u32, count: usize, mode: &str, hz: u32) {
             gpui::GLASS_LINK_TRACE.set(probe_frame_link).unwrap();
             true
         }
-        _ => panic!("GLASS_FRAME_LAYER must be 0, 1, queued or recreate"),
+        _ => panic!("GLASS_FRAME_LAYER must be 0, 1, ordered, queued or recreate"),
     };
     match std::env::var("GLASS_FRAME_LINK").as_deref() {
         Err(std::env::VarError::NotPresent) | Ok("0") => {}

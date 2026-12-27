@@ -62,13 +62,11 @@ pub fn window_backdrop(window: &Window) -> Option<gpui::Hsla> {
 /// Call once after changing a scrolling backdrop and calling `cx.notify()`
 /// in an input handler. Never call from render, layout or paint. This is a
 /// best-effort hint, not an animation timer or a synchronous presentation.
-/// Returns true if the layer request was made. Other platforms, hidden views
-/// and non-key windows retain normal GPUI scheduling and return false.
-/// With [`GlassBuffering::Double`], the helper also returns false to avoid
-/// stale frames. [Confirmed redraws](GlassFramePacing::Confirmed) also
-/// leave the update on the display link. With three buffers, a pending display-link repeat can
-/// appear after a newer layer update. Prefer ordinary GPUI scheduling
-/// when intermediate positions must stay in order.
+/// Returns true when the window accepted or coalesced the hint. On an
+/// active, visible three-drawable Metal window it wakes the normal display
+/// queue. This does not guarantee a presentation or a particular latency.
+/// Other platforms, live resize, [two drawables](GlassBuffering::Double)
+/// and [confirmed redraws](GlassFramePacing::Confirmed) return false.
 pub fn request_glass_frame(window: &Window) -> bool {
     request_frame(window, false)
 }
@@ -82,7 +80,7 @@ fn request_frame(window: &Window, tracking: bool) -> bool {
     {
         use raw_window_handle::{HasWindowHandle, RawWindowHandle};
         unsafe extern "C" {
-            fn gpg_request_glass_frame(
+            fn gpg_can_request_glass_frame(
                 host: *mut std::ffi::c_void,
                 two_drawables: *mut bool,
             ) -> bool;
@@ -100,11 +98,11 @@ fn request_frame(window: &Window, tracking: bool) -> bool {
         // helper checks the UI thread and retains no pointer to the view.
         let mut two_drawables = false;
         let requested =
-            unsafe { gpg_request_glass_frame(view.ns_view.as_ptr(), &mut two_drawables) };
+            unsafe { gpg_can_request_glass_frame(view.ns_view.as_ptr(), &mut two_drawables) };
         if tracking && two_drawables {
             window.request_tracking_frame();
         }
-        requested
+        requested && window.request_ordered_frame()
     }
     #[cfg(any(not(target_os = "macos"), gpui_accesskit))]
     {

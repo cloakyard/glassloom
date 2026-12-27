@@ -6,7 +6,7 @@ toggle=no
 reverse=no
 paired=no
 queued=no
-unset GLASS_BUTTON_INACTIVE GLASS_BUTTON_INTERRUPTS GLASS_BUTTON_QUEUED GLASS_BUTTON_MATERIAL GLASS_BUTTON_OPAQUE_PERCENT
+unset GLASS_BUTTON_LEGACY_LAYER GLASS_BUTTON_INACTIVE GLASS_BUTTON_INTERRUPTS GLASS_BUTTON_QUEUED GLASS_BUTTON_MATERIAL GLASS_BUTTON_OPAQUE_PERCENT
 defer=no
 sustained=no
 isolated=no
@@ -64,6 +64,7 @@ elif [ "${1:-}" = --presentation ] || [ "${1:-}" = --sustained ] || [ "${1:-}" =
     fi
     if [ "$sustained" = no ]; then
         case "${1:-}" in
+            --legacy-layer) export GLASS_BUTTON_LEGACY_LAYER=1; shift ;;
             --defer-repeats) defer=yes; shift ;;
             --queued) export GLASS_BUTTON_DISPLAY=1; queued=yes; shift ;;
             --display) export GLASS_BUTTON_DISPLAY=1; shift ;;
@@ -132,7 +133,7 @@ elif [ "${1:-}" = --sizes ]; then
 fi
 if [ "${1:-}" = --keyboard-navigation ] && [ -z "${GLASS_BUTTON_TONES:-}${GLASS_BUTTON_DETAIL:-}" ]; then toggle=yes; shift; fi
 if [ "$#" -gt 1 ] || [[ ${1:-} == --* ]]; then
-    echo "Usage: scripts/compare-button --scroll-contrast|--input|--stripes [--display]|--sustained|--isolated [--restart [--queued]|--pulses|--display|--adaptive|--spacing [--display]]|--presentation [--defer-repeats|--display|--queued] [--reverse] [built-probe] or scripts/compare-button --tones|--detail|--settle|--scroll|--scroll-validation [built-probe] or scripts/compare-button --links|--variants [--keyboard-navigation] [built-probe] or scripts/compare-button --prominent [--tones|--sizes] [--keyboard-navigation] [built-probe] or scripts/compare-button [--inactive|--interrupts|--traversal|--recovery|--focus|--edges|--sizes] [--keyboard-navigation] [built-probe]" >&2
+    echo "Usage: scripts/compare-button --scroll-contrast|--input|--stripes [--display]|--sustained|--isolated [--restart [--queued]|--pulses|--display|--adaptive|--spacing [--display]]|--presentation [--legacy-layer|--defer-repeats|--display|--queued] [--reverse] [built-probe] or scripts/compare-button --tones|--detail|--settle|--scroll|--scroll-validation [built-probe] or scripts/compare-button --links|--variants [--keyboard-navigation] [built-probe] or scripts/compare-button --prominent [--tones|--sizes] [--keyboard-navigation] [built-probe] or scripts/compare-button [--inactive|--interrupts|--traversal|--recovery|--focus|--edges|--sizes] [--keyboard-navigation] [built-probe]" >&2
     exit 2
 fi
 if [ "$#" -eq 1 ]; then probe=$1; else
@@ -166,6 +167,9 @@ capture() (
     fi
     mkdir -p "$directory"
     case "$app" in layer|deferred|updates|queued) export GLASS_BUTTON_LAYER=1 ;; esac
+    # Preserve old controls for the fixed-window historical experiments.
+    # The ordinary --presentation comparison exercises the public hint.
+    if [ "$defer" = yes ] || [ "$queued" = yes ]; then export GLASS_BUTTON_LEGACY_LAYER=1; fi
     if [ "$app" = queued ]; then export GLASS_BUTTON_QUEUED=1; fi
     case "$app" in
         adaptive|timeout) export GLASS_BUTTON_DEFER_REPEATS="$app" ;;

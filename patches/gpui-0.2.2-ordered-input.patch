@@ -1,0 +1,47 @@
+--- a/src/platform.rs
++++ b/src/platform.rs
+@@ -518,2 +518,4 @@
+     #[cfg(target_os = "macos")]
++    fn request_ordered_frame(&self) -> bool { false }
++    #[cfg(target_os = "macos")]
+     fn set_confirmed_redraws(&self, _enabled: bool) -> bool { false }
+--- a/src/window.rs
++++ b/src/window.rs
+@@ -2171,2 +2171,9 @@
+
++    /// Wake the existing Metal display link after an input change.
++    /// The application must already have marked the view dirty.
++    #[cfg(target_os = "macos")]
++    pub fn request_ordered_frame(&self) -> bool {
++        self.platform_window.request_ordered_frame()
++    }
++
+     /// Configure presentation-confirmed keep-alive redraws on a Metal window.
+--- a/src/platform/mac/window.rs
++++ b/src/platform/mac/window.rs
+@@ -1569,2 +1569,25 @@
+     #[cfg(not(feature = "macos-blade"))]
++    fn request_ordered_frame(&self) -> bool {
++        let mut state = self.0.lock();
++        let MacWindowState { display_link, renderer, .. } = &mut *state;
++        let Some(link) = display_link else { return false };
++        if renderer.pacing.enabled() || renderer.layer().maximum_drawable_count() != 3 {
++            return false;
++        }
++        // Only explicit historical comparisons may mix command-buffer
++        // presentation with a setNeedsDisplay transaction for input.
++        #[cfg(feature = "glass-presentation-trace")]
++        if crate::GLASS_REUSE_LINK.get().is_some() {
++            use foreign_types::ForeignTypeRef;
++            let layer = renderer.layer().as_ptr() as id;
++            let _: () = unsafe { msg_send![layer, setNeedsDisplay] };
++            return true;
++        }
++        if renderer.pacing.request_ordered() {
++            link.request_tracking_frame();
++        }
++        true
++    }
++
++    #[cfg(not(feature = "macos-blade"))]
+     fn request_tracking_frame(&self) {

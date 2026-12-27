@@ -31,22 +31,16 @@ bool gpg_window_backdrop(void *host, uint32_t *rgba) {
     return true;
 }
 
-// Coalesce with the current AppKit transaction. Never display synchronously
-// while GPUI still holds the mutable view.
-bool gpg_request_glass_frame(void *host, bool *two_drawables) {
+// Only validate the host here. GPUI wakes its own display source after
+// the input handler, keeping interactive frames on one presentation path.
+bool gpg_can_request_glass_frame(void *host, bool *two_drawables) {
     if (![NSThread isMainThread]) return false;
     NSView *view = (__bridge NSView *)host;
-    if (!view.window.isKeyWindow || view.isHiddenOrHasHiddenAncestor || !view.layer) return false;
-    // AppKit transaction presentation with only two drawable slots can
-    // strand a stale frame after rapid reversals. Report the live layer
-    // so interactive updates can use the existing display link instead.
-    if ([view.layer isKindOfClass:CAMetalLayer.class] &&
-        ((CAMetalLayer *)view.layer).maximumDrawableCount == 2) {
-        *two_drawables = true;
-        return false;
-    }
-    [view.layer setNeedsDisplay];
-    return true;
+    if (!view.window.isKeyWindow || view.isHiddenOrHasHiddenAncestor ||
+        view.inLiveResize || ![view.layer isKindOfClass:CAMetalLayer.class]) return false;
+    NSUInteger limit = ((CAMetalLayer *)view.layer).maximumDrawableCount;
+    *two_drawables = limit == 2;
+    return limit == 3;
 }
 
 // This affects only the host window's existing swap queue. Leave VSync,

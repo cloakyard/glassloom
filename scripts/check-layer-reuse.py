@@ -8,7 +8,7 @@ from paired_frames import check_focus
 from frame_study import capture_case, check_pacing, environment, grade, p95, timestamp
 
 
-def measure(trace, hz, *, recreate=False, queued=False):
+def measure(trace, hz, *, recreate=False, queued=False, ordered=False):
     """Resource counts span all 144 requests. Timing omits the first 24."""
     check_pacing(trace, "standard")
     result = grade(trace, 1920, 24, "independent", hz, wheel=True)
@@ -39,7 +39,7 @@ def measure(trace, hz, *, recreate=False, queued=False):
                 first[i] = min(first.get(i, float("inf")), row["presented"])
     assert len(work) == 1, "Backdrop work changed during the run"
     copies, pixels = work.pop()
-    if queued:
+    if ordered or queued:
         assert not recreate and not any(d["transaction"] for d in trace["drawables"]), "Expected queued draws"
     else:
         assert transactions, "No measured layer transaction"
@@ -51,22 +51,26 @@ def measure(trace, hz, *, recreate=False, queued=False):
     for name in ("requests", "callbacks", "created", "dropped", "live_start", "live_end"):
         assert type(layer.get(name)) is int and layer[name] >= 0, f"Invalid layer counter {name}"
     assert layer["requests"] == len(wheels), "Layer request rejected"
-    assert layer["callbacks"] > 0, "No layer callbacks"
+    if ordered:
+        assert not queued and layer["callbacks"] == 0, "Unexpected AppKit callback during ordered input"
+    else:
+        assert layer["callbacks"] > 0, "No layer callbacks"
     assert layer["callbacks"] >= sum(d["transaction"] for d in trace["drawables"]), "Missing layer callbacks"
     assert layer["live_start"] == layer["live_end"] == 1, "Expected one live display link"
     expected = layer["callbacks"] if recreate else 0
     assert layer["created"] == layer["dropped"] == expected, "Unexpected display-link churn"
 
-    queued = dict(wheels)
+    enqueued = dict(wheels)
     return dict(**result, layer=layer, transaction_scenes=len(transactions),
                 copies=copies, pixels_per_draw=pixels,
-                queue_to_handler_p95_ms=p95([starts[i]-queued[i] for i in first]),
-                queue_to_screen_p95_ms=p95([t-queued[i] for i, t in first.items()]))
+                queue_to_handler_p95_ms=p95([starts[i]-enqueued[i] for i in first]),
+                queue_to_screen_p95_ms=p95([t-enqueued[i] for i, t in first.items()]))
 
 
-def verify(after, before=None, *, queued=False):
+def verify(after, before=None, *, queued=False, ordered=False):
     runs, conditions, work = [], None, None
-    for policy, paths in (("recreate", before), ("queued" if queued else "reuse", after)):
+    after_policy = "ordered" if ordered else "queued" if queued else "reuse"
+    for policy, paths in (("recreate", before), (after_policy, after)):
         if paths is None:
             continue
         for hz, path in zip((60, 120), paths, strict=True):
@@ -74,7 +78,8 @@ def verify(after, before=None, *, queued=False):
             trace = json.loads(raw)
             try:
                 current = environment(trace)
-                result = measure(trace, hz, recreate=policy == "recreate", queued=policy == "queued")
+                result = measure(trace, hz, recreate=policy == "recreate",
+                                 queued=policy == "queued", ordered=policy == "ordered")
             except (AssertionError, KeyError, TypeError, ValueError) as error:
                 raise ValueError(f"{path}: {str(error) or 'invalid frame study'}") from error
             if conditions is None:
@@ -88,14 +93,14 @@ def verify(after, before=None, *, queued=False):
     return dict(conditions=conditions, warmup_updates=24, idle_ms=1000, runs=runs)
 
 
-def capture(after, before, binary, reverse, *, queued=False):
+def capture(after, before, binary, reverse, *, queued=False, ordered=False):
     binary = binary.resolve(strict=True)
     paths = after + (before or [])
     if len(set(paths)) != len(paths) or any(p.exists() for p in paths):
         raise ValueError("Use distinct new trace paths")
     for index in ((1, 0) if reverse and not before else (0, 1)):
         hz = (60, 120)[index]
-        policies = [(after[index], "queued" if queued else "1")]
+        policies = [(after[index], "ordered" if ordered else "queued" if queued else "1")]
         if before:
             policies.insert(0, (before[index], "recreate"))
             if bool(index) != reverse:
@@ -111,11 +116,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     if not __debug__:
         parser.error("Run without -O to validate the frame study")
-    parser.add_argument("after", type=Path, nargs=2, help="GLASS_FRAME_LAYER=1 traces at 60 then 120 Hz")
+    parser.add_argument("after", type=Path, nargs=2, help="Candidate traces at 60 then 120 Hz")
     parser.add_argument("--before", type=Path, nargs=2, help="GLASS_FRAME_LAYER=recreate at 60 then 120 Hz")
     parser.add_argument("--capture", type=Path, metavar="PROBE")
     parser.add_argument("--reverse", action="store_true", help="Reverse paired launch order, or rates if unpaired")
-    parser.add_argument("--queued", action="store_true", help="Test reuse with queued presentation instead of transactions")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--ordered", action="store_true", help="Require input wakes on the regular display queue")
+    mode.add_argument("--queued", action="store_true", help="Test reuse with queued presentation instead of transactions")
     action = parser.add_mutually_exclusive_group()
     action.add_argument("--output", type=Path)
     action.add_argument("--check-recorded", type=Path)
@@ -123,10 +130,10 @@ def main():
     if args.capture:
         if args.check_recorded or (args.output and args.output.exists()):
             parser.error("Capture needs fresh paths and an optional new --output")
-        capture(args.after, args.before, args.capture, args.reverse, queued=args.queued)
+        capture(args.after, args.before, args.capture, args.reverse, queued=args.queued, ordered=args.ordered)
     elif args.reverse:
         parser.error("Use --reverse with --capture")
-    report = verify(args.after, args.before, queued=args.queued)
+    report = verify(args.after, args.before, queued=args.queued, ordered=args.ordered)
     if args.check_recorded:
         assert report == json.loads(args.check_recorded.read_text()), "Recorded layer study differs"
     elif args.output:
