@@ -1,0 +1,3 @@
+trigger control rendered=true old=[Choose] values=[Choose, Choose] pass=true
+trigger expand rendered=true old=[Choose] values=[Choose, Choose] pass=false
+trigger swap rendered=true old=[Choose] values=[Choose, Choose] pass=false

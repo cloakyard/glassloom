@@ -2,8 +2,8 @@
 mod appkit;
 use appkit::{contact, tap};
 use glassloom::{
-    GlassMenu, GlassRowSize, GlassTable, GlassTableColumn, GlassTableData, GlassTableRow,
-    GlassTableState, gpui::*,
+    GlassControlGroup, GlassMenu, GlassRowSize, GlassTable, GlassTableColumn, GlassTableData,
+    GlassTableRow, GlassTableState, GlassToolbar, GlassToolbarAction, gpui::*,
 };
 use std::time::Duration;
 
@@ -18,6 +18,7 @@ enum Edit {
 struct Host {
     id: usize,
     menu: bool,
+    toolbar: bool,
     change: &'static str,
     renders: usize,
     edits: Vec<Edit>,
@@ -40,6 +41,7 @@ impl Host {
         Self {
             id,
             menu,
+            toolbar: std::env::args().any(|a| a == "--toolbar"),
             change,
             renders: 0,
             edits: vec![],
@@ -67,6 +69,32 @@ impl Render for Host {
                 })
                 .unwrap();
             };
+            if self.toolbar {
+                let key = if self.change == "swap" { "alt" } else { "one" };
+                let toolbar = GlassToolbar::adaptive(
+                    ("bar", self.id),
+                    div(),
+                    px(if self.change == "expand" { 20. } else { 280. }),
+                )
+                .trailing()
+                .group(
+                    GlassControlGroup::new("first").action(GlassToolbarAction::new(
+                        key,
+                        "Contours",
+                        div(),
+                        choose,
+                    )),
+                )
+                .group(
+                    GlassControlGroup::new("last").action(GlassToolbarAction::new(
+                        "two",
+                        "Soundings",
+                        div(),
+                        |_, _| {},
+                    )),
+                );
+                return root.pt(px(78.)).child(toolbar);
+            }
             let menu =
                 GlassMenu::new(("actions", self.id), "Layers").disabled(self.change == "disable");
             let menu = match self.change {
@@ -129,7 +157,7 @@ impl Render for Host {
 }
 
 fn main() {
-    let menu = std::env::args().any(|a| a == "--menu");
+    let menu = std::env::args().any(|a| a == "--menu" || a == "--toolbar");
     Application::new().run(move |cx| {
         let bounds = Bounds::centered(None, size(px(360.), px(340.)), cx);
         let window = cx
@@ -153,7 +181,15 @@ fn main() {
 async fn replay(cx: &mut AsyncApp, window: WindowHandle<Host>, menu: bool) {
     let wait = |ms| Timer::after(Duration::from_millis(ms));
     wait(400).await;
-    let plans: &[(&str, &[&str])] = if menu {
+    let toolbar = window.read_with(cx, |s, _| s.toolbar).unwrap();
+    let (tx, ty, command_x, command_y) = if toolbar {
+        (334., 104., 300., 156.)
+    } else {
+        (180., 90., 180., 132.)
+    };
+    let plans: &[(&str, &[&str])] = if toolbar {
+        &[("trigger", &["control", "expand", "swap"])]
+    } else if menu {
         &[
             (
                 "trigger",
@@ -209,7 +245,7 @@ async fn replay(cx: &mut AsyncApp, window: WindowHandle<Host>, menu: bool) {
                 .unwrap();
             wait(135).await;
             if kind == "command" {
-                tap(180., 90.);
+                tap(tx, ty);
                 wait(160).await;
             }
             if case == "escape" {
@@ -219,8 +255,8 @@ async fn replay(cx: &mut AsyncApp, window: WindowHandle<Host>, menu: bool) {
             }
             let before = window.read_with(cx, |s, _| s.renders).unwrap();
             let (x, y) = match kind {
-                "trigger" => (180., 90.),
-                "command" => (180., 132.),
+                "trigger" => (tx, ty),
+                "command" => (command_x, command_y),
                 _ if case == "second" => (278., 36.),
                 _ if case == "overlap" => (178., 36.),
                 _ => (170., 36.),
@@ -271,7 +307,7 @@ async fn replay(cx: &mut AsyncApp, window: WindowHandle<Host>, menu: bool) {
                 contact(c"up", x, y);
                 wait(135).await;
                 if kind == "trigger" {
-                    tap(180., 132.);
+                    tap(command_x, command_y);
                     wait(115).await;
                 }
             } else if case == "overlap" {
@@ -292,9 +328,9 @@ async fn replay(cx: &mut AsyncApp, window: WindowHandle<Host>, menu: bool) {
                 // A cancelled command can leave its menu open. Dismiss it in empty space.
                 tap(14., 300.);
                 wait(105).await;
-                tap(180., 90.);
+                tap(tx, ty);
                 wait(135).await;
-                tap(180., 132.);
+                tap(command_x, command_y);
             } else {
                 // Retry inside the extended grip, beyond the eight-point mouse strip.
                 let at = window

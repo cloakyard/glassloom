@@ -177,6 +177,20 @@ first column by 24 pt. The second divider stops at the last column's
 Length. A horizontal drag starting there resizes. The Escape cases
 dispatch a GPUI key-down after focusing the table.
 
+### Adaptive toolbar overflow
+
+A separate run of the same probe presses More and changes the overflow
+commands before lift. The toolbar keeps the menu alive while fitting
+commands inline. Previously the closed menu also kept its pending press.
+The [earlier run](ff279055-toolbar.txt) passed 1 of 3 checks and the
+[recheck](fa1130a9-toolbar.txt) passed all 3. Both moving the commands
+inline and swapping the first command ID now discard the press even
+when the original layout returns. An ordinary redraw keeps it.
+
+To repeat this run, set `example=pending_targets` and `revision=ff279055`
+or `revision=fa1130a9` in the script below. Replace the commands from
+`result=0` through `exit "$result"` with `"$probe" --toolbar`.
+
 ## Reproduce
 
 Run from a prepared checkout with an active macOS desktop. Each probe uses
