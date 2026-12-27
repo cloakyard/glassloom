@@ -45,6 +45,76 @@ class Inspection(unittest.TestCase):
                     self.assertNotEqual(mac.sources()[0], digest)
                     self.assertNotEqual(mac.revision(), before)
 
+    def test_starter_sources_replace_only_the_selected_scene(self):
+        for scene in ("native/studio", "native/library"):
+            with self.subTest(scene=scene), tempfile.TemporaryDirectory() as tmp:
+                src = Path(tmp) / "Relocated starter" / "src"
+                overrides = mac.starter_sources(scene, src)
+                self.assertEqual(set(src / name for name in mac.CATALOG[scene]["starterFiles"]),
+                                 set(overrides.values()))
+                with patch.object(mac, "ROOT", Path(tmp) / "repo"):
+                    mac.sync(mac.ROOT, {name: b"original" for name in overrides})
+                    for path in overrides.values():
+                        path.parent.mkdir(parents=True, exist_ok=True)
+                        path.write_bytes(b"edited")
+                    for name, path in overrides.items():
+                        digest, inputs = mac.sources(overrides)
+                        self.assertEqual(inputs[name], b"edited")
+                        before = mac.revision(overrides)
+                        (mac.ROOT / name).write_bytes(b"irrelevant")
+                        self.assertEqual(mac.revision(overrides), before)
+                        self.assertEqual(mac.current_input(overrides), digest)
+                        path.write_bytes(b"new edit")
+                        self.assertNotEqual(mac.revision(overrides), before)
+                        self.assertNotEqual(mac.current_input(overrides), digest)
+                        path.unlink()
+                        self.assertIsNone(mac.current_input(overrides))
+                        self.assertIsNone(mac.revision(overrides))
+                        path.write_bytes(b"edited")
+
+    @unittest.skipUnless(sys.platform == "darwin", "requires a macOS Metal session")
+    def test_relocated_library_watch_detects_real_edits_and_missing_file(self):
+        install = runpy.run_path(str(mac.ROOT / "scripts/install"))
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / "My Library/src"
+            install["install_starter"](src, "library")
+            settings = src / "library/settings.rs"
+            original = settings.read_text()
+            edited = original.replace('profile: "Home"', 'profile: "Cove"')
+            self.assertNotEqual(edited, original)
+            results = []
+
+            class Finished(Exception):
+                pass
+
+            def receive(**report):
+                results.append(report)
+                if len(results) == 1:
+                    settings.write_text(edited)
+                elif len(results) == 2:
+                    settings.unlink()
+                elif len(results) == 3:
+                    settings.write_text(original)
+                else:
+                    raise Finished()
+
+            with patch.object(mac, "emit", receive), patch.object(sys, "argv", [
+                    "inspect", "watch", "native/library", "--starter-src", str(src),
+                    "--scenario", "settings-fast-close", "--capture", "failure"]):
+                with self.assertRaises(Finished):
+                    mac.main()
+            initial, changed, missing, restored = results
+            self.assertEqual([row["status"] for row in results], ["passed", "failed", "failed", "passed"])
+            self.assertEqual(Path(initial["implementation"]), src / "library/scene.rs")
+            self.assertIn(str(settings), initial["starterSources"].values())
+            self.assertEqual(initial["input"], restored["input"])
+            self.assertNotEqual(initial["input"], changed["input"])
+            self.assertEqual(changed["observations"]["checkpoints"][0]["value"]["profile"], "Cove")
+            self.assertTrue(changed["artifacts"])
+            self.assertEqual(missing["reason"], "source-read")
+            self.assertIn(str(settings), missing["error"])
+            self.assertFalse(missing["artifacts"])
+
     def test_suite_shares_display_settings_across_different_scene_sizes(self):
         def simulate(command, cwd, log, timeout):
             _, scene, name, _ = command
@@ -282,7 +352,8 @@ class Inspection(unittest.TestCase):
         self.assertEqual(result["scenes"], mac.CATALOG)
         for args in [["run", "../slider"], ["run", "native/strength", "--scenario", "arbitrary"],
                      ["run", "native/soundings", "--renderer", "webgpu"],
-                     ["list", "--capture", "frames"], ["run", "native/strength", "--jobs", "2"],
+                     ["list", "--capture", "frames"], ["list", "--starter-src", "."],
+                     ["suite", "--starter-src", "."], ["run", "native/scroll", "--starter-src", "."], ["run", "native/strength", "--jobs", "2"],
                      ["suite", "--jobs", "0"], ["suite", "--jobs", "5"],
                      ["suite", "--scenario", "drag-on"], ["suite", "unknown"]]:
             process = subprocess.run([*CLI, *args], capture_output=True)

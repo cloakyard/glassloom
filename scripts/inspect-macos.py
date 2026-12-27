@@ -63,9 +63,11 @@ CATALOG = {
                                         "touch-short-tie", "touch-short-tie-left"]),
     "native/library": dict(name="Place Library", source=f"{NATIVE}/library.rs",
                            implementation="crates/glassloom/examples/library/scene.rs",
+                           starterFiles=["library/scene.rs", "library/settings.rs"],
                            scenarios=["settings-return", "settings-reopen", "settings-fast-close"]),
     "native/studio": dict(name="Glass Studio", source=f"{NATIVE}/studio.rs",
                           implementation="crates/glassloom/examples/glass_studio.rs",
+                          starterFiles=["main.rs", "fieldwork/coast.jpg", "fieldwork/river.jpg"],
                           scenarios=["drag-reverse", "off-center", "corner-clamp", "lost-button",
                                      "over-controls", "river-circle", "river-tile",
                                      "resize-grip", "escape", "deactivate", "regrip-rim"]),
@@ -95,31 +97,45 @@ def paths():
                 yield path
 
 
-def sources():
-    files = {p.relative_to(ROOT).as_posix(): p.read_bytes() for p in paths()}
+def starter_sources(scene, src):
+    # Only replace the known app files. The checkout supplies the instrumented
+    # GPUI renderer, framework and harness, never a starter build script.
+    return {"crates/glassloom/examples/" + ("glass_studio.rs" if name == "main.rs" else name):
+            src.absolute() / name for name in CATALOG[scene]["starterFiles"]}
+
+
+def input_paths(overrides):
+    inputs = {p.relative_to(ROOT).as_posix(): p for p in paths()}
+    if overrides:
+        inputs.update(overrides)
+    return inputs
+
+
+def sources(overrides=None):
+    files = {name: path.read_bytes() for name, path in input_paths(overrides).items()}
     return fingerprint(files), files
 
 
-def revision():
+def revision(overrides=None):
     # Watch metadata while idle. Replay and publication still hash every byte.
     try:
-        return sorted((p, p.stat().st_ctime_ns) for p in paths())
+        return sorted((p, p.stat().st_ctime_ns) for p in input_paths(overrides).values())
     except OSError:
         return None
 
 
-def wait_for_save(before, stale):
+def wait_for_save(before, stale, overrides=None):
     # Agents often save as soon as they receive a result. Back off quickly
     # when idle and coalesce adjacent writes without starving a busy editor.
-    current = revision()
+    current = revision(overrides)
     delay = .02
     while not stale and before == current:
         time.sleep(delay)
         delay = min(delay * 2, .15)
-        current = revision()
+        current = revision(overrides)
     for _ in range(4):
         time.sleep(.02)
-        latest = revision()
+        latest = revision(overrides)
         if latest is not None and latest == current:
             return
         current = latest
@@ -235,17 +251,20 @@ def stable_binary(binary):
     return cached, digest
 
 
-def current_input():
+def current_input(overrides=None):
     try:
-        return sources()[0]
+        return sources(overrides)[0]
     except OSError:
         return None
 
 
-def case_info(scene, scenario):
+def case_info(scene, scenario, overrides=None):
     entry = CATALOG[scene]
+    implementation = entry["implementation"]
+    if overrides:
+        implementation = str(overrides[implementation])
     return dict(scene=scene, scenario=scenario, source=entry["source"],
-                implementation=entry["implementation"], artifacts=[])
+                implementation=implementation, artifacts=[])
 
 
 def validate_report(data, capture):
@@ -341,7 +360,8 @@ def run_suite(binary, args, output):
 
     # One GPUI process per scenario. Keep the order stable even if a later
     # process finishes first. Each has its own diagnostics and PNG namespace.
-    cases = [case_info(name, scenario) for name, entry in CATALOG.items()
+    cases = [case_info(name, scenario, getattr(args, "overrides", None))
+             for name, entry in CATALOG.items()
              if args.scene is None or args.scene == name for scenario in entry["scenarios"]]
 
     def worker(case):
@@ -391,11 +411,14 @@ def replay(args, directory, generation):
     output.mkdir()
     result = dict(session=directory.name, generation=generation, backend="macos",
                   phase="suite" if suite else "replay")
+    overrides = getattr(args, "overrides", None)
+    if overrides:
+        result["starterSources"] = {name: str(path) for name, path in overrides.items()}
     if not suite:
-        result.update(case_info(args.scene, args.scenario))
+        result.update(case_info(args.scene, args.scenario, overrides))
     step = "source-read"
     try:
-        result["input"], files = sources()
+        result["input"], files = sources(overrides)
         with (output / "diagnostics.log").open("wb") as log, (CACHE / "lock").open("a") as lock:
             # Only one writer may update the workspace and executable cache.
             step = "build-lock"
@@ -417,7 +440,7 @@ def replay(args, directory, generation):
             before = time.monotonic()
             binary = build(log)
             result["buildMs"] = elapsed(before)
-            if result["input"] != current_input():
+            if result["input"] != current_input(overrides):
                 result.update(status="stale", reason="sources-changed")
             else:
                 step = "stage-executable"
@@ -435,9 +458,11 @@ def replay(args, directory, generation):
                     run_case(binary, result, args.capture, args.command == "watch", output, log)
     except subprocess.TimeoutExpired:
         result.update(status="timeout", reason=step)
-    except (OSError, ValueError, KeyError, subprocess.CalledProcessError, struct.error):
+    except (OSError, ValueError, KeyError, subprocess.CalledProcessError, struct.error) as error:
         result.update(status="failed", reason=step)
-    if "input" in result and result["input"] != current_input():
+        if step == "source-read":
+            result["error"] = str(error)
+    if "input" in result and result["input"] != current_input(overrides):
         shutil.rmtree(output / ("cases" if suite else "replay"), ignore_errors=True)
         for key in ("observations", "checked", "failures", "results", "passed"):
             result.pop(key, None)
@@ -453,10 +478,18 @@ def main():
     parser.add_argument("scene", nargs="?", choices=CATALOG)
     parser.add_argument("--backend", choices=["macos"])
     parser.add_argument("--scenario")
+    parser.add_argument("--starter-src", type=Path,
+                        help="use a trusted Library or Glass Studio starter's src directory")
     parser.add_argument("--jobs", type=int, choices=range(1, 5))
     parser.add_argument("--capture", choices=["always", "frames", "failure", "never"])
     parser.add_argument("--json", "--jsonl", action="store_true")
     args = parser.parse_args()
+    overrides = None
+    if args.starter_src is not None:
+        if args.command == "list" or not CATALOG.get(args.scene, {}).get("starterFiles"):
+            parser.error("--starter-src requires native/library or native/studio")
+        overrides = starter_sources(args.scene, args.starter_src)
+    args.overrides = overrides
     if args.jobs is not None and args.command != "suite":
         parser.error("--jobs requires suite")
     if args.command == "list":
@@ -490,11 +523,11 @@ def main():
         generation += 1
         if generation > 8:
             shutil.rmtree(directory / str(generation - 8))
-        before = revision()
+        before = revision(overrides)
         result = replay(args, directory, generation)
         if args.command != "watch":
             return 0 if result["status"] == "passed" else 1
-        wait_for_save(before, result["status"] == "stale")
+        wait_for_save(before, result["status"] == "stale", overrides)
 
 
 if __name__ == "__main__":

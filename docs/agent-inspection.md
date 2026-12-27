@@ -66,6 +66,29 @@ python3 scripts/inspect-macos.py watch native/views --scenario lost-button --cap
 | `native/timeline` | `glide-regrip`, `glide-keyboard`, `glide-correction`, `glide-escape`, `glide-disable`, `glide-resize`, `glide-deactivate`, `glide-reduced` | Interrupt after a frame advances the value. Check the new owner and the last published position. |
 | `native/soundings` | `drag-on`, `drag-reverse`, `deactivate`, `touch-on`, `touch-reverse`, `touch-cancel`, `touch-retry`, `touch-short`, `touch-short-return`, `touch-short-left`, `touch-short-tie`, `touch-short-tie-left` | The switch previews a new position while its binding keeps the initial value. A successful lift commits once. Reversal, cancellation and loss of activation restore the original value and pixels. |
 
+### Inspect an installed starter
+
+Use `--starter-src` to replay edits in a trusted 0.3 starter without copying them back into this checkout. Pass the app’s **`src` directory**. The [macOS runner](../scripts/inspect-macos.py) accepts `run`, `watch` and a single-scene `suite` for the two scenes below. The [Node entry point](../site/scripts/inspect.mjs) forwards the same commands with `--backend macos`. Web scenes, `list` and a suite spanning all scenes cannot use this option.
+
+| Scene | Files read relative to `--starter-src` | Available checks |
+| --- | --- | --- |
+| `native/library` | `library/scene.rs`, `library/settings.rs` | [Three Library and Settings scenarios](#inspect-place-library), including closing in the same update as an edit |
+| `native/studio` | `main.rs`, `fieldwork/coast.jpg`, `fieldwork/river.jpg` | [Eleven Glass Studio scenarios](#inspect-glass-studio), including resize, interrupted drags and both River delta silhouettes |
+
+From the checkout root, choose fresh destinations for the [installer](../scripts/install). Skip installation if you already have these apps and substitute their current paths, including after moving a folder.
+
+```sh
+python3 scripts/install --starter library "../My Library"
+python3 scripts/install --starter glass-studio "../My Studio"
+python3 scripts/inspect-macos.py run native/library --starter-src "../My Library/src" --scenario settings-fast-close --capture frames
+node site/scripts/inspect.mjs suite native/studio --backend macos --starter-src "../My Studio/src" --jobs 3 --capture failure
+python3 scripts/inspect-macos.py watch native/studio --starter-src "../My Studio/src" --scenario resize-grip --capture frames --jsonl
+```
+
+While watching, save a change to `../My Studio/src/main.rs` and inspect the next generation. Stop with Ctrl+C. Check `starterSources` for the absolute paths used and `implementation` for the main scene file in each result. The `input` fingerprint covers the selected starter files and the remaining checkout inputs. Editing a replaced checkout file has no effect. A missing starter file produces `reason: source-read` with its path in `error`. Restore the file to resume watching. [Regression tests](../scripts/test_inspect_macos.py) cover relocation, edits, deletion and recovery.
+
+**Scope.** The inspector compiles and runs the selected Rust code in its private workspace. The checkout supplies Glassloom, patched GPUI and the scenario drivers. It skips the starter’s Cargo files, build script, vendored dependencies, extra modules and Library’s `src/main.rs`. Keep the scene types, input targets and expected initial values compatible with the drivers. A deliberate layout or model change can break compilation or a checkpoint. Run the installed app separately to verify its own build, startup and system focus.
+
 ### Inspect Place Library
 
 For the [Linux two-window check](../evidence/interaction/library-settings-return/fast-close/README.md#repeat), use `./scripts/compare-studio-linux --library-settings-fast-close`. It tests consecutive edit and close events at two display scales. The compositor decides which events arrive in a single update.
@@ -171,7 +194,7 @@ AppKit keeps the window hidden and non-key. The driver simulates activation, key
 
 The [runner](../scripts/inspect-macos.py) prepares a private workspace under `target/inspect-macos/`. The first build fetches the checksum-verified GPUI archive unless `GLASS_GPUI_ARCHIVE` points to a local copy. Only the staged GPUI gets the [hidden window](../reference/inspection/window.patch), contact and readback hooks. Each request runs Cargo incrementally. The runner reuses `target/inspect-rust/inspection-replay` only when its bytes match Cargo's output. The `build` hash identifies that executable.
 
-`watch` follows changes to controls, the slider example, Glass Studio, both JPEGs in `crates/glassloom/examples/fieldwork/`, renderer patches and replay sources. Read the newest generation and require `phase` to equal `replay` and `status` to equal `passed`. The runner checks the `input` fingerprint after compilation and again before publishing. A mismatch skips the replay or discards the superseded observations and captures, including the whole `results` array for a suite. Discard any report with `status` set to `stale` and `reason` set to `sources-changed`. Repeat `run` or `suite` after the edit settles. A watcher retries automatically. Open `diagnostics` for a build failure. Restart after editing the CLI itself. A watch session retains up to eight generations under `target/inspect/`.
+`watch` follows changes to controls, the slider example, Library, Glass Studio, both JPEGs in `crates/glassloom/examples/fieldwork/`, renderer patches and replay sources. With [`--starter-src`](#inspect-an-installed-starter) it follows the selected files in the installed app. Read the newest generation and require `phase` to equal `replay` and `status` to equal `passed`. The runner checks the `input` fingerprint after compilation and again before publishing. A mismatch skips the replay or discards the superseded observations and captures, including the whole `results` array for a suite. Discard any report with `status` set to `stale` and `reason` set to `sources-changed`. Repeat `run` or `suite` after the edit settles. A watcher retries automatically. Open `diagnostics` for a build failure. Restart after editing the CLI itself. A watch session retains up to eight generations under `target/inspect/`.
 
 Stop the watcher with Ctrl+C. Use the Node entry point for the same scenarios, run the regression suite and reclaim the isolated Rust build and executable cache when finished.
 

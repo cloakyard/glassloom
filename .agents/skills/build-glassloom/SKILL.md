@@ -25,6 +25,15 @@ Run `python3 scripts/inspect-macos.py suite native/strength --capture frames` fo
 
 Run `python3 scripts/inspect-macos.py suite native/library --capture frames` for Library → Settings → Library. Check the window and viewport on each frame. Compare `value.profile` at `edited` and `returned`, then check `value.query`, `value.selected` and `focused` after the first bare key. Use the visible comparison for system focus.
 
+For a [trusted installed starter](../../../docs/agent-inspection.md#inspect-an-installed-starter), pass its current `src` directory to the [Python runner](../../../scripts/inspect-macos.py) or [Node wrapper](../../../site/scripts/inspect.mjs). Only `native/library` and `native/studio` support `--starter-src` with `run`, `watch` or a single-scene `suite`.
+
+```sh
+python3 scripts/inspect-macos.py suite native/studio --starter-src "../My Studio/src" --capture frames
+node site/scripts/inspect.mjs watch native/library --backend macos --starter-src "../My Library/src" --scenario settings-fast-close --capture failure --jsonl
+```
+
+Check `starterSources` before interpreting a result. Library supplies `library/scene.rs` and `library/settings.rs`. Studio supplies `main.rs` and both fieldwork JPEGs. The checkout supplies the harness, renderer and Glassloom. Test the app’s own Cargo build, dependencies and startup separately. A missing file fails at `source-read`. Restore it and wait for a fresh generation. The [regression suite](../../../scripts/test_inspect_macos.py) checks edits in a relocated starter and recovery after deletion.
+
 Run `python3 scripts/inspect-macos.py suite native/timeline --capture frames` for continuous slider releases. Compare `edits`, `changes`, `value`, `railPt` and `capCenterPt`. In `glide-regrip` compare the new grip with the published glide sample. Compare `pickup-inside` and `pickup-edge` to distinguish a thumb grip from a rail press. Replay `native/soundings` with `touch-short` for an off-center switch grip. Use the recorded wall-time interval to compare in-flight samples. For a window-free regression against the SwiftUI binding at lift, run `python3 scripts/compare-slider-momentum.py --check evidence/macos/inspection/momentum/traces.json`. Keep [release error](../../../evidence/macos/inspection/momentum/README.md) separate from pickup, optical fidelity and frame delivery.
 
 For a window-free [touch-down to landing comparison](../../../evidence/macos/inspection/handoff/scrubbing.md), run `python3 scripts/compare-slider-scrubbing.py --check --traces evidence/macos/inspection/handoff/traces.json`. Report the older recording’s early miss separately. Use `python3 scripts/check-inspect-captures.py` to validate stored Metal receipts.

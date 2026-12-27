@@ -4,9 +4,9 @@ import {spawn} from "node:child_process";
 
 const usage = `node site/scripts/inspect.mjs list [--backend web|macos] [--json]
 node site/scripts/inspect.mjs suite [SCENE] --backend macos [--jobs 1|2|3|4]
-  [--capture always|frames|failure|never]
+  [--starter-src DIR] [--capture always|frames|failure|never]
 node site/scripts/inspect.mjs run|watch SCENE --backend macos [--scenario NAME]
-  [--capture always|frames|failure|never] [--jsonl]
+  [--starter-src DIR] [--capture always|frames|failure|never] [--jsonl]
 node site/scripts/inspect.mjs run|watch SCENE [--scenario NAME] [--backend web]
   [--renderer webgpu|webgl|opaque] [--adapter software|hardware]
   [--capture always|frames|failure|never]
