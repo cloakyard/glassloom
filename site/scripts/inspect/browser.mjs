@@ -1,3 +1,5 @@
+import {createHash} from "node:crypto";
+import {searchScenes,replaySearch} from "./search-scene.mjs";
 import {isDeepStrictEqual} from "node:util";
 import {installAdapterProbe,verifyAdapter} from "./adapter.mjs";
 import {disableGlassAPIs} from "../opaque-rendering.mjs";
@@ -14,6 +16,7 @@ for (const [collection,play,script,touch] of [
   [scenes,replay,"app.mjs",false],
   [editorScenes,replayEditor,"editor.mjs",false],
   [{"editor/views":views},replayViews,"editor.mjs",true],
+  [searchScenes,replaySearch,"explore.mjs",true],
   [playerScenes,replayPlayer,"player.mjs",true],
   [scrollScenes,replayScroll,"scroll.mjs",true],
 ]) {
@@ -72,8 +75,12 @@ export async function openScene(browser, options, pendingBundle, token) {
       // A response-specific marker is never written to the distributed app.
       const body = bytes.toString().replace(/<meta charset="utf-8">/i,
         match => match + '<meta name="inspection-build" content="' + token + '">');
+      // Coastline has a single inline module bootstrap. Allow only those
+      // exact bytes in the immutable host, with no general inline scripts.
+      const bootstrap = script==="explore.mjs" && body.match(/<script type="module">([\s\S]*?)<\/script>/)?.[1];
+      const inline = bootstrap ? " 'sha256-"+createHash("sha256").update(bootstrap.replaceAll("\r\n","\n")).digest("base64")+"'" : "";
       return route.fulfill({body,contentType:type,headers:{
-        "Content-Security-Policy":"default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'"
+        "Content-Security-Policy":"default-src 'none'; script-src 'self'"+inline+"; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'"
       }});
     });
     if (renderer === "opaque") await page.addInitScript(disableGlassAPIs);
@@ -107,8 +114,16 @@ export async function previewStyle(host, patch, token) {
   await page.locator("#volume").press("ArrowLeft");
 }
 
-async function ready(page, editor) {
-  if (editor) return readyEditor(page);
+async function ready(page, path) {
+  if (path==="/explore.html") {
+    const result = await page.waitForFunction(() => {
+      const backend = document.querySelector("#coast")?.dataset.renderer;
+      if (backend==="WebGPU" || backend==="WebGL 2") return backend;
+      if (backend?.startsWith("Opaque")) return "Solid";
+    });
+    try { return await result.jsonValue(); } finally { await result.dispose(); }
+  }
+  if (path==="/editor.html") return readyEditor(page);
   const result = await page.waitForFunction(() => {
     const status = document.querySelector("p[role=status]:not(#diagnostic)")?.textContent;
     const lens = document.querySelector("#lens");
@@ -122,18 +137,18 @@ async function ready(page, editor) {
 
 // Never publish a screenshot from the wrong document, an unapproved
 // surface or a page with a protected field. No editor text leaves the page.
-async function receipt(host, editor) {
+async function receipt(host, path) {
   const {page,token,documentURL} = host;
   if (page.url() !== documentURL) throw new InspectionError("stale","navigation");
-  const state = await page.evaluate(({token,editor}) => {
+  const state = await page.evaluate(({token,path}) => {
     const markers = document.querySelectorAll('meta[name="inspection-build"]');
     if (markers.length !== 1 || markers[0].content !== token) return "stale";
     if (document.querySelector('input[type=password], [data-gl-private], iframe, #remove:not([hidden])') ||
         [...document.querySelectorAll("*")].some(el => el.shadowRoot) ||
         [...document.querySelectorAll('input[type=file]')].some(el => el.files.length)) return "protected";
-    const canvas = document.querySelector(editor ? "#glass" : "#lens");
+    const canvas = document.querySelector(path==="/explore.html" ? "#coast > canvas + canvas" : path==="/editor.html" ? "#glass" : "#lens");
     return {lens:!!canvas?.checkVisibility({opacityProperty:true,visibilityProperty:true})};
-  },{token,editor});
+  },{token,path});
   if (state === "stale") throw new InspectionError("stale","document-identity");
   if (state === "protected") throw new InspectionError("blocked","protected-content");
   if (host.blocked) throw new InspectionError("blocked","unexpected-request");
@@ -144,15 +159,15 @@ async function receipt(host, editor) {
 export async function inspectScene(host, options, current, {preview = false} = {}) {
   const {page} = host;
   const {scene,scenario,capture,renderer} = options;
-  const editor = catalog[scene].path==="/editor.html";
+  const {path} = catalog[scene];
   const images = new Map();
   let stable = async () => {};
   const photograph = async name => {
-    const before = await receipt(host,editor);
+    const before = await receipt(host,path);
     await stable();
     const bytes = await page.screenshot({type:"png"});
     await stable();
-    const after = await receipt(host,editor);
+    const after = await receipt(host,path);
     if (!isDeepStrictEqual(before,after)) throw new InspectionError("stale","changed-during-capture");
     images.set(name,bytes);
     return bytes;
@@ -165,11 +180,11 @@ export async function inspectScene(host, options, current, {preview = false} = {
   };
   // Check before renderer readiness too. Protected content can itself
   // obscure the canvas and stop the application from finishing startup.
-  await receipt(host,editor);
-  const backend = await ready(page,editor);
+  await receipt(host,path);
+  const backend = await ready(page,path);
   if (!preview) await settle(page);
   const requested = {webgpu:"WebGPU",webgl:"WebGL 2",opaque:"Solid"}[renderer];
-  const initial = await receipt(host,editor);
+  const initial = await receipt(host,path);
   if (backend !== requested || initial.lens !== (requested !== "Solid"))
     throw new InspectionError("unsupported","renderer-mismatch");
   const verify = async () => {
@@ -183,13 +198,13 @@ export async function inspectScene(host, options, current, {preview = false} = {
   // A preview only runs the range adapter, which already waits two
   // animation frames for the new geometry. Recheck after settling on replay.
   if (!preview) await settle(page);
-  const final = await receipt(host,editor);
-  if (final.lens !== initial.lens || await ready(page,editor) !== backend)
+  const final = await receipt(host,path);
+  if (final.lens !== initial.lens || await ready(page,path) !== backend)
     throw new InspectionError("failed","renderer-changed");
   const failures = checks.filter(c => !c.pass);
   if (capture === "always" || (capture === "failure" && failures.length) ||
       (capture === "frames" && !images.has("final"))) await photograph("final");
-  await receipt(host,editor);
+  await receipt(host,path);
   await stable();
   if (adapter && !isDeepStrictEqual(adapter,await verify()))
     throw new InspectionError("stale","adapter-changed");

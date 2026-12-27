@@ -311,6 +311,26 @@ test("the editor cannot pass with broken selection or an occluded destination",a
   }
 });
 
+test("a lost Search submission cannot pass without restoring the previous tab",async t => {
+  const browser = await launch();
+  t.after(() => browser.close());
+  const config = {...options,scene:"coast/search",scenario:"submit",renderer:"opaque",capture:"never",
+    viewport:{width:820,height:1180},scale:1,reducedMotion:true};
+  const host = await openScene(browser,config,bundle,bundle.id);
+  try {
+    await host.page.evaluate(()=>document.querySelector("#coast-query").addEventListener("keydown",event=>{
+      if (event.key==="Enter") {
+        event.stopImmediatePropagation();
+        event.preventDefault();
+      }
+    },true));
+    const result = await inspectScene(host,config,async()=>{});
+    for (const name of ["final.stage","final.story","final.lake"])
+      assert(result.failures.some(c=>c.name===name),name);
+    assert.equal(result.images.size,0);
+  } finally { await host.context.close(); }
+});
+
 test("a changed value, stale document or protected surface cannot yield a passing capture",async t => {
   const browser = await launch();
   t.after(() => browser.close());

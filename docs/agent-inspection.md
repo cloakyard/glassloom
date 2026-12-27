@@ -14,6 +14,8 @@ npm --prefix site exec -- playwright install --only-shell chromium
 node site/scripts/inspect.mjs list --json
 node site/scripts/inspect.mjs run audio/volume --scenario touch-cancel --capture frames
 node site/scripts/inspect.mjs run editor/title-size --scenario invalid-cancel --viewport 390x520 --capture frames
+node site/scripts/inspect.mjs run coast/search --scenario submit --viewport 402x874 --capture frames
+node site/scripts/inspect.mjs run coast/search --scenario back --viewport 820x1180 --capture frames
 node site/scripts/inspect.mjs watch audio/volume --scenario step-right --jsonl
 ```
 
@@ -25,6 +27,7 @@ On a Linux host missing browser libraries, use Playwright's `install --with-deps
 | `material/strength` | Same three scenarios | Vertical fader, Regular and Frosted labels and reversal beyond the upper limit |
 | `editor/title-size` | `step-undo`, `invalid-cancel` | Linked numeric field, range, heading size, focus, validation and undo availability |
 | `editor/views` | `key-return`, `drag-switch`, `drag-reverse`, `drag-cancel` | Grouped tab tracking, visible panel, keyboard focus, accessible selection, release and rollback |
+| `coast/search` | `submit`, `escape`, `back` | Search from Route, field and rail bounds, hit targets, focus, result count, keyboard submission and return to Route |
 | `scroll/soundings` | `wheel-overlap`, `touch-scroll`, `hold-scroll`, `touch-resize` | Nested scrolling, fixed overlay, hit order, fresh pixels, cancellation and recovery tap |
 | `player/position` | `stretch-return`, `regrip` | Moving glass thumb, elastic rail, value feedback, return without a change, second grip during recoil |
 | `player/repeat` | `drag-on`, `drag-cancel` | Switch travel, commit on release, rollback on cancellation |
@@ -35,7 +38,13 @@ The first scenario in each row is the default. Keyboard and mouse use browser in
 - `--capture always` saves the last viewport. Use `frames` for named checkpoints, `failure` for completed replays with failed assertions or `never` for structured state alone. Capturing intermediate frames changes timing.
 - `--renderer webgpu` requests WebGPU. Use `webgl` for WebGL 2 or `opaque` to disable both APIs. A different observed mode cannot pass.
 - The default `--adapter software` requests SwiftShader. Use `--adapter hardware` with WebGPU for local GPU acceleration. The runner follows the device configured on the glass canvas. A fallback or unidentifiable device cannot pass. Check `adapter` for vendor, architecture and fallback status.
-- `--appearance dark`, `--reduced-motion`, `--viewport 1024x768` and `--scale 1` change the environment. Defaults are light, normal motion, 390 × 520 CSS pixels for ranges and the player or 390 × 844 for the editor and scrolling scenes, and 2× scale. Scale accepts 1, 2 or 3.
+- `--appearance dark`, `--reduced-motion`, `--viewport 1024x768` and `--scale 1` change the environment. Defaults are light, normal motion, 390 × 520 CSS pixels for ranges and the player or 390 × 844 for Coastline, the editor and scrolling scenes, and 2× scale. Scale accepts 1, 2 or 3.
+
+### Inspect the search transition
+
+Drag the window width past 700 CSS pixels in [Coastline](integration.md#expand-search-from-the-tab-bar) to compare the two layouts. For a reproducible comparison, pass one viewport width per run. In `submit`, compare the `initial`, `selected`, `editing`, `filtered` and `final` images. The agent taps Route and Search, types the fixed query **lake** and presses Enter. Only the selected place changes. `escape` preserves the query and keeps North Pier. `back` returns before editing.
+
+Each `field` and `rail` array records left, top, width and height in CSS pixels. A `focused` value of 0, 1 or 2 identifies Search, Back or the input. A value of −1 means another element holds focus. The inspector samples settled frames. Use the [trajectory test](../evidence/interaction/convergence/search-web/README.md) for intermediate shapes and [WebKit on the simulators](../evidence/interaction/convergence/search-mobile/README.md) for the software keyboard.
 
 ## Inspect native controls on macOS
 

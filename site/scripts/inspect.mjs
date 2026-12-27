@@ -26,7 +26,7 @@ function parse(catalog) {
     return {command};
   if (rest.length || !["run","watch"].includes(command) || !Object.hasOwn(catalog,scene)) return;
   const {scenario=catalog[scene].scenarios[0],renderer="webgpu",adapter="software",capture="always",scale="2",
-    appearance="light",backend="web",viewport=scene.startsWith("editor/") || scene.startsWith("scroll/") ? "390x844" : "390x520"} = values;
+    appearance="light",backend="web",viewport=scene.startsWith("editor/") || scene.startsWith("scroll/") || scene.startsWith("coast/") ? "390x844" : "390x520"} = values;
   if (values.hz !== undefined && (!catalog[scene].virtual || !["60","120"].includes(values.hz))) return;
   if (backend !== "web" || !catalog[scene].scenarios.includes(scenario) ||
       !["software","hardware"].includes(adapter) || (adapter === "hardware" && renderer !== "webgpu") ||

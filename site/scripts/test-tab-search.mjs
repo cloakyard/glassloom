@@ -411,6 +411,13 @@ async function run(engine,dir) {
         if (expansion) {
           report.edges=compare(expansion);
           console.log(engine.name(),JSON.stringify(report.edges));
+          // Guard the whole sweep against regressions, especially the
+          // release of the pressed button before the first overshoot.
+          // These margins bound this fixture, not a visual parity claim.
+          for (const [i,name] of edges.entries()) {
+            const {max,mae}=report.edges[name];
+            assert(max<[1,31,23,8][i] && mae<[.5,3.5,3.2,2.25][i],"Expansion drift on "+name);
+          }
           // The inward pull and the subsequent leading-edge overshoot.
           for (const ms of [101.7,196.7]) {
             const index=timestamps.indexOf(ms);

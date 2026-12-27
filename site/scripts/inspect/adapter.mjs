@@ -29,7 +29,7 @@ export async function installAdapterProbe(page, adapter = "software") {
       return selected;
     };
     Object.defineProperty(window,"__glassloomAdapter", {value() {
-      const surfaces = document.querySelectorAll("canvas#lens, canvas#glass");
+      const surfaces = document.querySelectorAll("canvas#lens, canvas#glass, #coast > canvas + canvas");
       if (surfaces.length !== 1) return;
       const device = surfaces[0].getContext("webgpu")?.getConfiguration?.()?.device;
       const info = devices.get(device);
