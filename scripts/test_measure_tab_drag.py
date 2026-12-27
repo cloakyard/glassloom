@@ -19,6 +19,13 @@ reader = runpy.run_path(str(Path(__file__).with_name("measure-tab-drag.py")))
 
 
 class TabDragTests(unittest.TestCase):
+    def test_rim_errors_measure_each_edge_even_when_center_motion_cancels_resizing(self):
+        errors = runpy.run_path(str(Path(__file__).with_name("review-tab-turns.py")))['rim_errors']
+        pair = dict(before=[10, 2, 72, 45], after=[15, 1, 75, 49])
+        self.assertEqual(errors(pair, 50, 80), {
+            'center': [4, 2.5], 'width': [8, 5], 'left': [0, 5], 'right': [8, 0],
+        })
+
     def test_width_traces_require_the_original_crop_and_never_replace_a_fit(self):
         attach = runpy.run_path(str(Path(__file__).with_name("review-tab-turns.py")))['attach_widths']
         crop = b'recorded frame'
@@ -121,7 +128,15 @@ class TabDragTests(unittest.TestCase):
             study = copytree(source/'gpui', Path(folder)/'study')
             runs = [study/name for name in ('cdd96e24.txt', '93981487.txt')]
             attach = viewer['attach_gpui']
-            attach(data, marks, runs)
+            output = StringIO()
+            with redirect_stdout(output):
+                attach(data, marks, runs)
+            for axis in ('width', 'center', 'right', 'left'):
+                totals = [line.split() for line in output.getvalue().splitlines() if line.startswith('GPUI both all '+axis+' ')]
+                self.assertEqual(len(totals), 1)
+                count = sum(int(line.split()[4]) for line in output.getvalue().splitlines()
+                            if not line.startswith('GPUI both ') and line.split()[3] == axis)
+                self.assertEqual(int(totals[0][4]), count)
             self.assertEqual([m['after'] for m in marks], [m['after'] for m in original])
             self.assertTrue(all(m['gpui']['after'] != m['after'] for m in marks))
             # A partial trace can back the marked frames but must never

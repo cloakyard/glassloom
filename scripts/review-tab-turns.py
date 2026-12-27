@@ -202,6 +202,16 @@ def attach_widths(marks, path):
     print(len(readings), 'manual width checks')
 
 
+def rim_errors(pair, center, width):
+    """Absolute errors for two model boxes in the same coordinate system as the rim."""
+    return {
+        'center': [abs(x+w/2-center) for x, _, w, _ in pair.values()],
+        'width': [abs(w-width) for _, _, w, _ in pair.values()],
+        'left': [abs(x-(center-width/2)) for x, _, _, _ in pair.values()],
+        'right': [abs(x+w-(center+width/2)) for x, _, w, _ in pair.values()],
+    }
+
+
 def attach_gpui(data, marks, paths):
     """Pair GPUI model bounds by the exact same delivered release packets."""
     before, after = paths
@@ -220,6 +230,13 @@ def attach_gpui(data, marks, paths):
     paired = {}
     replayed = []
     errors = {}
+
+    def record(filename, row, metrics):
+        group = filename.split('/')[0], row['sweep'].split('-')[0]
+        scores = errors.setdefault(group, {})
+        for metric, values in metrics.items():
+            scores.setdefault(metric, []).append(values)
+
     for i, (check, a, b) in enumerate(zip(checks, *results, strict=True)):
         _, time, index, _, name = check.split()
         report, row = clocks.pop(name)
@@ -237,25 +254,29 @@ def attach_gpui(data, marks, paths):
                 raise ValueError(f'Invalid GPUI bounds at {name}')
             pair[key] = [x-x0, y-y0, w, h]
         if 'native' in row:
-            group = name.split('/')[0], row['sweep'].split('-')[0]
-            scores = errors.setdefault(group, dict(center=[], width=[]))
-            scores['center'].append([abs(x0+x+w/2-row['native'][0]) for x, _, w, _ in pair.values()])
-            scores['width'].append([abs(box[2]-row['native'][1]) for box in pair.values()])
+            center, width = row['native']
+            record(name, row, rim_errors(pair, center-x0, width))
     # A partial replay can still drive the marked crops. Only offer a
     # second trace in the landing player if every release clock is paired.
     if not clocks:
         for row, pair in replayed:
             row['gpui'] = pair
     for mark in marks:
-        mark['gpui'] = paired[mark['file']]
+        pair = mark['gpui'] = paired[mark['file']]
+        record(mark['file'], mark, {'height': [abs(box[3]-mark['height']) for box in pair.values()]})
+        if 'traced' in mark:
+            readings = rim_errors(pair, *mark['traced']['rim'])
+            record(mark['file'], mark, {'traced '+key: value for key, value in readings.items()})
+    # Pool individual frames. Groups with missing fits must not carry
+    # the same weight as a group with a full set of observations.
+    totals = {}
+    for scores in errors.values():
+        for metric, pairs in scores.items():
+            totals.setdefault(metric, []).extend(pairs)
+    errors['both', 'all'] = totals
     for (device, gesture), scores in errors.items():
-        subset = [m for m in marks if m['file'].startswith(device+'/') and m['sweep'].startswith(gesture+'-')]
-        heights = [[abs(box[3]-m['height']) for box in m['gpui'].values()] for m in subset]
-        widths = [[abs(box[2]-m['traced']['rim'][1]) for box in m['gpui'].values()]
-                  for m in subset if 'traced' in m]
-        for metric, samples in [*scores.items(), ('height', heights), ('traced width', widths)]:
-            if samples:
-                print('GPUI', device, gesture, metric, len(samples), 'MAE', *[round(mean(v), 3) for v in zip(*samples)])
+        for metric, samples in scores.items():
+            print('GPUI', device, gesture, metric, len(samples), 'MAE', *[round(mean(v), 3) for v in zip(*samples)])
     return [before.stem, after.stem]
 
 
