@@ -311,7 +311,6 @@ private struct TrackingPage: View {
     @State private var changes = 0
     @State private var starts = 0
     @State private var ends = 0
-    @State private var contact = ""
     @State private var events = ""
     private let test = ProcessInfo.processInfo.environment["CATALOG_TEST_CASE"]
     private var recordEvents: Bool { test == "testScrollOrigins" || test == "testScrollDistance" }
@@ -321,14 +320,8 @@ private struct TrackingPage: View {
             Text("Alerts \(alerts ? 1 : 0), range \(range), level \(Int(level))")
                 .accessibilityIdentifier("bindings")
                 .accessibilityValue(events)
-            Text("Changes \(changes), edits \(starts)/\(ends)")
-                .font(.caption).accessibilityIdentifier("transitions")
-                .accessibilityValue(contact)
-                .background {
-                    if test == "testScrollTiming" || recordEvents {
-                        ScrollClock { contact = $0 }
-                    }
-                }
+            TrackingStatus(changes: changes, starts: starts, ends: ends,
+                           enabled: test == "testScrollTiming" || recordEvents)
             ScrollView {
                 VStack(spacing: 40) {
                     Text("Route controls").font(.headline)
@@ -356,6 +349,27 @@ private struct TrackingPage: View {
                 .frame(maxWidth: .infinity)
             }
         }
+    }
+}
+
+// Keep contact updates local. Invalidating TrackingPage on release can
+// put the picker back at its old value before SwiftUI commits a tap.
+private struct TrackingStatus: View {
+    let changes: Int
+    let starts: Int
+    let ends: Int
+    let enabled: Bool
+    @State private var contact = ""
+
+    var body: some View {
+        Text("Changes \(changes), edits \(starts)/\(ends)")
+            .font(.caption).accessibilityIdentifier("transitions")
+            .accessibilityValue(contact)
+            .background {
+                if enabled {
+                    ScrollClock { contact = $0 }
+                }
+            }
     }
 }
 
