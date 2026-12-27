@@ -236,17 +236,22 @@ pub(crate) fn fit_line(
     })
 }
 
-fn ellipsize(label: &SharedString, fits: impl Fn(&SharedString) -> bool) -> SharedString {
-    use unicode_segmentation::UnicodeSegmentation;
+pub(crate) fn first_line(label: &SharedString) -> SharedString {
     let line = label.lines().next().unwrap_or_default();
-    let text = if line.len() == label.len() {
+    if line.len() == label.len() {
         label.clone()
     } else {
         line.to_owned().into()
-    };
+    }
+}
+
+fn ellipsize(label: &SharedString, fits: impl Fn(&SharedString) -> bool) -> SharedString {
+    use unicode_segmentation::UnicodeSegmentation;
+    let text = first_line(label);
     if fits(&text) {
         return text;
     }
+    let line: &str = &text;
     // Shape the suffix together with each candidate so kerning and fallback
     // fonts count. Never cut a combining sequence or joined emoji in half.
     let ends: Vec<_> = line.grapheme_indices(true).map(|(i, _)| i).collect();
@@ -261,6 +266,23 @@ fn ellipsize(label: &SharedString, fits: impl Fn(&SharedString) -> bool) -> Shar
 #[cfg(test)]
 mod truncation_tests {
     use super::*;
+
+    #[test]
+    fn measuring_and_fitting_use_the_same_first_line_without_copying_plain_labels() {
+        let plain = SharedString::from("An ordinary command".repeat(8));
+        assert_eq!(first_line(&plain).as_ptr(), plain.as_ptr());
+        for (input, expected) in [
+            ("", ""),
+            ("\nsecond", ""),
+            ("Open\r\nDetails", "Open"),
+            ("👩‍💻\n", "👩‍💻"),
+        ] {
+            let label = SharedString::from(input);
+            assert_eq!(first_line(&label).as_ref(), expected);
+            assert_eq!(ellipsize(&label, |_| true).as_ref(), expected);
+            assert_eq!(label.as_ref(), input);
+        }
+    }
 
     #[test]
     fn shortened_labels_keep_composed_characters_and_the_suffix_together() {

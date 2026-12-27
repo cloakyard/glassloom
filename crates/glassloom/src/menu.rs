@@ -577,16 +577,11 @@ fn record_trigger(
 }
 
 fn measure(window: &Window, s: &SharedString) -> gpui::Pixels {
-    let text = window.text_style();
-    let line = s.lines().next().unwrap_or_default();
+    let line = crate::label::first_line(s);
+    let run = window.text_style().to_run(line.len());
     window
         .text_system()
-        .shape_line(
-            line.to_owned().into(),
-            px(13.),
-            &[text.to_run(line.len())],
-            None,
-        )
+        .shape_line(line, px(13.), &[run], None)
         .width
         .ceil()
 }
@@ -831,7 +826,7 @@ impl RenderOnce for GlassMenu {
         {
             if position.is_none() {
                 trigger = trigger.child(peer(
-                    self.label.clone(),
+                    self.label,
                     focus.clone(),
                     (!disabled).then(|| toggle.clone()),
                     false,
@@ -889,6 +884,8 @@ impl RenderOnce for GlassMenu {
         }
         if tracking.open {
             let panels = panel::Panels {
+                #[cfg(any(target_os = "windows", gpui_accesskit))]
+                label: self.label,
                 direction,
                 state: state.clone(),
                 width,
@@ -917,7 +914,7 @@ impl RenderOnce for GlassMenu {
                     .absolute()
                     .size_0(),
                 )
-                .children(panels.render(self.label, &items, &tracking, window, cx));
+                .children(panels.render(&items, &tracking, window, cx));
         }
         let down = state.clone();
         let up = state.clone();

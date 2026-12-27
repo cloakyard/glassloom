@@ -3,6 +3,8 @@ use super::{model::Item, *};
 use gpui::{Bounds, Pixels, Point};
 
 pub(super) struct Panels {
+    #[cfg(any(target_os = "windows", gpui_accesskit))]
+    pub label: SharedString,
     pub direction: GlassLayoutDirection,
     pub state: Entity<State>,
     pub width: Pixels,
@@ -34,36 +36,69 @@ fn hint_width(window: &Window, item: &Item) -> Pixels {
         .map_or(px(0.), |s| measure(window, s) + px(20.))
 }
 
-fn intrinsic_width(window: &Window, items: &[Item]) -> Pixels {
+#[derive(Default)]
+struct Widths {
+    panel: Pixels,
+    caption: Pixels,
+}
+
+impl Widths {
+    fn include(&mut self, caption: Pixels, padding: Pixels, hint: Pixels) {
+        self.caption = self.caption.max(caption);
+        self.panel = self.panel.max(caption + padding + hint);
+    }
+
+    fn fit_caption(
+        &self,
+        available: Pixels,
+        label: &SharedString,
+        fit: impl FnOnce() -> SharedString,
+    ) -> SharedString {
+        // Only narrower slots need the exact fit and ellipsis pass.
+        if available >= self.caption {
+            crate::label::first_line(label)
+        } else {
+            fit()
+        }
+    }
+}
+
+fn intrinsic_width(window: &Window, items: &[Item]) -> Widths {
     // AppKit reserves an arrow column even when the widest row is a leaf.
     let padding = if items.iter().any(|item| item.children().is_some()) {
         px(63.)
     } else {
         px(32.)
     };
-    items
-        .iter()
-        .map(|item| measure(window, &item.label) + padding + hint_width(window, item))
-        .max()
-        .unwrap_or_default()
+    let mut widths = Widths::default();
+    for item in items {
+        widths.include(
+            measure(window, &item.label),
+            padding,
+            hint_width(window, item),
+        );
+    }
+    widths
 }
 
-fn panel_width(window: &Window, items: &[Item], minimum: Pixels, viewport: Pixels) -> Pixels {
+fn panel_width(window: &Window, items: &[Item], minimum: Pixels, viewport: Pixels) -> Widths {
     let available = (viewport - px(2. * MARGIN)).max(px(1.));
-    let natural = intrinsic_width(window, items).max(minimum).min(available);
+    let mut widths = intrinsic_width(window, items);
+    widths.panel = widths.panel.max(minimum).min(available);
     let pair = available + px(OVERLAP);
-    if natural <= pair * 0.5 {
-        return natural;
+    if widths.panel <= pair * 0.5 {
+        return widths;
     }
     // Reserve room before the pointer reaches a branch, so opening it
     // cannot move the row under the pointer. Only measure direct children.
     let widest = items
         .iter()
         .filter_map(Item::children)
-        .map(|children| intrinsic_width(window, children))
+        .map(|children| intrinsic_width(window, children).panel)
         .max()
         .unwrap_or_default();
-    natural.min(pair - widest.min(pair * 0.5))
+    widths.panel = widths.panel.min(pair - widest.min(pair * 0.5));
+    widths
 }
 
 fn child_position(
@@ -94,13 +129,14 @@ fn child_position(
 impl Panels {
     pub(super) fn render(
         self,
-        mut label: SharedString,
         mut items: &[Item],
         tracking: &Tracking,
         window: &mut Window,
         cx: &mut App,
     ) -> Vec<gpui::Div> {
         let mut panels = Vec::with_capacity(tracking.path.len() + 1);
+        #[cfg(any(target_os = "windows", gpui_accesskit))]
+        let mut label = &self.label;
         let state = &self.state;
         let (dark, opaque, accent) = (self.dark, self.opaque, self.accent);
         // Enabled text, disabled text and separators over the panel face.
@@ -120,7 +156,8 @@ impl Panels {
         for depth in 0..=tracking.path.len() {
             let scroll = state.read(cx).scrolls[depth].clone();
             let minimum = if depth == 0 { self.width } else { px(0.) };
-            let preferred = panel_width(window, items, minimum, viewport.width);
+            let widths = panel_width(window, items, minimum, viewport.width);
+            let preferred = widths.panel;
             let (position, panel_width) = if depth == 0 {
                 (self.position, preferred)
             } else {
@@ -154,7 +191,7 @@ impl Panels {
             let height = px(10.)
                 + row_height * items.len() as f32
                 + px(11.) * items.iter().filter(|item| item.divider).count() as f32;
-            let below = window.viewport_size().height
+            let below = viewport.height
                 - top
                 - if position.is_some() {
                     px(4.)
@@ -308,7 +345,6 @@ impl Panels {
                 let branch = item.children().is_some();
                 let expanded = tracking.path.get(depth) == Some(&i);
                 let on_move = state.clone();
-                let on_leave = state.clone();
                 let on_down = state.clone();
                 let on_up = state.clone();
                 let action = match &item.command {
@@ -352,8 +388,9 @@ impl Panels {
                 let hint_width = hint_width(window, item);
                 let hint = item
                     .hint
-                    .clone()
-                    .filter(|_| panel_width >= hint_width + px(60.));
+                    .as_ref()
+                    .filter(|_| panel_width >= hint_width + px(60.))
+                    .cloned();
                 let trailing = if branch {
                     px(24.)
                 } else if hint.is_some() {
@@ -362,13 +399,10 @@ impl Panels {
                     px(8.)
                 };
                 let (start, end) = self.direction.edges(px(11.), trailing);
-                let caption = crate::label::fit_line(
-                    window,
-                    &item.label,
-                    panel_width - px(10.) - start - end,
-                    px(13.),
-                    None,
-                );
+                let available = panel_width - px(10.) - start - end;
+                let caption = widths.fit_caption(available, &item.label, || {
+                    crate::label::fit_line(window, &item.label, available, px(13.), None)
+                });
                 let mut row = div()
                     .id(("command", i))
                     .relative()
@@ -391,6 +425,7 @@ impl Panels {
                             rgba(if dark { 0x4b4b4bff } else { 0xd7d7d7ff }).into()
                         };
                         el.bg(background).when(!expanded, |el| {
+                            let on_leave = state.clone();
                             el.child(
                                 canvas(
                                     |_, _, _| (),
@@ -633,7 +668,10 @@ impl Panels {
             );
             if let Some(&index) = tracking.path.get(depth) {
                 let owner = &items[index];
-                label = owner.label.clone();
+                #[cfg(any(target_os = "windows", gpui_accesskit))]
+                {
+                    label = &owner.label;
+                }
                 items = owner.children().expect("validated branch");
             }
         }
@@ -645,6 +683,20 @@ impl Panels {
 mod tests {
     use super::*;
     use gpui::size;
+
+    #[test]
+    fn a_caption_that_fits_skips_reshaping_even_when_a_shorter_row_sets_panel_width() {
+        let mut widths = Widths::default();
+        widths.include(px(120.), px(63.), px(0.));
+        widths.include(px(80.), px(63.), px(64.));
+        assert_eq!(widths.panel, px(207.));
+        let label = SharedString::from("Open\r\nDetails");
+        let wide = widths.fit_caption(px(120.), &label, || panic!("duplicate fitting"));
+        assert_eq!(wide.as_ref(), "Open");
+        let clipped = widths.fit_caption(px(119.75), &label, || "Op…".into());
+        assert_eq!(clipped.as_ref(), "Op…");
+        assert_eq!(label.as_ref(), "Open\r\nDetails");
+    }
 
     #[test]
     fn panels_flip_at_a_window_edge_and_keep_the_open_direction() {
