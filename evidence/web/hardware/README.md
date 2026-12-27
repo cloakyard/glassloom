@@ -1,6 +1,6 @@
 # Glassloom 0.3 on an Apple M2 Max
 
-**Two Web builds are recorded here.** The timing study refers to `glassloom-d5206039bab890fe`. The [Firefox correction](#firefox-kept-the-previous-frame-when-the-last-lens-disappeared) is included in the next development ZIP, module `glassloom-399bcba0e46238ad`, SHA-256 `003455be9ade716b2fd8999b816d278bc506b1c334ab04d66717d451cf275724`. This revision passed the same [Chromium](revision/chromium-validation.json) and [WebKit](revision/webkit-validation.json) checks. All 2,000 restored frames and 600 additional keyed comparisons matched, including direct source checks on the two empty states. The [Firefox result](firefox-fixed.json) from the extracted ZIP exactly matched the source build. Timings have not been rerun on this revision.
+**Two Web builds are recorded here.** The first timing study refers to `glassloom-d5206039bab890fe`. The [Firefox correction](#firefox-kept-the-previous-frame-when-the-last-lens-disappeared) is included in the next development ZIP, module `glassloom-399bcba0e46238ad`, SHA-256 `003455be9ade716b2fd8999b816d278bc506b1c334ab04d66717d451cf275724`. This revision passed the same [Chromium](revision/chromium-validation.json) and [WebKit](revision/webkit-validation.json) checks. All 2,000 restored frames and 600 additional keyed comparisons matched, including direct source checks on the two empty states. The [Firefox result](firefox-fixed.json) from the extracted ZIP exactly matched the source build. The [repeated timing study](#timing-the-revised-zip) covers the same 52 cases on this revision.
 
 The [headed browser test](../../../site/scripts/test-apple-gpu.mjs) measured the extracted development ZIP `7d685e0921dffbef2769be74da7d2b3c2a67ede4862eab709ca03f6f51dfb844`, module `glassloom-d5206039bab890fe`. It recomputes the package checksums before launching each engine. The comparison used one Mac on macOS 27.3.1 (26C91) with a 3456 × 2234 built-in display at 2×. All input came from Playwright or the page scripts.
 
@@ -49,6 +49,19 @@ The table shows update-to-completion p95 in milliseconds for 24 controls, from i
 
 Each cell is one run per layout. Sharing also changes the glass grouping. WebKit’s WebGL 2 p95 rose at 1080p with shared rows. Treat these as workload measurements, with no general speed ranking.
 
+## Timing the revised ZIP
+
+The extracted `003455be9ade` ZIP completed all 3,120 requested updates. As before, the 1,664 idle callbacks produced no draws or paints. The reports from [Chromium](revision/chromium-timing.json) and [WebKit](revision/webkit-timing.json) follow the same protocol. Values are p95 milliseconds from update to completion for 24 controls, individual → shared.
+
+| Browser | Backend | 1920 × 1080 | 3840 × 2160 |
+| --- | --- | ---: | ---: |
+| Chromium | WebGPU | 17.4 → 13.3 | 19.0 → 13.7 |
+| Chromium | WebGL 2 | 17.9 → 16.8 | 18.7 → 16.9 |
+| WebKit | WebGPU | 27 → 21 | 27 → 23 |
+| WebKit | WebGL 2 | 45 → 34 | 39 → 37 |
+
+The WebGPU results favor shared rows on this workload in both studies. For 1080p WebGL 2 in WebKit the order reversed between runs. The correction below affects the empty layer stack. These timings use populated layers and cannot isolate the cost of the correction. The numbers include browser scheduling and exclude physical display latency.
+
 ## Firefox kept the previous frame when the last lens disappeared
 
 In headed Firefox 162.0.1, a live WebGPU surface copied its artwork straight into the presentation texture after the last lens was removed. With no layer left, the renderer could return without submitting a command that referenced the output. The [consumer comparison](../../../site/scripts/check-backdrop-reuse.mjs) found a difference at frame 20. The keyed path returned the new backdrop and the fresh path retained the lens. Both paths now compare this frame and a later empty layer stack with their own source artwork.
@@ -88,8 +101,8 @@ node site/scripts/check-apple-gpu.mjs target/apple-web
 
 Use `node site/scripts/check-apple-gpu.mjs` on any host to check the four recorded reports together. For a local directory from `node ports/web/build.mjs`, append `--build` to the browser command. The archive grader rejects local-only reports. It requires matching package and machine identity, positive adapter evidence on each path, all three scales and automatic sizing, the complete recovery and timing matrices and zero idle draws.
 
-The revised ZIP has separate validation reports. To check these without mixing in the earlier timings, run the following command.
+To check the revised ZIP's validation and timing reports together, run the following command.
 
 ```sh
-node site/scripts/check-apple-gpu.mjs evidence/web/hardware/revision --validation-only
+node site/scripts/check-apple-gpu.mjs evidence/web/hardware/revision
 ```

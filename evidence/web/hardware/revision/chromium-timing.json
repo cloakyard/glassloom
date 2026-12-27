@@ -1,0 +1,1018 @@
+{
+  "version": "glassloom-399bcba0e46238ad",
+  "checksumListSha256": "d1ca0eb86ecdfa45a0b4665ca2551d45318c4dca032fa7b96fb6f7538b3507df",
+  "engine": "chromium",
+  "phase": "timing",
+  "macOS": "27.3.1",
+  "build": "26C91",
+  "processor": "Apple M2 Max",
+  "observed": [
+    {
+      "stage": "timing",
+      "backend": "WebGPU",
+      "devices": 10,
+      "contexts": 0,
+      "bad": [],
+      "adapter": {
+        "vendor": "apple",
+        "architecture": "metal-3",
+        "isFallbackAdapter": false
+      }
+    },
+    {
+      "stage": "timing",
+      "backend": "WebGL 2",
+      "devices": 0,
+      "contexts": 10,
+      "bad": [],
+      "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Max, Unspecified Version)"
+    },
+    {
+      "stage": "timing",
+      "backend": "Solid",
+      "devices": 0,
+      "contexts": 0,
+      "bad": []
+    }
+  ],
+  "engineVersion": "161.0.8219.4",
+  "device": {
+    "vendorId": 4203,
+    "deviceId": 0,
+    "vendorString": "Google Inc. (Apple)",
+    "deviceString": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Max, Version 27.3.1 (Build 26C91))",
+    "driverVendor": "Apple",
+    "driverVersion": "27.3.1"
+  },
+  "webgpu": "enabled",
+  "webgl": "enabled",
+  "study": {
+    "frames": 60,
+    "scale": 2,
+    "overlay": true
+  },
+  "scenes": [
+    {
+      "backend": "WebGPU",
+      "width": 1920,
+      "height": 1080,
+      "count": 1,
+      "layout": "individual",
+      "paints": 60,
+      "submissions": 60,
+      "idleDraws": 0,
+      "idlePaints": 0,
+      "scheduleMs": {
+        "median": 8.2,
+        "p95": 9.2
+      },
+      "paintMs": {
+        "median": 0,
+        "p95": 0.1
+      },
+      "encodeSubmitMs": {
+        "median": 0.1,
+        "p95": 0.3
+      },
+      "intervalMs": {
+        "median": 8.3,
+        "p95": 9.2
+      },
+      "maxPending": 3,
+      "backpressureMs": {
+        "median": 0,
+        "p95": 0
+      },
+      "completionDelayMs": {
+        "median": 1.5,
+        "p95": 1.9
+      },
+      "updateToCompletionMs": {
+        "median": 9.7,
+        "p95": 11
+      }
+    },
+    {
+      "backend": "WebGPU",
+      "width": 1920,
+      "height": 1080,
+      "count": 8,
+      "layout": "individual",
+      "paints": 60,
+      "submissions": 60,
+      "idleDraws": 0,
+      "idlePaints": 0,
+      "scheduleMs": {
+        "median": 7.9,
+        "p95": 10
+      },
+      "paintMs": {
+        "median": 0,
+        "p95": 0.1
+      },
+      "encodeSubmitMs": {
+        "median": 0.3,
+        "p95": 0.5
+      },
+      "intervalMs": {
+        "median": 8.3,
+        "p95": 10.3
+      },
+      "maxPending": 3,
+      "backpressureMs": {
+        "median": 0,
+        "p95": 0
+      },
+      "completionDelayMs": {
+        "median": 3.7,
+        "p95": 4.5
+      },
+      "updateToCompletionMs": {
+        "median": 11.8,
+        "p95": 14.4
+      }
+    },
+    {
+      "backend": "WebGPU",
+      "width": 1920,
+      "height": 1080,
+      "count": 8,
+      "layout": "shared",
+      "paints": 60,
+      "submissions": 60,
+      "idleDraws": 0,
+      "idlePaints": 0,
+      "scheduleMs": {
+        "median": 7.8,
+        "p95": 9.8
+      },
+      "paintMs": {
+        "median": 0,
+        "p95": 0.1
+      },
+      "encodeSubmitMs": {
+        "median": 0.2,
+        "p95": 0.9
+      },
+      "intervalMs": {
+        "median": 8.3,
+        "p95": 10.3
+      },
+      "maxPending": 3,
+      "backpressureMs": {
+        "median": 0,
+        "p95": 0
+      },
+      "completionDelayMs": {
+        "median": 2.5,
+        "p95": 4.1
+      },
+      "updateToCompletionMs": {
+        "median": 10.6,
+        "p95": 13.8
+      }
+    },
+    {
+      "backend": "WebGPU",
+      "width": 1920,
+      "height": 1080,
+      "count": 24,
+      "layout": "individual",
+      "paints": 60,
+      "submissions": 60,
+      "idleDraws": 0,
+      "idlePaints": 0,
+      "scheduleMs": {
+        "median": 7.9,
+        "p95": 9.9
+      },
+      "paintMs": {
+        "median": 0,
+        "p95": 0
+      },
+      "encodeSubmitMs": {
+        "median": 0.4,
+        "p95": 0.5
+      },
+      "intervalMs": {
+        "median": 8.3,
+        "p95": 10.3
+      },
+      "maxPending": 3,
+      "backpressureMs": {
+        "median": 0,
+        "p95": 0
+      },
+      "completionDelayMs": {
+        "median": 6.8,
+        "p95": 7.5
+      },
+      "updateToCompletionMs": {
+        "median": 15,
+        "p95": 17.4
+      }
+    },
+    {
+      "backend": "WebGPU",
+      "width": 1920,
+      "height": 1080,
+      "count": 24,
+      "layout": "shared",
+      "paints": 60,
+      "submissions": 60,
+      "idleDraws": 0,
+      "idlePaints": 0,
+      "scheduleMs": {
+        "median": 8.1,
+        "p95": 10.1
+      },
+      "paintMs": {
+        "median": 0,
+        "p95": 0.1
+      },
+      "encodeSubmitMs": {
+        "median": 0.2,
+        "p95": 0.5
+      },
+      "intervalMs": {
+        "median": 8.3,
+        "p95": 10.3
+      },
+      "maxPending": 3,
+      "backpressureMs": {
+        "median": 0,
+        "p95": 0
+      },
+      "completionDelayMs": {
+        "median": 2.5,
+        "p95": 4
+      },
+      "updateToCompletionMs": {
+        "median": 10.8,
+        "p95": 13.3
+      }
+    },
+    {
+      "backend": "WebGPU",
+      "width": 3840,
+      "height": 2160,
+      "count": 1,
+      "layout": "individual",
+      "paints": 60,
+      "submissions": 60,
+      "idleDraws": 0,
+      "idlePaints": 0,
+      "scheduleMs": {
+        "median": 8.2,
+        "p95": 10.1
+      },
+      "paintMs": {
+        "median": 0,
+        "p95": 0.1
+      },
+      "encodeSubmitMs": {
+        "median": 0.1,
+        "p95": 0.5
+      },
+      "intervalMs": {
+        "median": 8.3,
+        "p95": 10.3
+      },
+      "maxPending": 3,
+      "backpressureMs": {
+        "median": 0,
+        "p95": 0
+      },
+      "completionDelayMs": {
+        "median": 2.6,
+        "p95": 4.6
+      },
+      "updateToCompletionMs": {
+        "median": 10.9,
+        "p95": 13.7
+      }
+    },
+    {
+      "backend": "WebGPU",
+      "width": 3840,
+      "height": 2160,
+      "count": 8,
+      "layout": "individual",
+      "paints": 60,
+      "submissions": 60,
+      "idleDraws": 0,
+      "idlePaints": 0,
+      "scheduleMs": {
+        "median": 8,
+        "p95": 10
+      },
+      "paintMs": {
+        "median": 0,
+        "p95": 0.1
+      },
+      "encodeSubmitMs": {
+        "median": 0.2,
+        "p95": 0.4
+      },
+      "intervalMs": {
+        "median": 8.3,
+        "p95": 10.3
+      },
+      "maxPending": 3,
+      "backpressureMs": {
+        "median": 0,
+        "p95": 0
+      },
+      "completionDelayMs": {
+        "median": 4.3,
+        "p95": 5.3
+      },
+      "updateToCompletionMs": {
+        "median": 12.4,
+        "p95": 14.9
+      }
+    },
+    {
+      "backend": "WebGPU",
+      "width": 3840,
+      "height": 2160,
+      "count": 8,
+      "layout": "shared",
+      "paints": 60,
+      "submissions": 60,
+      "idleDraws": 0,
+      "idlePaints": 0,
+      "scheduleMs": {
+        "median": 8.2,
+        "p95": 10.1
+      },
+      "paintMs": {
+        "median": 0,
+        "p95": 0.1
+      },
+      "encodeSubmitMs": {
+        "median": 0.1,
+        "p95": 0.2
+      },
+      "intervalMs": {
+        "median": 8.3,
+        "p95": 10.2
+      },
+      "maxPending": 3,
+      "backpressureMs": {
+        "median": 0,
+        "p95": 0
+      },
+      "completionDelayMs": {
+        "median": 2,
+        "p95": 3.2
+      },
+      "updateToCompletionMs": {
+        "median": 10.4,
+        "p95": 12.3
+      }
+    },
+    {
+      "backend": "WebGPU",
+      "width": 3840,
+      "height": 2160,
+      "count": 24,
+      "layout": "individual",
+      "paints": 60,
+      "submissions": 60,
+      "idleDraws": 0,
+      "idlePaints": 0,
+      "scheduleMs": {
+        "median": 7.8,
+        "p95": 9.9
+      },
+      "paintMs": {
+        "median": 0,
+        "p95": 0
+      },
+      "encodeSubmitMs": {
+        "median": 0.4,
+        "p95": 0.6
+      },
+      "intervalMs": {
+        "median": 8.3,
+        "p95": 10.3
+      },
+      "maxPending": 3,
+      "backpressureMs": {
+        "median": 0,
+        "p95": 0
+      },
+      "completionDelayMs": {
+        "median": 7.1,
+        "p95": 11
+      },
+      "updateToCompletionMs": {
+        "median": 15.3,
+        "p95": 19
+      }
+    },
+    {
+      "backend": "WebGPU",
+      "width": 3840,
+      "height": 2160,
+      "count": 24,
+      "layout": "shared",
+      "paints": 60,
+      "submissions": 60,
+      "idleDraws": 0,
+      "idlePaints": 0,
+      "scheduleMs": {
+        "median": 8.2,
+        "p95": 9.9
+      },
+      "paintMs": {
+        "median": 0,
+        "p95": 0
+      },
+      "encodeSubmitMs": {
+        "median": 0.2,
+        "p95": 0.3
+      },
+      "intervalMs": {
+        "median": 8.3,
+        "p95": 9.9
+      },
+      "maxPending": 3,
+      "backpressureMs": {
+        "median": 0,
+        "p95": 0
+      },
+      "completionDelayMs": {
+        "median": 3.2,
+        "p95": 4.8
+      },
+      "updateToCompletionMs": {
+        "median": 11.3,
+        "p95": 13.7
+      }
+    },
+    {
+      "backend": "WebGL 2",
+      "width": 1920,
+      "height": 1080,
+      "count": 1,
+      "layout": "individual",
+      "paints": 60,
+      "submissions": 60,
+      "idleDraws": 0,
+      "idlePaints": 0,
+      "scheduleMs": {
+        "median": 7.5,
+        "p95": 9.7
+      },
+      "paintMs": {
+        "median": 0,
+        "p95": 0.1
+      },
+      "encodeSubmitMs": {
+        "median": 0.7,
+        "p95": 2.8
+      },
+      "intervalMs": {
+        "median": 8.3,
+        "p95": 10.3
+      },
+      "maxPending": 3,
+      "backpressureMs": {
+        "median": 0,
+        "p95": 0
+      },
+      "completionDelayMs": {
+        "median": 5.5,
+        "p95": 6.1
+      },
+      "updateToCompletionMs": {
+        "median": 13.8,
+        "p95": 17.2
+      }
+    },
+    {
+      "backend": "WebGL 2",
+      "width": 1920,
+      "height": 1080,
+      "count": 8,
+      "layout": "individual",
+      "paints": 60,
+      "submissions": 60,
+      "idleDraws": 0,
+      "idlePaints": 0,
+      "scheduleMs": {
+        "median": 7.3,
+        "p95": 8.9
+      },
+      "paintMs": {
+        "median": 0,
+        "p95": 0.1
+      },
+      "encodeSubmitMs": {
+        "median": 1.1,
+        "p95": 2.2
+      },
+      "intervalMs": {
+        "median": 8.3,
+        "p95": 10
+      },
+      "maxPending": 3,
+      "backpressureMs": {
+        "median": 0,
+        "p95": 0
+      },
+      "completionDelayMs": {
+        "median": 5.6,
+        "p95": 6.6
+      },
+      "updateToCompletionMs": {
+        "median": 13.8,
+        "p95": 17.1
+      }
+    },
+    {
+      "backend": "WebGL 2",
+      "width": 1920,
+      "height": 1080,
+      "count": 8,
+      "layout": "shared",
+      "paints": 60,
+      "submissions": 60,
+      "idleDraws": 0,
+      "idlePaints": 0,
+      "scheduleMs": {
+        "median": 7.9,
+        "p95": 9.4
+      },
+      "paintMs": {
+        "median": 0,
+        "p95": 0.1
+      },
+      "encodeSubmitMs": {
+        "median": 0.5,
+        "p95": 1.3
+      },
+      "intervalMs": {
+        "median": 8.4,
+        "p95": 9.9
+      },
+      "maxPending": 3,
+      "backpressureMs": {
+        "median": 0,
+        "p95": 0
+      },
+      "completionDelayMs": {
+        "median": 5.5,
+        "p95": 5.9
+      },
+      "updateToCompletionMs": {
+        "median": 13.9,
+        "p95": 15.8
+      }
+    },
+    {
+      "backend": "WebGL 2",
+      "width": 1920,
+      "height": 1080,
+      "count": 24,
+      "layout": "individual",
+      "paints": 60,
+      "submissions": 60,
+      "idleDraws": 0,
+      "idlePaints": 0,
+      "scheduleMs": {
+        "median": 6.5,
+        "p95": 8.2
+      },
+      "paintMs": {
+        "median": 0,
+        "p95": 0
+      },
+      "encodeSubmitMs": {
+        "median": 1.8,
+        "p95": 2.1
+      },
+      "intervalMs": {
+        "median": 8.3,
+        "p95": 10
+      },
+      "maxPending": 3,
+      "backpressureMs": {
+        "median": 0,
+        "p95": 0
+      },
+      "completionDelayMs": {
+        "median": 5.6,
+        "p95": 10
+      },
+      "updateToCompletionMs": {
+        "median": 14,
+        "p95": 17.9
+      }
+    },
+    {
+      "backend": "WebGL 2",
+      "width": 1920,
+      "height": 1080,
+      "count": 24,
+      "layout": "shared",
+      "paints": 60,
+      "submissions": 60,
+      "idleDraws": 0,
+      "idlePaints": 0,
+      "scheduleMs": {
+        "median": 7.4,
+        "p95": 9.7
+      },
+      "paintMs": {
+        "median": 0,
+        "p95": 0.1
+      },
+      "encodeSubmitMs": {
+        "median": 0.8,
+        "p95": 2.2
+      },
+      "intervalMs": {
+        "median": 8.3,
+        "p95": 10.2
+      },
+      "maxPending": 3,
+      "backpressureMs": {
+        "median": 0,
+        "p95": 0
+      },
+      "completionDelayMs": {
+        "median": 5.6,
+        "p95": 6.1
+      },
+      "updateToCompletionMs": {
+        "median": 13.9,
+        "p95": 16.8
+      }
+    },
+    {
+      "backend": "WebGL 2",
+      "width": 3840,
+      "height": 2160,
+      "count": 1,
+      "layout": "individual",
+      "paints": 60,
+      "submissions": 60,
+      "idleDraws": 0,
+      "idlePaints": 0,
+      "scheduleMs": {
+        "median": 7.8,
+        "p95": 9.3
+      },
+      "paintMs": {
+        "median": 0,
+        "p95": 0.1
+      },
+      "encodeSubmitMs": {
+        "median": 0.5,
+        "p95": 1.6
+      },
+      "intervalMs": {
+        "median": 8.3,
+        "p95": 10.3
+      },
+      "maxPending": 3,
+      "backpressureMs": {
+        "median": 0,
+        "p95": 0
+      },
+      "completionDelayMs": {
+        "median": 5.6,
+        "p95": 6.1
+      },
+      "updateToCompletionMs": {
+        "median": 13.8,
+        "p95": 15.9
+      }
+    },
+    {
+      "backend": "WebGL 2",
+      "width": 3840,
+      "height": 2160,
+      "count": 8,
+      "layout": "individual",
+      "paints": 60,
+      "submissions": 60,
+      "idleDraws": 0,
+      "idlePaints": 0,
+      "scheduleMs": {
+        "median": 6.9,
+        "p95": 9.1
+      },
+      "paintMs": {
+        "median": 0,
+        "p95": 0.1
+      },
+      "encodeSubmitMs": {
+        "median": 1.1,
+        "p95": 3
+      },
+      "intervalMs": {
+        "median": 8.3,
+        "p95": 10.3
+      },
+      "maxPending": 3,
+      "backpressureMs": {
+        "median": 0,
+        "p95": 0
+      },
+      "completionDelayMs": {
+        "median": 5.7,
+        "p95": 10
+      },
+      "updateToCompletionMs": {
+        "median": 14.3,
+        "p95": 18.8
+      }
+    },
+    {
+      "backend": "WebGL 2",
+      "width": 3840,
+      "height": 2160,
+      "count": 8,
+      "layout": "shared",
+      "paints": 60,
+      "submissions": 60,
+      "idleDraws": 0,
+      "idlePaints": 0,
+      "scheduleMs": {
+        "median": 7.3,
+        "p95": 9.4
+      },
+      "paintMs": {
+        "median": 0,
+        "p95": 0.1
+      },
+      "encodeSubmitMs": {
+        "median": 0.9,
+        "p95": 2.8
+      },
+      "intervalMs": {
+        "median": 8.3,
+        "p95": 10.1
+      },
+      "maxPending": 3,
+      "backpressureMs": {
+        "median": 0,
+        "p95": 0
+      },
+      "completionDelayMs": {
+        "median": 5.6,
+        "p95": 7.3
+      },
+      "updateToCompletionMs": {
+        "median": 14,
+        "p95": 17.5
+      }
+    },
+    {
+      "backend": "WebGL 2",
+      "width": 3840,
+      "height": 2160,
+      "count": 24,
+      "layout": "individual",
+      "paints": 60,
+      "submissions": 60,
+      "idleDraws": 0,
+      "idlePaints": 0,
+      "scheduleMs": {
+        "median": 6.3,
+        "p95": 8.5
+      },
+      "paintMs": {
+        "median": 0,
+        "p95": 0.1
+      },
+      "encodeSubmitMs": {
+        "median": 1.8,
+        "p95": 2.4
+      },
+      "intervalMs": {
+        "median": 8.3,
+        "p95": 10.1
+      },
+      "maxPending": 3,
+      "backpressureMs": {
+        "median": 0,
+        "p95": 0
+      },
+      "completionDelayMs": {
+        "median": 5.7,
+        "p95": 10.2
+      },
+      "updateToCompletionMs": {
+        "median": 14.2,
+        "p95": 18.7
+      }
+    },
+    {
+      "backend": "WebGL 2",
+      "width": 3840,
+      "height": 2160,
+      "count": 24,
+      "layout": "shared",
+      "paints": 60,
+      "submissions": 60,
+      "idleDraws": 0,
+      "idlePaints": 0,
+      "scheduleMs": {
+        "median": 7.4,
+        "p95": 9.7
+      },
+      "paintMs": {
+        "median": 0,
+        "p95": 0.1
+      },
+      "encodeSubmitMs": {
+        "median": 0.8,
+        "p95": 2.6
+      },
+      "intervalMs": {
+        "median": 8.3,
+        "p95": 10.3
+      },
+      "maxPending": 3,
+      "backpressureMs": {
+        "median": 0,
+        "p95": 0
+      },
+      "completionDelayMs": {
+        "median": 5.7,
+        "p95": 6.9
+      },
+      "updateToCompletionMs": {
+        "median": 14.1,
+        "p95": 16.9
+      }
+    },
+    {
+      "backend": "Solid",
+      "width": 1920,
+      "height": 1080,
+      "count": 1,
+      "layout": "opaque",
+      "paints": 60,
+      "submissions": 0,
+      "idleDraws": 0,
+      "idlePaints": 0,
+      "scheduleMs": {
+        "median": 8.3,
+        "p95": 10.3
+      },
+      "paintMs": {
+        "median": 0,
+        "p95": 0.1
+      },
+      "encodeSubmitMs": {
+        "median": 0,
+        "p95": 0.1
+      },
+      "intervalMs": {
+        "median": 8.3,
+        "p95": 10.2
+      }
+    },
+    {
+      "backend": "Solid",
+      "width": 1920,
+      "height": 1080,
+      "count": 8,
+      "layout": "opaque",
+      "paints": 60,
+      "submissions": 0,
+      "idleDraws": 0,
+      "idlePaints": 0,
+      "scheduleMs": {
+        "median": 8.3,
+        "p95": 10.3
+      },
+      "paintMs": {
+        "median": 0,
+        "p95": 0.1
+      },
+      "encodeSubmitMs": {
+        "median": 0,
+        "p95": 0.1
+      },
+      "intervalMs": {
+        "median": 8.3,
+        "p95": 10.1
+      }
+    },
+    {
+      "backend": "Solid",
+      "width": 1920,
+      "height": 1080,
+      "count": 24,
+      "layout": "opaque",
+      "paints": 60,
+      "submissions": 0,
+      "idleDraws": 0,
+      "idlePaints": 0,
+      "scheduleMs": {
+        "median": 8.2,
+        "p95": 10.3
+      },
+      "paintMs": {
+        "median": 0,
+        "p95": 0.1
+      },
+      "encodeSubmitMs": {
+        "median": 0,
+        "p95": 0.1
+      },
+      "intervalMs": {
+        "median": 8.3,
+        "p95": 10.2
+      }
+    },
+    {
+      "backend": "Solid",
+      "width": 3840,
+      "height": 2160,
+      "count": 1,
+      "layout": "opaque",
+      "paints": 60,
+      "submissions": 0,
+      "idleDraws": 0,
+      "idlePaints": 0,
+      "scheduleMs": {
+        "median": 8.3,
+        "p95": 10.2
+      },
+      "paintMs": {
+        "median": 0,
+        "p95": 0.1
+      },
+      "encodeSubmitMs": {
+        "median": 0,
+        "p95": 0
+      },
+      "intervalMs": {
+        "median": 8.3,
+        "p95": 10.3
+      }
+    },
+    {
+      "backend": "Solid",
+      "width": 3840,
+      "height": 2160,
+      "count": 8,
+      "layout": "opaque",
+      "paints": 60,
+      "submissions": 0,
+      "idleDraws": 0,
+      "idlePaints": 0,
+      "scheduleMs": {
+        "median": 8.1,
+        "p95": 10.6
+      },
+      "paintMs": {
+        "median": 0,
+        "p95": 0.1
+      },
+      "encodeSubmitMs": {
+        "median": 0,
+        "p95": 0.1
+      },
+      "intervalMs": {
+        "median": 8.3,
+        "p95": 10.3
+      }
+    },
+    {
+      "backend": "Solid",
+      "width": 3840,
+      "height": 2160,
+      "count": 24,
+      "layout": "opaque",
+      "paints": 60,
+      "submissions": 0,
+      "idleDraws": 0,
+      "idlePaints": 0,
+      "scheduleMs": {
+        "median": 8.3,
+        "p95": 10
+      },
+      "paintMs": {
+        "median": 0,
+        "p95": 0.1
+      },
+      "encodeSubmitMs": {
+        "median": 0,
+        "p95": 0.1
+      },
+      "intervalMs": {
+        "median": 8.3,
+        "p95": 10
+      }
+    }
+  ]
+}
