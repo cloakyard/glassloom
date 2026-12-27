@@ -197,10 +197,15 @@ for (const link of ["build-a-table", "adapt-a-toolbar-to-available-width", "size
 console.log("Verified the desktop and Web setup commands and linked examples");
 const player = querySelector(landing.doc, "#film video");
 assert(player, "Missing preview player");
+const studio = querySelector(landing.doc, "#glass-studio video");
+assert(studio, "Missing Glass Studio comparison");
 for (const [name, source, type] of [
   ["glassloom-0.2-preview.mp4", querySelector(player, "source")?.attributes.src, "video/mp4"],
   ["glassloom-0.2-poster.webp", player.attributes.poster, "image/webp"],
   ["glassloom-0.2.vtt", querySelector(player, 'track[kind="captions"]')?.attributes.src, "text/vtt"],
+  ["glassloom-0.3-studio.mp4", querySelector(studio, "source")?.attributes.src, "video/mp4"],
+  ["glassloom-0.3-studio.webp", studio.attributes.poster, "image/webp"],
+  ["glassloom-0.3-studio.vtt", querySelector(studio, 'track[kind="captions"]')?.attributes.src, "text/vtt"],
 ]) {
   const path = "/media/" + name;
   assert(source, "Missing " + path);
