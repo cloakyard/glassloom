@@ -1,0 +1,42 @@
+--- a/src/platform/mac/metal_renderer.rs
++++ b/src/platform/mac/metal_renderer.rs
+@@ -130,4 +130,5 @@
+     format: MTLPixelFormat,
+     levels: u32,
++    spill: u8,
+     texture: metal::Texture,
+ }
+@@ -1009,4 +1010,5 @@
+         let hit = pool.iter().rposition(|t| t.size == [w, h] && t.format == format);
+         if let Some(index) = hit && pool[index].levels >= levels {
++            pool[index].spill = 0;
+             // The most recent size is already last on a steady drag.
+             if index + 1 < pool.len() {
+@@ -1014,9 +1016,20 @@
+             }
+         } else {
++            let mut spill = 0;
+             // Grow the chain for this size and discard its shallower texture.
+             if let Some(index) = hit {
+                 pool.remove(index);
+             } else if pool.len() == 8 {
+-                pool.remove(0);
++                // A scan just longer than the pool misses every entry under
++                // strict LRU. Recycle a fresh miss for up to two more misses.
++                // Any hit ends the scan. Keep aging out one old size in three.
++                let remaining = pool.last().unwrap().spill;
++                if remaining == 0 {
++                    pool.remove(0);
++                    spill = 2;
++                } else {
++                    pool.pop();
++                    spill = remaining - 1;
++                }
+             }
+             let descriptor = metal::TextureDescriptor::new();
+@@ -1031,4 +1044,5 @@
+                 format,
+                 levels,
++                spill,
+                 texture: self.device.new_texture(&descriptor),
+             });
