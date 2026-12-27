@@ -522,20 +522,40 @@ def origins_sequence(rows, light=None, *, distance=False):
     if light is not None and (len(rows) != len(light) or any(
             row[key] != other[key] for row, other in zip(rows, light) for key in ("frame", "from", "to"))):
         return False
-    last = 0
+    last, changes = 0, 0
+    frames = {}
     for row in rows:
         zone, phase = row["zone"], row["phase"]
+        control = "Toggle" if zone.endswith(("Rail", "Thumb")) else "Picker"
+        if row["control"] != control or row["frame"] != frames.setdefault(control, row["frame"]):
+            return False
         x, y, w, h = row["frame"]
         start = starts[zone]
         sign = -1 if start > .5 else 1
         dx = {"up": 0, "diagonalLeft": -96, "diagonalRight": 96, "tap": 0, "edge": sign*.7*w,
               "beyond": sign*96, "within": sign*20}.get(phase, w*(1-2*start))
         up = 148 if phase == "up" or phase.startswith("diagonal") else 0
-        c = row["contact"]
-        if (c["origin"] <= last or abs(c["x"] - x - start*w) > 1 or abs(c["y"] - y - h/2) > 1
+        left, top = x + start*w, y + h/2
+        if not (math.dist(row["from"], (left, top)) <= .01 and math.dist(row["to"], (left+dx, top-up)) <= .01):
+            return False
+        c = row.get("contact", {})
+        keys = ("origin", "travelPt", "dxPt", "x", "y", "endMs")
+        if phase != "tap":
+            keys += ("at1Ms", "at10Ms", "at17Ms")
+        if not all(isinstance(c.get(k), (int, float)) and math.isfinite(c[k]) for k in keys):
+            return False
+        if (c["origin"] <= last or c["endMs"] <= 0 or abs(c["x"] - left) > 1 or abs(c["y"] - top) > 1
                 or abs(c["dxPt"] - dx) > 1 or abs(c["travelPt"] - up) > 1
+                or (phase != "tap" and not 0 < c["at1Ms"] <= c["at10Ms"] <= c["at17Ms"] < c["endMs"])
+                or row["setup"] != (["On"] if zone.startswith("On") else [])
                 or row["afterReset"] != "Alerts 0, range 1, level 50"):
             return False
+        # Count only changes observed by SwiftUI. Each setup and restoration
+        # event belongs to a separate contact, outside the measured gesture.
+        for events, counter in (("setup", "initialCounts"), ("events", "finalCounts"), ("resetEvents", "resetCounts")):
+            changes += len(row[events])
+            if row[counter] != f"Changes {changes}, edits 0/0":
+                return False
         last = c["origin"] + c["endMs"]/1000
     return True
 
@@ -629,6 +649,52 @@ def interactions(device, family, folder, tests, *, first_shortcut=False, speed=F
     return int(failed)
 
 
+def visible_selection(image, row, scale):
+    """Check the thumb or segment highlight against the settled SwiftUI binding."""
+    from PIL import ImageStat
+
+    switch = row["control"] == "Toggle"
+    x, y, w, h = row["frame"]
+    # Sample the thumb centers and avoid the picker labels. The frame
+    # precedes the drag, so subtract the measured movement of the heading.
+    y = round(scale * (y + h/2 - row["scrollPt"]))
+    colors = []
+    for fraction in ((.25, .75) if switch else tuple((i+.72)/3 for i in range(3))):
+        cx = round(scale * (x + w*fraction))
+        area = image.crop((cx-scale, y-scale, cx+scale, y+scale))
+        colors.append(ImageStat.Stat(area).median[:3])
+    totals = [sum(rgb) for rgb in colors]
+    binding = re.fullmatch(r"Alerts ([01]), range ([012]), level 50", row["after"])
+    if not binding:
+        raise ValueError(f"Invalid release value for {row['attachment']}")
+    expected = int(binding[1 if switch else 2])
+    if any(value >= totals[expected] for i, value in enumerate(totals) if i != expected):
+        raise ValueError(f"Unexpected visible selection for {row['attachment']}: {colors}")
+    return colors
+
+
+def measure_selections(folder, report, screenshots):
+    """Return left-to-right median RGBs for each verified release frame."""
+    from PIL import Image
+
+    test, = report["plan"]
+    result = {}
+    for mode, files in screenshots.items():
+        run = report["modes"][mode]
+        info = run["conditions"][test]
+        colors = {}
+        for row in run["tracking"]:
+            name = f"{test} {row['attachment']}.png"
+            if name not in files or name in colors:
+                raise ValueError(f"Missing or duplicate {mode} release frame {name}")
+            with Image.open(folder/mode/name) as image:
+                if image.size != tuple(info[k]*info["scale"] for k in ("width", "height")):
+                    raise ValueError(f"Unexpected dimensions for {mode} release frame {name}")
+                colors[name] = visible_selection(image, row, info["scale"])
+        result[mode] = colors
+    return result
+
+
 def export_screenshots(folder):
     """Publish only the named PNG attachments from this report's passing cases."""
     folder = folder.resolve()
@@ -639,6 +705,10 @@ def export_screenshots(folder):
     # Ignore earlier exports, including partial runs. Publish the new list only
     # after both appearances have been processed from fresh Xcode manifests.
     index.unlink(missing_ok=True)
+    check_selection = report["plan"].keys() in (ORIGINS.keys(), DISTANCE.keys())
+    selection = folder/"selection.json"
+    if check_selection:
+        selection.unlink(missing_ok=True)
     screenshots = {"light": [], "dark": []}
     with tempfile.TemporaryDirectory(dir=folder) as temp:
         for mode, names in screenshots.items():
@@ -675,6 +745,10 @@ def export_screenshots(folder):
         staged = Path(temp)/index.name
         staged.write_text(json.dumps(screenshots, indent=2)+"\n")
         staged.replace(index)
+        if check_selection and all(report["modes"].get(mode, {}).get("matchingConditions")
+                                   and not report["modes"][mode]["status"] for mode in screenshots):
+            samples = measure_selections(folder, report, screenshots)
+            selection.write_text(json.dumps(samples, indent=2)+"\n")
     print(f"{sum(map(len, screenshots.values()))} screenshots · {index}")
 
 
