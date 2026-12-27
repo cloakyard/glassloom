@@ -291,7 +291,12 @@ class Inspection(unittest.TestCase):
 
     @unittest.skipUnless(sys.platform == "darwin", "requires a macOS Metal session")
     def test_scenes(self):
-        report = json.loads(subprocess.check_output([*CLI, "suite", "--capture", "frames"]))
+        result = subprocess.run([*CLI, "suite", "--capture", "frames"], stdout=subprocess.PIPE)
+        report = json.loads(result.stdout)
+        if result.returncode:
+            failures = [(case["scene"], case["scenario"], case.get("reason"), case.get("failures"))
+                        for case in report.get("results", []) if case["status"] != "passed"]
+            self.fail(f'{report.get("session")}: {report.get("status")} {report.get("reason")} {failures}')
         pairs = [(name, case) for name, scene in mac.CATALOG.items() for case in scene["scenarios"]]
         self.assertEqual(report["phase"], "suite")
         self.assertEqual(report["status"], "passed")
