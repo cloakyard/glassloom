@@ -22,6 +22,8 @@ On a Linux host missing browser libraries, use Playwright's `install --with-deps
 | `audio/volume` | `step-right`, `drag-return`, `touch-cancel` | Horizontal range, focus, accessible value, target edges and input events |
 | `material/strength` | Same three scenarios | Vertical fader, Regular and Frosted labels and reversal beyond the upper limit |
 | `editor/title-size` | `step-undo`, `invalid-cancel` | Linked numeric field, range, heading size, focus, validation and undo availability |
+| `editor/views` | `key-return`, `drag-switch`, `drag-reverse`, `drag-cancel` | Grouped tab tracking, visible panel, keyboard focus, accessible selection, release and rollback |
+| `scroll/soundings` | `wheel-overlap`, `touch-scroll`, `hold-scroll` | Nested scrolling, fixed overlay, hit order, fresh pixels, cancellation and recovery tap |
 | `player/position` | `stretch-return`, `regrip` | Moving glass thumb, elastic rail, value feedback, return without a change, second grip during recoil |
 | `player/repeat` | `drag-on`, `drag-cancel` | Switch travel, commit on release, rollback on cancellation |
 | `player/play` | `press-exit` | Press, leave the button, return and cancel without activation |
@@ -31,7 +33,7 @@ The first scenario in each row is the default. Keyboard and mouse use browser in
 - `--capture always` saves the last viewport. Use `frames` for named checkpoints, `failure` for completed replays with failed assertions or `never` for structured state alone. Capturing intermediate frames changes timing.
 - `--renderer webgpu` requests WebGPU. Use `webgl` for WebGL 2 or `opaque` to disable both APIs. A different observed mode cannot pass.
 - The default `--adapter software` requests SwiftShader. Use `--adapter hardware` with WebGPU for local GPU acceleration. The runner follows the device configured on the glass canvas. A fallback or unidentifiable device cannot pass. Check `adapter` for vendor, architecture and fallback status.
-- `--appearance dark`, `--reduced-motion`, `--viewport 1024x768` and `--scale 1` change the environment. Defaults are light, normal motion, 390 × 520 CSS pixels for ranges and the player or 390 × 844 for the editor, and 2× scale. Scale accepts 1, 2 or 3.
+- `--appearance dark`, `--reduced-motion`, `--viewport 1024x768` and `--scale 1` change the environment. Defaults are light, normal motion, 390 × 520 CSS pixels for ranges and the player or 390 × 844 for the editor and scrolling scenes, and 2× scale. Scale accepts 1, 2 or 3.
 
 ## Inspect motion
 
@@ -52,6 +54,25 @@ Read `observations.checkpoints` in order. For the slider, compare [held](../evid
 
 Run `node site/scripts/check-inspection-motion.mjs` for software WebGPU, WebGL 2 and opaque rendering. Add `--hardware` to require an additional verified hardware WebGPU pass. The [measurements and limits](../evidence/web/inspection/README.md) include SwiftUI references on iPhone and iPad.
 
+## Inspect scrolling and grouped tabs
+
+Run the same interactions across compact and tablet layouts. Chromium delivers the touch events through its input system, including native scroll arbitration and implicit pointer capture. These scenes use the browser clock.
+
+```sh
+node site/scripts/inspect.mjs run scroll/soundings --scenario wheel-overlap --capture frames
+node site/scripts/inspect.mjs run scroll/soundings --scenario hold-scroll --viewport 402x874 --scale 3 --adapter hardware --capture frames
+node site/scripts/inspect.mjs run editor/views --scenario drag-reverse --capture frames
+node site/scripts/inspect.mjs run editor/views --scenario drag-cancel --viewport 820x1180 --appearance dark --reduced-motion --capture frames
+```
+
+**Scroll and overlap.** The [fixture](../site/scripts/inspect/fixtures/scroll.mjs) mounts two large glass buttons. Scroll the lower one under its fixed twin. The top button must receive the click. After the reset, the moving button must respond again. The two touch scenarios request an 80 or 720 ms hold before a 148 px upward stroke. Check the delivered `input.firstMoveMs`, `input.firstMoveWidth`, browser cancellation, final action count and reset position. Short viewports limit the travel and initial separation.
+
+Compare `scrollY` with `paintedY`, then `moving.y` with `moving.glassY`. A correct hit box can coexist with a stale glass layer. With `--capture frames` the inspector compares the scrolled PNG with a repaint forced by a new artwork revision. `matchesFresh` reports exact pixel equality. `repaint` gives the changed pixel count, total and largest channel difference. The `scrolled-no-shadow` and `fresh-no-shadow` captures remove only the CSS button shadows. Their pixels must match exactly. The full composite allows a one-level channel difference from shadow rounding. Any such difference is still reported. Geometry, hit targets and actions must also pass. Other capture modes skip pixel comparison. See the [before and after images](../evidence/web/inspection/contacts/README.md#nested-scrolling).
+
+**Editor tabs.** The [shipped editor](../ports/web/example/editor.html) keeps Edit selected when a finger crosses to Preview. At `crossed`, the second tab should be highlighted while the first still has focus and owns the visible panel. Only release over Preview changes the selection. Check `ax` for Chromium's accessible name, panel relation, focus and selected state. A hidden panel can be absent from the exposed tree, so the inspector checks both links in the DOM too. Wide windows that show both writing panes hide the tabs. Use a smaller viewport for these replays. This check does not exercise spoken feedback.
+
+For a batch report, run `node site/scripts/check-inspection-contacts.mjs` for the software and opaque paths. Use `node site/scripts/check-inspection-contacts.mjs --hardware` for the phone and tablet viewports on a confirmed hardware WebGPU device. Each command writes its report as JSON to standard output.
+
 ## Reading a result
 
 1. Read each line as JSON. Match `schema` 1, `session`, `generation`, `scene` and `scenario`. Use the newest generation. `input` fingerprints source files including uncommitted edits. `build` fingerprints the entire package. The `module` name alone misses host changes.
@@ -61,7 +82,7 @@ Run `node site/scripts/check-inspection-motion.mjs` for software WebGPU, WebGL 2
 
 A single run exits 0 on a pass, 1 on a failed or unobservable replay, and 2 for invalid usage or startup failure. A watcher keeps running after errors. Treat `failed`, `stale`, `blocked`, `timeout` and `unsupported` as unsuccessful. On a package failure, run `node ports/web/build.mjs` with a new scratch output directory to see compiler diagnostics locally. The agent report omits raw page and build errors.
 
-The watcher monitors the [packager inputs](../site/scripts/inspect/package.mjs), including the shader, calibration catalog, example files and player fixture. It coalesces saves, cancels superseded runs and limits a generation to 15 seconds. Only an inline stylesheet edit on a previously passing Volume keyboard run with default capture qualifies for a live preview. Other changes get a clean replay directly. Restart the command after editing the inspector itself.
+The watcher monitors the [packager inputs](../site/scripts/inspect/package.mjs), including the shader, calibration catalog, example files and both local fixtures. It coalesces saves, cancels superseded runs and limits a generation to 15 seconds. Only an inline stylesheet edit on a previously passing Volume keyboard run with default capture qualifies for a live preview. Other changes get a clean replay directly. Restart the command after editing the inspector itself.
 
 ## A regression found during development
 
@@ -160,7 +181,7 @@ This measures local feedback latency. It excludes browser startup, file watching
 ## Delivery order and acceptance tests
 
 1. **Web proof in two consumers.** The checkout now includes scene discovery, single and watched replays, registered source hints, structured failures and frame captures. Regression tests cover a 24 px input, duplicate IDs, stale observations, superseded edits, blocked content and failed build recovery. Initial targets on the pilot machine are p95 below 250 ms for style-only edits and one second for reloads over at least 30 warm runs per path. Retain slow samples.
-2. **Shared motion and composition.** The moving media slider, switch and button now share a fixture. Extend the checks to a group and an overlay above scrolling content. Catch stale backdrops and missed accessibility updates. Require repeatable checkpoints in both a fixture and an embedded app. Compare virtual samples with live input before expanding the matrix.
+2. **Shared motion and composition.** The moving slider, switch and button share a fixture. The nested scrolling scene checks hit order and repaints, and Field Notes checks grouped tabs in the accessibility tree. Next compare virtual samples with real input on physical devices, cover interruption during resize and check spoken feedback.
 3. **Native observation.** Implement the same failure cases on macOS and isolated Linux, then Windows. Measure incremental rebuild, first valid frame and screenshot separately before setting native budgets. Prototype true offscreen GPUI rendering in parallel with the windowed checks. Permit a thin local MCP adapter once the command contract is stable.
 4. **Scale across controls.** Extend [the interaction audit](../scripts/audit_interactions.py) with per-scene capabilities and last successful replay by backend, input and state. Begin with the [must-have workflows](roadmap.md#component-priorities-for-10). Track missing scenes, actions and actual executions separately. The existing 122 directed targets across 134 components describe simulator test plans. They give no automatic inspection or parity credit.
 

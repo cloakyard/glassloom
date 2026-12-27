@@ -147,12 +147,14 @@ For a temporarily unavailable editor panel, set `inert` on its container. The de
 
 ### Inspect a Web control without opening a window
 
-In a full 0.3 source checkout, use the [headless inspection guide](../docs/agent-inspection.md) to install the site's locked tools and Playwright Chromium. From the repository root, try a cancelled drag, a slider re-grip and a keyboard error on a short display.
+In a full 0.3 source checkout, use the [headless inspection guide](../docs/agent-inspection.md) to install the site's locked tools and Playwright Chromium. From the repository root, try a cancelled drag, a slider re-grip, overlapping buttons, grouped tabs and a keyboard error on a short display.
 
 ```sh
 node site/scripts/inspect.mjs list --json
 node site/scripts/inspect.mjs run audio/volume --scenario touch-cancel --capture frames
 node site/scripts/inspect.mjs run player/position --scenario regrip --hz 120 --capture frames
+node site/scripts/inspect.mjs run scroll/soundings --scenario wheel-overlap --capture frames
+node site/scripts/inspect.mjs run editor/views --scenario drag-cancel --capture frames
 node site/scripts/inspect.mjs run editor/title-size --scenario invalid-cancel --viewport 390x520 --capture frames
 ```
 
