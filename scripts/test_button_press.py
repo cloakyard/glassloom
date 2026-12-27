@@ -18,6 +18,31 @@ def face(scale, span, offset=0):
 
 
 class ButtonPressTests(unittest.TestCase):
+    def test_recorded_exits_preserve_lift_independently_of_actions(self):
+        root = Path(__file__).resolve().parents[1] / "evidence/interaction/apple-27/buttons/exits"
+        for family in ("iPhone", "iPad"):
+            for mode in ("light", "dark"):
+                data = json.loads((root / f"{family}-{mode}.json").read_text())
+                self.assertEqual(data["conditions"]["backdrop"], mode)
+                self.assertEqual(len(data["gestures"]), 8)
+                for i, g in enumerate(data["gestures"]):
+                    with self.subTest(family=family, mode=mode, i=i):
+                        self.assertNotIn("excluded", g)
+                        trace = dict(firstMove=g["firstMoveMs"]/1000, duration=g["durationMs"]/1000,
+                                     samples=g["samples"])
+                        for k, v in reader["exit_metadata"](i, mode, g, trace, g["rest"]).items():
+                            self.assertEqual(g[k], v)
+                        self.assertEqual(g["actions"], int(i % 4 == 0 or family == "iPhone"))
+                        self.assertGreaterEqual(g["dragged"] - g["rest"], 14)
+                        self.assertAlmostEqual(g["last"], g["rest"], delta=.5)
+                        self.assertTrue(g["press"] and g["release"])
+
+    def test_exit_reader_rejects_a_swapped_path_or_hold(self):
+        trace = dict(firstMove=.23, duration=1.3, samples=28)
+        for i, mode in ((2, "light"), (3, "dark"), (7, "light")):
+            with self.assertRaises(ValueError):
+                reader["exit_metadata"](i, mode, dict(dx=124.5, dy=0, actions=0), trace, 122)
+
     def test_isolated_holds_reset_the_clock_and_require_complete_releases(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)

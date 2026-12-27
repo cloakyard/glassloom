@@ -7,9 +7,9 @@ root="$PWD"
 mkdir -p target
 run=$(mktemp -d "$PWD/target/touch-comparison.XXXXXX")
 case "${1:-}" in
-    --study|--stepper|--handoff|--buttons|--retaps|--dwell|--transitions|--menus|--tabs|--tab-turns|--sliders|--slider-retaps|--presentations) exploratory=yes ;;
+    --study|--stepper|--handoff|--buttons|--button-exits|--retaps|--dwell|--transitions|--menus|--tabs|--tab-turns|--sliders|--slider-retaps|--presentations) exploratory=yes ;;
     "") exploratory=no ;;
-    *) echo "Usage: $0 [--study|--stepper|--handoff|--buttons|--retaps|--dwell|--transitions|--menus|--tabs|--tab-turns|--sliders|--slider-retaps|--presentations iPhone|iPad]" >&2; exit 2 ;;
+    *) echo "Usage: $0 [--study|--stepper|--handoff|--buttons|--button-exits|--retaps|--dwell|--transitions|--menus|--tabs|--tab-turns|--sliders|--slider-retaps|--presentations iPhone|iPad]" >&2; exit 2 ;;
 esac
 if [ "$exploratory" = yes ]; then
     family=$2
@@ -78,6 +78,7 @@ for mode in $modes; do
     if [ "${1:-}" = --dwell ]; then test_name=${test_name/Study/Dwell}; fi
     if [ "${1:-}" = --transitions ]; then test_name=${test_name/Study/Transitions}; fi
     if [ "${1:-}" = --retaps ]; then test_name=${test_name/Study/Retaps}; fi
+    if [ "${1:-}" = --button-exits ]; then test_name=${test_name/Study/Exits}; fi
     if [ "${1:-}" = --buttons ]; then test_name=${test_name/Study/Buttons}; fi
     if [ "${1:-}" = --menus ]; then test_name=${test_name/Study/Menu}; fi
     if [ "${1:-}" = --tabs ]; then test_name=${test_name/Study/Tabs}; fi
@@ -113,7 +114,7 @@ from pathlib import Path
 folder = Path(sys.argv[1])
 conditions = json.loads((folder/"conditions.json").read_text())
 print(conditions)
-fixture = {"--stepper":"stepper", "--buttons":"buttons", "--retaps":"buttons", "--dwell":"dwell", "--transitions":"dwell", "--tabs":"tabs", "--tab-turns":"tabs", "--sliders":"sliders", "--slider-retaps":"controls", "--menus":"menu", "--presentations":"presentations"}[sys.argv[2]]
+fixture = {"--stepper":"stepper", "--buttons":"buttons", "--button-exits":"buttons", "--retaps":"buttons", "--dwell":"dwell", "--transitions":"dwell", "--tabs":"tabs", "--tab-turns":"tabs", "--sliders":"sliders", "--slider-retaps":"controls", "--menus":"menu", "--presentations":"presentations"}[sys.argv[2]]
 assert conditions["backdrop"] == folder.name and conditions["fixture"] == fixture
 assert not conditions["reduceMotion"] and not conditions["reduceTransparency"]
 if sys.argv[2] == "--slider-retaps":
@@ -169,17 +170,21 @@ if fixture == "dwell" or sys.argv[2] == "--retaps":
         print(i, "duration", round(end["seconds"], 3), "release samples", len(end["releaseMotion"]))
     sys.exit(0)
 if fixture == "buttons":
-    assert len(list(folder.glob("gesture-*.json"))) == 24
+    exits = sys.argv[2] == "--button-exits"
+    trials = 8 if exits else 24
+    assert len(list(folder.glob("gesture-*.json"))) == trials
     count = 0
-    for i in range(1, 25):
+    for i in range(1, trials + 1):
         points = json.loads((folder/f"gesture-{i}.json").read_text())
         start, end = points[0], points[-1]
         assert start["phase"] == "down" and end["phase"] == "up" and len(points) > 2
         assert start["bindings"]["actions"] == count
-        assert start["pressMotion"][-1]["elapsed"] >= .4 and end["releaseMotion"][-1]["elapsed"] >= .4
+        if not exits:
+            assert start["pressMotion"][-1]["elapsed"] >= .4
+        assert end["releaseMotion"][-1]["elapsed"] >= .4
         assert all(p["bindings"]["actions"] == count for p in points[:-1] if "bindings" in p)
         after = end["releaseMotion"][-1]["bindings"]["actions"]
-        assert after-count in (0, 1) and ((i-1) % 8 or after-count == 1)
+        assert after-count in (0, 1) and ((i-1) % (4 if exits else 8) or after-count == 1)
         print(i, "travel", end["x"]-start["x"], end["y"]-start["y"], "actions", after-count)
         count = after
     sys.exit(0)

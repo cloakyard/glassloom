@@ -163,6 +163,9 @@ final class TouchTests: XCTestCase {
     func testButtonsLight() { buttons("light") }
     func testButtonsDark() { buttons("dark") }
 
+    func testExitsLight() { buttons("light", exits: true) }
+    func testExitsDark() { buttons("dark", exits: true) }
+
     func testRetapsLight() { buttons("light", retaps: true) }
     func testRetapsDark() { buttons("dark", retaps: true) }
 
@@ -175,7 +178,7 @@ final class TouchTests: XCTestCase {
     func testTransitionsLight() { buttons("light", holds: transitionMs) }
     func testTransitionsDark() { buttons("dark", holds: transitionMs) }
 
-    private func buttons(_ appearance: String, retaps: Bool = false, holds: [Int] = []) {
+    private func buttons(_ appearance: String, retaps: Bool = false, holds: [Int] = [], exits: Bool = false) {
         let app = XCUIApplication()
         app.launchEnvironment["GLASS_TOUCH_APPEARANCE"] = appearance
         app.launchEnvironment["GLASS_TOUCH_BUTTONS"] = "1"
@@ -187,6 +190,7 @@ final class TouchTests: XCTestCase {
         let status = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Actions '")).firstMatch
         guard status.waitForExistence(timeout: 10) else { return XCTFail("Missing action count") }
         for title in ["Go", "Soundings", "Save selected locations"] {
+            if exits && title != "Soundings" { continue }
             let button = app.buttons[title].firstMatch
             guard button.isHittable else { return XCTFail("Missing \(title)") }
             let frame = button.frame
@@ -214,11 +218,23 @@ final class TouchTests: XCTestCase {
                 continue
             }
             let center = button.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-            func drag(_ dx: CGFloat, _ dy: CGFloat) {
-                center.press(forDuration: 0.5, thenDragTo: center.withOffset(CGVector(dx: dx, dy: dy)),
+            func drag(_ dx: CGFloat, _ dy: CGFloat, dwell: TimeInterval = 0.5) {
+                center.press(forDuration: dwell, thenDragTo: center.withOffset(CGVector(dx: dx, dy: dy)),
                              withVelocity: 225, thenHoldForDuration: 0.45)
                 Thread.sleep(forTimeInterval: 0.5)
                 print("Button study", title, frame, dx, dy, status.label)
+            }
+            if exits {
+                // Compare two holds on the same travel paths. Anchor
+                // distances at the resting accessibility frame.
+                let sign: CGFloat = appearance == "light" ? 1 : -1
+                for dwell in [0.2, 0.54] {
+                    drag(sign * 15, 0, dwell: dwell)
+                    for beyond: CGFloat in [36, 56, 64] {
+                        drag(sign * (frame.width / 2 + beyond), 0, dwell: dwell)
+                    }
+                }
+                continue
             }
             drag(15, 0)
             for distance: CGFloat in [6, 18, 32, 44, 56] {

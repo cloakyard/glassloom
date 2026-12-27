@@ -98,7 +98,25 @@ def retaps(folder, settings, colors, indices, rows, ids):
     return dict(conditions=settings, groups=groups)
 
 
-def analyze(folder, repeated=False):
+def exit_metadata(i, appearance, gesture, trace, rest):
+    """Check the delivered path before attaching XCTest's requested distances."""
+    hold = 200 if i < 4 else 540
+    beyond = (None, 36, 56, 64)[i % 4]
+    sign = {"light": 1, "dark": -1}[appearance]
+    # The visible plate and the accessibility frame can differ by a
+    # fraction of a point. Keep enough tolerance for raster rounding.
+    expected = sign * (15 if beyond is None else rest / 2 + beyond)
+    first = round(1000 * trace["firstMove"], 3)
+    if abs(gesture["dx"] - expected) > 2 or abs(gesture["dy"]) > 1:
+        raise ValueError("Unexpected horizontal exit path")
+    if abs(first - hold) > 150 or gesture["actions"] not in (0, 1):
+        raise ValueError("Unexpected exit timing or action count")
+    return dict(requestedHoldMs=hold, requestedOutsidePt=beyond,
+                firstMoveMs=first, durationMs=round(1000 * trace["duration"], 3),
+                samples=trace["samples"])
+
+
+def analyze(folder, repeated=False, *, exits=False):
     movie = folder.with_suffix(".mp4")
     settings = json.loads((folder/"conditions.json").read_text())
     dwell = settings["fixture"] == "dwell"
@@ -113,24 +131,32 @@ def analyze(folder, repeated=False):
     if len(pts) != len(phase):
         raise ValueError("Presentation count differs from the decoded frames")
     colors = np.where(np.ptp(phase, axis=1) > 150, np.argmax(phase, axis=1), -1)
+    if exits and (repeated or dwell):
+        raise ValueError("Expected an exit study")
     if repeated or dwell:
         return retaps(folder, settings, colors, indices, rows, sequence_ids(movie, scale, y))
     runs = [(color, next(group)[0]) for color, group in groupby(enumerate(colors), key=lambda p: p[1])]
     drags = touch["drag_markers"](runs)
-    if len(drags) != 24:
-        raise ValueError(f"Expected 24 button drags, observed {len(drags)}")
+    expected = 8 if exits else 24
+    if len(drags) != expected or (exits and len(list(folder.glob("gesture-*.json"))) != expected):
+        raise ValueError(f"Expected {expected} button drags, observed {len(drags)}")
     strips = np.split(rows, len(OFFSETS), axis=1)
     result = []
     for i, (down, move, up) in enumerate(drags):
         points = json.loads((folder/f"gesture-{i+1}.json").read_text())
         start, end = points[0], points[-1]
-        row = i//8
+        row = 1 if exits else i//8
         lines = strips[row]
         if abs(start["y"] - settings["height"]/2 - OFFSETS[row]) > 1:
             raise ValueError("Wrong button row")
         trace = touch["contacts"](points)
         delta = end["releaseMotion"][-1]["bindings"]["actions"] - start["bindings"]["actions"]
         result.append(dict(dx=round(end["x"]-start["x"], 3), dy=round(end["y"]-start["y"], 3), actions=delta))
+        if exits:
+            # Requested dwell and UI event timestamps are different clocks.
+            # Preserve input and action data even for excluded video frames.
+            result[-1].update(exit_metadata(i, settings["backdrop"], result[-1], trace,
+                                            width(lines[down-1], scale)))
         try:
             touch["align_drag"](trace, pts[down], pts[move], pts[up])
         except ValueError as exc:
@@ -156,7 +182,9 @@ def analyze(folder, repeated=False):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("folder", type=Path, help="light or dark directory from compare-touch --buttons, --dwell or --retaps")
-    parser.add_argument("--retaps", action="store_true", help="read a compare-touch --retaps recording")
+    parser.add_argument("folder", type=Path, help="light or dark directory from compare-touch --buttons, --button-exits, --dwell or --retaps")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--button-exits", action="store_true", help="read a compare-touch --button-exits recording")
+    modes.add_argument("--retaps", action="store_true", help="read a compare-touch --retaps recording")
     args = parser.parse_args()
-    print(json.dumps(analyze(args.folder, args.retaps), separators=(",", ":")))
+    print(json.dumps(analyze(args.folder, args.retaps, exits=args.button_exits), separators=(",", ":")))

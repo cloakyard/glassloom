@@ -221,6 +221,8 @@ done
 
 XCTest pressed three SwiftUI `.glass` buttons on the same uniform field, held for 0.5 seconds, dragged, paused for 0.45 seconds and lifted. Both iPhone 17 and iPad A16 used the 27.3 simulator (24C64). The horizontal drags ran right in light appearance and left in dark appearance. Each size also had an inside drag, an upward excursion and a diagonal excursion.
 
+See also the [32 short and long holds](exits/README.md) with excursions up to 64 pt on either side.
+
 All 48 phone drags fired once. The tablet fired 18 times. For each width it accepted the inside drag and the two horizontal lifts 6 and 18 pt past the accessibility frame. It declined the horizontal lifts 32, 44 and 56 pt outside and both other excursions. **The face stayed enlarged even on the declined actions.** The 60 px feedback margin in Glassloom covers the observed horizontal range. The exact turn-off distance, switching sides in one gesture, scroll handoff and physical devices remain open. The Web control leaves activation to the browser.
 
 ### Optical comparison
