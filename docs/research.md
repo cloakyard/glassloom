@@ -232,9 +232,20 @@ The [paired study](../evidence/performance/metal/resize/results.json) used the s
 
 The GPU savings repeated in both orders. Presentation delay showed no consistent improvement. At 1080p the four GPU p95 values increased by 0.005–0.108 ms, with unchanged copy counts. All 1,920 paired updates were presented, with zero idle submissions. The [12 offscreen checks](../evidence/performance/metal/resize/replay.json) matched ordered full copies exactly in RGB, including reversed layers, a crossing lens, clipped grids and moving stripes. The common planner also serves D3D11. This run only exercised Metal.
 
+#### Moving circles over a moving backdrop
+
+In [16 Metal runs](../evidence/performance/metal/travel/README.md) on an M2 Max, 24 independent Regular circles moved one device pixel per step over a photo moving two pixels the other way. The planner bounds reads at each circle’s sampled mip depth and checks whether a later circle needs pixels written by an earlier one. This cut backdrop copies from 694 to 449 across 120 changes. All [156 ordered offscreen comparisons](../evidence/performance/metal/travel/offscreen/circles.json) matched byte for byte at identical texture coordinates.
+
+| Drawable | Median GPU total over 120 steps | Median enqueue-to-screen p95 |
+| --- | ---: | ---: |
+| 1920 × 1080 | 151.23 → 111.69 ms | 36.61 → 38.79 ms |
+| 3840 × 2160 | 176.66 → 135.82 ms | 33.03 → 29.09 ms |
+
+Each median covers four launches per build and size, with both launch orders at 60 and 120 Hz. GPU time counts only the first displayed drawable for each update. All 1,920 measured updates appeared in order. The 1080p delay regressed in both 120 Hz orders and the 4K direction varied by order. Estimated missed refresh slots increased from 81 to 96 across the two sizes. No launch met the end-to-end target. The 4K drawable extended beyond the built-in display.
+
 #### Sharing a snapshot across independent circles
 
-The [updated Metal planner](../patches/glass_region.rs) uses the radius of the refracted image when it checks for dependencies between Regular circular lenses. It still checks both directions of overlap and preserves paint order for dependent draws. It can join adjacent independent rows without increasing the union’s texture or transfer cost. Separate transfer bounds also trim unused pixels on aligned mip grids.
+The [updated Metal planner](../patches/glass_region.rs) uses the radius of the refracted image when it checks for dependencies between Regular circular lenses. In the stationary study it checked both directions of overlap and preserved paint order for dependent draws. It can join adjacent independent rows without increasing the union’s texture or transfer cost. Separate transfer bounds also trim unused pixels on aligned mip grids.
 
 In [32 paired launches](../evidence/performance/metal/circles/README.md) on the M2 Max, a grid of 24 circles went from eight copies to one at 1080p and 4K. The median of four run-level GPU p95 measurements fell from 1.808 to 0.647 ms at 1080p and from 2.125 to 1.328 ms at 4K. Shared rows kept three passes. Their 4K GPU median rose from 1.905 to 1.949 ms. None of the windows met the end-to-end latency target.
 

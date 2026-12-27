@@ -8,6 +8,7 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Added
 
+- [Moving Regular circles on Metal](evidence/performance/metal/travel/README.md) can share more backdrop copies. With 24 circles on an M2 Max, GPU time for the first displayed frames fell 26% at 1080p and 23% at 4K. Input latency still exceeded both refresh budgets.
 - [Inspect an installed starter](docs/agent-inspection.md#inspect-an-installed-starter) on macOS with `--starter-src`. Watch Glass Studio and Library edits, including photo replacements, without copying files back into the development checkout.
 - [Immediate-close comparisons](evidence/interaction/library-settings-return/fast-close/README.md) check profile updates and keyboard focus across resized Library windows. The Settings form now follows SwiftUI’s row spacing.
 - [Web Settings](evidence/web/library-return.md) cancels a drag on Escape and keeps new edits when you reopen immediately. Opening search in the standalone and React editors preserves your draft, selection and undo.
@@ -19,7 +20,7 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 - The Web media slider now paints its thumb at the measured [SwiftUI endpoint centers](evidence/interaction/apple-27/catalog/0.3/limits/README.md). This fixes a half-pixel offset in both reading directions on the tested touch layouts.
 - Glass Studio can replay the filmed lens drag on macOS, X11 and Wayland. A [Metal comparison](evidence/macos/inspection/studio/README.md) checks hidden and visible frames at the same size. The Web inspector can resize the viewport during a touch scroll.
 - After ordered Metal input, a single idle refresh helped preserve the first movement after a pause. The [paired test](evidence/performance/metal/idle/ordered/README.md) measured 2.5% more total GPU time.
-- [Native macOS inspection](docs/agent-inspection.md#inspect-native-controls-on-macos) for coding agents. 105 scenarios across eleven scenes report callbacks, lens bounds, changed regions and PNGs. The new `suite` command runs up to four scenarios in parallel from one verified build. Replay keys, pointer input, wheel scrolling and simulated contacts, including interrupted drags. The hidden Metal window leaves the foreground app in focus.
+- [Native macOS inspection](docs/agent-inspection.md#inspect-native-controls-on-macos) for coding agents. 110 scenarios across eleven scenes report callbacks, lens bounds, changed regions and PNGs. The new `suite` command runs up to four scenarios in parallel from one verified build. Replay keys, pointer input, wheel scrolling and simulated contacts, including interrupted drags. The hidden Metal window leaves the foreground app in focus.
 - [Relative thumb pickup](docs/integration.md#add-a-glass-slider) for continuous desktop sliders. Use `.touch_pickup(true)` to preserve where the finger grabbed the thumb, take up small movements and ease through the original value on reversal. Combine it with momentum or use it alone.
 - [Touch momentum for continuous sliders](docs/integration.md#add-a-glass-slider) with `.touch_momentum(true)`. A slow release settles back at lift. A quick release carries the value forward. The [timeline fixture](docs/agent-inspection.md#inspect-native-controls-on-macos) checks the binding, editing callbacks and thumb pixels during interrupted and completed gestures.
 - [Headless Web inspection](docs/agent-inspection.md) in the development checkout. Agents can replay 21 interactions across eight scenes, inspect state and PNGs, and follow edits with a persistent watcher. The player samples slider, switch and button motion at 60 or 120 Hz on a virtual clock. WebGPU inspection supports an opt-in hardware adapter. [Scroll and tab replays](docs/agent-inspection.md#inspect-scrolling-and-grouped-tabs) check rendered pixels, input routing and the browser accessibility tree.
@@ -49,8 +50,8 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Fixed
 
-- Standalone desktop glass buttons [stay raised during a slide](evidence/macos/inspection/command/README.md) that begins inside. Slide out and back to activate once, or release outside to cancel. Scroll views retain panning.
-
+- [Web tables](evidence/web/selection/table.md) preserve drafts, focus and selected text in rows that stay visible while scrolling. A 48-step scroll through 10,000 rows needed 48 editor updates, down from 960.
+- [Standalone glass buttons](evidence/interaction/apple-27/buttons/exits/README.md) stay raised through a touch excursion 64 pt past either side on desktop after a short hold, or 64 CSS pixels on Web. Scroll views retain panning. Desktop requires release inside to activate. Web keeps native click handling.
 - [Place Library](docs/agent-inspection.md#inspect-place-library) saves the latest profile before a fast close. Three headless Mac scenarios now check the real Library and Settings windows.
 - [Web editors](evidence/web/library-return.md) keep decimal text, selection direction and undo history when the first slider drag is interrupted. Returning from Settings protects the search query from stray keys.
 - The [touch tab lens](evidence/interaction/apple-27/tabs/turns/gpui/README.md) joins a moving grip sooner. Across 443 matched drag frames, mean center error dropped from 15.26 to 5.44 pt. The lens uses the remaining sweep as it widens. Mean release width error fell from 4.13 to 3.96 pt.
