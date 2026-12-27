@@ -1,6 +1,6 @@
-// The Apple recordings do not expose contact timestamps. Use the first
-// frame with changed ink as touch-down and the last frame with the extra
-// Search button as lift. --landing also follows the rebound to rest.
+// Older Apple recordings infer touch times from the first change or
+// the last detached Search button. --timed-drag uses app receipts and
+// the simulator's in-frame clock instead. Keep both sets for comparison.
 import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
 import {mkdtemp,readFile,readdir,rm,writeFile} from "node:fs/promises";
@@ -14,7 +14,9 @@ import {disableGlassAPIs} from "./opaque-rendering.mjs";
 // Independent simulator recordings have their own timestamps and gaps.
 // Only the measurement commands accept these extra, uncalibrated traces.
 const reference=process.argv[2]==="--reference" ? process.argv[3] : null;
-const drag=process.argv[2]==="--drag";
+const dwell=process.argv[2]==="--dwell";
+const timed=dwell || process.argv[2]==="--timed-drag";
+const drag=timed || process.argv[2]==="--drag";
 const landing=drag || !!reference || process.argv[2]==="--landing";
 const round=n=>Number(n.toFixed(2));
 const apple=new URL("../../evidence/interaction/convergence/search-apple/",import.meta.url);
@@ -41,7 +43,27 @@ async function trajectories(folder) {
     return {take,lift:-origin,points,landing,moves,repeat:folder.pathname.endsWith("/repeat/")};
   });
 }
-const flights=drag ? [...await trajectories(new URL("drag/",apple)),...await trajectories(new URL("drag/repeat/",apple))]
+async function recorded(repeat) {
+  const file=new URL("drag/timed/"+(dwell ? "dwell-" : "")+(repeat ? "two" : "one")+"/replay.json",apple);
+  const data=JSON.parse(await readFile(file,"utf8"));
+  assert.deepEqual(data.map(t=>t.take),[1,2]);
+  return data.map(({take,contacts,frames})=>{
+    // The first and last contacts are down and up. Keep absolute slot
+    // positions and irregular delivery intervals, even between paints.
+    const lift=contacts.at(-1)[0];
+    const peak=contacts.findIndex((p,i)=>contacts[i+1]?.[1]<p[1]);
+    assert(contacts.length>4 && contacts[0][0]===0 && peak>1 && peak<contacts.length-2);
+    assert(contacts.every(([time,x,y],i)=>time>(contacts[i-1]?.[0] ?? -1) && x>260 && x<510 && y===54));
+    assert(contacts.slice(peak+1).every(([,x],i)=>x<=contacts[peak+i][1]));
+    const moves=[1,peak,peak+1,contacts.length-2].map(i=>contacts[i][0]);
+    const points=frames.map(([,time,x,width])=>({time,x,width}));
+    assert(points.every((p,i)=>p.time>(points[i-1]?.time ?? 0)));
+    assert(points.at(-1).time-lift>=600);
+    return {take,lift,points,landing,moves,repeat,contacts};
+  });
+}
+const flights=timed ? [...await recorded(false),...await recorded(true)]
+  : drag ? [...await trajectories(new URL("drag/",apple)),...await trajectories(new URL("drag/repeat/",apple))]
   : await trajectories(new URL("back/pad/",apple));
 
 // Optional hardware check. Rebuild each 28-float glass uniform from
@@ -212,7 +234,7 @@ function observeLenses({webgl,landing}) {
 // Playwright delivers both trusted events to the packaged example.
 // Seek the browser's real Web Animation and step its pressure callbacks
 // together. Each replay uses a disposable page and a fresh clock.
-function install({lift,points,landing,moves}) {
+function install({lift,points,landing,moves,contacts:receipts}) {
   const marker=document.querySelector(".gl-selection");
   const face=marker.querySelector(".gl-selection-face");
   const frames=new Map(), readings=[];
@@ -222,7 +244,7 @@ function install({lift,points,landing,moves}) {
   Object.defineProperty(document.timeline,"currentTime",{get:()=>now});
   window.requestAnimationFrame=f=>{frames.set(++id,f);return id;};
   window.cancelAnimationFrame=n=>frames.delete(n);
-  const end=Math.max(1200,lift+750);
+  const end=Math.max(1200,lift+750,points.at(-1).time+17);
   function step(time) {
     now=origin+time;
     const animation=marker.getAnimations()[0];
@@ -276,22 +298,30 @@ function install({lift,points,landing,moves}) {
       first.dispatchEvent(e);
     }
     window.report=()=>{
-      contact("pointerdown",0,x);
+      contact("pointerdown",0,receipts?.[0][1] ?? x);
       step(0);
       // Deliver finger samples even across a missing video frame. End
       // each sweep at its exact waypoint. The contact sampling rate is
       // a replay choice, independent of frame times in the recording.
-      const contacts=[];
-      for(const [from,to,p,q] of [[a,b,x,z],[c,d,z,y]]) {
+      const contacts=receipts ? receipts.slice(1,-1) : [];
+      if (!receipts) for(const [from,to,p,q] of [[a,b,x,z],[c,d,z,y]]) {
         const count=Math.ceil((to-from)*.12);
         for(let i=1;i<=count;i++) contacts.push([from+(to-from)*i/count,p+(q-p)*i/count]);
       }
+      let next=0,released=false;
+      const release=()=>{
+        if (current()!==initial || commits.length) throw Error("Committed before lift");
+        contact("pointerup",lift,receipts?.at(-1)[1] ?? y);
+        released=true;
+      };
       for(const {time} of points) {
-        while (contacts.length && contacts[0][0]<=time) contact("pointermove",...contacts.shift());
+        while (next<contacts.length && contacts[next][0]<=time) contact("pointermove",...contacts[next++]);
+        if (!released && time>lift) release();
         step(time);
         if (time<=lift && (current()!==initial || commits.length)) throw Error("Committed before lift");
-        if (time===lift) contact("pointerup",time,y);
+        if (time===lift) release();
       }
+      if (next!==contacts.length || !released) throw Error("Incomplete contact replay");
       step(end);step(end+17);step(end+34);
       return {events:commits,readings,stage:document.querySelector(".bar").dataset.glTabSearch,
         selected:current(),
@@ -434,7 +464,7 @@ function submitted({take,points,lift},{box,readings,adapter}) {
 
 function landingTrace(flight,frames) {
   const {take,points,lift}=flight, {adapter,readings}=frames;
-  const end=Math.max(1200,lift+750);
+  const end=Math.max(1200,lift+750,points.at(-1).time+17);
   assert.deepEqual(readings.map(p=>p.time),[0,...points.map(p=>p.time),end,end+17,end+34]);
   // Preserve the independent first-leg checks for both rendering modes.
   const early=points.filter(p=>p.time<=round(lift+66.7));
@@ -483,8 +513,14 @@ function landingTrace(flight,frames) {
     const phase=(from,to)=>score(errors.filter(p=>lift+p.ms>from && lift+p.ms<=to));
     result.outward=phase(a,c);
     result.reverse=phase(c,lift);
-    assert(result.outward.count>=10 && result.reverse.count>=10 && late.length>=40,
+    // The second timed fast sweep has seven complete outward contours.
+    assert(result.outward.count>=(timed ? 7 : 10) && result.reverse.count>=10 && late.length>=40,
       "Incomplete native drag trace");
+    if (timed) {
+      result.launch=phase(0,a);
+      result.receipts=flight.contacts.length;
+      result.idle={callbacks:last.callbacks.length,submissions:last.submissions?.length ?? 0};
+    }
     if (!measureOnly) {
       // Keep the two speeds separate. The opaque face follows the grip
       // without the additional expansion provided by the glass layer.
@@ -493,9 +529,20 @@ function landingTrace(flight,frames) {
         assert(center.mae<x && width.mae<w && center.max<peakX && width.max<peakW,
           "Tablet "+phase+" drift "+JSON.stringify(result[phase]));
       };
-      check("outward",take===1 ? 7.5 : 8.5,hardware ? 7 : 20,take===1 ? 15 : 31,hardware ? 15 : 32);
-      check("reverse",6.5,hardware ? 8.5 : 22,22,hardware ? 16 : 31);
-      check("landing",4,3.5,7,14);
+      if (timed) {
+        // App receipt time and the detached button clock can differ
+        // by several frames. Preserve the wider bounds on launch and
+        // check both pause lengths independently of the older movies.
+        check("launch",17,hardware ? 6 : 20,84,hardware ? 16 : 32);
+        check("outward",13,hardware ? 5.5 : 21,dwell ? 38 : 33,hardware ? 13 : 33);
+        check("reverse",dwell ? 15 : 10,hardware ? (dwell ? 5 : 3.5) : 23,
+          dwell ? 33 : 21,hardware ? (dwell ? 10 : 8) : 31);
+        check("landing",4,4,7,hardware ? 14 : 20);
+      } else {
+        check("outward",take===1 ? 7.5 : 8.5,hardware ? 5 : 20,take===1 ? 15 : 31,hardware ? 12 : 32);
+        check("reverse",6.5,hardware ? 3 : 22,22,hardware ? 7 : 31);
+        check("landing",4,3.5,7,14);
+      }
     }
     console.log("out & back",result.outward,result.reverse);
     return result;
@@ -529,7 +576,7 @@ const backend=webgl ? "WebGL 2" : "WebGPU";
 const measureOnly=option==="--measure-only" || option==="--measure-hardware" || option==="--measure-webgl";
 if (reference && !measureOnly) throw new Error("--reference lens.csv requires a measurement command");
 if (option && ((!hardware && !measureOnly && option!=="--trajectory") || !output || (measureOnly && !supplied)))
-  throw new Error("Use optional --landing or --drag followed by --trajectory, --hardware or --webgl with an output path. For --measure-only, --measure-hardware or --measure-webgl also set GLASSLOOM_WEB_PACKAGE.");
+  throw new Error("Use optional --landing, --drag, --timed-drag or --dwell followed by --trajectory, --hardware or --webgl with an output path. For --measure-only, --measure-hardware or --measure-webgl also set GLASSLOOM_WEB_PACKAGE.");
 if (measureOnly) console.log("Measurement only. Calibrated error limits disabled.");
 const scratch=supplied ? null : await mkdtemp(join(tmpdir(),"glassloom-tablet-"));
 try {

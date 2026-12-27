@@ -119,6 +119,7 @@ def audit(directory, viewer, timed=False, dwell=False):
         browser, = report["browsers"]
         require(browser["engine"] == "chromium" and len(browser["runs"]) == 4, "missing Chromium replay")
     records = []
+    early_offsets = []
     phase_rows = {"Launch and hold": [], "Outward": [], "Reverse": [], "After lift": []}
     for index in range(4):
         source = NATIVE / "repeat" if index >= 2 else NATIVE
@@ -159,6 +160,11 @@ def audit(directory, viewer, timed=False, dwell=False):
                                 ("reverse", turn-lift, 0), ("landing", 66.7, math.inf)):
                 verify(run, phase, frames, a, b, 4+2*i)
         bounds = [-lift, start-lift, turn-lift, 0, math.inf]
+        if timed:
+            # The Web submission and the recorded SwiftUI outline are
+            # different pipeline stages. Keep the sign of this gap.
+            early_offsets.extend(row[6]-row[2] for row in frames
+                                 if row[0]+lift <= 100 and row[2] is not None)
         for phase, a, b in zip(phase_rows, bounds, bounds[1:]):
             phase_rows[phase].extend(row for row in frames if a < row[0] <= b)
         if not timed:
@@ -173,6 +179,10 @@ def audit(directory, viewer, timed=False, dwell=False):
             if contacts:
                 records[-1]["contacts"] = [[milliseconds(t-lift), x] for t, x, *_ in contacts]
                 records[-1]["dwell"] = dwell
+    if timed:
+        require(early_offsets, "missing launch samples")
+        print(f"First 100 ms, Web minus SwiftUI center ({len(early_offsets)} poses): "
+              f"mean {mean(early_offsets):.2f} pt, range {min(early_offsets):.2f} to {max(early_offsets):.2f} pt")
     for phase, frames in phase_rows.items():
         values = [score(frames, -math.inf, math.inf, col) for col in (4, 6)]
         print(phase, values[0][0], "before → after (mean / peak pt)",
