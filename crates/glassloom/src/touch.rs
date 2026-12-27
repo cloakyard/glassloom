@@ -360,6 +360,27 @@ pub(crate) fn on_drag<T: 'static, const N: usize>(
     capture: impl Fn(&T) -> Capture + 'static,
     handle: impl Fn(&Entity<T>, Drag, &mut Window, &mut App) + 'static,
 ) {
+    on_drag_timed(
+        w,
+        axis,
+        targets,
+        state,
+        capture,
+        move |s, drag, _, w, cx| handle(s, drag, w, cx),
+    );
+}
+
+/// Sample times share the platform clock only within a gesture. Zero means
+/// unavailable. Ignore repeated times (including the move paired with Start)
+/// and discard velocity across a clock reset or a millisecond counter wrap.
+pub(crate) fn on_drag_timed<T: 'static, const N: usize>(
+    w: &mut Window,
+    axis: Axis,
+    targets: [Hitbox; N],
+    state: Entity<T>,
+    capture: impl Fn(&T) -> Capture + 'static,
+    handle: impl Fn(&Entity<T>, Drag, Duration, &mut Window, &mut App) + 'static,
+) {
     w.on_mouse_event(move |event: &TouchDragEvent, phase, w, cx| {
         if !phase.bubble() {
             return;
@@ -384,7 +405,7 @@ pub(crate) fn on_drag<T: 'static, const N: usize>(
             (Capture::Tracking, TouchPhase::Cancelled) => Drag::Cancel,
             _ => return,
         };
-        handle(&state, drag, w, cx);
+        handle(&state, drag, event.sample_time, w, cx);
         cx.stop_propagation();
     });
 }

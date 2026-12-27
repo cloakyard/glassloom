@@ -1,0 +1,223 @@
+--- a/crates/gpui/src/interactive.rs
++++ b/crates/gpui/src/interactive.rs
+@@ -118,4 +118,7 @@
+ #[derive(Clone, Debug, Default)]
+ pub struct TouchEvent {
++    /// Platform sample time for comparing events within this gesture.
++    /// Zero means unavailable. Millisecond counters may wrap.
++    pub sample_time: std::time::Duration,
+     /// Which touch this event belongs to.
+     pub id: TouchId,
+--- a/crates/gpui/src/gestures.rs
++++ b/crates/gpui/src/gestures.rs
+@@ -381,4 +381,7 @@
+ #[derive(Clone, Debug)]
+ pub struct TouchDragEvent {
++    /// Platform sample time for comparing events within this gesture.
++    /// Zero means unavailable. Millisecond counters may wrap.
++    pub sample_time: Duration,
+     /// The phase of the touch drag.
+     pub phase: TouchPhase,
+@@ -576,4 +579,5 @@
+
+ struct ActiveTouch {
++    down_time: Duration,
+     id: TouchId,
+     start_position: Point<Pixels>,
+@@ -654,4 +658,5 @@
+                     velocity_tracker.push(now, event.position);
+                     let touch = ActiveTouch {
++                        down_time: event.sample_time,
+                         id: event.id,
+                         start_position: event.position,
+@@ -784,4 +789,5 @@
+                     touch.last_position = event.position;
+                     recognized.push(RecognizedTouchGesture::TouchDrag(TouchDragEvent {
++                        sample_time: event.sample_time,
+                         phase: TouchPhase::Moved,
+                         start_position: touch.start_position,
+@@ -907,4 +913,5 @@
+                 TouchGestureState::TouchDragging(touch) if touch.id == event.id => {
+                     recognized.push(RecognizedTouchGesture::TouchDrag(TouchDragEvent {
++                        sample_time: event.sample_time,
+                         phase: TouchPhase::Ended,
+                         start_position: touch.start_position,
+@@ -934,4 +941,5 @@
+                 TouchGestureState::TouchDragging(touch) if touch.id == event.id => {
+                     recognized.push(RecognizedTouchGesture::TouchDrag(TouchDragEvent {
++                        sample_time: event.sample_time,
+                         phase: TouchPhase::Cancelled,
+                         start_position: touch.start_position,
+@@ -1018,4 +1026,5 @@
+         }
+         Some(RecognizedTouchGesture::TouchDrag(TouchDragEvent {
++            sample_time: event.sample_time,
+             phase: TouchPhase::Started,
+             start_position: touch.start_position,
+@@ -1038,4 +1047,5 @@
+         *touch_drag_offered = true;
+         Some(RecognizedTouchGesture::TouchDrag(TouchDragEvent {
++            sample_time: touch.down_time,
+             phase: TouchPhase::Started,
+             start_position: touch.start_position,
+@@ -2150,4 +2160,37 @@
+
+     #[test]
++    fn axis_drag_preserves_sample_times_when_events_are_dispatched_together() {
++        let mut recognizer = TouchGestureRecognizer::new(GestureTuning::default());
++        let now = Instant::now();
++        let id = TouchId(1);
++        let sample = |phase, x, ms| TouchEvent {
++            sample_time: Duration::from_millis(ms),
++            ..touch_event(id, phase, x, 20.)
++        };
++        recognizer.handle_event_at(&sample(TouchPhase::Started, 10., 100), now);
++        let Some(RecognizedTouchGesture::TouchDrag(down)) = recognizer.offer_touch_drag(id) else {
++            panic!("expected a contact");
++        };
++        assert_eq!(down.sample_time, Duration::from_millis(100));
++        assert!(!recognizer.axis_drag_matches(&down, Axis::Horizontal));
++        recognizer.resolve_touch_drag(false);
++        let first = sample(TouchPhase::Moved, 80., 122);
++        let Some(RecognizedTouchGesture::TouchDrag(start)) = recognizer.offer_axis_drag(&first) else {
++            panic!("expected an axis offer");
++        };
++        assert!(recognizer.axis_drag_matches(&start, Axis::Horizontal));
++        assert_eq!(start.sample_time, first.sample_time);
++        recognizer.resolve_touch_drag(true);
++        for event in [first, sample(TouchPhase::Moved, 92., 136), sample(TouchPhase::Ended, 92., 139)] {
++            let gestures = recognizer.handle_event_at(&event, now);
++            let [RecognizedTouchGesture::TouchDrag(drag)] = gestures.as_slice() else {
++                panic!("expected a drag");
++            };
++            assert_eq!(drag.phase, event.phase);
++            assert_eq!(drag.sample_time, event.sample_time);
++        }
++    }
++
++    #[test]
+     fn claimed_touch_drag_emits_phased_stream_without_pan_or_tap() {
+         let mut recognizer = TouchGestureRecognizer::new(GestureTuning::default());
+@@ -2365,4 +2408,5 @@
+     fn touch_event(id: TouchId, phase: TouchPhase, x: f32, y: f32) -> TouchEvent {
+         TouchEvent {
++            sample_time: std::time::Duration::ZERO,
+             id,
+             phase,
+--- a/crates/gpui/src/window.rs
++++ b/crates/gpui/src/window.rs
+@@ -11861,4 +11861,5 @@
+                 window.dispatch_event(
+                     TouchEvent {
++                        sample_time: std::time::Duration::ZERO,
+                         id,
+                         phase,
+--- a/crates/gpui/src/elements/div.rs
++++ b/crates/gpui/src/elements/div.rs
+@@ -5103,4 +5103,5 @@
+                 window.dispatch_event(
+                     TouchEvent {
++                        sample_time: std::time::Duration::ZERO,
+                         id: touch_id,
+                         phase: TouchPhase::Started,
+@@ -5129,4 +5130,5 @@
+                 window.dispatch_event(
+                     TouchEvent {
++                        sample_time: std::time::Duration::ZERO,
+                         id: touch_id,
+                         phase: TouchPhase::Moved,
+@@ -5150,4 +5152,5 @@
+                 window.dispatch_event(
+                     TouchEvent {
++                        sample_time: std::time::Duration::ZERO,
+                         id: touch_id,
+                         phase: TouchPhase::Ended,
+@@ -5543,4 +5546,5 @@
+                 window.draw(cx).clear(cx);
+                 let started = TouchEvent {
++                    sample_time: std::time::Duration::ZERO,
+                     id: TouchId(1),
+                     phase: TouchPhase::Started,
+@@ -5601,4 +5605,5 @@
+                     window.dispatch_event(
+                         TouchEvent {
++                            sample_time: std::time::Duration::ZERO,
+                             id,
+                             phase,
+--- a/crates/gpui_ios/src/ios/window.rs
++++ b/crates/gpui_ios/src/ios/window.rs
+@@ -537,4 +537,5 @@
+
+         let event = TouchEvent {
++            sample_time: std::time::Duration::ZERO,
+             id,
+             phase: touch_phase(touch),
+--- a/crates/gpui_web/src/events.rs
++++ b/crates/gpui_web/src/events.rs
+@@ -271,4 +271,5 @@
+                 }
+                 this.dispatch_input(PlatformInput::Touch(TouchEvent {
++                    sample_time: std::time::Duration::ZERO,
+                     id: touch_id,
+                     phase: TouchPhase::Started,
+@@ -344,4 +345,5 @@
+                 // produced.
+                 let dispatch_result = this.dispatch_input(PlatformInput::Touch(TouchEvent {
++                    sample_time: std::time::Duration::ZERO,
+                     id: touch_id,
+                     phase: TouchPhase::Ended,
+@@ -460,4 +462,5 @@
+                 }
+                 this.dispatch_input(PlatformInput::Touch(TouchEvent {
++                    sample_time: std::time::Duration::ZERO,
+                     id: touch_id,
+                     phase: TouchPhase::Cancelled,
+@@ -594,4 +597,5 @@
+                 }
+                 this.dispatch_input(PlatformInput::Touch(TouchEvent {
++                    sample_time: std::time::Duration::ZERO,
+                     id: touch_id,
+                     phase: TouchPhase::Moved,
+--- a/crates/gpui_linux/src/linux/wayland/client.rs
++++ b/crates/gpui_linux/src/linux/wayland/client.rs
+@@ -2120,6 +2120,6 @@
+         }
+         // The compositor already supplies logical surface coordinates.
+-        let contact = match event {
+-            wl_touch::Event::Down { serial, surface, id, x, y, .. } => {
++        let (mut contact, time) = match event {
++            wl_touch::Event::Down { serial, time, surface, id, x, y, .. } => {
+                 let started = state.contacts.down(id, surface.id(), x, y);
+                 if let Some((_, event)) = &started
+@@ -2132,11 +2132,14 @@
+                     );
+                 }
+-                started
+-            }
+-            wl_touch::Event::Motion { id, x, y, .. } => state.contacts.motion(id, x, y),
+-            wl_touch::Event::Up { id, .. } => state.contacts.up(id),
+-            wl_touch::Event::Cancel => state.contacts.cancel(),
++                (started, time)
++            }
++            wl_touch::Event::Motion { time, id, x, y, .. } => (state.contacts.motion(id, x, y), time),
++            wl_touch::Event::Up { time, id, .. } => (state.contacts.up(id), time),
++            wl_touch::Event::Cancel => (state.contacts.cancel(), 0),
+             _ => return,
+         };
++        if let Some((_, event)) = &mut contact {
++            event.sample_time = std::time::Duration::from_millis(time.into());
++        }
+         let delivery = state.touch_target(contact);
+         drop(state);
+--- a/crates/gpui_linux/src/linux/x11/client.rs
++++ b/crates/gpui_linux/src/linux/x11/client.rs
+@@ -930,5 +930,8 @@
+                 let mut state = self.0.borrow_mut();
+                 let scale = state.scale_factor;
+-                let delivery = state.touch.as_mut()?.event(e, scale);
++                let mut delivery = state.touch.as_mut()?.event(e, scale);
++                if let Some((_, event)) = &mut delivery {
++                    event.sample_time = std::time::Duration::from_millis(e.time.into());
++                }
+                 drop(state);
+                 self.deliver_touch(delivery);

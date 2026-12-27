@@ -1,0 +1,13 @@
+--- a/src/interactive.rs
++++ b/src/interactive.rs
+@@ -93,7 +93,9 @@
+ /// A direct touch drag, offered to controls before falling back to scrolling.
+ #[derive(Clone, Debug)]
+ pub struct TouchDragEvent {
+-    pub(crate) sample_time: std::time::Duration,
++    /// Platform sample time for comparing events within this gesture.
++    /// Zero means unavailable. Millisecond counters may wrap.
++    pub sample_time: std::time::Duration,
+     pub(crate) pending_press: std::sync::Weak<std::sync::atomic::AtomicBool>,
+     /// The current stage of this gesture.
+     pub phase: TouchPhase,
