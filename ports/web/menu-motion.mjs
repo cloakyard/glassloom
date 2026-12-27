@@ -211,7 +211,7 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
   const row = node => node?.closest?.('button[role^="menuitem"]:enabled:not([aria-disabled=true])');
   const fits = () => panel.clientHeight > 0 && panel.scrollHeight <= panel.clientHeight &&
     panel.scrollWidth <= panel.clientWidth;
-  let start, bounds, direction, active, owner, point, frame, choices, light;
+  let start, bounds, direction, active, owner, point, frame, choices, light, handoff;
   function measurePress() {
     bounds = panel.getBoundingClientRect();
     direction = win.getComputedStyle(panel).direction;
@@ -302,7 +302,12 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
     onResize();
   };
   const size = new win.ResizeObserver(measure);
+  function settleLift() {
+    handoff?.cancel();
+    handoff = undefined;
+  }
   function interrupt() {
+    settleLift();
     if (!owner && !start) return;
     // A keyboard handoff or a new branch owns the menu now. Disarm the
     // previous opener before cancelling its contact so its cancellation
@@ -350,10 +355,18 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
   // A single contact can reveal a menu, browse and invoke a command.
   // Bind to the opener since a finger retains capture through the reveal.
   function attach(opener,open,close) {
-    let shown, timer, anchor, anchorDirection, pressure;
+    let shown, timer, anchor, anchorDirection, pressure, peak;
     const expanded = () => opener.getAttribute("aria-expanded")==="true";
-    const anchored = () => sameBox(anchor,opener.getBoundingClientRect()) &&
-      anchorDirection===win.getComputedStyle(opener).direction;
+    function anchored() {
+      // Validate the resting bounds without cancelling a visible lift.
+      // Detach just our effect for the layout read, preserving any
+      // transforms the host applied to the opener or its ancestors.
+      const lift = handoff?.effect.target===opener && handoff.playState!=="finished" && handoff.effect;
+      if (lift) lift.target = null;
+      const box = opener.getBoundingClientRect();
+      if (lift) lift.target = opener;
+      return sameBox(anchor,box) && anchorDirection===win.getComputedStyle(opener).direction;
+    }
     function settle() {
       pressure?.cancel();
       pressure = undefined;
@@ -362,7 +375,11 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
       win.clearTimeout(timer);
       // Take the visible lift into the fade, but measure and place the
       // menu with the button at rest. A moved parent still cancels.
-      const lift = pressure && anchor.width>0 ? opener.getBoundingClientRect().width/anchor.width : 1;
+      // A delayed hold timer can find WebKit measuring an already
+      // finished, filled animation near its first scale. Its last
+      // keyframe is known. Only sample the box during a partial lift.
+      const lift = pressure?.playState==="finished" ? peak :
+        pressure && anchor.width>0 ? opener.getBoundingClientRect().width/anchor.width : 1;
       settle();
       if (shown || expanded() || opener.matches(':disabled,[aria-disabled="true"]') || !anchored()) return;
       // Opening resets the previous menu. Preserve this same gesture
@@ -377,7 +394,9 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
       if (lift>1 && !reduced.matches) {
         // The shoulder narrows in the first 40 ms of the reveal. A
         // quick slide may hand off only part of the lift to this pinch.
-        pressure = opener.animate([{scale:String(lift)},{scale:"1"}],
+        // The menu owns the remaining lift. Releasing the finger before
+        // the panel covers the button must not snap it back to rest.
+        handoff = opener.animate([{scale:String(lift)},{scale:"1"}],
           {duration:40,easing:"ease-in",composite:"add"});
       }
     }
@@ -395,15 +414,15 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
         anchorDirection = win.getComputedStyle(opener).direction;
         shown = false;
         opener.setAttribute("data-gl-menu-pressed","");
-        // On both 27.3 devices the trigger reaches its shoulder near
-        // 120 ms and holds until the menu pulls away around 200 ms.
+        // On both 27.3 devices the trigger is almost fully raised
+        // at 120 ms. Ease symmetrically over the first 3/4 of the hold.
         const hold = 200;
         if (!reduced.matches && opener.animate) {
-          const scale = 1+Math.min(.135,17/Math.max(1,anchor.width,anchor.height));
+          peak = 1+Math.min(.13,17/Math.max(1,anchor.width,anchor.height));
           pressure = opener.animate([
-            {scale:"1",easing:"cubic-bezier(.55,0,.65,1)"},
-            {scale:String(scale),offset:.7},
-            {scale:String(scale)},
+            {scale:"1",easing:"cubic-bezier(.5,0,.5,1)"},
+            {scale:String(peak),offset:.75},
+            {scale:String(peak)},
           ],{duration:hold,fill:"forwards",composite:"add"});
           reduced.addEventListener("change",settle,{signal:lifetime});
         }
@@ -449,7 +468,7 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
     const grip = {cancel:cancelOpener};
   }
   signal.addEventListener("abort",stop,{once:true});
-  return {stop,attach,hold,interrupt,watch() {
+  return {stop,attach,hold,interrupt,settleLift,watch() {
     interrupt();
     measure();
     size.observe(panel);
@@ -474,6 +493,7 @@ export function menuMotion(panel,signal,keys=panel) {
   },() => running?.effect?.target===panel && running.playState!=="finished" ? running : undefined);
   function stop() {
     reduced.removeEventListener("change",stop);
+    rows.settleLift();
     running?.cancel();
     running = undefined;
     returning?.fade?.cancel();

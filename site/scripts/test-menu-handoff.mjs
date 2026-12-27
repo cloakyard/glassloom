@@ -41,12 +41,12 @@ const markers = (await read("dark/markers.json"))[appearance];
 // mean absolute errors in width and height, then peak-aligned timing error in ms.
 const limits = {
   light:{
-    402:{lift:[44,1.6,.6],quick:[21,6,5,10],marker:[21,7.5,10,5],upward:[22,7,8,15]},
-    820:{lift:[43,1.6,.6],quick:[22,6,5,10],marker:[22,8.5,6.5,23],upward:[24,7,8,15]},
+    402:{lift:[44,1.25,.5],quick:[21,6,5,10],marker:[21,7.5,10,5],upward:[22,7,8,15]},
+    820:{lift:[43,1.15,.41],quick:[22,6,5,10],marker:[22,8.5,6.5,23],upward:[24,7,8,15]},
   },
   dark:{
-    402:{lift:[42,1.3,.5],quick:[20,5.2,6.7,10],marker:[20,9,12.5,18],upward:[20,7,8,15]},
-    820:{lift:[48,2,1.2],quick:[21,12,15.6,20],marker:[21,4.5,4,13],upward:[19,3.6,7.6,15]},
+    402:{lift:[42,1.17,.43],quick:[20,5.2,6.7,10],marker:[20,9,12.5,18],upward:[20,7,8,15]},
+    820:{lift:[48,1.86,1.16],quick:[21,12,15.6,20],marker:[21,4.5,4,13],upward:[19,3.6,7.6,15]},
   },
 };
 function checkPath(path,[count,width,height,timing],name) {
@@ -72,7 +72,7 @@ for (const [i,model] of ["iPhone","iPad"].entries()) {
   }
 }
 
-async function examine({x,y,h,lift,quick,upward}) {
+async function examine({x,y,h,lift,quick,upward,timed}) {
   const {mountCommands} = await import("/index.mjs");
   const bar = document.querySelector("nav");
   bar.style.cssText = "position:fixed;left:"+x+"px;top:"+y+"px";
@@ -211,7 +211,7 @@ async function examine({x,y,h,lift,quick,upward}) {
   function press(pointerType) {
     const send = (phase,dy=0) => button.dispatchEvent(new PointerEvent("pointer"+phase,
       {pointerType,pointerId:21,isPrimary:true,clientX:x+59,clientY:y+25+dy,
-        bubbles:true,cancelable:true,buttons:phase==="cancel"?0:1}));
+        bubbles:true,cancelable:true,buttons:phase==="cancel" || phase==="up" ? 0 : 1}));
     send("down");
     return send;
   }
@@ -265,6 +265,84 @@ async function examine({x,y,h,lift,quick,upward}) {
     }
     return {jump,count,settling};
   }
+  function slideRelease() {
+    // Lift while the opening panel is still translucent. No row is
+    // legible yet, so the menu stays open without delivering a command.
+    const rest = button.getBoundingClientRect();
+    let jump = 0, count = 0;
+    for (const pointerType of ["touch","pen"]) for (const ms of [0,8.5,17,33.5]) {
+      const send = press(pointerType);
+      seek(button,175);
+      send("move",15);
+      seek(button,ms);
+      seek(panel,ms);
+      const before = button.getBoundingClientRect();
+      const alpha = opacity(button);
+      if (!(before.width>rest.width && alpha>0)) throw Error("Missing overlapping lift");
+      send("up",15);
+      const after = button.getBoundingClientRect();
+      if (!panel.matches(":popover-open") || button.hasAttribute("data-gl-menu-pressed") ||
+          panel.hasAttribute("data-gl-sliding") || actions.length || opacity(button)!==alpha)
+        throw Error("Early release changed command or fade");
+      jump = Math.max(jump,Math.abs(before.width-after.width),Math.abs(before.height-after.height));
+      seek(button,40);
+      if (button.getBoundingClientRect().width!==rest.width) throw Error("Release restarted the lift");
+      seek(panel,0);
+      menu.close();
+      if (button.getAnimations().length) throw Error("Release animation leaked");
+      count++;
+    }
+    // A moving ancestor invalidates the original contact even if
+    // the only other change is the continuing scale of the button.
+    const send = press("touch");
+    seek(button,175);
+    send("move",15);
+    seek(button,17);
+    seek(panel,17);
+    bar.style.transform = "translateX(3px)";
+    send("up",15);
+    bar.style.transform = "";
+    if (panel.matches(":popover-open") || button.getAnimations().length || actions.length ||
+        document.querySelector(".gl-menu-return")) throw Error("A moved trigger retained the release");
+    return {jump,count};
+  }
+  async function timedHold(pointerType,stall) {
+    // Exercise the real timer separately from the frame-stepped slides.
+    // Measure delivery to the DOM. This is not the display timestamp.
+    const opened = new Promise((resolve,reject)=>{
+      const observer = new MutationObserver(()=>{
+        if (!panel.matches(":popover-open")) return;
+        observer.disconnect();
+        clearTimeout(timeout);
+        resolve(performance.now());
+      });
+      const timeout = setTimeout(()=>{
+        observer.disconnect();
+        reject(Error("Held menu did not open"));
+      },3000);
+      observer.observe(button,{attributes:true,attributeFilter:["aria-expanded"]});
+    });
+    const down = performance.now();
+    const send = press(pointerType);
+    let blocked;
+    if (stall) {
+      await new Promise(resolve=>setTimeout(resolve,125));
+      // A single long task straddles the 200 ms hold deadline.
+      const start = performance.now();
+      while (performance.now()-start<110) {}
+      blocked = [start-down,performance.now()-down];
+    }
+    const elapsed = (await opened)-down;
+    if (elapsed<190 || (blocked && elapsed<blocked[1])) throw Error("Hold deadline missed");
+    const lifted = button.getBoundingClientRect().width;
+    send("up");
+    const jump = Math.abs(lifted-button.getBoundingClientRect().width);
+    if (!panel.matches(":popover-open") || actions.length || button.hasAttribute("data-gl-menu-pressed"))
+      throw Error("Stationary lift dismissed the menu");
+    seek(panel,0);
+    menu.close();
+    return {pointerType,blocked,elapsed,lifted,jump};
+  }
   const report = {reversals:0,misses:[],maxJump:0};
   try {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -278,6 +356,12 @@ async function examine({x,y,h,lift,quick,upward}) {
     }
     report.lift = triggerLift();
     report.slide = slideLift(false);
+    report.release = slideRelease();
+    if (timed) {
+      report.holds = [];
+      for (const type of ["touch","pen"]) for (const stall of [false,true])
+        report.holds.push(await timedHold(type,stall));
+    }
     for (const t of [8.5,17,33.5,40,54,55,59.25,90,223.5]) {
       const opening = show();
       const item = panel.querySelector("button");
@@ -345,7 +429,7 @@ for (const engine of [chromium,firefox,webkit]) {
       });
       await page.goto("http://localhost/");
       assert(await page.evaluate(theme=>matchMedia("(prefers-color-scheme: "+theme+")").matches,appearance));
-      const result = await page.evaluate(examine,device);
+      const result = await page.evaluate(examine,{...device,timed:process.argv.includes("--timed")});
       assert.deepEqual(await page.pageErrors(),[]);
       console.log(version,engine.name(),browser.version(),width,JSON.stringify({appearance,native:device.drop,...result}));
       if (!reduced && !process.argv.includes("--baseline")) {
@@ -355,6 +439,12 @@ for (const engine of [chromium,firefox,webkit]) {
         assert.equal(result.slide.count,8);
         assert.equal(result.slide.settling,result.slide.count);
         assert(result.slide.jump<.1,"Trigger changed size at handoff");
+        assert.equal(result.release.count,8);
+        assert(result.release.jump<.1,"Trigger changed size at early release");
+        for (const hold of result.holds??[]) {
+          assert(Math.abs(hold.lifted-134.47)<1,"Stationary hold lost the raised trigger");
+          assert(hold.jump<.1,"Trigger jumped at stationary lift");
+        }
         assert.equal(result.reversals,9);
         assert(result.maxJump<.002);
         assert(Math.abs(result.drop[0]-device.drop[0])<(dark && width===402 ? 6 : 4));
