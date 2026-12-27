@@ -1,0 +1,45 @@
+{
+  "os": "macOS 27.3.1 (26C91)",
+  "platform": "arm64",
+  "input": "Headless Playwright touch emulation, keyboard and scripted browser checks. No physical device or external deployment.",
+  "module": "glassloom-10a04894113a42d3",
+  "sparseLocalDev": "437b0ace09ca7c238b1eb253679d82b3e08ea407",
+  "node": "v26.15.1",
+  "npm": "12.2.3",
+  "python": "3.15.3",
+  "engines": {
+    "chromium": "161.0.8219.4",
+    "firefox": "162.0.1",
+    "webkit": "27.2"
+  },
+  "archive": "Glassloom-Web-dev-c48ab58dec00.zip",
+  "sha256": "c48ab58dec0057db40d362d28af4f09850b70d5aab848d66cc5d05ab87700d6e",
+  "bytes": 380848,
+  "checksums": 80,
+  "generatedFiles": 79,
+  "matchesSparseAndFresh": true,
+  "repeatedZipByteIdentical": true,
+  "standaloneAndExtracted": [
+    "Chromium (including WebGPU/WebGL 2 via SwiftShader)",
+    "Firefox",
+    "WebKit"
+  ],
+  "react": [
+    "TypeScript and Vite built identical output from source and extracted ZIP",
+    "Strict development, revocation and retry in Chromium",
+    "Production in all three"
+  ],
+  "webKitLocal": [
+    "Volume 50% to 51%",
+    "WebKit fader WebGPU \u00b7 Shared glass shader [ 'rgb(0, 0, 0)', 'rgb(0, 0, 0)', 'rgb(0, 0, 0)' ] [ 'rgb(255, 255, 255)', 'rgb(0, 0, 0)', 'rgb(0, 0, 0)' ]",
+    "Field Notes narrow edit, preview, return, search for Type WebGPU",
+    "Tone Editor Exposure, Undo, Saturation, Hide artwork, change + undo, Show artwork with no loading or script errors on 27.2"
+  ],
+  "offline": [
+    "chromium offline editor and device check passed WebGL 2",
+    "firefox offline editor and device check passed opaque",
+    "webkit offline editor and device check passed opaque",
+    "WebKit 27.2 offline file opened, Edit/Preview and command search passed with no external requests/errors"
+  ],
+  "limitations": "Local source and archive. npm 12 skipped optional install scripts, Vite warned about use client while bundling. No remote clone, GitHub build, physical display or phone tested."
+}
