@@ -20,7 +20,7 @@ for (const engine of [chromium,firefox,webkit]) {
             items.map(b=>Math.round(b.getBoundingClientRect().width)));
           assert.equal(new Set(widths).size,1);
         }
-        const checks = await page.evaluate(()=>{
+        const review = () => page.evaluate(()=>{
           const el=id=>document.getElementById(id);
           const buttons=id=>[...el(id).querySelectorAll("button")];
           let gestures=0, totals=0;
@@ -83,7 +83,8 @@ for (const engine of [chromium,firefox,webkit]) {
               el("guides").value=key;
               el("guides").dispatchEvent(new Event("change"));
               const bounds=el("rims").getBoundingClientRect(), strip=el("native").getBoundingClientRect();
-              const [top,bottom]=entry.vertical[key];
+              const box=devices!==web && key!=="native" ? entry.gpui[key] : null;
+              const [top,bottom]=box ? [box[1],box[1]+box[3]] : entry.vertical[key];
               const scale=strip.height/devices[device].crop[3];
               if (bounds.height<=0 || Math.abs(bounds.top-strip.top-scale*top)>.1 ||
                   Math.abs(bounds.bottom-strip.top-scale*bottom)>.1)
@@ -104,7 +105,44 @@ for (const engine of [chromium,firefox,webkit]) {
           }
           return {gestures,totals,heights:seen.size};
         });
+        const checks=await review();
         assert(checks.gestures>0);
+        if (await page.locator("#models").isVisible()) {
+          const count=await page.evaluate(()=>{
+            const el=id=>document.getElementById(id);
+            const [browser,rust]=el("models").children;
+            const first=samples.find(s=>s.phase==="release");
+            display(samples.indexOf(first));
+            rust.click();
+            if (samples[index].frame!==first.frame || !el("source").textContent.includes(gpui[1]))
+              throw Error("Rust switch lost the release frame or revision");
+            let count=0;
+            for (const [name,record] of Object.entries(devices)) {
+              const clocks=web[name].clocks.filter(s=>s.phase==="release");
+              if (clocks.length!==record.clocks.length) throw Error("Mismatched release counts");
+              for (const [j,s] of record.clocks.entries()) {
+                const original=clocks[j];
+                if (s.phase!=="release" || s.delivered!==original.delivered || s.image!==original.image ||
+                    s.guardOmit!==original.guardOmit) throw Error("Changed comparison sample");
+                for (const key of ["before","after"]) {
+                  const [x,y,w,h]=original.gpui[key];
+                  if (Math.abs(s[key][0]-w/2-record.crop[0]-x)>.001 || s[key][1]!==w ||
+                      s.vertical && (s.vertical[key][0]!==y || s.vertical[key][1]!==y+h))
+                    throw Error("Wrong GPUI coordinates");
+                }
+                count++;
+              }
+            }
+            browser.click();
+            if (samples[index]!==first || !el("source").textContent.includes("WebKit"))
+              throw Error("Web switch lost the original bounds");
+            rust.click();
+            return count;
+          });
+          const rust=await review();
+          assert.deepEqual(rust,checks);
+          checks.rustReleases=count;
+        }
         assert.deepEqual(await page.pageErrors(),[]);
         console.log(engine.name(),path,checks);
       } finally { await page.close(); }

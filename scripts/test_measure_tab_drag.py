@@ -90,6 +90,23 @@ class TabDragTests(unittest.TestCase):
             attach(data, marks, runs)
             self.assertEqual([m['after'] for m in marks], [m['after'] for m in original])
             self.assertTrue(all(m['gpui']['after'] != m['after'] for m in marks))
+            # A partial trace can back the marked frames but must never
+            # leave Web geometry labelled as Rust in the full player.
+            self.assertFalse(any('gpui' in row for d in data.values() for row in d['clocks']))
+            partial = deepcopy(data)
+            for report in partial.values():
+                report['clocks'] = [row for row in report['clocks']
+                                    if row['sweep'].split('-')[0] in ('fast', 'press', 'flick')
+                                    and row['sweep'] not in ('press-first', 'press-last')]
+            attach(partial, [], runs)
+            for report in partial.values():
+                for row in report['clocks']:
+                    self.assertEqual('gpui' in row, row['phase'] == 'release')
+            first = original[0]
+            device, theme, _ = first['file'].split('/')
+            clock = next(row for row in partial[device]['clocks']
+                         if row['theme'] == theme and row.get('frame') == first['frame'])
+            self.assertEqual(clock['gpui'], marks[0]['gpui'])
             sample = runs[1].read_text()
             runs[1].write_text(sample.replace('REPLAY 0 ', 'REPLAY 1 ', 1))
             with self.assertRaisesRegex(ValueError, 'Invalid GPUI bounds'):

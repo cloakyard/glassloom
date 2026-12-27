@@ -111,6 +111,9 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 </style>
 <header>
  <div><h1>Tab turns</h1><p>Follow the glass as a moving selection changes direction.</p></div>
+ <div id="models" hidden class="pick" role="group" aria-label="Implementation">
+  <button aria-pressed="true">Web</button><button aria-pressed="false">Rust</button>
+ </div>
  <div class="pick" id="platform" role="group" aria-label="Device"><button>iPad</button><button>iPhone</button></div>
 </header>
 <button id="inspect" hidden></button>
@@ -182,11 +185,13 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 </figure>
 <footer>The menu lists the selected, pressed and final tabs. Each bar spans the estimated horizontal lens width at the same scale as the recording. Its mark shows the center. WebKit replays the delivered inputs on a separate clock. The player shows the first 100 ms of press, the drag and up to nine release samples. It skips unreadable or unmatched frames. Choose a phase in the error table to jump to its first matched frame. A dash indicates no matched samples. Playback runs at quarter speed. Use the arrow keys to step through the samples.</footer>
 <script>
-const {devices,paths,landing} = __STUDY__;
+const {devices:web,paths,landing,gpui} = __STUDY__;
+let devices=web;
 const $ = id=>document.getElementById(id);
 const names = ["SwiftUI","Web now","Previous"];
 const keys = ["native","after","before"];
-const phases = landing ? {press:"Press",release:"Lift"} : {press:"Press",drag:"Drag",release:"Lift"};
+const webPhases = landing ? {press:"Press",release:"Lift"} : {press:"Press",drag:"Drag",release:"Lift"};
+let phases=webPhases;
 let device = "iPad", mode = "light", samples, index, timer, delayed = false;
 $("delivery").hidden = !devices.iPad.queue;
 const labels = devices.iPad.targets.map(t=>t.label);
@@ -196,6 +201,44 @@ if (landing) {
   document.querySelector("header p").textContent = "Compare the first frames after a sweep or a held press.";
   $("path").setAttribute("aria-label","Gesture with initial and final tab");
   document.querySelector("footer").textContent = "A sweep shows up to nine samples after lift. A hold also includes the first 100 ms of pressure. The chart starts at lift for sweeps and in Lift only mode. Dots mark the estimated SwiftUI rim. The two WebKit traces use the same delivered inputs. They overlap where the measurements agree. Missing or ambiguous frames are skipped. Select a phase to jump to its first matched sample.";
+}
+// GPUI's model traces cover releases. Keep the Web press history apart
+// and convert the Rust crop coordinates to the same screen space once.
+function rustDevice(record) {
+  const clocks = record.clocks.filter(r=>r.phase==="release").map(r=>{
+    const sample={...r};
+    if (r.vertical) sample.vertical={native:r.vertical.native,note:r.vertical.note};
+    for (const [key,[x,y,w,h]] of Object.entries(r.gpui)) {
+      sample[key]=[record.crop[0]+x+w/2,w];
+      if (r.vertical) sample.vertical[key]=[y,y+h];
+    }
+    return sample;
+  });
+  return {...record,clocks};
+}
+if (gpui) {
+  const rust={iPad:rustDevice(web.iPad),iPhone:rustDevice(web.iPhone)};
+  const footer=document.querySelector("footer"), description=footer.textContent;
+  $("models").hidden=false;
+  for (const button of $("models").children) button.onclick=()=>{
+    const model=button.textContent, isRust=model==="Rust";
+    const frame=samples[index].frame;
+    devices=isRust?rust:web;
+    phases=isRust?{release:"Lift"}:webPhases;
+    for (const b of $("models").children) b.setAttribute("aria-pressed",b===button);
+    names[1]=model+" now";
+    for (const label of document.querySelectorAll("figcaption .after, #guides option[value=after]"))
+      label.textContent=names[1];
+    $("guides").querySelector("option[value=before]").textContent="Previous "+model;
+    $("summary").querySelector("p").textContent="Previous "+model+" → current "+model;
+    document.querySelector("header p").textContent=isRust
+      ? "Compare the released lens against GPUI before painting."
+      : "Compare the first frames after a sweep or a held press.";
+    footer.textContent=isRust
+      ? "The Rust traces use GPUI optical bounds before painting. Both revisions replay the same release packets. Switching from a held press jumps to the nearest measured release frame."
+      : description;
+    refresh(false,frame);
+  };
 }
 for (const [name,[start,from,to]] of Object.entries(paths)) {
   const kind = landing ? (name.startsWith("press") ? "Hold" : name.split("-")[0]) :
@@ -396,7 +439,7 @@ function display(n) {
   $("warning").hidden = !sample.jump;
   if (sample.jump) $("warning").textContent = "The estimated center moved "+sample.jump+" pt from the last accepted fit. Check the black marker against the recording. "+
     (counted(sample) ? "This measurement is included in the average." :
-      "The previous two positions indicate that this jump is unlikely. The frame stays visible and is excluded from both Web averages.");
+      "The previous two positions indicate that this jump is unlikely. The frame stays visible and is excluded from both averages.");
   for (const b of $("errors").children) {
     b.setAttribute("aria-current",b.dataset.phase===phase);
     if (b.dataset.phase===phase)
@@ -436,7 +479,7 @@ function display(n) {
   }
   const c = record.conditions;
   $("source").textContent = c.platform+" "+c.os.split(" ")[1]+" Simulator · "+c.scale+"× · Frame "+
-    sample.frame+" · WebKit "+record.builds.after.browser;
+    sample.frame+" · "+(devices===web ? "WebKit "+record.builds.after.browser : "GPUI "+gpui.join(" → "));
 }
 function refresh(reset=false,frame) {
   stop();
@@ -514,6 +557,7 @@ $("play").onclick = ()=>{
   advance();
 };
 refresh();
+if (location.hash==="#rust" && gpui) $("models").lastElementChild.click();
 if (location.hash==="#inspect" && flags.length) $("inspect").click();
 if (location.hash==="#heights" && heights.length) $("heights").click();
 new ResizeObserver(drawTrace).observe(trace);
