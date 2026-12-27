@@ -24,7 +24,8 @@ test("the CLI advertises only registered scenarios and rejects unsupported targe
   for (const args of [["run","toString"],["run","audio/volume","--scenario","eval"],
     ["run","audio/volume","--backend","macos"],
     ["run","audio/volume","--adapter","hardware","--renderer","opaque"],
-    ["run","audio/volume","--adapter","unknown"],["watch","audio/volume","--viewport","9999x9999"]])
+    ["run","audio/volume","--adapter","unknown"],["run","audio/volume","--hz","60"],
+    ["run","player/position","--hz","144"],["watch","audio/volume","--viewport","9999x9999"]])
     assert.equal(cli(...args).status,2);
 });
 
@@ -67,6 +68,80 @@ test("all registered keyboard, mouse and touch paths produce named frames",async
       });
     }
   }
+});
+
+test("virtual contacts preserve the binding and spring at 60 and 120 Hz",async t => {
+  const browser = await launch();
+  t.after(() => browser.close());
+  for (const [scene,definition] of Object.entries(catalog)) {
+    if (!definition.virtual) continue;
+    for (const scenario of definition.scenarios) {
+      const render = async (hz,reducedMotion) => {
+        const config = {...options,scene,scenario,hz,reducedMotion,renderer:"opaque",capture:"never"};
+        const host = await openScene(browser,config,bundle,bundle.id);
+        try {
+          const {failures,observations} = await inspectScene(host,config,async () => {});
+          assert.deepEqual(failures,[]);
+          return observations.checkpoints;
+        } finally { await host.context.close(); }
+      };
+      const base = await render(60,false), fast = await render(120,false), reduced = await render(120,true);
+      for (const [i,point] of base.entries()) {
+        for (const other of [fast[i],reduced[i]]) {
+          assert.equal(other.value,point.value);
+          assert.equal(other.ms,point.ms);
+          assert.deepEqual(other.events,point.events);
+        }
+        for (const prop of ["width","height","center"])
+          assert(Math.abs(point[prop]-fast[i][prop])<.05,scenario+" "+point.phase+" "+prop);
+        assert.equal(reduced[i].width,reduced[0].width);
+      }
+    }
+  }
+});
+
+test("player detects lost feedback, blocked grips and invisible glass",async t => {
+  const browser = await launch();
+  t.after(() => browser.close());
+  for (const [scene,reason,mutate,scenario=catalog[scene].scenarios[0],reducedMotion=false] of [
+    ["player/position","end.readout",() => { document.querySelector("#position").oninput = null; }],
+    ["player/repeat","press.hit",() => {
+      const b = document.querySelector(".gl-switch-thumb").getBoundingClientRect();
+      const blocker = document.createElement("div");
+      Object.assign(blocker.style,{position:"fixed",width:"6px",height:"6px",
+        left:b.x+b.width/2-3+"px",top:b.y+b.height/2-3+"px"});
+      document.body.append(blocker);
+    }],
+    ["player/play","held.readout",() => {
+      document.querySelector("output").style.transform="translateY(-120vh)";
+    }],
+    ...[false,true].map(reduced => ["player/position","caught.grips",() => {
+      document.addEventListener("pointerdown",event => {
+        if (event.pointerId===2) event.stopImmediatePropagation();
+      },true);
+    },"regrip",reduced]),
+  ]) {
+    const config = {...options,scene,scenario,reducedMotion,capture:"never",renderer:"opaque"};
+    const host = await openScene(browser,config,bundle,bundle.id);
+    try {
+      await host.page.evaluate(mutate);
+      const {failures} = await inspectScene(host,config,async () => {});
+      assert(failures.some(c=>c.name===reason),reason);
+    } finally { await host.context.close(); }
+  }
+
+  // Break the actual material in a disposable build, keeping the observer intact.
+  const files = new Map(input.files), path = "ports/web/switch.mjs";
+  const code = files.get(path).toString();
+  assert.match(code,/lensOpacity:lift\*\(2-lift\)/);
+  files.set(path,Buffer.from(code.replace("lensOpacity:lift*(2-lift)","lensOpacity:0")));
+  const broken = await build({files});
+  const config = {...options,scene:"player/repeat",scenario:"drag-on",capture:"never"};
+  const host = await openScene(browser,config,broken,broken.id);
+  try {
+    const {failures} = await inspectScene(host,config,async () => {});
+    assert(failures.some(c=>c.name==="held.opacity"));
+  } finally { await host.context.close(); }
 });
 
 test("a changed value, stale document or protected surface cannot yield a passing capture",async t => {

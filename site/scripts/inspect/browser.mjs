@@ -2,9 +2,10 @@ import {isDeepStrictEqual} from "node:util";
 import {installAdapterProbe,verifyAdapter} from "./adapter.mjs";
 import {disableGlassAPIs} from "../opaque-rendering.mjs";
 import {editorScenes, readyEditor, replayEditor} from "./editor-scene.mjs";
+import {playerScenes,replayPlayer} from "./player-scene.mjs";
 import {scenes, replay} from "./scenes.mjs";
 
-export const catalog = {...scenes,...editorScenes};
+export const catalog = {...scenes,...editorScenes,...playerScenes};
 export {launch} from "./adapter.mjs";
 const mime = {html:"text/html",css:"text/css",mjs:"text/javascript",wgsl:"text/plain"};
 const origin = "http://127.0.0.1";
@@ -26,7 +27,7 @@ export async function openScene(browser, options, pendingBundle, token) {
   const {scene,scenario,renderer,viewport,scale,appearance,reducedMotion} = options;
   const {path} = catalog[scene];
   const context = await browser.newContext({viewport,deviceScaleFactor:scale,colorScheme:appearance,
-    hasTouch:scenario === "touch-cancel",reducedMotion:reducedMotion ? "reduce" : "no-preference",
+    hasTouch:scenario === "touch-cancel" || Object.hasOwn(playerScenes,scene),reducedMotion:reducedMotion ? "reduce" : "no-preference",
     serviceWorkers:"block",acceptDownloads:false,locale:"en-US",timezoneId:"UTC"});
   try {
     context.setDefaultTimeout(8000);
@@ -44,6 +45,7 @@ export async function openScene(browser, options, pendingBundle, token) {
       const name = url.pathname.slice(1);
       const type = mime[name.split(".").pop()];
       const allowed = url.href === documentURL || name === "app.mjs" || name === "editor.mjs" ||
+        (Object.hasOwn(playerScenes,scene) && name === "player.mjs") ||
         name.startsWith(bundle.version+"/");
       const bytes = bundle.files.get(name);
       if (url.origin !== origin || !allowed || !bytes || !type || route.request().method() !== "GET") {
@@ -159,8 +161,8 @@ export async function inspectScene(host, options, current, {preview = false} = {
   };
   const adapter = await verify();
   await current();
-  const play = editor ? replayEditor : replay;
-  const {checks,observations} = await play(page,catalog[scene],scenario,checkpoint);
+  const play = editor ? replayEditor : Object.hasOwn(playerScenes,scene) ? replayPlayer : replay;
+  const {checks,observations} = await play(page,catalog[scene],scenario,checkpoint,options);
   // A preview only runs the range adapter, which already waits two
   // animation frames for the new geometry. Recheck after settling on replay.
   if (!preview) await settle(page);

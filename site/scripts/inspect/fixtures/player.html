@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glassloom · Motion study</title>
+<link rel="stylesheet" href="./glassloom/layout.css">
+<style>
+  :root { color-scheme: light dark; font: 1rem system-ui,sans-serif; }
+  body { margin: 0; display:grid; place-items:center; min-height:100svh; }
+  main { position:relative; isolation:isolate; display:grid; place-items:center; width:100%; height:100svh; }
+  canvas { position:absolute; inset:0; width:100%; height:100%; z-index:-1; pointer-events:none; }
+  section { box-sizing:border-box; width:min(308px,94vw); padding:26px 28px; border-radius:34px;
+    background:Canvas; color:CanvasText; box-shadow:0 8px 28px #11274420; }
+  section[data-gl-live] { background:light-dark(#ffffff4a,#0f172335); }
+  header, footer { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  header { font-size:1.14rem; font-weight:600; }
+  output { font-size:.94rem; font-weight:500; font-variant-numeric:tabular-nums; }
+  #track { color:light-dark(#0075e2,#68bfff); margin:12px 0 18px; }
+  #play { font:inherit; font-weight:500; }
+  #play > span { width:min(118px,43vw); gap:9px; }
+  #play svg { width:14px; height:14px; fill:currentColor; }
+  #loop { display:flex; flex-direction:column; align-items:center; }
+</style>
+<main>
+  <canvas id="art" aria-hidden="true"></canvas>
+  <canvas id="lens" aria-hidden="true" hidden></canvas>
+  <section aria-label="Playback">
+    <header><label for="position">Playback</label><output for="position">50%</output></header>
+    <div id="track"><input type="range" id="position" aria-label="Position" value="50"></div>
+    <footer>
+      <button id="play" type="button"><span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2Q2 0 4 1L15 7Q16 8 15 9L4 15Q2 16 2 14Z"/></svg>Play</span></button>
+      <div id="loop"><input type="checkbox" id="repeat" role="switch" aria-label="Repeat"></div>
+    </footer>
+  </section>
+  <p role="status" hidden></p>
+</main>
+<script type="module" src="./player.mjs"></script>
+</html>

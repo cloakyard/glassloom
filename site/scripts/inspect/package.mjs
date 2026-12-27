@@ -10,7 +10,9 @@ import {join} from "node:path";
 import {promisify} from "node:util";
 
 const run = promisify(execFile);
+const fixtures = "site/scripts/inspect/fixtures";
 const inputs = {
+  [fixtures]: /^player\.(?:html|mjs)$/,
   ".": /^LICENSE$/,
   shaders: /^glass\.wgsl$/,
   "crates/glassloom/src": /^calibration\.rs$/,
@@ -68,7 +70,13 @@ export async function build(source, signal) {
     const version = stdout.trim();
     if (!/^glassloom-[a-f0-9]{16}$/.test(version)) throw new Error("Unrecognized Web package");
     const bundle = await snapshot(join(cwd,"web"),{".":/\./,[version]:/.*/});
-    return {...bundle,version};
+    // Only the inspector augments its in-memory routes. Keep the fixture
+    // out of the standalone package and include its bytes in the build ID.
+    for (const name of ["player.html","player.mjs"]) {
+      const text = source.files.get(fixtures+"/"+name).toString();
+      bundle.files.set(name,Buffer.from(text.replaceAll("./glassloom/","./"+version+"/")));
+    }
+    return {files:bundle.files,version,id:fingerprint(bundle.files)};
   } finally {
     await rm(cwd,{recursive:true,force:true});
   }

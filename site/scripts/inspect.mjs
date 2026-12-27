@@ -8,14 +8,14 @@ node site/scripts/inspect.mjs run|watch SCENE [--scenario NAME] [--backend web]
   [--renderer webgpu|webgl|opaque] [--adapter software|hardware]
   [--capture always|frames|failure|never]
   [--viewport WIDTHxHEIGHT] [--scale 1|2|3] [--appearance light|dark]
-  [--reduced-motion] [--jsonl]`;
+  [--reduced-motion] [--hz 60|120] [--jsonl]`;
 const root = fileURLToPath(new URL("../../",import.meta.url));
 const string = {type:"string"}, flag = {type:"boolean"};
 const send = record => console.log(JSON.stringify(record));
 
 function parse() {
   const {values,positionals:[command,scene,...rest]} = parseArgs({allowPositionals:true,options:{
-    scenario:string,backend:string,renderer:string,adapter:string,capture:string,viewport:string,scale:string,
+    scenario:string,hz:string,backend:string,renderer:string,adapter:string,capture:string,viewport:string,scale:string,
     appearance:string,"reduced-motion":flag,json:flag,jsonl:flag,help:flag
   }});
   if (values.help) return {command:"help"};
@@ -24,6 +24,7 @@ function parse() {
   if (rest.length || !["run","watch"].includes(command) || !Object.hasOwn(catalog,scene)) return;
   const {scenario=catalog[scene].scenarios[0],renderer="webgpu",adapter="software",capture="always",scale="2",
     appearance="light",backend="web",viewport=scene.startsWith("editor/") ? "390x844" : "390x520"} = values;
+  if (values.hz !== undefined && (!catalog[scene].virtual || !["60","120"].includes(values.hz))) return;
   if (backend !== "web" || !catalog[scene].scenarios.includes(scenario) ||
       !["software","hardware"].includes(adapter) || (adapter === "hardware" && renderer !== "webgpu") ||
       !["always","frames","failure","never"].includes(capture) ||
@@ -32,6 +33,7 @@ function parse() {
   const [width,height] = viewport.split("x").map(Number);
   if (width<240 || height<240 || width>2560 || height>2560 || width*height*scale*scale>10000000) return;
   return {command,scene,scenario,watch:command==="watch",backend,renderer,adapter,capture,scale:Number(scale),
+    ...(catalog[scene].virtual && {hz:Number(values.hz ?? 60)}),
     appearance,reducedMotion:!!values["reduced-motion"],viewport:{width,height}};
 }
 
