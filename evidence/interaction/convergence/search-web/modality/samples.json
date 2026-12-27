@@ -1,0 +1,152 @@
+[
+  {
+    "engine": "chromium",
+    "version": "161.0.8219.4",
+    "width": 402,
+    "samples": [
+      {
+        "gap": 37,
+        "held": true,
+        "released": false,
+        "recovered": true
+      },
+      {
+        "gap": 19,
+        "held": true,
+        "released": false,
+        "recovered": true
+      },
+      {
+        "gap": 19,
+        "held": true,
+        "released": false,
+        "recovered": true
+      }
+    ]
+  },
+  {
+    "engine": "chromium",
+    "version": "161.0.8219.4",
+    "width": 820,
+    "samples": [
+      {
+        "gap": 36,
+        "held": true,
+        "released": false,
+        "recovered": true
+      },
+      {
+        "gap": 36,
+        "held": true,
+        "released": false,
+        "recovered": true
+      },
+      {
+        "gap": 20,
+        "held": true,
+        "released": false,
+        "recovered": true
+      }
+    ]
+  },
+  {
+    "engine": "firefox",
+    "version": "162.0.1",
+    "width": 402,
+    "samples": [
+      {
+        "gap": 4,
+        "held": false,
+        "released": false,
+        "recovered": false
+      },
+      {
+        "gap": 4,
+        "held": false,
+        "released": false,
+        "recovered": false
+      },
+      {
+        "gap": 4,
+        "held": false,
+        "released": false,
+        "recovered": false
+      }
+    ]
+  },
+  {
+    "engine": "firefox",
+    "version": "162.0.1",
+    "width": 820,
+    "samples": [
+      {
+        "gap": 3,
+        "held": false,
+        "released": false,
+        "recovered": false
+      },
+      {
+        "gap": 3,
+        "held": false,
+        "released": false,
+        "recovered": false
+      },
+      {
+        "gap": 5,
+        "held": false,
+        "released": false,
+        "recovered": false
+      }
+    ]
+  },
+  {
+    "engine": "webkit",
+    "version": "27.2",
+    "width": 402,
+    "samples": [
+      {
+        "gap": 3,
+        "held": true,
+        "released": true,
+        "recovered": false
+      },
+      {
+        "gap": 4,
+        "held": true,
+        "released": true,
+        "recovered": false
+      },
+      {
+        "gap": 4,
+        "held": true,
+        "released": true,
+        "recovered": false
+      }
+    ]
+  },
+  {
+    "engine": "webkit",
+    "version": "27.2",
+    "width": 820,
+    "samples": [
+      {
+        "gap": 3,
+        "held": true,
+        "released": true,
+        "recovered": false
+      },
+      {
+        "gap": 3,
+        "held": true,
+        "released": true,
+        "recovered": false
+      },
+      {
+        "gap": 3,
+        "held": true,
+        "released": true,
+        "recovered": false
+      }
+    ]
+  }
+]

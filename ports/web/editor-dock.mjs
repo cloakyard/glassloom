@@ -1,6 +1,6 @@
 import {bindContact} from "./contact.mjs";
 import {createLift,createSpring,dragSpeed,motionClock} from "./spring.mjs";
-import {editorBreakpoints, editorDefaults, spaciousDock, tabGlideLift, watchEditorSpace} from "./editor-space.mjs";
+import {editorBreakpoints, editorDefaults, spaciousDock, tabAccessory, tabGlideLift, watchEditorSpace} from "./editor-space.mjs";
 
 const translate = (x,y) => "translate("+x+"px,"+y+"px)";
 const contains = (box,x,y) => x >= box.left && x < box.right && y >= box.top && y < box.bottom;
@@ -560,9 +560,13 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     // The pressure frame notifies once, after both placement and scale.
     if (source!=="frame") invalidate?.();
   }
+  let accessoryGrip = false;
   function position() {
     if (signal.aborted) return;
-    const box = root.hidden ? null : selected()?.getBoundingClientRect();
+    // Cancellation returns the moving rim to the accessory. A committed
+    // tab click has already restored the real selection at this point.
+    const accessory = accessoryGrip && !drag && tabAccessory.get(marker)?.();
+    const box = root.hidden ? null : (accessory || selected())?.getBoundingClientRect();
     if (box?.width && box.height) place(box,measureDock());
     else if (!marker.hidden) {
       stop();
@@ -570,6 +574,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       marker.hidden = true;
       invalidate?.();
     }
+    if (accessoryGrip && !drag && !motion) finishAccessory();
   }
   // Only a refracting host needs redraws during compositor travel.
   function follow() {
@@ -597,7 +602,14 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
   function settle() {
     if (!motion) return;
     stop();
+    if (accessoryGrip && !drag) finishAccessory();
     invalidate?.();
+  }
+  function finishAccessory() {
+    accessoryGrip = false;
+    root.removeAttribute("data-gl-accessory-grip");
+    const box = selected()?.getBoundingClientRect();
+    if (box?.width && box.height) place(box,measureDock(),box.left,"catch");
   }
   reduced.addEventListener("change",() => {
     if (!reduced.matches) {
@@ -868,10 +880,19 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
         // Stop a moving selection at contact, before the horizontal gesture
         // threshold. Otherwise a slow grab catches it several frames late.
         const visible = motion && marker.getBoundingClientRect();
+        const accessory = !reduced.matches && !visible && spring.duration && tabAccessory.get(marker)?.();
+        if (accessory) {
+          const origin = accessory.getBoundingClientRect();
+          if (origin.width && origin.height) {
+            accessoryGrip = true;
+            root.toggleAttribute("data-gl-accessory-grip",true);
+            place(origin,drag.area,origin.left,"catch");
+          }
+        }
         if (visible && contains(visible,e.clientX,e.clientY)) {
           drag.grip = visible;
           place(visible,drag.area,visible.left,"catch");
-        } else if (tab !== selected()) {
+        } else if (accessoryGrip || tab !== selected()) {
           place(start.box,drag.area,start.box.left,drag.touch ? "touch" : undefined,started);
         }
         drag.direct = true;
@@ -1085,6 +1106,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     get strain() { return lens.strain; },
     get compression() { return lens.compression; },
     get tension() { return lens.tension; },get flex() { return lens.flex; },destroy() {
+    root.removeAttribute("data-gl-accessory-grip");
     events.abort();
     sizes.disconnect();
     changes.disconnect();

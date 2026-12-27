@@ -25,7 +25,24 @@ const backRows=(await readFile(backCSV,"utf8")).trim().split("\n").slice(1)
 assert.deepEqual([1,2,3].map(t=>backRows.filter(r=>r[0]===t).length),[27,27,29]);
 const backTimes=[...new Set(backRows.map(row=>row[2]))].sort((a,b)=>a-b);
 
-function trace({rtl,times,backTimes}) {
+// A movie doesn't expose pointer-down. Use the last frame within 0.2 pt
+// of the resting radius as the start, retaining the frame at release.
+async function contacts(file,column) {
+  const rows=(await readFile(file,"utf8")).trim().split("\n").slice(1)
+    .map(line=>line.split(",").map(n=>n==="" ? null : Number(n))).filter(r=>r[2]<=0);
+  return [...new Set(rows.map(r=>r[0]))].map(take=>{
+    const points=rows.filter(r=>r[0]===take);
+    const start=points.findLast(r=>r[column]!==null && Math.abs(r[column]-24)<=.2)[2];
+    return points.filter(r=>r[2]>=start).map(r=>{
+      assert(Number.isFinite(r[column]));
+      return [+(r[2]-start).toFixed(1),r[column]];
+    });
+  });
+}
+const loads={back:await contacts(backCSV,7),close:await contacts(csv,5)};
+assert.deepEqual([...loads.back,...loads.close].map(p=>p.length),[8,8,21,10,11]);
+
+function trace({rtl,times,backTimes,loads}) {
   document.documentElement.dir=rtl ? "rtl" : "ltr";
   const bar=document.querySelector("[data-gl-tab-search]");
   const field=bar.querySelector("[data-gl-search-field]");
@@ -107,6 +124,21 @@ function trace({rtl,times,backTimes}) {
     });
     return {radius,path};
   }
+  function pressCurve(control,takes) {
+    return takes.map(points=>{
+      touch("pointerdown",control);
+      let last=0;
+      const radii=points.map(([ms])=>{
+        tick(ms-last);
+        last=ms;
+        return control.firstElementChild.getBoundingClientRect().height/2;
+      });
+      touch("pointercancel",control);
+      settle();
+      return radii;
+    });
+  }
+  const pressure={back:pressCurve(back,loads.back)};
   const tap=dismiss(100);
   const tapped=settle();
   touch("click");
@@ -139,6 +171,7 @@ function trace({rtl,times,backTimes}) {
   term.value="77";
   term.dispatchEvent(new Event("input",{bubbles:true}));
   settle();
+  pressure.close=pressCurve(close,loads.close);
   touch("pointerdown",close);
   tick(220);
   const raised=read();
@@ -152,7 +185,17 @@ function trace({rtl,times,backTimes}) {
     return read();
   });
   const end=settle(), idle=frames.size;
-  return {cancelled,held,released,first,input,hits,at120,at60,selected,tap,tapped,press,returned,raised,path,end,idle};
+  return {cancelled,held,released,first,input,hits,at120,at60,selected,tap,tapped,press,returned,raised,path,end,idle,pressure};
+}
+
+function pressureError(pressure) {
+  return Object.fromEntries(Object.entries(loads).map(([control,takes])=>[control,
+    takes.map((points,i)=>{
+      const deltas=points.map(([,radius],j)=>Math.abs(pressure[control][i][j]-radius));
+      const mean=deltas.reduce((a,b)=>a+b,0)/deltas.length;
+      return {ms:points.at(-1)[0],count:points.length,mean:+mean.toFixed(2),max:+Math.max(...deltas).toFixed(2)};
+    })
+  ]));
 }
 
 function compare(path) {
@@ -228,7 +271,7 @@ async function test(engine,folder,baseline=false) {
     };
     for (const rtl of [false,true]) {
       await load();
-      const {cancelled,held,released,first,input,hits,at120,at60,selected,tap,tapped,press,returned,raised,path,end,idle}=await page.evaluate(trace,{rtl,times,backTimes});
+      const {cancelled,held,released,first,input,hits,at120,at60,selected,tap,tapped,press,returned,raised,path,end,idle,pressure}=await page.evaluate(trace,{rtl,times,backTimes,loads});
       const name=engine.name()+(rtl ? " RTL" : " LTR");
       const error=compare(path);
       const overlapping=samples.filter(row=>{
@@ -236,8 +279,12 @@ async function test(engine,folder,baseline=false) {
         return p.visible && (!p.clipped || p.gap<7.9);
       }).length;
       const back={tap:backError(tap,false),press:backError(press,true)};
-      report[rtl?"rtl":"ltr"]={error,releaseY:+path[0].y.toFixed(2),overlapping,back};
+      const loading=pressureError(pressure);
+      report[rtl?"rtl":"ltr"]={error,releaseY:+path[0].y.toFixed(2),overlapping,back,loading};
       if (baseline) continue;
+      for (const contact of [...loading.back,...loading.close]) {
+        assert(contact.mean<.8 && contact.max<2.7,name+" pressure "+JSON.stringify(contact));
+      }
       const rest=["tabs",false,"",false,319,381,791,853];
       assert.deepEqual(tapped,rest,name+" back tap");
       for (const [input,stats] of [[tap,back.tap],[press,back.press]]) {

@@ -1,0 +1,1358 @@
+{
+  "samples": 34,
+  "backSamples": 83,
+  "before": {
+    "module": "glassloom-ce8d5e4c4f8d543e",
+    "results": [
+      {
+        "engine": "chromium",
+        "version": "161.0.8219.4",
+        "ltr": {
+          "error": {
+            "x": {
+              "mean": 0.62,
+              "max": 1.28
+            },
+            "y": {
+              "mean": 8.2,
+              "max": 28.52
+            },
+            "radius": {
+              "mean": 0.91,
+              "max": 1.75
+            }
+          },
+          "releaseY": 514,
+          "overlapping": 0,
+          "back": {
+            "tap": {
+              "leadingLeft": {
+                "count": 54,
+                "mean": 2.1,
+                "max": 8.86
+              },
+              "leadingRight": {
+                "count": 54,
+                "mean": 2.1,
+                "max": 19.28
+              },
+              "searchLeft": {
+                "count": 54,
+                "mean": 1.42,
+                "max": 10.86
+              },
+              "searchRight": {
+                "count": 54,
+                "mean": 0.15,
+                "max": 0.51
+              },
+              "upperExtent": {
+                "count": 54,
+                "mean": 0.88,
+                "max": 4.33
+              }
+            },
+            "press": {
+              "leadingLeft": {
+                "count": 29,
+                "mean": 3.15,
+                "max": 13.45
+              },
+              "leadingRight": {
+                "count": 24,
+                "mean": 2.23,
+                "max": 17.87
+              },
+              "searchLeft": {
+                "count": 24,
+                "mean": 1.49,
+                "max": 10.25
+              },
+              "searchRight": {
+                "count": 29,
+                "mean": 0.17,
+                "max": 0.88
+              },
+              "upperExtent": {
+                "count": 29,
+                "mean": 0.93,
+                "max": 4.46
+              }
+            }
+          },
+          "loading": {
+            "back": [
+              {
+                "ms": 100,
+                "count": 8,
+                "mean": 3.27,
+                "max": 6.1
+              },
+              {
+                "ms": 95,
+                "count": 8,
+                "mean": 3.03,
+                "max": 5.79
+              },
+              {
+                "ms": 330,
+                "count": 21,
+                "mean": 2.09,
+                "max": 6.72
+              }
+            ],
+            "close": [
+              {
+                "ms": 140,
+                "count": 10,
+                "mean": 4.47,
+                "max": 6.61
+              },
+              {
+                "ms": 145,
+                "count": 11,
+                "mean": 4.29,
+                "max": 7.01
+              }
+            ]
+          }
+        },
+        "rtl": {
+          "error": {
+            "x": {
+              "mean": 0.62,
+              "max": 1.28
+            },
+            "y": {
+              "mean": 8.2,
+              "max": 28.52
+            },
+            "radius": {
+              "mean": 0.91,
+              "max": 1.75
+            }
+          },
+          "releaseY": 514,
+          "overlapping": 0,
+          "back": {
+            "tap": {
+              "leadingLeft": {
+                "count": 54,
+                "mean": 2.1,
+                "max": 8.86
+              },
+              "leadingRight": {
+                "count": 54,
+                "mean": 2.1,
+                "max": 19.28
+              },
+              "searchLeft": {
+                "count": 54,
+                "mean": 1.42,
+                "max": 10.86
+              },
+              "searchRight": {
+                "count": 54,
+                "mean": 0.15,
+                "max": 0.51
+              },
+              "upperExtent": {
+                "count": 54,
+                "mean": 0.88,
+                "max": 4.33
+              }
+            },
+            "press": {
+              "leadingLeft": {
+                "count": 29,
+                "mean": 3.15,
+                "max": 13.45
+              },
+              "leadingRight": {
+                "count": 24,
+                "mean": 2.23,
+                "max": 17.87
+              },
+              "searchLeft": {
+                "count": 24,
+                "mean": 1.49,
+                "max": 10.25
+              },
+              "searchRight": {
+                "count": 29,
+                "mean": 0.17,
+                "max": 0.88
+              },
+              "upperExtent": {
+                "count": 29,
+                "mean": 0.93,
+                "max": 4.46
+              }
+            }
+          },
+          "loading": {
+            "back": [
+              {
+                "ms": 100,
+                "count": 8,
+                "mean": 3.27,
+                "max": 6.1
+              },
+              {
+                "ms": 95,
+                "count": 8,
+                "mean": 3.03,
+                "max": 5.79
+              },
+              {
+                "ms": 330,
+                "count": 21,
+                "mean": 2.09,
+                "max": 6.72
+              }
+            ],
+            "close": [
+              {
+                "ms": 140,
+                "count": 10,
+                "mean": 4.47,
+                "max": 6.61
+              },
+              {
+                "ms": 145,
+                "count": 11,
+                "mean": 4.29,
+                "max": 7.01
+              }
+            ]
+          }
+        }
+      },
+      {
+        "engine": "firefox",
+        "version": "162.0.1",
+        "ltr": {
+          "error": {
+            "x": {
+              "mean": 0.62,
+              "max": 1.3
+            },
+            "y": {
+              "mean": 8.2,
+              "max": 28.52
+            },
+            "radius": {
+              "mean": 0.91,
+              "max": 1.75
+            }
+          },
+          "releaseY": 514,
+          "overlapping": 0,
+          "back": {
+            "tap": {
+              "leadingLeft": {
+                "count": 54,
+                "mean": 2.11,
+                "max": 8.87
+              },
+              "leadingRight": {
+                "count": 54,
+                "mean": 2.1,
+                "max": 19.28
+              },
+              "searchLeft": {
+                "count": 54,
+                "mean": 1.42,
+                "max": 10.85
+              },
+              "searchRight": {
+                "count": 54,
+                "mean": 0.15,
+                "max": 0.5
+              },
+              "upperExtent": {
+                "count": 54,
+                "mean": 0.88,
+                "max": 4.32
+              }
+            },
+            "press": {
+              "leadingLeft": {
+                "count": 29,
+                "mean": 3.15,
+                "max": 13.47
+              },
+              "leadingRight": {
+                "count": 24,
+                "mean": 2.23,
+                "max": 17.89
+              },
+              "searchLeft": {
+                "count": 24,
+                "mean": 1.48,
+                "max": 10.25
+              },
+              "searchRight": {
+                "count": 29,
+                "mean": 0.17,
+                "max": 0.87
+              },
+              "upperExtent": {
+                "count": 29,
+                "mean": 0.93,
+                "max": 4.46
+              }
+            }
+          },
+          "loading": {
+            "back": [
+              {
+                "ms": 100,
+                "count": 8,
+                "mean": 3.27,
+                "max": 6.1
+              },
+              {
+                "ms": 95,
+                "count": 8,
+                "mean": 3.03,
+                "max": 5.79
+              },
+              {
+                "ms": 330,
+                "count": 21,
+                "mean": 2.09,
+                "max": 6.72
+              }
+            ],
+            "close": [
+              {
+                "ms": 140,
+                "count": 10,
+                "mean": 4.47,
+                "max": 6.61
+              },
+              {
+                "ms": 145,
+                "count": 11,
+                "mean": 4.29,
+                "max": 7.01
+              }
+            ]
+          }
+        },
+        "rtl": {
+          "error": {
+            "x": {
+              "mean": 0.62,
+              "max": 1.3
+            },
+            "y": {
+              "mean": 8.2,
+              "max": 28.52
+            },
+            "radius": {
+              "mean": 0.91,
+              "max": 1.75
+            }
+          },
+          "releaseY": 514,
+          "overlapping": 0,
+          "back": {
+            "tap": {
+              "leadingLeft": {
+                "count": 54,
+                "mean": 2.11,
+                "max": 8.87
+              },
+              "leadingRight": {
+                "count": 54,
+                "mean": 2.1,
+                "max": 19.28
+              },
+              "searchLeft": {
+                "count": 54,
+                "mean": 1.42,
+                "max": 10.85
+              },
+              "searchRight": {
+                "count": 54,
+                "mean": 0.15,
+                "max": 0.5
+              },
+              "upperExtent": {
+                "count": 54,
+                "mean": 0.88,
+                "max": 4.32
+              }
+            },
+            "press": {
+              "leadingLeft": {
+                "count": 29,
+                "mean": 3.15,
+                "max": 13.47
+              },
+              "leadingRight": {
+                "count": 24,
+                "mean": 2.23,
+                "max": 17.89
+              },
+              "searchLeft": {
+                "count": 24,
+                "mean": 1.48,
+                "max": 10.25
+              },
+              "searchRight": {
+                "count": 29,
+                "mean": 0.17,
+                "max": 0.87
+              },
+              "upperExtent": {
+                "count": 29,
+                "mean": 0.93,
+                "max": 4.46
+              }
+            }
+          },
+          "loading": {
+            "back": [
+              {
+                "ms": 100,
+                "count": 8,
+                "mean": 3.27,
+                "max": 6.1
+              },
+              {
+                "ms": 95,
+                "count": 8,
+                "mean": 3.03,
+                "max": 5.79
+              },
+              {
+                "ms": 330,
+                "count": 21,
+                "mean": 2.09,
+                "max": 6.72
+              }
+            ],
+            "close": [
+              {
+                "ms": 140,
+                "count": 10,
+                "mean": 4.47,
+                "max": 6.61
+              },
+              {
+                "ms": 145,
+                "count": 11,
+                "mean": 4.29,
+                "max": 7.01
+              }
+            ]
+          }
+        }
+      },
+      {
+        "engine": "webkit",
+        "version": "27.2",
+        "ltr": {
+          "error": {
+            "x": {
+              "mean": 0.62,
+              "max": 1.28
+            },
+            "y": {
+              "mean": 8.2,
+              "max": 28.52
+            },
+            "radius": {
+              "mean": 0.91,
+              "max": 1.75
+            }
+          },
+          "releaseY": 514,
+          "overlapping": 0,
+          "back": {
+            "tap": {
+              "leadingLeft": {
+                "count": 54,
+                "mean": 2.1,
+                "max": 8.86
+              },
+              "leadingRight": {
+                "count": 54,
+                "mean": 2.1,
+                "max": 19.28
+              },
+              "searchLeft": {
+                "count": 54,
+                "mean": 1.42,
+                "max": 10.86
+              },
+              "searchRight": {
+                "count": 54,
+                "mean": 0.15,
+                "max": 0.51
+              },
+              "upperExtent": {
+                "count": 54,
+                "mean": 0.88,
+                "max": 4.33
+              }
+            },
+            "press": {
+              "leadingLeft": {
+                "count": 29,
+                "mean": 3.15,
+                "max": 13.45
+              },
+              "leadingRight": {
+                "count": 24,
+                "mean": 2.23,
+                "max": 17.87
+              },
+              "searchLeft": {
+                "count": 24,
+                "mean": 1.49,
+                "max": 10.25
+              },
+              "searchRight": {
+                "count": 29,
+                "mean": 0.17,
+                "max": 0.88
+              },
+              "upperExtent": {
+                "count": 29,
+                "mean": 0.93,
+                "max": 4.46
+              }
+            }
+          },
+          "loading": {
+            "back": [
+              {
+                "ms": 100,
+                "count": 8,
+                "mean": 3.27,
+                "max": 6.1
+              },
+              {
+                "ms": 95,
+                "count": 8,
+                "mean": 3.03,
+                "max": 5.79
+              },
+              {
+                "ms": 330,
+                "count": 21,
+                "mean": 2.09,
+                "max": 6.72
+              }
+            ],
+            "close": [
+              {
+                "ms": 140,
+                "count": 10,
+                "mean": 4.47,
+                "max": 6.61
+              },
+              {
+                "ms": 145,
+                "count": 11,
+                "mean": 4.29,
+                "max": 7.01
+              }
+            ]
+          }
+        },
+        "rtl": {
+          "error": {
+            "x": {
+              "mean": 0.62,
+              "max": 1.28
+            },
+            "y": {
+              "mean": 8.2,
+              "max": 28.52
+            },
+            "radius": {
+              "mean": 0.91,
+              "max": 1.75
+            }
+          },
+          "releaseY": 514,
+          "overlapping": 0,
+          "back": {
+            "tap": {
+              "leadingLeft": {
+                "count": 54,
+                "mean": 2.1,
+                "max": 8.86
+              },
+              "leadingRight": {
+                "count": 54,
+                "mean": 2.1,
+                "max": 19.28
+              },
+              "searchLeft": {
+                "count": 54,
+                "mean": 1.42,
+                "max": 10.86
+              },
+              "searchRight": {
+                "count": 54,
+                "mean": 0.15,
+                "max": 0.51
+              },
+              "upperExtent": {
+                "count": 54,
+                "mean": 0.88,
+                "max": 4.33
+              }
+            },
+            "press": {
+              "leadingLeft": {
+                "count": 29,
+                "mean": 3.15,
+                "max": 13.45
+              },
+              "leadingRight": {
+                "count": 24,
+                "mean": 2.23,
+                "max": 17.87
+              },
+              "searchLeft": {
+                "count": 24,
+                "mean": 1.49,
+                "max": 10.25
+              },
+              "searchRight": {
+                "count": 29,
+                "mean": 0.17,
+                "max": 0.88
+              },
+              "upperExtent": {
+                "count": 29,
+                "mean": 0.93,
+                "max": 4.46
+              }
+            }
+          },
+          "loading": {
+            "back": [
+              {
+                "ms": 100,
+                "count": 8,
+                "mean": 3.27,
+                "max": 6.1
+              },
+              {
+                "ms": 95,
+                "count": 8,
+                "mean": 3.03,
+                "max": 5.79
+              },
+              {
+                "ms": 330,
+                "count": 21,
+                "mean": 2.09,
+                "max": 6.72
+              }
+            ],
+            "close": [
+              {
+                "ms": 140,
+                "count": 10,
+                "mean": 4.47,
+                "max": 6.61
+              },
+              {
+                "ms": 145,
+                "count": 11,
+                "mean": 4.29,
+                "max": 7.01
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "after": {
+    "module": "glassloom-fddb01f7b9b04c35",
+    "results": [
+      {
+        "engine": "chromium",
+        "version": "161.0.8219.4",
+        "ltr": {
+          "error": {
+            "x": {
+              "mean": 0.62,
+              "max": 1.28
+            },
+            "y": {
+              "mean": 8.2,
+              "max": 28.52
+            },
+            "radius": {
+              "mean": 0.87,
+              "max": 1.78
+            }
+          },
+          "releaseY": 514,
+          "overlapping": 0,
+          "back": {
+            "tap": {
+              "leadingLeft": {
+                "count": 54,
+                "mean": 1.74,
+                "max": 7.99
+              },
+              "leadingRight": {
+                "count": 54,
+                "mean": 1.75,
+                "max": 18.3
+              },
+              "searchLeft": {
+                "count": 54,
+                "mean": 1.42,
+                "max": 10.86
+              },
+              "searchRight": {
+                "count": 54,
+                "mean": 0.15,
+                "max": 0.51
+              },
+              "upperExtent": {
+                "count": 54,
+                "mean": 0.62,
+                "max": 2.56
+              }
+            },
+            "press": {
+              "leadingLeft": {
+                "count": 29,
+                "mean": 3.15,
+                "max": 13.45
+              },
+              "leadingRight": {
+                "count": 24,
+                "mean": 2.23,
+                "max": 17.87
+              },
+              "searchLeft": {
+                "count": 24,
+                "mean": 1.49,
+                "max": 10.25
+              },
+              "searchRight": {
+                "count": 29,
+                "mean": 0.17,
+                "max": 0.88
+              },
+              "upperExtent": {
+                "count": 29,
+                "mean": 0.94,
+                "max": 4.47
+              }
+            }
+          },
+          "loading": {
+            "back": [
+              {
+                "ms": 100,
+                "count": 8,
+                "mean": 0.63,
+                "max": 2.23
+              },
+              {
+                "ms": 95,
+                "count": 8,
+                "mean": 0.64,
+                "max": 2.29
+              },
+              {
+                "ms": 330,
+                "count": 21,
+                "mean": 0.11,
+                "max": 0.4
+              }
+            ],
+            "close": [
+              {
+                "ms": 140,
+                "count": 10,
+                "mean": 0.66,
+                "max": 1.28
+              },
+              {
+                "ms": 145,
+                "count": 11,
+                "mean": 0.38,
+                "max": 1.33
+              }
+            ]
+          }
+        },
+        "rtl": {
+          "error": {
+            "x": {
+              "mean": 0.62,
+              "max": 1.28
+            },
+            "y": {
+              "mean": 8.2,
+              "max": 28.52
+            },
+            "radius": {
+              "mean": 0.87,
+              "max": 1.78
+            }
+          },
+          "releaseY": 514,
+          "overlapping": 0,
+          "back": {
+            "tap": {
+              "leadingLeft": {
+                "count": 54,
+                "mean": 1.74,
+                "max": 7.99
+              },
+              "leadingRight": {
+                "count": 54,
+                "mean": 1.75,
+                "max": 18.3
+              },
+              "searchLeft": {
+                "count": 54,
+                "mean": 1.42,
+                "max": 10.86
+              },
+              "searchRight": {
+                "count": 54,
+                "mean": 0.15,
+                "max": 0.51
+              },
+              "upperExtent": {
+                "count": 54,
+                "mean": 0.62,
+                "max": 2.56
+              }
+            },
+            "press": {
+              "leadingLeft": {
+                "count": 29,
+                "mean": 3.15,
+                "max": 13.45
+              },
+              "leadingRight": {
+                "count": 24,
+                "mean": 2.23,
+                "max": 17.87
+              },
+              "searchLeft": {
+                "count": 24,
+                "mean": 1.49,
+                "max": 10.25
+              },
+              "searchRight": {
+                "count": 29,
+                "mean": 0.17,
+                "max": 0.88
+              },
+              "upperExtent": {
+                "count": 29,
+                "mean": 0.94,
+                "max": 4.47
+              }
+            }
+          },
+          "loading": {
+            "back": [
+              {
+                "ms": 100,
+                "count": 8,
+                "mean": 0.63,
+                "max": 2.23
+              },
+              {
+                "ms": 95,
+                "count": 8,
+                "mean": 0.64,
+                "max": 2.29
+              },
+              {
+                "ms": 330,
+                "count": 21,
+                "mean": 0.11,
+                "max": 0.4
+              }
+            ],
+            "close": [
+              {
+                "ms": 140,
+                "count": 10,
+                "mean": 0.66,
+                "max": 1.28
+              },
+              {
+                "ms": 145,
+                "count": 11,
+                "mean": 0.38,
+                "max": 1.33
+              }
+            ]
+          }
+        }
+      },
+      {
+        "engine": "firefox",
+        "version": "162.0.1",
+        "ltr": {
+          "error": {
+            "x": {
+              "mean": 0.62,
+              "max": 1.3
+            },
+            "y": {
+              "mean": 8.2,
+              "max": 28.52
+            },
+            "radius": {
+              "mean": 0.87,
+              "max": 1.78
+            }
+          },
+          "releaseY": 514,
+          "overlapping": 0,
+          "back": {
+            "tap": {
+              "leadingLeft": {
+                "count": 54,
+                "mean": 1.74,
+                "max": 8
+              },
+              "leadingRight": {
+                "count": 54,
+                "mean": 1.75,
+                "max": 18.3
+              },
+              "searchLeft": {
+                "count": 54,
+                "mean": 1.42,
+                "max": 10.85
+              },
+              "searchRight": {
+                "count": 54,
+                "mean": 0.15,
+                "max": 0.5
+              },
+              "upperExtent": {
+                "count": 54,
+                "mean": 0.62,
+                "max": 2.56
+              }
+            },
+            "press": {
+              "leadingLeft": {
+                "count": 29,
+                "mean": 3.15,
+                "max": 13.47
+              },
+              "leadingRight": {
+                "count": 24,
+                "mean": 2.23,
+                "max": 17.89
+              },
+              "searchLeft": {
+                "count": 24,
+                "mean": 1.48,
+                "max": 10.25
+              },
+              "searchRight": {
+                "count": 29,
+                "mean": 0.17,
+                "max": 0.87
+              },
+              "upperExtent": {
+                "count": 29,
+                "mean": 0.94,
+                "max": 4.46
+              }
+            }
+          },
+          "loading": {
+            "back": [
+              {
+                "ms": 100,
+                "count": 8,
+                "mean": 0.63,
+                "max": 2.23
+              },
+              {
+                "ms": 95,
+                "count": 8,
+                "mean": 0.64,
+                "max": 2.29
+              },
+              {
+                "ms": 330,
+                "count": 21,
+                "mean": 0.11,
+                "max": 0.41
+              }
+            ],
+            "close": [
+              {
+                "ms": 140,
+                "count": 10,
+                "mean": 0.66,
+                "max": 1.28
+              },
+              {
+                "ms": 145,
+                "count": 11,
+                "mean": 0.38,
+                "max": 1.33
+              }
+            ]
+          }
+        },
+        "rtl": {
+          "error": {
+            "x": {
+              "mean": 0.62,
+              "max": 1.3
+            },
+            "y": {
+              "mean": 8.2,
+              "max": 28.52
+            },
+            "radius": {
+              "mean": 0.87,
+              "max": 1.78
+            }
+          },
+          "releaseY": 514,
+          "overlapping": 0,
+          "back": {
+            "tap": {
+              "leadingLeft": {
+                "count": 54,
+                "mean": 1.74,
+                "max": 8
+              },
+              "leadingRight": {
+                "count": 54,
+                "mean": 1.75,
+                "max": 18.3
+              },
+              "searchLeft": {
+                "count": 54,
+                "mean": 1.42,
+                "max": 10.85
+              },
+              "searchRight": {
+                "count": 54,
+                "mean": 0.15,
+                "max": 0.5
+              },
+              "upperExtent": {
+                "count": 54,
+                "mean": 0.62,
+                "max": 2.56
+              }
+            },
+            "press": {
+              "leadingLeft": {
+                "count": 29,
+                "mean": 3.15,
+                "max": 13.47
+              },
+              "leadingRight": {
+                "count": 24,
+                "mean": 2.23,
+                "max": 17.89
+              },
+              "searchLeft": {
+                "count": 24,
+                "mean": 1.48,
+                "max": 10.25
+              },
+              "searchRight": {
+                "count": 29,
+                "mean": 0.17,
+                "max": 0.87
+              },
+              "upperExtent": {
+                "count": 29,
+                "mean": 0.94,
+                "max": 4.46
+              }
+            }
+          },
+          "loading": {
+            "back": [
+              {
+                "ms": 100,
+                "count": 8,
+                "mean": 0.63,
+                "max": 2.23
+              },
+              {
+                "ms": 95,
+                "count": 8,
+                "mean": 0.64,
+                "max": 2.29
+              },
+              {
+                "ms": 330,
+                "count": 21,
+                "mean": 0.11,
+                "max": 0.41
+              }
+            ],
+            "close": [
+              {
+                "ms": 140,
+                "count": 10,
+                "mean": 0.66,
+                "max": 1.28
+              },
+              {
+                "ms": 145,
+                "count": 11,
+                "mean": 0.38,
+                "max": 1.33
+              }
+            ]
+          }
+        }
+      },
+      {
+        "engine": "webkit",
+        "version": "27.2",
+        "ltr": {
+          "error": {
+            "x": {
+              "mean": 0.62,
+              "max": 1.28
+            },
+            "y": {
+              "mean": 8.2,
+              "max": 28.52
+            },
+            "radius": {
+              "mean": 0.87,
+              "max": 1.78
+            }
+          },
+          "releaseY": 514,
+          "overlapping": 0,
+          "back": {
+            "tap": {
+              "leadingLeft": {
+                "count": 54,
+                "mean": 1.74,
+                "max": 7.99
+              },
+              "leadingRight": {
+                "count": 54,
+                "mean": 1.75,
+                "max": 18.3
+              },
+              "searchLeft": {
+                "count": 54,
+                "mean": 1.42,
+                "max": 10.86
+              },
+              "searchRight": {
+                "count": 54,
+                "mean": 0.15,
+                "max": 0.51
+              },
+              "upperExtent": {
+                "count": 54,
+                "mean": 0.62,
+                "max": 2.56
+              }
+            },
+            "press": {
+              "leadingLeft": {
+                "count": 29,
+                "mean": 3.15,
+                "max": 13.45
+              },
+              "leadingRight": {
+                "count": 24,
+                "mean": 2.23,
+                "max": 17.87
+              },
+              "searchLeft": {
+                "count": 24,
+                "mean": 1.49,
+                "max": 10.25
+              },
+              "searchRight": {
+                "count": 29,
+                "mean": 0.17,
+                "max": 0.88
+              },
+              "upperExtent": {
+                "count": 29,
+                "mean": 0.94,
+                "max": 4.47
+              }
+            }
+          },
+          "loading": {
+            "back": [
+              {
+                "ms": 100,
+                "count": 8,
+                "mean": 0.63,
+                "max": 2.23
+              },
+              {
+                "ms": 95,
+                "count": 8,
+                "mean": 0.64,
+                "max": 2.29
+              },
+              {
+                "ms": 330,
+                "count": 21,
+                "mean": 0.11,
+                "max": 0.4
+              }
+            ],
+            "close": [
+              {
+                "ms": 140,
+                "count": 10,
+                "mean": 0.66,
+                "max": 1.28
+              },
+              {
+                "ms": 145,
+                "count": 11,
+                "mean": 0.38,
+                "max": 1.33
+              }
+            ]
+          }
+        },
+        "rtl": {
+          "error": {
+            "x": {
+              "mean": 0.62,
+              "max": 1.28
+            },
+            "y": {
+              "mean": 8.2,
+              "max": 28.52
+            },
+            "radius": {
+              "mean": 0.87,
+              "max": 1.78
+            }
+          },
+          "releaseY": 514,
+          "overlapping": 0,
+          "back": {
+            "tap": {
+              "leadingLeft": {
+                "count": 54,
+                "mean": 1.74,
+                "max": 7.99
+              },
+              "leadingRight": {
+                "count": 54,
+                "mean": 1.75,
+                "max": 18.3
+              },
+              "searchLeft": {
+                "count": 54,
+                "mean": 1.42,
+                "max": 10.86
+              },
+              "searchRight": {
+                "count": 54,
+                "mean": 0.15,
+                "max": 0.51
+              },
+              "upperExtent": {
+                "count": 54,
+                "mean": 0.62,
+                "max": 2.56
+              }
+            },
+            "press": {
+              "leadingLeft": {
+                "count": 29,
+                "mean": 3.15,
+                "max": 13.45
+              },
+              "leadingRight": {
+                "count": 24,
+                "mean": 2.23,
+                "max": 17.87
+              },
+              "searchLeft": {
+                "count": 24,
+                "mean": 1.49,
+                "max": 10.25
+              },
+              "searchRight": {
+                "count": 29,
+                "mean": 0.17,
+                "max": 0.88
+              },
+              "upperExtent": {
+                "count": 29,
+                "mean": 0.94,
+                "max": 4.47
+              }
+            }
+          },
+          "loading": {
+            "back": [
+              {
+                "ms": 100,
+                "count": 8,
+                "mean": 0.63,
+                "max": 2.23
+              },
+              {
+                "ms": 95,
+                "count": 8,
+                "mean": 0.64,
+                "max": 2.29
+              },
+              {
+                "ms": 330,
+                "count": 21,
+                "mean": 0.11,
+                "max": 0.4
+              }
+            ],
+            "close": [
+              {
+                "ms": 140,
+                "count": 10,
+                "mean": 0.66,
+                "max": 1.28
+              },
+              {
+                "ms": 145,
+                "count": 11,
+                "mean": 0.38,
+                "max": 1.33
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

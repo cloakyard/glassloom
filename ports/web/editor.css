@@ -632,6 +632,7 @@
   opacity: clamp(0,1 - var(--fold),1);
 }
 [data-gl-search-wide] .gl-destinations .gl-selection-face { inset-block: 4px; }
+[data-gl-search-wide] .gl-destinations[data-gl-accessory-grip] .gl-selection { opacity: 1; }
 [data-gl-search-wide][data-gl-tab-search=selected] .gl-destinations[data-gl-dock]:not(:has([data-gl-highlight])) [role=tab] {
   color: inherit;
 }
@@ -665,7 +666,7 @@
   min-height: 36px;
   align-self: center;
 }
-[data-gl-search-wide]:not(:has([data-gl-tab-ink])) button.gl-button[data-gl-search-back] > span {
+[data-gl-search-wide]:not(:has([data-gl-tab-ink],[data-gl-accessory-grip])) button.gl-button[data-gl-search-back] > span {
   background: light-dark(#00000016,#ffffff1e);
 }
 [data-gl-search-wide] button.gl-button[data-gl-search-back] svg,

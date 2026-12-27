@@ -57,6 +57,8 @@ on:
       - 'site/scripts/test-menu-interruptions.mjs'
       - 'site/scripts/test-tab-search.mjs'
       - 'site/scripts/test-search-pressure.mjs'
+      - 'site/scripts/test-search-modality.mjs'
+      - 'site/scripts/test-search-tablet.mjs'
       - 'site/scripts/test-coast-startup.mjs'
       - 'scripts/check-webkit-close.py'
       - 'evidence/interaction/convergence/search-mobile/close/**'
@@ -272,6 +274,8 @@ jobs:
           node site/scripts/test-dock-startup.mjs
           node site/scripts/test-tab-search.mjs
           node site/scripts/test-search-pressure.mjs
+          node site/scripts/test-search-modality.mjs
+          node site/scripts/test-search-tablet.mjs
           node site/scripts/test-coast-startup.mjs
       - name: Typecheck and run the React editor from the extracted ZIP
         env:

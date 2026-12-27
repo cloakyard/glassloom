@@ -5,7 +5,7 @@ import {editorLayer} from "./surface.mjs";
 // The native button owns activation, focus, implicit capture and scrolling.
 // Only its inner face grows. A raised face cannot steal an adjacent tap.
 export function mountGlassButton(button,{invalidate = () => {},touchScale,
-  pointerScale = 1,spring,profiles} = {}) {
+  pointerScale = 1,spring,profiles,navigation = false} = {}) {
   const face = button.firstElementChild;
   if (button.tagName !== "BUTTON" || button.childElementCount !== 1 || face.tagName !== "SPAN" ||
       button.classList.contains("gl-button"))
@@ -18,7 +18,11 @@ export function mountGlassButton(button,{invalidate = () => {},touchScale,
     releaseBounce:spring?.bounce ?? .48,...spring});
   // The tint responds immediately. Only the default touch geometry has
   // the measured loading curve. Explicit springs keep one shared clock.
-  const optical = spring===undefined && touchScale===undefined ? buttonLift() : null;
+  // SwiftUI navigation controls lift earlier than a freestanding plate.
+  // Keep the tint, cancellation and release rules common to both.
+  const optical = spring!==undefined || touchScale!==undefined ? null :
+    navigation ? controlLift({duration:260,bounce:.38,minimumLift:0,
+      releaseDuration:380,releaseBounce:.48}) : buttonLift();
   let geometry;
   let response = pointer, factor = pointerScale;
   const win = button.ownerDocument.defaultView;

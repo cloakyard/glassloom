@@ -589,6 +589,60 @@ async function coastline(page,dir) {
   await returned("Blue Point");
 }
 
+// A wide toolbar displays Search in the last slot without changing the
+// host's selected tab. Contact must leave that slot, even for a reselect.
+async function accessoryGrip(page) {
+  await page.emulateMedia({reducedMotion:"no-preference"});
+  for (const dir of ["ltr","rtl"]) {
+    await page.goto("http://localhost/");
+    await page.evaluate(mount);
+    await page.evaluate(dir=>{document.documentElement.dir=dir;},dir);
+    await page.locator("#find").tap();
+    await settle(page,"selected");
+    for (const [id,end] of [["trips","pointercancel"],["map","pointercancel"],["trips","pointerup"]]) {
+      const result=await page.evaluate(({id,end})=>{
+        const {bar,dock,view,root}=window.test;
+        const marker=dock.indicator, target=document.getElementById(id);
+        const contact=type=>{
+          const r=target.getBoundingClientRect();
+          target.dispatchEvent(new PointerEvent(type,{pointerType:"touch",pointerId:72,isPrimary:true,
+            bubbles:true,cancelable:true,button:0,buttons:+(type==="pointerdown"),
+            clientX:r.left+r.width/2,clientY:r.top+r.height/2}));
+        };
+        const before=document.querySelector("#back").getBoundingClientRect();
+        const read=node=>node.getBoundingClientRect().left;
+        contact("pointerdown");
+        const animation=marker.getAnimations()[0];
+        if (!animation) throw Error("No selection glide from Search on "+id+" "+bar.outerHTML.slice(0,370));
+        animation.pause();
+        animation.currentTime=0;
+        const origin=read(marker);
+        animation.currentTime=45;
+        const middle=read(marker), visible=+getComputedStyle(marker).opacity;
+        const left=read(target), during=view.stage;
+        contact(end);
+        const resumed=marker.getAnimations()[0];
+        if (resumed===animation) animation.play();
+        return {origin,expected:before.left,middle,left,visible,during};
+      },{id,end});
+      const {origin,expected,middle,left,visible,during}=result;
+      assert(Math.abs(origin-expected)<.15 && visible===1,dir+" hidden or misplaced origin "+JSON.stringify(result));
+      assert((middle-origin)*(middle-left)<0,"missing travel "+JSON.stringify(result));
+      assert.equal(during,"selected");
+      await page.waitForFunction(()=>!window.test.bar.hasAttribute("data-gl-accessory-grip"));
+      const state=await settle(page,end==="pointerup"?"tabs":"selected");
+      assert.equal(state.selected,"trips");
+      assert.deepEqual(state.destinations,[]);
+    }
+    await page.locator("#find").tap();
+    await settle(page,"selected");
+    await page.locator("#map").tap();
+    const committed=await settle(page,"tabs");
+    assert.equal(committed.selected,"map");
+    assert.deepEqual(committed.destinations,["map"]);
+  }
+}
+
 async function run(engine,dir) {
   const browser=await engine.launch();
   const failures=[];
@@ -633,6 +687,7 @@ async function run(engine,dir) {
               assert(Math.abs(expansion[index][edge]-native.find(row=>row[0]===ms)[edge+1])<2,"Unexpected field edge at "+ms+"ms");
           }
         }
+        if (width===820) await accessoryGrip(page);
         await coastline(page,dir);
         assert.deepEqual(await page.pageErrors(),[]);
         console.log(engine.name(),browser.version(),width,"passed");

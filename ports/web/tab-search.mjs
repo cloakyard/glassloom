@@ -1,5 +1,6 @@
 import {mountGlassButton} from "./button.mjs";
-import {disabledRegion} from "./contact.mjs";
+import {disabledRegion,watchGesture} from "./contact.mjs";
+import {tabAccessory} from "./editor-space.mjs";
 import {tabDockLayers} from "./dock-lens.mjs";
 import {availableArea} from "./editing-viewport.mjs";
 import {createSpring,motionClock} from "./spring.mjs";
@@ -111,13 +112,15 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
   // for return while its visible selection moves to the end slot.
   const tabs = tabDockLayers(dock,{...lens,enabled:()=>row() && (lens.enabled?.() ?? true)},
     ()=>wide ? {button:back,progress:value} : null);
+  tabAccessory.set(dock.indicator,()=>wide && stage==="selected" && value===1 ? back : null);
+  signal.addEventListener("abort",()=>tabAccessory.delete(dock.indicator),{once:true});
   // Pointer release can schedule a paint before the following click
   // launches Search. Keep the transition between the button step and
   // its surface paint, including when a held cap starts to settle.
   function queue() {
     if (!frame && live()) frame = win.requestAnimationFrame(advance);
   }
-  const feedback = {invalidate(){ queue(); invalidate(); }};
+  const feedback = {navigation:true,invalidate(){ queue(); invalidate(); }};
   const trigger = mountGlassButton(open,feedback);
   const cancel = mountGlassButton(close,feedback);
   const previous = mountGlassButton(back,feedback);
@@ -295,13 +298,67 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
   });
   size.observe(root);
   const select = stamp=>change(activation==="select" ? "selected" : "editing",stamp);
+  const actions = [open,back,close];
+  let tap, space;
   root.addEventListener("pointerdown",e=>{
-    if (e.isPrimary) root.toggleAttribute("data-gl-search-touch",e.pointerType==="touch" || e.pointerType==="pen");
+    if (!e.isPrimary) return;
+    tap = undefined;
+    root.toggleAttribute("data-gl-search-touch",e.pointerType==="touch" || e.pointerType==="pen");
+  },{signal,capture:true});
+  root.addEventListener("pointerup",e=>{
+    if (!e.isPrimary || e.pointerType!=="touch") return;
+    const button = e.target.closest("button");
+    if (actions.includes(button)) tap = {button,used:false};
   },{signal,capture:true});
   input.addEventListener("blur",()=>root.removeAttribute("data-gl-search-touch"),{signal});
-  open.addEventListener("click",e=>{ if (!open.inert) select(e.timeStamp); },{signal});
-  for (const button of [back,close]) button.addEventListener("click",e=>{
-    if (!disabledRegion(button) && !button.matches(":disabled")) change("tabs",e.timeStamp);
+  function activate(button,stamp) {
+    if (disabledRegion(button) || button.matches(":disabled")) return;
+    if (button===open) select(stamp);
+    else change("tabs",stamp);
+  }
+  for (const button of actions) button.addEventListener("click",e=>{
+    // One contact can own just one action, even if a compatibility
+    // click arrives after keyboard activation and a return to tabs.
+    if (tap?.button===button) {
+      if (e.detail && tap.used) return;
+      tap.used = true;
+    }
+    if (!e.defaultPrevented) activate(button,e.timeStamp);
+  },{signal});
+  // Chromium can clear :active from the last touched button during
+  // a subsequent Space hold. Recover only an observed loss, after the
+  // browser has had its normal click opportunity. Never synthesize one.
+  const cancelSpace = ()=>{ space?.abort(); space = undefined; };
+  signal.addEventListener("abort",cancelSpace,{once:true});
+  const plainSpace = e=>e.isTrusted && e.key===" " && !e.defaultPrevented &&
+    !composing && !e.isComposing && e.keyCode!==229 && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey;
+  root.addEventListener("keydown",down=>{
+    if (down.repeat || !down.isTrusted) return;
+    cancelSpace();
+    const button = down.target, contact = tap;
+    if (contact?.button!==button || !plainSpace(down) || disabledRegion(button) || button.matches(":disabled")) return;
+    space = new AbortController();
+    const opts = {signal:space.signal,capture:true};
+    watchGesture(button,opts.signal,cancelSpace);
+    button.addEventListener("blur",cancelSpace,opts);
+    win.addEventListener("pointerdown",cancelSpace,opts);
+    win.addEventListener("click",e=>{
+      if (!e.detail || !contact.used || !e.composedPath().includes(button)) cancelSpace();
+    },opts);
+    let active = false;
+    win.requestAnimationFrame(()=>{ if (!opts.signal.aborted) active = button.matches(":active"); });
+    button.addEventListener("keyup",up=>{
+      if (up.key!==" " || !up.isTrusted) return;
+      if (!active || button.matches(":active") || !plainSpace(up)) return cancelSpace();
+      win.requestAnimationFrame(()=>{
+        if (opts.signal.aborted) return;
+        cancelSpace();
+        if (tap===contact && plainSpace(down) && plainSpace(up) && root.getRootNode().activeElement===button) {
+          contact.used = true;
+          activate(button,up.timeStamp);
+        }
+      });
+    },opts);
   },{signal});
   input.addEventListener("focus",e=>{
     if (unavailable()) input.blur();

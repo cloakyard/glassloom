@@ -1,0 +1,165 @@
+// Run node site/scripts/test-search-modality.mjs from the repository root.
+// Set GLASSLOOM_WEB_PACKAGE to an extracted package to test the release ZIP.
+import assert from "node:assert/strict";
+import {execFileSync} from "node:child_process";
+import {mkdtemp,rm} from "node:fs/promises";
+import {tmpdir} from "node:os";
+import {join,resolve} from "node:path";
+import {fileURLToPath} from "node:url";
+import {chromium,firefox,webkit} from "playwright";
+import {disableGlassAPIs} from "./opaque-rendering.mjs";
+
+function observe() {
+  const bar = document.querySelector(".bar");
+  const search = bar.querySelector("[aria-label=Search]");
+  const changes = [], clicks = [];
+  let space, contact;
+  new MutationObserver(records=>{
+    for (const record of records) changes.push(record.oldValue);
+  }).observe(bar,{attributeFilter:["data-gl-tab-search"],attributeOldValue:true});
+  search.addEventListener("pointerup",event=>{
+    if (event.isTrusted && event.pointerType==="touch") contact = event.timeStamp;
+  });
+  search.addEventListener("keydown",event=>{
+    if (event.key!==" " || event.repeat || !event.isTrusted) return;
+    space = {gap:Math.round(event.timeStamp-contact),held:false};
+    requestAnimationFrame(()=>{ if (space) space.held = search.matches(":active"); });
+  });
+  search.addEventListener("keyup",event=>{
+    if (event.key===" " && event.isTrusted && space) space.released = search.matches(":active");
+  });
+  bar.addEventListener("click",event=>{
+    const button = event.target.closest("button[aria-label]");
+    if (button) clicks.push([button.getAttribute("aria-label"),event.isTrusted,event.detail!==0]);
+  },true);
+  window.readSearch = ()=>new Promise(resolve=>requestAnimationFrame(()=>{
+    resolve({from:changes.splice(0),stage:bar.dataset.glTabSearch,clicks:clicks.splice(0),space,
+      focus:document.activeElement.getAttribute("aria-label"),query:bar.querySelector("input").value,
+      route:bar.querySelector("[aria-selected=true]")?.id,title:document.querySelector("h1").textContent});
+    space = undefined;
+  }));
+}
+
+async function exercise(engine,browser,folder,width) {
+  const phone = width===402;
+  const page = await browser.newPage({viewport:{width,height:phone?874:1180},hasTouch:true,
+    isMobile:engine!==firefox,deviceScaleFactor:phone?3:2});
+  page.setDefaultTimeout(5000);
+  try {
+    await page.addInitScript(disableGlassAPIs);
+    await page.route("http://localhost/**",route=>
+      route.fulfill({path:join(folder,new URL(route.request().url()).pathname)}));
+    await page.goto("http://localhost/explore.html");
+    await page.waitForSelector(".bar[data-gl-tab-search=tabs]:not([inert])");
+    const search = page.locator("[aria-label=Search]");
+    const input = page.locator("#coast-query");
+    const read = ()=>page.evaluate(()=>window.readSearch());
+    const press = (key,delay=0)=>page.keyboard.press(key,{delay});
+    await page.locator("#route").tap();
+    await search.tap();
+    await input.tap();
+    await page.keyboard.type("Lake Cove");
+    await press("Enter");
+    await page.evaluate(observe);
+    async function check(from,stage="tabs",focus=stage==="tabs"?"Search":"Back to tabs") {
+      const {space,clicks,...state} = await read();
+      assert.deepEqual(state,{from,stage,focus,query:"Lake Cove",route:"route",title:"Lake Cove"},
+        JSON.stringify({width,space,clicks,state}));
+      return {space,clicks};
+    }
+    await check([]);
+    const samples = [];
+    // Use real browser time. The touch highlight expires independently
+    // of the JS clock. No layout checks between the tap and the hold.
+    for (let i=0;i<3;i++) {
+      if (i===2) await page.emulateMedia({reducedMotion:"reduce"});
+      await search.tap();
+      await press("Escape");
+      await press("Space",180);
+      const {space,clicks} = await check(["tabs","selected","tabs"],"selected");
+      const recovered = clicks.length===1;
+      assert.deepEqual(clicks,recovered ? [["Search",true,true]] : [["Search",true,true],["Search",true,false]]);
+      if (recovered) assert(space.held && !space.released,"Recovery requires observable loss of :active");
+      samples.push({...space,recovered});
+      await press("Escape");
+      await check(["selected"]);
+    }
+
+    // Only the intentionally late compatibility clicks are dispatched
+    // by the test. Neither format may reopen Search after dismissal.
+    const late = kind=>search.evaluate((button,kind)=>{
+      const args = {bubbles:true,cancelable:true,detail:1};
+      button.dispatchEvent(kind==="touch" ? new PointerEvent("click",{...args,pointerType:"touch"})
+        : new MouseEvent("click",args));
+    },kind);
+    for (const kind of ["touch","mouse"]) {
+      await late(kind);
+      await check([]);
+    }
+    // Fresh input after the delayed click must still work. Space in
+    // the native input edits the query. Escape restores Search focus.
+    await search.tap();
+    await input.tap();
+    await input.selectText();
+    await page.keyboard.type("Lake");
+    await press("Space");
+    await page.keyboard.type("Cove");
+    await check(["tabs","selected"],"editing","Find places");
+    await press("Escape");
+    await check(["editing"]);
+
+    for (const mode of ["prevented","disabled","repeat","late"]) {
+      await search.tap();
+      await press("Escape");
+      if (mode==="prevented") await page.evaluate(()=>{
+        document.addEventListener("keyup",e=>e.preventDefault(),{once:true});
+      });
+      await page.keyboard.down("Space");
+      if (mode==="disabled") await search.evaluate(el=>el.setAttribute("aria-disabled","true"));
+      if (mode==="repeat") await page.keyboard.down("Space");
+      if (mode==="late") await late("mouse");
+      await page.waitForTimeout(180);
+      await page.keyboard.up("Space");
+      if (mode==="repeat" || mode==="late") {
+        await check(["tabs","selected","tabs"],"selected");
+        await page.keyboard.down("Space");
+        await press("Escape");
+        await page.keyboard.up("Space");
+        await check(["selected"]);
+      } else {
+        await check(["tabs","selected"]);
+        if (mode==="disabled") await search.evaluate(el=>el.removeAttribute("aria-disabled"));
+      }
+    }
+    await press("Space");
+    await check(["tabs"],"selected");
+    await press("Enter");
+    await check(["selected"]);
+    assert.deepEqual(await page.pageErrors(),[]);
+    return {width,samples};
+  } finally { await page.close(); }
+}
+
+async function run(engine,folder) {
+  const browser = await engine.launch();
+  try {
+    for (const width of [402,820]) {
+      try {
+        const result = await exercise(engine,browser,folder,width);
+        console.log(JSON.stringify({engine:engine.name(),version:browser.version(),...result}));
+      } catch (error) { throw new Error(engine.name()+" "+width,{cause:error}); }
+    }
+  } finally { await browser.close(); }
+}
+
+const supplied = process.env.GLASSLOOM_WEB_PACKAGE;
+const scratch = supplied ? null : await mkdtemp(join(tmpdir(),"glassloom-search-modality-"));
+try {
+  const folder = supplied ? resolve(supplied) : join(scratch,"web");
+  if (!supplied) execFileSync(process.execPath,[fileURLToPath(new URL("../../ports/web/build.mjs",import.meta.url)),folder]);
+  const runs = await Promise.allSettled([chromium,firefox,webkit].map(engine=>run(engine,folder)));
+  const failures = runs.filter(r=>r.status==="rejected").map(r=>r.reason);
+  if (failures.length) throw new AggregateError(failures,"Search input checks failed");
+} finally {
+  if (scratch) await rm(scratch,{recursive:true,force:true});
+}

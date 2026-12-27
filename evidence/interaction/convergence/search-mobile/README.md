@@ -6,6 +6,12 @@ The [XCTest](../../../../reference/search-web/SearchWebTests.swift) opens `explo
 
 A separate `testSubmit` launches a fresh copy of the app on North Pier, types `Lake` and taps the software keyboard’s Search key. It checks that the list filters to Lake Cove, the keyboard and field disappear, and the destination reads Lake Cove in Lake district. This guards against the same Return key reopening Search when focus returns to the dock. Each report records the destination under `submitted`, separately from the eleven captured states.
 
+## Touch and keyboard recheck on `glassloom-fddb01f7b9b04c35`
+
+Both XCTest methods passed in portrait WKWebView on each simulator, iPhone 17 and iPad A16 running 27.3. All 49 rectangles across 11 settled states matched the [phone](back/phone.json) and [tablet](back/pad.json) baselines. Both software keyboards submitted **Lake Cove**. The phone’s first still showed the opaque fallback. Its five control crops matched the [earlier recording](close/phone.webp) except for two blinking insertion carets. The [six tablet crops](close/pad.webp) matched byte for byte, including the translucent first frame and a fine outline on the selected Guide label. Its weight still needs a matched SwiftUI comparison.
+
+These are simulator taps and software keyboard checks. The [rapid switch to Space](../search-web/modality/README.md) ran separately in desktop browsers. Physical input, first-frame rendering time and motion between screenshots remain unverified by this replay.
+
 ## Settled recheck after Back
 
 With the [revised rebound](../search-web/README.md#back-before-editing), WKWebView on the iPhone 17 and iPad A16 simulators running 27.3 matched all 49 earlier rectangles in 11 settled states. The [phone](back/phone.json) and [tablet](back/pad.json) reports include the module name and page checksums. The system Search key submitted “Lake Cove” in both trials. These captures check settled layout and keyboard operation. They do not sample the rebound itself.
