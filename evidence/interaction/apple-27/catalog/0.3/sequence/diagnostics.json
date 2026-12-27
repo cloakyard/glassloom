@@ -1,0 +1,140 @@
+{
+  "source": "67391047d37c540f04b70a8dde6c37a0a6d502ac",
+  "xcode": [
+    "Xcode 27.3",
+    "Build version 27C47"
+  ],
+  "sourcesSHA256": {
+    "scripts/compare-catalog": "305f130c5717a8b8895fded1e5035bd2fbc12f663355e1c23e261f0979e5fb68",
+    "docs/swiftui-components.json": "6d508e4f7053793c3d62b7eb72177ea0288120c56c154a1cb0a251f6a6033798",
+    "reference/catalog/AdaptivePage.swift": "bf2bf69f1c1c4a5ff4922946b85cbf82b5a8a136ee0846720c27fb253bc8534c",
+    "reference/catalog/Catalog.swift": "97a6073b17374e2a8b061bef77da3e0510a46e1f9028f505df11e1155d563998",
+    "reference/catalog/CatalogTests.swift": "9434d7f665e74d765e6e3841c62f26607bc82897970ff3880669a6716df0bd6d",
+    "reference/catalog/CommandPage.swift": "5eb10b48283931aa432806b8d1a38c022951278c06279a5c2757d31064a28834",
+    "reference/catalog/GesturePage.swift": "d7ecdfe251e5748fc7cb79097d58a740413cc9d9457119e830c510e7d3bf258a",
+    "reference/catalog/ResponsePage.swift": "3663f83b3d79c5aff29fdb50bbc0c3737afbe013f48870b1d1d88ea185c18cab",
+    "reference/catalog/project.yml": "418c915529cf680dee17678ccb2a30d55f6fb5a6e72ee47850cdf8cb1e81fdfe"
+  },
+  "runs": {
+    "iPhone": {
+      "folder": "catalog-iPhone-adv8t56g",
+      "receiptSHA256": "8f8a2e469f75069d0e9ccd51646037637544756722cb0e3fc3fdc8445945bc43",
+      "manifestSHA256": "d001a7d653e603f9cb04b26de57ff23d3a1551ce61e4678efd89abdc4851b154",
+      "appearances": {
+        "light": {
+          "logSHA256": "56bedd03c8b1ba292f0e06d8964bb0ac4af3c38d73568bceb2edbf787608cce6",
+          "testStartedLocal": "2026-12-27 12:00:04.286",
+          "namedScreenshots": 81,
+          "skippedDocumentPreviews": {
+            "Document launch": 2,
+            "Cancelled preparation": 1,
+            "Document browser": 1,
+            "Initial document": 1,
+            "Changed document": 2
+          },
+          "testWarnings": [
+            {
+              "message": "Adding '_UIGravityWellEffectAnchorView' as a subview of UIHostingController.view is not supported and may result in a broken view hierarchy. Add your view above UIHostingController.view in a common superview or insert it into your SwiftUI content in a UIViewRepresentable instead.",
+              "occurrences": 1,
+              "cases": [
+                "testContextMenu"
+              ]
+            }
+          ],
+          "appConfig": [],
+          "errors": []
+        },
+        "dark": {
+          "logSHA256": "a86e12a2991a2fefbaac303dc7d5013c7774ac44d9ca1a2e80b1be8d252756a3",
+          "testStartedLocal": "2026-12-27 12:09:25.277",
+          "namedScreenshots": 81,
+          "skippedDocumentPreviews": {
+            "Document launch": 1,
+            "Cancelled preparation": 1,
+            "Document browser": 2,
+            "Initial document": 2,
+            "Changed document": 2
+          },
+          "testWarnings": [
+            {
+              "message": "Adding '_UIGravityWellEffectAnchorView' as a subview of UIHostingController.view is not supported and may result in a broken view hierarchy. Add your view above UIHostingController.view in a common superview or insert it into your SwiftUI content in a UIViewRepresentable instead.",
+              "occurrences": 1,
+              "cases": [
+                "testContextMenu"
+              ]
+            }
+          ],
+          "appConfig": [],
+          "errors": []
+        }
+      }
+    },
+    "iPad": {
+      "folder": "catalog-iPad-p0wfac1l",
+      "receiptSHA256": "e4afca3aa4b3f928c22143cbec8c02eda4478fe17a7bbe6412ad9686aad8d730",
+      "manifestSHA256": "d001a7d653e603f9cb04b26de57ff23d3a1551ce61e4678efd89abdc4851b154",
+      "appearances": {
+        "light": {
+          "logSHA256": "6e0ac70fc5f2766351d70b8bf6e118d9bc956b72befd1103375686e06cf83f7a",
+          "testStartedLocal": "2026-12-27 11:59:55.632",
+          "namedScreenshots": 81,
+          "skippedDocumentPreviews": {
+            "Document launch": 1,
+            "Cancelled preparation": 1,
+            "Document browser": 3,
+            "Initial document": 3,
+            "Changed document": 2
+          },
+          "testWarnings": [
+            {
+              "message": "Update the Info.plist: Support for all orientations will soon be required.",
+              "occurrences": 51,
+              "cases": "all"
+            },
+            {
+              "message": "Adding '_UIGravityWellEffectAnchorView' as a subview of UIHostingController.view is not supported and may result in a broken view hierarchy. Add your view above UIHostingController.view in a common superview or insert it into your SwiftUI content in a UIViewRepresentable instead.",
+              "occurrences": 1,
+              "cases": [
+                "testContextMenu"
+              ]
+            }
+          ],
+          "appConfig": [
+            "Update the Info.plist: Launch screens will soon be required."
+          ],
+          "errors": []
+        },
+        "dark": {
+          "logSHA256": "2f1c6aa0f7214e6320bf79007b7488c320b09f92f9c0086d137b89fd404528f5",
+          "testStartedLocal": "2026-12-27 12:09:56.229",
+          "namedScreenshots": 81,
+          "skippedDocumentPreviews": {
+            "Document launch": 1,
+            "Cancelled preparation": 1,
+            "Document browser": 3,
+            "Initial document": 1,
+            "Changed document": 2
+          },
+          "testWarnings": [
+            {
+              "message": "Update the Info.plist: Support for all orientations will soon be required.",
+              "occurrences": 51,
+              "cases": "all"
+            },
+            {
+              "message": "Adding '_UIGravityWellEffectAnchorView' as a subview of UIHostingController.view is not supported and may result in a broken view hierarchy. Add your view above UIHostingController.view in a common superview or insert it into your SwiftUI content in a UIViewRepresentable instead.",
+              "occurrences": 1,
+              "cases": [
+                "testContextMenu"
+              ]
+            }
+          ],
+          "appConfig": [
+            "Update the Info.plist: Launch screens will soon be required."
+          ],
+          "errors": []
+        }
+      }
+    }
+  }
+}

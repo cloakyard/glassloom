@@ -1,0 +1,2534 @@
+{
+  "device": "iPad-A16",
+  "os": "Version 27.3 (Build 24C64)",
+  "original": "catalog-iPad-qz20_6cb",
+  "originalStates": 159,
+  "originalLowContrast": [
+    [
+      "light",
+      "testDocumentScene Document browser.png"
+    ]
+  ],
+  "simulatorLocale": null,
+  "omittedTopPt": 28,
+  "omittedBottomPt": 28,
+  "attempts": [
+    {
+      "folder": "catalog-iPad-p0wfac1l",
+      "states": 162,
+      "lowContrast": [],
+      "compared": [
+        {
+          "appearance": "dark",
+          "state": "testAdaptiveLayout Narrow proposal.png",
+          "pngSHA256": [
+            "8aff28213704725da97b5b3c6f63db18eb912d1962096366dbe6a4d13e9792df",
+            "0c3668e88ce06ac3f032c50e6ea46ae0d4e829b015d8eb94814ec7cbf80505fe"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testAdaptiveLayout Wide proposal.png",
+          "pngSHA256": [
+            "13a2a60653c040eef2b84941b81348c2373b33d1a99b76cafb3d93312f281f43",
+            "8f8a8f31c9089f2446ef18eb804424466470fa20a40dae268a17473a4f786a0f"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testAnimationResponses Phase and keyframe completion.png",
+          "pngSHA256": [
+            "ebc773b7e1cd677c1e67b2f69810a7e5a17c96e8a6bd514ba1d92dd7bda08da9",
+            "6b36f0c32fcaff716249d6d2486c505a75ae8a454ab0104080287f43c6ca065b"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testArrangement Compact proposal.png",
+          "pngSHA256": [
+            "a3d7a74feb3e0552b32dd9e5385df42f1ba0ada89c49a856a0ef312bad9d2b73",
+            "47ee00d2f72388be2bf5ff660a74dd218004248bcf6829751cb5bf685070d8b7"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testArrangement Regular proposal.png",
+          "pngSHA256": [
+            "0555a9f5a4f6d0449c8205ffb76f79b7d272e391fe0bd768b672d7c868ac6687",
+            "e3ad2f77ca0e6ca6d9db08ee8873ae357b59c74af20a96708ce8ac5ab3a58166"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testBadges Pending and seven.png",
+          "pngSHA256": [
+            "aea3e30bcbbc1370335e574074d73ef96652d328249c6c0500d96d3d94b010d6",
+            "e6159cb45de74ab352758f5c4fa5b00683c9c473e7ad970780159532dd63e99e"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testBadges Reviewed and zero.png",
+          "pngSHA256": [
+            "3338cbcfaf358367bac806bf0b237e275c7aa8ff6c03c6ac6ae4466e1f645613",
+            "5bbf98b9fb634e0b133454ac5a98dff647045276116f6961345a9cf88061c09e"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testBoundedSlider Lower limit.png",
+          "pngSHA256": [
+            "a7d1b6fa47753eea7ee7facacd713430cbd7b246ec57432b1ec0908474271786",
+            "d57e243045bf9c61037c211e32093ceeee57f8946ae38af589f720537d6fdf58"
+          ],
+          "difference": [
+            2.97e-05,
+            101,
+            0,
+            2,
+            null
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testBoundedSlider Upper limit.png",
+          "pngSHA256": [
+            "70b224b8cfb5187054a7e36010ce9a545c857097dc3aef2b2818b547895021be",
+            "6c74c4f88c54fc4a3ef3277d64882bed2efff0b0b4c4e8a5c7d35ddeeb169e92"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testColumns Height first.png",
+          "pngSHA256": [
+            "b0562e406a2d0b02f057eb42b1e35c67ab16ee61f10cdf4e26416c2e772ade8d",
+            "302a9948b73e473b41c007cdc4541e37713b6f3b9ccdbeedaa16d1b01e73c353"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testColumns Place first.png",
+          "pngSHA256": [
+            "43073e440415f67197ba7c1dd9593704a452d90bb85a544fee9d533b002bbb47",
+            "179a1789ae84bb1610a37cff5fd65a6446b927f50c33fbbe2750bd8be1526d18"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testCommandPanels After sidebar shortcut.png",
+          "pngSHA256": [
+            "63bf813b1f30e92b77089749d7fd29f66fa3c2bd041ac996fd45c416a7e916e0",
+            "e7eb9b6517c995f275d275621c2547c2922fecf5fbcf3a6f117c29a9b85c95a4"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testCommandPanels Inspector via shortcut.png",
+          "pngSHA256": [
+            "bb2e8785535a868243bacf08dcc1e0a79a9f04d8c13122c768dd0a1b949d50d1",
+            "340a18caf5dbc05f96be0d8a2441455655ac7c269519a188e768187aaa569c4b"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testCommandPanels Restored after dismissal.png",
+          "pngSHA256": [
+            "48afa61daa2d9bed5b697ecb2e40b32d252381dbf4a050f34e88baf14e656bf3",
+            "2a3451d3e0ca554a7b5fb0e3ee6ce2791fc9aff7a5da3cd7a57806c5469ea016"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testContextMenu Long press menu.png",
+          "pngSHA256": [
+            "1ca4d269b50eb897eb17a8dc27ced06051c3d23c5f86df396461ff2dab107638",
+            "9439f98104fa58e1c63c15a0a26697e12fd7e32ad0fb2cf12c749c2e5815e4d1"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testDates Picked date.png",
+          "pngSHA256": [
+            "00cffe28067b64fed425caf10164833dd587d8a502fea35aebaf0f96699b258e",
+            "935bb26fc16db6079a619c39b36006a27f5861466b8b7a33108cf3db105bbe93"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testDates Picked multiple dates.png",
+          "pngSHA256": [
+            "f4b9ba6aa00fac62774850f717939b0e43152cbebef1c652e79911b083433e9f",
+            "04d46c80e2d5916b4fe1279874de2e07bc1836b6558bd6c42ade8470383d4963"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testDialogs Confirmation dialog.png",
+          "pngSHA256": [
+            "3d49d1be75e4fcd09bfb00d65d0671c204f3ed4ba438c20913165ea566b43253",
+            "793ea6819efb7dc3f67b5a69b48c30f91f5765bfd6bc447415aebb7185f20c2b"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testDialogs Detail popover.png",
+          "pngSHA256": [
+            "9ce0f38e1f70c8dfa333c5733f76036e1154c1f64446fe5418978e6ad7b0237b",
+            "e36d358b576a1839047e4ae22cdf594e52d2be1e96b0a896e57b9ec75d48688a"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testDocumentPreparation Cancelled preparation.png",
+          "pngSHA256": [
+            "c7a32c9a73275b128ccc96eb6439a0847e5f32ce583c5fae7f4e11118111740c",
+            "a3e3e260e97942b97b4c0331f6c73fa1f2a819286123a5d6da082c3e8ec725ce"
+          ],
+          "difference": [
+            0.0001814,
+            150,
+            35,
+            11,
+            [
+              715,
+              573,
+              734,
+              577
+            ]
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testDocumentPreparation Document launch.png",
+          "pngSHA256": [
+            "cb719524acde68d684e59ff8b9a79ddd8d133be28c98562f1a193eccb4ca201c",
+            "2049f820534a446a59c937dffb4657d367c8d2c1dac3c25003c8fcc635f7aa54"
+          ],
+          "difference": [
+            5.9848888,
+            2174335,
+            573503,
+            227,
+            [
+              7,
+              221,
+              813,
+              1152
+            ]
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testEdgeStyles Hard edge.png",
+          "pngSHA256": [
+            "73da6ff4fc2bfd58626e591af68247af0cbb362e571403b9b583bca554d5ac4b",
+            "3be3d1a700eabe9fe53c6ed59e26823ab30a13ee3e5da8865c51a425af4fff0e"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testEdgeStyles Soft edge.png",
+          "pngSHA256": [
+            "9ea7c719bd4f5a0cf42db866f8f6ccac9e61649478c0d53113d970d416c02f93",
+            "2aaccde2641ae069f06003bb16b5ac6c69a35e1a9c62f42e960504efd6c532a5"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testEditingCommands Redo after ending focus.png",
+          "pngSHA256": [
+            "eab19c274b9e9267a42224f8ae22fd12cef7f3f23ce04a35a94e22647c452b82",
+            "84f9ba2a88b121fefa31af124c6e0c0efc4e0c926599f3e76de6f2f5df3cd8aa"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testEditingCommands Undo in the active field.png",
+          "pngSHA256": [
+            "91b1438f229873b5d7d311b6b2177fcf110b3390c34b4a58475c816d8273676e",
+            "60c06dbb5e80f6e10eadf88cfce2270e639e6de20e0f063275403b1307f692d8"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testFileImporter File picker.png",
+          "pngSHA256": [
+            "fe627d014d828b8d7bdf4f38db9efd25d5430a6b7ae234b7afd096e8cd59cdcd",
+            "c3496d49dd7cbe3544e5a900ad76117f4fae4c572bd594ca714ebaecaa587579"
+          ],
+          "difference": [
+            23.8925278,
+            3546157,
+            3523121,
+            255,
+            [
+              0,
+              45,
+              820,
+              1152
+            ]
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testFileTransfers Export route.png",
+          "pngSHA256": [
+            "dd458a30907569436521a45d43f119106e1d4795b43af41163529bc4c52d7a40",
+            "af52f637e66d7cac4e3067543cab4caec8b1b60b09df289bec83c93854d179f3"
+          ],
+          "difference": [
+            0.6384519,
+            133763,
+            46727,
+            243,
+            [
+              328,
+              41,
+              819,
+              90
+            ]
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testFileTransfers Move route.png",
+          "pngSHA256": [
+            "21cdcf807785bb2c769e4b67bd8ce889bba853b6ce213ced953aeb88eb8e3150",
+            "f052b77aa916e97ad7088181e6934ade575143fef97556a3b9332ff49657cc09"
+          ],
+          "difference": [
+            0.3415723,
+            21500,
+            9584,
+            197,
+            [
+              405,
+              55,
+              734,
+              1144
+            ]
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testFormAndColorPicker Color picker.png",
+          "pngSHA256": [
+            "c9050389f8f9218144dc6cb3e85a920e5a10371f1e89c95986cf20227c8bb4c7",
+            "7083d0315513cc2671ac145b4fe8e07faf92361f32b9361f774ae98cc2e32e83"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testGradientReversal Dark to light.png",
+          "pngSHA256": [
+            "3ca5a6769276f7d63f7322a36c7028b38d8c5912f54ccb8336a97d14c590c822",
+            "4da7eb720264fac8246e763896d726fd5980102e1571b6858577b8abde9c8dd5"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testGradientReversal Light to dark.png",
+          "pngSHA256": [
+            "0439ee7b1dced39e9f051749b6f8150f1345ae7d3fdc3425d1f15c15c4ccdfb4",
+            "cdafc7cf0b4344bb9e32c826153a76b6a122f40ccecdaff019149b544bca93ac"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testGridTracks Adaptive tracks.png",
+          "pngSHA256": [
+            "33421a214da5507a3d76030fd4a0f642994d6eb86a5eeada93a2a7585e500857",
+            "5389b362305913c8d5dd760ac334e3aff6fdcf0d9866e6043171b33fd961cdc4"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testGridTracks Inserted row and reflowed tracks.png",
+          "pngSHA256": [
+            "a5b80ab866dd364435e646027f4fa536a037f697798e316ced6a8144812251a5",
+            "7b204cbbf02307ef80068af21bfadf667c78eff56cfb120bb70836420474e2f6"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testIndicatorUpdates Quarter complete.png",
+          "pngSHA256": [
+            "ca1f730cf66b2cbacf1e74da8dd6d4a846ddddb52c0040c7b7fae76ed92f0388",
+            "7c612faf3537e51ec28fd3d9f0219c3cea2d6d17614db5e7e6bc3094331da0de"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testIndicatorUpdates Three quarters complete.png",
+          "pngSHA256": [
+            "70aeb3fbf3d6764fef6a4abf7ab18a928fcb50b44c9f0873cf4f7cbb5fbf7f8f",
+            "e90090d3dc8a1fb08e6b9b7d2168d990edd0ad3f80965282f84ea3defdf3bc21"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testInputBorder Capsule input.png",
+          "pngSHA256": [
+            "f52aaf16b17382c90bce6d0245999e9b8c539292362267443bda331c7cb5f5f3",
+            "a412f298f059022b4bbf81f0b54c456dc327ef16642f11ca104e192b13ac0650"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testInputBorder Rounded input.png",
+          "pngSHA256": [
+            "ecc1fe03463a7edb599911bfbd1f3d33b7c2915833fd890d40e0a4ade6d66aae",
+            "ff60a0139a9859fbae616f39bd9063b44afcf4ddde73631408b60f3ef71db2ef"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testJoinedGlass Joined glass.png",
+          "pngSHA256": [
+            "05095a3d65d67c698917bd5d7198d7ba595fd2af4ad880aa944840de80d92651",
+            "fcc29e6432a7428e67d5229060a99127e838ba52c59c37ee8f879bdf1f118855"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testJoinedGlass Rejoined glass.png",
+          "pngSHA256": [
+            "3089621f507d1b7f8334342dc5ac88ebf6d2c0c7bb04243e2eb2a1eacc8bc7a1",
+            "0067dff216009408c101a1604a522a123372fdd327c09ab08350695cb5b489ea"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testJoinedGlass Separated glass.png",
+          "pngSHA256": [
+            "bec7a99be70f5d97a019286fabbce50faf93282852719e7fb8a2fa47bce93885",
+            "bf85c495b816b8939fa90089ac9662254e8207261ebe3696343b59dad7e7a6e3"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testLazyAxes Far lazy stack endpoints.png",
+          "pngSHA256": [
+            "22be2f6735801a478f279ade96546f7f6be46c07174acb077c97dde428fa2d3d",
+            "672b9feab26318304ac2849f6bbf5fdf303c726f8fccbb5892b1b7953eae0686"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testLocalCommands Local commands.png",
+          "pngSHA256": [
+            "8b44f72b8c46d4e3e1970c80a338e42eaa3e818fe2651f7223aec3baf78e2a39",
+            "e122ffc8b4d928fc7e4e0c12ccf2c4b1aa1f402414aba9cb7b684879bdf84e77"
+          ],
+          "difference": [
+            0.0015207,
+            1381,
+            884,
+            10,
+            [
+              369,
+              622,
+              453,
+              635
+            ]
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testLocalImage Decoded locally.png",
+          "pngSHA256": [
+            "b3fdc4a47694c338d4528ebdcce693f1f384a609e94fa276bec58f4136a86cb1",
+            "9b57c898553d6bf4e88f83f310e2880aebc3a11cca2ec6746b69c700a7b550f9"
+          ],
+          "difference": [
+            0.003901,
+            1752,
+            1342,
+            22,
+            [
+              366,
+              671,
+              455,
+              687
+            ]
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testLocalImage Decoding failed.png",
+          "pngSHA256": [
+            "fe431d8609731bc85403ef4fdc4bf0339ef58f3b4e23ec385af7ababc6d71f52",
+            "abad71bb03f078f78fd91922d16e8a6122292da251e9949f2e279c4ab8dacc19"
+          ],
+          "difference": [
+            0.0030915,
+            2093,
+            1550,
+            14,
+            [
+              354,
+              589,
+              466,
+              605
+            ]
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testMaterialBackdrop Exposed stripes.png",
+          "pngSHA256": [
+            "8298c33373d355497614161979c827ef787d987b072a99aeaec7a28e7dcac4ee",
+            "d67cc210fb3b656bc77e3bd39f89ead180088d4136c5ac1c263b78849b5843c2"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testMaterialBackdrop Five materials and glass.png",
+          "pngSHA256": [
+            "4662e4a909ee47c288cc2d2d3c8579432655231abdc42ad3ba69385054007dcc",
+            "816a05f3e0872086423266f9c6453b673c2617249f54d58998574cfd9e2cf795"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testPanels Expanded sheet.png",
+          "pngSHA256": [
+            "1fd71d200b77b95b92a78838e7c6933493f52c2b8a2981e5b57e12028a23d744",
+            "32137f04889ed575bc4929c43cb36d3adef24dc5c45ad42e200e7b097f2b616a"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testPanels Inspector opened.png",
+          "pngSHA256": [
+            "f967be6ead041d751894a1b1888914771856b5b4989ad5fb5373872956f3b246",
+            "3d115111d0d3ebc66ef24c3e447fa438621a6805c6d9004214c649156827a8b6"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testPanels Sheet after partial pull.png",
+          "pngSHA256": [
+            "6856556fc5809d6052b02df23bca2cd4acf7e5b1d9c998ba8e191ff2a5366aee",
+            "34eecfb76fe730f247ce659cb8c021e660faa13c4bec4426bbdbd255be0dca04"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testRowIdentity Empty collection.png",
+          "pngSHA256": [
+            "e8196b20ec777d99215318077b00cb7f07be056eea5a0e3f1f4c64f1de1b5088",
+            "e53697b85f71355a44a673a10d453f30b4910057355efa6fb8d71caf16363e8c"
+          ],
+          "difference": [
+            0.0009998,
+            1594,
+            0,
+            4,
+            null
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testRowIdentity Reordered visits.png",
+          "pngSHA256": [
+            "0f1c370c86278ba0bbe487a0cffd431211a03c17588b9e96d6614c43f35f737a",
+            "0396fe9976e2db6e6a973e41615e4ee26b36df8628b6bb7dae2df4a5d7029ec8"
+          ],
+          "difference": [
+            0.0006616,
+            1226,
+            0,
+            5,
+            null
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testSceneReturn Reactivated scene.png",
+          "pngSHA256": [
+            "15d0e3163270b1ea743dbbdfe3114a99a8e43511d9b543b681f6a4d9d3ab735d",
+            "e6fd35ccd6c95ab66c5a64d97ea3b3b99294b2ff362abc13647bf06a5827a191"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testScrollAndRefresh Refreshed scroll view.png",
+          "pngSHA256": [
+            "1a340508a784edd861e5ebcdaa684400ea46f765464261a2aae5b53b6e82f4bd",
+            "ffbb945d41740e5f66a2e33ca9a4fdf48afc0f974f1479356a83a3c234d8dc2a"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testSearchOptions Scoped search.png",
+          "pngSHA256": [
+            "000f364bd4229c14b0b51f12bc137af46af2d741def473cbf4c9632d4b8620b2",
+            "1eb6a7f7054acbc2c25a5c757cf1fc8fea08ace03a70680b794527347360cb84"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testSearchOptions Suggested completion.png",
+          "pngSHA256": [
+            "539b7c05c0548d6c910aec078f44f70ed25d2db9316220fc24c9f754e23a82c4",
+            "5d4d81f347ab61f7a31c35024905e7378ea8fa8d45f3e65ba5650cf5e6d1f2df"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testShapeProfiles Black fills.png",
+          "pngSHA256": [
+            "2b38f8789fe11c8d2de95bbb5dafd8b7e38497deb708a3f13d347b2e33e14e65",
+            "f6ec19d528932b4b2bc14e102621cb376f2cef2c939b8b415d90396835eb14e0"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testShapeProfiles White fills.png",
+          "pngSHA256": [
+            "ca51a5b5248d1394524db5df458f3af292d6921aae97b8a28cb08ba4e1be33fe",
+            "e61085bfdf6d74f93796d4d9c9aedb0c000cf5fb1b0a1c8f29171f355c768655"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testSharePreview Local preview.png",
+          "pngSHA256": [
+            "ef5b8eae4fcd1a99ac7721e3bcfaf62bd9e6b4819b2f23d1bd137f23b46e4890",
+            "822c2c280c11bb235c10b52792d34a62afe7558d8e1aa7c427f6aa0289839c44"
+          ],
+          "difference": [
+            7.6610397,
+            537376,
+            535403,
+            255,
+            [
+              222,
+              599,
+              598,
+              980
+            ]
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testShortcuts Menu command.png",
+          "pngSHA256": [
+            "3698401da7cd09854fc6a6e5964ba671d00b25994c7be5de28a20d81baecb6e6",
+            "f62bc6e6193f47fa349b4f83286ac90641858d445e3b56d95a1ee07484e46c48"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testSplitNavigation Selected split destination.png",
+          "pngSHA256": [
+            "12ba6a1940e3bb21cafe3577f53febde1c5902a689df2262a555da7dc957f3d0",
+            "b2e67808f9a8e15f2b9525ff4d462b180311d833b43d52ed68badce937dfd662"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testSymbolLayout Icon with accessible name.png",
+          "pngSHA256": [
+            "2d8c952fb9ca588f57d884852831300bd04ea3050d0b31d84856de0f8e563284",
+            "d126874fe8b89df837c46ee0bd8c332c2b02efe7acb83871fef205c945afd08f"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testSymbolLayout Title and icon.png",
+          "pngSHA256": [
+            "dd1b68bb921364c82757136155282c2c6be340fdde169e11152133d5ffb51da0",
+            "e5e02c1c80a9353ad6c750a7ebcd8efb8c34b2fa37d726a6e9450189b3fcf8fe"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testTabActions Selected library tab.png",
+          "pngSHA256": [
+            "1acfcdbb1ccd89a94ccdb7e9a682abc2d36e07ab37991734523166cbd5af531c",
+            "3b1c0d45f59384057ca470c9042ed636e30ffda4765409a2f51059d807a4556f"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testTableSelection Expanded table.png",
+          "pngSHA256": [
+            "ccffb5a01a9a3be25391ee13ea6554dc5208545b04b81be7c839aedbc8baab36",
+            "95adbf28431e57f7e000b08d10f4290f8df75c0606aaa8b4f0c41d1b32800ac0"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testTextCommands Replaced selection.png",
+          "pngSHA256": [
+            "11df547347535be4dc1c356c5adb1b0038caf93d356fde63759827d0e440ccd6",
+            "d48fe2355a5bc482467d8a60d1c29135be8dcef41878ea1fca8283e12177675e"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testTextCommands Underlined selection.png",
+          "pngSHA256": [
+            "7a7d3dd72be2824e32f4434c1a5e5d3c3cc2456113c1883efee987e476b99e54",
+            "60acb6eb117643fc227682a75df3711819e422358b977e0b2cd74737f102b8fe"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testTimelinePause Paused timeline.png",
+          "pngSHA256": [
+            "fc1cff9c87508f95f05f93790f945b9a2918ca5d12ad77374d25011845597898",
+            "454a146965e729d34a43f89c149c81b64fab2026af178b30b66c973ebc6b31f2"
+          ],
+          "difference": [
+            0.044676,
+            1124,
+            1053,
+            255,
+            [
+              433,
+              560,
+              489,
+              573
+            ]
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testToolbar Toolbar receipts.png",
+          "pngSHA256": [
+            "af18915b77155c6b8024d321cdc887630246f638abee3ab7c1f5c83e711f3b61",
+            "c1d8343477e1d0da31eb40d6847355b2806a56ec4ccaf2c8eda35eca39792f6f"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testToolbarCommands Editor action.png",
+          "pngSHA256": [
+            "681460a6640f29de9a35f73b4690950b55e76ad888b312f71bfedf31ef3e3edb",
+            "b617ca3cccad33e72c0765cac03b40a28eea7f72047f1114fc27c9ebd6d55a8f"
+          ],
+          "difference": [
+            5.29e-05,
+            195,
+            0,
+            1,
+            null
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testToolbarCommands Editor controls.png",
+          "pngSHA256": [
+            "cf534249731cdf1b9bf11cd56dfa7d7806819f45f7c57a877c5bd7042de705aa",
+            "71829124daa86f41797781c2991893960bc8f08d26eebd5f2d4eafb439d03388"
+          ],
+          "difference": [
+            0.0471124,
+            5705,
+            3045,
+            217,
+            [
+              343,
+              31,
+              477,
+              76
+            ]
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testToolbarCommands Registered commands.png",
+          "pngSHA256": [
+            "f95a3061e4900941a23b4b1de2ea34e8727b0fa7a204af117abb8fe8fc09358d",
+            "6a2bb08b0cf350ba10d956bd660e5c293c7686c5c75773eecc547ac3e5b478f5"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testToolbarCommands Without toolbar commands.png",
+          "pngSHA256": [
+            "c296c7425c6c8f95b7ae59e64c509ae5cd7b5a1d748fa288dd0cf950303de644",
+            "30cf701e672c9ea15e9c81051aacf108d4617db0f8fccc3bcf7d33a61cac4c18"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testToolbarMenus Title menu.png",
+          "pngSHA256": [
+            "7d9e1f6b11e77230d26f22166e19f7bb40cc90ccc5b1df9d21270af3f10739e9",
+            "e76dcb063bfd74b9285e4edb53beb54342e8e0e16fb7bd22f83114cc915ad470"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testToolbarSearch Scrolled beneath toolbar.png",
+          "pngSHA256": [
+            "549d4d01d9b3487df4b9b2c87bcc0806df183e9f93abd05bc6d6c7f75d7957f8",
+            "245361fec349f7699afbbcbdb16ce2546c7e72f82f83452a9d2f3fef8205a1de"
+          ],
+          "difference": [
+            2.954671,
+            345871,
+            172178,
+            227,
+            [
+              39,
+              32,
+              780,
+              1152
+            ]
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testToolbarSearch Toolbar search active.png",
+          "pngSHA256": [
+            "853901860794a2c5b5af6acf895b9542bc8665b0c947676ac20c5e9252b4f623",
+            "03c556b8ae458b5894e8bf9bf7db9b99f5ba2ffe1a24da8ffac46ef49da8c31f"
+          ],
+          "difference": [
+            2.2148605,
+            295627,
+            123147,
+            227,
+            [
+              39,
+              32,
+              780,
+              842
+            ]
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testToolbarSpacing Fixed toolbar gap.png",
+          "pngSHA256": [
+            "0cbe53923ad484020a9d7dcc7452bf5cfd7b4c8f1c3acc4372a866f7d6808d41",
+            "ff4ddf54ffded125fccc597fb22921d5e82af3d7f2d06a5e98166efe899590d9"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testToolbarSpacing Flexible toolbar gap.png",
+          "pngSHA256": [
+            "283c45496aef647de21c82a583edfb21746efe6fee99cd23ab61c853abda8244",
+            "ceccb4a3c97de3d8c77155db51ca91d6c01f45b512933a11fa156f5c4689f780"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testValues Stepper at upper limit.png",
+          "pngSHA256": [
+            "d7c191f688f55668b6cc18f02ff22eac089b261f3244ceb67cb089aa2cb58140",
+            "b652545df3b5da318dcd930ef8c1010e410c961ba1de8370ba77f0d7d9455447"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testAdaptiveLayout Narrow proposal.png",
+          "pngSHA256": [
+            "7c8527665582c7166d694025577a612fe25ceea201995ad472d8e765e2566fe2",
+            "4c06eaa39b59e63554f46260ee04ac4e0f3416c1da84077fcc3a08fc8bad4040"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testAdaptiveLayout Wide proposal.png",
+          "pngSHA256": [
+            "98983b154f5ab98fe86a93fb0a4d32e4a273b720c53d1603407d33ac29f48095",
+            "8e63601115f69e214ed9e5047d97b2600dbb67e4734f7f543a261548238c1e79"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testAnimationResponses Phase and keyframe completion.png",
+          "pngSHA256": [
+            "c906e60db06e3b5b5fe1195b5414d7c89dfdfe450d8e94958ee9683765c4dd3b",
+            "7988ee61350261660754fd66f2e85b00a9556ec49a5df666600e129651a3e36a"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testArrangement Compact proposal.png",
+          "pngSHA256": [
+            "9974a080c8a5ca01db8047a1d3358e63f39a0336ac7e51c77421a3c152e51c06",
+            "e9786935f3c4ea78e5d0fd0d3833336563499093c1781af50a4a6889a060b042"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testArrangement Regular proposal.png",
+          "pngSHA256": [
+            "a865fb901e66c5f9f49a7110f39610e7d7ba1c7aecde1c3f857b6151089e9929",
+            "2812b2258ed98dcaef46cc28c30fbb1003153fe74721e67588d8d2f582c9c71d"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testBadges Pending and seven.png",
+          "pngSHA256": [
+            "65b9fc15ee5bcca471c937e1f5964e19700fc70ba3325157efcaa34cd5e46c20",
+            "2feb3b8ed5015e2e1cd35647194a02e6895a8c63a1889c0d1f03eeb69a859f8c"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testBadges Reviewed and zero.png",
+          "pngSHA256": [
+            "8b2987f06fea9601d368278f3f44869cdeb92b70edea2334eaaca3ebf18d0826",
+            "ebfeeebf21056307428aed86b624bac2567a42590fcb49a889e140b82c5a19bb"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testBoundedSlider Lower limit.png",
+          "pngSHA256": [
+            "f1f6ad7a046d110796087b45f89609313445fc10738fbd3080d4bfddf564fc17",
+            "5ee480c46e586172800c7a4fa824255cf6f9819feb5307b624c66fb993746a9d"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testBoundedSlider Upper limit.png",
+          "pngSHA256": [
+            "12f1d8b26d044dce4447718475179a719609de6e9cb611e5c58c86f9c2726395",
+            "ac3a9dd9483204c0d8473903b022d7f873cc00bf9e839b1280a5903160427ceb"
+          ],
+          "difference": [
+            0.0001391,
+            232,
+            37,
+            22,
+            [
+              513,
+              610,
+              550,
+              627
+            ]
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testColumns Height first.png",
+          "pngSHA256": [
+            "47bc86a03dde247461fd61c09389af2126e20523dd25e551c93f902c935d0223",
+            "fe977b00d9a3fcd00f8f2b25ce96277fa4bbb80d777cc94f3cd525d41f58603c"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testColumns Place first.png",
+          "pngSHA256": [
+            "d35a64a482b26d8989aab2f46b3221d5096f8553931e4d2a5dbae4b464b25f1b",
+            "6ca51a092f79bea85a50f372b4c0f1bac619696bc567f710d3d22437340a6758"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testCommandPanels After sidebar shortcut.png",
+          "pngSHA256": [
+            "76af09e9912a0e3b9a10c84da217323af76774111af4e457ef36eec8525d17fe",
+            "fe68089ed89d864b37ee4e4f361fc16a0aebfab6e379a5d828e46c5935d7c491"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testCommandPanels Inspector via shortcut.png",
+          "pngSHA256": [
+            "65374968b291966c64247b14f60148db3b60125a1021d0af5cf01fef2d4ffd48",
+            "bfbada6d28baf459d9aec1ccb0ec76516e7bac00962725051be8edd032d3977f"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testCommandPanels Restored after dismissal.png",
+          "pngSHA256": [
+            "c1bd7a0e9c72600707678d6288404321cf3236f241d803df2aee543f40bc0977",
+            "0dac90c47aad1162481f51b2dd2c3a0742eaf72e461dd402d4cecf60fd3621d3"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testContextMenu Long press menu.png",
+          "pngSHA256": [
+            "8dd296ac70a2f8d7b215fd8b4679c0af8728447f663a005a8ec70fb35b5529e3",
+            "d3f9d48c75e2c2905ec95c5eefd9abbc49059e19dd6d144283b1bd55b102796a"
+          ],
+          "difference": [
+            0.0003894,
+            975,
+            0,
+            2,
+            null
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testDates Picked date.png",
+          "pngSHA256": [
+            "a1693949dc3eea3882e4ef8dec16da7b77ed01f353933d87983335087861059b",
+            "f9833d343fc791dc14e440672989f02f99ce2b1b740ae9778264071d76ad6325"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testDates Picked multiple dates.png",
+          "pngSHA256": [
+            "13c350001b1cbb64cbb68831309448e77af6b534d3624d585939499a5d2c8a3e",
+            "52aeaf0fb346311605c03a467d08f88eab9a1e3ecf71c24d8aaf4023dc0ee61f"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testDialogs Confirmation dialog.png",
+          "pngSHA256": [
+            "ebc0a515ef1cfd24f7e5006b2c0b4ff68ffb114c46c90a32ed5b0c4bf2994a2b",
+            "4c35942db3304cdc78b15246e53dc2485b17862452154aec8b796d7948e41f6e"
+          ],
+          "difference": [
+            1.2e-06,
+            13,
+            0,
+            1,
+            null
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testDialogs Detail popover.png",
+          "pngSHA256": [
+            "c5e6cc0d469fafce858a642e0771b1586ef00d1119a96e9bf7c5db582d146bdb",
+            "124778faaaf1da976511a8dfe8e37239d9fa962143494f088b91aafc0af5e330"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testDocumentPreparation Cancelled preparation.png",
+          "pngSHA256": [
+            "5c17819b74ac149f79759fd7de6c5d4d8ab47b324759b9c30f0b5985882a7e15",
+            "4799807f3ef6a93de9aa2ecc9c1310d28a2a62275ce65b0e3883a97d9df419f6"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testDocumentPreparation Document launch.png",
+          "pngSHA256": [
+            "967128039d7466be457ce136f4efcbab976dee915f5d7ad32d39be11d02f1fc8",
+            "7ac1516ff33e695bbff7d7bac6b59c73fa192dae9d3244f2dac3b8d609d23939"
+          ],
+          "difference": [
+            0.3360101,
+            116373,
+            22706,
+            247,
+            [
+              8,
+              543,
+              812,
+              938
+            ]
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testDocumentScene Changed document.png",
+          "pngSHA256": [
+            "b5b331b3516a13d230a61c6ac595cf393698d300b6abbb77f24df9c3cf97627d",
+            "e9aac4a04e62e9b135ac808dabbb46b4487b13504b9b176ea7f69a9e66db6d08"
+          ],
+          "difference": [
+            0.0094406,
+            2033,
+            1802,
+            49,
+            [
+              359,
+              627,
+              462,
+              644
+            ]
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testDocumentScene Initial document.png",
+          "pngSHA256": [
+            "b48d489b0b1b619c2cd63c6f6c10194f3811c4ab9df327cffb8ae7d81a499af0",
+            "e5477e52605c440b0f2794ffe4255f4c705096f453c338c0374488955d91cb9a"
+          ],
+          "difference": [
+            0.1245071,
+            8586,
+            5279,
+            255,
+            [
+              358,
+              605,
+              463,
+              645
+            ]
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testEdgeStyles Hard edge.png",
+          "pngSHA256": [
+            "ef2ff7e37320c72c645ca4c6695867c8b833e9f780dac08f52803fd2c94b1ab4",
+            "6437f7fc06c24549fb03f37979f28ea2751deba00b38e40e75fb803f794460fe"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testEdgeStyles Soft edge.png",
+          "pngSHA256": [
+            "cb9f6d79b6d703771523f3e8449f64abe2ac57a4db59012008205886269ffe3c",
+            "27f7d2f3a2f452148a2e84efbfe3b0dbbed347cdd1bc1647a44560571a684995"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testEditingCommands Redo after ending focus.png",
+          "pngSHA256": [
+            "b32925c2eec1d3ed27e9a5eb998c35de030e76502ca93eaa376951ca37385688",
+            "e1b35e174b8070bfd7672add05acc8afc45a481525bf08663b9cc7a8f8118535"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testEditingCommands Undo in the active field.png",
+          "pngSHA256": [
+            "fa7a383001ad8ab6cdde5b47986dbebe2b5056edbfe34164a8a6a3e3ab1ed58a",
+            "ef499deb6435b3d9b5f17273f769904d678f5315ada7e69034a9b4d52d277cf5"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testFileImporter File picker.png",
+          "pngSHA256": [
+            "d8922161af20bdd0384b7f8ec215aeb87d1222cb86cb74cb45531f5e3b82464a",
+            "118e6b27b1577a301f9f2bb858fd184381a11a6646f03a032bbe55b6e918ec2b"
+          ],
+          "difference": [
+            3.957007,
+            312059,
+            168806,
+            255,
+            [
+              0,
+              32,
+              820,
+              821
+            ]
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testFileTransfers Export route.png",
+          "pngSHA256": [
+            "e2f90c334f95b685410ddc37754ca6f8e929fcee8f617e64a63e1bf3ae2f4406",
+            "7b4130fc32bf3baf489c0459e4ed110d702fde946d5704308c795080963b8ad7"
+          ],
+          "difference": [
+            0.2511821,
+            45908,
+            12178,
+            255,
+            [
+              329,
+              41,
+              811,
+              87
+            ]
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testFileTransfers Move route.png",
+          "pngSHA256": [
+            "051a81f65ad6ef46d55673d63da391b4391a6dbac989ba230ade3e2739281cb0",
+            "5f52c20fd25feec60d54e116e89d603e14b54eecbd8fa2998afcebb588f67b9d"
+          ],
+          "difference": [
+            0.3506475,
+            15214,
+            8313,
+            254,
+            [
+              405,
+              55,
+              731,
+              1144
+            ]
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testFormAndColorPicker Color picker.png",
+          "pngSHA256": [
+            "6cacaa60bf4c403e6b21647413bbaadb304419bcb7869d849acb988ffa6bd64c",
+            "433bd649e14d3efae8cc156e24061e5872e51c5863aab4e90f22dc6082b24f9a"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testGradientReversal Dark to light.png",
+          "pngSHA256": [
+            "7b09aa7e9cb4c8840c638f299cf6a4e18723a8dceb321a9a08f35628950fdf7e",
+            "e8c45f795e8cf489792f2b55d7ee93db2ccaa7fc5badd079f8300333fc3e061e"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testGradientReversal Light to dark.png",
+          "pngSHA256": [
+            "9724440f212c64cf7c22b497906b830b864b68af42881acdc407959f00e810b5",
+            "2f5567b018f9ec2178ca70d1f67ccaeb13c87275e0b87506c6cc77cf9ea7c039"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testGridTracks Adaptive tracks.png",
+          "pngSHA256": [
+            "5c6802f361d8fb84635d9f541ad5f0f1931651386d51b82e86346356dd2bd573",
+            "bcfd45089442a2e741fa14b9560ec3a8619750cee82d32741194d52656fff8f4"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testGridTracks Inserted row and reflowed tracks.png",
+          "pngSHA256": [
+            "422836c69c59b23a2c0455ac1220d6f3a9428b9aa1698517b0245ca975f6ca8d",
+            "d3c4026a3d3ad0e94f6dcfc57befa5a99b5a1d4e0c1f715929dfe63d8c6e7a62"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testIndicatorUpdates Quarter complete.png",
+          "pngSHA256": [
+            "c9b6b3bc79b95ae4a6edc00e35718f6764233121bb84093569ab3fa865023a12",
+            "0808f4a0cf8874d226b4d3bed990009990088eb90c512c8c0ea4d75f2728d50e"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testIndicatorUpdates Three quarters complete.png",
+          "pngSHA256": [
+            "f8c6c4b15f54c936ddce3f0a1e8e9fd0aca5b9f2247648b58728480add29ad9f",
+            "9b86e99549744c08e123cda7dc2ef613a70cdb3da309732bf1f8b8c70a09d4be"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testInputBorder Capsule input.png",
+          "pngSHA256": [
+            "c868d22798c5b5027ba83d673b1849dbe72a34ef94356e5fc94082a3cb1dd7a9",
+            "9e983c34fb7967f9bf6e8b24ae5c81a27e7bcf107bbe4c018d18b2a5ae7939d5"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testInputBorder Rounded input.png",
+          "pngSHA256": [
+            "cc4db86247725b7539b7dfa63657e118fee362e82d05de3818a71b125aa7f9ec",
+            "63532fc5f98432f4ae5d6a49309a35c1fa4d20ac69491c20c7e676ddfce4ab8d"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testJoinedGlass Joined glass.png",
+          "pngSHA256": [
+            "d3dc34c0a8b7753b214adfff596ffc011348d91914fa1a39314eba5885a7ee00",
+            "766d285846105be85ea5212e54c6815b916a482ddd48e664c29f7c910f155857"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testJoinedGlass Rejoined glass.png",
+          "pngSHA256": [
+            "3d2027a602cc14c1ed7344d85b3313d49434be6ac8e29ca260d4091d3935aaf2",
+            "aed0f780d217287f76c72bc6e5490cdabd491b19cee43989758b9f9d01473226"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testJoinedGlass Separated glass.png",
+          "pngSHA256": [
+            "8152840791559f99fa48dbe2c1548114b2b5739ca073819a2dbbe1560689ac85",
+            "f51731902fa5004b9df1357654c9ea88e1d8577c30fcfb959193220f28f54782"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testLazyAxes Far lazy stack endpoints.png",
+          "pngSHA256": [
+            "391e794dbbd6af4d4743d8911ee3f3d09a9c5c6a127634f1824c0b23cce440eb",
+            "17384d76f4b888c1dba1796302231b75adc9bf541470ca69480603179a293207"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testLocalCommands Local commands.png",
+          "pngSHA256": [
+            "c851b29f605cf070c2cd0fbfbd53d6280b3592ec6400830b4f352d562b9cc1ec",
+            "74ba9ac81fa65ce8bfbf06c4b86704439623e43c635a909896cdc66c4abff054"
+          ],
+          "difference": [
+            0.0018228,
+            1421,
+            998,
+            13,
+            [
+              368,
+              622,
+              454,
+              635
+            ]
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testLocalImage Decoded locally.png",
+          "pngSHA256": [
+            "ad3ba04a5ce5108c5a2be34d3b5088c060937beee58958002e510593c9d78960",
+            "c2b8b241345031fd7bdae1a1d13a1e74605d4f1c34c3a10215bb835ee88e50c6"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testLocalImage Decoding failed.png",
+          "pngSHA256": [
+            "5046a64951d2e9812182089a1d061f885f66465c24ee771866034c9ec30ab33a",
+            "af18646faf7eb269d4c7f0d64c34a0c45d3e24433cfb7d47deb88aad1444e3ef"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testMaterialBackdrop Exposed stripes.png",
+          "pngSHA256": [
+            "2ed312c89902f179617c96cdac107664a5dde9e3afa5990ee056412bfb158428",
+            "466a9a07d4e2fe9fb5af82dae46ac21f38f9fa4513b7226fd384d616cdbb1e84"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testMaterialBackdrop Five materials and glass.png",
+          "pngSHA256": [
+            "5c9fbb4e610ea6009f371d269c9b4a472107c01e0d76628a774dd267e0bf223c",
+            "1ef973764a50131c5a6e683b8dfd837a6f620da7b53a527254d08aebe047824c"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testPanels Expanded sheet.png",
+          "pngSHA256": [
+            "5f3854e69de26c4e9f1f4d94b6f1f7b37d4cb8e9b6939e1ee083523d16f4a334",
+            "07e09d4290eb36e0a5f0ba2fcd97727ff990e173fa4b590989c11d577e8f3c2a"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testPanels Inspector opened.png",
+          "pngSHA256": [
+            "f1a5f2d9a588efc78d2df6f4fdb7cea4acc1fcdd0fd2966af5cf6cd512a08c23",
+            "c3615cd9856169c58027133ccd7df2756772c7ee6d8415096062ee8c82becb69"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testPanels Sheet after partial pull.png",
+          "pngSHA256": [
+            "c70c1cfed4ac6d8afc7b8e916cd79d48a39062571d5b416db6c626ebfa15fba5",
+            "af0ffb517c46e722f6f21a51749d21d3ca6c4a45f50db61624a1824c19389107"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testRowIdentity Empty collection.png",
+          "pngSHA256": [
+            "00a8506fecf737c2ae732baf19928eaab0f59399047fb696b0ab81d65efe1e81",
+            "f829a1a0b611516bba2a89e6600f4cae2b8038e112568fd39403ddb59e84ddc3"
+          ],
+          "difference": [
+            0.0010149,
+            1556,
+            0,
+            7,
+            null
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testRowIdentity Reordered visits.png",
+          "pngSHA256": [
+            "2b03260c51a5e17c4d4e41d624bbb513ed763d81e7748b4001c5e39d93883800",
+            "427423b690db9acddc4e6fed96d401320dc26ab793209a804e64365bb38b6fab"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testSceneReturn Reactivated scene.png",
+          "pngSHA256": [
+            "99aaf60ae452339c98beb4c9b582f8fa61d856f2b4fefdb4d5edcae3cf4d1d20",
+            "43394a1ece7978fd620a69c1d9b6cca1215c423d257cf0ec393763a0162ba62c"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testScrollAndRefresh Refreshed scroll view.png",
+          "pngSHA256": [
+            "b786b169bfdd81e70c38f55a40d8f841bec56ec9ec63f7c0e0a45c5980cce0d9",
+            "c8c0e4cb6a5ba3a3e6581d4e1dc07c9c465b5661c8f219f2f9fe502b44411f56"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testSearchOptions Scoped search.png",
+          "pngSHA256": [
+            "97f4b3fba4ca93a72e4be9c915217cc24147ea35deb4279846b5f2e22e259bd0",
+            "cd0a90c43b692145a9034e734754c6ff275b8438c3ea425cf3f75e557eac01e3"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testSearchOptions Suggested completion.png",
+          "pngSHA256": [
+            "5464d08c3f0c171a4db2044892dda13cd838dd96157ce634b246c845f9f8a8c9",
+            "f66123675f35b994077654fe618cf654a4eda45a792dc54dc553701b433f6768"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testShapeProfiles Black fills.png",
+          "pngSHA256": [
+            "667a65121c1c2527458cde1fcc33f9071b6eb04d9ec2d413de5dc8dfb7948f95",
+            "0417c32e25e2e66635903f8906dc56deca7d25f7c382e24863c9ef120b8d7a91"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testShapeProfiles White fills.png",
+          "pngSHA256": [
+            "9bc532445dd10995537777401e4b6d1930b860e51117e1fe759937282aec28a1",
+            "a7742475b67ad0d8010a7816f80c0406f7e716d5551620e8571b4320f87d11c9"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testSharePreview Local preview.png",
+          "pngSHA256": [
+            "7b38365be9cd58c9ad33fc8e3d595b0268fd43ec1f51019b931fa598ea6872da",
+            "48943bf832e6e217310f139070a6e36e543082414a31cd9c1a57867ffc7cbe0d"
+          ],
+          "difference": [
+            1.1477897,
+            431132,
+            107318,
+            254,
+            [
+              213,
+              612,
+              607,
+              1000
+            ]
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testShortcuts Menu command.png",
+          "pngSHA256": [
+            "2d506958817629fbf58284d0386940c7fe5e8ab83166edfe3951e00308e1bb57",
+            "f9f5c7704f19135c46b3bbf9232fec6c94e53c963c44fb73ed4cebc52bb6ba08"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testSplitNavigation Selected split destination.png",
+          "pngSHA256": [
+            "5445725d26a59de12f0181f8f7aee3225c30dc1609ef6275619e01b5e77de081",
+            "f2dd8c2cf1f8d5b0115beab97e82e85b2a99bd43f96777dfb97e983bbec81aef"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testSymbolLayout Icon with accessible name.png",
+          "pngSHA256": [
+            "7190e449b470530514d09753dd4465ced79fbe9b924f16e365a22648dd22307d",
+            "3970ae1390eec48fd225d022ee9d40db582712ca1558aa610bedfd76dd487432"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testSymbolLayout Title and icon.png",
+          "pngSHA256": [
+            "f7adee50e741afbf0b2f5d8f06f0bff528d6b22810805d46f0e7eaf99940745e",
+            "16bf743eedac88a2f0af345fd8f80e3c426944c6cdbf296122f39872119bf026"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testTabActions Selected library tab.png",
+          "pngSHA256": [
+            "5a89295871da647fd8aeb0ded59877d43a478f27917017df6a61396e93d6dd4c",
+            "e998cf319bab538f1ef98e00bcfc3c8f6dcf9742ac867a1ae37bb5b174d6f2f2"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testTableSelection Expanded table.png",
+          "pngSHA256": [
+            "4cc12f574f70b35cc121c95b50ede1347fadafb0da7b1130b7c880a0f6ea8dfd",
+            "c4ca3f19d8cf660063185c21f3a5bccf78602f2113726cbaac0ea38198f27ab5"
+          ],
+          "difference": [
+            3.15e-05,
+            116,
+            0,
+            1,
+            null
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testTextCommands Replaced selection.png",
+          "pngSHA256": [
+            "8f19a069db3fbdf8862f31d7616ad49a6d723c3033c48c53905b9a800f6213dc",
+            "caf6de9a7c524147e884b902941123445561951cc432f01b48f908d78edebb0c"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testTextCommands Underlined selection.png",
+          "pngSHA256": [
+            "f7ece99564957a8934bbb113a906639ff20b988f3646996abbc48434785e2a75",
+            "cabdddcf060b18d5df5b3d1eb99eda0309582b71cf9047a49dbedfd21592b2ac"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testTimelinePause Paused timeline.png",
+          "pngSHA256": [
+            "19f01d0e236810d517912eb52d4f8f1bd8e538b29e15b9137b5eafe92d875bd6",
+            "b30a0134b0a98876fc28abef9029be7d70cffc28eff0638142a7001a1753bd12"
+          ],
+          "difference": [
+            0.0509667,
+            1308,
+            1222,
+            255,
+            [
+              433,
+              560,
+              488,
+              573
+            ]
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testToolbar Toolbar receipts.png",
+          "pngSHA256": [
+            "60a7b339d314b55115febcb70b1416b1c4659afcde24c5f48ae626a14b7afc99",
+            "7ff317916b73ee33ffd67fe8dc14eba61b4a3fa71f637d82e15d8be18c6c6bb0"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testToolbarCommands Editor action.png",
+          "pngSHA256": [
+            "bc4339fc567be7c1bba5cf72a5919418b57c1eb1e1042c7b12ab5be0e2aeddea",
+            "0c3514c567324f120db85398b5be9b58c734d14a482b345ceb144a2df99cef91"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testToolbarCommands Editor controls.png",
+          "pngSHA256": [
+            "577a83032db5e22b14244488b1092993722e78ec69e24c79097d4458cc90dcd7",
+            "01a27694c20616ac1736ee0ad5d3afa5e63b4108abe035435afbd5f9b96b7089"
+          ],
+          "difference": [
+            0.0413016,
+            10080,
+            2947,
+            222,
+            [
+              342,
+              31,
+              478,
+              77
+            ]
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testToolbarCommands Registered commands.png",
+          "pngSHA256": [
+            "7917e1c901ecba432ec7afd8e23763feb8fbb9fca57082b75b7c26d95b21e9f8",
+            "b91abe276ac9cf6de0d93f4d4b9ee5719c9fe1399d402f8403748c724a78832f"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testToolbarCommands Without toolbar commands.png",
+          "pngSHA256": [
+            "f1a4dabab56f7bcf04fa2b0cb5163a9f0c256840bfb9f02a44ff1bc932c67b70",
+            "61d4c339b8345f3dfb1b6921236b92193ab12bd97336835a662ec2232d7c8b93"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testToolbarMenus Title menu.png",
+          "pngSHA256": [
+            "78abcc9e86b84e47fc490f19c15242ab6cfe507ea2390212d4e1db867f17c0b6",
+            "c655b2491ed0a8594f0ac12e65d1f596d454a10ea379768017e883b332dd70b8"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testToolbarSearch Scrolled beneath toolbar.png",
+          "pngSHA256": [
+            "a977bce24bf3ffca125ff0c0aa251917de538e5a18161bebc9729e5ea864b8e5",
+            "8265f80fa565172c621324f53a191a20164c02d3958791d388c1240381c864a0"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testToolbarSearch Toolbar search active.png",
+          "pngSHA256": [
+            "164d56279430b199201a06d0230e3a1d872755236e313d80f71c5f72a3d7778a",
+            "8c53601f10a5699a21c1599de469bd1de435e5932ee099b4272b06d6471aa424"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testToolbarSpacing Fixed toolbar gap.png",
+          "pngSHA256": [
+            "a68650fa9c59389e5430bf7c58bca56cbe6281d44f126f438d5917b27b52f7ec",
+            "9ff6f9e9ea4adda79abe43ec437a2e220c91e2e4da91855258cd2aa3e2f5f813"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testToolbarSpacing Flexible toolbar gap.png",
+          "pngSHA256": [
+            "dc6780611f6575385286b9b64f438358d34199f4ca0c68cc8997730bc18aad31",
+            "bc3974c9f09a6f6dc546e36aecebdba825e542f6f9015ad51ce03aa7bae85baf"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testValues Stepper at upper limit.png",
+          "pngSHA256": [
+            "9bd43b72c450d156e5f0b0d23cdba6f60ec3e20b7f11a141c4bac2afb5a7f5dc",
+            "2757c54abdf526647e385a7892e796fa05f75c63985b6dbcc3b00c7cebcb0ecf"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        }
+      ],
+      "withoutBaseline": [
+        [
+          "dark",
+          "testDocumentScene Changed document.png"
+        ],
+        [
+          "dark",
+          "testDocumentScene Document browser.png"
+        ],
+        [
+          "dark",
+          "testDocumentScene Initial document.png"
+        ]
+      ],
+      "unscoredLowContrast": [
+        [
+          "light",
+          "testDocumentScene Document browser.png"
+        ]
+      ]
+    }
+  ]
+}
