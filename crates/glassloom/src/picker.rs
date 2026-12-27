@@ -9,11 +9,50 @@ use std::rc::Rc;
 
 pub(crate) type SelectAction = Rc<dyn Fn(usize, &mut Window, &mut App)>;
 
+#[derive(Clone, Copy, PartialEq)]
+struct Contact {
+    origin: usize,
+    scroll: bool,
+}
+
+impl Contact {
+    fn new(origin: usize, owner: gpui::EntityId, w: &Window) -> Self {
+        Self {
+            origin,
+            scroll: crate::touch::ScrollGrip::in_scroll_view(owner, w),
+        }
+    }
+
+    // A held selection tracks horizontally even after the finger exits the
+    // row. Keep the X bounds, disabled options and occlusion checks intact.
+    fn project(
+        self,
+        selected: usize,
+        mut at: gpui::Point<Pixels>,
+        center: Pixels,
+    ) -> gpui::Point<Pixels> {
+        if self.scroll && self.origin == selected {
+            at.y = center;
+        }
+        at
+    }
+
+    fn dim(self, selected: usize, standard: bool, dark: bool) -> Option<f32> {
+        // SwiftUI 27.3 unselected drags retain 20% (light) or 41% (dark)
+        // of the original label contrast without shading the track.
+        (standard && self.scroll && self.origin != selected).then_some(if dark {
+            0.41
+        } else {
+            0.20
+        })
+    }
+}
+
 #[derive(Default, PartialEq, Copy, Clone)]
 struct Interaction {
     // A promoted mouse-up must never finish a direct drag.
     origin: Option<usize>,
-    contact: Option<usize>,
+    contact: Option<Contact>,
     pressed: Option<usize>,
     keyboard: Option<usize>,
 }
@@ -32,7 +71,7 @@ impl Interaction {
     fn reconcile(self, enabled: &[bool]) -> Self {
         let unavailable = |i: usize| enabled.get(i) != Some(&true);
         if self.origin.is_some_and(unavailable)
-            || self.contact.is_some_and(unavailable)
+            || self.contact.is_some_and(|c| unavailable(c.origin))
             || self.pressed.is_some_and(unavailable)
             || self.keyboard.is_some_and(unavailable)
         {
@@ -75,7 +114,7 @@ impl PickerState {
 }
 
 // The touch recognizer offers the first movement beyond tap slop before
-// scrolling. Keep both axes here so lifting above a segment cancels it.
+// scrolling. Ordinary drags must lift on a live option.
 fn track_contact(
     window: &mut Window,
     hit: gpui::Hitbox,
@@ -98,7 +137,8 @@ fn track_contact(
             (enabled.get(index) == Some(&true) && hit.is_hovered_at(at, w)).then_some(index)
         };
         let input = state.read(cx).interaction;
-        let origin = match event.phase {
+        let selected = state.read(cx).selected;
+        let contact = match event.phase {
             TouchPhase::Started => {
                 if input.origin.is_some() || input.contact.is_some() {
                     return;
@@ -112,31 +152,37 @@ fn track_contact(
                 // The first offer can be stationary. Register interest now so
                 // the recognizer offers the first movement before scrolling.
                 if !w.claim_touch_drag_along(event, Axis::Horizontal) {
-                    if crate::touch::ScrollGrip::Held(state.read(cx).selected).claim_vertical(
+                    if !crate::touch::ScrollGrip::Held(index).claim_vertical(
                         event,
                         state.entity_id(),
                         w,
                     ) {
-                        // Exiting the held selection vertically neither selects
-                        // a neighbour nor hands an already held grip to the page.
-                        cx.stop_propagation();
+                        return;
                     }
-                    return;
+                    if index != selected {
+                        // A vertical exit from a held label reserves the
+                        // page without dragging the current selection.
+                        cx.stop_propagation();
+                        return;
+                    }
                 }
-                index
+                Contact::new(index, state.entity_id(), w)
             }
             _ => match input.contact {
-                Some(index) => index,
+                Some(contact) => contact,
                 None => return,
             },
         };
         let done = matches!(event.phase, TouchPhase::Ended | TouchPhase::Cancelled);
-        let pressed = option(event.position, w);
+        let pressed = option(
+            contact.project(selected, event.position, hit.bounds.center().y),
+            w,
+        );
         let next = if done {
             Interaction::default()
         } else {
             Interaction {
-                contact: Some(origin),
+                contact: Some(contact),
                 pressed,
                 ..Interaction::default()
             }
@@ -295,11 +341,10 @@ impl RenderOnce for GlassSegmentedPicker {
         if disabled {
             crate::focus::leave_disabled(&focus, window, cx);
         }
-        let highlighted = interaction.pressed.or_else(|| {
-            window
-                .touch_preview(state.entity_id())
-                .filter(|i| enabled.get(*i) == Some(&true))
-        });
+        let pending = window
+            .touch_preview(state.entity_id())
+            .filter(|i| enabled.get(*i) == Some(&true));
+        let highlighted = interaction.pressed.or(pending);
         let cursor_index = cursor.unwrap_or_default();
         let dark = matches!(
             window.appearance(),
@@ -332,6 +377,10 @@ impl RenderOnce for GlassSegmentedPicker {
             .accent
             .unwrap_or_else(|| crate::control_style::selection(dark));
         let standard = !self.opaque && crate::button::standard_contrast(window);
+        let dim = interaction
+            .contact
+            .or_else(|| pending.map(|i| Contact::new(i, state.entity_id(), window)))
+            .and_then(|contact| contact.dim(selected, standard, dark));
         let mac26_standard = mac26 && standard;
         let track = match (dark, self.opaque) {
             (true, true) => rgba(0x38383aff),
@@ -476,6 +525,13 @@ impl RenderOnce for GlassSegmentedPicker {
             let disabled = !enabled[index];
             let checked = index == selected;
             let pressed = highlighted == Some(index);
+            let dimmed = dim.filter(|_| pressed);
+            let ink: Hsla = match (checked, disabled) {
+                (true, false) => rgba(0xffffffff).into(),
+                (true, true) => rgba(0xffffff88).into(),
+                (false, false) => unselected,
+                (false, true) => unavailable,
+            };
             let mut item = div()
                 .id(index)
                 .relative()
@@ -489,12 +545,7 @@ impl RenderOnce for GlassSegmentedPicker {
                 .justify_center()
                 .text_center()
                 .rounded(px(6.))
-                .text_color(match (checked, disabled) {
-                    (true, false) => rgba(0xffffffff).into(),
-                    (true, true) => rgba(0xffffff88).into(),
-                    (false, false) => unselected,
-                    (false, true) => unavailable,
-                });
+                .text_color(ink.opacity(dimmed.unwrap_or(1.)));
             if checked {
                 let tint = if !disabled {
                     1.
@@ -505,7 +556,7 @@ impl RenderOnce for GlassSegmentedPicker {
                 };
                 item = item.bg(accent.opacity(tint));
             }
-            if pressed {
+            if pressed && dimmed.is_none() {
                 // The selected face responds like the filled slider rail.
                 // Dragging over an unselected option shades only the track.
                 let amount = match (dark, checked) {
@@ -745,7 +796,35 @@ impl RenderOnce for GlassSegmentedPicker {
 
 #[cfg(test)]
 mod tests {
-    use super::{Interaction, adjacent};
+    use super::{Contact, Interaction, adjacent};
+
+    #[test]
+    fn only_a_scroll_host_selection_tracks_beyond_the_row() {
+        use gpui::{point, px};
+        for x in [-96., 96.] {
+            let at = point(px(x), px(-148.));
+            let selected = Contact {
+                origin: 1,
+                scroll: true,
+            };
+            let label = Contact {
+                origin: 0,
+                scroll: true,
+            };
+            let standalone = Contact {
+                origin: 1,
+                scroll: false,
+            };
+            assert_eq!(selected.project(1, at, px(0.)), point(px(x), px(0.)));
+            assert_eq!(label.project(1, at, px(0.)), at);
+            assert_eq!(standalone.project(1, at, px(0.)), at);
+            assert_eq!(selected.dim(1, true, false), None);
+            assert_eq!(standalone.dim(0, true, true), None);
+            assert_eq!(label.dim(1, false, true), None);
+            assert_eq!(label.dim(1, true, false), Some(0.20));
+            assert_eq!(label.dim(1, true, true), Some(0.41));
+        }
+    }
 
     #[test]
     fn traversal_is_a_single_reversible_ring_of_only_available_choices() {

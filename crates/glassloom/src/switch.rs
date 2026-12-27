@@ -893,6 +893,7 @@ impl RenderOnce for GlassSwitch {
                 {
                     use crate::touch::{self, Capture, Drag};
                     let change = release.clone();
+                    let grip = touch::ScrollGrip::Held(usize::from(checked));
                     let begin = move |target: &gpui::Entity<State>,
                                       gesture,
                                       w: &mut Window,
@@ -909,17 +910,11 @@ impl RenderOnce for GlassSwitch {
                     if !disabled {
                         let target = tracking.clone();
                         let hold = begin.clone();
-                        touch::ScrollGrip::Held(usize::from(checked)).on_thumb(
-                            w,
-                            target.entity_id(),
-                            _hitbox.clone(),
-                            cap,
-                            move |w, cx| {
-                                if target.read(cx).input.gesture == Gesture::Idle {
-                                    hold(&target, Gesture::TouchHold, w, cx);
-                                }
-                            },
-                        );
+                        grip.on_thumb(w, target.entity_id(), _hitbox.clone(), cap, move |w, cx| {
+                            if target.read(cx).input.gesture == Gesture::Idle {
+                                hold(&target, Gesture::TouchHold, w, cx);
+                            }
+                        });
                     }
                     touch::on_drag(
                         w,
@@ -933,11 +928,16 @@ impl RenderOnce for GlassSwitch {
                         },
                         move |target, drag, w, cx| match drag {
                             Drag::Start { at, .. } => {
-                                begin(target, Gesture::TouchDrag(at >= center.x), w, cx);
+                                let gesture = if grip.started_on_track(target.entity_id(), w) {
+                                    Gesture::TouchHold
+                                } else {
+                                    Gesture::TouchDrag(at >= center.x)
+                                };
+                                begin(target, gesture, w, cx);
                             }
                             Drag::Move(x) => {
-                                // Keep the original axis through lift. A vertical
-                                // exit is still a press, even with lateral drift.
+                                // A vertical exit or a press on the unselected
+                                // rail retains its original intent through lift.
                                 if matches!(target.read(cx).input.gesture, Gesture::TouchDrag(_)) {
                                     target.update(cx, |s, cx| {
                                         s.track(Gesture::TouchDrag(x >= center.x), cx)
@@ -1097,7 +1097,7 @@ mod tests {
     use std::time::Duration;
 
     #[test]
-    fn vertical_hold_releases_once_and_does_not_own_the_next_drag() {
+    fn touch_hold_toggles_from_either_side_and_does_not_own_the_next_drag() {
         let start = Instant::now();
         let at = |ms| start + Duration::from_millis(ms);
         for checked in [false, true] {
@@ -1109,6 +1109,7 @@ mod tests {
             assert!(hold.touch_tracking() && !hold.mouse_tracking());
             assert!(!hold.survives_disable(true));
             assert_eq!(hold.release(checked, checked), Some(!checked));
+            assert_eq!(hold.release(checked, !checked), Some(!checked));
             // Ending or interrupting the hold revokes a later lift.
             input.track(Gesture::Idle, checked, at(180));
             assert_eq!(input.gesture.release(checked, !checked), None);

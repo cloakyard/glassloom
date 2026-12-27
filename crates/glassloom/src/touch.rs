@@ -16,26 +16,33 @@ pub(crate) enum ScrollGrip {
 }
 
 impl ScrollGrip {
-    // Distinguish track hits before a pressed cap can grow over the finger.
-    const TRACK: usize = usize::MAX;
-
+    // GPUI stores one part number with a pending preview. Keep ordinary
+    // switch states and segment indices at the low end. Rail hits count
+    // down from the high end, before a pressed cap can grow over the finger.
     fn down_part(self, on_thumb: bool) -> usize {
-        if !on_thumb {
-            return Self::TRACK;
-        }
-        match self {
+        let index = match self {
             Self::Slider => 0,
             Self::Held(part) => part,
-        }
+        };
+        if on_thumb { index } else { usize::MAX - index }
     }
 
     fn active(self, preview: Option<usize>, age: Duration) -> bool {
-        match self {
-            Self::Slider => {
-                preview == Some(0) || (preview == Some(Self::TRACK) && age >= SCROLL_HOLD)
-            }
-            Self::Held(part) => preview == Some(part) && age >= SCROLL_HOLD,
-        }
+        let thumb = preview == Some(self.down_part(true));
+        (thumb && matches!(self, Self::Slider))
+            || ((thumb || preview == Some(self.down_part(false))) && age >= SCROLL_HOLD)
+    }
+
+    pub(crate) fn in_scroll_view(owner: gpui::EntityId, w: &Window) -> bool {
+        // Win32 delivers pen strokes through the same TouchDragEvent as
+        // fingers. Preserve that platform's existing axis decision for both.
+        !cfg!(target_os = "windows") && w.touch_preview_can_scroll(owner)
+    }
+
+    // The delay decides whether vertical motion can still pan. A horizontal
+    // drag knows its original grip even when it crosses slop before the delay.
+    pub(crate) fn started_on_track(self, owner: gpui::EntityId, w: &Window) -> bool {
+        Self::in_scroll_view(owner, w) && w.touch_preview(owner) == Some(self.down_part(false))
     }
 
     pub(crate) fn claim_vertical(
@@ -44,13 +51,10 @@ impl ScrollGrip {
         owner: gpui::EntityId,
         w: &mut Window,
     ) -> bool {
-        // Win32 delivers pen strokes through the same TouchDragEvent as
-        // fingers. Preserve that platform's existing axis decision for both.
-        !cfg!(target_os = "windows")
-            && matches!(event.phase, TouchPhase::Started)
+        matches!(event.phase, TouchPhase::Started)
             && event.position != event.start_position
             && !w.default_prevented()
-            && w.touch_preview_can_scroll(owner)
+            && Self::in_scroll_view(owner, w)
             && w.touch_preview_started_at(owner)
                 .is_some_and(|at| self.active(w.touch_preview(owner), at.elapsed()))
             && w.claim_touch_drag_along(event, Axis::Vertical)
@@ -288,8 +292,14 @@ mod tests {
         // At 10 pt of travel the 80 and 100 ms XCTest holds measured about
         // 133 and 167 ms. Both ended far later. Only the former scrolled.
         let ms = Duration::from_millis;
-        for grip in [ScrollGrip::Held(0), ScrollGrip::Held(1), ScrollGrip::Slider] {
-            let part = grip.down_part(!matches!(grip, ScrollGrip::Slider));
+        for (grip, thumb) in [
+            (ScrollGrip::Held(0), true),
+            (ScrollGrip::Held(0), false),
+            (ScrollGrip::Held(1), true),
+            (ScrollGrip::Held(2), false),
+            (ScrollGrip::Slider, false),
+        ] {
+            let part = grip.down_part(thumb);
             for t in [0, 80, 133, 149] {
                 assert!(!grip.active(Some(part), ms(t)));
             }
@@ -298,10 +308,21 @@ mod tests {
             }
             assert!(!grip.active(None, ms(720)));
         }
-        // A different selection or a switch track hit cannot inherit the hold.
-        let selected = ScrollGrip::Held(1);
-        assert!(!selected.active(Some(0), ms(720)));
-        assert!(!selected.active(Some(selected.down_part(false)), ms(720)));
+    }
+
+    #[test]
+    fn original_subtarget_identifies_a_grip_even_after_the_lens_grows() {
+        for index in 0..4 {
+            let grip = ScrollGrip::Held(index);
+            let track = grip.down_part(false);
+            let thumb = grip.down_part(true);
+            assert_eq!(thumb, index);
+            assert_ne!(track, thumb);
+            for part in [track, thumb] {
+                assert!(grip.active(Some(part), SCROLL_HOLD));
+                assert!(!ScrollGrip::Held(index + 1).active(Some(part), SCROLL_HOLD));
+            }
+        }
     }
 
     #[test]
