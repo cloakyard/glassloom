@@ -1384,24 +1384,35 @@ impl RenderOnce for GlassButton {
                                 }
                             }
                         });
-                        // A new down supersedes any release lost during a key-window change.
+                    }
+                    // A second down or a lost button can arrive before the
+                    // first pressed paint. Consult the live owner at dispatch.
+                    if !disabled || tracking != Tracking::Idle {
                         let previous = state.clone();
                         window.on_mouse_event(move |event: &MouseDownEvent, phase, _, cx| {
-                            if phase.capture() && event.button == MouseButton::Left {
+                            if phase.capture()
+                                && event.button == MouseButton::Left
+                                && previous.read(cx).tracking != Tracking::Idle
+                            {
                                 previous.update(cx, |s, cx| s.track(Tracking::Idle, cx));
                             }
                         });
                         window.on_mouse_event(move |event: &MouseMoveEvent, phase, window, cx| {
-                            if phase.capture() {
-                                let inside = !disabled
-                                    && hitbox.is_hovered(window)
-                                    && state.read(cx).target.tracks(event.position);
-                                let current = state.read(cx).tracking;
-                                let next = current
-                                    .moved(event.pressed_button == Some(MouseButton::Left), inside);
-                                if next != current {
-                                    state.update(cx, |s, cx| s.track(next, cx));
-                                }
+                            if !phase.capture() {
+                                return;
+                            }
+                            let s = state.read(cx);
+                            if s.tracking == Tracking::Idle {
+                                return;
+                            }
+                            let inside = !disabled
+                                && hitbox.is_hovered(window)
+                                && s.target.tracks(event.position);
+                            let next = s
+                                .tracking
+                                .moved(event.pressed_button == Some(MouseButton::Left), inside);
+                            if next != s.tracking {
+                                state.update(cx, |s, cx| s.track(next, cx));
                             }
                         });
                     }

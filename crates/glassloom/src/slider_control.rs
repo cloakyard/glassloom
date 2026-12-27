@@ -5,9 +5,9 @@ use crate::{
     value_range::{Adjust, Input},
 };
 use gpui::{
-    App, Bounds, Context, ElementId, FocusHandle, Hsla, KeyDownEvent, MouseButton, MouseMoveEvent,
-    MouseUpEvent, Pixels, SharedString, Window, WindowAppearance, canvas, div, fill, point,
-    prelude::*, px, rgb, rgba, size,
+    App, Bounds, Context, ElementId, FocusHandle, Hsla, KeyDownEvent, MouseButton, MouseDownEvent,
+    MouseMoveEvent, MouseUpEvent, Pixels, SharedString, Window, WindowAppearance, canvas, div,
+    fill, point, prelude::*, px, rgb, rgba, size,
 };
 use std::{rc::Rc, time::Instant};
 
@@ -125,6 +125,10 @@ impl Follow {
 struct TouchEdit {
     original: f64,
     restore: Change,
+}
+
+fn mouse_edit(thumb: &GlassSliderThumb, touch: Option<&TouchEdit>) -> bool {
+    thumb.is_pressed() && touch.is_none()
 }
 
 // A render can change or remove the listener while a drag is active.
@@ -657,11 +661,24 @@ impl RenderOnce for GlassSlider {
                             },
                         );
                     }
+                    // A new left press anywhere supersedes a lost mouse-up.
+                    // End the old edit before the new target handles the down.
+                    let previous = tracking.clone();
+                    w.on_mouse_event(move |e: &MouseDownEvent, phase, w, cx| {
+                        if !phase.capture() || e.button != MouseButton::Left {
+                            return;
+                        }
+                        let s = previous.read(cx);
+                        if mouse_edit(&s.thumb, s.touch.as_ref()) {
+                            previous.update(cx, |s, cx| s.end(w, cx));
+                        }
+                    });
                     w.on_mouse_event(move |e: &MouseMoveEvent, phase, w, cx| {
-                        if !phase.capture()
-                            || !tracking.read(cx).thumb.is_pressed()
-                            || tracking.read(cx).touch.is_some()
-                        {
+                        if !phase.capture() {
+                            return;
+                        }
+                        let s = tracking.read(cx);
+                        if !mouse_edit(&s.thumb, s.touch.as_ref()) {
                             return;
                         }
                         if e.pressed_button != Some(MouseButton::Left) {
@@ -745,14 +762,11 @@ impl RenderOnce for GlassSlider {
             let released = state.clone();
             let up = adjust.clone();
             let release = move |e: &MouseUpEvent, w: &mut Window, cx: &mut App| {
-                if !released.read(cx).thumb.is_pressed() || released.read(cx).touch.is_some() {
+                let s = released.read(cx);
+                if !mouse_edit(&s.thumb, s.touch.as_ref()) {
                     return;
                 }
-                up(
-                    Input::Pointer(scale.at(released.read(cx).bounds, e.position.x)),
-                    w,
-                    cx,
-                );
+                up(Input::Pointer(scale.at(s.bounds, e.position.x)), w, cx);
                 released.update(cx, |s, cx| s.end(w, cx));
             };
             el.track_focus(&focus)
@@ -834,6 +848,28 @@ mod tests {
 
     fn discrete(min: f64, max: f64, step: f64) -> GlassValueRange {
         GlassValueRange::new(min..=max).step(step)
+    }
+
+    #[test]
+    fn a_new_press_can_retire_only_an_active_mouse_edit() {
+        let mut thumb = GlassSliderThumb::default();
+        let now = Instant::now();
+        assert!(!mouse_edit(&thumb, None));
+        thumb.preview_touch(true, now);
+        assert!(!mouse_edit(&thumb, None));
+        thumb.claim_drag(px(10.), now, px(40.), now);
+        let touch = TouchEdit {
+            original: 0.5,
+            restore: Rc::new(|_, _, _| panic!("unexpected rollback")),
+        };
+        assert!(!mouse_edit(&thumb, Some(&touch)));
+        thumb.release_at(now);
+        for x in [10., 40.] {
+            thumb.press_at(px(x), now);
+            assert!(mouse_edit(&thumb, None));
+            thumb.release_at(now);
+            assert!(!mouse_edit(&thumb, None));
+        }
     }
 
     #[test]
