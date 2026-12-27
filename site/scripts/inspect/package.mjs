@@ -77,12 +77,12 @@ export async function build(source, signal) {
 // Only the single inline stylesheet of the range fixture may change. A
 // different module, shader, linked sheet, script, attribute or adjacent host
 // invalidates the fast path even when the range itself looks identical.
-export function stylePatch(before, after) {
+export function stylePatch(before, after, file = "index.html") {
   if (before.files.size !== after.files.size) return;
   for (const [name,bytes] of before.files) {
-    if (name !== "index.html" && !after.files.get(name)?.equals(bytes)) return;
+    if (name !== file && !after.files.get(name)?.equals(bytes)) return;
   }
-  const extract = bundle => bundle.files.get("index.html").toString().match(/^([^]*?<style>)([^]*?)(<\/style>[^]*)$/);
+  const extract = bundle => bundle.files.get(file)?.toString().match(/^([^]*?<style>)([^]*?)(<\/style>[^]*)$/);
   const old = extract(before), next = extract(after);
   if (!old || !next || old[1] !== next[1] || old[3] !== next[3] || old[2] === next[2]) return;
   if ([old[2],next[2]].some(css => /<\/style/i.test(css))) return;

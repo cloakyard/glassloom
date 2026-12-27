@@ -24,7 +24,7 @@ export class InspectionError extends Error {
 
 // No server, real profile or arbitrary destination. The route table closes
 // over an immutable build. Identify the response inside the loaded document.
-export async function openScene(browser, options, bundle, token) {
+export async function openScene(browser, options, pendingBundle, token) {
   const {scene,scenario,renderer,viewport,scale,appearance,reducedMotion} = options;
   const {path} = catalog[scene];
   const context = await browser.newContext({viewport,deviceScaleFactor:scale,colorScheme:appearance,
@@ -34,6 +34,9 @@ export async function openScene(browser, options, bundle, token) {
     context.setDefaultTimeout(8000);
     const documentURL = origin + path;
     const page = await context.newPage();
+    // Creating a fresh browsing context can overlap packaging. Navigation
+    // must wait until the immutable files for this generation are ready.
+    const bundle = await pendingBundle;
     const host = {context,page,token,bundle,documentURL,errors:0,blocked:0};
     page.on("pageerror",() => host.errors++);
     context.on("page",popup => { host.blocked++; void popup.close().catch(() => {}); });

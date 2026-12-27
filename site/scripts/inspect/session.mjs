@@ -105,29 +105,37 @@ export async function runSession(root, options, emit, signal) {
       const snapshot = await sources(root);
       descriptor.input = snapshot.id;
       stage = "package-build";
-      const bundle = await build(snapshot,interrupted);
-      descriptor.build = bundle.id;
-      descriptor.module = bundle.version;
-      descriptor.buildMs = elapsed();
-      await current();
-      const token = session + "-" + generation + "-" + bundle.id;
-      const patch = host && stylePatch(host.bundle,bundle);
-      // Prepare the independent renderer while the previous page draws
-      // its provisional frame. Never route new assets to the warm page.
+      const token = session + "-" + generation + "-" + snapshot.id;
+      const packed = build(snapshot,interrupted).then(bundle => {
+        descriptor.build = bundle.id;
+        descriptor.module = bundle.version;
+        descriptor.buildMs = elapsed();
+        checkGeneration();
+        return bundle;
+      });
+      // Draw the exact source edit while the packager works. Only publish it
+      // if the built bytes differ by that same CSS alone. Always run the
+      // authoritative replay with fresh state and a new document.
       const preview = async () => {
+        if (!host) return;
+        const patch = stylePatch(host.snapshot,snapshot,"ports/web/example/index.html");
         if (!patch) return;
         try {
           await previewStyle(host,patch,token);
-          await publish(await inspectScene(host,options,current,{preview:true}),"preview");
+          const result = await inspectScene(host,options,current,{preview:true});
+          const actual = stylePatch(host.bundle,await packed);
+          if (actual?.previous === patch.previous && actual.css === patch.css) await publish(result,"preview");
         } catch (error) {
           descriptor.previewSkipped = failure(error,"preview").reason;
         }
       };
-      stage = "load-scene";
-      const [fresh] = await Promise.allSettled([openScene(browser,options,bundle,token),preview()]);
+      const [packaged,fresh] = await Promise.allSettled([packed,openScene(browser,options,packed,token),preview()]);
       await close();
+      if (packaged.status === "rejected") throw packaged.reason;
+      stage = "load-scene";
       if (fresh.status === "rejected") throw fresh.reason;
       host = fresh.value;
+      if (canPreview) host.snapshot = snapshot;
       checkGeneration();
       stage = "replay";
       const result = await inspectScene(host,options,current);
