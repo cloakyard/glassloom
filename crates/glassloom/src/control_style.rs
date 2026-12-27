@@ -30,14 +30,23 @@ pub(crate) fn selection(dark: bool) -> Hsla {
 // The 26 and 27 SwiftUI captures differ in point geometry and how much
 // of the accent survives disabling. Never infer the OS from display scale.
 pub(crate) fn macos_26() -> bool {
+    matches!(macos_version(), Some((26, _)))
+}
+
+pub(crate) fn macos_version() -> Option<(u32, u32)> {
     #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
     {
         unsafe extern "C" {
-            fn gpg_macos_26() -> bool;
+            fn gpg_macos_control_version(major: *mut u32, minor: *mut u32);
         }
-        static IS_26: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-        *IS_26.get_or_init(|| unsafe { gpg_macos_26() })
+        static VERSION: std::sync::OnceLock<(u32, u32)> = std::sync::OnceLock::new();
+        Some(*VERSION.get_or_init(|| {
+            let (mut major, mut minor) = (0, 0);
+            // Both output pointers are local and the bridge retains neither.
+            unsafe { gpg_macos_control_version(&mut major, &mut minor) };
+            (major, minor)
+        }))
     }
     #[cfg(any(not(target_os = "macos"), gpui_accesskit))]
-    false
+    None
 }

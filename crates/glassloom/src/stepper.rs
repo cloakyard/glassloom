@@ -419,6 +419,17 @@ impl GlassStepper {
     }
 }
 
+// SwiftUI 27.3.1 uses a smaller symbol inside the same two 20 × 12 pt
+// arrow targets. Apply one transform to the shared outline in every state.
+// Earlier Mac and portable references keep their captured registration.
+fn chevron_transform(version: Option<(u32, u32)>) -> (f32, f32, f32) {
+    match version {
+        Some((26, _)) => (1., -0.3, 0.2),
+        Some(v) if v >= (27, 3) => (0.82, 0.05, 0.35),
+        _ => (1., 0.2, 0.2),
+    }
+}
+
 impl RenderOnce for GlassStepper {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let scale = self.scale;
@@ -506,7 +517,9 @@ impl RenderOnce for GlassStepper {
         );
         let opaque =
             crate::control_style::solid_track(window, self.opaque, self.strength.is_some());
-        let mac26 = crate::control_style::macos_26();
+        let version = crate::control_style::macos_version();
+        let mac26 = matches!(version, Some((26, _)));
+        let (glyph_scale, dx, dy) = chevron_transform(version);
         let material = (self.strength.is_some() || opaque).then(|| {
             GlassSurface::at_strength(self.strength.unwrap_or(0.5), px(5.))
                 .opaque(opaque)
@@ -614,10 +627,9 @@ impl RenderOnce for GlassStepper {
                         bottom_right: bottom,
                     }));
                     // Rounded caps and apex, mirrored about the horizontal seam.
-                    // The 26.7.3 chevrons sit just left of center in both
-                    // halves. The 27.2.1 reference has a rightward bias.
-                    let offset = if mac26 { -0.3 } else { 0.2 };
-                    let p = |x: f32, y: f32| center + point(px(x + offset), px(0.2 + y * sign));
+                    let p = |x: f32, y: f32| {
+                        center + point(px(dx + x * glyph_scale), px(dy + y * glyph_scale * sign))
+                    };
                     let mut path = PathBuilder::fill();
                     path.move_to(p(-5.35, -1.8));
                     path.line_to(p(-0.66, 3.0));
@@ -845,6 +857,18 @@ impl RenderOnce for GlassStepper {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn compact_chevrons_keep_the_earlier_and_portable_profiles_separate() {
+        let original = chevron_transform(None);
+        assert_eq!(chevron_transform(Some((27, 2))), original);
+        assert_eq!(chevron_transform(Some((26, 7))), (1., -0.3, 0.2));
+        let (scale, dx, dy) = chevron_transform(Some((27, 3)));
+        assert!(scale < original.0 && scale > 0.);
+        // Include the outer control points of the caps in the bounds.
+        assert!(6. * scale + dx.abs() < 10.);
+        assert!(3.75 * scale + dy.abs() < 6.);
+    }
 
     #[test]
     fn successive_steps_use_the_last_request_and_rearm_the_opposite_half() {

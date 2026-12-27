@@ -1,0 +1,33 @@
+{
+  "buttons" : [
+    {
+      "frame" : [
+        0,
+        0,
+        20,
+        12
+      ],
+      "subrole" : "AXIncrementArrow",
+      "value" : 12
+    },
+    {
+      "frame" : [
+        0,
+        12,
+        20,
+        12
+      ],
+      "subrole" : "AXDecrementArrow",
+      "value" : 10
+    }
+  ],
+  "label" : "Quantity",
+  "max" : 20,
+  "min" : 0,
+  "role" : "AXIncrementor",
+  "values" : [
+    10,
+    12,
+    10
+  ]
+}

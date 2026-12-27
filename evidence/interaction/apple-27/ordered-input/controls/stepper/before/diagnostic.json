@@ -1,0 +1,44 @@
+{
+  "light": {
+    "faceMAE": {
+      "rest": 5.124,
+      "pressed": 4.945,
+      "released": 5.124,
+      "down": 5.124,
+      "minimum": 3.894,
+      "blocked-low": 3.894,
+      "blocked-high": 3.588,
+      "disabled": 2.358,
+      "blocked-disabled": 2.358,
+      "repeat-end": 3.588,
+      "outside": 5.124,
+      "cancelled": 5.124,
+      "restored": 5.124,
+      "accessible": 5.124
+    },
+    "passed": false,
+    "limit": 3,
+    "matchingSwiftUIFaces": 14
+  },
+  "dark": {
+    "faceMAE": {
+      "rest": 5.533,
+      "pressed": 5.582,
+      "released": 5.533,
+      "down": 5.533,
+      "minimum": 4.083,
+      "blocked-low": 4.083,
+      "blocked-high": 3.715,
+      "disabled": 2.264,
+      "blocked-disabled": 2.264,
+      "repeat-end": 3.715,
+      "outside": 5.533,
+      "cancelled": 5.533,
+      "restored": 5.533,
+      "accessible": 5.533
+    },
+    "passed": false,
+    "limit": 3,
+    "matchingSwiftUIFaces": 14
+  }
+}
