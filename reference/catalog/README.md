@@ -36,6 +36,21 @@ declares plain-text support. The title can fade in before the browser. The runne
 checks that both regions have content and retains early frames in separate PNGs.
 The page test never opens or creates a document.
 
+## Recheck a single appearance
+
+To investigate a failure, rerun the named test on a new simulator with
+the same appearance. For example, to isolate document creation from a
+preceding light run, use the following command.
+
+```sh
+./scripts/compare-catalog iPhone --interactions --screenshots --appearance dark --test testDocumentScene
+```
+
+Keep the first run and the isolated result separately. A successful
+retry shows that the action can work in isolation. It cannot clear an
+order-dependent failure in the full suite. Without `--appearance`, the
+runner still requires both appearances.
+
 ## Inspect native interactions
 
 The [XCTest cases](CatalogTests.swift) use simulated touch and typing. Dedicated

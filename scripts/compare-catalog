@@ -560,7 +560,7 @@ def origins_sequence(rows, light=None, *, distance=False):
     return True
 
 
-def interactions(device, family, folder, tests, *, first_shortcut=False, speed=False):
+def interactions(device, family, folder, tests, *, first_shortcut=False, speed=False, appearance=None):
     plan = next((case for case in SUPPLEMENTS if tests == list(case)), TESTS)
     if speed and plan is not SWEEP:
         raise ValueError("Run the speed contrast with the timing case alone")
@@ -585,12 +585,14 @@ def interactions(device, family, folder, tests, *, first_shortcut=False, speed=F
         environment[key] = "1"
         report["preparatoryKey"] = False
     failed = False
-    for mode in (("dark", "light") if speed else ("light", "dark")):
+    order = ("dark", "light") if speed else ("light", "dark")
+    for mode in ((appearance,) if appearance else order):
         if speed:
             environment["TEST_RUNNER_CATALOG_SPEED_CONTRAST"] = "1" if mode == "light" else "0"
         # Avoid restoring an inspector or a previous document in the next
         # appearance. Only uninstall on this runner's disposable device.
-        if mode == "dark" and {"testCommandPanels", "testDocumentScene"}.intersection(expected):
+        if (mode == "dark" and "light" in report["modes"]
+                and {"testCommandPanels", "testDocumentScene"}.intersection(expected)):
             sim("uninstall", device, BUNDLE)
         sim("ui", device, "appearance", mode)
         bundle = folder/f"{mode}.xcresult"
@@ -863,7 +865,7 @@ def measure_indicators(folder):
     return rows
 
 
-def run(family, items, selected, testing, test, screenshots=False, first_shortcut=False, speed=False):
+def run(family, items, selected, testing, test, screenshots=False, first_shortcut=False, speed=False, appearance=None):
     from PIL import Image, ImageDraw
 
     kind, version = device_type(family), runtime()
@@ -880,7 +882,8 @@ def run(family, items, selected, testing, test, screenshots=False, first_shortcu
     try:
         sim("bootstatus", device, "-b")
         if testing:
-            status = interactions(device, family, folder, test, first_shortcut=first_shortcut, speed=speed)
+            status = interactions(device, family, folder, test, first_shortcut=first_shortcut,
+                                  speed=speed, appearance=appearance)
             if screenshots:
                 export_screenshots(folder)
             return status
@@ -933,7 +936,11 @@ if __name__ == "__main__":
                        help="check progress and gauge fills and print JSON with points and sRGB colors")
     parser.add_argument("--screenshots", action="store_true", help="export named screenshots after XCTest")
     parser.add_argument("--test", action="append", choices=TEST_PAGES, help="run just this case (repeatable)")
+    parser.add_argument("--appearance", choices=("light", "dark"),
+                        help="isolate a directed --interactions --test case on a fresh simulator")
     args = parser.parse_args()
+    if args.appearance and (not args.interactions or not args.test or args.check):
+        parser.error("--appearance requires a directed --interactions --test run")
     if args.first_shortcut:
         if args.test:
             parser.error("--first-shortcut runs the panel case alone")
@@ -962,4 +969,4 @@ if __name__ == "__main__":
         if not args.family:
             parser.error("Choose iPhone, iPad or --check")
         raise SystemExit(run(args.family, entries, args.page, args.interactions, args.test,
-                             args.screenshots, args.first_shortcut, args.scroll_speed))
+                             args.screenshots, args.first_shortcut, args.scroll_speed, args.appearance))
