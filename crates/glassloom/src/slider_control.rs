@@ -207,6 +207,7 @@ impl State {
 /// A horizontal slider with a host-owned value. Give each slider a stable ID.
 /// The range must be finite and increasing. Pointer edits are continuous unless
 /// a step is supplied. The host should publish each requested value and redraw.
+/// On macOS, drag edits also wake the window's display queue automatically.
 #[derive(IntoElement)]
 pub struct GlassSlider {
     id: ElementId,
@@ -472,6 +473,10 @@ impl RenderOnce for GlassSlider {
                     // The visual response uses the same curve whether or
                     // not this window accepts an early frame.
                     crate::frame::request_tracking_frame(w);
+                } else if matches!(input, Input::Drag(_)) {
+                    // The binding has been published. Merge with any wake
+                    // requested by the host during the same edit.
+                    crate::request_glass_frame(w);
                 }
             }
         });
