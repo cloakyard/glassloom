@@ -44,7 +44,8 @@ function samples() {
     const round = progress(112,234);
     // The first drop is taller than it is wide. Draw in the shoulder
     // nearest the trigger before the body spreads across the commands.
-    return {carry,lead:progress(12,310),widen:progress(43,285),unfurl:progress(83,230),
+    const pinch = smooth(ms/40)*Math.max(0,1-progress(40,160));
+    return {carry,pinch,lead:progress(12,310),widen:progress(43,285),unfurl:progress(83,230),
       round,tip:round+1.16*smooth(ms/48)*(1-progress(65,190)),
       ink:smooth((ms-155)/100),
       shadow:24*progress(200,200),opacity:Math.min(1,ms/55),
@@ -86,10 +87,22 @@ function reveal(panel,box,source) {
   const resting = cornerSize.endsWith("px") ? parseFloat(cornerSize) : 24;
   const travel = Math.min(48,start[(near+2)%4]*.2);
   const corner = top<bottom ? (left<right ? 0 : 1) : (left<right ? 3 : 2);
+  // On iOS 27.3 the 119 pt trigger narrows to about 74 pt as the
+  // first drop pulls away. Most contraction is on the outside edge.
+  // Limit it to elongated triggers and mirror after placement. A point
+  // invocation or a round icon has no long axis to compress.
+  const cross = vertical ? 3 : 0, opposite = (cross+2)%4;
+  const room = start[cross]+start[opposite];
+  const length = (vertical ? box.width : box.height)-room;
+  const depth = (vertical ? box.height : box.width)-start[near]-start[(near+2)%4];
+  const pinchWidth = Math.min(48,travel*1.25,length*.4,Math.max(0,length-depth)*.7);
+  const share = room ? .5+(start[opposite]-start[cross])/(3*room) : .5;
   phases ??= samples();
-  return phases.map(({carry,lead,widen,unfurl,round,tip,shadow,opacity,filter,ink})=>{
+  return phases.map(({carry,pinch,lead,widen,unfurl,round,tip,shadow,opacity,filter,ink})=>{
     const edges = start.map((v,i)=>i===near ? v*(1-unfurl)+travel*(carry-unfurl) :
       Math.abs(i-near)===2 ? v*(1-lead)-travel*(carry-lead) : v*(1-widen));
+    edges[cross] += pinch*pinchWidth*share;
+    edges[opposite] += pinch*pinchWidth*(1-share);
     const inset = edges.map(v=>(v-shadow).toFixed(2)+"px").join(" ");
     const corners = start.map((_,i)=>Math.max(0,radius+(resting-radius)*(i===corner ? tip : round)).toFixed(2)+"px");
     // As in the Rust reveal, wait for the growing shoulder to clear
@@ -447,14 +460,16 @@ export function menuMotion(panel,signal,keys=panel) {
       // Read it before cancelling the reveal. A closed dialog may have
       // already discarded its mask, in which case use the nearest sample.
       let first;
-      if (from && elapsed>=60 && elapsed%10 && !reduced.matches) {
+      if (from && elapsed>0 && elapsed%10 && !reduced.matches) {
         const {clipPath,opacity,filter} = win.getComputedStyle(panel);
         if (clipPath!=="none") first = {clipPath,opacity,filter,offset:0};
       }
       stop();
-      if (!from || signal.aborted || reduced.matches || elapsed<60 ||
+      if (!from || signal.aborted || reduced.matches || elapsed<=0 ||
           reason==="destroy" || reason==="anchorHidden" || reason==="error") return;
       const {button,box,source,frames} = from;
+      const end = first ? elapsed/10 : Math.round(elapsed/10);
+      if (!end) return;
       if (!panel.isConnected ||
           (button && (!button.isConnected || !sameBox(button.getBoundingClientRect(),source)))) return;
       const shell = panel.ownerDocument.createElement("div");
@@ -466,7 +481,6 @@ export function menuMotion(panel,signal,keys=panel) {
       Object.assign(shell.style,{pointerEvents:"none",left:box.left+"px",top:box.top+"px",
         width:box.width+"px",height:box.height+"px"});
       panel.after(shell);
-      const end = first ? elapsed/10 : Math.round(elapsed/10);
       returning = {shell,button,source,box,end};
       // Closing is unconditional, even if a beforetoggle listener
       // vetoes the decoration, detaches the host or reopens the menu.
@@ -488,9 +502,14 @@ export function menuMotion(panel,signal,keys=panel) {
       running = shell.animate(reverse,timing);
       // Return the trigger ink as the lens reaches it. Use the same
       // clock as the shell and let the underlying opacity win at rest.
-      if (button) returning.fade = button.animate?.([
-        {opacity:0,offset:0},{opacity:0,offset:1-55/(end*10)},{offset:1},
-      ],timing);
+      if (button) {
+        // An early reversal starts partway through the opener fade. Keep
+        // that fraction even when the button has its own resting opacity.
+        const fade = end*10 < 55 ?
+          [{opacity:Number(win.getComputedStyle(button).opacity)*(1-end*10/55)},{offset:1}] :
+          [{opacity:0,offset:0},{opacity:0,offset:1-55/(end*10)},{offset:1}];
+        returning.fade = button.animate?.(fade,timing);
+      }
       const animation = running;
       animation.onfinish = animation.oncancel = () => { if (running===animation) stop(); };
       reduced.addEventListener("change",stop);
