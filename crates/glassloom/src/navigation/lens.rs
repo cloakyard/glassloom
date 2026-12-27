@@ -697,20 +697,28 @@ impl Motion {
             pull.retarget(0., now, self.period.min(self.elasticity.duration));
         }
         if cancelled {
-            self.press = None;
+            // Cancel from the displayed depth with no launch impulse or
+            // minimum tap pulse. All three axes stop at their first zero.
+            // A free spring would briefly lift the lens again after rest.
+            let spring = GlassSpring::new(period.mul_f64(0.65), 0.25).unwrap();
+            let returning = |value| {
+                let from = GlassSpringSample {
+                    value,
+                    velocity: 0.,
+                };
+                Pressure {
+                    down: now,
+                    from,
+                    up: Some(SpringRelease::new(now, from, spring, false)),
+                }
+            };
+            self.press = self.last.map(|f| returning(f64::from(f.lift)));
             self.velocity = 0.;
             for axis in [&mut self.backing, &mut self.shoulder]
                 .into_iter()
                 .flatten()
             {
-                let mut point = Pressure::visible(axis.sample(now, self.period));
-                point.velocity = 0.;
-                axis.up = Some(SpringRelease::new(
-                    now,
-                    point,
-                    GlassSpring::new(self.period.mul_f64(0.65), 0.25).unwrap(),
-                    false,
-                ));
+                *axis = returning(Pressure::visible(axis.sample(now, period)).value);
             }
         } else {
             let (scale, width_scale, bounce) = self.release_response(grip, now);
@@ -1040,8 +1048,8 @@ impl Motion {
         if let Some(press) = self.press {
             return press.sample(now, self.period);
         }
-        // Cancellation can discard the original press before the release
-        // has been painted. Return from the last displayed depth.
+        // A host-driven selection change can interrupt a press before the
+        // release has been painted. Return from the last displayed depth.
         let spring = GlassSpring::new(self.period.mul_f64(0.65), 0.25).unwrap();
         spring.sample(
             f64::from(from.lift),
@@ -1984,6 +1992,115 @@ mod tests {
         s.begin(0, current, false, at(40));
         s.track(other, at(50));
         assert_eq!(s.finish_action(Some(other), at(60)), Some((1, true)));
+    }
+
+    #[test]
+    fn stationary_cancellation_stops_after_the_first_pressure_crossing() {
+        let now = Instant::now();
+        let mut results = Vec::new();
+        for mode in [GlassTabMotion::Pointer, GlassTabMotion::Touch] {
+            for held_ms in [0, 1000] {
+                for hz in [60, 120] {
+                    let mut s = Motion {
+                        motion: mode,
+                        ..two_tabs()
+                    };
+                    let pos = s.sample(now, s.style(None)).rect.center();
+                    s.begin(0, pos, mode == GlassTabMotion::Touch, now);
+                    let up = now + Duration::from_millis(held_ms);
+                    let style = s.style(None);
+                    s.sample(up, style);
+                    s.cancel(up);
+                    // Count animation requests on a fixed display clock.
+                    // The standard bar decides to paint the lens at layout,
+                    // the custom row can check for sleep after sampling.
+                    let mut bar = 0;
+                    let mut row = 0;
+                    let mut landed = false;
+                    let mut rebound = 0f32;
+                    for i in 0..=hz {
+                        let t = up + Duration::from_secs_f64(i as f64 / hz as f64);
+                        let before = s.leg.is_some() && !s.resting_release(t);
+                        let f = s.sample(t, style);
+                        let after = s.leg.is_some() && !s.resting_release(t);
+                        bar += usize::from(s.needs_frame(f, before, true, t));
+                        row += usize::from(s.needs_frame(f, after, true, t));
+                        if landed {
+                            rebound = rebound.max(f.lift);
+                        }
+                        landed |= f.lift == 0.;
+                    }
+                    println!(
+                        "{mode:?} held={held_ms}ms {hz}Hz bar={bar} row={row} rebound={rebound}"
+                    );
+                    results.push((held_ms, hz, bar, row, rebound));
+                }
+            }
+        }
+        for (held_ms, hz, bar, row, rebound) in results {
+            assert_eq!(rebound, 0.);
+            if held_ms == 0 {
+                assert_eq!((bar, row), (0, 0));
+            } else {
+                let response =
+                    GlassSpring::new(GlassTabLens::default().duration.mul_f64(0.65), 0.25).unwrap();
+                let crossing = response.landing_seconds(
+                    GlassSpringSample {
+                        value: 1.,
+                        velocity: 0.,
+                    },
+                    false,
+                );
+                let stop = (crossing * hz as f64).ceil() as usize;
+                assert_eq!((bar, row), (stop + 1, stop));
+            }
+        }
+    }
+
+    #[test]
+    fn regripping_a_cancel_keeps_the_first_return_even_if_paints_were_skipped() {
+        let down = Instant::now();
+        let up = down + Duration::from_millis(90);
+        let at = |ms| up + Duration::from_millis(ms);
+        let spring =
+            GlassSpring::new(GlassTabLens::default().duration.mul_f64(0.65), 0.25).unwrap();
+        for touch in [false, true] {
+            for gap in [0, 34, 126, 134, 344, 800] {
+                let run = |paint| {
+                    let mut s = two_tabs();
+                    let pos = s.sample(down, s.style(None)).rect.center();
+                    s.begin(0, pos, touch, down);
+                    let style = s.style(None);
+                    let height = s.sample(up, style).lift;
+                    assert!(s.pressure(up).velocity > 0.);
+                    s.cancel(up);
+                    let from = GlassSpringSample {
+                        value: f64::from(height),
+                        velocity: 0.,
+                    };
+                    assert_eq!(s.pressure(up), from);
+                    if paint {
+                        for ms in (0..gap).step_by(8) {
+                            s.sample(at(ms), style);
+                        }
+                    }
+                    let elapsed = Duration::from_millis(gap);
+                    let expected = if elapsed.as_secs_f64() >= spring.landing_seconds(from, false) {
+                        GlassSpringSample {
+                            value: 0.,
+                            velocity: 0.,
+                        }
+                    } else {
+                        spring.sample(from.value, 0., 0., elapsed)
+                    };
+                    assert_eq!(s.pressure(at(gap)), expected);
+                    s.begin(0, pos, touch, at(gap));
+                    assert_eq!(s.pressure(at(gap)), expected);
+                    [0, 8, 30, 90].map(|ms| s.sample(at(gap + ms), style))
+                };
+                assert_eq!(run(false), run(true));
+            }
+        }
     }
 
     #[test]

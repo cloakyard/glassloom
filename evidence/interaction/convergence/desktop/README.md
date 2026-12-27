@@ -20,6 +20,42 @@ Rapid input used to lose a return to the starting tab when a mouse delivered bot
 
 [Regression tests](../../../../crates/glassloom/src/navigation/lens.rs) cover all four pairs of mouse and touch input across the three profiles. They check the sequence away → away → home, an acknowledgment arriving during the next drag and cancellation with an earlier request still pending. All three scenarios reproduced failures before the correction. The 409 unit and 75 integration tests passed on macOS 27.3.1 with `cargo test --locked -p glassloom --lib --tests`. These tests exercise the selection model. They leave physical mixed-device timing and host presentation open.
 
+## Stationary cancellation
+
+Cancelling a press on the current tab now stops the lens at its first
+return to rest. Previously the primary pressure spring continued past
+zero and briefly raised the lens again. The largest late rise was
+0.000804 of full lift. The corrected return uses the existing period,
+bounce and zero launch velocity. The backing and shoulder already stopped
+at the same crossing.
+
+The table counts requests for another display frame over one second
+after cancellation. Both pointer and touch profiles produced these
+counts in the Rust model on macOS 27.3.1.
+
+| Input | Simulated cadence | Standard tab bar, before → after | Custom row, before → after |
+| --- | ---: | ---: | ---: |
+| Press and cancel at the same time | 60 Hz | 41 → 0 | 40 → 0 |
+| Press and cancel at the same time | 120 Hz | 81 → 0 | 80 → 0 |
+| Hold for one second, then cancel | 60 Hz | 41 → 9 | 40 → 8 |
+| Hold for one second, then cancel | 120 Hz | 81 → 17 | 80 → 16 |
+
+The [frame count test](../../../../crates/glassloom/src/navigation/lens.rs)
+ran first against the cancellation code in `e125b5eda` and then with the fix.
+The standard bar chooses its draw path at layout, one sample before the
+custom row. A separate test cancels 90 ms into a rising press. Re-grips
+at 0, 34, 126, 134, 344 and 800 ms after cancellation produced identical
+frames with 8 ms updates and with all intervening updates skipped.
+
+```sh
+cargo test --locked -p glassloom --lib stationary_cancellation_stops -- --nocapture
+cargo test --locked -p glassloom --lib regripping_a_cancel
+```
+
+These counts describe animation scheduling. Actual display submissions,
+energy use, physical touch and visual agreement with SwiftUI remain
+unmeasured for this cancellation sequence.
+
 ## Native comparison
 
 The [SwiftUI turn recording](../../apple-27/tabs/turns/README.md) used XCTest on iPhone 17 and iPad A16 simulators, iOS and iPadOS 27.3 (24C64), in both appearances. A Mac running macOS 27.3.1 replayed the delivered coordinates and input times as mouse events in the Rust model. Both columns below measure mean absolute error in points against the same matched native touch frames. The automatic mouse response targets a different input device.
