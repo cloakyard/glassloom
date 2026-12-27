@@ -49,14 +49,18 @@ export function dockOptions(options) {
       (!Number.isFinite(spring.widthTransition) || spring.widthTransition <= 0 || spring.widthTransition > 1))
     throw new RangeError("Expected a tab width transition above zero and at most one");
   const press = createSpring({duration:pressPeriod,bounce:spring.bounce});
-  spring.pressOmega = press.omega;
+  // Fraction of a switch's spring energy above that of the press,
+  // comparing equal mass and displacement. The same timing choices
+  // govern the shoulders both on the way up and at lift.
+  spring.excess = motion => motion.omega ? Math.max(0,1-(press.omega/motion.omega)**2) : 0;
   const minimum = spring.minimumLift ?? Math.min(72,duration*.25);
   const release = createSpring({duration:spring.releaseDuration ?? duration*.65,
     bounce:spring.releaseBounce ?? spring.bounce});
   // A settled touch or drag stays wide longer after lift. Keep quick
   // taps on their own clock. The plate can still compress independently.
-  spring.touchReturn = spring.releaseDuration===undefined
-    ? createSpring({duration:duration*.95,bounce:spring.releaseBounce ?? spring.bounce}) : release;
+  spring.touchCurve = stretch => spring.releaseDuration===undefined
+    ? createSpring({duration:duration*.95*stretch,bounce:spring.releaseBounce ?? spring.bounce}) : release;
+  spring.touchReturn = spring.touchCurve(1);
   spring.makeLift = () => createLift(press,minimum,release);
   // A drag hands off a fully raised lens. Let it shrink a little more
   // slowly than a tap, independently of the distance left to travel.
@@ -199,13 +203,22 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
     const drag = stretch*Math.sqrt(Math.abs(stretch))*(1-pull)*pressure;
     updateOutline(now,pressure);
     sweep = Math.max(-1,Math.min(1,drag+outline));
-    // Transfer remaining motion into a single width pulse at lift.
-    // Its clock continues through a re-grip, even across skipped frames.
-    let impact = 0;
+    // A single half-cycle redistributes the remaining energy between
+    // widening and leaning into the stop. A fast switch carries the
+    // width through the turn. A slower switch spreads early at the edge.
+    let impact = 0, lean = 0;
     if (coast) {
       const phase = (now-coast.start)*spring.touchReturn.omega/1000;
       if (phase>=Math.PI || !pressure) coast = undefined;
-      else impact = coast.energy*Math.sin(Math.max(0,phase));
+      else {
+        const {energy,edge,load,reach} = coast;
+        const wave = Math.sin(phase), front = 1+Math.cos(phase);
+        impact = energy*wave*(load+(1-load)*edge*front**2);
+        // At speed the trailing shoulder initially holds the rim back.
+        // Both terms vanish at the end, even across a missed frame.
+        const brake = Math.min(1,2*energy)*(.5*(1-load)+load*front);
+        lean = reach*wave*(1-brake);
+      }
     }
     strain = Math.max(-1,Math.min(1,Math.abs(drag)+outline+impact));
     deformation = Math.abs(drag)-pull*pressure;
@@ -222,7 +235,9 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
     // A new impulse or a reversal can be exactly zero at this instant.
     const turning = smoothing && (travel || turnFrom) && now-lastMove<320;
     const animate = moving || carried?.moving || stretch || turning;
-    const offset = slip ? "translateX("+slip+"px) " : "";
+    // A re-grip inherits the running pulse. Keep it out of the slip
+    // snapshot or the second press would apply the same offset twice.
+    const offset = slip+lean ? "translateX("+(slip+lean)+"px) " : "";
     face.style.transform = !animate && !held ? "" : offset+"scale("+(1+2*x/width)+","+(1+2*y/grip.height)+")";
     // Queue the surface before the next sample. Otherwise two consecutive
     // samples can be coalesced into the same pending paint.
@@ -256,9 +271,7 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
       // Limit leverage across many destinations to two slot widths.
       // The additional trail cannot exceed 1/8 of that travel.
       const travel = Math.sign(distance)*Math.min(Math.abs(distance),2*width);
-      // Fraction of the step energy above that of the press, using
-      // the same mass and displacement for the two spring frequencies.
-      const excess = Math.max(0,1-(spring.pressOmega/motion.omega)**2);
+      const excess = spring.excess(motion);
       impulse = {start:now,from:outline,compression,slip,spread,curve,tablet,speed,excess,load:tablet ? 0 : amount,
         motion,change,distance:travel,leverage:Math.min(2,slots)/4};
     },
@@ -300,16 +313,27 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
       lastMove = at;
       schedule();
     },
-    release(cancelled,dragged,touch,edge,now) {
+    release(cancelled,dragged,touch,edge,now,spacious) {
       if (!held) return;
       held = false;
       relaxOutline(now);
       resist(0,now);
-      const curve = touch && (dragged || now-heldSince>=spring.pressPeriod)
+      let curve = touch && (dragged || now-heldSince>=spring.pressPeriod)
         ? spring.touchReturn : dragged ? spring.dragReturn : undefined;
-      if (touch && dragged && !cancelled && curve.omega && !coast) {
-        const energy = stretchAt(now)**2*(1-pull)*(1+edge);
-        if (energy>.001) coast = {energy,start:now};
+      if (touch && !cancelled && curve?.omega) {
+        const stretch = dragged ? stretchAt(now) : 0;
+        // Once at least half the switch energy is above the pressure
+        // response, a stationary hold takes twice as long to unload.
+        // Blend out of the hold over the first sixth of the speed range.
+        const load = Math.min(1,2*spring.excess(spacious ? spring.tabletSwitch : spring.phoneSwitch));
+        const pace = Math.min(1,6*Math.abs(stretch)*(1-pull));
+        const energy = stretch**2*(1-pull)*(1+edge);
+        const extra = load*(1-pace)+(1-load)*edge*energy/2;
+        if (extra) curve = spring.touchCurve(1+extra);
+        if (energy>.001 && (load || edge) && (!coast || (now-coast.start)*spring.touchReturn.omega>=1000*Math.PI)) {
+          const reach = Math.sign(stretch)*pace*edge*spring.lift;
+          coast = {energy,edge,load,reach,start:now};
+        }
       }
       response.release(now,cancelled,curve,false);
       magnifier?.release(now,cancelled,curve,false);
@@ -606,7 +630,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
           resize:drag.resize ? sampleWidth(now).velocity : 0,room};
       }
     }
-    lens.release(cancelled,landing?.direct,drag?.touch,edge,now);
+    lens.release(cancelled,landing?.direct,drag?.touch,edge,now,drag?.spacious ?? spaciousDock(root));
     drag = null;
     root.removeAttribute("data-gl-tracking");
     root.removeAttribute("data-gl-pressed");

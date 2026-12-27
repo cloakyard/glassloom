@@ -31,7 +31,7 @@ export async function sampleTabClock(page,src) {
       ["prior-switch",76,[["down",-36,1]]],
       ["settled",1280,[["down",0,1],["up",180,1]]],
     ];
-    function replay(width,at,events,queued,dir,shape="equal") {
+    function replay(width,at,events,queued,dir,shape="equal",spring) {
       const origin = now+1600;
       presented = now = origin;
       host.style.width = width+"px";
@@ -42,11 +42,11 @@ export async function sampleTabClock(page,src) {
       const root=host.firstChild,changes=[];
       if (dir) {
         root.dir=dir;
-        const sizes = {shrink:[158,52],equal:[94,94],widen:[66,130],narrow:[130,66]}[shape];
+        const sizes = {shrink:[158,52],equal:[94,94],double:[94,94],widen:[66,130],narrow:[130,66]}[shape];
         root.style.width=sizes[0]+sizes[1]+8+"px";
         root.querySelectorAll("button").forEach((tab,i)=>tab.style.flexBasis=sizes[i]+"px");
       }
-      const dock=mountTabDock(root,{selection:"clock-a",adaptive:{container:host},onChange:key=>changes.push(key)});
+      const dock=mountTabDock(root,{selection:"clock-a",adaptive:{container:host,spring},onChange:key=>changes.push(key)});
       const marker = dock.indicator;
       const [a,b] = root.querySelectorAll("button");
       const start = events[0][2] ? b : a;
@@ -125,7 +125,7 @@ export async function sampleTabClock(page,src) {
           }
           return {selection:dock.value,changes,first:edges[0],peak:Math.max(...edges)};
         }
-        if (dir) {
+        if (dir && shape==="equal") {
           if (Math.abs(Math.abs(travel)-94)>.01) throw Error("Tab pitch changed");
           const times = active ? [0,8,16,32,48,64,96,160] : [0];
           const distance = times.map(ms=>{
@@ -159,6 +159,26 @@ export async function sampleTabClock(page,src) {
           a.values.every((v,i)=>Math.abs(v-b.values[i])<(i<6 ? .001 : .1));
         records.push({width,name,at,matched,onTime:a,queued:b});
       }
+      // Force each layout through both switch timings. After a long
+      // stationary press the fast switch releases more slowly, unless
+      // the caller chose the release period. Check the plate separately.
+      for (const width of [390,820]) {
+        const events=[["down",0,0],["up",800,0]];
+        const fast={phoneSwitchDuration:157.5,tabletSwitchDuration:157.5};
+        for (const [name,spring,at,expected] of [
+          ["fast-hold",fast,900,.72587],
+          ["slow-hold",{phoneSwitchDuration:315,tabletSwitchDuration:315},900,.33725],
+          ["fixed-hold",{...fast,releaseDuration:332.5},900,.33725],
+          ["hold-rest",fast,1300,0],
+        ]) {
+          const run=queued=>replay(width,at,events,queued,undefined,"equal",spring);
+          const a=run(false),b=run(true);
+          const matched=[a,b].every(({values,selection,changes})=>selection==="clock-a" &&
+            changes.length===0 && Math.abs(values[0]-expected)<.001) &&
+            a.values.every((v,i)=>Math.abs(v-b.values[i])<(i<6 ? .001 : .1));
+          records.push({width,name,at,matched,onTime:a,queued:b});
+        }
+      }
       // Same rounded iPhone 27.3 stroke as GPUI navigation/lens.rs.
       // Distances are model positions on a 94 pt pitch, not native rim
       // measurements. Check both the lift position and residual velocity.
@@ -167,6 +187,18 @@ export async function sampleTabClock(page,src) {
       const stroke = [["down",0,0],...moves.map(([t,x])=>["move",t,x/94]),["up",254,1]];
       const held = [["down",0,0],["move",90,60/94],["move",690,1]];
       for (const width of [390,820]) for (const dir of ["ltr","rtl"]) {
+        if (width===390) {
+          // The first lift has no edge load. A second flick to the stop
+          // within that half-cycle must still get its own stretch.
+          const twice=[["down",0,0],["move",250,.13],["move",270,.28],["up",272,.28],
+            ["down",288,0],["move",301,.18],["move",323,.39],["move",345,.62],["move",365,.82],
+            ["move",392,1],["up",395,1]];
+          const run=queued=>replay(width,415,twice,queued,dir,"double");
+          const onTime=run(false),queued=run(true);
+          const matched=[onTime,queued].every(r=>r.selection==="clock-b" &&
+            r.changes.join()==="clock-b" && r.values[2]>.99);
+          records.push({width,dir,name:"second-flick",at:415,matched,onTime,queued});
+        }
         for (const events of [stroke,held]) {
           const release = events===stroke, at=events.at(-1)[1];
           const a=replay(width,at,events,false,dir), b=replay(width,at,events,true,dir);
@@ -187,18 +219,23 @@ export async function sampleTabClock(page,src) {
         // the slot widths independently of the physical direction.
         const offsets=[7,15.5,24.5,34.5,44,54,64,73.5,82.5,90,96.5,98];
         const turn=[["down",0,0],...offsets.map((x,i)=>["move",150+Math.round(i*1000/60),x/98]),["up",333,1]];
-        for (const shape of ["widen","narrow"]) {
-          const onTime=replay(width,333,turn,false,dir,shape),queued=replay(width,333,turn,true,dir,shape);
+        for (const shape of ["widen","narrow"]) for (const swap of [false,true]) {
+          const spring=swap ? {phoneSwitchDuration:157.5,tabletSwitchDuration:315} : undefined;
+          const onTime=replay(width,333,turn,false,dir,shape,spring);
+          const queued=replay(width,333,turn,true,dir,shape,spring);
           // At +80 ms the widening face spends some speed on expansion.
           // The shrinking rim can flex past its marker while the marker
           // stays inside the rail. Neither may jump when touched again.
           const [position,rim]=shape==="widen" ? [90.60,90.60] : [89.15,92.08];
+          // A slower switch leans into the stop, a fast one holds back
+          // briefly. Swapping the clocks must swap the rim response.
+          const lean=(width===820)!==swap ? -.17 : 1.50;
           const matched=[onTime,queued].every(({selection,changes,lift,flying,caught})=>
             selection==="clock-b" && changes.join()==="clock-b" &&
             Math.abs(lift.position-lift.rim)<.05 && lift.edge<=.05 && flying.edge<=.05 &&
-            Math.abs(flying.position-position)<.1 && Math.abs(flying.rim-rim)<.1 &&
+            Math.abs(flying.position-position)<.1 && Math.abs(flying.rim-rim-lean)<.1 &&
             Math.abs(flying.rim-caught.rim)<.05 && Math.abs(flying.width-caught.width)<.05);
-          records.push({width,dir,name:shape,at:333,matched,onTime,queued});
+          records.push({width,dir,name:swap ? shape+"-swapped" : shape,at:333,matched,onTime,queued});
         }
       }
       return records;
