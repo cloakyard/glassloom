@@ -108,6 +108,19 @@ class LayerReuse(unittest.TestCase):
             with self.assertRaisesRegex(AssertionError, "Backdrop work"):
                 verify(after, before)
 
+    def test_queued_reuse_needs_real_callbacks_without_transactions(self):
+        trace = fixture()
+        with self.assertRaisesRegex(AssertionError, "queued"):
+            measure(trace, 60, queued=True)
+        for row in trace["drawables"]:
+            row["transaction"] = False
+        self.assertEqual(measure(trace, 60, queued=True)["transaction_scenes"], 0)
+        with self.assertRaisesRegex(AssertionError, "transaction"):
+            measure(trace, 60)
+        trace["layer"]["callbacks"] = 0
+        with self.assertRaisesRegex(AssertionError, "No layer callbacks"):
+            measure(trace, 60, queued=True)
+
     def test_capture_alternates_launch_order_and_protects_existing_traces(self):
         capture = checker["capture"]
         with TemporaryDirectory() as tmp:

@@ -8,7 +8,7 @@ from paired_frames import check_focus
 from frame_study import capture_case, check_pacing, environment, grade, p95, timestamp
 
 
-def measure(trace, hz, *, recreate=False):
+def measure(trace, hz, *, recreate=False, queued=False):
     """Resource counts span all 144 requests. Timing omits the first 24."""
     check_pacing(trace, "standard")
     result = grade(trace, 1920, 24, "independent", hz, wheel=True)
@@ -39,7 +39,10 @@ def measure(trace, hz, *, recreate=False):
                 first[i] = min(first.get(i, float("inf")), row["presented"])
     assert len(work) == 1, "Backdrop work changed during the run"
     copies, pixels = work.pop()
-    assert transactions, "No measured layer transaction"
+    if queued:
+        assert not recreate and not any(d["transaction"] for d in trace["drawables"]), "Expected queued draws"
+    else:
+        assert transactions, "No measured layer transaction"
 
     # Count actual creations and drops, not the expected count inferred from
     # setNeedsDisplay calls. AppKit can coalesce multiple requests.
@@ -48,6 +51,7 @@ def measure(trace, hz, *, recreate=False):
     for name in ("requests", "callbacks", "created", "dropped", "live_start", "live_end"):
         assert type(layer.get(name)) is int and layer[name] >= 0, f"Invalid layer counter {name}"
     assert layer["requests"] == len(wheels), "Layer request rejected"
+    assert layer["callbacks"] > 0, "No layer callbacks"
     assert layer["callbacks"] >= sum(d["transaction"] for d in trace["drawables"]), "Missing layer callbacks"
     assert layer["live_start"] == layer["live_end"] == 1, "Expected one live display link"
     expected = layer["callbacks"] if recreate else 0
@@ -60,9 +64,9 @@ def measure(trace, hz, *, recreate=False):
                 queue_to_screen_p95_ms=p95([t-queued[i] for i, t in first.items()]))
 
 
-def verify(after, before=None):
+def verify(after, before=None, *, queued=False):
     runs, conditions, work = [], None, None
-    for policy, paths in (("recreate", before), ("reuse", after)):
+    for policy, paths in (("recreate", before), ("queued" if queued else "reuse", after)):
         if paths is None:
             continue
         for hz, path in zip((60, 120), paths, strict=True):
@@ -70,7 +74,7 @@ def verify(after, before=None):
             trace = json.loads(raw)
             try:
                 current = environment(trace)
-                result = measure(trace, hz, recreate=policy == "recreate")
+                result = measure(trace, hz, recreate=policy == "recreate", queued=policy == "queued")
             except (AssertionError, KeyError, TypeError, ValueError) as error:
                 raise ValueError(f"{path}: {str(error) or 'invalid frame study'}") from error
             if conditions is None:
@@ -84,14 +88,18 @@ def verify(after, before=None):
     return dict(conditions=conditions, warmup_updates=24, idle_ms=1000, runs=runs)
 
 
-def capture(after, before, binary, reverse):
+def capture(after, before, binary, reverse, *, queued=False):
     binary = binary.resolve(strict=True)
-    if len(set(after+before)) != 4 or any(p.exists() for p in after+before):
-        raise ValueError("Use four new trace paths")
-    for index, hz in enumerate((60, 120)):
-        policies = [(before[index], "recreate"), (after[index], "1")]
-        if bool(index) != reverse:
-            policies.reverse()
+    paths = after + (before or [])
+    if len(set(paths)) != len(paths) or any(p.exists() for p in paths):
+        raise ValueError("Use distinct new trace paths")
+    for index in ((1, 0) if reverse and not before else (0, 1)):
+        hz = (60, 120)[index]
+        policies = [(after[index], "queued" if queued else "1")]
+        if before:
+            policies.insert(0, (before[index], "recreate"))
+            if bool(index) != reverse:
+                policies.reverse()
         for path, layer in policies:
             path.parent.mkdir(exist_ok=True, parents=True)
             print(f"Capturing {path}", flush=True)
@@ -106,18 +114,19 @@ def main():
     parser.add_argument("after", type=Path, nargs=2, help="GLASS_FRAME_LAYER=1 traces at 60 then 120 Hz")
     parser.add_argument("--before", type=Path, nargs=2, help="GLASS_FRAME_LAYER=recreate at 60 then 120 Hz")
     parser.add_argument("--capture", type=Path, metavar="PROBE")
-    parser.add_argument("--reverse", action="store_true", help="Start at 60 Hz with reuse and 120 Hz with recreation")
+    parser.add_argument("--reverse", action="store_true", help="Reverse paired launch order, or rates if unpaired")
+    parser.add_argument("--queued", action="store_true", help="Test reuse with queued presentation instead of transactions")
     action = parser.add_mutually_exclusive_group()
     action.add_argument("--output", type=Path)
     action.add_argument("--check-recorded", type=Path)
     args = parser.parse_args()
     if args.capture:
-        if args.check_recorded or not args.before or (args.output and args.output.exists()):
-            parser.error("Capture needs --before, four fresh paths and an optional new --output")
-        capture(args.after, args.before, args.capture, args.reverse)
+        if args.check_recorded or (args.output and args.output.exists()):
+            parser.error("Capture needs fresh paths and an optional new --output")
+        capture(args.after, args.before, args.capture, args.reverse, queued=args.queued)
     elif args.reverse:
         parser.error("Use --reverse with --capture")
-    report = verify(args.after, args.before)
+    report = verify(args.after, args.before, queued=args.queued)
     if args.check_recorded:
         assert report == json.loads(args.check_recorded.read_text()), "Recorded layer study differs"
     elif args.output:
