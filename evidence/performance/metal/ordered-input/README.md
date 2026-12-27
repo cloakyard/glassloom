@@ -67,3 +67,11 @@ probe="${CARGO_TARGET_DIR:-target}/release/glassloom-probe"
 python3 scripts/check-layer-reuse.py target/w1/60.json target/w1/120.json --ordered --min-rate-percent 95 --capture "$probe" --output target/w1/results.json
 python3 scripts/check-layer-reuse.py target/w2/60.json target/w2/120.json --ordered --min-rate-percent 95 --reverse --capture "$probe" --output target/w2/results.json
 ```
+
+## GPU execution of a single capsule
+
+The [six GPU timing trials](gpu.txt) used the same optimized `9f54b08f9` binary. Each launch discarded 20 warm-up command buffers and timed the next 120. The three glass runs had median GPU times of 0.858–0.909 ms and p95 of 1.376–1.498 ms. The backdrop alone took 0.709–0.720 ms at the median. These timestamps exclude scheduling, display and input. They cannot establish a SwiftUI performance advantage or satisfy the end-to-end frame budget.
+
+```sh
+python3 scripts/measure.py "${CARGO_TARGET_DIR:-target}/release/glassloom-probe"
+```

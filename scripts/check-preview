@@ -400,11 +400,29 @@ layer_study=evidence/performance/metal/layer-reuse
 for order in forward reverse; do
     d="$layer_study/queued/$order"
     "$python" scripts/check-layer-reuse.py "$d/queued-60.json" "$d/queued-120.json" --queued --check-recorded "$d/results.json"
+    for variant in . callbacks reentry; do
+        d=evidence/performance/metal/ordered-input/$variant/$order
+        "$python" scripts/check-layer-reuse.py "$d/ordered-60.json" "$d/ordered-120.json" --ordered --min-rate-percent 95 --check-recorded "$d/results.json"
+    done
+    # This experiment delivered every image while starving the next input.
+    d=evidence/performance/metal/ordered-input/held-callbacks/$order
+    "$python" scripts/check-layer-reuse.py "$d/ordered-60.json" "$d/ordered-120.json" --ordered --check-recorded "$d/results.json"
 done
 "$python" evidence/performance/rust-lift/summary.py
 mac_controls=evidence/interaction/apple-27/mac-0.3
 "$python" scripts/verify-button-presentation.py "$mac_controls/button" --check-recorded
 "$python" scripts/verify-slider-tracking.py "$mac_controls/slider" --check-recorded
+"$python" scripts/button_order.py "$mac_controls/button" --check-recorded
+ordered_controls=evidence/interaction/apple-27/ordered-input
+"$python" scripts/verify-stepper.py "$ordered_controls/controls/stepper" --check-recorded
+for controls in "$ordered_controls" "$ordered_controls/repeats"; do
+    for app in button button-reverse; do
+        "$python" scripts/verify-button-presentation.py "$controls/$app" --check-recorded
+        "$python" scripts/button_order.py "$controls/$app" --queue-only --check-recorded
+    done
+    "$python" scripts/verify-slider-tracking.py "$controls/slider" --check-recorded
+done
+"$python" scripts/verify-slider-tracking.py "$ordered_controls/held-callbacks/slider" --check-recorded
 "$python" scripts/verify-tab-landing.py evidence/performance/tab-lens/landing --check-recorded
 PYTHONPATH=scripts "$python" - <<'PY'
 import json
