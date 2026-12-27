@@ -243,6 +243,20 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
     return style.direction === expected.direction && style.writingMode === expected.writingMode &&
       sameBox(expected.box,field.getBoundingClientRect());
   }
+  // A host can reset to the exact preview without emitting input or
+  // change. Check after dispatch so a later listener can veto the reset.
+  function watchReset(form) {
+    if (!form) return;
+    let reset;
+    function observe(event) {
+      if (!reset || reset.defaultPrevented) reset = event;
+    }
+    form.addEventListener("reset",observe,true);
+    return () => {
+      form.removeEventListener("reset",observe,true);
+      return !!reset && !reset.defaultPrevented;
+    };
+  }
   function releaseTrack(released) {
     if (!track) return true;
     const before = owner;
@@ -252,9 +266,18 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
       coast.events.abort();
     }
     track.form?.removeEventListener("reset",formReset);
+    const reset = onEnd || (!coast && onLift) ? watchReset(track.form) : undefined;
     track = start = undefined;
-    if (!coast) onLift?.(released);
-    onEnd?.();
+    try {
+      if (!coast) onLift?.(released);
+      onEnd?.();
+    } finally {
+      if (reset?.() && owner === before) {
+        owner++;
+        preview = field.value;
+        cancelContact();
+      }
+    }
     return owner === before;
   }
   function commit(released) {
@@ -347,11 +370,17 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
   // Keep page panning enabled. While a real touch owns the range, publish
   // only the preview/commit above and discard the native duplicate.
   let touching = false, adjusting, release;
+  function clearAdjustment() {
+    if (!adjusting) return;
+    win.clearTimeout(adjusting.timer);
+    const reset = adjusting.reset?.();
+    adjusting = undefined;
+    return reset;
+  }
   function reset() {
     win.clearTimeout(release);
-    win.clearTimeout(adjusting);
+    clearAdjustment();
     touching = false;
-    adjusting = undefined;
   }
   field.addEventListener("touchstart", () => {
     win.clearTimeout(release);
@@ -370,10 +399,7 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
       // Keep the native range's keyboard result when a browser later sends
       // a compatibility event from the finger that's still on the screen.
       preview = field.value;
-      if (type === "change") {
-        win.clearTimeout(adjusting);
-        adjusting = undefined;
-      }
+      if (type === "change") clearAdjustment();
       return;
     }
     if (!touching) return;
@@ -478,8 +504,7 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
       owner++;
       track = candidate;
       track.form?.addEventListener("reset",formReset);
-      win.clearTimeout(adjusting);
-      adjusting = undefined;
+      clearAdjustment();
       start = preview = field.value;
       onBegin?.(event.pointerType,started);
       // Give a media scrubber a reversible down preview. A second contact,
@@ -612,10 +637,11 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
     cancel();
     // A key at a limit may leave the thumb in place. If the browser
     // didn't emit change for this key, commit the touch preview once.
-    win.clearTimeout(adjusting);
-    adjusting = win.setTimeout(() => {
-      adjusting = undefined;
-      if (confirm && !signal.aborted && field.value === preview) notify("change");
+    clearAdjustment();
+    adjusting = {reset:confirm ? watchReset(field.form) : undefined};
+    adjusting.timer = win.setTimeout(() => {
+      if (clearAdjustment()) preview = field.value;
+      else if (confirm && !signal.aborted && field.value === preview) notify("change");
     },0);
   },{signal});
   field.addEventListener("blur",cancel,{signal});
@@ -627,8 +653,7 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
     owner++;
     if (!releaseTrack()) return;
     cancel();
-    win.clearTimeout(adjusting);
-    adjusting = undefined;
+    clearAdjustment();
     field.valueAsNumber = value;
     preview = field.value;
   }

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import {checkSliderReset} from "./test-slider-reset.mjs";
 import {checkContactOverlap} from "./test-contact-overlap.mjs";
 
 // Native ranges can seek through Touch Events despite a rejected
@@ -367,6 +368,7 @@ export async function checkSwitchAndPicker(page,src) {
 // Read the pixels used by the lens and the displayed fallback at the same
 // fractional position. A mirrored label alone would miss a backwards fill.
 export async function checkMediaSlider(page,src) {
+  await checkSliderReset(page,src);
   const result = await page.evaluate(async src => {
     const {mountMediaSlider} = await import(src);
     const form = document.body.appendChild(document.createElement("form"));
