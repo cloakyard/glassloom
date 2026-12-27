@@ -16,7 +16,7 @@ CASE = "testScrollTracking"
 SWEEP = "testScrollTiming"
 
 
-def attachment(folder, mode, window, files, name):
+def attachment(folder, mode, window, files, name, *, verify=None):
     if files[mode].count(name) != 1:
         raise ValueError(f"Missing or duplicate attachment {name}")
     path = folder / mode / name
@@ -25,6 +25,8 @@ def attachment(folder, mode, window, files, name):
         if image.format != "PNG" or image.size != size:
             raise ValueError(f"Wrong attachment or scale for {path}")
         image.load()
+        if verify:
+            verify(image)
     return base64.b64encode(path.read_bytes()).decode("ascii")
 
 

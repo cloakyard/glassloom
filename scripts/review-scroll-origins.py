@@ -46,7 +46,11 @@ def read_run(folder, family, distance=False):
             label = f'{row["zone"]} {row["phase"]} {row["holdMs"]} ms'
             if row["attachment"] != label:
                 raise ValueError(f"Mislabelled screenshot for {label}")
-            row["png"] = tracking["attachment"](folder, mode, window, files, f"{case} {label}.png")
+            # A different release frame can have the correct dimensions
+            # and filename. Regrade the actual pixels being embedded.
+            row["png"] = tracking["attachment"](
+                folder, mode, window, files, f"{case} {label}.png",
+                verify=lambda image: catalog["visible_selection"](image, row, window["scale"]))
             for key in ("before", "after", "afterReset"):
                 row[key] = binding(row[key])
         result[mode] = dict(window=window, rows=rows)

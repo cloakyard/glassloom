@@ -63,6 +63,11 @@ class ScrollOriginTests(unittest.TestCase):
         Image.new("RGB", (16, 24)).save(self.folder / "light" / name)
         with self.assertRaisesRegex(ValueError, "Wrong attachment"):
             review["read_run"](self.folder, "iPhone")
+        window = native["modes"]["light"]["conditions"][CASE]
+        size = tuple(round(window[k] * window["scale"]) for k in ("width", "height"))
+        Image.new("RGB", size).save(self.folder / "light" / name)
+        with self.assertRaisesRegex(ValueError, "Unexpected visible selection"):
+            review["read_run"](self.folder, "iPhone")
 
 
 if __name__ == "__main__":
