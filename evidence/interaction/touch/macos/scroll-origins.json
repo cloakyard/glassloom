@@ -1,0 +1,9209 @@
+{
+  "source": "Simulated direct contacts sent to GPUIView",
+  "macOS": "27.3.1",
+  "arch": "arm64",
+  "revision": "0596987a436aa624891932f4d2a633f278326502",
+  "run": null,
+  "studies": {
+    "scroll-origin-off": [
+      {
+        "action": [
+          "initial"
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          173.5,
+          212,
+          1,
+          220
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 231.372
+      },
+      {
+        "action": [
+          "move",
+          146.5,
+          212,
+          1,
+          125
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 129.945
+      },
+      {
+        "action": [
+          "cancel",
+          146.5,
+          212,
+          1,
+          350
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 365.607
+      },
+      {
+        "action": [
+          "down",
+          173.5,
+          212,
+          1,
+          220
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 229.563
+      },
+      {
+        "action": [
+          "move",
+          146.5,
+          212,
+          1,
+          125
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 129.616
+      },
+      {
+        "action": [
+          "down",
+          320,
+          390,
+          2,
+          100
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 103.54
+      },
+      {
+        "action": [
+          "up",
+          146.5,
+          212,
+          1,
+          100
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 103.567
+      },
+      {
+        "action": [
+          "up",
+          320,
+          390,
+          2,
+          350
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 366.555
+      },
+      {
+        "action": [
+          "down",
+          173.5,
+          212,
+          1,
+          80
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 83.22
+      },
+      {
+        "action": [
+          "move",
+          173.5,
+          64,
+          1,
+          550
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 52,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 182,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 122,
+            "value": null
+          }
+        },
+        "elapsedMs": 575.927
+      },
+      {
+        "action": [
+          "up",
+          173.5,
+          64,
+          1,
+          175
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 52,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 182,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 122,
+            "value": null
+          }
+        },
+        "elapsedMs": 183.205
+      },
+      {
+        "action": [
+          "down",
+          32,
+          165,
+          1,
+          100
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 52,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 182,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 122,
+            "value": null
+          }
+        },
+        "elapsedMs": 103.798
+      },
+      {
+        "action": [
+          "move",
+          32,
+          373,
+          1,
+          350
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 366.263
+      },
+      {
+        "action": [
+          "up",
+          32,
+          373,
+          1,
+          175
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 183.249
+      },
+      {
+        "action": [
+          "down",
+          173.5,
+          212,
+          1,
+          720
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 753.599
+      },
+      {
+        "action": [
+          "move",
+          173.5,
+          64,
+          1,
+          550
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 575.908
+      },
+      {
+        "action": [
+          "up",
+          173.5,
+          64,
+          1,
+          350
+        ],
+        "callbacks": [
+          "switch change true"
+        ],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 1
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 366.56
+      },
+      {
+        "action": [
+          "down",
+          173.5,
+          212,
+          1,
+          75
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 1
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 78.5
+      },
+      {
+        "action": [
+          "up",
+          173.5,
+          212,
+          1,
+          550
+        ],
+        "callbacks": [
+          "switch change false"
+        ],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 574.911
+      },
+      {
+        "action": [
+          "down",
+          146.5,
+          212,
+          1,
+          450
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 470.263
+      },
+      {
+        "action": [
+          "move",
+          242.5,
+          64,
+          1,
+          550
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 575.923
+      },
+      {
+        "action": [
+          "up",
+          242.5,
+          64,
+          1,
+          350
+        ],
+        "callbacks": [
+          "switch change true"
+        ],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 1
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 366.51
+      },
+      {
+        "action": [
+          "down",
+          173.5,
+          212,
+          1,
+          75
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 1
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 78.476
+      },
+      {
+        "action": [
+          "up",
+          173.5,
+          212,
+          1,
+          550
+        ],
+        "callbacks": [
+          "switch change false"
+        ],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 574.906
+      },
+      {
+        "action": [
+          "down",
+          173.5,
+          212,
+          1,
+          80
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 83.225
+      },
+      {
+        "action": [
+          "move",
+          146.5,
+          212,
+          1,
+          550
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 558.232
+      },
+      {
+        "action": [
+          "up",
+          146.5,
+          212,
+          1,
+          350
+        ],
+        "callbacks": [
+          "switch change true"
+        ],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 1
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 366.564
+      },
+      {
+        "action": [
+          "down",
+          173.5,
+          212,
+          1,
+          75
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 1
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 79.459
+      },
+      {
+        "action": [
+          "up",
+          173.5,
+          212,
+          1,
+          550
+        ],
+        "callbacks": [
+          "switch change false"
+        ],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 553.652
+      },
+      {
+        "action": [
+          "down",
+          173.5,
+          212,
+          1,
+          450
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 471.295
+      },
+      {
+        "action": [
+          "move",
+          146.5,
+          212,
+          1,
+          550
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 576.784
+      },
+      {
+        "action": [
+          "up",
+          146.5,
+          212,
+          1,
+          350
+        ],
+        "callbacks": [
+          "switch change true"
+        ],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 1
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 365.851
+      },
+      {
+        "action": [
+          "down",
+          173.5,
+          212,
+          1,
+          75
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 1
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 77.26
+      },
+      {
+        "action": [
+          "up",
+          173.5,
+          212,
+          1,
+          550
+        ],
+        "callbacks": [
+          "switch change false"
+        ],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 574.895
+      },
+      {
+        "action": [
+          "down",
+          173.5,
+          212,
+          1,
+          450
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 471.322
+      },
+      {
+        "action": [
+          "move",
+          135.7,
+          212,
+          1,
+          550
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 576.698
+      },
+      {
+        "action": [
+          "up",
+          135.7,
+          212,
+          1,
+          350
+        ],
+        "callbacks": [
+          "switch change true"
+        ],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 1
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 366.556
+      },
+      {
+        "action": [
+          "down",
+          173.5,
+          212,
+          1,
+          75
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 1
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 76.722
+      },
+      {
+        "action": [
+          "up",
+          173.5,
+          212,
+          1,
+          550
+        ],
+        "callbacks": [
+          "switch change false"
+        ],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 574.865
+      },
+      {
+        "action": [
+          "down",
+          173.5,
+          212,
+          1,
+          450
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 471.312
+      },
+      {
+        "action": [
+          "move",
+          77.5,
+          212,
+          1,
+          550
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 579.155
+      },
+      {
+        "action": [
+          "up",
+          77.5,
+          212,
+          1,
+          350
+        ],
+        "callbacks": [
+          "switch change true"
+        ],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 1
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 366.393
+      },
+      {
+        "action": [
+          "down",
+          173.5,
+          212,
+          1,
+          75
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 1
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 78.099
+      },
+      {
+        "action": [
+          "up",
+          173.5,
+          212,
+          1,
+          550
+        ],
+        "callbacks": [
+          "switch change false"
+        ],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 574.915
+      }
+    ],
+    "scroll-origin-on": [
+      {
+        "action": [
+          "initial"
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          146.5,
+          212,
+          1,
+          75
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 77.461
+      },
+      {
+        "action": [
+          "up",
+          146.5,
+          212,
+          1,
+          550
+        ],
+        "callbacks": [
+          "switch change true"
+        ],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 1
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 577.222
+      },
+      {
+        "action": [
+          "down",
+          146.5,
+          212,
+          1,
+          220
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 1
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 230.91
+      },
+      {
+        "action": [
+          "move",
+          173.5,
+          212,
+          1,
+          125
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 1
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 130.918
+      },
+      {
+        "action": [
+          "cancel",
+          173.5,
+          212,
+          1,
+          350
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 1
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 365.224
+      },
+      {
+        "action": [
+          "down",
+          146.5,
+          212,
+          1,
+          220
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 1
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 233.791
+      },
+      {
+        "action": [
+          "move",
+          173.5,
+          212,
+          1,
+          125
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 1
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 128.018
+      },
+      {
+        "action": [
+          "down",
+          320,
+          390,
+          2,
+          100
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 1
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 105.117
+      },
+      {
+        "action": [
+          "up",
+          173.5,
+          212,
+          1,
+          100
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 1
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 102.859
+      },
+      {
+        "action": [
+          "up",
+          320,
+          390,
+          2,
+          350
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 1
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 366.848
+      },
+      {
+        "action": [
+          "down",
+          146.5,
+          212,
+          1,
+          80
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 1
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 82.959
+      },
+      {
+        "action": [
+          "move",
+          146.5,
+          64,
+          1,
+          550
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 52,
+            "value": 1
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 182,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 122,
+            "value": null
+          }
+        },
+        "elapsedMs": 574.639
+      },
+      {
+        "action": [
+          "up",
+          146.5,
+          64,
+          1,
+          175
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 52,
+            "value": 1
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 182,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 122,
+            "value": null
+          }
+        },
+        "elapsedMs": 183.383
+      },
+      {
+        "action": [
+          "down",
+          32,
+          165,
+          1,
+          100
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 52,
+            "value": 1
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 182,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 122,
+            "value": null
+          }
+        },
+        "elapsedMs": 104.332
+      },
+      {
+        "action": [
+          "move",
+          32,
+          373,
+          1,
+          350
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 1
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 366.589
+      },
+      {
+        "action": [
+          "up",
+          32,
+          373,
+          1,
+          175
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 1
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 183.086
+      },
+      {
+        "action": [
+          "down",
+          146.5,
+          212,
+          1,
+          720
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 1
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 754.129
+      },
+      {
+        "action": [
+          "move",
+          146.5,
+          64,
+          1,
+          550
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 1
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 574.341
+      },
+      {
+        "action": [
+          "up",
+          146.5,
+          64,
+          1,
+          350
+        ],
+        "callbacks": [
+          "switch change false"
+        ],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 366.434
+      },
+      {
+        "action": [
+          "down",
+          146.5,
+          212,
+          1,
+          75
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 78.91
+      },
+      {
+        "action": [
+          "up",
+          146.5,
+          212,
+          1,
+          550
+        ],
+        "callbacks": [
+          "switch change true"
+        ],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 1
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 575.283
+      },
+      {
+        "action": [
+          "down",
+          173.5,
+          212,
+          1,
+          450
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 1
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 472.736
+      },
+      {
+        "action": [
+          "move",
+          77.5,
+          64,
+          1,
+          550
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 1
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 576.955
+      },
+      {
+        "action": [
+          "up",
+          77.5,
+          64,
+          1,
+          350
+        ],
+        "callbacks": [
+          "switch change false"
+        ],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 366.43
+      },
+      {
+        "action": [
+          "down",
+          146.5,
+          212,
+          1,
+          75
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 78.622
+      },
+      {
+        "action": [
+          "up",
+          146.5,
+          212,
+          1,
+          550
+        ],
+        "callbacks": [
+          "switch change true"
+        ],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 1
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 577.699
+      },
+      {
+        "action": [
+          "down",
+          146.5,
+          212,
+          1,
+          80
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 1
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 82.88
+      },
+      {
+        "action": [
+          "move",
+          173.5,
+          212,
+          1,
+          550
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 1
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 577.485
+      },
+      {
+        "action": [
+          "up",
+          173.5,
+          212,
+          1,
+          350
+        ],
+        "callbacks": [
+          "switch change false"
+        ],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 365.319
+      },
+      {
+        "action": [
+          "down",
+          146.5,
+          212,
+          1,
+          75
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 78.588
+      },
+      {
+        "action": [
+          "up",
+          146.5,
+          212,
+          1,
+          550
+        ],
+        "callbacks": [
+          "switch change true"
+        ],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 1
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 577.772
+      },
+      {
+        "action": [
+          "down",
+          146.5,
+          212,
+          1,
+          450
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 1
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 471.863
+      },
+      {
+        "action": [
+          "move",
+          173.5,
+          212,
+          1,
+          550
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 1
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 575.01
+      },
+      {
+        "action": [
+          "up",
+          173.5,
+          212,
+          1,
+          350
+        ],
+        "callbacks": [
+          "switch change false"
+        ],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 366.327
+      },
+      {
+        "action": [
+          "down",
+          146.5,
+          212,
+          1,
+          75
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 78.898
+      },
+      {
+        "action": [
+          "up",
+          146.5,
+          212,
+          1,
+          550
+        ],
+        "callbacks": [
+          "switch change true"
+        ],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 1
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 575.301
+      },
+      {
+        "action": [
+          "down",
+          146.5,
+          212,
+          1,
+          450
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 1
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 470.278
+      },
+      {
+        "action": [
+          "move",
+          184.3,
+          212,
+          1,
+          550
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 1
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 574.795
+      },
+      {
+        "action": [
+          "up",
+          184.3,
+          212,
+          1,
+          350
+        ],
+        "callbacks": [
+          "switch change false"
+        ],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 368.29
+      },
+      {
+        "action": [
+          "down",
+          146.5,
+          212,
+          1,
+          75
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 77.597
+      },
+      {
+        "action": [
+          "up",
+          146.5,
+          212,
+          1,
+          550
+        ],
+        "callbacks": [
+          "switch change true"
+        ],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 1
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 574.884
+      },
+      {
+        "action": [
+          "down",
+          146.5,
+          212,
+          1,
+          450
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 1
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 470.264
+      },
+      {
+        "action": [
+          "move",
+          242.5,
+          212,
+          1,
+          550
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 1
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 574.788
+      },
+      {
+        "action": [
+          "up",
+          242.5,
+          212,
+          1,
+          350
+        ],
+        "callbacks": [
+          "switch change false"
+        ],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 368.591
+      },
+      {
+        "action": [
+          "down",
+          146.5,
+          212,
+          1,
+          75
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 77.249
+      },
+      {
+        "action": [
+          "up",
+          146.5,
+          212,
+          1,
+          550
+        ],
+        "callbacks": [
+          "switch change true"
+        ],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 1
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 574.734
+      }
+    ],
+    "scroll-origin-near": [
+      {
+        "action": [
+          "initial"
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          80,
+          282,
+          1,
+          220
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 229.809
+      },
+      {
+        "action": [
+          "move",
+          240,
+          282,
+          1,
+          125
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 130.785
+      },
+      {
+        "action": [
+          "cancel",
+          240,
+          282,
+          1,
+          350
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 366.566
+      },
+      {
+        "action": [
+          "down",
+          80,
+          282,
+          1,
+          220
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 229.445
+      },
+      {
+        "action": [
+          "move",
+          240,
+          282,
+          1,
+          125
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 129.271
+      },
+      {
+        "action": [
+          "down",
+          320,
+          390,
+          2,
+          100
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 103.673
+      },
+      {
+        "action": [
+          "up",
+          240,
+          282,
+          1,
+          100
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 103.483
+      },
+      {
+        "action": [
+          "up",
+          320,
+          390,
+          2,
+          350
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 366.442
+      },
+      {
+        "action": [
+          "down",
+          80,
+          282,
+          1,
+          80
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 83.245
+      },
+      {
+        "action": [
+          "move",
+          80,
+          134,
+          1,
+          550
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 52,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 182,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 122,
+            "value": null
+          }
+        },
+        "elapsedMs": 576.014
+      },
+      {
+        "action": [
+          "up",
+          80,
+          134,
+          1,
+          175
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 52,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 182,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 122,
+            "value": null
+          }
+        },
+        "elapsedMs": 183.368
+      },
+      {
+        "action": [
+          "down",
+          32,
+          165,
+          1,
+          100
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 52,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 182,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 122,
+            "value": null
+          }
+        },
+        "elapsedMs": 103.258
+      },
+      {
+        "action": [
+          "move",
+          32,
+          373,
+          1,
+          350
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 364.461
+      },
+      {
+        "action": [
+          "up",
+          32,
+          373,
+          1,
+          175
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 183.206
+      },
+      {
+        "action": [
+          "down",
+          80,
+          282,
+          1,
+          720
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 754.523
+      },
+      {
+        "action": [
+          "move",
+          80,
+          134,
+          1,
+          550
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 575.55
+      },
+      {
+        "action": [
+          "up",
+          80,
+          134,
+          1,
+          175
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 183.257
+      },
+      {
+        "action": [
+          "down",
+          160,
+          282,
+          1,
+          450
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 469.583
+      },
+      {
+        "action": [
+          "move",
+          64,
+          134,
+          1,
+          550
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 576.171
+      },
+      {
+        "action": [
+          "up",
+          64,
+          134,
+          1,
+          175
+        ],
+        "callbacks": [
+          "selection 0"
+        ],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                1
+              ],
+              [
+                "Mid",
+                true,
+                0
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 183.705
+      },
+      {
+        "action": [
+          "down",
+          160,
+          282,
+          1,
+          75
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                1
+              ],
+              [
+                "Mid",
+                true,
+                0
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 77.716
+      },
+      {
+        "action": [
+          "up",
+          160,
+          282,
+          1,
+          175
+        ],
+        "callbacks": [
+          "selection 1"
+        ],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 183.222
+      },
+      {
+        "action": [
+          "down",
+          80,
+          282,
+          1,
+          80
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 83.417
+      },
+      {
+        "action": [
+          "move",
+          240,
+          282,
+          1,
+          550
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 574.681
+      },
+      {
+        "action": [
+          "up",
+          240,
+          282,
+          1,
+          175
+        ],
+        "callbacks": [
+          "selection 2"
+        ],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                0
+              ],
+              [
+                "Far",
+                true,
+                1
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 183.215
+      },
+      {
+        "action": [
+          "down",
+          160,
+          282,
+          1,
+          75
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                0
+              ],
+              [
+                "Far",
+                true,
+                1
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 78.547
+      },
+      {
+        "action": [
+          "up",
+          160,
+          282,
+          1,
+          175
+        ],
+        "callbacks": [
+          "selection 1"
+        ],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 183.217
+      },
+      {
+        "action": [
+          "down",
+          80,
+          282,
+          1,
+          450
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 471.089
+      },
+      {
+        "action": [
+          "move",
+          240,
+          282,
+          1,
+          550
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 575.581
+      },
+      {
+        "action": [
+          "up",
+          240,
+          282,
+          1,
+          175
+        ],
+        "callbacks": [
+          "selection 2"
+        ],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                0
+              ],
+              [
+                "Far",
+                true,
+                1
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 183.282
+      },
+      {
+        "action": [
+          "down",
+          160,
+          282,
+          1,
+          75
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                0
+              ],
+              [
+                "Far",
+                true,
+                1
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 77.835
+      },
+      {
+        "action": [
+          "up",
+          160,
+          282,
+          1,
+          175
+        ],
+        "callbacks": [
+          "selection 1"
+        ],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 183.284
+      },
+      {
+        "action": [
+          "down",
+          80,
+          282,
+          1,
+          80
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 83.007
+      },
+      {
+        "action": [
+          "move",
+          100,
+          282,
+          1,
+          550
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 574.902
+      },
+      {
+        "action": [
+          "up",
+          100,
+          282,
+          1,
+          175
+        ],
+        "callbacks": [
+          "selection 0"
+        ],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                1
+              ],
+              [
+                "Mid",
+                true,
+                0
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 183.217
+      },
+      {
+        "action": [
+          "down",
+          160,
+          282,
+          1,
+          75
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                1
+              ],
+              [
+                "Mid",
+                true,
+                0
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 76.76
+      },
+      {
+        "action": [
+          "up",
+          160,
+          282,
+          1,
+          175
+        ],
+        "callbacks": [
+          "selection 1"
+        ],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 181.357
+      },
+      {
+        "action": [
+          "down",
+          80,
+          282,
+          1,
+          450
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 472.619
+      },
+      {
+        "action": [
+          "move",
+          100,
+          282,
+          1,
+          550
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 577.132
+      },
+      {
+        "action": [
+          "up",
+          100,
+          282,
+          1,
+          175
+        ],
+        "callbacks": [
+          "selection 0"
+        ],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                1
+              ],
+              [
+                "Mid",
+                true,
+                0
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 183.215
+      },
+      {
+        "action": [
+          "down",
+          160,
+          282,
+          1,
+          75
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                1
+              ],
+              [
+                "Mid",
+                true,
+                0
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 76.063
+      },
+      {
+        "action": [
+          "up",
+          160,
+          282,
+          1,
+          175
+        ],
+        "callbacks": [
+          "selection 1"
+        ],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 182.075
+      },
+      {
+        "action": [
+          "down",
+          80,
+          282,
+          1,
+          75
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 78.643
+      },
+      {
+        "action": [
+          "up",
+          80,
+          282,
+          1,
+          175
+        ],
+        "callbacks": [
+          "selection 0"
+        ],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                1
+              ],
+              [
+                "Mid",
+                true,
+                0
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 183.612
+      },
+      {
+        "action": [
+          "down",
+          160,
+          282,
+          1,
+          75
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                1
+              ],
+              [
+                "Mid",
+                true,
+                0
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 75.369
+      },
+      {
+        "action": [
+          "up",
+          160,
+          282,
+          1,
+          175
+        ],
+        "callbacks": [
+          "selection 1"
+        ],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 183.238
+      }
+    ],
+    "scroll-origin-far": [
+      {
+        "action": [
+          "initial"
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          240,
+          282,
+          1,
+          220
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 230.761
+      },
+      {
+        "action": [
+          "move",
+          80,
+          282,
+          1,
+          125
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 130.552
+      },
+      {
+        "action": [
+          "cancel",
+          80,
+          282,
+          1,
+          350
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 367.337
+      },
+      {
+        "action": [
+          "down",
+          240,
+          282,
+          1,
+          220
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 228.144
+      },
+      {
+        "action": [
+          "move",
+          80,
+          282,
+          1,
+          125
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 128.583
+      },
+      {
+        "action": [
+          "down",
+          320,
+          390,
+          2,
+          100
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 104.501
+      },
+      {
+        "action": [
+          "up",
+          80,
+          282,
+          1,
+          100
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 103.599
+      },
+      {
+        "action": [
+          "up",
+          320,
+          390,
+          2,
+          350
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 366.573
+      },
+      {
+        "action": [
+          "down",
+          240,
+          282,
+          1,
+          80
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 83.171
+      },
+      {
+        "action": [
+          "move",
+          240,
+          134,
+          1,
+          550
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 52,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 182,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 122,
+            "value": null
+          }
+        },
+        "elapsedMs": 575.367
+      },
+      {
+        "action": [
+          "up",
+          240,
+          134,
+          1,
+          175
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 52,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 182,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 122,
+            "value": null
+          }
+        },
+        "elapsedMs": 183.46
+      },
+      {
+        "action": [
+          "down",
+          32,
+          165,
+          1,
+          100
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 52,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 182,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 122,
+            "value": null
+          }
+        },
+        "elapsedMs": 103.805
+      },
+      {
+        "action": [
+          "move",
+          32,
+          373,
+          1,
+          350
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 367.405
+      },
+      {
+        "action": [
+          "up",
+          32,
+          373,
+          1,
+          175
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 183.099
+      },
+      {
+        "action": [
+          "down",
+          240,
+          282,
+          1,
+          720
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 754.104
+      },
+      {
+        "action": [
+          "move",
+          240,
+          134,
+          1,
+          550
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 573.615
+      },
+      {
+        "action": [
+          "up",
+          240,
+          134,
+          1,
+          175
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 183.337
+      },
+      {
+        "action": [
+          "down",
+          160,
+          282,
+          1,
+          450
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 471.041
+      },
+      {
+        "action": [
+          "move",
+          256,
+          134,
+          1,
+          550
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 574.948
+      },
+      {
+        "action": [
+          "up",
+          256,
+          134,
+          1,
+          175
+        ],
+        "callbacks": [
+          "selection 2"
+        ],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                0
+              ],
+              [
+                "Far",
+                true,
+                1
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 183.283
+      },
+      {
+        "action": [
+          "down",
+          160,
+          282,
+          1,
+          75
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                0
+              ],
+              [
+                "Far",
+                true,
+                1
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 78.335
+      },
+      {
+        "action": [
+          "up",
+          160,
+          282,
+          1,
+          175
+        ],
+        "callbacks": [
+          "selection 1"
+        ],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 183.514
+      },
+      {
+        "action": [
+          "down",
+          240,
+          282,
+          1,
+          80
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 83.999
+      },
+      {
+        "action": [
+          "move",
+          80,
+          282,
+          1,
+          550
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 577.075
+      },
+      {
+        "action": [
+          "up",
+          80,
+          282,
+          1,
+          175
+        ],
+        "callbacks": [
+          "selection 0"
+        ],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                1
+              ],
+              [
+                "Mid",
+                true,
+                0
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 183.187
+      },
+      {
+        "action": [
+          "down",
+          160,
+          282,
+          1,
+          75
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                1
+              ],
+              [
+                "Mid",
+                true,
+                0
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 76.75
+      },
+      {
+        "action": [
+          "up",
+          160,
+          282,
+          1,
+          175
+        ],
+        "callbacks": [
+          "selection 1"
+        ],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 182.668
+      },
+      {
+        "action": [
+          "down",
+          240,
+          282,
+          1,
+          450
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 470.236
+      },
+      {
+        "action": [
+          "move",
+          80,
+          282,
+          1,
+          550
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 576.251
+      },
+      {
+        "action": [
+          "up",
+          80,
+          282,
+          1,
+          175
+        ],
+        "callbacks": [
+          "selection 0"
+        ],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                1
+              ],
+              [
+                "Mid",
+                true,
+                0
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 183.249
+      },
+      {
+        "action": [
+          "down",
+          160,
+          282,
+          1,
+          75
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                1
+              ],
+              [
+                "Mid",
+                true,
+                0
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 78.158
+      },
+      {
+        "action": [
+          "up",
+          160,
+          282,
+          1,
+          175
+        ],
+        "callbacks": [
+          "selection 1"
+        ],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 183.193
+      },
+      {
+        "action": [
+          "down",
+          240,
+          282,
+          1,
+          80
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 83.229
+      },
+      {
+        "action": [
+          "move",
+          220,
+          282,
+          1,
+          550
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 574.893
+      },
+      {
+        "action": [
+          "up",
+          220,
+          282,
+          1,
+          175
+        ],
+        "callbacks": [
+          "selection 2"
+        ],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                0
+              ],
+              [
+                "Far",
+                true,
+                1
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 183.222
+      },
+      {
+        "action": [
+          "down",
+          160,
+          282,
+          1,
+          75
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                0
+              ],
+              [
+                "Far",
+                true,
+                1
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 78.589
+      },
+      {
+        "action": [
+          "up",
+          160,
+          282,
+          1,
+          175
+        ],
+        "callbacks": [
+          "selection 1"
+        ],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 183.21
+      },
+      {
+        "action": [
+          "down",
+          240,
+          282,
+          1,
+          450
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 471.056
+      },
+      {
+        "action": [
+          "move",
+          220,
+          282,
+          1,
+          550
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 574.877
+      },
+      {
+        "action": [
+          "up",
+          220,
+          282,
+          1,
+          175
+        ],
+        "callbacks": [
+          "selection 2"
+        ],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                0
+              ],
+              [
+                "Far",
+                true,
+                1
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 183.206
+      },
+      {
+        "action": [
+          "down",
+          160,
+          282,
+          1,
+          75
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                0
+              ],
+              [
+                "Far",
+                true,
+                1
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 78.568
+      },
+      {
+        "action": [
+          "up",
+          160,
+          282,
+          1,
+          175
+        ],
+        "callbacks": [
+          "selection 1"
+        ],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 183.214
+      },
+      {
+        "action": [
+          "down",
+          240,
+          282,
+          1,
+          75
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 78.116
+      },
+      {
+        "action": [
+          "up",
+          240,
+          282,
+          1,
+          175
+        ],
+        "callbacks": [
+          "selection 2"
+        ],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                0
+              ],
+              [
+                "Far",
+                true,
+                1
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 183.219
+      },
+      {
+        "action": [
+          "down",
+          160,
+          282,
+          1,
+          75
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                0
+              ],
+              [
+                "Far",
+                true,
+                1
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 76.245
+      },
+      {
+        "action": [
+          "up",
+          160,
+          282,
+          1,
+          175
+        ],
+        "callbacks": [
+          "selection 1"
+        ],
+        "accessibility": {
+          "Alerts": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "top": 200,
+            "value": 0
+          },
+          "Level": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 330,
+            "value": 50
+          },
+          "Range": {
+            "choices": [
+              [
+                "Near",
+                true,
+                0
+              ],
+              [
+                "Mid",
+                true,
+                1
+              ],
+              [
+                "Far",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "top": 270,
+            "value": null
+          }
+        },
+        "elapsedMs": 183.215
+      }
+    ]
+  }
+}
