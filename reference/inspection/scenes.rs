@@ -1,6 +1,6 @@
 //! Native examples driven through GPUI's rendered hit targets and key handlers.
 use glassloom::{
-    GlassSwitch,
+    GlassButton, GlassSegmentedPicker, GlassSwitch, GlassTab, GlassTabSection, GlassTabView,
     gpui::{
         self, App, Bounds, Context, FocusHandle, KeyDownEvent, KeyUpEvent, Keystroke, MouseButton,
         MouseDownEvent, MouseMoveEvent, MouseUpEvent, PlatformInput, Render, Window, WindowBounds,
@@ -20,6 +20,11 @@ mod slider;
 enum Control {
     Strength(f64),
     Soundings(bool),
+    Command(usize),
+    Range(usize),
+    Views(usize),
+    Flat(usize),
+    Scroll(f32),
 }
 
 struct Viewer {
@@ -27,6 +32,7 @@ struct Viewer {
     value: Control,
     changes: usize,
     press_handled: bool,
+    scroll: crate::scroll::Scroll,
 }
 
 impl Render for Viewer {
@@ -39,29 +45,92 @@ impl Render for Viewer {
                 cx.notify();
             });
         };
-        match self.value {
-            Control::Strength(value) => slider::slider_scene(&self.root, value, move |v, _, cx| {
-                change(Control::Strength(v), cx)
-            }),
-            // Same enabled, unmodified control and centered host as examples/switch.rs.
-            Control::Soundings(checked) => div()
+        let centered = || {
+            div()
                 .size_full()
                 .flex()
                 .items_center()
                 .justify_center()
                 .bg(rgb(0x388fa3))
-                .child(GlassSwitch::new(
-                    "soundings",
-                    "Soundings",
-                    checked,
-                    move |v, _, cx| change(Control::Soundings(v), cx),
-                )),
+        };
+        match self.value {
+            Control::Scroll(_) => self
+                .scroll
+                .render(move |_, cx| change(Control::Scroll(0.), cx)),
+            Control::Command(count) => centered()
+                .flex_col()
+                .gap(px(12.))
+                .child(GlassButton::new("soundings", "Soundings", move |_, cx| {
+                    change(Control::Command(count + 1), cx)
+                }))
+                .child(format!("Actions {count}")),
+            Control::Range(value) => centered().child(
+                GlassSegmentedPicker::new(
+                    "range",
+                    "Range",
+                    ["Near", "Mid", "Far"],
+                    value,
+                    move |index, _, cx| change(Control::Range(index), cx),
+                )
+                .strength(0.5)
+                .touch_targets(size(px(64.), px(44.))),
+            ),
+            Control::Views(value) | Control::Flat(value) => {
+                let flat = matches!(self.value, Control::Flat(_));
+                let mut tabs = GlassTabView::new("journal", value, move |index, _, cx| {
+                    change(
+                        if flat {
+                            Control::Flat(index)
+                        } else {
+                            Control::Views(index)
+                        },
+                        cx,
+                    )
+                });
+                let mut group = GlassTabSection::new("Journal");
+                for (key, title) in ["Today", "Map", "Notes"].into_iter().enumerate() {
+                    let item = GlassTab::new(key, title, move || {
+                        div()
+                            .size_full()
+                            .flex()
+                            .items_center()
+                            .justify_center()
+                            .text_color(rgb(0xffffff))
+                            .child(title)
+                    });
+                    if flat {
+                        tabs = tabs.tab(item);
+                    } else {
+                        group = group.tab(item);
+                    }
+                }
+                div().size_full().bg(rgb(0x388fa3)).child(if flat {
+                    tabs
+                } else {
+                    tabs.section(group)
+                })
+            }
+            Control::Strength(value) => slider::slider_scene(&self.root, value, move |v, _, cx| {
+                change(Control::Strength(v), cx)
+            }),
+            // Same enabled, unmodified control and centered host as examples/switch.rs.
+            Control::Soundings(checked) => centered().child(GlassSwitch::new(
+                "soundings",
+                "Soundings",
+                checked,
+                move |v, _, cx| change(Control::Soundings(v), cx),
+            )),
         }
     }
 }
 
 pub fn open(cx: &mut App, scene: &str) -> gpui::AnyWindowHandle {
     let value = match scene {
+        "native/views" => Control::Views(0),
+        "native/tabs" => Control::Flat(0),
+        "native/scroll" => Control::Scroll(0.),
+        "native/command" => Control::Command(0),
+        "native/range" => Control::Range(0),
         "native/strength" => Control::Strength(50.),
         "native/soundings" => Control::Soundings(false),
         _ => panic!("unknown native scene {scene}"),
@@ -85,6 +154,7 @@ pub fn open(cx: &mut App, scene: &str) -> gpui::AnyWindowHandle {
                 value,
                 changes: 0,
                 press_handled: false,
+                scroll: Default::default(),
             })
         },
     )
@@ -99,11 +169,45 @@ enum Input {
     Deactivate,
     Reactivate,
     FocusNext,
+    Contact {
+        id: u32,
+        phase: Contact,
+        x: u16,
+        y: u16,
+        #[serde(skip)]
+        expect: &'static [&'static str],
+    },
     ArrowRight,
+    Space,
+    Escape,
+    Hover(u16, u16),
+    Wheel(i16),
+    // Deliver all events against the same frame, as happens when input
+    // arrives faster than the next display callback.
+    Burst(&'static [Input]),
     Press(u16, u16),
     Drag(u16, u16),
     Release(u16, u16),
     WaitMs(u64),
+}
+
+#[derive(Clone, Copy, Serialize)]
+#[serde(rename_all = "lowercase")]
+enum Contact {
+    Down,
+    Move,
+    Up,
+    Cancel,
+}
+
+fn sample(id: u32, phase: Contact, x: u16, y: u16, expect: &'static [&'static str]) -> Input {
+    Input::Contact {
+        id,
+        phase,
+        x,
+        y,
+        expect,
+    }
 }
 
 pub struct Action {
@@ -127,7 +231,305 @@ pub fn actions(scene: &str, scenario: &str) -> Vec<Action> {
         expected: Control::Soundings(checked),
         changes: usize::from(checked),
     };
+    let picker = |stage, input, selected, changes| Action {
+        stage,
+        input,
+        expected: Control::Range(selected),
+        changes,
+    };
+    let command = |stage, input, count| Action {
+        stage,
+        input,
+        expected: Control::Command(count),
+        changes: count,
+    };
+    let tab = |stage, input, selected, changes| Action {
+        stage,
+        input,
+        expected: Control::Views(selected),
+        changes,
+    };
+    use self::Contact::{Cancel, Down, Move, Up};
+    let scroll = |stage, input, offset, changes| Action {
+        stage,
+        input,
+        expected: Control::Scroll(offset),
+        changes,
+    };
     match (scene, scenario) {
+        ("native/scroll", "wheel-return") => vec![
+            scroll("initial", Initial, 0., 0),
+            scroll("wheel", Wheel(-48), 48., 0),
+            scroll("rest", WaitMs(120), 48., 0),
+            scroll("final", Wheel(48), 0., 0),
+        ],
+        ("native/scroll", "touch-scroll" | "touch-cancel") => {
+            let end = if scenario == "touch-scroll" {
+                sample(1, Up, 180, 102, &["scroll-ended"])
+            } else {
+                sample(1, Cancel, 180, 102, &["scroll-cancelled"])
+            };
+            vec![
+                scroll("initial", Initial, 0., 0),
+                scroll("press", sample(1, Down, 180, 150, &["begin"]), 0., 0),
+                scroll("hold", WaitMs(180), 0., 0),
+                scroll(
+                    "pan",
+                    sample(1, Move, 180, 126, &["drag-started", "scroll-started"]),
+                    24.,
+                    0,
+                ),
+                scroll(
+                    "travel",
+                    sample(1, Move, 180, 102, &["scroll-moved"]),
+                    48.,
+                    0,
+                ),
+                scroll("pause", WaitMs(160), 48., 0),
+                scroll("release", end, 48., 0),
+                scroll("rest", WaitMs(350), 48., 0),
+                scroll("retry", sample(1, Down, 180, 102, &["begin"]), 48., 0),
+                scroll("tap", sample(1, Up, 180, 102, &["tap"]), 48., 1),
+                scroll("final", WaitMs(450), 48., 1),
+            ]
+        }
+        ("native/command", "touch-tap" | "touch-scroll" | "touch-interrupt") => {
+            let mut steps = vec![
+                command("initial", Initial, 0),
+                command("press", sample(1, Down, 180, 82, &["begin"]), 0),
+                command("hold", WaitMs(200), 0),
+            ];
+            if scenario == "touch-scroll" {
+                steps.extend([
+                    command(
+                        "pan",
+                        sample(1, Move, 180, 32, &["drag-started", "scroll-started"]),
+                        0,
+                    ),
+                    command("release", sample(1, Up, 180, 32, &["scroll-ended"]), 0),
+                    command("final", WaitMs(480), 0),
+                ]);
+            } else {
+                if scenario == "touch-interrupt" {
+                    steps.extend([
+                        command("interrupt", sample(2, Down, 208, 82, &["cancel-press"]), 0),
+                        command("first-up", sample(1, Up, 180, 82, &[]), 0),
+                        command("second-up", sample(2, Up, 208, 82, &[]), 0),
+                        command("rest", WaitMs(450), 0),
+                        command("retry", sample(1, Down, 180, 82, &["begin"]), 0),
+                    ]);
+                }
+                steps.extend([
+                    command("release", sample(1, Up, 180, 82, &["tap"]), 1),
+                    command("final", WaitMs(480), 1),
+                ]);
+            }
+            steps
+        }
+        ("native/range" | "native/views", "touch-far" | "touch-reverse" | "touch-cancel") => {
+            let tabs = scene == "native/views";
+            let (near, far, y) = if tabs {
+                (64, 296, 178)
+            } else {
+                (116, 244, 100)
+            };
+            let event = |stage, input, choice, count| {
+                if tabs {
+                    tab(stage, input, choice, count)
+                } else {
+                    picker(stage, input, choice, count)
+                }
+            };
+            let start_actions: &'static [&'static str] = if tabs {
+                &["drag-moved"]
+            } else {
+                &["drag-started", "drag-moved"]
+            };
+            let mut steps = vec![
+                event("initial", Initial, 0, 0),
+                event("press", sample(1, Down, near, y, &["begin"]), 0, 0),
+                event("hold", WaitMs(170), 0, 0),
+                event("mid", sample(1, Move, 180, y, start_actions), 0, 0),
+                event("cross", sample(1, Move, far, y, &["drag-moved"]), 0, 0),
+                event("preview", WaitMs(220), 0, 0),
+            ];
+            let mut x = far;
+            if scenario == "touch-reverse" {
+                x = near;
+                steps.extend([
+                    event("reverse", sample(1, Move, near, y, &["drag-moved"]), 0, 0),
+                    event("return", WaitMs(250), 0, 0),
+                ]);
+            }
+            let release = if scenario == "touch-cancel" {
+                sample(1, Cancel, x, y, &["drag-cancelled"])
+            } else {
+                sample(1, Up, x, y, &["drag-ended"])
+            };
+            let changes = usize::from(scenario == "touch-far");
+            steps.extend([
+                event("release", release, 2 * changes, changes),
+                event("final", WaitMs(720), 2 * changes, changes),
+            ]);
+            steps
+        }
+        ("native/command", "press-return" | "press-exit") => {
+            let mut events = vec![
+                command("initial", Initial, 0),
+                command("press", Press(180, 82), 0),
+                command("hold", WaitMs(180), 0),
+                command("outside", Drag(302, 82), 0),
+                command("exit", WaitMs(200), 0),
+            ];
+            if scenario == "press-return" {
+                events.extend([
+                    command("back", Drag(180, 82), 0),
+                    command("return", WaitMs(180), 0),
+                    command("release", Release(180, 82), 1),
+                    command("final", WaitMs(420), 1),
+                ]);
+            } else {
+                events.extend([
+                    command("release", Release(302, 82), 0),
+                    command("final", WaitMs(420), 0),
+                ]);
+            }
+            events
+        }
+        ("native/command", "key-press") => vec![
+            command("initial", Initial, 0),
+            command("focus", FocusNext, 0),
+            command("activate", Space, 1),
+            command("final", WaitMs(400), 1),
+        ],
+        ("native/range", "drag-far") => vec![
+            picker("initial", Initial, 0, 0),
+            picker("press", Press(116, 100), 0, 0),
+            picker("mid", Drag(180, 100), 0, 0),
+            picker("far", Drag(244, 100), 0, 0),
+            picker("release", Release(244, 100), 2, 1),
+            picker("final", WaitMs(250), 2, 1),
+        ],
+        ("native/range", "key-commit") => vec![
+            picker("initial", Initial, 0, 0),
+            picker("focus", FocusNext, 0, 0),
+            picker("cursor", ArrowRight, 0, 0),
+            picker("final", Space, 1, 1),
+        ],
+        ("native/range", "cancel-retry") => vec![
+            picker("initial", Initial, 0, 0),
+            picker(
+                "lost",
+                Burst(&[
+                    Press(116, 100),
+                    Hover(180, 100),
+                    Drag(244, 100),
+                    Release(244, 100),
+                ]),
+                0,
+                0,
+            ),
+            picker("press", Press(244, 100), 0, 0),
+            picker("final", Release(244, 100), 2, 1),
+        ],
+        ("native/views", "cancel-retry") => vec![
+            tab("initial", Initial, 0, 0),
+            tab("press", Press(180, 178), 0, 0),
+            tab(
+                "lost",
+                Burst(&[Deactivate, Reactivate, Release(180, 178)]),
+                0,
+                0,
+            ),
+            tab("retry", Press(180, 178), 0, 0),
+            tab("release", Release(180, 178), 1, 1),
+            tab("final", WaitMs(700), 1, 1),
+        ],
+        ("native/range", "escape-burst" | "lost-button") => vec![
+            picker("initial", Initial, 0, 0),
+            picker("focus", FocusNext, 0, 0),
+            picker("press", Press(116, 100), 0, 0),
+            picker(
+                "cancel",
+                if scenario == "escape-burst" {
+                    Burst(&[Escape, Drag(244, 100), Release(244, 100)])
+                } else {
+                    Burst(&[Hover(180, 100), Drag(244, 100), Release(244, 100)])
+                },
+                0,
+                0,
+            ),
+            picker("final", WaitMs(200), 0, 0),
+        ],
+        ("native/views", "drag-far") => vec![
+            tab("initial", Initial, 0, 0),
+            tab("press", Press(64, 178), 0, 0),
+            tab("hold", WaitMs(180), 0, 0),
+            tab("cross", Drag(296, 178), 0, 0),
+            tab("preview", WaitMs(200), 0, 0),
+            tab("release", Release(296, 178), 2, 1),
+            tab("final", WaitMs(500), 2, 1),
+        ],
+        ("native/views", "edge-click" | "gap-click") => {
+            let (x, y, value) = if scenario == "edge-click" {
+                (180, 163, 1)
+            } else {
+                (122, 178, 0)
+            };
+            vec![
+                tab("initial", Initial, 0, 0),
+                tab("press", Press(x, y), 0, 0),
+                tab("release", Release(x, y), value, value),
+                tab("final", WaitMs(720), value, value),
+            ]
+        }
+        ("native/tabs", "click-mid" | "edge-click" | "lost-button" | "drag-far") => {
+            let flat = |stage, input, index, changes| Action {
+                stage,
+                input,
+                expected: Control::Flat(index),
+                changes,
+            };
+            let y = if scenario == "edge-click" { 1 } else { 11 };
+            let (start, end, value) = match scenario {
+                "drag-far" => (109, 251, 2),
+                "lost-button" => (180, 180, 0),
+                _ => (180, 180, 1),
+            };
+            let mut steps = vec![
+                flat("initial", Initial, 0, 0),
+                flat("press", Press(start, y), 0, 0),
+            ];
+            if value == 0 {
+                steps.push(flat("lost", Hover(end, y), 0, 0));
+            }
+            if value == 2 {
+                steps.push(flat("drag", Drag(end, y), 0, 0));
+            }
+            let changes = usize::from(value != 0);
+            steps.push(flat("release", Release(end, y), value, changes));
+            steps.push(flat("final", WaitMs(720), value, changes));
+            steps
+        }
+        ("native/views", "click-mid" | "lost-button") => {
+            let mut steps = vec![
+                tab("initial", Initial, 0, 0),
+                tab("press", Press(180, 178), 0, 0),
+            ];
+            let value = usize::from(scenario == "click-mid");
+            if value == 0 {
+                steps.push(tab("lost", Hover(180, 178), 0, 0));
+            }
+            steps.push(tab("release", Release(180, 178), value, value));
+            steps.push(tab("final", WaitMs(720), value, value));
+            steps
+        }
+        ("native/views", "key-burst") => vec![
+            tab("initial", Initial, 0, 0),
+            tab("focus", FocusNext, 0, 0),
+            tab("advance", Burst(&[ArrowRight, ArrowRight]), 2, 2),
+            tab("final", WaitMs(500), 2, 2),
+        ],
         ("native/strength", "step-right") => vec![
             slider("initial", Initial, 50., 0),
             slider("focus", FocusNext, 50., 0),
@@ -182,18 +584,55 @@ fn viewer(window: &Window) -> gpui::Entity<Viewer> {
         .expect("native inspection host")
 }
 
-impl Action {
-    pub fn apply(&self, window: &mut Window, cx: &mut App) {
+impl Input {
+    fn apply(
+        self,
+        window: &mut Window,
+        cx: &mut App,
+        contacts: &gpui::InspectContacts,
+        timestamp: Duration,
+    ) -> Vec<&'static str> {
         use Input::*;
         let at = |x: u16, y: u16| point(px(x as f32), px(y as f32));
-        match self.input {
+        match self {
             Initial | Reactivate => window.inspect_activation(true, cx),
             Deactivate => window.inspect_activation(false, cx),
             // Move to the example's only tab stop independently of the Mac
             // keyboard navigation preference. The arrow itself is dispatched.
             FocusNext => window.focus_next(),
-            ArrowRight => {
-                let keystroke = Keystroke::parse("right").unwrap();
+            Contact {
+                id, phase, x, y, ..
+            } => {
+                let phase = match phase {
+                    self::Contact::Down => gpui::TouchPhase::Started,
+                    self::Contact::Move => gpui::TouchPhase::Moved,
+                    self::Contact::Up => gpui::TouchPhase::Ended,
+                    self::Contact::Cancel => gpui::TouchPhase::Cancelled,
+                };
+                return contacts.send(id, phase, [x as f32, y as f32], timestamp, window, cx);
+            }
+            Wheel(dy) => {
+                window.dispatch_event(
+                    PlatformInput::ScrollWheel(gpui::ScrollWheelEvent {
+                        position: at(180, 48),
+                        delta: gpui::ScrollDelta::Pixels(point(px(0.), px(dy as f32))),
+                        ..Default::default()
+                    }),
+                    cx,
+                );
+            }
+            Burst(inputs) => {
+                for input in inputs {
+                    assert!(input.apply(window, cx, contacts, timestamp).is_empty());
+                }
+            }
+            ArrowRight | Space | Escape => {
+                let key = match self {
+                    ArrowRight => "right",
+                    Space => "space",
+                    _ => "escape",
+                };
+                let keystroke = Keystroke::parse(key).unwrap();
                 window.dispatch_event(
                     PlatformInput::KeyDown(KeyDownEvent {
                         keystroke: keystroke.clone(),
@@ -217,10 +656,10 @@ impl Action {
                 // which intentionally leaves the host unchanged.
                 viewer(window).update(cx, |host, _| host.press_handled = !dispatch.propagate);
             }
-            Drag(x, y) => {
+            Drag(x, y) | Hover(x, y) => {
                 window.dispatch_event(
                     PlatformInput::MouseMove(MouseMoveEvent {
-                        pressed_button: Some(MouseButton::Left),
+                        pressed_button: matches!(self, Drag(..)).then_some(MouseButton::Left),
                         position: at(x, y),
                         ..Default::default()
                     }),
@@ -240,9 +679,26 @@ impl Action {
             }
             WaitMs(ms) => std::thread::sleep(Duration::from_millis(ms)),
         }
+        Vec::new()
+    }
+}
+impl Action {
+    pub fn apply(
+        &self,
+        window: &mut Window,
+        cx: &mut App,
+        contacts: &gpui::InspectContacts,
+        timestamp: Duration,
+    ) -> Vec<&'static str> {
+        self.input.apply(window, cx, contacts, timestamp)
     }
 
-    pub fn observe(&self, window: &mut Window, cx: &App) -> (Value, Vec<Value>) {
+    pub fn observe(
+        &self,
+        window: &mut Window,
+        cx: &App,
+        actions: Vec<&str>,
+    ) -> (Value, Vec<Value>) {
         let entity = viewer(window);
         let host = entity.read(cx);
         let mut observed = json!({"input": self.input});
@@ -259,11 +715,20 @@ impl Action {
             }
             observed[name] = actual;
         };
-        check("value", json!(self.expected), json!(host.value));
+        let value = match host.value {
+            Control::Scroll(_) => Control::Scroll(host.scroll.offset()),
+            value => value,
+        };
+        check("value", json!(self.expected), json!(value));
         check("changes", json!(self.changes), json!(host.changes));
         match self.input {
-            Input::Press(..) => check("pressHandled", json!(true), json!(host.press_handled)),
-            Input::FocusNext | Input::ArrowRight => {
+            Input::Contact { expect, .. } => check("actions", json!(expect), json!(actions)),
+            Input::Press(..)
+                if matches!(host.value, Control::Strength(_) | Control::Soundings(_)) =>
+            {
+                check("pressHandled", json!(true), json!(host.press_handled))
+            }
+            Input::FocusNext | Input::ArrowRight | Input::Space => {
                 let focused = window.focused(cx).is_some_and(|focus| focus != host.root);
                 check("focused", json!(true), json!(focused));
             }

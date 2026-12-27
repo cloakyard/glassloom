@@ -1,0 +1,72 @@
+--- a/src/platform.rs
++++ b/src/platform.rs
+@@ -80,6 +80,8 @@
+ pub(crate) use linux::*;
+ #[cfg(target_os = "macos")]
+ pub(crate) use mac::*;
++#[cfg(target_os = "macos")]
++pub use mac::InspectContacts;
+ pub use semantic_version::SemanticVersion;
+ #[cfg(any(test, feature = "test-support"))]
+ pub(crate) use test::*;
+--- a/src/platform/mac.rs
++++ b/src/platform/mac.rs
+@@ -54,5 +54,58 @@
+ pub(crate) use platform::*;
+ pub(crate) use window::*;
+ 
++/// Synthetic direct contacts for one inspection window. Keep this state
++/// across samples, including the lifts after a second finger interrupts.
++#[derive(Default)]
++pub struct InspectContacts(touch::Contacts);
++
++impl InspectContacts {
++    /// Feed a sample in logical points, measured from the top left. The
++    /// returned actions include drag offers that fall through to scrolling.
++    pub fn send(
++        &self,
++        id: u32,
++        phase: crate::TouchPhase,
++        point: [f32; 2],
++        timestamp: std::time::Duration,
++        w: &mut crate::Window,
++        cx: &mut crate::App,
++    ) -> Vec<&'static str> {
++        use crate::TouchPhase;
++        use touch::{Action, Phase};
++
++        let phase = match phase {
++            TouchPhase::Started => Phase::Started,
++            TouchPhase::Moved => Phase::Moved,
++            TouchPhase::Ended => Phase::Ended,
++            TouchPhase::Cancelled => Phase::Cancelled,
++        };
++        let mut actions = Vec::new();
++        self.0.input(id, phase, point, |action| {
++            actions.push(match &action {
++                Action::Begin(..) => "begin",
++                Action::CancelPress => "cancel-press",
++                Action::Tap(..) => "tap",
++                Action::Drag(Phase::Started, ..) => "drag-started",
++                Action::Drag(Phase::Moved, ..) => "drag-moved",
++                Action::Drag(Phase::Ended, ..) => "drag-ended",
++                Action::Drag(Phase::Cancelled, ..) => "drag-cancelled",
++                Action::Scroll(Phase::Started, ..) => "scroll-started",
++                Action::Scroll(Phase::Moved, ..) => "scroll-moved",
++                Action::Scroll(Phase::Ended, ..) => "scroll-ended",
++                Action::Scroll(Phase::Cancelled, ..) => "scroll-cancelled",
++                Action::Hold(Phase::Started, ..) => "hold-started",
++                Action::Hold(Phase::Moved, ..) => "hold-moved",
++                Action::Hold(Phase::Ended, ..) => "hold-ended",
++                Action::Hold(Phase::Cancelled, ..) => "hold-cancelled",
++            });
++            touch_events::dispatch(action, timestamp, crate::Modifiers::default(), &mut |event| {
++                w.dispatch_event(event, cx)
++            })
++        });
++        actions
++    }
++}
++
+ #[cfg(feature = "font-kit")]
+ pub(crate) use text_system::*;

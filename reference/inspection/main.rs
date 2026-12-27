@@ -1,5 +1,6 @@
 //! Installed only in the inspector's disposable Cargo workspace.
 mod scenes;
+mod scroll;
 
 use gpui::{App, Application, Window};
 use serde_json::{Value, json};
@@ -34,20 +35,37 @@ impl Frame {
         }
     }
 
-    fn compare(&mut self, prior: &[Frame], scenario: &str) {
+    fn compare(&mut self, prior: &[Frame], scene: &str, scenario: &str) {
+        if let Some(initial) = prior.first() {
+            self.surface(initial, scene, scenario);
+        }
         let initial = prior.first().unwrap_or(self);
         let changed = initial.rgba != self.rgba;
         let settings = initial.settings.clone();
         self.state["differentFromInitial"] = json!(changed);
         self.check("settings", settings, self.settings.clone());
-        if matches!(self.stage, "hold" | "preview" | "stretch" | "focus") {
+        let stationary_hold = scene == "native/views"
+            && self.stage == "hold"
+            && self.settings["reducedMotion"] == true;
+        if !stationary_hold && matches!(self.stage, "hold" | "preview" | "stretch" | "focus") {
             self.check("pixelsChanged", json!(true), json!(changed));
+        }
+        if scene == "native/scroll"
+            && self.stage == "travel"
+            && self.settings["reducedTransparency"] == false
+        {
+            let pan = prior.iter().find(|f| f.stage == "pan").unwrap();
+            self.check(
+                "secondScroll",
+                json!(true),
+                json!(self.changed_in(pan, [112, 28, 248, 68])),
+            );
         }
         // A host can commit the right value with a stuck preview. Require
         // travel at the checkpoints before release, including on reversal.
         let previous = match self.stage {
             "preview" => Some("hold"),
-            "return" if scenario == "drag-reverse" => Some("preview"),
+            "return" if matches!(scenario, "drag-reverse" | "touch-reverse") => Some("preview"),
             "final" if scenario == "step-right" => Some("focus"),
             _ => None,
         };
@@ -55,9 +73,164 @@ impl Frame {
             let reference = prior.iter().find(|f| f.stage == stage).unwrap();
             self.check("travel", json!(true), json!(reference.rgba != self.rgba));
         }
-        if self.stage == "final" {
+        if self.stage == "final" && matches!(scene, "native/strength" | "native/soundings") {
             let commits = matches!(scenario, "step-right" | "drag-on");
             self.check("finalPixelsChanged", json!(commits), json!(changed));
+        }
+    }
+
+    // Compare bounded regions, so movement of a label or another control
+    // cannot stand in for the glass or a destination changing.
+    fn changed_in(&self, reference: &Frame, [x, y, right, bottom]: [u32; 4]) -> bool {
+        if (self.width, self.height) != (reference.width, reference.height) {
+            return true;
+        }
+        let x = (x * self.width / 360) as usize * 4;
+        let end = (right * self.width / 360) as usize * 4;
+        let stride = self.width as usize * 4;
+        (y * self.height / 200..bottom * self.height / 200).any(|row| {
+            let offset = row as usize * stride;
+            self.rgba[offset + x..offset + end] != reference.rgba[offset + x..offset + end]
+        })
+    }
+
+    fn surface(&mut self, initial: &Frame, scene: &str, scenario: &str) {
+        let stage = self.stage;
+        let transparent = self.settings["reducedTransparency"] == false;
+        let standard = transparent && self.settings["reducedMotion"] == false;
+        let value = self.state["value"].as_u64().unwrap_or_default();
+        let lenses = self.state["lenses"].as_array().unwrap();
+        let widths: Vec<_> = lenses.iter().filter_map(|l| l["width"].as_f64()).collect();
+        let centers: Vec<_> = lenses
+            .iter()
+            .filter(|l| l["width"].as_f64().unwrap() < 200.)
+            .map(|l| l["x"].as_f64().unwrap() + l["width"].as_f64().unwrap() / 2.)
+            .collect();
+        let region = |f: &mut Self, name: &str, rect, expected: bool| {
+            let changed = f.changed_in(initial, rect);
+            f.state["regions"][name] = json!({"bounds":rect, "changed":changed});
+            f.check(name, json!(expected), json!(changed));
+        };
+        // A missed press would also leave the selection unchanged. Check the
+        // moving lens independently of the dock's permanent glass backdrop.
+        if standard && matches!(scene, "native/tabs" | "native/views") {
+            if stage == "press" && matches!(scenario, "lost-button" | "edge-click" | "gap-click") {
+                self.check(
+                    "selectionLenses",
+                    json!(usize::from(scenario != "gap-click")),
+                    json!(centers.len()),
+                );
+            }
+            if stage == "final" && scenario == "lost-button" {
+                self.check("selectionLenses", json!(0), json!(centers.len()));
+            }
+        }
+        match scene {
+            "native/scroll" => {
+                let moved = self.state["value"].as_f64().unwrap_or_default() > 0.;
+                region(self, "backdrop", [12, 28, 68, 68], moved);
+                if transparent {
+                    let panel = self.state["lenses"]
+                        .as_array()
+                        .unwrap()
+                        .iter()
+                        .find(|l| l["width"] == 192.0)
+                        .map(|l| json!([l["x"], l["y"], l["height"]]));
+                    self.check("fixedPanel", json!([84., 20., 56.]), json!(panel));
+                }
+                region(
+                    self,
+                    "refractedBackdrop",
+                    [112, 28, 248, 68],
+                    transparent && moved,
+                );
+                if stage == "final" && scenario == "wheel-return" {
+                    self.check(
+                        "restoredPixels",
+                        json!(true),
+                        json!(self.rgba == initial.rgba),
+                    );
+                }
+            }
+            "native/command" => {
+                region(self, "counter", [120, 107, 240, 140], value > 0);
+                if scenario != "key-press"
+                    && matches!(
+                        stage,
+                        "press" | "hold" | "exit" | "return" | "rest" | "final"
+                    )
+                {
+                    let depressed = matches!(stage, "press" | "hold" | "return");
+                    region(self, "face", [113, 51, 247, 105], depressed);
+                }
+                if transparent {
+                    self.check("buttonLens", json!(true), json!(widths.len() == 1));
+                    if stage == "hold" && scenario.starts_with("touch-") {
+                        let rest = initial.state["lenses"][0]["width"]
+                            .as_f64()
+                            .unwrap_or_default();
+                        let growth = widths.first().copied().unwrap_or_default() - rest;
+                        self.state["growthPt"] = json!(growth);
+                        self.check(
+                            "touchLift",
+                            json!(true),
+                            json!(if standard {
+                                (growth - 16.).abs() <= 1.
+                            } else {
+                                growth.abs() < 0.5
+                            }),
+                        );
+                    }
+                }
+            }
+            "native/tabs" => {
+                region(self, "panel", [16, 54, 344, 176], value != 0);
+                if stage == "final" && value != 0 {
+                    region(self, "bar", [70, 2, 290, 22], true);
+                }
+            }
+            "native/views" => {
+                region(self, "panel", [24, 16, 336, 114], value != 0);
+                if stage == "final" {
+                    // Sample inside each face, clear of the text and focus ring.
+                    for (index, (name, x)) in [("today", 30), ("map", 144), ("notes", 269)]
+                        .into_iter()
+                        .enumerate()
+                    {
+                        let changed = value != 0 && (index == 0 || index == value as usize);
+                        region(self, name, [x, 172, x + 7, 185], changed);
+                    }
+                }
+                if standard && matches!(stage, "hold" | "preview" | "return") {
+                    let target = if stage == "preview" { 297. } else { 63. };
+                    let center = centers.first().copied();
+                    self.state["expectedCenter"] = json!(target);
+                    self.check(
+                        "selectionCenter",
+                        json!(true),
+                        json!(center.is_some_and(|x| (x - target).abs() <= 14.)),
+                    );
+                }
+            }
+            "native/range" => {
+                let pressed = match stage {
+                    "press" if matches!(scenario, "lost-button" | "escape-burst") => Some(0),
+                    "hold" | "return" => Some(0),
+                    "mid" => Some(1),
+                    "cross" | "far" | "preview" => Some(2),
+                    _ => None,
+                };
+                if pressed.is_some() || stage == "final" {
+                    for (i, name) in ["near", "middle", "far"].into_iter().enumerate() {
+                        let left = 84 + 64 * i as u32;
+                        // Exclude the keyboard ring and antialiased dividers.
+                        let expected = pressed
+                            .map_or(value != 0 && (i == 0 || i == value as usize), |n| i == n);
+                        region(self, name, [left + 6, 93, left + 58, 107], expected);
+                    }
+                }
+            }
+            _ => return,
         }
     }
 
@@ -104,8 +277,15 @@ impl Frame {
     }
 }
 
-fn capture(action: &scenes::Action, w: &mut Window, cx: &mut App) -> Frame {
-    action.apply(w, cx);
+fn capture(
+    scene: &str,
+    contacts: &gpui::InspectContacts,
+    started: Instant,
+    action: &scenes::Action,
+    w: &mut Window,
+    cx: &mut App,
+) -> Frame {
+    let actions = action.apply(w, cx, contacts, started.elapsed());
     let before = Instant::now();
     let (rgba, device, gpu, width, height, _, quads) = w.inspect_frame(cx);
     let readback = millis(before);
@@ -120,7 +300,7 @@ fn capture(action: &scenes::Action, w: &mut Window, cx: &mut App) -> Frame {
         "reducedTransparency": w.reduced_transparency(),
         "increasedContrast": w.inspect_contrast(),
     });
-    let (mut state, failures) = action.observe(w, cx);
+    let (mut state, failures) = action.observe(w, cx, actions);
     let lenses = w.inspect_lenses();
     state["stage"] = json!(stage);
     state["simulatedActive"] = json!(w.is_window_active());
@@ -139,7 +319,15 @@ fn capture(action: &scenes::Action, w: &mut Window, cx: &mut App) -> Frame {
         state,
         failures,
     };
-    frame.geometry(frame.state["value"].is_number(), &lenses);
+    if matches!(scene, "native/strength" | "native/soundings") {
+        frame.geometry(scene == "native/strength", &lenses);
+    } else if scene != "native/tabs" {
+        frame.check(
+            "glassPainted",
+            json!(!w.reduced_transparency()),
+            json!(!lenses.is_empty()),
+        );
+    }
     frame.check(
         "size",
         json!([(360. * scale) as u32, (200. * scale) as u32]),
@@ -194,10 +382,13 @@ fn main() {
     let mode = args.next().unwrap();
     Application::new().run(move |cx: &mut App| {
         let handle = scenes::open(cx, &scene);
+        let contacts = gpui::InspectContacts::default();
         let mut frames = Vec::new();
         for action in scenes::actions(&scene, &scenario) {
             let mut frame = handle
-                .update(cx, |_, w, cx| capture(&action, w, cx))
+                .update(cx, |_, w, cx| {
+                    capture(&scene, &contacts, started, &action, w, cx)
+                })
                 .unwrap();
             let active =
                 !(scenario == "deactivate" && matches!(frame.stage, "deactivate" | "release"));
@@ -206,7 +397,7 @@ fn main() {
                 json!(active),
                 frame.state["simulatedActive"].clone(),
             );
-            frame.compare(&frames, &scenario);
+            frame.compare(&frames, &scene, &scenario);
             frame.state["atMs"] = json!(millis(started));
             frames.push(frame);
         }

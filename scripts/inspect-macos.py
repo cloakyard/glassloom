@@ -20,6 +20,24 @@ CACHE = ROOT / "target/inspect-macos"
 CARGO = ROOT / "target/inspect-rust"
 NATIVE = "reference/inspection"
 CATALOG = {
+    "native/scroll": dict(name="Scroll behind glass", source=f"{NATIVE}/scroll.rs",
+                          implementation="patches/touch_scroll.rs",
+                          scenarios=["wheel-return", "touch-scroll", "touch-cancel"]),
+    "native/range": dict(name="Range", source=f"{NATIVE}/scenes.rs",
+                         implementation="crates/glassloom/src/picker.rs",
+                         scenarios=["drag-far", "escape-burst", "lost-button", "key-commit",
+                                    "touch-far", "touch-reverse", "touch-cancel", "cancel-retry"]),
+    "native/command": dict(name="Soundings button", source=f"{NATIVE}/scenes.rs",
+                           implementation="crates/glassloom/src/button.rs",
+                           scenarios=["press-return", "press-exit", "key-press",
+                                      "touch-tap", "touch-scroll", "touch-interrupt"]),
+    "native/tabs": dict(name="Desktop tabs", source=f"{NATIVE}/scenes.rs",
+                        implementation="crates/glassloom/src/navigation.rs",
+                        scenarios=["click-mid", "edge-click", "lost-button", "drag-far"]),
+    "native/views": dict(name="Destinations", source=f"{NATIVE}/scenes.rs",
+                         implementation="crates/glassloom/src/navigation/dock.rs",
+                         scenarios=["drag-far", "click-mid", "lost-button", "key-burst", "edge-click", "gap-click",
+                                    "touch-far", "touch-reverse", "touch-cancel", "cancel-retry"]),
     "native/strength": dict(name="Glass strength", source="crates/glassloom/examples/slider.rs",
                             implementation="crates/glassloom/src/slider_control.rs",
                             scenarios=["step-right", "drag-return"]),
@@ -111,14 +129,14 @@ def prepare(files, log):
                 GLASS_PYTHON=sys.executable)
             gpui = stage / ".deps/gpui"
             run([sys.executable, "scripts/renderer-patches.py", "--pristine", gpui,
-                 f"{NATIVE}/window.patch", f"{NATIVE}/metal.patch"], stage, log, 30)
+                 f"{NATIVE}/window.patch", f"{NATIVE}/metal.patch", f"{NATIVE}/contact.patch"], stage, log, 30)
             patched = tree(gpui)
             sync(renderer, patched)
             stamp.write_text(f"{key} {fingerprint(patched)}\n")
     sync(workspace / "crates", {
         **{k.removeprefix("crates/"): v for k, v in files.items() if k.startswith("crates/")},
         **{f"glassloom/examples/inspection/{name}": files[f"{NATIVE}/{name}"]
-           for name in ("main.rs", "scenes.rs")},
+           for name in ("main.rs", "scenes.rs", "scroll.rs")},
     })
     for name in ("Cargo.toml", "Cargo.lock"):
         write_changed(workspace / name, files[name])
@@ -138,6 +156,45 @@ def build(log):
     binary, = [Path(m["executable"]) for m in map(json.loads, output.stdout.splitlines())
                if m.get("executable") and m["target"]["name"] == "inspection"]
     return binary
+
+
+def matching_digest(binary, candidate):
+    # Compare every byte while hashing the Cargo product. Equal paths, sizes
+    # or mtimes alone cannot establish which build an agent is inspecting.
+    digest = hashlib.sha256()
+    with binary.open("rb") as exe, candidate.open("rb") as copy:
+        for chunk in iter(lambda: exe.read(1024 * 1024), b""):
+            if chunk != copy.read(len(chunk)):
+                return None
+            digest.update(chunk)
+        return None if copy.read(1) else digest.hexdigest()
+
+
+def stable_binary(binary):
+    # Cargo can replace the executable even for an unchanged build. macOS
+    # spends extra time launching a new file. Keep one verified copy under
+    # the build lock so unchanged replays can launch the same file.
+    cached = CARGO / "inspection-replay"
+    if not cached.is_symlink() and cached.is_file() and cached.stat().st_mode & 0o7777 == 0o700:
+        digest = matching_digest(binary, cached)
+        if digest is not None:
+            return cached, digest
+    with tempfile.TemporaryDirectory(dir=CARGO) as tmp:
+        staged = Path(tmp) / cached.name
+        shutil.copyfile(binary, staged)
+        staged.chmod(0o700)
+        digest = matching_digest(binary, staged)
+        if digest is None:
+            raise ValueError("inspection executable changed while staging")
+        staged.replace(cached)
+    return cached, digest
+
+
+def current_input():
+    try:
+        return sources()[0]
+    except OSError:
+        return None
 
 
 def replay(args, directory, generation):
@@ -175,44 +232,43 @@ def replay(args, directory, generation):
             before = time.monotonic()
             binary = build(log)
             result["buildMs"] = elapsed(before)
-            with binary.open("rb") as exe:
-                result["build"] = hashlib.file_digest(exe, "sha256").hexdigest()
-            step = "metal-replay"
-            before = time.monotonic()
-            with tempfile.TemporaryDirectory(dir=output) as tmp:
-                scratch = Path(tmp)
-                run([binary, args.scene, args.scenario, args.capture], scratch, log, 20)
-                result["replayMs"] = elapsed(before)
-                step = "report"
-                data = json.loads((scratch / "report.json").read_bytes())
-                data["settings"].update(backend="macos", os="macOS " + platform.mac_ver()[0],
-                                        capture=args.capture, watch=args.command == "watch")
-                for stage in data.pop("images"):
-                    if not re.fullmatch(r"[a-z][a-z0-9-]*", stage):
-                        raise ValueError("invalid stage")
-                    path = scratch / (stage + ".png")
-                    image = path.read_bytes()
-                    width, height = struct.unpack(">II", image[16:24])
-                    dest = output / "replay" / path.name
-                    dest.parent.mkdir(exist_ok=True)
-                    path.rename(dest)
-                    result["artifacts"].append(dict(stage=stage, path=str(dest.relative_to(ROOT)),
-                                                    sha256=hashlib.sha256(image).hexdigest(),
-                                                    width=width, height=height))
-                result.update(data, status="failed" if data["failures"] else "passed")
+            if result["input"] != current_input():
+                result.update(status="stale", reason="sources-changed")
+            else:
+                step = "stage-executable"
+                binary, result["build"] = stable_binary(binary)
+                step = "metal-replay"
+                before = time.monotonic()
+                with tempfile.TemporaryDirectory(dir=output) as tmp:
+                    scratch = Path(tmp)
+                    run([binary, args.scene, args.scenario, args.capture], scratch, log, 20)
+                    result["replayMs"] = elapsed(before)
+                    step = "report"
+                    data = json.loads((scratch / "report.json").read_bytes())
+                    data["settings"].update(backend="macos", os="macOS " + platform.mac_ver()[0],
+                                            capture=args.capture, watch=args.command == "watch")
+                    for stage in data.pop("images"):
+                        if not re.fullmatch(r"[a-z][a-z0-9-]*", stage):
+                            raise ValueError("invalid stage")
+                        path = scratch / (stage + ".png")
+                        image = path.read_bytes()
+                        width, height = struct.unpack(">II", image[16:24])
+                        dest = output / "replay" / path.name
+                        dest.parent.mkdir(exist_ok=True)
+                        path.rename(dest)
+                        result["artifacts"].append(dict(stage=stage, path=str(dest.relative_to(ROOT)),
+                                                        sha256=hashlib.sha256(image).hexdigest(),
+                                                        width=width, height=height))
+                    result.update(data, status="failed" if data["failures"] else "passed")
     except subprocess.TimeoutExpired:
         result.update(status="timeout", reason=step)
     except (OSError, ValueError, KeyError, subprocess.CalledProcessError, struct.error):
         result.update(status="failed", reason=step)
-    try:
-        current = sources()[0]
-    except OSError:
-        current = None
-    if "input" in result and result["input"] != current:
+    if "input" in result and result["input"] != current_input():
         shutil.rmtree(output / "replay", ignore_errors=True)
         result = {k: v for k, v in result.items() if k not in ("observations", "checked", "failures")}
         result.update(status="stale", reason="sources-changed", artifacts=[])
-    if result["status"] != "passed" and (output / "diagnostics.log").exists():
+    if result["status"] in ("failed", "timeout") and (output / "diagnostics.log").exists():
         result["diagnostics"] = str((output / "diagnostics.log").relative_to(ROOT))
     else:
         (output / "diagnostics.log").unlink(missing_ok=True)

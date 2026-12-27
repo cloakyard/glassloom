@@ -17,6 +17,45 @@ CLI = ["node", mac.ROOT / "site/scripts/inspect.mjs", "--backend", "macos"]
 
 
 class Inspection(unittest.TestCase):
+    @unittest.skipUnless(os.name == "posix", "requires Unix executable permissions")
+    def test_stable_binary(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(mac, "CARGO", Path(tmp)):
+            binary = Path(tmp) / "product"
+            original = b"x" * (1024 * 1024) + b"1"
+            binary.write_bytes(original)
+            cached, digest = mac.stable_binary(binary)
+            self.assertEqual(cached.parent, mac.CARGO)
+            self.assertFalse(cached.samefile(binary))
+            self.assertEqual(cached.read_bytes(), original)
+            self.assertEqual(digest, hashlib.sha256(original).hexdigest())
+            inode = cached.stat().st_ino
+
+            # A fresh Cargo file with identical bytes keeps the launch file.
+            binary.unlink()
+            binary.write_bytes(original)
+            self.assertEqual(mac.stable_binary(binary), (cached, digest))
+            self.assertEqual(cached.stat().st_ino, inode)
+
+            # A change in the second chunk must replace the cached bytes.
+            changed = original[:-1] + b"2"
+            binary.write_bytes(changed)
+            updated = hashlib.sha256(changed).hexdigest()
+            self.assertEqual(mac.stable_binary(binary), (cached, updated))
+            self.assertNotEqual(cached.stat().st_ino, inode)
+            self.assertEqual(cached.read_bytes(), changed)
+            for corrupt in (original, changed[:-1], changed + b"extra"):
+                cached.write_bytes(corrupt)
+                self.assertEqual(mac.stable_binary(binary), (cached, updated))
+                self.assertEqual(cached.read_bytes(), changed)
+
+            cached.unlink()
+            binary.chmod(0o700)
+            cached.symlink_to(binary)
+            self.assertEqual(mac.stable_binary(binary), (cached, updated))
+            self.assertFalse(cached.is_symlink())
+            self.assertEqual(cached.stat().st_mode & 0o777, 0o700)
+            self.assertEqual(binary.read_bytes(), changed)
+
     def test_discovery_and_rejections(self):
         result = json.loads(subprocess.check_output([*CLI, "list", "--json"]))
         self.assertEqual(result["scenes"], mac.CATALOG)
@@ -42,6 +81,18 @@ class Inspection(unittest.TestCase):
                     self.assertEqual(record["checked"], sum(f["checked"] for f in frames))
                     self.assertEqual([a["stage"] for a in record["artifacts"]], [f["stage"] for f in frames])
                     self.assertGreaterEqual(len(frames), 3)
+                    self.assertEqual((frames[0]["stage"], frames[-1]["stage"]), ("initial", "final"))
+                    if scenario.startswith("touch-"):
+                        contacts = [f for f in frames if f["input"]["kind"] == "contact"]
+                        self.assertGreaterEqual(len(contacts), 2)
+                        self.assertEqual(contacts[0]["actions"], ["begin"])
+                        self.assertTrue(all("actions" in f for f in contacts))
+                    if name == "native/views":
+                        self.assertIn("panel", frames[-1]["regions"])
+                    if scenario == "lost-button":
+                        self.assertEqual(frames[-1]["changes"], 0)
+                    if scenario == "cancel-retry":
+                        self.assertEqual(frames[-1]["changes"], 1)
                     for item in record["artifacts"]:
                         path = mac.ROOT / item["path"]
                         self.assertTrue(path.is_relative_to(mac.ROOT / "target/inspect" / record["session"]))
@@ -101,6 +152,9 @@ class Inspection(unittest.TestCase):
             self.assertEqual(broken["reason"], "cargo-build")
             self.assertTrue((root / broken["diagnostics"]).is_file())
             self.assertNotIn("observations", stale)
+            self.assertNotIn("replayMs", stale)
+            self.assertNotIn("diagnostics", stale)
+            self.assertFalse((root / "target/inspect" / stale["session"] / "3/diagnostics.log").exists())
             self.assertFalse(stale["artifacts"])
             self.assertIn({"check": "final.value", "expected": 55, "actual": 60}, changed["failures"])
             self.assertEqual(len(changed["artifacts"]), 3)
