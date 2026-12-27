@@ -42,6 +42,33 @@ async function contacts(file,column) {
 const loads={back:await contacts(backCSV,7),close:await contacts(csv,5)};
 assert.deepEqual([...loads.back,...loads.close].map(p=>p.length),[8,8,21,10,11]);
 
+// Repeated Back contacts include the inferred start. For Search retain
+// the first rise only. The later dip has no known release timestamp,
+// and one recording starts with the button already raised.
+async function repeats(file) {
+  const data=await readFile(new URL("repeats/"+file,backCSV),"utf8");
+  const groups=new Map();
+  for (const row of data.trim().split("\n").slice(1)) {
+    const values=row.split(",");
+    const key=values[0]+"/"+values[1];
+    if (!groups.has(key)) groups.set(key,[]);
+    groups.get(key).push(values.slice(-2).map(Number));
+  }
+  assert.equal(groups.size,6);
+  return [...groups.values()];
+}
+loads.repeat=await repeats("trace.csv");
+loads.search=[];
+for (const points of await repeats("search.csv")) {
+  const start=points.findLastIndex(([,r])=>Math.abs(r-31)<=.2);
+  if (start<0) continue;
+  const peak=Math.max(...points.map(([,r])=>r));
+  const end=points.findIndex(([,r])=>r===peak);
+  loads.search.push(points.slice(start,end+1).map(([ms,r])=>[+(ms-points[start][0]).toFixed(1),r]));
+}
+assert.deepEqual(loads.repeat.map(p=>p.length),[8,8,23,8,8,22]);
+assert.deepEqual(loads.search.map(p=>p.length),[10,10,9,9,8]);
+
 function trace({rtl,times,backTimes,loads}) {
   document.documentElement.dir=rtl ? "rtl" : "ltr";
   const bar=document.querySelector("[data-gl-tab-search]");
@@ -81,6 +108,7 @@ function trace({rtl,times,backTimes,loads}) {
     return [bar.dataset.glTabSearch,bar.hasAttribute("data-gl-search-travel"),
       face.style.getPropertyValue("--gl-touch-pressure"),button.inert,...edges()];
   }
+  const pressure={search:pressCurve(button,loads.search)};
   touch("pointerdown");
   tick(220);
   touch("pointercancel");
@@ -138,7 +166,8 @@ function trace({rtl,times,backTimes,loads}) {
       return radii;
     });
   }
-  const pressure={back:pressCurve(back,loads.back)};
+  pressure.back=pressCurve(back,loads.back);
+  pressure.repeat=pressCurve(back,loads.repeat);
   // Match the Rust navigation controller through the signed rebound.
   // Synthetic pointerup deliberately delivers no activation here.
   const samples=[];
@@ -151,7 +180,7 @@ function trace({rtl,times,backTimes,loads}) {
       Number(plate.style.getPropertyValue("--gl-touch-pressure"))]);
   }
   touch("pointerdown",back);
-  for (const ms of [83,100,160]) measure(ms);
+  for (const ms of [20,40,60,80,83,100,160]) measure(ms);
   touch("pointerup",back);
   for (const ms of [260,337,380]) measure(ms);
   touch("pointerdown",back);
@@ -215,7 +244,7 @@ function pressureError(pressure) {
     takes.map((points,i)=>{
       const deltas=points.map(([,radius],j)=>Math.abs(pressure[control][i][j]-radius));
       const mean=deltas.reduce((a,b)=>a+b,0)/deltas.length;
-      return {ms:points.at(-1)[0],count:points.length,mean:+mean.toFixed(2),max:+Math.max(...deltas).toFixed(2)};
+      return {ms:points.at(-1)[0],count:points.length,mean:+mean.toFixed(3),max:+Math.max(...deltas).toFixed(3)};
     })
   ]));
 }
@@ -304,16 +333,20 @@ async function test(engine,folder,baseline=false) {
       const loading=pressureError(pressure);
       report[rtl?"rtl":"ltr"]={error,releaseY:+path[0].y.toFixed(2),overlapping,back,loading};
       if (baseline) continue;
-      const expected=[[83,30.183963],[100,31.232559],[160,32.661582],[260,26.853697,.356375],
-        [337,23.196712,0],[380,22.722588,0],[414,24.873815,0],[501,32.097498,.513542],
+      const expected=[[20,24.969289,.033683],[40,26.797872,.116162],[60,28.509117,.225026],
+        [80,29.966052,.344119],[83,30.183963],[100,31.232559],[160,32.661582],[260,26.853697,.356375],
+        [337,23.196712,0],[380,22.722588,0],[414,25.289344,0],[501,32.097498,.513542],
         [643,25.923747,.24685],[850,24,0]];
       for (const [i,[ms,radius,tint]] of expected.entries()) {
         const [at,r,t]=regrip[i];
         assert(at===ms && Math.abs(r-radius)<.02 && (tint===undefined || Math.abs(tint-t)<.00001),
           name+" regrip "+JSON.stringify(regrip[i]));
       }
-      for (const contact of [...loading.back,...loading.close]) {
+      for (const contact of [...loading.back,...loading.close,...loading.repeat]) {
         assert(contact.mean<.8 && contact.max<2.7,name+" pressure "+JSON.stringify(contact));
+      }
+      for (const contact of loading.search) {
+        assert(contact.mean<.5 && contact.max<.8,name+" Search rise "+JSON.stringify(contact));
       }
       const rest=["tabs",false,"",false,319,381,791,853];
       assert.deepEqual(tapped,rest,name+" back tap");

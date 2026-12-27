@@ -246,6 +246,31 @@ export function controlLift({duration,bounce,minimumLift = 72,releaseDuration = 
   return createLift(press,minimumLift,landing);
 }
 
+const settledReturn = createSpring({duration:380,bounce:.48});
+
+// SwiftUI navigation plates rise ahead of the spring during the first
+// part of a touch. Load the remaining distance with a short pulse whose
+// value and slope vanish at both ends. A turn inside the pulse inherits
+// its velocity, even when no frame was painted before release.
+const navigationSpring = createSpring({duration:260,bounce:.38});
+const navigationLoad = {
+  omega:navigationSpring.omega,
+  sample(from,to,velocity,ms) {
+    const point = navigationSpring.sample(from,to,velocity,ms);
+    const span = 80;
+    if (ms>0 && ms<span) {
+      const t = ms/span, u = t*(1-t), gain = .75*(to-from);
+      point.value += gain*u*u;
+      point.velocity += gain*u*(1-2*t)*(2000/span);
+    }
+    return point;
+  },
+};
+
+export function navigationLift() {
+  return createLift(navigationLoad,0,settledReturn);
+}
+
 const buttonGain = lift => 2*Math.sqrt(Math.max(0,lift));
 
 // The 27.3 button grows continuously from contact. A brief tap usually
@@ -279,7 +304,6 @@ const buttonLoad = {
 
 // A face still growing at lift needs a stiffer return to arrest its
 // rise. Keep the incoming velocity. A settled face uses the old spring.
-const settledReturn = createSpring({duration:380,bounce:.48});
 function buttonReturn(lift,velocity) {
   const w = settledReturn.omega;
   // A lightly loaded face can still carry considerable upward speed.

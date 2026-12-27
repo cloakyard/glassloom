@@ -1,5 +1,5 @@
 import {watchContact,watchGesture,auxiliaryPen,disabledRegion} from "./contact.mjs";
-import {buttonLift,controlLift,motionClock} from "./spring.mjs";
+import {buttonLift,controlLift,motionClock,navigationLift} from "./spring.mjs";
 import {editorLayer} from "./surface.mjs";
 
 // The native button owns activation, focus, implicit capture and scrolling.
@@ -21,8 +21,7 @@ export function mountGlassButton(button,{invalidate = () => {},touchScale,
   // SwiftUI navigation controls lift earlier than a freestanding plate.
   // Keep the tint, cancellation and release rules common to both.
   const optical = spring!==undefined || touchScale!==undefined ? null :
-    navigation ? controlLift({duration:260,bounce:.38,minimumLift:0,
-      releaseDuration:380,releaseBounce:.48}) : buttonLift();
+    navigation ? navigationLift() : buttonLift();
   let geometry;
   let response = pointer, factor = pointerScale;
   const win = button.ownerDocument.defaultView;

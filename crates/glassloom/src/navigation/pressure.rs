@@ -61,8 +61,8 @@ impl GlassNavigationPressure {
         let previous = self.face.as_ref();
         self.face = Some(Face {
             gain: 16. / w.max(h).max(44.),
-            shape: Track::press(previous.map(|f| &f.shape), now, SHAPE),
-            tint: Track::press(previous.map(|f| &f.tint), now, TINT),
+            shape: Track::press(previous.map(|f| &f.shape), now, Load::Shape),
+            tint: Track::press(previous.map(|f| &f.tint), now, Load::Tint),
         });
         self.held = true;
         true
@@ -135,16 +135,29 @@ struct Face {
     tint: Track,
 }
 
-// Same two controlLift tracks as the Web navigation button. The plate
-// starts rising at contact, independently of the tint pulse.
-const SHAPE: (u64, f64) = (260, 0.38);
-const TINT: (u64, f64) = (450, 0.22);
+// Same two tracks as the Web navigation button. The plate starts rising
+// at contact, independently of the tint pulse.
+#[derive(Clone, Copy)]
+enum Load {
+    Shape,
+    Tint,
+}
+
+impl Load {
+    fn response(self) -> (u64, f64) {
+        match self {
+            Self::Shape => (260, 0.38),
+            Self::Tint => (450, 0.22),
+        }
+    }
+}
+
 const RETURN: (u64, f64) = (380, 0.48);
 
 struct Track {
     start: Instant,
-    load: GlassSpring,
-    period_ms: u64,
+    spring: GlassSpring,
+    load: Load,
     from: GlassSpringSample,
     release: Option<SpringRelease>,
     signed: bool,
@@ -155,11 +168,11 @@ fn spring((ms, bounce): (u64, f64)) -> GlassSpring {
 }
 
 impl Track {
-    fn press(previous: Option<&Self>, start: Instant, load: (u64, f64)) -> Self {
+    fn press(previous: Option<&Self>, start: Instant, load: Load) -> Self {
         Self {
             start,
-            load: spring(load),
-            period_ms: load.0,
+            spring: spring(load.response()),
+            load,
             from: previous.map_or(
                 GlassSpringSample {
                     value: 0.,
@@ -194,11 +207,21 @@ impl Track {
             return (point, true);
         }
         let elapsed = now.saturating_duration_since(self.start);
-        (
-            self.load
-                .sample(self.from.value, 1., self.from.velocity, elapsed),
-            false,
-        )
+        let mut point = self
+            .spring
+            .sample(self.from.value, 1., self.from.velocity, elapsed);
+        // Match navigationLift in ports/web/spring.mjs. A touch loads
+        // the remaining distance early. Both the extra displacement and
+        // its derivative vanish at the boundaries of this pulse.
+        const SPAN: Duration = Duration::from_millis(80);
+        if matches!(self.load, Load::Shape) && !elapsed.is_zero() && elapsed < SPAN {
+            let t = elapsed.as_secs_f64() / SPAN.as_secs_f64();
+            let u = t * (1. - t);
+            let gain = 0.75 * (1. - self.from.value);
+            point.value += gain * u * u;
+            point.velocity += gain * u * (1. - 2. * t) * (2. / SPAN.as_secs_f64());
+        }
+        (point, false)
     }
 
     fn sample(&self, now: Instant) -> (f32, bool) {
@@ -206,7 +229,7 @@ impl Track {
         let (target, period) = if returning {
             (0., RETURN.0)
         } else {
-            (1., self.period_ms)
+            (1., self.load.response().0)
         };
         // The combined displacement and speed bound every later excursion.
         // A tint still waiting to turn must continue to schedule frames.
@@ -246,10 +269,14 @@ mod tests {
         let mut p = GlassNavigationPressure::default();
         check(&mut p, t, 24., 0., false);
         assert!(p.press(circle(48.), t));
-        // The two controlLift tracks from ports/web/button.mjs, sampled
+        // The two pressure tracks from ports/web/button.mjs, sampled
         // at the same elapsed times. The radius includes optical overshoot.
         for (ms, radius, tint) in [
             (0, 24., 0.),
+            (20, 24.969289, 0.033683),
+            (40, 26.797872, 0.116162),
+            (60, 28.509117, 0.225026),
+            (80, 29.966052, 0.344119),
             (83, 30.183963, 0.362123),
             (100, 31.232559, 0.462350),
             (160, 32.661582, 0.754926),
@@ -262,6 +289,23 @@ mod tests {
     }
 
     #[test]
+    fn a_turn_during_initial_lift_inherits_the_visible_speed() {
+        let start = Instant::now();
+        for ms in [1, 20, 40, 60, 79, 80, 81] {
+            let mut plate = Track::press(None, start, Load::Shape);
+            let turn = start + Duration::from_millis(ms);
+            let h = Duration::from_micros(1);
+            let left = plate.point(turn - h).0;
+            let point = plate.point(turn).0;
+            plate.release(turn, false, Duration::ZERO);
+            assert_eq!(plate.point(turn).0, point);
+            let right = plate.point(turn + h).0;
+            let speed = (right.value - left.value) / (2. * h.as_secs_f64());
+            assert!((speed - point.velocity).abs() < 0.001, "{ms} ms");
+        }
+    }
+
+    #[test]
     fn a_short_tap_keeps_only_the_tint_minimum_and_cancel_skips_compression() {
         let t = Instant::now();
         let at = |ms| t + Duration::from_millis(ms);
@@ -271,14 +315,14 @@ mod tests {
             if cancelled {
                 p.cancel(at(20));
                 p.release(at(21));
-                check(&mut p, at(60), 26.446031, 0.111802, true);
+                check(&mut p, at(60), 26.999014, 0.111802, true);
                 check(&mut p, at(255), 24., 0., false);
             } else {
                 p.release(at(20));
                 p.cancel(at(21));
-                check(&mut p, at(60), 26.446031, 0.225026, true);
-                check(&mut p, at(255), 23.778245, 0.014164, true);
-                check(&mut p, at(310), 23.610005, 0., true);
+                check(&mut p, at(60), 26.999014, 0.225026, true);
+                check(&mut p, at(255), 23.724416, 0.014164, true);
+                check(&mut p, at(310), 23.524151, 0., true);
             }
             check(&mut p, at(600), 24., 0., false);
         }
@@ -301,7 +345,7 @@ mod tests {
             assert!(p.press(circle(48.), at(380)));
             assert_eq!(p.face.as_ref().unwrap().shape.from, turn);
             check(&mut p, at(380), 22.722588, 0., true);
-            check(&mut p, at(414), 24.873815, 0., true);
+            check(&mut p, at(414), 25.289344, 0., true);
             check(&mut p, at(501), 32.097498, 0.513542, true);
             p.cancel(at(525));
             check(&mut p, at(643), 25.923747, 0.246850, true);

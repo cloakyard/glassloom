@@ -1,6 +1,28 @@
 import assert from "node:assert/strict";
 import {test} from "node:test";
-import {buttonLift,createLift,createSpring} from "./spring.mjs";
+import {buttonLift,createLift,createSpring,navigationLift} from "./spring.mjs";
+
+test("a navigation button retains its lift and velocity through an early turn",()=>{
+  const h = .001;
+  for (const ms of [1,20,40,60,79,80,81]) {
+    const held = navigationLift();
+    held.press(0);
+    const before = held.sample(ms-h).lift;
+    const at = held.sample(ms).lift;
+    const after = held.sample(ms+h).lift;
+    for (const cancelled of [false,true]) {
+      const plate = navigationLift();
+      plate.press(0);
+      plate.release(ms,cancelled,undefined,true);
+      assert.equal(plate.sample(ms).lift,at);
+      const next = plate.sample(ms+h).lift;
+      const incoming = (after-before)*500/h;
+      const outgoing = (next-at)*1000/h;
+      assert(Math.abs(outgoing-incoming)<.001,"velocity at "+ms+" ms");
+      if (ms===20) assert(Math.abs(24+8*plate.sample(60).lift-26.999014)<1e-6);
+    }
+  }
+});
 
 test("settling matches the full norm above, below and at the threshold",()=>{
   const limit = 1/32;
