@@ -56,6 +56,27 @@ def timestamp(value):
     return type(value) in (int, float) and math.isfinite(value) and value >= 0
 
 
+def warmup_metrics(warmup, first, queued_at, order_valid, complete):
+    # Zero callbacks count per drawable. A step is skipped only if every
+    # submission was skipped, including any repeat that could have shown it.
+    unsubmitted = sorted(set(range(1, 25)) - warmup.keys())
+    skipped = sorted(i for i, times in warmup.items() if None not in times and not any(times))
+    missing = sorted(unsubmitted + skipped)
+    # If the entire warmup was missed, use the first measured presentation.
+    visible = {}
+    if order_valid:
+        visible.update((i, row["presented"]) for i, row in first.items())
+        visible.update((i, min(t for t in times if t)) for i, times in warmup.items() if any(times))
+    step = min(visible, default=None)
+    return dict(warmup_unsubmitted=len(unsubmitted), warmup_unsubmitted_updates=unsubmitted,
+                warmup_skipped=len(skipped), warmup_skipped_updates=skipped,
+                warmup_missing=len(missing), warmup_missing_updates=missing,
+                warmup_skipped_drawables=sum(times.count(0) for times in warmup.values()),
+                full_delivery_complete=complete and not missing, first_visible_step=step,
+                first_queue_to_first_visible_ms=round(visible[step]-queued_at, 3) if step else None,
+                first_queue_to_screen_ms=round(visible[1]-queued_at, 3) if 1 in visible else None)
+
+
 # FrameTrace originally emitted gpu_ms alone. The buffering study added
 # the GPU clock endpoints before the wait and backdrop hooks were added.
 GPU_CLOCK = {"gpu_start", "gpu_end"}

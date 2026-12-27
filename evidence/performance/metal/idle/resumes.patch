@@ -1,0 +1,17 @@
+--- a/src/frame_study.rs
++++ b/src/frame_study.rs
+@@ -104,4 +104,14 @@
+         if self.frame == LAST {
+             self.end.take().unwrap().send(()).unwrap();
++        } else if self.frame % 24 == 0 {
++            let pause = [125, 250, 500, 750, 1500][self.frame as usize / 24 - 1];
++            let timer = cx.background_executor().timer(Duration::from_millis(pause));
++            self.deadline = None;
++            cx.spawn_in(w, async move |view, cx| {
++                timer.await;
++                cx.update(|w, cx| view.update(cx, |v, cx| v.advance(w, cx)).unwrap())
++                    .unwrap();
++            })
++            .detach();
+         } else {
+             self.schedule(w, cx);

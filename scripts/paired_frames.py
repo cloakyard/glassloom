@@ -65,12 +65,19 @@ def check_focus(path):
         raise InterruptedError(f"Window lost focus during {path.name}. Stopped capture.")
 
 
-def run_study(description, sequence, capture_run, verify):
+def run_study(description, sequence, capture_run, verify, *, experiments=()):
     parser = argparse.ArgumentParser(description=description)
+    if not __debug__:
+        parser.error("Run without -O to validate the study")
     parser.add_argument("root", type=Path)
     action = parser.add_mutually_exclusive_group()
     action.add_argument("--capture", nargs=2, type=Path, metavar=("BEFORE", "AFTER"))
     action.add_argument("--check-recorded", action="store_true")
+    if experiments:
+        modes = parser.add_mutually_exclusive_group()
+        for flag, grader, help_text in experiments:
+            modes.add_argument(flag, dest="grader", action="store_const", const=grader, help=help_text)
+    parser.set_defaults(grader=verify)
     args = parser.parse_args()
     if args.capture:
         probes = dict(zip(("before", "after"), (p.resolve(strict=True) for p in args.capture), strict=True))
@@ -84,7 +91,7 @@ def run_study(description, sequence, capture_run, verify):
             receipts.append(receipt(args.root / name, hashes[build]))
         assert hashes == probe_hashes(probes), "Probe changed during capture"
         (args.root / "captures.json").write_text(json.dumps(receipts, indent=2) + "\n")
-    report = verify(args.root)
+    report = args.grader(args.root)
     dest = args.root / "results.json"
     if args.check_recorded:
         assert json.loads(dest.read_text()) == report
