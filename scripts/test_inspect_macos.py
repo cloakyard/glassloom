@@ -228,6 +228,21 @@ class Inspection(unittest.TestCase):
                 if name == "native/check":
                     self.assertEqual(set(frames[-1]["regions"]), {"label", "box", "counter"})
                     self.assertEqual(frames[-1]["changes"], 2 if scenario == "key-toggle" else 1)
+                if name == "native/timeline":
+                    stages = {f["stage"]: f for f in frames}
+                    self.assertEqual(stages["press"]["edits"], [])
+                    self.assertEqual(stages["drag"]["edits"], [True])
+                    self.assertEqual(stages["final"]["edits"], [True, False] * (2 if scenario == "regrip" else 1))
+                    if scenario.startswith(("slow-", "fast-")) and not settings["reducedMotion"]:
+                        self.assertEqual(stages["lift"]["edits"], [True])
+                        self.assertGreaterEqual(stages["glide"]["glideMs"], 100)
+                        lift = stages["lift"]["value"]
+                        final = stages["final"]["value"]
+                        if scenario.startswith("slow-"):
+                            self.assertEqual(final, lift)
+                        else:
+                            self.assertAlmostEqual((final - lift) * 252,
+                                                   20 if scenario == "fast-right" else -20, places=4)
                 if scenario in ("lost-burst", "restart-outside") and name != "native/strength":
                     lost = next(f for f in frames if f["stage"] == "lost")
                     self.assertEqual(lost["changes"], 0)
@@ -245,7 +260,7 @@ class Inspection(unittest.TestCase):
                     self.assertEqual(item["height"], settings["scale"] * 200)
                 if scenario == "deactivate":
                     self.assertEqual([f["stage"] for f in frames if not f["simulatedActive"]],
-                                     ["deactivate", "release"])
+                                     ["deactivate"] if name == "native/timeline" else ["deactivate", "release"])
 
     @unittest.skipUnless(sys.platform == "darwin", "requires a macOS Metal session")
     def test_watch_recovers(self):

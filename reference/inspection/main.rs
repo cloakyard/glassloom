@@ -143,6 +143,28 @@ impl Frame {
             }
         }
         match scene {
+            "native/timeline" if stage == "final" => {
+                // Six points above the rail, clear of the fill and keyboard ring.
+                let travel = self.state["railPt"].as_f64().unwrap();
+                let x =
+                    (180. + travel * (self.state["value"].as_f64().unwrap() - 0.5)).round() as u32;
+                region(self, "originCap", [177, 94, 183, 96], x != 180);
+                if x != 180 {
+                    region(self, "settledCap", [x - 3, 94, x + 3, 96], true);
+                }
+            }
+            "native/timeline" if matches!(stage, "lift" | "glide") => {
+                // The spring can retire before capture. While present it must
+                // be centered on the binding published by this same frame.
+                let x = 54. + 252. * self.state["value"].as_f64().unwrap();
+                self.check(
+                    "thumbCenter",
+                    json!(true),
+                    json!(
+                        centers.is_empty() || (centers.len() == 1 && (x - centers[0]).abs() < 0.5)
+                    ),
+                );
+            }
             "native/strength"
                 if scenario.starts_with("touch-") || scenario.starts_with("restart-") =>
             {
@@ -388,6 +410,10 @@ fn capture(
     };
     if matches!(scene, "native/strength" | "native/soundings") {
         frame.geometry(scene == "native/strength", &lenses);
+    } else if scene == "native/timeline" {
+        if matches!(stage, "initial" | "final") || w.reduced_transparency() {
+            frame.check("restingThumb", json!(0), json!(lenses.len()));
+        }
     } else if scene == "native/check" {
         frame.check("flatFace", json!(0), json!(lenses.len()));
     } else if scene != "native/tabs" {
@@ -450,7 +476,7 @@ fn main() {
     let scenario = args.next().unwrap();
     let mode = args.next().unwrap();
     Application::new().run(move |cx: &mut App| {
-        let handle = scenes::open(cx, &scene);
+        let handle = scenes::open(cx, &scene, &scenario);
         let contacts = gpui::InspectContacts::default();
         let mut frames = Vec::new();
         for action in scenes::actions(&scene, &scenario) {
@@ -459,6 +485,14 @@ fn main() {
                     capture(&scene, &contacts, started, &action, w, cx)
                 })
                 .unwrap();
+            if scene == "native/timeline" {
+                // Host corrections and regrips retire the old observer after paint.
+                handle
+                    .update(cx, |_, w, cx| {
+                        action.check_timeline(w, cx, &scenario, &mut frame)
+                    })
+                    .unwrap();
+            }
             let active =
                 !(scenario == "deactivate" && matches!(frame.stage, "deactivate" | "release"));
             frame.check(

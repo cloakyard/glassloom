@@ -46,6 +46,12 @@ CATALOG = {
                             implementation="crates/glassloom/src/slider_control.rs",
                             scenarios=["step-right", "drag-return", "restart-outside", "restart-inside",
                                        "touch-far", "touch-reverse", "touch-cancel", "touch-retry"]),
+    "native/timeline": dict(name="Timeline", source=f"{NATIVE}/timeline.rs",
+                            implementation="crates/glassloom/src/slider_control.rs",
+                            scenarios=["fast-right", "fast-left", "slow-right", "slow-left",
+                                       "precise", "stepped", "reduced", "cancel", "regrip",
+                                       "keyboard", "correction", "deactivate", "return", "escape",
+                                       "rail", "resize"]),
     "native/soundings": dict(name="Soundings", source=f"{NATIVE}/scenes.rs",
                              implementation="crates/glassloom/src/switch.rs",
                              scenarios=["drag-on", "drag-reverse", "deactivate", "touch-on",
@@ -159,7 +165,7 @@ def prepare(files, log):
     sync(workspace / "crates", {
         **{k.removeprefix("crates/"): v for k, v in files.items() if k.startswith("crates/")},
         **{f"glassloom/examples/inspection/{name}": files[f"{NATIVE}/{name}"]
-           for name in ("main.rs", "scenes.rs", "scroll.rs")},
+           for name in ("main.rs", "scenes.rs", "scroll.rs", "timeline.rs")},
     })
     for name in ("Cargo.toml", "Cargo.lock"):
         write_changed(workspace / name, files[name])

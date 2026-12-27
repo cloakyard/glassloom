@@ -96,7 +96,7 @@
          let content_size = platform_window.content_size();
          let scale_factor = platform_window.scale_factor();
          let appearance = platform_window.appearance();
-@@ -2204,6 +2205,72 @@
+@@ -2204,6 +2205,84 @@
          self.platform_window.confirmed_redraws()
      }
  
@@ -108,6 +108,18 @@
 +                .clone()
 +                .retain(&(), |callback| callback(self, cx));
 +            self.refresh();
++        }
++    }
++
++    /// Dispatch one queue of frame callbacks, leaving work scheduled by
++    /// those callbacks for the next explicit inspection step.
++    #[cfg(all(target_os = "macos", glass_quads, not(feature = "macos-blade")))]
++    pub fn inspect_advance(&mut self, cx: &mut App) {
++        for callback in self.next_frame_callbacks.take() {
++            match callback {
++                FrameCallback::Notify(entity) => cx.notify(entity),
++                FrameCallback::Run(run) => run(self, cx),
++            }
 +        }
 +    }
 +
@@ -169,7 +181,7 @@
      #[profiling::function]
      fn present(&self) {
          self.platform_window.draw(&self.rendered_frame.scene);
-@@ -4128,8 +4195,8 @@
+@@ -4128,8 +4207,8 @@
      }
  
      fn reset_cursor_style(&self, cx: &mut App) {

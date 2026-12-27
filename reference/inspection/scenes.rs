@@ -16,10 +16,14 @@ use std::time::Duration;
 #[path = "../slider.rs"]
 mod slider;
 
+#[path = "timeline.rs"]
+mod timeline;
+
 #[derive(Clone, Copy, Serialize)]
 #[serde(untagged)]
 enum Control {
     Strength(f64),
+    Timeline(f64),
     Soundings(bool),
     Command(usize),
     Check(bool),
@@ -35,6 +39,7 @@ struct Viewer {
     changes: usize,
     press_handled: bool,
     scroll: crate::scroll::Scroll,
+    timeline: timeline::Timeline,
 }
 
 impl Render for Viewer {
@@ -56,6 +61,9 @@ impl Render for Viewer {
                 .bg(rgb(0x388fa3))
         };
         match self.value {
+            Control::Timeline(value) => centered()
+                .track_focus(&self.root)
+                .child(self.timeline.render(value, cx.weak_entity(), change)),
             Control::Scroll(_) => self
                 .scroll
                 .render(move |_, cx| change(Control::Scroll(0.), cx)),
@@ -142,7 +150,7 @@ impl Render for Viewer {
     }
 }
 
-pub fn open(cx: &mut App, scene: &str) -> gpui::AnyWindowHandle {
+pub fn open(cx: &mut App, scene: &str, scenario: &str) -> gpui::AnyWindowHandle {
     let value = match scene {
         "native/views" => Control::Views(0),
         "native/tabs" => Control::Flat(0),
@@ -151,9 +159,11 @@ pub fn open(cx: &mut App, scene: &str) -> gpui::AnyWindowHandle {
         "native/check" => Control::Check(false),
         "native/range" => Control::Range(0),
         "native/strength" => Control::Strength(50.),
+        "native/timeline" => Control::Timeline(0.5),
         "native/soundings" => Control::Soundings(false),
         _ => panic!("unknown native scene {scene}"),
     };
+    let timeline = timeline::Timeline::new(scenario);
     let bounds = Bounds::new(point(px(128.), px(128.)), size(px(360.), px(200.)));
     cx.open_window(
         WindowOptions {
@@ -165,7 +175,10 @@ pub fn open(cx: &mut App, scene: &str) -> gpui::AnyWindowHandle {
         },
         move |window, cx| {
             let root = cx.focus_handle().tab_stop(false);
-            if matches!(value, Control::Strength(_) | Control::Check(_)) {
+            if matches!(
+                value,
+                Control::Strength(_) | Control::Check(_) | Control::Timeline(_)
+            ) {
                 window.focus(&root);
             }
             cx.new(|_| Viewer {
@@ -174,6 +187,7 @@ pub fn open(cx: &mut App, scene: &str) -> gpui::AnyWindowHandle {
                 changes: 0,
                 press_handled: false,
                 scroll: Default::default(),
+                timeline,
             })
         },
     )
@@ -188,11 +202,15 @@ enum Input {
     Deactivate,
     Reactivate,
     FocusNext,
+    SetPercent(u8),
+    Resize(u16),
     Contact {
         id: u32,
         phase: Contact,
         x: u16,
         y: u16,
+        #[serde(rename = "timestampMs", skip_serializing_if = "Option::is_none")]
+        timestamp_ms: Option<u64>,
         #[serde(skip)]
         expect: &'static [&'static str],
     },
@@ -225,6 +243,7 @@ fn sample(id: u32, phase: Contact, x: u16, y: u16, expect: &'static [&'static st
         phase,
         x,
         y,
+        timestamp_ms: None,
         expect,
     }
 }
@@ -238,6 +257,9 @@ pub struct Action {
 
 pub fn actions(scene: &str, scenario: &str) -> Vec<Action> {
     use Input::*;
+    if scene == "native/timeline" {
+        return timeline::actions(scenario);
+    }
     let slider = |stage, input, value, changes| Action {
         stage,
         input,
@@ -802,9 +824,23 @@ impl Input {
             // Move to the example's only tab stop independently of the Mac
             // keyboard navigation preference. The arrow itself is dispatched.
             FocusNext => window.focus_next(),
+            Resize(rail_pt) => viewer(window).update(cx, |host, cx| {
+                host.timeline.rail_pt = rail_pt;
+                cx.notify();
+            }),
+            SetPercent(percent) => viewer(window).update(cx, |host, cx| {
+                host.value = Control::Timeline(f64::from(percent) / 100.);
+                cx.notify();
+            }),
             Contact {
-                id, phase, x, y, ..
+                id,
+                phase,
+                x,
+                y,
+                timestamp_ms,
+                ..
             } => {
+                let timestamp = timestamp_ms.map(Duration::from_millis).unwrap_or(timestamp);
                 let phase = match phase {
                     self::Contact::Down => gpui::TouchPhase::Started,
                     self::Contact::Move => gpui::TouchPhase::Moved,
@@ -905,7 +941,16 @@ impl Action {
         contacts: &gpui::InspectContacts,
         timestamp: Duration,
     ) -> Vec<&'static str> {
-        self.input.apply(window, cx, contacts, timestamp)
+        let actions = self.input.apply(window, cx, contacts, timestamp);
+        if matches!(self.expected, Control::Timeline(_)) {
+            timeline::advance(self, window, cx);
+        }
+        actions
+    }
+
+    pub fn check_timeline(&self, w: &Window, cx: &App, scenario: &str, frame: &mut crate::Frame) {
+        let host = viewer(w);
+        timeline::verify(self, host.read(cx), scenario, frame);
     }
 
     pub fn observe(
@@ -934,8 +979,10 @@ impl Action {
             Control::Scroll(_) => Control::Scroll(host.scroll.offset()),
             value => value,
         };
-        check("value", json!(self.expected), json!(value));
-        check("changes", json!(self.changes), json!(host.changes));
+        if !matches!(self.expected, Control::Timeline(_)) {
+            check("value", json!(self.expected), json!(value));
+            check("changes", json!(self.changes), json!(host.changes));
+        }
         match self.input {
             Input::Contact { expect, .. } => check("actions", json!(expect), json!(actions)),
             Input::Burst(inputs) if matches!(host.value, Control::Check(_)) => {
