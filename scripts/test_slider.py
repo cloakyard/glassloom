@@ -215,6 +215,16 @@ class SliderTests(unittest.TestCase):
         run["steps"]["maximum"]["focused"] = False
         self.assertNotEqual(contract(report), expected)
 
+    def test_03_linux_starters_keep_half_point_positions_at_both_scales(self):
+        for appearance in ("light", "dark"):
+            folder = evidence/"linux/0.3"/appearance
+            report = linux["verify"](folder, appearance)
+            self.assertEqual(report, json.loads((folder/"results.json").read_text()))
+            for backend, run in report["runs"].items():
+                for name, step in run["steps"].items():
+                    with self.subTest(appearance=appearance, backend=backend, step=name):
+                        self.assertEqual(step["center_x_pt"], 55 + 2.5 * step["value"])
+
     def test_registry_rejects_wrong_appearance_at_the_same_slider_value(self):
         controls = scripts.parent/"evidence/installation/0.1/registry-linux/control"
         actual = self.path.parent/"actual"

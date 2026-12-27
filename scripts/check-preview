@@ -379,6 +379,7 @@ print("Verified eight toolbar actions and 56 accessible gaps")
 PY
 for theme in light dark; do
     "$python" scripts/verify-slider-linux.py "$slider/linux/$theme" "$theme" --check-recorded
+    "$python" scripts/verify-slider-linux.py "$slider/linux/0.3/$theme" "$theme" --check-recorded
     installs=evidence/installation/0.1
     # Both fresh preview builds produced the same resting pixels.
     for registry in registry-linux registry-shared; do

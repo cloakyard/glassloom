@@ -720,7 +720,10 @@ fi
 if [ "$slider" = 1 ]; then
     set --
     if [ "$installed" != 0 ]; then
-        set -- --compare-installed "/study/evidence/interaction/slider/linux/$appearance/results.json"
+        # The earlier preview rounded half-point centers down at 1x. Keep
+        # its archived reports for historical checks in check-preview.
+        reference="/study/evidence/interaction/slider/linux/0.3/$appearance"
+        set -- --compare-installed "$reference/results.json" --compare-pixels "$reference"
     fi
     docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/study:ro" -v "$out:/out" "$image" \
         python3 /study/scripts/verify-slider-linux.py /out "$appearance" "$@"

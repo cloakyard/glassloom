@@ -1,0 +1,1 @@
+{"label": "Glass strength", "role": "slider", "limits": [0.0, 100.0, 5.0], "value": 75.0, "focused": false}

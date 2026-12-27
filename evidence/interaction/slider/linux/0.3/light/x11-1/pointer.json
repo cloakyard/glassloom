@@ -1,0 +1,66 @@
+{
+  "backend": "x11",
+  "scale": 1,
+  "events": [
+    {
+      "event": "press",
+      "value": 75.0,
+      "focused": true
+    },
+    {
+      "event": "reverse",
+      "value": 30.0,
+      "focused": true
+    },
+    {
+      "event": "past-right",
+      "value": 100.0,
+      "focused": true
+    },
+    {
+      "event": "past-left",
+      "value": 0.0,
+      "focused": true
+    },
+    {
+      "event": "return",
+      "value": 35.0,
+      "focused": true
+    },
+    {
+      "event": "escape",
+      "value": 35.0,
+      "focused": true
+    },
+    {
+      "event": "late-move",
+      "value": 35.0,
+      "focused": true
+    },
+    {
+      "event": "late-up",
+      "value": 35.0,
+      "focused": true
+    },
+    {
+      "event": "repress",
+      "value": 80.0,
+      "focused": true
+    },
+    {
+      "event": "outside",
+      "value": 60.0,
+      "focused": true
+    },
+    {
+      "event": "release",
+      "value": 60.0,
+      "focused": true
+    },
+    {
+      "event": "idle-move",
+      "value": 60.0,
+      "focused": true
+    }
+  ]
+}

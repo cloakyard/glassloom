@@ -112,6 +112,33 @@ fn one_outline_drives_drawing_and_hit_testing_during_a_reversal() {
 }
 
 #[test]
+fn a_navigation_press_raises_only_the_drawn_search_plate() {
+    use glassloom::{
+        GlassNavigationPressure, GlassNavigationPressureFrame, GlassTabSearch, GlassTabSearchStage,
+        GlassTabSearchTarget,
+        gpui::{Bounds, point, size},
+    };
+    let now = std::time::Instant::now();
+    let pane = Bounds::new(point(px(0.), px(0.)), size(px(402.), px(874.)));
+    let tabs = GlassTabSearch::default()
+        .sample(GlassTabSearchStage::Tabs, pane, now, false)
+        .unwrap();
+    let mut press = GlassNavigationPressure::default();
+    assert!(press.press(tabs.field.size, now));
+    let held = now + Duration::from_millis(160);
+    let frame: GlassNavigationPressureFrame = press.sample(held, false);
+    assert!(frame.active && frame.scale > 1. && frame.tint > 0.);
+    let raised = tabs.pressed_field_plate(frame.scale);
+    assert!(raised.size.width > tabs.field.size.width);
+    let outside = point(raised.origin.x + px(1.), raised.center().y);
+    assert_ne!(tabs.hit_test(outside), Some(GlassTabSearchTarget::Search));
+    press.cancel(held);
+    let rest = press.sample(held + Duration::from_secs(1), false);
+    assert_eq!(tabs.pressed_field_plate(rest.scale), tabs.field_plate);
+    assert!(!rest.active);
+}
+
+#[test]
 fn a_single_tab_search_controller_can_follow_a_resizable_pane() {
     use glassloom::{
         GlassTabSearch, GlassTabSearchFrame, GlassTabSearchStage as Stage,
