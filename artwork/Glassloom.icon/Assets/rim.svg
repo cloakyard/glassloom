@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+ <defs>
+ <linearGradient id="spec" x1="17%" y1="0%" x2="82%" y2="100%">
+ <stop offset="0" stop-color="#ffffff"/>
+ <stop offset=".13" stop-color="#beefff" stop-opacity=".88"/>
+ <stop offset=".32" stop-color="#063477" stop-opacity=".62"/>
+ <stop offset=".48" stop-color="#ffffff" stop-opacity=".58"/>
+ <stop offset=".66" stop-color="#052658" stop-opacity=".58"/>
+ <stop offset=".84" stop-color="#78eaff" stop-opacity=".85"/>
+ <stop offset="1" stop-color="#ffffff"/>
+ </linearGradient>
+ <linearGradient id="shine" x1="0%" y1="0%" x2="96%" y2="100%">
+ <stop offset="0" stop-color="#ffffff"/>
+ <stop offset=".22" stop-color="#e2ffff" stop-opacity="0"/>
+ <stop offset=".61" stop-color="#e2ffff" stop-opacity="0"/>
+ <stop offset="1" stop-color="#bcffff"/>
+ </linearGradient>
+ </defs>
+ <path d="M 236 512 a276 276 0 1 1 552 0 a276 276 0 1 1 -552 0 Z" fill="none" stroke="url(#spec)" stroke-width="9"/>
+ <path d="M 236 512 a276 276 0 1 1 552 0 a276 276 0 1 1 -552 0 Z" fill="none" stroke="url(#shine)" stroke-width="13.5"/>
+ </svg>

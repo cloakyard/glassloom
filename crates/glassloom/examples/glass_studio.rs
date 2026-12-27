@@ -528,6 +528,7 @@ impl Render for Studio {
 fn studio_options(cx: &mut App) -> WindowOptions {
     let bounds = Bounds::centered(None, size(px(980.), px(640.)), cx);
     WindowOptions {
+        app_id: Some("com.cloakyard.glassloom.studio".into()),
         window_bounds: Some(WindowBounds::Windowed(bounds)),
         window_min_size: Some(size(px(830.), px(590.))),
         ..Default::default()

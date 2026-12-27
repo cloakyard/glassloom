@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Export native Glassloom marks. Run on a Mac with Xcode 27 and Pillow."""
+"""Render the shared Glassloom masters with Xcode 27 Icon Composer and Pillow."""
 import io
 import json
 import shutil
@@ -33,13 +33,22 @@ def export(composer, project, platform, rendition, size, path):
         return image.convert("RGBA")
 
 
+def field_color(document, appearance):
+    fill = next(item["value"]["solid"] for item in document["fill-specializations"]
+                if item.get("appearance", "light") == appearance)
+    channels = fill.removeprefix("extended-srgb:").split(",")
+    return "#%02x%02x%02x" % tuple(round(float(v) * 255) for v in channels[:3])
+
+
 def vector_master(document, square):
     svg = ET.Element(f"{{{NS}}}svg", {"viewBox": "0 0 128 128", "width": "256", "height": "256"})
     ET.SubElement(svg, "title").text = "Glassloom"
-    ET.SubElement(svg, "desc").text = "A thin, clear glass slab bends three indigo, violet and aqua strands."
+    ET.SubElement(svg, "desc").text = "A circular lens over red, green and blue strands."
+    light = field_color(document, "light")
+    dark = field_color(document, "dark")
     ET.SubElement(svg, "style").text = (
-        ".field{fill:#f0f2f6;stroke:#dce1e8}"
-        "@media(prefers-color-scheme:dark){.field{fill:#232830;stroke:#414957}}"
+        f".field{{fill:{light}}}"
+        f"@media(prefers-color-scheme:dark){{.field{{fill:{dark}}}}}"
     )
     if square:
         ET.SubElement(svg, "rect", {"class": "field", "x": ".5", "y": ".5", "width": "127",
@@ -50,6 +59,8 @@ def vector_master(document, square):
         for layer in reversed(group["layers"]):
             artwork = ET.parse(SOURCE / "Assets" / layer["image-name"]).getroot()
             artwork.attrib.update(width="128", height="128")
+            # Static fallback. The native and raster exports use Composer's lighting.
+            artwork.set("opacity", str(1 - 0.55 * group["translucency"]["value"]))
             svg.append(artwork)
     ET.indent(svg)
     return ET.tostring(svg, encoding="unicode") + "\n"
@@ -71,18 +82,30 @@ def main():
             circular = {**document, "fill": field}
             del circular["fill-specializations"]
             (project / "icon.json").write_text(json.dumps(circular))
-            image = export(composer, project, "watchOS", rendition, 512, work / "export.png")
-            image.save(work / f"glassloom-{appearance}.webp", quality=96, method=6)
+            image = export(composer, project, "watchOS", rendition, 1024, work / "export.png")
+            name = "Glassloom-circle.png" if appearance == "light" else "Glassloom-circle-dark.png"
+            image.save(work / name, optimize=True)
+            image.resize((512, 512), Image.Resampling.LANCZOS).save(
+                work / f"glassloom-{appearance}.webp", quality=96, method=6)
         # Export all six system appearances to catch unsupported layer settings.
         for rendition in ["Default", "Dark", "ClearLight", "ClearDark", "TintedLight", "TintedDark"]:
-            export(composer, SOURCE, "macOS", rendition, 256, work / "export.png")
-        launcher = export(composer, SOURCE, "iOS", "Default", 180, work / "export.png")
-        tile = Image.new("RGB", launcher.size, "#f0f2f6")
+            icon = export(composer, SOURCE, "macOS", rendition, 1024, work / "export.png")
+            icon.save(work / f"Glassloom-{rendition}.png")
+        launcher = export(composer, SOURCE, "iOS", "Default", 1024, work / "export.png")
+        launcher.save(work / "Glassloom-square.png", optimize=True)
+        # The home screen supplies its own mask. Fill the transparent corners.
+        tile = Image.new("RGB", launcher.size, field_color(document, "light"))
         tile.paste(launcher, mask=launcher.getchannel("A"))
-        tile.save(work / "apple-touch-icon.png", optimize=True)
+        tile.save(work / "Glassloom-tile.png", optimize=True)
+        tile.resize((180, 180), Image.Resampling.LANCZOS).save(work / "apple-touch-icon.png", optimize=True)
         (work / "glassloom-mark.svg").write_text(vector_master(document, square=False))
         (work / "glassloom-app-icon.svg").write_text(vector_master(document, square=True))
         OUTPUT.mkdir(parents=True, exist_ok=True)
+        for shape in ("circle", "circle-dark", "square", "tile"):
+            asset = f"Glassloom-{shape}.png"
+            shutil.copyfile(work / asset, SOURCE.parent / asset)
+        for asset in work.glob("Glassloom-[A-Z]*.png"):
+            shutil.copyfile(asset, OUTPUT / asset.name)
         for asset in ["glassloom-light.webp", "glassloom-dark.webp", "apple-touch-icon.png",
                       "glassloom-mark.svg", "glassloom-app-icon.svg"]:
             shutil.copyfile(work / asset, OUTPUT / asset)

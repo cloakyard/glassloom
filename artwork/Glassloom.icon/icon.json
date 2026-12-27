@@ -3,38 +3,15 @@
     {
       "layers": [
         {
-          "name": "Clear polished face",
-          "image-name": "lens.svg",
-          "glass": true
-        }
-      ],
-      "specular": "inside",
-      "translucency": {
-        "enabled": true,
-        "value": 0.92
-      },
-      "shadow": {
-        "kind": "neutral",
-        "opacity": 0.12
-      },
-      "blur-material": 0.002,
-      "refractivity": {
-        "enabled": true,
-        "strength": -0.38,
-        "depth": 0.065
-      }
-    },
-    {
-      "layers": [
-        {
-          "name": "Refracted strands",
-          "image-name": "refraction.svg"
+          "name": "Rim",
+          "image-name": "rim.svg",
+          "glass": false
         }
       ],
       "specular": false,
       "translucency": {
-        "enabled": true,
-        "value": 0.04
+        "enabled": false,
+        "value": 0
       },
       "shadow": {
         "kind": "neutral",
@@ -44,35 +21,60 @@
     {
       "layers": [
         {
-          "name": "Thin glass edge",
-          "image-name": "edge.svg"
+          "name": "Clear circular lens",
+          "image-name": "glass.svg",
+          "glass": true
         }
       ],
       "specular": true,
       "translucency": {
         "enabled": true,
-        "value": 0.5
+        "value": 0.95
       },
       "shadow": {
         "kind": "neutral",
-        "opacity": 0.12
-      }
+        "opacity": 0.64
+      },
+      "blur-material": 0.002,
+      "refractivity": {
+        "enabled": true,
+        "strength": 0.82,
+        "depth": 0.127
+      },
+      "opacity": 0.8
     },
     {
       "layers": [
         {
-          "name": "Parallel strands",
-          "image-name": "filaments.svg"
+          "name": "Red strand",
+          "image-name": "red.svg",
+          "glass": true
+        },
+        {
+          "name": "Green strand",
+          "image-name": "green.svg",
+          "glass": true
+        },
+        {
+          "name": "Blue strand",
+          "image-name": "blue.svg",
+          "glass": true
         }
       ],
-      "specular": false,
+      "specular": true,
       "translucency": {
         "enabled": true,
-        "value": 0.06
+        "value": 0.01
       },
       "shadow": {
         "kind": "neutral",
-        "opacity": 0.035
+        "opacity": 0.12
+      },
+      "blur-material": 0.002,
+      "refractivity": {
+        "enabled": true,
+        "strength": -0.38,
+        "depth": 0.033
       }
     }
   ],
