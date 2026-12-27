@@ -1,0 +1,16 @@
+#!/bin/sh
+# Produce an isolated CPU comparison and reject any change in either f32.
+set -eu
+cd "$(dirname "$0")/.."
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+for side in before after; do
+    case "$side" in
+        before) revision=${1:-88091f5b7} ;;
+        after) revision=${2:-HEAD} ;;
+    esac
+    git show "$revision:crates/glassloom/src/spring.rs" > "$work/$side.rs"
+done
+cp evidence/performance/rust-lift/bench.rs "$work/"
+rustc --edition 2024 -O "$work/bench.rs" -o "$work/bench"
+"$work/bench"
