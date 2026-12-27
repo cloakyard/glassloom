@@ -41,3 +41,26 @@ Follow the [tab study](../../../../docs/integration.md#compare-tab-motion-on-mac
 node site/scripts/replay-tab-input.mjs "$recording" webkit "$trace" --drag
 python3 scripts/measure-tab-drag.py "$recording" "$before" "$after" --json "$result"
 ```
+
+## Replaying releases on 0.3
+
+Button plates and the three layers of a tab lens now calculate the time
+they will reach rest once per release. A cancelled grip starts at the
+visible height with no remaining velocity. An accepted button tap can
+still compress below rest. Tab layers stop at the first crossing. A short
+tap can start its return between display ticks.
+
+[Five recorded contact studies](release-replay.json) exercise returns,
+flicks, unequal spans, clearance and trajectory. All 1,944 readings from
+216 gestures produced identical center, width, height, left and top in
+the builds before and after the change. These are samples of the GPUI
+optical bounds on the input clock. Display timing, rendered color and
+how closely each position follows SwiftUI remain separate questions.
+
+Run the same comparison from a prepared checkout on macOS with both
+commits available. The script instruments temporary archives.
+
+```sh
+./scripts/prepare
+python3 scripts/check-tab-releases e50f3d1ad 7489e0264
+```
