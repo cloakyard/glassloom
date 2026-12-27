@@ -8,10 +8,10 @@ from paired_frames import check_focus
 from frame_study import capture_case, check_pacing, environment, grade, p95, timestamp
 
 
-def measure(trace, hz, *, recreate=False, queued=False, ordered=False):
+def measure(trace, hz, *, recreate=False, queued=False, ordered=False, width=1920, mode="independent"):
     """Resource counts span all 144 requests. Timing omits the first 24."""
     check_pacing(trace, "standard")
-    result = grade(trace, 1920, 24, "independent", hz, wheel=True)
+    result = grade(trace, width, 24, mode, hz, wheel=True)
     starts = {i: t for i, t, _ in trace["updates"]}
     wheels = trace["wheel_queued"]
     assert [i for i, _ in wheels] == list(starts), "Missing or reordered wheel events"
