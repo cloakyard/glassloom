@@ -25,7 +25,8 @@ iOS and iPadOS provide [native SwiftUI references](../reference/catalog/README.m
 | I want to try | Start here |
 | --- | --- |
 | A native Rust window on macOS, Windows or Linux | [Run the desktop starter](#run-the-development-slider) |
-| A movable glass lens and working controls on Mac or Linux | [Try Glass Studio](#try-glass-studio) |
+| A movable glass lens over two photographs | [Try Glass Studio](#try-glass-studio) |
+| All 12 desktop examples as local executables | [Build and export the starters](#build-and-export-all-12-starters) |
 | Field Notes, adaptive tabs or automatic label contrast | [Build the development Web package](#get-the-development-web-package) |
 | A React 19 sidebar and precision inspector | [Get the same Web package](#get-the-development-web-package), then [create the tone editor](#try-the-react-editor-on-dev) |
 | An existing Rust app | [Install the 0.3 library](#integrate-03-into-a-rust-app) and check its dependency path |
@@ -88,9 +89,11 @@ Tab to the slider and use Right to reach 55%. Check both ends of the range with 
 
 [Glass Studio](../crates/glassloom/examples/glass_studio.rs) puts a lens, two photographs and an inspector in one window. Run the commands from the root of the 0.3 checkout. The photos are embedded. Edits last until you reset the view or quit.
 
+For an editable [standalone app](#choose-a-desktop-starter), run `python3 scripts/install --starter glass-studio ../glassloom-studio` and then `cargo run --manifest-path ../glassloom-studio/Cargo.toml`. On Windows use `python` in Git Bash and add `--locked --features windows-glass` to the second run to try D3D11. In [Ubuntu ARM64 on UTM](#ubuntu-arm64-in-utm), prefix every `cargo run` with `./scripts/ubuntu-software-vulkan`.
+
 For a packaged app, use the [editable Icon Composer project](../artwork/Glassloom.icon) as the Xcode app icon named `Glassloom`. On Linux, set `Icon` in the desktop entry to the installed absolute path of [Glassloom-square.png](../artwork/Glassloom-square.png) and `StartupWMClass` to `com.cloakyard.glassloom.studio`. See [how to regenerate the icons](../site/DESIGN.md#product-mark-and-link-previews) after an edit.
 
-On a [Mac with Metal](#macos-setup), run
+To run the example directly in the full checkout on a [Mac with Metal](#macos-setup), use
 
 ```sh
 ./scripts/prepare
@@ -117,7 +120,7 @@ For comparable feedback, include the platform, photo, shape, strength and whethe
 
 ### Choose a desktop starter
 
-From the development checkout, choose a fresh destination per app. In Git Bash on Windows use `python` in place of `python3`.
+From the development checkout, choose a fresh destination per app. Omit `--starter` for the slider. In Git Bash on Windows use `python` in place of `python3`. In [Ubuntu ARM64 on UTM](#ubuntu-arm64-in-utm), launch from the checkout with `./scripts/ubuntu-software-vulkan cargo run --manifest-path ../places/Cargo.toml` after installation.
 
 ```sh
 python3 scripts/install --starter adaptive-toolbar ../places
@@ -135,8 +138,32 @@ cargo run
 | `touch-targets` | Try a compact control near the edge of its larger target |
 | `indicators` | Press W to wait, T to animate progress and R for reduced motion |
 | `scroll-glass` | Scroll horizontally over the upper capsules and vertically over the lower ones |
+| `library` | Choose **Open Settings**, edit **Profile**, then close Settings with Cmd+W on Mac or Ctrl+W elsewhere and check the summary in the main window |
+| `glass-studio` | Choose **Next photo**, **Circle** and **Lens options → Clear**, then [drag the lens over the river](#try-glass-studio) |
+| `fieldwork` | Drag the zoom percentage, choose **Keep photo** and check that **Next photo** resets the zoom |
+| `lightbox` | Press D to cycle through sample devices and L to change the toolbar layout |
 
-Edit `src/main.rs` and its adjacent scene files. The installer copies the library into `vendor/glassloom`. Run `cargo tree -p glassloom --depth 0` inside the generated app and look for `glassloom v0.3.0-dev.1` at that path. Save the lockfile after the first build. Run `cargo run --locked` to reopen the app. To check all eight builds without opening windows, run `python3 scripts/check-starters` from the checkout.
+Edit `src/main.rs` and its adjacent scene files. Glass Studio, Fieldwork and Lightbox embed their photos from `src/fieldwork/` at compile time. Their manifests enable JPEG decoding. The installer copies the library into `vendor/glassloom`. Run `cargo tree -p glassloom --depth 0` inside the generated app and look for `glassloom v0.3.0-dev.1` at that path. Save the lockfile after the first build. Run `cargo run --locked` to reopen the app.
+
+### Build and export all 12 starters
+
+From the checkout, run `python3 scripts/check-starters` to build each app with its own manifest and check the library documentation. The check shares a temporary copy of the library across builds. It opens no windows, so you still need to launch the apps to check rendering and input.
+
+To keep the executables, use the following command with a directory that does not yet exist. On Windows use `python` in Git Bash.
+
+```sh
+python3 scripts/check-starters --export-bins ../glassloom-apps
+```
+
+After all checks pass, the script copies only the host’s development executables into that directory. File names use underscores in place of hyphens. macOS and Linux produce 12 executables each. Windows builds both variants for every starter, giving 24 executables. The apps still need the [platform runtime and graphics driver](#try-glassloom-03).
+
+| Host | Launch Glass Studio from the checkout |
+| --- | --- |
+| macOS (Metal) or Linux (Vulkan) | `../glassloom-apps/glass_studio` |
+| Ubuntu ARM64 in UTM | `./scripts/ubuntu-software-vulkan ../glassloom-apps/glass_studio` |
+| Windows in Git Bash | Run `../glassloom-apps/glass_studio.exe` for opaque controls. Close it and run `../glassloom-apps/glass_studio_d3d11.exe` for experimental glass. |
+
+For a different host, only metadata checks are available. For example, `python3 scripts/check-starters --metadata-only --platform windows` verifies the generated Windows targets without compiling them. This still prepares the runtime and can require a download. You can’t combine `--metadata-only` with `--export-bins`.
 
 ### Integrate 0.3 into a Rust app
 

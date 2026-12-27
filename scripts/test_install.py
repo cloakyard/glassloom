@@ -84,10 +84,49 @@ class Installer(unittest.TestCase):
                     self.assertEqual("windows-glass" in manifest.get("features", {}), platform == "windows")
                     src = dest / "src"
                     self.assertTrue((src / "main.rs").is_file())
+                    photos = {p.relative_to(src).as_posix() for p in src.rglob("*.jpg")}
+                    expected = {"glass-studio": {"fieldwork/coast.jpg", "fieldwork/river.jpg"},
+                                "fieldwork": {"fieldwork/coast.jpg", "fieldwork/river.jpg"},
+                                "lightbox": {"fieldwork/river.jpg"}}.get(starter, set())
+                    self.assertEqual(photos, expected)
+                    self.assertEqual("image" in manifest["dependencies"], bool(expected))
+                    if expected:
+                        self.assertEqual(manifest["dependencies"]["image"]["features"], ["jpeg"])
+                    for photo in photos:
+                        original = INSTALL.parents[1] / "crates/glassloom/examples" / photo
+                        self.assertEqual((src / photo).read_bytes(), original.read_bytes())
                     for path in src.rglob("*.rs"):
                         code = path.read_text(encoding="utf-8")
                         self.assertNotIn("gpui_accesskit", code)
-                        for relative in re.findall(r'(?:path = |include_str!\()"([^"]+)"', code):
+                        for relative in re.findall(r'(?:path = |include_(?:str|bytes)!\()"([^"]+)"', code):
                             dependency = (path.parent / relative).resolve()
                             self.assertTrue(dependency.is_relative_to(src.resolve()))
                             self.assertTrue(dependency.is_file(), relative)
+
+    def test_export_refuses_to_replace_existing_directory(self):
+        self.dest.mkdir()
+        marker = self.dest / "library"
+        marker.write_bytes(b"user build")
+        result = subprocess.run([sys.executable, INSTALL.with_name("check-starters"),
+                                 "--export-bins", self.dest], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("new directory", result.stderr)
+        self.assertEqual(marker.read_bytes(), b"user build")
+
+    def test_export_selects_the_matching_cargo_product(self):
+        import json
+        import runpy
+        from unittest.mock import patch
+
+        build = runpy.run_path(str(INSTALL.with_name("check-starters")))["build"]
+        self.dest.mkdir()
+        binary = self.root / "glassloom-app.exe"
+        binary.write_bytes(b"built")
+        artifact = dict(target=dict(name="glassloom-app"), executable=str(binary))
+        data = b"".join(json.dumps(item).encode() + b"\n" for item in (
+            dict(target=dict(name="build-script-build"), executable=str(self.bad)),
+            dict(target=dict(name="glassloom-app"), executable=None), artifact))
+        with patch("subprocess.check_output", return_value=data) as cargo:
+            build(self.root, "glass-studio", self.dest, glass=True)
+            self.assertIn("windows-glass", cargo.call_args.args[0])
+        self.assertEqual((self.dest / "glass_studio_d3d11.exe").read_bytes(), b"built")

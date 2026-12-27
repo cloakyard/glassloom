@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Build every desktop starter using one freshly installed vendor tree."""
+"""Build each desktop app with its own sources and manifest, sharing only the vendor tree."""
 import argparse
 import json
 from pathlib import Path
 import platform
 import runpy
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -13,37 +14,67 @@ ROOT = Path(__file__).resolve().parents[1]
 INSTALL = runpy.run_path(str(ROOT / "scripts/install"))
 
 
+def build(app, name, output, *, glass=False):
+    command = ["cargo", "build", "--bin", "glassloom-app", "--message-format=json-render-diagnostics"]
+    if glass:
+        command.extend(["--locked", "--features", "windows-glass"])
+    log = subprocess.check_output(command, cwd=app)
+    binary, = [Path(msg["executable"]) for msg in map(json.loads, log.splitlines())
+               if msg.get("executable") and msg["target"]["name"] == "glassloom-app"]
+    if output:
+        stem = name.replace("-", "_") + ("_d3d11" if glass else "")
+        shutil.copy2(binary, output / (stem + binary.suffix))
+
+
+def check(app, target, metadata_only, output):
+    for name in INSTALL["STARTERS"]:
+        # Keep the generated vendor path stable for Cargo. A single package
+        # with many bins would let an unrelated starter silently supply JPEG
+        # decoding or a missing app dependency.
+        if name != "slider":
+            shutil.rmtree(app / "src")
+            INSTALL["write_app"](app, target, name)
+        result = subprocess.check_output(["cargo", "metadata", "--no-deps", "--format-version", "1"], cwd=app)
+        package, = json.loads(result)["packages"]
+        binary, = [t for t in package["targets"] if t["kind"] == ["bin"]]
+        if binary["name"] != "glassloom-app" or not Path(binary["src_path"]).samefile(app / "src/main.rs"):
+            raise ValueError(f"{name}: unexpected app target {binary}")
+        if not metadata_only:
+            build(app, name, output)
+            if name == "slider":
+                subprocess.run(["cargo", "doc", "--locked", "--package", "glassloom", "--no-deps"],
+                               cwd=app, check=True)
+            if target == "windows":
+                build(app, name, output, glass=True)
+        print(target, "metadata" if metadata_only else "built", name, flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--platform", choices=["macos", "linux", "windows"],
                         help="prepare a different platform for a metadata check")
-    parser.add_argument("--metadata-only", action="store_true", help="verify generated targets without compiling")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--metadata-only", action="store_true", help="verify generated targets without compiling")
+    mode.add_argument("--export-bins", type=Path, help="save built apps in a new directory for desktop replays")
     args = parser.parse_args()
     host = {"Darwin": "macos", "Linux": "linux", "Windows": "windows"}.get(platform.system())
     target = args.platform or host
     if not target or (target != host and not args.metadata_only):
         parser.error("use --metadata-only and --platform for a different host")
+    if args.export_bins and (args.export_bins.exists() or args.export_bins.is_symlink()):
+        parser.error("choose a new directory for --export-bins")
     with tempfile.TemporaryDirectory() as folder:
-        app = Path(folder) / "Glassloom starters"
-        subprocess.run([sys.executable, ROOT / "scripts/install", "--platform", target, app], check=True)
-        # Each isolated main.rs owns its submodules. Cargo shares the exact
-        # renderer and app dependencies that the installer would give each one.
-        for name in INSTALL["STARTERS"]:
-            if name != "slider":
-                INSTALL["install_starter"](app / "src/bin" / name, name)
-        result = subprocess.check_output(["cargo", "metadata", "--no-deps", "--format-version", "1"], cwd=app)
-        package, = json.loads(result)["packages"]
-        names = {item["name"] for item in package["targets"] if item["kind"] == ["bin"]}
-        expected = (set(INSTALL["STARTERS"]) - {"slider"}) | {"glassloom-app"}
-        if names != expected:
-            raise ValueError(f"unexpected starter targets: {names ^ expected}")
-        if not args.metadata_only:
-            subprocess.run(["cargo", "build", "--bins"], cwd=app, check=True)
-            subprocess.run(["cargo", "doc", "--locked", "--package", "glassloom", "--no-deps"], cwd=app, check=True)
-            if target == "windows":
-                subprocess.run(["cargo", "build", "--locked", "--bins", "--features", "windows-glass"],
-                               cwd=app, check=True)
-        print(target, "metadata" if args.metadata_only else "built", *sorted(INSTALL["STARTERS"]))
+        path = Path(folder)
+        app = path / "Glassloom starters"
+        subprocess.run([sys.executable, ROOT / "scripts/install", "--platform", target,
+                        "--starter", "slider", path / "original"], check=True)
+        (path / "original").rename(app)
+        output = path / "bin" if args.export_bins else None
+        if output:
+            output.mkdir()
+        check(app, target, args.metadata_only, output)
+        if output:
+            shutil.copytree(output, args.export_bins)
 
 
 if __name__ == "__main__":

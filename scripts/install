@@ -11,17 +11,22 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 LIB = ROOT / "crates/glassloom"
-# Only examples that work with the app's normal dependencies. Keep supporting
-# files explicit so a local scratch file cannot end up in a generated app.
+# Paths relative to examples/. Never copy a directory from the developer's
+# checkout into an app. Some photo examples share assets across modules.
+LANDSCAPES = ("fieldwork/coast.jpg", "fieldwork/river.jpg")
 STARTERS = {
     "slider": (),
-    "field-cards": ("scene.rs",),
-    "adaptive-toolbar": ("scene.rs", "sweep.rs", "bidi.tsv"),
-    "preferences": ("scene.rs",),
-    "forms": ("scene.rs",),
-    "touch-targets": ("scene.rs",),
-    "indicators": ("scene.rs",),
-    "scroll-glass": ("scene.rs",),
+    "field-cards": ("field_cards/scene.rs",),
+    "adaptive-toolbar": ("adaptive_toolbar/scene.rs", "adaptive_toolbar/sweep.rs", "adaptive_toolbar/bidi.tsv"),
+    "preferences": ("preferences/scene.rs",),
+    "forms": ("forms/scene.rs",),
+    "touch-targets": ("touch_targets/scene.rs",),
+    "indicators": ("indicators/scene.rs",),
+    "scroll-glass": ("scroll_glass/scene.rs",),
+    "library": ("library/scene.rs", "library/settings.rs"),
+    "glass-studio": LANDSCAPES,
+    "fieldwork": LANDSCAPES,
+    "lightbox": ("lightbox/scene.rs", "fieldwork/river.jpg"),
 }
 
 
@@ -95,7 +100,7 @@ def install_starter(dest, starter):
     examples = LIB / "examples"
     stem = starter.replace("-", "_")
     sources = [(examples / f"{stem}.rs", dest / "main.rs")]
-    sources.extend((examples / stem / name, dest / stem / name) for name in STARTERS[starter])
+    sources.extend((examples / name, dest / name) for name in STARTERS[starter])
     for source, output in sources:
         output.parent.mkdir(parents=True, exist_ok=True)
         if source.suffix == ".rs":
@@ -107,12 +112,16 @@ def install_starter(dest, starter):
 
 
 def install_app(dest, target, starter="slider"):
-    linux = target == "linux"
     dest.mkdir()
     (dest / "vendor").mkdir()
     install_library(dest / "vendor/glassloom", target)
-    install_starter(dest / "src", starter)
     (dest / ".gitignore").write_text("/target/\n")
+    write_app(dest, target, starter)
+
+
+def write_app(dest, target, starter):
+    linux = target == "linux"
+    install_starter(dest / "src", starter)
     manifest = """[package]
 name = "glassloom-app"
 version = "0.1.0"
@@ -128,6 +137,10 @@ debug = 0
 [dependencies]
 glassloom = { path = "vendor/glassloom" }
 """
+    # Enable decoding in the application itself. Relying on another
+    # dependency to enable JPEG can leave an app that fails on first open.
+    if any(path.endswith(".jpg") for path in STARTERS[starter]):
+        manifest += 'image = { version = "0.25", default-features = false, features = ["jpeg"] }\n'
     if linux:
         manifest += 'gpui_linux = { path = "vendor/glassloom/zed-linux/crates/gpui_linux" }\n'
     if target == "windows":
