@@ -4,7 +4,7 @@ import ScreenCaptureKit
 typealias SliderCommand = @MainActor (Int32) -> Int32
 
 @available(macOS 26, *)
-private func recordSlider(windowID: Int, scale: CGFloat, directory: URL, stepped: Bool, command: @escaping SliderCommand) async throws {
+private func recordSlider(windowID: Int, scale: CGFloat, directory: URL, stepped: Bool, drawableLimit: Int?, command: @escaping SliderCommand) async throws {
     let recording = try await ControlRecording(windowID: windowID, scale: scale)
     let config = recording.config
     guard scale == 2, config.width == 720, [680, 682].contains(config.height) else {
@@ -108,6 +108,7 @@ private func recordSlider(windowID: Int, scale: CGFloat, directory: URL, stepped
     if let mode = ProcessInfo.processInfo.environment["GLASS_SLIDER_SCHEDULE"] {
         receipt["schedule"] = mode
         if mode != "swiftui" {
+            if let drawableLimit { receipt["drawable_limit"] = drawableLimit }
             receipt["changes"] = await command(5)
             receipt["declined"] = await command(6)
         }
@@ -118,7 +119,8 @@ private func recordSlider(windowID: Int, scale: CGFloat, directory: URL, stepped
         .write(to: directory.appendingPathComponent("timeline.json"))
 }
 @available(macOS 26, *)
-@MainActor func startSliderReplay(window: NSWindow, directory: URL, stepped: Bool = false, command: @escaping SliderCommand) {
+@MainActor func startSliderReplay(window: NSWindow, directory: URL, stepped: Bool = false,
+                                  metalLayer: CAMetalLayer? = nil, command: @escaping SliderCommand) {
     Task { @MainActor in
         do {
             try await Task.sleep(for: .milliseconds(900))
@@ -139,7 +141,8 @@ private func recordSlider(windowID: Int, scale: CGFloat, directory: URL, stepped
                     .write(to: directory.appendingPathComponent("conditions.json"))
             } else {
                 try await recordSlider(windowID: window.windowNumber, scale: window.backingScaleFactor,
-                                       directory: directory, stepped: stepped, command: command)
+                                       directory: directory, stepped: stepped,
+                                       drawableLimit: metalLayer?.maximumDrawableCount, command: command)
             }
             guard window.isKeyWindow else { throw ReplayError(message: "Slider window lost focus") }
             _ = command(9)
@@ -158,7 +161,8 @@ public func startGPUISliderReplay(_ view: UnsafeRawPointer, _ path: UnsafePointe
     guard #available(macOS 26, *) else { fatalError("Slider comparison requires macOS 26 or newer") }
     let host = Unmanaged<NSView>.fromOpaque(view).takeUnretainedValue()
     let stepped = ProcessInfo.processInfo.environment["GLASS_SLIDER_STEPPED"] == "1"
-    startSliderReplay(window: host.window!, directory: URL(fileURLWithPath: String(cString: path)), stepped: stepped) {
+    startSliderReplay(window: host.window!, directory: URL(fileURLWithPath: String(cString: path)),
+                      stepped: stepped, metalLayer: host.layer as? CAMetalLayer) {
         command(context, $0)
     }
 }

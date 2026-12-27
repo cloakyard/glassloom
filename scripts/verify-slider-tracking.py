@@ -52,12 +52,20 @@ def historical(folder, theme, mode):
     return dict(changes=info["changes"], final_offset_pt=center, final_width_pt=width)
 
 
-def checked(folder, theme, mode):
+def check_request_policy(info, mode, ordered_double):
+    if ordered_double:
+        limit = 2 if mode in ("double", "both") else 3
+        assert info.get("drawable_limit") == limit, ("Wrong Metal drawable count", mode)
+    expected = 45 if mode == "both" and not ordered_double else 0
+    assert info["declined"] == expected, ("Unexpected request policy", mode, info["declined"])
+
+
+def checked(folder, theme, mode, *, ordered_double=False):
     info = receipt(folder, theme, mode)
     if mode != "swiftui":
         # 44 moves and a new press at the rounded 33.78% position.
         assert info["changes"] == 45, ("Missing or repeated edits", folder, info["changes"])
-        assert info["declined"] == (45 if mode == "both" else 0), ("Unexpected request policy", folder)
+        check_request_policy(info, mode, ordered_double)
     run = Recording(folder, theme, compact=True)
     width, center = snapshot(folder, info)
     assert abs(center) <= 1 and abs(width-19) <= 1, ("Stale final still", folder, center, width)
@@ -95,14 +103,16 @@ def timing(run):
     return dict(crossing_ms=values, observed=len(delays), median_ms=round(float(np.median(delays)), 2))
 
 
-def verify(root):
+def verify(root, *, ordered_double=True):
     report = {"before": {}}
     for theme in ("light", "dark"):
         report["before"][theme] = {
             label: historical(BASE/theme/label, theme, mode)
             for label, mode in (("double", "double"), ("both", "both"),
                                 ("dedup-first", "both"), ("dedup-reverse", "both"))}
-    report.update(matrix(root, MODES))
+    if ordered_double:
+        report["ordered_double"] = True
+    report.update(matrix(root, MODES, ordered_double=ordered_double))
     return report
 
 
@@ -116,7 +126,7 @@ def travel_errors(native, run):
     return travel
 
 
-def matrix(root, modes, detail=None):
+def matrix(root, modes, detail=None, *, ordered_double=False):
     report = {"runs": {}, "summary": {}}
     for order in ("first", "reverse"):
         for theme in ("light", "dark"):
@@ -127,7 +137,7 @@ def matrix(root, modes, detail=None):
             if detail:
                 row.update(detail(native, "swiftui"))
             for mode in modes:
-                run, result = checked(path/mode, theme, mode)
+                run, result = checked(path/mode, theme, mode, ordered_double=ordered_double)
                 scores = motion["score"]([native, run])
                 travel = travel_errors(native, run)
                 result.update(timing(run), travel_mae_pt=travel, width_mae_pt=scores["mean_pt"])
@@ -150,8 +160,10 @@ if __name__ == "__main__":
     parser.add_argument("directory", type=Path)
     parser.add_argument("--check-recorded", action="store_true")
     args = parser.parse_args()
-    report = verify(args.directory)
     path = args.directory/"results.json"
+    # Only the archived pre-0.3 runs expected 45 refusals in "both".
+    ordered = not args.check_recorded or "ordered_double" in json.loads(path.read_text())
+    report = verify(args.directory, ordered_double=ordered)
     if args.check_recorded:
         assert json.loads(path.read_text()) == report
     else:

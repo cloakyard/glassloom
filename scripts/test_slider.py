@@ -48,7 +48,16 @@ class TrackingTests(unittest.TestCase):
         with self.assertRaisesRegex(AssertionError, "Stale final still"):
             self.check(self.path, "light", "both")
 
-    def test_double_buffer_must_decline_extra_requests(self):
+    def test_ordered_double_requires_the_real_depth_and_every_accepted_hint(self):
+        check = runpy.run_path(str(scripts/"verify-slider-tracking.py"))["check_request_policy"]
+        for mode, limit in [("both", 2), ("double", 2), ("normal", 3), ("layer", 3)]:
+            check(dict(drawable_limit=limit, declined=0), mode, True)
+            for invalid in [dict(declined=0), dict(drawable_limit=5-limit, declined=0),
+                            dict(drawable_limit=limit, declined=1), dict(drawable_limit=limit, declined=45)]:
+                with self.subTest(mode=mode, info=invalid), self.assertRaises(AssertionError):
+                    check(invalid, mode, True)
+
+    def test_historical_double_buffer_must_decline_extra_requests(self):
         trace = self.path/"timeline.json"
         data = json.loads(trace.read_text())
         for field, value, error in [("declined", 0, "Unexpected request policy"),
