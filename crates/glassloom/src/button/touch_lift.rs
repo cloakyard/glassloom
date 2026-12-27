@@ -1,12 +1,13 @@
-//! Paint motion for a direct contact on a standalone glass label.
-use super::{ButtonState, GlassButton, GlassButtonStyle, Tracking, pressure::Lift};
+//! Direct contact and lift for a standalone glass label.
+use super::{ButtonState, GlassButton, GlassButtonStyle, PressAction, Tracking, pressure::Lift};
 use crate::{pair_motion::reduced_motion, touch};
 use gpui::{
-    App, Bounds, Entity, Hitbox, MouseDownEvent, Pixels, Point, Subscription, Window, size,
+    App, Axis, Bounds, Entity, Hitbox, MouseDownEvent, Pixels, Point, Subscription, TouchDragEvent,
+    TouchPhase, Window, size,
 };
 use std::time::Instant;
 
-pub(super) struct Contact {
+struct Contact {
     lift: Lift,
     preview: Option<(Instant, Subscription)>,
 }
@@ -34,10 +35,9 @@ impl Contact {
 }
 
 impl GlassButton {
-    pub(super) fn lifts_on_touch(&self) -> bool {
+    fn standalone_label(&self) -> bool {
         self.style == GlassButtonStyle::Glass
             && !self.disabled
-            && !self.opaque
             && !self.sheet_opener
             && !self.toolbar_highlight
             && self.shared_size.is_none()
@@ -45,6 +45,119 @@ impl GlassButton {
             && self.toggle.is_none()
             && self.link.is_none()
     }
+
+    pub(super) fn lifts_on_touch(&self) -> bool {
+        self.standalone_label() && !self.opaque
+    }
+
+    pub(super) fn tracks_touch(&self) -> bool {
+        self.standalone_label() && self.touch_size.is_none()
+    }
+}
+
+// A contact can keep the same plate when GPUI hands a stationary preview
+// to a drag. Ownership must also work without a spring (e.g. Reduce Motion).
+#[derive(Default)]
+pub(super) struct Hold {
+    pub(super) dragging: bool,
+    lift: Option<Box<Contact>>,
+}
+
+impl Hold {
+    pub(super) fn interrupt(&mut self) {
+        self.dragging = false;
+        if let Some(contact) = &mut self.lift {
+            contact.preview = None;
+            contact.lift.release(Instant::now(), false);
+        }
+    }
+
+    fn begin_drag(&mut self, can_scroll: bool, inside: bool) -> bool {
+        if can_scroll || !inside || self.dragging {
+            return false;
+        }
+        if let Some(contact) = &mut self.lift {
+            // GPUI clears the preview immediately after a successful claim.
+            // Keep its original down clock, including any inherited recoil.
+            contact.preview = None;
+        }
+        self.dragging = true;
+        true
+    }
+
+    // None means interruption. The iPadOS 27.3 outside lifts still showed
+    // compression below rest even when the button declined the action.
+    fn finish_drag(&mut self, now: Instant, released_inside: Option<bool>) -> bool {
+        if !std::mem::take(&mut self.dragging) {
+            return false;
+        }
+        if let Some(contact) = &mut self.lift {
+            contact.lift.release(now, released_inside.is_some());
+        }
+        released_inside == Some(true)
+    }
+}
+
+// Register before the preview listener so bubble dispatch sees the winner.
+// Leave every scroll route and an immediate exit to the pan recognizer.
+pub(super) fn observe_drag(
+    window: &mut Window,
+    state: Entity<ButtonState>,
+    hit: Hitbox,
+    action: PressAction,
+) {
+    let owner = state.entity_id();
+    window.on_mouse_event(move |event: &TouchDragEvent, phase, w, cx| {
+        if !phase.bubble() {
+            return;
+        }
+        let s = state.read(cx);
+        let visible = |at| s.target.tracks(at) && hit.is_hovered_at(at, w);
+        match event.phase {
+            TouchPhase::Started => {
+                if s.direct.pending.part().is_none()
+                    || s.tracking != Tracking::Idle
+                    || w.default_prevented()
+                    || w.touch_preview(owner).is_none()
+                {
+                    return;
+                }
+                if event.position == event.start_position {
+                    // Linux only offers movement to interested controls.
+                    w.claim_touch_drag_along(event, Axis::Horizontal);
+                    return;
+                }
+                let inside = visible(event.start_position) && visible(event.position);
+                if !state.update(cx, |s, _| {
+                    if !s.hold.begin_drag(w.touch_preview_can_scroll(owner), inside) {
+                        return false;
+                    }
+                    s.direct.pending.cancel();
+                    true
+                }) {
+                    return;
+                }
+                w.prevent_default();
+            }
+            _ if !s.hold.dragging => return,
+            TouchPhase::Moved => {}
+            TouchPhase::Ended | TouchPhase::Cancelled => {
+                let lifted = matches!(event.phase, TouchPhase::Ended)
+                    && w.is_window_active()
+                    && w.last_input_was_touch()
+                    && s.tracking == Tracking::Idle;
+                let inside =
+                    lifted.then(|| visible(event.start_position) && visible(event.position));
+                if state.update(cx, |s, cx| {
+                    cx.notify();
+                    s.hold.finish_drag(Instant::now(), inside)
+                }) {
+                    action(w, cx);
+                }
+            }
+        }
+        cx.stop_propagation();
+    });
 }
 
 pub(super) fn geometry(
@@ -93,7 +206,7 @@ pub(super) fn observe(
                             button.update(cx, |s, _| {
                                 if let Some(feedback) = &mut s.feedback {
                                     feedback.end_preview(start, Instant::now());
-                                } else if let Some(contact) = &mut s.touch_lift {
+                                } else if let Some(contact) = &mut s.hold.lift {
                                     contact.cancel_preview(start, Instant::now());
                                 }
                             });
@@ -103,8 +216,8 @@ pub(super) fn observe(
                         if let Some(feedback) = &mut s.feedback {
                             feedback.preview(start, subscription);
                         } else {
-                            s.touch_lift = Some(Box::new(Contact::press(
-                                s.touch_lift.as_deref(),
+                            s.hold.lift = Some(Box::new(Contact::press(
+                                s.hold.lift.as_deref(),
                                 start,
                                 subscription,
                             )));
@@ -126,10 +239,10 @@ pub(super) fn observe(
         if phase.capture()
             && w.is_touch_tap()
             && target.contains(&event.position)
-            && tap.read(cx).touch_lift.is_some()
+            && tap.read(cx).hold.lift.is_some()
         {
             tap.update(cx, |s, _| {
-                if let Some(lift) = &mut s.touch_lift {
+                if let Some(lift) = &mut s.hold.lift {
                     lift.release(Instant::now(), true);
                 }
             });
@@ -144,7 +257,7 @@ pub(super) fn frame(
     window: &mut Window,
     cx: &mut App,
 ) -> f32 {
-    if state.read(cx).touch_lift.is_none() {
+    if state.read(cx).hold.lift.is_none() {
         return 0.;
     }
     let (value, moving) = state.update(cx, |s, cx| {
@@ -152,7 +265,7 @@ pub(super) fn frame(
             && window.last_input_was_touch()
             && s.tracking == Tracking::Idle;
         advance(
-            &mut s.touch_lift,
+            &mut s.hold.lift,
             Instant::now(),
             held,
             enabled && direct,
@@ -212,6 +325,60 @@ mod tests {
             assert!(!hit.admits(outside) && !hit.tracks(outside));
             assert_eq!(geometry(face, px(14.), 0.), (face, px(14.)));
         }
+    }
+
+    #[test]
+    fn drag_inherits_preview_velocity_and_survives_its_queued_cancellation() {
+        let start = Instant::now();
+        let at = |ms| start + Duration::from_millis(ms);
+        for landing in [Some(true), Some(false), None] {
+            let mut hold = Hold {
+                dragging: false,
+                lift: Some(Box::new(Contact::press(
+                    None,
+                    start,
+                    Subscription::new(|| {}),
+                ))),
+            };
+            let incoming = hold.lift.as_ref().unwrap().lift.sample(at(137));
+            assert!(incoming.velocity > 0.);
+            assert!(hold.begin_drag(false, true));
+            let contact = hold.lift.as_mut().unwrap();
+            assert!(contact.preview.is_none());
+            contact.cancel_preview(start, at(138));
+            assert_eq!(contact.lift.sample(at(137)), incoming);
+            assert_eq!(contact.lift.frame(at(600), hold.dragging), (1., false));
+            assert_eq!(hold.finish_drag(at(600), landing), landing == Some(true));
+            assert!(!hold.finish_drag(at(601), Some(true)));
+            let plate = &mut hold.lift.as_mut().unwrap().lift;
+            assert_eq!(plate.frame(at(810), false).0 < 0., landing.is_some());
+            assert_eq!(plate.frame(at(1100), false), (0., false));
+        }
+    }
+
+    #[test]
+    fn a_stationary_plate_can_track_inside_but_never_take_a_pan_or_another_grip() {
+        let now = Instant::now();
+        let mut hold = Hold::default();
+        for scroll in [false, true] {
+            for inside in [false, true] {
+                let accepted = !scroll && inside;
+                assert_eq!(hold.begin_drag(scroll, inside), accepted);
+                if accepted {
+                    assert!(!hold.begin_drag(false, true));
+                }
+                assert_eq!(hold.finish_drag(now, Some(true)), accepted);
+                assert!(!hold.dragging);
+            }
+        }
+        assert!(hold.begin_drag(false, true));
+        assert!(!hold.finish_drag(now, None));
+        assert!(!hold.finish_drag(now, Some(true)));
+        assert!(hold.begin_drag(false, true));
+        hold.interrupt();
+        assert!(!hold.finish_drag(now, Some(true)));
+        assert!(hold.begin_drag(false, true));
+        assert!(hold.finish_drag(now, Some(true)));
     }
 
     #[test]
@@ -393,6 +560,14 @@ mod tests {
     #[test]
     fn only_standalone_glass_labels_use_direct_lift() {
         let button = || GlassButton::new("action", "Reset", |_, _| {});
+        assert!(button().tracks_touch());
+        assert!(button().opaque(true).tracks_touch());
+        assert!(!button().disabled(true).tracks_touch());
+        assert!(!button().presenting_sheet(None).tracks_touch());
+        assert!(!button().on_shared_circle(px(44.)).tracks_touch());
+        let mut padded = button();
+        padded.touch_size = Some(size(px(100.), px(44.)));
+        assert!(padded.lifts_on_touch() && !padded.tracks_touch());
         assert!(button().lifts_on_touch());
         assert!(!button().disabled(true).lifts_on_touch());
         assert!(!button().opaque(true).lifts_on_touch());

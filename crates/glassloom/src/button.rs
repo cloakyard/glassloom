@@ -205,7 +205,7 @@ impl DirectAction {
 struct ButtonState {
     direct: DirectAction,
     feedback: Option<Box<crate::toolbar_highlight::Feedback>>,
-    touch_lift: Option<Box<touch_lift::Contact>>,
+    hold: touch_lift::Hold,
     focus: FocusHandle,
     tracking: Tracking,
     target: HitTarget,
@@ -1024,6 +1024,7 @@ impl RenderOnce for GlassButton {
     fn render(mut self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         self.opaque |= crate::reduced_transparency(window);
         let lifts_on_touch = self.lifts_on_touch();
+        let tracks_touch = self.tracks_touch();
         let state = window.use_keyed_state(self.id.clone(), cx, |window, cx| {
             // GPUI reads the tracked handle itself when building the tab order.
             let focus = self
@@ -1031,6 +1032,11 @@ impl RenderOnce for GlassButton {
                 .unwrap_or_else(|| cx.focus_handle())
                 .tab_stop(true);
             cx.on_blur(&focus, window, |state: &mut ButtonState, window, cx| {
+                if state.hold.dragging || state.direct.pending.part().is_some() {
+                    state.direct.pending.cancel();
+                    state.hold.interrupt();
+                    cx.notify();
+                }
                 if !same_app_handoff(window) {
                     state.track(Tracking::Idle, cx);
                 }
@@ -1038,7 +1044,8 @@ impl RenderOnce for GlassButton {
             .detach();
             cx.observe_window_activation(window, |state: &mut ButtonState, window, cx| {
                 if !window.is_window_active() {
-                    state.touch_lift = None;
+                    state.direct.pending.cancel();
+                    state.hold = Default::default();
                     if !same_app_handoff(window) {
                         state.track(Tracking::Idle, cx);
                     }
@@ -1048,7 +1055,7 @@ impl RenderOnce for GlassButton {
             ButtonState {
                 direct: DirectAction::new(self.toggle),
                 feedback: None,
-                touch_lift: None,
+                hold: Default::default(),
                 focus,
                 tracking: Tracking::Idle,
                 target: HitTarget::Shared,
@@ -1058,7 +1065,17 @@ impl RenderOnce for GlassButton {
         // Like mouse presses, a press on this same button can finish after
         // a temporary disable. A sheet opener blocked by its sheet cannot.
         state.update(cx, |s, _| {
-            s.direct.sync(self.toggle, self.presenting.is_some())
+            // A key can retire the preview while the recognizer still owes
+            // a synthetic tap. The old tap must not run after keyboard input.
+            s.direct.sync(
+                self.toggle,
+                self.presenting.is_some() || !window.last_input_was_touch(),
+            );
+            if s.hold.dragging
+                && !(tracks_touch && window.last_input_was_touch() && s.tracking == Tracking::Idle)
+            {
+                s.hold.interrupt();
+            }
         });
         let handoff = !self.disabled
             && self
@@ -1091,8 +1108,9 @@ impl RenderOnce for GlassButton {
         let touch = window
             .touch_preview_started_at(state.entity_id())
             .filter(|_| !disabled && state.read(cx).direct.pending.part().is_some());
-        let pressed = touch.is_some() || matches!(tracking, Tracking::Pointer { inside: true, .. });
-        let lift = touch_lift::frame(&state, lifts_on_touch, touch.is_some(), window, cx);
+        let held = touch.is_some() || state.read(cx).hold.dragging;
+        let pressed = held || matches!(tracking, Tracking::Pointer { inside: true, .. });
+        let lift = touch_lift::frame(&state, lifts_on_touch, held, window, cx);
         let dark = matches!(
             window.appearance(),
             WindowAppearance::Dark | WindowAppearance::VibrantDark
@@ -1248,6 +1266,7 @@ impl RenderOnce for GlassButton {
             move |bounds, window, _| crate::touch::target(bounds, self.touch_size, window),
             {
                 let state = state.clone();
+                let drag_action = tracks_touch.then(|| self.press.clone());
                 #[cfg(gpui_accesskit)]
                 let keyboard_release = self.press.clone();
                 #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
@@ -1271,6 +1290,9 @@ impl RenderOnce for GlassButton {
                         )
                     };
                     let padded = self.touch_size.is_some();
+                    if let Some(action) = drag_action {
+                        touch_lift::observe_drag(window, state.clone(), hitbox.clone(), action);
+                    }
                     touch_lift::observe(
                         window,
                         &state,
