@@ -62,10 +62,17 @@ def main():
         baseline = work / RENDERER
         baseline.parent.mkdir(parents=True)
         baseline.write_bytes(args.renderer.read_bytes())
+        # This historical comparison isolates allocation timing. Use the
+        # original private MSAA attachments for both arms even on Apple GPUs.
+        if "fn path_msaa_texture(" in baseline.read_text():
+            target = ROOT / "patches/gpui-0.2.2-metal-path-target.patch"
+            subprocess.run(["patch", "-sR", "-p1", "-i", target], cwd=work, check=True,
+                           stdin=subprocess.DEVNULL, stdout=subprocess.PIPE)
+        lazy_source = baseline.read_text()
         subprocess.run(["patch", "-sR", "-p1", "-i", PATCH], cwd=work, check=True,
                        stdin=subprocess.DEVNULL, stdout=subprocess.PIPE)
         compile_probe(work, "eager", baseline.read_text(), flags)
-        compile_probe(work, "lazy", args.renderer.read_text(), flags)
+        compile_probe(work, "lazy", lazy_source, flags)
         gpu, eager = measure(work, "eager")
         gpu2, lazy = measure(work, "lazy")
     assert gpu == gpu2
