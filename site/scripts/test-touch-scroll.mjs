@@ -120,11 +120,15 @@ function verifyOrigin(row) {
   const on = zone.startsWith("On");
   const checked = [1,1,50], before = on ? checked : original;
   const pan = phase==="up" && holdMs===80;
-  // Exposed switch starts act like a press even if the finger travels
-  // back across the thumb. Unselected picker starts require a tap.
+  // A held switch still toggles after crossing its thumb. A picker drag
+  // can land on either neighbour even on the steep diagonal from Mid.
   let after = before;
   if (row.name==="Toggle" && !pan) after = on ? original : checked;
-  if (row.name==="Picker" && phase==="tap") after = [0,zone==="Near" ? 0 : 2,50];
+  if (row.name==="Picker") {
+    if (phase==="tap" || phase==="within") after = [0,zone==="Near" ? 0 : 2,50];
+    if (phase==="right" || phase==="diagonalRight") after = [0,2,50];
+    if (phase==="left" || phase==="diagonalLeft") after = [0,0,50];
+  }
   assert.equal(row.hitZone,zone,"Wrong starting zone");
   assert.equal(!!setup,on,zone+" setup tap");
   if (setup) verify(setup,original,before);
