@@ -33,7 +33,8 @@ const path = file => new URL("../../" + file, import.meta.url);
 const measureRecovery = process.argv.includes("--measure-recovery");
 const stress = process.argv.includes("--stress");
 const measureStartup = process.argv.includes("--measure-startup");
-const chromiumOnly = measureRecovery || measureStartup || process.argv.includes("--chromium-only");
+const webglReuse = process.argv.includes("--webgl-reuse");
+const chromiumOnly = webglReuse || measureRecovery || measureStartup || process.argv.includes("--chromium-only");
 if (chromiumOnly && process.argv.includes("--write")) throw new Error("Record evidence with all three browsers");
 const builder = fileURLToPath(path("ports/web/build.mjs"));
 const scratch = await mkdtemp(join(tmpdir(), "glassloom-consumer-"));
@@ -102,6 +103,11 @@ try {
     const gpu = engine === chromium;
     const browser = await engine.launch(gpu ? {args: flags} : {});
     try {
+      if (webglReuse) {
+        const checks = await checkBackdropReuse(browser,url,"/demo/"+version+"/index.mjs",12,undefined,["WebGL 2"]);
+        console.log(JSON.stringify({version,chromium:browser.version(),trace:process.env.GLASSLOOM_TRACE_WEBGL==="1",checks}));
+        continue;
+      }
       if (measureStartup) {
         for (const backend of ["WebGPU","WebGL 2"]) {
           const runs = await checkStandalone(browser, url, "/demo/" + version + "/index.mjs", 8, backend === "WebGL 2");

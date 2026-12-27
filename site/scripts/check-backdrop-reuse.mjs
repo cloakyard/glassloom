@@ -1,5 +1,56 @@
 import assert from "node:assert/strict";
 
+// Opt in only on a diagnostic page. Synchronous probes change GPU timing.
+// Stop probing at the first fault and give the renderer its original error
+// on its next getError(), without consuming any later errors.
+export function traceWebGLCopies() {
+  const proto = WebGL2RenderingContext.prototype, rawError = proto.getError;
+  const pending = new WeakMap(), ids = new WeakMap();
+  let serial = 0, step = 0;
+  function framebuffer(value) {
+    if (!value) return "canvas";
+    if (!ids.has(value)) ids.set(value,++serial);
+    return "FBO "+ids.get(value);
+  }
+  const trace = window.webglCopies = {
+    frame:() => "setup",
+    check(gl,stage) {
+      if (trace.first) return;
+      const code = rawError.call(gl);
+      if (code===gl.NO_ERROR) return;
+      pending.set(gl,code);
+      trace.first = "WebGL copy trace "+trace.frame()+" step "+step+" "+stage+" (0x"+code.toString(16)+")";
+      console.error(trace.first);
+    },
+  };
+  proto.getError = function() {
+    if (!pending.has(this)) return rawError.call(this);
+    const code = pending.get(this);
+    pending.delete(this);
+    return code;
+  };
+  for (const name of ["texImage2D","texSubImage2D","copyTexSubImage2D","blitFramebuffer","generateMipmap","drawArrays"]) {
+    const call = proto[name];
+    proto[name] = function(...args) {
+      if (trace.first) return call.apply(this,args);
+      step++;
+      let detail = name;
+      if (name==="blitFramebuffer") {
+        const read = framebuffer(this.getParameter(this.READ_FRAMEBUFFER_BINDING));
+        const draw = framebuffer(this.getParameter(this.DRAW_FRAMEBUFFER_BINDING));
+        detail += " "+read+" to "+draw+" ["+args.slice(0,8).join(",")+"]";
+      } else if (name==="texImage2D" || name==="texSubImage2D") {
+        const source = args.at(-1);
+        if (source?.width) detail += " "+source.width+"x"+source.height;
+      }
+      trace.check(this,"before "+detail);
+      const result = call.apply(this,args);
+      trace.check(this,"after "+detail);
+      return result;
+    };
+  }
+}
+
 // Keep the real browser promises and deadlines. Report any stalled driver
 // calls on a timeout instead of attributing every delay to the first draw.
 export function traceSetup() {
@@ -30,10 +81,10 @@ export function traceSetup() {
 
 // Draw the same sequence through two independent surfaces and read each
 // presented frame before the browser discards the drawing buffer.
-export async function checkBackdropReuse(browser, url, src, cycles = 12, instrument) {
+export async function checkBackdropReuse(browser, url, src, cycles = 12, instrument, backends = ["WebGPU","WebGL 2"]) {
   const report = {};
   const failures = [];
-  for (const backend of ["WebGPU", "WebGL 2"]) {
+  for (const backend of backends) {
     const page = await browser.newPage();
     // The public surface reason is deliberately broad. Keep the driver
     // message with this run so a failed draw can be traced to its pass.
@@ -54,10 +105,12 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
       await page.route("**/reuse.html", route => route.fulfill({contentType:"text/html",body:"<body></body>"}));
       await page.goto(new URL("reuse.html", url).href);
       if (backend === "WebGPU") await page.evaluate(traceSetup);
+      else if (process.env.GLASSLOOM_TRACE_WEBGL==="1") await page.evaluate(traceWebGLCopies);
       await instrument?.(page, backend);
       const result = await page.evaluate(async ({backend, src, cycles}) => {
         const {mountSurface, scrollEdgeLayer, loadShader} = await import(src);
         const gl = backend === "WebGL 2";
+        const trace = window.webglCopies;
         if (gl) Object.defineProperty(navigator, "gpu", {value:undefined});
         let work, opaque = false, resumes = 0, tabRestores = 0, pageRestores = 0, rotations = 0;
         // Count explicitly owned resources, excluding the browser's
@@ -143,6 +196,7 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
           art.style.cssText = "position:fixed;inset:0;width:393px;height:157px";
           for (const el of [first,second]) el.style.cssText = "position:fixed;left:31px;top:37px;width:110px;height:58px";
           let strength = .5, key = 0, visible = true, pair = false, dark = false, resolve, reject, frame = 0;
+          if (trace) trace.frame = () => (cached ? "cached" : "reference")+" frame "+frame;
           let top = 1, clip, foreground, overlay, revision, lost, increased = false;
           const presented = [];
           const layers = [
@@ -171,7 +225,7 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
             onState(state) {
               if (state.reason === "backdrop-lost") { lost = state; return; }
               if (state.reason) reject(new Error(backend+" "+(cached?"cached":"reference")+
-                " frame "+frame+" ("+state.reason+") "+state.detail));
+                " frame "+frame+" ("+state.reason+") "+state.detail+(trace?.first ? " "+trace.first : "")));
               if (!state.backend) return;
               if (state.backend !== backend) return reject(new Error(state.mode));
               const ready = measure && performance.now();
@@ -179,7 +233,10 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
               read.canvas.height = canvas.height;
               read.drawImage(canvas,0,0);
               const copied = measure && performance.now();
-              resolve(read.getImageData(0,0,canvas.width,canvas.height).data,ready,copied);
+              const pixels = read.getImageData(0,0,canvas.width,canvas.height).data;
+              trace?.check(canvas.getContext("webgl2"),"after canvas readback");
+              if (trace?.first) return reject(new Error(trace.first));
+              resolve(pixels,ready,copied);
             },
           });
           const sample = () => new Promise((ok, fail) => {

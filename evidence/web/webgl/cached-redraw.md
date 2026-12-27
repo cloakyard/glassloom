@@ -25,3 +25,29 @@ The [new transfer path](../../../ports/web/webgl.mjs) restores the active target
 For `glassloom-f40039a51df5a9ef`, Chromium passed the full comparison twice, once from source and once from the extracted preview with SHA-256 `4fd6b1cd43c629ba27ff7a4f9538520fc937e4e6a663cd44b382f4044a2bf9f2`. Both runs included the disturbed transfers and cached frame 14.
 
 The [consumer receipt](../consumer.json) for `glassloom-eac2c5c59403f4aa` includes the slotted contact and fast switch changes. The source and unpacked runs again passed the Chromium checks above, plus the standalone consumer checks in Firefox and WebKit. The React tests passed on the same extracted preview. Its SHA-256 is `3e3c0c70e4725db0bb9124a53d0c454d1252655454ab2fc668f85a4cf03cc9a6`.
+
+## Intermittent error during presentation
+
+On macOS 27.3.1, Chromium 161.0.8219.4 with SwiftShader reported another framebuffer feedback loop on `glassloom-ff394079d97ab360`. The full consumer failed on **reference frame 100**, while comparing overlapping lenses with independent live canvases. The same Chromium check passed on an unmodified rerun. The failure preceded the deliberately disturbed transfers on the cached surface.
+
+An isolated WebGL 2 replay failed on reference frame 115 after the live artwork had been removed. A diagnostic replay then recorded the first error on cached frame 7. Chromium reported that the read and draw framebuffers were the same. Immediately before the failing blit, WebGL exposed distinct bindings, a snapshot framebuffer for reading and the canvas for drawing.
+
+```text
+WebGL copy trace cached frame 7 step 1033 after blitFramebuffer FBO 23 to canvas [0,0,393,157,0,157,393,0] (0x502)
+```
+
+This was a full 393 × 157 presentation with a vertical flip. Two traced runs of the isolated command below reproduced the same warning, bindings, coordinates and error on cached frame 5 at step 1029. An untraced run between them passed all 150 comparisons. The cause of the discrepancy between the browser warning and exposed bindings remains open, as does the precise operation that failed on frames 100 and 115.
+
+### Reproduction
+
+From the repository root, run the [small regression](../../../site/scripts/test-webgl-copy-trace.mjs) and the [isolated replay](../../../site/scripts/check-backdrop-reuse.mjs) separately.
+
+```sh
+node site/scripts/test-webgl-copy-trace.mjs
+node site/scripts/test-web-consumer.mjs --webgl-reuse
+GLASSLOOM_TRACE_WEBGL=1 node site/scripts/test-web-consumer.mjs --webgl-reuse
+```
+
+The small test checks a red pixel and deliberately blits a framebuffer onto itself. With tracing both off and on, the caller must receive the original `0x502` exactly once and still see an independent `0x500` error. The isolated replay uses the ordinary pixel and resource assertions, including 12 cycles of each restore path.
+
+To retain the full Chromium workload, replace `--webgl-reuse` with `--chromium-only`. The trace applies only to the WebGL 2 backdrop comparison. It records the first error, the zero-based reference or cached frame, and a running operation number. Framebuffer numbers identify WebGL objects within that page. Synchronous checks change timing, so keep the first failure and compare with an untraced run. No product retry was added.
