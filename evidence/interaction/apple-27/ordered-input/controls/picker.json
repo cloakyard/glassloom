@@ -1,0 +1,390 @@
+{
+  "light": {
+    "rest": {
+      "selection": 0,
+      "changes": 0,
+      "swiftUIWidthPt": 53.0,
+      "gpuiWidthPt": 53.0,
+      "centerErrorPt": 0.0,
+      "maxFaceChannelError": 0.0
+    },
+    "held": {
+      "selection": 0,
+      "changes": 0,
+      "swiftUIWidthPt": 53.0,
+      "gpuiWidthPt": 53.0,
+      "centerErrorPt": 0.0,
+      "maxFaceChannelError": 0.0
+    },
+    "middle": {
+      "selection": 0,
+      "changes": 0,
+      "swiftUIWidthPt": 53.0,
+      "gpuiWidthPt": 53.0,
+      "centerErrorPt": 0.0,
+      "maxFaceChannelError": 1.0
+    },
+    "far": {
+      "selection": 0,
+      "changes": 0,
+      "swiftUIWidthPt": 53.0,
+      "gpuiWidthPt": 53.0,
+      "centerErrorPt": 0.0,
+      "maxFaceChannelError": 1.0
+    },
+    "reversed": {
+      "selection": 0,
+      "changes": 0,
+      "swiftUIWidthPt": 53.0,
+      "gpuiWidthPt": 53.0,
+      "centerErrorPt": 0.0,
+      "maxFaceChannelError": 1.0
+    },
+    "released": {
+      "selection": 1,
+      "changes": 1,
+      "swiftUIWidthPt": 53.0,
+      "gpuiWidthPt": 53.0,
+      "centerErrorPt": 0.0,
+      "maxFaceChannelError": 0.0
+    },
+    "unselected-down": {
+      "selection": 1,
+      "changes": 1,
+      "swiftUIWidthPt": 53.0,
+      "gpuiWidthPt": 53.0,
+      "centerErrorPt": 0.0,
+      "maxFaceChannelError": 1.0
+    },
+    "outside": {
+      "selection": 1,
+      "changes": 1,
+      "swiftUIWidthPt": 53.0,
+      "gpuiWidthPt": 53.0,
+      "centerErrorPt": 0.0,
+      "maxFaceChannelError": 0.0
+    },
+    "cancelled": {
+      "selection": 1,
+      "changes": 1,
+      "swiftUIWidthPt": 53.0,
+      "gpuiWidthPt": 53.0,
+      "centerErrorPt": 0.0,
+      "maxFaceChannelError": 0.0
+    },
+    "clicked": {
+      "selection": 2,
+      "changes": 2,
+      "swiftUIWidthPt": 53.0,
+      "gpuiWidthPt": 53.0,
+      "centerErrorPt": 0.0,
+      "maxFaceChannelError": 0.0
+    },
+    "reselected": {
+      "selection": 2,
+      "changes": 2,
+      "swiftUIWidthPt": 53.0,
+      "gpuiWidthPt": 53.0,
+      "centerErrorPt": 0.0,
+      "maxFaceChannelError": 0.0
+    },
+    "focused": {
+      "focusRingIndex": 2,
+      "selection": 2,
+      "changes": 2,
+      "swiftUIWidthPt": 58.0,
+      "gpuiWidthPt": 59.0,
+      "centerErrorPt": 0.0,
+      "maxFaceChannelError": 0.0
+    },
+    "left": {
+      "focusRingIndex": 1,
+      "selection": 2,
+      "changes": 2,
+      "swiftUIWidthPt": 53.5,
+      "gpuiWidthPt": 53.0,
+      "centerErrorPt": 0.25,
+      "maxFaceChannelError": 0.0
+    },
+    "space": {
+      "focusRingIndex": 1,
+      "selection": 1,
+      "changes": 3,
+      "swiftUIWidthPt": 58.0,
+      "gpuiWidthPt": 59.0,
+      "centerErrorPt": 0.0,
+      "maxFaceChannelError": 0.0
+    },
+    "right": {
+      "focusRingIndex": 2,
+      "selection": 1,
+      "changes": 3,
+      "swiftUIWidthPt": 53.5,
+      "gpuiWidthPt": 53.0,
+      "centerErrorPt": 0.25,
+      "maxFaceChannelError": 0.0
+    },
+    "past-end": {
+      "focusRingIndex": 0,
+      "selection": 1,
+      "changes": 3,
+      "swiftUIWidthPt": 53.5,
+      "gpuiWidthPt": 53.0,
+      "centerErrorPt": 0.25,
+      "maxFaceChannelError": 0.0
+    },
+    "space-end": {
+      "focusRingIndex": 0,
+      "selection": 0,
+      "changes": 4,
+      "swiftUIWidthPt": 58.0,
+      "gpuiWidthPt": 59.0,
+      "centerErrorPt": 0.0,
+      "maxFaceChannelError": 0.0
+    },
+    "accessibility": {
+      "focusRingIndex": 1,
+      "selection": 1,
+      "changes": 5,
+      "swiftUIWidthPt": 58.0,
+      "gpuiWidthPt": 59.0,
+      "centerErrorPt": 0.0,
+      "maxFaceChannelError": 0.0
+    },
+    "disabled": {
+      "focusRingIndex": null,
+      "selection": 1,
+      "changes": 5,
+      "swiftUIWidthPt": 53.0,
+      "gpuiWidthPt": 53.0,
+      "centerErrorPt": 0.0,
+      "maxFaceChannelError": 3.0
+    },
+    "disabled-input": {
+      "selection": 1,
+      "changes": 5,
+      "swiftUIWidthPt": 53.0,
+      "gpuiWidthPt": 53.0,
+      "centerErrorPt": 0.0,
+      "maxFaceChannelError": 3.0
+    },
+    "alternate-rest": {
+      "selection": 1,
+      "changes": 5,
+      "swiftUIWidthPt": 53.0,
+      "gpuiWidthPt": 53.0,
+      "centerErrorPt": 0.0,
+      "maxFaceChannelError": 2.0
+    },
+    "alternate-held": {
+      "selection": 1,
+      "changes": 5,
+      "swiftUIWidthPt": 53.0,
+      "gpuiWidthPt": 53.0,
+      "centerErrorPt": 0.0,
+      "maxFaceChannelError": 3.0
+    },
+    "alternate-released": {
+      "selection": 2,
+      "changes": 6,
+      "swiftUIWidthPt": 53.0,
+      "gpuiWidthPt": 53.0,
+      "centerErrorPt": 0.0,
+      "maxFaceChannelError": 2.0
+    }
+  },
+  "dark": {
+    "rest": {
+      "selection": 0,
+      "changes": 0,
+      "swiftUIWidthPt": 53.0,
+      "gpuiWidthPt": 53.0,
+      "centerErrorPt": 0.0,
+      "maxFaceChannelError": 1.0
+    },
+    "held": {
+      "selection": 0,
+      "changes": 0,
+      "swiftUIWidthPt": 53.0,
+      "gpuiWidthPt": 53.0,
+      "centerErrorPt": 0.0,
+      "maxFaceChannelError": 4.0
+    },
+    "middle": {
+      "selection": 0,
+      "changes": 0,
+      "swiftUIWidthPt": 53.0,
+      "gpuiWidthPt": 53.0,
+      "centerErrorPt": 0.0,
+      "maxFaceChannelError": 2.0
+    },
+    "far": {
+      "selection": 0,
+      "changes": 0,
+      "swiftUIWidthPt": 53.0,
+      "gpuiWidthPt": 53.0,
+      "centerErrorPt": 0.0,
+      "maxFaceChannelError": 2.0
+    },
+    "reversed": {
+      "selection": 0,
+      "changes": 0,
+      "swiftUIWidthPt": 53.0,
+      "gpuiWidthPt": 53.0,
+      "centerErrorPt": 0.0,
+      "maxFaceChannelError": 2.0
+    },
+    "released": {
+      "selection": 1,
+      "changes": 1,
+      "swiftUIWidthPt": 53.0,
+      "gpuiWidthPt": 53.0,
+      "centerErrorPt": 0.0,
+      "maxFaceChannelError": 1.0
+    },
+    "unselected-down": {
+      "selection": 1,
+      "changes": 1,
+      "swiftUIWidthPt": 53.0,
+      "gpuiWidthPt": 53.0,
+      "centerErrorPt": 0.0,
+      "maxFaceChannelError": 2.0
+    },
+    "outside": {
+      "selection": 1,
+      "changes": 1,
+      "swiftUIWidthPt": 53.0,
+      "gpuiWidthPt": 53.0,
+      "centerErrorPt": 0.0,
+      "maxFaceChannelError": 1.0
+    },
+    "cancelled": {
+      "selection": 1,
+      "changes": 1,
+      "swiftUIWidthPt": 53.0,
+      "gpuiWidthPt": 53.0,
+      "centerErrorPt": 0.0,
+      "maxFaceChannelError": 1.0
+    },
+    "clicked": {
+      "selection": 2,
+      "changes": 2,
+      "swiftUIWidthPt": 53.0,
+      "gpuiWidthPt": 53.0,
+      "centerErrorPt": 0.0,
+      "maxFaceChannelError": 1.0
+    },
+    "reselected": {
+      "selection": 2,
+      "changes": 2,
+      "swiftUIWidthPt": 53.0,
+      "gpuiWidthPt": 53.0,
+      "centerErrorPt": 0.0,
+      "maxFaceChannelError": 1.0
+    },
+    "focused": {
+      "focusRingIndex": 2,
+      "selection": 2,
+      "changes": 2,
+      "swiftUIWidthPt": 53.0,
+      "gpuiWidthPt": 53.0,
+      "centerErrorPt": 0.0,
+      "maxFaceChannelError": 1.0
+    },
+    "left": {
+      "focusRingIndex": 1,
+      "selection": 2,
+      "changes": 2,
+      "swiftUIWidthPt": 53.0,
+      "gpuiWidthPt": 53.0,
+      "centerErrorPt": 0.0,
+      "maxFaceChannelError": 1.0
+    },
+    "space": {
+      "focusRingIndex": 1,
+      "selection": 1,
+      "changes": 3,
+      "swiftUIWidthPt": 53.0,
+      "gpuiWidthPt": 53.0,
+      "centerErrorPt": 0.0,
+      "maxFaceChannelError": 1.0
+    },
+    "right": {
+      "focusRingIndex": 2,
+      "selection": 1,
+      "changes": 3,
+      "swiftUIWidthPt": 53.0,
+      "gpuiWidthPt": 53.0,
+      "centerErrorPt": 0.0,
+      "maxFaceChannelError": 1.0
+    },
+    "past-end": {
+      "focusRingIndex": 0,
+      "selection": 1,
+      "changes": 3,
+      "swiftUIWidthPt": 53.0,
+      "gpuiWidthPt": 53.0,
+      "centerErrorPt": 0.0,
+      "maxFaceChannelError": 1.0
+    },
+    "space-end": {
+      "focusRingIndex": 0,
+      "selection": 0,
+      "changes": 4,
+      "swiftUIWidthPt": 53.0,
+      "gpuiWidthPt": 53.0,
+      "centerErrorPt": 0.0,
+      "maxFaceChannelError": 1.0
+    },
+    "accessibility": {
+      "focusRingIndex": 1,
+      "selection": 1,
+      "changes": 5,
+      "swiftUIWidthPt": 53.0,
+      "gpuiWidthPt": 53.0,
+      "centerErrorPt": 0.0,
+      "maxFaceChannelError": 1.0
+    },
+    "disabled": {
+      "focusRingIndex": null,
+      "selection": 1,
+      "changes": 5,
+      "swiftUIWidthPt": 53.0,
+      "gpuiWidthPt": 53.0,
+      "centerErrorPt": 0.0,
+      "maxFaceChannelError": 5.0
+    },
+    "disabled-input": {
+      "selection": 1,
+      "changes": 5,
+      "swiftUIWidthPt": 53.0,
+      "gpuiWidthPt": 53.0,
+      "centerErrorPt": 0.0,
+      "maxFaceChannelError": 5.0
+    },
+    "alternate-rest": {
+      "selection": 1,
+      "changes": 5,
+      "swiftUIWidthPt": 53.0,
+      "gpuiWidthPt": 53.0,
+      "centerErrorPt": 0.0,
+      "maxFaceChannelError": 1.0
+    },
+    "alternate-held": {
+      "selection": 1,
+      "changes": 5,
+      "swiftUIWidthPt": 53.0,
+      "gpuiWidthPt": 53.0,
+      "centerErrorPt": 0.0,
+      "maxFaceChannelError": 2.0
+    },
+    "alternate-released": {
+      "selection": 2,
+      "changes": 6,
+      "swiftUIWidthPt": 53.0,
+      "gpuiWidthPt": 53.0,
+      "centerErrorPt": 0.0,
+      "maxFaceChannelError": 1.0
+    }
+  }
+}

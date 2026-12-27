@@ -1,0 +1,986 @@
+{
+  "light": {
+    "phases": 36,
+    "changes": 7,
+    "motion": {
+      "middle": {
+        "swiftui": {
+          "crossing_ms": 130.4,
+          "peak_rim_span_pt": 52.5,
+          "overshoot_pt": 1.0
+        },
+        "gpui": {
+          "crossing_ms": 149.6,
+          "peak_rim_span_pt": 52.5,
+          "overshoot_pt": 1.0
+        },
+        "center_mae_pt": 0.438,
+        "span_mae_pt": 0.375
+      },
+      "cross-back": {
+        "swiftui": {
+          "crossing_ms": 135.9,
+          "peak_rim_span_pt": 52.5,
+          "overshoot_pt": 1.0
+        },
+        "gpui": {
+          "crossing_ms": 149.3,
+          "peak_rim_span_pt": 52.5,
+          "overshoot_pt": 1.0
+        },
+        "center_mae_pt": 0.41,
+        "span_mae_pt": 0.319
+      },
+      "drag-on": {
+        "swiftui": {
+          "crossing_ms": 137.2,
+          "peak_rim_span_pt": 52.5,
+          "overshoot_pt": 1.0
+        },
+        "gpui": {
+          "crossing_ms": 151.6,
+          "peak_rim_span_pt": 52.5,
+          "overshoot_pt": 1.0
+        },
+        "center_mae_pt": 0.556,
+        "span_mae_pt": 0.417
+      },
+      "drag-off": {
+        "swiftui": {
+          "crossing_ms": 130.0,
+          "peak_rim_span_pt": 52.5,
+          "overshoot_pt": 1.0
+        },
+        "gpui": {
+          "crossing_ms": 145.7,
+          "peak_rim_span_pt": 52.5,
+          "overshoot_pt": 1.0
+        },
+        "center_mae_pt": 0.562,
+        "span_mae_pt": 0.403
+      }
+    },
+    "stops": {
+      "off": {
+        "swiftui": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "gpui": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "crop_mae": 1.484
+      },
+      "switch-rest": {
+        "swiftui": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "gpui": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "crop_mae": 1.484
+      },
+      "press": {
+        "swiftui": {
+          "center_pt": -9.0,
+          "rim_span_pt": 50.5
+        },
+        "gpui": {
+          "center_pt": -9.0,
+          "rim_span_pt": 51.5
+        },
+        "crop_mae": 7.644
+      },
+      "short": {
+        "swiftui": {
+          "center_pt": -9.0,
+          "rim_span_pt": 50.5
+        },
+        "gpui": {
+          "center_pt": -9.0,
+          "rim_span_pt": 51.5
+        },
+        "crop_mae": 7.644
+      },
+      "before-center": {
+        "swiftui": {
+          "center_pt": -9.0,
+          "rim_span_pt": 50.5
+        },
+        "gpui": {
+          "center_pt": -9.0,
+          "rim_span_pt": 51.5
+        },
+        "crop_mae": 7.644
+      },
+      "middle": {
+        "swiftui": {
+          "center_pt": 10.25,
+          "rim_span_pt": 50.0
+        },
+        "gpui": {
+          "center_pt": 10.25,
+          "rim_span_pt": 51.0
+        },
+        "crop_mae": 9.585
+      },
+      "right": {
+        "swiftui": {
+          "center_pt": 8.75,
+          "rim_span_pt": 51.0
+        },
+        "gpui": {
+          "center_pt": 9.0,
+          "rim_span_pt": 51.5
+        },
+        "crop_mae": 8.476
+      },
+      "cross-back": {
+        "swiftui": {
+          "center_pt": -10.0,
+          "rim_span_pt": 50.5
+        },
+        "gpui": {
+          "center_pt": -10.0,
+          "rim_span_pt": 51.5
+        },
+        "crop_mae": 11.417
+      },
+      "reversed": {
+        "swiftui": {
+          "center_pt": -8.75,
+          "rim_span_pt": 51.0
+        },
+        "gpui": {
+          "center_pt": -9.0,
+          "rim_span_pt": 51.5
+        },
+        "crop_mae": 7.603
+      },
+      "returned": {
+        "swiftui": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "gpui": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "crop_mae": 1.483
+      },
+      "press-again": {
+        "swiftui": {
+          "center_pt": -9.0,
+          "rim_span_pt": 50.5
+        },
+        "gpui": {
+          "center_pt": -9.0,
+          "rim_span_pt": 51.5
+        },
+        "crop_mae": 7.644
+      },
+      "drag-on": {
+        "swiftui": {
+          "center_pt": 10.0,
+          "rim_span_pt": 50.5
+        },
+        "gpui": {
+          "center_pt": 10.25,
+          "rim_span_pt": 51.0
+        },
+        "crop_mae": 9.521
+      },
+      "on": {
+        "swiftui": {
+          "center_pt": 9.0,
+          "white_width_pt": 32.0
+        },
+        "gpui": {
+          "center_pt": 9.0,
+          "white_width_pt": 32.0
+        },
+        "crop_mae": 1.806
+      },
+      "on-press": {
+        "swiftui": {
+          "center_pt": 9.0,
+          "rim_span_pt": 50.5
+        },
+        "gpui": {
+          "center_pt": 9.0,
+          "rim_span_pt": 51.5
+        },
+        "crop_mae": 8.427
+      },
+      "on-middle": {
+        "swiftui": {
+          "center_pt": 9.0,
+          "rim_span_pt": 50.5
+        },
+        "gpui": {
+          "center_pt": 9.0,
+          "rim_span_pt": 51.5
+        },
+        "crop_mae": 8.428
+      },
+      "drag-off": {
+        "swiftui": {
+          "center_pt": -10.25,
+          "rim_span_pt": 50.0
+        },
+        "gpui": {
+          "center_pt": -10.25,
+          "rim_span_pt": 51.0
+        },
+        "crop_mae": 11.617
+      },
+      "off-again": {
+        "swiftui": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "gpui": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "crop_mae": 1.487
+      },
+      "outside-press": {
+        "swiftui": {
+          "center_pt": -9.0,
+          "rim_span_pt": 50.5
+        },
+        "gpui": {
+          "center_pt": -9.0,
+          "rim_span_pt": 51.5
+        },
+        "crop_mae": 7.644
+      },
+      "outside": {
+        "swiftui": {
+          "center_pt": -9.0,
+          "rim_span_pt": 50.5
+        },
+        "gpui": {
+          "center_pt": -9.0,
+          "rim_span_pt": 51.5
+        },
+        "crop_mae": 7.644
+      },
+      "outside-release": {
+        "swiftui": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "gpui": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "crop_mae": 1.484
+      },
+      "far-press": {
+        "swiftui": {
+          "center_pt": -9.0,
+          "rim_span_pt": 50.5
+        },
+        "gpui": {
+          "center_pt": -9.0,
+          "rim_span_pt": 51.5
+        },
+        "crop_mae": 7.644
+      },
+      "beyond": {
+        "swiftui": {
+          "center_pt": 10.0,
+          "rim_span_pt": 50.5
+        },
+        "gpui": {
+          "center_pt": 10.25,
+          "rim_span_pt": 51.0
+        },
+        "crop_mae": 9.522
+      },
+      "beyond-release": {
+        "swiftui": {
+          "center_pt": 9.0,
+          "white_width_pt": 32.0
+        },
+        "gpui": {
+          "center_pt": 9.0,
+          "white_width_pt": 32.0
+        },
+        "crop_mae": 1.808
+      },
+      "click-down": {
+        "swiftui": null,
+        "gpui": null,
+        "crop_mae": 2.779
+      },
+      "click": {
+        "swiftui": {
+          "center_pt": -9.75,
+          "white_width_pt": 31.5
+        },
+        "gpui": {
+          "center_pt": -10.0,
+          "white_width_pt": 32.0
+        },
+        "crop_mae": 2.349
+      },
+      "focused": {
+        "swiftui": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "gpui": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "crop_mae": 3.867
+      },
+      "space": {
+        "swiftui": {
+          "center_pt": 9.75,
+          "white_width_pt": 31.5
+        },
+        "gpui": {
+          "center_pt": 10.0,
+          "white_width_pt": 32.0
+        },
+        "crop_mae": 3.773
+      },
+      "switch-press": {
+        "swiftui": {
+          "center_pt": -9.75,
+          "white_width_pt": 31.5
+        },
+        "gpui": {
+          "center_pt": -10.0,
+          "white_width_pt": 32.0
+        },
+        "crop_mae": 4.76
+      },
+      "disabled": {
+        "swiftui": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "gpui": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "crop_mae": 1.528
+      },
+      "disabled-down": {
+        "swiftui": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "gpui": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "crop_mae": 1.528
+      },
+      "disabled-up": {
+        "swiftui": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "gpui": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "crop_mae": 1.528
+      },
+      "disabled-space": {
+        "swiftui": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "gpui": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "crop_mae": 1.528
+      },
+      "switch-disabled": {
+        "swiftui": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "gpui": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "crop_mae": 1.528
+      },
+      "alternate": {
+        "swiftui": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "gpui": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "crop_mae": 1.445
+      },
+      "alternate-press": {
+        "swiftui": {
+          "center_pt": -9.0,
+          "rim_span_pt": 50.5
+        },
+        "gpui": {
+          "center_pt": -9.0,
+          "rim_span_pt": 51.5
+        },
+        "crop_mae": 7.669
+      },
+      "alternate-up": {
+        "swiftui": {
+          "center_pt": 9.75,
+          "white_width_pt": 31.5
+        },
+        "gpui": {
+          "center_pt": 10.0,
+          "white_width_pt": 32.0
+        },
+        "crop_mae": 2.218
+      }
+    },
+    "swiftui": {
+      "white_return_ms": {
+        "returned": 201.3,
+        "on": 202.9,
+        "off-again": 198.1,
+        "beyond-release": 202.7
+      },
+      "settling": {
+        "middle": {
+          "settled_ms": 470.8,
+          "peak_overshoot_pt": 1.25
+        },
+        "cross-back": {
+          "settled_ms": 473.6,
+          "peak_overshoot_pt": 1.25
+        }
+      }
+    },
+    "gpui": {
+      "white_return_ms": {
+        "returned": 186.7,
+        "on": 219.1,
+        "off-again": 193.3,
+        "beyond-release": 211.2
+      },
+      "settling": {
+        "middle": {
+          "settled_ms": 480.0,
+          "peak_overshoot_pt": 1.25
+        },
+        "cross-back": {
+          "settled_ms": 493.8,
+          "peak_overshoot_pt": 1.25
+        }
+      }
+    },
+    "held_mae": 8.575,
+    "rest_mae": 1.688
+  },
+  "dark": {
+    "phases": 36,
+    "changes": 7,
+    "motion": {
+      "middle": {
+        "swiftui": {
+          "crossing_ms": 128.2,
+          "peak_rim_span_pt": 52.5,
+          "overshoot_pt": 1.0
+        },
+        "gpui": {
+          "crossing_ms": 147.2,
+          "peak_rim_span_pt": 52.5,
+          "overshoot_pt": 1.0
+        },
+        "center_mae_pt": 0.806,
+        "span_mae_pt": 0.417
+      },
+      "cross-back": {
+        "swiftui": {
+          "crossing_ms": 144.4,
+          "peak_rim_span_pt": 52.5,
+          "overshoot_pt": 1.0
+        },
+        "gpui": {
+          "crossing_ms": 135.3,
+          "peak_rim_span_pt": 52.5,
+          "overshoot_pt": 1.0
+        },
+        "center_mae_pt": 0.278,
+        "span_mae_pt": 0.361
+      },
+      "drag-on": {
+        "swiftui": {
+          "crossing_ms": 144.5,
+          "peak_rim_span_pt": 52.5,
+          "overshoot_pt": 1.0
+        },
+        "gpui": {
+          "crossing_ms": 149.1,
+          "peak_rim_span_pt": 52.5,
+          "overshoot_pt": 1.0
+        },
+        "center_mae_pt": 0.264,
+        "span_mae_pt": 0.389
+      },
+      "drag-off": {
+        "swiftui": {
+          "crossing_ms": 139.3,
+          "peak_rim_span_pt": 52.5,
+          "overshoot_pt": 1.0
+        },
+        "gpui": {
+          "crossing_ms": 136.5,
+          "peak_rim_span_pt": 52.5,
+          "overshoot_pt": 1.0
+        },
+        "center_mae_pt": 0.368,
+        "span_mae_pt": 0.458
+      }
+    },
+    "stops": {
+      "off": {
+        "swiftui": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "gpui": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "crop_mae": 1.71
+      },
+      "switch-rest": {
+        "swiftui": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "gpui": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "crop_mae": 1.71
+      },
+      "press": {
+        "swiftui": {
+          "center_pt": -9.0,
+          "rim_span_pt": 50.5
+        },
+        "gpui": {
+          "center_pt": -9.0,
+          "rim_span_pt": 51.5
+        },
+        "crop_mae": 8.546
+      },
+      "short": {
+        "swiftui": {
+          "center_pt": -9.0,
+          "rim_span_pt": 50.5
+        },
+        "gpui": {
+          "center_pt": -9.0,
+          "rim_span_pt": 51.5
+        },
+        "crop_mae": 8.546
+      },
+      "before-center": {
+        "swiftui": {
+          "center_pt": -9.0,
+          "rim_span_pt": 50.5
+        },
+        "gpui": {
+          "center_pt": -9.0,
+          "rim_span_pt": 51.5
+        },
+        "crop_mae": 8.546
+      },
+      "middle": {
+        "swiftui": {
+          "center_pt": 10.0,
+          "rim_span_pt": 50.5
+        },
+        "gpui": {
+          "center_pt": 10.0,
+          "rim_span_pt": 51.5
+        },
+        "crop_mae": 8.973
+      },
+      "right": {
+        "swiftui": {
+          "center_pt": 8.75,
+          "rim_span_pt": 51.0
+        },
+        "gpui": {
+          "center_pt": 9.0,
+          "rim_span_pt": 51.5
+        },
+        "crop_mae": 8.313
+      },
+      "cross-back": {
+        "swiftui": {
+          "center_pt": -10.25,
+          "rim_span_pt": 50.0
+        },
+        "gpui": {
+          "center_pt": -10.25,
+          "rim_span_pt": 51.0
+        },
+        "crop_mae": 9.666
+      },
+      "reversed": {
+        "swiftui": {
+          "center_pt": -8.75,
+          "rim_span_pt": 51.0
+        },
+        "gpui": {
+          "center_pt": -9.0,
+          "rim_span_pt": 51.5
+        },
+        "crop_mae": 8.564
+      },
+      "returned": {
+        "swiftui": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "gpui": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "crop_mae": 1.709
+      },
+      "press-again": {
+        "swiftui": {
+          "center_pt": -9.0,
+          "rim_span_pt": 50.5
+        },
+        "gpui": {
+          "center_pt": -9.0,
+          "rim_span_pt": 51.5
+        },
+        "crop_mae": 8.546
+      },
+      "drag-on": {
+        "swiftui": {
+          "center_pt": 10.25,
+          "rim_span_pt": 50.0
+        },
+        "gpui": {
+          "center_pt": 10.0,
+          "rim_span_pt": 51.5
+        },
+        "crop_mae": 9.049
+      },
+      "on": {
+        "swiftui": {
+          "center_pt": 9.0,
+          "white_width_pt": 32.0
+        },
+        "gpui": {
+          "center_pt": 9.0,
+          "white_width_pt": 32.0
+        },
+        "crop_mae": 1.786
+      },
+      "on-press": {
+        "swiftui": {
+          "center_pt": 9.0,
+          "rim_span_pt": 50.5
+        },
+        "gpui": {
+          "center_pt": 9.0,
+          "rim_span_pt": 51.5
+        },
+        "crop_mae": 8.324
+      },
+      "on-middle": {
+        "swiftui": {
+          "center_pt": 9.0,
+          "rim_span_pt": 50.5
+        },
+        "gpui": {
+          "center_pt": 9.0,
+          "rim_span_pt": 51.5
+        },
+        "crop_mae": 8.323
+      },
+      "drag-off": {
+        "swiftui": {
+          "center_pt": -10.0,
+          "rim_span_pt": 50.5
+        },
+        "gpui": {
+          "center_pt": -10.0,
+          "rim_span_pt": 51.5
+        },
+        "crop_mae": 9.589
+      },
+      "off-again": {
+        "swiftui": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "gpui": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "crop_mae": 1.716
+      },
+      "outside-press": {
+        "swiftui": {
+          "center_pt": -9.0,
+          "rim_span_pt": 50.5
+        },
+        "gpui": {
+          "center_pt": -9.0,
+          "rim_span_pt": 51.5
+        },
+        "crop_mae": 8.547
+      },
+      "outside": {
+        "swiftui": {
+          "center_pt": -9.0,
+          "rim_span_pt": 50.5
+        },
+        "gpui": {
+          "center_pt": -9.0,
+          "rim_span_pt": 51.5
+        },
+        "crop_mae": 8.546
+      },
+      "outside-release": {
+        "swiftui": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "gpui": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "crop_mae": 1.71
+      },
+      "far-press": {
+        "swiftui": {
+          "center_pt": -9.0,
+          "rim_span_pt": 50.5
+        },
+        "gpui": {
+          "center_pt": -9.0,
+          "rim_span_pt": 51.5
+        },
+        "crop_mae": 8.546
+      },
+      "beyond": {
+        "swiftui": {
+          "center_pt": 10.0,
+          "rim_span_pt": 50.5
+        },
+        "gpui": {
+          "center_pt": 10.0,
+          "rim_span_pt": 51.5
+        },
+        "crop_mae": 8.712
+      },
+      "beyond-release": {
+        "swiftui": {
+          "center_pt": 9.0,
+          "white_width_pt": 32.0
+        },
+        "gpui": {
+          "center_pt": 9.0,
+          "white_width_pt": 32.0
+        },
+        "crop_mae": 1.821
+      },
+      "click-down": {
+        "swiftui": null,
+        "gpui": null,
+        "crop_mae": 4.414
+      },
+      "click": {
+        "swiftui": {
+          "center_pt": -9.75,
+          "white_width_pt": 31.5
+        },
+        "gpui": {
+          "center_pt": -10.0,
+          "white_width_pt": 32.0
+        },
+        "crop_mae": 2.488
+      },
+      "focused": {
+        "swiftui": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "gpui": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "crop_mae": 3.483
+      },
+      "space": {
+        "swiftui": {
+          "center_pt": 9.75,
+          "white_width_pt": 31.5
+        },
+        "gpui": {
+          "center_pt": 10.0,
+          "white_width_pt": 32.0
+        },
+        "crop_mae": 3.68
+      },
+      "switch-press": {
+        "swiftui": {
+          "center_pt": -9.75,
+          "white_width_pt": 31.5
+        },
+        "gpui": {
+          "center_pt": -9.5,
+          "white_width_pt": 32.0
+        },
+        "crop_mae": 3.916
+      },
+      "disabled": {
+        "swiftui": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "gpui": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "crop_mae": 1.687
+      },
+      "disabled-down": {
+        "swiftui": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "gpui": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "crop_mae": 1.687
+      },
+      "disabled-up": {
+        "swiftui": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "gpui": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "crop_mae": 1.687
+      },
+      "disabled-space": {
+        "swiftui": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "gpui": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "crop_mae": 1.687
+      },
+      "switch-disabled": {
+        "swiftui": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "gpui": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "crop_mae": 1.687
+      },
+      "alternate": {
+        "swiftui": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "gpui": {
+          "center_pt": -9.0,
+          "white_width_pt": 32.0
+        },
+        "crop_mae": 1.627
+      },
+      "alternate-press": {
+        "swiftui": {
+          "center_pt": -9.0,
+          "rim_span_pt": 50.5
+        },
+        "gpui": {
+          "center_pt": -9.0,
+          "rim_span_pt": 51.5
+        },
+        "crop_mae": 8.725
+      },
+      "alternate-up": {
+        "swiftui": {
+          "center_pt": 9.75,
+          "white_width_pt": 31.5
+        },
+        "gpui": {
+          "center_pt": 10.0,
+          "white_width_pt": 32.0
+        },
+        "crop_mae": 2.226
+      }
+    },
+    "swiftui": {
+      "white_return_ms": {
+        "returned": 197.5,
+        "on": 206.7,
+        "off-again": 191.0,
+        "beyond-release": 204.9
+      },
+      "settling": {
+        "middle": {
+          "settled_ms": 468.8,
+          "peak_overshoot_pt": 1.25
+        },
+        "cross-back": {
+          "settled_ms": 479.3,
+          "peak_overshoot_pt": 1.25
+        }
+      }
+    },
+    "gpui": {
+      "white_return_ms": {
+        "returned": 197.0,
+        "on": 193.9,
+        "off-again": 202.4,
+        "beyond-release": 210.1
+      },
+      "settling": {
+        "middle": {
+          "settled_ms": 486.8,
+          "peak_overshoot_pt": 1.25
+        },
+        "cross-back": {
+          "settled_ms": 491.1,
+          "peak_overshoot_pt": 1.25
+        }
+      }
+    },
+    "held_mae": 8.709,
+    "rest_mae": 1.813
+  }
+}

@@ -1,0 +1,438 @@
+{
+  "light": {
+    "os": "Version 27.3.1 (Build 26C91)",
+    "keyboardNavigation": false,
+    "swiftui": {
+      "ax": {
+        "changedItems": 6,
+        "mask": 1
+      },
+      "ax-release": {
+        "changedItems": 7,
+        "mask": 3
+      },
+      "blocked": {
+        "changedItems": 7,
+        "mask": 1
+      },
+      "cancel": {
+        "changedItems": 0,
+        "mask": 0
+      },
+      "disabled": {
+        "changedItems": 7,
+        "mask": 1
+      },
+      "disabled-ax": {
+        "changedItems": 7,
+        "mask": 1
+      },
+      "disabled-click": {
+        "changedItems": 7,
+        "mask": 1
+      },
+      "disabled-off": {
+        "changedItems": 7,
+        "mask": 0
+      },
+      "disabled-on": {
+        "changedItems": 7,
+        "mask": 3
+      },
+      "focus": {
+        "changedItems": 7,
+        "mask": 2
+      },
+      "mixed": {
+        "changedItems": 4,
+        "mask": 1
+      },
+      "mixed-again": {
+        "changedItems": 7,
+        "mask": 2
+      },
+      "mixed-release": {
+        "changedItems": 5,
+        "mask": 3
+      },
+      "off": {
+        "changedItems": 0,
+        "mask": 0
+      },
+      "off-again": {
+        "changedItems": 4,
+        "mask": 0
+      },
+      "on": {
+        "changedItems": 2,
+        "mask": 3
+      },
+      "plum-mixed": {
+        "changedItems": 7,
+        "mask": 1
+      },
+      "plum-off": {
+        "changedItems": 7,
+        "mask": 0
+      },
+      "plum-on": {
+        "changedItems": 7,
+        "mask": 3
+      },
+      "reverse": {
+        "changedItems": 5,
+        "mask": 2
+      },
+      "reverse-release": {
+        "changedItems": 6,
+        "mask": 3
+      },
+      "space": {
+        "changedItems": 7,
+        "mask": 2
+      }
+    },
+    "gpui": {
+      "ax": {
+        "changedItems": 6,
+        "mask": 1
+      },
+      "ax-release": {
+        "changedItems": 7,
+        "mask": 3
+      },
+      "blocked": {
+        "changedItems": 7,
+        "mask": 1
+      },
+      "cancel": {
+        "changedItems": 0,
+        "mask": 0
+      },
+      "disabled": {
+        "changedItems": 7,
+        "mask": 1
+      },
+      "disabled-ax": {
+        "changedItems": 7,
+        "mask": 1
+      },
+      "disabled-click": {
+        "changedItems": 7,
+        "mask": 1
+      },
+      "disabled-off": {
+        "changedItems": 7,
+        "mask": 0
+      },
+      "disabled-on": {
+        "changedItems": 7,
+        "mask": 3
+      },
+      "focus": {
+        "changedItems": 7,
+        "mask": 2
+      },
+      "mixed": {
+        "changedItems": 4,
+        "mask": 1
+      },
+      "mixed-again": {
+        "changedItems": 7,
+        "mask": 2
+      },
+      "mixed-release": {
+        "changedItems": 5,
+        "mask": 3
+      },
+      "off": {
+        "changedItems": 0,
+        "mask": 0
+      },
+      "off-again": {
+        "changedItems": 4,
+        "mask": 0
+      },
+      "on": {
+        "changedItems": 2,
+        "mask": 3
+      },
+      "plum-mixed": {
+        "changedItems": 7,
+        "mask": 1
+      },
+      "plum-off": {
+        "changedItems": 7,
+        "mask": 0
+      },
+      "plum-on": {
+        "changedItems": 7,
+        "mask": 3
+      },
+      "reverse": {
+        "changedItems": 5,
+        "mask": 2
+      },
+      "reverse-release": {
+        "changedItems": 6,
+        "mask": 3
+      },
+      "space": {
+        "changedItems": 7,
+        "mask": 2
+      }
+    },
+    "selectionDifferences": [],
+    "axChecks": 6,
+    "faceMeanAbsoluteError": {
+      "off": 0.228,
+      "cancel": 0.228,
+      "on": 2.349,
+      "off-again": 0.228,
+      "mixed": 0.659,
+      "mixed-release": 2.349,
+      "reverse": 0.659,
+      "reverse-release": 2.349,
+      "ax": 0.659,
+      "ax-release": 2.349,
+      "mixed-again": 0.659,
+      "focus": 0.659,
+      "space": 0.659,
+      "disabled": 0.534,
+      "disabled-ax": 0.534,
+      "disabled-click": 0.534,
+      "blocked": 0.534,
+      "disabled-off": 0.148,
+      "disabled-on": 0.857,
+      "plum-off": 0.54,
+      "plum-on": 2.879,
+      "plum-mixed": 1.189,
+      "pressed": 1.21,
+      "outside": 0.228,
+      "mixed-down": 2.018,
+      "mixed-out": 0.659,
+      "mixed-back": 2.018
+    },
+    "ringPresenceDifferences": [],
+    "differentRingError": {},
+    "focusCropError": 0.664
+  },
+  "dark": {
+    "os": "Version 27.3.1 (Build 26C91)",
+    "keyboardNavigation": false,
+    "swiftui": {
+      "ax": {
+        "changedItems": 6,
+        "mask": 1
+      },
+      "ax-release": {
+        "changedItems": 7,
+        "mask": 3
+      },
+      "blocked": {
+        "changedItems": 7,
+        "mask": 1
+      },
+      "cancel": {
+        "changedItems": 0,
+        "mask": 0
+      },
+      "disabled": {
+        "changedItems": 7,
+        "mask": 1
+      },
+      "disabled-ax": {
+        "changedItems": 7,
+        "mask": 1
+      },
+      "disabled-click": {
+        "changedItems": 7,
+        "mask": 1
+      },
+      "disabled-off": {
+        "changedItems": 7,
+        "mask": 0
+      },
+      "disabled-on": {
+        "changedItems": 7,
+        "mask": 3
+      },
+      "focus": {
+        "changedItems": 7,
+        "mask": 2
+      },
+      "mixed": {
+        "changedItems": 4,
+        "mask": 1
+      },
+      "mixed-again": {
+        "changedItems": 7,
+        "mask": 2
+      },
+      "mixed-release": {
+        "changedItems": 5,
+        "mask": 3
+      },
+      "off": {
+        "changedItems": 0,
+        "mask": 0
+      },
+      "off-again": {
+        "changedItems": 4,
+        "mask": 0
+      },
+      "on": {
+        "changedItems": 2,
+        "mask": 3
+      },
+      "plum-mixed": {
+        "changedItems": 7,
+        "mask": 1
+      },
+      "plum-off": {
+        "changedItems": 7,
+        "mask": 0
+      },
+      "plum-on": {
+        "changedItems": 7,
+        "mask": 3
+      },
+      "reverse": {
+        "changedItems": 5,
+        "mask": 2
+      },
+      "reverse-release": {
+        "changedItems": 6,
+        "mask": 3
+      },
+      "space": {
+        "changedItems": 7,
+        "mask": 2
+      }
+    },
+    "gpui": {
+      "ax": {
+        "changedItems": 6,
+        "mask": 1
+      },
+      "ax-release": {
+        "changedItems": 7,
+        "mask": 3
+      },
+      "blocked": {
+        "changedItems": 7,
+        "mask": 1
+      },
+      "cancel": {
+        "changedItems": 0,
+        "mask": 0
+      },
+      "disabled": {
+        "changedItems": 7,
+        "mask": 1
+      },
+      "disabled-ax": {
+        "changedItems": 7,
+        "mask": 1
+      },
+      "disabled-click": {
+        "changedItems": 7,
+        "mask": 1
+      },
+      "disabled-off": {
+        "changedItems": 7,
+        "mask": 0
+      },
+      "disabled-on": {
+        "changedItems": 7,
+        "mask": 3
+      },
+      "focus": {
+        "changedItems": 7,
+        "mask": 2
+      },
+      "mixed": {
+        "changedItems": 4,
+        "mask": 1
+      },
+      "mixed-again": {
+        "changedItems": 7,
+        "mask": 2
+      },
+      "mixed-release": {
+        "changedItems": 5,
+        "mask": 3
+      },
+      "off": {
+        "changedItems": 0,
+        "mask": 0
+      },
+      "off-again": {
+        "changedItems": 4,
+        "mask": 0
+      },
+      "on": {
+        "changedItems": 2,
+        "mask": 3
+      },
+      "plum-mixed": {
+        "changedItems": 7,
+        "mask": 1
+      },
+      "plum-off": {
+        "changedItems": 7,
+        "mask": 0
+      },
+      "plum-on": {
+        "changedItems": 7,
+        "mask": 3
+      },
+      "reverse": {
+        "changedItems": 5,
+        "mask": 2
+      },
+      "reverse-release": {
+        "changedItems": 6,
+        "mask": 3
+      },
+      "space": {
+        "changedItems": 7,
+        "mask": 2
+      }
+    },
+    "selectionDifferences": [],
+    "axChecks": 6,
+    "faceMeanAbsoluteError": {
+      "off": 0.751,
+      "cancel": 0.751,
+      "on": 2.301,
+      "off-again": 0.751,
+      "mixed": 0.728,
+      "mixed-release": 2.301,
+      "reverse": 0.728,
+      "reverse-release": 2.301,
+      "ax": 0.728,
+      "ax-release": 2.301,
+      "mixed-again": 0.728,
+      "focus": 0.728,
+      "space": 0.728,
+      "disabled": 0.79,
+      "disabled-ax": 0.79,
+      "disabled-click": 0.79,
+      "blocked": 0.79,
+      "disabled-off": 0.432,
+      "disabled-on": 1.169,
+      "plum-off": 1.297,
+      "plum-on": 2.646,
+      "plum-mixed": 1.073,
+      "pressed": 0.581,
+      "outside": 0.751,
+      "mixed-down": 3.264,
+      "mixed-out": 0.728,
+      "mixed-back": 3.264
+    },
+    "ringPresenceDifferences": [],
+    "differentRingError": {},
+    "focusCropError": 0.687
+  }
+}

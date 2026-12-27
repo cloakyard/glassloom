@@ -54,10 +54,12 @@ xcrun swiftc reference/interaction/{ControlRecording,MenuReplay,MenuReference}.s
         mkdir -p "$run/$theme/swiftui"
         "$run/native" "$run/$theme/swiftui" "$theme"
     done
+    # Both apps read the system keyboard policy. Restore it only after
+    # the two GPUI captures have finished, including on early exit.
+    for theme in light dark; do
+        "$probe" --capture-menu "$run/$theme/gpui" "$theme"
+    done
 )
-for theme in light dark; do
-    "$probe" --capture-menu "$run/$theme/gpui" "$theme"
-done
 if [ "$GLASS_MENU_TEXTURES" = 1 ]; then
     "${PYTHON:-python3}" scripts/verify-menu-textures.py "$run" ${profile:+"$profile"}
 elif [ "$GLASS_MENU_TONES" = 1 ]; then
