@@ -51,6 +51,9 @@ class Inspection(unittest.TestCase):
             data = fixture_report([])
             if scene == "native/studio":
                 data["settings"]["viewport"] = {"width": 980, "height": 640}
+                if name == "resize-grip":
+                    for point in data["observations"]["checkpoints"]:
+                        point["viewport"] = data["settings"]["viewport"]
             if scene == target and (scenario is None or name == scenario):
                 data["settings"].update(change)
             (cwd / "report.json").write_text(json.dumps(data))
@@ -69,6 +72,19 @@ class Inspection(unittest.TestCase):
                 self.assertEqual(result["status"], "failed" if change else "passed")
                 if change:
                     self.assertEqual(result["reason"], "settings-changed")
+
+    def test_resize_requires_each_expected_viewport(self):
+        original = {"width": 980, "height": 640}
+        compact = {"width": 830, "height": 590}
+        for stage, valid, invalid in (("initial", original, compact), ("compact", compact, original),
+                                      ("released-compact", compact, original), ("final", original, compact)):
+            with self.subTest(stage=stage):
+                def check(viewport):
+                    return mac.frame_viewport("native/studio", {"viewport": original},
+                                              dict(stage=stage, viewport=viewport), "resize-grip")
+                self.assertEqual(check(valid), valid)
+                with self.assertRaises(ValueError):
+                    check(invalid)
 
     def test_library_capture_requires_the_right_window(self):
         library, panel = dict(width=680, height=400), dict(width=440, height=218)
@@ -321,6 +337,10 @@ class Inspection(unittest.TestCase):
                     self.assertEqual(frames[0]["value"], [872, 532] if river else [314, 259.42])
                     self.assertFalse(frames[-1]["held"])
                     expected = {
+                        "resize-grip": ("compact", [555, 420], [490, 320]),
+                        "regrip-rim": ("stationary", [500, 420], [413, 380]),
+                        "escape": ("travel", [475, 405], [395, 417]),
+                        "deactivate": ("regrip", [500, 420], [330, 422]),
                         "drag-reverse": ("reverse", [190, 425], [200, 390]),
                         "off-center": ("regrip", [370, 405], [255, 315]),
                         "corner-clamp": ("bottom-right", [849.5, 579.5], [130.5, 60.5]),
@@ -346,7 +366,7 @@ class Inspection(unittest.TestCase):
                             dimensions = [n + (16 if f["stage"] == "hold" else 0) for n in base]
                             for actual, expected in zip(f["paintedSize"], dimensions, strict=True):
                                 self.assertAlmostEqual(actual, expected, delta=1)
-                        if f["stage"] not in ("initial", "focus"):
+                        if f["stage"] not in ("initial", "focus", "compact-reference", "restore"):
                             for side in (("left", "right", "top", "bottom") if river else ("left", "right")):
                                 self.assertGreaterEqual(f["regions"][side]["coverage"], .25)
                     if river:
@@ -360,6 +380,24 @@ class Inspection(unittest.TestCase):
                             for patch_name in ("ridgeBend", "riverBend"):
                                 self.assertGreaterEqual(stages["flat"]["regions"][patch_name]["coverage"], .5)
                                 self.assertEqual(stages["final"]["regions"][patch_name]["coverage"], 0)
+                    elif scenario == "resize-grip":
+                        self.assertEqual(stages["compact"]["value"], stages["hold"]["value"])
+                        self.assertEqual(stages["nudge"]["value"], [557, 422])
+                        self.assertEqual(stages["clamp"]["value"], [699.5, 529.5])
+                        self.assertEqual(stages["expand"]["value"], [815, 579.5])
+                        self.assertEqual(stages["released-compact"]["value"], [415, 295])
+                        self.assertEqual(stages["restored"]["value"], stages["release"]["value"])
+                    elif scenario == "regrip-rim":
+                        self.assertEqual(stages["hold"]["value"], stages["regrip"]["value"])
+                        self.assertTrue(stages["regrip"]["held"])
+                        self.assertEqual(stages["reverse"]["value"], [435, 400])
+                    elif scenario == "escape":
+                        for step in ("escape", "late-up", "burst"):
+                            self.assertEqual(stages[step]["value"], stages["land"]["value"])
+                            self.assertFalse(stages[step]["held"])
+                    elif scenario == "deactivate":
+                        self.assertEqual(stages["interrupt"]["value"], stages["travel"]["value"])
+                        self.assertFalse(stages["interrupt"]["held"])
                     elif scenario == "drag-reverse":
                         self.assertTrue(stages["focus"]["resetFocused"])
                         self.assertTrue(stages["press"]["rootFocused"])
@@ -492,9 +530,9 @@ class Inspection(unittest.TestCase):
                     self.assertEqual(path.stat().st_mode & 0o077, 0)
                     self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), item["sha256"])
                     for axis in ("width", "height"):
-                        size = frame["viewport"] if name == "native/library" else settings["viewport"]
+                        size = mac.frame_viewport(name, settings, frame, scenario)
                         self.assertEqual(item[axis], settings["scale"] * size[axis])
-                if scenario == "deactivate":
+                if scenario == "deactivate" and name != "native/studio":
                     self.assertEqual([f["stage"] for f in frames if not f["simulatedActive"]],
                                      ["deactivate"] if name == "native/timeline" else ["deactivate", "release"])
 

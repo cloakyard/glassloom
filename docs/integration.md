@@ -107,7 +107,7 @@ cargo build --locked --manifest-path ports/linux/Cargo.toml --target-dir target/
 
 To use XWayland with window decorations in this GNOME guest, replace the last command with `./scripts/ubuntu-software-vulkan env -u WAYLAND_DISPLAY target/ubuntu/debug/examples/glass_studio`. Keep the software launcher on both paths in UTM.
 
-1. Grab anywhere on the lens, including near its rim. Pressing on the exposed photo brings the lens to the pointer. Keep holding and drag it across the inspector. Picking up the lens clears focus from the previous control. The grip fades and the controls underneath keep their values.
+1. Grab anywhere on the lens, including near its rim. Pressing on the exposed photo brings the lens to the pointer. Keep holding and drag it across the inspector. Picking up the lens clears focus from the previous control. The grip fades and the controls underneath keep their values. Press Escape to undo a drag. Tab ends it at the current position. During resize the lens follows your grip until it reaches an edge. After release it keeps its proportional position.
 2. Turn on **Show grid**, choose **Lens options → Clear** and move across the surf. Toggle **Refraction** to isolate the effect on nearby lines. Try **Regular** and **Frosted** at the same position.
 3. Change the shape and size, zoom the photo, edit the caption and choose **Next photo**. **Reset** opens a confirmation sheet. Cancel to keep your settings or confirm to start again.
 
@@ -196,7 +196,7 @@ python3 scripts/inspect-macos.py run native/scroll --scenario touch-cancel --cap
 python3 scripts/inspect-macos.py watch native/soundings --scenario drag-reverse --jsonl
 ```
 
-The suite builds once for all 96 scenarios. Check the top-level `status` and examine each case in `results`. A source edit during a run makes the whole suite stale. Repeat after saving or use `watch` to follow a single interaction.
+The suite builds once for all 100 scenarios. Check the top-level `status` and examine each case in `results`. A source edit during a run makes the whole suite stale. Repeat after saving or use `watch` to follow a single interaction.
 
 For a single replay, open the images listed in `artifacts` and read `observations.checkpoints`. The slider should reach 100 and return to 50. When the switch reverses, its lens should move both ways with no change to the host value. The tab preview should return to Today without changing the panel. In the scroll scene, the content moves 48 pt behind a fixed glass panel. After cancellation, the next tap should fire exactly once.
 

@@ -6,8 +6,8 @@ use glassloom::{
     GlassSurface, GlassSwitch, GlassTextField, SheetAction,
     gpui::{
         App, Application, Bounds, Context, CursorStyle, Div, Entity, FocusHandle, FontWeight,
-        MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, Pixels, Point, Render,
-        SharedString, WeakEntity, Window, WindowBounds, WindowOptions, canvas, div,
+        KeyDownEvent, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, Pixels, Point,
+        Render, SharedString, WeakEntity, Window, WindowBounds, WindowOptions, canvas, div,
         linear_color_stop, linear_gradient, point, prelude::*, px, rgb, rgba, size,
     },
 };
@@ -92,6 +92,11 @@ impl Default for Settings {
     }
 }
 
+struct Grip {
+    before: Placement,
+    offset: Point<Pixels>,
+}
+
 struct Studio {
     photos: [GlassImage; 2],
     settings: Settings,
@@ -99,7 +104,7 @@ struct Studio {
     focus: FocusHandle,
     opener: FocusHandle,
     sheet: Option<GlassSheet>,
-    grab: Option<Point<Pixels>>,
+    grab: Option<Grip>,
     lift: GlassPairMotion,
     heading_family: Option<SharedString>,
 }
@@ -127,25 +132,60 @@ impl Studio {
     }
 
     fn pickup(&mut self, offset: Point<Pixels>, w: &mut Window, cx: &mut Context<Self>) {
-        self.grab = Some(offset);
+        self.grab = Some(Grip {
+            before: self.settings.position,
+            offset,
+        });
         #[cfg(gpui_accesskit)]
         w.focus(&self.focus, cx);
         #[cfg(not(gpui_accesskit))]
         w.focus(&self.focus);
+        // The previous release may have arrived since the last paint.
+        // Anchor to the face the user actually hit on this down, even
+        // before they move, including a grab on the expanded rim.
+        self.drag(w.mouse_position(), w);
         w.prevent_default();
         cx.stop_propagation();
         cx.notify();
     }
 
+    // Keyboard navigation can hand focus to the inspector while the
+    // button is down. Check on both paint and input, since a stale drag
+    // or up can arrive before GPUI reports the focus change after paint.
+    fn interrupt_if_blurred(&mut self, w: &Window) -> bool {
+        if self.grab.is_none() || self.focus.is_focused(w) {
+            return false;
+        }
+        self.grab = None;
+        true
+    }
+
     fn drag(&mut self, cursor: Point<Pixels>, w: &Window) -> bool {
-        let Some(grab) = self.grab else {
+        if self.interrupt_if_blurred(w) {
+            return true;
+        }
+        let Some(grab) = &self.grab else {
             return false;
         };
         let lens = Lens::layout(w.viewport_size(), &self.settings);
-        let position = lens.place(cursor - grab);
+        let position = lens.place(cursor - grab.offset);
         let moved = self.settings.position != position;
         self.settings.position = position;
         moved
+    }
+
+    fn key_down(&mut self, event: &KeyDownEvent, w: &mut Window, cx: &mut Context<Self>) {
+        if event.keystroke.key == "escape"
+            && self.focus.is_focused(w)
+            && let Some(grab) = self.grab.take()
+        {
+            self.settings.position = grab.before;
+            w.prevent_default();
+            cx.stop_propagation();
+            cx.notify();
+            return;
+        }
+        GlassButton::handle_tab(event, w, cx);
     }
 
     fn track(&self, cx: &Context<Self>) -> impl IntoElement {
@@ -309,6 +349,7 @@ impl Studio {
 
 impl Render for Studio {
     fn render(&mut self, w: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        self.interrupt_if_blurred(w);
         let s = &self.settings;
         let viewport = w.viewport_size();
         let width = f32::from(viewport.width);
@@ -364,9 +405,8 @@ impl Render for Studio {
             .cursor(CursorStyle::Crosshair)
             .on_mouse_down(
                 MouseButton::Left,
-                cx.listener(move |v, e: &MouseDownEvent, w, cx| {
+                cx.listener(move |v, _: &MouseDownEvent, w, cx| {
                     v.pickup(bounds.center() - bounds.origin, w, cx);
-                    v.drag(e.position, w);
                 }),
             );
         let view = cx.weak_entity();
@@ -418,7 +458,7 @@ impl Render for Studio {
             .overflow_hidden()
             .bg(rgb(0x10202b))
             .track_focus(&self.focus)
-            .on_key_down(GlassButton::handle_tab)
+            .on_key_down(cx.listener(Self::key_down))
             .child(self.track(cx))
             .child(
                 div()
@@ -553,6 +593,15 @@ fn studio_window(window: &mut Window, cx: &mut App) -> Entity<Studio> {
     cx.new(|cx| {
         let caption = cx.new(|cx| GlassTextField::new("Custom title", window, cx));
         cx.observe(&caption, |_, _, cx| cx.notify()).detach();
+        // A released lens scales with the available travel. While held,
+        // recompute that fraction from the cursor and original grab point,
+        // including when a formerly clamped edge gains room again.
+        cx.observe_window_bounds(window, |viewer: &mut Studio, w, cx| {
+            if viewer.drag(w.mouse_position(), w) {
+                cx.notify();
+            }
+        })
+        .detach();
         cx.observe_window_activation(window, |viewer: &mut Studio, w, cx| {
             if !w.is_window_active() && viewer.grab.take().is_some() {
                 cx.notify();

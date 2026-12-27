@@ -217,6 +217,7 @@ enum Input {
     FocusReset,
     SetPercent(u8),
     Resize(u16),
+    StudioResize(u16, u16),
     Disable,
     ReduceMotion,
     Contact {
@@ -890,6 +891,9 @@ impl Input {
             // keyboard navigation preference. The arrow itself is dispatched.
             FocusNext => window.focus_next(),
             FocusReset => studio::focus_reset(window, cx),
+            StudioResize(width, height) => {
+                window.inspect_resize(gpui::size(px(f32::from(width)), px(f32::from(height))), cx)
+            }
             Resize(rail_pt) => viewer(window).update(cx, |host, cx| {
                 host.timeline.rail_pt = rail_pt;
                 cx.notify();

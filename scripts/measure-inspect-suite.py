@@ -10,7 +10,8 @@ import time
 
 ROOT = Path(__file__).resolve().parents[1]
 COMMAND = ["node", "site/scripts/inspect.mjs", "suite", "--backend", "macos", "--capture", "frames", "--jobs"]
-CATALOG = runpy.run_path(str(ROOT / "scripts/inspect-macos.py"))["CATALOG"]
+MAC = runpy.run_path(str(ROOT / "scripts/inspect-macos.py"))
+CATALOG = MAC["CATALOG"]
 CASES = [(scene, name) for scene, entry in CATALOG.items() for name in entry["scenarios"]]
 TAKEOVERS = {
     "glide-regrip": ["regrip", "handoff", "drag-again", "abort", "final"],
@@ -139,8 +140,8 @@ def inspect(record, jobs):
             key = f"{label}/{stage}"
             path = folder / scene / scenario / "replay" / (stage + ".png")
             require(ROOT / image["path"] == path, key + " path")
-            panel = scene == "native/library" and frame["window"] == "settings"
-            size = (440, 218) if panel else (width, height)
+            viewport = MAC["frame_viewport"](scene, case["settings"], frame, scenario)
+            size = (viewport["width"], viewport["height"])
             require((image["width"], image["height"]) ==
                     tuple(n * settings["scale"] for n in size), key + " size")
             digest = hashlib.sha256(path.read_bytes()).hexdigest()

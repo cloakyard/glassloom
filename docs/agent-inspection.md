@@ -48,12 +48,12 @@ python3 scripts/inspect-macos.py run native/strength --scenario touch-retry --ca
 python3 scripts/inspect-macos.py watch native/views --scenario lost-button --capture failure --jsonl
 ```
 
-**Eleven scenes cover 96 scenarios.** The first scenario listed for each scene is its default for `run` and `watch`. Nine [fixtures](../reference/inspection/scenes.rs) mount Glassloom controls in a 360 × 200 pt host. Glass Studio opens the actual example at 980 × 640 pt. Place Library opens a 680 × 400 pt window and a 440 × 218 pt Settings panel. The [scroll fixture](../reference/inspection/scroll.rs) adds a moving button and a fixed glass panel.
+**Eleven scenes cover 100 scenarios.** The first scenario listed for each scene is its default for `run` and `watch`. Nine [fixtures](../reference/inspection/scenes.rs) mount Glassloom controls in a 360 × 200 pt host. Glass Studio opens the actual example at 980 × 640 pt. Place Library opens a 680 × 400 pt window and a 440 × 218 pt Settings panel. The [scroll fixture](../reference/inspection/scroll.rs) adds a moving button and a fixed glass panel.
 
 | Scene | Scenarios | What to inspect |
 | --- | --- | --- |
 | `native/library` | `settings-return`, `settings-reopen`, `settings-fast-close` | [Follow the filter, selection and profile](#inspect-place-library) across two windows. |
-| `native/studio` | `drag-reverse`, `off-center`, `corner-clamp`, `lost-button`, `over-controls`, `river-circle`, `river-tile` | Check grip, focus transfer, lens position, lifted size, corners and refraction after release. |
+| `native/studio` | `drag-reverse`, `off-center`, `corner-clamp`, `lost-button`, `over-controls`, `river-circle`, `river-tile`, `resize-grip`, `escape`, `deactivate`, `regrip-rim` | Check grip, focus transfer, lens position, lifted size, corners and refraction after release. |
 | `native/scroll` | `wheel-return`, `touch-scroll`, `touch-cancel` | The backdrop moves under fixed glass. Wheel reversal restores the image. A pan cancels the button press and a fresh tap works at its new position. |
 | `native/range` | `drag-far`, `escape-burst`, `lost-button`, `key-commit`, `touch-far`, `touch-reverse`, `touch-cancel`, `cancel-retry`, `restart-outside` | The segmented picker previews Near, Mid and Far. Check each segment separately and count commits after cancellation or retry. |
 | `native/check` | `click`, `key-toggle`, `touch-tap`, `lost-burst`, `restart-outside` | Check the checkbox mark and count value changes after a click, Space, a tap and an interrupted press. |
@@ -87,6 +87,15 @@ python3 scripts/inspect-macos.py watch native/studio --scenario off-center --cap
 The [default replay](../reference/inspection/studio.rs) opens [Glass Studio](integration.md#try-glass-studio) with the default capsule over Black sand. In `drag-reverse`, focus starts on Reset at the `focus` checkpoint. On press, `rootFocused` and `held` become true. With transparency enabled, compare `paintedSize` at `initial`, `hold` and `final`. Expect 245 × 105, 261 × 121 and 245 × 105 pt respectively. The spring can still be expanded at release.
 
 In `off-center`, release, press again and move twice between paints. At `regrip` the center should be (370, 405) for a pointer at (315, 395). Compare `value` with `paintedCenter` when available. `changes` counts center changes between samples. `regions.left.coverage` and `regions.right.coverage` measure the fraction of each 16 × 16 pt patch that changed from the initial image. At least a quarter of each patch must change by more than four levels in one RGB channel. The `inspector` values must stay fixed even as the lens passes over the controls.
+
+Use these four replays to check interruptions. Each one starts in a fresh window.
+
+| Scenario | Expected result |
+| --- | --- |
+| `resize-grip` | At `compact` the viewport shrinks from 980 × 640 to 830 × 590 pt while the center stays at (555, 420). A 2 pt move on both axes moves the center to (557, 422). Read `viewport` at each checkpoint when comparing PNGs. The inspector drives GPUI’s bounds observer on a hidden window. |
+| `escape` | Escape restores the position from before pickup. Further motion and mouse-up have no effect until a new press. |
+| `deactivate` | Simulated deactivation and a focus transfer to Reset each end a drag. An old release cannot move the lens after either interruption. |
+| `regrip-rim` | Press the lifted outer rim before the old release paints. The center remains at (500, 420) until the pointer moves. |
 
 Run `python3 scripts/inspect-macos.py run native/studio --scenario river-circle --capture frames` for the clear lens in the film. Repeat with `river-tile` to change only the silhouette. Both start with the lens parked over the controls to expose the original photo. The first press centers the lens over the river. Check the 200 → 216 → 200 pt footprint before pickup, during the hold and after the release spring settles. At rest the four corner samples stay clear for the circle and change for the rounded tile.
 
@@ -131,7 +140,7 @@ python3 scripts/compare-slider-scrubbing.py --check --traces evidence/macos/insp
 
 ### Run a native suite
 
-Use a scene name to run all its scenarios. Omit the name to run all 96. The first command saves every slider checkpoint. The second saves frames only for failed assertions.
+Use a scene name to run all its scenarios. Omit the name to run all 100. The first command saves every slider checkpoint. The second saves frames only for failed assertions.
 
 ```sh
 python3 scripts/inspect-macos.py suite native/strength --jobs 3 --capture frames

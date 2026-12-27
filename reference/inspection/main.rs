@@ -46,7 +46,10 @@ impl Frame {
         }
         let initial = prior.first().unwrap_or(self);
         let changed = initial.rgba != self.rgba;
-        let settings = initial.settings.clone();
+        let mut settings = initial.settings.clone();
+        if scene == "native/studio" && scenario == "resize-grip" {
+            settings["viewport"] = self.state["viewport"].clone();
+        }
         self.state["differentFromInitial"] = json!(changed);
         self.check("settings", settings, self.settings.clone());
         if scene == "native/studio" {
@@ -437,7 +440,10 @@ fn capture(
     cx: &mut App,
 ) -> Frame {
     let actions = action.apply(w, cx, contacts, started.elapsed());
-    let viewport = if scene == "native/studio" {
+    let viewport = if scene == "native/studio" && scenario == "resize-grip" {
+        let size = w.viewport_size();
+        (f32::from(size.width) as u32, f32::from(size.height) as u32)
+    } else if scene == "native/studio" {
         (980, 640)
     } else {
         (360, 200)

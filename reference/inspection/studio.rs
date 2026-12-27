@@ -73,6 +73,40 @@ pub(super) fn actions(scenario: &str) -> Vec<Action> {
         ];
     }
     let mut steps = vec![step("initial", Initial, 314., 259.42, false)];
+    if scenario == "resize-grip" {
+        // Capture an unobscured reference at each size. The off-center grip
+        // is 55 pt left and 10 pt above center. Only the resting placement
+        // is proportional to the viewport.
+        steps.extend([
+            step(
+                "compact-reference",
+                StudioResize(830, 590),
+                239.,
+                237.42,
+                false,
+            ),
+            step("restore", StudioResize(980, 640), 314., 259.42, false),
+            step("press", Press(555, 420), 555., 420., true),
+            step("land", Release(555, 420), 555., 420., false),
+            step("regrip", Press(500, 410), 555., 420., true),
+            step("hold", WaitMs(500), 555., 420., true),
+            step("compact", StudioResize(830, 590), 555., 420., true),
+            step("nudge", Drag(502, 412), 557., 422., true),
+            step("clamp", Drag(760, 575), 699.5, 529.5, true),
+            step("expand", StudioResize(980, 640), 815., 579.5, true),
+            step("release", Release(435, 310), 490., 320., false),
+            step(
+                "released-compact",
+                StudioResize(830, 590),
+                415.,
+                295.,
+                false,
+            ),
+            step("restored", StudioResize(980, 640), 490., 320., false),
+            step("final", WaitMs(600), 490., 320., false),
+        ]);
+        return steps;
+    }
     if scenario == "drag-reverse" {
         steps.push(step("focus", FocusReset, 314., 259.42, false));
     }
@@ -107,6 +141,68 @@ pub(super) fn actions(scenario: &str) -> Vec<Action> {
                 true,
             ),
             step("release", Release(200, 305), 255., 315., false),
+        ]),
+        "regrip-rim" => steps.extend([
+            step("travel", Drag(500, 420), 500., 420., true),
+            step("hold", WaitMs(500), 500., 420., true),
+            // The up has a new coordinate, but the user still sees the
+            // expanded face at 500,420. Grab just its outer 8 pt of glass.
+            step(
+                "regrip",
+                Burst(&[Release(340, 195), Press(372, 420)]),
+                500.,
+                420.,
+                true,
+            ),
+            step("stationary", Drag(372, 420), 500., 420., true),
+            step("reverse", Drag(307, 400), 435., 400., true),
+            step("release", Release(285, 380), 413., 380., false),
+        ]),
+        "escape" => steps.extend([
+            step("land", Release(210, 400), 210., 400., false),
+            step("regrip", Press(225, 390), 210., 400., true),
+            step("travel", Drag(490, 395), 475., 405., true),
+            step("escape", Escape, 210., 400., false),
+            step(
+                "late-up",
+                Burst(&[Drag(340, 390), Release(365, 377)]),
+                210.,
+                400.,
+                false,
+            ),
+            step(
+                "burst",
+                Burst(&[Press(455, 400), Drag(490, 320), Escape, Release(466, 245)]),
+                210.,
+                400.,
+                false,
+            ),
+            step("retry", Press(225, 390), 210., 400., true),
+            step("release", Release(410, 407), 395., 417., false),
+        ]),
+        "deactivate" => steps.extend([
+            step("travel", Drag(500, 420), 500., 420., true),
+            step(
+                "interrupt",
+                Burst(&[Deactivate, Reactivate, Drag(220, 380), Release(185, 435)]),
+                500.,
+                420.,
+                false,
+            ),
+            step("regrip", Press(445, 410), 500., 420., true),
+            // A different control can gain focus before the old pointer
+            // releases. Its target must not move under the user's hand.
+            step(
+                "transfer",
+                Burst(&[FocusReset, Drag(490, 303), Release(355, 287)]),
+                500.,
+                420.,
+                false,
+            ),
+            step("retry", Press(445, 410), 500., 420., true),
+            step("focus", FocusReset, 500., 420., false),
+            step("fresh", Press(445, 410), 500., 420., true),
+            step("retry-release", Release(275, 412), 330., 422., false),
         ]),
         "corner-clamp" => steps.extend([
             step("bottom-right", Drag(973, 638), 849.5, 579.5, true),
@@ -163,15 +259,15 @@ pub(super) fn observe(action: &Action, window: &Window, cx: &App) -> Value {
         .expect("Glass Studio host");
     let app = host.read(cx);
     let settings = &app.settings;
-    let center = Lens::layout(window.viewport_size(), settings)
-        .frame
-        .center();
+    let viewport = window.viewport_size();
+    let center = Lens::layout(viewport, settings).frame.center();
     let round = |v| (f64::from(f32::from(v)) * 100.).round() / 100.;
     let Control::Studio(expected, held) = action.expected else {
         unreachable!()
     };
     json!({
         "input": action.input, "checked": 0, "changes": 0,
+        "viewport":{"width":f32::from(viewport.width) as u32, "height":f32::from(viewport.height) as u32},
         "value": [round(center.x), round(center.y)], "expectedCenter": expected,
         "held": app.grab.is_some(), "expectedHeld": held,
         "rootFocused": app.focus.is_focused(window),
@@ -213,7 +309,7 @@ impl crate::Frame {
             self.state["expectedHeld"].clone(),
             self.state["held"].clone(),
         );
-        if self.stage == "focus" {
+        if matches!(self.stage, "focus" | "transfer") {
             self.check(
                 "resetFocus",
                 json!(true),
@@ -290,13 +386,28 @@ impl crate::Frame {
                 self.state["inspector"].clone(),
             );
         }
-        if self.stage == "focus" {
+        if matches!(self.stage, "focus" | "compact-reference") {
             return;
         }
+        // A resize changes both the photo crop and the panel placement.
+        // Never count those changes as motion of the glass.
+        let initial = prior
+            .iter()
+            .find(|f| f.state["viewport"] == self.state["viewport"])
+            .expect("a reference at this window size");
+        if self.stage == "restore" {
+            self.check(
+                "restoredPixels",
+                json!(true),
+                json!(self.rgba == initial.rgba),
+            );
+            return;
+        }
+        let left = self.state["viewport"]["width"].as_u64().unwrap() as u32 - 328;
         self.check(
             "panelTitle",
             json!(false),
-            json!(self.changed_in(initial, [652, 60, 807, 82])),
+            json!(self.changed_in(initial, [left, 60, left + 155, 82])),
         );
         // Both ends of the glass must cover the expected location. A single
         // changed pixel from a label, hover or focus ring cannot satisfy it.
@@ -372,8 +483,10 @@ impl crate::Frame {
         if self.width != initial.width || self.height != initial.height {
             return 0.;
         }
-        let x = left * self.width / 980..right * self.width / 980;
-        let y = top * self.height / 640..bottom * self.height / 640;
+        let width = self.state["viewport"]["width"].as_u64().unwrap() as u32;
+        let height = self.state["viewport"]["height"].as_u64().unwrap() as u32;
+        let x = left * self.width / width..right * self.width / width;
+        let y = top * self.height / height..bottom * self.height / height;
         let total = x.len() * y.len();
         let mut changed = 0;
         for row in y {

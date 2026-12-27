@@ -67,7 +67,8 @@ CATALOG = {
     "native/studio": dict(name="Glass Studio", source=f"{NATIVE}/studio.rs",
                           implementation="crates/glassloom/examples/glass_studio.rs",
                           scenarios=["drag-reverse", "off-center", "corner-clamp", "lost-button",
-                                     "over-controls", "river-circle", "river-tile"]),
+                                     "over-controls", "river-circle", "river-tile",
+                                     "resize-grip", "escape", "deactivate", "regrip-rim"]),
 }
 
 
@@ -268,7 +269,13 @@ def validate_report(data, capture):
         raise ValueError("incomplete capture")
 
 
-def frame_viewport(scene, settings, point):
+def frame_viewport(scene, settings, point, scenario=None):
+    if scene == "native/studio" and scenario == "resize-grip":
+        compact = point["stage"] in {"compact-reference", "compact", "nudge", "clamp", "released-compact"}
+        viewport = dict(width=830, height=590) if compact else dict(width=980, height=640)
+        if point["viewport"] != viewport:
+            raise ValueError("unexpected Studio viewport")
+        return viewport
     if scene != "native/library":
         return settings["viewport"]
     # Validate the reported role and dimensions even in capture=never.
@@ -294,7 +301,7 @@ def run_case(binary, case, capture, watch, output, log):
             data["settings"].update(backend="macos", os="macOS " + platform.mac_ver()[0],
                                     capture=capture, watch=watch)
             settings = data["settings"]
-            viewports = {f["stage"]: frame_viewport(case["scene"], settings, f)
+            viewports = {f["stage"]: frame_viewport(case["scene"], settings, f, case["scenario"])
                          for f in data["observations"]["checkpoints"]}
             for stage in data.pop("images"):
                 path = scratch / (stage + ".png")

@@ -96,7 +96,23 @@
          let content_size = platform_window.content_size();
          let scale_factor = platform_window.scale_factor();
          let appearance = platform_window.appearance();
-@@ -2204,6 +2205,84 @@
+@@ -1793,7 +1794,13 @@
+     fn bounds_changed(&mut self, cx: &mut App) {
+-        self.interrupt_pan(cx);
+-        self.scale_factor = self.platform_window.scale_factor();
+         let size = self.platform_window.content_size();
++        self.inspect_resize(size, cx);
++    }
++
++    /// Run the same GPUI bounds update without exposing the hidden NSWindow
++    /// or waiting for its asynchronous resize notification.
++    pub fn inspect_resize(&mut self, size: Size<Pixels>, cx: &mut App) {
++        self.interrupt_pan(cx);
++        self.scale_factor = self.platform_window.scale_factor();
+         if size.width != self.viewport_size.width && self.requested_width != Some(size.width) {
+             self.requested_width = None;
+         }
+@@ -2204,6 +2211,84 @@
          self.platform_window.confirmed_redraws()
      }
  
