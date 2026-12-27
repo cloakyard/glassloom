@@ -30,3 +30,21 @@ A second probe records the existing WebGL calls on Coastline’s glass canvas. I
 On the [iPad](pad-before.json) and [iPhone](phone-before.json), the original build submitted two links, waited for completion, then linked the foreground program during the first draw. Its `LINK_STATUS` query took **257 ms on iPad and 277 ms on iPhone**. The same query took 1 ms on both relaunches. Measuring only the “Checking WebGL 2” label misses some of this work because that label also waits for a frame.
 
 Use the same probe command above with `--model iPad-A16` or `--model iPhone-17`. The original single-pair trace predates the WebGL call instrumentation.
+
+### Preparing artwork before first use
+
+The WebGL renderer now starts the artwork program alongside the glass and backdrop programs when the surface contains tab docks, media sliders, switches or segmented pickers. It waits for all three before asking for link status or uniforms. Other surfaces can still load artwork on demand. The [startup regression](../../../../../site/scripts/test-dock-startup.mjs) delays completion, leaves the page mid-link, exercises one shared fence without the parallel extension and confirms that a plain surface still links just two programs.
+
+Each row compares `glassloom-f187e78f1b108bb0` with `glassloom-9aba795972f1d166` on a fresh simulator, in milliseconds. The columns measure different intervals. “Context to live” starts at the first WebGL 2 context request and ends when the observer sees live controls on a visible canvas. “Navigation to live” also includes document loading, layout and initial artwork. “Relaunch” uses navigation time on the same simulator.
+
+| Test order and traces | Foreground link status | Context to live | Navigation to live | Relaunch |
+| --- | ---: | ---: | ---: | ---: |
+| iPad A16, [original](pad-before.json) then [updated](pad-after.json) | 257 → 0 | 1,714 → 1,553 | 2,083 → 1,922 | 265 → 246 |
+| iPhone 17, [original](phone-before.json) then [updated](phone-after.json) | 277 → 0 | 1,890 → 1,735 | 2,976 → 4,583 | 236 → 288 |
+| iPhone 17, [updated](phone-repeat-after.json) run first, then [original](phone-repeat-before.json)¹ | 228 → 0 | 1,768 → 1,760 | 2,148 → 2,138 | 198 → 267 |
+
+¹ All numeric columns read original → updated, including the reversed launch order. Zero means the start and end readings agreed at the simulator’s millisecond precision.
+
+The first draw no longer performs a late foreground link. In the reversed iPhone pair, the asynchronous polling interval increased from 1,331 to 1,562 ms. End-to-end startup differed by only 10 ms. In the other iPhone pair, the probe itself first ran at 766 ms and 2,520 ms respectively. The host was running other tests and simulator setup under variable load. The updated iPhone build was slower on both relaunches. These samples establish the change in call order and removal of the measured synchronous wait. They cannot establish a general launch speedup, first displayed pixels or responsiveness on a physical device.
+
+All six fresh simulators ran iOS or iPadOS 27.3 on the same M2 Max with Xcode 27.3. Each completed the Search and software keyboard submission tests. The probes used temporary copies of the two Web builds. Their code and example files matched the respective preview ZIPs with SHA-256 prefixes `c590a292fd51` and `dd763b3aab21` before instrumentation.

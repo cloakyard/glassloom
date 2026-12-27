@@ -6,7 +6,7 @@ The controls now queue the first optical update after scheduling the motion step
 
 ## Observations
 
-A tick passes if a draw uses the control's final inline styles for that tick. Each entry shows the baseline at `f6ce50aee` (package `glassloom-7428a11129658193`) followed by `glassloom-f187e78f1b108bb0`. All four combinations of renderer and clock produced the same counts.
+A tick passes if a draw uses the control's final inline styles for that tick. Each entry shows the baseline at `f6ce50aee` (package `glassloom-7428a11129658193`) followed by `glassloom-f187e78f1b108bb0`. All four combinations of renderer and clock produced the same counts. Repeating this test with `glassloom-9aba795972f1d166` after the [WebGL startup change](../search-mobile/startup/README.md#webgl-2-startup-calls) reproduced every count.
 
 | Control | Press, 8 ticks | Drag, 5 ticks | Release, 6 ticks |
 | --- | ---: | ---: | ---: |
