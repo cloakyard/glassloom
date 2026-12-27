@@ -30,6 +30,8 @@ the cause. These are separate strokes with a pause at each end. Reversal
 within one contact, interruption during recoil, Reduce Motion, hardware
 latency and agreement with the ports remain unverified here.
 
+The [independent repeat](repeat/README.md) recorded all 16 drags, including the two stepped motions missing here. The [Web comparison](web/README.md) separates the samples used to tune pickup from this later recording.
+
 ## Reading the captures
 
 The JSON files retain the fixture revision, conditions, label readings,

@@ -50,6 +50,8 @@ Quiet time runs from contact to first recorded displacement or lift. A hold foll
 
 In the JSON, `bindingChanges` counts contacts with a changed reading in each sampled phase. A change first visible at lift may have happened during a hold. The [stepper trace](stepper/README.md) records every setter call for that reason.
 
+The [0.3 slider return fixture](slider-returns-0.3/README.md) adds 28 contacts across four recordings, tracked separately from the earlier inventory. The 252 pt continuous slider stayed at its value during a stationary grip, a rail tap and a rail hold. A separate fast drag back from the upper limit finished at different values on iPhone and iPad. The [independent repeat](slider-returns-0.3/repeat/README.md) adds another 28 contacts. All 16 fresh drags have usable timing. The [Web replay](slider-returns-0.3/web/README.md) compares the settled labels and checks the event sequence through lift.
+
 ## Shared motion
 
 The [spring comparison](../../../scripts/check-springs) checked 2,480 samples each against SwiftUI on the iPhone and iPad simulators and macOS, including high bounce, initial velocity and a nonzero impulse at the target. The Rust maximum error stayed below 0.00000034 pt and 0.0000102 pt/s. Web stayed below 2.14 × 10⁻¹⁴ pt and 4.55 × 10⁻¹³ pt/s.

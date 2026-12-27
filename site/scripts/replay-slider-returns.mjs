@@ -1,4 +1,4 @@
-// node site/scripts/replay-slider-returns.mjs [chromium|firefox|webkit]
+// node site/scripts/replay-slider-returns.mjs [--repeat] [chromium|firefox|webkit]
 // Replay the actual delivery packets, with one 500 ms settle per XCTest label.
 // These are synthetic PointerEvents. No video timestamps or trusted input are inferred.
 import assert from "node:assert/strict";
@@ -9,7 +9,11 @@ import {join,resolve} from "node:path";
 import {fileURLToPath} from "node:url";
 import {chromium,firefox,webkit} from "playwright";
 
-const source = new URL("../../evidence/interaction/apple-27/slider-returns-0.3/",import.meta.url);
+const args = process.argv.slice(2);
+const repeat = args[0] === "--repeat";
+if (repeat) args.shift();
+const root = new URL("../../evidence/interaction/apple-27/slider-returns-0.3/",import.meta.url);
+const source = repeat ? new URL("repeat/",root) : root;
 const read = async file=>JSON.parse(await readFile(new URL(file,source),"utf8"));
 const recordings = await read("contacts.json");
 const sequence = ["hold","beyond","return","rail-tap","rail-hold","steps","steps-return"];
@@ -105,8 +109,8 @@ async function replay({contacts,conditions}) {
   return reports;
 }
 
-const engines = [chromium,firefox,webkit].filter(e=>!process.argv[2] || e.name()===process.argv[2]);
-assert(engines.length && process.argv.length<=3,"Expected optional browser name");
+const engines = [chromium,firefox,webkit].filter(e=>args.length===0 || e.name()===args[0]);
+assert(engines.length && args.length<=1,"Expected [--repeat] [chromium|firefox|webkit]");
 const scratch = await mkdtemp(join(tmpdir(),"glassloom-returns-"));
 try {
   const build = resolve(process.env.GLASSLOOM_WEB_PACKAGE ?? join(scratch,"web"));
