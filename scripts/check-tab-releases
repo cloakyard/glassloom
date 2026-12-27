@@ -3,8 +3,10 @@
 import argparse
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
+from statistics import mean
 import subprocess
 import tempfile
 
@@ -13,7 +15,52 @@ TABS = ROOT / "evidence/interaction/apple-27/tabs"
 STUDIES = ("return", "flick", "span", "clearance", "trajectory")
 
 
-def commands(folder, revision):
+def replay(folder, contacts):
+    output = subprocess.check_output(["cargo", "test", "--locked", "-p", "glassloom", "--lib",
+                                      "navigation::lens::recorded", "--", "--nocapture"],
+                                     cwd=folder, env=dict(os.environ, CONTACTS=str(contacts)))
+    return [line for line in output.splitlines() if line.startswith(b"REPLAY ")]
+
+
+def score_turns(contacts, samples):
+    # Only original movie frames with an unambiguous horizontal rim fit
+    # count. Match on both the contact identity and its delivery clock.
+    native = {}
+    for device in ("iPhone", "iPad"):
+        data = json.loads((TABS / "turns" / f"{device}-turns.json").read_text())
+        for row in data["samples"] + data["clocks"]:
+            if "native" in row:
+                key = (device, row["theme"], row["sweep"], row.get("phase", "drag"), str(row["packet"]))
+                if key in native:
+                    raise ValueError(f"Duplicate movie observation {key}")
+                native[key] = row
+    checks = [line.split() for line in contacts.read_text().splitlines() if line.startswith("check ")]
+    groups = {}
+    for index, (check, sample) in enumerate(zip(checks, samples, strict=True)):
+        _, clock, packet, _, stamp = check
+        label, number, center, width, _, _, _ = sample.decode().split()
+        key = tuple(stamp.split("/"))
+        row = native.pop(key, None)
+        if (not row or row["delivered"] != float(clock) or label != "REPLAY"
+                or number != packet or packet != str(index)):
+            raise ValueError(f"Unexpected observation {stamp} at {clock}")
+        delta = [abs(float(x) - y) for x, y in zip((center, width), row["native"], strict=True)]
+        if not all(map(math.isfinite, delta)):
+            raise ValueError(f"Non-finite observation {stamp}")
+        device, _, gesture, phase, _ = key
+        group = gesture.split("-")[0] if phase == "drag" else phase
+        for bucket in (phase, f"{device}/{group}"):
+            groups.setdefault(bucket, []).append(delta)
+    if native:
+        raise ValueError(f"Missing {len(native)} movie observations")
+    result = {}
+    for key, rows in groups.items():
+        centers, widths = zip(*rows)
+        result[key] = dict(n=len(rows), center=round(mean(centers), 3), width=round(mean(widths), 3))
+    return result
+
+
+def commands(folder, revision, turns=None):
     # The fixture needs private lens state. Instrument an archive so the
     # working tree, consumer API and release builds stay untouched.
     folder.mkdir()
@@ -22,8 +69,11 @@ def commands(folder, revision):
     subprocess.run(["tar", "-xf", "-"], input=archive, cwd=folder, check=True)
     (folder / ".deps").symlink_to(ROOT / ".deps", target_is_directory=True)
     fixture = (TABS / "trajectory/gpui/replay.rs").read_bytes()
-    with (folder / "crates/glassloom/src/navigation/lens.rs").open("ab") as lens:
-        lens.write(b"\n" + fixture)
+    lens = folder / "crates/glassloom/src/navigation/lens.rs"
+    # Some revisions moved the test helper into a private child module.
+    source = lens.read_bytes().replace(b"        fn finish(&mut self,",
+                                       b"        pub(super) fn finish(&mut self,")
+    lens.write_bytes(source + b"\n" + fixture)
     results = {}
     for name in STUDIES:
         study = TABS / name / "gpui"
@@ -32,15 +82,15 @@ def commands(folder, revision):
         contacts = study / "contacts.txt"
         rows = contacts.read_text().splitlines()
         expected = sum(row.startswith("check ") for row in rows)
-        output = subprocess.check_output(["cargo", "test", "--locked", "-p", "glassloom", "--lib",
-                                          "navigation::lens::recorded", "--", "--nocapture"],
-                                         cwd=folder, env=dict(os.environ, CONTACTS=str(contacts)))
-        samples = [line for line in output.splitlines() if line.startswith(b"REPLAY ")]
+        samples = replay(folder, contacts)
         if not expected or len(samples) != expected:
             raise ValueError(f"{revision} {name}: {len(samples)} of {expected} measurements")
         results[name] = dict(gestures=sum(row.startswith("down ") for row in rows), samples=expected,
                              input_sha256=hashlib.sha256(contacts.read_bytes()).hexdigest(),
                              bounds_sha256=hashlib.sha256(b"\n".join(samples)+b"\n").hexdigest())
+    if turns is not None:
+        contacts = TABS / "turns/gpui/contacts.txt"
+        turns.append(score_turns(contacts, replay(folder, contacts)))
     return results
 
 
@@ -48,6 +98,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("before")
     parser.add_argument("after", nargs="?", default="HEAD")
+    parser.add_argument("--turns", action="store_true", help="Also compare early switches with SwiftUI")
     args = parser.parse_args()
     commits = [subprocess.check_output(["git", "rev-parse", "--verify", "--end-of-options", rev+"^{commit}"],
                                        text=True, cwd=ROOT).strip() for rev in (args.before, args.after)]
@@ -60,10 +111,14 @@ def main():
         target = Path(os.environ.get("CARGO_TARGET_DIR", scratch / "target")).resolve()
         os.environ.update(CARGO_TARGET_DIR=str(target), CARGO_BUILD_BUILD_DIR=str(target),
                           CARGO_INCREMENTAL="0", CARGO_PROFILE_TEST_DEBUG="0", CARGO_PROFILE_DEV_DEBUG="0")
-        old, new = [commands(scratch / revision, revision) for revision in commits]
+        turns = [] if args.turns else None
+        old, new = [commands(scratch / revision, revision, turns) for revision in commits]
         if old != new:
             raise SystemExit("Optical bounds changed in " + ", ".join(k for k in old if old[k] != new[k]))
-        print(json.dumps(dict(before=commits[0], after=commits[1], matched=new), indent=2))
+        report = dict(before=commits[0], after=commits[1], matched=new)
+        if turns:
+            report["turns"] = dict(before=turns[0], after=turns[1])
+        print(json.dumps(report, indent=2))
 
 
 if __name__ == "__main__":

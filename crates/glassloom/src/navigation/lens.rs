@@ -1114,8 +1114,20 @@ impl Motion {
             // A touch on another destination can start dragging before
             // the lens arrives. Continue the approach from its visible edges.
             let tracking = drag && self.grip.is_some_and(|g| g.origin == from.rect);
+            let approach = self.grip.as_ref().filter(|g| {
+                g.touch && !self.custom_lens && !period.is_zero() && g.origin != from.rect
+            });
             let travel = if tracking || to == from.rect {
                 1.
+            } else if let Some(grip) = approach {
+                // On the 27.3 turns the 36 and 54 pt slots meet the grip
+                // in about 120 and 180 ms at the default 350 ms period.
+                // End with zero relative speed so only the grip spring
+                // trails a reversal. Keep the clock fixed to the down slot.
+                let height = f64::from(f32::from(grip.origin.size.height));
+                let arrival = period.as_secs_f64() * height.clamp(36., 54.) / 105.;
+                let u = (t.as_secs_f64() / arrival).min(1.) as f32;
+                u * u * (3. - 2. * u)
             } else if self.grip.is_none() && distance != 0. {
                 let spring = GlassSpring::smooth(period);
                 let launch = spring.launch(distance, self.velocity, 0.16);
@@ -1124,8 +1136,27 @@ impl Motion {
                 progress(1., 0.)
             };
             let mix = |a: Pixels, b: Pixels| a + (b - a) * travel;
-            next.rect.origin.x = mix(from.rect.left(), to.left());
-            next.rect.size.width = mix(from.rect.size.width, to.size.width);
+            if let Some(grip) = approach
+                && from.rect.size.width != to.size.width
+            {
+                // A wider shoulder opens late. A narrowing shoulder can
+                // keep closing after the center catches up. Pin the outside
+                // rim to the swept bounds, including on reversed layouts.
+                let resize = if grip.origin.size.width < from.rect.size.width {
+                    progress(0.8, 0.)
+                } else {
+                    travel * travel
+                };
+                let width = from.rect.size.width + (to.size.width - from.rect.size.width) * resize;
+                let center = mix(from.rect.center().x, to.center().x);
+                let low = from.rect.left().min(to.left());
+                let high = from.rect.right().max(to.right()) - width;
+                next.rect.origin.x = (center - width * 0.5).max(low).min(high);
+                next.rect.size.width = width;
+            } else {
+                next.rect.origin.x = mix(from.rect.left(), to.left());
+                next.rect.size.width = mix(from.rect.size.width, to.size.width);
+            }
             // A cancelled hold must start at the displayed rim, including
             // when the two targets have different vertical insets.
             next.rect.origin.y = mix(from.rect.top(), to.top());
@@ -1653,7 +1684,8 @@ mod tests {
     use super::*;
 
     impl Motion {
-        fn finish(&mut self, at: Option<Position>, now: Instant) -> Option<usize> {
+        // Shared by the unit tests and the archived GPUI contact replays.
+        pub(super) fn finish(&mut self, at: Option<Position>, now: Instant) -> Option<usize> {
             self.finish_action(at, now).map(|(i, _)| i)
         }
     }
@@ -1893,6 +1925,67 @@ mod tests {
     }
 
     #[test]
+    fn a_touch_switch_reaches_the_moving_grip_without_a_second_trail() {
+        let now = Instant::now();
+        let ms = |n| now + Duration::from_millis(n);
+        let style = GlassTabLens::default();
+        for height in [36., 45., 54.] {
+            for reverse in [false, true] {
+                let mut s = two_tabs();
+                for slot in &mut s.boxes {
+                    slot.size = size(px(100.), px(height));
+                }
+                if reverse {
+                    s.boxes.reverse();
+                }
+                let first = s.sample(now, style).rect.center();
+                let last = s.boxes[1].center();
+                s.begin(1, last, true, now);
+                let arrival = (height as u64) * 10 / 3;
+                let half = s.sample(ms(arrival / 2), style).rect.center();
+                assert_eq!(half.x, (first.x + last.x) * 0.5);
+                let turn = point(last.x + (first.x - last.x) * 0.0625, last.y);
+                s.track(turn, ms(arrival / 2));
+                assert_eq!(s.sample(ms(arrival / 2), style).rect.center(), half);
+                let at = ms(arrival);
+                let grip = s.grip.unwrap().bounds(&s.boxes, at);
+                assert_ne!(grip.center(), last);
+                assert!((s.sample(at, style).rect.left() - grip.left()).abs() < px(0.001));
+                assert_eq!(s.current, 0);
+                assert_eq!(s.finish_action(Some(first), at), Some((0, false)));
+            }
+        }
+    }
+
+    #[test]
+    fn fast_touch_switches_keep_unequal_shoulders_inside_the_swept_rail() {
+        let now = Instant::now();
+        let style = GlassTabLens::default();
+        for current in [0, 1] {
+            for reverse in [false, true] {
+                let mut s = two_tabs();
+                s.boxes[0].size = size(px(44.), px(36.));
+                s.boxes[1].size = size(px(160.), px(36.));
+                let low = s.boxes[0].left();
+                let high = s.boxes[1].right();
+                if reverse {
+                    s.boxes.reverse();
+                }
+                s.current = current;
+                let from = s.sample(now, style).rect;
+                let to = s.boxes[1 - current];
+                s.begin(1 - current, to.center(), true, now);
+                assert_eq!(s.sample(now, style).rect, from);
+                for t in (1..400).step_by(4) {
+                    let rect = s.sample(now + Duration::from_millis(t), style).rect;
+                    assert!(rect.left() >= low && rect.right() <= high);
+                }
+                assert_eq!(s.sample(now + Duration::from_secs(1), style).rect, to);
+            }
+        }
+    }
+
+    #[test]
     fn shorter_selections_unload_more_slowly_after_holding_another_tab() {
         let start = Instant::now();
         let up = start + Duration::from_secs(1);
@@ -1947,11 +2040,14 @@ mod tests {
             let incoming = s.press.unwrap();
             let turn = at(ms.max(72));
             let expected = incoming.sample(turn, style.duration);
+            let before = crate::spring::before_turn(turn);
+            // Windows can report zero elapsed time for adjacent ticks in
+            // reverse order. Require a sample on the actual incoming branch.
+            assert!(before.checked_duration_since(turn).is_none());
             s.release(up);
             for axis in [s.press, s.shoulder, s.backing] {
                 let axis = axis.unwrap();
                 assert_eq!(axis.sample(turn, style.duration), expected);
-                let before = crate::spring::before_turn(turn);
                 assert_eq!(
                     axis.sample(before, style.duration),
                     incoming.sample(before, style.duration)
