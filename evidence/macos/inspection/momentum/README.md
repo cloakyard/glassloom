@@ -28,20 +28,38 @@ Mean absolute binding error in rail points across both appearances and devices w
 | Requested speed | Strokes | Fixed at lift, ≥100 ms | Rust, ≥100 ms | Fixed at lift, ≥600 ms | Rust, ≥600 ms |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | 120 pt/s | 8 | 1.739 | 0.102 | 0 | 0 |
-| 320 pt/s | 8 | 12.914 | 1.368 | 19.656 | 1.000 |
-| Both | 16 | 7.327 | 0.735 | 9.828 | 0.500 |
+| 320 pt/s | 8 | 12.914 | 1.127 | 19.656 | 1.000 |
+| Both | 16 | 7.327 | 0.614 | 9.828 | 0.500 |
 
-The largest errors were 2.0705 pt and 1.000004 pt respectively. On every quicker stroke the final 1 pt move shared lift’s timestamp. Rust counts that point as already applied and subtracts it from the projection. [Earlier SwiftUI recordings](../../../interaction/apple-27/sliders/README.md#when-the-binding-changes) show that last movement appearing after lift. Keeping the measured lift binding as the common starting value leaves the Rust landing 1 pt short.
+The largest errors were 1.821734 pt and 1.000004 pt respectively. On every quicker stroke the final 1 pt move shared lift’s timestamp. Rust counts that point as already applied and subtracts it from the projection. [Earlier SwiftUI recordings](../../../interaction/apple-27/sliders/README.md#when-the-binding-changes) show that last movement appearing after lift. Keeping the measured lift binding as the common starting value leaves the Rust landing 1 pt short.
 
 Both editing probes matched on all 16 strokes. Rust closes the edit at 450 ms, 56–103 ms after the first inactive reading for slower strokes and 9–32 ms after it for quicker strokes. The exact SwiftUI end lies between probes. The tracker retains velocity through a stationary hold after movement. This study holds only before movement. The [separate held returns](../../../interaction/apple-27/slider-returns-0.3/README.md) include a 450 ms target hold but lack these timed binding probes.
 
-From the repository root, run the regression check with Python and Rust installed.
+### Comparing the two spring responses
+
+The [original archive](../../../interaction/apple-27/sliders/README.md) and [repeat](../../../interaction/apple-27/sliders/repeat/README.md) add 32 simulator strokes. With the 360 ms response at `4fd05abe4`, two early checks failed. The original dark iPad forward stroke at 320 pt/s missed by 2.280 pt at 109.742 ms, above the 2.1 pt maximum. The repeat averaged 0.821 pt, above the 0.8 pt limit.
+
+Using the shared 350 ms spring response for projected releases reduced early error in all three sets. Each row covers 16 strokes. The table reports mean absolute error and maximum error in rail points at the first probe after 100 ms.
+
+| Recording | 360 ms mean | 360 ms max | 350 ms mean | 350 ms max |
+| --- | ---: | ---: | ---: | ---: |
+| This study | 0.735 | 2.070 | 0.614 | 1.822 |
+| Original archive | 0.706 | 2.280 | 0.610 | 2.016 |
+| Repeat archive | 0.821 | 1.636 | 0.700 | 1.420 |
+
+The 350 ms response passed the same limits on each recording. Slow returns, the 450 ms editing deadline and all 48 settled values were unchanged. Editing matched at all 96 probes. These three recordings informed calibration.
+
+From the repository root, run the regression checks with Python and Rust installed.
 
 ```sh
 python3 scripts/compare-slider-momentum.py --check evidence/macos/inspection/momentum/traces.json
+python3 scripts/compare-slider-momentum.py --check evidence/interaction/apple-27/sliders
+python3 scripts/compare-slider-momentum.py --check evidence/interaction/apple-27/sliders/repeat
 ```
 
-The check requires both directions and speeds on each simulator in each appearance, editing at the first probe and idle at the second. Mean and maximum errors must stay within 0.8 and 2.1 pt at the first probe, then 0.6 and 1.01 pt at the second. These limits guard this recording. Omit `--check` to inspect a different capture. The JSON includes normalized fractions, errors in points and a breakdown by device and speed.
+The check requires both directions and speeds on each simulator in each appearance, editing at the first probe and idle at the second. Mean and maximum errors must stay within 0.8 and 2.1 pt at the first probe, then 0.6 and 1.01 pt at the second. Omit `--check` to inspect results outside these limits. The JSON includes normalized fractions, errors in points and a breakdown by device and speed.
+
+The earlier archives retain gestures 8–13 and the simulator settings. The replay uses the same [stroke parser](../../../../scripts/summary-slider-momentum.py) for gestures 9–12 and checks slider binding continuity from the preceding picker hold to the next switch press. It cannot verify the original XCTest logs or the other gestures from this subset.
 
 ## Repeat
 

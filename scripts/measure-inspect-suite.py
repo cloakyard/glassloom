@@ -35,7 +35,7 @@ def timeline_glide(scenario, frames):
     slow = scenario.startswith("slow-")
     target = 0 if slow else 20
     launch = 10 / .165 if slow else .25 * 10 / .033
-    omega = math.tau / (.45 if slow else .36)
+    omega = math.tau / (.45 if slow else .35)
 
     def distance(ms):
         t = ms / 1000
@@ -45,11 +45,8 @@ def timeline_glide(scenario, frames):
     # The preceding move and completed glide bracket both operations.
     # Both curves are monotone after 100 ms. Allow f32 rail rounding.
     receipt_span = glide["atMs"] - move["atMs"]
-    observed = glide.get("glideObservedMs")
-    if "railPt" in glide:
-        require(glide["railPt"] == 252 and observed is not None, scenario + " glide instrumentation")
-    if observed is not None:
-        require(elapsed <= observed <= receipt_span, scenario + " paint clock")
+    observed = glide["glideObservedMs"]
+    require(glide["railPt"] == 252 and elapsed <= observed <= receipt_span, scenario + " paint clock")
     upper = min(450, receipt_span)
     require(elapsed <= upper, scenario + " glide clock")
     low, high = sorted((distance(elapsed), distance(upper)))

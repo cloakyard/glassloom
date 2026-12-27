@@ -101,7 +101,12 @@ impl Tracker {
                 0.
             };
             let distance = (speed.abs() * 0.099 - covered).clamp(0., limit);
-            (distance, distance, speed * 0.25, Duration::from_millis(360))
+            (
+                distance,
+                distance,
+                speed * 0.25,
+                GlassSpring::SMOOTH_RESPONSE,
+            )
         } else {
             // At low speed the binding moves briefly and returns to lift.
             (0., limit, speed, Flight::DURATION)

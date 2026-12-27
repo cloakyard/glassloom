@@ -5,18 +5,65 @@ from hashlib import sha256
 import json
 import math
 from pathlib import Path
+import runpy
 from statistics import fmean
 import subprocess
 from tempfile import TemporaryDirectory
 
 MODEL = Path(__file__).with_suffix(".rs")
 PROBES = ("after100", "after600")
+CONTACT_COLUMNS = ["timestampMs", "deliveredMs", "xPt", "yPt", "fraction", "editing"]
+RELEASE_COLUMNS = ["elapsedMs", "fraction", "editing"]
+STROKES = {"slider-forward": 120, "slider-return": 120,
+           "slider-repeat-forward": 320, "slider-repeat-return": 320}
+
+
+def archive(root):
+    """The earlier study retained contacts 8–13, without full XCTest logs."""
+    stroke = runpy.run_path(str(MODEL.with_name("summary-slider-momentum.py")))["stroke"]
+    runs = []
+    for family, platform in (("iPhone", "iOS"), ("iPad", "iPadOS")):
+        for mode in ("light", "dark"):
+            folder = root / family / mode
+            c = json.loads((folder / "conditions.json").read_bytes())
+            if (c["fixture"] != "controls" or not c["releaseProbe"] or c["platform"] != platform
+                    or not c["device"].startswith(family) or not c["os"].startswith("Version 27.3 ")
+                    or c["backdrop"] != mode or c["height"] <= c["width"]
+                    or c["reduceMotion"] or c["increaseContrast"] or c["reduceTransparency"]):
+                raise ValueError(f"unexpected conditions in {folder}")
+            # Bound the four strokes with independent readings from adjacent contacts.
+            picker = json.loads((folder / "08-picker-hold.json").read_bytes())
+            switch = json.loads((folder / "13-switch-on.json").read_bytes())
+            prior = picker[-1]["afterRelease"]["bindings"]["slider"]
+            if prior != .25:
+                raise ValueError(f"unexpected starting binding in {folder}")
+            rows = []
+            for i, (name, speed) in enumerate(STROKES.items(), 9):
+                path = folder / f"{i:02}-{name}.json"
+                points = json.loads(path.read_bytes())
+                release = points[-1]["releaseMotion"]
+                if (points[0]["phase"] != "down" or points[-1]["phase"] != "up"
+                        or any(p["phase"] != "move" for p in points[1:-1])
+                        or any(a["elapsed"] >= b["elapsed"] for a, b in zip(release, release[1:]))):
+                    raise ValueError(f"invalid contact or release sequence in {path}")
+                row = stroke(path, name, speed)
+                down, up = row["contacts"][0], row["contacts"][-1]
+                dx = 66 if name.endswith("forward") else -66
+                if down[4] != prior or abs(up[2] - down[2] - dx) > 1:
+                    raise ValueError(f"unexpected binding or travel in {path}")
+                prior = row["after600"][1]
+                rows.append(row)
+            if switch[0]["bindings"]["slider"] != prior:
+                raise ValueError(f"unexpected next press in {folder}")
+            runs.append(dict(family=family, appearance=mode, conditions=c, strokes=rows))
+    doc = dict(schema=1, fixture="SwiftUI archived contacts 9–12", railPt=252,
+               contactColumns=CONTACT_COLUMNS, releaseColumns=RELEASE_COLUMNS, runs=runs)
+    return json.dumps(doc, sort_keys=True, allow_nan=False).encode()
 
 
 def requests(doc):
     if (doc["schema"] != 1 or doc["railPt"] != 252
-            or doc["contactColumns"] != ["timestampMs", "deliveredMs", "xPt", "yPt", "fraction", "editing"]
-            or doc["releaseColumns"] != ["elapsedMs", "fraction", "editing"]):
+            or doc["contactColumns"] != CONTACT_COLUMNS or doc["releaseColumns"] != RELEASE_COLUMNS):
         raise ValueError("expected summary-slider-momentum.py schema 1 on a 252 pt rail")
     seen = set()
     for run in doc["runs"]:
@@ -88,14 +135,12 @@ def summary(rows):
 def check_recording(doc, rows):
     """Regression limits for the paired 27.3 simulator study."""
     expected = {(family, mode) for family in ("iPhone", "iPad") for mode in ("light", "dark")}
-    strokes = {"slider-forward": 120, "slider-return": 120,
-               "slider-repeat-forward": 320, "slider-repeat-return": 320}
     for run in doc["runs"]:
         key = run["family"], run["appearance"]
         conditions = run["conditions"]
         if (key not in expected or not conditions["device"].startswith(key[0])
                 or conditions["backdrop"] != key[1] or conditions["reduceMotion"]
-                or {s["name"]: s["requestedPtPerSecond"] for s in run["strokes"]} != strokes):
+                or {s["name"]: s["requestedPtPerSecond"] for s in run["strokes"]} != STROKES):
             raise ValueError(f"unexpected simulator, appearance or strokes for {key}")
         for stroke in run["strokes"]:
             contacts = stroke["contacts"]
@@ -142,11 +187,12 @@ def compare(data, check=False):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("traces", type=Path, help="summary-slider-momentum.py JSON")
+    parser.add_argument("traces", type=Path, help="summary-slider-momentum.py JSON or slider archive directory")
     parser.add_argument("--check", action="store_true",
                         help="require all 16 simulator strokes, editing states and release error limits")
     args = parser.parse_args()
     try:
-        print(json.dumps(compare(args.traces.read_bytes(), args.check), indent=2, allow_nan=False))
-    except (ValueError, KeyError) as error:
+        data = archive(args.traces) if args.traces.is_dir() else args.traces.read_bytes()
+        print(json.dumps(compare(data, args.check), indent=2, allow_nan=False))
+    except (ValueError, KeyError, OSError, StopIteration, IndexError) as error:
         parser.error(str(error))

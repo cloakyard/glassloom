@@ -1,4 +1,4 @@
-//! Continuous-time response shared by the switch and toolbar. See also
+//! Continuous-time response shared by the switch, slider and toolbar. See also
 //! `ports/web/spring.mjs` and the SwiftUI reference in SpringSamples.swift.
 use std::time::{Duration, Instant};
 
@@ -77,6 +77,10 @@ pub struct GlassSpring {
 }
 
 impl GlassSpring {
+    // SwiftUI smooth layout response. The toolbar gap and a projected
+    // slider release share the curve, each with its own launch velocity.
+    pub(crate) const SMOOTH_RESPONSE: Duration = Duration::from_millis(350);
+
     /// A critically damped response. Zero duration gives immediate placement.
     pub fn smooth(duration: Duration) -> Self {
         let decay = if duration.is_zero() {

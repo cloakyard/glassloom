@@ -19,7 +19,7 @@ pub struct GlassPairSpring {
 impl Default for GlassPairSpring {
     fn default() -> Self {
         Self {
-            duration: Duration::from_millis(350),
+            duration: GlassSpring::SMOOTH_RESPONSE,
             reversal_impulse: 0.16,
         }
     }
