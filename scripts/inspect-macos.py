@@ -61,6 +61,9 @@ CATALOG = {
                                         "touch-reverse", "touch-cancel", "touch-retry",
                                         "touch-short", "touch-short-return", "touch-short-left",
                                         "touch-short-tie", "touch-short-tie-left"]),
+    "native/studio": dict(name="Glass Studio", source=f"{NATIVE}/studio.rs",
+                          implementation="crates/glassloom/examples/glass_studio.rs",
+                          scenarios=["drag-reverse", "off-center", "corner-clamp", "lost-button", "over-controls"]),
 }
 
 
@@ -77,6 +80,8 @@ def paths():
     # deliberately not an input. Prepare the locked renderer independently.
     for name in ["Cargo.toml", "Cargo.lock", "crates/glassloom/Cargo.toml",
                  "crates/glassloom/build.rs", "crates/glassloom/src", "crates/glassloom/examples/slider.rs",
+                 "crates/glassloom/examples/glass_studio.rs", "crates/glassloom/examples/fieldwork/coast.jpg",
+                 "crates/glassloom/examples/fieldwork/river.jpg",
                  "scripts/prepare", "scripts/renderer-patches.py", "patches", "ports/windows/renderer", NATIVE]:
         item = ROOT / name
         for path in item.rglob("*") if item.is_dir() else [item]:
@@ -170,7 +175,7 @@ def prepare(files, log):
     sync(workspace / "crates", {
         **{k.removeprefix("crates/"): v for k, v in files.items() if k.startswith("crates/")},
         **{f"glassloom/examples/inspection/{name}": files[f"{NATIVE}/{name}"]
-           for name in ("main.rs", "scenes.rs", "scroll.rs", "timeline.rs")},
+           for name in ("main.rs", "scenes.rs", "scroll.rs", "timeline.rs", "studio.rs")},
     })
     for name in ("Cargo.toml", "Cargo.lock"):
         write_changed(workspace / name, files[name])
@@ -335,8 +340,16 @@ def run_suite(binary, args, output):
                    checked=sum(case.get("checked", 0) for case in cases),
                    status="passed" if passed == len(cases) else "failed")
     # A display or accessibility setting may change while the suite runs.
-    if passed == len(cases) and any(c["settings"] != cases[0]["settings"] for c in cases):
-        summary.update(status="failed", reason="settings-changed")
+    if passed == len(cases):
+        # Only Studio has its own viewport. Every compact scene still shares
+        # the same size, and display/accessibility settings span both hosts.
+        compact = next((c["settings"].get("viewport") for c in cases
+                        if c["scene"] != "native/studio"), None)
+        for case in cases:
+            viewport = dict(width=980, height=640) if case["scene"] == "native/studio" else compact
+            if case["settings"] != dict(cases[0]["settings"], viewport=viewport):
+                summary.update(status="failed", reason="settings-changed")
+                break
     return summary
 
 

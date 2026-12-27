@@ -26,6 +26,48 @@ def fixture_report(images, failures=()):
 
 
 class Inspection(unittest.TestCase):
+    def test_studio_watch_inputs(self):
+        # Both photographs are compiled into the real app even when the
+        # recording only visits its first photograph.
+        paths = [mac.CATALOG["native/studio"]["implementation"],
+                 "crates/glassloom/examples/fieldwork/coast.jpg",
+                 "crates/glassloom/examples/fieldwork/river.jpg"]
+        _, files = mac.sources()
+        with tempfile.TemporaryDirectory() as tmp, patch.object(mac, "ROOT", Path(tmp)):
+            mac.sync(mac.ROOT, {name: files[name] for name in paths})
+            for name in paths:
+                with self.subTest(name=name):
+                    digest, _ = mac.sources()
+                    before = mac.revision()
+                    (mac.ROOT / name).write_bytes(files[name] + b"!")
+                    self.assertNotEqual(mac.sources()[0], digest)
+                    self.assertNotEqual(mac.revision(), before)
+
+    def test_suite_shares_display_settings_across_different_scene_sizes(self):
+        def simulate(command, cwd, log, timeout):
+            _, scene, name, _ = command
+            data = fixture_report([])
+            if scene == "native/studio":
+                data["settings"]["viewport"] = {"width": 980, "height": 640}
+            if scene == target and (scenario is None or name == scenario):
+                data["settings"].update(change)
+            (cwd / "report.json").write_text(json.dumps(data))
+
+        catalog = {key: mac.CATALOG[key] for key in ("native/tabs", "native/studio", "native/scroll")}
+        for target, scenario, change in (
+            ("native/studio", None, {}),
+            ("native/studio", "off-center", {"scale": 2}),
+            ("native/studio", None, {"viewport": {"width": 980, "height": 641}}),
+            ("native/scroll", None, {"viewport": {"width": 2, "height": 1}}),
+        ):
+            with self.subTest(scene=target, change=change), tempfile.TemporaryDirectory() as tmp, \
+                    patch.object(mac, "CATALOG", catalog), patch.object(mac, "run", side_effect=simulate):
+                args = argparse.Namespace(scene=None, jobs=2, capture="never")
+                result = mac.run_suite(Path(tmp) / "binary", args, Path(tmp))
+                self.assertEqual(result["status"], "failed" if change else "passed")
+                if change:
+                    self.assertEqual(result["reason"], "settings-changed")
+
     def test_timed_takeover_guards(self):
         benchmark = runpy.run_path(str(Path(__file__).with_name("measure-inspect-suite.py")))
         check = benchmark["timeline_glide"]
@@ -235,11 +277,51 @@ class Inspection(unittest.TestCase):
                 settings = record["settings"]
                 self.assertEqual(settings["nativeWindow"], "hidden")
                 self.assertEqual(settings["activation"], "simulated")
+                if name != "native/studio":
+                    self.assertEqual(settings["viewport"], {"width": 360, "height": 200})
                 frames = record["observations"]["checkpoints"]
                 self.assertEqual(record["checked"], sum(f["checked"] for f in frames))
                 self.assertEqual([a["stage"] for a in record["artifacts"]], [f["stage"] for f in frames])
                 self.assertGreaterEqual(len(frames), 3)
                 self.assertEqual((frames[0]["stage"], frames[-1]["stage"]), ("initial", "final"))
+                if name == "native/studio":
+                    self.assertEqual(settings["viewport"], {"width": 980, "height": 640})
+                    stages = {f["stage"]: f for f in frames}
+                    self.assertEqual(frames[0]["value"], [314, 259.42])
+                    self.assertFalse(frames[-1]["held"])
+                    expected = {
+                        "drag-reverse": ("reverse", [190, 425], [200, 390]),
+                        "off-center": ("regrip", [370, 405], [255, 315]),
+                        "corner-clamp": ("bottom-right", [849.5, 579.5], [130.5, 60.5]),
+                        "lost-button": ("travel", [510, 450], [570, 490]),
+                        "over-controls": ("switch", [849.5, 374], [849.5, 574]),
+                    }
+                    stage, center, final = expected[scenario]
+                    self.assertTrue(stages[stage]["held"])
+                    self.assertEqual(stages[stage]["value"], center)
+                    self.assertEqual(frames[-1]["value"], final)
+                    for f in frames:
+                        self.assertEqual(f["inspector"], frames[0]["inspector"])
+                        if not settings["reducedTransparency"] and f["stage"] in ("initial", "hold", "final"):
+                            dimensions = (261, 121) if f["stage"] == "hold" else (245, 105)
+                            for actual, expected in zip(f["paintedSize"], dimensions, strict=True):
+                                self.assertAlmostEqual(actual, expected, delta=1)
+                        if f["stage"] not in ("initial", "focus"):
+                            for side in ("left", "right"):
+                                self.assertGreaterEqual(f["regions"][side]["coverage"], .25)
+                    if scenario == "drag-reverse":
+                        self.assertTrue(stages["focus"]["resetFocused"])
+                        self.assertTrue(stages["press"]["rootFocused"])
+                        self.assertTrue(stages["hold"]["held"])
+                        self.assertEqual(stages["hold"]["value"], stages["press"]["value"])
+                        self.assertGreaterEqual(stages["hold"]["atMs"] - stages["press"]["atMs"], 500)
+                    elif scenario == "off-center":
+                        self.assertEqual([x["kind"] for x in stages["regrip"]["input"]["args"]],
+                                         ["release", "press", "drag", "drag"])
+                    elif scenario == "lost-button":
+                        self.assertEqual(stages["lost"]["value"], stages["release"]["value"])
+                        for step in ("lost", "early-loss", "moving-loss"):
+                            self.assertFalse(stages[step]["held"])
                 if scenario.startswith("touch-"):
                     contacts = [f for f in frames if f["input"]["kind"] == "contact"]
                     self.assertGreaterEqual(len(contacts), 2)
@@ -349,7 +431,7 @@ class Inspection(unittest.TestCase):
                     lost = next(f for f in frames if f["stage"] == "lost")
                     self.assertEqual(lost["changes"], 0)
                     self.assertEqual(frames[-1]["changes"], 1)
-                if scenario == "lost-button":
+                if scenario == "lost-button" and name != "native/studio":
                     self.assertEqual(frames[-1]["changes"], 0)
                 if scenario == "cancel-retry":
                     self.assertEqual(frames[-1]["changes"], 1)
@@ -358,8 +440,8 @@ class Inspection(unittest.TestCase):
                     self.assertTrue(path.is_relative_to(mac.ROOT / "target/inspect" / report["session"]))
                     self.assertEqual(path.stat().st_mode & 0o077, 0)
                     self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), item["sha256"])
-                    self.assertEqual(item["width"], settings["scale"] * 360)
-                    self.assertEqual(item["height"], settings["scale"] * 200)
+                    for axis in ("width", "height"):
+                        self.assertEqual(item[axis], settings["scale"] * settings["viewport"][axis])
                 if scenario == "deactivate":
                     self.assertEqual([f["stage"] for f in frames if not f["simulatedActive"]],
                                      ["deactivate"] if name == "native/timeline" else ["deactivate", "release"])

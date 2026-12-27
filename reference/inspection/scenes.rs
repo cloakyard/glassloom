@@ -19,6 +19,9 @@ mod slider;
 #[path = "timeline.rs"]
 mod timeline;
 
+#[path = "studio.rs"]
+mod studio;
+
 #[derive(Clone, Copy, Serialize)]
 #[serde(untagged)]
 enum Control {
@@ -31,6 +34,7 @@ enum Control {
     Views(usize),
     Flat(usize),
     Scroll(f32),
+    Studio([f64; 2], bool),
 }
 
 struct Viewer {
@@ -61,6 +65,7 @@ impl Render for Viewer {
                 .bg(rgb(0x388fa3))
         };
         match self.value {
+            Control::Studio(..) => unreachable!("Glass Studio owns its window"),
             Control::Timeline(value) => centered()
                 .track_focus(&self.root)
                 .child(self.timeline.render(value, cx.weak_entity(), change)),
@@ -152,6 +157,7 @@ impl Render for Viewer {
 
 pub fn open(cx: &mut App, scene: &str, scenario: &str) -> gpui::AnyWindowHandle {
     let value = match scene {
+        "native/studio" => return studio::open(cx),
         "native/views" => Control::Views(0),
         "native/tabs" => Control::Flat(0),
         "native/scroll" => Control::Scroll(0.),
@@ -205,6 +211,7 @@ enum Input {
     Deactivate,
     Reactivate,
     FocusNext,
+    FocusReset,
     SetPercent(u8),
     Resize(u16),
     Disable,
@@ -264,6 +271,9 @@ pub fn actions(scene: &str, scenario: &str) -> Vec<Action> {
     use Input::*;
     if scene == "native/timeline" {
         return timeline::actions(scenario);
+    }
+    if scene == "native/studio" {
+        return studio::actions(scenario);
     }
     let slider = |stage, input, value, changes| Action {
         stage,
@@ -876,6 +886,7 @@ impl Input {
             // Move to the example's only tab stop independently of the Mac
             // keyboard navigation preference. The arrow itself is dispatched.
             FocusNext => window.focus_next(),
+            FocusReset => studio::focus_reset(window, cx),
             Resize(rail_pt) => viewer(window).update(cx, |host, cx| {
                 host.timeline.rail_pt = rail_pt;
                 cx.notify();
@@ -923,8 +934,9 @@ impl Input {
                 let mut routes = vec![];
                 for input in inputs {
                     assert!(input.apply(window, cx, contacts, timestamp).is_empty());
-                    if matches!(input, Press(..)) {
-                        let entity = viewer(window);
+                    if matches!(input, Press(..))
+                        && let Some(entity) = window.root::<Viewer>().flatten()
+                    {
                         let host = entity.read(cx);
                         if matches!(host.value, Control::Check(_)) {
                             routes.push(if host.press_handled {
@@ -965,7 +977,9 @@ impl Input {
                 );
                 // A missed press could otherwise pass a complete reversal,
                 // which intentionally leaves the host unchanged.
-                viewer(window).update(cx, |host, _| host.press_handled = !dispatch.propagate);
+                if let Some(host) = window.root::<Viewer>().flatten() {
+                    host.update(cx, |host, _| host.press_handled = !dispatch.propagate);
+                }
             }
             Drag(x, y) | Hover(x, y) => {
                 window.dispatch_event(
@@ -1019,6 +1033,9 @@ impl Action {
         cx: &App,
         actions: Vec<&str>,
     ) -> (Value, Vec<Value>) {
+        if let Control::Studio(..) = self.expected {
+            return (studio::observe(self, window, cx), Vec::new());
+        }
         let entity = viewer(window);
         let host = entity.read(cx);
         let mut observed = json!({"input": self.input});

@@ -49,6 +49,10 @@ impl Frame {
         let settings = initial.settings.clone();
         self.state["differentFromInitial"] = json!(changed);
         self.check("settings", settings, self.settings.clone());
+        if scene == "native/studio" {
+            self.studio(prior);
+            return;
+        }
         let stationary_hold = scene == "native/views"
             && self.stage == "hold"
             && self.settings["reducedMotion"] == true;
@@ -145,10 +149,12 @@ impl Frame {
         if (self.width, self.height) != (reference.width, reference.height) {
             return true;
         }
-        let x = (x * self.width / 360) as usize * 4;
-        let end = (right * self.width / 360) as usize * 4;
+        let width = self.settings["viewport"]["width"].as_u64().unwrap() as u32;
+        let height = self.settings["viewport"]["height"].as_u64().unwrap() as u32;
+        let x = (x * self.width / width) as usize * 4;
+        let end = (right * self.width / width) as usize * 4;
         let stride = self.width as usize * 4;
-        (y * self.height / 200..bottom * self.height / 200).any(|row| {
+        (y * self.height / height..bottom * self.height / height).any(|row| {
             let offset = row as usize * stride;
             self.rgba[offset + x..offset + end] != reference.rgba[offset + x..offset + end]
         })
@@ -436,9 +442,14 @@ fn capture(
     let readback = millis(before);
     let stage = action.stage;
     let scale = w.scale_factor();
+    let (viewport_width, viewport_height) = if scene == "native/studio" {
+        (980, 640)
+    } else {
+        (360, 200)
+    };
     let settings = json!({
         "adapter": device, "renderer": "metal", "scale": scale,
-        "viewport": {"width": 360, "height": 200},
+        "viewport": {"width": viewport_width, "height": viewport_height},
         "nativeWindow": "hidden", "activation": "simulated",
         "appearance": format!("{:?}", w.appearance()),
         "reducedMotion": unsafe { gpg_reduce_motion() },
@@ -481,7 +492,10 @@ fn capture(
     }
     frame.check(
         "size",
-        json!([(360. * scale) as u32, (200. * scale) as u32]),
+        json!([
+            (viewport_width as f32 * scale) as u32,
+            (viewport_height as f32 * scale) as u32
+        ]),
         json!([width, height]),
     );
     let painted = frame.rgba.chunks_exact(4).any(|p| p != &frame.rgba[..4]);
