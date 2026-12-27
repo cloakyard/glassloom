@@ -19,6 +19,19 @@ Widths use one CSS px per point. Each trajectory crosses eight centers from x 45
 
 Chromium 161.0.8219.4 used Apple M2 Max hardware with WebGPU and ANGLE Metal. Chromium, Firefox 162.0.1 and WebKit 27.2 also ran without GPU APIs. Geometry comes from the stronger of the submitted bevel and plate layers by opacity, or from the transformed CSS face in opaque mode. The landing scores cover 55 native poses with both edges resolved more than 66.7 ms after inferred lift. Both holds finished at x 304.5 with width 81.
 
+## Width during a hold
+
+On `glassloom-8bb8b2bd99fa8b2d` the [WebGPU and WebGL 2 draws](hardware.json) both averaged **0.75 pt** absolute width error at the same 16 positions, down from 6.11 pt. The peak fell from 9.72 to 2.81 pt. [Opaque rendering](opaque.json) kept the smaller highlight and the same errors.
+
+| Hold | SwiftUI peak time | Previous Web | Current Web | SwiftUI width | Current Web width |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| One | 180 ms | 215 ms | 180 ms | 114 pt | 114.80 pt |
+| Two | 185 ms | 218.3 ms | 185 ms | 116 pt | 114.83 pt |
+
+These are the widest sampled poses. Between-frame timing is unknown. The first hold still released at width 102.19 against SwiftUI’s 96 pt. The second released at 104.11 against 102 pt. Check contraction during longer holds and compare more label widths before changing the release curve.
+
+The [ordinary tab test](../../../../../../site/scripts/test-tab-landing.mjs) also checks the 49 to 81 pt switch with no Search handlers, in both layout directions. It skips intermediate paints and checks width during travel, at the crest and after contraction in Chromium, WebKit and Firefox.
+
 ## Interrupted drag
 
 A second Chromium pass uses browser-routed touch with the normal browser clock. Hold Guide for 300 ms, drag right to Saved, reverse to Route and cancel. The moving face must reach within 16 px of each destination while the Guide selection, Search results and Back focus persist. Re-grip Guide during the return to Search, repeat the drag and lift. Only Route should activate, once, with focus and the final lens on Route.

@@ -187,3 +187,9 @@ dir=evidence/interaction/convergence/desktop/ordinary
 python3 "$dir/scan.py" target/touch-comparison.{uea8Dr,zsVzGx,A5RjcL,pEvxEV} > target/independent.json
 cmp "$dir/independent.json" target/independent.json
 ```
+
+## Expansion during a switch
+
+[The same 24 taps](transit.json) compare `glassloom-ee23b82b94815bfd` and `glassloom-8bb8b2bd99fa8b2d` on macOS 27.3.1. Chromium mean width error on the first 243 poses fell from 2.90 to 2.80 pt. On the first 27 early poses the drop was 4.31 to 3.45 pt. On 227 independent poses the change was 3.91 to 3.87 pt, including the delayed Destinations tap. The 55.5 pt discrepancy on that tap remains. Mean center error stayed at 1.20 and 1.55 pt respectively.
+
+The same spring response applies to ordinary switches and to the [longer return from Search](../../search-web/tablet/repeats/README.md#width-at-the-same-position). The new hold check uses the longer transfer on a plain four-tab dock in both directions with all intermediate frames or two samples. It exercises the live layer geometry without requiring a GPU. The [hardware hold replay](../../search-web/tablet/hold/README.md#width-during-a-hold) checks the actual draws separately.

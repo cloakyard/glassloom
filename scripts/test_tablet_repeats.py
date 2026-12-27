@@ -79,6 +79,19 @@ class TabletRepeatTests(unittest.TestCase):
         self.assertEqual(len(self.scores["early center"]), 39)
         self.assertEqual(len(self.scores["landing center"]), 152)
 
+    def test_independent_taps_after_the_motion_change(self):
+        # Keep these separate from the four taps that informed the curve.
+        folder = root / "fresh"
+        with redirect_stdout(io.StringIO()):
+            data = {folder: check["native"](folder, None)}
+            before = check["summarize"](data, "candidate")
+            after = check["summarize"](data, "transit")
+        check["check_regression"](before, after)
+        widths = after["crossing width"]
+        self.assertEqual(widths.shape, (2, 8))
+        self.assertLess(widths.mean(), 1.2)
+        self.assertLess(widths.max(), 4)
+
     def test_extra_package_needs_all_three_recordings_and_one_build(self):
         with tempfile.TemporaryDirectory() as directory, redirect_stdout(io.StringIO()):
             path = Path(directory)

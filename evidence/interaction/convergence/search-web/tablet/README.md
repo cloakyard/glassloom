@@ -104,11 +104,10 @@ the same two recordings were replayed on `glassloom-ee23b82b94815bfd`.
 On [WebGPU](landing/revised-hardware.json) and
 [WebGL 2](landing/revised-webgl.json) the late mean absolute center
 errors were 0.92 and 0.89 pt. Width errors were 0.83 and 0.78 pt.
-The [opaque fallback](landing/revised-opaque.json) still expands less.
+The [opaque fallback](landing/revised-opaque.json) still expands less. We regenerated this report from the original package after finding a phone edge log under its name. The [receipt checks](../../../../../scripts/test_tablet_repeats.py) now verify every landing report against its iPad timestamps, columns, engines and measured errors.
 The largest early center miss remained 53.06 pt.
 
-[Four fresh iPad taps](repeats/README.md) show the early timing
-difference in both directions. At the same horizontal position Web
-consistently renders a wider lens. Inspect this separately from the
-travel time and the later recovery. The [timing diagnostic](repeats/README.md#separate-timing-diagnostic)
+## Slower expansion during travel
+
+[Four iPad taps and two additional trials](repeats/README.md#width-at-the-same-position) showed the same excess width at matching positions. The new response reduced that error on both sets. On the original two taps, late mean width error fell to 0.78 and 0.76 pt on [WebGPU](landing/transit-hardware.json) and [WebGL 2](landing/transit-webgl.json). Late center errors remained 0.92 and 0.89 pt. The [opaque fallback](landing/transit-opaque.json) stayed unchanged. [Held presses](hold/README.md) reached their widest sampled poses at the same times as SwiftUI. Travel time still differs in both directions. The [timing diagnostic](repeats/README.md#separate-timing-diagnostic)
 also distinguishes an app callback from a displayed frame.

@@ -1,6 +1,23 @@
-# Four fresh iPad returns from Search
+# iPad returns from Search
 
-Two new recordings on separate iPad A16 simulators reproduce the [early timing uncertainty](../landing/early.md). They also show **a wider Web lens at the same position** across all four taps. Preserve the shared travel speed for now. A focused follow-up can narrow the stretch during travel and check the landing independently.
+**The live lens now stays narrower during the switch and opens as it arrives.** We adjusted the automatic width against two recordings, then tested a third without changing the response. The [held presses](../hold/README.md#width-during-a-hold) also show this effect before the finger lifts.
+
+## Width at the same position
+
+The [tab dock](../../../../../../ports/web/editor-dock.mjs) uses the velocity of the same critically damped spring that moves the selection. It measures this speed in destination radii per dock time constant and keeps the pulse going through release. The [glass layer](../../../../../../ports/web/dock-lens.mjs) resists extra width while the lens is travelling quickly. It uses the free outline before clipping so a hold has a distinct crest. Scaling a translated face also scales the translation, so the layer compensates for that displacement. No second layout measurement or animation loop is needed.
+
+We compared `glassloom-ee23b82b94815bfd` with `glassloom-8bb8b2bd99fa8b2d`. For each tap, measure the first crossing of x 450, 430, 410, 390, 370, 350, 330 and 310. Interpolate only between adjacent measured poses. Mean and peak values below are absolute width errors in points.
+
+| iPadOS 27.3 taps | Crossings | Previous mean | Current mean | Previous peak | Current peak |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Four used for adjustment, [one](one/transit.json) and [two](two/transit.json) | 32 | 5.61 | 0.75 | 11.22 | 3.09 |
+| Two [independent taps](fresh/lens.csv), [before](fresh/candidate.json) and [after](fresh/transit.json) | 16 | 6.30 | 1.15 | 10.70 | 3.79 |
+
+At x 350 on the first four taps, SwiftUI measured 84.3–84.9 pt. WebGPU went from 91.7–93.6 to 84.1–85.8 pt. On the independent taps SwiftUI measured 83.6–84.7 pt and WebGPU reached 85.6–85.8 pt. At x 310 both independent Web poses remained too wide by 2.32 and 3.79 pt. This was the largest mean discrepancy of the eight positions.
+
+Comparing at the recorded times gives a different result. The first 39 early poses still have a mean center error of 11.25 pt and a peak of 46.12 pt. Their width error fell from 5.57 to 2.92 pt. The next 152 poses kept a 0.94 pt center error and reduced width error from 1.31 to 1.29 pt. The independent recording had 18 early and 68 later comparisons. Center error stayed at 9.42 and 1.05 pt respectively, and width error fell from 5.29 to 2.61 pt early and 1.70 to 1.64 pt later. The [instrumented take](clock/transit.json) remains separate.
+
+The independent [frame times](fresh/frames.json) and [reduced strips](fresh/tabs.png) come from the same XCTest setup described below. The two taps lasted an inferred 56.7 and 61.7 ms. The third take is a hold, excluded from the tap scores. The simulator resolves 151 of 176 frames with both edges. These checks compare SwiftUI contours to submitted geometry, leaving screen presentation, physical input and blended optical edges open.
 
 ## Unmodified SwiftUI fixture
 
@@ -42,6 +59,20 @@ The selection moved from x 492 to 444.5 across frames 509–510 with the same 29
 [Timing samples](clock/timing.png) store the mean luminance from the inner half of each cell, least significant bit first, four rows per movie frame after the idle sample. The rows give elapsed time since the original touch timestamp, elapsed time since receipt, display-link target time relative to receipt and the received release interval. Blank CSV fields represent the sentinel 4095. The initial stamp is written at touch receipt, later stamps on display-link callbacks.
 
 ## Reproduce
+
+Run `python3 scripts/check-tablet-repeats.py --compare transit --check` for the first four taps and clock diagnostic. Run `python3 -m unittest scripts.test_tablet_repeats` for the independent taps, original landing reports and invalid input cases. The tests rebuild the native measurements from the saved strips. For a new package, set `GLASSLOOM_WEB_PACKAGE` and capture into a separate directory.
+
+```sh
+mkdir -p target/new-returns
+for name in one two clock; do
+  node site/scripts/test-search-tablet.mjs \
+    --reference "evidence/interaction/convergence/search-web/tablet/repeats/$name/lens.csv" \
+    --measure-hardware "target/new-returns/$name.json"
+done
+python3 scripts/check-tablet-repeats.py --compare transit --compare target/new-returns --check
+```
+
+The check compares each replay to `candidate.json`. Compare the printed values to `transit` for the narrower lens.
 
 Check the retained crops, timestamps, native edges, clock bits and browser summaries with Python, NumPy and Pillow. Each 60-row strip in `tabs.png` joins 350 pt of the central rail with 30 pt from the detached button. `lens-tail.png` keeps the rail alone from after the 430 ms sample to at least 650 ms. Each `frames.json` includes the source movie digest and 600 Hz timestamps.
 

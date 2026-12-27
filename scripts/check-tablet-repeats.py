@@ -200,7 +200,7 @@ def summarize(recordings, label):
                 pooled.setdefault(key, []).extend(pairs)
     if len(versions) != 1:
         raise ValueError("Inconsistent replay packages")
-    print(label, versions.pop(), "four clean taps only")
+    print(label, versions.pop(), len(pooled["crossings"]), "clean taps")
     metrics = {}
     for key in ("early", "landing"):
         data = np.abs(pooled[key])
