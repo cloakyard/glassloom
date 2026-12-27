@@ -415,6 +415,15 @@ mac_controls=evidence/interaction/apple-27/mac-0.3
 "$python" scripts/button_order.py "$mac_controls/button" --check-recorded
 ordered_controls=evidence/interaction/apple-27/ordered-input
 "$python" scripts/ordered_wheel.py evidence/performance/metal/ordered-repeats --check-recorded
+"$python" scripts/ordered_depth.py evidence/performance/metal/ordered-depth --check-recorded
+depth_controls=evidence/interaction/apple-27/ordered-depth
+for take in slider automatic; do
+    "$python" scripts/verify-slider-tracking.py "$depth_controls/$take" --check-recorded
+done
+"$python" scripts/verify-slider-travel.py "$depth_controls/smooth" --check-recorded
+for take in iPhone-light iPhone-dark iPad-light iPad-dark; do
+    "$python" scripts/measure-slider-retaps.py "evidence/interaction/apple-27/slider-retaps/$take" --check
+done
 confirmed=evidence/interaction/apple-27/confirmed-input
 for app in button button-reverse; do
     "$python" scripts/verify-button-presentation.py "$confirmed/$app" --check-recorded
