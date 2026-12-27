@@ -287,7 +287,8 @@ class Inspection(unittest.TestCase):
                 if name == "native/studio":
                     self.assertEqual(settings["viewport"], {"width": 980, "height": 640})
                     stages = {f["stage"]: f for f in frames}
-                    self.assertEqual(frames[0]["value"], [314, 259.42])
+                    river = scenario in ("river-circle", "river-tile")
+                    self.assertEqual(frames[0]["value"], [872, 532] if river else [314, 259.42])
                     self.assertFalse(frames[-1]["held"])
                     expected = {
                         "drag-reverse": ("reverse", [190, 425], [200, 390]),
@@ -295,21 +296,41 @@ class Inspection(unittest.TestCase):
                         "corner-clamp": ("bottom-right", [849.5, 579.5], [130.5, 60.5]),
                         "lost-button": ("travel", [510, 450], [570, 490]),
                         "over-controls": ("switch", [849.5, 374], [849.5, 574]),
+                        "river-circle": ("ridge", [479, 137], [248, 213]),
+                        "river-tile": ("ridge", [479, 137], [248, 213]),
                     }
                     stage, center, final = expected[scenario]
                     self.assertTrue(stages[stage]["held"])
                     self.assertEqual(stages[stage]["value"], center)
                     self.assertEqual(frames[-1]["value"], final)
                     for f in frames:
-                        self.assertEqual(f["inspector"], frames[0]["inspector"])
-                        if not settings["reducedTransparency"] and f["stage"] in ("initial", "hold", "final"):
-                            dimensions = (261, 121) if f["stage"] == "hold" else (245, 105)
+                        inspector = frames[0]["inspector"].copy()
+                        if river:
+                            inspector.update(photo=1, shape=1 if scenario == "river-circle" else 2,
+                                             strength=0, size=6, zoom=100,
+                                             refraction=f["stage"] not in ("off", "flat"))
+                        self.assertEqual(f["inspector"], inspector)
+                        if not settings["reducedTransparency"] and f["stage"] in (
+                                "initial", "hold", "rest", "settled", "flat", "final"):
+                            base = (200, 200) if river else (245, 105)
+                            dimensions = [n + (16 if f["stage"] == "hold" else 0) for n in base]
                             for actual, expected in zip(f["paintedSize"], dimensions, strict=True):
                                 self.assertAlmostEqual(actual, expected, delta=1)
                         if f["stage"] not in ("initial", "focus"):
-                            for side in ("left", "right"):
+                            for side in (("left", "right", "top", "bottom") if river else ("left", "right")):
                                 self.assertGreaterEqual(f["regions"][side]["coverage"], .25)
-                    if scenario == "drag-reverse":
+                    if river:
+                        self.assertEqual(stages["rest"]["value"], stages["regrip"]["value"])
+                        self.assertFalse(stages["rest"]["held"])
+                        self.assertTrue(stages["regrip"]["held"])
+                        for corner in ("nw", "ne", "sw", "se"):
+                            self.assertEqual(stages["final"]["regions"][corner]["coverage"] >= .25,
+                                             scenario == "river-tile")
+                        if not settings["reducedTransparency"]:
+                            for patch_name in ("ridgeBend", "riverBend"):
+                                self.assertGreaterEqual(stages["flat"]["regions"][patch_name]["coverage"], .5)
+                                self.assertEqual(stages["final"]["regions"][patch_name]["coverage"], 0)
+                    elif scenario == "drag-reverse":
                         self.assertTrue(stages["focus"]["resetFocused"])
                         self.assertTrue(stages["press"]["rootFocused"])
                         self.assertTrue(stages["hold"]["held"])

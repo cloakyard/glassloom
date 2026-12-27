@@ -157,7 +157,7 @@ impl Render for Viewer {
 
 pub fn open(cx: &mut App, scene: &str, scenario: &str) -> gpui::AnyWindowHandle {
     let value = match scene {
-        "native/studio" => return studio::open(cx),
+        "native/studio" => return studio::open(cx, scenario),
         "native/views" => Control::Views(0),
         "native/tabs" => Control::Flat(0),
         "native/scroll" => Control::Scroll(0.),

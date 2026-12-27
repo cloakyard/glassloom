@@ -50,7 +50,7 @@ impl Frame {
         self.state["differentFromInitial"] = json!(changed);
         self.check("settings", settings, self.settings.clone());
         if scene == "native/studio" {
-            self.studio(prior);
+            self.studio(prior, scenario);
             return;
         }
         let stationary_hold = scene == "native/views"

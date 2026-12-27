@@ -6,8 +6,35 @@ include!("../glass_studio.rs");
 use super::{Action, Control, Input};
 use serde_json::{Value, json};
 
-pub(super) fn open(cx: &mut App) -> gpui::AnyWindowHandle {
-    open_studio(cx, false).into()
+// Exercise the same motion with identical bounds but two different silhouettes.
+fn river_shape(scenario: &str) -> Option<usize> {
+    match scenario {
+        "river-circle" => Some(1),
+        "river-tile" => Some(2),
+        _ => None,
+    }
+}
+
+pub(super) fn open(cx: &mut App, scenario: &str) -> gpui::AnyWindowHandle {
+    let window = open_studio(cx, false);
+    if let Some(shape) = river_shape(scenario) {
+        // Park over the inspector to leave a clean photographic reference
+        // for every point in the two drags. All later input goes through GPUI.
+        window
+            .update(cx, |studio, _, cx| {
+                studio.settings = Settings {
+                    photo: 1,
+                    shape,
+                    strength: 0.,
+                    size: 6.,
+                    position: Placement::Free(point(1., 1.)),
+                    ..Settings::default()
+                };
+                cx.notify();
+            })
+            .expect("prepare River delta");
+    }
+    window.into()
 }
 
 pub(super) fn focus_reset(w: &mut Window, cx: &App) {
@@ -23,6 +50,28 @@ pub(super) fn actions(scenario: &str) -> Vec<Action> {
         expected: Control::Studio([x, y], held),
         changes: 0,
     };
+    if river_shape(scenario).is_some() {
+        let switch = Burst(&[Press(905, 374), Release(905, 374)]);
+        return vec![
+            step("initial", Initial, 872., 532., false),
+            step("press", Press(248, 213), 248., 213., true),
+            step("hold", WaitMs(500), 248., 213., true),
+            step("ridge", Drag(479, 137), 479., 137., true),
+            step("channel", Drag(350, 321), 350., 321., true),
+            step("west", Drag(133, 246), 133., 246., true),
+            step("release", Release(371, 235), 371., 235., false),
+            step("rest", WaitMs(600), 371., 235., false),
+            step("regrip", Press(371, 235), 371., 235., true),
+            step("delta", Drag(486, 407), 486., 407., true),
+            step("return", Drag(165, 313), 165., 313., true),
+            step("home", Release(248, 213), 248., 213., false),
+            step("settled", WaitMs(600), 248., 213., false),
+            step("off", switch, 248., 213., false),
+            step("flat", WaitMs(600), 248., 213., false),
+            step("on", switch, 248., 213., false),
+            step("final", WaitMs(600), 248., 213., false),
+        ];
+    }
     let mut steps = vec![step("initial", Initial, 314., 259.42, false)];
     if scenario == "drag-reverse" {
         steps.push(step("focus", FocusReset, 314., 259.42, false));
@@ -136,7 +185,24 @@ pub(super) fn observe(action: &Action, window: &Window, cx: &App) -> Value {
 }
 
 impl crate::Frame {
-    pub(crate) fn studio(&mut self, prior: &[Self]) {
+    pub(crate) fn studio(&mut self, prior: &[Self], scenario: &str) {
+        let shape = river_shape(scenario);
+        let resting = if shape.is_some() {
+            [200., 200.]
+        } else {
+            [245., 105.]
+        };
+        if let Some(shape) = shape {
+            self.check(
+                "inspector",
+                json!({
+                    "photo":1, "shape":shape, "strength":0., "size":6., "zoom":100.,
+                    "refraction":!matches!(self.stage, "off" | "flat"),
+                    "grid":false, "caption":"", "sheet":false,
+                }),
+                self.state["inspector"].clone(),
+            );
+        }
         self.check(
             "center",
             self.state["expectedCenter"].clone(),
@@ -165,8 +231,13 @@ impl crate::Frame {
                 .unwrap()
                 .iter()
                 .filter(|lens| {
-                    (243.0..=264.0).contains(&lens["width"].as_f64().unwrap())
-                        && (103.0..=124.0).contains(&lens["height"].as_f64().unwrap())
+                    ["width", "height"]
+                        .into_iter()
+                        .zip(resting)
+                        .all(|(key, base)| {
+                            let expansion = lens[key].as_f64().unwrap() - base;
+                            (-2.0..=19.0).contains(&expansion)
+                        })
                 })
                 .collect();
             let center = faces.first().map(|lens| {
@@ -188,12 +259,12 @@ impl crate::Frame {
             self.check("paintedCenter", json!(true), json!(located));
             // During pickup and return the spring advances on the host clock.
             // Constrain the full footprint only after it has had time to settle.
-            if matches!(self.stage, "initial" | "hold" | "final") {
-                let [width, height] = if self.stage == "hold" {
-                    [261., 121.]
-                } else {
-                    [245., 105.]
-                };
+            if matches!(
+                self.stage,
+                "initial" | "hold" | "rest" | "settled" | "flat" | "final"
+            ) {
+                let lift = if self.stage == "hold" { 16. } else { 0. };
+                let [width, height] = resting.map(|d| d + lift);
                 self.state["expectedSize"] = json!([width, height]);
                 self.check(
                     "paintedSize",
@@ -212,11 +283,13 @@ impl crate::Frame {
             previous.state["changes"].as_u64().unwrap()
                 + u64::from(self.state["value"] != previous.state["value"])
         );
-        self.check(
-            "inspector",
-            initial.state["inspector"].clone(),
-            self.state["inspector"].clone(),
-        );
+        if shape.is_none() {
+            self.check(
+                "inspector",
+                initial.state["inspector"].clone(),
+                self.state["inspector"].clone(),
+            );
+        }
         if self.stage == "focus" {
             return;
         }
@@ -227,16 +300,73 @@ impl crate::Frame {
         );
         // Both ends of the glass must cover the expected location. A single
         // changed pixel from a label, hover or focus ring cannot satisfy it.
-        for (name, at) in [("left", x - 96.), ("right", x + 96.)] {
-            let (x, y) = (at.round() as u32, y.round() as u32);
+        let mut probes = vec![("left", x - 96., y), ("right", x + 96., y)];
+        if shape.is_some() {
+            probes = vec![
+                ("left", x - 84., y),
+                ("right", x + 84., y),
+                ("top", x, y - 84.),
+                ("bottom", x, y + 84.),
+            ];
+        }
+        for (name, x, y) in probes {
+            let (x, y) = (x.round() as u32, y.round() as u32);
             let rect = [x - 8, y - 8, x + 8, y + 8];
             let coverage = self.studio_coverage(initial, rect);
             self.state["regions"][name] = json!({"bounds":rect, "coverage":coverage});
             self.check(name, json!(true), json!(coverage >= 0.25));
         }
+        if let Some(shape) = shape {
+            // All four patches lie outside the circle but inside the tile.
+            // The lift, controls and shadow can move, so check at rest only.
+            if matches!(self.stage, "rest" | "settled" | "final") {
+                for (name, dx, dy) in [
+                    ("nw", -82., -82.),
+                    ("ne", 82., -82.),
+                    ("sw", -82., 82.),
+                    ("se", 82., 82.),
+                ] {
+                    let (cx, cy) = ((x + dx) as u32, (y + dy) as u32);
+                    let rect = [cx - 4, cy - 4, cx + 4, cy + 4];
+                    let coverage = self.studio_coverage(initial, rect);
+                    self.state["regions"][name] = json!({"bounds":rect, "coverage":coverage});
+                    self.check(name, json!(shape == 2), json!(coverage >= 0.25));
+                }
+            }
+            if matches!(self.stage, "flat" | "final")
+                && self.settings["reducedTransparency"] == false
+            {
+                let settled = prior.iter().find(|f| f.stage == "settled").unwrap();
+                // A tile refracts little in its flat interior. Probe both
+                // axes close to the rim, where the river and ridge cross it.
+                for (name, rect) in [
+                    ("ridgeBend", [242, 117, 254, 129]),
+                    ("riverBend", [332, 207, 344, 219]),
+                ] {
+                    let coverage = self.studio_coverage(settled, rect);
+                    self.state["regions"][name] = json!({"bounds":rect, "coverage":coverage});
+                    self.check(
+                        name,
+                        json!(true),
+                        json!(if self.stage == "flat" {
+                            coverage >= 0.5
+                        } else {
+                            coverage == 0.
+                        }),
+                    );
+                }
+                if self.stage == "final" {
+                    self.check(
+                        "restoredFace",
+                        json!(false),
+                        json!(self.changed_in(settled, [148, 113, 348, 313])),
+                    );
+                }
+            }
+        }
     }
 
-    // Fraction of a 16 pt sample whose RGB value changed by more than four
+    // Fraction of a sample whose RGB value changed by more than four
     // code levels, measured against the initial photograph and controls.
     fn studio_coverage(&self, initial: &Self, [left, top, right, bottom]: [u32; 4]) -> f64 {
         if self.width != initial.width || self.height != initial.height {

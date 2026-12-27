@@ -63,7 +63,8 @@ CATALOG = {
                                         "touch-short-tie", "touch-short-tie-left"]),
     "native/studio": dict(name="Glass Studio", source=f"{NATIVE}/studio.rs",
                           implementation="crates/glassloom/examples/glass_studio.rs",
-                          scenarios=["drag-reverse", "off-center", "corner-clamp", "lost-button", "over-controls"]),
+                          scenarios=["drag-reverse", "off-center", "corner-clamp", "lost-button",
+                                     "over-controls", "river-circle", "river-tile"]),
 }
 
 
