@@ -290,6 +290,9 @@ impl ToolbarMenu {
         cx: &mut App,
     ) -> Option<(usize, Option<usize>)> {
         let state = self.0.read(cx);
+        // More survives an overflow change even when its trigger disappears.
+        // A contact on the old command set must not open the replacement.
+        state.trigger_press.cancel();
         if !state.tracking.open {
             return None;
         }
