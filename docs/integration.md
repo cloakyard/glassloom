@@ -770,9 +770,23 @@ function attachSearch(app, options, onChange) {
 
 Pass the full app container and the same surface options used for [tab motion](#tune-web-tab-motion). The search layers include the dock and lens. Use `onChange(stage)` to show results for `"selected"` and `"editing"`, and restore the panel for `"tabs"`. Update the results on the input’s own events. Skip submissions during text composition.
 
+For a slow first load, keep the original buttons in a read-only row until you attach their actions. Coastline uses `inert` on the bar, shows the initial story in HTML, and hides the unused input, Back and Close. Remove `inert` in the same synchronous task that mounts the controls. Keep the compact bar mounted during dismissal. Its keyboard correction now eases back as the field closes, even when the host removes an overlay keyboard immediately.
+
 For one tap into editing, set `activation: "focus"`. To keep the compact presentation on a wide display, use `layout: "compact"` and place the bar at the bottom of your own layout. The default follows the width of the bar. Use `spring: {duration: 0}` for instant movement. Reduce Motion also settles the transitions immediately.
 
 #### Drive Search from a Rust view
+
+Try [Estuary](../crates/glassloom/examples/tab_search.rs), a two-photo library with an editable Search tab. Run these commands from a [prepared checkout](#try-glassloom-03) on macOS.
+
+```sh
+cargo run --locked -p glassloom --example tab_search
+cargo run --locked -p glassloom --example tab_search -- --wide
+cargo run --locked -p glassloom --example tab_search -- --reduce-motion
+```
+
+Click Search, then the field. Type **coast**. Escape returns to the previous tab. Press Command-F or Control-F to reopen the query, then Return to select Coast. Resize through 700 pt or start with `--wide` to try outside dismissal. The [captured Mac states](../evidence/interaction/convergence/search-mac/README.md) cover clicks and keyboard input. The example uses buttons for the three tabs and does not implement dragging across them.
+
+In a GPUI render, call `dock.frame(stage, pane, window, cx)` once. It samples the motion, respects system Reduce Motion and requests another display frame while active. Reuse the returned frame for drawing and hit testing. The example below uses `sample` with explicit timestamps so it can also run headlessly.
 
 With the [0.3 Rust build](#integrate-03-into-a-rust-app), keep one `GlassTabSearch` per dock. It computes geometry, opacity and hit targets. Your view draws the controls, routes input and provides accessibility. Keep the previous tab key and one [`GlassSearch` entity](#search-a-collection) alive across stage changes.
 

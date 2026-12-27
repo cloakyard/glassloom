@@ -8,6 +8,7 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Added
 
+- [Estuary](docs/integration.md#drive-search-from-a-rust-view) demonstrates compact and wide Search in a GPUI photo library. `GlassTabSearch::frame` schedules redraws during motion and honors Reduce Motion.
 - [`GlassTabSearch`](docs/integration.md#drive-search-from-a-rust-view) gives Rust views the compact Search dock and wide toolbar motion. The host draws the controls and owns the query, focus and keyboard. A shared Rust and Web replay checks interrupted transitions in both reading directions.
 - [Coastline and `mountTabSearch`](docs/integration.md#expand-search-from-the-tab-bar) for the Web. Fold the tabs into the previous destination, expand the search field or move it to the edge of a tablet toolbar. The same input keeps its text when the keyboard closes.
 - [Desktop tab motion](docs/integration.md#tune-the-tab-lens) can follow the input device or use an explicit touch or pointer response. Compare `--touch-motion` and `--pointer-motion` in Atlas.
@@ -57,6 +58,8 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Fixed
 
+- Compact Search keeps the query clear of returning tabs. Close travels toward the magnifier and releases its keyboard offset gradually on Web and in Rust. Coastline shows a read-only dock while the app loads.
+- [Adaptive text on WebGL 2](evidence/interaction/luminance/web/README.md#moving-a-label-over-fixed-glass) can update during continuous label motion. A light-to-dark crossing can still lag by a frame.
 - [Web Search](evidence/interaction/convergence/search-web/README.md) keeps the lift of a held magnifier as it expands. The input keeps its original hit area during lift. Wide fields stay onscreen through overshoot and the optional Close follows the moving field. Disabled Search controls reject activation.
 - [WebGL 2 startup](evidence/interaction/convergence/search-mobile/startup/README.md#webgl-2-startup-calls) prepares the artwork for tab docks, switches, segmented pickers and media sliders alongside the glass. This avoids waiting for a separate shader link during the first draw or press. Plain surfaces still skip the artwork program.
 - [Web buttons, sliders, switches and segmented pickers](evidence/interaction/convergence/controls/README.md) now submit the current touch position and pressure on the same animation tick. A stepped slider can resume a drag from rest without drawing its previous shape first.
