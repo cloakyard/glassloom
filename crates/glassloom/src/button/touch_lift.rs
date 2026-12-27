@@ -67,7 +67,7 @@ pub(super) fn observe(
     window: &mut Window,
     state: &Entity<ButtonState>,
     hitbox: Hitbox,
-    enabled: bool,
+    standalone: bool,
     admits: impl Fn(Point<Pixels>) -> bool + 'static,
 ) {
     let owner = state.entity_id();
@@ -81,9 +81,8 @@ pub(super) fn observe(
         move |at, w, cx| {
             if admits(at) {
                 touch::preview_press(w, owner, 0, cx);
-                if enabled
-                    && let Some(start) = w.touch_preview_started_at(owner)
-                    && !reduced_motion(cx)
+                if let Some(start) = w.touch_preview_started_at(owner)
+                    && ((standalone && !reduced_motion(cx)) || down.read(cx).feedback.is_some())
                 {
                     // A pan or second finger clears the preview without sending
                     // this button a mouse event. GPUI notifies the owner after
@@ -92,24 +91,32 @@ pub(super) fn observe(
                     let subscription = w.observe(&down, cx, move |button, w, cx| {
                         if w.touch_preview(owner).is_none() {
                             button.update(cx, |s, _| {
-                                if let Some(contact) = &mut s.touch_lift {
+                                if let Some(feedback) = &mut s.feedback {
+                                    feedback.end_preview(start, Instant::now());
+                                } else if let Some(contact) = &mut s.touch_lift {
                                     contact.cancel_preview(start, Instant::now());
                                 }
                             });
                         }
                     });
                     down.update(cx, |s, _| {
-                        s.touch_lift = Some(Box::new(Contact::press(
-                            s.touch_lift.as_deref(),
-                            start,
-                            subscription,
-                        )));
+                        if let Some(feedback) = &mut s.feedback {
+                            feedback.preview(start, subscription);
+                        } else {
+                            s.touch_lift = Some(Box::new(Contact::press(
+                                s.touch_lift.as_deref(),
+                                start,
+                                subscription,
+                            )));
+                        }
                     });
                 }
             }
         },
     );
-    if !enabled {
+    // Toolbar feedback follows the ordinary click edges. Only a
+    // standalone plate distinguishes a tapped return from cancellation.
+    if !standalone {
         return;
     }
     // Observe the resolved tap before a padded target can consume it.

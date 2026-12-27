@@ -1,6 +1,6 @@
 //! Pointer feedback for circular actions in a window toolbar.
 use crate::button::Tracking;
-use gpui::{Bounds, Pixels, Window, fill, px, rgb};
+use gpui::{Bounds, Pixels, Subscription, Window, fill, px, rgb};
 use std::{cell::Cell, rc::Rc, time::Instant};
 
 #[derive(Clone, Copy, PartialEq)]
@@ -73,6 +73,7 @@ impl Transition {
 pub(crate) struct Feedback {
     lift: Lift,
     tint: Cell<Transition>,
+    preview: Option<(Instant, Subscription)>,
     reduced: bool,
 }
 
@@ -92,11 +93,32 @@ impl Feedback {
                 from: 0.,
                 duration: 0.,
             }),
+            preview: None,
             reduced: false,
         }
     }
 
+    // A touch can be resolved before the first layout. Start the same
+    // response as a pointer, without arming the button or claiming the pan.
+    pub(crate) fn preview(&mut self, down: Instant, subscription: Subscription) {
+        self.retarget(Tracking::down(None), down);
+        self.preview = Some((down, subscription));
+    }
+
+    pub(crate) fn end_preview(&mut self, down: Instant, now: Instant) {
+        if matches!(&self.preview, Some((start, _)) if *start == down) {
+            self.track(Tracking::Idle, now);
+        }
+    }
+
     pub(crate) fn track(&mut self, tracking: Tracking, at: Instant) {
+        // The resolved mouse pair or a new pointer owns the next edge.
+        // A deferred cancellation must not interrupt either one.
+        self.preview = None;
+        self.retarget(tracking, at);
+    }
+
+    fn retarget(&mut self, tracking: Tracking, at: Instant) {
         let old = self.tint.get();
         let pose = match tracking {
             Tracking::Pointer { inside: true, .. } => Pose::Held,
@@ -132,7 +154,7 @@ impl Feedback {
             }
         }
         if let Some(down) = touch {
-            self.track(Tracking::down(None), down);
+            self.retarget(Tracking::down(None), down);
         } else {
             self.track(tracking, now);
         }
@@ -298,6 +320,97 @@ mod tests {
         assert_eq!(frame.lift, 0.);
         assert!(frame.moving);
         assert!(!idle(&mut feedback, start + Duration::from_millis(300)).moving);
+    }
+
+    #[test]
+    fn skipping_a_whole_touch_preserves_the_paired_outline_and_tint() {
+        let start = Instant::now();
+        let at = |ms| start + Duration::from_millis(ms);
+        let bounds = Bounds::new(gpui::point(px(3.), px(5.)), gpui::size(px(72.), px(36.)));
+        for dark in [false, true] {
+            for cancelled in [false, true] {
+                for ms in [8, 24, 75, 180] {
+                    let mut live = Feedback::new(dark, start);
+                    let mut sparse = Feedback::new(dark, start);
+                    live.frame(Tracking::Idle, Some(start), dark, false, at(1));
+                    sparse.preview(start, Subscription::new(|| {}));
+                    if cancelled {
+                        live.frame(Tracking::Idle, None, dark, false, at(ms));
+                        sparse.end_preview(start, at(ms));
+                    } else {
+                        // GPUI delivers both synthetic mouse edges at lift.
+                        for feedback in [&mut live, &mut sparse] {
+                            feedback.track(Tracking::down(None), at(ms));
+                            feedback.track(Tracking::Idle, at(ms));
+                        }
+                    }
+                    for delay in [0, 5, 25, 130, 400] {
+                        let now = at(ms + delay);
+                        let a = live.frame(Tracking::Idle, None, dark, false, now);
+                        let b = sparse.frame(Tracking::Idle, None, dark, false, now);
+                        assert_eq!((a.lift, a.moving), (b.lift, b.moving));
+                        assert_eq!(live.tint.get().opacity(now), sparse.tint.get().opacity(now));
+                        if delay == 5 {
+                            assert!(b.lift > 0. && sparse.tint.get().opacity(now) > 0.);
+                            let pair = PairLift::default();
+                            pair.set(1, b.lift);
+                            assert!(
+                                pair.bounds(bounds, gpui::Axis::Horizontal).right()
+                                    > bounds.right()
+                            );
+                            assert!(
+                                pair.bounds(bounds, gpui::Axis::Vertical).bottom()
+                                    > bounds.bottom()
+                            );
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn preview_notifications_cannot_cancel_a_new_contact_or_pointer() {
+        let start = Instant::now();
+        let at = |ms| start + Duration::from_millis(ms);
+        let mut feedback = Feedback::new(false, start);
+        let dropped = Rc::new(Cell::new(0));
+        let observe = || {
+            let count = dropped.clone();
+            Subscription::new(move || count.set(count.get() + 1))
+        };
+        feedback.preview(start, observe());
+        feedback.frame(Tracking::Idle, Some(start), false, false, at(16));
+        assert_eq!(dropped.get(), 0);
+        feedback.end_preview(start, at(30));
+        assert_eq!(dropped.get(), 1);
+        let incoming = feedback.lift.sample(at(32));
+        feedback.preview(at(32), observe());
+        assert_eq!(incoming, feedback.lift.sample(at(32)));
+        feedback.end_preview(start, at(33));
+        assert!(feedback.lift.held);
+        assert_eq!(dropped.get(), 1);
+        feedback.track(Tracking::down(None), at(34));
+        assert_eq!(dropped.get(), 2);
+        feedback.end_preview(at(32), at(35));
+        assert!(feedback.lift.held);
+        feedback.track(Tracking::Idle, at(50));
+        assert!(!feedback.lift.held);
+    }
+
+    #[test]
+    fn a_reduced_motion_preview_changes_only_the_immediate_tint() {
+        let start = Instant::now();
+        let mut feedback = Feedback::new(true, start);
+        feedback.frame(Tracking::Idle, None, true, true, start);
+        feedback.preview(start, Subscription::new(|| {}));
+        let held = feedback.frame(Tracking::Idle, Some(start), true, true, start);
+        assert_eq!((held.lift, held.moving), (0., false));
+        assert_eq!(feedback.tint.get().opacity(start), Pose::Held.tint(true));
+        feedback.end_preview(start, start);
+        let rest = feedback.frame(Tracking::Idle, None, true, true, start);
+        assert_eq!((rest.lift, rest.moving), (0., false));
+        assert_eq!(feedback.tint.get().opacity(start), 0.);
     }
 
     #[test]
