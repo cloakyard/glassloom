@@ -2,7 +2,6 @@ import {bindContact} from "./contact.mjs";
 import {createLift,createSpring,dragSpeed,motionClock} from "./spring.mjs";
 import {editorBreakpoints, editorDefaults, spaciousDock, tabGlideLift, watchEditorSpace} from "./editor-space.mjs";
 
-const stretchMs = 12;
 const translate = (x,y) => "translate("+x+"px,"+y+"px)";
 const contains = (box,x,y) => x >= box.left && x < box.right && y >= box.top && y < box.bottom;
 
@@ -107,8 +106,8 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock) {
     if (dt>=320) return 0;
     const slow = Math.exp(-dt/65);
     if (!smoothing) return travel*slow;
-    const fast = Math.exp(-dt/stretchMs);
-    return turnFrom*fast+travel*(slow-fast)*(65/(65-stretchMs));
+    const fast = Math.exp(-dt/12);
+    return turnFrom*fast+travel*(slow-fast)*(65/53);
   }
   function updateOutline(now,pressure) {
     outline = compression = slip = spread = 0;
@@ -264,9 +263,7 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock) {
       heldSince = started;
       pull = 0;
       grip = box;
-      // Only the travelling face waits for the switch. The underlying
-      // plate responds immediately, including on a tap between paints.
-      response.press(impulse?.speed ? Math.max(started,impulse.start) : started);
+      response.press(started);
       direct = face.hasAttribute("data-gl-direct");
       // A quick tap can finish its pressure pulse mid-glide. Carry the
       // extra zoom on its own spring so neither the grip's padding nor
@@ -428,19 +425,16 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       const response = source==="touch" ?
         (spaciousDock(root) ? spring.tabletSwitch : spring.phoneSwitch) : spring.response;
       motion = glide(marker,from,x,y,width,box.width,speed,response,spring.reversalImpulse);
-      // Pressure starts at contact. The selected mass follows on the
-      // same short response as directional stretch on either bar.
-      const launch = source==="touch" ? started+Math.min(stretchMs,spring.pressPeriod/12) : landing?.started;
       if (motion && source==="touch")
-        lens.switchAt(launch,x-from+(box.width-width)/2,(width+box.width)/2,spaciousDock(root),box.width-width);
+        lens.switchAt(started,x-from+(box.width-width)/2,(width+box.width)/2,spaciousDock(root),box.width-width);
       // The compositor starts at delivery. Give the travelling indicator
       // the same elapsed touch time as the plate and pressure springs.
-      if (motion && launch!=null) {
-        motion.started = launch;
+      const origin = source==="touch" ? started : landing?.started;
+      if (motion && origin!=null) {
+        motion.started = origin;
         motion.queuedUntil = win.performance.now();
-        const elapsed = motion.queuedUntil-launch;
-        if (elapsed<0) motion.animation.effect.updateTiming({fill:"backwards"});
-        if (elapsed) motion.animation.currentTime = Math.min(elapsed,motion.animation.effect.getTiming().duration);
+        const elapsed = motion.queuedUntil-origin;
+        if (elapsed>0) motion.animation.currentTime = Math.min(elapsed,motion.animation.effect.getTiming().duration);
       }
     }
     if (motion) {
@@ -484,10 +478,8 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     // A down and the move that takes over its glide can both be queued
     // before the first paint. Sample that handoff at the move, without
     // rewinding past a frame the user has already seen.
-    if (motion?.started!=null && now<motion.queuedUntil && motion.animation.currentTime>now-motion.started) {
-      if (now<motion.started) motion.animation.effect.updateTiming({fill:"backwards"});
-      motion.animation.currentTime = now-motion.started;
-    }
+    if (motion?.started!=null && now<motion.queuedUntil && motion.animation.currentTime>now-motion.started)
+      motion.animation.currentTime = Math.max(0,now-motion.started);
   }
   function settle() {
     if (!motion) return;
@@ -522,6 +514,15 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     drag.highlight = tab;
     tab?.setAttribute("data-gl-highlight","");
   }
+  // The compositor may have presented a frame while the resting dock
+  // had no pending draw. A touch cannot change that frame. Age input
+  // only through time the browser has not yet presented.
+  function contactTime(touch,stamp) {
+    const frame = doc.timeline.currentTime;
+    if (touch && frame!=null && Number.isFinite(stamp) && stamp>=0)
+      return clock.input(Math.max(stamp,frame));
+    return clock.input(touch ? stamp : undefined);
+  }
   function release(cancelled = false,stamp) {
     if (drag) highlight(null);
     // A moving finger at a stop has no space left to coast. Transfer
@@ -532,7 +533,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       const room = drag.speed>0 ? drag.right-drag.grip.width-left : left-drag.left;
       edge = Math.max(0,1-Math.max(0,room)*spring.follow.omega/Math.abs(drag.speed));
     }
-    const now = clock.input(drag?.touch ? stamp : undefined);
+    const now = contactTime(drag?.touch,stamp);
     if (landing && drag?.touch) landing.started = now;
     lens.release(cancelled,landing?.direct,drag?.touch,edge,now);
     drag = null;
@@ -711,7 +712,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       flushChanges();
       const tab = e.target.closest('button[role="tab"]');
       if (!tabs.includes(tab) || !usable(tab) || joined) return false;
-      const started = clock.input(e.pointerType==="touch" ? e.timeStamp : undefined);
+      const started = contactTime(e.pointerType==="touch",e.timeStamp);
       const glideLift = motion && tabGlideLift.get(motion.animation);
       const items = tabs.filter(usable).map(node => ({node,box:node.getBoundingClientRect()}));
       const start = items.find(item => item.node === tab);

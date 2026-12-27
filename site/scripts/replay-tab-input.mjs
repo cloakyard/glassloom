@@ -8,6 +8,8 @@ import {root,replayTouch} from "./replay-touch.mjs";
 const cases = [];
 const boundsPath = process.argv[4], studies = [];
 const drag = process.argv[5]==="--drag";
+const queued = process.argv.includes("--queued");
+if (queued) assert(drag && boundsPath,"Pass an output file and --drag before --queued");
 const paths = boundsPath ? ["dark/conditions.json","light/conditions.json"] : (await readdir(root,{recursive:true})).sort();
 for (const path of paths) {
   if (!path.endsWith("/conditions.json")) continue;
@@ -54,10 +56,10 @@ for (const path of paths) {
     assert(conditions.tabPressProbe,"Record the current tab fixture with press markers");
     assert.equal(path,backdrop+"/conditions.json","Wrong appearance for the recording");
   }
-  cases.push({conditions,targets,results,inspect:!!boundsPath,drag});
+  cases.push({conditions,targets,results,inspect:!!boundsPath,drag,queued});
 }
 
-async function replay({targets,results,conditions,inspect,drag}) {
+async function replay({targets,results,conditions,inspect,drag,queued}) {
   const {mountTabDock,tabDockLayers} = await import("/index.mjs");
   const bar = document.querySelector("nav");
   const section = bar.appendChild(document.createElement("div"));
@@ -97,9 +99,15 @@ async function replay({targets,results,conditions,inspect,drag}) {
     Object.defineProperty(performance,"now",{value:()=>now});
     window.requestAnimationFrame = fn=>(pending.set(++id,fn),id);
     window.cancelAnimationFrame = key=>pending.delete(key);
+    // Advance the document timeline with simulated display frames.
+    // A handler stall changes performance.now() alone.
+    let presented = now;
+    const timeline = document.timeline;
+    Object.defineProperty(timeline,"currentTime",{get:()=>presented});
     function frame(at) {
       if (!Number.isFinite(at) || at<now) throw Error("Invalid tab probe time");
-      now = at;
+      presented = now = at;
+      if (timeline.currentTime!==now || document.timeline!==timeline) throw Error("Lost tab timeline");
       const glide = dock.indicator.getAnimations()[0];
       if (glide && glide!==animation) {
         glide.pause();
@@ -123,11 +131,18 @@ async function replay({targets,results,conditions,inspect,drag}) {
       return {plate:rect(plate.paintBounds(area)),
         lens:lens.enabled() ? rect(dock.indicator.firstElementChild.getBoundingClientRect()) : null};
     }
-    return {frame, move() { frame(now); return read().lens; }, sample(readings) {
-      const start = now;
+    // Stall the Web handler without changing the original timestamps.
+    // Never cross the last stamp before the next input. Frames during
+    // the stall are missing, so don't compare them as static pictures.
+    function receive(start,readings) {
       frame(start);
+      if (queued && readings?.length) now += Math.min(80,readings.at(-1).elapsed*1000);
+    }
+    return {receive,frame, move() { frame(now); return read().lens; }, sample(readings,start) {
+      frame(now);
       read();
       return readings.map(({elapsed})=>{
+        if (start+elapsed*1000<now) return {elapsed,skipped:true,lens:null,plate:null};
         frame(start+elapsed*1000);
         return {elapsed,...read()};
       });
@@ -154,15 +169,16 @@ async function replay({targets,results,conditions,inspect,drag}) {
           if (p.delivered==null) { packet.push(event); continue; }
           if (packet.length) Object.defineProperty(event,"getCoalescedEvents",{value:()=>packet});
         } else if (packet.length) throw Error("Unfinished contact packet");
-        if (clock) clock.frame(time+p.delivered*1000);
+        const delivered = time+p.delivered*1000;
+        if (clock) clock.receive(delivered,p.pressMotion ?? p.releaseMotion);
         start.dispatchEvent(event);
         packet = [];
-        if (clock && p.phase==="down") bounds.press = clock.sample(p.pressMotion);
+        if (clock && p.phase==="down") bounds.press = clock.sample(p.pressMotion,delivered);
         // The green marker and its coordinate belong to the delivered
         // packet. Coalesced samples have no independent movie frame.
         if (clock && drag && p.phase==="move")
           (bounds.drag ??= []).push({x:p.x,delivered:p.delivered,lens:clock.move()});
-        if (clock && p.phase==="up") bounds.release = clock.sample(p.releaseMotion);
+        if (clock && p.phase==="up") bounds.release = clock.sample(p.releaseMotion,delivered);
         // Earlier samples within a packet have no independent SwiftUI
         // reading. Compare the binding once, when the event was delivered.
         if (conditions.releaseProbe && targets[p.bindings?.selection]?.label!==dock.value)
@@ -199,7 +215,7 @@ async function replay({targets,results,conditions,inspect,drag}) {
 
 const mismatches = [];
 await replayTouch(cases,["layout","editor"],replay,(study,outcomes,build)=>{
-  if (boundsPath) studies.push({build,conditions:study.conditions,targets:study.targets,
+  if (boundsPath) studies.push({build,...(queued ? {queuedMs:80} : {}),conditions:study.conditions,targets:study.targets,
     gestures:outcomes.map(({bounds},i)=>({name:study.results[i].name,...bounds}))});
   let previous = study.targets[0].label;
   for (const [i,{name,value,beforeUp,atUp}] of study.results.entries()) {

@@ -1,15 +1,18 @@
 // Hold the first display frame until the same time in both replays.
-// Only input delivery changes. Keep Web Animations on the manual clock
+// Keep the document timeline and Web Animations on the manual clock
 // too so a correct pressure spring can't conceal a lagging tab centre.
 export async function sampleTabClock(page,src) {
   return page.evaluate(async src=>{
     const {mountTabDock} = await import(src);
     const {requestAnimationFrame:request,cancelAnimationFrame:cancel} = window;
     const clock = Object.getOwnPropertyDescriptor(performance,"now");
+    const timeline = document.timeline;
+    const current = Object.getOwnPropertyDescriptor(timeline,"currentTime");
     const host = document.body.appendChild(document.createElement("main"));
     host.style.cssText = "position:fixed;z-index:100;top:0;left:0;height:690px";
     const frames = new Map();
     let now = performance.now()+1500, id = 0;
+    let presented;
     const trials = [
       ["press",86,[["down",0,0]]],
       ["switch",76,[["down",0,1]]],
@@ -22,11 +25,15 @@ export async function sampleTabClock(page,src) {
       ["regrip",255,[["down",0,0],["up",108,0],["down",189,0]]],
       ["cross",121,[["down",0,1],["move",80,.68]]],
       ["redirect",171,[["down",0,1],["move",80,.68],["up",137,0]]],
+      // A stale down predating the last frame may only affect the
+      // unpainted interval. Compare to a down at that boundary.
+      ["prior-press",86,[["down",-36,0]]],
+      ["prior-switch",76,[["down",-36,1]]],
       ["settled",1280,[["down",0,1],["up",180,1]]],
     ];
     function replay(width,at,events,queued) {
       const origin = now+1600;
-      now = origin;
+      presented = now = origin;
       host.style.width = width+"px";
       host.innerHTML = '<nav style="width:272px;--gl-tab-height:54px"><div data-gl-section="views" role="tablist">'+
         '<button id="clock-a" role="tab" aria-controls="clock-pa" style="flex:0 0 88px">Map</button>'+
@@ -55,16 +62,16 @@ export async function sampleTabClock(page,src) {
       }
       try {
         for (const [type,t,offset] of events) {
-          now = origin+(queued ? at : t);
+          now = origin+(queued ? at : Math.max(0,t));
           seek();
           const e = new PointerEvent("pointer"+type,{bubbles:true,cancelable:true,
             isPrimary:true,pointerId:2,pointerType:"touch",clientX:x+travel*offset,clientY:box.top+box.height/2});
-          Object.defineProperty(e,"timeStamp",{value:origin+t});
+          Object.defineProperty(e,"timeStamp",{value:origin+(queued ? t : Math.max(0,t))});
           start.dispatchEvent(e);
           seek();
           if (type!=="up" && changes.length) throw Error("Early tab selection");
         }
-        now=origin+at;
+        presented=now=origin+at;
         seek();
         const batch=[...frames.values()];
         frames.clear();
@@ -80,6 +87,7 @@ export async function sampleTabClock(page,src) {
       }
     }
     try {
+      Object.defineProperty(timeline,"currentTime",{configurable:true,get:()=>presented});
       Object.defineProperty(performance,"now",{configurable:true,value:()=>now});
       window.requestAnimationFrame=fn=>{frames.set(++id,fn);return id;};
       window.cancelAnimationFrame=i=>frames.delete(i);
@@ -94,6 +102,8 @@ export async function sampleTabClock(page,src) {
       }
       return records;
     } finally {
+      if (current) Object.defineProperty(timeline,"currentTime",current);
+      else delete timeline.currentTime;
       if (clock) Object.defineProperty(performance,"now",clock);
       else delete performance.now;
       window.requestAnimationFrame=request;
