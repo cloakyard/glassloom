@@ -1,0 +1,898 @@
+{
+  "scope": "Native SwiftUI catalog repeatability only. No product, interaction or parity measurement.",
+  "os": "Version 27.3 (Build 24C64)",
+  "input": "Programmatic page launch, no touch or keyboard",
+  "primaryPairs": 96,
+  "configuredPairs": 4,
+  "masks": "Exclude the top status strip and bottom 28 pt. On art also exclude a centered 136 by 28 pt live clock at the given y. Score original pixels without alignment. Use thumbnails only to flag mislabeled files.",
+  "columns": [
+    "meanAbsoluteRGB",
+    "changedPixels",
+    "pixelsAtLeast8",
+    "maxChannel",
+    "boxAtDelta8InPt"
+  ],
+  "units": "Mean per unmasked sRGB channel in 0..255. Count each pixel by its largest absolute channel delta. Bounds enclose deltas >=8, in original points, right/bottom exclusive.",
+  "limits": "The Swift fixture changed between runs. Calendar date, animation phase and system presentation state can also vary. Exact counts and worst pages exclude configured files.",
+  "iPhone": {
+    "model": "iPhone-17",
+    "platform": "iOS",
+    "runs": [
+      "catalog-iPhone-t63ksc6v",
+      "catalog-iPhone-skdt2w2b"
+    ],
+    "pngSetSHA256": [
+      "1a939203018fd9d0966c8fd0cf683c6862be39f5075468e758894bedb4ebf7e8",
+      "3ce2706cea4974a0f69e438c3acfcb2a6fb3978db5102c5481ba7247b9499b5c"
+    ],
+    "catalogSwiftSHA256": [
+      "d12a6ea39ef504b9c0bb51a8b276017bf6e9020f4046e2f34a112e8604e37b4e",
+      "97a6073b17374e2a8b061bef77da3e0510a46e1f9028f505df11e1155d563998"
+    ],
+    "documentsBlankFrames": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "points": [
+      402,
+      874
+    ],
+    "scale": 3,
+    "bodyPixels": 2872692,
+    "omittedTopPt": 52,
+    "artClockCenterY": 505,
+    "exact": {
+      "light": 19,
+      "dark": 17
+    },
+    "worstByMAE": {
+      "light": [
+        "documents",
+        "calendar",
+        "art"
+      ],
+      "dark": [
+        "calendar",
+        "art",
+        "documents"
+      ]
+    },
+    "primary": {
+      "light": {
+        "glass": [
+          0.0190553,
+          3291,
+          2612,
+          63,
+          [
+            129,
+            354,
+            274,
+            467
+          ]
+        ],
+        "groups": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "actions": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "values": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "calendar": [
+          0.1439343,
+          4046,
+          3684,
+          255,
+          [
+            32,
+            246,
+            370,
+            619
+          ]
+        ],
+        "writing": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "split": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "tabs": [
+          9.36e-05,
+          770,
+          0,
+          1,
+          null
+        ],
+        "toolbar": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "inspector": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "search": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "sheet": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "popover": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "alert": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "confirmationDialog": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "fullScreenCover": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "list": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "table": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "layout": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "art": [
+          0.0261656,
+          2896,
+          2123,
+          181,
+          [
+            189,
+            544,
+            213,
+            615
+          ]
+        ],
+        "gradients": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "shapes": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "documents": [
+          5.4470837,
+          1792343,
+          292492,
+          246,
+          [
+            0,
+            180,
+            402,
+            846
+          ]
+        ]
+      },
+      "dark": {
+        "glass": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "groups": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "actions": [
+          3.9e-05,
+          117,
+          0,
+          1,
+          null
+        ],
+        "values": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "calendar": [
+          0.1365561,
+          4065,
+          3774,
+          255,
+          [
+            32,
+            246,
+            370,
+            619
+          ]
+        ],
+        "writing": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "split": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "tabs": [
+          3.4e-06,
+          12,
+          0,
+          1,
+          null
+        ],
+        "toolbar": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "inspector": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "search": [
+          6.7e-06,
+          33,
+          0,
+          1,
+          null
+        ],
+        "sheet": [
+          0.0002385,
+          686,
+          0,
+          1,
+          null
+        ],
+        "popover": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "alert": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "confirmationDialog": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "fullScreenCover": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "list": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "table": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "layout": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "art": [
+          0.0887828,
+          2828,
+          2443,
+          255,
+          [
+            190,
+            544,
+            211,
+            614
+          ]
+        ],
+        "gradients": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "shapes": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "documents": [
+          0.001962,
+          4292,
+          10,
+          11,
+          [
+            250,
+            436,
+            359,
+            478
+          ]
+        ]
+      }
+    },
+    "configuredFiles": {
+      "light": [
+        0,
+        0,
+        0,
+        0,
+        null
+      ],
+      "dark": [
+        0,
+        0,
+        0,
+        0,
+        null
+      ]
+    }
+  },
+  "iPad": {
+    "model": "iPad-A16",
+    "platform": "iPadOS",
+    "runs": [
+      "catalog-iPad-a1tuq053",
+      "catalog-iPad-u58gg35q"
+    ],
+    "pngSetSHA256": [
+      "ca96ceb9b6731235ed10384abd2d37c8e5adeeb3274dd95628ee28b2cecd54af",
+      "77ccc3b47f9a048dca468429c5de4a6c7f5175dfeab2a1b7494dba5b730cea45"
+    ],
+    "catalogSwiftSHA256": [
+      "23d475bc769e3d23b27fc2aa742c0004aaa1b9abfbeac156ed8ff614a6451825",
+      "97a6073b17374e2a8b061bef77da3e0510a46e1f9028f505df11e1155d563998"
+    ],
+    "documentsBlankFrames": [
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "points": [
+      820,
+      1180
+    ],
+    "scale": 2,
+    "bodyPixels": 3686720,
+    "omittedTopPt": 28,
+    "artClockCenterY": 650,
+    "exact": {
+      "light": 21,
+      "dark": 21
+    },
+    "worstByMAE": {
+      "light": [
+        "calendar",
+        "art",
+        "documents"
+      ],
+      "dark": [
+        "calendar",
+        "art",
+        "documents"
+      ]
+    },
+    "primary": {
+      "light": {
+        "glass": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "groups": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "actions": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "values": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "calendar": [
+          0.0533319,
+          2272,
+          2035,
+          255,
+          [
+            239,
+            389,
+            712,
+            767
+          ]
+        ],
+        "writing": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "split": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "tabs": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "toolbar": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "inspector": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "search": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "sheet": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "popover": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "alert": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "confirmationDialog": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "fullScreenCover": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "list": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "table": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "layout": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "art": [
+          0.0123288,
+          1650,
+          1089,
+          157,
+          [
+            398,
+            691,
+            422,
+            761
+          ]
+        ],
+        "gradients": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "shapes": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "documents": [
+          0.0120473,
+          19868,
+          2076,
+          18,
+          [
+            245,
+            553,
+            801,
+            598
+          ]
+        ]
+      },
+      "dark": {
+        "glass": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "groups": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "actions": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "values": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "calendar": [
+          0.0508528,
+          2292,
+          2094,
+          255,
+          [
+            239,
+            389,
+            712,
+            767
+          ]
+        ],
+        "writing": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "split": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "tabs": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "toolbar": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "inspector": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "search": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "sheet": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "popover": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "alert": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "confirmationDialog": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "fullScreenCover": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "list": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "table": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "layout": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "art": [
+          0.0059483,
+          1034,
+          733,
+          81,
+          [
+            399,
+            738,
+            422,
+            760
+          ]
+        ],
+        "gradients": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "shapes": [
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        "documents": [
+          1.98e-05,
+          154,
+          0,
+          2,
+          null
+        ]
+      }
+    },
+    "configuredFiles": {
+      "light": [
+        0,
+        0,
+        0,
+        0,
+        null
+      ],
+      "dark": [
+        0,
+        0,
+        0,
+        0,
+        null
+      ]
+    }
+  },
+  "primaryTotals": {
+    "exact": 78,
+    "peak1to7": 6,
+    "peak8plus": 12
+  }
+}
