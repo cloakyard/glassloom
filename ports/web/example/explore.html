@@ -10,7 +10,7 @@
 <style>
 body { margin:0; overflow:hidden; }
 #coast {
-  --gl-tab-wash: #d8ffff33;
+  --gl-tab-wash: #ffffff2b;
   --gl-editor-live-face: light-dark(var(--gl-tab-wash),#0a1a3070);
   --gl-editor-tint: light-dark(#00275e,#8bf1ff);
   color-scheme: light dark;
@@ -21,7 +21,7 @@ body { margin:0; overflow:hidden; }
 /* Give the separate caps the same resting wash as the rail and field.
    The Back cap already has the rail behind it. Preserve the touch tint. */
 @media(prefers-color-scheme:light) {
-  #coast { --gl-tab-selection:#005da855; }
+  #coast { --gl-tab-selection:#00000020; }
   #coast .bar:not([data-gl-search-wide],[data-gl-search-travel]) [data-gl-search-field] button.gl-button > span[data-gl-live],
   #coast [data-gl-search-close].gl-button > span[data-gl-live] {
     background-color:color-mix(in srgb,var(--gl-tab-wash),#ffffff80 calc(100% * var(--gl-touch-pressure,0)));

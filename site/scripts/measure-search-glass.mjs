@@ -1,6 +1,7 @@
 // Compare flat portions of the glass on the SwiftUI fixture's actual
 // backdrop. Leave every packaged control, shader and style intact.
 import assert from "node:assert/strict";
+import {execFileSync} from "node:child_process";
 import {readFile} from "node:fs/promises";
 import {fileURLToPath} from "node:url";
 import sharp from "sharp";
@@ -11,15 +12,27 @@ import {quiet} from "./inspect/contact.mjs";
 
 const root = fileURLToPath(new URL("../../",import.meta.url));
 const bundle = await build(await sources(root));
+const extra=process.argv.includes("--backgrounds");
+const previous=process.argv.includes("--baseline");
+const tinted=process.argv.includes("--blue-tint");
+assert(!(previous && tinted),"Choose a single host");
+if (previous || tinted) {
+  // Keep the renderer identical. Only compare the known older host.
+  const [revision,hash]=previous ?
+    ["af9d244fb163a6bd2fe9e7092d6048ab670d69db","9122743e5cca7278718f3c7b3a9902412dc2bf6d7c44226d45e0ff1cb74543da"] :
+    ["340f8b204af6b4572b7b1179cc3f7d1443b0e104","060b067a94c2b3c25e705f292455ee8112725967870054a6850c36ff6d50b566"];
+  const html=execFileSync("git",["show",revision+":ports/web/example/explore.html"],{cwd:root});
+  assert.equal(sha256(html),hash);
+  bundle.files.set("explore.html",Buffer.from(html.toString().replaceAll("./glassloom/","./"+bundle.version+"/")));
+}
 const original = bundle.files.get("explore.mjs").toString();
 const paint = "landscape(el,dark,selected)";
 assert.equal(original.split(paint).length,2);
-const script = original.replace(paint,`{
+const fixture = color=>original.replace(paint,`{
     const ctx=el.getContext("2d");
-    ctx.fillStyle="#195980";
+    ctx.fillStyle="#${color}";
     ctx.fillRect(0,0,el.width,el.height);
   }`);
-bundle.files.set("explore.mjs",Buffer.from(script));
 
 // Centers in the original 96 pt rows. Each 6 × 6 patch stays clear
 // of labels, symbols, the insertion point, shadows and capsule rims.
@@ -46,18 +59,27 @@ async function sample(buffer,x,y,scale) {
   });
 }
 const browser = await launch("hardware");
+const appleRoot=root+"evidence/interaction/convergence/search-apple/";
+const devices=extra ? ["777777","e6cc99","301c45"] : Object.keys(layouts);
 const report = {module:bundle.version,html:sha256(bundle.files.get("explore.html")),
-  fixture:sha256(Buffer.from(script)),browser:browser.version(),devices:{}};
+  ...(!extra && {fixture:sha256(Buffer.from(fixture("195980")))}),browser:browser.version(),devices:{}};
 try {
-  for (const [name,{width,height,scale,top,rows,regions}] of Object.entries(layouts)) {
-    const native=await readFile(root+"evidence/interaction/convergence/search-apple/"+name+".webp");
+  for (const name of devices) {
+    const {width,height,scale,top,rows,regions}=extra ? layouts.phone : layouts[name];
+    const files=extra ? ["start","selected","focused"].map(stage=>"backgrounds/"+name+"/"+stage+".webp") : [name+".webp"];
+    const crops=await Promise.all(files.map(file=>readFile(appleRoot+file)));
+    const color=extra ? name : "195980";
+    const script=Buffer.from(fixture(color));
+    bundle.files.set("explore.mjs",script);
+    const token=sha256(script);
     const host=await openScene(browser,{viewport:{width,height},scale,scene:"coast/search",
-      scenario:"escape",appearance:"light",adapter:"hardware",renderer:"webgpu"},bundle,report.fixture);
+      scenario:"escape",appearance:"light",adapter:"hardware",renderer:"webgpu"},bundle,token);
     const {page}=host;
     try {
       await page.waitForSelector('#coast[data-renderer="WebGPU"]');
       const adapter=await verifyAdapter(page,"hardware");
-      const device=report.devices[name]={adapter,native:sha256(native),stages:{}};
+      const device=report.devices[name]={adapter,...(extra && {fixture:token}),
+        native:extra ? crops.map(data=>sha256(data)) : sha256(crops[0]),stages:{}};
       for (const [index,stage] of ["tabs","selected","editing"].entries()) {
         if (index===1) await page.getByRole("button",{name:"Search",exact:true}).tap();
         if (index===2) await page.locator("#coast-query").tap();
@@ -68,9 +90,10 @@ try {
         assert.deepEqual(settled,expected);
         const shot=await page.screenshot();
         assert.equal(await page.locator("#coast").getAttribute("data-renderer"),"WebGPU");
-        const referenceTop=rows[index]*96;
+        const native=crops[extra ? index : 0];
+        const referenceTop=extra ? 0 : rows[index]*96;
         const background=await sample(native,8,referenceTop+8,scale);
-        assert.deepEqual(background,[25,89,128]);
+        assert.deepEqual(background,[...Buffer.from(color,"hex")]);
         assert.deepEqual(await sample(shot,8,top+8,scale),background);
         const samples=device.stages[stage]={};
         for (const [key,[x,y]] of Object.entries(regions[index])) {
