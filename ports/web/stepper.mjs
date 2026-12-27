@@ -1,4 +1,5 @@
 import {bindContact,sameBox,scrollHoldMs,watchGesture} from "./contact.mjs";
+import {motionClock} from "./spring.mjs";
 
 // One number field owns the value, form reset, bounds and decimal lattice.
 // A mouse advances on press. A direct tap defaults to release in the
@@ -70,8 +71,12 @@ export function mountStepper(field,{decrement,increment,repeatDelay = 500,repeat
     if (value!==field.value) refresh();
     return current===hold && canStep(i);
   }
-  function clear() {
+  function pause() {
     win.clearTimeout(timer);
+    timer = undefined;
+  }
+  function clear() {
+    pause();
     for (const b of buttons) b.removeAttribute("data-gl-stepping");
     hold = undefined;
   }
@@ -93,21 +98,30 @@ export function mountStepper(field,{decrement,increment,repeatDelay = 500,repeat
     return current.ticks<5 ? 502 : current.ticks<20 ? 102 : 52;
   }
   function schedule() {
+    // Keep the input deadline for a queued crossing, but don't let an
+    // overdue first wake-up consume the following interval too.
+    const scheduled = win.performance.now();
+    const armed = hold.repeatingTouch ? Math.max(hold.next,scheduled) : hold.next;
     timer = win.setTimeout(() => {
+      timer = undefined;
       if (!hold || !available()) return cancel();
-      const current = hold;
+      const current = hold, side = current.over;
+      current.clock?.frame(win.performance.now());
       current.ticks++;
-      const more = step(current.over);
-      if (current!==hold || !more) return;
+      const more = step(side);
+      if (current!==hold || !more || current.over!==side || timer!==undefined) return;
       const delay = interval(current);
-      current.next += delay;
+      current.next = armed+delay;
       const now = win.performance.now();
       // A blocked page must never replay a burst of missed edits.
       if (current.next<=now) current.next = now+delay;
       schedule();
-    },Math.max(0,Math.ceil(hold.next-win.performance.now())));
+    },Math.max(0,Math.ceil(armed-scheduled)));
   }
+  const half = point => hold.boxes.findIndex(b=>point.clientX>=b.left && point.clientX<b.right &&
+    point.clientY>=b.top && point.clientY<b.bottom);
   const cancel = bindContact(group,{
+    coalesced:touchRepeat,
     retainPan:touchRepeat && (()=>hold?.tracking),
     signal,
     begin(event,session,axes) {
@@ -128,17 +142,20 @@ export function mountStepper(field,{decrement,increment,repeatDelay = 500,repeat
       if (session.aborted || signal.aborted || !canStep(i) ||
           (mouse && group.getRootNode().activeElement!==buttons[i])) return cancel();
       const repeatingTouch = event.pointerType==="touch" && touchRepeat;
-      const now = win.performance.now();
+      const clock = repeatingTouch ? motionClock(win) : null;
+      const down = clock ? clock.input(event.timeStamp) : win.performance.now();
       // Only the first deadline shifts in a scroll view. Subsequent ticks
       // and crossings retain the same contact clock as a standalone hold.
       hold = {boxes:buttons.map(b=>b.getBoundingClientRect()),over:i,mouse,value:field.value,
-        checkField,repeatingTouch,ticks:0};
-      hold.next = now+(axes ? scrollHoldMs : 0)+(repeatingTouch ? interval(hold) : repeatDelay);
+        checkField,repeatingTouch,clock,ticks:0};
+      // A queued down can already be overdue. Arm a single timeout so a
+      // queued lift or cancellation can still retire it before any edit.
+      hold.next = down+(axes ? scrollHoldMs : 0)+(repeatingTouch ? interval(hold) : repeatDelay);
       buttons[i].setAttribute("data-gl-stepping","");
       if ((repeatingTouch || (mouse && step(i))) && !session.aborted && !signal.aborted) schedule();
       if (session.aborted || signal.aborted) clear();
     },
-    move({axis,afterHold,scroll},event) {
+    move({axis,afterHold,scroll},event,history) {
       if (!available()) return cancel();
       if (hold.exited) return;
       if (hold.repeatingTouch && axis) {
@@ -147,19 +164,29 @@ export function mountStepper(field,{decrement,increment,repeatDelay = 500,repeat
         if (pan && !afterHold) return cancel();
         hold.tracking = axis==="x" || pan;
       }
-      const i = hold.boxes.findIndex(b=>event.clientX>=b.left && event.clientX<b.right &&
-        event.clientY>=b.top && event.clientY<b.bottom);
-      if (i===hold.over) return;
+      let i = half(event), paused = false;
+      // An excursion can end inside a single packet. Check the frozen
+      // halves without publishing edits at historical positions.
+      if (hold.repeatingTouch && history) for (const point of history) {
+        const side = half(point);
+        if (side<0) { i = -1; break; }
+        if (buttons[side].getAttribute("aria-disabled")==="true") paused = true;
+      }
+      if (i===hold.over && !paused) return;
       if (!hold.mouse && (!hold.repeatingTouch || (i<0 && !hold.tracking))) return cancel();
-      win.clearTimeout(timer);
+      const active = i>=0 && canStep(i);
+      if (!hold.repeatingTouch || !active || paused) pause();
       buttons[hold.over]?.removeAttribute("data-gl-stepping");
       hold.over = i;
       // Retain an owned touch until lift, but never restart its timer or
       // activate the other arrow after leaving the face.
       if (i<0 && hold.repeatingTouch) hold.exited = true;
-      if (i<0 || !canStep(i)) return;
+      if (!active) return;
       buttons[i].setAttribute("data-gl-stepping","");
-      const now = win.performance.now();
+      // An enabled seam crossing redirects the pending tick, even if it
+      // is already due. Only a paused timer needs a new wake-up.
+      if (timer!==undefined) return;
+      const now = hold.clock ? hold.clock.input(event.timeStamp) : win.performance.now();
       if (hold.next<=now) hold.next = now+interval(hold);
       schedule();
     },
