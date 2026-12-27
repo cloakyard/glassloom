@@ -385,6 +385,9 @@ done
 "$python" scripts/buffering.py evidence/performance/buffering --check-recorded
 "$python" scripts/frame_study.py evidence/performance/metal --check-recorded
 "$python" scripts/resize_study.py evidence/performance/metal/resize --check-recorded
+for runtime in macOS iPhone iPad; do
+    "$python" scripts/spring_bench.py "evidence/performance/springs/$runtime" --check-recorded
+done
 "$python" scripts/transfer_report.py evidence/performance/metal/transfers --check-recorded
 "$python" scripts/transfer_report.py evidence/performance/metal/transfers/repeat --check-recorded
 "$python" scripts/wheel_pacing.py evidence/performance/metal/wheel --check-recorded
