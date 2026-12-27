@@ -1,0 +1,71 @@
+{
+  "before": "be50a4695",
+  "after": "738bd8dc2",
+  "matched": {
+    "return": {
+      "releases": 56,
+      "checks": 504,
+      "springs": [
+        306,
+        162
+      ],
+      "press_samples": [
+        200,
+        56
+      ],
+      "sha256": "b7b8308258f5e2b2d35b1477ca2516a8183d98529cda36bb0ac05101b2592f55"
+    },
+    "flick": {
+      "releases": 24,
+      "checks": 216,
+      "springs": [
+        136,
+        72
+      ],
+      "press_samples": [
+        88,
+        24
+      ],
+      "sha256": "1cea2af40a1513d5b6222d0e72cf22ede63510742994a5889f38981dc9f9933d"
+    },
+    "span": {
+      "releases": 56,
+      "checks": 504,
+      "springs": [
+        302,
+        158
+      ],
+      "press_samples": [
+        200,
+        56
+      ],
+      "sha256": "3bb74776c68377637150fe41dd293790445522a292e07f80eea7e305b0ead97a"
+    },
+    "clearance": {
+      "releases": 24,
+      "checks": 216,
+      "springs": [
+        136,
+        72
+      ],
+      "press_samples": [
+        88,
+        24
+      ],
+      "sha256": "4f5911e40afa4790f5c56dee15b23f7c17b46685c63208abe5121488d25617d1"
+    },
+    "trajectory": {
+      "releases": 56,
+      "checks": 504,
+      "springs": [
+        304,
+        160
+      ],
+      "press_samples": [
+        200,
+        56
+      ],
+      "sha256": "e0707a10741e35fa724be904615a81fc3ae33102744c647ecce294a04d6831d5"
+    }
+  }
+}
