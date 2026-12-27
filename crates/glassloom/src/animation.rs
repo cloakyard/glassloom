@@ -3,6 +3,29 @@ use crate::pair_motion::reduced_motion;
 use gpui::{App, Task, Window};
 use std::time::{Duration, Instant};
 
+impl crate::GlassTabSearch {
+    /// Sample once per GPUI render for both layout and hit testing. A moving
+    /// dock requests another display frame unless system Reduce Motion is
+    /// enabled. For a headless replay or an explicit clock use [Self::sample].
+    pub fn frame(
+        &mut self,
+        stage: crate::GlassTabSearchStage,
+        viewport: gpui::Bounds<gpui::Pixels>,
+        window: &Window,
+        cx: &App,
+    ) -> Option<crate::GlassTabSearchFrame> {
+        let now = Instant::now();
+        let frame = self.sample(stage, viewport, now, false)?;
+        if frame.active {
+            if reduced_motion(cx) {
+                return self.sample(stage, viewport, now, true);
+            }
+            window.request_animation_frame();
+        }
+        Some(frame)
+    }
+}
+
 impl crate::GlassMorph {
     /// Sample the outline during a GPUI render. Use the returned size and
     /// radius together. Sleep at rest and respect system Reduce Motion.
