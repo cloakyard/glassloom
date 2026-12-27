@@ -6,6 +6,7 @@ from pathlib import Path
 import platform
 import runpy
 import subprocess
+import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -24,7 +25,7 @@ def main():
         parser.error("use --metadata-only and --platform for a different host")
     with tempfile.TemporaryDirectory() as folder:
         app = Path(folder) / "Glassloom starters"
-        INSTALL["install_app"](app, target)
+        subprocess.run([sys.executable, ROOT / "scripts/install", "--platform", target, app], check=True)
         # Each isolated main.rs owns its submodules. Cargo shares the exact
         # renderer and app dependencies that the installer would give each one.
         for name in INSTALL["STARTERS"]:
@@ -38,6 +39,7 @@ def main():
             raise ValueError(f"unexpected starter targets: {names ^ expected}")
         if not args.metadata_only:
             subprocess.run(["cargo", "build", "--bins"], cwd=app, check=True)
+            subprocess.run(["cargo", "doc", "--locked", "--package", "glassloom", "--no-deps"], cwd=app, check=True)
             if target == "windows":
                 subprocess.run(["cargo", "build", "--locked", "--bins", "--features", "windows-glass"],
                                cwd=app, check=True)

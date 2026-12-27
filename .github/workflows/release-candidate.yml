@@ -18,7 +18,22 @@ on:
       - 'ports/linux/renderer/**'
       - 'scripts/ordinary_shader.py'
       - 'scripts/test_install.py'
+      - 'scripts/check-starters'
       - 'crates/glassloom/examples/slider.rs'
+      - 'crates/glassloom/examples/field_cards*'
+      - 'crates/glassloom/examples/field_cards/**'
+      - 'crates/glassloom/examples/adaptive_toolbar*'
+      - 'crates/glassloom/examples/adaptive_toolbar/**'
+      - 'crates/glassloom/examples/indicators*'
+      - 'crates/glassloom/examples/indicators/**'
+      - 'crates/glassloom/examples/preferences*'
+      - 'crates/glassloom/examples/preferences/**'
+      - 'crates/glassloom/examples/forms*'
+      - 'crates/glassloom/examples/forms/**'
+      - 'crates/glassloom/examples/scroll_glass*'
+      - 'crates/glassloom/examples/scroll_glass/**'
+      - 'crates/glassloom/examples/touch_targets*'
+      - 'crates/glassloom/examples/touch_targets/**'
       - 'ports/windows/requirements.txt'
       - '.github/workflows/release-candidate.yml'
       - 'release/stable-version'
@@ -98,19 +113,12 @@ jobs:
           sudo apt-get install -y build-essential pkg-config libssl-dev libxkbcommon-x11-dev \
             libwayland-dev libfontconfig-dev libfreetype-dev libasound2-dev libudev-dev \
             libxcb-xkb-dev libxcb-xinput-dev libx11-xcb-dev libvulkan-dev
-      - name: Install outside the checkout, build the slider and generate its API reference
+      - name: Build all standalone starters outside the checkout and generate the API reference
         run: |
-          app="$(mktemp -d)/Glassloom Starter"
           if [[ "$RUNNER_OS" == Windows ]]; then
-            python scripts/install "$app"
+            python scripts/check-starters
           else
-            python3 scripts/install "$app"
-          fi
-          cd "$app"
-          cargo build
-          cargo doc --locked --package glassloom --no-deps
-          if [[ "$RUNNER_OS" == Windows ]]; then
-            cargo build --locked --features windows-glass
+            python3 scripts/check-starters
           fi
 
   package:
