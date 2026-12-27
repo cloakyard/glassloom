@@ -667,7 +667,10 @@ impl Motion {
             let direction = side * (1. - load * load) as f32;
             self.lean = Some(RimShift {
                 lean: Sweep::impulse(
-                    self.lean.map(|p| p.lean).filter(|p| !p.settled(now)),
+                    self.lean
+                        .map(|p| p.lean)
+                        .filter(|p| !p.settled(now))
+                        .map_or(0., |p| p.sample(now)),
                     now,
                     direction * drive,
                 ),
@@ -783,6 +786,12 @@ impl Motion {
                 let (center, load) = grip.position(&self.boxes, self.elasticity);
                 let period = self.period.min(self.elasticity.duration);
                 let target = grip.target_width(&self.boxes, center);
+                // A change of width and a change of direction share the
+                // incoming stretch, even in a coalesced packet.
+                let prior = self.sweep;
+                let mut sampled = None;
+                let mut stretch =
+                    || *sampled.get_or_insert_with(|| prior.map_or(0., |s| s.sample(now)));
                 if grip.touch && !self.custom_lens && !period.is_zero() {
                     // A fast crossing of unequal labels carries width
                     // through the turn. Squaring the sweep energy keeps
@@ -790,7 +799,7 @@ impl Motion {
                     // Sample once per new target so a repeated packet
                     // cannot restart a resize as the sweep decays.
                     if target != grip.width.target() {
-                        let stretch = self.sweep.map_or(0., |s| f64::from(s.sample(now)));
+                        let stretch = f64::from(stretch());
                         let resize = period.mul_f64(1. + stretch.powi(4)).min(self.period);
                         grip.width.retarget(target, now, resize);
                     }
@@ -808,16 +817,14 @@ impl Motion {
                 // The finger can move faster than the lens during a turn.
                 // Admit its speed over one time constant. Same-time packets
                 // from rest still count as one step, even after a long hold.
-                let mut speed = 0.;
-                if !follow.is_zero() && f64::from(f32::from(center)) != previous {
-                    if !grip.center.moving(now) {
+                let speed = |moving: bool, omega: f64| {
+                    if !moving {
                         grip.first_move = now;
                         self.velocity = 0.;
                     }
                     let elapsed = now.saturating_duration_since(grip.first_move).as_secs_f64();
-                    let omega = std::f64::consts::TAU / follow.as_secs_f64();
-                    speed = self.velocity.abs() * (elapsed * omega).min(1.);
-                }
+                    self.velocity.abs() * (elapsed * omega).min(1.)
+                };
                 grip.center
                     .follow(center, grip.origin.size.width, limits, speed, now, follow);
                 if !period.is_zero()
@@ -844,7 +851,7 @@ impl Motion {
                     };
                     self.velocity = (1. - lost) * self.velocity + delta * weight / 0.04;
                     if !self.period.is_zero() {
-                        self.sweep = Some(Sweep::retarget(self.sweep, now, self.velocity));
+                        self.sweep = Some(Sweep::retarget(stretch(), now, self.velocity));
                     }
                     grip.time = now;
                 } else if !grip.touch && dt > 0. {
@@ -3171,6 +3178,32 @@ mod tests {
         assert_eq!(moved.rect.size.width, caught.size.width);
         let settled = s.sample(at + Duration::from_millis(500), style);
         assert!((settled.rect.center().x - start.x - px(12.)).abs() < px(0.001));
+    }
+
+    #[test]
+    fn width_changes_preserve_the_incoming_sweep_across_cancel_and_regrip() {
+        let mut s = two_tabs();
+        let style = GlassTabLens::default();
+        let start = Instant::now();
+        let at = |ms| start + Duration::from_millis(ms);
+        let left = s.sample(start, style).rect.center();
+        let right = s.boxes[1].center();
+        s.begin(0, left, true, start);
+        s.track(left + point(px(16.), px(0.)), at(20));
+        let before = s.sweep.unwrap().sample(at(52));
+        assert!(before > 0.);
+        s.track(right, at(52));
+        assert_eq!(s.grip.unwrap().width.target(), 120.);
+        assert_eq!(s.sweep.unwrap().sample(at(52)), before);
+        s.cancel(at(60));
+        let caught = s.sample(at(67), style).rect.center();
+        s.begin(0, caught, true, at(67));
+        let incoming = s.sweep.unwrap().sample(at(70));
+        assert!(incoming > 0.);
+        s.track(left, at(70));
+        assert_eq!(s.grip.unwrap().width.target(), 100.);
+        assert_eq!(s.sweep.unwrap().sample(at(70)), incoming);
+        assert!(s.velocity < 0.);
     }
 
     #[test]

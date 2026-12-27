@@ -73,16 +73,16 @@ pub(super) struct Sweep {
 }
 
 impl Sweep {
-    pub fn retarget(previous: Option<Self>, now: Instant, velocity: f64) -> Self {
-        Self::impulse(previous, now, (velocity as f32 / 560.).clamp(-1., 1.))
+    pub fn retarget(from: f32, now: Instant, velocity: f64) -> Self {
+        Self::impulse(from, now, (velocity as f32 / 560.).clamp(-1., 1.))
     }
 
     // Preserve the current value on interruption. Both a sweep and
     // an outward release use the same 12 ms rise and 65 ms decay.
-    pub fn impulse(previous: Option<Self>, now: Instant, drive: f32) -> Self {
+    pub fn impulse(from: f32, now: Instant, drive: f32) -> Self {
         Self {
             start: now,
-            from: previous.map_or(0., |s| s.sample(now)),
+            from,
             drive,
         }
     }
@@ -157,7 +157,10 @@ impl Response {
             velocity: 0.,
         };
         let width = self.axis == Axis::Width;
-        if self.period.is_zero() || elapsed >= self.period.mul_f64(if width { 1. } else { 1.9 }) {
+        if self.period.is_zero()
+            || self.from == rest
+            || elapsed >= self.period.mul_f64(if width { 1. } else { 1.9 })
+        {
             return rest;
         }
         let spring = match self.axis {
@@ -203,7 +206,7 @@ impl Response {
         target: Pixels,
         width: Pixels,
         limits: (Pixels, Pixels),
-        finger_speed: f64,
+        finger_speed: impl FnOnce(bool, f64) -> f64,
         now: Instant,
         period: Duration,
     ) {
@@ -211,11 +214,20 @@ impl Response {
         if self.target == x && self.period == period {
             return;
         }
+        let previous = self.target;
         self.retarget(x, now, period);
         if period.is_zero() {
             return;
         }
         let omega = std::f64::consts::TAU / period.as_secs_f64();
+        // Retarget already sampled the old trajectory at this input time.
+        // Use that same point to decide whether the finger is restarting.
+        let finger_speed = if x != previous {
+            let moving = self.from.value != previous || self.from.velocity != 0.;
+            finger_speed(moving, omega)
+        } else {
+            0.
+        };
         let span = f64::from(f32::from(width));
         let step = (span * 0.15).min(12.);
         let speed = self.from.velocity.abs().max(finger_speed);
@@ -278,5 +290,49 @@ impl Response {
         rect.size.width += dx;
         rect.size.height -= dx * 0.5;
         rect
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn turns_observe_the_incoming_center_before_changing_the_target() {
+        let start = Instant::now();
+        let at = |ms| start + Duration::from_millis(ms);
+        let period = Duration::from_millis(215);
+        let mut center = Response::new(Axis::Center, 100., start);
+        let width = px(96.);
+        let limits = (px(0.), px(280.));
+        for (time, target, expected) in [
+            (10, 110., false),
+            (32, 104., true),
+            (32, 106., true),
+            (500, 112., false),
+        ] {
+            let now = at(time);
+            let prior = center.sample(now);
+            let mut observed = None;
+            center.follow(
+                px(target),
+                width,
+                limits,
+                |moving, omega| {
+                    observed = Some(moving);
+                    assert_eq!(omega, std::f64::consts::TAU / period.as_secs_f64());
+                    0.
+                },
+                now,
+                period,
+            );
+            assert_eq!(observed, Some(expected));
+            assert_eq!(center.from, prior);
+        }
+        let untouched = |_, _| panic!("Duplicate or immediate placement restarted the grip");
+        center.follow(px(112.), width, limits, untouched, at(505), period);
+        center.follow(px(135.), width, limits, untouched, at(510), Duration::ZERO);
+        assert_eq!(center.pixels(at(510)), px(135.));
+        assert!(!center.moving(at(510)));
     }
 }
