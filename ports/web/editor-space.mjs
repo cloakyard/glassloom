@@ -15,6 +15,10 @@ export function spaciousDock(bar) {
 // for the lifetime of the compositor animation that produced it.
 export const tabGlideLift = new WeakMap();
 
+// The glass pass needs both the switch speed and the optical offset
+// from the same frame. A fallback face never applies this extra scale.
+export const tabTransit = new WeakMap();
+
 // A wide Search accessory can display the selection while the tab list
 // keeps the last real destination selected for keyboard and focus return.
 export const tabAccessory = new WeakMap();

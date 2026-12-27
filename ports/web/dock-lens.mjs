@@ -1,6 +1,6 @@
 import {editorLayer,usesArtwork} from "./surface.mjs";
 import {GlassProfiles} from "./profiles.mjs";
-import {spaciousDock,tabGlideLift} from "./editor-space.mjs";
+import {spaciousDock,tabGlideLift,tabTransit} from "./editor-space.mjs";
 
 // Keep text and the rail sharp. The raised lens samples a wider footprint
 // only at the bevel. Respect any custom profile, including its frost.
@@ -328,7 +328,27 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
     let extra = geometry.overhangX;
     if (autoWidth && geometry===direct) extra = Math.max(overhangX,Math.min(.26,.415*grip.height/grip.width));
     if (autoWidth && geometry===tablet) extra = Math.min(.21,16/(grip.width+6));
-    const sx = (1+extra*lift+2*shoulder(grip)*(1-lift)/grip.width)*(1+strain-squeeze*(1-.5*sweep));
+    let sx = (1+extra*lift+2*shoulder(grip)*(1-lift)/grip.width)*(1+strain-squeeze*(1-.5*sweep));
+    // While a switch is moving quickly, reserve more of the expansion
+    // for arrival. Ease the resistance to zero with the slot velocity.
+    // No changes to explicit overhang, elasticity or vertical pressure.
+    const transit = geometry===tablet && contact && tabTransit.get(face);
+    let compensation = 0;
+    if (transit?.rate) {
+      const {rate,offset} = transit;
+      const energy = rate*rate;
+      const margin = autoWidth ? extra/(1+energy/(1+rate)) : extra;
+      // Half the free stretch is available when the grip travels a
+      // quarter radius per spring time constant. Filtering the raw
+      // pulse here lets a held tab crest instead of flattening out.
+      const stretch = autoElasticity && strain>0
+        ? Math.max(strain,elasticity*transit.outline)/(1+16*energy) : strain;
+      const projected = (1+margin*lift)*(1+stretch);
+      // CSS scale multiplies the inner translateX as well. Keep its
+      // center on the original path without a second layout read.
+      compensation = (sx-projected)*offset;
+      sx = projected;
+    }
     const overY = geometry===direct && options.overhangY===undefined
       ? Math.min(overhangY,14/(grip.height+6)) : geometry.overhangY;
     // The free pulse trades width for height. The signed speed at
@@ -340,7 +360,8 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
     const sy = (1+overY*riseY-2*trim*(1-riseY)/grip.height)*(1-flatten-squeeze);
     face.style.scale = sx+" "+sy;
     // Follow the spread ink, leaving the hit targets and grip untouched.
-    face.style.translate = touch && (outset || shift) ? shift+(2*(center-box.x)/box.width-1)*outset+"px" : "";
+    face.style.translate = touch && (outset || shift || compensation)
+      ? shift+compensation+(2*(center-box.x)/box.width-1)*outset+"px" : "";
     const opacity = 1-lift*lift*(3-2*lift);
     // Fade into the same silhouette the shader is leaving. Keep the
     // fully raised tablet path free of a second layout read.

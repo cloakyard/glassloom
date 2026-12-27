@@ -69,11 +69,11 @@ function compare(run,native) {
   const gaps=replay.widths.map((w,i)=>Math.abs(w-reference.widths[i]));
   // Bound the travel and the fully raised pose separately. Solid controls
   // have a much smaller highlight, even when the slot and timing agree.
-  assert(Math.max(...gaps)<(hardware ? 10 : 20),"Held stretch drift "+gaps);
-  assert(Math.abs(reference.peakWidth-replay.peakWidth)<(hardware ? 6 : 30),"Missing peak");
+  assert(Math.max(...gaps)<(hardware ? 3 : 20),"Held stretch drift "+gaps);
+  assert(Math.abs(reference.peakWidth-replay.peakWidth)<(hardware ? 2 : 30),"Missing peak");
   assert(Math.abs(reference.liftCenter-replay.liftCenter)<(hardware ? 5 : 10),"Wrong held slot");
   if (hardware) {
-    assert(Math.abs(reference.peakAfterDownMs-replay.peakAfterDownMs)<40,"Peak timing drift");
+    assert(Math.abs(reference.peakAfterDownMs-replay.peakAfterDownMs)<17,"Peak timing drift");
     assert(replay.peakWidth>replay.liftWidth+4,"Missing contraction before release");
   }
   assert(run.landing.count>=27 && run.landing.center.mae<1 && run.landing.width.mae<2.6);

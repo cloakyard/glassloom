@@ -1,6 +1,6 @@
 import {bindContact} from "./contact.mjs";
 import {createLift,createSpring,dragSpeed,motionClock} from "./spring.mjs";
-import {editorBreakpoints, editorDefaults, spaciousDock, tabAccessory, tabGlideLift, watchEditorSpace} from "./editor-space.mjs";
+import {editorBreakpoints, editorDefaults, spaciousDock, tabAccessory, tabGlideLift, tabTransit, watchEditorSpace} from "./editor-space.mjs";
 
 const translate = (x,y) => "translate("+x+"px,"+y+"px)";
 const contains = (box,x,y) => x >= box.left && x < box.right && y >= box.top && y < box.bottom;
@@ -82,6 +82,9 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
   let direct = false, plateLift = 0, heldSince, coast;
   let travel = 0, turnFrom = 0, lastMove = 0, pull = 0, deformation = 0, sweep = 0, strain = 0;
   let smoothing = false, impulse, outline = 0, compression = 0, slip = 0, spread = 0;
+  const projection = {rate:0,offset:0,outline:0};
+  tabTransit.set(face,projection);
+  let transit;
   let rimReturn, rimShift = 0, rimWidth = 0;
   let load = 0, recoil, tension = 0, flex = 0;
   const response = spring.makeLift();
@@ -220,6 +223,17 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
     frame = 0;
     now = clock.frame(now);
     const following = held && advance(now);
+    if (transit) {
+      // A critical switch travels fastest at one time constant. Keep
+      // that velocity pulse through lift and carry the painted value
+      // into a second switch even when no frame landed between touches.
+      const age = Math.max(0,now-transit.start)*transit.omega/1000;
+      projection.rate = (transit.carry+transit.drive*age)*Math.exp(-age);
+      if (age>=1 && projection.rate<.001) {
+        transit = undefined;
+        projection.rate = 0;
+      }
+    }
     if (recoil) {
       const p = force(now);
       const rate = p.velocity/spring.pull.omega;
@@ -293,12 +307,19 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
     const animate = moving || rise.moving || carried?.moving || stretch || turning || rimReturn;
     // A re-grip inherits the running pulse. Keep it out of the slip
     // snapshot or the second press would apply the same offset twice.
-    const offset = slip+lean+rimShift ? "translateX("+(slip+lean+rimShift)+"px) " : "";
+    // Preserve the free crest before strain clips it. Bound compounded
+    // re-grips, and leave a custom outline on its own clock.
+    projection.outline = spring.switchShapeDuration===undefined ? Math.min(1.5,outline) : 0;
+    projection.offset = slip+lean+rimShift;
+    const offset = projection.offset ? "translateX("+projection.offset+"px) " : "";
     face.style.transform = !animate && !held ? "" : offset+"scale("+(1+2*x/width)+","+(1+2*y/grip.height)+")";
     // The layer follows this pending sample even when invalidate() joins
     // an existing paint. Always update the pressure before that paint.
     if (animate || following || recoil || plate.moving || impulse || coast) schedule();
-    else turnFrom = travel = 0;
+    else {
+      transit = undefined;
+      projection.rate = turnFrom = travel = 0;
+    }
     invalidate?.();
   }
   function schedule() {
@@ -334,6 +355,13 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
       // The additional trail cannot exceed 1/8 of that travel.
       const travel = Math.sign(distance)*Math.min(Math.abs(distance),2*width);
       const excess = spring.excess(motion);
+      if (tablet && excess) {
+        // Measure slot speed in grip radii per dock time constant.
+        // The plate, hit targets and opaque fallback keep their widths.
+        const drive = 2*Math.abs(distance)*motion.omega*Math.min(1,2*excess)/
+          (Math.max(1,grip.width)*spring.response.omega);
+        transit = {start:now,omega:motion.omega,drive,carry:projection.rate};
+      }
       impulse = {start:now,from:outline,compression,slip,spread,curve,tablet,speed,excess,load:tablet ? 0 : amount,
         motion,change,travel:Math.abs(distance),distance:travel,leverage:Math.min(2,slots)/4};
     },
@@ -452,6 +480,8 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
       clock.reset();
       response.reset();
       normal.reset();
+      transit = undefined;
+      projection.rate = projection.offset = projection.outline = 0;
       verticalLift = releaseStrain = edgeRate = 0;
       magnifier = impulse = coast = rimReturn = undefined;
       rimShift = rimWidth = 0;

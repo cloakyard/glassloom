@@ -90,6 +90,7 @@ async function replay([{targets,from,to,down,up,release},options]) {
     if (document.elementFromPoint(mapX(down.x),down.y)!==tabs[to]) throw Error("Missed target");
     contact("pointerdown",down);
     tick(down.delivered*1000);
+    const held=options?.times?.map(tick);
     let tracking;
     if (jitter) {
       const mid=1000*(down.delivered+up.delivered)/2;
@@ -133,7 +134,7 @@ async function replay([{targets,from,to,down,up,release},options]) {
       for (const {elapsed} of release) samples.push(tick(at+elapsed*1000));
     }
     const rest=tick(at+2000);
-    return {changes,selected:dock.value,rest,idle:frames.size,samples,caught,tracking,updated};
+    return {changes,selected:dock.value,rest,idle:frames.size,held,samples,caught,tracking,updated};
   } finally { lens.destroy();plate.destroy();dock.destroy(); }
 }
 const round=v=>+v.toFixed(2);
@@ -222,6 +223,26 @@ async function check(engine,folder,module,baseline) {
     result.cadence=cadence.map(({hz,samples,center,width})=>({hz,samples,center:round(center),width:round(width)}));
     console.log(engine.name(),JSON.stringify({original:result.groups.all,independent:result.independent.all,cadence:result.cadence}));
     if (!baseline) {
+      // Use the same 49 → 81 pt transfer as the tablet Search return
+      // on an ordinary four-tab bar. No Search handlers or GPU required.
+      const point={x:304.5,y:54};
+      const hold={theme:"light",from:3,to:0,targets:["Guide","Route","Saved","Find"].map((label,i)=>
+        ({label,rect:[264+81*i,36,i===3 ? 49 : 81,36]})),
+        down:{...point,seconds:0,delivered:0},up:{...point,seconds:.3,delivered:.3},release:[]};
+      const times=[45,80,113,130,163,180,195,215,247,280];
+      const {held}=await run(hold,{times});
+      const mirrored=await run(hold,{times,mirror:true});
+      const sparse=await run(hold,{times:[80,180]});
+      for (const [i,r] of held.entries()) close(r,mirrored.held[i],"mirrored hold");
+      close(held[1],sparse.held[0],"skipped launch");
+      close(held[5],sparse.held[1],"skipped arrival");
+      // Compare with the first 300 ms iPad hold in repeats/one/lens.csv.
+      // At 80 ms the grip is still travelling. By 180 ms it has arrived
+      // and the free outline has expanded beyond the fully raised width.
+      const widths=held.map(r=>r[1]);
+      assert(Math.abs(held[1][0]-354.5)<6 && Math.abs(widths[1]-83)<3,"switch expanded too soon");
+      assert(Math.abs(held[5][0]-304)<2 && Math.abs(widths[5]-114)<2,"held crest drift");
+      assert(widths.indexOf(Math.max(...widths))===5 && widths.at(-1)<106,"held switch did not rebound");
       // Cap each route as well as the aggregate so an improvement to
       // short hops cannot hide a bad two-slot or variable-width landing.
       for (const [route,center,width,peak] of [
