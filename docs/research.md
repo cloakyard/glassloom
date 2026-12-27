@@ -297,6 +297,22 @@ The [combined build](../evidence/performance/metal/startup/README.md#combined-bu
 
 In [48 fresh button reversals](../evidence/performance/metal/startup/README.md#native-button-comparison), the window stream measured a p95 of 21.09 and 20.92 ms with the input hint, compared with 23.96 and 23.28 ms in SwiftUI. Standard GPUI took 34.26 and 34.08 ms. Metal showed all 1,536 hinted positions. The recording missed three. The two clocks cover different intervals, and only the window stream is available for comparison with SwiftUI.
 
+### Movement after a pause
+
+The [delayed launch study](../evidence/performance/metal/cadence/README.md) used the same ordered input hint with a 450 ms or 1.5 s timer. All eight earlier starts displayed step one. Every delayed start skipped at least one position. The first movement took 53.90–66.49 ms from enqueue after the longer wait. A grader limited to the 120 measured positions in each window would report complete delivery for all 24 windows. We now record all 24 warm-up positions separately, including changes that never got a submission and submissions that Metal skipped.
+
+At 60 Hz, 28 of the 32 long intervals with ordinary presentation after a pause immediately preceded or followed a short one. A trial requesting a minimum of 12.5 ms between frames removed short intervals and left two long ones. Median window p95 from enqueue to display increased by 12.56 ms. A second experiment targeting presentation 16.67 ms after scheduling produced 72 long intervals. Both experiments remain outside the product.
+
+### Returning to an idle window
+
+A mouse move without a visual change used to clear the startup confirmation. After an animation finished, GPUI could continue encoding the final scene on every display tick. Standard Metal pacing now keeps the confirmation across unchanged input. After 50 ms of inactivity it requests a receipt for an idle repeat. A dirty draw invalidates the old receipt, even if the previous callback arrives later.
+
+[Stopping at that point](../evidence/performance/metal/idle/early/README.md) lost the first position after a 1.5 s pause in eight of eight windows. A single extra draw 850 ms after the idle attempt, within the existing one-second interval, restored [all 40 returns](../evidence/performance/metal/idle/README.md#resuming-after-a-pause) in the next comparison. Median time to a visible change after 1.5 seconds measured 29.05 ms, compared with 33.17 ms before the change. Longer waits and other displays remain untested in this comparison.
+
+The [continuous runs](../evidence/performance/metal/idle/README.md#after-the-last-change) recorded 37.0% less total GPU time, including the pause after the last event. Most of the difference was work on a scene already visible. At 120 Hz, median window p95 from enqueue to presentation fell from 41.26 to 37.42 ms. The independent 1080p trials accounted for that improvement. The shared 4K results remained close to 37.4 ms. Neither reached one refresh.
+
+In [48 fresh reversals](../evidence/performance/metal/idle/README.md#button-comparison-with-swiftui), the photo under one button returned correctly in every trial. With the input hint, window recording p95 measured 20.91 and 20.79 ms, compared with 23.76 and 23.69 ms in SwiftUI. Standard GPUI measured 33.22 and 33.03 ms. Only the window recording provides the same clock for SwiftUI and Glassloom. The results concern the movement of a backdrop under glass.
+
 ### Earlier macOS 27.2.1 measurements
 
 The [32 traces and report](../evidence/performance/metal/results.json) came from an Apple M2 Max with the AGXMetalG14X driver 362.5.1 on macOS 27.2.1 build 26B131. Each window was active in Aqua at 2× with standard contrast and transparency. The Metal drawables measured 1,920 × 1,080 or 3,840 × 2,160 pixels. The 3,456 × 2,234 built-in display clipped the outer edges of the wider window. The central controls remained visible. A physical 4K display still needs a separate run.
@@ -4456,11 +4472,19 @@ With motion disabled in the two apps, SwiftUI used a nil animation and GPUI call
 
 We then enabled macOS Reduce Motion and ran `--system-reduced` with the app overrides off. SwiftUI read the environment and chose a nil animation. GPUI’s `GlassPairMotion` read the system preference during layout. On macOS 27.2.1 at 2×, both windows went directly from 32 pt to 4, 32, 4 and 32 pt in both appearances. All 196 complete frames showed an endpoint. SwiftUI presented the new positions 17.2–30.5 ms after each command and GPUI took 17.1–25.8 ms. This tests the fixture’s response to the setting at startup. A change during an in-flight merge remains untested. [System replay](../evidence/interaction/group-motion/reduced-system/results.json) · [SwiftUI environment](../evidence/interaction/group-motion/reduced-system/light/swiftui/timeline.json) · [GPUI timeline](../evidence/interaction/group-motion/reduced-system/light/gpui/timeline.json)
 
+#### Settling under repeated Web input
+
+The [Web pressure controller](../evidence/performance/web-lift/settling/README.md) can continue an animation when a release is pending or a single velocity or displacement component exceeds the tolerance. Only the uncertain case requires the full norm. The button also omits exponential decay calculations when the velocity or grip coefficient is zero. Across 688 contacts at each of two rates, 106,668 layer readings agreed with the previous values and animation decisions.
+
+The [browser comparison](../evidence/performance/web-lift/settling/README.md#browser-cpu-time) timed 1,706,688 readings per sample. The revised loop took less time in 48 of 48 paired rounds. Median elapsed time fell 14.1% in Chromium, 10.6% in Firefox and 19.1% in WebKit. This includes controller setup and response calculations. A separate physical interaction test is needed for touch-to-display latency.
+
 #### Spring position and velocity
 
 On macOS 27.3.1 and both [27.3 simulators](../evidence/interaction/apple-27/README.md#shared-motion), a fifth response with 0.90 bounce brought each comparison to 2,480 position and velocity samples. The worst Rust differences were below 0.00000034 pt and 0.0000102 pt/s. Web stayed below 2.14 × 10⁻¹⁴ pt and 4.55 × 10⁻¹³ pt/s. A long hold must preserve the velocity inherited at release, even if a display frame is skipped. A second press during braking should start at the displayed height and incoming speed. These are separate tests from comparing the solver to SwiftUI.
 
 The [0.3 spring timing study](../evidence/performance/springs/README.md) measured one call returning position and velocity for each of those 2,480 inputs. In 12 paired rounds per runtime, the median SwiftUI update time divided by Rust sample time was 13.16 on macOS, 6.53 on the iPhone 18 Pro simulator and 7.25 on the iPad Pro M5 simulator. The Rust method took less time in all 36 pairs. All three ran on the same M2 Max with elevated load after the Xcode tests. Each simulator uses the host CPU. Repeat on an idle host and measure delivery of real frames separately before drawing conclusions about responsiveness.
+
+[Two further sessions](../evidence/performance/springs/launch-order/README.md) reversed device order after compilation finished. All 2,480 numerical samples matched the previous capture on each target. Rust took less time than SwiftUI in 72 of 72 paired rounds. The median ratio of SwiftUI to Rust CPU time was 12.77 on Mac, 6.44 on the iPhone simulator and 6.57 on the iPad simulator. The host load remained high. These numbers describe one scalar spring calculation. Input processing, drawing and presentation require separate measurement.
 
 On macOS 26.7.3 with Xcode 26.6, [SwiftUI Spring](../reference/interaction/SpringSamples.swift) supplied 1,984 samples per solver. Each of four responses (smooth, two levels of bounce and the desktop switch fit) started from four input states, including an impulse at the target. We sampled every 1/120 s through one second, then checked 93 ms, 147 ms and two seconds separately. No display or input device was involved.
 

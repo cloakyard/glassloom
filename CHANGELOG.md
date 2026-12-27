@@ -81,6 +81,9 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Changed
 
+- [Mac scrolling](evidence/performance/metal/idle/README.md) keeps one late refresh after movement stops. In 16 trials this cut GPU time on redraws of the already visible endpoint by 93.7%. All 40 returns from short pauses displayed the first new position in a separate comparison.
+- Smooth sliders and their host share a pending frame request on Mac windows using two Metal drawables.
+- [Web buttons, tabs, switches and sliders](evidence/performance/web-lift/settling/README.md) skip unnecessary settling calculations. The pressure replay took 10.6–19.1% less CPU time across three browser engines and all 106,668 readings matched.
 - New Mac windows [stop retrying the initial scene](evidence/performance/metal/startup/README.md) after Metal confirms a repeat. In 16 launch comparisons, photo submissions before the first handled input fell from 878 to 93. Dirty draws, explicit requests and retries for skipped frames remain available.
 - Metal [shares the fill and clip across a path](evidence/performance/metal/compact-paths/README.md). This reduced the vertex and style data in a 68-path chart by 80.6% and roughly halved CPU encoding time versus the first direct uploader.
 - On supported Apple silicon Macs, [multisample path storage](evidence/performance/metal/transient-paths/README.md) now stays in tile memory. The renderer [uploads geometry directly](evidence/performance/metal/path-upload/README.md) for clipped paths, icons and indicators.

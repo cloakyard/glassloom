@@ -4944,7 +4944,9 @@ The replay uses the same Mac display setup as the frame study. It opens 48 fixtu
 
 ### Inspect Metal startup and input latency
 
-Rebuild after `./scripts/prepare` to pick up the new startup behavior. Before first input, Metal stops speculative redraws once it confirms a repeat of the current scene. A skipped drawable can still be retried. Use the normal invalidation and animation APIs for changing content. No new app setting is required. Any input dispatched to the view ends the startup period. The separate confirmed pacing option still affects the rest of the session.
+Run `./scripts/prepare` and rebuild to pick up the current Metal scheduler. Standard pacing keeps GPUI’s refresh boost during active input. At startup and after 50 ms without input, Metal can stop continuous redraws once a repeat reaches the display. A single additional refresh 850 ms after the first idle attempt keeps the display ready for the next gesture when the original one-second window is still active. Moving the pointer over unchanged content preserves that confirmation. A change of hover state, a new animation frame, a resize or a replacement layer invalidates it. Continue calling `cx.notify()` when the content changes. A skipped drawable or a missing timestamp leaves retries available during GPUI’s usual one-second window.
+
+An accepted [input hint](#choose-metal-buffering) can confirm the scene sooner. On a two-drawable window, a smooth slider and a host that both request a frame in the same input handler share one pending wake. The last request still selects the tracking behavior. The explicit `GlassFramePacing::Confirmed` option tracks every frame and disables input hints.
 
 To [inspect the saved trials](../evidence/performance/metal/startup/README.md), run the following commands with Python 3 in a full checkout. Use `python` on Windows.
 
@@ -4955,6 +4957,14 @@ python3 evidence/performance/metal/startup/review.py
 ```
 
 Open `target/frame-delivery.html` locally. Choose **Combined build** to compare the two optimized probe builds. Select **Startup** to isolate the change at either queue depth. Move through the measured wheel events to see the wait before handling input, encoding, GPU execution and presentation for a single update. The two other modes are diagnostic. Disabling synchronization lost 17 updates. The default remains synchronized.
+
+To inspect the [first visible change after a pause](../evidence/performance/metal/cadence/README.md) and [GPU work after movement ends](../evidence/performance/metal/idle/README.md), run the following in the same checkout.
+
+```sh
+python3 evidence/performance/metal/cadence/review.py
+```
+
+Open `target/metal-pauses.html` in a browser. Select the same window, input rate and launch order for each comparison. Check the first 24 positions before interpreting p95 for the next 120. The final section compares the button backdrop on the same window-recording clock as SwiftUI. Only the launch order selector affects that comparison. The spacing and target-time experiments are diagnostic. Neither changes the default synchronized presentation path.
 
 ## Compare a change against SwiftUI
 
