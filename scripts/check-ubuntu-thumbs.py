@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 from statistics import mean
 
-from PIL import Image, ImageStat
+from PIL import Image, ImageChops, ImageStat
 
 
 ROOT = Path(__file__).resolve().parents[1] / "evidence/interaction"
@@ -33,6 +33,20 @@ def profile(path, scale, top):
         return [sample(y) for y in (*range(-9, -17, -1), *range(8, 16))]
 
 
+def check_pair(wayland, xwayland, limit):
+    with Image.open(ROOT / "ubuntu-arm" / wayland) as first, Image.open(ROOT / "ubuntu-arm" / xwayland) as second:
+        if first.size != (440, 218) or first.size != second.size:
+            raise ValueError(f"Unexpected Settings window size for {xwayland}")
+        diff = ImageChops.difference(first.convert("RGB"), second.convert("RGB"))
+        highest = max(channel[1] for channel in diff.getextrema())
+        red, green, blue = diff.split()
+        largest = ImageChops.lighter(red, ImageChops.lighter(green, blue))
+        changed = sum(largest.histogram()[1:])
+        if highest > 1 or changed > limit:
+            raise ValueError(f"{xwayland} has {changed} differences up to {highest}/255")
+        return dict(changedPixels=changed, largestChannelDifference=highest)
+
+
 def main():
     reference = profile(ROOT / "library-settings/light/swiftui/opened.png", 2, 32)
     scores = {}
@@ -41,7 +55,9 @@ def main():
         scores[label] = round(mean(abs(a - b) for a, b in zip(reference, values)), 3)
     if scores["after"] >= scores["before"]:
         raise SystemExit(f"Resting cap no closer to SwiftUI — {scores}")
-    print(json.dumps(dict(meanAbsoluteErrorRGB255=scores, strips=len(reference))))
+    print(json.dumps(dict(meanAbsoluteErrorRGB255=scores, strips=len(reference),
+                          opened=check_pair("thumb-after.png", "x-settings.png", 21),
+                          edited=check_pair("settings-new.png", "x-settings-new.png", 0))))
 
 
 if __name__ == "__main__":

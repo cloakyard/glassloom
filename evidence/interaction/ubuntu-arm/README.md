@@ -52,3 +52,33 @@ The guest crops contain the 440 × 218 window body. The [comparison](../../../sc
 ```sh
 python3 scripts/check-ubuntu-thumbs.py
 ```
+
+The [XWayland opening](x-settings.png) differed from Wayland at 21 of 95,920 RGB pixels by at most one level. The [edited XWayland view](x-settings-new.png) matched exactly. This compares the client area only. The [return to the library](library-return.png) shows the retained query, selection and changed preferences. The 0.3 Library binary used for these final checks had SHA-256 `e0df6e04cdef81d3938c5301220846dd2bfc0d4f5cb352f6e17fd2d4e2a793ab`.
+
+## Desktop replays
+
+Both clients completed all eight sequences on the GNOME desktop. The [recorded session](session.json) identifies the final ARM64 binary and each stdout file by SHA-256. Each companion log retains the selected adapter line. All sixteen stdout hashes matched the preceding run before the shadow change. The contacts exercise the GPUI mapper and recognizer with synthetic events in live windows. The driver waits for activation before starting the sequence and asks GNOME to activate a mapped XWayland window once if needed. A launch delay alone had still left two windows inactive.
+
+| Study | Checks on each client |
+| --- | --- |
+| [Split views and controls](wayland.json) | 73 frames, six split commits, four switch changes, ten slider edits, fourteen value callbacks and five date changes |
+| [Nested scrolling](wayland-nested.json) | 28 samples including transfer at a child limit |
+| [Menu](wayland-menu.json) | 36 frames, six actions, one outside dismissal and zero parent scrolls |
+| [Navigation](wayland-navigation.json) | 22 samples and three commits |
+| [Table](wayland-table.json) | 23 recorded states including contact cancellation and reordering |
+| [Touch targets](wayland-targets.json) | 86 frames and sixteen changes |
+| [Rows](wayland-rows.json) | 222 frames and 57 changes |
+| [Editing](wayland-edit.json) | 256 steps with UTF-16 selections, marked text, edge scrolling, mixed direction and wrapping |
+
+The first Wayland edit failed at step 63. A cursor rectangle update, commit and bare `zwp_text_input_v3.done` preceded the loss of the marked range. The [Wayland change](../../../patches/zed-linux-wayland-preedit-owner.patch) restricts cancellation to a composition owned by the protocol. This exposed another issue at step 229. Down across a shorter Hebrew row landed at 14 instead of 17. The editor now keeps the chosen cell edge in window coordinates. Moving down and back up yielded 5 → 8 → 17 → 8 → 5. AppKit matched all 54 shared selections. The other 202 steps are Linux extensions.
+
+The original Debian reference still differs at 17 font-sensitive readings. Four clip-edge selections ended at 57 or 24 instead of 55 or 25. Thirteen soft-wrap readings put the break at 54 instead of 48. The [fixture](../../../ports/linux/examples/fixture_touch/edit/geometry.rs) checks the break against both rendered rows. The explicit Ubuntu comparison uses the offsets from the first successful paired run, then checks them exactly on the final build. All events, marked states and remaining selections must match the original. Wayland and XWayland must agree everywhere.
+
+Follow the [guest instructions](../../../docs/integration.md#check-wayland-and-xwayland-on-ubuntu-arm64) to create new reports. To verify these captures offline, run the following in a checkout with the eight Linux references.
+
+```sh
+python3 scripts/check-ubuntu-touch.py evidence/interaction/ubuntu-arm --session --require-all --ubuntu-fonts
+python3 -B -m unittest scripts.test_ubuntu_touch scripts.test_ubuntu_vulkan scripts.test_ubuntu_atspi
+```
+
+Earlier comparisons cover [switch settling](../switch/settle/linux/light/settle.json), [slider presentation](../slider/presentation/summary.json), [text fields](../fields/linux/light/results.json) and the [document editor](../quill/linux/results.json). Physical input, a real IME service, Orca speech, hardware Vulkan, fractional desktop scaling and end-to-end presentation remain open.

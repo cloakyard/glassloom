@@ -4,6 +4,11 @@ set -eu
 cd "$(dirname "$0")/.."
 python=${PYTHON:-python3}
 "$python" scripts/progress.py
+ubuntu=evidence/interaction/ubuntu-arm
+"$python" scripts/check-ubuntu-touch.py "$ubuntu" --session --require-all --ubuntu-fonts
+"$python" scripts/check-ubuntu-vulkan.py "$ubuntu" --discarded
+"$python" scripts/verify-ubuntu-atspi.py "$ubuntu/atspi.json"
+"$python" scripts/check-ubuntu-thumbs.py
 for study in forms sidebar sidebar-scroll sidebar-scroll-215; do
     "$python" scripts/verify-windows-layouts.py "$study" --check-recorded
 done
