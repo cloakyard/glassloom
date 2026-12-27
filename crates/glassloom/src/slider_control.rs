@@ -1,4 +1,6 @@
 //! A controlled horizontal slider. The lens changes shape independently of the hit area.
+mod momentum;
+
 use crate::{
     GlassSliderThumb, GlassSurface, GlassValueRange, focus,
     pair_motion::reduced_motion,
@@ -9,7 +11,7 @@ use gpui::{
     MouseMoveEvent, MouseUpEvent, Pixels, SharedString, Window, WindowAppearance, canvas, div,
     fill, point, prelude::*, px, rgb, rgba, size,
 };
-use std::{rc::Rc, time::Instant};
+use std::{cell::Cell, rc::Rc, time::Instant};
 
 type Change = Rc<dyn Fn(f64, &mut Window, &mut App)>;
 type Editing = Rc<dyn Fn(bool, &mut Window, &mut App)>;
@@ -125,6 +127,32 @@ impl Follow {
 struct TouchEdit {
     original: f64,
     restore: Change,
+    tracker: Option<Box<momentum::Tracker>>,
+}
+
+// Allocate only for a moving release. A queued callback holds a weak reference
+// to this specific flight so it cannot move a later grip on the same slider.
+struct Coast {
+    original: f64,
+    flight: momentum::Flight,
+    start: Instant,
+    lift: f64,
+    due: Cell<bool>,
+}
+
+impl Coast {
+    fn request_sample(self: &Rc<Self>, owner: gpui::EntityId, w: &Window) {
+        // GPUI runs these callbacks before dirty views render. A host may
+        // already have reset the binding, disabled or removed the control.
+        // Invalidate only. The next paint checks ownership and geometry.
+        let pending = Rc::downgrade(self);
+        w.on_next_frame(move |_, cx| {
+            if let Some(coast) = pending.upgrade() {
+                coast.due.set(true);
+                cx.notify(owner);
+            }
+        });
+    }
 }
 
 fn mouse_edit(thumb: &GlassSliderThumb, touch: Option<&TouchEdit>) -> bool {
@@ -164,10 +192,77 @@ struct State {
     editing: EditObserver,
     pending: crate::touch::PendingPress,
     touch: Option<TouchEdit>,
+    coast: Option<Rc<Coast>>,
 }
 
 impl State {
+    fn fraction(&self) -> f64 {
+        (self.value - self.scale.min) / self.scale.span()
+    }
+
+    fn stop_coast(&mut self, w: &mut Window, cx: &mut Context<Self>) {
+        if self.coast.take().is_some() {
+            if let Some(edit) = self.editing.finish() {
+                edit(false, w, cx);
+            }
+            cx.notify();
+        }
+    }
+
+    fn sample_coast(
+        owner: &gpui::Entity<Self>,
+        bounds: Bounds<Pixels>,
+        now: Instant,
+        adjust: &Adjust,
+        w: &mut Window,
+        cx: &mut App,
+    ) -> Option<f64> {
+        let s = owner.read(cx);
+        let coast = s.coast.as_ref()?;
+        if s.bounds != bounds || !coast.due.replace(false) {
+            return None;
+        }
+        let (fraction, done) = coast.flight.sample(now.duration_since(coast.start));
+        let scale = s.scale;
+        let value = if done && fraction == (coast.lift - scale.min) / scale.span() {
+            // Recoil returns the exact binding, including on non-unit ranges.
+            coast.lift
+        } else if fraction >= 1. {
+            scale.max
+        } else {
+            scale.snap(scale.min + fraction * scale.span())
+        };
+        if !done {
+            coast.request_sample(owner.entity_id(), w);
+        }
+
+        // Show the sample in this frame, then send the same value through
+        // the current host listener outside paint. A new grip invalidates
+        // both outstanding callbacks even if it uses the same slider ID.
+        let pending = Rc::downgrade(coast);
+        let state = owner.downgrade();
+        let publish = adjust.clone();
+        w.defer(cx, move |w, cx| {
+            let (Some(coast), Some(state)) = (pending.upgrade(), state.upgrade()) else {
+                return;
+            };
+            publish(Input::Pointer(value), w, cx);
+            if done {
+                state.update(cx, |s, cx| {
+                    if s.coast
+                        .as_ref()
+                        .is_some_and(|active| Rc::ptr_eq(active, &coast))
+                    {
+                        s.stop_coast(w, cx);
+                    }
+                });
+            }
+        });
+        Some(value)
+    }
+
     fn begin_edit(&mut self, w: &mut Window, cx: &mut Context<Self>) {
+        self.stop_coast(w, cx);
         self.pending.cancel();
         self.follow = None;
         self.last_pointer_value = None;
@@ -187,6 +282,7 @@ impl State {
     }
 
     fn end(&mut self, w: &mut Window, cx: &mut Context<Self>) {
+        self.stop_coast(w, cx);
         self.pending.cancel();
         if self.thumb.is_pressed() {
             self.follow = None;
@@ -224,6 +320,7 @@ pub struct GlassSlider {
     disabled: bool,
     ticks: bool,
     smooth_tracking: bool,
+    touch_momentum: bool,
     strength: f32,
     opaque: bool,
     reduce_motion: bool,
@@ -262,6 +359,7 @@ impl GlassSlider {
             disabled: false,
             ticks: cfg!(target_os = "macos"),
             smooth_tracking: false,
+            touch_momentum: false,
             strength: 0.,
             opaque: false,
             reduce_motion: false,
@@ -281,6 +379,8 @@ impl GlassSlider {
         self
     }
     /// Notify the host on pointer down and once on release or interruption.
+    /// With touch momentum the edit stays open until the coast finishes or
+    /// another interaction takes over.
     /// The listener that receives the start also receives the end, including
     /// when the slider is removed from a still-open window. Replacing the
     /// listener during a drag affects the next edit.
@@ -316,6 +416,18 @@ impl GlassSlider {
     /// on desktop frame callbacks. Reduce Motion uses direct tracking.
     pub fn smooth_tracking(mut self, enabled: bool) -> Self {
         self.smooth_tracking = enabled;
+        self
+    }
+    /// Continue a continuous slider's value after a direct thumb drag lifts.
+    ///
+    /// Opt in for scrubbing where a small glide is useful. The default is
+    /// precise release. Stepped ranges, mouse and keyboard edits, and Reduce
+    /// Motion keep precise release. A new grip starts at the current value.
+    /// Publish each requested value unchanged. A host correction, resize,
+    /// deactivation or interruption ends any remaining travel. Escape
+    /// during the glide restores the value from before the drag.
+    pub fn touch_momentum(mut self, enabled: bool) -> Self {
+        self.touch_momentum = enabled;
         self
     }
     pub fn accent(mut self, color: impl Into<Hsla>) -> Self {
@@ -362,6 +474,7 @@ impl RenderOnce for GlassSlider {
                 editing: EditObserver::default(),
                 pending: Default::default(),
                 touch: None,
+                coast: None,
             }
         });
         let focus = state.read(cx).focus.clone();
@@ -370,6 +483,7 @@ impl RenderOnce for GlassSlider {
         }
         let reduced = self.reduce_motion || reduced_motion(cx);
         let smooth = self.smooth_tracking && !reduced && !disabled;
+        let momentum = self.touch_momentum && !reduced && !disabled && scale.step_size().is_none();
         let preview = window
             .touch_preview_started_at(state.entity_id())
             .filter(|_| !disabled);
@@ -380,6 +494,16 @@ impl RenderOnce for GlassSlider {
                 || (s.value != value && (s.touch.is_some() || scale.step_size().is_some()));
             if disabled || replaced || s.value != value {
                 s.pending.cancel();
+            }
+            if !momentum && let Some(touch) = &mut s.touch {
+                touch.tracker = None;
+            }
+            if s.coast.is_some() && (!momentum || replaced || s.value != value || preview.is_some())
+            {
+                s.coast = None;
+                if let Some(edit) = s.editing.finish() {
+                    window.defer(cx, move |w, cx| edit(false, w, cx));
+                }
             }
             if let Some(at) = preview.filter(|_| s.pending.part().is_some()) {
                 s.thumb.preview_touch(true, at);
@@ -496,8 +620,13 @@ impl RenderOnce for GlassSlider {
                 let length = rail.travel;
                 let x = rail.start;
                 let y = bounds.center().y;
-                let target = length * scale.fraction(value);
                 let now = Instant::now();
+                let displayed = if momentum {
+                    State::sample_coast(&tracking, bounds, now, &drag, w, _cx).unwrap_or(value)
+                } else {
+                    value
+                };
+                let target = length * scale.fraction(displayed);
                 let offset = follow.map_or(target, |f| f.offset(target, length, now));
                 let (frame, animating) = if fixed_thumb {
                     (crate::GlassSliderThumbFrame::REST, false)
@@ -567,7 +696,7 @@ impl RenderOnce for GlassSlider {
                     let held = tracking.update(_cx, |s, _| {
                         s.bounds = bounds;
                         s.pending.cancel();
-                        s.thumb.is_pressed()
+                        s.thumb.is_pressed() || s.coast.is_some()
                     });
                     if held {
                         // Never map a held pointer onto a different track.
@@ -590,7 +719,7 @@ impl RenderOnce for GlassSlider {
                                 &label,
                                 bounds.intersect(&w.content_mask().bounds),
                                 scale,
-                                value,
+                                displayed,
                                 !disabled,
                                 focused,
                                 action,
@@ -612,7 +741,7 @@ impl RenderOnce for GlassSlider {
                             cap,
                             |_, _| {},
                         );
-                        touch::on_drag(
+                        touch::on_drag_timed(
                             w,
                             gpui::Axis::Horizontal,
                             [_hitbox],
@@ -626,34 +755,85 @@ impl RenderOnce for GlassSlider {
                                     Capture::Available
                                 }
                             },
-                            move |pressed, drag, w, cx| match drag {
+                            move |pressed, drag, time, w, cx| match drag {
                                 Drag::Start { origin, at: x } => {
                                     let now = Instant::now();
                                     let down = w
                                         .touch_preview_started_at(pressed.entity_id())
                                         .unwrap_or(now);
                                     focus::focus(&touch_focus, w, cx);
+                                    let next = scale.at(bounds, x);
                                     pressed.update(cx, |s, cx| {
                                         s.thumb.claim_drag(origin, down, x, now);
+                                        let tracker = (momentum
+                                            && touch::ScrollGrip::Slider
+                                                .began_on_thumb(s.pending.part()))
+                                        .then(|| {
+                                            let mut tracker = momentum::Tracker::new(
+                                                f64::from(f32::from(origin)),
+                                                s.fraction(),
+                                            );
+                                            tracker.record(
+                                                f64::from(f32::from(x)),
+                                                (next - scale.min) / scale.span(),
+                                                time,
+                                            );
+                                            Box::new(tracker)
+                                        });
                                         s.touch = Some(TouchEdit {
                                             original: s.value,
                                             restore: touch_change.clone(),
+                                            tracker,
                                         });
                                         s.begin_edit(w, cx);
                                     });
-                                    update(Input::Pointer(scale.at(bounds, x)), w, cx);
+                                    update(Input::Pointer(next), w, cx);
                                 }
                                 Drag::Move(x) => {
+                                    let next = scale.at(bounds, x);
                                     pressed.update(cx, |s, cx| {
+                                        if let Some(tracker) =
+                                            s.touch.as_mut().and_then(|t| t.tracker.as_mut())
+                                        {
+                                            tracker.record(
+                                                f64::from(f32::from(x)),
+                                                (next - scale.min) / scale.span(),
+                                                time,
+                                            );
+                                        }
                                         s.thumb.move_to(x);
                                         cx.notify();
                                     });
-                                    update(Input::Drag(scale.at(bounds, x)), w, cx);
+                                    update(Input::Drag(next), w, cx);
                                 }
                                 Drag::End(x) => {
                                     update(Input::Pointer(scale.at(bounds, x)), w, cx);
                                     pressed.update(cx, |s, cx| {
-                                        s.touch = None;
+                                        if let Some(touch) = s.touch.take()
+                                            && s.value != touch.original
+                                            && let Some(tracker) = touch.tracker
+                                            && let Some(flight) = tracker.release(
+                                                f64::from(f32::from(x)),
+                                                s.fraction(),
+                                                f64::from(f32::from(length)),
+                                                time,
+                                            )
+                                        {
+                                            let start = Instant::now();
+                                            s.follow = None;
+                                            s.thumb.release_at(start);
+                                            let coast = Rc::new(Coast {
+                                                original: touch.original,
+                                                start,
+                                                flight,
+                                                lift: s.value,
+                                                due: Cell::new(false),
+                                            });
+                                            coast.request_sample(cx.entity_id(), w);
+                                            s.coast = Some(coast);
+                                            cx.notify();
+                                            return;
+                                        }
                                         s.end(w, cx);
                                     });
                                 }
@@ -669,7 +849,9 @@ impl RenderOnce for GlassSlider {
                             return;
                         }
                         let s = previous.read(cx);
-                        if mouse_edit(&s.thumb, s.touch.as_ref()) {
+                        if s.coast.is_some() {
+                            previous.update(cx, |s, cx| s.stop_coast(w, cx));
+                        } else if mouse_edit(&s.thumb, s.touch.as_ref()) {
                             previous.update(cx, |s, cx| s.end(w, cx));
                         }
                     });
@@ -829,7 +1011,13 @@ impl RenderOnce for GlassSlider {
                         return;
                     }
                     let key = event.keystroke.key.as_str();
-                    if key == "escape" && state.read(cx).thumb.is_pressed() {
+                    if key == "escape"
+                        && let Some(coast) = &state.read(cx).coast
+                    {
+                        let original = coast.original;
+                        adjust(Input::Pointer(original), w, cx);
+                        state.update(cx, |s, cx| s.end(w, cx));
+                    } else if key == "escape" && state.read(cx).thumb.is_pressed() {
                         state.update(cx, |s, cx| s.end(w, cx));
                     } else if let Some(next) = scale.key(state.read(cx).value, key) {
                         adjust(Input::Set(next), w, cx);
@@ -861,6 +1049,7 @@ mod tests {
         let touch = TouchEdit {
             original: 0.5,
             restore: Rc::new(|_, _, _| panic!("unexpected rollback")),
+            tracker: None,
         };
         assert!(!mouse_edit(&thumb, Some(&touch)));
         thumb.release_at(now);

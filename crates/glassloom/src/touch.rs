@@ -122,8 +122,12 @@ impl ScrollGrip {
         if on_thumb { index } else { usize::MAX - index }
     }
 
+    pub(crate) fn began_on_thumb(self, preview: Option<usize>) -> bool {
+        preview == Some(self.down_part(true))
+    }
+
     fn active(self, preview: Option<usize>, age: Duration) -> bool {
-        let thumb = preview == Some(self.down_part(true));
+        let thumb = self.began_on_thumb(preview);
         (thumb && matches!(self, Self::Slider))
             || ((thumb || preview == Some(self.down_part(false))) && age >= SCROLL_HOLD)
     }

@@ -6,6 +6,13 @@ use glassloom::{
 };
 use std::time::Duration;
 
+#[test]
+fn continuous_sliders_can_opt_in_to_touch_momentum() {
+    let _ = glassloom::GlassSlider::new("position", "Position", 0.0..=1.0, 0.25, |_, _, _| {})
+        .touch_momentum(true)
+        .on_editing_change(|_, _, _| {});
+}
+
 // Type-check both construction and changes to live entities without opening
 // a window. All color and entity types must come from the installed renderer.
 #[allow(dead_code)]
