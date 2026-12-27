@@ -412,6 +412,7 @@ for order in forward reverse; do
     "$python" scripts/check-layer-reuse.py "$d/ordered-60.json" "$d/ordered-120.json" --ordered --check-recorded "$d/results.json"
 done
 "$python" evidence/performance/rust-lift/summary.py
+"$python" evidence/performance/web-lift/settling/summary.py
 mac_controls=evidence/interaction/apple-27/mac-0.3
 "$python" scripts/verify-button-presentation.py "$mac_controls/button" --check-recorded
 "$python" scripts/verify-slider-tracking.py "$mac_controls/slider" --check-recorded

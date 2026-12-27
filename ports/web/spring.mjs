@@ -132,8 +132,12 @@ export function createLift(response, minimumMs = 72, landing = response, precisi
       // remaining speed and excursion instead of timing out a long hold.
       // Sampling must never erase the velocity a later release inherits.
       const tolerance = Math.min(.05,precision*curve.omega);
-      const speed = Math.hypot(p.velocity,curve.omega*(p.value-target));
-      const moving = release !== Infinity || speed > tolerance;
+      // Either component alone can prove motion. Keep the full norm
+      // near rest, where two small components can still exceed the limit.
+      const excursion = curve.omega*(p.value-target);
+      const moving = release !== Infinity ||
+        Math.max(Math.abs(p.velocity),Math.abs(excursion)) > tolerance ||
+        Math.hypot(p.velocity,excursion) > tolerance;
       // Only the damped springs expose firstZero. The nonlinear button
       // load does not have this decreasing-energy guarantee.
       if (!moving && curve.firstZero) settledAt = now;
@@ -188,13 +192,15 @@ const buttonLoad = {
     const load = (ms*(1+buttonGain(from))/150)**6;
     const remaining = Math.exp(-load);
     // The critically damped velocity term survives a change of target.
-    const age = ms/25, tail = Math.exp(-age);
+    // Zero carry and zero grip need no decay. Keep both products below
+    // so a zero launch still has the same sign through the turn.
+    const age = ms/25, tail = velocity===0 ? 1 : Math.exp(-age);
     // A rapid re-grip can catch a face that is raised but barely moving.
     // Subtract 20 ms of travel so a fast first turn alone can't trigger
     // the catch. Close a fraction of the remaining gap with a critically
     // damped step, starting at zero displacement and velocity.
     const grip = Math.min(1,buttonGain(from-Math.abs(velocity)/50));
-    const u = 2*age, decay = Math.exp(-u);
+    const u = 2*age, decay = grip===0 ? 0 : Math.exp(-u);
     const caught = grip*(1-(1+u)*decay);
     const rate = grip*80*u*decay;
     return {
