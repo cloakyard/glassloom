@@ -1,7 +1,7 @@
 #!/bin/bash
 # Run only on a disposable device, with the system keyboard and portrait layout.
 set -eu
-usage() { echo "Usage: $0 iPhone-17|iPad-A16 NEW_OUTPUT_FOLDER [RRGGBB|back|back-timed|drag]" >&2; exit 2; }
+usage() { echo "Usage: $0 iPhone-17|iPad-A16 NEW_OUTPUT_FOLDER [RRGGBB|back|back-timed|drag|drag-timed|drag-dwell]" >&2; exit 2; }
 [[ $# == 2 || $# == 3 ]] || usage
 case "${1:-}" in
   iPhone-17|iPad-A16) ;;
@@ -10,7 +10,7 @@ esac
 if [[ $# == 3 ]]; then
     case "$3" in
         back) ;;
-        back-timed|drag) [[ $1 == iPad-A16 ]] || usage ;;
+        back-timed|drag|drag-timed|drag-dwell) [[ $1 == iPad-A16 ]] || usage ;;
         *) [[ $3 =~ ^[[:xdigit:]]{6}$ ]] || usage ;;
     esac
 fi
@@ -28,13 +28,24 @@ if [[ ${3:-} == back || ${3:-} == back-timed ]]; then
 ' SearchTabs.swift
         cat "$root/evidence/interaction/convergence/search-web/tablet/repeats/TimingProbe.swift" >>SearchTabs.swift
     fi
-elif [[ ${3:-} == drag ]]; then
+elif [[ ${3:-} == drag* ]]; then
+    if [[ $3 != drag ]]; then
+        sed -i '' '/.tabViewSearchActivation/a\
+            .background(DragClock())
+' SearchTabs.swift
+        cat "$root/reference/search-tabs/DragClock.swift" >>SearchTabs.swift
+    fi
     # XCUICoordinate supports one destination per gesture. Use Xcode
     # 27.3's test-runner path API only in this disposable UI test.
     cp "$root/reference/search-tabs/SearchDragTests.swift" SearchTabsTests.swift
     sed -i '' '/PRODUCT_BUNDLE_IDENTIFIER: org.cloakyard.glass.searchtabstests/a\
       SWIFT_OBJC_BRIDGING_HEADER: TouchPath.h
 ' project.yml
+    if [[ $3 == drag-dwell ]]; then
+        sed -i '' '/SWIFT_OBJC_BRIDGING_HEADER: TouchPath.h/a\
+      SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) DRAG_DWELL
+' project.yml
+    fi
     cat >TouchPath.h <<'HEADER'
 #import <UIKit/UIKit.h>
 @interface XCPointerEventPath : NSObject
@@ -99,5 +110,10 @@ if [ -n "$rec" ]; then
     kill -INT "$rec"
     wait "$rec"
     rec=
+fi
+if [[ ${3:-} == drag-* ]]; then
+    container=$(xcrun simctl get_app_container "$device" org.cloakyard.glass.searchtabs data)
+    mkdir receipts
+    cp "$container"/Documents/*.json receipts/
 fi
 xcrun xcresulttool export attachments --path run.xcresult --output-path attachments

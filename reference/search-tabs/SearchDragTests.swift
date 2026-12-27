@@ -13,7 +13,13 @@ final class SearchDragTests: XCTestCase {
         let tabs = labels.map { app.buttons[$0].firstMatch }
         let keyboard = app.keyboards.firstMatch
         // End hold, reach Places, end dwell, reach Saved, lift (ms).
+        #if DRAG_DWELL
+        // Swap just the dwell at Places. Keep both moving intervals,
+        // the initial hold and the final hold at Saved identical.
+        let timings = [[300, 620, 720, 880, 1080], [300, 460, 660, 740, 840]]
+        #else
         let timings = [[300, 620, 820, 980, 1180], [300, 460, 560, 640, 740]]
+        #endif
         for (take, time) in timings.enumerated() {
             app.launch()
             XCTAssertTrue(tabs[0].waitForExistence(timeout: 5))

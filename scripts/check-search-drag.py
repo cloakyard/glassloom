@@ -74,7 +74,7 @@ def inspect_turns(writer, frames, take, ms, listen, places):
                              round(ms[j]-first-planned, 1), round(ms[j]+duration-planned, 1)])
 
 
-def check(directory, create):
+def check(directory, create, schedules=TIMES):
     metadata = json.loads((directory / "gestures.json").read_text())
     takes = metadata["takes"]
     count = sum(len(t["pts600"]) for t in takes)
@@ -88,7 +88,7 @@ def check(directory, create):
     turn_writer.writerow(["take", "frame", "turn", "ms", "shadowX", "fromFirstMs", "fromLiftMs"])
     previews = []
     offset = last = 0
-    for number, (take, times) in enumerate(zip(takes, TIMES, strict=True), 1):
+    for number, (take, times) in enumerate(zip(takes, schedules, strict=True), 1):
         points = take["points"]
         if (take["take"] != number or take["ms"] != times
                 or points != [[303.75, 54], [383.5, 54], [465.25, 54]]
