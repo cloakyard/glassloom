@@ -1,0 +1,71 @@
+{
+  "before": "9840fc919",
+  "after": "88091f5b7",
+  "matched": {
+    "return": {
+      "moves": 1660,
+      "checks": 504,
+      "springs": [
+        4051,
+        2440
+      ],
+      "sweeps": [
+        2440,
+        1611
+      ],
+      "sha256": "2159cb646fa83fde479ee0e1a0f2b01b8b3d0f4c0487f295ae5f8870fc973765"
+    },
+    "flick": {
+      "moves": 425,
+      "checks": 216,
+      "springs": [
+        1022,
+        613
+      ],
+      "sweeps": [
+        613,
+        409
+      ],
+      "sha256": "84a2db021b64a4dde645d7d44c6c8502ddae959b46537ea70160770b9b8ecb63"
+    },
+    "span": {
+      "moves": 1664,
+      "checks": 504,
+      "springs": [
+        4052,
+        2438
+      ],
+      "sweeps": [
+        2438,
+        1614
+      ],
+      "sha256": "451b2eeaab4a1fa48380aae09cc109ef9630217fd776e95cedcf8bc577a8b8fe"
+    },
+    "clearance": {
+      "moves": 405,
+      "checks": 216,
+      "springs": [
+        976,
+        587
+      ],
+      "sweeps": [
+        587,
+        389
+      ],
+      "sha256": "2883620ce4c4f6821f85c13da43f0b3d08452b27f467327a6afc420fabfdb9b2"
+    },
+    "trajectory": {
+      "moves": 1640,
+      "checks": 504,
+      "springs": [
+        4013,
+        2421
+      ],
+      "sweeps": [
+        2421,
+        1592
+      ],
+      "sha256": "0c25bcb81666b1c201358a72396cea7aaaf3c29cafc1e3e4947f4f8ec4a1676b"
+    }
+  }
+}
