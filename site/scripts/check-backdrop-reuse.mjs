@@ -284,6 +284,14 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
             resolve = ok; reject = fail;
             surface.invalidate();
           });
+          function checkBare(pixels,markers = false) {
+            // Two paths may agree on a stale frame. Compare directly to
+            // the source even if no layer is currently drawing the glass.
+            const source = art.getContext("2d").getImageData(0,0,art.width,art.height).data;
+            if ((markers && (source[0] !== 255 || source[1] !== 34 || source.at(-4) !== 0 || source.at(-3) !== 238)) ||
+                source.length !== pixels.length || source.some((v,i) => v !== pixels[i]))
+              throw Error(backend + " presentation changed the bare backdrop at frame " + (frame-1));
+          }
           async function draw() {
             const pixels = await sample();
             if (!cached) reference.push(pixels);
@@ -375,7 +383,7 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
           }
           second.style.left = "270px"; await draw();
           pair = false; await draw();
-          visible = false; await draw();
+          visible = false; checkBare(await draw());
           visible = true; await draw();
           key = undefined; await draw();
           key = 0; await draw();
@@ -725,13 +733,7 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
           key = undefined; await draw();
           layers.length = 0;
           allocations = [];
-          const barePixels = await draw();
-          if (gl) {
-            const source = art.getContext("2d").getImageData(0,0,art.width,art.height).data;
-            if (source[0] !== 255 || source[1] !== 34 || source.at(-4) !== 0 || source.at(-3) !== 238 ||
-                source.length !== barePixels.length || source.some((v,i) => v !== barePixels[i]))
-              throw Error(backend + " presentation changed the bare backdrop");
-          }
+          checkBare(await draw(),true);
           const bare = {textures:textures(), levels:allocations};
           allocations = undefined;
           if ([...live.values()].includes("Buffer")) throw Error(backend + " retained uniforms without layers");

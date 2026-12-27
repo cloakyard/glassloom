@@ -3,7 +3,8 @@
 // neither tells us when a particular frame reached a physical display.
 import assert from "node:assert/strict";
 
-export async function measureFrames(page,{backend,overlay,frames,software}) {
+export async function measureFrames(page,{backend,overlay,frames,software,requireBackend=software,
+  reportScene=scene=>console.log(JSON.stringify(scene))}) {
   await page.evaluate(installStudy,{backend,overlay,frames});
   for (const width of [1920,3840]) {
     const height = width*9/16;
@@ -15,8 +16,8 @@ export async function measureFrames(page,{backend,overlay,frames,software}) {
         const report = await page.evaluate(scene => window.measureScene(scene),scene).catch(error => {
           throw Error(backend+" "+width+"×"+height+" "+count+" "+layout,{cause:error});
         });
-        console.log(JSON.stringify({backend,width,height,count,layout,...report}));
-        if (report.unavailable && !software) return;
+        reportScene({backend,width,height,count,layout,...report});
+        if (report.unavailable && !requireBackend) return;
         assert(!report.unavailable,report.unavailable);
         assert.equal(report.paints,frames);
         assert.equal(report.submissions,backend === "Solid" ? 0 : frames);

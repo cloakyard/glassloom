@@ -774,7 +774,14 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
         if (overlay) return false;
         if (painting === undefined) {
           resizeCanvas(canvas, width, height);
-          device.queue.copyExternalImageToTexture({source}, {texture:context.getCurrentTexture()}, {width, height});
+          const frame = context.getCurrentTexture();
+          device.queue.copyExternalImageToTexture({source}, {texture:frame}, {width, height});
+          // A consumer copying the canvas before presentation can still
+          // see the previous lens in Firefox. An empty submit is not
+          // sufficient. Reference this frame without allocating a snapshot.
+          const encoder = device.createCommandEncoder();
+          startPass(encoder,frame.createView(),true).end();
+          device.queue.submit([encoder.finish()]);
           return;
         }
       }

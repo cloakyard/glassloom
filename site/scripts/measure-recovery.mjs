@@ -24,7 +24,7 @@ async function processMemory(session) {
 
 // Single-sampled RGBA8 or BGRA8 images, plus RGB8 for an opaque WebGL
 // copy tile. Count each mip. Exclude the swapchain and driver padding.
-function installMeter(gl) {
+export function installMeter(gl) {
   function textureBytes(width,height,levels,channels = 4) {
     let bytes = 0;
     for (let level = 0; level < levels; level++) {
