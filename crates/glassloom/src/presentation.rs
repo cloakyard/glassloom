@@ -4,6 +4,7 @@ use crate::{
     GlassGeometryReader, GlassMaterialSurface, GlassMaterialThickness, GlassSurface,
     focus::{ReturnFocus, focus, snapshot},
     pair_motion::reduced_motion,
+    touch::DragSource,
 };
 #[cfg(gpui_accesskit)]
 use gpui::ScrollEvent as Wheel;
@@ -11,7 +12,8 @@ use gpui::ScrollEvent as Wheel;
 use gpui::ScrollWheelEvent as Wheel;
 use gpui::{
     AnyElement, App, ElementId, FocusHandle, KeyDownEvent, MouseButton, MouseMoveEvent,
-    MouseUpEvent, Pixels, SharedString, Size, Window, canvas, div, prelude::*, px, rgba, size,
+    MouseUpEvent, Pixels, SharedString, Size, TouchDragEvent, TouchPhase, Window, canvas, div,
+    prelude::*, px, rgba, size,
 };
 use std::{
     cell::{Cell, RefCell},
@@ -88,6 +90,7 @@ pub struct GlassPresentationLayout {
 enum Travel {
     Rest,
     Drag {
+        source: DragSource,
         down: Pixels,
         start: Pixels,
         y: Pixels,
@@ -99,10 +102,34 @@ enum Travel {
 }
 
 impl Travel {
+    fn moved(self, source: DragSource, at: Option<Pixels>) -> Option<Self> {
+        let Self::Drag {
+            source: owner,
+            down,
+            start,
+            ..
+        } = self
+        else {
+            return None;
+        };
+        if owner != source {
+            return None;
+        }
+        Some(match at {
+            Some(y) => Self::Drag {
+                source,
+                down,
+                start,
+                y,
+            },
+            None => Self::Rest,
+        })
+    }
+
     fn sample(self, target: Pixels, stops: &Stops, now: Instant, reduced: bool) -> (Pixels, bool) {
         match self {
             Self::Rest => (target, false),
-            Self::Drag { down, start, y } => (
+            Self::Drag { down, start, y, .. } => (
                 (start + down - y).clamp(stops[0].1, stops.last().unwrap().1),
                 false,
             ),
@@ -124,6 +151,38 @@ struct Session {
     scope: FocusHandle,
     travel: Cell<Travel>,
     height: Cell<Pixels>,
+}
+
+impl Session {
+    fn begin(&self, source: DragSource, down: Pixels, w: &mut Window, cx: &mut App) {
+        // A replacement can be presented before the old listeners are repainted.
+        if self.backdrop.retired() {
+            return;
+        }
+        focus(&self.scope, w, cx);
+        self.travel.set(Travel::Drag {
+            source,
+            down,
+            start: self.height.get(),
+            y: down,
+        });
+        w.refresh();
+    }
+
+    fn track(&self, source: DragSource, at: Option<Pixels>) -> bool {
+        let Some(moved) = self.travel.get().moved(source, at) else {
+            return false;
+        };
+        self.travel.set(moved);
+        true
+    }
+
+    fn release(&self, source: DragSource, y: Pixels, values: &Stops) -> Option<Detent> {
+        let travel = self.travel.get().moved(source, Some(y))?;
+        let (height, _) = travel.sample(self.height.get(), values, Instant::now(), true);
+        self.height.set(height);
+        Some(nearest(values, height))
+    }
 }
 
 type Callback = Rc<dyn Fn(&mut Window, &mut App)>;
@@ -152,6 +211,8 @@ pub struct GlassPresentation {
 impl GlassPresentation {
     /// The first valid entry is initially selected. Up and Down traverse the
     /// distinct heights in physical order even when supplied out of order.
+    /// A direct contact or mouse drag on the grab handle previews the height
+    /// until release. Escape cancels an active drag before dismissing the sheet.
     pub fn sheet(
         label: impl Into<SharedString>,
         detents: impl IntoIterator<Item = GlassPresentationDetent>,
@@ -289,6 +350,7 @@ impl GlassPresentation {
             return;
         };
         active.backdrop.retire();
+        active.travel.set(Travel::Rest);
         active.restore.clone().restore(w, cx);
         w.refresh();
         if let Some(handler) = &self.dismissed {
@@ -425,6 +487,74 @@ impl RenderOnce for Panel {
         if !full {
             let start = active.clone();
             let focused = scope.is_focused(w);
+            let release = panel.clone();
+            let listener = canvas(
+                |bounds, w, _| w.insert_hitbox(bounds, gpui::HitboxBehavior::Normal),
+                move |_, hit, w, _| {
+                    let direct = active.clone();
+                    let sheet = release.clone();
+                    let stops = values.clone();
+                    w.on_mouse_event(move |e: &TouchDragEvent, phase, w, cx| {
+                        if !phase.bubble() {
+                            return;
+                        }
+                        let y = e.position.y;
+                        let owner = DragSource::Direct;
+                        match e.phase {
+                            TouchPhase::Started => {
+                                if !hit.is_hovered_at(e.start_position, w) || w.default_prevented()
+                                {
+                                    return;
+                                }
+                                // This dedicated handle has no tap or scroll child.
+                                // Reserve down before a pan becomes a wheel step.
+                                // A second, directional offer alone predates this handle.
+                                w.prevent_default();
+                                if e.position == e.start_position && w.is_window_active() {
+                                    direct.begin(owner, y, w, cx);
+                                }
+                            }
+                            TouchPhase::Ended => {
+                                let Some(next) = direct.release(owner, y, &stops) else {
+                                    return;
+                                };
+                                sheet.select(next, w, cx);
+                            }
+                            TouchPhase::Moved | TouchPhase::Cancelled => {
+                                if !direct
+                                    .track(owner, matches!(e.phase, TouchPhase::Moved).then_some(y))
+                                {
+                                    return;
+                                }
+                                w.refresh();
+                            }
+                        }
+                        cx.stop_propagation();
+                    });
+                    let drag = active.clone();
+                    w.on_mouse_event(move |e: &MouseMoveEvent, phase, w, cx| {
+                        let y =
+                            (e.pressed_button == Some(MouseButton::Left)).then_some(e.position.y);
+                        if phase.capture() && drag.track(DragSource::Mouse, y) {
+                            cx.stop_propagation();
+                            w.refresh();
+                        }
+                    });
+                    w.on_mouse_event(move |e: &MouseUpEvent, phase, w, cx| {
+                        if phase.capture()
+                            && e.button == MouseButton::Left
+                            && let Some(next) =
+                                active.release(DragSource::Mouse, e.position.y, &values)
+                        {
+                            release.select(next, w, cx);
+                            cx.stop_propagation();
+                        }
+                    });
+                },
+            )
+            .absolute()
+            .inset_0()
+            .size_full();
             face = face.child(
                 div()
                     .absolute()
@@ -439,68 +569,14 @@ impl RenderOnce for Panel {
                     } else {
                         rgba(0x808080b0)
                     }))
+                    .child(listener)
                     .on_mouse_down(MouseButton::Left, move |e, w, cx| {
-                        focus(&start.scope, w, cx);
-                        start.travel.set(Travel::Drag {
-                            down: e.position.y,
-                            start: start.height.get(),
-                            y: e.position.y,
-                        });
+                        if !w.is_touch_tap() {
+                            start.begin(DragSource::Mouse, e.position.y, w, cx);
+                        }
                         w.prevent_default();
                         cx.stop_propagation();
-                        w.refresh();
                     }),
-            );
-            let drag = active.clone();
-            let release = panel.clone();
-            face = face.child(
-                canvas(
-                    |_, _, _| (),
-                    move |_, _, w, _| {
-                        w.on_mouse_event(move |e: &MouseMoveEvent, phase, w, cx| {
-                            if phase.capture()
-                                && let Travel::Drag { down, start, .. } = drag.travel.get()
-                            {
-                                drag.travel
-                                    .set(if e.pressed_button == Some(MouseButton::Left) {
-                                        Travel::Drag {
-                                            down,
-                                            start,
-                                            y: e.position.y,
-                                        }
-                                    } else {
-                                        Travel::Rest
-                                    });
-                                cx.stop_propagation();
-                                w.refresh();
-                            }
-                        });
-                        w.on_mouse_event(move |e: &MouseUpEvent, phase, w, cx| {
-                            if phase.capture()
-                                && e.button == MouseButton::Left
-                                && let Travel::Drag { down, start, .. } = active.travel.get()
-                            {
-                                let (to, _) = Travel::Drag {
-                                    down,
-                                    start,
-                                    y: e.position.y,
-                                }
-                                .sample(
-                                    target,
-                                    &values,
-                                    Instant::now(),
-                                    true,
-                                );
-                                active.height.set(to);
-                                release.select(nearest(&values, to), w, cx);
-                                cx.stop_propagation();
-                                w.refresh();
-                            }
-                        });
-                    },
-                )
-                .absolute()
-                .size_full(),
             );
         }
         let wheel = panel.clone();
@@ -644,6 +720,35 @@ mod tests {
     }
 
     #[test]
+    fn a_drag_keeps_its_source_and_cannot_resume_after_cancellation() {
+        let values = stops(
+            &[Height(px(120.)), Height(px(240.)), Height(px(360.))],
+            px(420.),
+        );
+        for (source, other) in [
+            (DragSource::Direct, DragSource::Mouse),
+            (DragSource::Mouse, DragSource::Direct),
+        ] {
+            let drag = Travel::Drag {
+                source,
+                down: px(194.),
+                start: px(240.),
+                y: px(194.),
+            };
+            let held = drag.moved(source, Some(px(162.))).unwrap();
+            let height = |travel: Travel| travel.sample(px(240.), &values, Instant::now(), true).0;
+            assert_eq!(height(held), px(272.));
+            assert!(held.moved(other, None).is_none());
+            assert!(held.moved(other, Some(px(102.))).is_none());
+            let finish = held.moved(source, Some(px(102.))).unwrap();
+            assert_eq!(nearest(&values, height(finish)), Height(px(360.)));
+            let cancel = held.moved(source, None).unwrap();
+            assert_eq!(height(cancel), px(240.));
+            assert!(cancel.moved(source, Some(px(102.))).is_none());
+        }
+    }
+
+    #[test]
     fn grabbing_mid_settle_uses_the_painted_height_and_respects_limits() {
         let values = stops(&[Height(px(120.)), Large], px(520.));
         let since = Instant::now();
@@ -664,6 +769,7 @@ mod tests {
         assert_eq!(start, px(470.));
         let grab = |y| {
             Travel::Drag {
+                source: DragSource::Direct,
                 down: px(50.),
                 start,
                 y: px(y),

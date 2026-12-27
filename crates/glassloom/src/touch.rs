@@ -240,8 +240,12 @@ impl Backdrop {
         self.0.set(Outside::Retired);
     }
 
+    pub(crate) fn retired(&self) -> bool {
+        matches!(self.0.get(), Outside::Retired)
+    }
+
     fn begin(&self, at: Option<gpui::Point<Pixels>>) {
-        if !matches!(self.0.get(), Outside::Retired) {
+        if !self.retired() {
             self.0.set(at.map_or(Outside::Idle, Outside::Down));
         }
     }
@@ -296,6 +300,14 @@ pub(crate) enum Capture {
     Available,
     Tracking,
     Blocked,
+}
+
+/// A synthesized tap must not take over an active pointer drag, and
+/// ordinary mouse moves during a direct drag must not cancel it.
+#[derive(Clone, Copy, PartialEq)]
+pub(crate) enum DragSource {
+    Mouse,
+    Direct,
 }
 
 pub(crate) enum Drag {
@@ -518,6 +530,7 @@ mod tests {
         let down = gpui::point(gpui::px(24.), gpui::px(40.));
         painted.begin(Some(down));
         session.retire();
+        assert!(painted.retired());
         assert!(painted.take().is_none());
         painted.begin(Some(down));
         assert!(painted.take().is_none());
