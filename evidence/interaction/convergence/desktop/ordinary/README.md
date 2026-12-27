@@ -102,6 +102,12 @@ GLASSLOOM_WEB_PACKAGE="$NEW_PACKAGE" node site/scripts/test-tab-landing.mjs \
   --compare "$OLD_PACKAGE" target/tab-landing.json
 ```
 
+### Catching a held switch
+
+The [held Search comparison](../../search-web/tablet/hold/release/README.md) uses an 81 pt target. An ordinary tab can be wider. On a 128 px target in Chromium, pressing again 125 ms after lifting a 300 ms hold changed the width from 118.54 to 124.10 px on the same tick. The first press allowed more inward motion than the second press could inherit.
+
+The dock now preserves the compressed width when a new press takes over. The replay covers widths of 49, 81, 100, 128 and 155 px at 60, 100, 125, 150 and 240 ms after lift. Each runs twice, once at 120 Hz and once mirrored without intermediate paints. On `glassloom-577840400288fb5c`, all 150 cases across Chromium, WebKit and Firefox on macOS 27.3.1 kept the center and width within 0.1 CSS px. These are synthetic touch continuity checks. They do not compare the five sizes with native optics.
+
 ### Taking over a tap
 
 A 0.1 px horizontal move used to take over a moving tab as a drag and

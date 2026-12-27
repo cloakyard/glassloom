@@ -225,10 +225,14 @@ async function check(engine,folder,module,baseline) {
     if (!baseline) {
       // Use the same 49 → 81 pt transfer as the tablet Search return
       // on an ordinary four-tab bar. No Search handlers or GPU required.
-      const point={x:304.5,y:54};
-      const hold={theme:"light",from:3,to:0,targets:["Guide","Route","Saved","Find"].map((label,i)=>
-        ({label,rect:[264+81*i,36,i===3 ? 49 : 81,36]})),
-        down:{...point,seconds:0,delivered:0},up:{...point,seconds:.3,delivered:.3},release:[]};
+      function press(slot,duration=.3) {
+        const point={x:304.5,y:54};
+        return {theme:"light",from:3,to:0,targets:["Guide","Route","Saved","Find"].map((label,i)=>
+          ({label,rect:[point.x+slot*(i-.5),36,i===3 ? 49 : slot,36]})),
+          down:{...point,seconds:0,delivered:0},up:{...point,seconds:duration,delivered:duration},
+          release:[.05,.1,.15,.2,.35,.6].map(elapsed=>({elapsed}))};
+      }
+      const hold=press(81);
       const times=[45,80,113,130,163,180,195,215,247,280];
       const {held}=await run(hold,{times});
       const mirrored=await run(hold,{times,mirror:true});
@@ -246,8 +250,7 @@ async function check(engine,folder,module,baseline) {
       // At the same instant the trailing edge of a released lens and
       // a still-held lens are nearly aligned. Only the leading edge
       // retreats with the plate. Check this without the Search fixture.
-      hold.release=[.05,.1,.15,.2,.35,.6].map(elapsed=>({elapsed}));
-      const extended={...hold,up:{...point,seconds:.6,delivered:.6}};
+      const extended=press(81,.6);
       const waits=[300,400,500,600];
       const long=await run(extended,{times:waits});
       const lifted=await run(hold,{times});
@@ -264,9 +267,14 @@ async function check(engine,folder,module,baseline) {
         close(stationary.samples[i],stationary.rest,"reduced held switch");
         if (hold.release[i].elapsed>.25) close(custom.samples[i],custom.rest,"fixed duration held switch");
       }
-      for (const catchAt of [60,100,150,240]) {
-        const {caught}=await run(hold,{catchAt});
-        close(caught.before,caught.after,"catch the recovering rim at "+catchAt);
+      // A captured rim can be more than 16 px narrower than the grip.
+      // Check both sides of that limit, including sparse paints in RTL.
+      for (const slot of [49,81,100,128,155]) for (const catchAt of [60,100,125,150,240]) {
+        const {caught}=await run(press(slot),{catchAt});
+        const mirrored=await run(press(slot),{catchAt,mirror:true,skip:true});
+        close(caught.before,caught.after,"catch "+slot+" px rim at "+catchAt);
+        close(caught.before,mirrored.caught.before,"mirror recovery");
+        close(caught.after,mirrored.caught.after,"mirror catch");
       }
       // Cap each route as well as the aggregate so an improvement to
       // short hops cannot hide a bad two-slot or variable-width landing.

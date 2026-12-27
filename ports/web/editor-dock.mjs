@@ -331,7 +331,11 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
     const width = span() || grip.width;
     landRim(now,restraint);
     const limit = Math.min(8,width/4);
-    const x = Math.min(4,pad+Math.abs(stretch))+Math.max(-limit,Math.min(limit,spread/2))+rimWidth/2;
+    // A re-grip moves the painted rim into spread. Keep enough room
+    // for both shoulders to close on wide labels without clipping the
+    // first frame of the new press. Outward travel retains its limit.
+    const inward = Math.max(limit,Math.min(width/8,grip.height/3));
+    const x = Math.min(4,pad+Math.abs(stretch))+Math.max(-inward,Math.min(limit,spread/2))+rimWidth/2;
     const y = Math.max(-1,Math.min(4,spring.lift*rise.lift))-.35*Math.abs(stretch);
     // The rail stops the marker, not the raised rim. At most the
     // extra horizontal padding can shift toward the moving shoulder.
