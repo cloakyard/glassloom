@@ -1,0 +1,37 @@
+# Slider pickup and release from recorded contacts
+
+The [comparison](../../../../scripts/compare-slider-scrubbing.py) replays SwiftUI XCTest drags from iPhone 17 and iPad A16 simulators on iOS and iPadOS 27.3 (24C64), in Light and Dark appearances. Each run has four consecutive strokes, right and left at requested speeds of 120 and 320 pt/s. The [Rust runner](../../../../scripts/compare-slider-scrubbing.rs) uses the production [pickup](../../../../crates/glassloom/src/slider_control/pickup.rs) and [release](../../../../crates/glassloom/src/slider_control/momentum.rs) code.
+
+Both models start at 25% and carry their own settled value into each subsequent drag. Only viewport dimensions, delivered touch times, horizontal positions and probe times enter the calculation. SwiftUI bindings are used for scoring. The centered 252 pt rail has a 20 pt Mac thumb. Each model tests the press against its own predicted thumb, including the left edge and excluding the right. A bare rail press uses absolute tracking without momentum. On a grip, both models enable momentum. Direct tracking maps the finger to the rail, while relative tracking preserves the grip offset and allows movement during pickup. Recognition begins beyond 8 pt of horizontal travel.
+
+## Results
+
+The first four sets informed the implementation. They include the [original and repeat](../../../interaction/apple-27/sliders/README.md), [release study and later validation](../momentum/README.md). The [new dispatch recording](README.md) is reported separately. The table shows mean absolute errors in rail points at lift and the first observations at least 100 and 600 ms later.
+
+| Recording | Mapping | Thumb grips | Lift | ≥100 ms | ≥600 ms |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Earlier four | Direct | 24/64 | 18.589 | 13.070 | 11.087 |
+| Earlier four | Relative | 64/64 | 0.625 | 0.302 | 0.000001 |
+| New dispatch | Direct | 6/16 | 18.618 | 13.412 | 11.201 |
+| New dispatch | Relative | 16/16 | 0.563 | 0.150 | 0.000001 |
+
+All 80 relative landings were within 0.5 pt. Both editing probes matched on every stroke. The earlier validation still fails one check. On the slower iPhone Dark forward stroke, SwiftUI had not advanced at the first probe, while Rust had moved 2.331 pt. The limit is 2.1 pt. The two quick releases with [grouped final moves](../momentum/packets.json) each differed by 5 pt at lift and agreed at rest. The separate [release comparison](../momentum/README.md) anchors both models at the observed lift binding. Its release errors remain relevant even where the full path lands correctly.
+
+The new recording passed the same limits. The maximum relative error was 1.000003 pt at lift, 0.279 pt at the first probe and below 0.000004 pt at the second.
+
+## When the binding moves
+
+Across 1,376 earlier move readings, the mean absolute difference from the current relative prediction was 2.505 pt. Comparing each observation to the preceding prediction reduced it to 0.068 pt. All 32 differences above 0.001 pt in that diagnostic occurred at the first iPhone pickup change. The new recording had 353 moves, with means of 2.446 and 0.066 pt and eight such differences. The gap at pickup reached 5 pt. These diagnostics do not shift the scored observations.
+
+The comparison models horizontal drags with stationary lift. It cannot establish when a frame reached the display, the right pickup behavior for tiny adjustments or accuracy on physical touch hardware. Coalesced positions without a separate delivery are excluded.
+
+## Reproduce
+
+From the repository root with Python and Rust installed, run each command separately. Both print JSON. The first exits unsuccessfully for the earlier validation miss. Omit `--check` for a report alone.
+
+```sh
+python3 scripts/compare-slider-scrubbing.py --check
+python3 scripts/compare-slider-scrubbing.py --check --traces evidence/macos/inspection/handoff/traces.json
+```
+
+Each recording must meet the [release probe limits](../momentum/README.md#rust-release-comparison). Each settled relative value must also be less than 0.5 pt from the recorded value. Pass another four-run study export or archive directory to `--traces` to check it separately.
