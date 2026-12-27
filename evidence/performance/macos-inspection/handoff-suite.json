@@ -1,0 +1,992 @@
+{
+  "revision": "e68fe595ea2349c26f0fb1668772e048db84d1b4",
+  "command": "node site/scripts/inspect.mjs suite --backend macos --capture frames --jobs N",
+  "input": "4092cf36e374024b320fad80b7414e3798605e23abebe9864136ae4828548a38",
+  "build": "68e37593276176279b74ce55074d46d8b3d7a5c9644440fbcca665a1949d5e64",
+  "settings": {
+    "adapter": "Apple M2 Max",
+    "renderer": "metal",
+    "scale": 2.0,
+    "viewport": {
+      "width": 360,
+      "height": 200
+    },
+    "nativeWindow": "hidden",
+    "activation": "simulated",
+    "appearance": "Light",
+    "reducedMotion": false,
+    "reducedTransparency": false,
+    "increasedContrast": false,
+    "backend": "macos",
+    "os": "macOS 27.3.1",
+    "capture": "frames",
+    "watch": false
+  },
+  "cases": 79,
+  "checks": 5137,
+  "frames": 566,
+  "samples": [
+    {
+      "jobs": 1,
+      "lockMs": 0.0,
+      "prepareMs": 20.26,
+      "buildMs": 292.9,
+      "replayMs": 68584.1,
+      "elapsedMs": 68976.08,
+      "wallMs": 69064.34,
+      "cliOverheadMs": 88.26,
+      "glides": [
+        {
+          "scenario": "fast-right",
+          "glideMs": 106.211791,
+          "glideObservedMs": 112.73633299999999,
+          "value": 0.720571837711756,
+          "travelPt": 12.584101911269626
+        },
+        {
+          "scenario": "fast-left",
+          "glideMs": 106.240375,
+          "glideObservedMs": 112.70533300000001,
+          "value": 0.27939921705223386,
+          "travelPt": 12.59139611074417
+        },
+        {
+          "scenario": "slow-right",
+          "glideMs": 106.205167,
+          "glideObservedMs": 112.618375,
+          "value": 0.6764229636117146,
+          "travelPt": 1.4585856380591866
+        },
+        {
+          "scenario": "slow-left",
+          "glideMs": 106.13625,
+          "glideObservedMs": 112.76825,
+          "value": 0.323574327524418,
+          "travelPt": 1.4592682717537675
+        },
+        {
+          "scenario": "pickup",
+          "glideMs": 106.27041600000001,
+          "glideObservedMs": 112.747416,
+          "value": 0.6809113768246327,
+          "travelPt": 12.589666959807435
+        },
+        {
+          "scenario": "glide-regrip",
+          "glideMs": 107.609916,
+          "glideObservedMs": 114.108,
+          "value": 0.7210764484700412,
+          "travelPt": 12.711263822357475,
+          "handoff": {
+            "regrip": {
+              "value": 0.7210764484700412,
+              "capCenterPt": 235.75
+            },
+            "handoff": {
+              "value": 0.7210764484700412,
+              "capCenterPt": 235.75
+            },
+            "drag-again": {
+              "value": 0.5,
+              "capCenterPt": 180.0
+            },
+            "abort": {
+              "value": 0.7210764484700412,
+              "capCenterPt": 235.75
+            },
+            "final": {
+              "value": 0.7210764484700412,
+              "capCenterPt": 235.75
+            }
+          }
+        },
+        {
+          "scenario": "glide-keyboard",
+          "glideMs": 107.572209,
+          "glideObservedMs": 113.43341699999999,
+          "value": 0.7210737544157789,
+          "travelPt": 12.710584920683393,
+          "handoff": {
+            "key": {
+              "value": 0.7310737544157789,
+              "capCenterPt": 238.25
+            },
+            "handoff": {
+              "value": 0.7310737544157789,
+              "capCenterPt": 238.25
+            },
+            "final": {
+              "value": 0.7310737544157789,
+              "capCenterPt": 238.25
+            }
+          }
+        },
+        {
+          "scenario": "glide-correction",
+          "glideMs": 107.59595800000001,
+          "glideObservedMs": 113.698958,
+          "value": 0.7210652397943945,
+          "travelPt": 12.708439236094524,
+          "handoff": {
+            "correct": {
+              "value": 0.25,
+              "capCenterPt": 117.0
+            },
+            "handoff": {
+              "value": 0.25,
+              "capCenterPt": 117.0
+            },
+            "final": {
+              "value": 0.25,
+              "capCenterPt": 117.0
+            }
+          }
+        },
+        {
+          "scenario": "glide-escape",
+          "glideMs": 106.042834,
+          "glideObservedMs": 112.246584,
+          "value": 0.7205209404679558,
+          "travelPt": 12.571275805831963,
+          "handoff": {
+            "escape": {
+              "value": 0.5,
+              "capCenterPt": 180.0
+            },
+            "handoff": {
+              "value": 0.5,
+              "capCenterPt": 180.0
+            },
+            "final": {
+              "value": 0.5,
+              "capCenterPt": 180.0
+            }
+          }
+        },
+        {
+          "scenario": "glide-disable",
+          "glideMs": 105.64775,
+          "glideObservedMs": 112.243833,
+          "value": 0.7203921273560658,
+          "travelPt": 12.538814901635696,
+          "handoff": {
+            "disable": {
+              "value": 0.7203921273560658,
+              "capCenterPt": 235.75
+            },
+            "handoff": {
+              "value": 0.7203921273560658,
+              "capCenterPt": 235.75
+            },
+            "final": {
+              "value": 0.7203921273560658,
+              "capCenterPt": 235.75
+            }
+          }
+        },
+        {
+          "scenario": "glide-resize",
+          "glideMs": 104.826459,
+          "glideObservedMs": 109.023,
+          "value": 0.7200574578510888,
+          "travelPt": 12.454478186381474,
+          "handoff": {
+            "resize": {
+              "value": 0.7200574578510888,
+              "capCenterPt": 219.5
+            },
+            "handoff": {
+              "value": 0.7200574578510888,
+              "capCenterPt": 219.75
+            },
+            "final": {
+              "value": 0.7200574578510888,
+              "capCenterPt": 219.75
+            }
+          }
+        },
+        {
+          "scenario": "glide-deactivate",
+          "glideMs": 104.237458,
+          "glideObservedMs": 110.65629200000001,
+          "value": 0.7198805246294633,
+          "travelPt": 12.409891014531851,
+          "handoff": {
+            "deactivate": {
+              "value": 0.7198805246294633,
+              "capCenterPt": 235.5
+            },
+            "handoff": {
+              "value": 0.7198805246294633,
+              "capCenterPt": 235.5
+            },
+            "reactivate": {
+              "value": 0.7198805246294633,
+              "capCenterPt": 235.5
+            },
+            "final": {
+              "value": 0.7198805246294633,
+              "capCenterPt": 235.5
+            }
+          }
+        },
+        {
+          "scenario": "glide-reduced",
+          "glideMs": 106.14712499999999,
+          "glideObservedMs": 112.480208,
+          "value": 0.7205802111401444,
+          "travelPt": 12.586212015223484,
+          "handoff": {
+            "reduce": {
+              "value": 0.7205802111401444,
+              "capCenterPt": 235.5
+            },
+            "handoff": {
+              "value": 0.7205802111401444,
+              "capCenterPt": 235.5
+            },
+            "final": {
+              "value": 0.7205802111401444,
+              "capCenterPt": 235.5
+            }
+          }
+        }
+      ]
+    },
+    {
+      "jobs": 4,
+      "lockMs": 0.0,
+      "prepareMs": 19.45,
+      "buildMs": 285.24,
+      "replayMs": 18378.12,
+      "elapsedMs": 18757.98,
+      "wallMs": 18845.83,
+      "cliOverheadMs": 87.85,
+      "glides": [
+        {
+          "scenario": "fast-right",
+          "glideMs": 106.093042,
+          "glideObservedMs": 112.895459,
+          "value": 0.7205196712995476,
+          "travelPt": 12.570955975393108
+        },
+        {
+          "scenario": "fast-left",
+          "glideMs": 106.732833,
+          "glideObservedMs": 113.18775000000001,
+          "value": 0.27924411698452845,
+          "travelPt": 12.630481327805937
+        },
+        {
+          "scenario": "slow-right",
+          "glideMs": 106.682834,
+          "glideObservedMs": 113.370917,
+          "value": 0.676412722977405,
+          "travelPt": 1.4560049982131535
+        },
+        {
+          "scenario": "slow-left",
+          "glideMs": 106.05487500000001,
+          "glideObservedMs": 112.731875,
+          "value": 0.3235724343123661,
+          "travelPt": 1.459745361190848
+        },
+        {
+          "scenario": "pickup",
+          "glideMs": 106.244167,
+          "glideObservedMs": 110.881834,
+          "value": 0.6808958565553888,
+          "travelPt": 12.585755851957972
+        },
+        {
+          "scenario": "glide-regrip",
+          "glideMs": 104.687291,
+          "glideObservedMs": 109.50412499999999,
+          "value": 0.720036696515267,
+          "travelPt": 12.449246329754395,
+          "handoff": {
+            "regrip": {
+              "value": 0.720036696515267,
+              "capCenterPt": 235.5
+            },
+            "handoff": {
+              "value": 0.720036696515267,
+              "capCenterPt": 235.5
+            },
+            "drag-again": {
+              "value": 0.5,
+              "capCenterPt": 180.0
+            },
+            "abort": {
+              "value": 0.720036696515267,
+              "capCenterPt": 235.25
+            },
+            "final": {
+              "value": 0.720036696515267,
+              "capCenterPt": 235.5
+            }
+          }
+        },
+        {
+          "scenario": "glide-keyboard",
+          "glideMs": 105.70325,
+          "glideObservedMs": 110.92875000000001,
+          "value": 0.7203885489679757,
+          "travelPt": 12.53791314783697,
+          "handoff": {
+            "key": {
+              "value": 0.7303885489679757,
+              "capCenterPt": 238.0
+            },
+            "handoff": {
+              "value": 0.7303885489679757,
+              "capCenterPt": 238.0
+            },
+            "final": {
+              "value": 0.7303885489679757,
+              "capCenterPt": 238.0
+            }
+          }
+        },
+        {
+          "scenario": "glide-correction",
+          "glideMs": 106.106875,
+          "glideObservedMs": 111.023959,
+          "value": 0.7205210913148203,
+          "travelPt": 12.57131381924183,
+          "handoff": {
+            "correct": {
+              "value": 0.25,
+              "capCenterPt": 117.0
+            },
+            "handoff": {
+              "value": 0.25,
+              "capCenterPt": 117.0
+            },
+            "final": {
+              "value": 0.25,
+              "capCenterPt": 117.0
+            }
+          }
+        },
+        {
+          "scenario": "glide-escape",
+          "glideMs": 106.462084,
+          "glideObservedMs": 110.83820899999999,
+          "value": 0.720648377260082,
+          "travelPt": 12.603389877447773,
+          "handoff": {
+            "escape": {
+              "value": 0.5,
+              "capCenterPt": 180.0
+            },
+            "handoff": {
+              "value": 0.5,
+              "capCenterPt": 180.0
+            },
+            "final": {
+              "value": 0.5,
+              "capCenterPt": 180.0
+            }
+          }
+        },
+        {
+          "scenario": "glide-disable",
+          "glideMs": 106.30716699999999,
+          "glideObservedMs": 110.801625,
+          "value": 0.7206017761993375,
+          "travelPt": 12.591646410140159,
+          "handoff": {
+            "disable": {
+              "value": 0.7206017761993375,
+              "capCenterPt": 235.75
+            },
+            "handoff": {
+              "value": 0.7206017761993375,
+              "capCenterPt": 235.75
+            },
+            "final": {
+              "value": 0.7206017761993375,
+              "capCenterPt": 235.75
+            }
+          }
+        },
+        {
+          "scenario": "glide-resize",
+          "glideMs": 106.25520800000001,
+          "glideObservedMs": 110.54441700000001,
+          "value": 0.720570706072029,
+          "travelPt": 12.583816738058413,
+          "handoff": {
+            "resize": {
+              "value": 0.720570706072029,
+              "capCenterPt": 219.75
+            },
+            "handoff": {
+              "value": 0.720570706072029,
+              "capCenterPt": 219.75
+            },
+            "final": {
+              "value": 0.720570706072029,
+              "capCenterPt": 219.75
+            }
+          }
+        },
+        {
+          "scenario": "glide-deactivate",
+          "glideMs": 106.269583,
+          "glideObservedMs": 110.789583,
+          "value": 0.7205584068261554,
+          "travelPt": 12.580717328098252,
+          "handoff": {
+            "deactivate": {
+              "value": 0.7205584068261554,
+              "capCenterPt": 235.5
+            },
+            "handoff": {
+              "value": 0.7205584068261554,
+              "capCenterPt": 235.5
+            },
+            "reactivate": {
+              "value": 0.7205584068261554,
+              "capCenterPt": 235.5
+            },
+            "final": {
+              "value": 0.7205584068261554,
+              "capCenterPt": 235.5
+            }
+          }
+        },
+        {
+          "scenario": "glide-reduced",
+          "glideMs": 106.29275000000001,
+          "glideObservedMs": 110.709708,
+          "value": 0.7205905426304381,
+          "travelPt": 12.588815550777504,
+          "handoff": {
+            "reduce": {
+              "value": 0.7205905426304381,
+              "capCenterPt": 235.5
+            },
+            "handoff": {
+              "value": 0.7205905426304381,
+              "capCenterPt": 235.5
+            },
+            "final": {
+              "value": 0.7205905426304381,
+              "capCenterPt": 235.5
+            }
+          }
+        }
+      ]
+    },
+    {
+      "jobs": 4,
+      "lockMs": 0.0,
+      "prepareMs": 19.78,
+      "buildMs": 286.44,
+      "replayMs": 18446.77,
+      "elapsedMs": 18832.0,
+      "wallMs": 18923.54,
+      "cliOverheadMs": 91.54,
+      "glides": [
+        {
+          "scenario": "fast-right",
+          "glideMs": 106.131333,
+          "glideObservedMs": 110.817875,
+          "value": 0.7205291890118907,
+          "travelPt": 12.573354438903554
+        },
+        {
+          "scenario": "fast-left",
+          "glideMs": 106.01020799999999,
+          "glideObservedMs": 110.8095,
+          "value": 0.2795037537921435,
+          "travelPt": 12.565052852286946
+        },
+        {
+          "scenario": "slow-right",
+          "glideMs": 106.071084,
+          "glideObservedMs": 112.237375,
+          "value": 0.6764279269218841,
+          "travelPt": 1.459836392221907
+        },
+        {
+          "scenario": "slow-left",
+          "glideMs": 106.31150000000001,
+          "glideObservedMs": 110.912375,
+          "value": 0.32357657598216016,
+          "travelPt": 1.4587016604027432
+        },
+        {
+          "scenario": "pickup",
+          "glideMs": 105.984958,
+          "glideObservedMs": 111.43258300000001,
+          "value": 0.6807947213142376,
+          "travelPt": 12.560269771187873
+        },
+        {
+          "scenario": "glide-regrip",
+          "glideMs": 106.380708,
+          "glideObservedMs": 112.30583299999999,
+          "value": 0.7206208425611205,
+          "travelPt": 12.596451133309461,
+          "handoff": {
+            "regrip": {
+              "value": 0.7206208425611205,
+              "capCenterPt": 235.5
+            },
+            "handoff": {
+              "value": 0.7206208425611205,
+              "capCenterPt": 235.75
+            },
+            "drag-again": {
+              "value": 0.5,
+              "capCenterPt": 180.0
+            },
+            "abort": {
+              "value": 0.7206208425611205,
+              "capCenterPt": 235.75
+            },
+            "final": {
+              "value": 0.7206208425611205,
+              "capCenterPt": 235.5
+            }
+          }
+        },
+        {
+          "scenario": "glide-keyboard",
+          "glideMs": 106.023125,
+          "glideObservedMs": 110.43641699999999,
+          "value": 0.7204584883946943,
+          "travelPt": 12.555537883370064,
+          "handoff": {
+            "key": {
+              "value": 0.7304584883946943,
+              "capCenterPt": 238.0
+            },
+            "handoff": {
+              "value": 0.7304584883946943,
+              "capCenterPt": 238.0
+            },
+            "final": {
+              "value": 0.7304584883946943,
+              "capCenterPt": 238.0
+            }
+          }
+        },
+        {
+          "scenario": "glide-correction",
+          "glideMs": 106.22687499999999,
+          "glideObservedMs": 111.773041,
+          "value": 0.7205718380738753,
+          "travelPt": 12.58410200252367,
+          "handoff": {
+            "correct": {
+              "value": 0.25,
+              "capCenterPt": 117.0
+            },
+            "handoff": {
+              "value": 0.25,
+              "capCenterPt": 117.0
+            },
+            "final": {
+              "value": 0.25,
+              "capCenterPt": 117.0
+            }
+          }
+        },
+        {
+          "scenario": "glide-escape",
+          "glideMs": 106.290791,
+          "glideObservedMs": 110.93175,
+          "value": 0.7205815082992573,
+          "travelPt": 12.586538899319937,
+          "handoff": {
+            "escape": {
+              "value": 0.5,
+              "capCenterPt": 180.0
+            },
+            "handoff": {
+              "value": 0.5,
+              "capCenterPt": 180.0
+            },
+            "final": {
+              "value": 0.5,
+              "capCenterPt": 180.0
+            }
+          }
+        },
+        {
+          "scenario": "glide-disable",
+          "glideMs": 106.3745,
+          "glideObservedMs": 112.301,
+          "value": 0.7206448240495258,
+          "travelPt": 12.602494468387604,
+          "handoff": {
+            "disable": {
+              "value": 0.7206448240495258,
+              "capCenterPt": 235.75
+            },
+            "handoff": {
+              "value": 0.7206448240495258,
+              "capCenterPt": 235.75
+            },
+            "final": {
+              "value": 0.7206448240495258,
+              "capCenterPt": 235.75
+            }
+          }
+        },
+        {
+          "scenario": "glide-resize",
+          "glideMs": 106.14570900000001,
+          "glideObservedMs": 110.742959,
+          "value": 0.7205291136048813,
+          "travelPt": 12.573335436337182,
+          "handoff": {
+            "resize": {
+              "value": 0.7205291136048813,
+              "capCenterPt": 219.75
+            },
+            "handoff": {
+              "value": 0.7205291136048813,
+              "capCenterPt": 219.75
+            },
+            "final": {
+              "value": 0.7205291136048813,
+              "capCenterPt": 219.75
+            }
+          }
+        },
+        {
+          "scenario": "glide-deactivate",
+          "glideMs": 105.78691599999999,
+          "glideObservedMs": 110.647125,
+          "value": 0.7204078458125924,
+          "travelPt": 12.542775952680397,
+          "handoff": {
+            "deactivate": {
+              "value": 0.7204078458125924,
+              "capCenterPt": 235.5
+            },
+            "handoff": {
+              "value": 0.7204078458125924,
+              "capCenterPt": 235.5
+            },
+            "reactivate": {
+              "value": 0.7204078458125924,
+              "capCenterPt": 235.5
+            },
+            "final": {
+              "value": 0.7204078458125924,
+              "capCenterPt": 235.5
+            }
+          }
+        },
+        {
+          "scenario": "glide-reduced",
+          "glideMs": 106.197,
+          "glideObservedMs": 110.83274999999999,
+          "value": 0.7205292945089417,
+          "travelPt": 12.573381024160401,
+          "handoff": {
+            "reduce": {
+              "value": 0.7205292945089417,
+              "capCenterPt": 235.5
+            },
+            "handoff": {
+              "value": 0.7205292945089417,
+              "capCenterPt": 235.5
+            },
+            "final": {
+              "value": 0.7205292945089417,
+              "capCenterPt": 235.5
+            }
+          }
+        }
+      ]
+    },
+    {
+      "jobs": 1,
+      "lockMs": 0.0,
+      "prepareMs": 20.42,
+      "buildMs": 286.52,
+      "replayMs": 68625.96,
+      "elapsedMs": 69009.39,
+      "wallMs": 69098.66,
+      "cliOverheadMs": 89.27,
+      "glides": [
+        {
+          "scenario": "fast-right",
+          "glideMs": 106.320708,
+          "glideObservedMs": 112.978875,
+          "value": 0.7206300032955091,
+          "travelPt": 12.598759638375393
+        },
+        {
+          "scenario": "fast-left",
+          "glideMs": 105.019375,
+          "glideObservedMs": 111.43262499999999,
+          "value": 0.2798698339544575,
+          "travelPt": 12.472800651383809
+        },
+        {
+          "scenario": "slow-right",
+          "glideMs": 106.278667,
+          "glideObservedMs": 112.78866699999999,
+          "value": 0.6764213904846005,
+          "travelPt": 1.458189210026426
+        },
+        {
+          "scenario": "slow-left",
+          "glideMs": 106.053042,
+          "glideObservedMs": 112.636042,
+          "value": 0.32357080166216384,
+          "travelPt": 1.4601567890418161
+        },
+        {
+          "scenario": "pickup",
+          "glideMs": 106.636708,
+          "glideObservedMs": 113.064166,
+          "value": 0.681051471093465,
+          "travelPt": 12.624970715553179
+        },
+        {
+          "scenario": "glide-regrip",
+          "glideMs": 106.15229199999999,
+          "glideObservedMs": 112.72462499999999,
+          "value": 0.7205599916347782,
+          "travelPt": 12.58111669987122,
+          "handoff": {
+            "regrip": {
+              "value": 0.7205599916347782,
+              "capCenterPt": 235.5
+            },
+            "handoff": {
+              "value": 0.7205599916347782,
+              "capCenterPt": 235.5
+            },
+            "drag-again": {
+              "value": 0.5,
+              "capCenterPt": 180.0
+            },
+            "abort": {
+              "value": 0.7205599916347782,
+              "capCenterPt": 235.5
+            },
+            "final": {
+              "value": 0.7205599916347782,
+              "capCenterPt": 235.5
+            }
+          }
+        },
+        {
+          "scenario": "glide-keyboard",
+          "glideMs": 104.221791,
+          "glideObservedMs": 112.184291,
+          "value": 0.7198707814496759,
+          "travelPt": 12.407435733225423,
+          "handoff": {
+            "key": {
+              "value": 0.7298707814496759,
+              "capCenterPt": 238.0
+            },
+            "handoff": {
+              "value": 0.7298707814496759,
+              "capCenterPt": 238.0
+            },
+            "final": {
+              "value": 0.7298707814496759,
+              "capCenterPt": 238.0
+            }
+          }
+        },
+        {
+          "scenario": "glide-correction",
+          "glideMs": 106.068042,
+          "glideObservedMs": 112.586709,
+          "value": 0.7205343094442078,
+          "travelPt": 12.574644787847475,
+          "handoff": {
+            "correct": {
+              "value": 0.25,
+              "capCenterPt": 117.0
+            },
+            "handoff": {
+              "value": 0.25,
+              "capCenterPt": 117.0
+            },
+            "final": {
+              "value": 0.25,
+              "capCenterPt": 117.0
+            }
+          }
+        },
+        {
+          "scenario": "glide-escape",
+          "glideMs": 105.931458,
+          "glideObservedMs": 112.641,
+          "value": 0.720466524118345,
+          "travelPt": 12.557562885730043,
+          "handoff": {
+            "escape": {
+              "value": 0.5,
+              "capCenterPt": 180.0
+            },
+            "handoff": {
+              "value": 0.5,
+              "capCenterPt": 180.0
+            },
+            "final": {
+              "value": 0.5,
+              "capCenterPt": 180.0
+            }
+          }
+        },
+        {
+          "scenario": "glide-disable",
+          "glideMs": 106.131708,
+          "glideObservedMs": 110.79116599999999,
+          "value": 0.7205332672892235,
+          "travelPt": 12.57438216479143,
+          "handoff": {
+            "disable": {
+              "value": 0.7205332672892235,
+              "capCenterPt": 235.75
+            },
+            "handoff": {
+              "value": 0.7205332672892235,
+              "capCenterPt": 235.75
+            },
+            "final": {
+              "value": 0.7205332672892235,
+              "capCenterPt": 235.75
+            }
+          }
+        },
+        {
+          "scenario": "glide-resize",
+          "glideMs": 106.132084,
+          "glideObservedMs": 113.03070899999999,
+          "value": 0.7205673866387642,
+          "travelPt": 12.58298024087568,
+          "handoff": {
+            "resize": {
+              "value": 0.7205673866387642,
+              "capCenterPt": 219.75
+            },
+            "handoff": {
+              "value": 0.7205673866387642,
+              "capCenterPt": 219.75
+            },
+            "final": {
+              "value": 0.7205673866387642,
+              "capCenterPt": 219.75
+            }
+          }
+        },
+        {
+          "scenario": "glide-deactivate",
+          "glideMs": 106.14337499999999,
+          "glideObservedMs": 112.784708,
+          "value": 0.7205445029047658,
+          "travelPt": 12.577213539908085,
+          "handoff": {
+            "deactivate": {
+              "value": 0.7205445029047658,
+              "capCenterPt": 235.5
+            },
+            "handoff": {
+              "value": 0.7205445029047658,
+              "capCenterPt": 235.5
+            },
+            "reactivate": {
+              "value": 0.7205445029047658,
+              "capCenterPt": 235.5
+            },
+            "final": {
+              "value": 0.7205445029047658,
+              "capCenterPt": 235.5
+            }
+          }
+        },
+        {
+          "scenario": "glide-reduced",
+          "glideMs": 106.205542,
+          "glideObservedMs": 112.24716699999999,
+          "value": 0.7205818098650852,
+          "travelPt": 12.586614893908585,
+          "handoff": {
+            "reduce": {
+              "value": 0.7205818098650852,
+              "capCenterPt": 235.5
+            },
+            "handoff": {
+              "value": 0.7205818098650852,
+              "capCenterPt": 235.5
+            },
+            "final": {
+              "value": 0.7205818098650852,
+              "capCenterPt": 235.5
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "pairedImageHashes": [
+    {
+      "initial": {
+        "matched": 79,
+        "different": 0
+      },
+      "final": {
+        "matched": 73,
+        "different": 0
+      },
+      "intermediate": {
+        "matched": 147,
+        "different": 261
+      },
+      "sampleDependentFinal": {
+        "matched": 0,
+        "different": 6,
+        "differences": [
+          "native/timeline/glide-regrip/final",
+          "native/timeline/glide-keyboard/final",
+          "native/timeline/glide-disable/final",
+          "native/timeline/glide-resize/final",
+          "native/timeline/glide-deactivate/final",
+          "native/timeline/glide-reduced/final"
+        ]
+      }
+    },
+    {
+      "initial": {
+        "matched": 79,
+        "different": 0
+      },
+      "final": {
+        "matched": 73,
+        "different": 0
+      },
+      "intermediate": {
+        "matched": 147,
+        "different": 261
+      },
+      "sampleDependentFinal": {
+        "matched": 0,
+        "different": 6,
+        "differences": [
+          "native/timeline/glide-regrip/final",
+          "native/timeline/glide-keyboard/final",
+          "native/timeline/glide-disable/final",
+          "native/timeline/glide-resize/final",
+          "native/timeline/glide-deactivate/final",
+          "native/timeline/glide-reduced/final"
+        ]
+      }
+    }
+  ]
+}

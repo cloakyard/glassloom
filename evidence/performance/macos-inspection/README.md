@@ -83,6 +83,34 @@ Four workers reduced mean elapsed time from 61.22 to 17.01 seconds, a 3.60× spe
 
 The timed revision was `c640dfe1e`, before the [350 ms spring calibration](../../macos/inspection/momentum/README.md#rust-release-comparison). It used a 360 ms response for the quick release and the same 450 ms edit deadline. A rerun on the current checkout checks the new response. These timings measure the development loop. They cannot establish presentation smoothness or a performance lead over SwiftUI.
 
+## Taking over a moving slider
+
+The [79-scenario benchmark](handoff-suite.json) ran on December 27, 2026, around 12:56–12:59 UTC at `e68fe595e`, before the short switch drag was added. The same M2 Max ran macOS 27.3.1 with a hidden 360 × 200 pt Metal window at 2×, Light appearance and standard motion, transparency and contrast. Every run used the same input fingerprint and executable, started one GPUI process per case and passed 5,137 checks on 566 frames.
+
+Four workers reduced mean command time from **69.08 s to 18.88 s**, a 3.66× speedup. Replay time excludes source preparation, the warm Cargo build and command overhead. Wall time covers the full command, including PNG generation, before the driver independently verifies the captures.
+
+| Run | Workers | Wall time | Replay time | Slider time at sampling |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | 1 | 69.064 s | 68.584 s | 104.24–107.61 ms |
+| 2 | 4 | 18.846 s | 18.378 s | 104.69–106.73 ms |
+| 3 | 4 | 18.924 s | 18.447 s | 105.79–106.38 ms |
+| 4 | 1 | 69.099 s | 68.626 s | 104.22–106.64 ms |
+
+The [driver](../../../scripts/measure-inspect-suite.py) checked 13 glides per run against the spring over the measured sampling interval. The table above gives the range of pre-paint times from lift. The report also records the post-paint clock, binding fraction and travel in points for each glide. Six scenarios finish at a value that depends on the sample. The table below gives their final binding fractions, rounded to six decimals.
+
+| Run | Re-grip and cancel | Right arrow | Disable | Resize | Deactivate | Reduce Motion |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 0.721076 | 0.731074 | 0.720392 | 0.720057 | 0.719881 | 0.720580 |
+| 2 | 0.720037 | 0.730389 | 0.720602 | 0.720571 | 0.720558 | 0.720591 |
+| 3 | 0.720621 | 0.730458 | 0.720645 | 0.720529 | 0.720408 | 0.720529 |
+| 4 | 0.720560 | 0.729871 | 0.720533 | 0.720567 | 0.720545 | 0.720582 |
+
+Right arrow advanced its own sample by 0.01. The other five retained or restored their samples. A host correction and Escape ended at fixed values of 0.25 and 0.50. The driver checked editing histories, callback counts, the re-grip position and the rendered cap center. The largest recorded takeover center error was 0.211 pt, within the 0.75 pt limit.
+
+The driver recomputed the SHA-256 digest of each PNG. In both pairs (runs 1–2 and 3–4), all 79 initial and 73 fixed final images matched, as did 147 of 408 intermediate images. All six sample-dependent final images differed in each pair. The report lists these separately because the same synthetic contact timestamps can produce different sampled positions on the live animation clock.
+
+For the same workload, use the 79-case revision above, warm the build once and run the suite command below. The driver alternates worker order and reads the catalog from the checkout. These two pairs measure inspection throughput for that catalog. They cannot establish tail latency, on-screen smoothness or a speed advantage over SwiftUI.
+
 ## Reproduce
 
 Use the [native inspector setup](../../../docs/agent-inspection.md#inspect-native-controls-on-macos) and run one command at a time. The edit driver removes its temporary workspace and Rust build when it exits.
