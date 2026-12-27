@@ -24,7 +24,22 @@ A dismissal now reverses the visible outline even during the first 60 ms. The tr
 
 The Web test used synthetic touch activation and paused Web Animations on Chromium 161.0.8219.4, Firefox 162.0.1 and WebKit 27.2 on macOS 27.3.1. Dismissal began at 8.5, 17, 33.5, 40, 54, 55, 59.25, 90 and 223.5 ms. The old build skipped the first seven returns. The revised clip matched the last opening outline on close, resumed the reveal at the corresponding time during return and kept every measured opacity change at the handoff below 0.0003. The original build was `glassloom-3fd6eacff934d684`.
 
-All **84 command comparisons** matched the native selection, callback count and menu visibility. The [study](study/) retains the 28 moving contact paths, environment records and relevant XCTest log lines from the [Apple 27 touch fixture](../../apple-27/README.md#touch-fixture). Each engine replayed seven scenarios on each device in both appearances. These cover disabled and outside releases, fast selection from the trigger and a direction change from a row. The Web rows retain a 44 CSS pixel minimum. Physical touch, Apple Pencil, actual presentation cadence, held-trigger scale during a rapid handoff, and the full native reveal and return trajectories remain open.
+All **84 command comparisons** matched the native selection, callback count and menu visibility. The [study](study/) retains the 28 moving contact paths, environment records and relevant XCTest log lines from the [Apple 27 touch fixture](../../apple-27/README.md#touch-fixture). Each engine replayed seven scenarios on each device in both appearances. These cover disabled and outside releases, fast selection from the trigger and a direction change from a row. The Web rows retain a 44 CSS pixel minimum.
+
+## Fast command return
+
+**The old return finished before the native menu reached its narrowest point.** During the fast slide to Terrain on [iPhone](study/iPhone/light/gesture-18.json) and [iPad](study/iPad/light/gesture-18.json), Layers took 170–178 ms to contract from its widest visible outline. It then took about 100 ms to widen back into the trigger. The revised button menu spends more time on this visible motion. Its final command still runs on release, and the menu relinquishes input immediately.
+
+| Light appearance | Native samples | Native minimum width time | Web minimum width time, before → after | Width mean absolute error | Height mean absolute error |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| iPhone 17 | 21 | 170 ms | 90 → 174 ms | 22.50 → 8.34 pt | 37.52 → 14.72 pt |
+| iPad A16 | 22 | 178 ms | 74 → 161 ms | 24.69 → 6.38 pt | 36.05 → 14.42 pt |
+
+The table uses WebKit 27.2 on macOS 27.3.1. Chromium 161.0.8219.4 and Firefox 162.0.1 agreed to within 0.01 pt and gave the same minimum times. The baseline was `glassloom-0e13aa3f48e8caa2`. Applying just the menu change produced `glassloom-a44745198526953e`, with identical results to the combined build `glassloom-ee23b82b94815bfd`. Both passed all 54 opening reversals, the 360 submenu interruptions below and 84 recorded command comparisons. The [handoff test](../../../../site/scripts/test-menu-handoff.mjs) also reopened each of the six returns at its narrowest point. The size changed by less than 0.1 CSS px and trigger opacity by less than 0.002. All six reduced-motion trials chose Terrain exactly once and skipped the return.
+
+The [measurement script](scan-return.py) applies the first-contraction brightness rule to a larger 310 pt square to include the lower shoulder. The movie has uneven timestamps and no synchronized lift marker. We used the first widest visible frame as the start of the native return, at 86.518 s and 75.625 s respectively. The [samples](return.json) give elapsed milliseconds, width and height. Each change in dimensions within 320 ms counts once. The Web test uses delivered touch positions and intervals, starts at Web dismissal and samples the CSS clip at those offsets, excluding any shadow outside the panel. After the animation ends it uses the resting trigger dimensions. The test finds the narrowest Web frame separately at 1 ms steps.
+
+This calibrates a common curve on two simulator recordings. It does not establish display latency or pixel parity. The iPad still reaches minimum width 17 ms early. The measured height difference includes the Web row minimum. Other anchors, the complete opening trajectory, the held trigger’s scale through handoff, physical touch and Pencil need separate checks. Menus invoked at a point keep their previous timing.
 
 ## Submenu interruptions
 
@@ -74,4 +89,11 @@ cp ports/web/menu-motion.mjs "$work/source/ports/web/menu-motion.mjs"
 node "$work/source/ports/web/build.mjs" "$work/after"
 node site/scripts/test-menu-interruptions.mjs "$work/before" --baseline
 node site/scripts/test-menu-interruptions.mjs "$work/after"
+```
+
+For the fast return, use `13742e947` in place of `9b09c6ebb` and run `test-menu-handoff.mjs` on both outputs with the same baseline flag on the first. The packaged test reads the retained samples directly. With the original light recordings, FFmpeg and NumPy installed, regenerate those samples from the repository root.
+
+```sh
+python3 evidence/interaction/convergence/menu/scan-return.py \
+  target/touch-comparison.ADf2X5/light.mp4 target/touch-comparison.GS0xHF/light.mp4
 ```

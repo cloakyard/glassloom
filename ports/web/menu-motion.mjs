@@ -1,9 +1,11 @@
 import {createSpring} from "./spring.mjs";
 import {bindContact,sameBox,watchChoices} from "./contact.mjs";
 
+const period = 320;
+
 // Include the settling tail. The spring period and the length of a CSS
 // animation differ.
-export function menuTiming({duration = 320, bounce = .16} = {}) {
+export function menuTiming({duration = period, bounce = .16} = {}) {
   const spring = createSpring({duration,bounce});
   const span = duration * 1.25;
   const stops = Array.from({length:41},(_,i) =>
@@ -13,6 +15,26 @@ export function menuTiming({duration = 320, bounce = .16} = {}) {
 
 const standard = menuTiming();
 const smooth = u => u<=0 ? 0 : u>=1 ? 1 : u*u*(3-2*u);
+
+// In the fast Layers slide on both 27.3 devices the shoulder spends
+// about 170 ms returning to its pinch, then another 100 ms widening
+// into the trigger. The long, almost stationary tail of the reveal
+// should contribute very little to the return. Give each opening
+// sample a decreasing share of the same 320 ms spring period.
+const returnTime = ms => -period*Math.expm1(-ms/(standard.duration/4));
+function triggerReturn(win,end) {
+  const duration = returnTime(end*10);
+  if (!win.CSS.supports("animation-timing-function",standard.easing))
+    return {duration,easing:"ease-out"};
+  // Map the original offsets through the effect's easing so a re-open
+  // can still read its exact reveal phase from getComputedTiming().
+  const stops = ["0"];
+  for (let i=Math.ceil(end)-1;i>0;i--) {
+    const time = 100*(1-returnTime(i*10)/duration);
+    stops.push((1-i/end).toFixed(6)+" "+time.toFixed(5)+"%");
+  }
+  return {duration,easing:"linear("+stops.join(",")+",1)"};
+}
 
 // A touch Menu takes the place of its trigger. On the right half of
 // the window the trailing edges coincide. Flip up when that fits better.
@@ -32,7 +54,7 @@ export function touchMenuPosition(anchor,width,height,box) {
 // Sample once for all menus. Opening a row menu should need only the
 // current placement, even when many context menus share one document.
 function samples() {
-  const response = createSpring({duration:320,bounce:.16});
+  const response = createSpring({duration:period,bounce:.16});
   return Array.from({length:41},(_,i)=>{
     const ms = i*10;
     const progress = (delay,span) => ms<=delay ? 0 : ms>=delay+span ? 1 :
@@ -523,7 +545,7 @@ export function menuMotion(panel,signal,keys=panel) {
         const {clipPath,opacity,filter} = frames[i];
         reverse.push({clipPath,opacity,filter,offset:1-i/end});
       }
-      const timing = {duration:Math.min(240,end*7),easing:"ease-out"};
+      const timing = button ? triggerReturn(win,end) : {duration:Math.min(240,end*7),easing:"ease-out"};
       running = shell.animate(reverse,timing);
       // Return the trigger ink as the lens reaches it. Use the same
       // clock as the shell and let the underlying opacity win at rest.

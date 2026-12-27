@@ -1,7 +1,7 @@
 // Replay the packaged menu at the iOS and iPadOS 27.3 Layers anchors.
 // Compare the painted clip separately from command hit targets.
 import assert from "node:assert/strict";
-import {readdir} from "node:fs/promises";
+import {readdir,readFile} from "node:fs/promises";
 import {join} from "node:path";
 import {fileURLToPath} from "node:url";
 import {chromium, firefox, webkit} from "playwright";
@@ -32,13 +32,21 @@ const devices = [
   {width:402,height:874,scale:3,x:231+2/3,y:221+1/3,h:51+1/3,drop:await nativeDrop("iPhone",3)},
   {width:820,height:1180,scale:2,x:440.5,y:374.5,h:51.5,drop:await nativeDrop("iPad",2)},
 ];
+const study = new URL("../../evidence/interaction/convergence/menu/",import.meta.url);
+const returns = JSON.parse(await readFile(new URL("return.json",study),"utf8"));
+for (const [i,model] of ["iPhone","iPad"].entries()) {
+  const input = new URL("study/"+model+"/light/gesture-18.json",study);
+  const points = JSON.parse(await readFile(input,"utf8"));
+  devices[i].points = points.filter(p=>p.delivered!=null);
+  devices[i].samples = returns[model].samples;
+}
 
-async function examine({x,y,h}) {
+async function examine({x,y,h,points,samples}) {
   const {mountCommands} = await import("/index.mjs");
   const bar = document.querySelector("nav");
   bar.style.cssText = "position:fixed;left:"+x+"px;top:"+y+"px";
-  let actions = 0;
-  const row = label=>({label,id:label,enabled:()=>label!=="Satellite",run:()=>actions++});
+  const actions = [];
+  const row = label=>({label,id:label,enabled:()=>label!=="Satellite",run:()=>actions.push(label)});
   const menu = mountCommands(document.body,{bar,menus:[{label:"Layers",groups:[
     {id:"view",items:["Contours","Relief","Terrain","Satellite"].map(row)},
     {id:"other",items:[row("Reset")]}]}]});
@@ -60,17 +68,67 @@ async function examine({x,y,h}) {
     return [x,y,width,height].join(",");
   };
   const opacity = el => Number(getComputedStyle(el).opacity);
-  const size = () => {
-    const inset = getComputedStyle(panel).clipPath.split(" round ")[0].match(/-?[\d.]+(?=px)/g).map(Number);
-    const {width,height} = panel.getBoundingClientRect();
-    return [width-inset[1]-(inset[3] ?? inset[1]),height-inset[0]-(inset[2] ?? inset[0])];
+  const size = (node=panel) => {
+    // Clip space beyond the border box belongs to the shadow.
+    const inset = getComputedStyle(node).clipPath.split(" round ")[0]
+      .match(/-?[\d.]+(?=px)/g).map(v=>Math.max(0,Number(v)));
+    const [top,right=top,bottom=top,left=right] = inset;
+    const {width,height} = node.getBoundingClientRect();
+    return [width-left-right,height-top-bottom];
   };
+  function quickReturn(reduced) {
+    // The native film has no release clock. Align the first maximum
+    // width with the Web dismissal and sample the same elapsed times.
+    bar.style.left = x+"px";
+    bar.style.top = y+"px";
+    let began;
+    for (const p of points) {
+      const time = p.delivered*1000;
+      seek(button,time-(began ?? points[0].delivered*1000));
+      if (began!=null) seek(panel,time-began);
+      button.dispatchEvent(new PointerEvent("pointer"+p.phase,{pointerType:"touch",pointerId:7,
+        isPrimary:true,clientX:p.x,clientY:p.y,bubbles:true,cancelable:true,buttons:p.phase==="up"?0:1}));
+      if (began==null && panel.matches(":popover-open")) began = time;
+    }
+    const shell = document.querySelector(".gl-menu-return");
+    if (actions.length!==1 || actions[0]!=="Terrain" || panel.matches(":popover-open") || Boolean(shell)===reduced)
+      throw Error("Fast slide missed Terrain or ended on the wrong surface");
+    if (reduced) return;
+    const [closing] = shell.getAnimations();
+    const duration = closing.effect.getTiming().duration;
+    const bounds = time => {
+      if (time>=duration) return [119,h];
+      seek(shell,time);
+      return size(shell);
+    };
+    let width=0, height=0;
+    for (const [ms,w,h] of samples) {
+      const [cw,ch] = bounds(ms);
+      width += Math.abs(cw-w);
+      height += Math.abs(ch-h);
+    }
+    const narrowest = data => data.reduce((a,b)=>a[1]<=b[1]?a:b)[0];
+    const pinch = narrowest(Array.from({length:Math.ceil(duration)},(_,t)=>[t,...bounds(t)]));
+    // Re-grip at maximum contraction, where the opener and the
+    // translucent return are both visible. Neither can flash on reopen.
+    const before = bounds(pinch);
+    seek(button,pinch);
+    const alpha = opacity(button);
+    const resumed = show();
+    if (!resumed || shell.isConnected || actions.length!==1) throw Error("Failed to re-grip the fast return");
+    const after = size();
+    if (before.some((v,i)=>Math.abs(v-after[i])>.1) || Math.abs(alpha-opacity(button))>.002)
+      throw Error("Return jumped at its narrowest point");
+    return {duration,pinch,nativePinch:narrowest(samples),count:samples.length,
+      width:width/samples.length,height:height/samples.length};
+  }
   const report = {reversals:0,misses:[],maxJump:0};
   try {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
       if (show() || opacity(button)!==.8 || opacity(panel)!==1) throw Error("Reduced motion opened with a transition");
       menu.close();
       if (document.querySelector(".gl-menu-return")) throw Error("Reduced motion animated the return");
+      quickReturn(true);
       return {reduced:true};
     }
     for (const t of [8.5,17,33.5,40,54,55,59.25,90,223.5]) {
@@ -113,8 +171,10 @@ async function examine({x,y,h}) {
     seek(panel,40);
     report.mirrored = size();
     menu.close();
+    if (actions.length) throw Error("Unexpected action");
+    report.return = quickReturn(false);
     menu.destroy();
-    if (actions || document.querySelector(".gl-menu-return") || button.getAnimations().length)
+    if (document.querySelector(".gl-menu-return") || button.getAnimations().length)
       throw Error("Unexpected action or unfinished menu");
     return report;
   } finally {
@@ -144,6 +204,10 @@ for (const engine of [chromium,firefox,webkit]) {
         assert(Math.abs(result.drop[0]-device.drop[0])<4);
         assert(Math.abs(result.drop[1]-device.drop[1])<10);
         assert(result.drop.every((size,i)=>Math.abs(size-result.mirrored[i])<.1));
+        const {count,pinch,nativePinch,width:widthError,height:heightError} = result.return;
+        assert.equal(count,width===402 ? 21 : 22);
+        assert(Math.abs(pinch-nativePinch)<25,"Menu narrowed too early or too late");
+        assert(widthError<10 && heightError<16,"Menu lost the recorded return path");
       }
       await page.close();
     }
