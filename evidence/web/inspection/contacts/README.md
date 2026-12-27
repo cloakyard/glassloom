@@ -1,5 +1,19 @@
 # Browser input, tab selection and nested scrolling
 
+## Tab drags after the hold changes
+
+Chromium 161.0.8219.4 replayed the editor’s [reversal](hold/drag-reverse.json), [switch](hold/drag-switch.json) and [cancellation](hold/drag-cancel.json) on `glassloom-7bc8dc7574fb4452` with Apple M2 Max hardware WebGPU. Each path ran at 402 × 874 and 820 × 1180 in light and dark appearances, with and without reduced motion. All 24 replays passed 2,040 checks across 104 frames. These browser inputs check feedback and selection. The [SwiftUI comparisons](../../../interaction/convergence/search-web/tablet/drag/README.md) separately measure the moving outline.
+
+From the repository root, repeat the three paths on a machine with hardware WebGPU.
+
+```sh
+for scenario in drag-reverse drag-switch drag-cancel; do
+  node site/scripts/check-inspection-contacts.mjs --hardware --scenario "$scenario" || break
+done
+```
+
+## Earlier scroll and selection checks
+
 The [expanded suite](shadows/README.md) adds [resize during a live touch](resize.md) and checks that restored CSS shadows have settled before the scroll comparison. The original seven-scenario results follow.
 
 On December 27, 2026, an Apple M2 Max running macOS 27.3.1 and Chromium 161.0.8219.4 replayed the [shipped editor](../../../../ports/web/example/editor.html) and a [scroll fixture](../../../../site/scripts/inspect/fixtures/scroll.mjs) with the same Glassloom 0.3 modules, `glassloom-91d8d0e3c28f2831`. The fixture lives only in the development inspector. The editor uses the packaged HTML and JavaScript.
