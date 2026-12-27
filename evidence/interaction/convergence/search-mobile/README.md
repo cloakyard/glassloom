@@ -6,6 +6,17 @@ The [XCTest](../../../../reference/search-web/SearchWebTests.swift) opens `explo
 
 A separate `testSubmit` launches a fresh copy of the app on North Pier, types `Lake` and taps the software keyboard’s Search key. It checks that the list filters to Lake Cove, the keyboard and field disappear, and the destination reads Lake Cove in Lake district. This guards against the same Return key reopening Search when focus returns to the dock. Each report records the destination under `submitted`, separately from the eleven captured states.
 
+## Search handoff replay
+
+After the press and release changes, the extracted ZIP `483caf580053` (`glassloom-9073601a6dee7105`) passed the same two XCTest paths on each simulator. The 11 accessibility snapshots matched the previous positions and both software keyboards submitted Lake to open Lake Cove. The tests used the same host, runtimes and light portrait appearance as the original captures.
+
+| Simulator | Captures | Observations |
+| --- | --- | --- |
+| iPhone 17 | [Five states](handoff/phone.webp) · [bounds](handoff/phone.json) | The first capture showed live glass. The 330 × 48 pt field at (8, 422) left 8 pt above the WebKit accessory. Close restored the tabs. |
+| iPad A16 | [Six states](handoff/pad.webp) · [bounds](handoff/pad.json) | The first capture showed the opaque fallback. The later rows show glass. Tapping outside the 280 × 44 pt field dismissed the keyboard and preserved the query for reopening. |
+
+These captures show settled controls. The [browser pressure replay](../search-web/README.md#holding-reversing-and-changing-input) measures the first steps on a controlled clock. Recording physical touch through the transition and measuring the first displayed glass frame remain open.
+
 ## iPhone 17, iOS 27.3
 
 The [full editing screen](phone-typed.webp), [control crops](phone.webp) and [accessibility frames](phone.json) cover a 402 × 874 pt viewport at 3×. The five rows show the initial dock, selection, focus, typing and return in order. This run showed refraction in the first capture. An [earlier cold start](phone-cold.webp) on `glassloom-92316ea0eb41334b` showed an opaque dock until the next capture. The [startup trace](startup/README.md) recorded 2,391 ms before WebGL 2 became live on a fresh simulator and 358 ms on relaunch. An 800 ms pause can capture the fallback.

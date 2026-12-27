@@ -89,6 +89,17 @@ The live [before](pressure-first.json) and [after](pressure-synced.json) runs us
 
 The other three phases had as many calls as updates in both runs. Total queue calls fell from 426 to 417 for 417 updates. Median submission intervals were 16.6–16.7 ms, with p95 of 17.4–18.6 ms across the six phases. No interval exceeded 25 ms in the updated sample. All 18 idle windows remained quiet. Mutation observers run at the end of a callback, so the small positive differences above are approximate. Only the controlled test inspects the actual position at submission.
 
+### Live queue timing after handoff changes
+
+The [latest M2 Max run](handoff-cadence.json) used `glassloom-9073601a6dee7105`, headless Chromium 161.0.8219.4 and hardware WebGPU. After warmup, three cycles of selection, editing and return per viewport produced 417 submissions for 417 motion updates and none across 18 idle windows. No measured gap within a gesture exceeded 19 ms. The table gives p95 time between submissions in milliseconds.
+
+| Viewport | Select | Edit | Return |
+| --- | ---: | ---: | ---: |
+| 402 × 874 at 3× | 18.2 | 18.7 | 17.5 |
+| 820 × 1180 at 2× | 17.6 | 18.0 | 18.3 |
+
+The browser consumer suite ran concurrently. These gaps exceeded 16.7 ms at p95. The probe does not measure display presentation time, actual missed refreshes or performance relative to SwiftUI.
+
 ## Reproduce
 
 From the repository root, install the test dependencies once and run the public package test.

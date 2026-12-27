@@ -61,4 +61,10 @@ Append `--cadence` to each capture command to compare the inline color and backi
 
 When the probe held each position for four callbacks, all 288 choices matched by the third callback. No additional reads completed over the eight callbacks following recovery in either sweep. These measurements describe DOM state during asynchronous GPU readback. A different choice can still be legible. Browser callbacks cannot establish the contrast or duration of a presented frame.
 
+### Search preview recheck
+
+The [new sweep](search-cadence.json) used the extracted ZIP `483caf580053` on the M2 Max, with Chromium 161.0.8219.4 and WebKit 27.2. The full settled contrast report matched [the earlier report](contrast.json) except for the module identifier. All 240 static cases and 112 edge stops passed. No fully covered glyph pixel fell below 4.5∶1.
+
+When the boundary moved on every callback, **120 of 288** choices differed from the settled choices. Chromium WebGL 2 in dark appearance accounted for 32 of 36 observations in that condition. When the probe held each position for four callbacks, 96 choices differed on the first, 48 on the second and zero on the third and fourth. No extra reads followed recovery. Simulator and consumer tests ran concurrently. The sweep shows that lag persists and depends on scheduling. It cannot isolate a performance change between builds.
+
 The pixel test measures settled frames. It excludes antialiased edges, transitions between reads, touch and pointer input, oversized labels, accessibility overrides, other scales and physical screen output. It establishes neither a contrast guarantee for arbitrary content nor visual parity with native controls.
