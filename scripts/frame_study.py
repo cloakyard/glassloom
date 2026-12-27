@@ -19,6 +19,20 @@ def cases():
                     yield width, count, mode, hz
 
 
+def environment(trace):
+    return {key: trace[key] for key in ("gpu", "driver", "driver_build", "os", "scale",
+            "appearance", "screen_width", "screen_height", "max_hz", "reduce_transparency", "increase_contrast")}
+
+
+def capture_case(path, binary, width, count, mode, hz, pacing="standard"):
+    subprocess.run([binary, "--frame-study", path.resolve(), str(width), str(count), mode, str(hz)],
+                   env={**os.environ, "GLASS_FRAME_PACING": pacing, "GLASS_FRAME_DRAWABLES": "3"},
+                   check=True, timeout=30)
+    trace = json.loads(path.read_text())
+    trace["case"] = dict(width=width, count=count, mode=mode, hz=hz)
+    path.write_text(json.dumps(trace, separators=(",", ":"))+"\n")
+
+
 def capture(root, binary, pacing="standard"):
     root.mkdir(parents=True, exist_ok=False)
     binary = binary.resolve(strict=True)
@@ -26,12 +40,7 @@ def capture(root, binary, pacing="standard"):
         key = f"{width}-{count}-{mode}-{hz}"
         print(f"Capturing {key}", flush=True)
         path = root/f"{key}.json"
-        subprocess.run([binary, "--frame-study", path.resolve(), str(width), str(count), mode, str(hz)],
-                       env={**os.environ, "GLASS_FRAME_PACING": pacing, "GLASS_FRAME_DRAWABLES": "3"},
-                       check=True, timeout=30)
-        trace = json.loads(path.read_text())
-        trace["case"] = dict(width=width, count=count, mode=mode, hz=hz)
-        path.write_text(json.dumps(trace, separators=(",", ":"))+"\n")
+        capture_case(path, binary, width, count, mode, hz, pacing)
 
 
 def p95(values):
@@ -168,8 +177,7 @@ def verify(root, pacing="standard", *, fresh=False):
     for width, count, mode, hz in cases():
         path = root/f"{width}-{count}-{mode}-{hz}.json"
         trace = json.loads(path.read_text())
-        env = {key: trace[key] for key in ("gpu", "driver", "driver_build", "os", "scale",
-               "appearance", "screen_width", "screen_height", "max_hz", "reduce_transparency", "increase_contrast")}
+        env = environment(trace)
         if conditions is None:
             conditions = env
         assert conditions == env, f"Changed measurement conditions in {path}"

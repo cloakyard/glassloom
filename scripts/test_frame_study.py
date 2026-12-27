@@ -2,6 +2,7 @@
 import unittest
 
 from frame_study import cases, check_budget, check_pacing, compare_policies, grade, p95
+from resize_study import measure, sequence
 
 
 class Frames(unittest.TestCase):
@@ -94,6 +95,21 @@ class Frames(unittest.TestCase):
         r = self.report()
         self.assertEqual((r["skipped"], r["missing_callbacks"], r["unsubmitted"]), (1, 1, 1))
         self.assertEqual((r["estimated_missed_slots"], r["presented"]), (3, 117))
+
+    def test_resize_checks_every_submission_and_preserves_launch_order(self):
+        runs = list(sequence())
+        self.assertEqual(len({name for name, *_ in runs}), 16)
+        self.assertEqual([row[2:] for row in runs[:8]], [row[2:] for row in reversed(runs[8:])])
+        self.trace["case"].update(width=1918, mode="independent", count=24)
+        for row in self.rows:
+            row.update(width=1918, height=1078, lenses=24, copies=8, copied_pixels=1918 * 1078 * 8,
+                       drawable_wait_ms=0.2, confirmed_redraws=False, synchronized=True, limit=3)
+        self.assertEqual(measure(self.trace, 1918, 60, "after")["copies"], 8)
+        with self.assertRaises(AssertionError):
+            measure(self.trace, 1918, 60, "before")
+        self.rows.append(dict(self.rows[-1], encoded=3100, presented=3110, copied_pixels=0))
+        with self.assertRaisesRegex(AssertionError, "Backdrop work changed"):
+            measure(self.trace, 1918, 60, "after")
 
     def test_bad_identity_or_size(self):
         for mutation in (dict(width=1919), dict(height=1082), dict(x=-51), dict(encoded=1),
