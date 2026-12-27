@@ -23,7 +23,7 @@ select{border:1px solid #d9dbe1;max-width:100%;min-width:0}
 .pick button{background:transparent;min-height:36px}
 .pick [aria-pressed=true]{background:#20232b;color:white}
 main{display:grid;gap:16px;grid-template-columns:minmax(0,1.9fr) minmax(280px,1fr)}
-article,aside{min-width:0;background:#fff;border-radius:23px;padding:clamp(16px,2.1vw,24px);box-shadow:0 3px 14px #12162706}
+article,aside,figure{min-width:0;background:#fff;border-radius:23px;padding:clamp(16px,2.1vw,24px);box-shadow:0 3px 14px #12162706}
 .stamp{font-size:14px}
 #ms{font-weight:600}
 #native{display:block;width:100%;border-radius:13px;background:#e8ebef}
@@ -62,6 +62,16 @@ button.stats:disabled{cursor:default;color:var(--sub)}
 button.stats[aria-current=true]{background:white;color:#075da8;box-shadow:0 1px 5px #1016280b}
 #pairs{font-size:12px;color:var(--sub);padding:5px 6px 0}
 #source{font-size:13px;margin-top:14px}
+figure{margin:16px 0}
+figure .stamp,figcaption{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+figcaption{margin-top:8px;font-size:13px;color:var(--sub)}
+figcaption span:before{content:"";display:inline-block;width:18px;vertical-align:3px;margin-right:5px;border-top:2px solid}
+figcaption .native:before{border-top:4px dotted}
+figcaption .before:before{border-top-style:dashed}
+#trace{display:block;width:100%;height:168px;cursor:ew-resize;touch-action:pan-y;user-select:none;font:12px system-ui;fill:var(--sub)}
+#zoom{background:#f0f2f6;margin-left:auto}
+#zoom[aria-pressed=true]{background:#e4f1ff;color:#005dab}
+#zoom:disabled{color:var(--sub);cursor:default}
 footer{max-width:880px;margin:18px 0;font-size:13px}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #0c77e1;outline-offset:2px}
 @media(max-width:800px){main{grid-template-columns:minmax(0,1fr)}.tools{margin-top:16px}aside{display:grid;grid-template-columns:1fr 1fr;gap:16px}}
@@ -105,6 +115,17 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
   </div>
  </aside>
 </main>
+<figure>
+ <div class="stamp"><h2>Lens motion <small>in points</small></h2>
+  <button id="zoom" aria-pressed="false">Lift only</button>
+  <div class="pick" id="metric" role="group" aria-label="Lens measurement">
+   <button aria-pressed="true">Center</button><button aria-pressed="false">Width</button>
+  </div>
+ </div>
+ <svg id="trace" role="img" aria-label="Matched lens measurements over time"></svg>
+ <figcaption><span class="native">SwiftUI</span><span class="after">Web now</span><span class="before">Previous</span>
+  Drag along the chart or use the arrow keys to inspect a sample.</figcaption>
+</figure>
 <footer>The menu lists the selected, pressed and final tabs. Each bar spans the estimated horizontal lens width at the same scale as the recording. Its mark shows the center. WebKit replays the delivered inputs on a separate clock. The player shows the first 100 ms of press, the drag and up to nine release samples. It skips unreadable or unmatched frames. Choose a phase in the error table to jump to its first matched frame. A dash indicates no matched samples. Playback runs at quarter speed. Use the arrow keys to step through the samples.</footer>
 <script>
 const {devices,paths} = __STUDY__;
@@ -124,6 +145,82 @@ function stop() {
   $("play").setAttribute("aria-pressed","false");
   $("play").setAttribute("aria-label","Play at quarter speed");
 }
+const trace = $("trace");
+let metric = 0, positions, start = 0;
+function drawTrace() {
+  const right = trace.clientWidth-7, left = 46, bottom = 139;
+  const lift = samples.find(s=>s.phase==="release");
+  const zoom = $("zoom");
+  zoom.disabled = !lift;
+  const detail = lift && zoom.getAttribute("aria-pressed")==="true" && samples[index].phase==="release";
+  zoom.setAttribute("aria-pressed",!!detail);
+  start = detail ? samples.indexOf(lift) : 0;
+  const rows = samples.slice(start);
+  const origin = detail ? lift.delivered-lift.elapsed : 0;
+  const duration = rows.at(-1).delivered-origin || 1;
+  const x = time=>left+(right-left)*(time-origin)/duration;
+  positions = rows.map(s=>x(s.delivered));
+  const values = rows.flatMap(s=>keys.map(k=>s[k][metric]));
+  const low = Math.floor(Math.min(...values)/5)*5;
+  const high = Math.max(low+10,Math.ceil(Math.max(...values)/5)*5);
+  const y = value=>bottom-(bottom-28)*(value-low)/(high-low);
+  const ticks = right<420 ? 2 : 4;
+  let svg = "";
+  if (lift) {
+    const at = x(lift.delivered-lift.elapsed);
+    svg += `<rect x="${at}" y="20" width="${right-at}" height="${bottom-20}" fill="#eef5ff"/>
+      <text x="${at}" y="14" text-anchor="middle" fill="var(--blue)">Lift</text>`;
+  }
+  for (let i=0;i<=2;i++) {
+    const value = low+(high-low)*i/2;
+    svg += `<path d="M${left} ${y(value)}H${right}" stroke="var(--line)"/>
+      <text x="${left-8}" y="${y(value)+4}" text-anchor="end">${value}</text>`;
+  }
+  for (let i=0;i<=ticks;i++) {
+    const t = duration*i/ticks;
+    const anchor = i===ticks ? "end" : i ? "middle" : "start";
+    svg += `<text x="${x(origin+t)}" y="162" text-anchor="${anchor}">${Math.round(t*1000)} ms</text>`;
+  }
+  for (const key of ["before","after","native"]) {
+    const points = rows.map((s,i)=>positions[i]+" "+y(s[key][metric]));
+    svg += `<g class="${key}" fill="currentColor">`;
+    if (key!=="native") {
+      // Break the guide across missing stretches of the recording.
+      const path = points.map((p,i)=>(i && rows[i].delivered-rows[i-1].delivered<.055 ? "L" : "M")+p).join("");
+      svg += `<path d="${path}" fill="none" stroke="currentColor" stroke-width="2.3" stroke-dasharray="${key==="before" ? "6 4" : "none"}"/>`;
+    }
+    for (const p of points)
+      svg += `<circle transform="translate(${p})" r="${key==="native" ? 2.8 : 1.6}"/>`;
+    svg += "</g>";
+  }
+  trace.innerHTML = svg+`<path id="time" d="M0 20V${bottom}" stroke="var(--pink)" stroke-width="1.5"/>`;
+  markTime();
+}
+function markTime() {
+  $("time").setAttribute("transform","translate("+positions[index-start]+" 0)");
+}
+function seek(e) {
+  const local = e.clientX-trace.getBoundingClientRect().left;
+  step(start+positions.reduce((best,x,i)=>Math.abs(x-local)<Math.abs(positions[best]-local) ? i : best,0));
+}
+trace.onpointerdown = e=>{
+  if (!e.isPrimary || e.button!==0) return;
+  trace.setPointerCapture(e.pointerId);
+  seek(e);
+};
+trace.onpointermove = e=>{if (trace.hasPointerCapture(e.pointerId)) seek(e)};
+$("zoom").onclick = ()=>{
+  const detail = $("zoom").getAttribute("aria-pressed")!=="true";
+  if (detail && samples[index].phase!=="release") step(samples.findIndex(s=>s.phase==="release"));
+  $("zoom").setAttribute("aria-pressed",detail);
+  drawTrace();
+};
+$("metric").onclick = e=>{
+  if (!e.target.matches("button")) return;
+  metric = Number(e.target===$("metric").lastElementChild);
+  for (const b of $("metric").children) b.setAttribute("aria-pressed",b===e.target);
+  drawTrace();
+};
 function display(n) {
   index = Math.max(0,Math.min(n,samples.length-1));
   const sample = samples[index], record = devices[device];
@@ -153,6 +250,10 @@ function display(n) {
   $("prev").disabled = !index;
   $("next").disabled = index===samples.length-1;
   $("tick").textContent = (index+1)+" / "+samples.length;
+  if (positions) {
+    if (index<start) drawTrace();
+    else markTime();
+  }
   const c = record.conditions;
   $("source").textContent = c.platform+" "+c.os.split(" ")[1]+" Simulator · "+c.scale+"× · Frame "+
     sample.frame+" · WebKit "+record.builds.after.browser;
@@ -190,11 +291,15 @@ function refresh(reset=false,frame) {
   }
   for (const b of document.querySelectorAll("#appearance button, #platform button"))
     b.setAttribute("aria-pressed",b.textContent===device || b.textContent.toLowerCase()===mode);
+  positions = null;
+  const firstLift = samples.findIndex(s=>s.phase==="release");
   if (frame!=null) {
     // Keep the same movie frame or the nearest surviving observation.
     const distance = i=>Math.abs(samples[i].frame-frame);
     display(samples.reduce((best,s,i)=>distance(i)<distance(best) ? i : best,0));
-  } else display(Math.round((samples.length-1)*(reset ? .4 : f)));
+  } else if ((reset || index==null) && firstLift>=0) display(firstLift);
+  else display(Math.round((samples.length-1)*(reset ? .4 : f)));
+  drawTrace();
 }
 $("delivery").onclick = e=>{
   if (!e.target.matches("button")) return;
@@ -229,5 +334,6 @@ $("play").onclick = ()=>{
   advance();
 };
 refresh();
+new ResizeObserver(drawTrace).observe(trace);
 </script>
 </html>
