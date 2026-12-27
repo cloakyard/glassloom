@@ -243,6 +243,31 @@ async function check(engine,folder,module,baseline) {
       assert(Math.abs(held[1][0]-354.5)<6 && Math.abs(widths[1]-83)<3,"switch expanded too soon");
       assert(Math.abs(held[5][0]-304)<2 && Math.abs(widths[5]-114)<2,"held crest drift");
       assert(widths.indexOf(Math.max(...widths))===5 && widths.at(-1)<106,"held switch did not rebound");
+      // At the same instant the trailing edge of a released lens and
+      // a still-held lens are nearly aligned. Only the leading edge
+      // retreats with the plate. Check this without the Search fixture.
+      hold.release=[.05,.1,.15,.2,.35,.6].map(elapsed=>({elapsed}));
+      const extended={...hold,up:{...point,seconds:.6,delivered:.6}};
+      const waits=[300,400,500,600];
+      const long=await run(extended,{times:waits});
+      const lifted=await run(hold,{times});
+      const delayed=await run(hold,{hz:0,mirror:true});
+      const stationary=await run(hold,{reduce:true});
+      const custom=await run(hold,{spring:{releaseDuration:120}});
+      const [heldX,heldWidth]=long.held[1];
+      const [x,width]=lifted.samples[1];
+      assert(Math.abs(heldWidth-84)<3 && Math.abs(long.held.at(-1)[1]-97)<3,"held contraction drift");
+      assert(Math.abs(x-294.5)<3 && Math.abs(width-78)<4,"lost the recoil after lift");
+      assert(Math.abs(heldX+heldWidth/2-x-width/2)<3 && x-width/2>heldX-heldWidth/2+4,"shoulders moved together");
+      for (const [i,sample] of lifted.samples.entries()) {
+        close(sample,delayed.samples[i],"mirrored lift without intermediate paints");
+        close(stationary.samples[i],stationary.rest,"reduced held switch");
+        if (hold.release[i].elapsed>.25) close(custom.samples[i],custom.rest,"fixed duration held switch");
+      }
+      for (const catchAt of [60,100,150,240]) {
+        const {caught}=await run(hold,{catchAt});
+        close(caught.before,caught.after,"catch the recovering rim at "+catchAt);
+      }
       // Cap each route as well as the aggregate so an improvement to
       // short hops cannot hide a bad two-slot or variable-width landing.
       for (const [route,center,width,peak] of [

@@ -182,18 +182,50 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
     const remaining = Math.max(0,1-2*t/curve.end);
     compression = Math.min(1,compression+impulse.load*pressure*remaining**2);
   }
-  function relaxOutline(now) {
-    if (impulse?.speed) impulse = outline || compression || slip || spread
+  function relaxOutline(now,interrupted=false) {
+    if (interrupted) catchRim();
+    if (impulse?.speed || interrupted) impulse = outline || compression || slip || spread
       ? {start:now,from:outline,compression,slip,spread,speed:0} : undefined;
   }
-  // In a quick switch the grip reaches the destination before the rim
-  // finishes opening. Let the slot spring unload into the same outline
-  // wave as a held switch. Its negative arc survives the pressure fade.
-  function landRim(now) {
+  // Carry the painted rim into a new press or the first drag sample.
+  function catchRim() {
+    slip += rimShift;
+    spread += rimWidth;
+    rimShift = rimWidth = 0;
+    rimReturn = undefined;
+  }
+  // The shoulder recovers over five quarters of the press period.
+  // Sample it at contact time too, even if no frame ran since press.
+  function shoulderLoad(now) {
+    if (!rimReturn?.shoulder) return 0;
+    const age = (now-rimReturn.start)/spring.pressPeriod;
+    return age<1 ? 0 : 1-ease((age-2)*.8);
+  }
+  function landRim(now,restraint) {
     rimShift = rimWidth = 0;
     if (!rimReturn) return;
     const {start,curve,speed,reach,span,opening,transfer} = rimReturn;
     const elapsed = Math.max(0,now-start);
+    if (rimReturn.shoulder) {
+      // A fast switch continues closing at the trailing edge even under
+      // a stationary finger. The pressure period sets the delay. Lifting
+      // the plate frees the trailing edge before the lens itself falls.
+      const t = elapsed/spring.pressPeriod;
+      if (t<1) return;
+      const fall = shoulderLoad(now);
+      if (!fall) {
+        rimReturn = undefined;
+        return;
+      }
+      const rise = ease((t-1)*1.5);
+      const free = Math.max(0,1-plateLift)*fall;
+      const load = rimReturn.dragAt===undefined ? fall : restraint;
+      const bend = span*rise*load*Math.sqrt(Math.max(0,value));
+      rimWidth = -bend*(1+free);
+      rimShift = reach*bend*(.375+free*.5);
+      return;
+    }
+    // A quick lift carries the opening wave through the pressure fade.
     const half = curve.end/2;
     const time = Math.max(0,elapsed-curve.delay/2);
     const recovery = Math.max(0,(time-half)/(half*1.5));
@@ -259,7 +291,11 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
     // On 27.3 both directions widen during a continuous sweep. Keep
     // signed velocity through the turn and let the stretch fall to
     // zero as the finger reverses. The switch rebound can still narrow.
-    const drag = stretch*Math.sqrt(Math.abs(stretch))*(1-pull)*pressure;
+    // A drag that picks up a contracting rim inherits the squeeze.
+    // Transfer that load to the sweep instead of widening on contact.
+    const restraint = rimReturn?.dragAt===undefined ? 0 :
+      shoulderLoad(now)*(1-ease((now-rimReturn.dragAt)/(1.25*spring.pressPeriod)));
+    const drag = stretch*Math.sqrt(Math.abs(stretch))*(1-pull)*pressure*(1-restraint);
     updateOutline(now,pressure);
     sweep = Math.max(-1,Math.min(1,drag+outline));
     // A single half-cycle redistributes the remaining energy between
@@ -293,7 +329,7 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
     deformation = Math.abs(drag)-pull*pressure;
     const pad = Math.max(-1,Math.min(4,spring.lift*lift));
     const width = span() || grip.width;
-    landRim(now);
+    landRim(now,restraint);
     const limit = Math.min(8,width/4);
     const x = Math.min(4,pad+Math.abs(stretch))+Math.max(-limit,Math.min(limit,spread/2))+rimWidth/2;
     const y = Math.max(-1,Math.min(4,spring.lift*rise.lift))-.35*Math.abs(stretch);
@@ -326,6 +362,7 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
     if (!frame) frame = win.requestAnimationFrame(draw);
   }
   return {
+    shoulderLoad,
     get switching() { return !!impulse?.speed; },
     get returningRim() { return !!rimReturn; },
     get pending() { return !!frame; },
@@ -361,18 +398,19 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
         const drive = 2*Math.abs(distance)*motion.omega*Math.min(1,2*excess)/
           (Math.max(1,grip.width)*spring.response.omega);
         transit = {start:now,omega:motion.omega,drive,carry:projection.rate};
+        if (spring.releaseDuration===undefined && spring.switchShapeDuration===undefined) {
+          // The delayed bend draws on the remaining kinetic energy.
+          // One slot at the same frequency stores a quarter as much.
+          const span = Math.min(grip.width/8,grip.height/3)*Math.min(1,2*excess)*(amount/2)**2;
+          rimReturn = {start:now,shoulder:true,inertia:0,span,reach:Math.sign(travel)};
+        }
       }
       impulse = {start:now,from:outline,compression,slip,spread,curve,tablet,speed,excess,load:tablet ? 0 : amount,
         motion,change,travel:Math.abs(distance),distance:travel,leverage:Math.min(2,slots)/4};
     },
     press(box,started = win.performance.now(),glideLift) {
       if (!spring.lift || !spring.duration) return;
-      if (rimReturn) {
-        slip += rimShift;
-        spread += rimWidth;
-        rimShift = rimWidth = 0;
-        rimReturn = undefined;
-      }
+      if (rimReturn) catchRim();
       held = true;
       heldSince = started;
       pull = 0;
@@ -401,7 +439,8 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
       // A coalesced move can include a long hold. Age the stretch from
       // the last displacement, even when the whole packet arrived late.
       const at = Math.min(time,win.performance.now());
-      relaxOutline(at);
+      if (shoulderLoad(at)) rimReturn.dragAt ??= at;
+      else relaxOutline(at,!!rimReturn?.shoulder);
       turnFrom = touch && (travel || turnFrom) ? stretchAt(at) : 0;
       smoothing = touch;
       const peak = face.hasAttribute("data-gl-mouse") ? 650 : 560;
@@ -438,7 +477,7 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
           span:Math.min(grip.height/2,grip.width/3),opening:.3*Math.sqrt(2/Math.max(1,slots))};
         liftAt += curve.delay*2.5*Math.min(1,slots)*load;
       }
-      relaxOutline(now);
+      relaxOutline(now,(cancelled || dragged) && !!rimReturn?.shoulder);
       resist(0,now);
       let curve = touch && (dragged || now-heldSince>=spring.pressPeriod)
         ? spring.touchReturn : dragged ? spring.dragReturn : undefined;
@@ -953,6 +992,17 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
         const elapsed = Math.max(0,time-drag.firstTravel);
         const speed = Math.max(Math.abs(drag.speed)*Math.min(1,elapsed*omega/1000),Math.abs(point.velocity));
         let gap = Math.max(step,Math.min(44,grip.width*.6,3*speed/omega));
+        const shoulder = spring.followDuration===undefined && lens.shoulderLoad(time);
+        if (shoulder) {
+          // A slow pickup stays close to the moving finger. Allow a
+          // longer trail when it can cross a whole slot in half a press.
+          const velocity = time>drag.time ? Math.abs(delta)*1000/(time-drag.time) : 0;
+          const pace = Math.max(velocity,speed)*spring.pressPeriod/(2000*grip.width);
+          // A deceleration must not pull the lens forward farther than
+          // the new displacement. Preserve any existing trail.
+          const room = Math.max(Math.abs(point.value-drag.offset),step+pace**4*grip.width/(4*shoulder));
+          gap = Math.min(gap,room);
+        }
         if (drag.catching) {
           // Continue the approach to a newly pressed tab from the
           // displayed centre. Don't teleport it into the tracking band.
