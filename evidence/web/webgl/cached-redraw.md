@@ -51,3 +51,37 @@ GLASSLOOM_TRACE_WEBGL=1 node site/scripts/test-web-consumer.mjs --webgl-reuse
 The small test checks a red pixel and deliberately blits a framebuffer onto itself. With tracing both off and on, the caller must receive the original `0x502` exactly once and still see an independent `0x500` error. The isolated replay uses the ordinary pixel and resource assertions, including 12 cycles of each restore path.
 
 To retain the full Chromium workload, replace `--webgl-reuse` with `--chromium-only`. The trace applies only to the WebGL 2 backdrop comparison. It records the first error, the zero-based reference or cached frame, and a running operation number. Framebuffer numbers identify WebGL objects within that page. Synchronous checks change timing, so keep the first failure and compare with an untraced run. No product retry was added.
+
+## Direct presentation from the snapshot
+
+The feedback warning persisted when an experimental renderer bound only
+one side to the snapshot. Four of 12 isolated runs of that variant failed.
+The original renderer failed five times in the same 12-run sequence.
+Each sequence included four runs with tracing, so the counts do not
+estimate a failure rate for normal use.
+
+On `glassloom-ad69a4b4270be43b`, a direct full-canvas WebGL scene presents
+the snapshot with one triangle. The fragment shader fetches level zero
+at integer coordinates with the rows reversed. This replaces the clear
+and the screen blit. The opaque renderer links a second program at startup.
+The [consumer report](../consumer.json) counts presentations separately
+from lens and artwork draws. The eight cached overlap frames still drew
+eight lenses with no new paints or uploads. There were also eight
+full-screen presentations. No additional texture was allocated.
+
+Four mixed comparisons kept the original `ff394079d97ab360` renderer
+for fresh reference frames and used the new module for cached frames.
+All 600 frames matched byte for byte in Chromium 161.0.8219.4 with
+SwiftShader. Three runs had tracing enabled. Each also exercised
+12 rotations and 12 cycles each of panel, tab and page restoration.
+The bare canvas test compares the entire output to the input pixels
+including distinct first and last rows.
+
+The same 12-run sequence on the new module passed 11 times. The failure
+was an untraced reference frame 62 with overlapping lenses and a blit
+feedback warning. Eight more traced runs and six runs logging the blit
+coordinates without extra error checks all passed. The new direct path
+eliminates the specific full-screen blit seen on cached frames 5 and 7.
+Inter-layer copies, partial overlays and offscreen presentation still use
+blits. The precise operation at frame 62 and physical GPU behavior remain
+open. Both the production error check and opaque fallback remain active.

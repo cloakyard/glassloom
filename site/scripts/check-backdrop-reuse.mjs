@@ -157,8 +157,28 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
           count(WebGL2RenderingContext.prototype, "texImage2D", "uploads");
           count(WebGL2RenderingContext.prototype, "texImage2D", "definitions");
           count(WebGL2RenderingContext.prototype, "generateMipmap", "filters");
-          count(WebGL2RenderingContext.prototype, "drawArrays", "draws");
           const proto = WebGL2RenderingContext.prototype, blit = proto.blitFramebuffer;
+          // A direct frame starts with one full-canvas draw. All lens and
+          // artwork draws have a scissor. Track both without polling GL.
+          const clipped = new WeakSet();
+          for (const op of ["enable","disable"]) {
+            const original = proto[op];
+            proto[op] = function(cap) {
+              if (cap===this.SCISSOR_TEST) {
+                if (op==="enable") clipped.add(this);
+                else clipped.delete(this);
+              }
+              return original.call(this,cap);
+            };
+          }
+          const draw = proto.drawArrays;
+          proto.drawArrays = function(...args) {
+            if (work && "draws" in work) {
+              if (clipped.has(this)) work.draws++;
+              else work.presentations = (work.presentations ?? 0)+1;
+            }
+            return draw.apply(this,args);
+          };
           proto.blitFramebuffer = function (...args) {
             // The final screen blit flips Y. Only count restores into the working texture.
             if (work && "restoredPixels" in work && args[5] < args[7]) {
@@ -221,6 +241,14 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
               ctx.fillRect(0,0,el.width,el.height);
               ctx.fillStyle = key ? "#ffffff" : "#ffb82f";
               for (let i=0;i<el.width;i+=17) ctx.fillRect(i,0,6,el.height);
+              if (!layers.length) {
+                // Distinct end rows catch a shared flip, half-pixel shift
+                // or stale mip even if both rendering paths agree.
+                ctx.fillStyle = "#ff2255";
+                ctx.fillRect(0,0,el.width,1);
+                ctx.fillStyle = "#00eeaa";
+                ctx.fillRect(0,el.height-1,el.width,1);
+              }
             },
             onState(state) {
               if (state.reason === "backdrop-lost") { lost = state; return; }
@@ -257,21 +285,32 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
           // mocking getError or relying on the driver's intermittent fault.
           async function disturbUpload(source, binding, expected) {
             const frames = [...live].filter(([,type]) => type === "Framebuffer");
-            if (frames.length !== 1) throw Error("Expected a single snapshot framebuffer");
+            // With no overlaps the direct path can present without a
+            // framebuffer. Attach the uploaded snapshot just for this fault.
+            const inject = source === art;
+            if (frames.length !== (inject ? 0 : 1)) throw Error("Unexpected snapshot framebuffer count");
             const upload = owner.texSubImage2D;
-            let disturbed = 0;
+            let disturbed = 0, context, snapshot = frames[0]?.[0];
             owner.texSubImage2D = function(...args) {
               upload.apply(this,args);
               if (args.at(-1) === source) {
-                this.bindFramebuffer(this[binding],frames[0][0]);
+                context = this;
+                if (inject) snapshot = this.createFramebuffer();
+                this.bindFramebuffer(this[binding],snapshot);
+                if (inject) this.framebufferTexture2D(this[binding],this.COLOR_ATTACHMENT0,
+                  this.TEXTURE_2D,this.getParameter(this.TEXTURE_BINDING_2D),0);
                 disturbed++;
               }
             };
             let pixels;
-            try { pixels = await sample(); }
-            finally { owner.texSubImage2D = upload; }
-            if (disturbed !== 1 || !live.has(frames[0][0]))
-              throw Error("Expected one transfer and no snapshot replacement on "+binding);
+            try {
+              pixels = await sample();
+              if (disturbed !== 1 || !live.has(snapshot))
+                throw Error("Expected one transfer and no snapshot replacement on "+binding);
+            } finally {
+              owner.texSubImage2D = upload;
+              if (inject) context?.deleteFramebuffer(snapshot);
+            }
             if (pixels.length !== expected.length || pixels.some((v,i) => v !== expected[i]))
               throw Error("Incorrect pixels after restoring "+binding);
           }
@@ -375,7 +414,7 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
           await draw(); await draw(); await draw();
           strength = 0;
           await draw(); await draw(); await draw();
-          // WebGL compiles its second program on the first foreground.
+          // WebGL compiles the artwork program on the first foreground.
           // Only the image textures must disappear before teardown.
           const withoutArt = textures();
           foreground = document.createElement("canvas");
@@ -472,7 +511,7 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
               if (!opaque) art.style.width = "0px";
               surface.invalidate();
               await tick(); await tick();
-              if (!canvas.hidden || hasFrameData() || work.draws || work.uploads) {
+              if (!canvas.hidden || hasFrameData() || work.draws || work.presentations || work.uploads) {
                 throw new Error(backend + " kept " + [...live.values()].join(", ") + " or drew while hidden");
               }
               const backdropPixels = opaque ? expected.length / 4 : 1;
@@ -673,7 +712,13 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
           key = undefined; await draw();
           layers.length = 0;
           allocations = [];
-          await draw();
+          const barePixels = await draw();
+          if (gl) {
+            const source = art.getContext("2d").getImageData(0,0,art.width,art.height).data;
+            if (source[0] !== 255 || source[1] !== 34 || source.at(-4) !== 0 || source.at(-3) !== 238 ||
+                source.length !== barePixels.length || source.some((v,i) => v !== barePixels[i]))
+              throw Error(backend + " presentation changed the bare backdrop");
+          }
           const bare = {textures:textures(), levels:allocations};
           allocations = undefined;
           if ([...live.values()].includes("Buffer")) throw Error(backend + " retained uniforms without layers");
@@ -690,7 +735,8 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
           top = 1; await draw();
           // WebGPU submits a draw per mip. WebGL generates them internally.
           const panels = gl ? work.draws : work.draws - work.filters;
-          if (cached && (work.paints || work.uploads || panels !== 1 || work.filters !== (gl ? 1 : 4))) {
+          if (cached && (work.paints || work.uploads || panels !== 1 || (gl && work.presentations !== 1) ||
+              work.filters !== (gl ? 1 : 4))) {
             throw new Error(backend + " unexpected work growing a cached panel " + JSON.stringify(work));
           }
           work = null;
@@ -782,13 +828,14 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
       assert.deepEqual(result.deeper.reused, {paints:0,uploads:0,filters:1}, backend + " failed to extend the blur");
       assert.equal(result.overlap.baseline.uploads, 8);
       assert(result.overlap.baseline.draws >= 16);
-      assert.deepEqual(result.overlap.reused, {paints:0,uploads:0,draws:8}, backend + " repeated lower layers");
+      const presentations = gpu ? {} : {presentations:8};
+      assert.deepEqual(result.overlap.reused, {paints:0,uploads:0,draws:8,...presentations}, backend + " repeated lower layers");
       assert.equal(result.artwork.baseline.uploads, 24);
       assert.deepEqual(result.edges, {baseline:{paints:8,uploads:8},reused:{paints:0,uploads:0}},
         backend + " repeated unchanged scroll-edge artwork");
       assert.equal(result.resize.baseline.uploads,24);
       assert.deepEqual(result.resize.reused, {paints:8,uploads:8,writes:0}, backend + " uploaded unchanged layers on resize");
-      assert.deepEqual(result.artwork.reused, {paints:0,uploads:0,draws:16,filters:0},
+      assert.deepEqual(result.artwork.reused, {paints:0,uploads:0,draws:16,filters:0,...presentations},
         backend + " repeated static foreground or panel work");
       if (!gpu) assert.equal(result.restoredPixels,0,"Ordinary lenses should not restore an intermediate texture");
       report[backend] = {...result,shaderRequests};

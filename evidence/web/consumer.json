@@ -1,5 +1,5 @@
 {
-  "version": "glassloom-ff394079d97ab360",
+  "version": "glassloom-ad69a4b4270be43b",
   "sha256": "2d60b6c7ae9fbbe71797317e36e2f3b518a04ce52b3f3176685f1a04ad039882",
   "reproducible": true,
   "browsers": {
@@ -860,12 +860,14 @@
             "baseline": {
               "paints": 8,
               "uploads": 8,
-              "draws": 16
+              "draws": 16,
+              "presentations": 8
             },
             "reused": {
               "paints": 0,
               "uploads": 0,
-              "draws": 8
+              "draws": 8,
+              "presentations": 8
             }
           },
           "artwork": {
@@ -873,13 +875,15 @@
               "uploads": 24,
               "paints": 8,
               "draws": 32,
-              "filters": 8
+              "filters": 8,
+              "presentations": 8
             },
             "reused": {
               "uploads": 0,
               "paints": 0,
               "draws": 16,
-              "filters": 0
+              "filters": 0,
+              "presentations": 8
             }
           },
           "edges": {

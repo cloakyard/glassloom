@@ -21,6 +21,18 @@ void main() {
   color = textureLod(artwork, uv, 0.0);
 }`;
 
+// The snapshot uses top-first rows. Fetch the original texels, even when
+// the previous frame left several blur levels available on this texture.
+const backdrop = `#version 300 es
+precision highp float;
+uniform highp sampler2D source;
+out vec4 color;
+void main() {
+  ivec2 p = ivec2(gl_FragCoord.xy);
+  p.y = textureSize(source, 0).y - 1 - p.y;
+  color = texelFetch(source, p, 0);
+}`;
+
 function link(gl, source) {
   const result = gl.createProgram();
   if (!result) throw new Error("Cannot allocate WebGL program");
@@ -133,7 +145,7 @@ async function initialize(gl, canvas, overlay, signal, standalone, lowMemory) {
   const images = new Map();
   const releaseImage = entry => gl.deleteTexture(entry.handle);
   let capacity = 0, bound = -1;
-  let glass, ink, box, uniforms, frame, target, snapshot, artwork;
+  let glass, ink, copy, box, uniforms, frame, target, snapshot, artwork;
   let glassHeight, inkHeight, lastHeight = 0;
   let snapshotFrame, retained, filteredDepth = 0, capacityLevels = 0;
   // On a reduced-density retry keep inter-layer copies off the system
@@ -200,6 +212,7 @@ async function initialize(gl, canvas, overlay, signal, standalone, lowMemory) {
     if (glassHeight) gl.useProgram(null);
     gl.deleteProgram(glass);
     gl.deleteProgram(ink);
+    gl.deleteProgram(copy);
     releaseFrames();
   }
   function check(stage = "glass pass") {
@@ -502,12 +515,12 @@ async function initialize(gl, canvas, overlay, signal, standalone, lowMemory) {
         gl.bindFramebuffer(gl.READ_FRAMEBUFFER, direct ? null : frame);
       }
     } else if (direct) {
-      // Seed the visible canvas in its native orientation. Subsequent
-      // lenses can copy their own scissors back without a second target.
-      gl.clear(gl.COLOR_BUFFER_BIT);
-      bindSnapshot();
-      present({x:0,y:0,width,height});
-      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null);
+      // Chromium can reject a snapshot-to-default blit as feedback even
+      // with distinct framebuffer bindings. Overwrite the whole canvas
+      // in one triangle without binding the snapshot for reading.
+      gl.useProgram(copy);
+      gl.bindTexture(tex, snapshot);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
       damage.length = 0;
     } else if (retained) {
       bindSnapshot();
@@ -601,9 +614,13 @@ async function initialize(gl, canvas, overlay, signal, standalone, lowMemory) {
   async function install(compact, request) {
     const extension = gl.getExtension("KHR_parallel_shader_compile");
     glass = link(gl, glassFragment(compact));
+    const warmCopy = !overlay && !copy;
+    if (warmCopy) copy = link(gl, backdrop);
     await waitForLink(gl, glass, extension, request);
+    if (warmCopy && extension) await waitForLink(gl, copy, extension, request);
     request?.throwIfAborted();
     checkLink(gl, glass, "glass");
+    if (warmCopy) checkLink(gl, copy, "backdrop");
     glassHeight = gl.getUniformLocation(glass, "canvasHeight");
     lastHeight = 0;
     const index = gl.getUniformBlockIndex(glass, "GlassParameters");

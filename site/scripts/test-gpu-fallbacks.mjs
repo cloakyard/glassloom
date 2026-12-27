@@ -339,14 +339,27 @@ function holdWebGLLink(mode) {
   const proto = WebGL2RenderingContext.prototype;
   const {getExtension, getProgramParameter, clientWaitSync, deleteSync, linkProgram, deleteProgram} = proto;
   const completion = 0x91b1;
-  const track = window.link = {attempts:0, programs:0, fences:0, polls:0};
+  // The opaque volume surface links the glass and the backdrop together.
+  // Count renderer starts separately from the two program lifetimes.
+  const track = window.link = {attempts:0, linked:0, programs:0, fences:0, polls:0};
+  const material = new WeakSet(), released = new WeakSet();
+  const source = proto.shaderSource, attach = proto.attachShader;
+  proto.shaderSource = function(shader,code) {
+    if (code.includes("GlassParameters")) material.add(shader);
+    return source.call(this,shader,code);
+  };
+  proto.attachShader = function(program,shader) {
+    if (material.has(shader)) material.add(program);
+    return attach.call(this,program,shader);
+  };
   let blocked = true;
   function pending() {
     track.polls++;
     window.finishOld = () => { blocked = false; };
   }
   proto.linkProgram = function(program) {
-    track.attempts++;
+    track.linked++;
+    if (material.has(program)) track.attempts++;
     return linkProgram.call(this,program);
   };
   proto.getExtension = function(name) {
@@ -369,7 +382,11 @@ function holdWebGLLink(mode) {
     return deleteSync.call(this,fence);
   };
   proto.deleteProgram = function(program) {
-    if (program) track.programs++;
+    if (program) {
+      if (released.has(program)) throw Error("Released WebGL program twice");
+      released.add(program);
+      track.programs++;
+    }
     return deleteProgram.call(this,program);
   };
 }
@@ -411,7 +428,7 @@ export async function checkWebGLLoss(browser, url) {
     await restore();
     await lens.waitFor();
     assert.equal(await attempts(), 2);
-    assert.equal(await page.evaluate(() => window.link.programs), 1);
+    assert.deepEqual(await page.evaluate(() => [window.link.linked, window.link.programs]), [4,2]);
     for (const before of [2, 3]) {
       await lose();
       await page.setViewportSize(before === 2 ? {width:740,height:390} : {width:390,height:740});
@@ -424,6 +441,7 @@ export async function checkWebGLLoss(browser, url) {
       await retry.press("Enter");
       await lens.waitFor();
       assert.equal(await attempts(), before + 1);
+      assert.equal(await page.evaluate(() => window.link.linked), 2 * (before + 1));
       assert(await volume.evaluate(el => el === document.activeElement));
     }
     assert.equal(await page.locator("output").innerText(), "53%");
@@ -483,7 +501,7 @@ export async function checkStartupDeadline(browser, url) {
         await page.clock.fastForward(32000);
         if (link) {
           assert.deepEqual(await page.evaluate(() => window.link),
-            {attempts:1,programs:1,fences:stage === "fence" ? 1 : 0,polls});
+            {attempts:1,linked:2,programs:2,fences:stage === "fence" ? 1 : 0,polls});
           await page.evaluate(() => window.finishOld());
         } else assert.equal(await page.evaluate(() => window.devices?.length ?? window.downloads),1);
         await retry.press("Enter");
@@ -500,6 +518,7 @@ export async function checkStartupDeadline(browser, url) {
       assert.equal(await page.locator("output").innerText(),"51%");
       assert(await retry.isHidden());
       assert.equal(await page.evaluate(() => window.devices?.length ?? window.link?.attempts ?? window.downloads), stage === "device" ? 1 : 2);
+      if (link) assert.equal(await page.evaluate(() => window.link.linked),4);
       assert.deepEqual(errors,[]);
       results[stage] = backend;
     } finally { await page.close(); }
