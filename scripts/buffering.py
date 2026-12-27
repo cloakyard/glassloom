@@ -41,6 +41,12 @@ def capture(root, binary):
 def measure(trace, order, width, hz, mode, limit):
     assert trace["order"] == order, "Wrong launch order"
     stats = grade(trace, width, 24, mode, hz)
+    stages = presentation_stages(trace, limit, stats["presented"])
+    return dict(**stats, order=order, drawables=limit, stages=stages)
+
+
+def presentation_stages(trace, limit, presented):
+    """Break down the first presentation of each measured update after grading."""
     starts = {i: time for i, time, _ in trace["updates"]}
     shown = {}
     traced = any("drawable_wait_ms" in row for row in trace["drawables"])
@@ -62,7 +68,7 @@ def measure(trace, order, width, hz, mode, limit):
     # Use the first delivered drawable for all stage metrics of a scene.
     stamps = [[starts[i], d["encoded"], d["gpu_start"], d["gpu_end"], d["presented"]]
               for i, d in shown.items()]
-    assert len(stamps) == stats["presented"]
+    assert len(stamps) == presented
     stages = {}
     for j, name in enumerate(("update_to_encoded", "encoded_to_gpu", "gpu", "gpu_to_screen")):
         durations = [s[j+1]-s[j] for s in stamps]
@@ -73,7 +79,7 @@ def measure(trace, order, width, hz, mode, limit):
         other = [d["encoded"] - starts[i] - d["drawable_wait_ms"] for i, d in shown.items()]
         for name, durations in (("drawable_wait", waits), ("other_pre_gpu", other)):
             stages[name] = dict(median_ms=round(statistics.median(durations), 3), p95_ms=p95(durations))
-    return dict(**stats, order=order, drawables=limit, stages=stages)
+    return stages
 
 
 def summarize(runs):

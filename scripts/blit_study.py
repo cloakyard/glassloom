@@ -1,4 +1,5 @@
 """Measure Metal backdrop transfers at 1080p and 4K and one point smaller."""
+from buffering import presentation_stages
 from frame_study import capture_case, check_pacing, grade, misses_latency
 from paired_frames import paired_cases, run_study, verify_runs
 
@@ -19,7 +20,8 @@ def measure(trace, width, mode, hz):
     assert len(shapes) == 1, "Backdrop workload changed during capture"
     lenses, copies, pixels = shapes.pop()
     assert copies == (8 if mode == "independent" else 3), "Snapshot grouping changed"
-    return dict(**stats, lenses=lenses, copies=copies, pixels_per_draw=pixels)
+    stages = presentation_stages(trace, 3, stats["presented"])
+    return dict(**stats, lenses=lenses, copies=copies, pixels_per_draw=pixels, stages=stages)
 
 
 def verify(root):

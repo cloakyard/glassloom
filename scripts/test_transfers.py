@@ -79,8 +79,12 @@ class Transfers(unittest.TestCase):
     def test_changing_copy_count_fails(self):
         draw = dict(lenses=24, copies=8, copied_pixels=8192)
         trace = {"drawables": [draw, dict(draw)]}
-        with patch("blit_study.check_pacing"), patch("blit_study.grade", return_value={}):
-            self.assertEqual(measure(trace, 1920, "independent", 60)["pixels_per_draw"], 8192)
+        with (patch("blit_study.check_pacing"), patch("blit_study.grade", return_value={"presented": 119}),
+              patch("blit_study.presentation_stages", return_value={"gpu": {}}) as stages):
+            result = measure(trace, 1920, "independent", 60)
+            self.assertEqual(result["pixels_per_draw"], 8192)
+            self.assertEqual(result["stages"], {"gpu": {}})
+            stages.assert_called_once_with(trace, 3, 119)
             trace["drawables"][1]["copies"] = 7
             with self.assertRaisesRegex(AssertionError, "workload"):
                 measure(trace, 1920, "independent", 60)

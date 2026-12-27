@@ -390,6 +390,9 @@ for runtime in macOS iPhone iPad; do
 done
 "$python" scripts/transfer_report.py evidence/performance/metal/transfers --check-recorded
 "$python" scripts/transfer_report.py evidence/performance/metal/transfers/repeat --check-recorded
+"$python" scripts/blit_report.py evidence/performance/metal/transfers/live \
+    --offscreen evidence/performance/metal/transfers \
+    --offscreen evidence/performance/metal/transfers/repeat --check-recorded
 "$python" scripts/wheel_pacing.py evidence/performance/metal/wheel --check-recorded
 "$python" scripts/verify-tab-landing.py evidence/performance/tab-lens/landing --check-recorded
 PYTHONPATH=scripts "$python" - <<'PY'
