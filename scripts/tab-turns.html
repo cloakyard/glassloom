@@ -64,6 +64,9 @@ button.stats[aria-current=true]{background:white;color:#075da8;box-shadow:0 1px 
 #source{font-size:13px;margin-top:14px}
 #inspect,#warning{color:#824214;background:#fff3df;font-size:13px}
 #inspect{margin-top:14px}#warning{margin-top:10px;border-radius:10px;padding:10px}
+#screen{display:flex;align-items:center;font-size:13px;min-height:36px;cursor:pointer}
+#screen[hidden]{display:none}
+#screen input{flex:none;width:16px;min-width:16px;height:16px;margin:0 8px 0 0}
 figure{margin:16px 0}
 figure .stamp,figcaption{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
 figcaption{margin-top:8px;font-size:13px;color:var(--sub)}
@@ -74,6 +77,22 @@ figcaption .before:before{border-top-style:dashed}
 #zoom{background:#f0f2f6;margin-left:auto}
 #zoom[aria-pressed=true]{background:#e4f1ff;color:#005dab}
 #zoom:disabled{color:var(--sub);cursor:default}
+#comparison .stamp{align-items:baseline}
+#context{font-size:13px;color:var(--sub)}
+#breakdown{display:grid;margin-top:12px}
+.pathRow{display:grid;gap:12px;align-items:center;grid-template-columns:minmax(200px,1.6fr) minmax(100px,2fr) 55px 126px;text-align:right;padding:0 12px;font-size:13px;line-height:1.35}
+button.pathRow{width:100%;border-radius:9px;border-top:1px solid #f0f2f6;min-height:45px}
+button.pathRow[aria-current=true]{background:#eaf4ff}
+button.pathRow:hover{background:#f2f4f7}
+.pathRow span:first-child{text-align:left}
+.pathRow.tracks{font-size:12px;color:var(--sub);padding-block:7px}
+.tracks span:nth-child(2){text-align:left;padding-left:6px}
+.rails{position:relative;display:grid;gap:3px;margin:0 6px}
+.rails i{width:var(--length);height:4px;border-radius:4px;background:currentColor}
+.worse{color:#a83154}
+#aggregate{font-weight:600;padding-block:12px;border-top:1px solid var(--line)}
+@media(max-width:700px){.pathRow{grid-template-columns:1fr 40px 105px;padding-inline:3px;gap:5px;font-size:12px}.pathRow span:nth-child(2){display:none}button.pathRow{min-height:50px}}
+@media(max-width:395px){.pathRow{grid-template-columns:1fr 90px}.pathRow span:nth-child(3){display:none}}
 footer{max-width:880px;margin:18px 0;font-size:13px}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #0c77e1;outline-offset:2px}
 @media(max-width:800px){main{grid-template-columns:minmax(0,1fr)}.tools{margin-top:16px}aside{display:grid;grid-template-columns:1fr 1fr;gap:16px}}
@@ -116,6 +135,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
    <div class="stats"><span>Phase</span><span>Center</span><span>Width</span></div>
    <div id="errors" role="group" aria-label="Jump to a phase"></div>
    <div id="pairs"></div>
+   <label id="screen" hidden><input type="checkbox" id="include">Include flagged fits in averages</label>
   </div>
  </aside>
 </main>
@@ -129,6 +149,16 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
  <svg id="trace" role="img" aria-label="Matched lens measurements over time"></svg>
  <figcaption><span class="native">SwiftUI</span><span class="after">Web now</span><span class="before">Previous</span>
   Drag along the chart or use the arrow keys to inspect a sample.</figcaption>
+</figure>
+<figure id="comparison">
+ <div class="stamp"><h2 id="heading">Release error</h2><span id="context"></span></div>
+ <p>Choose a gesture to inspect its first matched release. Smaller errors are closer to SwiftUI.</p>
+ <div id="breakdown">
+  <div class="pathRow tracks"><span>Gesture</span><span>Mean absolute error in points</span><span>Pairs</span><span>Previous → now</span></div>
+  <div id="routes"></div>
+  <div class="pathRow" id="aggregate"></div>
+ </div>
+ <figcaption><span class="before">Previous</span><span class="after">Web now</span> The total weights each matched frame equally.</figcaption>
 </figure>
 <footer>The menu lists the selected, pressed and final tabs. Each bar spans the estimated horizontal lens width at the same scale as the recording. Its mark shows the center. WebKit replays the delivered inputs on a separate clock. The player shows the first 100 ms of press, the drag and up to nine release samples. It skips unreadable or unmatched frames. Choose a phase in the error table to jump to its first matched frame. A dash indicates no matched samples. Playback runs at quarter speed. Use the arrow keys to step through the samples.</footer>
 <script>
@@ -153,13 +183,64 @@ for (const [name,[start,from,to]] of Object.entries(paths)) {
   const route = landing ? [start,to] : [start,from,to];
   $("path").add(new Option(kind[0].toUpperCase()+kind.slice(1)+" · "+route.map(i=>labels[i]).join(" → "),name));
 }
-const flags = Object.entries(devices).flatMap(([family,d])=>d.clocks.filter(s=>s.jump).map(s=>({family,...s})));
+const flags = Object.entries(devices).flatMap(([family,d])=>d.clocks.filter(s=>s.jump).map(s=>({family,...s})))
+  .sort((a,b)=>Number(!!b.guardOmit)-Number(!!a.guardOmit));
+$("screen").hidden = !flags.some(s=>s.guardOmit);
+$("include").onchange = ()=>refresh(false,samples[index].frame);
+const counted = s=>!s.guardOmit || $("include").checked;
+const meanError = (rows,key,n)=>rows.reduce((sum,s)=>sum+Math.abs(s[key][n]-s.native[n]),0)/rows.length;
+function breakdown() {
+  const lifts = devices[device].clocks.filter(s=>s.native && s.theme===mode && s.phase==="release" &&
+    counted(s) && (!delayed || s.queued)).map(s=>delayed ? {...s,...s.queued} : s);
+  const groups = [...$("path").options].map(option=>({
+    option,rows:lifts.filter(s=>s.sweep===option.value)
+  }));
+  const max = Math.max(.01,...groups.filter(g=>g.rows.length).flatMap(g=>
+    ["before","after"].map(k=>meanError(g.rows,k,metric))));
+  $("heading").textContent = (metric ? "Width" : "Center")+" error after lift";
+  $("context").textContent = device+" · "+(mode==="light"?"Light":"Dark")+(delayed ? " · Delayed" : " · Recorded");
+  $("routes").replaceChildren();
+  for (const {option,rows} of [...groups,{rows:lifts}]) {
+    const row = option ? document.createElement("button") : $("aggregate");
+    row.className = "pathRow";
+    const title=document.createElement("span"), rails=document.createElement("span"),
+      pairs=document.createElement("span"), value=document.createElement("span");
+    title.textContent=option?.text ?? "All gestures";
+    rails.className="rails";
+    pairs.textContent=rows.length;
+    value.textContent="—";
+    if (rows.length) {
+      const errors=["before","after"].map(k=>{
+        const error=meanError(rows,k,metric);
+        const bar=document.createElement("i");
+        bar.className=k;
+        bar.style.setProperty("--length",100*error/max+"%");
+        rails.append(bar);
+        return error.toFixed(2);
+      });
+      value.textContent=errors.join(" → ");
+      if (+errors[1]>+errors[0]) value.className="worse";
+    }
+    row.replaceChildren(title,rails,pairs,value);
+    if (!option) continue;
+    row.disabled=!rows.length;
+    row.setAttribute("aria-current",option.selected);
+    row.onclick=()=>{
+      $("path").value=option.value;
+      refresh(false,rows[0].frame);
+      $("scrub").focus({preventScroll:true});
+      document.querySelector(".tools").scrollIntoView();
+    };
+    $("routes").append(row);
+  }
+}
 if (flags.length) {
   let next = 0;
   $("inspect").hidden = false;
-  $("inspect").textContent = flags.length===1 ? "Inspect a jump in the rim measurement" : "Inspect jumps in the rim measurements";
+  $("inspect").textContent = flags.length===1 ? "Inspect a jump in the rim measurement" : "Inspect "+flags.length+" rim measurements";
   $("inspect").onclick = ()=>{
     const s = flags[next++ % flags.length];
+    if (flags.length>1) $("inspect").textContent = "Inspect next measurement · "+((next-1)%flags.length+1)+" / "+flags.length;
     device = s.family;
     mode = s.theme;
     $("path").value = s.sweep;
@@ -248,6 +329,7 @@ $("metric").onclick = e=>{
   metric = Number(e.target===$("metric").lastElementChild);
   for (const b of $("metric").children) b.setAttribute("aria-pressed",b===e.target);
   drawTrace();
+  breakdown();
 };
 function display(n) {
   index = Math.max(0,Math.min(n,samples.length-1));
@@ -257,7 +339,9 @@ function display(n) {
   $("ms").textContent = phase==="release" ? "Lift +"+Math.round(sample.elapsed*1000)+" ms" :
     phases[phase]+" · "+Math.round(sample.delivered*1000)+" ms";
   $("warning").hidden = !sample.jump;
-  if (sample.jump) $("warning").textContent = "The estimated center jumped "+sample.jump+" pt since the previous matched release frame. Check the black marker against the recording. This measurement remains in the average.";
+  if (sample.jump) $("warning").textContent = "The estimated center moved "+sample.jump+" pt from the last accepted fit. Check the black marker against the recording. "+
+    (counted(sample) ? "This measurement is included in the average." :
+      "The previous two positions indicate that this jump is unlikely. The frame stays visible and is excluded from both Web averages.");
   for (const b of $("errors").children) {
     b.setAttribute("aria-current",b.dataset.phase===phase);
     if (b.dataset.phase===phase)
@@ -304,15 +388,14 @@ function refresh(reset=false,frame) {
     (selected===up ? "Lifting leaves it selected." : "Lifting selects "+labels[up]+".");
   $("errors").replaceChildren();
   for (const [phase,label] of Object.entries(phases)) {
-    const rows = samples.filter(s=>(s.phase || "drag")===phase);
-    const mean = (key,n)=>rows.reduce((t,r)=>t+Math.abs(r[key][n]-r.native[n]),0)/rows.length;
+    const rows = samples.filter(s=>(s.phase || "drag")===phase && counted(s));
     const button = document.createElement("button");
     button.className = "stats";
     button.dataset.phase = phase;
     button.dataset.count = rows.length;
     button.disabled = !rows.length;
     button.onclick = ()=>step(samples.indexOf(rows[0]));
-    const error = n=>rows.length ? mean("before",n).toFixed(1)+" → "+mean("after",n).toFixed(1) : "—";
+    const error = n=>rows.length ? meanError(rows,"before",n).toFixed(1)+" → "+meanError(rows,"after",n).toFixed(1) : "—";
     for (const text of [label,error(0),error(1)]) {
       const cell = document.createElement("span");
       cell.textContent = text;
@@ -331,6 +414,7 @@ function refresh(reset=false,frame) {
   } else if ((reset || index==null) && firstLift>=0) display(firstLift);
   else display(Math.round((samples.length-1)*(reset ? .4 : f)));
   drawTrace();
+  breakdown();
 }
 $("delivery").onclick = e=>{
   if (!e.target.matches("button")) return;

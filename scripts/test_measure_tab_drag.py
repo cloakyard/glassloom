@@ -117,6 +117,21 @@ class TabDragTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "release guard"):
             review(report, landing=True)
 
+    def test_single_slot_warning_does_not_change_guarded_scores_or_flag_the_return(self):
+        review, report = self.landing_fixture()
+        rows = report["clocks"]
+        for packet, x in ((2, 160), (3, 60)):
+            rows.append(dict(rows[-1], frame=len(rows), delivered=len(rows)*.02,
+                             elapsed=(packet+1)*.02, packet=packet, native=[x, 95]))
+        report["phases"] = reader["landing_summary"](rows, report["builds"])
+        guard = report["releaseGuard"] = reader["release_guard"](report, landing=True)
+        with redirect_stdout(StringIO()):
+            review(report, landing=True)
+        self.assertEqual(rows[-2]["jump"], 100)
+        self.assertNotIn("jump", rows[-1])
+        self.assertEqual(guard["omitted"], 0)
+        self.assertEqual(guard["phases"], report["phases"])
+
     def test_marker_uses_the_bar_crop_only_for_the_contact(self):
         for scale in (2, 3):
             rows = np.zeros((3, 300*scale, 3), dtype=np.uint8)

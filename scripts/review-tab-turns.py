@@ -59,13 +59,16 @@ def review(report, crops=None, landing=False):
         # Inspection labels are derived here each time, never trusted from the receipt.
         s.pop("guardOmit", None)
         s.pop("jump", None)
-        if phase == "release" and "releaseGuard" in report:
-            if match := rejected.get((theme, name, packet)):
-                s["guardOmit"] = match["reason"]
-                s["jump"] = round(abs(match["checks"][-1]["deltaPt"]), 2)
-                print(f"Inspect {platform} {theme} {name} frame {s['frame']}, {s['guardOmit']}")
-        elif phase == "release" and items and items[-1].get("phase") == "release":
-            # Historical reports only flagged jumps for inspection.
+        match = rejected.get((theme, name, packet))
+        if phase == "release" and match:
+            s["guardOmit"] = match["reason"]
+            s["jump"] = round(abs(match["checks"][-1]["deltaPt"]), 2)
+            print(f"Inspect {platform} {theme} {name} frame {s['frame']}, {s['guardOmit']}")
+        elif (phase == "release" and items and items[-1].get("phase") == "release"
+              and "jump" not in items[-1]):
+            # Retain the original single-slot warning even if the more
+            # conservative two-observation guard keeps this pair. Do not
+            # flag a return from the suspect frame as a second jump.
             jump = abs(s["native"][0]-items[-1]["native"][0])
             if jump > min(t["rect"][2] for t in report["targets"]):
                 s["jump"] = round(jump, 2)
