@@ -36,8 +36,10 @@ article,aside,figure{min-width:0;background:#fff;border-radius:23px;padding:clam
 #rims.marked:after{top:100%}
 #heights{margin-top:14px;background:#e5efff;color:#124885}
 #heightNote{margin-top:8px}
-.guide{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:14px;margin-top:12px}
+.guide,.guide label{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px}
+.guide{margin-top:12px;justify-content:space-between}
 .guide select{width:auto;min-height:44px;font-size:14px}
+#restart{min-height:44px;background:#f0f2f6}
 #metric button{padding:0 clamp(10px,2.6vw,15px);min-height:42px}
 #cursor{position:absolute;top:0;width:18px;height:13px;transform:translateX(-50%);color:var(--pink);filter:drop-shadow(0 1px 1px white)}
 #lanes{position:relative;margin:10px 0;height:64px;background:repeating-linear-gradient(0deg,#f3f4f7 0 1px,transparent 1px 21px)}
@@ -133,16 +135,23 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
   </div>
   <div id="lanes" aria-hidden="true"><i class="native"></i><i class="after"></i><i class="before"></i><div id="contact"></div></div>
   <div class="nav">
-   <button id="play" aria-label="Play at quarter speed" aria-pressed="false"><svg width="20" height="20" fill="currentColor" viewBox="0 0 20 20"><path class="go" d="M5 2L18 10 5 18z"/><path class="pause" d="M4 3h4v14H4zm8 0h4v14h-4z"/></svg></button>
+   <button id="play" aria-label="Play" aria-pressed="false"><svg width="20" height="20" fill="currentColor" viewBox="0 0 20 20"><path class="go" d="M5 2L18 10 5 18z"/><path class="pause" d="M4 3h4v14H4zm8 0h4v14h-4z"/></svg></button>
    <button id="prev" aria-label="Previous sample"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M12 3L6 9l6 6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"/></svg></button>
    <input type="range" id="scrub" aria-label="Matched input" min="0" value="0">
    <button id="next" aria-label="Next sample"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M12 3L6 9l6 6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"/></svg></button>
    <span id="tick"></span>
   </div>
-  <label class="guide">Rim guides
+  <div class="guide">
+   <button id="restart">Play from start</button>
+   <label>Speed
+    <select id="speed"><option value="0.125">⅛×</option><option value="0.25" selected>¼×</option>
+     <option value="0.5">½×</option><option value="1">1×</option></select>
+   </label>
+   <label>Rim guides
    <select id="guides"><option value="">Off</option><option value="native">SwiftUI fit</option>
     <option value="after">Web now</option><option value="before">Previous Web</option></select>
-  </label>
+   </label>
+  </div>
   <p id="heightNote" hidden></p>
   <p id="source"></p>
   <p id="warning" hidden></p>
@@ -183,7 +192,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
  </div>
  <figcaption><span class="before">Previous</span><span class="after">Web now</span> The total weights each matched frame equally.</figcaption>
 </figure>
-<footer>The menu lists the selected, pressed and final tabs. Each bar spans the estimated horizontal lens width at the same scale as the recording. Its mark shows the center. WebKit replays the delivered inputs on a separate clock. The player shows the first 100 ms of press, the drag and up to nine release samples. It skips unreadable or unmatched frames. Choose a phase in the error table to jump to its first matched frame. A dash indicates no matched samples. Playback runs at quarter speed. Use the arrow keys to step through the samples.</footer>
+<footer>The menu lists the selected, pressed and final tabs. Each bar spans the estimated horizontal lens width at the same scale as the recording. Its mark shows the center. WebKit replays the delivered inputs on a separate clock. The player shows the first 100 ms of press, the drag and up to nine release samples. It skips unreadable or unmatched frames. Choose a phase in the error table to jump to its first matched frame. A dash indicates no matched samples. Playback follows the recorded input times at the selected speed. Use the arrow keys to step through the samples.</footer>
 <script>
 const {devices:web,paths,landing,gpui} = __STUDY__;
 let devices=web;
@@ -331,9 +340,10 @@ if (flags.length) {
   };
 }
 function stop() {
-  clearTimeout(timer);
+  cancelAnimationFrame(timer);
+  timer=undefined;
   $("play").setAttribute("aria-pressed","false");
-  $("play").setAttribute("aria-label","Play at quarter speed");
+  $("play").setAttribute("aria-label","Play");
 }
 const trace = $("trace");
 let metric = 0, positions, start = 0;
@@ -544,20 +554,39 @@ document.addEventListener("keydown",e=>{
     step(index+(e.key==="ArrowLeft" ? -1 : 1));
   }
 });
-function advance() {
-  if (index===samples.length-1) return stop();
-  const delay = samples[index+1].delivered-samples[index].delivered;
-  timer = setTimeout(()=>{display(index+1);advance()},delay*4000);
-}
-$("play").onclick = ()=>{
-  if ($("play").getAttribute("aria-pressed")==="true") return stop();
+// Use one input clock per run. A late paint catches up to the last
+// delivered sample without adding a frame of delay to every later step.
+function play(from) {
+  stop();
+  display(from);
+  if (index===samples.length-1) return;
+  const origin=samples[index].delivered, rate=Number($("speed").value);
+  let started;
+  function advance(now) {
+    started ??= now;
+    const target=origin+(now-started)*rate/1000;
+    let next=index;
+    while (next+1<samples.length && samples[next+1].delivered<=target) next++;
+    if (next!==index) display(next);
+    if (index===samples.length-1) return stop();
+    timer=requestAnimationFrame(advance);
+  }
   $("play").setAttribute("aria-pressed","true");
   $("play").setAttribute("aria-label","Pause");
-  if (index===samples.length-1) display(0);
-  advance();
-};
+  timer=requestAnimationFrame(advance);
+}
+$("play").onclick = ()=>timer!==undefined ? stop() : play(index===samples.length-1 ? 0 : index);
+$("restart").onclick = ()=>play(0);
+$("speed").onchange = ()=>{if (timer!==undefined) play(index)};
+document.addEventListener("visibilitychange",()=>{if (document.hidden) stop()});
 refresh();
 if (location.hash==="#rust" && gpui) $("models").lastElementChild.click();
+if (location.hash==="#rust-motion" && gpui && paths["flick-forward"]) {
+  $("models").lastElementChild.click();
+  $("path").value="flick-forward";
+  $("guides").value="after";
+  refresh(true);
+}
 if (location.hash==="#inspect" && flags.length) $("inspect").click();
 if (location.hash==="#heights" && heights.length) $("heights").click();
 new ResizeObserver(drawTrace).observe(trace);

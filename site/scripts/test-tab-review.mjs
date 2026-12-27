@@ -20,6 +20,53 @@ for (const engine of [chromium,firefox,webkit]) {
             items.map(b=>Math.round(b.getBoundingClientRect().width)));
           assert.equal(new Set(widths).size,1);
         }
+        // Simulate a slow paint and a change of speed between input
+        // samples without depending on the runner's display refresh rate.
+        await page.evaluate(()=>{
+          const el=id=>document.getElementById(id);
+          const request=window.requestAnimationFrame, cancel=window.cancelAnimationFrame;
+          const queue=new Map();
+          let id=0;
+          window.requestAnimationFrame=callback=>{queue.set(++id,callback);return id};
+          window.cancelAnimationFrame=key=>queue.delete(key);
+          const tick=time=>{
+            if (queue.size!==1) throw Error("Playback lost or duplicated a refresh");
+            const frame=queue.values().next().value;
+            queue.clear();
+            frame(time);
+          };
+          const change=value=>{
+            el("speed").value=value;
+            el("speed").dispatchEvent(new Event("change"));
+          };
+          try {
+            if (el("speed").value!=="0.25") throw Error("Unexpected default speed");
+            el("restart").click();
+            tick(0);
+            if (index!==0 || el("play").getAttribute("aria-label")!=="Pause") throw Error("Start missed");
+            const delay=(samples[1].delivered-samples[0].delivered)*1000;
+            tick(delay*3);
+            if (index!==0) throw Error("Quarter speed ran ahead");
+            tick(delay*4+.01);
+            if (index!==1) throw Error("Missed the first full interval");
+            change("1");
+            tick(1000);
+            if (index!==1) throw Error("Speed change lost the frame");
+            tick(1000+(samples.at(-1).delivered-samples[1].delivered)*1000+1);
+            if (index!==samples.length-1 || queue.size) throw Error("Late paint did not catch up");
+            el("play").click();
+            tick(2000);
+            el("next").click();
+            if (index!==1 || queue.size || el("play").getAttribute("aria-pressed")!=="false")
+              throw Error("Manual step did not pause playback");
+          } finally {
+            stop();
+            window.requestAnimationFrame=request;
+            window.cancelAnimationFrame=cancel;
+            change("0.25");
+            refresh(true);
+          }
+        });
         const review = () => page.evaluate(()=>{
           const el=id=>document.getElementById(id);
           const buttons=id=>[...el(id).querySelectorAll("button")];
