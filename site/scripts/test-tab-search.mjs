@@ -9,23 +9,30 @@ import {fileURLToPath} from "node:url";
 import {chromium,firefox,webkit} from "playwright";
 import {disableGlassAPIs} from "./opaque-rendering.mjs";
 
-const reference=new URL("../../evidence/interaction/convergence/search-apple/expansion.csv",import.meta.url);
-const [header,...rows]=(await readFile(reference,"utf8")).trim().split(/\r?\n/);
-assert.equal(header,"ms,leadingLeft,leadingRight,searchLeft,searchRight");
-const edges=header.split(",").slice(1);
-const native=rows.map(row=>row.split(",").map(v=>v===""?null:Number(v))).filter(([ms])=>ms>=0);
-const timestamps=native.map(row=>row[0]);
-assert.equal(timestamps[0],0);
-assert(timestamps.every((ms,i)=>!i || ms>timestamps[i-1]));
+const sequence=JSON.parse(await readFile(new URL("../../crates/glassloom/tests/tab-search.json",import.meta.url)));
+assert.equal(sequence.length,10);
+const reference=new URL("../../evidence/interaction/convergence/search-apple/",import.meta.url);
+const edges=["leadingLeft","leadingRight","searchLeft","searchRight"];
+const captures=await Promise.all(["","repeats/1/","repeats/2/"].map(async prefix=>{
+  const [header,...rows]=(await readFile(new URL(prefix+"expansion.csv",reference),"utf8")).trim().split(/\r?\n/);
+  assert.equal(header,"ms,"+edges.join(","));
+  const data=rows.map(row=>row.split(",").map(v=>v===""?null:Number(v))).filter(([ms])=>ms>=0);
+  assert.equal(data.length,38);
+  assert.equal(data[0][0],0);
+  assert(data.every(([ms],i)=>!i || ms>data[i-1][0]));
+  return data;
+}));
+const [native]=captures;
+const timestamps=[...new Set(captures.flatMap(data=>data.map(row=>row[0])))].sort((a,b)=>a-b);
 
-function compare(samples) {
-  assert.equal(samples.length,native.length);
+function compare(samples,data) {
+  assert.equal(samples.length,timestamps.length);
   const round=n=>Number(n.toFixed(4));
   return Object.fromEntries(edges.map((name,index)=>{
     const errors=[];
-    for (const [i,[ms,...expected]] of native.entries()) {
+    for (const [ms,...expected] of data) {
       if (expected[index]===null) continue; // A merged silhouette has no measurable inner edge.
-      const delta=samples[i][index]-expected[index];
+      const delta=samples[timestamps.indexOf(ms)][index]-expected[index];
       assert(Number.isFinite(delta));
       errors.push({ms,delta});
     }
@@ -42,7 +49,7 @@ const html = `<!doctype html><meta name="viewport" content="width=device-width,i
 <section id="map-pane">Map</section><section id="trips-pane">Trips</section>
 <input id="outside" aria-label="Outside search" type="text">
 <figure id="art">Coastline</figure>
-<footer><main style="--gl-search-shift:0px!important">
+<footer><fieldset id="host" style="display:contents"><main style="--gl-search-shift:0px!important">
   <div data-gl-tab-rail><nav class="gl-destinations">
     <div data-gl-section="places" role="tablist">
       <button id="map" role="tab" aria-controls="map-pane">Map</button>
@@ -55,7 +62,7 @@ const html = `<!doctype html><meta name="viewport" content="width=device-width,i
   </div>
   <button id="back" type="button" data-gl-search-back inert><span>Back</span></button>
   <button id="close" type="button" data-gl-search-close inert><span>×</span></button>
-</main></footer><input id="after" aria-label="After search">`;
+</main></fieldset></footer><input id="after" aria-label="After search">`;
 
 async function mount() {
   const {mountTabDock,mountTabSearch} = await import("/index.mjs");
@@ -124,7 +131,7 @@ function verify(s,state,width,rtl=false) {
 
 // Advance a mounted control at the native presentation times or on
 // uniform manual clocks for the independent interruption test.
-function trace({hz=0,timestamps}) {
+function trace({hz=0,timestamps,interrupt,sequence}) {
   const {root,view}=window.test;
   const request=window.requestAnimationFrame, cancel=window.cancelAnimationFrame;
   const prior=Object.getOwnPropertyDescriptor(performance,"now");
@@ -137,16 +144,64 @@ function trace({hz=0,timestamps}) {
     return [view.progress,view.editing,left,right];
   }
   function advance(elapsed) {
-    time=start+elapsed;
-    const batch=[...scheduled.values()];
-    scheduled.clear();
-    for (const paint of batch) paint(time);
+    const stamp=start+elapsed;
+    time=Math.max(time,stamp);
+    for (const key of [...scheduled.keys()]) {
+      const paint=scheduled.get(key);
+      scheduled.delete(key);
+      paint?.(stamp);
+    }
   }
   try {
     Object.defineProperty(performance,"now",{configurable:true,value:()=>time});
     window.requestAnimationFrame=fn=>{ scheduled.set(++id,fn); return id; };
     window.cancelAnimationFrame=n=>scheduled.delete(n);
+    const priorChanges=window.test.changes.length;
     view.select();
+    if (interrupt) {
+      // The first close and reopen both fall between the 16.7 and 33.3 ms
+      // frames. A skipped display step must not erase either input sample.
+      const stage={close:"tabs",select:"selected",focus:"editing"};
+      const active={close:"find",select:"back",focus:"term"};
+      for (const [i,{ms,action}] of sequence.entries()) {
+        let before,velocity;
+        if (interrupt==="dense") {
+          advance(ms-.01);
+          const previous=view.progress;
+          advance(ms);
+          before=bounds();
+          velocity=(view.progress-previous)*100;
+        } else time=start+ms;
+        view[action]();
+        const point=bounds();
+        if (view.stage!==stage[action] || document.activeElement.id!==active[action] ||
+            window.test.changes.length!==priorChanges+i+2 || window.test.changes.at(-1)!==view.stage)
+          throw Error("Focus or change delivery lost at "+ms+" ms on "+action);
+        if (interrupt==="instant") {
+          if (scheduled.size || view.progress!==+(action!=="close") || view.editing!==+(action==="focus"))
+            throw Error("Reduced motion scheduled a transition at "+ms);
+          continue;
+        }
+        if (scheduled.size!==1) throw Error("Expected one pending transition at "+ms);
+        if (before) {
+          if (before.some((n,j)=>Math.abs(n-point[j])>.001)) throw Error("Jump on "+action+" at "+ms);
+          advance(ms+.01);
+          if (i===0 && (!(velocity>0) || Math.abs((view.progress-before[0])*100-velocity)>.0001))
+            throw Error("Early close discarded expansion velocity");
+        } else if (i>0) {
+          // No callback between the first two inputs. Later callbacks
+          // arrive with a display timestamp older than the latest input.
+          advance(ms-1);
+          if (bounds().some((n,j)=>Math.abs(n-point[j])>.001)) throw Error("Predated frame rewound "+action);
+        }
+        const [fold,edit,left,right]=point;
+        if (!(fold>=0 && fold<=1.02 && edit>=0 && edit<=Math.min(1,fold) &&
+            left>=0 && right<=innerWidth && right-left>=43)) throw Error("Invalid field at "+ms);
+        const logical=document.dir==="rtl" ? [innerWidth-right,innerWidth-left] : [left,right];
+        readings.push([fold,edit,...logical]);
+      }
+      if (interrupt!=="instant") advance(2000);
+    }
     if (timestamps) {
       const rail=root.querySelector("[data-gl-tab-rail]"), field=root.querySelector("[data-gl-search-field]");
       for (const ms of timestamps) {
@@ -188,6 +243,7 @@ function trace({hz=0,timestamps}) {
 async function exercise(page,width) {
   await page.goto("http://localhost/");
   await page.evaluate(mount);
+  if (measureOnly) return page.evaluate(trace,{timestamps});
   const tap=id=>page.locator("#"+id).tap();
   const read=()=>page.evaluate(()=>window.snapshot());
   const motion=async reduced=>{
@@ -202,6 +258,24 @@ async function exercise(page,width) {
   const sizes=[width===402?820:402,width];
   const tabs=await settle(page,"tabs");
   verify(tabs,"tabs",width);
+
+  // Hold Search with Space, then interrupt a Space press on Back using
+  // Escape. Releasing over the newly focused Search must not reactivate it.
+  await page.locator("#find").focus();
+  await page.keyboard.down("Space");
+  await page.waitForFunction(()=>+document.querySelector("#find span").style.getPropertyValue("--gl-pressure")>.95);
+  assert.equal((await read()).state,"tabs");
+  await page.keyboard.up("Space");
+  assert.equal((await read()).active,"back");
+  await page.keyboard.down("Space");
+  await page.keyboard.press("Escape");
+  await page.keyboard.up("Space");
+  await page.waitForFunction(()=>!window.test.view.layers.some(layer=>layer.needsFrame?.()) &&
+    !document.querySelector(".gl-button span[style*='--gl-pressure']"));
+  const cancelled=await read();
+  assert.equal(cancelled.active,"find");
+  assert.deepEqual(cancelled.changes,["selected","tabs"]);
+
   await tap("find");
   const selected=await settle(page,"selected");
   verify(selected,"selected",width);
@@ -246,7 +320,7 @@ async function exercise(page,width) {
   else await tap("close");
   const closed=await settle(page,"tabs");
   verify(closed,"tabs",width);
-  assert.deepEqual(closed.changes,["selected","editing","tabs"]);
+  assert.deepEqual(closed.changes,[...cancelled.changes,"selected","editing","tabs"]);
   assert.equal(await input.inputValue(),"Harbor");
 
   // Reduced motion must settle synchronously, including on mirrored docks.
@@ -263,7 +337,7 @@ async function exercise(page,width) {
   await page.keyboard.press("Escape");
   const escaped=await read();
   verify(escaped,"tabs",width,true);
-  assert.deepEqual(escaped.changes,["selected","editing","tabs","selected","tabs","selected","editing","tabs"]);
+  assert.deepEqual(escaped.changes,[...closed.changes,"selected","tabs","selected","editing","tabs"]);
   assert.equal(await input.inputValue(),"Harbor");
   const instant=await page.evaluate(()=>{
     const {view}=window.test;
@@ -351,13 +425,88 @@ async function exercise(page,width) {
     assert.deepEqual(arrow.changes.slice(-4),["selected","editing","selected","tabs"]);
   }
 
+  await page.evaluate(trace,{interrupt:"instant",sequence});
   await motion(false);
+  const mirrored=await page.evaluate(trace,{interrupt:"sparse",sequence});
   await page.evaluate(()=>document.documentElement.dir="ltr");
+  const dense=await page.evaluate(trace,{interrupt:"dense",sequence});
+  const sparse=await page.evaluate(trace,{interrupt:"sparse",sequence});
+  assert.equal(dense.length,sequence.length);
+  for (const [i,row] of dense.entries()) for (const [j,value] of row.entries()) {
+    const step=sequence[i], expected=[step.fold,step.editing,...(width===402 ? step.phone : step.pad)];
+    assert(Math.abs(expected[j]-value)<(j<2 ? .00001 : .05),"Shared Rust/Web trace diverged at "+step.ms+" ms");
+    assert(Math.abs(sparse[i][j]-value)<.001,"A skipped frame changed the interruption at sample "+i);
+    assert(Math.abs(mirrored[i][j]-value)<(j<2 ? .001 : .05),"Mirrored interruption diverged at sample "+i);
+  }
+  assert.equal(await input.inputValue(),"Harbor");
   const expansion=width===402 ? await page.evaluate(trace,{timestamps}) : null;
   const at60=await page.evaluate(trace,{hz:60});
   const at120=await page.evaluate(trace,{hz:120});
   assert(at60.every((row,i)=>row.every((v,col)=>Math.abs(v-at120[i][col])<.001)),
     "Different search motion at common 60 and 120 Hz timestamps");
+
+  if (width===820) {
+    // The same spring can put the field outside a desktop window
+    // because it covers a longer distance than on the tablet.
+    await page.setViewportSize({width:2560,height:900});
+    for (const dir of ["ltr","rtl"]) {
+      await page.evaluate(dir=>document.documentElement.dir=dir,dir);
+      const [[,,left,right]]=await page.evaluate(trace,{timestamps:[220]});
+      const gap=dir==="rtl" ? left : 2560-right;
+      assert(Math.abs(gap-4)<.05,"Toolbar overshoot in "+dir+" leaves "+gap+" px");
+    }
+    await page.evaluate(()=>document.documentElement.dir="ltr");
+    await resize(820);
+  }
+
+  // aria-disabled does not suppress native keyboard activation. Also
+  // cover inherited fieldset disabling and programmatic entry points.
+  const trigger=page.locator("#find");
+  await trigger.evaluate(el=>el.setAttribute("aria-disabled","true"));
+  await trigger.press("Enter");
+  assert.equal((await read()).state,"tabs","Disabled Search accepted Enter");
+  await trigger.evaluate(el=>el.removeAttribute("aria-disabled"));
+  await page.evaluate(()=>{
+    const {view,changes}=window.test;
+    for (const [selector,attribute] of [["#host","disabled"],["[data-gl-search-field]","aria-disabled"],
+      ["#term","aria-disabled"]]) {
+      const target=document.querySelector(selector), count=changes.length;
+      target.setAttribute(attribute,"true");
+      view.select();
+      view.focus();
+      if (view.stage!=="tabs" || changes.length!==count) throw Error("Disabled entry via "+selector);
+      target.removeAttribute(attribute);
+    }
+  });
+
+  await motion(true);
+  await trigger.press("Enter");
+  await page.locator("#back").evaluate(el=>{
+    el.setAttribute("aria-disabled","true");
+    el.click();
+    el.removeAttribute("aria-disabled");
+  });
+  assert.equal((await read()).state,"selected","Disabled Back activated");
+  await input.evaluate(el=>el.setAttribute("aria-disabled","true"));
+  await input.focus();
+  assert.notEqual((await read()).active,"term");
+  assert.equal((await read()).state,"selected");
+  await input.evaluate(el=>el.removeAttribute("aria-disabled"));
+  await input.focus();
+  assert.equal((await read()).state,"editing");
+  await input.evaluate(el=>el.parentNode.setAttribute("aria-disabled","true"));
+  await page.keyboard.type("X");
+  assert.equal(await input.inputValue(),"Harbor","Disabled field accepted typing");
+  await input.evaluate(el=>el.parentNode.removeAttribute("aria-disabled"));
+  await page.locator("#close").evaluate(el=>{
+    el.setAttribute("aria-disabled","true");
+    el.click();
+    el.removeAttribute("aria-disabled");
+  });
+  assert.equal((await read()).state,"editing","Disabled Close activated");
+  await page.keyboard.press("Escape");
+  assert.equal((await read()).state,"tabs");
+  await motion(false);
 
   const restored=await page.evaluate(async()=>{
     const {view,root,dock,changes,remount}=window.test;
@@ -381,6 +530,16 @@ async function exercise(page,width) {
     result.direct=[next.stage,next.progress,next.editing,document.activeElement.id];
     const close=root.querySelector("#close");
     if (close.inert || getComputedStyle(close).visibility==="hidden") throw Error("Missing opt-in Close");
+    if (root.hasAttribute("data-gl-search-wide")) {
+      // Inspect the hit area halfway through a direct launch. The
+      // optional Close must follow the field even before it settles.
+      root.style.setProperty("--gl-search-fold",".5");
+      root.style.setProperty("--gl-search-edit",".5");
+      const bounds=close.getBoundingClientRect();
+      const gap=root.querySelector("[data-gl-search-field]").getBoundingClientRect().left
+        -(bounds.left+bounds.width/2+close.offsetWidth/2);
+      if (Math.abs(gap-8)>.05) throw Error("Opt-in Close gap "+gap);
+    }
     close.click();
     if (next.stage!=="tabs") throw Error("Opt-in Close did not restore the tabs");
     next.destroy();
@@ -436,6 +595,7 @@ async function run(engine,dir) {
   const report={engine:engine.name(),version:browser.version()};
   try {
     for (const [width,height,scale] of [[402,874,3],[820,1180,2]]) {
+      if (measureOnly && width!==402) continue;
       const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:scale,
         hasTouch:true,isMobile:engine!==firefox});
       page.setDefaultTimeout(4500);
@@ -447,20 +607,30 @@ async function run(engine,dir) {
       try {
         const expansion=await exercise(page,width);
         if (expansion) {
-          report.edges=compare(expansion);
+          report.edges=compare(expansion,native);
+          report.repeats=captures.slice(1).map(data=>compare(expansion,data));
           console.log(engine.name(),JSON.stringify(report.edges));
-          // Guard the whole sweep against regressions, especially the
-          // release of the pressed button before the first overshoot.
-          // These margins bound this fixture, not a visual parity claim.
-          for (const [i,name] of edges.entries()) {
-            const {max,mae}=report.edges[name];
-            assert(max<[1,31,23,8][i] && mae<[.5,3.5,3.2,2.25][i],"Expansion drift on "+name);
+          if (measureOnly) continue;
+          // Each capture includes its own presentation timestamps. Keep
+          // separate limits so a slower repeat cannot mask a regression.
+          const limits=[
+            {max:[1,16,19,8],mae:[.5,2.8,2.5,2]},
+            {max:[1,37,28,10],mae:[.5,5.1,4.3,2.2]},
+            {max:[1,16,19,8],mae:[.5,2.3,2.8,1.6]},
+          ];
+          for (const [trial,result] of [report.edges,...report.repeats].entries()) {
+            for (const [i,name] of edges.entries()) {
+              const {count,max,mae}=result[name];
+              assert.equal(count,captures[trial].length);
+              assert(max<limits[trial].max[i] && mae<limits[trial].mae[i],
+                `Expansion drift on ${name} in take ${trial+1} (max ${max}, mean ${mae})`);
+            }
           }
           // The inward pull and the subsequent leading-edge overshoot.
           for (const ms of [101.7,196.7]) {
             const index=timestamps.indexOf(ms);
             for (const edge of [2,3])
-              assert(Math.abs(expansion[index][edge]-native[index][edge+1])<2,"Unexpected field edge at "+ms+"ms");
+              assert(Math.abs(expansion[index][edge]-native.find(row=>row[0]===ms)[edge+1])<2,"Unexpected field edge at "+ms+"ms");
           }
         }
         await coastline(page,dir);
@@ -477,9 +647,11 @@ async function run(engine,dir) {
 }
 
 const [, ,option,output]=process.argv;
-if (option && (option!=="--trajectory" || !output))
-  throw new Error("Usage: node site/scripts/test-tab-search.mjs [--trajectory report.json]");
 const supplied=process.env.GLASSLOOM_WEB_PACKAGE;
+const measureOnly=option==="--measure-opening";
+if (option && ((!measureOnly && option!=="--trajectory") || !output || (measureOnly && !supplied)))
+  throw new Error("Usage: node site/scripts/test-tab-search.mjs [--trajectory report.json] or set GLASSLOOM_WEB_PACKAGE and use --measure-opening baseline.json");
+if (measureOnly) console.log("Measuring a historical package only. No acceptance checks.");
 const scratch=supplied ? null : await mkdtemp(join(tmpdir(),"glassloom-tab-search-"));
 try {
   const folder=supplied ? resolve(supplied) : join(scratch,"web");
@@ -490,7 +662,7 @@ try {
   const runs=await Promise.allSettled([chromium,firefox,webkit].map(engine=>run(engine,join(folder,versions[0]))));
   const failures=runs.filter(result=>result.status==="rejected").map(result=>result.reason);
   if (failures.length) throw new AggregateError(failures,"Tab search checks failed");
-  if (output) await writeFile(output,JSON.stringify({package:versions[0],samples:timestamps.length,
+  if (output) await writeFile(output,JSON.stringify({package:versions[0],samples:captures.map(data=>data.length),
     fromMs:timestamps[0],toMs:timestamps.at(-1),browsers:runs.map(result=>result.value)},null,2)+"\n");
 } finally {
   if (scratch) await rm(scratch,{recursive:true,force:true});

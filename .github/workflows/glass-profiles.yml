@@ -14,6 +14,7 @@ on:
       - '.github/workflows/glass-profiles.yml'
       - 'crates/glassloom/src/calibration.rs'
       - 'crates/glassloom/tests/navigation-columns.json'
+      - 'crates/glassloom/tests/tab-search.json'
       - 'ports/linux/examples/web_profiles.rs'
       - 'ports/linux/examples/backdrop_regions.rs'
       - 'ports/linux/renderer/liquid_glass.rs'
@@ -53,8 +54,10 @@ on:
       - 'site/scripts/test-slider-endpoints.mjs'
       - 'site/scripts/test-menu-handoff.mjs'
       - 'site/scripts/test-tab-search.mjs'
+      - 'site/scripts/test-search-pressure.mjs'
       - 'evidence/interaction/convergence/menu/*.png'
       - 'evidence/interaction/convergence/search-apple/expansion.csv'
+      - 'evidence/interaction/convergence/search-apple/repeats/*/expansion.csv'
       - 'scripts/check-catalog-slider.py'
       - 'evidence/interaction/apple-27/catalog/0.3/limits/**'
       - 'site/scripts/react-*.tsx'
@@ -246,6 +249,7 @@ jobs:
           node site/scripts/test-menu-handoff.mjs "$GLASSLOOM_WEB_PACKAGE"
           node site/scripts/test-dock-startup.mjs
           node site/scripts/test-tab-search.mjs
+          node site/scripts/test-search-pressure.mjs
       - name: Typecheck and run the React editor from the extracted ZIP
         env:
           GLASSLOOM_WEB_PACKAGE: ${{ runner.temp }}/unpacked/glassloom-web

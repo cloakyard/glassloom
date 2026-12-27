@@ -493,7 +493,7 @@
 }
 [data-gl-tab-rail] {
   inset-inline-start: var(--edge);
-  width: calc(var(--span) * (1 - var(--fold)) + 48px * var(--fold));
+  width: max(44px,var(--span) * (1 - var(--fold)) + 48px * var(--fold));
 }
 [data-gl-tab-rail] > .gl-destinations[data-gl-dock] {
   width: calc(100cqi - 2 * var(--outer) - var(--rest) - 8px);
@@ -507,24 +507,34 @@
 [data-gl-tab-rail] > .gl-destinations[inert] {
   opacity: clamp(0,1 - 2 * var(--fold),1);
 }
-[data-gl-search-field] {
+[data-gl-tab-search] > [data-gl-search-field] {
+  --grip: calc(var(--rest) * var(--gl-search-grip,0) / 2);
+  inset-block: calc(-1 * var(--grip));
+  height: calc(var(--side) + 2 * var(--grip));
   inset-inline-start: calc((100% - var(--outer) - var(--rest)) * (1 - var(--fold)) +
-    (var(--inset) + 60px) * var(--fold) - (var(--inset) + 52px) * var(--edit));
-  inset-inline-end: calc(var(--edge) + (64px - var(--inset)) * var(--edit) + var(--tuck));
+    (var(--inset) + 60px) * var(--fold) - (var(--inset) + 52px) * var(--edit) - var(--grip));
+  inset-inline-end: calc(var(--edge) + (64px - var(--inset)) * var(--edit) + var(--tuck) - var(--grip));
 }
 [data-gl-tab-search] button.gl-button { width: var(--side); }
 [data-gl-tab-search] button.gl-button > span { width: 100%; height: 100%; padding: 0; }
 [data-gl-tab-search] button.gl-button svg { width: 24px; height: 24px; }
 [data-gl-search-field] .gl-button {
   position: absolute;
-  inset-inline-start: 0;
-  height: 100%;
+  inset-inline-start: var(--grip);
+  inset-block: 0;
+  margin-block: auto;
+  height: var(--side);
 }
 [data-gl-search-field] input {
   appearance: none;
   box-sizing: border-box;
-  height: 100%;
-  width: 100%;
+  /* Keep the text and hit target inside the unraised field. */
+  position: absolute;
+  inset-block-start: var(--grip);
+  inset-inline-start: var(--grip);
+  margin: 0;
+  height: var(--side);
+  width: calc(100% - 2 * var(--grip));
   min-width: 0;
   padding-inline: 40px 14px;
   border-radius: inherit;
@@ -579,7 +589,8 @@
   --rest: 44px;
   --outer: calc(50% - 150px);
   --side: 44px;
-  --edge: calc((var(--outer) + 4px) * (1 - var(--fold)) + 10px * var(--fold));
+  --edge: max(4px,(var(--outer) + 4px) * (1 - var(--fold)) + 10px * var(--fold));
+  --field-width: calc(49px - 5px * min(1,var(--fold)) + 236px * var(--edit));
   --tuck: 0px;
 }
 /* One centered plate. Its last slot is also the origin of the trailing
@@ -605,8 +616,9 @@
   color: inherit;
 }
 [data-gl-search-wide] > [data-gl-search-field] {
+  --grip: 0px;
   inset-inline-start: auto;
-  width: calc(49px - 5px * min(1,var(--fold)) + 236px * var(--edit));
+  width: var(--field-width);
   inset-inline-end: var(--edge);
 }
 [data-gl-search-wide] [data-gl-search-field] button.gl-button {
@@ -648,7 +660,7 @@
   background-color: transparent;
   box-shadow: none;
 }
-[data-gl-search-wide] > [data-gl-search-close] { inset-inline-end: calc(62px + 236px * var(--edit)); }
+[data-gl-search-wide] > [data-gl-search-close] { inset-inline-end: calc(var(--edge) + var(--field-width) + 8px); }
 [data-gl-search-wide] > [data-gl-search-hidden] { visibility: hidden; }
 /* Text fields match :focus-visible even after a direct tap. Leave the
    insertion point visible, restoring the ring for keyboard navigation. */

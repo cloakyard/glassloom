@@ -142,7 +142,7 @@ export function mountGlassButton(button,{invalidate = () => {},touchScale,
     }
     paint(now);
   },{signal});
-  return {layer,cancel:finish,destroy() {
+  return {layer,get scale(){return scale;},cancel:finish,destroy() {
     if (signal.aborted) return;
     events.abort();
     finish();

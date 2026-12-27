@@ -311,16 +311,17 @@ test("the editor cannot pass with broken selection or an occluded destination",a
   }
 });
 
-test("a moving tablet search lens submits every step and stops at rest",async t => {
+for (const [layout,width,hold] of [["tablet",820,0],["phone",402,220]])
+test(`a moving ${layout} search lens submits every step and stops at rest`,async t => {
   const browser = await launch();
   t.after(() => browser.close());
   for (const renderer of ["webgpu","webgl"]) for (const hz of [60,120]) {
-    const config = {...options,scene:"coast/search",scenario:"back",renderer,viewport:{width:820,height:600},scale:1};
+    const config = {...options,scene:"coast/search",scenario:"back",renderer,viewport:{width,height:600},scale:1};
     const host = await openScene(browser,config,bundle,bundle.id);
     try {
       const backend = renderer==="webgpu" ? "WebGPU" : "WebGL 2";
       await host.page.waitForSelector('#coast[data-renderer="'+backend+'"]');
-      const trace = await host.page.evaluate(async ({hz,renderer})=>{
+      const trace = await host.page.evaluate(async ({hz,renderer,hold})=>{
         await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
         const frames=new Map();
         let id=0, count=0;
@@ -328,7 +329,9 @@ test("a moving tablet search lens submits every step and stops at rest",async t 
           ? [GPUQueue.prototype,"submit"] : [WebGL2RenderingContext.prototype,"drawArrays"];
         const draw=api[method];
         const bar=document.querySelector(".bar");
-        const position=()=>bar.style.getPropertyValue("--gl-search-fold");
+        const field=bar.querySelector("[data-gl-search-field]");
+        const position=()=>[bar.style.getPropertyValue("--gl-search-fold"),
+          bar.style.getPropertyValue("--gl-search-grip")].join("/");
         let submitted;
         api[method]=function(...args) {
           if (++count===1) submitted=position();
@@ -340,26 +343,35 @@ test("a moving tablet search lens submits every step and stops at rest",async t 
         window.cancelAnimationFrame=n=>frames.delete(n);
         // A real tap queues the button's release before click starts
         // the transition. A script-only click misses this ordering.
-        const button=document.querySelector("[data-gl-search-field] button");
-        for (const type of ["pointerdown","pointerup"]) button.dispatchEvent(new PointerEvent(type,{
-          pointerId:1,pointerType:"touch",isPrimary:true,bubbles:true,button:0,buttons:type==="pointerdown"?1:0}));
-        button.click();
-        const start=performance.now();
+        const button=field.querySelector("button");
+        const start=performance.now()+hold;
+        let now=start-hold;
+        Object.defineProperty(performance,"now",{configurable:true,value:()=>now});
+        for (const type of ["pointerdown","pointerup","click"]) {
+          const e=new PointerEvent(type,{pointerId:1,pointerType:"touch",isPrimary:true,bubbles:true,
+            button:0,buttons:type==="pointerdown"?1:0});
+          Object.defineProperty(e,"timeStamp",{value:now});
+          button.dispatchEvent(e);
+          if (hold && type==="pointerdown") tick(0);
+        }
         function tick(ms) {
+          now=start+ms;
           count=0;
           for (const id of [...frames.keys()]) {
             const fn=frames.get(id);
             frames.delete(id);
-            fn?.(start+ms);
+            fn?.(now);
           }
           return count && submitted!==position() ? -1 : count;
         }
-        const submits=Array.from({length:8},(_,i)=>tick((i+1)*1000/hz));
+        const submits=[tick(1000/hz)];
+        if (hold && field.getBoundingClientRect().height<=70) throw Error("Dropped the pressed face");
+        for (let i=2;i<=8;i++) submits.push(tick(i*1000/hz));
         tick(1500);
         // GL uses several draw calls to render one frame.
         const drawn=submits.map(n=>renderer==="webgpu" ? n===1 : n>0);
         return {drawn,idle:tick(2000),remaining:frames.size};
-      },{hz,renderer});
+      },{hz,renderer,hold});
       assert.deepEqual(trace,{drawn:Array(8).fill(true),idle:0,remaining:0},renderer+" "+hz+" Hz");
     } finally { await host.context.close(); }
   }

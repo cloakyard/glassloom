@@ -18,14 +18,14 @@ export function searchTransition(spring) {
   function sample(time, reduce = false) {
     if (moving && !reduce) {
       let elapsed = Math.max(0,time-start);
-      // Let the pressed cap release into the opening motion. Blend only
-      // the first tenth of a fresh launch. Carry the derivative through
-      // an interruption so a reversal cannot introduce a velocity jump.
+      // Blend the first tenth of a fresh launch from rest. The quartic
+      // time map starts with zero jerk and joins the spring at unit speed.
+      // Apply its derivative to both velocities before any retarget.
       let scale = 1;
       if (impulse && elapsed < duration/10) {
         const t = elapsed/(duration/10);
-        elapsed *= t*t*(3-2*t);
-        scale = t*t*(9-8*t);
+        elapsed *= t*t*t*(4-3*t);
+        scale = t*t*t*(16-15*t);
       }
       const state = wave.sample(from,target,speed,elapsed);
       const tail = wave.sample(pull,0,rate,elapsed);
@@ -49,7 +49,7 @@ export function searchTransition(spring) {
     start = time;
     from = state.value;
     impulse = !!next && !state.moving;
-    speed = impulse ? wave.omega*1.12 : state.velocity;
+    speed = impulse ? wave.omega*1.1 : state.velocity;
     pull = state.pull;
     rate = state.rate;
     target = next;
@@ -82,9 +82,9 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
   const events = new AbortController(), {signal} = events;
   const original = [bar,input,open,back,close].map(el=>[el,el.inert]);
   const expanded = open.getAttribute("aria-expanded");
-  const vars = ["--gl-search-fold","--gl-search-edit","--gl-search-shift","--gl-search-pull"];
+  const vars = ["--gl-search-fold","--gl-search-edit","--gl-search-shift","--gl-search-pull","--gl-search-grip"];
   const styles = vars.map(name=>[name,root.style.getPropertyValue(name),root.style.getPropertyPriority(name)]);
-  let resizing = 0, wide = false, frame = 0, value = 0, focus = 0, pull = 0, stage = "tabs", composing = false, shift = 0;
+  let resizing = 0, wide = false, frame = 0, value = 0, focus = 0, pull = 0, grip = 0, stage = "tabs", composing = false, shift = 0;
   const live = () => !signal.aborted;
   const idle = () => live() && value===0;
   const row = () => live() && (wide ? focus===0 : value===0);
@@ -119,9 +119,16 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
     const next = Math.min(1.02,Math.max(0,a.value));
     const editing = Math.min(1,next,Math.max(0,b.value));
     const tuck = Math.max(0,Math.min(next*2,a.pull));
+    // The compact field replaces the pressed face. Inherit its actual
+    // expansion until the field takes the label, without a layout read.
+    const carry = next>0 && next<.5 ? (trigger.scale-1)*(1-2*next)**2 : 0;
     // Register the next geometry update before the surface's paint.
     if (a.moving || b.moving || buttons.some(button=>button.layer.needsFrame())) queue();
-    if (next===value && editing===focus && tuck===pull) return;
+    if (next===value && editing===focus && tuck===pull && carry===grip) return;
+    if (carry!==grip) {
+      grip = carry;
+      root.style.setProperty(vars[4],String(grip));
+    }
     pull = tuck;
     root.style.setProperty(vars[3],String(pull));
     root.toggleAttribute("data-gl-search-travel",next>0);
@@ -174,8 +181,13 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
     root.style.setProperty(vars[2],-shift+"px");
     invalidate();
   }
+  // The two controls alternate inertness as part of the transition.
+  // Check the shared ancestor for inertness and each control for both
+  // inherited fieldset disabling and explicit accessibility state.
+  const disabled = ':disabled, [aria-disabled="true" i]';
+  const unavailable = ()=>disabledRegion(field) || input.matches(disabled) || open.matches(disabled);
   function change(next, stamp, restore = true) {
-    if (!live() || (next!=="tabs" && (disabledRegion(root) || input.disabled || open.disabled))) return;
+    if (!live() || (next!=="tabs" && unavailable())) return;
     if (stage===next) {
       if (next==="editing" && root.getRootNode().activeElement!==input) input.focus({preventScroll:true});
       return;
@@ -234,9 +246,16 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
     if (e.isPrimary) root.toggleAttribute("data-gl-search-touch",e.pointerType==="touch" || e.pointerType==="pen");
   },{signal,capture:true});
   input.addEventListener("blur",()=>root.removeAttribute("data-gl-search-touch"),{signal});
-  open.addEventListener("click",e=>select(e.timeStamp),{signal});
-  back.addEventListener("click",e=>change("tabs",e.timeStamp),{signal});
-  input.addEventListener("focus",e=>change("editing",e.timeStamp),{signal});
+  open.addEventListener("click",e=>{ if (!open.inert) select(e.timeStamp); },{signal});
+  for (const button of [back,close]) button.addEventListener("click",e=>{
+    if (!disabledRegion(button) && !button.matches(":disabled")) change("tabs",e.timeStamp);
+  },{signal});
+  input.addEventListener("focus",e=>{
+    if (unavailable()) input.blur();
+    else change("editing",e.timeStamp);
+  },{signal});
+  // ARIA can change during an edit without blurring the native input.
+  input.addEventListener("beforeinput",e=>{ if (unavailable()) e.preventDefault(); },{signal});
   // A keyboard user can tab directly out of the editor. Reveal the
   // destinations again without overriding the browser's focus target.
   root.addEventListener("focusout",e=>{
@@ -262,7 +281,6 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
         e.target.matches('[role="tab"]')) change("tabs",e.timeStamp,false);
   },{signal});
   const dismiss = stamp=>change("tabs",stamp);
-  close.addEventListener("click",e=>dismiss(e.timeStamp),{signal});
   input.addEventListener("compositionstart",()=>{composing=true;},{signal});
   input.addEventListener("compositionend",()=>{composing=false;},{signal});
   root.addEventListener("keydown",e=>{
