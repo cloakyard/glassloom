@@ -145,6 +145,21 @@ async function verifyReconfiguration(page,url,backend) {
   assert.deepEqual(swapped,before,"changing panels rebuilt the renderer or repainted keyed artwork");
   assert.deepEqual(resized,{...before,paints:before.paints+1});
   assert.deepEqual(restored,{...before,paints:before.paints+2});
+  // A host can update the same span while adaptive text owns the ink.
+  // Forced colors and opt-out should both return the newest React style.
+  await press("Contrast");
+  await label("white");
+  await press("Recolor");
+  await press("Layout");
+  await label("white");
+  await page.emulateMedia({forcedColors:"active"});
+  await label("navy");
+  await page.waitForSelector("[data-panel='5']:not([data-gl-live])");
+  await page.emulateMedia({forcedColors:"none",contrast:"more"});
+  await page.waitForSelector("[data-panel='5'][data-gl-live]");
+  await label("white");
+  await press("Contrast");
+  await label("navy");
   console.log(backend,"four panel swaps, budget change and protected resume",restored);
 }
 

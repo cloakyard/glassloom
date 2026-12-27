@@ -20,6 +20,7 @@ function Host() {
   const [small,limit] = useState(false);
   const [paused,pause] = useState(false);
   const [automatic,adapt] = useState(false);
+  const [color,setColor] = useState("wheat");
   const [timeout,setTimeoutMs] = useState<number>();
   const art = useRef<HTMLCanvasElement>(null), canvas = useRef<HTMLCanvasElement>(null);
   const panel = useRef<HTMLDivElement>(null);
@@ -44,12 +45,13 @@ function Host() {
       <button onClick={glass.invalidateLayout}>Layout</button>
       <button onClick={() => pause(!paused)}>Pause</button>
       <button onClick={() => adapt(!automatic)}>Contrast</button>
+      <button onClick={() => setColor("navy")}>Recolor</button>
       <button onClick={() => setTimeoutMs(timeout === undefined ? 4000 : 0)}>Deadline</button>
       <button onClick={() => { document.body.dataset.accepted = String(glass.retry()); }}>Retry</button>
     </div>
     <div key={revision} ref={panel} data-panel={revision}
       style={{position:"absolute",top:80,left:48+revision*10,width:280,height:180,borderRadius:20,display:"grid",placeItems:"center"}}>
-      <span ref={label} style={{color:"wheat"}}>Panel</span>
+      <span ref={label} className="gl-legible" style={{color}}>Panel</span>
     </div>
     {visible && <><canvas ref={art} style={size}/><canvas ref={canvas} style={size} hidden/></>}
   </>;

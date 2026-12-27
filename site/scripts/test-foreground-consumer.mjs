@@ -209,6 +209,22 @@ export async function checkForeground(page, src, backend) {
       await wait(() => !north.dataset.glContrastBacking, "return to point sampling");
       if (copies - afterStripe !== 5) throw Error("Point sampling did not resume");
       north.classList.add("gl-legible");
+      // At 1.5x, 240 pixels use a padded 1,024-byte row. Exactly 64
+      // rows fit. A 65th row exceeds the budget even on WebGL 2.
+      north.style.left = "20px";
+      north.style.width = "160px";
+      north.style.height = "42.5px";
+      const boundary = copies;
+      surface.invalidate();
+      await wait(() => north.dataset.glContrastBacking, "64 KiB text box");
+      if (copies - boundary !== 240*64) throw Error("Lost the last fitting row");
+      north.style.height = "43px";
+      const oversized = copies;
+      surface.invalidate();
+      await wait(() => !north.dataset.glContrastBacking, "oversized text box");
+      if (copies - oversized !== 5) throw Error("Exceeded the per-label budget");
+      north.style.left = "80px";
+      north.style.width = north.style.height = "40px";
       north.style.top = "40px";
       const box = north.getBoundingClientRect();
       key = 0;
