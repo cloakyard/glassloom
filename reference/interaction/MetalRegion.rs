@@ -49,3 +49,30 @@ pub unsafe extern "C" fn plan_passes(
         }
     }
 }
+
+#[path = "../../.deps/gpui/src/platform/mac/glass_upload.rs"]
+mod glass_upload;
+
+type Quad = [std::mem::MaybeUninit<u8>; 224];
+
+/// # Safety
+/// Supply a window of 32 scene.h quads and a disjoint, writable Metal
+/// buffer of capacity bytes. Padding inside Quad need not be initialized.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn upload_quads(
+    source: *const Quad,
+    mask: u32,
+    buffer: *mut u8,
+    offset: usize,
+    capacity: usize,
+) -> usize {
+    let window = unsafe { std::slice::from_raw_parts(source, 32) };
+    glass_upload::upload(window, Some(mask), offset, capacity, |at, run| unsafe {
+        std::ptr::copy_nonoverlapping(
+            run.as_ptr().cast::<u8>(),
+            buffer.add(at),
+            std::mem::size_of_val(run),
+        );
+    })
+    .map_or(0, |(_, end)| end)
+}

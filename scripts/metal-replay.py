@@ -18,6 +18,7 @@ from glass_replay import (button_scene, button_tile, check_dispersion, check_pul
 from stripe_metrics import check_displacement
 from toolbar_layers import capture as split_layers, pair, panel_at, replay_layers
 from layer_travel import check_travel
+from metal_upload import check_uploads
 from metal_margins import check_blit_margins, measure_transfers
 from toolbar_motion import replay, shadow_delta, verify_toolbar
 
@@ -37,7 +38,8 @@ class Metal:
                         ROOT / "reference/interaction/MetalReplay.m", "-o", library], check=True)
         self.api = ctypes.CDLL(str(library))
         self.api.prepare_replay.argtypes = [ctypes.c_char_p, ctypes.c_char_p, ctypes.c_size_t]
-        self.api.render_replay.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int, ctypes.c_int]
+        self.api.render_replay.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_void_p,
+                                           ctypes.c_void_p, ctypes.c_int, ctypes.c_int, ctypes.c_void_p]
         self.api.render_replay.restype = ctypes.c_double
         self.api.reset_snapshot.restype = None
         self.api.snapshot_levels.restype = ctypes.c_int
@@ -81,7 +83,7 @@ class Metal:
                     self.planner.plan_region(w, h, lens, region)
                 yield i, 1, *region, *region, 5
 
-    def draw(self, source, lenses, mode="planned", *, labels=False):
+    def draw(self, source, lenses, mode="planned", *, labels=False, upload=False):
         w, h = source.size
         assert source.mode == "RGBA" and max(w, h) >= 16
         bgra = bytearray(source.tobytes("raw", "BGRA"))
@@ -97,9 +99,10 @@ class Metal:
                 copied += cols*rows
                 passes += 1
             pending -= 1
-            commands.append(lenses[i] + bytes((ctypes.c_uint32 * 10)(*fields)))
+            commands.append(lenses[i] + bytes((ctypes.c_uint32 * 11)(*fields, i)))
         assert pending == 0 and len(commands) == len(lenses)
-        elapsed = self.api.render_replay(w, h, pixels, b"".join(commands), len(lenses), labels)
+        elapsed = self.api.render_replay(w, h, pixels, b"".join(commands), len(lenses), labels,
+                                         self.planner.upload_quads if upload else None)
         if elapsed < 0:
             raise RuntimeError("Metal readback failed")
         return np.frombuffer(bgra, np.uint8).reshape(h, w, 4)[:, :, 2::-1], copied, passes, elapsed
@@ -280,8 +283,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("build", type=Path, help="GPUI OUT_DIR containing scene.h and stitched_shaders.metal")
     parser.add_argument("output", type=Path)
-    parser.add_argument("--transfers-only", action="store_true",
-                        help="Check stale margins and time paired snapshots without opening windows")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--uploads-only", action="store_true",
+                       help="Compare instance buffers with inline draws without opening windows")
+    modes.add_argument("--transfers-only", action="store_true",
+                       help="Check stale margins and time paired snapshots without opening windows")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as tmp:
         metal = Metal(args.build, Path(tmp))
@@ -291,6 +297,10 @@ def main():
         print(host, flush=True)
         args.output.mkdir(parents=True, exist_ok=True)
         (args.output / "environment.json").write_text(json.dumps(host, indent=2) + "\n")
+        if not args.transfers_only:
+            check_uploads(metal, args.output)
+            if args.uploads_only:
+                return
         check_blit_margins(metal, args.output)
         if args.transfers_only:
             measure_transfers(metal, args.output)

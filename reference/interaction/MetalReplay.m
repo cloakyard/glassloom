@@ -80,8 +80,10 @@ static Quad lens(const float *p, int w, int h) {
 // Source rectangles are planned by GPUI's Rust geometry using the same uniforms.
 typedef struct {
     float lens[28];
-    uint32_t count, x, y, width, height, left, top, cols, rows, levels;
+    uint32_t count, x, y, width, height, left, top, cols, rows, levels, index;
 } ReplayPass;
+
+typedef size_t (*Upload)(const Quad *, uint32_t, void *, size_t, size_t);
 
 // Zero selects the render target. All snapshots include at least level zero.
 static id<MTLTexture> texture(int w, int h, NSUInteger levels) {
@@ -123,7 +125,8 @@ static void overlay(id<MTLRenderCommandEncoder> draw, const float *lens, BOOL la
     [draw drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:6 instanceCount:(last ? 4 : 3)];
 }
 
-static BOOL encode(id<MTLCommandBuffer> commands, const ReplayPass *p, BOOL labels, BOOL last) {
+static BOOL encode(id<MTLCommandBuffer> commands, const ReplayPass *p, BOOL labels, BOOL last,
+                   id<MTLBuffer> instances, NSUInteger offset) {
     if (!p->levels || p->levels > 5) return NO;
     if (backdrop.width != p->width || backdrop.height != p->height ||
         backdrop.mipmapLevelCount < p->levels) {
@@ -150,16 +153,22 @@ static BOOL encode(id<MTLCommandBuffer> commands, const ReplayPass *p, BOOL labe
     [draw setVertexBytes:&size length:sizeof(size) atIndex:QuadInputIndex_ViewportSize];
     [draw setFragmentBytes:origin length:sizeof(origin) atIndex:0];
     [draw setFragmentTexture:backdrop atIndex:0];
-    // setBytes is limited to 4 KiB. Keep larger runs in the same render pass.
-    Quad quads[16];
-    for (uint32_t start = 0; start < p->count; start += 16) {
-        uint32_t count = MIN(16u, p->count - start);
-        for (uint32_t i = 0; i < count; ++i) {
-            quads[i] = lens(p[start+i].lens, size.width, size.height);
+    if (instances) {
+        [draw setVertexBuffer:instances offset:offset atIndex:QuadInputIndex_Quads];
+        [draw setFragmentBuffer:instances offset:offset atIndex:QuadInputIndex_Quads];
+        [draw drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:6 instanceCount:p->count];
+    } else {
+        // setBytes is limited to 4 KiB. Keep larger runs in the same render pass.
+        Quad quads[16];
+        for (uint32_t start = 0; start < p->count; start += 16) {
+            uint32_t count = MIN(16u, p->count - start);
+            for (uint32_t i = 0; i < count; ++i) {
+                quads[i] = lens(p[start+i].lens, size.width, size.height);
+            }
+            [draw setVertexBytes:quads length:count*sizeof(Quad) atIndex:QuadInputIndex_Quads];
+            [draw setFragmentBytes:quads length:count*sizeof(Quad) atIndex:QuadInputIndex_Quads];
+            [draw drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:6 instanceCount:count];
         }
-        [draw setVertexBytes:quads length:count*sizeof(Quad) atIndex:QuadInputIndex_Quads];
-        [draw setFragmentBytes:quads length:count*sizeof(Quad) atIndex:QuadInputIndex_Quads];
-        [draw drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:6 instanceCount:count];
     }
     if (labels) overlay(draw, p->lens, last);
     [draw endEncoding];
@@ -172,17 +181,37 @@ int snapshot_levels(void) { return (int)backdrop.mipmapLevelCount; }
 
 // The GPU timestamps exclude CPU transfer and presentation. A virtual device
 // may not report them. In that case the comparison can still grade the pixels.
-double render_replay(int w, int h, void *pixels, const ReplayPass *passes, int count, int labels) {
+double render_replay(int w, int h, void *pixels, const ReplayPass *passes, int count, int labels, Upload upload) {
     @autoreleasepool {
         if (target.width != w || target.height != h) target = texture(w, h, 0);
         if (!target) return -1;
         MTLRegion region = MTLRegionMake2D(0, 0, w, h);
         [target replaceRegion:region mipmapLevel:0 withBytes:pixels bytesPerRow:w*4];
         id<MTLCommandBuffer> commands = [queue commandBuffer];
+        // Exercise production writes at nonzero aligned offsets. Each pass
+        // needs at most 224 bytes per quad plus alignment to 256 bytes.
+        id<MTLBuffer> instances = nil;
+        if (upload) {
+            instances = [device newBufferWithLength:256ul * (count + 1) options:MTLResourceStorageModeShared];
+            if (!instances) return -1;
+        }
         for (int i = 0; i < count; ) {
             uint32_t n = passes[i].count;
             if (!n || n > count - i || (labels && n != 1)) return -1;
-            if (!encode(commands, &passes[i], labels, i + n == count)) return -1;
+            NSUInteger offset = 256ul * (i + 1);
+            if (upload) {
+                Quad window[32] = {0};
+                uint32_t mask = 0;
+                for (uint32_t j = 0; j < n; j++) {
+                    uint32_t index = passes[i+j].index;
+                    if (index/32 != passes[i].index/32 || (j && index <= passes[i+j-1].index)) return -1;
+                    window[index%32] = lens(passes[i+j].lens, w, h);
+                    mask |= 1u << (index%32);
+                }
+                size_t end = upload(window, mask, instances.contents, offset, instances.length);
+                if (end != offset + n*sizeof(Quad)) return -1;
+            }
+            if (!encode(commands, &passes[i], labels, i + n == count, instances, offset)) return -1;
             i += n;
         }
         [commands commit];

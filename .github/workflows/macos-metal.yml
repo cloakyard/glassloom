@@ -16,6 +16,7 @@ on:
       - 'scripts/renderer-patches.py'
       - 'scripts/metal-replay.py'
       - 'scripts/metal_margins.py'
+      - 'scripts/metal_upload.py'
       - 'scripts/metal-window.py'
       - 'scripts/verify-field-cards.py'
       - 'src/field_cards.rs'
