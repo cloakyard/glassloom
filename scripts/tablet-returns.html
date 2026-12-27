@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Glassloom · iPad Search return</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#162542;font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1100px;margin:auto;padding:clamp(14px,4vw,48px)}
+header,nav,.row,.control,.switch,.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{margin:0 0 24px}.tag{font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:#425674}
+h1{font-size:clamp(27px,4vw,42px);letter-spacing:-.04em;line-height:1.15;margin:7px 0 0}
+.panel{background:white;border:1px solid #dbe2ec;border-radius:22px;box-shadow:0 8px 28px #1a3b7007}
+nav{padding:18px 22px;border-bottom:1px solid #e1e6ef;flex-wrap:wrap}
+button,select{font:inherit;font-size:14px;font-weight:580;border-radius:12px;padding:9px 15px;background:#f0f3f8;border:0;color:inherit;min-height:44px;cursor:pointer}
+button:hover{background:#e2e8f1}button:disabled{opacity:.42;cursor:default}select{max-width:100%;padding-right:28px;}
+.switch{gap:0;background:#eef2f7;border-radius:14px;padding:3px}
+.switch button{background:transparent;color:#53627a;min-height:44px;padding:7px 15px}
+.switch [aria-pressed=true]{background:white;color:#142541;box-shadow:0 1px 5px #18365820}
+.metrics{text-align:right}small,.sub,summary,footer{color:#576882;font-size:13px}
+.metrics strong{display:block;font-size:26px;line-height:1.2;letter-spacing:-.03em}.metrics span{font-size:15px}
+.content{display:grid;grid-template-columns:1.45fr 1fr;gap:30px;padding:25px 25px 0}
+.content>div{min-width:0}
+h2{font-size:17px;margin:0;letter-spacing:-.02em}
+#chart{display:block;width:100%;height:260px;touch-action:pan-y;cursor:crosshair;user-select:none}
+#label{text-align:center}#position{font-size:23px;font-weight:660;letter-spacing:-.02em}
+#values{margin-top:18px}.key,.cells{display:grid;align-items:center;grid-template-columns:1.45fr 1fr 1fr 1fr;text-align:right;font-size:14px;gap:3px}
+.key{font-size:12px;color:#586981}
+.key span:first-child,.cells b{text-align:left}
+.cells{padding-top:11px}
+.cells b{font-weight:620}
+.cells i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:var(--c)}
+.line{height:14px;margin:8px 0 9px;background:#f2f5f9;border-radius:4px;position:relative;overflow:hidden}
+.line div{position:absolute;height:100%;border-radius:3px;background:var(--c)}
+.line i{position:absolute;top:0;bottom:0;left:50%;border-left:2px solid white}
+.row{border-top:1px solid #dee6f0;margin-top:15px;padding-top:6px;color:#5e7087;font-size:12px}
+.control{margin:19px 24px 0;padding:18px 0;border-top:1px solid #e4eaf0}
+.control button{min-width:44px}.control button:not(#play){font-size:22px;padding:0}
+#play{background:#1b375d;color:white;min-width:95px}
+input{flex:1;accent-color:#135eed;min-width:0;cursor:pointer;height:44px}
+.note{padding:13px 24px 17px;background:#f9fafc;border-radius:0 0 22px 22px;min-height:55px;color:#425576;font-size:14px}
+details{margin:20px 6px 0}summary{cursor:pointer;font-weight:620}footer{max-width:91ch;margin:12px 6px}code{overflow-wrap:anywhere}details p{font-size:14px;max-width:91ch;color:#425576}
+:focus-visible{outline:3px solid #3e7ce0;outline-offset:3px}
+@media(max-width:850px){.content{grid-template-columns:1fr;padding:16px 20px 0;gap:14px}#chart{height:200px}#values{margin-top:8px}.metrics strong{font-size:23px}}
+@media(max-width:620px){header{display:block;margin-bottom:16px}.metrics{text-align:left;margin-top:15px}.metrics strong{font-size:20px}.content{padding:16px 14px 0}.control{margin:15px 14px 0;gap:6px}.switch,select{width:100%}.switch button{flex:1;padding:7px 6px}nav{padding:12px}.note{padding:12px 14px}.cells,.switch button{font-size:13px}#position{font-size:20px}.control button{min-width:38px}#play{min-width:80px;padding:6px}.metrics small{font-size:12px}.key{font-size:11px}.tag{font-size:11px}}
+[hidden]{display:none!important}#metric button{min-height:44px;padding:5px 11px}#metric{padding:2px;width:auto}
+@media(max-width:390px){#metric button{font-size:12px;padding:5px 7px}.top{gap:4px}#detail{font-size:11px}}
+</style>
+<main>
+<header><div><div class=tag>Glassloom &nbsp; / &nbsp; 0.3 &nbsp; · &nbsp; iPad</div><h1>Returning from Search</h1></div>
+<div class=metrics><small>Mean absolute width error · 48 crossings</small><strong id=mean></strong></div></header>
+<div class=panel>
+<nav><div class=switch><button id=pos aria-pressed=true>By position</button><button id=time aria-pressed=false>By time</button></div>
+<select id=take aria-label="Simulator recording and tap"></select></nav>
+<div class=content><div>
+<div class=top><h2 id=heading>Lens width</h2><div class=switch id=metric hidden><button id=width aria-pressed=true>Width</button><button id=center aria-pressed=false>Center</button></div><small id=detail></small></div>
+<svg id=chart role=img aria-label="Width in points for SwiftUI, previous and current Web"></svg>
+<div class=sub id=label></div>
+</div><div>
+<div class=top><div id=position></div><small id=frame></small></div>
+<div id=values></div><div class=row><span>Rail x 220</span><span>Horizontal span</span><span>580 pt</span></div>
+</div></div>
+<div class=control><button id=play>Play</button><button id=prev aria-label="Previous sample">‹</button><input id=seek type=range min=0 step=1 aria-label="Sample"><button id=next aria-label="Next sample">›</button></div>
+<div class=note id=note></div></div>
+<footer>SwiftUI contours from iPadOS 27.3 Simulator and WebGPU draw geometry from Chromium on macOS 27.3.1. These traces compare horizontal measurements. They do not measure presentation speed or physical touch latency.</footer>
+<details><summary>Method and source recordings</summary>
+<p>XCTest selected Search, then tapped Listen in the first slot. Playwright tapped the corresponding Guide slot in Coastline. Both ran in light appearance at 820 × 1180 and 2× scale. One CSS pixel corresponds to one point. The horizontal spans show measured edges and center marks. Their height is for visibility only.</p>
+<p>Position view interpolates the first crossing of each center independently. The headline averages absolute width errors for eight crossings on each of six taps. Time view aligns the first changed lettering with touch down and the last detached button with lift. Shading marks unresolved SwiftUI edges. Differences are relative to SwiftUI, computed before rounding. The Web layer with higher opacity supplies the span, with ties going to the raised bevel.</p>
+<p>Source folders under <code>search-web/tablet/repeats</code> are one, two and fresh. The first two supplied the tuning data. The third is an independent check. Previous build <code id=before></code>. Current build <code id=after></code>. These measurements are embedded for offline review.</p></details>
+</main>
+<script>
+// Each row contains a time and frame (or a crossing and zero), followed
+// by center and width pairs for SwiftUI, the previous build and the current build.
+const {records,packages}=/*study*/;
+document.getElementById("before").textContent=packages[0];
+document.getElementById("after").textContent=packages[1];
+const $=id=>document.getElementById(id),chart=$('chart'),seek=$('seek'),take=$('take');
+const colors=['#152c4d','#bc5e18','#007e77'],names=['SwiftUI','Previous','Current'];
+let mode='positions',index=5,timer=0,plot,axis,metric=3,initial=true;
+records.forEach((r,i)=>take.add(new Option(['Recording 1','Recording 2','Fresh recording'][i>>1]+'  ·  Tap '+r.take,i)));
+const err=k=>records.flatMap(r=>r.positions.map(p=>Math.abs(p[k]-p[3]))).reduce((a,b)=>a+b)/48;
+$('mean').innerHTML='<b style="color:'+colors[1]+'">'+err(5).toFixed(2)+'</b> → <b style="color:'+colors[2]+'">'+err(7).toFixed(2)+'</b> <span>pt</span>';
+const series=()=>records[take.value][mode];
+const fmt=x=>x==null?'—':x.toFixed(2);
+function draw(){
+ const rows=series(),w=chart.clientWidth,h=chart.clientHeight,t=mode==='frames',left=34,right=w-18,top=20,bottom=h-27;
+ const low=metric===2?250:40,span=metric===2?300:100;
+ $('heading').hidden=t;$('metric').hidden=!t;
+ $('width').setAttribute('aria-pressed',metric===3);$('center').setAttribute('aria-pressed',metric===2);
+ chart.setAttribute('aria-label',(metric===2?'Center x':'Width')+' in points for SwiftUI, previous and current Web');
+ const x=v=>left+(right-left)*(v-rows[0][0])/(rows.at(-1)[0]-rows[0][0]),y=v=>bottom-(v-low)*(bottom-top)/span;
+ plot=x;axis=y;
+ let svg='';
+ const line=(a,b,c,d,stroke,attr='')=>'<line x1="'+a+'" y1="'+b+'" x2="'+c+'" y2="'+d+'" stroke="'+stroke+'" '+attr+'/>';
+ const txt=(x,y,label,anchor='middle')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" fill="#54677f" font-size="11">'+label+'</text>';
+ if(t)rows.forEach((r,i)=>{
+   if(r[3]!=null)return;
+   const a=(x(r[0])+x((rows[i-1]||r)[0]))/2,b=(x(r[0])+x((rows[i+1]||r)[0]))/2;
+   svg+='<rect fill="#edf0f4" x="'+a+'" y="'+top+'" width="'+(b-a)+'" height="'+(bottom-top)+'"/>';
+ });
+ for(let n=low;n<=low+span;n+=metric===2?50:20)svg+=line(left,y(n),right,y(n),'#e2e8f1')+txt(left-6,y(n)+4,n,'end');
+ for(const n of t?[0,100,200,300,400,500,600]:rows.map(r=>r[0]))svg+=txt(x(n),h-7,n);
+ if(t)svg+=line(x(0),top,x(0),bottom,'#8696a9','stroke-dasharray="4 3"')+txt(x(0),top-6,'Lift');
+ for(const i of [1,0,2]){
+   let d='',start=true;
+   for(const p of rows){
+     const v=p[i*2+metric];
+     if(v==null){start=true;continue}
+     d+=(start?'M':'L')+x(p[0])+','+y(v);
+     start=false;
+   }
+   svg+='<path d="'+d+'" fill="none" stroke="'+colors[i]+'" stroke-width="'+(i===0?3.5:2.3)+'" '+(i===2?'stroke-dasharray="6 4"':'')+'/>';
+   if(!t)for(const r of rows)svg+='<circle cx="'+x(r[0])+'" cy="'+y(r[i*2+3])+'" r="2.5" fill="'+colors[i]+'"/>';
+ }
+ chart.innerHTML=svg+'<g id="cursor"></g>';
+ show(index);
+}
+function show(i){
+ const rows=series(),r=rows[i],t=mode==='frames';
+ index=i;seek.max=rows.length-1;seek.value=i;
+ $('prev').disabled=!i;$('next').disabled=i===rows.length-1;
+ $('position').textContent=t?(r[0]>0?'+':'')+r[0].toFixed(1)+' ms':'Center x '+r[0]+' pt';
+ seek.setAttribute('aria-valuetext',$('position').textContent);
+ $('frame').textContent=t?'Frame '+r[1]:'Crossing '+(i+1)+' / 8';
+ $('label').textContent=t?'Time from inferred lift (ms)':'Center x (pt)  ·  Search to first tab';
+ $('detail').textContent=t?'pt  ·  '+rows.filter(p=>p[3]==null).length+' unresolved':'Points';
+ const x=plot(r[0]);
+ $('cursor').innerHTML='<line x1="'+x+'" x2="'+x+'" y1="16" y2="'+(chart.clientHeight-25)+'" stroke="#6d82a0"/>'+[1,0,2].map(j=>r[j*2+3]==null?'':'<circle cx="'+x+'" cy="'+axis(r[j*2+metric])+'" r="'+(j===0?6:4)+'" fill="'+colors[j]+'" stroke="white"/>').join('');
+ $('values').innerHTML='<div class=key><span>Points</span><span>Center</span><span>Width</span><span>Δ '+(metric===2?'center':'width')+'</span></div>'+names.map((name,j)=>{
+ const center=r[j*2+2],width=r[j*2+3],gap=j&&r[3]!=null?r[j*2+metric]-r[metric]:null;
+ return '<div style="--c:'+colors[j]+'"><div class=cells><b><i></i>'+name+'</b><span>'+fmt(center)+'</span><span>'+fmt(width)+'</span><span>'+(gap>0?'+':'')+fmt(gap)+'</span></div><div class=line>'+(width?'<div style="left:'+(center-width/2-220)/3.6+'%;width:'+width/3.6+'%"><i></i></div>':'')+'</div></div>';
+ }).join('');
+ $('note').textContent=!t?'Scrub to compare widths at the same center. Switch to time to inspect travel, lift and settling.':r[3]==null?'SwiftUI edges could not be resolved in this frame. No native width or difference is shown.':'Frame '+(i+1)+' of '+rows.length+'  ·  '+(r[0]<0?'Before lift':r[0]===0?'Inferred lift':'After lift')+'  ·  ⅛ speed. Shading marks unresolved SwiftUI edges.';
+}
+function stop(){initial=false;clearTimeout(timer);timer=0;$('play').textContent='Play'}
+function switchTo(next){stop();initial=true;mode=next;if(mode==='positions')metric=3;index=mode==='positions'?5:series().findIndex(r=>r[0]===0);$('pos').setAttribute('aria-pressed',mode==='positions');$('time').setAttribute('aria-pressed',mode==='frames');draw()}
+$('center').onclick=()=>{metric=2;draw()};$('width').onclick=()=>{metric=3;draw()};
+$('pos').onclick=()=>switchTo('positions');$('time').onclick=()=>switchTo('frames');take.onchange=()=>switchTo(mode);
+seek.oninput=()=>{stop();show(+seek.value)};$('prev').onclick=()=>{stop();show(index-1)};$('next').onclick=()=>{stop();show(index+1)};
+$('play').onclick=()=>{
+ if(timer)return stop();
+ if(initial||index===series().length-1)show(0);initial=false;
+ $('play').textContent='Pause';
+ function step(){const rows=series();if(index===rows.length-1)return stop();timer=setTimeout(()=>{show(index+1);step()},mode==='positions'?570:(rows[index+1][0]-rows[index][0])*8)}
+ step();
+};
+function grab(e){stop();let px=e.clientX-chart.getBoundingClientRect().left;const dist=i=>Math.abs(plot(series()[i][0])-px);show(series().reduce((best,r,i)=>dist(i)<dist(best)?i:best,0))}
+chart.onpointerdown=e=>{chart.setPointerCapture(e.pointerId);grab(e)};chart.onpointermove=e=>{if(chart.hasPointerCapture(e.pointerId))grab(e)};
+new ResizeObserver(draw).observe(chart);draw();
+</script></html>

@@ -60,19 +60,19 @@ The selection moved from x 492 to 444.5 across frames 509–510 with the same 29
 
 ## Reproduce
 
-Run `python3 scripts/check-tablet-repeats.py --compare transit --check` for the first four taps and clock diagnostic. Run `python3 -m unittest scripts.test_tablet_repeats` for the independent taps, original landing reports and invalid input cases. The tests rebuild the native measurements from the saved strips. For a new package, set `GLASSLOOM_WEB_PACKAGE` and capture into a separate directory.
+Run `python3 scripts/check-tablet-repeats.py --compare transit --check --viewer target/search/returns.html` for the first four taps and clock diagnostic. Run `python3 -m unittest scripts.test_tablet_repeats` for the independent taps, original landing reports and invalid input cases. The tests rebuild the native measurements from the saved strips. For a new package, set `GLASSLOOM_WEB_PACKAGE` and capture into a separate directory.
 
 ```sh
 mkdir -p target/new-returns
-for name in one two clock; do
+for name in one two clock fresh; do
   node site/scripts/test-search-tablet.mjs \
     --reference "evidence/interaction/convergence/search-web/tablet/repeats/$name/lens.csv" \
     --measure-hardware "target/new-returns/$name.json"
 done
-python3 scripts/check-tablet-repeats.py --compare transit --compare target/new-returns --check
+python3 scripts/check-tablet-repeats.py --compare transit --compare target/new-returns --check --viewer target/new-returns/index.html
 ```
 
-The check compares each replay to `candidate.json`. Compare the printed values to `transit` for the narrower lens.
+The [offline viewer](../../../../../../scripts/tablet-returns.html) compares the previous build with the last package specified. It includes the two independent taps in the headline average and excludes the instrumented clock. Across all 48 crossings, the saved builds averaged 5.84 and 0.88 pt. The check compares each replay to `candidate.json`. Compare the printed values to `transit` for the narrower lens.
 
 Check the retained crops, timestamps, native edges, clock bits and browser summaries with Python, NumPy and Pillow. Each 60-row strip in `tabs.png` joins 350 pt of the central rail with 30 pt from the detached button. `lens-tail.png` keeps the rail alone from after the 430 ms sample to at least 650 ms. Each `frames.json` includes the source movie digest and 600 Hz timestamps.
 

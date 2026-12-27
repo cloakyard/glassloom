@@ -177,22 +177,54 @@ def replay(path, takes):
     browser, = report["browsers"]
     if report.get("columns") != COLUMNS or browser["engine"] != "chromium":
         raise ValueError("Expected Chromium WebGPU lens and plate samples")
-    groups = {"early": [], "landing": [], "crossings": []}
+    groups = {"early": [], "landing": [], "crossings": [], "tracks": []}
     for run, rows in zip(browser["runs"], takes[:2], strict=True):
         if run["adapter"].get("isFallbackAdapter") is not False:
             raise ValueError("Expected a hardware WebGPU adapter")
-        errors, widths = compare_tap(path, run, rows, visible_shapes(run["samples"]))
+        track = visible_shapes(run["samples"])
+        errors, widths = compare_tap(path, run, rows, track)
+        groups["tracks"].append(track)
         groups["crossings"].append(widths)
         for phase, pairs in errors.items():
             groups[phase].extend(pairs)
     return report["package"], groups
 
 
+def package_path(folder, label):
+    return label / f"{folder.name}.json" if isinstance(label, Path) else folder / f"{label}.json"
+
+
+def write_viewer(output, directory, label):
+    """Embed just the timing, visible spans and first crossings. Keep missing poses as gaps."""
+    records = []
+    versions = set()
+    for name in ("one", "two", "fresh"):
+        folder = directory / name
+        takes = native(folder, None)
+        before, old = replay(package_path(folder, "candidate"), takes)
+        after, new = replay(package_path(folder, label), takes)
+        versions.add((before, after))
+        for i, rows in enumerate(takes[:2]):
+            frames = []
+            for r, previous, current in zip(rows, old["tracks"][i], new["tracks"][i], strict=True):
+                pose = [float(r[k]) if r[k] else None for k in ("center", "width")]
+                frames.append([float(r["ms"]), int(r["frame"]), *pose, *previous, *current])
+            positions = [[x, 0, x, a[0], x, a[1], x, b[1]]
+                         for x, a, b in zip(CENTERS, old["crossings"][i], new["crossings"][i], strict=True)]
+            records.append(dict(source=name, take=i+1, frames=frames, positions=positions))
+    if len(versions) != 1:
+        raise ValueError("The viewer needs one previous and one current package across all six taps")
+    study = json.dumps(dict(packages=versions.pop(), records=records), separators=(",", ":"), allow_nan=False)
+    template = Path(__file__).with_name("tablet-returns.html").read_text()
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(template.replace("/*study*/", study.replace("<", r"\u003c")))
+
+
 def summarize(recordings, label):
     pooled = {}
     versions = set()
     for folder, takes in recordings.items():
-        path = label / f"{folder.name}.json" if isinstance(label, Path) else folder / f"{label}.json"
+        path = package_path(folder, label)
         version, groups = replay(path, takes)
         versions.add(version)
         if folder.name != "clock":
@@ -241,9 +273,13 @@ def main():
     mode.add_argument("--compare", action="append", type=Path, metavar="LABEL_OR_DIRECTORY",
                       help="also score LABEL.json beside each recording or one.json, two.json and clock.json "
                            "in DIRECTORY (repeatable)")
+    parser.add_argument("--viewer", type=Path, metavar="OUTPUT.html",
+                        help="compare candidate to the last --compare package or transit, including fresh taps")
     parser.add_argument("--check", action="store_true",
                         help="reject regressions against candidate.json for every --compare replay")
     args = parser.parse_args()
+    if args.viewer and (args.capture or args.viewer.suffix.lower() != ".html"):
+        parser.error("--viewer needs saved measurements and an HTML output path")
     if args.check and not args.compare:
         parser.error("--check requires --compare")
     recordings = {}
@@ -257,10 +293,15 @@ def main():
         return
     summarize(recordings, "baseline")
     candidate = summarize(recordings, "candidate")
-    for label in args.compare or []:
-        revised = summarize(recordings, label if label.is_dir() else str(label))
+    label = "transit"
+    for source in args.compare or []:
+        label = source if source.is_dir() else str(source)
+        revised = summarize(recordings, label)
         if args.check:
             check_regression(candidate, revised)
+    if args.viewer:
+        write_viewer(args.viewer, args.directory, label)
+        print("Saved", args.viewer)
 
 
 if __name__ == "__main__":

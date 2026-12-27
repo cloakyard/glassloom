@@ -92,6 +92,25 @@ class TabletRepeatTests(unittest.TestCase):
         self.assertLess(widths.mean(), 1.2)
         self.assertLess(widths.max(), 4)
 
+    def test_offline_viewer_matches_verified_taps_and_preserves_missing_edges(self):
+        with tempfile.TemporaryDirectory() as directory, redirect_stdout(io.StringIO()):
+            output = Path(directory) / "study.html"
+            check["write_viewer"](output, root, "transit")
+            html = output.read_text()
+        self.assertNotIn("/*study*/", html)
+        payload = html.split("const {records,packages}=", 1)[1].split(";\n", 1)[0]
+        data = json.loads(payload)
+        self.assertEqual(len(set(data["packages"])), 2)
+        records = data["records"]
+        self.assertEqual([r["source"] for r in records], ["one", "one", "two", "two", "fresh", "fresh"])
+        frames = [f for r in records for f in r["frames"]]
+        self.assertEqual(len(frames), 308)
+        self.assertEqual(sum(f[3] is None for f in frames), 31)
+        rows = [p for r in records for p in r["positions"]]
+        self.assertEqual(len(rows), 48)
+        for col, expected in ((5, 5.84), (7, .88)):
+            self.assertAlmostEqual(np.mean([abs(p[col]-p[3]) for p in rows]), expected, places=2)
+
     def test_extra_package_needs_all_three_recordings_and_one_build(self):
         with tempfile.TemporaryDirectory() as directory, redirect_stdout(io.StringIO()):
             path = Path(directory)

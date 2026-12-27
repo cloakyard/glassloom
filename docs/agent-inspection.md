@@ -66,13 +66,19 @@ Run `node site/scripts/test-control-cadence.mjs` for software rendering or add `
 Run these checks from the checkout with the site dependencies installed. The Python check uses NumPy and Pillow to verify the retained native recordings and [widths at matching positions](../evidence/interaction/convergence/search-web/tablet/repeats/README.md#comparing-shape-at-matched-positions). The browser checks use the packaged controls with solid rendering. Set `GLASSLOOM_WEB_PACKAGE` to an extracted `glassloom-web` folder to inspect a particular build. Otherwise each command builds a temporary copy.
 
 ```sh
-python3 scripts/check-tablet-repeats.py
+python3 scripts/check-tablet-repeats.py --compare transit --check --viewer target/search/returns.html
+python3 -m unittest scripts.test_tablet_repeats
 node site/scripts/test-search-pressure.mjs
 node site/scripts/test-search-modality.mjs
 node site/scripts/test-search-tablet.mjs
 node site/scripts/test-search-tablet.mjs --landing
+node site/scripts/test-search-hold.mjs
 node site/scripts/test-tab-landing.mjs
 ```
+
+Open `target/search/returns.html` offline. Choose one of six taps. **By position** compares widths at the same eight centers. **By time** shows the width or center against time from inferred lift. Use the scrubber or arrow keys to inspect gaps in the native contours. Time playback runs at one eighth speed.
+
+Start with the [width at matching positions](../evidence/interaction/convergence/search-web/tablet/repeats/README.md#width-at-the-same-position). The Python checks regrade saved measurements. Use the [new package replay](../evidence/interaction/convergence/search-web/tablet/repeats/README.md#reproduce) to score a build. If the center is early on one contact and late on another, inspect the alignment before changing spring speed. Hold the same destination to separate expansion during travel from the release response. The [hold test](../evidence/interaction/convergence/search-web/tablet/hold/README.md) also drags, reverses, cancels, catches the moving return and checks focus after lift.
 
 Use `--landing` for the full [Search return](../evidence/interaction/convergence/search-web/tablet/README.md#full-landing-and-recovery). Compare the first 66.7 ms after lift separately. The [ordinary tab test](../evidence/interaction/convergence/desktop/ordinary/README.md#web-replay) also exercises jitter, catching the lens, a direction change and disabling the selected tab. Add `--compare "$OLD_PACKAGE" target/taps.json` to that test for the worst sample on each route. Read the capture, gesture and stamp alongside the mean error.
 
@@ -82,6 +88,7 @@ On a GPU host, inspect the values sent to the shader as well. The first two comm
 mkdir -p target/search
 node site/scripts/test-search-tablet.mjs --landing --hardware target/search/gpu.json
 node site/scripts/test-search-tablet.mjs --landing --webgl target/search/gl.json
+node site/scripts/test-search-hold.mjs --hardware target/search/holds.json
 node site/scripts/measure-search-cadence.mjs --frames --tab-return > target/search/landing.json
 node site/scripts/measure-search-cadence.mjs --frames --back > target/search/back.json
 node site/scripts/measure-search-cadence.mjs --summarize target/search/back.json
