@@ -4,20 +4,20 @@ Recorded on Apple silicon with macOS 27.3.1 (26C91), Xcode 27.3 (27C47) and Swif
 
 ## Catalog and input
 
-The [native catalog](../../../reference/catalog/README.md) passed **196/196 XCTest executions** covering 119 of the 134 component names. Each of 49 cases ran on both devices in both appearances with Reduce Motion off. The receipts preserve the three source sessions and their launch conditions. The newest cases exercise editor undo and redo, selection and underline, sidebar visibility and inspector presentation. The iPad hid and restored the sidebar. The compact phone kept its detail page. Both devices opened and closed the inspector.
+The [native catalog](../../../reference/catalog/README.md#read-the-273-results) passed **204/204 XCTest executions** covering 122 of 134 component names. Each of 51 cases ran on both devices in both appearances with Reduce Motion off. The receipts combine five successful source sessions per device. These include the system toolbar command comparison and the document creation and editing test. The toolbar command opened the Customize panel on iPad. The iPhone menu omitted it.
 
-The tests send an unmodified arrow before the shortcuts because the simulator sometimes ignored the first key during calibration. The editor itself may handle some commands. Fifteen entries still lack a directed test here. Thirteen require a different host or scene. PasteButton and ToolbarCommands remain open. Port behavior and visual fidelity require separate comparisons.
+The main shortcut tests send an unmodified arrow before the shortcuts because the simulator sometimes ignored the first key during calibration. The [separate first-key tests](../../../reference/catalog/README.md#first-key-after-a-pause) record the remaining uncertainty. Eleven APIs are unavailable on iOS. PasteButton still needs a test with verified pasteboard isolation. Port behavior and visual fidelity require separate comparisons.
 
 The [inventory](../../../scripts/audit_interactions.py) groups the entries into nine review areas. For still images, 103 entries map to reference pages, 18 are configured without showing their active state and 13 need a different host or scene. A scripted test can use a different page from the still.
 
 | Device | 25 light pages | 25 dark pages | XCTest results | Standard and reduced motion |
 | --- | --- | --- | --- | --- |
-| iPhone | [Light](iPhone-light.jpg) | [Dark](iPhone-dark.jpg) | [98/98 passed](catalog/iPhone.json) | [Controls](iPhone-comparison.png) · [Switch](iPhone-switch.png) · [Clock](iPhone-motion.json) |
-| iPad | [Light](iPad-light.jpg) | [Dark](iPad-dark.jpg) | [98/98 passed](catalog/iPad.json) | [Controls](iPad-comparison.png) · [Switch](iPad-switch.png) · [Clock](iPad-motion.json) |
+| iPhone | [Light](iPhone-light.jpg) | [Dark](iPhone-dark.jpg) | [102/102 passed](catalog/iPhone.json) | [Controls](iPhone-comparison.png) · [Switch](iPhone-switch.png) · [Clock](iPhone-motion.json) |
+| iPad | [Light](iPad-light.jpg) | [Dark](iPad-dark.jpg) | [102/102 passed](catalog/iPad.json) | [Controls](iPad-comparison.png) · [Switch](iPad-switch.png) · [Clock](iPad-motion.json) |
 
 The earlier six-case runs on [iPhone](iPhone-tests.json) and [iPad](iPad-tests.json) are excluded from the totals above. The initial iPhone switch test tapped the center of its labeled row. Tapping the child track changed both the accessibility value and SwiftUI binding on the repeat. The first document browser launch also produced blank frames. The catalog now checks for content below the title. The final phone run captured all 50 pages. A nonblank page can still hide adaptive controls.
 
-The expanded runs include 296 screenshots from 44 cases, with four matching sets of 74 states. They use the corrected midpoint for joined glass. At one spatial frequency, 12 pt black and white stripes, the five material thicknesses reduced measured contrast to 0–1 channel levels. Default glass retained more contrast, 31–32 in light and 47–49 in dark appearance. This reading alone cannot establish the blur radius. See the [catalog methods](../../../reference/catalog/README.md#read-the-273-results) and [indicator measurements](catalog/indicators-all.json).
+The expanded runs include 316 screenshots from 46 cases, with four matching sets of 79 states. They use the corrected midpoint for joined glass. At one spatial frequency, 12 pt black and white stripes, the five material thicknesses reduced measured contrast to 0–1 channel levels. Default glass retained more contrast, 31–32 in light and 47–49 in dark appearance. This reading alone cannot establish the blur radius. See the [catalog methods](../../../reference/catalog/README.md#read-the-273-results) and [indicator measurements](catalog/indicators-all.json).
 
 Check each case against its test plan, OS, page and appearance from the project root.
 
