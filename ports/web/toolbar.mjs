@@ -80,11 +80,28 @@ function overflowMenu(more, backLabel, signal) {
     if (toggle) button.setAttribute("aria-checked",pressed);
     else button.removeAttribute("aria-checked");
   }
-  // Keep the menu live if undo history changes while it is open. Observe only
-  // the source groups, never the proxy buttons we are about to update.
+  const rowName = item => item ? label(item.node ?? item) : backLabel;
+  const currentName = (button,item) => button.textContent === rowName(item) &&
+    (!branch || menu.getAttribute("aria-label") === label(branch.node));
+  // Keep the menu live if undo history changes while it is open. A renamed
+  // command needs a new row so a held key or pointer cannot invoke its
+  // replacement on release. Restore focus to the same source when possible.
   const availability = new MutationObserver(() => {
     const active = focused();
-    for (const [button, item] of entries) sync(button,item);
+    for (const [button, item] of entries) {
+      if (!currentName(button,item)) {
+        const before = entries.get(active);
+        rows(branch);
+        if (before !== undefined) {
+          for (const [row, source] of entries) {
+            if (source === before && !row.disabled) return row.focus();
+          }
+          focusAvailable();
+        }
+        return;
+      }
+      sync(button,item);
+    }
     if (active?.disabled) focusAvailable();
   });
   function rows(group) {
@@ -92,10 +109,10 @@ function overflowMenu(more, backLabel, signal) {
     entries.clear();
     menu.replaceChildren();
     menu.setAttribute("aria-label", label(group?.node ?? more));
-    function add(text, item) {
+    function add(item) {
       const button = doc.createElement("button");
       button.type = "button";
-      button.textContent = text;
+      button.textContent = rowName(item);
       if (item?.commands) button.setAttribute("aria-haspopup", "menu");
       sync(button,item);
       if (!item) button.dataset.back = "";
@@ -103,19 +120,18 @@ function overflowMenu(more, backLabel, signal) {
       menu.append(button);
     }
     if (group) {
-      add(backLabel, null);
-      for (const command of group.commands) add(label(command), command);
+      add(null);
+      for (const command of group.commands) add(command);
     } else {
       for (const slot of groups) {
-        if (slot.commands.length === 1) add(label(slot.commands[0]), slot.commands[0]);
-        else add(label(slot.node), slot);
+        add(slot.commands.length === 1 ? slot.commands[0] : slot);
       }
     }
   }
   const popup = mountPopover({opener: more, dialog, onOpen() {
     rows(null);
-    for (const {node} of groups) availability.observe(node, {childList:true, subtree:true,
-      attributes:true, attributeFilter:["disabled","aria-disabled","inert","hidden","aria-pressed"]});
+    for (const {node} of groups) availability.observe(node, {childList:true, subtree:true, characterData:true,
+      attributes:true, attributeFilter:["disabled","aria-disabled","inert","hidden","aria-pressed","aria-label"]});
     availability.observe(more.parentElement, {childList:true, attributes:true, attributeFilter:["aria-disabled","inert"]});
   }, onShow:motion.open, onClose() { motion.stop(); availability.disconnect(); }});
   motion.attach(more,() => popup.open({detail:1,pointerType:"touch"}),popup.dismiss);
@@ -136,13 +152,13 @@ function overflowMenu(more, backLabel, signal) {
   }
   menu.addEventListener("click", event => {
     const item = entries.get(event.target);
-    if (!dialog.open || item === undefined || !enabled(item)) return;
+    if (!dialog.open || item === undefined || !enabled(item) || !currentName(event.target,item)) return;
     if (item === null) back();
     else if (item.commands) enter(item);
     else {
       popup.dismiss();
       // Returning focus can itself replace or disable a command.
-      if (!signal.aborted && enabled(item)) item.click();
+      if (!signal.aborted && enabled(item) && currentName(event.target,item)) item.click();
     }
   }, options);
   dialog.addEventListener("keydown", event => {

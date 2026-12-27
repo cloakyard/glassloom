@@ -69,7 +69,26 @@ export async function checkOverflow(page, src) {
     assert.deepEqual(await row.evaluate(el => [el === document.activeElement,el.getAttribute("aria-checked")]),
       [true,state]);
   }
-  await page.keyboard.press("Escape");
+  // A different command can reuse the same source element. Reject an old
+  // row even before the observer runs or if returning focus changes it.
+  assert.equal(await page.evaluate(() => {
+    const row = document.activeElement;
+    commands.save.firstChild.data = "Discard";
+    row.click();
+    return commands.root.querySelector("dialog").open;
+  }),true);
+  const activeName = () => page.evaluate(() => document.activeElement.textContent);
+  assert.equal(await activeName(),"Discard");
+  await page.keyboard.down("Space");
+  await page.evaluate(() => commands.save.setAttribute("aria-label","Send"));
+  await page.keyboard.up("Space");
+  assert.equal(await activeName(),"Send");
+  await page.evaluate(() => commands.more.addEventListener("focus",() => {
+    commands.save.removeAttribute("aria-label");
+    commands.save.textContent = "Save";
+  },{once:true}));
+  await page.keyboard.press("Enter");
+  assert(await more.evaluate(el => el === document.activeElement));
   assert.deepEqual(await clicks(),["Undo","Undo","Undo"]);
   // An editor can hide a protected action in the same task as activation,
   // then remove the last item in its group while rearranging the toolbar.
@@ -117,7 +136,11 @@ export async function checkOverflow(page, src) {
   });
   const focused = () => page.evaluate(() => commands.root.getRootNode().activeElement?.textContent);
   await more.click();
-  await page.getByRole("menuitem",{name:"History"}).press("ArrowRight");
+  await page.evaluate(() => commands.undo.parentElement.setAttribute("aria-label","Edits"));
+  assert.equal(await focused(),"Edits");
+  await page.getByRole("menuitem",{name:"Edits"}).press("ArrowRight");
+  await page.evaluate(() => commands.undo.parentElement.setAttribute("aria-label","History"));
+  assert.equal(await page.getByRole("menu",{name:"History"}).count(),1);
   assert.equal(await focused(),"Undo");
   await page.evaluate(() => commands.undo.parentElement.inert = true);
   assert.equal(await focused(),"Back");
