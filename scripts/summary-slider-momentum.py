@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Export delivered SwiftUI slider events and binding probes from compare-touch --study."""
 import argparse
+from hashlib import sha256
 import json
 from pathlib import Path
 import re
@@ -63,10 +64,40 @@ def capture(root, family, platform, appearance):
     return dict(family=family, appearance=appearance, conditions=conditions, strokes=strokes)
 
 
+def packets(args, runs, traces):
+    """Clip the last four delivered moves and lift when the final move grouped positions."""
+    clips = []
+    for run in runs:
+        family, mode = run["family"], run["appearance"]
+        for i, stroke in enumerate(run["strokes"], 9):
+            name = stroke["name"]
+            path = getattr(args, family) / mode / f"{i:02}-{name}.json"
+            points = json.loads(path.read_bytes())
+            # Each packet ends at the position with a dispatch observation.
+            # A point just before the final move without one belongs to it.
+            if "delivered" in points[-3]:
+                continue
+            ends = [j for j, p in enumerate(points[:-1]) if "delivered" in p]
+            start = ends[-5] + 1 if len(ends) >= 5 else 1
+            rows = []
+            for p in points[start:]:
+                delivered = "delivered" in p
+                rows.append([ms(p["seconds"]), p["x"], ms(p["delivered"]) if delivered else None,
+                             binding(p)[0] if delivered else None])
+            clips.append(dict(family=family, appearance=mode, name=name, points=rows))
+    return dict(schema=1, traceSHA256=sha256(traces.encode()).hexdigest(),
+                selection="All strokes with multiple positions in the final move packet.",
+                rows="Moves followed by lift. Null dispatch and binding mark positions coalesced into the next dispatch.",
+                columns=["timestampMs", "xPt", "deliveredMs", "fraction"],
+                strokes=sum(len(r["strokes"]) for r in runs), clips=clips)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("iPhone", type=Path)
     parser.add_argument("iPad", type=Path)
+    parser.add_argument("--packets", action="store_true",
+                        help="show raw endings for strokes with a grouped final move")
     args = parser.parse_args()
     runs = [capture(root, family, platform, mode)
             for root, family, platform in ((args.iPhone, "iPhone", "iOS"), (args.iPad, "iPad", "iPadOS"))
@@ -74,9 +105,18 @@ def main():
     doc = dict(schema=1, fixture="SwiftUI XCTest --study, gestures 9–12", railPt=252,
                contactColumns=["timestampMs", "deliveredMs", "xPt", "yPt", "fraction", "editing"],
                releaseColumns=["elapsedMs", "fraction", "editing"], runs=runs)
+    text = render(doc)
+    if args.packets:
+        text = render(packets(args, runs, text))
+    print(text, end="")
+
+
+def render(doc):
     # Keep each event on one line for readable diffs.
     text = json.dumps(doc, ensure_ascii=False, allow_nan=False, indent=2)
-    print(re.sub(r'\[[\s\d.,e+-]+(?:false|true)?\s*\]', lambda m: json.dumps(json.loads(m[0])), text))
+    row = r"\[(?:[\s\d.,e+-]|true|false|null)+\]"
+    return re.sub(row, lambda m: json.dumps(json.loads(m[0])), text) + "\n"
+
 
 
 if __name__ == "__main__":

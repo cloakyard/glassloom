@@ -2,6 +2,8 @@
 
 [Slider traces](traces.json) · December 27, 2026 · Xcode 27.3 (27C47) · iPhone 17 on iOS 27.3 and iPad A16 on iPadOS 27.3 (24C64). Both simulators used portrait orientation, Light and Dark appearances, and standard motion, transparency and contrast.
 
+**The [independent validation](#independent-validation) missed the release error limits.** The initial 16 strokes below were used for calibration.
+
 [Gestures 9–12](../../../../reference/interaction/TouchTests.swift) start with a half-second hold on the current thumb, move 66 pt right or left and lift immediately. XCTest requests 120 pt/s for the first pair and 320 pt/s for the next. The [SwiftUI slider](../../../../reference/interaction/Controls.swift) starts at 0.25 on a 252 pt rail. Each new grip uses the current accessibility percentage.
 
 All four tests passed. The 16 strokes yielded 374 delivered events and 26 additional positions without independent readings. Every stroke still reported editing at lift and at the first probe past 100 ms. The eight slower strokes moved briefly in the direction of travel, then returned exactly to their lift values. The eight quicker strokes continued in that direction.
@@ -61,6 +63,28 @@ The check requires both directions and speeds on each simulator in each appearan
 
 The earlier archives retain gestures 8–13 and the simulator settings. The replay uses the same [stroke parser](../../../../scripts/summary-slider-momentum.py) for gestures 9–12 and checks slider binding continuity from the preceding picker hold to the next switch press. It cannot verify the original XCTest logs or the other gestures from this subset.
 
+## Independent validation
+
+After fixing the response at 350 ms, we collected [16 more strokes](validation.json) with the same simulators, appearances and input sequence. All four XCTest runs passed. The recordings contain 376 delivered events and 30 additional positions. The app and simulator shared the Mac with other builds during this repeat. All 32 editing probes agreed. The release comparison failed both error limits.
+
+| First reading | Fixed at lift, mean error | Rust mean error | Rust maximum error | Mean and maximum limits |
+| --- | ---: | ---: | ---: | ---: |
+| ≥100 ms | 7.848 pt | 1.411 pt | 6.051 pt | 0.80 and 2.10 pt |
+| ≥600 ms | 10.756 pt | 1.000 pt | 5.000 pt | 0.60 and 1.01 pt |
+
+The [final contact packets](packets.json) help locate three outliers. On iPhone Dark, a slower rightward release stayed at lift at the first probe while the spring moved 2.331 pt. The quicker rightward release missed by 6.051 pt at the first probe. The quick iPad Light return missed by 5.954 pt. Both quick strokes ended 5 pt short in their respective directions.
+
+In those quick releases the final delivered movement spanned 5 pt and the up event repeated the same position. The model counts those 5 pt as already shown and deducts them from the projection. The lift-anchored comparison cannot establish how much movement was visible before lift. Earlier recordings also have grouped samples within the error limits. The next comparison needs matched frames and binding values immediately before and after dispatch. Keep the current limits until that difference is understood.
+
+Inspect `lastMoveDxPt` for the signed distance between the last two moves, `liftGapMs` for the interval from the last move to lift, and `bindingChangeAtLiftPt` for SwiftUI’s change from that move to lift. The two 5 pt moves were followed by lift within 0.03 ms, with no additional binding change at lift. The slower stroke advanced its binding by 2.33 pt at lift, 16.67 ms after the last move.
+
+Both commands print the complete JSON report with a `violations` array. The second also exits unsuccessfully while the independent recording exceeds the limits. This recording has three early and two settled errors over the maximum, plus two means over the limit.
+
+```sh
+python3 scripts/compare-slider-momentum.py evidence/macos/inspection/momentum/validation.json
+python3 scripts/compare-slider-momentum.py --check evidence/macos/inspection/momentum/validation.json
+```
+
 ## Hidden Metal control
 
 The [timeline replay](replays.json) runs the actual Rust slider in a hidden GPUI window on an M2 Max, macOS 27.3.1, 2× scale, Light appearance and standard motion, transparency and contrast. Synthetic contacts traverse the macOS recognizer. The host advances one batch of display callbacks before drawing a sample to a private Metal texture. Movement timestamps are independent of rendering time.
@@ -95,4 +119,6 @@ wait "$phone_pid" && wait "$tablet_pid"
 phone=$(sed -n 's/^Exploratory SwiftUI captures: //p' target/momentum-phone.log)
 tablet=$(sed -n 's/^Exploratory SwiftUI captures: //p' target/momentum-tablet.log)
 python3 scripts/summary-slider-momentum.py "$phone" "$tablet" > target/momentum.json
+python3 scripts/summary-slider-momentum.py "$phone" "$tablet" --packets > target/packets.json
+python3 scripts/compare-slider-momentum.py --check target/momentum.json
 ```

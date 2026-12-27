@@ -104,9 +104,14 @@ def replay(doc):
         fields = result.split()
         if len(fields) != 4 or any(flag not in ("true", "false") for flag in fields[1::2]):
             raise ValueError(f"invalid replay result {result}")
+        # Retain signed distances. The last independently delivered move
+        # can contain several physical samples and reach the binding later.
+        previous, move, up = stroke["contacts"][-3:]
         row = dict(family=run["family"], appearance=run["appearance"], name=stroke["name"],
                    requestedPtPerSecond=stroke["requestedPtPerSecond"],
-                   liftFraction=stroke["contacts"][-1][4])
+                   liftFraction=up[4], lastMoveDxPt=move[2] - previous[2],
+                   liftGapMs=round(up[0] - move[0], 6),
+                   bindingChangeAtLiftPt=(up[4] - move[4]) * doc["railPt"])
         for index, probe in enumerate(PROBES):
             elapsed, reference, editing = stroke[probe]
             fraction = float(fields[2 * index])
@@ -132,8 +137,8 @@ def summary(rows):
     return report
 
 
-def check_recording(doc, rows):
-    """Regression limits for the paired 27.3 simulator study."""
+def check_coverage(doc):
+    """Require the paired 27.3 simulator study when checking a recording."""
     expected = {(family, mode) for family in ("iPhone", "iPad") for mode in ("light", "dark")}
     for run in doc["runs"]:
         key = run["family"], run["appearance"]
@@ -151,25 +156,29 @@ def check_recording(doc, rows):
     if expected:
         raise ValueError(f"missing simulator runs {sorted(expected)}")
 
+
+def violations(rows):
+    """Report every failed probe, using unrounded errors for all limits."""
     for probe, editing, mean_limit, peak_limit in (("after100", True, 0.8, 2.1),
                                                    ("after600", False, 0.6, 1.01)):
         for row in rows:
             sample = row[probe]
             name = f'{row["family"]} {row["appearance"]} {row["name"]} {probe}'
-            if sample["rustEditing"] != editing or sample["swiftUIEditing"] != editing:
-                raise ValueError(f"{name} expected editing={editing}")
+            for field in ("rustEditing", "swiftUIEditing"):
+                if sample[field] != editing:
+                    yield dict(label=name, check=field, actual=sample[field], limit=editing)
             if sample["rustErrorPt"] > peak_limit:
-                raise ValueError(f'{name} error {sample["rustErrorPt"]:.6f} pt exceeds {peak_limit} pt')
+                yield dict(label=name, check="maximumPt", actual=sample["rustErrorPt"], limit=peak_limit)
         mean = fmean(row[probe]["rustErrorPt"] for row in rows)
         if mean > mean_limit:
-            raise ValueError(f"{probe} mean error {mean:.6f} pt exceeds {mean_limit} pt")
+            yield dict(label=probe, check="meanAbsolutePt", actual=mean, limit=mean_limit)
 
 
 def compare(data, check=False):
     doc = json.loads(data)
     rows = replay(doc)
     if check:
-        check_recording(doc, rows)
+        check_coverage(doc)
     groups = []
     for family in (None, "iPhone", "iPad"):
         for speed in (None, 120, 320):
@@ -182,7 +191,7 @@ def compare(data, check=False):
                 method="Absolute rail anchored at observed lift x and fraction. "
                        "Delivered touch timestamps, actual elapsed probe times. "
                        "Release only, excluding pickup, rendering and dispatch delay.",
-                groups=groups, strokes=rows)
+                violations=list(violations(rows)), groups=groups, strokes=rows)
 
 
 if __name__ == "__main__":
@@ -193,6 +202,10 @@ if __name__ == "__main__":
     args = parser.parse_args()
     try:
         data = archive(args.traces) if args.traces.is_dir() else args.traces.read_bytes()
-        print(json.dumps(compare(data, args.check), indent=2, allow_nan=False))
+        report = compare(data, args.check)
+        print(json.dumps(report, indent=2, allow_nan=False))
+        if args.check and report["violations"]:
+            parser.error("\n".join("{label} {check}: {actual} (limit {limit})".format(**v)
+                                   for v in report["violations"]))
     except (ValueError, KeyError, OSError, StopIteration, IndexError) as error:
         parser.error(str(error))
