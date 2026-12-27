@@ -1,25 +1,54 @@
 """Compare pinned GPUI 0.2.2 with and without the adjacent-request patch.
 
-Run python3 evidence/performance/animation-requests/measure.py in a prepared checkout.
-Only a temporary copy of src/window.rs is changed. The Rust harness compiles
-the actual queue methods and dispatch loop with a u64 view ID and a recording
-App. Each batch represents one view with the indicated number of requests.
-Count alloc/realloc calls while enqueueing, including Vec growth, excluding
-dispatch and the log. The receipt used rustc in debug mode on arm64 macOS.
+Run python3 evidence/performance/animation-requests/measure.py after preparing
+GPUI and fetching Cargo dependencies. Changes and builds use a temporary copy.
+The harness uses GPUI's queue storage, enqueue methods and dispatch loop with
+a u64 view ID and a recording App. It counts alloc/realloc calls while
+enqueueing, including storage growth but excluding dispatch and the log.
+
+Each batch has N requests from one view, N explicit callbacks, or N groups
+of two requests then an explicit callback. The one-slot alternative varies
+only the inline capacity. The receipt used debug mode on arm64 macOS.
 No rendered frames, timings or power use are measured.
 """
 import argparse
 import json
+import os
 import shutil
 import subprocess
 import tempfile
+import tomllib
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-PATCH = HERE.parents[2] / 'patches/gpui-0.2.2-animation-requests.patch'
+ROOT = HERE.parents[2]
+PATCH = ROOT / 'patches/gpui-0.2.2-animation-requests.patch'
 
 
-def run(folder, revised):
+def harness(folder):
+    packages = tomllib.loads((ROOT / 'Cargo.lock').read_text())['package']
+    smallvec, = [p for p in packages if p['name'] == 'smallvec']
+    (folder / 'Cargo.toml').write_text(f"""
+[package]
+name = "animation-queue"
+version = "0.0.0"
+edition = "2024"
+[workspace]
+[features]
+revised = ["dep:smallvec"]
+[dependencies]
+smallvec = {{version = "={smallvec['version']}", features = ["union"], optional = true}}
+[[bin]]
+name = "animation-queue"
+path = "queue.rs"
+""")
+    subprocess.run(['cargo', 'generate-lockfile', '--offline', '-q'], cwd=folder, check=True)
+    if smallvec not in tomllib.loads((folder / 'Cargo.lock').read_text())['package']:
+        raise RuntimeError('smallvec dependency does not match the root lock')
+    return smallvec['version']
+
+
+def run(folder, revised, one=False):
     source = (folder / 'src/window.rs').read_text()
 
     def between(start, end):
@@ -29,7 +58,15 @@ def run(folder, revised):
     kind = source.split('pub struct DismissEvent;', 1)[1].split('pub(crate) type AnyMouseListener', 1)[0]
     methods = between('pub fn on_next_frame(', '/// Spawn the future returned')
     dispatch = between('for callback in next_frame_callbacks {', '\n                        })')
+    storage = between('let next_frame_callbacks: ', ' = Default::default();').split(': ')[1]
+    if f'    next_frame_callbacks: {storage},' not in source:
+        raise RuntimeError('Queue storage and initializer differ')
+    if one:
+        storage = storage.replace('[FrameCallback; 4]', '[FrameCallback; 1]')
     (folder / 'methods.rs').write_text(f"""
+#[cfg(feature = "revised")]
+use smallvec::SmallVec;
+type Queue = {storage};
 {kind}
 impl Window {{
     {methods}
@@ -39,10 +76,21 @@ fn dispatch(window: &mut Window, cx: &mut App) {{
     {dispatch}
 }}
 """)
-    flags = ['--cfg', 'revised'] if revised else []
-    subprocess.run(['rustc', '--edition=2024', *flags, 'queue.rs'], cwd=folder, check=True)
-    rows = subprocess.check_output([folder / 'queue'], text=True)
-    return [list(map(int, line.split())) for line in rows.splitlines()]
+    flags = ['--features', 'revised'] if revised else []
+    target = str(folder / 'target')
+    env = dict(os.environ, CARGO_TARGET_DIR=target, CARGO_BUILD_BUILD_DIR=target, CARGO_INCREMENTAL='0')
+    output = subprocess.check_output(['cargo', 'run', '--offline', '--locked', '-q', *flags],
+                                     env=env, cwd=folder, text=True)
+    lines = output.splitlines()
+    _, item, queue = lines.pop(0).split()
+    result = dict(slotBytes=int(item), queueBytes=int(queue), viewNotifications=[],
+                  viewAllocations=[], explicitAllocations=[], mixedAllocations=[])
+    for line in lines:
+        case, _, deliveries, allocs = line.split()
+        if case == 'view':
+            result['viewNotifications'].append(int(deliveries))
+        result[case + 'Allocations'].append(int(allocs))
+    return result
 
 
 def compare(gpui):
@@ -52,19 +100,27 @@ def compare(gpui):
         shutil.copy(gpui / 'src/window.rs', folder / 'src')
         shutil.copy(HERE / 'queue.rs', folder)
         subprocess.run(['git', 'init', '-q'], cwd=folder, check=True)
+        version = harness(folder)
         apply = ['git', 'apply', '--unidiff-zero']
         if not subprocess.run([*apply, '--reverse', '--check', PATCH],
                               cwd=folder, capture_output=True).returncode:
             subprocess.run([*apply, '--reverse', PATCH], cwd=folder, check=True)
         before = run(folder, False)
         subprocess.run([*apply, PATCH], cwd=folder, check=True)
+        one = run(folder, True, one=True)
         after = run(folder, True)
-    if not before or [r[0] for r in before] != [r[0] for r in after]:
-        raise RuntimeError('Missing comparison')
-    if any(y[2] >= x[2] for x, y in zip(before, after)):
-        raise RuntimeError('Expected fewer allocations for every case')
-    return dict(batches=120, columns=['requestsPerBatch', 'notifications', 'enqueueAllocations'],
-                before=before, after=after)
+    counts = [1, 2, 3, 4, 8, 32]
+    if before['viewNotifications'] != [120 * n for n in counts]:
+        raise RuntimeError('Missing baseline')
+    if one['queueBytes'] >= after['queueBytes']:
+        raise RuntimeError('Expected different inline capacities')
+    if after['viewAllocations'] != [0] * len(counts):
+        raise RuntimeError('Unexpected allocation for same-view requests')
+    for case in ('explicitAllocations', 'mixedAllocations'):
+        if any(y > x for x, y in zip(before[case], after[case], strict=True)):
+            raise RuntimeError(f'Extra allocations for {case}')
+    return dict(smallvec=version, batches=120, counts=counts,
+                before=before, inlineOneAlternative=one, after=after)
 
 
 if __name__ == '__main__':

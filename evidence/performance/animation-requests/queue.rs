@@ -27,7 +27,7 @@ unsafe impl GlobalAlloc for Counting {
 type EntityId = u64;
 #[derive(Default)]
 struct Window {
-    next_frame_callbacks: Rc<RefCell<Vec<FrameCallback>>>,
+    next_frame_callbacks: Queue,
     view: EntityId,
 }
 #[derive(Default)]
@@ -78,7 +78,7 @@ fn boundaries() {
         w.request(1, 2);
     });
     a.request(1, 2);
-    if cfg!(revised) {
+    if cfg!(feature = "revised") {
         assert_eq!(a.drain(), [1, 2, 1, 101, 1, 102, 1]);
         assert_eq!(b.drain(), [1]);
         assert_eq!(a.drain(), [1, 103, 1]);
@@ -93,18 +93,40 @@ fn boundaries() {
 fn main() {
     boundaries();
     let mut window = Window::default();
-    for controls in [1, 2, 8, 32] {
-        let mut allocations = 0;
-        let mut deliveries = 0;
-        for _ in 0..120 {
-            let start = ALLOCS.load(Relaxed);
-            window.request(7, controls);
-            allocations += ALLOCS.load(Relaxed) - start;
-            let got = window.drain();
-            assert_eq!(got.len(), if cfg!(revised) { 1 } else { controls });
-            assert!(got.iter().all(|&entity| entity == 7));
-            deliveries += got.len();
+    let size = std::mem::size_of_val(&*window.next_frame_callbacks.borrow());
+    println!("sizes {} {size}", std::mem::size_of::<FrameCallback>());
+    let repeats = if cfg!(feature = "revised") { 1 } else { 2 };
+    for count in [1, 2, 3, 4, 8, 32] {
+        for case in ["view", "explicit", "mixed"] {
+            let mut expected = vec![];
+            match case {
+                "view" => expected.resize(if cfg!(feature = "revised") { 1 } else { count }, 7),
+                _ => {
+                    for i in 0..count {
+                        if case == "mixed" {
+                            expected.extend(std::iter::repeat_n(7, repeats));
+                        }
+                        expected.push(101 + i as u64);
+                    }
+                }
+            }
+            let mut allocations = 0;
+            for _ in 0..120 {
+                let start = ALLOCS.load(Relaxed);
+                if case == "view" {
+                    window.request(7, count);
+                } else {
+                    for i in 0..count {
+                        if case == "mixed" {
+                            window.request(7, 2);
+                        }
+                        window.on_next_frame(move |_, cx| cx.notify(101 + i as u64));
+                    }
+                }
+                allocations += ALLOCS.load(Relaxed) - start;
+                assert_eq!(window.drain(), expected);
+            }
+            println!("{case} {count} {} {allocations}", expected.len() * 120);
         }
-        println!("{controls} {deliveries} {allocations}");
     }
 }

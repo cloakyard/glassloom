@@ -6,6 +6,16 @@
 +    Notify(EntityId),
 +    Run(Box<dyn FnOnce(&mut Window, &mut App)>),
 +}
+@@ -882,3 +885,3 @@
+     pub(crate) tooltip_bounds: Option<TooltipBounds>,
+-    next_frame_callbacks: Rc<RefCell<Vec<FrameCallback>>>,
++    next_frame_callbacks: Rc<RefCell<SmallVec<[FrameCallback; 4]>>>,
+     pub(crate) dirty_views: FxHashSet<EntityId>,
+@@ -1035,3 +1038,3 @@
+         let needs_present = Rc::new(Cell::new(false));
+-        let next_frame_callbacks: Rc<RefCell<Vec<FrameCallback>>> = Default::default();
++        let next_frame_callbacks: Rc<RefCell<SmallVec<[FrameCallback; 4]>>> = Default::default();
+         let last_input_timestamp = Rc::new(Cell::new(Instant::now()));
 @@ -1093,3 +1096,6 @@
                              for callback in next_frame_callbacks {
 -                                callback(window, cx);
