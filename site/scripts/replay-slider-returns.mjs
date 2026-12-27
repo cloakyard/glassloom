@@ -1,6 +1,7 @@
-// node site/scripts/replay-slider-returns.mjs [--repeat] [chromium|firefox|webkit]
-// Replay the actual delivery packets, with one 500 ms settle per XCTest label.
+// node site/scripts/replay-slider-returns.mjs [--repeat|--retaps] [chromium|firefox|webkit]
+// Replay the actual delivery packets, keeping the original gaps for re-grips.
 // These are synthetic PointerEvents. No video timestamps or trusted input are inferred.
+import {loadRetaps,replayRetaps} from "./replay-slider-retaps.mjs";
 import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
 import {mkdtemp,readdir,readFile,rm} from "node:fs/promises";
@@ -11,15 +12,20 @@ import {chromium,firefox,webkit} from "playwright";
 
 const args = process.argv.slice(2);
 const repeat = args[0] === "--repeat";
-if (repeat) args.shift();
+const retaps = args[0] === "--retaps";
+if (repeat || retaps) args.shift();
 const root = new URL("../../evidence/interaction/apple-27/slider-returns-0.3/",import.meta.url);
 const source = repeat ? new URL("repeat/",root) : root;
 const read = async file=>JSON.parse(await readFile(new URL(file,source),"utf8"));
-const recordings = await read("contacts.json");
+const recordings = retaps ? {} : await read("contacts.json");
 const sequence = ["hold","beyond","return","rail-tap","rail-hold","steps","steps-return"];
 const cases = [];
 for (const device of ["iPhone","iPad"]) for (const theme of ["light","dark"]) {
   const name = device+"-"+theme, points = recordings[name];
+  if (retaps) {
+    cases.push(await loadRetaps(name));
+    continue;
+  }
   const {conditions,gestures} = await read(name+".json");
   assert.deepEqual(Object.keys(points).sort(),[...sequence].sort(),name);
   const contacts = sequence.map(key=>{
@@ -110,7 +116,7 @@ async function replay({contacts,conditions}) {
 }
 
 const engines = [chromium,firefox,webkit].filter(e=>args.length===0 || e.name()===args[0]);
-assert(engines.length && args.length<=1,"Expected [--repeat] [chromium|firefox|webkit]");
+assert(engines.length && args.length<=1,"Expected [--repeat|--retaps] [chromium|firefox|webkit]");
 const scratch = await mkdtemp(join(tmpdir(),"glassloom-returns-"));
 try {
   const build = resolve(process.env.GLASSLOOM_WEB_PACKAGE ?? join(scratch,"web"));
@@ -134,9 +140,19 @@ try {
           return route.fulfill({path:join(build,versions[0],path)});
         });
         await page.goto("http://localhost/");
-        const rows = await page.evaluate(replay,recording);
+        const rows = await page.evaluate(retaps ? replayRetaps : replay,recording);
         assert.deepEqual(await page.pageErrors(),[]);
         await page.close();
+        if (retaps) {
+          for (const hz of [60,120]) {
+            const set = rows.filter(r=>r.hz===hz);
+            assert.equal(set.length,4);
+            assert(set.every(r=>r.catches===6 && r.starts===6));
+            console.log(recording.name,hz,"Hz, 4 phases, 6 re-grips each, pre-contact CSS widths",
+              Math.min(...set.map(r=>r.min)).toFixed(2),Math.max(...set.map(r=>r.max)).toFixed(2));
+          }
+          continue;
+        }
         const landing = rows.find(r=>r.key==="return");
         const peak = Math.max(...rows.map(r=>r.railError));
         console.log(recording.name,rows.length,"contacts, return",landing.actual.toFixed(6),

@@ -111,3 +111,31 @@ for mode in light dark; do
   python3 scripts/measure-slider-retaps.py "$capture/$mode" --output "$capture/readings/$mode"
 done
 ```
+
+## Web replay
+
+The [Web replay](web.txt) preserved lift on all 24 immediate contacts in
+Chromium, Firefox and WebKit. Each case exercised four different phases of
+a virtual refresh clock at 60 and 120 Hz. Each of the 24 independent starts
+began at the configured 37 CSS px rest width. Just before a repeat contact,
+the thumb still measured 47.80–56.93 CSS px. Its lift flag and expanded width
+survived the first animation tick. Every press emitted one begin and one
+end, with no input, change or cancel event. The last release settled with
+no pending animation.
+
+Run the following from the repository root with the site dependencies and
+three Playwright browsers installed. Set `GLASSLOOM_WEB_PACKAGE` to the
+extracted `glassloom-web` directory to check a packaged build. The local
+source build and the extracted 0.3 development ZIP produced identical reports.
+
+```sh
+node site/scripts/replay-slider-returns.mjs --retaps
+```
+
+The [driver](../../../../site/scripts/replay-slider-retaps.mjs) sends
+synthetic touch pointer events using the original input and delivery
+intervals. It keeps one mounted slider for all contacts in a sequence.
+The native width comes from the first visible rim after contact. The Web
+width comes from layout just before dispatch. Those measurements establish
+whether the thumb stayed raised. Exact geometry at the same instant, trusted
+pointer capture and physical display timing still need separate checks.
