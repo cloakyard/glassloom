@@ -232,9 +232,15 @@ The [paired study](../evidence/performance/metal/resize/results.json) used the s
 
 The GPU savings repeated in both orders. Presentation delay showed no consistent improvement. At 1080p the four GPU p95 values increased by 0.005–0.108 ms, with unchanged copy counts. All 1,920 paired updates were presented, with zero idle submissions. The [12 offscreen checks](../evidence/performance/metal/resize/replay.json) matched ordered full copies exactly in RGB, including reversed layers, a crossing lens, clipped grids and moving stripes. The common planner also serves D3D11. This run only exercised Metal.
 
+#### Sharing a snapshot across independent circles
+
+The [updated Metal planner](../patches/glass_region.rs) uses the radius of the refracted image when it checks for dependencies between Regular circular lenses. It still checks both directions of overlap and preserves paint order for dependent draws. It can join adjacent independent rows without increasing the union’s texture or transfer cost. Separate transfer bounds also trim unused pixels on aligned mip grids.
+
+In [32 paired launches](../evidence/performance/metal/circles/README.md) on the M2 Max, a grid of 24 circles went from eight copies to one at 1080p and 4K. The median of four run-level GPU p95 measurements fell from 1.808 to 0.647 ms at 1080p and from 2.125 to 1.328 ms at 4K. Shared rows kept three passes. Their 4K GPU median rose from 1.905 to 1.949 ms. None of the windows met the end-to-end latency target.
+
 #### Copying only the pixels a lens can read
 
-On the same M2 Max, the biggest saving came one window point below 4K. For 24 independent controls, the [Metal renderer](../patches/gpui-0.2.2-metal-blit.patch) now copies **1.14 million pixels per draw**, down from 66.26 million. Median offscreen GPU time fell from **4.10 to 2.04 ms**. At exactly 4K the existing crops already fit and transfer sizes stayed unchanged.
+In the earlier study of unaligned axes on the same M2 Max, the biggest saving came one window point below 4K. For 24 independent controls, the [Metal renderer](../patches/gpui-0.2.2-metal-blit.patch) now copies **1.14 million pixels per draw**, down from 66.26 million. Median offscreen GPU time fell from **4.10 to 2.04 ms**. At exactly 4K the crops already fit and transfer sizes stayed unchanged in that study.
 
 The texture keeps its original size and origin. The [planner](../patches/glass_region.rs) bounds the transfer on each unaligned axis using the displacement of the glass, the blur filter and the rounded texel spacing at the deepest level. It takes the union for every lens in the same pass. Narrow axes with fewer than 16 texels at that level and transposed button probes retain their previous coverage. Texture allocations, mip generation, pass order, glass shaders and presentation policy are unchanged. D3D11 still copies the full planned texture.
 

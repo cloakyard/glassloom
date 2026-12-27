@@ -19,7 +19,7 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 - The Web media slider now paints its thumb at the measured [SwiftUI endpoint centers](evidence/interaction/apple-27/catalog/0.3/limits/README.md). This fixes a half-pixel offset in both reading directions on the tested touch layouts.
 - Glass Studio can replay the filmed lens drag on macOS, X11 and Wayland. A [Metal comparison](evidence/macos/inspection/studio/README.md) checks hidden and visible frames at the same size. The Web inspector can resize the viewport during a touch scroll.
 - After ordered Metal input, a single idle refresh helped preserve the first movement after a pause. The [paired test](evidence/performance/metal/idle/ordered/README.md) measured 2.5% more total GPU time.
-- [Native macOS inspection](docs/agent-inspection.md#inspect-native-controls-on-macos) for coding agents. 100 scenarios across eleven scenes report callbacks, lens bounds, changed regions and PNGs. The new `suite` command runs up to four scenarios in parallel from one verified build. Replay keys, pointer input, wheel scrolling and simulated contacts, including interrupted drags. The hidden Metal window leaves the foreground app in focus.
+- [Native macOS inspection](docs/agent-inspection.md#inspect-native-controls-on-macos) for coding agents. 105 scenarios across eleven scenes report callbacks, lens bounds, changed regions and PNGs. The new `suite` command runs up to four scenarios in parallel from one verified build. Replay keys, pointer input, wheel scrolling and simulated contacts, including interrupted drags. The hidden Metal window leaves the foreground app in focus.
 - [Relative thumb pickup](docs/integration.md#add-a-glass-slider) for continuous desktop sliders. Use `.touch_pickup(true)` to preserve where the finger grabbed the thumb, take up small movements and ease through the original value on reversal. Combine it with momentum or use it alone.
 - [Touch momentum for continuous sliders](docs/integration.md#add-a-glass-slider) with `.touch_momentum(true)`. A slow release settles back at lift. A quick release carries the value forward. The [timeline fixture](docs/agent-inspection.md#inspect-native-controls-on-macos) checks the binding, editing callbacks and thumb pixels during interrupted and completed gestures.
 - [Headless Web inspection](docs/agent-inspection.md) in the development checkout. Agents can replay 21 interactions across eight scenes, inspect state and PNGs, and follow edits with a persistent watcher. The player samples slider, switch and button motion at 60 or 120 Hz on a virtual clock. WebGPU inspection supports an opt-in hardware adapter. [Scroll and tab replays](docs/agent-inspection.md#inspect-scrolling-and-grouped-tabs) check rendered pixels, input routing and the browser accessibility tree.
@@ -48,6 +48,8 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 - The Web sidebar can disable tools while search is open. Precision fields support arrow keys and optional deferred commits on blur.
 
 ### Fixed
+
+- Standalone desktop glass buttons [stay raised during a slide](evidence/macos/inspection/command/README.md) that begins inside. Slide out and back to activate once, or release outside to cancel. Scroll views retain panning.
 
 - [Place Library](docs/agent-inspection.md#inspect-place-library) saves the latest profile before a fast close. Three headless Mac scenarios now check the real Library and Settings windows.
 - [Web editors](evidence/web/library-return.md) keep decimal text, selection direction and undo history when the first slider drag is interrupted. Returning from Settings protects the search query from stray keys.
@@ -118,6 +120,9 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 - Native glass and standard materials skip invalid canvas bounds. A NaN glass radius resolves to square corners.
 
 ### Changed
+
+- Metal can draw [24 independent circular lenses](evidence/performance/metal/circles/README.md) from one backdrop snapshot. The previous schedule used eight at 1080p and 4K. GPU work fell in both launch orders. Time to screen remained above budget.
+- [Web tree and Library selection](evidence/web/selection/README.md) update only the rows whose state changes. On a 512-row tree, 20 keyboard steps made 80 DOM mutations, down from 72,020.
 
 - The [Metal renderer](evidence/performance/metal/backdrop-pool/README.md) reuses up to eight backdrop textures within the existing base pixel limit. Mixed rows with five to eight tested sizes required no new textures after warmup.
 - [macOS editors](evidence/performance/text-ranges/README.md) locate short accessibility ranges directly in logical text order, including wrapped lines and right-to-left runs.
