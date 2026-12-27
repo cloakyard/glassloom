@@ -1,5 +1,5 @@
 import {mountTouchSlider} from "./slider.mjs";
-import {controlFocus} from "./contact.mjs";
+import {controlFocus,watchFormReset,afterFormReset} from "./contact.mjs";
 import {artwork,capsule,controlProfile} from "./dock-lens.mjs";
 import {controlLift,createSpring,dragSpeed,motionClock} from "./spring.mjs";
 import {GlassProfiles} from "./profiles.mjs";
@@ -264,7 +264,7 @@ export function mountMediaSlider(field,options = {}) {
   }
   const config = {win,signal,rail,thumb,width,restHeight:height,touch,pointer,spring,rebound,
     instant:timing.duration===0,velocityWindow:timing.velocityWindow,invalidate,fraction};
-  let displayed;
+  let displayed, grip = 0;
   function refresh() {
     if (signal.aborted) return;
     const f = fraction();
@@ -288,6 +288,7 @@ export function mountMediaSlider(field,options = {}) {
       motion.move(fraction,time,span);
     },
     onBegin(type,started) {
+      grip++;
       focusSource(type);
       motion.press(type,started);
       onBegin?.(type);
@@ -311,13 +312,13 @@ export function mountMediaSlider(field,options = {}) {
   field.before(rail);
   host.classList.add("gl-media-slider");
   field.addEventListener("input",refresh,{signal});
-  field.getRootNode().addEventListener("reset",e=>{
-    if (e.target===field.form) win.queueMicrotask(()=>{
-      if (signal.aborted || e.defaultPrevented) return;
-      motion.reset();
+  watchFormReset(field,signal,event=>{
+    const before = grip;
+    afterFormReset(field,signal,event,()=>{
+      if (grip===before) motion.reset();
       refresh();
     });
-  },{signal,capture:true});
+  });
   refresh();
   return {rail,thumb,layers:layers(config,motion),refresh,
     setValue(value) { slider.setValue(value); refresh(); },

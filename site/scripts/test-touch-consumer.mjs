@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import {checkFormReset} from "./test-form-reset.mjs";
 import {checkSliderReset} from "./test-slider-reset.mjs";
 import {checkContactOverlap} from "./test-contact-overlap.mjs";
 
@@ -71,6 +72,7 @@ async function checkRangeOwnership(page,src) {
 // Keep the binding unchanged through a drag, including a reversal. Read
 // actual ink from the optical layers before and after the thumb lands.
 export async function checkSwitchAndPicker(page,src) {
+  await checkFormReset(page,src);
   await checkContactOverlap(page,src);
   await checkRangeOwnership(page,src);
   const result = await page.evaluate(async src => {

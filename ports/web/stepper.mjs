@@ -1,4 +1,4 @@
-import {bindContact,sameBox,scrollHoldMs,watchGesture} from "./contact.mjs";
+import {bindContact,sameBox,scrollHoldMs,watchGesture,watchFormReset,afterFormReset} from "./contact.mjs";
 import {motionClock} from "./spring.mjs";
 
 // One number field owns the value, form reset, bounds and decimal lattice.
@@ -217,10 +217,10 @@ export function mountStepper(field,{decrement,increment,repeatDelay = 500,repeat
   });
   field.addEventListener("input",edited,{signal});
   field.addEventListener("change",edited,{signal});
-  field.form?.addEventListener("reset",() => {
+  watchFormReset(field,signal,event=>{
     cancel();
-    win.queueMicrotask(refresh);
-  },{signal});
+    afterFormReset(field,signal,event,refresh);
+  });
   const observer = new win.MutationObserver(() => { cancel(); refresh(); });
   observer.observe(field,{attributes:true,attributeFilter:["min","max","step","type","value","disabled","readonly"]});
   observer.observe(group,{childList:true});

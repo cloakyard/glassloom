@@ -1,4 +1,4 @@
-import {bindContact,controlFocus,heldVertical,sameBox} from "./contact.mjs";
+import {bindContact,controlFocus,heldVertical,sameBox,watchFormReset} from "./contact.mjs";
 import {selectionMotion} from "./selection-motion.mjs";
 import {createSpring} from "./spring.mjs";
 import {artwork,capsule,controlProfile} from "./dock-lens.mjs";
@@ -152,9 +152,7 @@ export function mountSwitch(field,{spring,profiles,zoom=1,dispersion=.32,tapTrav
   }
   field.addEventListener("change",refresh,{signal});
   field.addEventListener("blur",cancel,{signal});
-  field.getRootNode().addEventListener("reset",e=>{
-    if (e.target===field.form) refresh();
-  },{capture:true,signal});
+  watchFormReset(field,signal,refresh);
   return {
     rail,thumb,cancel,refresh,
     get layers() {

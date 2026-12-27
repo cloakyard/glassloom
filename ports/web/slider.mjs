@@ -1,4 +1,4 @@
-import {bindContact, disabledRegion, sameBox, watchGesture} from "./contact.mjs";
+import {bindContact, disabledRegion, sameBox, watchGesture, afterFormReset} from "./contact.mjs";
 import {createSpring,dragSpeed} from "./spring.mjs";
 import {editorDefaults} from "./editor-space.mjs";
 
@@ -355,7 +355,7 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
     cancelContact();
     // Native reset runs after dispatch. Keep any trailing native touch events
     // from restoring the old preview over the form's new value.
-    win.queueMicrotask(() => { if (!track && !signal.aborted) preview = field.value; });
+    afterFormReset(field,signal,event,() => { if (!track) preview = field.value; });
   }
   function restore() {
     if (start == null) return;

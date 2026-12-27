@@ -119,8 +119,34 @@ export function bindBackdropTap(dialog,signal,dismiss) {
   return reset;
 }
 
+// A field can be mounted before insertion, or reassigned with form=.
+// Capture reset on its tree and check the current owner at dispatch.
+export function watchFormReset(field,signal,reset) {
+  const doc = field.ownerDocument, root = field.getRootNode();
+  const receive = event => {
+    if (event.target===field.form && event.currentTarget===field.getRootNode()) reset(event);
+  };
+  doc.addEventListener("reset",receive,{signal,capture:true});
+  if (root!==doc) root.addEventListener("reset",receive,{signal,capture:true});
+}
+
+// form.reset() returns with fresh values. A browser reset button can
+// instead run microtasks between listeners, before the default action.
+// Interrupt the grip immediately but read the binding only after dispatch.
+export function afterFormReset(field,signal,event,refresh) {
+  const win = field.ownerDocument.defaultView, form = field.form;
+  function read() {
+    if (!signal.aborted && !event.defaultPrevented && field.form===form) refresh();
+  }
+  win.queueMicrotask(()=>{
+    if (event.eventPhase) win.requestAnimationFrame(read);
+    else read();
+  });
+}
+
 const panelAttributes = ["hidden","inert","aria-disabled"];
 const controlAttributes = [...panelAttributes,"disabled"];
+const inputAttributes = [...controlAttributes,"form"];
 
 // A distributed control belongs to the panel around its slot too. Walk
 // through that panel before continuing at the shadow host.
@@ -146,7 +172,11 @@ export function watchGesture(element,signal,interrupt) {
   // only the active capture's parent chain, never a whole table subtree.
   const path = new Set();
   const slots = [];
+  const input = element.localName==="input";
+  const form = input && element.form;
   function interrupted(records) {
+    // Changing a form's ID can transfer a field without mutating it.
+    if (input && element.form!==form) return interrupt();
     // An earlier slot with the same name can take over without touching
     // this path. Drain that change on release, before slotchange runs.
     for (const [node,slot] of slots) if (node.assignedSlot !== slot) return interrupt();
@@ -155,6 +185,7 @@ export function watchGesture(element,signal,interrupt) {
         // Restoring a control before the next frame must not revive a
         // stale press. The final attribute alone misses that round trip.
         const {target,attributeName,oldValue} = record;
+        if (attributeName==="form" && target.getAttribute(attributeName)===oldValue) continue;
         if ((attributeName==="slot" || attributeName==="name") &&
             (target.getAttribute(attributeName) ?? "") === (oldValue ?? "")) continue;
         if (attributeName !== "aria-disabled" || oldValue?.toLowerCase() === "true" ||
@@ -180,7 +211,7 @@ export function watchGesture(element,signal,interrupt) {
     const own = node === element;
     const disabled = own || (node.tagName === "FIELDSET" &&
       !node.querySelector(":scope > legend")?.contains(element));
-    let attributeFilter = disabled ? controlAttributes : panelAttributes;
+    let attributeFilter = own && input ? inputAttributes : disabled ? controlAttributes : panelAttributes;
     const slot = node.assignedSlot;
     if (slot) {
       slots.push([node,slot]);
