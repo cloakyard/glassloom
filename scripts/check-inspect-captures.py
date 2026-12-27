@@ -12,8 +12,9 @@ import struct
 ROOT = Path(__file__).resolve().parents[1]
 BASE = ROOT / "evidence/macos/inspection"
 ARCHIVES = [BASE / name / "replays.json" for name in ("controls", "contacts", "selection", "momentum", "handoff")]
-ARCHIVES.append(BASE / "handoff/switch/replays.json")
+ARCHIVES.extend(BASE / "handoff" / name / "replays.json" for name in ("switch", "edge"))
 SWITCH = {"native/soundings": {"touch-short", "touch-short-return", "touch-short-left"}}
+EDGE = {"native/timeline": {"pickup-inside", "pickup-edge"}}
 CONTACTS = {"native/command": {"lost-burst"},
             "native/strength": {"restart-inside", "restart-outside", "touch-far", "touch-reverse",
                                 "touch-cancel", "touch-retry"},
@@ -260,6 +261,10 @@ def verify_handoff(name, frames, timeline_glide):
     if name == "pickup-return":
         require(list(steps) == ["initial", "press", "drag", "move", "reverse", "lift", "final"]
                 and frames[0]["image"] == frames[-1]["image"], "pickup did not return")
+    elif name == "pickup-edge":
+        require(list(steps) == ["initial", "press", "drag", "move", "lift", "final"]
+                and steps["move"]["value"] == steps["lift"]["value"] == steps["final"]["value"],
+                "rail grip must stop at lift")
     else:
         # The benchmark brackets the analytic spring sample using the event
         # clock and checks each takeover against that published fraction.
@@ -268,9 +273,13 @@ def verify_handoff(name, frames, timeline_glide):
     def contact(phase, x, ms, finger=1):
         return dict(kind="contact", args=dict(id=finger, phase=phase, x=x, y=100, timestampMs=ms))
 
-    offset = 4 if pickup else 0
+    # The edge pair differs only at down. Both subsequent moves and the
+    # release share the same logical coordinates and timestamps.
+    edge_pair = name in EDGE["native/timeline"]
+    offset = 9 if edge_pair else 4 if pickup else 0
+    down = 190 if name == "pickup-edge" else 180 + offset
     inputs = {
-        "initial": dict(kind="initial"), "press": contact("down", 180 + offset, 1000),
+        "initial": dict(kind="initial"), "press": contact("down", down, 1000),
         "drag": contact("move", 213 + offset, 1500), "move": contact("move", 223 + offset, 1533),
         "reverse": contact("move", 184, 1566), "lift": contact("up", 223 + offset, 1533),
         "glide": dict(kind="wait-ms", args=100), "handoff": dict(kind="wait-ms", args=16),
@@ -287,12 +296,14 @@ def verify_handoff(name, frames, timeline_glide):
     actions = {"press": ["begin"], "drag": ["drag-started", "drag-moved"], "move": ["drag-moved"],
                "reverse": ["drag-moved"], "lift": ["drag-ended"], "regrip": ["begin"],
                "drag-again": ["drag-started", "drag-moved"], "abort": ["drag-cancelled"]}
-    drag = 23 if pickup else 33
+    drag = 42 if name == "pickup-edge" else 23 if pickup else 33
     fixed = {"initial": (0, 0, []), "press": (0, 0, []), "drag": (drag, 1, [True]),
              "move": (drag + 10, 2, [True]), "lift": (drag + 10, 2, [True])}
     if name == "pickup-return":
         fixed.update(reverse=(0, 3, [True]), lift=(0, 3, [True, False]), final=(0, 3, [True, False]))
-    elif name == "pickup":
+    elif name == "pickup-edge":
+        fixed.update(lift=(52, 2, [True, False]), final=(52, 2, [True, False]))
+    elif name in ("pickup", "pickup-inside"):
         fixed["final"] = (53, 4, [True, False])
     for p in frames:
         stage = p["stage"]
@@ -417,11 +428,18 @@ def verify(path):
         # This is a new fixture with no recorded original failure.
         require(not settings["reducedMotion"], "timeline needs moving controls")
         reports = doc["after"]["scenes"]["native/timeline"]["scenarios"]
-        if "pickup" in reports:
-            used = verify_batch(doc["after"], False, HANDOFF)
+        if "pickup" in reports or "pickup-edge" in reports:
+            cases = EDGE if "pickup-edge" in reports else HANDOFF
+            used = verify_batch(doc["after"], False, cases)
             benchmark = runpy.run_path(str(ROOT / "scripts/measure-inspect-suite.py"))
             for name, report in reports.items():
                 verify_handoff(name, report["checkpoints"], benchmark["timeline_glide"])
+            if cases == EDGE:
+                rail = reports["pickup-edge"]["checkpoints"]
+                grip = reports["pickup-inside"]["checkpoints"]
+                require(rail[0]["image"] == grip[0]["image"] and rail[-1]["image"] != grip[-1]["image"]
+                        and all(p["simulatedActive"] is True for p in rail + grip),
+                        "edge scenarios need matching starts and distinct landings")
         else:
             used = verify_batch(doc["after"], False, TIMELINE)
             for name, report in reports.items():

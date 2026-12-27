@@ -1,0 +1,98 @@
+{
+  "schema": 1,
+  "phase": "replay",
+  "backend": "macos",
+  "settings": {
+    "adapter": "Apple M2 Max",
+    "renderer": "metal",
+    "scale": 2.0,
+    "viewport": {
+      "width": 360,
+      "height": 200
+    },
+    "nativeWindow": "hidden",
+    "activation": "simulated",
+    "appearance": "Light",
+    "reducedMotion": false,
+    "reducedTransparency": false,
+    "increasedContrast": false,
+    "backend": "macos",
+    "os": "macOS 27.3.1",
+    "capture": "frames",
+    "watch": false
+  },
+  "after": {
+    "input": "ef49c941da406b00a51d0da517bdf9724bf316dd309d9eacbb7f2a5524746a89",
+    "build": "6114e5e195994e0b8f9b6f0be90f6fc89fe867efe12592e3970212a1ed3a0657",
+    "totals": {
+      "scenes": 1,
+      "scenarios": 2,
+      "frames": 13,
+      "checks": 124,
+      "failures": 0,
+      "callbacks": 6,
+      "contacts": 8,
+      "actions": 10,
+      "uniqueImages": 12
+    },
+    "scenes": {
+      "native/timeline": {
+        "source": "reference/inspection/timeline.rs",
+        "implementation": "crates/glassloom/src/slider_control.rs",
+        "scenarios": {
+          "pickup-inside": {
+            "status": "passed",
+            "checked": 67,
+            "failures": [],
+            "timings": {
+              "replayMs": 863.95,
+              "firstFrameMs": 170.049125,
+              "encodeMs": 26.453167
+            },
+            "checkpoints": [
+              {"input":{"kind":"initial"},"checked":9,"stage":"initial","simulatedActive":true,"lenses":[],"quads":4,"drawAndReadbackMs":3.31875,"gpuDrawMs":0.05920833791606128,"railPt":252,"changes":0,"edits":[],"value":0.5,"capCenterPt":180.0,"differentFromInitial":false,"atMs":170.049125,"expected":{"value":0.5,"changes":0,"capCenterPt":180.0},"image":"images/initial.png"},
+              {"input":{"kind":"contact","args":{"id":1,"phase":"down","x":189,"y":100,"timestampMs":1000}},"actions":["begin"],"checked":9,"stage":"press","simulatedActive":true,"lenses":[{"x":169.99313354492188,"y":91.99411010742188,"width":20.013734817504883,"height":16.01177215576172,"strength":0.0,"flags":0}],"quads":5,"drawAndReadbackMs":2.160958,"gpuDrawMs":0.12454166426323354,"railPt":252,"changes":0,"edits":[],"value":0.5,"capCenterPt":180.0,"differentFromInitial":true,"atMs":175.478417,"expected":{"value":0.5,"changes":0,"capCenterPt":180.0},"image":"images/pickup-inside-press.png"},
+              {"input":{"kind":"contact","args":{"id":1,"phase":"move","x":222,"y":100,"timestampMs":1500}},"actions":["drag-started","drag-moved"],"checked":9,"stage":"drag","simulatedActive":true,"lenses":[{"x":192.8359832763672,"y":91.85942077636719,"width":20.328031539916992,"height":16.281164169311523,"strength":0.0,"flags":0}],"quads":5,"drawAndReadbackMs":1.354458,"gpuDrawMs":0.12237500050105155,"railPt":252,"changes":1,"edits":[true],"value":0.5912698412698413,"capCenterPt":203.0,"differentFromInitial":true,"atMs":180.050792,"expected":{"value":0.5912698412698413,"changes":1,"capCenterPt":203.0},"image":"images/pickup-inside-drag.png"},
+              {"input":{"kind":"contact","args":{"id":1,"phase":"move","x":232,"y":100,"timestampMs":1533}},"actions":["drag-moved"],"checked":9,"stage":"move","simulatedActive":true,"lenses":[{"x":202.6919403076172,"y":91.73873138427734,"width":20.616113662719727,"height":16.522539138793945,"strength":0.0,"flags":0}],"quads":5,"drawAndReadbackMs":1.418292,"gpuDrawMs":0.11974999506492168,"railPt":252,"changes":2,"edits":[true],"value":0.6309523809523809,"capCenterPt":213.0,"differentFromInitial":true,"atMs":184.82675,"expected":{"value":0.6309523809523809,"changes":2,"capCenterPt":213.0},"image":"images/pickup-inside-move.png"},
+              {"input":{"kind":"contact","args":{"id":1,"phase":"up","x":232,"y":100,"timestampMs":1533}},"actions":["drag-ended"],"checked":10,"stage":"lift","simulatedActive":true,"lenses":[{"x":202.5260009765625,"y":91.60916137695312,"width":20.947996139526367,"height":16.781673431396484,"strength":0.0,"flags":0}],"quads":5,"drawAndReadbackMs":1.283375,"gpuDrawMs":0.11962499411311,"railPt":252,"changes":2,"edits":[true],"value":0.6309523809523809,"capCenterPt":213.0,"differentFromInitial":true,"atMs":189.364917,"expected":{"value":0.6309523809523809,"changes":2,"capCenterPt":213.0},"image":"images/pickup-inside-lift.png"},
+              {"input":{"kind":"wait-ms","args":100},"checked":10,"stage":"glide","simulatedActive":true,"lenses":[{"x":215.40924072265625,"y":91.97248840332031,"width":20.0666446685791,"height":16.055017471313477,"strength":0.0,"flags":0}],"quads":5,"drawAndReadbackMs":1.275709,"gpuDrawMs":0.11375000758562237,"glideObservedMs":109.348625,"railPt":252,"changes":3,"edits":[true],"value":0.6803276674932647,"glideMs":104.770792,"capCenterPt":225.5,"differentFromInitial":true,"atMs":294.267667,"expected":{"valueRange":[0.6802569470289143,0.6819459884982781],"changes":3,"capCenterRangePt":[225.4247506512864,225.8503891015661]},"image":"images/pickup-inside-glide.png"},
+              {"input":{"kind":"wait-ms","args":500},"checked":11,"stage":"final","simulatedActive":true,"lenses":[],"quads":4,"drawAndReadbackMs":1.4600419999999998,"gpuDrawMs":0.025583343813195825,"railPt":252,"changes":4,"edits":[true,false],"value":0.7103174603174603,"regions":{"originCap":{"bounds":[177,94,183,96],"changed":true},"settledCap":{"bounds":[230,94,236,96],"changed":true}},"capCenterPt":233.0,"differentFromInitial":true,"atMs":800.034625,"expected":{"value":0.7103174603174603,"changes":4,"capCenterPt":233.0},"image":"images/pickup-inside-final.png"}
+            ]
+          },
+          "pickup-edge": {
+            "status": "passed",
+            "checked": 57,
+            "failures": [],
+            "timings": {
+              "replayMs": 732.24,
+              "firstFrameMs": 148.762375,
+              "encodeMs": 22.845084
+            },
+            "checkpoints": [
+              {"input":{"kind":"initial"},"checked":9,"stage":"initial","simulatedActive":true,"lenses":[],"quads":4,"drawAndReadbackMs":2.9489579999999997,"gpuDrawMs":0.07758333231322467,"railPt":252,"changes":0,"edits":[],"value":0.5,"capCenterPt":180.0,"differentFromInitial":false,"atMs":148.762375,"expected":{"value":0.5,"changes":0,"capCenterPt":180.0},"image":"images/initial.png"},
+              {"input":{"kind":"contact","args":{"id":1,"phase":"down","x":190,"y":100,"timestampMs":1000}},"actions":["begin"],"checked":9,"stage":"press","simulatedActive":true,"lenses":[{"x":169.99452209472656,"y":91.99530029296875,"width":20.010967254638672,"height":16.009401321411133,"strength":0.0,"flags":0}],"quads":5,"drawAndReadbackMs":2.3817090000000003,"gpuDrawMs":0.12533333210740238,"railPt":252,"changes":0,"edits":[],"value":0.5,"capCenterPt":180.0,"differentFromInitial":true,"atMs":154.4965,"expected":{"value":0.5,"changes":0,"capCenterPt":180.0},"image":"images/pickup-edge-press.png"},
+              {"input":{"kind":"contact","args":{"id":1,"phase":"move","x":222,"y":100,"timestampMs":1500}},"actions":["drag-started","drag-moved"],"checked":9,"stage":"drag","simulatedActive":true,"lenses":[{"x":211.82803344726562,"y":91.85260772705078,"width":20.34391975402832,"height":16.294782638549805,"strength":0.0,"flags":0}],"quads":5,"drawAndReadbackMs":2.217167,"gpuDrawMs":0.403750003897585,"railPt":252,"changes":1,"edits":[true],"value":0.6666666865348816,"capCenterPt":222.0,"differentFromInitial":true,"atMs":160.064167,"expected":{"value":0.6666666865348816,"changes":1,"capCenterPt":222.00000500679016},"image":"images/pickup-edge-drag.png"},
+              {"input":{"kind":"contact","args":{"id":1,"phase":"move","x":232,"y":100,"timestampMs":1533}},"actions":["drag-moved"],"checked":9,"stage":"move","simulatedActive":true,"lenses":[{"x":221.648681640625,"y":91.70320892333984,"width":20.702625274658203,"height":16.593582153320312,"strength":0.0,"flags":0}],"quads":5,"drawAndReadbackMs":1.496,"gpuDrawMs":0.11262499901931733,"railPt":252,"changes":2,"edits":[true],"value":0.7063491940498352,"capCenterPt":232.0,"differentFromInitial":true,"atMs":164.815375,"expected":{"value":0.7063491940498352,"changes":2,"capCenterPt":231.99999690055847},"image":"images/pickup-edge-move.png"},
+              {"input":{"kind":"contact","args":{"id":1,"phase":"up","x":232,"y":100,"timestampMs":1533}},"actions":["drag-ended"],"checked":10,"stage":"lift","simulatedActive":true,"lenses":[{"x":221.47943115234375,"y":91.57288360595703,"width":21.041133880615234,"height":16.854228973388672,"strength":0.0,"flags":0}],"quads":5,"drawAndReadbackMs":1.339916,"gpuDrawMs":0.1111250021494925,"railPt":252,"changes":2,"edits":[true,false],"value":0.7063491940498352,"capCenterPt":232.0,"differentFromInitial":true,"atMs":169.428917,"expected":{"value":0.7063491940498352,"changes":2,"capCenterPt":231.99999690055847},"image":"images/pickup-edge-lift.png"},
+              {"input":{"kind":"wait-ms","args":500},"checked":11,"stage":"final","simulatedActive":true,"lenses":[],"quads":4,"drawAndReadbackMs":1.390708,"gpuDrawMs":0.028875001589767635,"railPt":252,"changes":2,"edits":[true,false],"value":0.7063491940498352,"regions":{"originCap":{"bounds":[177,94,183,96],"changed":true},"settledCap":{"bounds":[229,94,235,96],"changed":true}},"capCenterPt":232.0,"differentFromInitial":true,"atMs":675.0899999999999,"expected":{"value":0.7063491940498352,"changes":2,"capCenterPt":231.99999690055847},"image":"images/pickup-edge-final.png"}
+            ]
+          }
+        }
+      }
+    }
+  },
+  "images": {
+    "images/initial.png": {"sha256":"27bb1dcbd4ce4fe74b4f50fb867e695dfb4e555d31bec854c30c7ebf5f203812","width":720,"height":400},
+    "images/pickup-edge-drag.png": {"sha256":"b8db59098e9e3ee51e414099e7c01c6492855fe0d3ebbd5f0621f53ab430067f","width":720,"height":400},
+    "images/pickup-edge-final.png": {"sha256":"2731805b5f74adbba7746d400bde97b7c863e134d2ceaa6d5136196adcbb5f4a","width":720,"height":400},
+    "images/pickup-edge-lift.png": {"sha256":"f67854ef3d6a305e30618c67c5d9e1ac4cc34e512e4984ff5b4824071ab6ba5e","width":720,"height":400},
+    "images/pickup-edge-move.png": {"sha256":"ce935c84af1f7ed97ca57f34b5bd56d971d687769a9667d55d7c62760e0361da","width":720,"height":400},
+    "images/pickup-edge-press.png": {"sha256":"07bbf30195c805a3af53567b0dc98b825c43fb900ba1953fb6d93e6e3ab71cee","width":720,"height":400},
+    "images/pickup-inside-drag.png": {"sha256":"cf02b78c5f70ac5165bb3cd98d7350a0025163cc348f3ea01940cb340ad98370","width":720,"height":400},
+    "images/pickup-inside-final.png": {"sha256":"a1d695263767bd24a631672f014ae7e63d05bbc1161962a591463ccc9e2b8d69","width":720,"height":400},
+    "images/pickup-inside-glide.png": {"sha256":"2a9f59d7fb9ce516e511958e871011c5c2c64997ff3f572b8f44a74a1446191a","width":720,"height":400},
+    "images/pickup-inside-lift.png": {"sha256":"f680297d10a8e526768f0a04a864e8cd783c674bb40362bbab5259c2c8d0054f","width":720,"height":400},
+    "images/pickup-inside-move.png": {"sha256":"4e5fbbf0300b4893ec4a7705d17a82713c7b4e29ee7c19ad4922b000384f0d53","width":720,"height":400},
+    "images/pickup-inside-press.png": {"sha256":"fba4d275f61d667b94e7829ba0e4dc54cc0addcd9c38ac0c401bc3b408de8fa8","width":720,"height":400}
+  }
+}
