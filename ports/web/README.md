@@ -1605,6 +1605,8 @@ On a tablet, the same finger path can produce different results depending on whi
 | 15 px, then 21 and 27 px together | 6 px | 12 px |
 | 15 and 21 px together, then 27 px | 6 px | 0 px |
 
+During a fast tablet drag, delivered pickup can follow two consecutive outward moves beyond the usual 15 and 21 px limits. Each move must cover at most 10 px. An isolated jump still starts travel. The [return-stroke replay](../../site/scripts/replay-slider-returns.mjs) uses `touch: {thumbOnly: true, dragThreshold: "delivered", momentum: {sampling: "delivered"}}`. Run `node site/scripts/replay-slider-returns.mjs` from the repository root. It compares settled values after seven consecutive contacts per appearance on [iPhone and iPad simulator recordings](../../evidence/interaction/apple-27/slider-returns-0.3/README.md). The labels show where the slider settled. They cannot identify the exact point of pickup or establish physical touch latency.
+
 A slow release moves slightly and returns to the lift value. A fast release keeps the last moving speed, even after holding still. By default, a release delayed by at least one `duration` commits the lift position immediately. When the release is older than the thumb’s release duration, the lens clears without replaying its animation. To tune momentum, replace `true` with an object. Numeric options are nonnegative.
 
 | Option | Default | Effect |

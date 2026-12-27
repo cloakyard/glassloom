@@ -145,24 +145,29 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
             distance>track.threshold && distance-track.threshold<=step)
           track.threshold = Math.min(distance,span/2);
       }
-      // Tablet pickup includes one outward sample after crossing
-      // 10 pt. The first crossing can reach the 15 pt cap.
+      // Tablet pickup includes one outward sample after crossing 10 pt.
       // Require a preceding sample on that side for such a jump, so
       // a sparse drag directly to 12 pt retains the ordinary threshold.
       if (track.crossing!=null) {
         const previous = direction*track.crossing;
+        // In delivered mode a fast return can cross both fixed limits
+        // in short, consecutive moves. Keep following the grip while
+        // each outward step fits inside the initial pickup distance.
+        const close = touchThreshold==="delivered" && event.type==="pointermove" &&
+          previous>0 && distance>=previous && distance-previous<=compactPickup;
         if (distance>=room/2) track.crossing = null;
         else if (previous>=compactPickup && distance>previous) {
-          // At 320 pt/s the next sample reached 20.5–21 pt. If it
-          // already spans twice the crossing, the finger has entered
-          // free travel. Don't consume that sparse jump as pickup.
-          const limit = distance>=2*previous ? crossingLimit : fastestPickup;
+          // A jump spanning twice the crossing is already free travel.
+          // Never rewind an extended crossing or swallow the next jump.
+          let limit = distance>=2*previous ? crossingLimit : fastestPickup;
+          if (previous>crossingLimit) limit = previous;
+          if (close && distance<2*previous) limit = distance;
           track.threshold = Math.min(distance,limit,span/2);
           if (crossingPacket && distance===track.threshold)
             track.pickupStep = direction*(distance-previous);
           track.crossing = null;
         } else if (distance<track.threshold) track.crossing = dx;
-        else if (previous>0 && distance<=crossingLimit) {
+        else if ((previous>0 && distance<=crossingLimit) || close) {
           // Hold the value here. A fractional preview at the crossing
           // would move backwards when the next sample sets the origin.
           track.threshold = Math.min(distance,span/2);

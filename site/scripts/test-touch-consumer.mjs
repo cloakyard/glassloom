@@ -620,6 +620,13 @@ export async function checkMediaSlider(page,src) {
         {packets:[[9],[14.5,20.5],[39]],auto:20.5},
         {packets:[[9],[14.5,20.5],[26.5,33]],auto:20.5},
         {packets:[[9],[14.5,20.5],[16],[26.5]],auto:20.5},
+        // Fast contiguous pickup can pass both automatic limits. Missing
+        // the approach or making a larger jump must still advance travel.
+        {packets:[[8],[17.5],[27.5]],auto:12,delivered:27.5},
+        {packets:[[7],[16],[25]],auto:12,delivered:25},
+        {packets:[[8],[17],[31]],auto:12,delivered:17},
+        {packets:[[6],[17],[26]],auto:12},
+        {packets:[[17],[26]],auto:12},
       ];
       for (const sign of [1,-1]) for (const {packets,auto,delivered=auto} of cases) {
         scrub.setValue(15);
