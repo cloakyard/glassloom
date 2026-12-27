@@ -139,6 +139,19 @@ export function mountPrecisionField(root, {label,unit,min,max,step,value,resetVa
     text.setAttribute("aria-invalid",String(invalid));
     text.setCustomValidity(invalid ? invalidLabel : "");
     error.textContent = invalid ? invalidLabel : "";
+    // A failed keyboard commit can leave the message below a pinned footer.
+    // Keep the field in view first. Never move the host page or scroll on blur.
+    if (!invalid || text.getRootNode().activeElement !== text) return;
+    const win = doc.defaultView, body = text.closest(".gl-inspector > .gl-body");
+    if (!body || (win.visualViewport && win.visualViewport.scale !== 1)) return;
+    const port = win.getComputedStyle(body).overflowY === "visible" ? body.parentElement : body;
+    if (port.scrollHeight <= port.clientHeight) return;
+    const area = availableArea(win,port.getBoundingClientRect());
+    const first = text.getBoundingClientRect().top, last = error.getBoundingClientRect().bottom;
+    const margin = Math.min(6,(area.bottom-area.top - (last-first))/2);
+    if (margin < 0) return;
+    const delta = Math.ceil(last + margin - area.bottom);
+    if (delta > 0) port.scrollBy({top:delta,behavior:"instant"});
   }
   function describe(n) {
     text.setAttribute("aria-valuenow",n);

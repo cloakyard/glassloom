@@ -34,6 +34,7 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Fixed
 
+- The Web editor keeps the focused precision field and its validation message above the footer when both fit. In a shorter panel, the field keeps priority. Press Escape to restore the last committed value.
 - The Web slider’s optional [delivered pickup](ports/web/README.md#let-a-slider-coast-after-lift) now follows consecutive short moves on a fast tablet return stroke. Automatic pickup and the default release behavior stay the same.
 - [Stepper arrows](evidence/interaction/apple-27/ordered-input/controls/README.md) follow the compact macOS 27.3 symbol across pressed, disabled and limit states. The hit areas and VoiceOver actions stay the same.
 - Web media sliders and switches hide the keyboard focus ring when a finger or pen takes over. The input keeps focus and the next keypress restores the ring.

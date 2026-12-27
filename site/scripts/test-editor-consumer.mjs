@@ -2162,13 +2162,39 @@ async function checkNoteComposition(page) {
   }
 }
 
-// Hold a real decode after the browser finishes reading the file. Replacing
-// the photo or cancelling during this gap must keep the previous file out.
 export async function checkEditorIntegrity(page) {
   await page.emulateMedia({reducedMotion:"reduce"});
-  await page.setViewportSize({width:390,height:844});
   const number = page.getByRole("spinbutton"), reset = page.locator("#type button");
   const undo = page.locator("#undo"), preview = page.locator("#preview"), edit = page.locator("#edit");
+  // Natural focus can expose the number but leave its error under the footer.
+  // With too little space for both, the active field must stay reachable.
+  for (const height of [520,322]) {
+    await page.setViewportSize({width:390,height});
+    await page.locator("#title").focus();
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Tab");
+    assert(await number.evaluate(el => document.activeElement === el));
+    await page.keyboard.press("ControlOrMeta+a");
+    await page.keyboard.type("61");
+    await page.keyboard.press("Enter");
+    const state = await number.evaluate(async el => {
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const body = el.closest(".gl-body").getBoundingClientRect();
+      const visible = node => {
+        const box = node.getBoundingClientRect();
+        return box.top >= body.top && box.bottom <= body.bottom &&
+          document.elementFromPoint(box.x+box.width/2,box.y+box.height/2) === node;
+      };
+      return {field:visible(el),message:visible(document.querySelector("#type small")),
+        focused:document.activeElement === el,invalid:el.getAttribute("aria-invalid"),page:scrollY};
+    });
+    assert(state.field && state.focused && state.invalid === "true" && !state.page,JSON.stringify(state));
+    if (height === 520) assert(state.message,"Title size validation is hidden by the editor footer");
+    await page.keyboard.press("Escape");
+    assert.equal(await number.inputValue(),"36");
+    assert(await undo.isDisabled());
+  }
+  await page.setViewportSize({width:390,height:844});
   await number.fill("45");
   await reset.click();
   assert.equal(await number.inputValue(),"36");
@@ -2201,6 +2227,8 @@ export async function checkEditorIntegrity(page) {
   await edit.waitFor();
 }
 
+// Hold a real decode after the browser finishes reading the file. Replacing
+// the photo or cancelling during this gap must keep the previous file out.
 export async function checkPhoto(page, switchRenderer) {
   if (page.context().browser().browserType().name() === "chromium") await checkNoteComposition(page);
   const picker = page.locator("#photo"), remove = page.locator("#remove");
