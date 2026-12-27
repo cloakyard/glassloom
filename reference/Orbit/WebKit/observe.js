@@ -6,6 +6,12 @@
     contrast:matchMedia("(prefers-contrast: more)").matches,
     reducedTransparency:matchMedia("(prefers-reduced-transparency: reduce)").matches,
     graphics:[], pixels:[], events:[], frames:[]};
+  const get = id => document.getElementById(id);
+  const canvas = get("glass"), art = get("art");
+  // Memory warnings precede teardown. The restored context can be
+  // 1 × 1, so record the actual backing sizes on each failed attempt.
+  const buffers = () => ({width:canvas.width,height:canvas.height,
+    artWidth:art.width,artHeight:art.height});
   // Capture the existing failure signal in the disposable host only.
   // Calling getError here would consume the renderer’s own error.
   const warn = console.warn;
@@ -14,18 +20,16 @@
     if (message === "Glassloom switched to an opaque surface" ||
         message === "Glassloom reducing WebGL resolution" ||
         message === "Glassloom retrying a full WebGL overlay") {
-      log.graphics.push({time:performance.now(),message,reason,
+      log.graphics.push({time:performance.now(),message,reason,...buffers(),
         error:error?.name,detail:error?.message?.slice(0,160)});
     }
     return warn.apply(this,args);
   };
-  const get = id => document.getElementById(id);
   const save = () => window.webkit.messageHandlers.contact.postMessage(JSON.stringify(log));
-  const canvas = get("glass");
   // Record the backing size before the surface releases the lost frame.
   for (const type of ["webglcontextlost","webglcontextrestored"]) {
     canvas.addEventListener(type,event=>log.graphics.push({time:performance.now(),message:type,
-      detail:event.statusMessage,width:canvas.width,height:canvas.height}),{capture:true});
+      detail:event.statusMessage,...buffers()}),{capture:true});
   }
   // Queue one small read before presentation. Drawing an entire WebGL
   // canvas into 2D can synchronously resolve the full simulator frame.
@@ -76,7 +80,8 @@
     if (canvas.hidden || !get("player").hasAttribute("data-gl-live")) return;
     const rect = get("player").getBoundingClientRect();
     if (!rect.width || !rect.height) return;
-    const {width,height} = canvas;
+    const extent = buffers();
+    const {width,height,artWidth,artHeight} = extent;
     let stage = "artwork";
     try {
       const sample = document.createElement("canvas");
@@ -85,7 +90,7 @@
       if (width<16 || height<16) return;
       const x = Math.round((rect.x+rect.width/2)*width/innerWidth)-8;
       const y = Math.round((rect.y+rect.height/2)*height/innerHeight)-8;
-      const art = get("art"), sx = art.width/width, sy = art.height/height;
+      const sx = artWidth/width, sy = artHeight/height;
       ctx.drawImage(art,x*sx,y*sy,16*sx,16*sy,0,0,16,16);
       const base = ctx.getImageData(0,0,16,16).data;
       stage = get("renderer").textContent;
@@ -105,7 +110,7 @@
       }
       log.pixels.push({time:performance.now(),width,height,visible,changed});
     } catch (e) {
-      log.graphics.push({time:performance.now(),message:"Canvas comparison failed",stage,width,height,detail:e.message});
+      log.graphics.push({time:performance.now(),message:"Canvas comparison failed",stage,...extent,detail:e.message});
     }
     save();
   });
