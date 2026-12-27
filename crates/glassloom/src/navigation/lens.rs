@@ -314,11 +314,17 @@ impl Pressure {
         self.up = Some((up, self.sample(up, period), response));
     }
 
+    fn landed(self, now: Instant) -> bool {
+        self.up.is_some_and(|(up, peak, response)| {
+            now >= up && (now - up).as_secs_f64() >= response.landing_seconds(peak, false)
+        })
+    }
+
     fn sample(self, now: Instant, period: Duration) -> GlassSpringSample {
         if let Some((up, peak, response)) = self.up
             && now >= up
         {
-            if (now - up).as_secs_f64() >= response.landing_seconds(peak, false) {
+            if self.landed(now) {
                 return GlassSpringSample {
                     value: 0.,
                     velocity: 0.,
@@ -444,7 +450,34 @@ impl Motion {
         self.leg = self.last.map(|frame| (now, frame));
     }
 
+    // A stationary release can sleep after the pressure's last crossing.
+    // Keep the original flight clock for a re-grip at a shared boundary
+    // or a host correction. A transient zero during a tap is not a landing.
+    fn resting_release(&self, now: Instant) -> bool {
+        self.grip.is_none()
+            && self
+                .leg
+                .is_some_and(|(_, from)| self.boxes.get(self.current) == Some(&from.rect))
+            && self.last.is_some_and(|f| f.lift == 0.)
+            && self.carry.is_none()
+            && self.pull.is_none()
+            && self.recoil.is_none()
+            && self.sweep.is_none()
+            && self.lean.is_none()
+            && self.velocity == 0.
+            && self.press.is_some_and(|p| p.landed(now))
+            && self.shoulder.is_none_or(|p| p.landed(now))
+            && self.backing.is_none_or(|p| p.landed(now))
+    }
+
+    fn wake_release(&mut self, now: Instant) {
+        if self.resting_release(now) {
+            self.last = Some(self.frame(now));
+        }
+    }
+
     fn begin(&mut self, index: usize, at: Position, touch: bool, now: Instant) {
+        self.wake_release(now);
         // Sample before replacing the grip. Even a cancelled contact can
         // still be descending from its last displayed depth.
         let pressure = Pressure::visible(self.pressure(now));
@@ -826,16 +859,34 @@ impl Motion {
         }
     }
 
-    fn sync(&mut self, keys: Vec<ElementId>, current: usize, now: Instant) {
+    fn sync(&mut self, keys: impl IntoIterator<Item = ElementId>, current: usize, now: Instant) {
         let pending = self.pending_selection.take();
-        if keys != self.keys {
+        // Reuse the key buffer. Compare and convert each ID once and
+        // invalidate the gesture even if a reorder keeps the same length.
+        let mut keys = keys.into_iter();
+        let mut changed = false;
+        for index in 0..self.keys.len() {
+            let Some(key) = keys.next() else {
+                self.keys.truncate(index);
+                changed = true;
+                break;
+            };
+            if self.keys[index] != key {
+                self.keys[index] = key;
+                changed = true;
+            }
+        }
+        let previous = self.keys.len();
+        self.keys.extend(keys);
+        if changed || self.keys.len() != previous {
             *self = Self {
-                keys,
+                keys: std::mem::take(&mut self.keys),
                 current,
                 elasticity: self.elasticity,
                 ..Self::default()
             };
         } else if current != self.current {
+            self.wake_release(now);
             self.current = current;
             // Accept the previous release without restarting its flight
             // or discarding a newer grip. A correction is a new turn.
@@ -1146,13 +1197,10 @@ impl BarLens {
                 s.elasticity = elasticity;
                 s.pull = None;
             }
-            s.sync(
-                keys.iter().cloned().map(Into::into).collect(),
-                current,
-                Instant::now(),
-            );
+            let now = Instant::now();
+            s.sync(keys.iter().cloned().map(Into::into), current, now);
             s.custom_lens = configured.is_some();
-            s.grip.is_some() || s.leg.is_some()
+            s.grip.is_some() || (s.leg.is_some() && !s.resting_release(now))
         });
         let mut style = state.read(cx).style(configured);
         if reduced_motion(cx) {
@@ -1236,7 +1284,7 @@ impl BarLens {
                 let s = state.read(cx);
                 if frame.stretch != 0.
                     || s.sweep.is_some()
-                    || s.leg.is_some()
+                    || (moving && s.leg.is_some())
                     || s.pull.is_some_and(|p| p.moving(now))
                     || (!style.duration.is_zero()
                         && s.grip
@@ -1583,6 +1631,94 @@ mod tests {
             ],
             ..Motion::default()
         }
+    }
+
+    #[test]
+    fn only_a_landed_stationary_release_can_sleep_before_the_flight_ends() {
+        let origin = Instant::now();
+        let at = |ms| origin + Duration::from_millis(ms);
+        for touch in [false, true] {
+            let mut s = two_tabs();
+            let style = GlassTabLens::default();
+            let pos = s.sample(origin, style).rect.center();
+            s.begin(0, pos, touch, origin);
+            s.release(at(1));
+            assert!(!s.resting_release(at(2)));
+            assert!(s.sample(at(70), style).lift > 0.);
+            assert!(!s.resting_release(at(70)));
+            assert_eq!(s.sample(at(260), style).lift, 0.);
+            assert!(s.resting_release(at(260)));
+            let mut later = s.press.unwrap();
+            later.up = None;
+            later.release(at(260), style.duration, 0.65, 0.25);
+            s.backing = Some(later);
+            assert!(!s.resting_release(at(260)));
+            s.backing = None;
+            s.shoulder = Some(later);
+            assert!(!s.resting_release(at(260)));
+            s.shoulder = None;
+            // A correction resumes lateral motion even with no pressure.
+            s.sync(s.keys.clone(), 1, at(300));
+            assert!(!s.resting_release(at(300)));
+            let center = s.sample(at(360), style).rect.center().x;
+            assert!(center > pos.x && center < s.boxes[1].center().x);
+        }
+    }
+
+    #[test]
+    fn sleeping_preserves_regrips_before_and_after_the_flight_deadline() {
+        let now = Instant::now();
+        let t = |ms| now + Duration::from_millis(ms);
+        for resume in [340, 820] {
+            let mut sparse = two_tabs();
+            let mut dense = two_tabs();
+            let style = GlassTabLens::default();
+            for s in [&mut sparse, &mut dense] {
+                s.boxes[1].origin.x = s.boxes[0].right();
+                let pos = s.sample(now, style).rect.center();
+                s.begin(0, pos, true, now);
+                s.release(t(40));
+                s.sample(t(250), style);
+                assert!(s.resting_release(t(250)));
+            }
+            for ms in (260..resume).step_by(10) {
+                dense.sample(t(ms), style);
+            }
+            // The adjacent tab shares the exact edge of the old lens.
+            for s in [&mut sparse, &mut dense] {
+                let at = point(s.boxes[1].left(), s.boxes[1].center().y);
+                s.begin(1, at, true, t(resume));
+                assert_eq!(s.grip.unwrap().origin, s.boxes[usize::from(resume == 820)]);
+            }
+            for elapsed in [0, 7, 19, 70, 300] {
+                assert_eq!(
+                    sparse.sample(t(resume + elapsed), style),
+                    dense.sample(t(resume + elapsed), style)
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn key_storage_survives_repaints_but_a_new_order_cancels_the_contact() {
+        let now = Instant::now();
+        let mut s = two_tabs();
+        let allocation = s.keys.as_ptr();
+        let pos = s.sample(now, GlassTabLens::default()).rect.center();
+        s.begin(0, pos, true, now);
+        s.sync(["a", "b"].map(Into::into), 0, now);
+        assert_eq!(s.keys.as_ptr(), allocation);
+        assert!(s.grip.is_some());
+        s.sync(["b", "a"].map(Into::into), 1, now);
+        assert_eq!(s.keys.as_ptr(), allocation);
+        assert_eq!(s.current, 1);
+        assert!(s.grip.is_none() && s.boxes.is_empty());
+        s.sync(["b", "a", "c"].map(Into::into), 2, now);
+        assert_eq!(s.keys, ["b", "a", "c"].map(ElementId::from));
+        s.sync(["b"].map(Into::into), 0, now);
+        assert_eq!(s.keys, ["b"].map(ElementId::from));
+        s.sync([], 0, now);
+        assert!(s.keys.is_empty());
     }
 
     #[test]
