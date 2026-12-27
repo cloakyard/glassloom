@@ -5,7 +5,7 @@ use gpui::{
     MouseUpEvent, PathBuilder, Pixels, SharedString, Window, WindowAppearance, canvas, div, fill,
     point, prelude::*, px, rgb, rgba, size,
 };
-use std::rc::Rc;
+use std::{cell::Cell, rc::Rc};
 
 /// A mixed selection describes a collection, never a third value written to an item.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
@@ -54,6 +54,29 @@ impl CheckState {
     pub fn next_value(self) -> bool {
         self != Self::On
     }
+
+    // Both target sizes share this action for exactly one render. Direct
+    // taps advance from the last request until a fresh host value arrives.
+    // Mouse, keyboard and accessibility still toggle the displayed value.
+    pub(crate) fn toggle_action(
+        self,
+        change: impl Fn(bool, &mut Window, &mut App) + 'static,
+    ) -> impl Fn(&mut Window, &mut App) {
+        let request = self.requests();
+        move |w, cx| change(request(w.is_touch_tap()), w, cx)
+    }
+
+    fn requests(self) -> impl Fn(bool) -> bool {
+        let latest = Cell::new(self);
+        move |touch| {
+            if !touch {
+                return self.next_value();
+            }
+            let next = latest.get().next_value();
+            latest.set(next.into());
+            next
+        }
+    }
 }
 
 struct State {
@@ -97,7 +120,7 @@ impl GlassCheckbox {
             id: id.into(),
             label: label.into(),
             value,
-            press: Rc::new(move |w, cx| on_change(value.next_value(), w, cx)),
+            press: Rc::new(value.toggle_action(on_change)),
             focus: None,
             disabled: false,
             hidden_label: false,
@@ -428,6 +451,20 @@ impl RenderOnce for GlassCheckbox {
 #[cfg(test)]
 mod tests {
     use super::CheckState::*;
+
+    #[test]
+    fn queued_touch_toggles_advance_without_changing_the_displayed_state() {
+        for initial in [Mixed, Off, On] {
+            let first = initial.next_value();
+            let request = initial.requests();
+            assert_eq!(request(true), first);
+            assert_eq!(request(false), first);
+            assert_eq!(request(true), !first);
+            assert_eq!(request(true), first);
+            // A host rendering the original value declined the last change.
+            assert_eq!(initial.requests()(true), first);
+        }
+    }
 
     #[test]
     fn selection_summary_is_independent_of_order() {

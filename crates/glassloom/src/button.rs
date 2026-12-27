@@ -579,7 +579,7 @@ impl GlassButton {
         on_change: impl Fn(bool, &mut Window, &mut App) + 'static,
     ) -> Self {
         let value = value.into();
-        let mut button = Self::new(id, label, move |w, cx| on_change(value.next_value(), w, cx));
+        let mut button = Self::new(id, label, value.toggle_action(on_change));
         button.toggle = Some(value);
         button.control_size(GlassButtonSize::Regular)
     }
