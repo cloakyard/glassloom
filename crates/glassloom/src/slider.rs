@@ -315,9 +315,13 @@ impl GlassSliderThumb {
         if reduce_motion {
             return (target, 0., 0., false);
         }
-        let age = self.pointer.map_or(Self::SETTLED, |(_, last)| {
-            now.saturating_duration_since(last).as_secs_f32()
-        });
+        // Until the first move only the lift has a running clock.
+        let age = match self.pointer {
+            Some((_, last)) if self.distance > 0. => {
+                now.saturating_duration_since(last).as_secs_f32()
+            }
+            _ => Self::SETTLED,
+        };
         let (strain, rate) = self.strain(age);
         let (t, from) = self.lift.map_or((Self::LIFT, target), |(start, from)| {
             (now.saturating_duration_since(start).as_secs_f32(), from)
@@ -352,6 +356,16 @@ impl GlassSliderThumb {
         } else {
             crate::spring::lift(from.lift, target.lift, self.lift_speed, t, duration)
         };
+        // A stationary tap has no width to blend. A reversal can have
+        // zero signed travel but still carry recoil or a nonzero rate.
+        if self.distance == 0. && from.strain == 0. && self.handoff_rate == 0. {
+            return (
+                GlassSliderThumbFrame { lift, strain: 0. },
+                lift_speed,
+                0.,
+                true,
+            );
+        }
         let u = t / duration;
         let v = 1. - u;
         let fade = u * u * (3. - 2. * u);
@@ -664,6 +678,33 @@ mod tests {
                 (GlassSliderThumbFrame::HELD, false)
             );
         }
+    }
+
+    #[test]
+    fn width_keeps_independent_rate_and_recoil_even_at_zero_travel() {
+        let start = Instant::now();
+        let at = |ms| start + Duration::from_millis(ms);
+        let mut thumb = GlassSliderThumb::default();
+        thumb.press_at(px(0.), start);
+        for ms in [0, 1, 62, 124, 125] {
+            let (frame, _, rate, _) = thumb.motion(at(ms), false);
+            assert_eq!((frame.strain.to_bits(), rate.to_bits()), (0, 0));
+        }
+        // Opposite packets can cancel signed travel before a single paint.
+        thumb.move_at(px(40.), start);
+        thumb.move_at(px(0.), start);
+        assert_eq!(thumb.travel, 0.);
+        assert!(thumb.motion(at(180), false).0.strain < 0.);
+
+        // A catch exactly at the zero crossing still inherits a derivative.
+        let caught = GlassSliderThumb {
+            lift: Some((start, GlassSliderThumbFrame::HELD)),
+            handoff_rate: -12.,
+            ..Default::default()
+        };
+        assert_eq!(caught.motion(start, false).2, -12.);
+        assert!(caught.motion(at(10), false).0.strain < 0.);
+        assert_eq!(caught.motion(at(40), false).0.strain, 0.);
     }
 
     #[test]

@@ -141,7 +141,8 @@ impl Feedback {
         Frame {
             lift,
             moving: moving
-                || now.saturating_duration_since(tint.start).as_secs_f32() < tint.duration,
+                || (tint.duration > 0.
+                    && now.saturating_duration_since(tint.start).as_secs_f32() < tint.duration),
         }
     }
 
@@ -213,14 +214,13 @@ impl Lift {
 
     fn sample(&self, now: Instant) -> (f32, f32, bool) {
         let target = if self.held { 1. } else { 0. };
+        if self.from == target {
+            return (target, 0., false);
+        }
         let elapsed = now.saturating_duration_since(self.start).as_secs_f32();
         let (value, speed) =
             crate::spring::lift(self.from, target, self.speed, elapsed, self.duration());
-        (
-            value,
-            speed,
-            elapsed < self.duration() && self.from != target,
-        )
+        (value, speed, elapsed < self.duration())
     }
 
     fn target(&mut self, held: bool, now: Instant, reduced: bool) {
@@ -284,6 +284,20 @@ mod tests {
                 .moving
         );
         assert_eq!(pointer.tint.get().opacity(at(210)), 0.);
+    }
+
+    #[test]
+    fn an_unraised_tap_can_still_have_a_pending_tint() {
+        let start = Instant::now();
+        let mut feedback = Feedback::new(false, start);
+        let idle = |f: &mut Feedback, t| f.frame(Tracking::Idle, None, false, false, t);
+        assert!(!idle(&mut feedback, start).moving);
+        feedback.track(Tracking::down(None), start);
+        feedback.track(Tracking::Idle, start);
+        let frame = idle(&mut feedback, start + Duration::from_millis(50));
+        assert_eq!(frame.lift, 0.);
+        assert!(frame.moving);
+        assert!(!idle(&mut feedback, start + Duration::from_millis(300)).moving);
     }
 
     #[test]

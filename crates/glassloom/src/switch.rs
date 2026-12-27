@@ -62,18 +62,42 @@ impl Transition {
     // white thumb before the spring can start a second visible oscillation.
     // Count from release, preserving any earlier natural stop on a long drag.
     fn release(&mut self, now: Instant) {
+        // The host follows its committed value on every idle repaint.
+        // Neither a stationary position nor a minimum-length return can
+        // acquire an earlier landing from this notification.
+        if self.stationary() || self.spring_end <= Self::RELEASE {
+            return;
+        }
         let t = now.saturating_duration_since(self.start).as_secs_f32();
         self.spring_end = self.spring_end.min(t + Self::RELEASE);
     }
 
+    fn stationary(self) -> bool {
+        self.from == self.to && self.velocity == 0.
+    }
+
+    // Position and deformation run on the same clock. Sample it once per
+    // frame or turn. A position at rest may still carry a strain impulse.
+    fn elapsed(self, now: Instant) -> f32 {
+        if self.stationary() && self.strain == 0. && self.strain_rate == 0. {
+            return 0.;
+        }
+        now.saturating_duration_since(self.start).as_secs_f32()
+    }
+
+    #[cfg(test)]
     fn stretch(self, now: Instant) -> f32 {
         self.deformation(now).0
     }
 
+    #[cfg(test)]
+    fn deformation(self, now: Instant) -> (f32, f32) {
+        self.deformation_at(self.elapsed(now))
+    }
+
     // Finish the incoming stretch through a turn. A lens still under
     // tension briefly narrows before it can extend in the other direction.
-    fn deformation(self, now: Instant) -> (f32, f32) {
-        let t = now.saturating_duration_since(self.start).as_secs_f32();
+    fn deformation_at(self, t: f32) -> (f32, f32) {
         const DURATION: f32 = 0.33;
         const RELAX: f32 = 0.15;
         if t >= DURATION || (self.from == self.to && self.strain == 0. && self.strain_rate == 0.) {
@@ -136,9 +160,12 @@ impl Transition {
     // A turn needs position, velocity and the running flag at the same time.
     // Evaluate the exponential and sin/cos only once for all three.
     fn state(self, now: Instant, spring: bool) -> (f32, f32, bool) {
-        let t = now.saturating_duration_since(self.start).as_secs_f32();
+        self.state_at(self.elapsed(now), spring)
+    }
+
+    fn state_at(self, t: f32, spring: bool) -> (f32, f32, bool) {
         let end = if spring { self.spring_end } else { Self::LIFT };
-        if (self.from == self.to && self.velocity == 0.) || t >= end {
+        if self.stationary() || t >= end {
             return (self.to, 0., false);
         }
         let (value, speed) = if spring {
@@ -164,7 +191,8 @@ impl Transition {
         if reduced {
             *self = Self::at(to, now);
         } else if to != self.to {
-            let (from, speed, moving) = self.state(now, spring);
+            let elapsed = self.elapsed(now);
+            let (from, speed, moving) = self.state_at(elapsed, spring);
             // Early reversals keep more momentum than turns near the far end.
             // Weight the incoming velocity by the remaining fraction of the track.
             let velocity = if spring {
@@ -173,7 +201,7 @@ impl Transition {
                 speed
             };
             let (strain, strain_rate) = if spring && moving {
-                self.deformation(now)
+                self.deformation_at(elapsed)
             } else {
                 (0., 0.)
             };
@@ -337,11 +365,12 @@ impl GlassSwitchThumb {
 
     fn sample(&self, now: Instant) -> (GlassSwitchFrame, bool) {
         let (lift, rising) = self.lift.sample(now, false);
-        let (position, moving) = self.position.sample(now, true);
+        let elapsed = self.position.elapsed(now);
+        let (position, _, moving) = self.position.state_at(elapsed, true);
         let stretch = if lift == 0. {
             0.
         } else {
-            self.position.stretch(now) * lift
+            self.position.deformation_at(elapsed).0 * lift
         };
         (
             GlassSwitchFrame {
@@ -1467,6 +1496,27 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn a_stationary_center_does_not_freeze_strain_or_an_incoming_velocity() {
+        let now = Instant::now();
+        let later = now + Duration::from_millis(40);
+        let mut thumb = GlassSwitchThumb::new(true, now);
+        thumb.press_at(true, now, GlassSwitchMotion::Glass);
+        let (first, _) = thumb.sample(later);
+        assert_eq!((first.position, first.stretch), (1., 0.));
+
+        // The spring and its visible strain share a time, not a rest test.
+        thumb.position.strain_rate = 2.;
+        let (held, _) = thumb.sample(later);
+        assert_eq!(held.position, 1.);
+        assert_eq!(held.stretch, held.lift * thumb.position.stretch(later));
+        assert!(held.stretch > 0.);
+        thumb.position.velocity = -1.;
+        thumb.release_at(true, now, GlassSwitchMotion::Glass);
+        assert_eq!(thumb.position.spring_end, Transition::RELEASE);
+        assert!(thumb.sample(later).0.position < 1.);
     }
 
     #[test]
