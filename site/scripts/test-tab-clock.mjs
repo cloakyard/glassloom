@@ -3,7 +3,7 @@
 // too so a correct pressure spring can't conceal a lagging tab centre.
 export async function sampleTabClock(page,src) {
   return page.evaluate(async src=>{
-    const {mountTabDock} = await import(src);
+    const {mountTabDock,tabDockLayers} = await import(src);
     const {requestAnimationFrame:request,cancelAnimationFrame:cancel} = window;
     const clock = Object.getOwnPropertyDescriptor(performance,"now");
     const timeline = document.timeline;
@@ -42,12 +42,14 @@ export async function sampleTabClock(page,src) {
       const root=host.firstChild,changes=[];
       if (dir) {
         root.dir=dir;
-        const sizes = {shrink:[158,52],equal:[94,94],double:[94,94],widen:[66,130],narrow:[130,66]}[shape];
+        const sizes = {shrink:[158,52],equal:[94,94],double:[94,94],pulse:[94,94],widen:[66,130],narrow:[130,66]}[shape];
+        if (shape==="pulse" && width===820) root.style.setProperty("--gl-tab-height","44px");
         root.style.width=sizes[0]+sizes[1]+8+"px";
         root.querySelectorAll("button").forEach((tab,i)=>tab.style.flexBasis=sizes[i]+"px");
       }
       const dock=mountTabDock(root,{selection:"clock-a",adaptive:{container:host,spring},onChange:key=>changes.push(key)});
       const marker = dock.indicator;
+      const layers = shape==="pulse" ? tabDockLayers(dock) : null;
       const [a,b] = root.querySelectorAll("button");
       const start = events[0][2] ? b : a;
       const box = a.getBoundingClientRect(),end = b.getBoundingClientRect();
@@ -93,6 +95,32 @@ export async function sampleTabClock(page,src) {
         presented=now=origin+at;
         seek();
         paint();
+        if (layers) {
+          const area=root.getBoundingClientRect();
+          function read() {
+            layers[0].material(area,2,false);
+            const f=marker.firstChild.getBoundingClientRect();
+            return [dock.lift,dock.verticalLift ?? dock.lift,dock.strain,dock.releaseStrain ?? 0,
+              f.width,f.height,b.getBoundingClientRect().height];
+          }
+          const flying=read();
+          const send=type=>{
+            const event=new PointerEvent(type,{bubbles:true,cancelable:true,isPrimary:true,pointerId:3,
+              pointerType:"touch",clientX:x+travel,clientY:box.top+box.height/2});
+            Object.defineProperty(event,"timeStamp",{value:now});
+            b.dispatchEvent(event);
+            seek();
+            paint();
+          };
+          send("pointerdown");
+          const caught=read();
+          send("pointercancel");
+          now+=1000;
+          seek();
+          paint();
+          const rest=read();
+          return {selection:dock.value,changes,flying,caught,rest,pending:frames.size};
+        }
         if (shape==="widen" || shape==="narrow") {
           if (Math.abs(Math.abs(travel)-98)>.01 || !active) throw Error("Missing width transition");
           const read = () => {
@@ -140,6 +168,7 @@ export async function sampleTabClock(page,src) {
           values:[dock.lift,dock.plateLift,dock.strain,dock.sweep,dock.tension,dock.flex,
             rect.left-box.left,rect.width,face.left-box.left,face.width]};
       } finally {
+        if (layers) for (const layer of layers) layer.destroy();
         dock.destroy();
         host.replaceChildren();
         frames.clear();
@@ -187,6 +216,30 @@ export async function sampleTabClock(page,src) {
       const stroke = [["down",0,0],...moves.map(([t,x])=>["move",t,x/94]),["up",254,1]];
       const held = [["down",0,0],["move",90,60/94],["move",690,1]];
       for (const width of [390,820]) for (const dir of ["ltr","rtl"]) {
+        // Catch the pulse once during recoil and once after the
+        // horizontal pressure has expired. Exercise both switch periods
+        // on both layouts, plus an explicit release override.
+        // Last two columns are expected optical heights (54 and 44 px
+        // targets), independent of the unchanged DOM button heights.
+        for (const [name,period,delay,fixed,delta,compact,wide] of [
+          ["fast-rise",157.5,80,undefined,.3226,62.35,46.01],
+          ["late-rise",157.5,220,undefined,.2695,59.09,40.95],
+          ["slow-rise",315,80,undefined,0,60.79,44.49],
+          ["fixed-rise",157.5,80,332.5,0,56.46,40.17],
+        ]) {
+          const spring={phoneSwitchDuration:period,tabletSwitchDuration:period,releaseDuration:fixed};
+          const at=254+delay;
+          const run=queued=>replay(width,at,stroke,queued,dir,"pulse",spring);
+          const onTime=run(false),queued=run(true);
+          const matched=[onTime,queued].every(({selection,changes,flying,caught,rest,pending})=>
+            selection==="clock-b" && changes.join()==="clock-b" && !pending &&
+            flying.every((v,i)=>Math.abs(v-caught[i])<.05) && flying[6]===rest[6] &&
+            rest.slice(0,4).every(v=>v===0) && Math.abs(rest[5]-rest[6])<.05 &&
+            Math.abs(flying[1]-flying[0]-delta)<.001 && Math.abs(flying[5]-(width===820?wide:compact))<.05 &&
+            (delay===80 ? flying[3]>0 && flying[3]<=flying[2] : flying[0]===0 && flying[3]===0)) &&
+            onTime.flying.every((v,i)=>Math.abs(v-queued.flying[i])<.05);
+          records.push({width,dir,name,at,matched,onTime,queued});
+        }
         if (width===390) {
           // The first lift has no edge load. A second flick to the stop
           // within that half-cycle must still get its own stretch.

@@ -84,6 +84,10 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
   let smoothing = false, impulse, outline = 0, compression = 0, slip = 0, spread = 0;
   let load = 0, recoil, tension = 0, flex = 0;
   const response = spring.makeLift();
+  // The two axes share the same press. Horizontal momentum can shorten
+  // the return along the bar while the top and bottom are still raised.
+  const normal = spring.makeLift();
+  let verticalLift = 0, releaseStrain = 0;
   let magnifier;
   function setPressure(next) {
     if (next===value) return;
@@ -187,6 +191,7 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
       flex = Math.max(-1,Math.min(1,.15*Math.abs(tension)+(recoil ? 3.5*tension*rate : 0)));
     }
     const {lift,moving} = response.sample(now);
+    const rise = normal.sample(now);
     const carried = magnifier?.sample(now,true);
     if (carried && !carried.moving && !held) magnifier = undefined;
     const plate = direct && spring.plate.sample(now,true);
@@ -195,6 +200,7 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
     plateLift = plate ? Math.max(-.15,plate.lift) : 0;
     const pressure = Math.min(1,lift);
     setPressure(Math.max(pressure,carried?.lift ?? 0));
+    verticalLift = Math.max(value,Math.min(1,rise.lift));
     const residual = travel || turnFrom ? stretchAt(now) : 0;
     const stretch = Math.abs(residual) > .01 ? residual : 0;
     // On 27.3 both directions widen during a continuous sweep. Keep
@@ -220,13 +226,17 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
         lean = reach*wave*(1-brake);
       }
     }
-    strain = Math.max(-1,Math.min(1,Math.abs(drag)+outline+impact));
+    const free = Math.abs(drag)+outline;
+    strain = Math.max(-1,Math.min(1,free+impact));
+    // Only the part of the pulse that visibly widens the lens can
+    // compress it vertically. Respect the same limit at saturation.
+    releaseStrain = Math.max(0,strain-Math.max(0,free));
     deformation = Math.abs(drag)-pull*pressure;
     const pad = Math.max(-1,Math.min(4,spring.lift*lift));
     const width = span() || grip.width;
     const limit = Math.min(8,width/4);
     const x = Math.min(4,pad+Math.abs(stretch))+Math.max(-limit,Math.min(limit,spread/2));
-    const y = pad-.35*Math.abs(stretch);
+    const y = Math.max(-1,Math.min(4,spring.lift*rise.lift))-.35*Math.abs(stretch);
     // The rail stops the marker, not the raised rim. At most the
     // extra horizontal padding can shift toward the moving shoulder.
     // Keep it in slip so a new press can catch the painted offset.
@@ -234,7 +244,7 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
     if (room) slip += Math.max(-room,Math.min(room,deflection()));
     // A new impulse or a reversal can be exactly zero at this instant.
     const turning = smoothing && (travel || turnFrom) && now-lastMove<320;
-    const animate = moving || carried?.moving || stretch || turning;
+    const animate = moving || rise.moving || carried?.moving || stretch || turning;
     // A re-grip inherits the running pulse. Keep it out of the slip
     // snapshot or the second press would apply the same offset twice.
     const offset = slip+lean ? "translateX("+(slip+lean)+"px) " : "";
@@ -250,6 +260,8 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
   }
   return {
     get value() { return value; },
+    get verticalLift() { return verticalLift; },
+    get releaseStrain() { return releaseStrain; },
     get plateLift() { return plateLift; },
     get deformation() { return deformation; },
     get sweep() { return sweep; },
@@ -282,6 +294,7 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
       pull = 0;
       grip = box;
       response.press(started);
+      normal.press(started);
       direct = face.hasAttribute("data-gl-direct");
       if (direct && slip && !impulse?.speed)
         impulse = {start:started,from:outline,compression,slip,spread,speed:0};
@@ -320,6 +333,7 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
       resist(0,now);
       let curve = touch && (dragged || now-heldSince>=spring.pressPeriod)
         ? spring.touchReturn : dragged ? spring.dragReturn : undefined;
+      let verticalCurve;
       if (touch && !cancelled && curve?.omega) {
         const stretch = dragged ? stretchAt(now) : 0;
         // Once at least half the switch energy is above the pressure
@@ -330,12 +344,17 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
         const energy = stretch**2*(1-pull)*(1+edge);
         const extra = load*(1-pace)+(1-load)*edge*energy/2;
         if (extra) curve = spring.touchCurve(1+extra);
+        // A sweep spends some of the stored pressure along its path.
+        // Keep the full hold period perpendicular to that motion. An
+        // explicit releaseDuration still fixes both axes to one period.
+        if (load && pace) verticalCurve = spring.touchCurve(1+extra+load*pace);
         if (energy>.001 && (load || edge) && (!coast || (now-coast.start)*spring.touchReturn.omega>=1000*Math.PI)) {
           const reach = Math.sign(stretch)*pace*edge*spring.lift;
           coast = {energy,edge,load,reach,start:now};
         }
       }
       response.release(now,cancelled,curve,false);
+      normal.release(now,cancelled,verticalCurve ?? curve,false);
       magnifier?.release(now,cancelled,curve,false);
       if (direct) spring.plate.release(now,cancelled,spring.plateReturn);
       schedule();
@@ -344,6 +363,8 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
       win.cancelAnimationFrame(frame);
       clock.reset();
       response.reset();
+      normal.reset();
+      verticalLift = releaseStrain = 0;
       magnifier = impulse = coast = undefined;
       spring.plate.reset();
       direct = false;
@@ -1042,6 +1063,8 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
   // The initial layout callback runs before the dock is returned to its host.
   position();
   return {sync,marker,get lift() { return lens.value; },get deformation() { return lens.deformation; },
+    get verticalLift() { return lens.verticalLift; },
+    get releaseStrain() { return lens.releaseStrain; },
     get plateLift() { return lens.plateLift; },
     get sweep() { return lens.sweep; },
     get strain() { return lens.strain; },

@@ -119,6 +119,10 @@ Use `adaptive.spring.plateDuration` and `plateBounce` to tune the bar’s return
 
 For custom rendering, `dock.plateLift` measures the spread from rest (0) to fully pressed (1). A brief negative value down to −0.15 indicates compression. Touch and pen drive this value. Reduce Motion resets it to zero.
 
+During a moving touch release, the top and bottom of the lens can remain raised after its sides have settled. The default response depends on the ratio between the switch and press periods. An explicit `releaseDuration` sets the period for both axes. A second touch catches both springs at their current height and speed.
+
+Use `dock.verticalLift` for the optical height and `dock.lift` for the width and magnification. Both range from 0 to 1. The positive part of `dock.strain` contributed by the release pulse is available as `dock.releaseStrain`. That part trades equal fractions of width and height. The grip can still compress the lens more strongly during a drag. Neither value changes hit testing.
+
 Drag across unequal tabs and pause. The touch lens keeps resizing from its visible width. Crossing a divider sets the new target width, even for a long label. During a quick reversal, both finger speed and lens speed determine how far the lens can trail. At either end the outer edge stays on the rail while the inside edge catches up.
 
 Set `adaptive.spring.widthDuration` in milliseconds to tune the resize spring. The default period starts at the shorter of 300 ms and `duration`. A width change larger than one tab height stretches that period proportionally, up to twice the base period. An explicit period disables this scaling. The spring uses `bounce` and stops on reaching the target. Zero changes width immediately. Mouse, pen and touch with `followDuration: 0` use position alone. To specify the transition distance on any input, set `widthTransition` to a fraction above 0 and up to 1. For example, `0.2` uses the middle fifth of the distance between centers and overrides `widthDuration`.
