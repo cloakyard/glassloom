@@ -6,7 +6,7 @@ import {editorLayer} from "./surface.mjs";
 
 // Only allocate textures when the host uses a glass surface. The coloured
 // rail belongs below the lens, the returning white thumb belongs above it.
-function switchLayers(rail,thumb,enabled,zoom,dispersion,profiles) {
+function switchLayers(rail,thumb,enabled,zoom,dispersion,profiles,needsFrame) {
   const doc = rail.ownerDocument;
   const track = artwork(doc), face = artwork(doc);
   profiles = controlProfile("switch",profiles);
@@ -27,7 +27,7 @@ function switchLayers(rail,thumb,enabled,zoom,dispersion,profiles) {
       return {role:"switch",controlBevel:"track",strength:0,profiles,lift,lensOpacity:lift*(2-lift),
         magnification:1+(zoom-1)*lift,dispersion:dispersion*lift,
         ...lift<1 && face(box,scale,lift,fill("rgba(255,255,255,"+(1-lift)+")"))};
-    }),enabled},
+    }),enabled,needsFrame},
   ];
 }
 
@@ -80,7 +80,7 @@ export function mountSwitch(field,{spring,profiles,zoom=1,dispersion=.32,tapTrav
     // should not wake the compositor or upload a fresh track texture.
     if (layers && (raised || lift)) invalidate();
     return mixing;
-  },spring,track);
+  },spring,track,()=>{ if (layers) invalidate(); });
   field.before(rail);
   host.classList.add("gl-switch");
   const focusSource = controlFocus(field,signal);
@@ -157,7 +157,7 @@ export function mountSwitch(field,{spring,profiles,zoom=1,dispersion=.32,tapTrav
     rail,thumb,cancel,refresh,
     get layers() {
       return layers ??= switchLayers(rail,thumb,()=>!signal.aborted && thumb.hasAttribute("data-lift"),
-        zoom,dispersion,profiles);
+        zoom,dispersion,profiles,motion.needsFrame);
     },
     destroy() {
       controller.abort();

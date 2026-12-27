@@ -16,8 +16,10 @@ function thumbMotion({win,signal,rail,thumb:el,width,restHeight,touch,pointer,sp
   let at = 0, sampledAt, last = 0, speed = 0, span = 0;
   let pull = 0, offset = 0, compression = 0, returning;
   const residualSpeed = now => Math.max(-520,Math.min(520,speed))*Math.exp(-Math.max(0,now-last)/65);
-  function schedule() {
-    if (!frame && !signal.aborted) frame = win.requestAnimationFrame(draw);
+  function schedule(prime = true) {
+    if (frame || signal.aborted) return;
+    frame = win.requestAnimationFrame(draw);
+    if (prime && !reduced.matches && !native.matches) invalidate();
   }
   function draw(now) {
     frame = 0;
@@ -75,8 +77,8 @@ function thumbMotion({win,signal,rail,thumb:el,width,restHeight,touch,pointer,sp
     }
     // Clear both optical layers once. The solid tail only transforms
     // the CSS cap and never redraws the surface or stretches the rail.
+    if (moving || returning || (lift && stretch)) schedule(false);
     if (live || lift) invalidate();
-    if (moving || returning || (lift && stretch)) schedule();
   }
   function reset() {
     win.cancelAnimationFrame(frame);
@@ -97,6 +99,14 @@ function thumbMotion({win,signal,rail,thumb:el,width,restHeight,touch,pointer,sp
   reduced.addEventListener("change",reset,{signal});
   native.addEventListener("change",reset,{signal});
   return {
+    needsFrame:()=>!!frame && !signal.aborted && (held || el.hasAttribute("data-lift")),
+    // A stepped range dispatches input before reporting the new speed.
+    // Reserve its shape update first so a drag from a quiet hold cannot
+    // submit the old stretch for the new position.
+    refresh() {
+      if (held && !instant && !reduced.matches && !native.matches) schedule();
+      else invalidate();
+    },
     get offset() { return offset; },
     get compression() { return compression; },
     overrun(distance) {
@@ -240,7 +250,7 @@ function layers({win,signal,rail,thumb,width,touch,pointer,fraction},motion) {
         ctx.globalAlpha = 1-lift;
         ctx.fill();
       })};
-    }),enabled},
+    }),enabled,needsFrame:motion.needsFrame},
   ];
 }
 
@@ -296,7 +306,7 @@ export function mountMediaSlider(field,options = {}) {
     // positions the centre of the thumb half a cap inside the track.
     if (f===0 || f===1) rail.style.setProperty("--gl-end-fill",100*f+"%");
     else rail.style.removeProperty("--gl-end-fill");
-    if (thumb.hasAttribute("data-lift")) invalidate();
+    if (thumb.hasAttribute("data-lift")) motion.refresh();
   }
   function rollback() {
     onCancel?.();

@@ -30,6 +30,9 @@ export function mountGlassButton(button,{invalidate = () => {},touchScale,
   const layer = editorLayer(face,() => ({role:"button",pressed,
     ...(profiles && {profiles})}));
   layer.enabled = () => !signal.aborted;
+  // The surface follows scaling geometry. A CSS tint without scaling
+  // still only needs an optical update when the pressed state changes.
+  layer.needsFrame = () => !signal.aborted && frame!=null && factor!==1 && !reduced.matches && !!timing.duration;
   const disabled = () => !button.isConnected || button.matches(":disabled") || disabledRegion(button);
   function paint(now) {
     frame = undefined;
@@ -73,7 +76,10 @@ export function mountGlassButton(button,{invalidate = () => {},touchScale,
       response.release(now,cancelled,undefined,direct && factor>1);
       geometry?.release(now,cancelled,undefined,true);
     }
-    if (frame==null) frame = win.requestAnimationFrame(paint);
+    if (frame==null) {
+      frame = win.requestAnimationFrame(paint);
+      if (layer.needsFrame()) invalidate();
+    }
   }
   function finish(cancelled = true,stamp) {
     tracking?.abort();

@@ -4,7 +4,7 @@ import {artwork,capsule,controlProfile} from "./dock-lens.mjs";
 
 // Rasterize the text strip only when a label, selection, font or layout
 // changes. The optical face can then cross glyphs without moving the DOM.
-function pickerLayers(group,choices,state,options) {
+function pickerLayers(group,choices,state,options,needsFrame) {
   const doc = group.ownerDocument, win = doc.defaultView, ink = artwork(doc);
   const {zoom=1.025,dispersion=.6} = options;
   if (!Number.isFinite(zoom) || zoom<1 || !Number.isFinite(dispersion) || dispersion<0 || dispersion>1)
@@ -63,7 +63,7 @@ function pickerLayers(group,choices,state,options) {
       group.toggleAttribute("data-gl-picker-ink",live && rendered && enabled());
       rendered = false;
     },destroy:reset},
-    {target:group,enabled,paintBounds:()=>bounds,material() {
+    {target:group,enabled,needsFrame,paintBounds:()=>bounds,material() {
       const {lift} = state;
       return {role:"switch",controlBevel:"selection",profiles,radius:bounds.height/2,strength:0,lift,
         magnification:1+(zoom-1)*lift,lensOpacity:lift*(2-lift),dispersion:dispersion*lift};
@@ -102,7 +102,7 @@ export function mountPicker(group, onChange, optics = {}) {
     // The resting face travels in CSS. Clear the lens once on landing
     // and leave the surface asleep for keyboard and binding changes.
     if (layers && (wasRaised || lift)) optics.invalidate?.();
-  },optics.spring);
+  },optics.spring,undefined,()=>{ if (layers) optics.invalidate?.(); });
   if (segmented) group.style.setProperty("--gl-count",choices.length);
   const active = () => choices.indexOf(group.getRootNode().activeElement);
   const available = i => !!choices[i] && group.contains(choices[i]) &&
@@ -245,7 +245,7 @@ export function mountPicker(group, onChange, optics = {}) {
   return {
     get layers() {
       if (!segmented) throw new TypeError("A picker lens needs a gl-segmented text strip");
-      return layers ??= pickerLayers(group,choices,state,optics);
+      return layers ??= pickerLayers(group,choices,state,optics,motion.needsFrame);
     },
     update(value, unavailable = []) {
       const focused = active() >= 0;

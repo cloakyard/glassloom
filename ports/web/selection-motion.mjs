@@ -2,7 +2,7 @@ import {controlLift,createSpring,motionClock} from "./spring.mjs";
 
 // The binding, finger and travelling face can have different positions.
 // A re-grip takes the visible position, and a quiet hold needs no timer.
-export function selectionMotion(win,signal,goal,paint,spring,track) {
+export function selectionMotion(win,signal,goal,paint,spring,track,wake) {
   const timing = {duration:245,bounce:.18,minimumLift:82,...spring};
   const pressure = controlLift(timing), travel = createSpring(timing);
   // A finger moves the target continuously. Dampen that chase without
@@ -13,15 +13,18 @@ export function selectionMotion(win,signal,goal,paint,spring,track) {
   let frame = 0, position = goal(), displayed = position, velocity = 0, grip;
   let destination = position;
   const clock = motionClock(win);
-  let sampledAt = 0, activation;
+  let sampledAt = 0, activation, opticalMotion = false;
   const instant = () => !timing.duration || reduced.matches || contrast.matches;
   // Only the two-stop rail has elastic overtravel. Keep its solid
   // thumb inside the stops both on a preference change and on new input.
   const limit = value => track && reduced.matches && value!=null ? Math.max(0,Math.min(1,value)) : value;
-  function schedule(now = win.performance.now()) {
+  function schedule(now = win.performance.now(),optical = false) {
     if (frame || signal.aborted) return;
     sampledAt = Math.max(sampledAt,now);
     frame = win.requestAnimationFrame(draw);
+    // Queue the initial draw before its surface. Later ticks follow the
+    // live layer via needsFrame. Keyboard and binding travel stay in CSS.
+    if (optical && !instant()) wake?.();
   }
   function crossing(target,on,lo,hi) {
     while (hi-lo>.125) {
@@ -71,7 +74,7 @@ export function selectionMotion(win,signal,goal,paint,spring,track) {
   function retarget(value,now) {
     if (frame && grip!=null) advance(Math.max(now,sampledAt),grip,instant());
     grip = value;
-    schedule(now);
+    schedule(now,true);
   }
   // Changes from the keyboard, assistive activation or the host can
   // reverse an in-flight spring between paints. Finish the old interval
@@ -103,6 +106,7 @@ export function selectionMotion(win,signal,goal,paint,spring,track) {
       velocity = 0;
     }
     displayed = position;
+    opticalMotion = !!sample.lift || sample.moving;
     const pending = paint(position,sample.lift,moving || grip != null);
     if (!signal.aborted && (moving || sample.moving || pending)) frame = win.requestAnimationFrame(draw);
   }
@@ -123,6 +127,7 @@ export function selectionMotion(win,signal,goal,paint,spring,track) {
   },{signal});
   signal.addEventListener("abort",()=>win.cancelAnimationFrame(frame),{once:true});
   return {
+    needsFrame:()=>!!frame && !signal.aborted && opticalMotion,
     get contrast() { return contrast.matches; },
     press(stamp) {
       // A re-grip arrests travel at the last displayed position, even
@@ -134,7 +139,7 @@ export function selectionMotion(win,signal,goal,paint,spring,track) {
       velocity = 0;
       sampledAt = now;
       pressure.press(now);
-      schedule(now);
+      schedule(now,true);
       return position;
     },
     move(value,time) {
@@ -150,6 +155,7 @@ export function selectionMotion(win,signal,goal,paint,spring,track) {
         win.cancelAnimationFrame(frame);
         frame = velocity = 0;
         pressure.reset();
+        opticalMotion = false;
         displayed = position = destination = next;
         paint(next,0,false);
         return;

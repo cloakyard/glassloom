@@ -489,6 +489,14 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
         const isActive = typeof active === "function" ? active() : active ?? true;
         if (current !== revision) return;
         for (const anchor of layers) {
+          // A control can advance before this paint. Its invalidation then
+          // joins this frame, so book the next geometry check after the
+          // control has booked its next step. Translation alone produces
+          // no ResizeObserver event to keep the two clocks in sync.
+          // A timestamp can predate contact. Follow pending pickup even
+          // when the first sample has zero lift and no visible layer.
+          if (anchor.needsFrame?.()) scheduleGeometry();
+          if (current !== revision) return;
           if (anchor.enabled) {
             const enabled = anchor.enabled();
             if (current !== revision) return;
@@ -498,12 +506,6 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
           if (anchor.target.closest("[data-gl-fit] > [inert]")) continue;
           const box = anchor.target.getBoundingClientRect();
           if (!box.width || !box.height) continue;
-          // A control can advance before this paint. Its invalidation then
-          // joins this frame, so book the next geometry check after the
-          // control has booked its next step. Translation alone produces
-          // no ResizeObserver event to keep the two clocks in sync.
-          if (anchor.needsFrame?.()) scheduleGeometry();
-          if (current !== revision) return;
           const finish = anchor.material(box, scale, dark);
           if (current !== revision) return;
           // Only the optical plate stretches. Keep label measurement and

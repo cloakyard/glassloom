@@ -48,6 +48,7 @@ on:
       - 'site/scripts/inspect.mjs'
       - 'site/scripts/inspect/**'
       - 'site/scripts/test-inspection.mjs'
+      - 'site/scripts/test-control-cadence.mjs'
       - 'site/scripts/test-slider-endpoints.mjs'
       - 'site/scripts/test-menu-handoff.mjs'
       - 'site/scripts/test-tab-search.mjs'
@@ -193,6 +194,8 @@ jobs:
           sudo apt-get install -y python3-numpy python3-pil libvulkan1
       - name: Replay inspection scenes and reject stale builds
         run: node site/scripts/test-inspection.mjs
+      - name: Verify shared control motion at 60 and 120 Hz
+        run: node site/scripts/test-control-cadence.mjs
       - name: Check stepped slider endpoints on SwiftUI captures and the packaged Web control
         run: |
           /usr/bin/python3 scripts/check-catalog-slider.py
