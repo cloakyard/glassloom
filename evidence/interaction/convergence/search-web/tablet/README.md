@@ -96,3 +96,19 @@ node site/scripts/test-search-tablet.mjs --landing --measure-only before-opaque.
 node site/scripts/test-search-tablet.mjs --landing --measure-hardware before-hardware.json
 node site/scripts/test-search-tablet.mjs --landing --measure-webgl before-webgl.json
 ```
+
+## Checking the release between frames
+
+After correcting [the release sample](../../desktop/ordinary/README.md#release-between-frames),
+the same two recordings were replayed on `glassloom-ee23b82b94815bfd`.
+On [WebGPU](landing/revised-hardware.json) and
+[WebGL 2](landing/revised-webgl.json) the late mean absolute center
+errors were 0.92 and 0.89 pt. Width errors were 0.83 and 0.78 pt.
+The [opaque fallback](landing/revised-opaque.json) still expands less.
+The largest early center miss remained 53.06 pt.
+
+[Four fresh iPad taps](repeats/README.md) show the early timing
+difference in both directions. At the same horizontal position Web
+consistently renders a wider lens. Inspect this separately from the
+travel time and the later recovery. The [timing diagnostic](repeats/README.md#separate-timing-diagnostic)
+also distinguishes an app callback from a displayed frame.

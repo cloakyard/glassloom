@@ -11,9 +11,12 @@ import {chromium,firefox,webkit} from "playwright";
 import {installAdapterProbe,launch,verifyAdapter} from "./inspect/adapter.mjs";
 import {disableGlassAPIs} from "./opaque-rendering.mjs";
 
-const landing=process.argv[2]==="--landing";
+// Independent simulator recordings have their own timestamps and gaps.
+// Only the measurement commands accept these extra, uncalibrated traces.
+const reference=process.argv[2]==="--reference" ? process.argv[3] : null;
+const landing=!!reference || process.argv[2]==="--landing";
 const round=n=>Number(n.toFixed(2));
-const src=new URL("../../evidence/interaction/convergence/search-apple/back/pad/lens.csv",import.meta.url);
+const src=reference ?? new URL("../../evidence/interaction/convergence/search-apple/back/pad/lens.csv",import.meta.url);
 const [header,...rows]=(await readFile(src,"utf8")).trim().split(/\r?\n/);
 assert.equal(header,"take,frame,ms,left,right,center,width");
 const flights=[1,2].map(take=>{
@@ -22,7 +25,10 @@ const flights=[1,2].map(take=>{
   const points=samples.slice(2).filter(r=>landing || (r[5] && Number(r[2])<=66.7))
     .map(r=>({time:round(Number(r[2])-origin),x:r[5] ? Number(r[5]) : null,width:r[6] ? Number(r[6]) : null}));
   assert.deepEqual(samples[0].slice(5),["531.5","49"]);
-  assert.equal(points.length,landing ? 49 : take===1 ? 11 : 10);
+  if (reference) {
+    assert(origin<0 && points.at(-1).time+origin>=649.9);
+    assert(points.every((p,i)=>p.time>(points[i-1]?.time ?? 0)));
+  } else assert.equal(points.length,landing ? 49 : take===1 ? 11 : 10);
   assert(points.some(point=>point.time===-origin));
   return {take,lift:-origin,points,landing};
 });
@@ -368,8 +374,10 @@ function landingTrace(flight,frames) {
   // Preserve the independent first-leg checks for both rendering modes.
   const early=points.filter(p=>p.time<=round(lift+66.7));
   const launch={...flight,points:early}, start={...frames,readings:readings.slice(0,early.length+1)};
-  if (hardware) submitted(launch,start);
-  else compare(launch,start,measureOnly);
+  if (!reference) {
+    if (hardware) submitted(launch,start);
+    else compare(launch,start,measureOnly);
+  }
   const samples=[],errors=[];
   let lens=null,maxDelta=0;
   for (const [i,row] of readings.entries()) {
@@ -402,8 +410,13 @@ function landingTrace(flight,frames) {
     return {count:data.length,center:stats("x"),width:stats("width")};
   }
   const late=errors.filter(p=>p.ms>66.7);
-  assert.equal(late.length,35);
+  if (!reference) assert.equal(late.length,35);
   const result={take,lift,adapter,full:score(errors),landing:score(late),rest:[round(rest.x),round(rest.width)],samples};
+  if (reference) {
+    const first=errors.filter(p=>p.ms<=66.7);
+    assert(first.length>=4 && late.length>=15,"Too few measurable native poses");
+    result.early=score(first);
+  }
   if (!measureOnly) {
     const {center,width}=result.landing;
     const [xMean,xMax,wMean,wMax]=hardware ? [1.4,6,1.7,10] : [2.4,12,5.5,20];
@@ -420,15 +433,16 @@ function landingTrace(flight,frames) {
   return result;
 }
 
-const [option,output]=process.argv.slice(landing ? 3 : 2);
+const [option,output]=process.argv.slice(reference ? 4 : landing ? 3 : 2);
 const supplied=process.env.GLASSLOOM_WEB_PACKAGE;
 const webgl=option==="--webgl" || option==="--measure-webgl";
 const hardware=webgl || option==="--hardware" || option==="--measure-hardware";
 const backend=webgl ? "WebGL 2" : "WebGPU";
 const measureOnly=option==="--measure-only" || option==="--measure-hardware" || option==="--measure-webgl";
+if (reference && !measureOnly) throw new Error("--reference lens.csv requires a measurement command");
 if (option && ((!hardware && !measureOnly && option!=="--trajectory") || !output || (measureOnly && !supplied)))
   throw new Error("Use optional --landing followed by --trajectory, --hardware or --webgl with an output path. For --measure-only, --measure-hardware or --measure-webgl also set GLASSLOOM_WEB_PACKAGE.");
-if (measureOnly) console.log("Measuring historical package only. Regression assertions disabled.");
+if (measureOnly) console.log("Measurement only. Calibrated error limits disabled.");
 const scratch=supplied ? null : await mkdtemp(join(tmpdir(),"glassloom-tablet-"));
 try {
   const folder=supplied ? resolve(supplied) : join(scratch,"web");
