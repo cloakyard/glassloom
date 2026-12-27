@@ -1,0 +1,175 @@
+{
+  "host": {
+    "cpu": "Apple M2 Max",
+    "os": "27.3.1",
+    "build": "26C91",
+    "xcode": "Xcode 27.3\nBuild version 27C47",
+    "swiftc": "Apple Swift version 6.4.4 (swiftlang-6.4.4.3.6 clang-2100.5.3.3)\nTarget: arm64-apple-macosx27.3.0",
+    "rustc": "rustc 1.101.0 (4fe83d837 2026-12-22)"
+  },
+  "target": {
+    "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-3",
+    "build": "24C64",
+    "device": "com.apple.CoreSimulator.SimDeviceType.iPhone-18-Pro"
+  },
+  "sources_sha256": {
+    "reference/interaction/SpringSamples.swift": "98111e456e72bfa036f5016b4ce08603c861b66331e0ad7db78f0c8aaf5dde83",
+    "reference/interaction/SpringBench.swift": "27ffc0f9a2c571b3ce35aa51c3fda8f05fa4ad5f1e667887e886dec3312c64a3",
+    "crates/glassloom/src/spring.rs": "92ae4e5318461839019d41dfb42d7b43a060fe638c017cc44d9c3b6c72308373",
+    "scripts/spring_bench.rs": "43648682485fd31d157e6729184c4ecf55e475b1b0a49d6731cad139663582a9"
+  },
+  "binaries_sha256": {
+    "samples": "897edb2ab32ec29233223cb6c4f919ddb0097841f58e46c7c859d6fe0330a903",
+    "libspringbench.dylib": "b1b57cc96b5d31493af19b732a5f693264beea83212790b1312cffb8834728fa",
+    "probe": "838feeea13a7a518dbc0a350116c6a7937a80858f5bd25789044f534b8c82da0"
+  },
+  "utc": "2026-12-27T09:49:57.385244+00:00",
+  "warmup": 8,
+  "passes": 128,
+  "rounds": [
+    {
+      "order": [
+        "glassloom",
+        "swift_update",
+        "swift_queries"
+      ],
+      "wall_ns": {
+        "glassloom": 3590875,
+        "swift_update": 23561833,
+        "swift_queries": 32745125
+      }
+    },
+    {
+      "order": [
+        "swift_queries",
+        "swift_update",
+        "glassloom"
+      ],
+      "wall_ns": {
+        "swift_queries": 32629542,
+        "swift_update": 23289875,
+        "glassloom": 3615000
+      }
+    },
+    {
+      "order": [
+        "glassloom",
+        "swift_queries",
+        "swift_update"
+      ],
+      "wall_ns": {
+        "glassloom": 3592083,
+        "swift_queries": 33100333,
+        "swift_update": 22763750
+      }
+    },
+    {
+      "order": [
+        "swift_update",
+        "swift_queries",
+        "glassloom"
+      ],
+      "wall_ns": {
+        "swift_update": 22849417,
+        "swift_queries": 32513959,
+        "glassloom": 3472834
+      }
+    },
+    {
+      "order": [
+        "swift_queries",
+        "glassloom",
+        "swift_update"
+      ],
+      "wall_ns": {
+        "swift_queries": 32777583,
+        "glassloom": 3676667,
+        "swift_update": 23154084
+      }
+    },
+    {
+      "order": [
+        "swift_update",
+        "glassloom",
+        "swift_queries"
+      ],
+      "wall_ns": {
+        "swift_update": 23298166,
+        "glassloom": 3692833,
+        "swift_queries": 32273791
+      }
+    },
+    {
+      "order": [
+        "glassloom",
+        "swift_update",
+        "swift_queries"
+      ],
+      "wall_ns": {
+        "glassloom": 3602500,
+        "swift_update": 23246042,
+        "swift_queries": 32395959
+      }
+    },
+    {
+      "order": [
+        "swift_queries",
+        "swift_update",
+        "glassloom"
+      ],
+      "wall_ns": {
+        "swift_queries": 32338667,
+        "swift_update": 23032250,
+        "glassloom": 3541500
+      }
+    },
+    {
+      "order": [
+        "glassloom",
+        "swift_queries",
+        "swift_update"
+      ],
+      "wall_ns": {
+        "glassloom": 3583750,
+        "swift_queries": 31993334,
+        "swift_update": 22764250
+      }
+    },
+    {
+      "order": [
+        "swift_update",
+        "swift_queries",
+        "glassloom"
+      ],
+      "wall_ns": {
+        "swift_update": 22923333,
+        "swift_queries": 31889333,
+        "glassloom": 3546583
+      }
+    },
+    {
+      "order": [
+        "swift_queries",
+        "glassloom",
+        "swift_update"
+      ],
+      "wall_ns": {
+        "swift_queries": 32210000,
+        "glassloom": 3867750,
+        "swift_update": 22761750
+      }
+    },
+    {
+      "order": [
+        "swift_update",
+        "glassloom",
+        "swift_queries"
+      ],
+      "wall_ns": {
+        "swift_update": 22590500,
+        "glassloom": 3595542,
+        "swift_queries": 31909209
+      }
+    }
+  ]
+}
