@@ -418,6 +418,7 @@ ordered_controls=evidence/interaction/apple-27/ordered-input
 "$python" scripts/ordered_depth.py evidence/performance/metal/ordered-depth --check-recorded
 "$python" evidence/performance/metal/path-scenes/review.py
 "$python" evidence/performance/metal/path-upload/check.py
+"$python" evidence/performance/metal/compact-paths/check.py
 "$python" evidence/performance/tab-lens/followers/measure.py
 depth_controls=evidence/interaction/apple-27/ordered-depth
 for take in slider automatic; do

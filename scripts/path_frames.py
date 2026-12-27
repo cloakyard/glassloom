@@ -26,10 +26,11 @@ def score(trace, width, mode, hz):
                 msaa_storage=storage, path_encode_median_ms=round(median(times), 4))
 
 
-def verify(root):
+def verify(root, *, tile_only=False):
     report = verify_runs(root, sequence, score)
     geometry, sizes, work = set(), {}, {}
-    modes, private_bytes = {"before": 2}, {}
+    modes = {"before": 3, "after": 3} if tile_only else {"before": 2}
+    private_bytes = {}
     for row in report["runs"]:
         width = row["width"]
         geometry.add((row["paths"], row["vertices"]))

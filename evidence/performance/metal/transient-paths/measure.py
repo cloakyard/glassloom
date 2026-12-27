@@ -47,8 +47,20 @@ def extract(source, baseline):
         segment(source, "fn build_path_rasterization_pipeline_state(", "// Align to multiples"),
     ]
     draw = segment(source, "    fn draw_paths_to_intermediate(", "    fn draw_shadows(")
-    attachment = segment(draw, "        let render_pass_descriptor =", "        command_encoder.set_render_pipeline_state")
-    assert "MTLStoreAction::MultisampleResolve" in attachment
+    assert "MTLStoreAction::MultisampleResolve" in draw
+    if "glass_paths::vertices" in draw:
+        # Exercise the actual managed buffer layout, both Metal bindings,
+        # and the original attachment and draw calls in the same pass.
+        declarations.extend([
+            segment(source, "pub(crate) struct InstanceBuffer {", "\n}") + "\n}",
+            segment(source, "#[repr(C)]\npub struct PathSprite {", "\n}") + "\n}",
+            segment(source, "fn align_offset(", "\n}") + "\n}",
+        ])
+        targets += draw
+        attachment = ""
+    else:
+        # Original pre-uploader fixture at 61effe1c4.
+        attachment = segment(draw, "        let render_pass_descriptor =", "        command_encoder.set_render_pipeline_state")
     unit = (HERE/"probe.rs").read_text()
     unit = replace(unit, "// TYPES_AND_PIPELINE", "\n".join(declarations))
     unit = replace(unit, "    // TARGET_METHODS", targets)
@@ -65,6 +77,19 @@ def build(work, release, renderer):
     (work/"probe.rs").write_text(source)
     dirs = [*release.glob("build/*/*/out"), *release.glob("build/*/out"), release/"deps"]
     flags = []
+    extra = {}
+    if "glass_paths::vertices" in source:
+        upload = renderer.with_name("glass_paths.rs").read_bytes()
+        (work/"glass_paths.rs").write_bytes(upload)
+        fixtures = (HERE/"fixtures.rs").read_bytes()
+        (work/"fixtures.rs").write_bytes(fixtures)
+        extra.update(uploaderSha256=sha256(upload).hexdigest(), fixtureSha256=sha256(fixtures).hexdigest())
+        flags.extend(["--cfg", "uploader"])
+        if "pub struct PathRasterizationStyle" in source:
+            flags.extend(["--cfg", "compact"])
+            extra["layout"] = "compact"
+        else:
+            extra["layout"] = "inline"
     for directory in dirs:
         flags.extend(["-L", f"dependency={directory}", "-L", f"native={directory}"])
     for lib in ("metal", "objc", "cocoa", "foreign_types", "gpui"):
@@ -73,14 +98,19 @@ def build(work, release, renderer):
             raise ValueError(f"Expected one {lib} rlib in {release}, found {len(paths)}")
         flags.extend(["--extern", f"{lib}={paths[0]}"])
     shaders, = (d/"stitched_shaders.metal" for d in dirs if (d/"stitched_shaders.metal").exists())
+    assert ("PathRasterizationStyle" in shaders.read_text()) == (extra.get("layout") == "compact"), \
+        "Renderer and stitched Metal shader disagree about the path layout"
     (work/"stitched_shaders.metal").write_bytes(shaders.read_bytes())
     subprocess.run(["rustc", "--edition=2024", "probe.rs", "-o", "probe", *flags], cwd=work, check=True)
     return dict(rendererSha256=sha256(renderer.read_bytes()).hexdigest(), patchSha256=sha256(PATCH.read_bytes()).hexdigest(),
-                sourceSha256=sha256(source.encode()).hexdigest(), shadersSha256=sha256(shaders.read_bytes()).hexdigest())
+                sourceSha256=sha256(source.encode()).hexdigest(), shadersSha256=sha256(shaders.read_bytes()).hexdigest(), **extra)
 
 
-def measure(work, require_memoryless):
-    output = subprocess.check_output([work/"probe"], cwd=work, text=True)
+def measure(work, require_memoryless, gradients=False):
+    command = [work/"probe"]
+    if gradients:
+        command.append("--gradients")
+    output = subprocess.check_output(command, cwd=work, text=True)
     gpu, *lines = output.splitlines()
     runs = {}
     for line in lines:
@@ -92,6 +122,8 @@ def measure(work, require_memoryless):
             # Reject blank or single-coverage controls even when the two paths agree.
             alpha = set(raw[3::4])
             assert {0, 255} <= alpha and len(alpha) > 4
+            if gradients:
+                assert len(alpha) >= 32, "Expected varying opacity across the gradient"
             runs[name] = dict(viewport=f"{w}x{h}", resolveBytes=int(color), bgraSha256=sha256(raw).hexdigest(),
                               alphaLevels=len(alpha), msaa={})
         row = runs[name]
@@ -116,6 +148,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     if not __debug__:
         parser.error("Run without -O for validation")
+    parser.add_argument("--gradients", action="store_true",
+                        help="Draw clipped sRGB and Oklab gradients through the managed instance buffer")
     parser.add_argument("--release", type=Path, required=True)
     parser.add_argument("--renderer", type=Path, default=ROOT/".deps/gpui"/RENDERER)
     parser.add_argument("--work", type=Path, help="Parent for temporary compiler and readback files")
@@ -125,7 +159,11 @@ def main():
     with TemporaryDirectory(dir=args.work) as scratch:
         work = Path(scratch).resolve()
         hashes = build(work, args.release.resolve(), args.renderer.resolve())
-        measurements = measure(work, args.require_memoryless)
+        if args.gradients and "layout" not in hashes:
+            parser.error("--gradients needs the managed path uploader")
+        measurements = measure(work, args.require_memoryless, args.gradients)
+        if args.gradients:
+            measurements["gradients"] = True
 
     def version(*command):
         return subprocess.check_output(command, text=True).strip()

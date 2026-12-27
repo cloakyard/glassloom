@@ -35,7 +35,7 @@ On December 27, 2026 the host ran macOS 27.3.1 (26C91), Apple M2 Max, AGXMetalG1
 
 ## Replay or recapture
 
-From a full checkout, run `python3 evidence/performance/metal/path-scenes/review.py` on any platform and open `target/path-performance.html`. It regrades all three sets, checks that the same binaries and geometry recur, then writes an offline viewer. Select a comparison and scrub through individual updates. The plot uses each update's first displayed drawable.
+From a full checkout, run `python3 evidence/performance/metal/path-scenes/review.py` on any platform and open `target/path-performance.html`. It regrades these three sets and the [compact layout](../compact-paths/README.md), checks that the same binaries and geometry recur, then writes an offline viewer. Select a comparison and scrub through individual updates. The plot uses each update's first displayed drawable.
 
 For a fresh run use a supported Apple silicon Mac, quit other busy applications and keep the windows in front. The following shell commands create three disposable trees. The shared capture patch stays out of the normal build. Keep each prepared dependency unchanged after applying the diagnostic patch. Use fresh output directories for each measurement.
 

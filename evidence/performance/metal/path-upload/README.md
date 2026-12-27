@@ -1,6 +1,6 @@
 # Preparing Metal paths without temporary vectors
 
-The [uploader](../../../../patches/glass_paths.rs) writes path vertices and composite rectangles directly to GPUI's mapped Metal instance buffer. It checks the full range before writing and computes the clip once per path. Paths at different draw orders still resolve to a single rectangle so transparent overlaps are composited once. This is independent of the [multisample texture change](../transient-paths/README.md).
+At `c2449d609` the uploader wrote path vertices and composite rectangles directly to GPUI's mapped Metal instance buffer. It checked the full range before writing and computed the clip once per path. Paths at different draw orders still resolve to a single rectangle so transparent overlaps are composited once. This is independent of the [multisample texture change](../transient-paths/README.md).
 
 ## CPU work per batch
 
@@ -25,7 +25,7 @@ The [captured hashes and pointer results](windows.json) cover the original `c42e
 
 ## Reproduction
 
-Run the first command on any host with Python 3. On a Mac with a prepared tree and the release build, run the second command to time a fresh comparison. Use a single variant of the release GPUI and Metal libraries.
+Run the first command on any host with Python 3. On a Mac with a prepared tree and the release build, run the second command to time a fresh comparison. Use a single variant of the release GPUI and Metal libraries. This comparison keeps the original 104-byte vertex layout. When the current tree contains the [compact layout](../compact-paths/README.md), the driver reverses the layout patch in scratch space and restores the original uploader from Git history at `c2449d609`. A prepared checkout of that revision can also be supplied directly with `--gpui /path/to/previous/.deps/gpui`.
 
 ```sh
 study=evidence/performance/metal/path-upload

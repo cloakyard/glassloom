@@ -71,3 +71,15 @@ class PathFrames(unittest.TestCase):
             with self.subTest(change=change), patch("path_frames.verify_runs", return_value={"runs": runs}):
                 with self.assertRaises(AssertionError):
                     verify(None)
+
+    def test_compact_uploads_keep_the_same_chart_and_storage(self):
+        from compact_frames import verify as check_layout
+        after = dict(grade(fixture()), build="after")
+        before = dict(after, build="before")
+        with patch("path_frames.verify_runs", return_value={"runs": [before, after]}):
+            self.assertEqual(len(check_layout(None)["runs"]), 2)
+        for change in (dict(msaa_storage=2, msaa_bytes=33947648), dict(vertices=40185), dict(paths=64)):
+            rows = [dict(r, **change) for r in (before, after)]
+            with self.subTest(change=change), patch("path_frames.verify_runs", return_value={"runs": rows}):
+                with self.assertRaises(AssertionError):
+                    check_layout(None)

@@ -1,0 +1,236 @@
+{
+  "macOS": "27.3.1",
+  "build": "26C91",
+  "xcode": "Xcode 27.3\nBuild version 27C47",
+  "rust": "rustc 1.101.0 (4fe83d837 2026-12-22)",
+  "metalDebugLayerRequested": true,
+  "rendererSha256": "3d12606630fc9b27b849e22c2cc1ab69940369ac802572a5792245cf9ddc0a36",
+  "patchSha256": "00eed3a748e087b2cc05d4b37d542a638b2cb60c0befa439d1566568e2de7eb8",
+  "sourceSha256": "8bac103ce0f826c7ecd4a7cb2049f741f4c3e2fb2c355c4a18eb77b25bee323f",
+  "shadersSha256": "9f730d9d0c8488e5021d773c906f4c820a7b1115fe1634c0bf7e71182d9b5c6e",
+  "uploaderSha256": "81832222bd0ac9541e3c669c0224b95708de119e1b7256c61b4029aded560655",
+  "fixtureSha256": "51ecde3f581a7156d3dfd047e50e55a856f41f65913de70062b2f8a815014e81",
+  "layout": "compact",
+  "gpu": "Apple M2 Max",
+  "resolvedFrames": 9,
+  "byteExactComparisons": 27,
+  "runs": {
+    "1920-first": {
+      "viewport": "1920x1080",
+      "resolveBytes": 8486912,
+      "bgraSha256": "aff36121c5f0ae9842a8fc2fa96b6d2ab30afceba95f727ce8cf451b37589c6f",
+      "alphaLevels": 222,
+      "msaa": {
+        "private": {
+          "storage": "Private",
+          "bytes": 33947648
+        },
+        "production": {
+          "storage": "Memoryless",
+          "bytes": 0
+        },
+        "unsupported": {
+          "storage": "Private",
+          "bytes": 33947648
+        },
+        "declined": {
+          "storage": "Private",
+          "bytes": 33947648
+        }
+      }
+    },
+    "1920-reuse": {
+      "viewport": "1920x1080",
+      "resolveBytes": 8486912,
+      "bgraSha256": "8b17c7c5bd997c86fc0fa3e989ce79c050ad747dbcf8e8ca897887d9a81a4c65",
+      "alphaLevels": 220,
+      "msaa": {
+        "private": {
+          "storage": "Private",
+          "bytes": 33947648
+        },
+        "production": {
+          "storage": "Memoryless",
+          "bytes": 0
+        },
+        "unsupported": {
+          "storage": "Private",
+          "bytes": 33947648
+        },
+        "declined": {
+          "storage": "Private",
+          "bytes": 33947648
+        }
+      }
+    },
+    "1920-smaller": {
+      "viewport": "960x540",
+      "resolveBytes": 2244608,
+      "bgraSha256": "05ffb9e34f6ec12aa1c11f2efc4830a35a1d54cf7b54a60c1b2eafca13d18b46",
+      "alphaLevels": 240,
+      "msaa": {
+        "private": {
+          "storage": "Private",
+          "bytes": 8486912
+        },
+        "production": {
+          "storage": "Memoryless",
+          "bytes": 0
+        },
+        "unsupported": {
+          "storage": "Private",
+          "bytes": 8486912
+        },
+        "declined": {
+          "storage": "Private",
+          "bytes": 8486912
+        }
+      }
+    },
+    "3840-first": {
+      "viewport": "3840x2160",
+      "resolveBytes": 33947648,
+      "bgraSha256": "1046ce0d9f7d4ffd761821139467efdba6d2ff8f980dfc1d4f9bbd1e995392c0",
+      "alphaLevels": 224,
+      "msaa": {
+        "private": {
+          "storage": "Private",
+          "bytes": 135790592
+        },
+        "production": {
+          "storage": "Memoryless",
+          "bytes": 0
+        },
+        "unsupported": {
+          "storage": "Private",
+          "bytes": 135790592
+        },
+        "declined": {
+          "storage": "Private",
+          "bytes": 135790592
+        }
+      }
+    },
+    "3840-reuse": {
+      "viewport": "3840x2160",
+      "resolveBytes": 33947648,
+      "bgraSha256": "3eac8abf6acf52a5f0bdf3f32a76c0831b7336ec4c47d5d2c44429078c901e08",
+      "alphaLevels": 221,
+      "msaa": {
+        "private": {
+          "storage": "Private",
+          "bytes": 135790592
+        },
+        "production": {
+          "storage": "Memoryless",
+          "bytes": 0
+        },
+        "unsupported": {
+          "storage": "Private",
+          "bytes": 135790592
+        },
+        "declined": {
+          "storage": "Private",
+          "bytes": 135790592
+        }
+      }
+    },
+    "3840-smaller": {
+      "viewport": "1920x1080",
+      "resolveBytes": 8486912,
+      "bgraSha256": "aff36121c5f0ae9842a8fc2fa96b6d2ab30afceba95f727ce8cf451b37589c6f",
+      "alphaLevels": 222,
+      "msaa": {
+        "private": {
+          "storage": "Private",
+          "bytes": 33947648
+        },
+        "production": {
+          "storage": "Memoryless",
+          "bytes": 0
+        },
+        "unsupported": {
+          "storage": "Private",
+          "bytes": 33947648
+        },
+        "declined": {
+          "storage": "Private",
+          "bytes": 33947648
+        }
+      }
+    },
+    "513-first": {
+      "viewport": "513x351",
+      "resolveBytes": 901120,
+      "bgraSha256": "7f1140bec05fec41433d3119a650f26d345f6ad7857d96ee381f70d9d56f10ad",
+      "alphaLevels": 231,
+      "msaa": {
+        "private": {
+          "storage": "Private",
+          "bytes": 3129344
+        },
+        "production": {
+          "storage": "Memoryless",
+          "bytes": 0
+        },
+        "unsupported": {
+          "storage": "Private",
+          "bytes": 3129344
+        },
+        "declined": {
+          "storage": "Private",
+          "bytes": 3129344
+        }
+      }
+    },
+    "513-reuse": {
+      "viewport": "513x351",
+      "resolveBytes": 901120,
+      "bgraSha256": "b7cf75dea2f4df90935419c8ab512d3265f97ee4b646cbc92f0eb1c0fbcad678",
+      "alphaLevels": 213,
+      "msaa": {
+        "private": {
+          "storage": "Private",
+          "bytes": 3129344
+        },
+        "production": {
+          "storage": "Memoryless",
+          "bytes": 0
+        },
+        "unsupported": {
+          "storage": "Private",
+          "bytes": 3129344
+        },
+        "declined": {
+          "storage": "Private",
+          "bytes": 3129344
+        }
+      }
+    },
+    "513-smaller": {
+      "viewport": "256x175",
+      "resolveBytes": 212992,
+      "bgraSha256": "c221fe7cb0f5ebf14bda2f6357427a1a33c590e91f306f9dff0f682de513fa64",
+      "alphaLevels": 201,
+      "msaa": {
+        "private": {
+          "storage": "Private",
+          "bytes": 802816
+        },
+        "production": {
+          "storage": "Memoryless",
+          "bytes": 0
+        },
+        "unsupported": {
+          "storage": "Private",
+          "bytes": 802816
+        },
+        "declined": {
+          "storage": "Private",
+          "bytes": 802816
+        }
+      }
+    }
+  },
+  "gradients": true
+}

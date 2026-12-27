@@ -47,6 +47,8 @@ The byte counts cover retained texture allocations. Tile memory use,
 in-flight resources, process memory, latency and frame rate were not
 measured.
 
+The [later compact layout comparison](../compact-paths/README.md) uses the same controls. With a prepared managed uploader the current probe also exercises the actual intermediate draw, instance buffer and shader bindings. Add `--gradients` to select clipped sRGB and Oklab fills. The original fixture remains available for sources that predate the managed uploader.
+
 ## Reproduction
 
 The renderer snapshot includes the target change in `61effe1c4`.

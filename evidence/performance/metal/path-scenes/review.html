@@ -53,7 +53,7 @@ summary {color:#005bda;cursor:pointer;font-size:15px;font-weight:550}
 <h1>Drawing paths under glass</h1>
 <p>Compare 120 updates in two recorded Mac windows. Both draw the same contour chart beneath 24 controls. Each run starts after 24 warmup updates.</p></header>
 <div class="controls">
-<label>Comparison<select id="study"><option value="full">Both changes</option><option value="isolated">Storage only</option><option value="uploads">Upload only</option></select></label>
+<label>Comparison<select id="study"><option value="compact">Compact geometry</option><option value="full">Upload + storage</option><option value="isolated">Storage only</option><option value="uploads">Upload only</option></select></label>
 <label>Drawable<select id="width"><option value="3840">4K</option><option value="1920">1080p</option></select></label>
 <label>Requested rate<select id="hz"><option>120</option><option>60</option></select></label>
 <label>Lens layout<select id="layout"><option value="independent">Individual</option><option value="shared">Shared rows</option></select></label>
@@ -64,7 +64,7 @@ summary {color:#005bda;cursor:pointer;font-size:15px;font-weight:550}
 <section>
 <div class="top">
 <div class="legend"><span>Before</span><span class="current">Revised</span></div>
-<label>Time per update<select id="metric"><option>Path encoding</option><option>GPU execution</option><option>Drawable wait</option><option>GPU end to display</option><option>Update to display</option></select></label>
+<label>Time per update<select id="metric"><option>Path encoding</option><option>GPU execution</option><option>Drawable wait</option><option>GPU end to display</option><option>Update to display</option><option>Enqueue to handler</option><option>Enqueue to display</option></select></label>
 </div>
 <svg id="plot" role="img" aria-label="120 consecutive update timings in milliseconds"></svg>
 <input type="range" id="index" min="0" max="119" value="59" aria-label="Select a measured update">
@@ -75,7 +75,7 @@ summary {color:#005bda;cursor:pointer;font-size:15px;font-weight:550}
 <footer>
 <p>Timings come from scripted wheel input at 2×. The 4K drawable extends beyond the 3456 × 2234 display. The final timestamp is Metal presentation. Physical input and panel scanout are outside this measurement.</p>
 <details><summary>Reading the results</summary>
-<p>Each comparison uses two of the same three binaries. Switch the comparison to isolate each change. Storage totals cover the two path textures. They exclude the rest of the application.</p>
+<p>The compact layout uses the previous upload and storage build as its baseline. Geometry sizes cover vertex and style fields before alignment. Storage totals cover the two path textures. They exclude the rest of the application.</p>
 <p>Each point uses the first drawable shown for that update. The two windows ran separately. Path encoding spans the pass into the intermediate texture and reopening the main encoder. The table includes all measured submissions for its path median, including repeated scenes. Other timings use the first displayed drawable. Stages overlap and percentiles cannot be added.</p>
 <p>Estimated misses count long gaps relative to the requested refresh period. The display can vary its refresh rate. The target is one period from the app update to presentation.</p></details>
 </footer></main>
@@ -88,7 +88,9 @@ const notes=[
   "GPU execution covers the full frame, including the glass, photo and chart.",
   "Time the renderer waited for a free Metal drawable.",
   "Time between GPU completion and the presentation timestamp.",
-  "The dashed line is the one-refresh target for the requested rate."
+  "The dashed line is the one-refresh target for the requested rate.",
+  "Time between posting a wheel event and handling it in the app.",
+  "Time between posting a wheel event and the first presentation of that scene."
 ];
 let rows=[], w=0, height=0;
 function inspect() {
@@ -125,20 +127,26 @@ function plot() {
 }
 function update(){
   const study=$("study").value;
-  $("scope").textContent=study==="full"?
+  $("scope").textContent=study==="compact"?
+    "The revised build stores color and clip bounds once per path. Both windows use direct uploads and tile memory.":
+    study==="full"?
     "The revised build writes geometry directly into the Metal buffer and uses tile memory for multisampling.":
     study==="isolated" ? "Both builds upload geometry directly. Only the revised build uses tile memory for multisampling." :
     "Both builds use private multisample textures. Only the revised build uploads geometry directly.";
   rows=["before","after"].map(build=>data[study][[$("order").value,$("width").value,$("layout").value,$("hz").value,build].join("-")]);
   const [a,b]=rows, memory=r=>(r.resolve_bytes+r.msaa_bytes)/1048576;
   const card=(label,value,note)=>`<article><small>${label}</small><strong>${value}</strong><small>${note}</small></article>`;
-  $("figures").innerHTML=card("Path storage",memory(b).toFixed(1)+" MiB","Previously "+memory(a).toFixed(1)+" MiB")+
+  const size=study==="compact"?
+    card("Geometry", ((20*b.vertices+88*b.paths)/1e6).toFixed(2)+" MB", "Previously "+(104*a.vertices/1e6).toFixed(2)+" MB"):
+    card("Path storage",memory(b).toFixed(1)+" MiB","Previously "+memory(a).toFixed(1)+" MiB");
+  $("figures").innerHTML=size+
     card("Path encoding",b.path_encode_median_ms.toFixed(3)+" ms","Median from "+a.path_encode_median_ms.toFixed(3)+" ms")+
     card("Shown",b.presented+"/120",b.idle_submissions+" idle submissions")+
     card("Display p95",b.latency_p95_ms.toFixed(2)+" ms","Target "+(1000/b.target_hz).toFixed(2)+" ms");
   const fields=[
     ["Path encoding · median","path_encode_median_ms"],["GPU · p95","first_gpu_p95_ms"],
     ["Drawable wait · p95","drawable_wait_p95_ms"],["GPU end to display · p95","post_gpu_p95_ms"],
+    ["Enqueue to handler · p95","queue_to_handler_p95_ms"],
     ["Update to display · p95","latency_p95_ms"],["Enqueue to display · p95","queue_to_screen_p95_ms"],
     ["Estimated missed slots","estimated_missed_slots"],["Over budget","over_budget"]
   ];

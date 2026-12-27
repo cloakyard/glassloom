@@ -5,7 +5,17 @@ use foreign_types::ForeignType;
 use gpui::{Background, Bounds, DevicePixels, Point, ScaledPixels, Size, point, px, rgba, size};
 use metal::{Device, MTLPixelFormat, MTLStorageMode, MTLTextureUsage, MetalLayer, Texture};
 use objc::{msg_send, rc::autoreleasepool, sel, sel_impl};
+#[cfg(uploader)]
+use std::mem;
+#[cfg(not(uploader))]
 use std::{ffi::c_void, mem::size_of_val};
+
+#[cfg(uploader)]
+mod fixtures;
+#[cfg(uploader)]
+mod glass_paths;
+#[cfg(uploader)]
+use fixtures::Path;
 
 // TYPES_AND_PIPELINE
 
@@ -24,6 +34,8 @@ struct MetalRenderer {
     path_intermediate_texture: Option<Texture>,
     path_intermediate_msaa_texture: Option<Texture>,
     path_sample_count: u32,
+    #[cfg(uploader)]
+    paths_rasterization_pipeline_state: metal::RenderPipelineState,
 }
 
 impl MetalRenderer {
@@ -36,34 +48,57 @@ impl MetalRenderer {
     fn render(
         &self,
         viewport: Size<DevicePixels>,
-        pipeline: &metal::RenderPipelineStateRef,
+        #[cfg(not(uploader))] pipeline: &metal::RenderPipelineStateRef,
         second: bool,
     ) -> Vec<u8> {
         let intermediate_texture = self.path_intermediate_texture.as_ref().unwrap();
         let queue = self.device.new_command_queue();
         let command_buffer = queue.new_command_buffer();
 
-        // PATH_ATTACHMENT
+        #[cfg(uploader)]
+        let _instances = {
+            let paths = fixtures::paths(viewport, second);
+            let mut buffer = fixtures::buffer(&self.device, &paths);
+            // The previous draw ended at a deliberately unaligned offset.
+            let mut offset = 141;
+            assert!(self.draw_paths_to_intermediate(
+                &paths,
+                &mut buffer,
+                &mut offset,
+                viewport,
+                command_buffer,
+            ));
+            assert_eq!(offset, buffer.size);
+            buffer.metal_buffer.did_modify_range(metal::NSRange {
+                location: 0,
+                length: offset as _,
+            });
+            buffer
+        };
 
-        command_encoder.set_render_pipeline_state(pipeline);
-        let vertices = path_vertices(viewport, second);
-        let bytes = size_of_val(&vertices) as u64;
-        let data = vertices.as_ptr().cast::<c_void>();
-        let index = PathRasterizationInputIndex::Vertices as u64;
-        command_encoder.set_vertex_bytes(index, bytes, data);
-        command_encoder.set_fragment_bytes(index, bytes, data);
-        command_encoder.set_vertex_bytes(
-            PathRasterizationInputIndex::ViewportSize as u64,
-            size_of_val(&viewport) as u64,
-            (&viewport as *const Size<DevicePixels>).cast(),
-        );
-        command_encoder.draw_primitives(
-            metal::MTLPrimitiveType::Triangle,
-            0,
-            vertices.len() as u64,
-        );
-        command_encoder.end_encoding();
+        #[cfg(not(uploader))]
+        {
+            // PATH_ATTACHMENT
 
+            command_encoder.set_render_pipeline_state(pipeline);
+            let vertices = path_vertices(viewport, second);
+            let bytes = size_of_val(&vertices) as u64;
+            let data = vertices.as_ptr().cast::<c_void>();
+            let index = PathRasterizationInputIndex::Vertices as u64;
+            command_encoder.set_vertex_bytes(index, bytes, data);
+            command_encoder.set_fragment_bytes(index, bytes, data);
+            command_encoder.set_vertex_bytes(
+                PathRasterizationInputIndex::ViewportSize as u64,
+                size_of_val(&viewport) as u64,
+                (&viewport as *const Size<DevicePixels>).cast(),
+            );
+            command_encoder.draw_primitives(
+                metal::MTLPrimitiveType::Triangle,
+                0,
+                vertices.len() as u64,
+            );
+            command_encoder.end_encoding();
+        }
         // Read only the resolve. Strip the row padding for odd widths.
         let w = intermediate_texture.width();
         let h = intermediate_texture.height();
@@ -108,6 +143,7 @@ impl MetalRenderer {
 
 // Solid triangle and quadratic edge using GPUI's path shader conventions.
 // Move both on reuse to exercise transparent clears and repeated resolves.
+#[cfg(not(uploader))]
 fn path_vertices(viewport: Size<DevicePixels>, second: bool) -> [PathRasterizationVertex; 6] {
     let w = viewport.width.0 as f32;
     let h = viewport.height.0 as f32;
@@ -133,6 +169,8 @@ type Prepare = fn(&mut MetalRenderer, &Scene, Size<DevicePixels>);
 fn main() {
     let gpu = Device::system_default().expect("Metal device required");
     println!("{}", gpu.name());
+    #[cfg(compact)]
+    fixtures::check_batches(&gpu);
     let library = gpu
         .new_library_with_source(
             include_str!("stitched_shaders.metal"),
@@ -166,6 +204,8 @@ fn main() {
                 layer,
                 pacing: Pacing,
                 path_sample_count: PATH_SAMPLE_COUNT,
+                #[cfg(uploader)]
+                paths_rasterization_pipeline_state: pipeline.clone(),
                 path_intermediate_texture: None,
                 path_intermediate_msaa_texture: None,
             };
@@ -220,8 +260,14 @@ fn main() {
                     assert_eq!(msaa.as_ptr(), previous_msaa.as_ptr());
                 }
 
-                let image =
-                    autoreleasepool(|| renderer.render(viewport, &pipeline, step == "reuse"));
+                let image = autoreleasepool(|| {
+                    renderer.render(
+                        viewport,
+                        #[cfg(not(uploader))]
+                        &pipeline,
+                        step == "reuse",
+                    )
+                });
                 let file = format!("{width}-{step}.bgra");
                 if mode == "private" {
                     std::fs::write(file, &image).unwrap();
