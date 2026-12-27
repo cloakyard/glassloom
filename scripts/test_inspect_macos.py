@@ -102,6 +102,12 @@ class Inspection(unittest.TestCase):
                         self.assertTrue(all("actions" in f for f in contacts))
                     if name == "native/views":
                         self.assertIn("panel", frames[-1]["regions"])
+                    if name in ("native/views", "native/tabs"):
+                        self.assertEqual(frames[-2]["stage"], "landing")
+                        self.assertEqual(frames[-2]["changes"], frames[-1]["changes"])
+                        self.assertEqual(frames[-2]["value"], frames[-1]["value"])
+                    if name == "native/tabs":
+                        self.assertIn("firstShadow", frames[-1]["regions"])
                     if scenario == "lost-button":
                         self.assertEqual(frames[-1]["changes"], 0)
                     if scenario == "cancel-retry":

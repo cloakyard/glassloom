@@ -121,7 +121,7 @@ impl Frame {
                     json!(centers.len()),
                 );
             }
-            if stage == "final" && scenario == "lost-button" {
+            if stage == "final" {
                 self.check("selectionLenses", json!(0), json!(centers.len()));
             }
         }
@@ -185,8 +185,23 @@ impl Frame {
             }
             "native/tabs" => {
                 region(self, "panel", [16, 54, 344, 176], value != 0);
-                if stage == "final" && value != 0 {
-                    region(self, "bar", [70, 2, 290, 22], true);
+                if stage == "final" {
+                    // The mouse may still hover another tab after cancellation.
+                    // Sample the shadows below the buttons, clear of the hover fill.
+                    for (index, (name, x)) in [
+                        ("firstShadow", 109),
+                        ("secondShadow", 180),
+                        ("thirdShadow", 251),
+                    ]
+                    .into_iter()
+                    .enumerate()
+                    {
+                        let changed = value != 0 && (index == 0 || index == value as usize);
+                        region(self, name, [x - 9, 24, x + 9, 27], changed);
+                    }
+                    if value != 0 {
+                        region(self, "bar", [70, 2, 290, 22], true);
+                    }
                 }
             }
             "native/views" => {
@@ -197,8 +212,11 @@ impl Frame {
                         .into_iter()
                         .enumerate()
                     {
+                        // Losing the button leaves the pointer hovering Map.
+                        // Its hover fill returns when the floating lens retires.
+                        let hovered = scenario == "lost-button" && index == 1;
                         let changed = value != 0 && (index == 0 || index == value as usize);
-                        region(self, name, [x, 172, x + 7, 185], changed);
+                        region(self, name, [x, 172, x + 7, 185], hovered || changed);
                     }
                 }
                 if standard && matches!(stage, "hold" | "preview" | "return") {

@@ -256,7 +256,7 @@ pub fn actions(scene: &str, scenario: &str) -> Vec<Action> {
         expected: Control::Scroll(offset),
         changes,
     };
-    match (scene, scenario) {
+    let mut steps = match (scene, scenario) {
         ("native/scroll", "wheel-return") => vec![
             scroll("initial", Initial, 0., 0),
             scroll("wheel", Wheel(-48), 48., 0),
@@ -443,7 +443,7 @@ pub fn actions(scene: &str, scenario: &str) -> Vec<Action> {
             ),
             tab("retry", Press(180, 178), 0, 0),
             tab("release", Release(180, 178), 1, 1),
-            tab("final", WaitMs(700), 1, 1),
+            tab("final", WaitMs(720), 1, 1),
         ],
         ("native/range", "escape-burst" | "lost-button") => vec![
             picker("initial", Initial, 0, 0),
@@ -468,7 +468,7 @@ pub fn actions(scene: &str, scenario: &str) -> Vec<Action> {
             tab("cross", Drag(296, 178), 0, 0),
             tab("preview", WaitMs(200), 0, 0),
             tab("release", Release(296, 178), 2, 1),
-            tab("final", WaitMs(500), 2, 1),
+            tab("final", WaitMs(720), 2, 1),
         ],
         ("native/views", "edge-click" | "gap-click") => {
             let (x, y, value) = if scenario == "edge-click" {
@@ -528,7 +528,7 @@ pub fn actions(scene: &str, scenario: &str) -> Vec<Action> {
             tab("initial", Initial, 0, 0),
             tab("focus", FocusNext, 0, 0),
             tab("advance", Burst(&[ArrowRight, ArrowRight]), 2, 2),
-            tab("final", WaitMs(500), 2, 2),
+            tab("final", WaitMs(720), 2, 2),
         ],
         ("native/strength", "step-right") => vec![
             slider("initial", Initial, 50., 0),
@@ -574,7 +574,21 @@ pub fn actions(scene: &str, scenario: &str) -> Vec<Action> {
             steps
         }
         _ => panic!("unknown native scenario {scene}/{scenario}"),
+    };
+    if matches!(scene, "native/views" | "native/tabs") {
+        // The lens retires during paint. The next render restores the
+        // resting fill, border and shadow. Keep both frames for inspection.
+        let last = steps.last_mut().unwrap();
+        last.stage = "landing";
+        let rest = Action {
+            stage: "final",
+            input: WaitMs(16),
+            expected: last.expected,
+            changes: last.changes,
+        };
+        steps.push(rest);
     }
+    steps
 }
 
 fn viewer(window: &Window) -> gpui::Entity<Viewer> {
