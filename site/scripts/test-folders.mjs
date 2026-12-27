@@ -177,8 +177,10 @@ async function sheet(page, theme) {
 async function masked(page, theme) {
   const states = await lines("evidence/interaction/fields/" + theme + "/swiftui/states.txt");
   const input = page.getByLabel("Test code");
-  const keys = {mask: "x", more: "y", three: "z", select: "Control+a", "blocked-copy": "Control+c",
-    "blocked-cut": "Control+x", replace: "v", append: "w", erase: "Backspace", submit: "Enter"};
+  // Use the host's editing shortcuts. Control+A can move the caret to the
+  // start on macOS, leaving nothing selected for the copy and cut checks.
+  const keys = {mask: "x", more: "y", three: "z", select: "ControlOrMeta+a", "blocked-copy": "ControlOrMeta+c",
+    "blocked-cut": "ControlOrMeta+x", replace: "v", append: "w", erase: "Backspace", submit: "Enter"};
   const trace = [];
   await input.focus();
   for (const [state, key] of Object.entries({password: null, ...keys})) {
