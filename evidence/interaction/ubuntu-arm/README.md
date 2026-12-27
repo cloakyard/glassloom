@@ -25,3 +25,13 @@ status=0
 echo "$status" > "$out/sw-life-status.txt"
 python3 scripts/check-ubuntu-vulkan.py "$out"
 ```
+
+## Focus and accessible actions
+
+All [four AT-SPI probes](atspi.json) passed. Both client types exposed **Soundings** as a toggle button. Two clicks produced off → on → off and exactly two callbacks. **Glass strength** exposed a range of 0–100 in steps of 5. A request for 73 produced 75. Both clients accepted 0, 5, 100, 95 and 50 and kept focus. The report includes the two binary hashes and requested driver. These are accessibility actions. They cannot establish the wording or timing of spoken feedback.
+
+The normal bus had accessibility disabled. On this image the status object exposes `IsEnabled` and lacks `ScreenReaderEnabled`. The [private session launcher](../../../scripts/ubuntu-atspi-session) enabled accessibility and started the registry for this test alone. The live Wayland and XWayland displays stayed in use. The guest had dbus-broker, so the probe used the Ubuntu dbus-daemon package extracted into a temporary directory. The desktop settings did not need to change.
+
+```sh
+python3 scripts/verify-ubuntu-atspi.py evidence/interaction/ubuntu-arm/atspi.json
+```

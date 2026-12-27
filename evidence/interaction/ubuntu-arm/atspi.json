@@ -1,0 +1,147 @@
+{
+  "system": "Ubuntu 26.10",
+  "machine": "aarch64",
+  "desktop": "ubuntu:GNOME",
+  "session": "wayland",
+  "softwareVulkanRequested": true,
+  "driverFiles": [
+    "lvp_icd.json"
+  ],
+  "binarySha256": {
+    "switch": "4e99d67a96568966593008454305aced4eec5285fff62bb779309d3c0ffd21ac",
+    "slider": "77157f18fb1e7e862c853644c0cd59e3a0d0d2c7fc71849490fedb06f4497a1f"
+  },
+  "results": [
+    {
+      "client": "wayland",
+      "control": "switch",
+      "label": "Soundings",
+      "role": "toggle button",
+      "initiallyFocused": false,
+      "focused": true,
+      "states": [
+        false,
+        true,
+        false
+      ],
+      "actions": [
+        "click"
+      ],
+      "callbacks": [
+        true,
+        false
+      ],
+      "status": "passed"
+    },
+    {
+      "client": "wayland",
+      "control": "slider",
+      "label": "Glass strength",
+      "role": "slider",
+      "initiallyFocused": false,
+      "focused": true,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ],
+      "changes": [
+        {
+          "request": null,
+          "value": 50.0
+        },
+        {
+          "request": 73,
+          "value": 75.0
+        },
+        {
+          "request": 0,
+          "value": 0.0
+        },
+        {
+          "request": 5,
+          "value": 5.0
+        },
+        {
+          "request": 100,
+          "value": 100.0
+        },
+        {
+          "request": 95,
+          "value": 95.0
+        },
+        {
+          "request": 50,
+          "value": 50.0
+        }
+      ],
+      "status": "passed"
+    },
+    {
+      "client": "xwayland",
+      "control": "switch",
+      "label": "Soundings",
+      "role": "toggle button",
+      "initiallyFocused": false,
+      "focused": true,
+      "states": [
+        false,
+        true,
+        false
+      ],
+      "actions": [
+        "click"
+      ],
+      "callbacks": [
+        true,
+        false
+      ],
+      "status": "passed"
+    },
+    {
+      "client": "xwayland",
+      "control": "slider",
+      "label": "Glass strength",
+      "role": "slider",
+      "initiallyFocused": false,
+      "focused": true,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ],
+      "changes": [
+        {
+          "request": null,
+          "value": 50.0
+        },
+        {
+          "request": 73,
+          "value": 75.0
+        },
+        {
+          "request": 0,
+          "value": 0.0
+        },
+        {
+          "request": 5,
+          "value": 5.0
+        },
+        {
+          "request": 100,
+          "value": 100.0
+        },
+        {
+          "request": 95,
+          "value": 95.0
+        },
+        {
+          "request": 50,
+          "value": 50.0
+        }
+      ],
+      "status": "passed"
+    }
+  ],
+  "status": "passed"
+}
