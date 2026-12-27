@@ -8,6 +8,7 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Added
 
+- [`GlassTabSearch`](docs/integration.md#drive-search-from-a-rust-view) gives Rust views the compact Search dock and wide toolbar motion. The host draws the controls and owns the query, focus and keyboard. A shared Rust and Web replay checks interrupted transitions in both reading directions.
 - [Coastline and `mountTabSearch`](docs/integration.md#expand-search-from-the-tab-bar) for the Web. Fold the tabs into the previous destination, expand the search field or move it to the edge of a tablet toolbar. The same input keeps its text when the keyboard closes.
 - [Desktop tab motion](docs/integration.md#tune-the-tab-lens) can follow the input device or use an explicit touch or pointer response. Compare `--touch-motion` and `--pointer-motion` in Atlas.
 - [Glass Studio](docs/integration.md#morph-a-glass-outline) and the [Web demo](examples/morph/README.md) keep a moving lens under your grip when the shape changes. Use `GlassMorph` or `createGlassMorph` for an interruptible transition with a shared width, height and radius response. Reduce Motion lands on the destination immediately.
@@ -56,6 +57,7 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Fixed
 
+- [Web Search](evidence/interaction/convergence/search-web/README.md) keeps the lift of a held magnifier as it expands. The input keeps its original hit area during lift. Wide fields stay onscreen through overshoot and the optional Close follows the moving field. Disabled Search controls reject activation.
 - [WebGL 2 startup](evidence/interaction/convergence/search-mobile/startup/README.md#webgl-2-startup-calls) prepares the artwork for tab docks, switches, segmented pickers and media sliders alongside the glass. This avoids waiting for a separate shader link during the first draw or press. Plain surfaces still skip the artwork program.
 - [Web buttons, sliders, switches and segmented pickers](evidence/interaction/convergence/controls/README.md) now submit the current touch position and pressure on the same animation tick. A stepped slider can resume a drag from rest without drawing its previous shape first.
 - [Search](docs/integration.md#expand-search-from-the-tab-bar) shares the tablet tab bar and keeps keyboard focus when a split pane hides a control. Compact Search leaves 8 pt above the iPhone WebKit accessory. Use `wideClose: true` for an extra Close button on desktop.

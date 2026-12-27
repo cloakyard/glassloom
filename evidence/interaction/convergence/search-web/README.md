@@ -1,26 +1,36 @@
 # Search expansion on the Web
 
-**Easing the first 40 ms reduced the largest edge error from 53.63 to 29.77 px.** At 25 ms the tab rail still contracts too far and the left edge of Search is about 21 px ahead of SwiftUI. All three engines show this gap. At 101.7 ms both Search edges are within 2 px of the reference. They also pass that check at 196.7 ms as the left edge overshoots its resting position.
+**The field keeps its lift when a held Search button opens.** A 220 ms hold raised the phone button from 62 to 78 CSS pixels high. One millisecond after release, the old field had already shrunk to 62 px. The new field measured 77.98–78 px in Chromium, Firefox and WebKit. Its tap target stayed inside the original button bounds.
 
 ## Edge errors
 
-Each cell gives **mean absolute error / maximum absolute error** in CSS pixels. Each edge has 38 observations per engine. The [machine-readable report](trajectory.json) and [earlier run before the easing change](before.json) include package identifiers, browser versions, worst timestamps and signed errors, calculated as Web minus SwiftUI. The first three edges have their largest errors at 25 ms. The right edge of Search differs most at time zero, when the recorded pressed circle extends 7 pt past the edge of the Web button.
+We compared three SwiftUI taps with the same programmatic launch in three browsers. Across 1,368 horizontal edge readings, **mean absolute error fell from 2.26 to 2.14 CSS pixels**. The largest difference is still 36.25 px on the first repeat, when the tab group contracts too far at 50 ms. On the original take both field edges are within 2 px at the inward pull (101.7 ms) and overshoot (196.7 ms).
 
-| Browser | Rail left | Rail right | Search left | Search right |
-| --- | ---: | ---: | ---: | ---: |
-| Chromium 161.0.8219.4 | 0.24 / 0.53 | 3.15 / 29.77 | 2.83 / 21.38 | 1.95 / 7.00 |
-| Firefox 162.0.1 | 0.23 / 0.54 | 3.14 / 29.76 | 2.83 / 21.37 | 1.95 / 7.00 |
-| WebKit 27.2 | 0.24 / 0.53 | 3.15 / 29.77 | 2.83 / 21.38 | 1.95 / 7.00 |
+| SwiftUI tap | Previous mean | New mean | Previous maximum | New maximum | Time of new maximum |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Original](../search-apple/expansion.csv) | 2.039 | 1.837 | 29.77 | 18.77 | 33.3 ms |
+| [Repeat 1](../search-apple/repeats/1/expansion.csv) | 3.053 | 2.902 | 38.03 | 36.25 | 50 ms |
+| [Repeat 2](../search-apple/repeats/2/expansion.csv) | 1.679 | 1.682 | 29.77 | 18.43 | 33.3 ms |
+
+The second repeat improved at the worst frame but its mean rose by 0.003 px. Compare the [previous package](launch-before.json) with the [new package](trajectory.json) for each edge, browser and timestamp of maximum error. Signed error is Web minus SwiftUI. The [earliest run](before.json) predates both launch adjustments and used the original take alone.
 
 ## Method and limits
 
-The [SwiftUI reference](../search-apple/README.md) comes from a portrait XCTest tap on an iPhone 17 simulator running iOS 27.3. The [browser test](../../../../site/scripts/test-tab-search.mjs) runs on macOS 27.3.1 with Playwright touch input, a 402 × 874 CSS pixel viewport and a 3× scale. For the timing comparison it selects Search programmatically, advances the animation clock to each [recorded presentation time](../search-apple/expansion.csv) from 0 through 513.3 ms and reads the horizontal edges of the tab rail and field with `getBoundingClientRect()`. One CSS pixel corresponds to one point. Each recorded sample carries equal weight, including repeated positions. The calculation skips blank edges. All four edges were measurable at every nonnegative timestamp.
+The [SwiftUI reference](../search-apple/README.md) and [two repetitions](../search-apple/repeats/README.md) used portrait XCTest taps on iPhone 17 simulators running iOS 27.3. The [browser test](../../../../site/scripts/test-tab-search.mjs) used Playwright on macOS 27.3.1 at 402 × 874 CSS pixels and 3× scale. Each take contributes 38 timestamps × four edges × three browsers. All four edges were measurable at each nonnegative timestamp. We kept repeated positions, gave every observation equal weight and used one CSS pixel per point.
 
-The Web clock starts at selection. Native time zero is the last sampled frame before the tab group contracted more than 10 pt. There is no measured touch-down timestamp. The native field's left edge moves from 279 to 206.33 pt between 25 and 33.3 ms. Timing uncertainty during that fast movement can materially affect the maximum. We preserve the original timestamps and include the full early discrepancy.
+The timing test starts the Web clock at selection without a preceding press. It advances to the union of the three sets of presentation timestamps (0–593.3 ms) and reads the outer edges of both the rail and field with `getBoundingClientRect()`. The native clock starts at the last sampled frame before the tab group contracts by more than 10 pt. At 33.3 ms the native rail edge varies by 36 pt between takes. There is no measured touch-down time. We kept each original timestamp and used these recordings for tuning. A new device and unseen gestures are needed for independent validation.
 
-The native measurements follow thresholded image outlines. DOM bounds omit refraction, shadows and the visual handoff to the back button. These measurements cover one opening gesture. Pressure before selection, physical frame delivery, keyboard motion, dismissal, dark appearance and tablet trajectories still need separate comparisons.
+The first 40 ms of the default 400 ms launch now accelerate from rest. For normalized time *u* in this interval, multiply elapsed time by *u³(4 − 3u)* and spring velocities by its clock rate *u³(16 − 15u)*. The rate reaches one when the ordinary spring resumes. A reversal takes both edge velocities from the current sample. The [Rust controller](../../../../crates/glassloom/src/navigation/search.rs) and Web use the same response.
 
-The same test checks touch and keyboard behavior at 402 × 874 and 820 × 1180. On the tablet, tapping non-focusable art must release the input before the browser handles the tap. A tap on another field must let that field take focus. From the restored tab row, ArrowLeft in right-to-left layout selects the next tab and dismisses Search. The controlled 60 and 120 Hz clocks also interrupt the launch at 16.7 ms, during the easing interval.
+## Holding, reversing and changing input
+
+The [pressure test](../../../../site/scripts/test-search-pressure.mjs) uses synthetic touch and a controlled clock on the packaged Coastline page with an opaque surface. The compact field inherits the rendered button scale while it replaces the button. The extra size fades out by halfway through the fold. At 8.33 ms the field was 77.52 px high. At 16.67 ms it was 73.39–73.40 px. A probe at x = 315 missed the input and one at x = 350 hit it on the first 1 ms sample. The test mirrors both probes in right-to-left layout and checks cancellation, retry and reduced motion.
+
+The [same ten inputs](../../../../crates/glassloom/tests/tab-search.json) interrupt selection, editing and return at phone and tablet widths. The [Rust replay](../../../../crates/glassloom/tests/tab_search.rs) and three browser engines check progress within 0.00001 and field edges within 0.05 logical pixels in both directions. The browser also checks focus, single change delivery, missing or stale animation frames, disabled controls and equal progress at shared 60 and 120 Hz timestamps. At 2,560 px wide, the trailing edge previously traveled 5.31 px offscreen. It now stays at least 4 px inside. The optional desktop Close stays 8 px from the field during direct expansion.
+
+One mixed-input case remains open in Chromium 161.0.8219.4. After a touch tap and Escape, immediately holding Space for 180 ms delivered key events but no click in three of three trials. A bare HTML button also lost the click after a tap in Chromium. WebKit and Firefox activated the bare button. Short Space presses and Enter worked in Chromium. The test exercises ordinary keyboard activation before touch. Glassloom leaves click delivery to the browser to avoid duplicate activations. Repeat with physical input.
+
+The native samples use thresholded outlines. DOM bounds omit refraction, shadows and ink. Neither test measures presentation latency. Tablet motion, keyboard travel, reversals against SwiftUI, dark appearance and physical touch still need separate checks.
 
 ## Search material on a matched background
 
@@ -63,6 +73,8 @@ Both measurements used headless Chromium 161.0.8219.4 with synthetic taps, macOS
 
 ### Press and release before a click
 
+On `glassloom-9073601a6dee7105` the [controlled replay](../../../../site/scripts/test-inspection.mjs) checks a 220 ms phone hold and a quick tablet tap. At simulated 60 and 120 Hz on WebGPU and WebGL 2, the first draw saw that tick’s final fold and lift values for 64 of 64 samples. The phone field stayed above 70 px high through the first tick. After settlement the next tick produced zero draws and left no callbacks scheduled. The observations cover JavaScript submission order. A display trace is still needed to check which pixels the user saw.
+
 A later change to the shared button scheduled its release paint before the browser delivered the Search click. A plain scripted click skipped this step. The queue kept running at display cadence but the shader received the previous position. The [regression test](../../../../site/scripts/test-inspection.mjs) now sends the pointer press and release before the click and compares the position at the first draw with the position at the end of each tick.
 
 Before the fix all eight 60 Hz WebGPU steps used a stale position and one extra draw ran after settling. The bar now queues its transition between button feedback and the surface paint. All eight steps were current at 60 and 120 Hz on WebGPU and WebGL 2, followed by zero draws at rest.
@@ -86,9 +98,16 @@ npm ci --prefix site
 site/node_modules/.bin/playwright install chromium firefox webkit
 mkdir -p target
 node site/scripts/test-tab-search.mjs --trajectory target/search-trajectory.json
+node site/scripts/test-search-pressure.mjs
+cargo test --locked -p glassloom --test tab_search
 ```
 
-The test builds a temporary Web package by default. Set `GLASSLOOM_WEB_PACKAGE` to an existing unpacked package directory to reuse that build. Omit `--trajectory` to print the measurements without writing a report.
+The test builds a temporary Web package by default. Set `GLASSLOOM_WEB_PACKAGE` to an existing unpacked package directory to reuse that build. Omit `--trajectory` to run all checks without writing a report. To measure an older extracted package without applying the newer acceptance tests, use the separate measurement mode. The previous report used `glassloom-9aba795972f1d166` from the ZIP starting `dd763b3aab21`.
+
+```sh
+GLASSLOOM_WEB_PACKAGE=/path/to/older/glassloom-web \
+  node site/scripts/test-tab-search.mjs --measure-opening target/launch-before.json
+```
 
 On a machine with hardware WebGPU, capture real browser timestamps or recalculate summaries from a saved trace. The timing probe launches its own browser without a server.
 
@@ -99,5 +118,5 @@ node site/scripts/measure-search-glass.mjs --backgrounds > target/other.json
 # --baseline or --blue-tint in a clone with the corresponding history.
 node site/scripts/measure-search-cadence.mjs > target/queue.json
 node site/scripts/measure-search-cadence.mjs --summarize target/queue.json
-node --test --test-name-pattern 'moving tablet search' site/scripts/test-inspection.mjs
+node --test --test-name-pattern 'moving (phone|tablet) search' site/scripts/test-inspection.mjs
 ```
