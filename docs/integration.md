@@ -4679,7 +4679,12 @@ The budget check uses the unrounded samples. It exits unsuccessfully if any conf
 ```sh
 python3 scripts/frame_study.py evidence/performance/metal/27.3.1 --check-recorded
 python3 scripts/frame_study.py evidence/performance/metal/27.3.1-confirmed --pacing confirmed --check-recorded
+python3 scripts/frame_study.py evidence/performance/metal/27.3.1-reverse/confirmed --pacing confirmed --check-recorded
+python3 scripts/frame_study.py evidence/performance/metal/27.3.1-reverse/standard --check-recorded
+python3 scripts/wheel_pacing.py evidence/performance/metal/wheel --check-recorded
 ```
+
+The last command checks [synthetic AppKit wheel input](../evidence/performance/metal/wheel/README.md) in both launch orders. It compares the current confirmed policy with an experimental change kept outside the renderer. Inspect the gaps between distinct presentations, including `interval_p95_ms`, alongside delivery rate and latency. All measured updates reached the screen even when the gaps grew.
 
 To try the policy in an app, apply it after opening the window, outside render, layout and paint.
 

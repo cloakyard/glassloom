@@ -190,9 +190,24 @@ For the [independent 4K run at 120 Hz](../evidence/performance/metal/27.3.1/3840
 
 #### Waiting for presentation confirmation
 
-In the [confirmed redraw comparison](../evidence/performance/metal/27.3.1-confirmed/comparison.json), the median of the 16 case-level p95 delays at 120 Hz fell from 40.616 to 29.077 ms. At 60 Hz it fell from 32.447 to 27.718 ms. Drawable wait p95 decreased in 29 cases. Time to screen p95 improved in 22, increased in nine and was unchanged in one. The largest increase was 8.001 ms.
+Keep presentation confirmation opt-in. It reduced p95 time to screen in **14 of 32 cases in both launch orders**. Its p95 drawable wait fell in both orders for 20 cases. The table gives the median of the 16 case-level p95 delays at each rate, always comparing standard with confirmed.
 
-The [confirmed runs](../evidence/performance/metal/27.3.1-confirmed/results.json) delivered all 3,840 measured updates in 3,922 submissions. Again there were no missing callbacks or idle submissions. Estimated missed intervals totaled 192 at 60 Hz and 21 at 120 Hz. All 32 p95 delays still exceeded one refresh. The full standard suite ran first, followed by the confirmed suite in a separate session on the same display. Neither order nor background activity was controlled across suites. Keep confirmation opt-in until both launch orders have been repeated with real input.
+| Suite order | Rate | Standard | Confirmed |
+| --- | ---: | ---: | ---: |
+| [Standard first](../evidence/performance/metal/27.3.1-confirmed/comparison.json) | 60 Hz | 32.447 ms | 27.718 ms |
+| Standard first | 120 Hz | 40.616 ms | 29.077 ms |
+| [Confirmed first](../evidence/performance/metal/27.3.1-reverse/confirmed/comparison.json) | 60 Hz | 29.104 ms | 27.642 ms |
+| Confirmed first | 120 Hz | 46.417 ms | 40.527 ms |
+
+With standard first, confirmation reduced p95 latency in 22 cases, increased it in nine and left one unchanged. In the opposite order, [standard](../evidence/performance/metal/27.3.1-reverse/standard/results.json) had 240 estimated missed intervals at 60 Hz and 54 at 120 Hz. [Confirmed](../evidence/performance/metal/27.3.1-reverse/confirmed/results.json) had 229 and 77 respectively. The full suites ran separately. Background activity and display timing may differ across runs.
+
+All 15,360 measured updates across both orders reached the screen, with no missing callbacks or idle submissions. All 128 runs exceeded the one-refresh p95 target.
+
+#### Wheel motion under sustained input
+
+A [24-run AppKit study](../evidence/performance/metal/wheel/README.md) tested whether waiting one animation tick before redrawing an unconfirmed scene could save work. With a 60 Hz stream the candidate reduced repeated submissions from 732 to 15 across six matched pairs, but introduced 60 late gaps in 714 intervals between distinct images. Five pairs went from 16.67 ms to 25 ms at p95. At 120 Hz both builds repeated 19 times. We kept the current scheduler.
+
+All 2,880 measured updates arrived in order. Timing started before creating each synthetic event and ended at its first presentation. The median of the six per-run p95 delays remained around 37.4 ms in each group. The test excludes physical input latency. A steady average rate can hide uneven motion.
 
 #### Resizing the window by one point
 
@@ -212,6 +227,7 @@ The GPU savings repeated in both orders. Presentation delay showed no consistent
 #### Allocation and interaction checks
 
 - [Metal path textures](../evidence/performance/metal/path-textures/README.md) now wait until a path first draws. A path-free 4K window avoided 161.875 MiB of allocated texture storage. The first path still needs both targets. A same-size update reused them.
+- [Held buttons](../evidence/performance/button-lift/results.json) now stop requesting a paint once every future held position rounds to full lift. Release and re-grip use the unrounded position and velocity. Replaying 432 recorded simulator contacts at fixed ticks cut held requests from 2,722 to 2,696 at 60 Hz and from 5,326 to 5,268 at 120 Hz. All savings came from longer holds. The 104,256 sampled ticks, 1,152 event states and release counts matched. Seven separate stress cases cut held requests from 227 to 189 and 451 to 370 respectively. These counts measure controller requests. Other animations can still draw the window. Run `python3 evidence/performance/button-lift/measure.py` in a checkout with both revisions.
 - [Tab scheduling](../evidence/performance/tab-lens/results.json) after a held release on the selected tab fell from 41 requests to 9 at 60 Hz and from 81 to 17 at 120 Hz. The deterministic controller replay matched 9,412 geometry samples. The [AppKit check](../evidence/performance/tab-lens/landing/results.json) used a synthetic pointer on Library. In both appearances the revised label and face matched the starting pixels at the 300 and 500 ms samples, while the old overlay was still visible. Both matched at 800 ms. This checks the flat tab bar at sampled times. Touch and the dock still need separate visual confirmation.
 - In the [WebGL 2 comparison](../evidence/web/webgl/rail-work.json), 12 direct frames with a changing rail over a panel took 120 draws instead of 156. Copies fell from 108 to 72 and peak uniform storage from 1,024 to 512 bytes. A layer reorder grew the buffer one extra time with unchanged peak capacity. All 144 paired frames matched exactly. These are Chromium SwiftShader work counts.
 
