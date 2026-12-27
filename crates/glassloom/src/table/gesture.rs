@@ -87,6 +87,17 @@ pub(super) enum Drag {
 }
 
 impl Drag {
+    // A fresh left press supersedes a mouse grab even when the old mouse-up
+    // and every intervening move were lost. Only real pointer input takes
+    // over an active direct contact.
+    fn superseded_by(&self, button: MouseButton, tap: bool) -> bool {
+        if self.is_touch() {
+            !tap
+        } else {
+            button == MouseButton::Left
+        }
+    }
+
     fn is_touch(&self) -> bool {
         matches!(self, Self::Header(grab) if grab.touch)
             || matches!(
@@ -603,20 +614,21 @@ impl View {
                     cx.stop_propagation();
                 });
                 let pointer = tracking.clone();
-                w.on_mouse_event(move |_: &gpui::MouseDownEvent, phase, w, cx| {
-                    if phase.capture() && pointer.live.read(cx).pending_resize.is_some() {
+                w.on_mouse_event(move |e: &gpui::MouseDownEvent, phase, w, cx| {
+                    if !phase.capture() {
+                        return;
+                    }
+                    if pointer.live.read(cx).pending_resize.is_some() {
                         pointer
                             .live
                             .update(cx, |live, _| live.pending_resize = None);
                     }
-                    if phase.capture()
-                        && !w.is_touch_tap()
-                        && pointer
-                            .live
-                            .read(cx)
-                            .drag
-                            .as_ref()
-                            .is_some_and(Drag::is_touch)
+                    if pointer
+                        .live
+                        .read(cx)
+                        .drag
+                        .as_ref()
+                        .is_some_and(|drag| drag.superseded_by(e.button, w.is_touch_tap()))
                     {
                         pointer.cancel_drag(w, cx);
                     }
@@ -666,6 +678,37 @@ mod tests {
 
     fn table() -> Bounds<Pixels> {
         Bounds::new(point(px(20.), px(64.)), size(px(560.), px(264.)))
+    }
+
+    #[test]
+    fn a_new_press_cannot_drop_the_previous_row_or_steal_a_direct_tap() {
+        let data = GlassTableData::new(
+            [GlassTableColumn::new("t", "Title", px(200.))],
+            (1..=7).map(GlassTableRow::new),
+        );
+        let ids = data.visible_rows(&GlassTableState::default());
+        let mut row = RowDrag::new(
+            data,
+            ids,
+            0,
+            Layout::new(GlassRowSize::Desktop, px(264.)),
+            px(109.),
+            px(0.),
+        );
+        let at = point(px(90.), px(203.));
+        row.track(at, table(), Instant::now());
+        // This location would otherwise commit a move on the next release.
+        assert!(row.release(at, table(), px(0.)).is_some());
+        let mut drag = Drag::Row(row);
+        assert!(drag.superseded_by(MouseButton::Left, false));
+        assert!(drag.superseded_by(MouseButton::Left, true));
+        assert!(!drag.superseded_by(MouseButton::Right, false));
+        let Drag::Row(row) = &mut drag else {
+            unreachable!()
+        };
+        row.touch = true;
+        assert!(!drag.superseded_by(MouseButton::Left, true));
+        assert!(drag.superseded_by(MouseButton::Left, false));
     }
 
     #[test]

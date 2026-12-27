@@ -51,6 +51,12 @@ struct Grab {
     touch: bool,
 }
 
+impl Grab {
+    fn superseded_by(self, button: MouseButton) -> bool {
+        !self.touch && button == MouseButton::Left
+    }
+}
+
 struct State {
     focus: FocusHandle,
     pending: Option<DragLayout>,
@@ -419,6 +425,19 @@ impl RenderOnce for GlassSplitView {
                         }
                     });
                 }
+                // A fresh press can arrive before any move reports the lost
+                // button. Discard the old preview before the new target runs.
+                let previous = tracking.clone();
+                w.on_mouse_event(move |e: &gpui::MouseDownEvent, phase, _, cx| {
+                    if phase.capture()
+                        && previous
+                            .read(cx)
+                            .grab
+                            .is_some_and(|g| g.superseded_by(e.button))
+                    {
+                        previous.update(cx, |s, cx| s.end(cx));
+                    }
+                });
                 w.on_mouse_event(move |e: &MouseMoveEvent, phase, w, cx| {
                     if !phase.capture() || tracking.read(cx).grab.is_none_or(|g| g.touch) {
                         return;
@@ -737,9 +756,8 @@ impl RenderOnce for GlassSplitView {
 mod tests {
     use super::*;
 
-    #[test]
-    fn layout_changes_cancel_a_touch_on_either_side_of_the_first_motion() {
-        let down = DragLayout {
+    fn horizontal() -> DragLayout {
+        DragLayout {
             revision: 0,
             axis: Axis::Horizontal,
             reverse: false,
@@ -748,7 +766,35 @@ mod tests {
                 second: px(50.),
                 maximum: None,
             },
+        }
+    }
+
+    #[test]
+    fn a_new_left_press_retires_the_mouse_preview_before_the_next_release() {
+        let mut grab = Grab {
+            layout: horizontal(),
+            origin: px(180.),
+            start: px(180.),
+            preview: Some(px(210.)),
+            touch: false,
         };
+        for preview in [None, Some(px(210.))] {
+            grab.preview = preview;
+            assert!(grab.superseded_by(MouseButton::Left));
+            assert!(!grab.superseded_by(MouseButton::Right));
+            assert!(
+                !Grab {
+                    touch: true,
+                    ..grab
+                }
+                .superseded_by(MouseButton::Left)
+            );
+        }
+    }
+
+    #[test]
+    fn layout_changes_cancel_a_touch_on_either_side_of_the_first_motion() {
+        let down = horizontal();
         let grab = Grab {
             layout: down,
             origin: px(202.),
