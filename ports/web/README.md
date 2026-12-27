@@ -19,6 +19,10 @@ To integrate Glassloom, copy the generated `glassloom-<hash>` folder beside your
 
 [The host](surface.mjs) accepts separate background and output canvases, a DOM target, a drawing function and a material function. Pass `shader: loadShader` to load the file only after acquiring a rendering context. A material supplies at least a radius in CSS pixels. Call `invalidate()` after a backdrop, position or finish change and `destroy()` when removing the view. Size and appearance changes update automatically. The host keeps the output hidden on failure. Give the foreground an opaque default fill.
 
+## Inspect the packaged controls
+
+From a full development checkout, follow the [headless inspector setup](../../docs/agent-inspection.md#first-replay). Run `node site/scripts/inspect.mjs run material/strength --scenario drag-return --capture frames` from the repository root for the initial, held, overshoot, return and released states. Use `node site/scripts/inspect.mjs watch audio/volume` to replay a keyboard step on source changes. Only the fresh replay can pass. The inspector and Chromium are development tools and add no dependencies to the package.
+
 ## Bring the editor controls into an app
 
 The [Web workflow](https://github.com/cloakyard/glassloom/actions/workflows/glass-profiles.yml?branch=dev) attaches a tested `Glassloom-Web-dev-<hash>.zip` to successful pushes. Extract it and serve the `glassloom-web` folder to try the editor without building from source.

@@ -17,6 +17,10 @@ Report [SwiftUI component coverage](../../../docs/components.md) separately from
 
 For the must-have search and selection workflow, run `scripts/compare-linux --library --orca x11` and repeat with `wayland`. Compare the per-step utterances, recorded audio and [SwiftUI focus observations](../../../docs/research.md#orca-speech-in-the-place-library). Keep missing labels and interrupted screen reader sessions visible in the report.
 
+## Inspect the Web examples
+
+Use the [inspection guide](../../../docs/agent-inspection.md) for local Chromium setup. Run `node site/scripts/inspect.mjs list --json` from the repository root. Choose a registered scenario and run it with `--capture frames` to see input checkpoints. Inspect the returned PNGs and failure values before editing the host or shared implementation. Use `watch` to repeat after saves. Accept only the newest generation's clean replay with status `passed`. Keep inspection feedback separate from native comparisons, package tests and performance evidence.
+
 ## Build a surface
 
 For an application, use the versioned crates.io dependency in [the installation guide](../../../docs/integration.md#install-from-cratesio) and the GPUI re-exports. Keep the publication status explicit until a clean public install passes. For work on Glassloom itself, run `./scripts/prepare` before using Cargo in a fresh checkout. Build the minimal consumer with `cargo build --locked -p glassloom --example surface`. Keep consumers and the surface on the same patched GPUI source. Make library changes in `crates/glassloom`. Keep changes to generated `.deps/gpui` reproducible by maintaining the ordered patches consumed by `scripts/prepare`. Check both a fresh installation and an upgrade from the previous preview.

@@ -145,6 +145,18 @@ Both paths give you `editor.html`, `create-react.mjs` and a versioned `glassloom
 
 For a temporarily unavailable editor panel, set `inert` on its container. The development package also checks `aria-disabled="true"` on ancestors of switches, steppers, tab docks and split handles. Turning the panel back on during a press leaves the old gesture canceled. A held stepper stops repeating when it loses focus. If a tab selection callback moves focus into an editor, the dock leaves it there. See the [contact tests](../site/scripts/test-contact-consumer.mjs) and [pane tests](../site/scripts/test-pane-consumer.mjs).
 
+### Inspect a Web control without opening a window
+
+In a full 0.3 source checkout, use the [headless inspection guide](../docs/agent-inspection.md) to install the site's locked tools and Playwright Chromium. From the repository root, try a cancelled drag and a keyboard error on a short display.
+
+```sh
+node site/scripts/inspect.mjs list --json
+node site/scripts/inspect.mjs run audio/volume --scenario touch-cancel --capture frames
+node site/scripts/inspect.mjs run editor/title-size --scenario invalid-cancel --viewport 390x520 --capture frames
+```
+
+Read the returned JSON and open the PNG paths under `target/inspect/`. Use `node site/scripts/inspect.mjs watch audio/volume` for a new result after each edit. A preview can arrive first. Wait for the latest generation's replay to pass before accepting a fix. The inspector runs registered examples with synthetic data and stays out of the Web ZIP.
+
 ### What changed for existing apps
 
 | Area | How to adopt the change |

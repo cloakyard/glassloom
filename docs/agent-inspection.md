@@ -1,35 +1,71 @@
 # Inspecting Glassloom from a coding agent
 
-**Proposal for 0.3 development.** Give an agent a way to launch one screen from a consuming app, interact with it, see the result and locate the code responsible. Start with a local command and a persistent Web worker. Add native runners behind the same protocol. The commands and data format below are proposed interfaces.
+**Available in the 0.3 development checkout.** The [local inspector](../site/scripts/inspect.mjs) builds a disposable copy of the Web examples, runs a named interaction in headless Chromium and returns JSON plus optional PNGs. Use it from an agent's shell, a terminal or CI. It works without a display or a listening server. No inspection code is added to the distributed Web package.
 
-## What the agent should see
+## First replay
 
-Consider a volume control. The agent loads the app's audio settings, presses Right and sees the model, the visible readout and the accessible value all move from 50% to 51%. The input still has focus. Did the layout survive the change?
-
-In a headless experiment we deliberately reduced the Web example's input height from 44 to 24 CSS pixels. All four checks above still passed. The browser's layout box exposed the regression. An agent could now open the [host stylesheet](../ports/web/example/index.html), restore the minimum, replay the interaction and check the pixels. Testing the actual pointer route at the edges would establish how much of the box accepts input.
-
-Here is a proposed sequence for that workflow. A checkout would provide the scene and its assertions.
+Start in the root of a full `dev` checkout with the [site Node version](../site/.node-version). In a sparse checkout include `crates/glassloom/src`, `ports/web`, `shaders` and `site/scripts`. Keep the top-level license and the site's package and lock files. Install the locked tools once.
 
 ```sh
-glassloom inspect list --json
-glassloom inspect run audio/volume --backend web --scenario step-right --capture failure
-glassloom inspect watch audio/volume --scenario step-right --jsonl
+npm ci --prefix site --ignore-scripts --no-audit --no-fund
+npm --prefix site exec -- playwright install --only-shell chromium
+node site/scripts/inspect.mjs list --json
+node site/scripts/inspect.mjs run audio/volume --scenario touch-cancel --capture frames
+node site/scripts/inspect.mjs run editor/title-size --scenario invalid-cancel --viewport 390x520 --capture frames
+node site/scripts/inspect.mjs watch audio/volume --scenario step-right --jsonl
 ```
 
-A compact failure could look like this. The identifiers are illustrative.
+On a Linux host missing browser libraries, use Playwright's `install --with-deps --only-shell chromium` during setup. Use Ctrl+C to stop watching. Run `npm --prefix site run test:inspect` for the [regression suite](../site/scripts/test-inspection.mjs).
 
-```json
-{
-  "schema": 1, "session": "local-7", "generation": 12, "build": "demo-b",
-  "scene": "audio", "window": "main", "node": "volume", "action": 1,
-  "frame": 3, "stage": "captured", "clock_ms": 32, "clock": "virtual",
-  "source": "ports/web/example/index.html#volume",
-  "check": "layout.height", "expected_min": 44, "actual": 24, "unit": "css_px",
-  "status": "failed", "crop": "12/3/volume.png"
-}
-```
+| Scene | Scenarios | What to inspect |
+| --- | --- | --- |
+| `audio/volume` | `step-right`, `drag-return`, `touch-cancel` | Horizontal range, focus, accessible value, target edges and input events |
+| `material/strength` | Same three scenarios | Vertical fader, Regular and Frosted labels and reversal beyond the upper limit |
+| `editor/title-size` | `step-undo`, `invalid-cancel` | Linked numeric field, range, heading size, focus, validation and undo availability |
 
-The agent edits source through its normal workspace tools. The watcher rebuilds, reruns the same scenario against the new generation, and returns a small change report. The agent can request a full image, overlay or trace on demand. Stop on a clean replay and affected sibling checks, a repeated failure with no improvement, or an explicit attempt limit. Preserve the original failure and the final replay for review.
+The first scenario in each row is the default. Keyboard and mouse use browser input. The drag holds for two animation frames before moving beyond the maximum and returning. A simulated Chromium touch previews 100%, then cancels back to 50% without a committed change. These examples use native range inputs. The moving media thumb, physical touch and system accessibility announcements need separate checks.
+
+- `--capture always` saves the last viewport. Use `frames` for named checkpoints, `failure` for completed replays with failed assertions or `never` for structured state alone. Capturing intermediate frames changes timing.
+- `--renderer webgpu` requests WebGPU. Use `webgl` for WebGL 2 or `opaque` to disable both APIs. The runner requests SwiftShader for glass. A different observed mode cannot pass.
+- `--appearance dark`, `--reduced-motion`, `--viewport 1024x768` and `--scale 1` change the environment. Defaults are light, normal motion, 390 × 520 CSS pixels for ranges or 390 × 844 for the editor, and 2× scale. Scale accepts 1, 2 or 3.
+
+## Reading a result
+
+1. Read each line as JSON. Match `schema` 1, `session`, `generation`, `scene` and `scenario`. Use the newest generation. `input` fingerprints source files including uncommitted edits. `build` fingerprints the entire package. The `module` name alone misses host changes.
+2. Open the repository-relative paths in `artifacts`. Each image includes a stage, SHA-256 and pixel dimensions. Compare the image with `observations.checkpoints` and the expected and actual values in `failures`. Layout coordinates are CSS pixels. A browser accessibility check does not establish screen reader behavior.
+3. Open the host at `source` and check `implementation` for shared behavior. These are registered source hints. Edit the checkout through normal development tools. Leave the fixtures and baselines intact when fixing application code.
+4. A `preview` is provisional. Only `phase: replay` with `status: passed` confirms a fresh context. Inspect a false `matchesPreview` for a discrepancy between live and clean pixels. The inspector checks state and image consistency during capture. It cannot certify visual quality or SwiftUI parity on its own.
+
+A single run exits 0 on a pass, 1 on a failed or unobservable replay, and 2 for invalid usage or startup failure. A watcher keeps running after errors. Treat `failed`, `stale`, `blocked`, `timeout` and `unsupported` as unsuccessful. On a package failure, run `node ports/web/build.mjs` with a new scratch output directory to see compiler diagnostics locally. The agent report omits raw page and build errors.
+
+The watcher monitors the [packager inputs](../site/scripts/inspect/package.mjs), including the shader, calibration catalog and example files. It coalesces saves, cancels superseded runs and limits a generation to 15 seconds. Only an inline stylesheet edit on a previously passing Volume keyboard run with default capture qualifies for a live preview. Other changes get a clean replay directly. Restart the command after editing the inspector itself.
+
+## A regression found during development
+
+At 390 × 520, tabbing from Title through Note into Title size and committing 61 left the error below the visible scroll area. A test that centered the field group before typing missed this. The `invalid-cancel` replay now follows keyboard focus. At rejection the field should show 61, the range and heading should stay at 36, and the error should be visible. Escape restores 36 and clears the message. If the panel cannot fit the field and message together, the editor prioritizes the focused field.
+
+Compare [the original editor](../evidence/web/inspection/before-keyboard.png) at `063c49e6d` with [the corrected field](../evidence/web/inspection/after-keyboard.png) at `c437f75aa`. Both captures use the same inspector at `9848e1a51`, keyboard input, macOS 27.3.1, Chromium 161.0.8219.4, light appearance, 2× scale and WebGPU with SwiftShader requested. The original failed `rejected.message` and `rejected.sliderVisible` while keeping the correct model value. The fix passed all 45 checks. This replay did not test VoiceOver or an on-screen keyboard on a physical device.
+
+## Data and scope
+
+Use a trusted checkout and synthetic fixtures only. The build executes repository code. The inspector has no arbitrary URL, desktop attachment or script argument. Its fresh contexts block service workers and restrict requests to the local package. Protected inputs, marked private elements, open shadow trees and selected files block capture. This is a guard for the registered examples. It cannot sanitize arbitrary apps or private content in a canvas. Session images stay under `target/inspect/` with at most eight generations per watcher. Remove finished session directories when no longer needed.
+
+## Measuring the watcher
+
+Run `node site/scripts/measure-inspection.mjs` to reproduce the [watcher measurement](../evidence/performance/web-inspection/watcher.json). The [benchmark](../site/scripts/measure-inspection.mjs) alternates 30 changes to the position of the Volume label in a temporary copy. Moving the lens by three CSS pixels tests a change that can bypass a size observer. Each replay must see the intended position, a different full image from the previous edit and matching preview and replay images. A failed check stops the benchmark.
+
+On December 27, 2026, all 30 previews matched the clean results on an Apple M2 Max, macOS 27.3.1, Chromium 161.0.8219.4, WebGPU with SwiftShader requested, light appearance, 390 × 520 CSS pixels at 2×. The input was one Right arrow press after each edit.
+
+| From file write to result | Median | p95 | Maximum | Initial p95 target |
+| --- | ---: | ---: | ---: | ---: |
+| Provisional preview | 174 ms | 202 ms | 210 ms | Under 250 ms |
+| Clean replay | 1,041 ms | 1,086 ms | 1,103 ms | Under 1,000 ms |
+
+Both times start at the same write and include file notification, debounce, packaging, input, checks and saving the PNG. Browser launch, the first cold run and agent reasoning are excluded. The preview uses the previously checked page. It can render while the packager runs, but the package must confirm the exact stylesheet change before publication. The fresh context starts in parallel and still exceeds the target. These timings measure feedback on one software-rendered Web fixture. They establish no hardware or SwiftUI speed comparison.
+
+## Architecture for broader inspection
+
+The remaining sections describe future work. Public registration for other apps, a virtual clock, native runners, a request protocol and MCP access are still planned.
 
 Expose the same operations to command-line agents, editor integrations and eventually MCP clients. Use versioned JSON lines for requests and replies, including a request ID and deadline. Keep large artifacts in the session directory and return relative paths, dimensions and content hashes. A single run should exit unsuccessfully if a required check fails or cannot be observed.
 
@@ -74,7 +110,7 @@ Ship inspection only in explicitly enabled development builds. Start with a chil
 
 Exclude sensitive fields from state, accessibility output, screenshots and traces. If a protected surface could be sampled through a glass backdrop, withhold the affected capture and purge cached images on revocation. Keep artifacts local with bounded retention. Verify an ordinary release has no inspection endpoint, instrumentation allocations or extra GPU readbacks.
 
-## Feasibility measurement
+## Original feasibility measurement
 
 On December 27, 2026, a local experiment at `a3c32e81e` used the packaged Volume example, macOS 27.3.1, headless Chromium 161.0.8219.4 with SwiftShader requested, light appearance, 390 × 520 CSS pixels at 2×, and synthetic keyboard input. The example uses a native range input with a Glassloom surface.
 
@@ -91,7 +127,7 @@ This measures local feedback latency. It excludes browser startup, file watching
 
 ## Delivery order and acceptance tests
 
-1. **Web proof in a consumer.** Extract a reusable runner from the browser tests. Deliver scene discovery, a single replay and a watcher with structured errors, source locations and image artifacts. Catch the 24 px fault, a stale frame, duplicate keys and a failed rebuild. Verify recovery after each. Initial targets on the pilot machine are p95 below 250 ms for style-only edits and one second for reloads over at least 30 warm runs per path. Retain slow samples.
+1. **Web proof in two consumers.** The checkout now includes scene discovery, single and watched replays, registered source hints, structured failures and frame captures. Regression tests cover a 24 px input, duplicate IDs, stale observations, superseded edits, blocked content and failed build recovery. Initial targets on the pilot machine are p95 below 250 ms for style-only edits and one second for reloads over at least 30 warm runs per path. Retain slow samples.
 2. **Shared motion and composition.** Add the moving media slider, a switch, a button group and an overlay above scrolling content. Catch a wrong spring, blocked hit, stale backdrop and missed accessibility update. Require repeatable checkpoints in both a fixture and an embedded app. Compare virtual samples with live input before expanding the matrix.
 3. **Native observation.** Implement the same failure cases on macOS and isolated Linux, then Windows. Measure incremental rebuild, first valid frame and screenshot separately before setting native budgets. Prototype true offscreen GPUI rendering in parallel with the windowed checks. Permit a thin local MCP adapter once the command contract is stable.
 4. **Scale across controls.** Extend [the interaction audit](../scripts/audit_interactions.py) with per-scene capabilities and last successful replay by backend, input and state. Begin with the [must-have workflows](roadmap.md#component-priorities-for-10). Track missing scenes, actions and actual executions separately. The existing 122 directed targets across 134 components describe simulator test plans. They give no automatic inspection or parity credit.

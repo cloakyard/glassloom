@@ -8,6 +8,7 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Added
 
+- [Headless Web inspection](docs/agent-inspection.md) in the development checkout. Agents can replay eight interactions on the Volume slider, Glass strength fader and Field Notes title size, inspect state and PNGs, and follow edits with a persistent watcher.
 - The installer can create [eight standalone Rust apps](docs/integration.md#choose-a-desktop-starter) for macOS, Windows and Linux. Pass `--starter` to start with touch targets, forms, adaptive toolbars, scrolling glass or animated indicators.
 - [Pull sheets and color separation](docs/integration.md#calibrate-a-shared-glass-profile) on desktop and Web. Use `GlassSurface::pull_sheet` or the Web material role `"pull-sheet"` for a moving sheet. [Keep a 0.2 copy of saved profiles](docs/integration.md#share-profiles-between-02-and-03) when testing the four new settings.
 - Web sliders can [coast after a finger drag](ports/web/README.md#let-a-slider-coast-after-lift). Opt in with `touch.momentum` on a media timeline or `touchMomentum` on a continuous touch slider. On tablets, `touch.dragThreshold: "delivered"` can start the drag earlier when the browser groups moves. With delivered sampling, [late input recovery](ports/web/README.md#recover-delayed-touch-input) can skip an expired gesture or finish a delayed drag without replaying its animation. Precise seeking stays the default.
