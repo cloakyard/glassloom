@@ -1,0 +1,77 @@
+{
+  "swiftTestSHA256": "0f05fd845538ffafc8420bcb729dcba576f822cf8658a9f97a55f1ef339892a9",
+  "earlierFolder": "catalog-iPhone-adv8t56g",
+  "folder": "catalog-iPhone-r3r7uvku",
+  "requiredContrast": 128,
+  "appearances": {
+    "light": {
+      "testFileImporter File picker.png": {
+        "sha256": "901c71e928fab04e95844c491e0c5918fb9d72697e5b19b53862421cfd769e5e",
+        "earlierSHA256": "fd8bcbd05f97fa20992e376db6824ee1d2a0e25cb2be986e6148aa2106b75c53",
+        "skipped": 1,
+        "framePx": [
+          874.0,
+          246.0,
+          110.0,
+          108.0
+        ],
+        "contrast": [
+          241,
+          241
+        ],
+        "earlierContrast": 241
+      },
+      "testSharePreview Local preview.png": {
+        "sha256": "08377462818839f8f275922f45d7f1494e4e6cbad2f5e4f23db1a9fc605311ba",
+        "earlierSHA256": "3e7c503a66ff89acf5150836b213ea5c40d19739034bb358b79f084748176ea9",
+        "skipped": 2,
+        "framePx": [
+          27.0,
+          1503.0,
+          1152.0,
+          323.0
+        ],
+        "contrast": [
+          255,
+          255,
+          255
+        ],
+        "earlierContrast": 246
+      }
+    },
+    "dark": {
+      "testFileImporter File picker.png": {
+        "sha256": "9a13f009f7e22d27067c0dc99657660d696c4b35ef7a98e81529a664d56e12b9",
+        "earlierSHA256": "fac5fd71231e84424d46e939b6e10c108523207351e887b6ab0e5de0634da9ca",
+        "skipped": 1,
+        "framePx": [
+          874.0,
+          246.0,
+          110.0,
+          108.0
+        ],
+        "contrast": [
+          241,
+          240
+        ],
+        "earlierContrast": 240
+      },
+      "testSharePreview Local preview.png": {
+        "sha256": "871770843cf3a063e680aaa44385442d1dc29b754cab2d4c72a6c25a946a1239",
+        "earlierSHA256": "f398f8958eac663b8e72af67a7a55633ed720f4db277148f14f8259fd8ab7e61",
+        "skipped": 1,
+        "framePx": [
+          27.0,
+          1503.0,
+          1152.0,
+          323.0
+        ],
+        "contrast": [
+          255,
+          255
+        ],
+        "earlierContrast": 255
+      }
+    }
+  }
+}
