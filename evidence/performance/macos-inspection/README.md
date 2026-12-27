@@ -29,6 +29,23 @@ The [edit series](edits.json) used a fresh temporary checkout and an empty Rust 
 
 These samples include polling and debounce for this write pattern. They cover edits to the example, with the library and renderer unchanged. Editing a shader or the library can require a different build. p95 uses the 29th sorted observation of 30. These are development feedback times. Measuring presentation latency or comparing with SwiftUI requires a separate matched run without readback.
 
+## Faster repeat inspections and the cost of an edit
+
+At `bfb26f777`, the inspector converted Metal pixels with Accelerate and launched a stable executable after checking its bytes against Cargo's product. It continued to run Cargo and start a fresh process on each replay. The [readback test](../../../scripts/check-inspect-readback) compares all 65,536 channel and alpha pairs at six layouts against the scalar conversion, including odd widths and row padding.
+
+The [30 repeated commands](reuse.json) produced the same three PNG hashes as the preceding run. Median command time fell **40.6%**. The [30 alternating edits](reuse-edits.json) produced the same final image hashes at 58 and 61 pt as the earlier edits. Both tests used the setup above. Results combine the changes in the inspector and do not isolate an individual optimization.
+
+| Milliseconds | Previous median | New median | Previous p95 | New p95 |
+| --- | ---: | ---: | ---: | ---: |
+| Unchanged command, three PNGs | 1,049 | 623 | 1,077 | 654 |
+| Unchanged Cargo build | 300 | 298 | 313 | 308 |
+| Unchanged process launch through exit | 588 | 143 | 602 | 169 |
+| Rust main to first observation on unchanged input | 145 | 99 | 155 | 123 |
+| Edited example, write to JSON with one PNG | 1,932 | 1,899 | 2,155 | 2,156 |
+| Incremental Cargo build | 1,169 | 1,222 | 1,231 | 1,270 |
+
+The first cold command in the new edit series took 34.45 s. The watcher now waits for consecutive matching metadata samples and backs off when idle. Median time outside the replay timer fell from 100 to 42 ms for immediate saves. Incremental builds took longer, leaving the end-to-end p95 essentially unchanged. Profiling the build and link steps is the next priority. These measurements cover the agent's development loop. They cannot establish a frame-rate or input-latency advantage over SwiftUI.
+
 ## Reproduce
 
 Use the [native inspector setup](../../../docs/agent-inspection.md#inspect-native-controls-on-macos) and run one command at a time. The edit driver removes its temporary workspace and Rust build when it exits.

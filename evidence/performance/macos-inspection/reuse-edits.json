@@ -1,0 +1,344 @@
+{
+  "command": "python3 scripts/inspect-macos.py watch native/strength --scenario step-right --jsonl",
+  "revision": "bfb26f777",
+  "settings": {
+    "adapter": "Apple M2 Max",
+    "renderer": "metal",
+    "scale": 2.0,
+    "viewport": {
+      "width": 360,
+      "height": 200
+    },
+    "nativeWindow": "hidden",
+    "activation": "simulated",
+    "appearance": "Light",
+    "reducedMotion": false,
+    "reducedTransparency": false,
+    "increasedContrast": false,
+    "backend": "macos",
+    "os": "macOS 27.3.1",
+    "capture": "always",
+    "watch": true
+  },
+  "inputAndImage": {
+    "58": [
+      "8a53dd119f18123bfdfacb8aed47cc3105d516a064f4d5ba729f3ae6c092c2d1",
+      "020d0c08a51a13ab1791ae2358287b1d24c281be4401a909a14d1fc656d68330"
+    ],
+    "61": [
+      "9fa9aaecc2cb1e00040a3f02aaf5e03b23795f8f6a2bc2d63d40203e11c9290c",
+      "e531ded1860bfe9a1da7a6273b2e51bc4ec8133f3941be77ece7acf5cc749cfc"
+    ]
+  },
+  "cold": {
+    "prepareMs": 1594.85,
+    "buildMs": 31896.3,
+    "firstFrameMs": 377.13,
+    "encodeMs": 5.52,
+    "replayMs": 818.71,
+    "elapsedMs": 34409.55,
+    "wallMs": 34454.49
+  },
+  "samples": [
+    {
+      "prepareMs": 23.96,
+      "buildMs": 1272.94,
+      "firstFrameMs": 139.09,
+      "encodeMs": 5.8,
+      "replayMs": 740.22,
+      "elapsedMs": 2134.26,
+      "wallMs": 2177.96,
+      "left": 61
+    },
+    {
+      "prepareMs": 23.39,
+      "buildMs": 1269.1,
+      "firstFrameMs": 146.14,
+      "encodeMs": 5.9,
+      "replayMs": 528.02,
+      "elapsedMs": 1916.28,
+      "wallMs": 1959.7,
+      "left": 58
+    },
+    {
+      "prepareMs": 23.99,
+      "buildMs": 1262.66,
+      "firstFrameMs": 120.83,
+      "encodeMs": 5.9,
+      "replayMs": 506.58,
+      "elapsedMs": 1886.49,
+      "wallMs": 1922.5,
+      "left": 61
+    },
+    {
+      "prepareMs": 24.62,
+      "buildMs": 1267.71,
+      "firstFrameMs": 150.88,
+      "encodeMs": 5.88,
+      "replayMs": 527.33,
+      "elapsedMs": 1912.02,
+      "wallMs": 1949.17,
+      "left": 58
+    },
+    {
+      "prepareMs": 23.26,
+      "buildMs": 1234.67,
+      "firstFrameMs": 119.93,
+      "encodeMs": 5.72,
+      "replayMs": 491.52,
+      "elapsedMs": 1839.13,
+      "wallMs": 1881.98,
+      "left": 61
+    },
+    {
+      "prepareMs": 23.13,
+      "buildMs": 1216.91,
+      "firstFrameMs": 121.67,
+      "encodeMs": 5.76,
+      "replayMs": 539.9,
+      "elapsedMs": 1866.86,
+      "wallMs": 1906.12,
+      "left": 58
+    },
+    {
+      "prepareMs": 22.41,
+      "buildMs": 1211.43,
+      "firstFrameMs": 121.93,
+      "encodeMs": 5.77,
+      "replayMs": 506.91,
+      "elapsedMs": 1828.92,
+      "wallMs": 1872.02,
+      "left": 61
+    },
+    {
+      "prepareMs": 23.88,
+      "buildMs": 1262.26,
+      "firstFrameMs": 121.75,
+      "encodeMs": 5.65,
+      "replayMs": 522.55,
+      "elapsedMs": 1904.85,
+      "wallMs": 1949.74,
+      "left": 58
+    },
+    {
+      "prepareMs": 22.84,
+      "buildMs": 1214.2,
+      "firstFrameMs": 121.57,
+      "encodeMs": 5.72,
+      "replayMs": 791.63,
+      "elapsedMs": 2119.77,
+      "wallMs": 2156.05,
+      "left": 61
+    },
+    {
+      "prepareMs": 23.73,
+      "buildMs": 1214.87,
+      "firstFrameMs": 150.97,
+      "encodeMs": 5.9,
+      "replayMs": 532.64,
+      "elapsedMs": 1865.46,
+      "wallMs": 1899.79,
+      "left": 58
+    },
+    {
+      "prepareMs": 24.9,
+      "buildMs": 1244.94,
+      "firstFrameMs": 125.61,
+      "encodeMs": 5.71,
+      "replayMs": 511.4,
+      "elapsedMs": 1877.48,
+      "wallMs": 1922.2,
+      "left": 61
+    },
+    {
+      "prepareMs": 25.52,
+      "buildMs": 1211.18,
+      "firstFrameMs": 134.32,
+      "encodeMs": 5.7,
+      "replayMs": 507.57,
+      "elapsedMs": 1836.27,
+      "wallMs": 1877.96,
+      "left": 58
+    },
+    {
+      "prepareMs": 22.92,
+      "buildMs": 1188.65,
+      "firstFrameMs": 138.71,
+      "encodeMs": 5.99,
+      "replayMs": 614.62,
+      "elapsedMs": 1917.7,
+      "wallMs": 1961.08,
+      "left": 61
+    },
+    {
+      "prepareMs": 23.24,
+      "buildMs": 1216.35,
+      "firstFrameMs": 121.17,
+      "encodeMs": 5.55,
+      "replayMs": 491.62,
+      "elapsedMs": 1822.99,
+      "wallMs": 1858.35,
+      "left": 58
+    },
+    {
+      "prepareMs": 23.08,
+      "buildMs": 1194.97,
+      "firstFrameMs": 137.79,
+      "encodeMs": 5.71,
+      "replayMs": 522.53,
+      "elapsedMs": 1832.26,
+      "wallMs": 1876.15,
+      "left": 61
+    },
+    {
+      "prepareMs": 23.63,
+      "buildMs": 1237.12,
+      "firstFrameMs": 128.93,
+      "encodeMs": 5.91,
+      "replayMs": 523.81,
+      "elapsedMs": 1883.99,
+      "wallMs": 1927.6,
+      "left": 58
+    },
+    {
+      "prepareMs": 23.51,
+      "buildMs": 1225.78,
+      "firstFrameMs": 122.77,
+      "encodeMs": 6.39,
+      "replayMs": 514.12,
+      "elapsedMs": 1856.55,
+      "wallMs": 1896.37,
+      "left": 61
+    },
+    {
+      "prepareMs": 23.92,
+      "buildMs": 1223.47,
+      "firstFrameMs": 139.89,
+      "encodeMs": 6.71,
+      "replayMs": 518.63,
+      "elapsedMs": 1863.71,
+      "wallMs": 1898.22,
+      "left": 58
+    },
+    {
+      "prepareMs": 23.12,
+      "buildMs": 1220.17,
+      "firstFrameMs": 118.39,
+      "encodeMs": 6.59,
+      "replayMs": 507.18,
+      "elapsedMs": 1844.74,
+      "wallMs": 1881.28,
+      "left": 61
+    },
+    {
+      "prepareMs": 24.7,
+      "buildMs": 1194.52,
+      "firstFrameMs": 112.42,
+      "encodeMs": 5.79,
+      "replayMs": 493.83,
+      "elapsedMs": 1807.75,
+      "wallMs": 1852.99,
+      "left": 58
+    },
+    {
+      "prepareMs": 23.06,
+      "buildMs": 1234.82,
+      "firstFrameMs": 121.04,
+      "encodeMs": 5.79,
+      "replayMs": 508.36,
+      "elapsedMs": 1857.27,
+      "wallMs": 1892.81,
+      "left": 61
+    },
+    {
+      "prepareMs": 23.41,
+      "buildMs": 1203.91,
+      "firstFrameMs": 145.48,
+      "encodeMs": 5.86,
+      "replayMs": 525.44,
+      "elapsedMs": 1845.39,
+      "wallMs": 1889.37,
+      "left": 58
+    },
+    {
+      "prepareMs": 23.53,
+      "buildMs": 1189.64,
+      "firstFrameMs": 122.16,
+      "encodeMs": 6.08,
+      "replayMs": 540.86,
+      "elapsedMs": 1846.86,
+      "wallMs": 1889.99,
+      "left": 61
+    },
+    {
+      "prepareMs": 23.02,
+      "buildMs": 1204.33,
+      "firstFrameMs": 121.13,
+      "encodeMs": 5.79,
+      "replayMs": 505.74,
+      "elapsedMs": 1824.71,
+      "wallMs": 1865.56,
+      "left": 58
+    },
+    {
+      "prepareMs": 23.58,
+      "buildMs": 1205.72,
+      "firstFrameMs": 126.96,
+      "encodeMs": 5.87,
+      "replayMs": 505.81,
+      "elapsedMs": 1825.64,
+      "wallMs": 1859.53,
+      "left": 61
+    },
+    {
+      "prepareMs": 23.5,
+      "buildMs": 1194.79,
+      "firstFrameMs": 118.45,
+      "encodeMs": 5.63,
+      "replayMs": 502.15,
+      "elapsedMs": 1810.7,
+      "wallMs": 1847.79,
+      "left": 58
+    },
+    {
+      "prepareMs": 22.66,
+      "buildMs": 1270.19,
+      "firstFrameMs": 143.31,
+      "encodeMs": 5.78,
+      "replayMs": 513.2,
+      "elapsedMs": 1900.9,
+      "wallMs": 1936.01,
+      "left": 61
+    },
+    {
+      "prepareMs": 24.88,
+      "buildMs": 1251.52,
+      "firstFrameMs": 136.27,
+      "encodeMs": 5.6,
+      "replayMs": 517.88,
+      "elapsedMs": 1888.29,
+      "wallMs": 1931.54,
+      "left": 58
+    },
+    {
+      "prepareMs": 23.64,
+      "buildMs": 1234.88,
+      "firstFrameMs": 128.6,
+      "encodeMs": 5.77,
+      "replayMs": 502.7,
+      "elapsedMs": 1856.1,
+      "wallMs": 1899.63,
+      "left": 61
+    },
+    {
+      "prepareMs": 22.97,
+      "buildMs": 1254.16,
+      "firstFrameMs": 139.01,
+      "encodeMs": 5.88,
+      "replayMs": 518.43,
+      "elapsedMs": 1889.58,
+      "wallMs": 1933.02,
+      "left": 58
+    }
+  ]
+}
