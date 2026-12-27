@@ -1,9 +1,9 @@
-//! Compare Glassloom controls over a photograph, with a movable sample of the material.
+// Compare Glassloom controls over a photograph, with a movable sample of the material.
 use glassloom::gpui;
 use glassloom::{
     GlassButton, GlassButtonSize, GlassCheckbox, GlassImage, GlassMaterial, GlassMenu,
-    GlassPairMotion, GlassSegmentedPicker, GlassSheet, GlassSlider, GlassStepper, GlassSurface,
-    GlassSwitch, GlassTextField, SheetAction,
+    GlassPairMotion, GlassSegmentedPicker, GlassShape, GlassSheet, GlassSlider, GlassStepper,
+    GlassSurface, GlassSwitch, GlassTextField, SheetAction,
     gpui::{
         App, Application, Bounds, Context, CursorStyle, Div, Entity, FocusHandle, FontWeight,
         MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, Pixels, Point, Render,
@@ -17,7 +17,7 @@ const PANEL: f32 = 328.;
 const MARGIN: f32 = 24.;
 const LIFT: f32 = 8.;
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, PartialEq)]
 enum Placement {
     // Menu shortcuts keep the inspector clear. A drag can cross the whole window.
     Photo(f32),
@@ -126,54 +126,81 @@ impl Studio {
             .text_size(px(points))
     }
 
-    fn drag(&mut self, cursor: Point<Pixels>, w: &Window) {
-        if let Some(grab) = self.grab {
-            let lens = Lens::layout(w.viewport_size(), &self.settings);
-            self.settings.position = lens.place(cursor - grab);
-        }
+    fn pickup(&mut self, offset: Point<Pixels>, w: &mut Window, cx: &mut Context<Self>) {
+        self.grab = Some(offset);
+        #[cfg(gpui_accesskit)]
+        w.focus(&self.focus, cx);
+        #[cfg(not(gpui_accesskit))]
+        w.focus(&self.focus);
+        w.prevent_default();
+        cx.stop_propagation();
+        cx.notify();
+    }
+
+    fn drag(&mut self, cursor: Point<Pixels>, w: &Window) -> bool {
+        let Some(grab) = self.grab else {
+            return false;
+        };
+        let lens = Lens::layout(w.viewport_size(), &self.settings);
+        let position = lens.place(cursor - grab);
+        let moved = self.settings.position != position;
+        self.settings.position = position;
+        moved
     }
 
     fn track(&self, cx: &Context<Self>) -> impl IntoElement {
+        // A whole drag (or a second pickup) can arrive before another paint.
+        // Capture only the live grab's moves and up. A new down must still
+        // reach the topmost painted target even while the closed hand shows.
         let view = cx.weak_entity();
-        // The shield blocks the controls below. An ordinary hover listener on
-        // the root stops receiving moves as soon as the shield is painted.
-        div()
-            .absolute()
-            .inset_0()
-            .occlude()
-            .cursor(CursorStyle::ClosedHand)
-            .child(
-                canvas(
-                    |_, _, _| (),
-                    move |_, _, w, _| {
-                        w.on_mouse_event(move |e: &MouseMoveEvent, phase, w, cx| {
-                            if !phase.capture() {
-                                return;
-                            }
-                            let _ = view.update(cx, |v, cx| {
-                                if v.grab.is_none() {
-                                    return;
-                                }
-                                if e.pressed_button == Some(MouseButton::Left) {
-                                    v.drag(e.position, w);
-                                } else {
-                                    v.grab = None;
-                                }
+        canvas(
+            |_, _, _| (),
+            move |_, _, w, _| {
+                let down = view.clone();
+                w.on_mouse_event(move |e: &MouseDownEvent, phase, _, cx| {
+                    if phase.capture() && e.button == MouseButton::Left {
+                        let _ = down.update(cx, |v, cx| {
+                            if v.grab.take().is_some() {
                                 cx.notify();
-                            });
+                            }
                         });
-                    },
-                )
-                .size_full(),
-            )
-    }
-
-    fn release(&mut self, e: &MouseUpEvent, w: &mut Window, cx: &mut Context<Self>) {
-        if self.grab.is_some() {
-            self.drag(e.position, w);
-            self.grab = None;
-            cx.notify();
-        }
+                    }
+                });
+                let motion = view.clone();
+                w.on_mouse_event(move |e: &MouseMoveEvent, phase, w, cx| {
+                    if !phase.capture() {
+                        return;
+                    }
+                    let Some(view) = motion.upgrade().filter(|v| v.read(cx).grab.is_some()) else {
+                        return;
+                    };
+                    view.update(cx, |v, cx| {
+                        if e.pressed_button != Some(MouseButton::Left) {
+                            v.grab = None;
+                            cx.notify();
+                        } else if v.drag(e.position, w) {
+                            cx.notify();
+                        }
+                        cx.stop_propagation();
+                    });
+                });
+                w.on_mouse_event(move |e: &MouseUpEvent, phase, w, cx| {
+                    if phase.capture() && e.button == MouseButton::Left {
+                        let _ = view.update(cx, |v, cx| {
+                            if v.grab.is_some() {
+                                v.drag(e.position, w);
+                                v.grab = None;
+                                cx.stop_propagation();
+                                cx.notify();
+                            }
+                        });
+                    }
+                });
+            },
+        )
+        .absolute()
+        .inset_0()
+        .size_full()
     }
 
     fn inspector(&self, w: &Window, cx: &Context<Self>) -> impl IntoElement {
@@ -308,15 +335,13 @@ impl Render for Studio {
             .w(face.size.width)
             .h(face.size.height)
             .id("lens")
-            .occlude()
             .cursor(CursorStyle::OpenHand)
             .on_mouse_down(
                 MouseButton::Left,
                 cx.listener(move |v, e: &MouseDownEvent, w, cx| {
-                    w.prevent_default();
-                    cx.stop_propagation();
-                    v.grab = Some(e.position - bounds.origin);
-                    cx.notify();
+                    if GlassShape::RoundedRectangle(radius + lift).contains(face, e.position) {
+                        v.pickup(e.position - bounds.origin, w, cx);
+                    }
                 }),
             )
             .flex()
@@ -340,10 +365,8 @@ impl Render for Studio {
             .on_mouse_down(
                 MouseButton::Left,
                 cx.listener(move |v, e: &MouseDownEvent, w, cx| {
-                    w.prevent_default();
-                    v.grab = Some(bounds.center() - bounds.origin);
+                    v.pickup(bounds.center() - bounds.origin, w, cx);
                     v.drag(e.position, w);
-                    cx.notify();
                 }),
             );
         let view = cx.weak_entity();
@@ -396,8 +419,7 @@ impl Render for Studio {
             .bg(rgb(0x10202b))
             .track_focus(&self.focus)
             .on_key_down(GlassButton::handle_tab)
-            .on_mouse_up(MouseButton::Left, cx.listener(Self::release))
-            .on_mouse_up_out(MouseButton::Left, cx.listener(Self::release))
+            .child(self.track(cx))
             .child(
                 div()
                     .absolute()
@@ -480,7 +502,9 @@ impl Render for Studio {
             )
             .child(self.inspector(w, cx))
             .child(lens)
-            .when(self.grab.is_some(), |root| root.child(self.track(cx)))
+            .when(self.grab.is_some(), |root| {
+                root.child(div().absolute().inset_0().cursor(CursorStyle::ClosedHand))
+            })
             .when_some(self.sheet.as_ref(), |root, sheet| {
                 root.child(sheet.confirmation(
                     "Reset view?",
@@ -501,71 +525,94 @@ impl Render for Studio {
     }
 }
 
+fn studio_options(cx: &mut App) -> WindowOptions {
+    let bounds = Bounds::centered(None, size(px(980.), px(640.)), cx);
+    WindowOptions {
+        window_bounds: Some(WindowBounds::Windowed(bounds)),
+        window_min_size: Some(size(px(830.), px(590.))),
+        ..Default::default()
+    }
+}
+
+fn studio_window(window: &mut Window, cx: &mut App) -> Entity<Studio> {
+    window.set_window_title("Glass Studio — Glassloom 0.3");
+    let photos = [
+        include_bytes!("fieldwork/coast.jpg").as_slice(),
+        include_bytes!("fieldwork/river.jpg").as_slice(),
+    ]
+    .map(|jpeg| {
+        let image = image::load_from_memory(jpeg)
+            .expect("embedded landscape")
+            .into_rgba8();
+        GlassImage::from_rgba8(image.width(), image.height(), 1., image.into_raw(), cx)
+            .expect("RGBA landscape")
+    });
+    let focus = cx.focus_handle().tab_stop(false);
+    GlassButton::focus_for_navigation(&focus, window, cx);
+    cx.new(|cx| {
+        let caption = cx.new(|cx| GlassTextField::new("Custom title", window, cx));
+        cx.observe(&caption, |_, _, cx| cx.notify()).detach();
+        cx.observe_window_activation(window, |viewer: &mut Studio, w, cx| {
+            if !w.is_window_active() && viewer.grab.take().is_some() {
+                cx.notify();
+            }
+        })
+        .detach();
+        // Resolve Linux's installed family once. Requesting a weight on
+        // a missing default family can fall back to a regular face.
+        #[cfg(gpui_accesskit)]
+        let heading_family = {
+            let fonts = window.text_system();
+            let id = fonts.resolve_font(&Default::default());
+            fonts.get_font_for_id(id).map(|font| font.family)
+        };
+        #[cfg(not(gpui_accesskit))]
+        let heading_family = None;
+        Studio {
+            photos,
+            heading_family,
+            lift: GlassPairMotion::new(px(0.)),
+            settings: Settings::default(),
+            caption,
+            focus,
+            opener: cx.focus_handle(),
+            sheet: None,
+            grab: None,
+        }
+    })
+}
+
+#[cfg(not(gpui_accesskit))]
+fn open_studio(cx: &mut App, show: bool) -> gpui::WindowHandle<Studio> {
+    let mut options = studio_options(cx);
+    if !show {
+        // A half-point centered origin can round a hidden 640 pt client to
+        // 641 pt. Keep inspection aligned with the other native scenes.
+        if let Some(WindowBounds::Windowed(bounds)) = &mut options.window_bounds {
+            bounds.origin = point(px(128.), px(128.));
+        }
+        options.show = false;
+        options.focus = false;
+        options.titlebar = None;
+    }
+    cx.open_window(options, studio_window)
+        .expect("open Glass Studio")
+}
+
 fn main() {
     #[cfg(gpui_accesskit)]
     let app = Application::with_platform(gpui_linux::current_platform(false));
     #[cfg(not(gpui_accesskit))]
     let app = Application::new();
     app.run(|cx: &mut App| {
-        let bounds = Bounds::centered(None, size(px(980.), px(640.)), cx);
-        let opened = cx.open_window(
-            WindowOptions {
-                window_bounds: Some(WindowBounds::Windowed(bounds)),
-                window_min_size: Some(size(px(830.), px(590.))),
-                ..Default::default()
-            },
-            |window, cx| {
-                window.set_window_title("Glass Studio — Glassloom 0.3");
-                let photos = [
-                    include_bytes!("fieldwork/coast.jpg").as_slice(),
-                    include_bytes!("fieldwork/river.jpg").as_slice(),
-                ]
-                .map(|jpeg| {
-                    let image = image::load_from_memory(jpeg)
-                        .expect("embedded landscape")
-                        .into_rgba8();
-                    GlassImage::from_rgba8(image.width(), image.height(), 1., image.into_raw(), cx)
-                        .expect("RGBA landscape")
-                });
-                let focus = cx.focus_handle().tab_stop(false);
-                GlassButton::focus_for_navigation(&focus, window, cx);
-                cx.new(|cx| {
-                    let caption = cx.new(|cx| GlassTextField::new("Custom title", window, cx));
-                    cx.observe(&caption, |_, _, cx| cx.notify()).detach();
-                    cx.observe_window_activation(window, |viewer: &mut Studio, w, cx| {
-                        if !w.is_window_active() && viewer.grab.take().is_some() {
-                            cx.notify();
-                        }
-                    })
-                    .detach();
-                    // Resolve Linux's installed family once. Requesting a weight on
-                    // a missing default family can fall back to a regular face.
-                    #[cfg(gpui_accesskit)]
-                    let heading_family = {
-                        let fonts = window.text_system();
-                        let id = fonts.resolve_font(&Default::default());
-                        fonts.get_font_for_id(id).map(|font| font.family)
-                    };
-                    #[cfg(not(gpui_accesskit))]
-                    let heading_family = None;
-                    Studio {
-                        photos,
-                        heading_family,
-                        lift: GlassPairMotion::new(px(0.)),
-                        settings: Settings::default(),
-                        caption,
-                        focus,
-                        opener: cx.focus_handle(),
-                        sheet: None,
-                        grab: None,
-                    }
-                })
-            },
-        );
         #[cfg(gpui_accesskit)]
-        opened.detach_and_log_err(cx);
+        {
+            let options = studio_options(cx);
+            cx.open_window(options, studio_window)
+                .detach_and_log_err(cx);
+        }
         #[cfg(not(gpui_accesskit))]
-        opened.unwrap();
+        open_studio(cx, true);
         cx.activate(true);
     });
 }
