@@ -1,45 +1,12 @@
 """Compare confirmed redraws in both orders during a stream of local AppKit wheel events."""
-import argparse
-from hashlib import sha256
-import json
-from pathlib import Path
-
-from frame_study import capture_case, check_pacing, environment, grade, misses_latency, p95, timestamp
+from frame_study import capture_case, check_pacing, grade, misses_latency, p95, timestamp
+from paired_frames import paired_cases, run_study, verify_runs
 
 
 def sequence():
     cases = [(w, mode, hz) for w, mode in [(1920, "independent"), (3840, "shared"), (3840, "independent")]
              for hz in (60, 120)]
-    for order, cells, builds in [("forward", cases, ("before", "after")),
-                                ("reverse", reversed(cases), ("after", "before"))]:
-        for width, mode, hz in cells:
-            for build in builds:
-                name = f"{order}-{width}-{mode}-{hz}-{build}.json"
-                yield name, order, width, mode, hz, build
-
-
-def probe_hashes(probes):
-    hashes = {build: sha256(path.read_bytes()).hexdigest() for build, path in probes.items()}
-    if hashes["before"] == hashes["after"]:
-        raise ValueError("The two wheel probes are identical")
-    return hashes
-
-
-def receipt(path, digest):
-    # Read as text so a checkout with CRLF can also verify the archive.
-    return dict(name=path.name, probe_sha256=digest, trace_sha256=sha256(path.read_text().encode()).hexdigest())
-
-
-def check_receipts(root):
-    receipts = json.loads((root / "captures.json").read_text())
-    builds = {}
-    for item, (name, *_, build) in zip(receipts, sequence(), strict=True):
-        digest = item["probe_sha256"]
-        builds.setdefault(build, digest)
-        assert len(digest) == 64 and digest == builds[build], "Probe changed during capture"
-        assert item == receipt(root / name, digest), f"Trace or launch order changed at {name}"
-    assert builds["before"] != builds["after"], "The two wheel probes are identical"
-    return builds
+    return paired_cases(cases)
 
 
 def measure(trace, width, mode, hz):
@@ -92,18 +59,12 @@ def measure(trace, width, mode, hz):
 
 
 def verify(root):
-    builds = check_receipts(root)
-    runs, conditions, work = [], None, {}
-    for name, order, width, mode, hz, build in sequence():
-        trace = json.loads((root / name).read_text())
-        if conditions is None:
-            conditions = environment(trace)
-        assert conditions == environment(trace), f"Changed environment in {name}"
-        row = measure(trace, width, mode, hz)
-        counts = (row["lenses"], row["copies"], row["pixels_per_draw"])
-        assert work.setdefault((width, mode), counts) == counts, f"Changed work per draw in {name}"
-        runs.append(dict(order=order, build=build, **row))
-    return dict(conditions=conditions, probes=builds, warmup_updates=24, idle_ms=1000, runs=runs)
+    report = verify_runs(root, sequence, measure)
+    sizes = {}
+    for row in report["runs"]:
+        key, size = (row["width"], row["mode"]), row["pixels_per_draw"]
+        assert sizes.setdefault(key, size) == size, "Backdrop transfer changed across pacing policies"
+    return report
 
 
 def capture_run(path, binary, width, mode, hz):
@@ -121,29 +82,7 @@ def capture_run(path, binary, width, mode, hz):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("root", type=Path)
-    action = parser.add_mutually_exclusive_group()
-    action.add_argument("--capture", nargs=2, type=Path, metavar=("BEFORE", "AFTER"))
-    action.add_argument("--check-recorded", action="store_true")
-    args = parser.parse_args()
-    if args.capture:
-        probes = dict(zip(("before", "after"), (p.resolve(strict=True) for p in args.capture), strict=True))
-        hashes = probe_hashes(probes)
-        receipts = []
-        args.root.mkdir(parents=True, exist_ok=False)
-        for name, _, width, mode, hz, build in sequence():
-            print(f"Capturing {name}", flush=True)
-            capture_run(args.root / name, probes[build], width, mode, hz)
-            receipts.append(receipt(args.root / name, hashes[build]))
-        assert hashes == probe_hashes(probes), "Probe changed during capture"
-        (args.root / "captures.json").write_text(json.dumps(receipts, indent=2) + "\n")
-    report = verify(args.root)
-    dest = args.root / "results.json"
-    if args.check_recorded:
-        assert json.loads(dest.read_text()) == report
-    else:
-        dest.write_text(json.dumps(report, indent=2) + "\n")
+    report = run_study(__doc__, sequence, capture_run, verify)
     print(f"Verified {len(report['runs'])} Metal wheel studies")
     for hz in (60, 120):
         for build in ("before", "after"):

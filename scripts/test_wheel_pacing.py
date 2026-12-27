@@ -5,7 +5,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from wheel_pacing import capture_run, check_receipts, measure, probe_hashes, receipt, sequence
+from paired_frames import check_focus, check_receipts, probe_hashes, receipt
+from wheel_pacing import capture_run, measure, sequence
 
 
 class WheelPacing(unittest.TestCase):
@@ -46,14 +47,14 @@ class WheelPacing(unittest.TestCase):
                 receipts.append(receipt(root / name, hashes[build]))
             manifest = root / "captures.json"
             manifest.write_text(json.dumps(receipts))
-            self.assertEqual(check_receipts(root), hashes)
+            self.assertEqual(check_receipts(root, sequence), hashes)
             manifest.write_text(json.dumps(receipts[::-1]))
             with self.assertRaisesRegex(AssertionError, "launch order"):
-                check_receipts(root)
+                check_receipts(root, sequence)
             manifest.write_text(json.dumps(receipts))
             (root / receipts[-1]["name"]).write_text("replaced")
             with self.assertRaisesRegex(AssertionError, "Trace"):
-                check_receipts(root)
+                check_receipts(root, sequence)
 
     def test_gaps_before_and_after_encoding(self):
         self.rows[31]["presented"] += 8
@@ -68,6 +69,17 @@ class WheelPacing(unittest.TestCase):
         self.rows[31]["transaction"] = True
         with self.assertRaisesRegex(AssertionError, "Transaction"):
             self.report()
+
+    def test_focus_loss_stops_new_windows_and_preserves_capture(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "trace.json"
+            path.write_text(json.dumps(self.trace))
+            check_focus(path)
+            self.trace["updates"][42][2] = False
+            path.write_text(json.dumps(self.trace))
+            with self.assertRaises(InterruptedError):
+                check_focus(path)
+            self.assertEqual(json.loads(path.read_text()), self.trace)
 
     def test_repeats_and_skips_keep_the_first_display_time(self):
         self.rows[28]["presented"] = 0
