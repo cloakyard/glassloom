@@ -124,6 +124,31 @@ These are GPUI event-order checks. The same-button exception preserves the
 [established Mac pointer behavior](../../../../../docs/research.md#interrupted-button-presses).
 The interruption decisions have not been compared to physical touch.
 
+## Split dividers and calendar days
+
+The [drag probe](pending_drags.rs) changes the host either before the
+first move or just after it, then waits for two verified renders before
+continuing. The [earlier build](b540f97c.txt) passed 22 of 42 cases. The
+[recheck](6a781857.txt) passed all 42. All 18 interruptions before the
+first move had allowed an old drag to continue. The same interruptions
+after the first move already cancelled it.
+
+- The pane starts at 168 pt. An uninterrupted 50 pt drag followed by a
+  fresh 24 pt drag gives [218, 242]. Even a reset that keeps 168 pt but
+  increments `resize_revision` must discard the first drag, giving [192].
+  The initial touch lands in the 44 pt grip outside the mouse strip.
+- The calendar starts on January 31, 2024. A 128 pt swipe pages forward
+  without editing the binding. A tap reads the visible month, repeated
+  after a fresh swipe. Months [2, 3] indicate uninterrupted paging and
+  [1, 2] indicate cancellation followed by successful paging.
+- The `right` and `escape` cases focus the control and dispatch a GPUI
+  key-down. Right adds 8 pt or moves the day cursor to February 1. The
+  older drag must not overwrite either result. Escape discards the drag.
+- In the last two cases the host changes January to April between pressing
+  and releasing the 17th. Both months start on Monday, so the cell stays
+  put. Replacing the month, even briefly, must discard the old tap. The
+  next tap must select the displayed date exactly once.
+
 ## Reproduce
 
 Run from a prepared checkout with an active macOS desktop. Each probe uses
@@ -138,6 +163,7 @@ revision below. Both invocations exit 1 on each earlier revision.
 | `slider_edits` | `3655ed30` | `2e5498bd` |
 | `pending_origin` | `2e5498bd` | `6aa5cd44` |
 | `pending_actions` | `cdd96e24` | `32540ed2` |
+| `pending_drags` | `b540f97c` | `6a781857` |
 
 ```sh
 (
@@ -161,6 +187,8 @@ revision below. Both invocations exit 1 on each earlier revision.
   "$probe" || result=1
   if [ "$example" = slider_edits ]; then
     "$probe" --mouse || result=1
+  elif [ "$example" = pending_drags ]; then
+    "$probe" --calendar || result=1
   else
     "$probe" --expanded || result=1
   fi
@@ -172,6 +200,5 @@ Recorded on arm64 macOS 27.3.1 (26C91), Xcode 27.3 (27C47), Rust 1.101.0.
 Synthetic direct contacts enter the foreground AppKit GPUIView. The expanded
 targets are 80 × 44 pt per switch or segment. The switch uses its local
 reduced-motion option. These probes check event ordering in a standalone window.
-Physical touchscreen input, animation fidelity, scroll arbitration, keyboard
-and physical pointer interactions, other platforms and SwiftUI parity are outside
-these tests.
+Physical touchscreen, keyboard and pointer inputs, animation fidelity, scroll
+arbitration, other platforms and SwiftUI parity are outside these tests.

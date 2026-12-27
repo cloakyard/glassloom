@@ -1,0 +1,44 @@
+calendar=false
+before control rendered=true values=[218.0, 242.0] retry=true pass=true
+before revision rendered=true values=[218.0, 242.0] retry=true pass=false
+before remove rendered=true values=[218.0, 242.0] retry=true pass=false
+before shift rendered=true values=[218.0, 242.0] retry=true pass=false
+before correct rendered=true values=[218.0, 242.0] retry=true pass=false
+before range rendered=true values=[218.0, 242.0] retry=true pass=false
+before mirror rendered=true values=[218.0, 242.0] retry=true pass=false
+before right rendered=true values=[176.0, 226.0, 250.0] retry=true pass=false
+before escape rendered=true values=[218.0, 242.0] retry=true pass=false
+after control rendered=true values=[218.0, 242.0] retry=true pass=true
+after revision rendered=true values=[192.0] retry=true pass=true
+after remove rendered=true values=[192.0] retry=true pass=true
+after shift rendered=true values=[192.0] retry=true pass=true
+after correct rendered=true values=[192.0] retry=true pass=true
+after range rendered=true values=[192.0] retry=true pass=true
+after mirror rendered=true values=[192.0] retry=true pass=true
+after right rendered=true values=[176.0, 200.0] retry=true pass=true
+after escape rendered=true values=[192.0] retry=true pass=true
+calendar=true
+before control rendered=true values=[2, 3] retry=true pass=true
+before remove rendered=true values=[2, 3] retry=true pass=false
+before shift rendered=true values=[2, 3] retry=true pass=false
+before correct rendered=true values=[2, 3] retry=true pass=false
+before range rendered=true values=[2, 3] retry=true pass=false
+before mirror rendered=true values=[2, 3] retry=true pass=false
+before week rendered=true values=[2, 3] retry=true pass=false
+before swipe rendered=true values=[2, 3] retry=true pass=false
+before disable rendered=true values=[2, 3] retry=true pass=false
+before right rendered=true values=[3, 4] retry=true pass=false
+before escape rendered=true values=[2, 3] retry=true pass=false
+after control rendered=true values=[2, 3] retry=true pass=true
+after remove rendered=true values=[1, 2] retry=true pass=true
+after shift rendered=true values=[1, 2] retry=true pass=true
+after correct rendered=true values=[1, 2] retry=true pass=true
+after range rendered=true values=[1, 2] retry=true pass=true
+after mirror rendered=true values=[1, 2] retry=true pass=true
+after week rendered=true values=[1, 2] retry=true pass=true
+after swipe rendered=true values=[1, 2] retry=true pass=true
+after disable rendered=true values=[1, 2] retry=true pass=true
+after right rendered=true values=[2, 3] retry=true pass=true
+after escape rendered=true values=[1, 2] retry=true pass=true
+day replace old=[GlassDate { year: 2024, month: 4, day: 17 }] days=[GlassDate { year: 2024, month: 4, day: 17 }, GlassDate { year: 2024, month: 4, day: 17 }] pass=false
+day restore old=[GlassDate { year: 2024, month: 1, day: 17 }] days=[GlassDate { year: 2024, month: 1, day: 17 }, GlassDate { year: 2024, month: 1, day: 17 }] pass=false
