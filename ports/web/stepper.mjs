@@ -35,18 +35,34 @@ export function mountStepper(field,{decrement,increment,repeatDelay = 500,repeat
     });
   }
   symbols();
+  // Input, change and repeat scheduling all query the same two neighbours.
+  // Reuse only the native arithmetic. Availability still belongs to the
+  // live field and buttons, including changes made by an event listener.
+  let sampled;
+  const neighbours = [];
   function canStep(i) {
     if (signal.aborted || field.type!=="number" || field.step==="any" ||
         field.matches(":disabled") || field.readOnly || buttons[i].matches(":disabled,[hidden],[inert]")) return false;
-    probe.value = field.value;
-    if (i) probe.stepUp(); else probe.stepDown();
-    return probe.value!==field.value;
+    const value = field.value;
+    if (sampled!==value) {
+      sampled = value;
+      neighbours.length = 0;
+    }
+    if (neighbours[i]===undefined) {
+      probe.value = value;
+      if (i) probe.stepUp(); else probe.stepDown();
+      neighbours[i] = probe.value;
+    }
+    return neighbours[i]!==value;
   }
   function refresh() {
     if (signal.aborted) return;
     if (hold && field.value!==hold.value) cancel();
     for (const key of ["min","max","step","defaultValue"]) {
-      if (probe[key]!==field[key]) probe[key] = field[key];
+      if (probe[key]!==field[key]) {
+        probe[key] = field[key];
+        sampled = undefined;
+      }
     }
     buttons.forEach((b,i) => {
       const disabled = String(!canStep(i));
@@ -72,7 +88,7 @@ export function mountStepper(field,{decrement,increment,repeatDelay = 500,repeat
     const current = hold;
     refresh();
     if (current!==hold || !canStep(i) || (!current && (!field.isConnected || disabledRegion(field)))) return false;
-    const value = field.value = probe.value;
+    const value = field.value = neighbours[i];
     if (current) current.value = value;
     publish("input");
     if (signal.aborted || current!==hold || value!==field.value) {

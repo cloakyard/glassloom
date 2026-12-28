@@ -1,0 +1,127 @@
+// Count native decimal probes during a repeat, including a change of direction.
+import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
+import {join,resolve} from "node:path";
+import {fileURLToPath} from "node:url";
+import {chromium,firefox,webkit} from "playwright";
+import {checkStepperClock} from "./test-stepper-clock.mjs";
+
+const root=resolve(process.argv[2] ?? fileURLToPath(new URL("../../ports/web/",import.meta.url)));
+const previous=process.argv[3] && resolve(process.argv[3]);
+
+async function probe(rtl) {
+  const {mountStepper}=await import("/stepper.mjs");
+  const host=document.createElement("div");
+  host.dir=rtl?"rtl":"ltr";
+  host.innerHTML='<input type="number" min="-50" max="50" step=".125" value="0">'+
+    '<div><button type="button">−</button><button type="button">+</button></div>';
+  document.body.appendChild(host);
+  const [field,group]=host.children,[minus,plus]=group.children;
+  const base=HTMLInputElement.prototype;
+  let probes=0,now=10000,id=0;
+  const timers=new Map(), inputs=[],changes=[];
+  const saved=[window.setTimeout,window.clearTimeout,base.stepDown,base.stepUp];
+  window.setTimeout=(fn,delay)=>{timers.set(++id,{fn,at:now+delay});return id};
+  window.clearTimeout=key=>timers.delete(key);
+  Object.defineProperty(performance,"now",{configurable:true,value:()=>now});
+  for(const method of ["stepDown","stepUp"]) {
+    const step=base[method];
+    base[method]=function(...args) {probes++;return step.apply(this,args)};
+  }
+  const control=mountStepper(field,{decrement:minus,increment:plus,touchRepeat:true});
+  field.oninput=()=>inputs.push([now,field.value]);
+  field.onchange=()=>changes.push([now,field.value]);
+  function send(type,button) {
+    const rect=button.getBoundingClientRect();
+    const e=new PointerEvent("pointer"+type,{isPrimary:true,pointerType:"touch",pointerId:7,
+      bubbles:true,cancelable:true,button:0,buttons:type==="up"?0:1,
+      clientX:rect.x+rect.width/2,clientY:rect.y+rect.height/2});
+    Object.defineProperty(e,"timeStamp",{value:now});
+    plus.dispatchEvent(e);
+  }
+  try {
+    const init=probes;
+    send("down",plus);
+    for(let i=0;i<48;i++) {
+      if(i===28) send("move",minus);
+      if(timers.size!==1) throw Error("Lost repeat");
+      const [[key,{fn,at}]]=timers;
+      timers.delete(key);
+      now=at;
+      fn();
+    }
+    send("up",minus);
+    if(timers.size || group.querySelector("[data-gl-stepping]")) throw Error("Still repeating");
+    const repeat=probes-init;
+    for(let i=0;i<40;i++) control.refresh();
+    const refresh=probes-init-repeat;
+    field.oninput=field.onchange=null;
+    // Keep the value constant while changing the decimal lattice and
+    // the enabled half. The value attribute supplies a missing minimum.
+    function check(attrs,value) {
+      for(const [name,v] of Object.entries(attrs))
+        if(v==null) field.removeAttribute(name); else field.setAttribute(name,v);
+      field.value=value;
+      control.refresh();
+      const disabled=[minus,plus].map(button=>button.getAttribute("aria-disabled"));
+      const results=[];
+      for(const [i,button] of [minus,plus].entries()) {
+        const native=field.cloneNode();
+        native.value=value;
+        if(!field.readOnly && field.step!=="any") saved[2+i].call(native);
+        field.value=value;
+        button.click();
+        if(field.value!==native.value || disabled[i]!==String(native.value===value))
+          throw Error("Step result or availability differs from the native number field");
+        results.push(field.value);
+      }
+      field.value=value;
+      control.refresh();
+      return [disabled,results];
+    }
+    const cases=[
+      check({max:"1"},"1"),check({max:"2"},"1"),check({step:".25"},"1"),
+      check({min:".1"},"1"),check({min:null,value:".15"},"1"),
+      check({value:".2"},"1"),check({readonly:""},"1"),
+      check({readonly:null},"1"),check({step:"any"},"1"),check({step:".25"},""),
+    ];
+    return {init,repeat,refresh,inputs,changes,cases};
+  } finally {
+    control.destroy();
+    host.remove();
+    [window.setTimeout,window.clearTimeout,base.stepDown,base.stepUp]=saved;
+    delete performance.now;
+  }
+}
+
+for(const engine of [chromium,webkit,firefox]) {
+  const browser=await engine.launch();
+  try {
+    async function open(dir) {
+      const page=await browser.newPage({hasTouch:true,deviceScaleFactor:2,viewport:{width:390,height:844}});
+      await page.route("http://localhost/**",async route=>{
+        const name=new URL(route.request().url()).pathname.slice(1);
+        if(!name) return route.fulfill({contentType:"text/html",body:'<!doctype html><style>'+await readFile(join(dir,"layout.css"),"utf8")+'</style>'});
+        return route.fulfill({path:join(dir,name),contentType:"text/javascript"});
+      });
+      await page.goto("http://localhost/");
+      await checkStepperClock(page,"/stepper.mjs");
+      return page;
+    }
+    const page=await open(root), baseline=previous && await open(previous);
+    for(const rtl of [false,true]) {
+      const {init,repeat,refresh,inputs,changes,cases}=await page.evaluate(probe,rtl);
+      let before;
+      if(baseline) {
+        const result=await baseline.evaluate(probe,rtl);
+        assert.deepEqual([inputs,changes,cases],[result.inputs,result.changes,result.cases]);
+        before={init:result.init,repeat:result.repeat,refresh:result.refresh};
+      }
+      console.log(JSON.stringify({browser:engine.name(),version:browser.version(),rtl,before,after:{init,repeat,refresh},cases,changes}));
+      assert.deepEqual(inputs,changes);
+      assert.deepEqual(changes.map(([,v])=>Number(v)),Array.from({length:48},(_,i)=>(i<28?i+1:55-i)/8));
+      assert.deepEqual([init,repeat,refresh],[2,96,0]);
+    }
+    for(const p of [page,baseline].filter(Boolean)) assert.deepEqual(await p.pageErrors(),[]);
+  } finally {await browser.close()}
+}
