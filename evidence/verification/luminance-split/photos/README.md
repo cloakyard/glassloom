@@ -28,6 +28,8 @@ All 80 failures were in the word. The 49,248 icon pixels met the threshold in bo
 
 **Tradeoff.** The preview added a local backing in 252 of 288 observations, up from 160. Of those 252, 176 lost the backing when the read completed, up from 92. The other 76 still needed protection on the final glass. A backing may therefore flash or remain visible while a photo keeps moving faster than the transfer. Each delayed read here was released before the next crop. This test covers discrete states, without measuring presentation cadence, continuous playback, touch, physical GPUs or SwiftUI agreement. A uniformly sampled grid may still miss a narrow highlight. The [unit tests](../../../../site/scripts/test-luminance-preview.mjs) cover every solid gray, near-black variation, both ink polarities and a detail outside the label.
 
+A [follow-up with consecutive draws](motion/README.md) measured the changes between photo frames. Keeping the current protection until the next queued draw eliminated the observed remove-and-restore cycles in two runs. All sampled label crops matched the comparison above.
+
 ## Replay
 
 The [capture index](captures.json) references deduplicated 152 × 48 device pixel crops in [pixels.png](pixels.png), one crop per row of the sheet. The archived packages were `glassloom-bf13aa11951f6755` and `glassloom-066328ab721bf001`. Run from the checkout root.

@@ -7,6 +7,7 @@ import {fileURLToPath} from "node:url";
 import {chromium} from "playwright";
 
 const folder=resolve(process.env.GLASSLOOM_WEB_PACKAGE);
+const motion=process.argv.includes("--motion");
 const output=resolve(process.argv[2] || "target/luminance-photos");
 const versions=(await readdir(folder)).filter(name=>/^glassloom-[a-f0-9]{16}$/.test(name));
 assert.equal(versions.length,1);
@@ -26,7 +27,7 @@ button.gl-button>span {width:160px;height:48px}
 .reverse .gl-legible {color:black!important}
 </style><body><canvas></canvas><canvas hidden></canvas><main></main>`;
 
-async function mount({backend,theme,photos}) {
+async function mount({backend,theme,photos,keyed}) {
   const {mountSurface,mountGlassButton,setAdaptiveMaterial,loadShader}=await import("/index.mjs");
   const [art,canvas]=document.querySelectorAll("canvas");
   const labels=[],images={};
@@ -43,8 +44,10 @@ async function mount({backend,theme,photos}) {
     const {layer}=mountGlassButton(button,{invalidate:()=>surface.invalidate()});
     return {...layer,material:(...args)=>({...layer.material(...args),strength})};
   });
+  let inspectPaint,inspectDraw;
   let pose,painted,state,frames=0,reads=0,blocked=false,release;
   function paintBackdrop(el) {
+    inspectPaint?.();
     const ctx=el.getContext("2d");
     const img=images[pose?.photo??photos[0]];
     const x=Math.round((img.width-192)*(pose?.step??0)/5);
@@ -76,9 +79,9 @@ async function mount({backend,theme,photos}) {
     };
   }
   setAdaptiveMaterial(true);
-  const surface=mountSurface({art,canvas,layers,paintBackdrop,backdropKey:()=>pose?.id??-1,shader:loadShader,
+  const surface=mountSurface({art,canvas,layers,paintBackdrop,backdropKey:keyed?()=>pose?.id??-1:undefined,shader:loadShader,
     pixelRatio:2,appearance:()=>theme,webgpu:backend==="WebGPU",webgl:backend==="WebGL 2",
-    adaptiveForeground:labels,foregroundTimeoutMs:10000,onState:s=>{state=s;frames++}});
+    adaptiveForeground:labels,foregroundTimeoutMs:10000,onState:s=>{state=s;frames++;inspectDraw?.()}});
   const tick=()=>new Promise(requestAnimationFrame);
   async function wait(test) {
     const start=performance.now();
@@ -97,6 +100,44 @@ async function mount({backend,theme,photos}) {
     }));
   }
   await wait(()=>state?.backend===backend && reads===1);
+  // With live reads, record label attributes at submission and again
+  // when the next paint begins. Neither point proves physical scanout.
+  window.runMotion=async()=>{
+    const poses=[];
+    for (let pass=0;pass<3;pass++) for (const photo of photos) {
+      for (const step of [0,1,2,3,4,5,4,3,2,1])
+        poses.push({photo,step,id:poses.length});
+    }
+    const start=reads,submitted=[],nextPaint=[];
+    function ink() {
+      return labels.map(el=>{
+        const color=el.style.color,backing=el.dataset.glContrastBacking;
+        if(!el.parentNode.hasAttribute("data-gl-live") || !["black","white"].includes(color) ||
+           (backing && backing!==(color==="black"?"light":"dark"))) throw Error("Missing foreground");
+        return backing?color[0].toUpperCase():color[0];
+      }).join("");
+    }
+    inspectPaint=()=>{if(submitted.length) nextPaint.push(ink())};
+    inspectDraw=()=>{
+      if(painted!==poses[submitted.length]) throw Error("Unexpected backdrop");
+      submitted.push(ink());
+      if(submitted.length<poses.length) {
+        pose=poses[submitted.length];
+        surface.invalidate();
+      } else {
+        inspectPaint=inspectDraw=null;
+      }
+    };
+    pose=poses[0];
+    surface.invalidate();
+    await wait(()=>submitted.length===poses.length);
+    const movingReads=reads-start;
+    for(let i=0;i<12;i++) await tick();
+    const atRest=ink(),restReads=reads;
+    for(let i=0;i<5;i++) await tick();
+    if(ink()!==atRest || reads!==restReads) throw Error("Unstable rest");
+    return {submitted,nextPaint,atRest,movingReads,reads:reads-start};
+  };
   window.movePhoto=async next=>{
     document.body.className="";
     const before=reads;
@@ -142,7 +183,17 @@ for (const backend of ["WebGPU","WebGL 2"]) {
         return route.fulfill({path:join(root,file),contentType});
       });
       await page.goto("http://127.0.0.1/");
-      await page.evaluate(mount,{backend,theme,photos});
+      const keyed=!motion || theme==="light";
+      await page.evaluate(mount,{backend,theme,photos,keyed});
+      if(motion) {
+        const run=await page.evaluate(()=>window.runMotion());
+        assert.deepEqual(await page.pageErrors(),[]);
+        report.runs.push({stem,backend,theme,adapter,keyed,...run});
+        console.log(stem,run.reads,"reads",run.atRest);
+        await writeFile(join(output,"motion.json"),JSON.stringify(report)+"\n");
+        await page.close();
+        continue;
+      }
       async function capture(name,style="") {
         await page.evaluate(style=>document.body.className=style,style);
         return page.screenshot({path:join(output,stem+"-"+name+".png")});
