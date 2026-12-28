@@ -39,6 +39,31 @@ def build(folder, port):
     subprocess.run(["xcodegen", "generate"], cwd=folder, check=True)
 
 
+def matched_page(package, folder):
+    # Keep every renderer byte intact. Only change the example's inputs.
+    module, = package.glob("glassloom-*")
+    target = folder / "matched"
+    target.mkdir()
+    shutil.copytree(module, target / module.name)
+    page = (package / "explore.html").read_text()
+    for label, title in (("Saved", "Places"), ("Route", "Saved"), ("Guide", "Listen")):
+        original = f"<span>{label}</span>"
+        if page.count(original) != 1:
+            raise ValueError(f"Expected a single {label} label")
+        page = page.replace(original, f"<span>{title}</span>")
+    source = (package / "explore.mjs").read_text()
+    paint = "paintBackdrop:(el,dark)=>landscape(el,dark,selected)"
+    if source.count(paint) != 1:
+        raise ValueError("Missing Coastline backdrop")
+    (target / "explore.html").write_text(page)
+    (target / "explore.mjs").write_text(source.replace(paint, """paintBackdrop:el=>{
+      const ctx=el.getContext("2d");
+      ctx.fillStyle="#1a5980";
+      ctx.fillRect(0,0,el.width,el.height);
+    }"""))
+    return target
+
+
 def run(folder, port, runs):
     build(folder, port)
     device = command("xcrun", "simctl", "create", "Glassloom paired turns",
@@ -50,6 +75,8 @@ def run(folder, port, runs):
         command("xcrun", "simctl", "bootstatus", device, "-b")
         command("xcrun", "simctl", "ui", device, "appearance", "light")
         for name in runs:
+            if name == "NativeDwell" and (folder / "matched").is_dir():
+                command("xcrun", "simctl", "ui", device, "appearance", "dark")
             print("Capturing", name, flush=True)
             out = folder / name
             out.mkdir()
@@ -78,13 +105,19 @@ if __name__ == "__main__":
     parser.add_argument("package", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--taps", action="store_true", help="pair a tap and a 300 ms hold in both app orders")
+    parser.add_argument("--matched", action="store_true",
+                        help="use the SwiftUI titles and flat blue background, with dark exchanged pauses")
     args = parser.parse_args()
+    if args.matched and args.taps:
+        parser.error("--matched uses both turn schedules")
     folder = args.output.resolve()
     package = args.package.resolve()
     subprocess.run(["shasum", "-a", "256", "-c", "SHA256SUMS"], cwd=package,
                    check=True, stdout=subprocess.DEVNULL)
     folder.mkdir(parents=True)
     shutil.copy(package / "SHA256SUMS", folder)
+    if args.matched:
+        package = matched_page(package, folder)
     (folder / "page-marker").write_text("ObserveTurn contact marker v1\n")
     handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(package))
     with http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
