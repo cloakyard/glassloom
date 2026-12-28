@@ -35,6 +35,27 @@ function probe({slider,rtl,cancel,reduce}) {
   const mount=slider?controls.mountMediaSlider:controls.mountSwitch;
   const ctrl=mount(field,{invalidate:()=>invalidations++});
   const {thumb,rail,layers}=ctrl;
+  const railPath=[], exp=Math.exp;
+  const work={css:0,flags:0,duplicateCSS:0,duplicateFlags:0,exponentials:0};
+  if(!slider) {
+    // Count calls including idempotent operations, which a DOM mutation
+    // observer would miss. The switch uses exp for its spring envelopes.
+    Math.exp=x=>{work.exponentials++;return exp(x)};
+    const flags=rail.toggleAttribute;
+    rail.toggleAttribute=function(name,on) {
+      work.flags++;
+      if(this.hasAttribute(name)===on) work.duplicateFlags++;
+      return flags.call(this,name,on);
+    };
+    for(const method of ["setProperty","removeProperty"]) {
+      const original=rail.style[method];
+      rail.style[method]=function(name,...args) {
+        work.css++;
+        if(this.getPropertyValue(name)===String(args[0]??"")) work.duplicateCSS++;
+        return original.call(this,name,...args);
+      };
+    }
+  }
   let cssWrites=0;
   for(const method of ["setProperty","removeProperty"]) {
     const original=thumb.style[method];
@@ -55,7 +76,7 @@ function probe({slider,rtl,cancel,reduce}) {
     field.dispatchEvent(event);
   }
   let writes=0,duplicates=0;
-  function tick() {
+  function tick(binding=false) {
     for(const key of [...frames.keys()]) {
       const draw=frames.get(key);
       frames.delete(key);
@@ -67,7 +88,10 @@ function probe({slider,rtl,cancel,reduce}) {
     const cssLift=thumb.style.getPropertyValue("--gl-lift");
     if(!slider && cssLift!==(lift??"")) throw Error("Switch transform lost its lift");
     const rect=thumb.getBoundingClientRect();
-    path.push([rect.x,rect.y,rect.width,rect.height,lift,rail.style.cssText,value(),changes,invalidations,layers[1].enabled()]);
+    const sample=[rect.x,rect.y,rect.width,rect.height,lift,rail.style.cssText,value(),changes,invalidations,layers[1].enabled()];
+    if(!binding) path.push(sample);
+    if(!slider) railPath.push([rail.hasAttribute("data-gl-on"),rail.hasAttribute("data-gl-mixing"),
+      getComputedStyle(rail).backgroundColor,layers[1].needsFrame(),frames.size,...(binding?sample:[])]);
     now+=10;
   }
   send("pointerdown",0);
@@ -86,12 +110,37 @@ function probe({slider,rtl,cancel,reduce}) {
   const x=i=>path[64+i][0]*(rtl?-1:1);
   if(!(x(30)>x(0)+8 && x(60)<x(30)-8 && x(90)>x(60)+8))
     throw Error("Missing thumb travel on reversal");
+  if(!slider && [false,true,false,true].some((on,i)=>railPath[64+30*i][0]!==on))
+    throw Error("Switch tint failed to follow the thumb");
   if(changes) throw Error("Committed before lift");
   send(cancel?"pointercancel":"pointerup",slider?180:30);
   for(let i=0;i<100;i++) tick();
   if(frames.size || thumb.hasAttribute("data-lift") || layers[1].enabled()) throw Error("Thumb still active");
   const counts={writes,during,duplicates,cssWrites,duringCSS};
-  const result={held,counts,changes,value:value(),invalidations,path};
+  const result={held,counts,changes,value:value(),invalidations,path,railPath};
+  if(!slider) {
+    // Host binding changes can reverse the tint while the thumb is moving,
+    // including a second retarget before the next display tick.
+    counts.drag={...work};
+    for(let i=0;i<120;i++) {
+      if([0,6,12,18].includes(i)) field.click();
+      if(i===24) {
+        field.checked=!field.checked;
+        ctrl.refresh();
+        now+=4;
+        field.checked=!field.checked;
+        ctrl.refresh();
+        now+=3;
+      }
+      tick(true);
+    }
+    if(field.checked!==result.value || changes!==result.changes+4 ||
+       rail.hasAttribute("data-gl-on")!==field.checked || rail.hasAttribute("data-gl-mixing") ||
+       rail.style.getPropertyValue("--gl-slide") || rail.style.getPropertyValue("--gl-tint") ||
+       frames.size || layers[1].enabled()) throw Error("Switch failed to return to its native binding");
+    counts.binding=Object.fromEntries(Object.entries(work).map(([k,v])=>[k,v-counts.drag[k]]));
+    Math.exp=exp;
+  }
   observer.disconnect();
   ctrl.destroy();
   host.remove();
@@ -115,16 +164,28 @@ for(const engine of [chromium,webkit,firefox]) {
       const page=await open(current), baseline=previous && await open(previous);
       for(const slider of [false,true]) for(const rtl of [false,true]) for(const cancel of [false,true]) {
         const args={slider,rtl,cancel,reduce};
-        const {path,counts:after,...result}=await page.evaluate(probe,args);
+        const {path,railPath,counts:after,...result}=await page.evaluate(probe,args);
         let before;
         if(baseline) {
           const reference=await baseline.evaluate(probe,args);
           before=reference.counts;
           assert.equal(path.length,reference.path.length);
           path.forEach((sample,i)=>assert.deepEqual(sample,reference.path[i],"Changed frame "+i));
+          assert.deepEqual(railPath,reference.railPath,"Changed rail state or binding response");
         }
         const trace=createHash("sha256").update(JSON.stringify(path)).digest("hex");
-        console.log(JSON.stringify({browser:engine.name(),version:browser.version(),...args,...result,before,after,trace}));
+        const railTrace=slider?undefined:createHash("sha256").update(JSON.stringify(railPath)).digest("hex");
+        console.log(JSON.stringify({browser:engine.name(),version:browser.version(),...args,...result,before,after,trace,railTrace}));
+        if(!slider) for(const stage of ["drag","binding"]) {
+          const work=after[stage];
+          assert.equal(work.duplicateCSS+work.duplicateFlags,0);
+          if(before) {
+            const previous=before[stage];
+            assert.equal(work.css,previous.css-previous.duplicateCSS);
+            assert.equal(work.flags,previous.flags-previous.duplicateFlags);
+            assert(work.exponentials<=previous.exponentials);
+          }
+        }
         assert.equal(result.held,reduce?null:"1");
         assert.equal(result.changes,cancel?0:1);
         assert.equal(result.value,slider?(cancel?50:100):!cancel);

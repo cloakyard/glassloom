@@ -52,9 +52,11 @@ export function mountSwitch(field,{spring,profiles,zoom=1,dispersion=.32,tapTrav
   rail.append(thumb);
   let drag, layers, tint = Number(field.checked), speed = 0;
   let target = tint, mixing = false;
+  let paintedTarget = target, paintedTint, paintedSlide;
   // The rail returns to grey faster. Keep its colour and velocity
   // through successive reversals, with just one paint per frame.
   function track(next,dt,still) {
+    if (!mixing && target===next) return;
     target = next;
     const color = still ? {value:target,velocity:0} : (target ? on : off).sample(tint,target,speed,dt);
     mixing = Math.abs(color.value-target)>.002 || Math.abs(color.velocity)>.05;
@@ -62,12 +64,26 @@ export function mountSwitch(field,{spring,profiles,zoom=1,dispersion=.32,tapTrav
     speed = mixing ? color.velocity : 0;
   }
   const motion = selectionMotion(win,signal,()=>Number(field.checked),(position,lift,moving)=>{
-    if (moving) rail.style.setProperty("--gl-slide",position);
-    else rail.style.removeProperty("--gl-slide");
-    rail.toggleAttribute("data-gl-on",!!target);
-    rail.toggleAttribute("data-gl-mixing",mixing);
-    if (mixing) rail.style.setProperty("--gl-tint",Math.min(100,Math.max(0,100*tint))+"%");
-    else rail.style.removeProperty("--gl-tint");
+    // Input can cross the centre twice before one paint. Compare with
+    // the last displayed rail, keeping a zero override distinct from
+    // the native checkbox's resting position.
+    const slide = moving ? position : undefined;
+    if (paintedSlide!==slide) {
+      if (moving) rail.style.setProperty("--gl-slide",slide);
+      else rail.style.removeProperty("--gl-slide");
+      paintedSlide = slide;
+    }
+    if (paintedTarget!==target) {
+      rail.toggleAttribute("data-gl-on",!!target);
+      paintedTarget = target;
+    }
+    const percent = mixing ? Math.min(100,Math.max(0,100*tint)) : undefined;
+    if (paintedTint!==percent) {
+      if ((paintedTint!==undefined)!==mixing) rail.toggleAttribute("data-gl-mixing",mixing);
+      if (mixing) rail.style.setProperty("--gl-tint",percent+"%");
+      else rail.style.removeProperty("--gl-tint");
+      paintedTint = percent;
+    }
     const redraw = paintThumbLift(thumb,lift,true);
     // After landing the DOM owns the entire rail. A fading tint alone
     // should not wake the compositor or upload a fresh track texture.
@@ -77,7 +93,7 @@ export function mountSwitch(field,{spring,profiles,zoom=1,dispersion=.32,tapTrav
   field.before(rail);
   host.classList.add("gl-switch");
   const focusSource = controlFocus(field,signal);
-  rail.toggleAttribute("data-gl-on",field.checked);
+  if (paintedTarget) rail.toggleAttribute("data-gl-on",true);
   function release(cancelled,stamp) {
     if (!drag) return;
     drag = null;
