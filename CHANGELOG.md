@@ -69,6 +69,8 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Fixed
 
+- Tablet labels [return to their resting resolution earlier](evidence/interaction/convergence/search-web/tablet/clock/presented/recovery/README.md) after a quick tap. The bar and selection continue to move on their existing springs.
+
 - A held Web tab [no longer pulls a dark stripe](evidence/interaction/convergence/search-web/tablet/drag/presented/rim/README.md) through the upper and lower rim while the lens sits close to the bar. The offline iPad viewer can zoom in on both edges and report changes between rows.
 - [Native steppers](evidence/macos/inspection/stepper/README.md) stop on Escape or focus transfer, clear the highlight on the first transfer frame and preserve a drag across unrelated releases. The new `native/stepper` scene covers both arrows and the repeat timer.
 - Rapid tablet presses [reuse label textures](evidence/interaction/convergence/search-web/tablet/ink/README.md) while the bar settles. The renderer can keep one extra texture of up to 256 KiB during motion and releases it at rest.
