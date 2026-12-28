@@ -394,6 +394,7 @@ jobs:
           PYTHON=/usr/bin/python3 node site/scripts/test-search-submission.mjs "$RUNNER_TEMP/unpacked/glassloom-web" --software
           node site/scripts/check-apple-gpu.mjs evidence/web/hardware/display --display
           node site/scripts/check-apple-gpu.mjs evidence/web/hardware/coast/raised --validation-only
+          node site/scripts/check-apple-gpu.mjs evidence/interaction/convergence/search-web/tablet/drag/presented/repair/validation --validation-only
           node site/scripts/build-device-replay.mjs "$RUNNER_TEMP/unpacked/glassloom-web" "$RUNNER_TEMP/Glassloom-Device.html"
           node site/scripts/test-device-replay.mjs "$RUNNER_TEMP/Glassloom-Device.html"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7

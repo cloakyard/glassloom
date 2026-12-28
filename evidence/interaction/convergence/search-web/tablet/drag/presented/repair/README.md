@@ -17,6 +17,8 @@ The [earlier Metal run](before/metal.json) and [revised Metal run](after/metal.j
 
 In a separate [overlap test](../../../../../../../../site/scripts/test-overlay-consumer.mjs), removing keyed artwork required 3,906 pixels compared with 57,960 on a new photograph. Shrinking the clip restored the entire previous write. Reopening it restored just 56 × 14 pixels. The test compares the full scene against fresh renders through layer removal, reintroduction, motion, clipping, changes of source and recovery.
 
+The extracted preview `f5b278f2da54` also passed 1,000 restore checks each in [Chromium](validation/chromium-validation.json) and [WebKit](validation/webkit-validation.json). These cover rotation, panel, tab and page restoration. Both runs check behavior independently of timing.
+
 ## Presentation on iPad
 
 The [earlier](before/results.json) and [revised](after/results.json) modules ran the same [matched turns with timing probes](../pipeline/README.md#reproduce). Xcode 27.3 drove synthetic touch on an iPad A16 simulator with iPadOS 27.3. WKWebView used WebGL 2. Two light and two dark turns per host cover two speeds and two pauses. The timings below are medians in milliseconds from UIKit receipt. First and broad begin at press. Search gone and settled begin at lift.
