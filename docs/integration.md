@@ -968,6 +968,18 @@ node site/scripts/build-device-replay.mjs ./glassloom-web ./Glassloom-Device.htm
 
 The replay compares overlap, reversed order and clipping at the device scale, at four explicit scales and back at automatic sizing. It checks the first image after suspension, attempts to replace the WebGPU device and restore the WebGL 2 context, and measures 30 changes on each available path. A missing loss extension leaves recovery untested. The timing includes canvas readback. The [Mac display study](../evidence/web/hardware/display/README.md) measures visible changes separately.
 
+On a Mac with Xcode, XcodeGen and the iOS 27 simulator runtime, [replay Aperture and the device checks](../evidence/interaction/refresh/mobile.md) against your extracted ZIP. Run one simulator at a time. Use new output directories for the screenshots.
+
+```sh
+npm --prefix site run build:aperture
+python3 scripts/check-webkit-editor ./glassloom-web iPhone --showcase target/Aperture.html --captures target/phone-frames
+python3 scripts/check-webkit-editor ./glassloom-web iPad --showcase target/Aperture.html --captures target/tablet-frames
+```
+
+The test drives the real WebKit controls using XCTest and prints the renderer results in a `DeviceJSON` line. A simulator can expose WebGPU without a compatible adapter. Check that result before counting renderer coverage.
+
+For an agent-readable summary, pass the saved report or a single XCTest log to `python3 scripts/device_report.py --package ./glassloom-web report.json`. The checker compares the package ID and checksum list, six scales, pixel changes, restoration, opaque input, idle draws and 30 readbacks per renderer. Add `--simulator` only for simulator logs. It records the missing adapter as untested. The default rejects missing renderer coverage.
+
 To check the renderer without setting up a server, open [Glass in motion](https://glassloom.cloakyard.com/showcase/interaction/) on the device. For an offline test, use `interaction.html` from the [showcase build](https://github.com/cloakyard/glassloom/blob/dev/ports/web/README.md#take-the-demos-offline).
 
 To test **your own Volume build**, serve the entire `glassloom-web` directory over trusted HTTPS. Serve `.mjs` files as JavaScript. On a phone, `127.0.0.1` points to the phone itself. A plain HTTP address on your local network may lack a secure context. Only the generated `check-gpu.html` diagnostic can run directly from Downloads in this build.

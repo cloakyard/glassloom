@@ -39,6 +39,8 @@ for family in iPhone iPad; do
 done
 ```
 
+Recheck the archived simulator results from a checkout with `python3 scripts/device_report.py --simulator evidence/interaction/refresh/iPhone.json evidence/interaction/refresh/iPad.json`. With the extracted package available, add `--package "$run/glassloom-web"` to compare the module and checksum list.
+
 The `DeviceJSON` line contains the results. Each attachment manifest maps exported filenames to the three named states. Omit both optional flags to run the original Field Notes editor test. The tested Web module was `glassloom-5357a2689140a37d`. SHA-256 digests follow.
 
 | File | SHA-256 |

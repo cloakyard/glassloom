@@ -390,6 +390,12 @@ for theme in light dark; do
 done
 "$python" scripts/buffering.py evidence/performance/buffering --check-recorded
 "$python" scripts/frame_study.py evidence/performance/metal --check-recorded
+refresh=evidence/interaction/refresh
+"$python" scripts/device_report.py --simulator "$refresh/iPhone.json" "$refresh/iPad.json"
+"$python" scripts/frame_study.py "$refresh/metal" --check-recorded
+study=evidence/performance/metal/interleaved
+"$python" -B "$study/frames.py" "$study/frames" --check-recorded
+"$python" -B "$study/launch.py" "$study/launch" --check-recorded
 "$python" scripts/resize_study.py evidence/performance/metal/resize --check-recorded
 for runtime in macOS iPhone iPad; do
     "$python" scripts/spring_bench.py "evidence/performance/springs/$runtime" --check-recorded
