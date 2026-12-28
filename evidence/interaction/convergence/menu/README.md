@@ -41,8 +41,18 @@ for rev in 728c1cd46 ae9c52696; do
   node "$work/$rev/ports/web/build.mjs" "$work/pkg-$rev"
 done
 node site/scripts/test-menu-tap.mjs "$work/pkg-728c1cd46" --baseline
-node site/scripts/test-menu-tap.mjs "$work/pkg-ae9c52696"
+node site/scripts/test-menu-tap.mjs "$work/pkg-ae9c52696" --baseline
 ```
+
+## Switching between open commands
+
+Opening Layers while View was still open exposed a second jump. The browser delivered the touch release correctly, then clicking Layers dismissed View and cancelled the new button’s contraction. The shared panel now retires View while preserving the current scale and remaining time on Layers. It can skip constructing a return surface that the incoming menu would immediately replace.
+
+The [extended tap test](../../../../site/scripts/test-menu-tap.mjs) opened View programmatically and routed a touch to Layers in each of the same three browsers and both viewport sizes on macOS 27.3.1. It advanced pressure to 158 ms and paused the release at 0 ms to isolate the change at click. In all six animated switches the button [previously shrank](sibling-before.jsonl) from 134.47 to 119 CSS px. [All six now retain their width](sibling-after.jsonl) through the click. The six Reduce Motion switches stayed at 119 px. Each tap closed View, opened Layers and invoked no command. Physical timing, stylus input and matching SwiftUI switches remain unverified.
+
+The combined package `glassloom-8ea27363203d77e8` also passed all 84 recorded SwiftUI outcome comparisons, 360 submenu interruptions, the light and dark reveal checks and the command ownership tests.
+
+To reproduce, repeat the package build above using `2b4175669` and `f9799ef70`. Run the test with `--baseline` only for the earlier package. The records retain the `sibling` result and environment from each output line. Earlier builds in the preceding comparison need `--baseline` because both predate this correction.
 
 ## Held trigger and slide
 
