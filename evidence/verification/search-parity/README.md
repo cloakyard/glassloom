@@ -28,6 +28,34 @@ The [built Web example](browser.json) used opaque fallback in these runs. Per br
 
 Remaining checks include live resizing, search tokens, Windows composition, speech on other systems, physical touch and tablet trackpad handoff. Exact native placement, the keyboard offset and frame timing remain distinct from the tested behavior.
 
+## Scaled Search and keyboard clearance
+
+When a host doubled the vertical scale of the tab bar, repeated notifications for a stationary keyboard sent Search from 322 CSS px behind the keyboard to 352 px above it. The dock added a local translation to a viewport measurement on each notification. The [revised dock](../../../ports/web/tab-search.mjs) undoes that translation at the current host scale before measuring the next displacement. [Search suggestions, the tool rail and editable panels](../../../ports/web/editing-viewport.mjs) now convert viewport motion into local scroll distances.
+
+The [browser test](../../../site/scripts/test-search-scale.mjs) ran on macOS 27.3.1 (26C91), Apple M2 Max, in headless Chromium 161.0.8219.4, Firefox 162.0.1 and WebKit 27.2. Each browser used 2× capture density and four horizontal × vertical CSS scales (1 × 1, 0.8 × 0.75, 1.125 × 1.375 and 1.25 × 2). We tested both reading directions with normal and reduced motion. The [previous package](scale-before.jsonl) was `glassloom-bf13aa11951f6755` and the [revised package](scale-after.jsonl) was `glassloom-5aaa4c6afc864761`. Repeating the revised run gave identical readings.
+
+| Measurement in CSS px | Previous | Revised |
+| --- | ---: | ---: |
+| Keyboard updates with 8 px clearance, within 0.1 px | 348 / 768 | 768 / 768 |
+| Restored edits with the same clearance | 12 / 48 | 48 / 48 |
+| Clearance below the field inside a scrolling panel | −8 to 390 | 6 to 7.125 |
+| Largest distance a selected suggestion extended past its list | 82 | 0.009 or less |
+| Largest distance a selected tool extended past its rail | 242 | 0 |
+
+Each trace moves between 402, 820 and 402 px layouts and resets the scale before restoring it. Four repeated geometry events follow each resize. The test selects part of “Lake Cove”, closes Search, reopens after 60 ms and sends Escape. All 48 revised sequences kept the draft and selected range through reentry, restored focus to Search and left the original tab selected. The result list used synthetic Arrow Down and Arrow Up events. The tool rail used programmatic selection.
+
+The browser measured real DOM rectangles with a controlled spring clock and simulated keyboard geometry. This checks layout, focus and cancellation. Physical keyboard timing, device rotation, perspective transforms, rendered glass and the earlier iPhone accessory-height difference remain unverified here.
+
+Run the check against source or unpacked Web modules. The baseline flag records the old placement errors.
+
+```sh
+before=$(mktemp -d)
+git archive cc5bda764 ports/web | tar -x -C "$before"
+node site/scripts/test-search-scale.mjs "$before/ports/web" --baseline
+node site/scripts/test-search-scale.mjs
+node site/scripts/test-search-scale.mjs target/unpacked/glassloom-web/glassloom-*
+```
+
 ## Repeat
 
 Use the Python measurement dependencies for the archive check.
