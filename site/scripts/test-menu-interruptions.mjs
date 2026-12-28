@@ -149,22 +149,111 @@ async function replay() {
   return results;
 }
 
+// A real touch can deliver its compatibility mouse events to a different
+// button than pointerup. Synthetic clicks on the opener miss that handoff.
+async function trusted(page,reduced) {
+  await page.evaluate(async()=>{
+    const {mountCommands} = await import("/index.mjs");
+    const bar = document.body.appendChild(document.createElement("nav"));
+    bar.style.cssText = "position:fixed;top:48px;left:48px";
+    const actions = [];
+    const items = ["Contours","Relief","Terrain"].map(label=>({label,id:label,run:()=>actions.push(label)}));
+    const menu = mountCommands(document.body,{bar,menus:[{label:"Layers",groups:[{id:"base",items}]}]});
+    menu.triggers[0].style.cssText = "width:119px;height:50px";
+    window.study = {menu,bar,actions};
+  });
+  const session = await page.context().newCDPSession(page);
+  const send = (type,...touchPoints)=>session.send("Input.dispatchTouchEvent",{type,touchPoints});
+  const point = async el=>{
+    const {x,y,width,height} = await el.boundingBox();
+    return {x:x+width/2,y:y+height/2};
+  };
+  const opener = page.getByRole("button",{name:"Layers"}), panel = page.getByRole("menu");
+  const terrain = page.getByRole("menuitem",{name:"Terrain"});
+  const check = async(focus,...actions)=>{
+    const actual = await page.evaluate(()=>({
+      focus:document.activeElement.getAttribute("aria-label") || document.activeElement.textContent,
+      open:study.menu.triggers[0].getAttribute("aria-expanded")==="true",actions:study.actions.splice(0),
+    }));
+    assert.deepEqual(actual,{focus,open:!actions.length,actions});
+  };
+  try {
+    await opener.focus();
+    const origin = await point(opener);
+    // Pause on the opening task, before a busy runner could miss the fade.
+    if (!reduced) await opener.evaluate(button=>{
+      const observer = new MutationObserver(()=>{
+        observer.disconnect();
+        const popup = document.getElementById(button.getAttribute("aria-controls"));
+        const animation = popup.getAnimations().find(a=>a.effect.target===popup);
+        animation.pause();
+        animation.currentTime = 40;
+      });
+      observer.observe(button,{attributeFilter:["aria-expanded"]});
+    });
+    await send("touchStart",origin);
+    await panel.waitFor();
+    if (!reduced) assert.equal(await panel.evaluate(el=>el.getAnimations()[0].currentTime),40);
+    await send("touchEnd");
+    await check("Layers");
+    await panel.evaluate(el=>el.getAnimations().forEach(a=>a.finish()));
+
+    // Keyboard focus moves to the first row while a finger holds the last.
+    await send("touchStart",await point(terrain));
+    await page.keyboard.press("ArrowDown");
+    await send("touchEnd");
+    await check("Contours");
+    await page.keyboard.down("Enter");
+    await page.keyboard.down("Enter");
+    await page.keyboard.up("Enter");
+    await check("Layers","Contours");
+
+    // Re-grip during return, then switch to keyboard on the held opener.
+    await send("touchStart",origin);
+    await panel.waitFor();
+    await page.keyboard.press("End");
+    await send("touchEnd");
+    await check("Terrain");
+    await page.keyboard.press("Escape");
+
+    // A new drag and two fresh native taps each deliver exactly once.
+    await send("touchStart",origin);
+    await panel.waitFor();
+    await send("touchMove",await point(terrain));
+    await panel.locator("[data-gl-preview]").waitFor();
+    await send("touchEnd");
+    await check("Layers","Terrain");
+    await opener.tap();
+    await panel.evaluate(el=>el.getAnimations().forEach(a=>a.finish()));
+    await page.getByRole("menuitem",{name:"Relief"}).tap();
+    await check("Layers","Relief");
+  } finally {
+    await session.detach();
+    await page.evaluate(()=>{study.menu.destroy();study.bar.remove();delete window.study;});
+  }
+}
+
 async function run(engine) {
   const browser = await engine.launch();
   const rows = [];
   try {
     for (const viewport of [{width:402,height:874},{width:820,height:1180}]) {
-      const page = await browser.newPage({viewport,hasTouch:true});
+      const page = await browser.newPage({viewport,hasTouch:true,isMobile:engine===chromium});
       await page.route("http://localhost/**",route=>{
         const path = new URL(route.request().url()).pathname;
         if (path==="/") return route.fulfill({contentType:"text/html",
-          body:'<!DOCTYPE html><link rel="stylesheet" href="layout.css"><link rel="stylesheet" href="commands.css"><body></body>'});
+          body:'<!DOCTYPE html><meta name="viewport" content="width=device-width,initial-scale=1">'+
+            '<link rel="stylesheet" href="layout.css"><link rel="stylesheet" href="commands.css"><body></body>'});
         return route.fulfill({path:join(folder,version,path)});
       });
       await page.goto("http://localhost/");
       for (const reducedMotion of ["no-preference","reduce"]) {
         await page.emulateMedia({reducedMotion});
         for (const result of await page.evaluate(replay)) rows.push({width:viewport.width,reducedMotion,...result});
+        if (engine===chromium && !process.argv.includes("--baseline")) {
+          await trusted(page,reducedMotion==="reduce");
+          console.log(version,"trusted touch",viewport.width,reducedMotion,"passed");
+        }
       }
       assert.deepEqual(await page.pageErrors(),[]);
       await page.close();

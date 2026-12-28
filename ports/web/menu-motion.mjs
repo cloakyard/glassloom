@@ -203,6 +203,34 @@ function rowMotion(panel,reduced) {
   };
 }
 
+// After a hold, a browser can dispatch the compatibility mousedown and
+// click to a newly exposed command instead of the original pointer target.
+// Retain the touch target through release, even if keyboard navigation
+// cancels the pointer first. Leave ordinary taps and native scrolling alone.
+function claimTouch(event,lifetime,signal) {
+  if (event.pointerType!=="touch") return;
+  const target = event.target, guard = new AbortController();
+  target.addEventListener("touchstart",down=>{
+    if (down.changedTouches.length!==1) return;
+    const id = down.changedTouches[0].identifier;
+    function end(up) {
+      if (![...up.changedTouches].some(point=>point.identifier===id)) return;
+      guard.abort();
+      if (up.type==="touchend" && up.cancelable) up.preventDefault();
+    }
+    const options = {signal:AbortSignal.any([signal,guard.signal]),capture:true,passive:false};
+    target.addEventListener("touchend",end,options);
+    target.addEventListener("touchcancel",end,options);
+  },{signal:lifetime,once:true,passive:true});
+  return guard;
+}
+
+// A command can return focus to its opener before Return has lifted.
+function preventRepeat(event) {
+  if (event.key==="Enter" && event.repeat && !event.isComposing && event.keyCode!==229 &&
+      !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey) event.preventDefault();
+}
+
 // A finger can slide across a short list without moving keyboard focus.
 // Leave overflowing menus to native scrolling and preserve pinch zoom.
 function trackRows(panel,signal,reduced,onResize,revealing) {
@@ -265,9 +293,10 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
     panel.removeAttribute("data-gl-sliding");
     start = bounds = undefined;
   }
+  let rowGuard;
   const cancel = bindContact(panel,{
     signal,capture:false,
-    begin(event) {
+    begin(event,lifetime) {
       const item = row(event.target);
       if (!item || !panel.contains(item)) return false;
       if ((event.pointerType!=="touch" && event.pointerType!=="pen") ||
@@ -278,6 +307,7 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
         if (hiddenInk()) return cancel();
         return false;
       }
+      rowGuard = claimTouch(event,lifetime,signal);
       start = item;
       choices = watchChoices(panel,cancel);
       measurePress();
@@ -292,6 +322,7 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
       const item = active;
       const valid = item && !choices.changed() && panel.contains(start) && !start.disabled && fits() && matchesPress();
       const tap = !axis && !!valid && item===start;
+      if (tap) rowGuard?.abort();
       clear();
       // Keep taps on the browser's native click path. A slide owns just
       // the release row and consumes any later compatibility click.
@@ -360,7 +391,7 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
   // A single contact can reveal a menu, browse and invoke a command.
   // Bind to the opener since a finger retains capture through the reveal.
   function attach(opener,open,close) {
-    let shown, timer, anchor, anchorDirection, pressure, peak;
+    let shown, timer, anchor, anchorDirection, pressure, peak, tapGuard;
     const expanded = () => opener.getAttribute("aria-expanded")==="true";
     function anchored() {
       // Validate the resting bounds without cancelling a visible lift.
@@ -406,6 +437,7 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
       }
     }
     opener.setAttribute("data-gl-menu-trigger","");
+    opener.addEventListener("keydown",preventRepeat,{signal});
     signal.addEventListener("abort",()=>opener.removeAttribute("data-gl-menu-trigger"),{once:true});
     opener.addEventListener("contextmenu",event => {
       if (owner===grip && shown) event.preventDefault();
@@ -414,6 +446,7 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
       signal,capture:false,
       begin(event,lifetime) {
         if (!(event.buttons&1) || !["touch","pen"].includes(event.pointerType) || expanded()) return false;
+        tapGuard = claimTouch(event,lifetime,signal);
         owner = grip;
         anchor = opener.getBoundingClientRect();
         anchorDirection = win.getComputedStyle(opener).direction;
@@ -452,7 +485,11 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
         if (owner!==grip) return false;
         const item = active;
         owner = undefined;
-        if (!shown) return !expanded() && anchored();
+        if (!shown) {
+          const tap = !axis && !expanded() && anchored();
+          if (tap) tapGuard?.abort();
+          return tap;
+        }
         const valid = expanded() && !choices.changed() && !opener.matches(':disabled,[aria-disabled="true"]') &&
           matchesPress() && anchored();
         clear();
@@ -473,6 +510,7 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
     const grip = {cancel:cancelOpener};
   }
   signal.addEventListener("abort",stop,{once:true});
+  panel.addEventListener("keydown",preventRepeat,{signal});
   return {stop,attach,hold,interrupt,settleLift,watch() {
     interrupt();
     measure();
