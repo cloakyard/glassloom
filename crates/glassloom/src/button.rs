@@ -183,13 +183,53 @@ impl DirectAction {
         }
     }
 
+    // A new down can arrive before the host acknowledges the preceding
+    // command. Keep the pointer attached to the accepted value. Unrelated
+    // changes are still rejected by Tracking::for_value.
+    pub(crate) fn acknowledge(&self, tracking: &mut Tracking, value: Option<CheckState>) {
+        if let Tracking::Pointer { toggle, .. } = tracking
+            && *toggle == self.value.committed
+            && *toggle != value
+            && self.value.for_touch() == value
+        {
+            *toggle = value;
+        }
+    }
+
+    fn record(&mut self) {
+        if let Some(value) = self.value.for_touch() {
+            self.value.request(Some(value.next_value().into()));
+        }
+    }
+
+    pub(crate) fn command(&mut self) {
+        self.pending.cancel();
+        self.record();
+    }
+
+    // Space and accessibility activation have no pointer release to retire
+    // the gesture or request a render if the host rejects the change.
+    pub(crate) fn toggle_command<T: 'static>(
+        state: &gpui::Entity<T>,
+        press: PressAction,
+        prepare: fn(&mut T, &mut Context<T>),
+    ) -> PressAction {
+        let state = state.downgrade();
+        Rc::new(move |w, cx| {
+            let Some(state) = state.upgrade() else { return };
+            state.update(cx, |s, cx| {
+                prepare(s, cx);
+                cx.notify();
+            });
+            press(w, cx);
+        })
+    }
+
     pub(crate) fn accepts(&mut self, tap: bool) -> bool {
         if !self.pending.accepts(tap, None) {
             return false;
         }
-        if tap && let Some(value) = self.value.for_touch() {
-            self.value.request(Some(value.next_value().into()));
-        }
+        self.record();
         true
     }
 
@@ -207,9 +247,13 @@ impl DirectAction {
         press: PressAction,
     ) -> PressAction {
         Rc::new(move |w, cx| {
-            if state.update(cx, |s, _| {
+            if state.update(cx, |s, cx| {
                 let (direct, focus) = action(s);
-                direct.release(focus, w)
+                let accepted = direct.release(focus, w);
+                if accepted && direct.value.committed.is_some() {
+                    cx.notify();
+                }
+                accepted
             }) {
                 press(w, cx);
             }
@@ -1109,6 +1153,7 @@ impl RenderOnce for GlassButton {
             }
             // A key can retire the preview while the recognizer still owes
             // a synthetic tap. The old tap must not run after keyboard input.
+            s.direct.acknowledge(&mut s.tracking, self.toggle);
             s.direct.sync(
                 self.toggle,
                 self.presenting.is_some() || !window.last_input_was_touch(),
@@ -1185,6 +1230,13 @@ impl RenderOnce for GlassButton {
         }
         let is_link = self.link.is_some();
         let toggle = self.toggle;
+        let pointer = self.press.clone();
+        if toggle.is_some() {
+            self.press = DirectAction::toggle_command(&state, self.press, |s, cx| {
+                s.track(Tracking::Idle, cx);
+                s.direct.command();
+            });
+        }
         let style = if toggle.is_some() || (self.shared_size.is_some() && !self.style.is_glass()) {
             GlassButtonStyle::Glass
         } else {
@@ -1718,7 +1770,7 @@ impl RenderOnce for GlassButton {
                 DirectAction::padded(
                     state.clone(),
                     |s| (&mut s.direct, &s.focus),
-                    self.press.clone(),
+                    pointer.clone(),
                 )
             });
             (area, action)
@@ -1728,7 +1780,7 @@ impl RenderOnce for GlassButton {
             let up = state.clone();
             let out = state.clone();
 
-            let press = self.press.clone();
+            let press = pointer;
             button
                 .track_focus(&focus)
                 .tab_stop(tab_stop)
@@ -1791,13 +1843,15 @@ impl RenderOnce for GlassButton {
                         if toggle.is_none() || !event.is_held {
                             // A key and the old pointer up can arrive before
                             // the host repaints. Retire the pointer first.
-                            state.update(cx, |s, cx| {
-                                s.track(Tracking::Idle, cx);
-                                if s.hold.dragging {
-                                    s.hold.interrupt();
-                                    cx.notify();
-                                }
-                            });
+                            if toggle.is_none() {
+                                state.update(cx, |s, cx| {
+                                    s.track(Tracking::Idle, cx);
+                                    if s.hold.dragging {
+                                        s.hold.interrupt();
+                                        cx.notify();
+                                    }
+                                });
+                            }
                             (self.press)(window, cx);
                         }
                         cx.stop_propagation();
@@ -1816,6 +1870,50 @@ impl RenderOnce for GlassButton {
 mod tests {
     use super::{GlassButtonSize::*, HitTarget};
     use gpui::{Bounds, point, px, size};
+
+    #[test]
+    fn queued_toggle_commands_and_clicks_keep_only_an_acknowledged_press() {
+        use super::{CheckState::*, DirectAction, Tracking};
+        for start in [Off, On, Mixed] {
+            let next = Some(start.next_value().into());
+            for command in [false, true] {
+                let mut direct = DirectAction::new(Some(start));
+                if command {
+                    direct.command();
+                } else {
+                    assert!(direct.accepts(false));
+                }
+                assert_eq!(direct.value.for_touch(), next);
+                let mut held = Tracking::down(Some(start)).moved(true, false);
+                direct.acknowledge(&mut held, next);
+                direct.sync(next, false);
+                assert_eq!(
+                    held.for_value(next),
+                    Tracking::down(next).moved(true, false)
+                );
+                // An external update after acknowledgement cancels the same grip.
+                direct.acknowledge(&mut held, Some(start));
+                assert_eq!(held.for_value(Some(start)), Tracking::Idle);
+            }
+        }
+    }
+
+    #[test]
+    fn rejected_toggle_commands_expire_on_the_next_host_render() {
+        use super::{CheckState::*, DirectAction};
+        for start in [Off, On, Mixed] {
+            let mut direct = DirectAction::new(Some(start));
+            direct.command();
+            assert!(direct.accepts(false));
+            direct.command();
+            let requested = Some(start.next_value().into());
+            assert_eq!(direct.value.for_touch(), requested);
+            direct.sync(Some(start), false);
+            assert_eq!(direct.value.for_touch(), Some(start));
+            assert!(direct.accepts(false));
+            assert_eq!(direct.value.for_touch(), requested);
+        }
+    }
 
     #[test]
     fn lost_mouse_capture_stays_cancelled_for_actions_and_toggles() {

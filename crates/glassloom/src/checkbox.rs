@@ -55,23 +55,19 @@ impl CheckState {
         self != Self::On
     }
 
-    // Both target sizes share this action for exactly one render. Direct
-    // taps advance from the last request until a fresh host value arrives.
-    // Mouse, keyboard and accessibility still toggle the displayed value.
+    // All targets and input devices share one action for exactly one
+    // render. The next render always begins from the host's value.
     pub(crate) fn toggle_action(
         self,
         change: impl Fn(bool, &mut Window, &mut App) + 'static,
     ) -> impl Fn(&mut Window, &mut App) {
         let request = self.requests();
-        move |w, cx| change(request(w.is_touch_tap()), w, cx)
+        move |w, cx| change(request(), w, cx)
     }
 
-    fn requests(self) -> impl Fn(bool) -> bool {
+    fn requests(self) -> impl Fn() -> bool {
         let latest = Cell::new(self);
-        move |touch| {
-            if !touch {
-                return self.next_value();
-            }
+        move || {
             let next = latest.get().next_value();
             latest.set(next.into());
             next
@@ -238,7 +234,7 @@ fn mark(bounds: Bounds<Pixels>, value: CheckState, ink: Hsla, w: &mut Window, _c
 }
 
 impl RenderOnce for GlassCheckbox {
-    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(mut self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let state = window.use_keyed_state(self.id.clone(), cx, |w, cx| {
             let focus = self
                 .focus
@@ -265,6 +261,7 @@ impl RenderOnce for GlassCheckbox {
                 s.direct.pending.cancel();
                 s.track(Tracking::Idle, cx);
             }
+            s.direct.acknowledge(&mut s.tracking, Some(value));
             s.direct.sync(Some(value), disabled);
         });
         let current = state.read(cx).tracking;
@@ -315,6 +312,11 @@ impl RenderOnce for GlassCheckbox {
             rgb(0xffffff).into()
         };
         let tracking = state.clone();
+        let pointer = self.press.clone();
+        self.press = DirectAction::toggle_command(&state, self.press, |s, cx| {
+            s.track(Tracking::Idle, cx);
+            s.direct.command();
+        });
         #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
         let peer_spec = (self.label.clone(), focus.clone(), self.press.clone());
         let face = canvas(
@@ -445,7 +447,7 @@ impl RenderOnce for GlassCheckbox {
                 DirectAction::padded(
                     state.clone(),
                     |s| (&mut s.direct, &s.focus),
-                    self.press.clone(),
+                    pointer.clone(),
                 )
             });
             (area, action)
@@ -454,7 +456,7 @@ impl RenderOnce for GlassCheckbox {
             let up = state.clone();
             let out = state.clone();
             let key = state.clone();
-            let press = self.press.clone();
+            let press = pointer;
             row.track_focus(&focus)
                 .tab_stop(true)
                 .on_mouse_down(MouseButton::Left, move |_, w, cx| {
@@ -493,7 +495,6 @@ impl RenderOnce for GlassCheckbox {
                     key.read(cx).direct.pending.cancel();
                     if e.keystroke.key == "space" && e.keystroke.modifiers == Default::default() {
                         if !e.is_held {
-                            key.update(cx, |s, cx| s.track(Tracking::Idle, cx));
                             (self.press)(w, cx);
                         }
                         w.prevent_default();
@@ -514,16 +515,16 @@ mod tests {
     use super::CheckState::*;
 
     #[test]
-    fn queued_touch_toggles_advance_without_changing_the_displayed_state() {
+    fn queued_toggles_alternate_until_the_host_accepts_or_rejects_them() {
         for initial in [Mixed, Off, On] {
             let first = initial.next_value();
             let request = initial.requests();
-            assert_eq!(request(true), first);
-            assert_eq!(request(false), first);
-            assert_eq!(request(true), !first);
-            assert_eq!(request(true), first);
+            assert_eq!(request(), first);
+            assert_eq!(request(), !first);
+            assert_eq!(request(), first);
             // A host rendering the original value declined the last change.
-            assert_eq!(initial.requests()(true), first);
+            assert_eq!(initial.requests()(), first);
+            assert_eq!(super::CheckState::from(first).requests()(), !first);
         }
     }
 
