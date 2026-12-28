@@ -1,4 +1,8 @@
 export const sources = [
+  { path: "evidence/macos/inspection/tree/README.md", file: "native-inspection-tree", label: "Native elements and hitboxes" },
+  { path: "evidence/verification/menu-focus/switch/README.md", file: "menu-switch", label: "Changing menus during a focus change" },
+  { path: "evidence/verification/web-gradients/full/README.md", file: "full-angular-fill", label: "Full angular gradient cost" },
+  { path: "evidence/verification/shapes/continuous/README.md", file: "glass-motion-sweep", label: "Default glass during continuous motion" },
   { path: "evidence/verification/menu-focus/README.md", file: "menu-focus", label: "Web menu focus and interrupted commands" },
   { path: "evidence/performance/metal/receipts/README.md", file: "metal-receipts", label: "Metal animation at the display refresh rate" },
   { path: "evidence/verification/web-gradients/cost/README.md", file: "gradient-cost", label: "Partial angular gradient cost" },

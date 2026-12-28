@@ -23,6 +23,12 @@ Keyboard runs opened Edit with Down and switched with Right or Left according to
 
 Physical touch, assistive technology speech, animation timing and SwiftUI visual comparisons remain unverified by this replay.
 
+## Packaged build
+
+Two builds of the 0.3 Web preview produced the same ZIP with SHA-256 `05f4f08cd04df1a4d819d9a0c2566a243c2c9d5e9248daf46d5cac6758f2ef8d`. All 84 file checksums passed. We ran the same 174 switches from the extracted `glassloom-37eb718f8da0e249` package. The trace matched [after.jsonl](after.jsonl) byte for byte.
+
+The [iPhone 17](iPhone-17.json) and [iPad A16](iPad-A16.json) simulators on iOS and iPadOS 27.3 repeated the [WKWebView dismissal checks](../README.md#wkwebview-touch-checks) on this package. Four normal touch commands ran once each and four commands revoked during dismissal stayed cancelled. These checks exercise the Edit row in a document and a closed shadow root. Switching between menu openers was tested in the desktop browsers above.
+
 ## Reproduce
 
 With site dependencies and Playwright installed, run from the repository root. An extracted ZIP directory works in place of the build output.

@@ -6,6 +6,12 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 **0.3.0-dev.1** · [Try Glassloom 0.3 from source](docs/integration.md#try-glassloom-03) · [Open release checks](docs/roadmap.md#release-milestones)
 
+[Native inspection](docs/agent-inspection.md#inspect-native-elements-and-hitboxes) accepts `--tree` on macOS. Save element bounds, clips, focus and hitboxes at each checkpoint and query mouse and scroll stacks offline.
+
+[Web menus](evidence/verification/menu-focus/switch/README.md) recheck the destination when focus returns to the editor. A switch cannot activate a menu that was disabled, hidden or moved out of the bar during dismissal.
+
+[Full angular gradients](evidence/verification/web-gradients/full/README.md) took 53–65% less CPU time at 1280 × 720. All 12,298,897 sampled pixels matched the previous renderer in each browser.
+
 [Web menus](evidence/verification/menu-focus/README.md) respect focus redirects when a menu closes. If restoring focus disables a command or opens another menu, the old command stays cancelled.
 
 [Partial angular gradients](evidence/verification/web-gradients/cost/README.md) reuse column coordinates and skip angle calculations in flat areas. The tested 1280 × 720 sweep used 41–48% less CPU time in three browsers.
