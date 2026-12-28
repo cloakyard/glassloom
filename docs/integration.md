@@ -851,6 +851,8 @@ At a pane width of 700 logical pixels the row moves to the top. In this layout a
 
 In the [0.3 Web package](#get-the-development-web-package), the dock owns input and selection. Two glass layers draw the bar and lens. Load `layout.css` before `editor.css`. Use the [tab markup](../ports/web/README.md#group-tabs-and-arrange-panes) and import `mountTabDock`, `mountSurface` and `tabDockLayers` from the same `glassloom-<hash>/index.mjs`.
 
+Set `disabled` on a tab button or `inert` on a whole section to keep it visible but unavailable. The dock also respects `aria-disabled="true"` on either element. Connect `invalidate` as shown below so the lens redraws the dimmed icons and labels even when nothing moves. Repeating an unchanged attribute leaves a drag intact. [Disabling and restoring a target before lift](../evidence/verification/dock-feedback/README.md) cancels the selection.
+
 ```js
 function attachTabs(tabs, editor, options) {
   let surface

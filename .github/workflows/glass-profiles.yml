@@ -84,6 +84,12 @@ on:
       - 'site/scripts/test-control-cadence.mjs'
       - 'site/scripts/test-control-input.mjs'
       - 'site/scripts/test-picker-interruptions.mjs'
+      - 'site/scripts/test-dock-feedback.mjs'
+      - 'site/scripts/test-tab-parity.mjs'
+      - 'site/scripts/test-indicator-parity.mjs'
+      - 'scripts/verify-indicator-parity.py'
+      - 'evidence/verification/dock-feedback/package/**'
+      - 'evidence/interaction/apple-27/catalog/indicators-all.json'
       - 'site/scripts/test-stepper-parity.mjs'
       - 'site/scripts/replay-stepper-input.mjs'
       - 'scripts/verify-web-stepper.py'
@@ -359,6 +365,7 @@ jobs:
             evidence/web/hardware/display
             evidence/verification/hardware
             evidence/verification/picker/package
+            evidence/verification/dock-feedback/package
             evidence/verification/stepper
             evidence/web/hardware/coast/raised
             site/public/brand
@@ -373,8 +380,7 @@ jobs:
             evidence/interaction/convergence/search-web/tablet/clock
             evidence/interaction/convergence/search-web/tablet/hold/release
             evidence/interaction/convergence/search-web/tablet/drag
-            evidence/interaction/apple-27/catalog/scroll-timing
-            evidence/interaction/apple-27/catalog/0.3/limits
+            evidence/interaction/apple-27/catalog
             evidence/interaction/content/text
             evidence/interaction/content/photo
             evidence/interaction/content/layers
@@ -510,6 +516,7 @@ jobs:
           node site/scripts/check-apple-gpu.mjs evidence/web/hardware/display --display
           node site/scripts/check-apple-gpu.mjs evidence/verification/hardware
           node site/scripts/check-apple-gpu.mjs evidence/verification/picker/package --validation-only
+          node site/scripts/check-apple-gpu.mjs evidence/verification/dock-feedback/package --validation-only
           node site/scripts/check-apple-gpu.mjs evidence/verification/stepper/package --validation-only
           node site/scripts/check-apple-gpu.mjs evidence/web/hardware/coast/raised --validation-only
           node site/scripts/check-apple-gpu.mjs evidence/interaction/convergence/search-web/tablet/drag/presented/repair/validation --validation-only
@@ -523,6 +530,14 @@ jobs:
           path: ${{ runner.temp }}/Glassloom-Device.html
           retention-days: 7
           if-no-files-found: error
+      - name: Check tabs, dock feedback and indicator updates in the extracted package
+        run: |
+          modules=("$RUNNER_TEMP"/unpacked/glassloom-web/glassloom-*)
+          test "${#modules[@]}" -eq 1
+          node site/scripts/test-dock-feedback.mjs "${modules[0]}"
+          node site/scripts/test-tab-parity.mjs "${modules[0]}" > "$RUNNER_TEMP/tab-states.json"
+          node site/scripts/test-indicator-parity.mjs "$RUNNER_TEMP/indicators" "${modules[0]}"
+          /usr/bin/python3 scripts/verify-indicator-parity.py --web-only --web-dir "$RUNNER_TEMP/indicators"
       - name: Compare stepper symbols with SwiftUI and exercise the extracted buttons
         run: |
           /usr/bin/python3 scripts/verify-web-stepper.py

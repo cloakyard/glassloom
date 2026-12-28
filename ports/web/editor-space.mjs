@@ -6,6 +6,12 @@ export const editorDefaults = Object.freeze({
   delay:300,
 });
 
+// Hit testing, focus and optical artwork share the same availability.
+export function availableTab(tab) {
+  return !tab.hidden && !tab.matches(':disabled, [aria-disabled="true" i], [inert]') &&
+    !tab.closest('[data-gl-section]:is([hidden],[inert],[aria-disabled="true" i])');
+}
+
 // Top bars use the larger layout's tab geometry, including split windows.
 export function spaciousDock(bar) {
   return bar.dataset.glSpace === "tablet" || bar.dataset.glSpace === "wide";

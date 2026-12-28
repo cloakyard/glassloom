@@ -1,0 +1,1535 @@
+{
+  "chromium": {
+    "version": "161.0.8219.4",
+    "light": {
+      "flat": {
+        "held": {
+          "active": "folders",
+          "focus": "saved",
+          "panels": [
+            "files"
+          ],
+          "stops": [
+            "folders"
+          ],
+          "changes": [
+            "folders"
+          ]
+        },
+        "next": {
+          "active": "saved",
+          "focus": "saved",
+          "panels": [
+            "items"
+          ],
+          "stops": [
+            "saved"
+          ],
+          "changes": [
+            "saved"
+          ]
+        }
+      },
+      "dock": {
+        "held": {
+          "active": "folders",
+          "focus": "saved",
+          "panels": [
+            "files"
+          ],
+          "stops": [
+            "folders"
+          ],
+          "changes": [
+            "folders"
+          ]
+        },
+        "next": {
+          "active": "saved",
+          "focus": "saved",
+          "panels": [
+            "items"
+          ],
+          "stops": [
+            "saved"
+          ],
+          "changes": [
+            "saved"
+          ]
+        }
+      },
+      "navigation": {
+        "boxes": [
+          {
+            "x": 24,
+            "y": 45,
+            "width": 109.328125,
+            "height": 48
+          },
+          {
+            "x": 133.328125,
+            "y": 45,
+            "width": 109.34375,
+            "height": 48
+          },
+          {
+            "x": 242.671875,
+            "y": 45,
+            "width": 109.328125,
+            "height": 48
+          }
+        ],
+        "preview": "library",
+        "settled": "library",
+        "result": {
+          "entry": {
+            "active": "library",
+            "focus": "library",
+            "panels": [
+              "shelf"
+            ],
+            "stops": [
+              "library"
+            ],
+            "changes": []
+          },
+          "next": {
+            "active": "folders",
+            "focus": "folders",
+            "panels": [
+              "files"
+            ],
+            "stops": [
+              "folders"
+            ],
+            "changes": [
+              "folders"
+            ]
+          },
+          "reselect": {
+            "active": "folders",
+            "focus": "folders",
+            "panels": [
+              "files"
+            ],
+            "stops": [
+              "folders"
+            ],
+            "changes": []
+          },
+          "fallback": {
+            "active": "library",
+            "focus": "library",
+            "panels": [
+              "shelf"
+            ],
+            "stops": [
+              "library"
+            ],
+            "changes": []
+          },
+          "blocked": {
+            "active": "library",
+            "focus": "library",
+            "panels": [
+              "shelf"
+            ],
+            "stops": [
+              "library"
+            ],
+            "changes": []
+          },
+          "skip": {
+            "active": "saved",
+            "focus": "saved",
+            "panels": [
+              "items"
+            ],
+            "stops": [
+              "saved"
+            ],
+            "changes": [
+              "saved"
+            ]
+          },
+          "wrap": {
+            "active": "library",
+            "focus": "library",
+            "panels": [
+              "shelf"
+            ],
+            "stops": [
+              "library"
+            ],
+            "changes": [
+              "library"
+            ]
+          },
+          "mirrored": {
+            "active": "folders",
+            "focus": "folders",
+            "panels": [
+              "files"
+            ],
+            "stops": [
+              "folders"
+            ],
+            "changes": [
+              "folders"
+            ]
+          },
+          "end": {
+            "active": "saved",
+            "focus": "saved",
+            "panels": [
+              "items"
+            ],
+            "stops": [
+              "saved"
+            ],
+            "changes": [
+              "saved"
+            ]
+          },
+          "home": {
+            "active": "library",
+            "focus": "library",
+            "panels": [
+              "shelf"
+            ],
+            "stops": [
+              "library"
+            ],
+            "changes": [
+              "library"
+            ]
+          },
+          "badge": {
+            "active": "saved",
+            "focus": "saved",
+            "panels": [
+              "items"
+            ],
+            "stops": [
+              "saved"
+            ],
+            "changes": [
+              "saved"
+            ]
+          },
+          "hold": {
+            "active": "saved",
+            "focus": "saved",
+            "panels": [
+              "items"
+            ],
+            "stops": [
+              "saved"
+            ],
+            "changes": []
+          },
+          "release": {
+            "active": "library",
+            "focus": "library",
+            "panels": [
+              "shelf"
+            ],
+            "stops": [
+              "library"
+            ],
+            "changes": [
+              "library"
+            ]
+          },
+          "cancel": {
+            "active": "library",
+            "focus": "library",
+            "panels": [
+              "shelf"
+            ],
+            "stops": [
+              "library"
+            ],
+            "changes": []
+          }
+        }
+      }
+    },
+    "dark": {
+      "flat": {
+        "held": {
+          "active": "folders",
+          "focus": "saved",
+          "panels": [
+            "files"
+          ],
+          "stops": [
+            "folders"
+          ],
+          "changes": [
+            "folders"
+          ]
+        },
+        "next": {
+          "active": "saved",
+          "focus": "saved",
+          "panels": [
+            "items"
+          ],
+          "stops": [
+            "saved"
+          ],
+          "changes": [
+            "saved"
+          ]
+        }
+      },
+      "dock": {
+        "held": {
+          "active": "folders",
+          "focus": "saved",
+          "panels": [
+            "files"
+          ],
+          "stops": [
+            "folders"
+          ],
+          "changes": [
+            "folders"
+          ]
+        },
+        "next": {
+          "active": "saved",
+          "focus": "saved",
+          "panels": [
+            "items"
+          ],
+          "stops": [
+            "saved"
+          ],
+          "changes": [
+            "saved"
+          ]
+        }
+      },
+      "navigation": {
+        "boxes": [
+          {
+            "x": 24,
+            "y": 45,
+            "width": 109.328125,
+            "height": 48
+          },
+          {
+            "x": 133.328125,
+            "y": 45,
+            "width": 109.34375,
+            "height": 48
+          },
+          {
+            "x": 242.671875,
+            "y": 45,
+            "width": 109.328125,
+            "height": 48
+          }
+        ],
+        "preview": "library",
+        "settled": "library",
+        "result": {
+          "entry": {
+            "active": "library",
+            "focus": "library",
+            "panels": [
+              "shelf"
+            ],
+            "stops": [
+              "library"
+            ],
+            "changes": []
+          },
+          "next": {
+            "active": "folders",
+            "focus": "folders",
+            "panels": [
+              "files"
+            ],
+            "stops": [
+              "folders"
+            ],
+            "changes": [
+              "folders"
+            ]
+          },
+          "reselect": {
+            "active": "folders",
+            "focus": "folders",
+            "panels": [
+              "files"
+            ],
+            "stops": [
+              "folders"
+            ],
+            "changes": []
+          },
+          "fallback": {
+            "active": "library",
+            "focus": "library",
+            "panels": [
+              "shelf"
+            ],
+            "stops": [
+              "library"
+            ],
+            "changes": []
+          },
+          "blocked": {
+            "active": "library",
+            "focus": "library",
+            "panels": [
+              "shelf"
+            ],
+            "stops": [
+              "library"
+            ],
+            "changes": []
+          },
+          "skip": {
+            "active": "saved",
+            "focus": "saved",
+            "panels": [
+              "items"
+            ],
+            "stops": [
+              "saved"
+            ],
+            "changes": [
+              "saved"
+            ]
+          },
+          "wrap": {
+            "active": "library",
+            "focus": "library",
+            "panels": [
+              "shelf"
+            ],
+            "stops": [
+              "library"
+            ],
+            "changes": [
+              "library"
+            ]
+          },
+          "mirrored": {
+            "active": "folders",
+            "focus": "folders",
+            "panels": [
+              "files"
+            ],
+            "stops": [
+              "folders"
+            ],
+            "changes": [
+              "folders"
+            ]
+          },
+          "end": {
+            "active": "saved",
+            "focus": "saved",
+            "panels": [
+              "items"
+            ],
+            "stops": [
+              "saved"
+            ],
+            "changes": [
+              "saved"
+            ]
+          },
+          "home": {
+            "active": "library",
+            "focus": "library",
+            "panels": [
+              "shelf"
+            ],
+            "stops": [
+              "library"
+            ],
+            "changes": [
+              "library"
+            ]
+          },
+          "badge": {
+            "active": "saved",
+            "focus": "saved",
+            "panels": [
+              "items"
+            ],
+            "stops": [
+              "saved"
+            ],
+            "changes": [
+              "saved"
+            ]
+          },
+          "hold": {
+            "active": "saved",
+            "focus": "saved",
+            "panels": [
+              "items"
+            ],
+            "stops": [
+              "saved"
+            ],
+            "changes": []
+          },
+          "release": {
+            "active": "library",
+            "focus": "library",
+            "panels": [
+              "shelf"
+            ],
+            "stops": [
+              "library"
+            ],
+            "changes": [
+              "library"
+            ]
+          },
+          "cancel": {
+            "active": "library",
+            "focus": "library",
+            "panels": [
+              "shelf"
+            ],
+            "stops": [
+              "library"
+            ],
+            "changes": []
+          }
+        }
+      }
+    }
+  },
+  "webkit": {
+    "version": "27.2",
+    "light": {
+      "flat": {
+        "held": {
+          "active": "folders",
+          "focus": "saved",
+          "panels": [
+            "files"
+          ],
+          "stops": [
+            "folders"
+          ],
+          "changes": [
+            "folders"
+          ]
+        },
+        "next": {
+          "active": "saved",
+          "focus": "saved",
+          "panels": [
+            "items"
+          ],
+          "stops": [
+            "saved"
+          ],
+          "changes": [
+            "saved"
+          ]
+        }
+      },
+      "dock": {
+        "held": {
+          "active": "folders",
+          "focus": "saved",
+          "panels": [
+            "files"
+          ],
+          "stops": [
+            "folders"
+          ],
+          "changes": [
+            "folders"
+          ]
+        },
+        "next": {
+          "active": "saved",
+          "focus": "saved",
+          "panels": [
+            "items"
+          ],
+          "stops": [
+            "saved"
+          ],
+          "changes": [
+            "saved"
+          ]
+        }
+      },
+      "navigation": {
+        "boxes": [
+          {
+            "x": 24,
+            "y": 42,
+            "width": 109.328125,
+            "height": 48
+          },
+          {
+            "x": 133.328125,
+            "y": 42,
+            "width": 109.34375,
+            "height": 48
+          },
+          {
+            "x": 242.671875,
+            "y": 42,
+            "width": 109.328125,
+            "height": 48
+          }
+        ],
+        "preview": "library",
+        "settled": "library",
+        "result": {
+          "entry": {
+            "active": "library",
+            "focus": "library",
+            "panels": [
+              "shelf"
+            ],
+            "stops": [
+              "library"
+            ],
+            "changes": []
+          },
+          "next": {
+            "active": "folders",
+            "focus": "folders",
+            "panels": [
+              "files"
+            ],
+            "stops": [
+              "folders"
+            ],
+            "changes": [
+              "folders"
+            ]
+          },
+          "reselect": {
+            "active": "folders",
+            "focus": "folders",
+            "panels": [
+              "files"
+            ],
+            "stops": [
+              "folders"
+            ],
+            "changes": []
+          },
+          "fallback": {
+            "active": "library",
+            "focus": "library",
+            "panels": [
+              "shelf"
+            ],
+            "stops": [
+              "library"
+            ],
+            "changes": []
+          },
+          "blocked": {
+            "active": "library",
+            "focus": "library",
+            "panels": [
+              "shelf"
+            ],
+            "stops": [
+              "library"
+            ],
+            "changes": []
+          },
+          "skip": {
+            "active": "saved",
+            "focus": "saved",
+            "panels": [
+              "items"
+            ],
+            "stops": [
+              "saved"
+            ],
+            "changes": [
+              "saved"
+            ]
+          },
+          "wrap": {
+            "active": "library",
+            "focus": "library",
+            "panels": [
+              "shelf"
+            ],
+            "stops": [
+              "library"
+            ],
+            "changes": [
+              "library"
+            ]
+          },
+          "mirrored": {
+            "active": "folders",
+            "focus": "folders",
+            "panels": [
+              "files"
+            ],
+            "stops": [
+              "folders"
+            ],
+            "changes": [
+              "folders"
+            ]
+          },
+          "end": {
+            "active": "saved",
+            "focus": "saved",
+            "panels": [
+              "items"
+            ],
+            "stops": [
+              "saved"
+            ],
+            "changes": [
+              "saved"
+            ]
+          },
+          "home": {
+            "active": "library",
+            "focus": "library",
+            "panels": [
+              "shelf"
+            ],
+            "stops": [
+              "library"
+            ],
+            "changes": [
+              "library"
+            ]
+          },
+          "badge": {
+            "active": "saved",
+            "focus": "saved",
+            "panels": [
+              "items"
+            ],
+            "stops": [
+              "saved"
+            ],
+            "changes": [
+              "saved"
+            ]
+          },
+          "hold": {
+            "active": "saved",
+            "focus": "saved",
+            "panels": [
+              "items"
+            ],
+            "stops": [
+              "saved"
+            ],
+            "changes": []
+          },
+          "release": {
+            "active": "library",
+            "focus": "library",
+            "panels": [
+              "shelf"
+            ],
+            "stops": [
+              "library"
+            ],
+            "changes": [
+              "library"
+            ]
+          },
+          "cancel": {
+            "active": "library",
+            "focus": "library",
+            "panels": [
+              "shelf"
+            ],
+            "stops": [
+              "library"
+            ],
+            "changes": []
+          }
+        }
+      }
+    },
+    "dark": {
+      "flat": {
+        "held": {
+          "active": "folders",
+          "focus": "saved",
+          "panels": [
+            "files"
+          ],
+          "stops": [
+            "folders"
+          ],
+          "changes": [
+            "folders"
+          ]
+        },
+        "next": {
+          "active": "saved",
+          "focus": "saved",
+          "panels": [
+            "items"
+          ],
+          "stops": [
+            "saved"
+          ],
+          "changes": [
+            "saved"
+          ]
+        }
+      },
+      "dock": {
+        "held": {
+          "active": "folders",
+          "focus": "saved",
+          "panels": [
+            "files"
+          ],
+          "stops": [
+            "folders"
+          ],
+          "changes": [
+            "folders"
+          ]
+        },
+        "next": {
+          "active": "saved",
+          "focus": "saved",
+          "panels": [
+            "items"
+          ],
+          "stops": [
+            "saved"
+          ],
+          "changes": [
+            "saved"
+          ]
+        }
+      },
+      "navigation": {
+        "boxes": [
+          {
+            "x": 24,
+            "y": 42,
+            "width": 109.328125,
+            "height": 48
+          },
+          {
+            "x": 133.328125,
+            "y": 42,
+            "width": 109.34375,
+            "height": 48
+          },
+          {
+            "x": 242.671875,
+            "y": 42,
+            "width": 109.328125,
+            "height": 48
+          }
+        ],
+        "preview": "library",
+        "settled": "library",
+        "result": {
+          "entry": {
+            "active": "library",
+            "focus": "library",
+            "panels": [
+              "shelf"
+            ],
+            "stops": [
+              "library"
+            ],
+            "changes": []
+          },
+          "next": {
+            "active": "folders",
+            "focus": "folders",
+            "panels": [
+              "files"
+            ],
+            "stops": [
+              "folders"
+            ],
+            "changes": [
+              "folders"
+            ]
+          },
+          "reselect": {
+            "active": "folders",
+            "focus": "folders",
+            "panels": [
+              "files"
+            ],
+            "stops": [
+              "folders"
+            ],
+            "changes": []
+          },
+          "fallback": {
+            "active": "library",
+            "focus": "library",
+            "panels": [
+              "shelf"
+            ],
+            "stops": [
+              "library"
+            ],
+            "changes": []
+          },
+          "blocked": {
+            "active": "library",
+            "focus": "library",
+            "panels": [
+              "shelf"
+            ],
+            "stops": [
+              "library"
+            ],
+            "changes": []
+          },
+          "skip": {
+            "active": "saved",
+            "focus": "saved",
+            "panels": [
+              "items"
+            ],
+            "stops": [
+              "saved"
+            ],
+            "changes": [
+              "saved"
+            ]
+          },
+          "wrap": {
+            "active": "library",
+            "focus": "library",
+            "panels": [
+              "shelf"
+            ],
+            "stops": [
+              "library"
+            ],
+            "changes": [
+              "library"
+            ]
+          },
+          "mirrored": {
+            "active": "folders",
+            "focus": "folders",
+            "panels": [
+              "files"
+            ],
+            "stops": [
+              "folders"
+            ],
+            "changes": [
+              "folders"
+            ]
+          },
+          "end": {
+            "active": "saved",
+            "focus": "saved",
+            "panels": [
+              "items"
+            ],
+            "stops": [
+              "saved"
+            ],
+            "changes": [
+              "saved"
+            ]
+          },
+          "home": {
+            "active": "library",
+            "focus": "library",
+            "panels": [
+              "shelf"
+            ],
+            "stops": [
+              "library"
+            ],
+            "changes": [
+              "library"
+            ]
+          },
+          "badge": {
+            "active": "saved",
+            "focus": "saved",
+            "panels": [
+              "items"
+            ],
+            "stops": [
+              "saved"
+            ],
+            "changes": [
+              "saved"
+            ]
+          },
+          "hold": {
+            "active": "saved",
+            "focus": "saved",
+            "panels": [
+              "items"
+            ],
+            "stops": [
+              "saved"
+            ],
+            "changes": []
+          },
+          "release": {
+            "active": "library",
+            "focus": "library",
+            "panels": [
+              "shelf"
+            ],
+            "stops": [
+              "library"
+            ],
+            "changes": [
+              "library"
+            ]
+          },
+          "cancel": {
+            "active": "library",
+            "focus": "library",
+            "panels": [
+              "shelf"
+            ],
+            "stops": [
+              "library"
+            ],
+            "changes": []
+          }
+        }
+      }
+    }
+  },
+  "firefox": {
+    "version": "162.0.1",
+    "light": {
+      "flat": {
+        "held": {
+          "active": "folders",
+          "focus": "saved",
+          "panels": [
+            "files"
+          ],
+          "stops": [
+            "folders"
+          ],
+          "changes": [
+            "folders"
+          ]
+        },
+        "next": {
+          "active": "saved",
+          "focus": "saved",
+          "panels": [
+            "items"
+          ],
+          "stops": [
+            "saved"
+          ],
+          "changes": [
+            "saved"
+          ]
+        }
+      },
+      "dock": {
+        "held": {
+          "active": "folders",
+          "focus": "saved",
+          "panels": [
+            "files"
+          ],
+          "stops": [
+            "folders"
+          ],
+          "changes": [
+            "folders"
+          ]
+        },
+        "next": {
+          "active": "saved",
+          "focus": "saved",
+          "panels": [
+            "items"
+          ],
+          "stops": [
+            "saved"
+          ],
+          "changes": [
+            "saved"
+          ]
+        }
+      },
+      "navigation": {
+        "boxes": [
+          {
+            "x": 24,
+            "y": 46,
+            "width": 109.33334350585938,
+            "height": 48
+          },
+          {
+            "x": 133.3333282470703,
+            "y": 46,
+            "width": 109.33332824707031,
+            "height": 48
+          },
+          {
+            "x": 242.6666717529297,
+            "y": 46,
+            "width": 109.33332824707031,
+            "height": 48
+          }
+        ],
+        "preview": "library",
+        "settled": "library",
+        "result": {
+          "entry": {
+            "active": "library",
+            "focus": "library",
+            "panels": [
+              "shelf"
+            ],
+            "stops": [
+              "library"
+            ],
+            "changes": []
+          },
+          "next": {
+            "active": "folders",
+            "focus": "folders",
+            "panels": [
+              "files"
+            ],
+            "stops": [
+              "folders"
+            ],
+            "changes": [
+              "folders"
+            ]
+          },
+          "reselect": {
+            "active": "folders",
+            "focus": "folders",
+            "panels": [
+              "files"
+            ],
+            "stops": [
+              "folders"
+            ],
+            "changes": []
+          },
+          "fallback": {
+            "active": "library",
+            "focus": "library",
+            "panels": [
+              "shelf"
+            ],
+            "stops": [
+              "library"
+            ],
+            "changes": []
+          },
+          "blocked": {
+            "active": "library",
+            "focus": "library",
+            "panels": [
+              "shelf"
+            ],
+            "stops": [
+              "library"
+            ],
+            "changes": []
+          },
+          "skip": {
+            "active": "saved",
+            "focus": "saved",
+            "panels": [
+              "items"
+            ],
+            "stops": [
+              "saved"
+            ],
+            "changes": [
+              "saved"
+            ]
+          },
+          "wrap": {
+            "active": "library",
+            "focus": "library",
+            "panels": [
+              "shelf"
+            ],
+            "stops": [
+              "library"
+            ],
+            "changes": [
+              "library"
+            ]
+          },
+          "mirrored": {
+            "active": "folders",
+            "focus": "folders",
+            "panels": [
+              "files"
+            ],
+            "stops": [
+              "folders"
+            ],
+            "changes": [
+              "folders"
+            ]
+          },
+          "end": {
+            "active": "saved",
+            "focus": "saved",
+            "panels": [
+              "items"
+            ],
+            "stops": [
+              "saved"
+            ],
+            "changes": [
+              "saved"
+            ]
+          },
+          "home": {
+            "active": "library",
+            "focus": "library",
+            "panels": [
+              "shelf"
+            ],
+            "stops": [
+              "library"
+            ],
+            "changes": [
+              "library"
+            ]
+          },
+          "badge": {
+            "active": "saved",
+            "focus": "saved",
+            "panels": [
+              "items"
+            ],
+            "stops": [
+              "saved"
+            ],
+            "changes": [
+              "saved"
+            ]
+          },
+          "hold": {
+            "active": "saved",
+            "focus": "saved",
+            "panels": [
+              "items"
+            ],
+            "stops": [
+              "saved"
+            ],
+            "changes": []
+          },
+          "release": {
+            "active": "library",
+            "focus": "library",
+            "panels": [
+              "shelf"
+            ],
+            "stops": [
+              "library"
+            ],
+            "changes": [
+              "library"
+            ]
+          },
+          "cancel": {
+            "active": "library",
+            "focus": "library",
+            "panels": [
+              "shelf"
+            ],
+            "stops": [
+              "library"
+            ],
+            "changes": []
+          }
+        }
+      }
+    },
+    "dark": {
+      "flat": {
+        "held": {
+          "active": "folders",
+          "focus": "saved",
+          "panels": [
+            "files"
+          ],
+          "stops": [
+            "folders"
+          ],
+          "changes": [
+            "folders"
+          ]
+        },
+        "next": {
+          "active": "saved",
+          "focus": "saved",
+          "panels": [
+            "items"
+          ],
+          "stops": [
+            "saved"
+          ],
+          "changes": [
+            "saved"
+          ]
+        }
+      },
+      "dock": {
+        "held": {
+          "active": "folders",
+          "focus": "saved",
+          "panels": [
+            "files"
+          ],
+          "stops": [
+            "folders"
+          ],
+          "changes": [
+            "folders"
+          ]
+        },
+        "next": {
+          "active": "saved",
+          "focus": "saved",
+          "panels": [
+            "items"
+          ],
+          "stops": [
+            "saved"
+          ],
+          "changes": [
+            "saved"
+          ]
+        }
+      },
+      "navigation": {
+        "boxes": [
+          {
+            "x": 24,
+            "y": 46,
+            "width": 109.33334350585938,
+            "height": 48
+          },
+          {
+            "x": 133.3333282470703,
+            "y": 46,
+            "width": 109.33332824707031,
+            "height": 48
+          },
+          {
+            "x": 242.6666717529297,
+            "y": 46,
+            "width": 109.33332824707031,
+            "height": 48
+          }
+        ],
+        "preview": "library",
+        "settled": "library",
+        "result": {
+          "entry": {
+            "active": "library",
+            "focus": "library",
+            "panels": [
+              "shelf"
+            ],
+            "stops": [
+              "library"
+            ],
+            "changes": []
+          },
+          "next": {
+            "active": "folders",
+            "focus": "folders",
+            "panels": [
+              "files"
+            ],
+            "stops": [
+              "folders"
+            ],
+            "changes": [
+              "folders"
+            ]
+          },
+          "reselect": {
+            "active": "folders",
+            "focus": "folders",
+            "panels": [
+              "files"
+            ],
+            "stops": [
+              "folders"
+            ],
+            "changes": []
+          },
+          "fallback": {
+            "active": "library",
+            "focus": "library",
+            "panels": [
+              "shelf"
+            ],
+            "stops": [
+              "library"
+            ],
+            "changes": []
+          },
+          "blocked": {
+            "active": "library",
+            "focus": "library",
+            "panels": [
+              "shelf"
+            ],
+            "stops": [
+              "library"
+            ],
+            "changes": []
+          },
+          "skip": {
+            "active": "saved",
+            "focus": "saved",
+            "panels": [
+              "items"
+            ],
+            "stops": [
+              "saved"
+            ],
+            "changes": [
+              "saved"
+            ]
+          },
+          "wrap": {
+            "active": "library",
+            "focus": "library",
+            "panels": [
+              "shelf"
+            ],
+            "stops": [
+              "library"
+            ],
+            "changes": [
+              "library"
+            ]
+          },
+          "mirrored": {
+            "active": "folders",
+            "focus": "folders",
+            "panels": [
+              "files"
+            ],
+            "stops": [
+              "folders"
+            ],
+            "changes": [
+              "folders"
+            ]
+          },
+          "end": {
+            "active": "saved",
+            "focus": "saved",
+            "panels": [
+              "items"
+            ],
+            "stops": [
+              "saved"
+            ],
+            "changes": [
+              "saved"
+            ]
+          },
+          "home": {
+            "active": "library",
+            "focus": "library",
+            "panels": [
+              "shelf"
+            ],
+            "stops": [
+              "library"
+            ],
+            "changes": [
+              "library"
+            ]
+          },
+          "badge": {
+            "active": "saved",
+            "focus": "saved",
+            "panels": [
+              "items"
+            ],
+            "stops": [
+              "saved"
+            ],
+            "changes": [
+              "saved"
+            ]
+          },
+          "hold": {
+            "active": "saved",
+            "focus": "saved",
+            "panels": [
+              "items"
+            ],
+            "stops": [
+              "saved"
+            ],
+            "changes": []
+          },
+          "release": {
+            "active": "library",
+            "focus": "library",
+            "panels": [
+              "shelf"
+            ],
+            "stops": [
+              "library"
+            ],
+            "changes": [
+              "library"
+            ]
+          },
+          "cancel": {
+            "active": "library",
+            "focus": "library",
+            "panels": [
+              "shelf"
+            ],
+            "stops": [
+              "library"
+            ],
+            "changes": []
+          }
+        }
+      }
+    }
+  }
+}

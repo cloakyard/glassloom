@@ -101,12 +101,7 @@ export function mountPicker(group, onChange, optics = {}) {
   if (plate) {
     const adaptive = dockOptions({...optics.dock,showTogether:false});
     plate.dataset.glDock = "picker";
-    dock = bindEditorDock(plate,choices,()=>{
-      dock?.sync();
-      // An availability change can leave the marker in exactly the
-      // same place while the radio ink on a sleeping surface changes.
-      if (layers) adaptive.invalidate?.();
-    },adaptive);
+    dock = bindEditorDock(plate,choices,()=>dock?.sync(),adaptive);
   }
   const controller = new AbortController();
   const options = {signal: controller.signal};

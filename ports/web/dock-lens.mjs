@@ -1,7 +1,7 @@
 import {editorLayer,usesArtwork} from "./surface.mjs";
 import {alternateInkWidth} from "./glass.mjs";
 import {GlassProfiles} from "./profiles.mjs";
-import {spaciousDock,tabGlideLift,tabTransit} from "./editor-space.mjs";
+import {availableTab,spaciousDock,tabGlideLift,tabTransit} from "./editor-space.mjs";
 
 // Keep text and the rail sharp. The raised lens samples a wider footprint
 // only at the bevel. Respect any custom profile, including its frost.
@@ -168,7 +168,7 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
     const transfer = slot?.progress ?? 0;
     // Availability can change without moving a single label. Include it
     // in both cached ink variants to avoid a flash as the lens arrives.
-    const muted = picker && tabs.map(disabledRadio);
+    const muted = tabs.map(tab=>!availableTab(tab));
     const key = JSON.stringify([color,wash,fill,accent,dark,touch,trim,!!slot,muted,font.fontSize,font.fontFamily,font.fontWeight,font.letterSpacing,
       style.direction,bar.dataset.glSpace,tabs.map(t=>[t.id,t.textContent,t.offsetLeft,t.offsetWidth,t.offsetTop,t.offsetHeight])]);
     const pressed = bar.hasAttribute("data-gl-pressed");
@@ -214,7 +214,7 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
           [...tab.childNodes].find(node=>node.nodeType===3 && node.textContent.trim()));
         range.selectNodeContents(text || tab);
         const label = range.getBoundingClientRect();
-        return {tab,b,label,graphic,disabled:muted && muted[i]};
+        return {tab,b,label,graphic,disabled:muted[i]};
       });
     }
     function paint(ctx,w,h,all) {

@@ -1,6 +1,6 @@
 import {bindContact} from "./contact.mjs";
 import {createLift,createSpring,dragSpeed,motionClock} from "./spring.mjs";
-import {editorBreakpoints, editorDefaults, spaciousDock, tabAccessory, tabGlideLift, tabTransit, watchEditorSpace} from "./editor-space.mjs";
+import {availableTab, editorBreakpoints, editorDefaults, spaciousDock, tabAccessory, tabGlideLift, tabTransit, watchEditorSpace} from "./editor-space.mjs";
 
 const translate = (x,y) => "translate("+x+"px,"+y+"px)";
 const contains = (box,x,y) => x >= box.left && x < box.right && y >= box.top && y < box.bottom;
@@ -712,10 +712,7 @@ function glide(marker,from,to,y,width,nextWidth,speed,response,reversalImpulse,c
   };
 }
 
-export function availableTab(tab) {
-  return !tab.hidden && !tab.matches(':disabled, [aria-disabled="true" i], [inert]') &&
-    !tab.closest('[data-gl-section]:is([hidden],[inert],[aria-disabled="true" i])');
-}
+export {availableTab} from "./editor-space.mjs";
 
 // The indicator has no semantics or hit target. A host can optionally include
 // it after the dock in its surface stack for a second, refracting lens.
@@ -1323,11 +1320,14 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
   // A host can remove and restore a tab in the same task as release.
   // Flush before taking the grip too, so earlier changes don't revoke it.
   function flushChanges() {
-    if (!changes.takeRecords().length) return false;
-    reconcile();
-    return true;
+    return reconcile(changes.takeRecords());
   }
-  function reconcile() {
+  function reconcile(records) {
+    // Declarative hosts may write the same attributes while a finger is
+    // down. Keep that grip. A disable/restore within one task still has
+    // an intermediate old value and must invalidate the original target.
+    if (!records.some(r => r.type==="childList" ||
+        r.target.getAttribute(r.attributeName)!==r.oldValue)) return false;
     const lostFocus = focusedTab && !usable(focusedTab);
     if (lostFocus) focusedTab = null;
     refresh({},joined);
@@ -1336,18 +1336,22 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     if (lostFocus && !root.hidden && (!doc.activeElement || doc.activeElement === doc.body)) {
       selected()?.focus({preventScroll:true});
     }
+    // An unavailable destination can change ink without moving the
+    // marker. A sleeping surface must see that change on its next paint.
+    if (!signal.aborted) invalidate?.();
+    return true;
   }
   // Direction can change on the editor or document without resizing any
   // tab. Also reconcile removed and reinserted destinations at the source.
   for (let el = root; el; el = el.parentElement ?? el.getRootNode().host) {
-    changes.observe(el,{childList:el===root,attributes:true,attributeFilter:["dir"]});
+    changes.observe(el,{childList:el===root,attributeOldValue:true,attributeFilter:["dir"]});
   }
   for (const section of root.querySelectorAll(":scope > [data-gl-section]")) {
-    changes.observe(section,{childList:true,attributes:true,attributeFilter:["dir","inert","aria-disabled"]});
+    changes.observe(section,{childList:true,attributeOldValue:true,attributeFilter:["dir","inert","aria-disabled"]});
   }
   for (const tab of tabs) {
     sizes.observe(tab);
-    changes.observe(tab,{attributes:true, attributeFilter:["hidden","disabled","aria-disabled","dir","inert"]});
+    changes.observe(tab,{attributeOldValue:true,attributeFilter:["hidden","disabled","aria-disabled","dir","inert"]});
   }
   function focusPane() {
     const move = node => {

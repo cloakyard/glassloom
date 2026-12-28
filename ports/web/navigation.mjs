@@ -79,6 +79,8 @@ function bindTabs(group, onChange, showTogether) {
   group.addEventListener("keydown", event => {
     if (!known.has(event.target) || event.defaultPrevented || event.altKey || event.ctrlKey ||
         event.metaKey || event.shiftKey || composing(event)) return;
+    // A destination can move focus before the user lifts Return.
+    preventReturnRepeat(event);
     const key = event.key;
     const horizontal = key === "ArrowLeft" || key === "ArrowRight";
     const vertical = key === "ArrowUp" || key === "ArrowDown";

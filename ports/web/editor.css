@@ -355,7 +355,8 @@
   user-select: none;
   -webkit-user-select: none;
 }
-.gl-destinations[data-gl-dock=picker] [data-gl-section] > [role=radio]:is(:disabled,[aria-disabled="true" i]) {
+.gl-destinations[data-gl-dock] [data-gl-section] > :is([role=tab],[role=radio]):is(:disabled,[inert],[aria-disabled="true" i]),
+.gl-destinations[data-gl-dock] [data-gl-section]:is([inert],[aria-disabled="true" i]) > :is([role=tab],[role=radio]) {
   opacity: .45;
   cursor: default;
 }
