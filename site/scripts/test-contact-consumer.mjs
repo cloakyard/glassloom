@@ -390,7 +390,7 @@ async function checkSheetControls(page,src) {
       const rest = dialog.getBoundingClientRect();
       const hit = minus.getBoundingClientRect();
       if (hit.width<44 || hit.height<44) throw Error("Small stepper target");
-      if (innerWidth===820 && innerHeight===1180 && (rest.width!==580 || rest.bottom!==910))
+      if (innerWidth===820 && innerHeight===1180 && (rest.width!==580 || rest.bottom!==1160))
         throw Error("Unexpected tablet placement "+JSON.stringify(rest));
       if (compact && (rest.width!==386 || rest.top!==584 || rest.bottom!==866 ||
           getComputedStyle(dialog).paddingBottom!=="26px" ||

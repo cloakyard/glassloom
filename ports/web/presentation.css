@@ -30,11 +30,11 @@
     border-radius: var(--gl-sheet-radius,36px 36px var(--gl-sheet-bottom-radius) var(--gl-sheet-bottom-radius));
   }
 }
-/* Regular width uses the same lower edge for all detents. Let a tall
-   custom detent enlarge the presentation area before centring it. */
+/* iPadOS 27 keeps the lower edge 20 pt above the window at both detents.
+   Preserve an explicit centred extent and make room for taller stops. */
 @media (min-width: 700px) {
   .gl-sheet:has([data-gl-grip]) {
-    bottom: max(var(--gl-sheet-margin), (100dvh - max(var(--gl-sheet-extent,640px),var(--gl-sheet-tallest))) / 2);
+    bottom: max(var(--gl-sheet-margin), (100dvh - max(var(--gl-sheet-extent,calc(100dvh - 40px)),var(--gl-sheet-tallest))) / 2);
   }
 }
 .gl-cover { inset: 0; max-width: none; max-height: none; width: 100%; height: 100dvh; overflow: auto; margin: 0; }
@@ -46,8 +46,8 @@
 }
 .gl-sheet [data-gl-grip]:not(:empty) { padding: 18px 16px 6px; text-align: center; }
 .gl-sheet [data-gl-grip]::before {
-  content: ""; position: absolute; top: 6px; left: calc(50% - 18px);
-  width: 36px; height: 5px; border-radius: 5px; background: currentColor; opacity: .28;
+  content: ""; position: absolute; top: 6px; left: 50%; transform: translateX(-50%);
+  width: min(60px,15%); height: 4px; border-radius: 5px; background: currentColor; opacity: .28;
 }
 .gl-sheet [data-gl-grip="pointer"]:focus { outline: none; }
 .gl-sheet :is([data-gl-grip=""]:focus-visible,[data-gl-grip="keyboard"]:focus) {

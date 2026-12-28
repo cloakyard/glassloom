@@ -1,0 +1,674 @@
+[
+  {
+    "engine": "chromium",
+    "version": "161.0.8219.4",
+    "device": "iPhone",
+    "colorScheme": "light",
+    "small": {
+      "box": {
+        "x": 8,
+        "y": 564,
+        "width": 386,
+        "height": 302
+      },
+      "target": {
+        "x": 8,
+        "y": 564,
+        "width": 386,
+        "height": 44
+      },
+      "value": 302,
+      "min": 302,
+      "max": 812,
+      "orientation": "vertical",
+      "changes": []
+    },
+    "large": {
+      "box": {
+        "x": 8,
+        "y": 54,
+        "width": 386,
+        "height": 812
+      },
+      "target": {
+        "x": 8,
+        "y": 54,
+        "width": 386,
+        "height": 44
+      },
+      "value": 812,
+      "min": 302,
+      "max": 812,
+      "orientation": "vertical",
+      "changes": [
+        812
+      ]
+    },
+    "input": "touch",
+    "final": {
+      "changes": [
+        812,
+        302,
+        812,
+        302
+      ],
+      "dismissals": 3
+    }
+  },
+  {
+    "engine": "chromium",
+    "version": "161.0.8219.4",
+    "device": "iPhone",
+    "colorScheme": "dark",
+    "small": {
+      "box": {
+        "x": 8,
+        "y": 564,
+        "width": 386,
+        "height": 302
+      },
+      "target": {
+        "x": 8,
+        "y": 564,
+        "width": 386,
+        "height": 44
+      },
+      "value": 302,
+      "min": 302,
+      "max": 812,
+      "orientation": "vertical",
+      "changes": []
+    },
+    "large": {
+      "box": {
+        "x": 8,
+        "y": 54,
+        "width": 386,
+        "height": 812
+      },
+      "target": {
+        "x": 8,
+        "y": 54,
+        "width": 386,
+        "height": 44
+      },
+      "value": 812,
+      "min": 302,
+      "max": 812,
+      "orientation": "vertical",
+      "changes": [
+        812
+      ]
+    },
+    "input": "touch",
+    "final": {
+      "changes": [
+        812,
+        302,
+        812,
+        302
+      ],
+      "dismissals": 3
+    }
+  },
+  {
+    "engine": "chromium",
+    "version": "161.0.8219.4",
+    "device": "iPad",
+    "colorScheme": "light",
+    "small": {
+      "box": {
+        "x": 120,
+        "y": 880,
+        "width": 580,
+        "height": 280
+      },
+      "target": {
+        "x": 120,
+        "y": 880,
+        "width": 580,
+        "height": 44
+      },
+      "value": 280,
+      "min": 280,
+      "max": 1128,
+      "orientation": "vertical",
+      "changes": []
+    },
+    "large": {
+      "box": {
+        "x": 120,
+        "y": 32,
+        "width": 580,
+        "height": 1128
+      },
+      "target": {
+        "x": 120,
+        "y": 32,
+        "width": 580,
+        "height": 44
+      },
+      "value": 1128,
+      "min": 280,
+      "max": 1128,
+      "orientation": "vertical",
+      "changes": [
+        1128
+      ]
+    },
+    "input": "touch",
+    "final": {
+      "changes": [
+        1128,
+        280,
+        1128,
+        280
+      ],
+      "dismissals": 3
+    }
+  },
+  {
+    "engine": "chromium",
+    "version": "161.0.8219.4",
+    "device": "iPad",
+    "colorScheme": "dark",
+    "small": {
+      "box": {
+        "x": 120,
+        "y": 880,
+        "width": 580,
+        "height": 280
+      },
+      "target": {
+        "x": 120,
+        "y": 880,
+        "width": 580,
+        "height": 44
+      },
+      "value": 280,
+      "min": 280,
+      "max": 1128,
+      "orientation": "vertical",
+      "changes": []
+    },
+    "large": {
+      "box": {
+        "x": 120,
+        "y": 32,
+        "width": 580,
+        "height": 1128
+      },
+      "target": {
+        "x": 120,
+        "y": 32,
+        "width": 580,
+        "height": 44
+      },
+      "value": 1128,
+      "min": 280,
+      "max": 1128,
+      "orientation": "vertical",
+      "changes": [
+        1128
+      ]
+    },
+    "input": "touch",
+    "final": {
+      "changes": [
+        1128,
+        280,
+        1128,
+        280
+      ],
+      "dismissals": 3
+    }
+  },
+  {
+    "engine": "firefox",
+    "version": "162.0.1",
+    "device": "iPhone",
+    "colorScheme": "light",
+    "small": {
+      "box": {
+        "x": 8,
+        "y": 564,
+        "width": 386,
+        "height": 302
+      },
+      "target": {
+        "x": 8,
+        "y": 564,
+        "width": 386,
+        "height": 44
+      },
+      "value": 302,
+      "min": 302,
+      "max": 812,
+      "orientation": "vertical",
+      "changes": []
+    },
+    "large": {
+      "box": {
+        "x": 8,
+        "y": 54,
+        "width": 386,
+        "height": 812
+      },
+      "target": {
+        "x": 8,
+        "y": 54,
+        "width": 386,
+        "height": 44
+      },
+      "value": 812,
+      "min": 302,
+      "max": 812,
+      "orientation": "vertical",
+      "changes": [
+        812
+      ]
+    },
+    "input": "mouse",
+    "final": {
+      "changes": [
+        812,
+        302,
+        812,
+        302
+      ],
+      "dismissals": 3
+    }
+  },
+  {
+    "engine": "firefox",
+    "version": "162.0.1",
+    "device": "iPhone",
+    "colorScheme": "dark",
+    "small": {
+      "box": {
+        "x": 8,
+        "y": 564,
+        "width": 386,
+        "height": 302
+      },
+      "target": {
+        "x": 8,
+        "y": 564,
+        "width": 386,
+        "height": 44
+      },
+      "value": 302,
+      "min": 302,
+      "max": 812,
+      "orientation": "vertical",
+      "changes": []
+    },
+    "large": {
+      "box": {
+        "x": 8,
+        "y": 54,
+        "width": 386,
+        "height": 812
+      },
+      "target": {
+        "x": 8,
+        "y": 54,
+        "width": 386,
+        "height": 44
+      },
+      "value": 812,
+      "min": 302,
+      "max": 812,
+      "orientation": "vertical",
+      "changes": [
+        812
+      ]
+    },
+    "input": "mouse",
+    "final": {
+      "changes": [
+        812,
+        302,
+        812,
+        302
+      ],
+      "dismissals": 3
+    }
+  },
+  {
+    "engine": "firefox",
+    "version": "162.0.1",
+    "device": "iPad",
+    "colorScheme": "light",
+    "small": {
+      "box": {
+        "x": 120,
+        "y": 880,
+        "width": 580,
+        "height": 280
+      },
+      "target": {
+        "x": 120,
+        "y": 880,
+        "width": 580,
+        "height": 44
+      },
+      "value": 280,
+      "min": 280,
+      "max": 1128,
+      "orientation": "vertical",
+      "changes": []
+    },
+    "large": {
+      "box": {
+        "x": 120,
+        "y": 32,
+        "width": 580,
+        "height": 1128
+      },
+      "target": {
+        "x": 120,
+        "y": 32,
+        "width": 580,
+        "height": 44
+      },
+      "value": 1128,
+      "min": 280,
+      "max": 1128,
+      "orientation": "vertical",
+      "changes": [
+        1128
+      ]
+    },
+    "input": "mouse",
+    "final": {
+      "changes": [
+        1128,
+        280,
+        1128,
+        280
+      ],
+      "dismissals": 3
+    }
+  },
+  {
+    "engine": "firefox",
+    "version": "162.0.1",
+    "device": "iPad",
+    "colorScheme": "dark",
+    "small": {
+      "box": {
+        "x": 120,
+        "y": 880,
+        "width": 580,
+        "height": 280
+      },
+      "target": {
+        "x": 120,
+        "y": 880,
+        "width": 580,
+        "height": 44
+      },
+      "value": 280,
+      "min": 280,
+      "max": 1128,
+      "orientation": "vertical",
+      "changes": []
+    },
+    "large": {
+      "box": {
+        "x": 120,
+        "y": 32,
+        "width": 580,
+        "height": 1128
+      },
+      "target": {
+        "x": 120,
+        "y": 32,
+        "width": 580,
+        "height": 44
+      },
+      "value": 1128,
+      "min": 280,
+      "max": 1128,
+      "orientation": "vertical",
+      "changes": [
+        1128
+      ]
+    },
+    "input": "mouse",
+    "final": {
+      "changes": [
+        1128,
+        280,
+        1128,
+        280
+      ],
+      "dismissals": 3
+    }
+  },
+  {
+    "engine": "webkit",
+    "version": "27.2",
+    "device": "iPhone",
+    "colorScheme": "light",
+    "small": {
+      "box": {
+        "x": 8,
+        "y": 564,
+        "width": 386,
+        "height": 302
+      },
+      "target": {
+        "x": 8,
+        "y": 564,
+        "width": 386,
+        "height": 44
+      },
+      "value": 302,
+      "min": 302,
+      "max": 812,
+      "orientation": "vertical",
+      "changes": []
+    },
+    "large": {
+      "box": {
+        "x": 8,
+        "y": 54,
+        "width": 386,
+        "height": 812
+      },
+      "target": {
+        "x": 8,
+        "y": 54,
+        "width": 386,
+        "height": 44
+      },
+      "value": 812,
+      "min": 302,
+      "max": 812,
+      "orientation": "vertical",
+      "changes": [
+        812
+      ]
+    },
+    "input": "mouse",
+    "final": {
+      "changes": [
+        812,
+        302,
+        812,
+        302
+      ],
+      "dismissals": 3
+    }
+  },
+  {
+    "engine": "webkit",
+    "version": "27.2",
+    "device": "iPhone",
+    "colorScheme": "dark",
+    "small": {
+      "box": {
+        "x": 8,
+        "y": 564,
+        "width": 386,
+        "height": 302
+      },
+      "target": {
+        "x": 8,
+        "y": 564,
+        "width": 386,
+        "height": 44
+      },
+      "value": 302,
+      "min": 302,
+      "max": 812,
+      "orientation": "vertical",
+      "changes": []
+    },
+    "large": {
+      "box": {
+        "x": 8,
+        "y": 54,
+        "width": 386,
+        "height": 812
+      },
+      "target": {
+        "x": 8,
+        "y": 54,
+        "width": 386,
+        "height": 44
+      },
+      "value": 812,
+      "min": 302,
+      "max": 812,
+      "orientation": "vertical",
+      "changes": [
+        812
+      ]
+    },
+    "input": "mouse",
+    "final": {
+      "changes": [
+        812,
+        302,
+        812,
+        302
+      ],
+      "dismissals": 3
+    }
+  },
+  {
+    "engine": "webkit",
+    "version": "27.2",
+    "device": "iPad",
+    "colorScheme": "light",
+    "small": {
+      "box": {
+        "x": 120,
+        "y": 880,
+        "width": 580,
+        "height": 280
+      },
+      "target": {
+        "x": 120,
+        "y": 880,
+        "width": 580,
+        "height": 44
+      },
+      "value": 280,
+      "min": 280,
+      "max": 1128,
+      "orientation": "vertical",
+      "changes": []
+    },
+    "large": {
+      "box": {
+        "x": 120,
+        "y": 32,
+        "width": 580,
+        "height": 1128
+      },
+      "target": {
+        "x": 120,
+        "y": 32,
+        "width": 580,
+        "height": 44
+      },
+      "value": 1128,
+      "min": 280,
+      "max": 1128,
+      "orientation": "vertical",
+      "changes": [
+        1128
+      ]
+    },
+    "input": "mouse",
+    "final": {
+      "changes": [
+        1128,
+        280,
+        1128,
+        280
+      ],
+      "dismissals": 3
+    }
+  },
+  {
+    "engine": "webkit",
+    "version": "27.2",
+    "device": "iPad",
+    "colorScheme": "dark",
+    "small": {
+      "box": {
+        "x": 120,
+        "y": 880,
+        "width": 580,
+        "height": 280
+      },
+      "target": {
+        "x": 120,
+        "y": 880,
+        "width": 580,
+        "height": 44
+      },
+      "value": 280,
+      "min": 280,
+      "max": 1128,
+      "orientation": "vertical",
+      "changes": []
+    },
+    "large": {
+      "box": {
+        "x": 120,
+        "y": 32,
+        "width": 580,
+        "height": 1128
+      },
+      "target": {
+        "x": 120,
+        "y": 32,
+        "width": 580,
+        "height": 44
+      },
+      "value": 1128,
+      "min": 280,
+      "max": 1128,
+      "orientation": "vertical",
+      "changes": [
+        1128
+      ]
+    },
+    "input": "mouse",
+    "final": {
+      "changes": [
+        1128,
+        280,
+        1128,
+        280
+      ],
+      "dismissals": 3
+    }
+  }
+]
