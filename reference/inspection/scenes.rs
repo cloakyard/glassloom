@@ -626,13 +626,17 @@ pub fn actions(scene: &str, scenario: &str) -> Vec<Action> {
             events
         }
         (
-            "native/check" | "native/command" | "native/soundings" | "native/range",
+            "native/check" | "native/command" | "native/soundings" | "native/range"
+            | "native/strength",
             "mouse-transfer"
             | "mouse-transfer-burst"
             | "touch-transfer"
             | "touch-drag-transfer"
             | "touch-transfer-burst"
-            | "touch-drag-transfer-burst",
+            | "touch-drag-transfer-burst"
+            | "mouse-move-transfer-burst"
+            | "touch-claim-transfer-burst"
+            | "touch-move-transfer-burst",
         ) => {
             // Exercise focus traversal both with and without a paint between
             // moving to Pin and releasing the original control.
@@ -640,14 +644,21 @@ pub fn actions(scene: &str, scenario: &str) -> Vec<Action> {
                 "native/check" => (128, 100, 128, 128, Burst(&[FocusNext, Release(128, 100)])),
                 "native/command" => (180, 82, 180, 198, Burst(&[FocusNext, Release(180, 82)])),
                 "native/soundings" => (171, 100, 171, 196, Burst(&[FocusNext, Release(171, 100)])),
+                "native/strength" => (245, 90, 180, 245, Burst(&[FocusNext, Release(245, 90)])),
                 _ => (244, 100, 116, 244, Burst(&[FocusNext, Release(244, 100)])),
             };
             let touch = scenario.starts_with("touch-");
-            let drag = scenario.starts_with("touch-drag-");
+            let drag = scenario.starts_with("touch-drag-") || scenario.starts_with("touch-move-");
+            let strength = scene == "native/strength";
             let down = if touch {
-                sample(1, Down, if drag { start } else { x }, y, &["begin"])
+                let at = if drag || scenario == "touch-claim-transfer-burst" {
+                    start
+                } else {
+                    x
+                };
+                sample(1, Down, at, y, &["begin"])
             } else {
-                Press(x, y)
+                Press(if strength { start } else { x }, y)
             };
             let mut events = vec![
                 step("initial", Initial, 0),
@@ -659,14 +670,48 @@ pub fn actions(scene: &str, scenario: &str) -> Vec<Action> {
                 events.push(step(
                     if scene == "native/command" {
                         "slide"
+                    } else if strength {
+                        "mid"
                     } else {
                         "cross"
                     },
                     sample(1, Move, end, y, claim),
-                    0,
+                    usize::from(strength),
                 ));
             }
-            if scenario == "mouse-transfer-burst" {
+            let step = |stage, input, changed| {
+                if strength && drag {
+                    slider(stage, input, 50., 2)
+                } else {
+                    step(stage, input, changed)
+                }
+            };
+            if scenario == "mouse-move-transfer-burst" {
+                events.extend([
+                    step("transfer", Burst(&[FocusNext, Drag(245, 90)]), 0),
+                    step("late-up", Release(245, 90), 0),
+                ]);
+            } else if matches!(
+                scenario,
+                "touch-move-transfer-burst" | "touch-claim-transfer-burst"
+            ) {
+                events.extend([
+                    step(
+                        "transfer",
+                        Contact {
+                            id: 1,
+                            phase: Move,
+                            x: 115,
+                            y,
+                            timestamp_ms: None,
+                            focus_next: true,
+                            expect: if drag { &["drag-moved"] } else { claim },
+                        },
+                        0,
+                    ),
+                    step("late-up", sample(1, Up, 115, y, &["drag-ended"]), 0),
+                ]);
+            } else if scenario == "mouse-transfer-burst" {
                 events.push(step("transfer", burst, 0));
             } else if scenario.ends_with("-burst") {
                 events.push(step(
@@ -1360,6 +1405,13 @@ pub fn actions(scene: &str, scenario: &str) -> Vec<Action> {
         steps.push(rest);
     }
     steps
+}
+
+pub(super) fn strength(window: &Window, cx: &App) -> f64 {
+    let Control::Strength(value) = viewer(window).read(cx).value else {
+        unreachable!()
+    };
+    value
 }
 
 fn viewer(window: &Window) -> gpui::Entity<Viewer> {

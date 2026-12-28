@@ -57,6 +57,38 @@ class Inspection(unittest.TestCase):
             run = report["runs"][version]
             self.assertEqual((run["passed"], run["checked"]), (passed, checks))
 
+    def test_slider_focus(self):
+        folder = mac.ROOT / "evidence/macos/inspection/slider-focus"
+        report = json.loads((folder / "replays.json").read_bytes())
+        self.assertTrue(set(report["checks"]).issubset(mac.CATALOG["native/strength"]["scenarios"]))
+        self.assertEqual(set(report["cases"]), {n for n in report["checks"] if "transfer" in n})
+        self.assertEqual((len(report["cases"]), len(report["checks"])), (9, 27))
+        for version, passed in (("before", 18), ("after", 27)):
+            run = report["runs"][version]
+            self.assertEqual(run["passed"], passed)
+            self.assertEqual(run["checked"], sum(report["checks"].values()))
+        for name, case in report["cases"].items():
+            with self.subTest(scenario=name):
+                self.assertTrue(case["failuresBefore"])
+                old, new = case["before"], case["after"]
+                self.assertTrue(old["railPressed"] or old["value"] != 50)
+                self.assertTrue(new["pinFocused"] and new["pinned"])
+                self.assertFalse(new["railPressed"])
+                changes = 2 if name.startswith(("touch-drag-", "touch-move-")) else 0
+                self.assertEqual((new["value"], new["changes"]), (50, changes))
+                self.assertEqual((new["finalValue"], new["finalChanges"]), (50, changes))
+                self.assertEqual(new["rendered"], 75 if name == "touch-drag-transfer" else 50)
+                if "lateUp" in new:
+                    self.assertEqual(new["lateUp"], {"value": 50, "rendered": 50, "changes": changes})
+                if name == "touch-move-transfer-burst":
+                    self.assertEqual((old["rendered"], old["changes"]), (25, 3))
+                if name in ("touch-claim-transfer-burst", "touch-transfer-burst"):
+                    self.assertFalse(old["pinFocused"] or old["pinned"])
+                if name in ("touch-move-transfer-burst", "touch-transfer-burst"):
+                    for version in ("before", "after"):
+                        digest = hashlib.sha256((folder / f"{name}-{version}.png").read_bytes()).hexdigest()
+                        self.assertEqual(case[version]["png"], digest)
+
     def test_stepper_interruptions(self):
         folder = mac.ROOT / "evidence/macos/inspection/stepper"
         report = json.loads((folder / "replays.json").read_bytes())
@@ -781,19 +813,33 @@ class Inspection(unittest.TestCase):
                 if "transfer" in scenario or scenario.endswith("-blur-burst"):
                     stages = {f["stage"]: f for f in frames}
                     transfer = stages["transfer"]
-                    self.assertEqual(("late-up" in stages), not scenario.endswith("-burst"))
+                    moving = "-move-" in scenario or "-claim-" in scenario
+                    self.assertEqual("late-up" in stages, moving or not scenario.endswith("-burst"))
+                    changes = 0
+                    if name == "native/strength":
+                        changes = 2 if "mid" in stages else 0
+                        if changes:
+                            self.assertEqual((stages["mid"]["value"], stages["mid"]["changes"]), (75, 1))
+                        self.assertTrue(stages["hold"]["regions"]["rail"]["changed"])
+                        self.assertFalse(transfer["regions"]["rail"]["changed"])
+                        self.assertEqual(transfer["strengthAtRender"], 75 if scenario == "touch-drag-transfer" else 50)
                     for event in (transfer, stages.get("late-up", transfer)):
-                        self.assertEqual((event["changes"], event["value"]), (0, frames[0]["value"]))
+                        self.assertEqual((event["changes"], event["value"]), (changes, frames[0]["value"]))
                     if scenario.startswith("touch-") and scenario.endswith("-burst"):
                         self.assertTrue(transfer["input"]["args"]["focusNext"])
-                        self.assertEqual(transfer["actions"], ["drag-ended"] if "-drag-" in scenario else ["tap"])
+                        if moving:
+                            expected = ["drag-moved"] if "-move-" in scenario else ["drag-started", "drag-moved"]
+                            self.assertEqual(stages["late-up"]["actions"], ["drag-ended"])
+                        else:
+                            expected = ["drag-ended"] if "-drag-" in scenario else ["tap"]
+                        self.assertEqual(transfer["actions"], expected)
                     if name == "native/stepper":
                         self.assertEqual((frames[-1]["value"], frames[-1]["changes"]), (1, 1))
                     else:
                         self.assertTrue(transfer["pinFocused"])
                         self.assertFalse(transfer["pinned"])
                         self.assertTrue(frames[-1]["pinned"])
-                        self.assertEqual(frames[-1]["changes"], 0)
+                        self.assertEqual(frames[-1]["changes"], changes)
                 if scenario == "mouse-key-burst":
                     self.assertEqual([f["changes"] for f in frames], [0, 0, 1, 1])
                     self.assertEqual([e["kind"] for e in frames[2]["input"]["args"]],

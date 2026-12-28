@@ -255,7 +255,17 @@ impl Frame {
             {
                 // Above the rail, away from ticks and labels. Exactly one of
                 // these stops may contain a cap, including in opaque mode.
-                let stop = self.state["value"].as_f64().unwrap();
+                let stop = self.state["strengthAtRender"].as_f64().unwrap();
+                if scenario.contains("transfer") {
+                    // The active fill is independent of thumb recoil and stops
+                    // as soon as Pin takes focus. Sample a filled unticked strip.
+                    region(
+                        self,
+                        "rail",
+                        [85, 89, 98, 91],
+                        matches!(stage, "press" | "hold" | "mid"),
+                    );
+                }
                 for (name, x, level) in [
                     ("quarter", 115, 25.),
                     ("threeQuarters", 245, 75.),
@@ -497,7 +507,7 @@ impl Frame {
             let panel = lenses.iter().find(|l| l[2] > 200.);
             self.check(
                 "previewStrength",
-                self.state["value"].clone(),
+                self.state["strengthAtRender"].clone(),
                 json!(panel.map(|l| (l[4] * 100.).round())),
             );
         }
@@ -563,10 +573,23 @@ fn capture(
     } else {
         (360, 200)
     };
+    // A blur notification after drawing can roll the preview back.
+    // Compare painted strength against the binding supplied to this paint,
+    // and keep testing the value after any cancellation independently.
+    let strength = (scene == "native/strength").then(|| scenes::strength(w, cx));
     let (mut frame, lenses) = read_frame(action.stage, viewport, w, cx, |w, cx| {
         action.observe(w, cx, actions)
     });
     let stage = action.stage;
+    if let Some(strength) = strength {
+        frame.state["strengthAtRender"] = json!(strength);
+        let expected = if scenario == "touch-drag-transfer" && stage == "transfer" {
+            json!(75.)
+        } else {
+            frame.state["value"].clone()
+        };
+        frame.check("strengthAtRender", expected, json!(strength));
+    }
     if matches!(scene, "native/strength" | "native/soundings") {
         frame.geometry(scene == "native/strength", &lenses, scenario);
     } else if scene == "native/timeline" {
