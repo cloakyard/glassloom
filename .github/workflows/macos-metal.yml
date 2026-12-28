@@ -42,6 +42,9 @@ on:
       - 'scripts/paired_frames.py'
       - 'scripts/test_animation_frames.py'
       - 'evidence/performance/metal/animation/**'
+      - 'scripts/receipt_frames.py'
+      - 'scripts/test_receipt_frames.py'
+      - 'evidence/performance/metal/receipts/**'
       - 'src/frame_study.rs'
       - 'reference/FrameTrace.m'
       - 'scripts/replay-metal'
@@ -94,6 +97,7 @@ jobs:
             examples
             evidence/performance/focus
             evidence/performance/metal/animation
+            evidence/performance/metal/receipts
             src
             patches
             ports/windows/renderer
@@ -135,6 +139,8 @@ jobs:
           python3 -m unittest scripts.test_focus_cost
           python3 -m unittest discover -s scripts -p test_animation_frames.py
           python3 scripts/animation_frames.py evidence/performance/metal/animation --check-recorded
+          python3 -m unittest discover -s scripts -p test_receipt_frames.py
+          python3 scripts/receipt_frames.py evidence/performance/metal/receipts --check-recorded
           python3 scripts/verify-focus-cost.py --check-recorded
           python3 scripts/verify-focus-metal.py evidence/performance/focus/metal --check-recorded
           python3 scripts/verify-focus-metal.py evidence/performance/focus/repeat --check-recorded

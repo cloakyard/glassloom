@@ -78,6 +78,7 @@ pub(crate) struct Pacing {
     // need confirmation for just the current, unchanged scene.
     scene: Option<Presentation>,
     idle_refresh: Option<Instant>,
+    previous_animation: bool,
     tracking: Tracking,
     defer_repeats: u8,
     idle_grace: u8,
@@ -98,6 +99,7 @@ impl Pacing {
     }
 
     pub(crate) fn submission_failed(&mut self) {
+        self.previous_animation = false;
         self.clear_attempts = self.clear_attempts.saturating_sub(1);
     }
 
@@ -113,6 +115,7 @@ impl Pacing {
     }
 
     pub(crate) fn invalidate(&mut self) {
+        self.previous_animation = false;
         self.scene = None;
         self.idle_refresh = None;
         self.idle_grace = 0;
@@ -137,9 +140,16 @@ impl Pacing {
     /// Track the original submission instead of drawing a copy to confirm it.
     /// Only receipt() arms the grace period, after successful encoding.
     pub(crate) fn invalidate_animation(&mut self) {
+        let continuous = self.previous_animation;
         self.invalidate();
         if !self.enabled() && matches!(self.tracking, Tracking::Idle) {
-            self.begin_idle(Instant::now());
+            // At full refresh rate every scene replaces the last one before
+            // its receipt can avoid a redraw. Track the first scene and
+            // resume tracking as soon as the display asks for a repeat.
+            self.previous_animation = true;
+            if !continuous {
+                self.begin_idle(Instant::now());
+            }
         }
     }
 
@@ -155,6 +165,7 @@ impl Pacing {
     }
 
     fn repeat_at(&mut self, idle: bool, now: impl Fn() -> Instant) -> bool {
+        self.previous_animation = false;
         if idle
             && matches!(self.tracking, Tracking::Idle)
             && let Some(due) = self.idle_refresh
@@ -310,6 +321,7 @@ impl Pacing {
     }
 
     pub(crate) fn cancel_tracking(&mut self) {
+        self.previous_animation = false;
         self.scene = None;
         self.idle_refresh = None;
         self.idle_grace = 0;
@@ -322,6 +334,49 @@ impl Pacing {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn full_rate_animation_rearms_on_the_first_repeat() {
+        let mut p = Pacing::default();
+        p.invalidate_animation();
+        let first = p.receipt().unwrap();
+        for _ in 1..120 {
+            p.invalidate_animation();
+            assert!(p.receipt().is_none());
+        }
+        // Slowing or stopping can cost one speculative repeat. A delayed
+        // confirmation from the first frame cannot retire the last one.
+        first.presented(1.);
+        assert!(p.repeat_allowed(true));
+        let last = p.receipt().unwrap();
+        last.presented(0.);
+        assert!(p.repeat_allowed(true));
+        p.receipt().unwrap().presented(2.);
+        assert!(!p.repeat_allowed(true));
+        for _ in 0..60 {
+            p.invalidate_animation();
+            let slow = p.receipt().unwrap();
+            assert!(slow.pending());
+            assert!(!p.repeat_allowed(true));
+        }
+    }
+
+    #[test]
+    fn ordinary_draws_failures_and_cancellation_break_the_sequence() {
+        for reset in [
+            Pacing::invalidate,
+            Pacing::cancel_tracking,
+            Pacing::submission_failed,
+        ] {
+            let mut p = Pacing::default();
+            p.invalidate_animation();
+            p.receipt().unwrap().presented(1.);
+            p.invalidate_animation();
+            reset(&mut p);
+            p.invalidate_animation();
+            assert!(p.receipt().unwrap().pending());
+        }
+    }
 
     #[test]
     fn animation_can_confirm_the_first_draw_between_display_ticks() {
