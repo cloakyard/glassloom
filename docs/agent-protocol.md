@@ -55,6 +55,8 @@ Use repeated `--target` options to query several centers in one browser task or 
 
 ## Keep the app warm
 
+For rapid corrections, capture the full tree once and use `probe` on a unique `data-gl-inspect` target between edits. The [lookup benchmark](../evidence/performance/target-lookup/README.md) measures handle and hit checks on a 4,004-node document. Each call resolves the current element and checks the live page. Request a new tree after an edit before reusing anonymous positions.
+
 Run `node site/scripts/inspect.mjs drive SCENE` and keep stdin open. Read the initial `ready` reply with ID 0 before sending commands. Use one JSON object per line up to 4096 characters, a nonnegative integer `id` and `op`. Include the current `generation` on commands tied to previous geometry. The inspector processes lines in order. Each response includes `schema`, `status`, `session`, `generation`, source fingerprint `input`, build fingerprint `build` and `elapsedMs` for that request. Invalid input is sanitized. Sessions with a failed command exit 1 even if a later command passes. Invalid CLI usage exits 2.
 
 | Operation | Request fields and behavior |
