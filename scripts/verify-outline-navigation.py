@@ -1,10 +1,12 @@
 """Verify paged AppKit navigation against row IDs, visible bounds and actual painted markers."""
 import argparse
+import io
 import json
 from pathlib import Path
 import runpy
 
 import numpy as np
+from PIL import Image, ImageCms
 
 BASE = runpy.run_path(str(Path(__file__).with_name("verify-outlines.py")))
 ROOT = BASE["ROOT"] / "navigation"
@@ -53,7 +55,21 @@ def layout(table, name):
     return slots
 
 
-def verify_frame(folder, table, f, selected, offset, dark, prior):
+def table_pixels(folder, name, scale):
+    if scale == 1:
+        return TABLE["read_rgb"](folder, name)[-328:][64:]
+    # A built-in Retina display attaches its own ICC profile. The identity
+    # markers are specified in sRGB. Preserve every device pixel.
+    with Image.open(folder / (name + ".png")) as image:
+        assert image.size == (560*scale, (328+32)*scale), (name, image.size)
+        area = image.crop((0, image.height-264*scale, image.width, image.height)).convert("RGB")
+        if "icc_profile" in image.info:
+            profile = ImageCms.getOpenProfile(io.BytesIO(image.info["icc_profile"]))
+            area = ImageCms.profileToProfile(area, profile, ImageCms.createProfile("sRGB"))
+        return np.asarray(area, dtype=np.int16)
+
+
+def verify_frame(folder, table, f, selected, offset, dark, prior, scale=1):
     name = f["step"]
     slots = layout(table, name)
     ids = [i for i in slots if i]
@@ -64,11 +80,11 @@ def verify_frame(folder, table, f, selected, offset, dark, prior):
     assert [r["name"] for r in rows] == [labels[i] for i in ids], (name, "logical order")
     assert len(set(r["token"] for r in rows)) == len(rows), (name, "duplicate object")
     if table:
-        image = TABLE["read_rgb"](folder, name)[-328:][64:]
+        image = table_pixels(folder, name, scale)
         pitch, origin, start, end, strip = 24, 33, 28, 264, 500
-        assert image.shape == (264, 560, 3)
+        assert image.shape == (264*scale, 560*scale, 3)
     else:
-        image = SIDEBAR["read"](folder / (name + ".png"), 1, metal=True, height=192)
+        image = SIDEBAR["read"](folder / (name + ".png"), scale, metal=True, height=192)
         pitch, origin, start, end, strip = 32, 0, 0, 192, 170
     shown = []
     band = np.zeros(end, dtype=bool)
@@ -98,18 +114,28 @@ def verify_frame(folder, table, f, selected, offset, dark, prior):
         first, last = max(a, center-6), min(b, center+6)
         if last > first:
             expected = [242, 46 if table else 41, key * (16 if table else 23)]
-            marker = np.max(abs(image[first:last, x] - expected), axis=1)
+            # At 2× the native title bar draws a one-device-pixel rule
+            # over the top of the sidebar, outside the row artwork.
+            top = max(first * scale, int(not table and scale == 2))
+            pixels = image[top:last*scale, x*scale:(x+1)*scale]
+            assert pixels.size > 0
+            marker = np.max(abs(pixels - expected), axis=-1)
             assert (marker <= 6).all(), (name, row["name"], "painted identity", marker)
     assert len(shown) == len(f["rows"]), (name, "extra visible row")
     active = name != "initial" and not (table and name == "bottom")
     logical = [labels[selected]] if selected in ids else []
     BASE["selection"](f, [labels[selected]] if selected in shown else [], active, logical)
-    line = image[:, strip]
+    line = image[:, strip*scale]
+    band = np.repeat(band, scale)
+    start *= scale
     blue = (line[:, 0] < 45) & (line[:, 1] > 55) & (line[:, 2] > 160)
-    assert (blue[start:] != band[start:]).sum() <= 2, (name, "painted selection")
+    assert (blue[start:] != band[start:]).sum() <= 2*scale, (name, "painted selection")
     if not table and name == "initial":
-        color = [70, 70, 70] if dark else [220, 220, 220]
-        assert abs(line[48] - color).max() <= 3, (name, "inactive selection")
+        if scale == 2:
+            color = [95, 95, 96] if dark else [202, 202, 203]
+        else:
+            color = [70, 70, 70] if dark else [220, 220, 220]
+        assert abs(line[48*scale] - color).max() <= 3, (name, "inactive selection")
     return tokens
 
 
@@ -131,28 +157,30 @@ def host_selections(folder, table):
     return result
 
 
-def grade(folder, table, dark):
+def grade(folder, table, dark, *, retina=False):
     cases = TABLE_CASES if table else SIDEBAR_CASES
     actions = {k: v[0] for k, v in cases.items() if v[0]}
     frames = BASE["observe"](folder, list(cases), actions)
     assert host_selections(folder, table) == {k: v[1] for k, v in cases.items()}, (folder, "host selection")
     conditions = json.loads((folder / "conditions.json").read_text())
     prior = {}
+    scale = 2 if retina else 1
     total = visible = 0
     for name, (_, selection, offset) in cases.items():
         env = conditions[name + ".png"]
-        assert env["keyWindow"] and env["applicationActive"] and env["scale"] == 1, name
-        assert env["reduceTransparency"] and env["reduceMotion"] and not env["increaseContrast"]
+        assert env["keyWindow"] and env["applicationActive"] and env["scale"] == scale, name
+        assert env["reduceTransparency"] is (not retina) and env["reduceMotion"] is (not retina)
+        assert not env["increaseContrast"]
         assert ("Dark" in env["appearance"]) == dark
         f = frames[name]
-        prior = verify_frame(folder, table, f, selection, offset, dark, prior)
+        prior = verify_frame(folder, table, f, selection, offset, dark, prior, scale)
         total += f["count"]
         visible += len(f["rows"])
     return dict(states=len(cases), actions=len(actions), visible=visible, offscreen=total-visible)
 
 
-def verify(root):
-    return {theme: {control: grade(root / control / theme / "gpui", control == "table", theme == "dark")
+def verify(root, *, retina=False):
+    return {theme: {control: grade(root / control / theme / "gpui", control == "table", theme == "dark", retina=retina)
                     for control in ("table", "sidebar")} for theme in ("light", "dark")}
 
 
@@ -160,8 +188,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path, nargs="?", default=ROOT)
     parser.add_argument("--check-recorded", action="store_true")
+    parser.add_argument("--retina", action="store_true",
+                        help="Verify 2× windows with standard transparency and motion")
     args = parser.parse_args()
-    report = verify(args.root)
+    report = verify(args.root, retina=args.retina)
     path = args.root / "results.json"
     if args.check_recorded:
         assert report == json.loads(path.read_text()), path

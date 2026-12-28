@@ -173,7 +173,12 @@ fn run<T: Render + 'static>(
         std::fs::write(dir.join("outline.jsonl"), []).unwrap();
     }
     Application::new().run(move |cx: &mut App| {
-        let bounds = Bounds::centered(None, size(px(dimensions.0), px(dimensions.1)), cx);
+        // AppKit rounds the two edges of a half-point centered window
+        // independently. A 193 pt viewport exposes a sliver of a seventh
+        // sidebar row and changes the scroll target seen by AX clients.
+        let mut bounds = Bounds::centered(None, size(px(dimensions.0), px(dimensions.1)), cx);
+        bounds.origin.x = bounds.origin.x.floor();
+        bounds.origin.y = bounds.origin.y.floor();
         let handle = cx
             .open_window(
                 WindowOptions {
@@ -187,6 +192,7 @@ fn run<T: Render + 'static>(
             )
             .unwrap();
         cx.activate(true);
+        handle.update(cx, |_, w, _| w.resize(bounds.size)).unwrap();
         if steps.is_empty() {
             // Leave the example idle while an independent AX client drives it.
             return;

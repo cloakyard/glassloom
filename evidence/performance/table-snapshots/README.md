@@ -29,3 +29,22 @@ python3 evidence/performance/table-snapshots/run.py --recorded
 python3 evidence/performance/table-snapshots/run.py > target/table-snapshots.csv
 cargo test --locked -p glassloom --lib table::tests::snapshots_share
 ```
+
+## AppKit selection and navigation
+
+The Mac [outline peer](../../../crates/glassloom/src/outline_access.rs) previously made another copy of the selected IDs for accessibility on every redraw. Now it shares the table snapshot and keeps the native selection pairs when both membership and row order stay unchanged. Single-selection lists pass one optional ID directly. Changes to focus, bounds and visible row content still publish on every redraw. Sorting, disclosure, model replacement or changed selection recompute display positions. Clearing the selection replaces the previous pairs with an empty set.
+
+On an M2 Max running macOS 27.3.1 (26C91), the [native fixture](../../../reference/interaction/OutlineRanges.m) held the same immutable [1,024-row selection across 120 resizes](appkit/reuse.txt), replaced it with different IDs of the same count, then cleared it. It loaded no labels. A [separate accessibility client](appkit/ranges.txt) asked for the last three entries in 100,000 rows, queried the last one again and triggered scroll and press actions. The bridge fetched exactly three labels.
+
+The [external client](appkit/client/results.json) passed 13 checkpoints across the table and sidebar. In a separate [68-state test](appkit/navigation/results.json), scripted AppKit actions and key events covered paging, offscreen selection, sorting, hiding and restoring rows, and stale actions. Each appearance checked 248 visible and 107 offscreen row observations on the 2× built-in display with standard motion, transparency and contrast. VoiceOver was off. These checks cover the accessibility API, leaving actual speech and user navigation open.
+
+The original short-window fixture centered a 192 pt sidebar on a half point. Rounding both edges produced a 193 pt viewport and exposed a one-point strip of a seventh line. The [replay](../../../src/outline_study.rs) now aligns the origin to a whole point and requests the specified content size. The 2× grader converts embedded display profiles to sRGB and accounts for the native one-pixel title bar rule. The [1× reference](../../interaction/outlines/navigation/results.json) retains its original reduced motion and transparency requirements.
+
+To check both archives from the project root, run the commands below. The [table workflow](../../../.github/workflows/table.yml) includes the native fixture and the independent client.
+
+```sh
+data=evidence/performance/table-snapshots/appkit
+python3 scripts/verify-outline-client.py "$data/client" --check-recorded
+python3 scripts/verify-outline-navigation.py --retina "$data/navigation" --check-recorded
+python3 scripts/verify-outline-navigation.py --check-recorded
+```

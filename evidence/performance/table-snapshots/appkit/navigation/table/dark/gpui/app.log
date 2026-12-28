@@ -1,0 +1,63 @@
+columns ["title", "genre", "tracks"]
+members []
+table 0 title false [242.0, 172.0, 109.0] [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+columns ["title", "genre", "tracks"]
+members []
+table 0 title false [242.0, 172.0, 109.0] [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+navigation initial
+navigation bottom
+columns ["title", "genre", "tracks"]
+members []
+table 0 title false [242.0, 172.0, 109.0] [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+navigation first
+columns ["title", "genre", "tracks"]
+members [1]
+table 1 title false [242.0, 172.0, 109.0] [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+navigation last
+columns ["title", "genre", "tracks"]
+members [13]
+table 13 title false [242.0, 172.0, 109.0] [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+navigation previous
+columns ["title", "genre", "tracks"]
+members [12]
+table 12 title false [242.0, 172.0, 109.0] [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+navigation top
+columns ["title", "genre", "tracks"]
+members [12]
+table 12 title false [242.0, 172.0, 109.0] [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+navigation return
+columns ["title", "genre", "tracks"]
+members [12]
+table 12 title false [242.0, 172.0, 109.0] [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+navigation sorted
+columns ["title", "genre", "tracks"]
+members [12]
+table 12 tracks false [242.0, 172.0, 109.0] [10, 5, 13, 12, 7, 3, 11, 8, 6, 2, 9, 4, 1]
+navigation reverse
+columns ["title", "genre", "tracks"]
+members [12]
+table 12 tracks true [242.0, 172.0, 109.0] [1, 4, 9, 2, 6, 8, 11, 3, 7, 12, 13, 5, 10]
+navigation restored
+columns ["title", "genre", "tracks"]
+members [12]
+table 12 title false [242.0, 172.0, 109.0] [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+navigation folder
+columns ["title", "genre", "tracks"]
+members [1]
+table 1 title false [242.0, 172.0, 109.0] [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+navigation expanded
+columns ["title", "genre", "tracks"]
+members [1]
+table 1 title false [242.0, 172.0, 109.0] [1, 14, 15, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+navigation end
+columns ["title", "genre", "tracks"]
+members [13]
+table 13 title false [242.0, 172.0, 109.0] [1, 14, 15, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+navigation child
+columns ["title", "genre", "tracks"]
+members [14]
+table 14 title false [242.0, 172.0, 109.0] [1, 14, 15, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+navigation closed
+columns ["title", "genre", "tracks"]
+members [14]
+table 14 title false [242.0, 172.0, 109.0] [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]

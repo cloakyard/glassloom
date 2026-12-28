@@ -1,0 +1,35 @@
+sidebar 1 0
+navigation initial
+navigation local
+sidebar 3 0
+navigation expanded
+sidebar 3 1
+navigation projects
+sidebar 3 1
+navigation design
+sidebar 3 1
+navigation deep
+navigation icons
+sidebar 8 1
+navigation first
+sidebar 1 1
+navigation last
+sidebar 9 1
+navigation previous
+sidebar 8 1
+navigation fold
+sidebar 8 1
+navigation stale-child
+navigation reopen
+sidebar 8 1
+navigation insert
+sidebar 8 1
+navigation shared
+sidebar 10 1
+navigation reverse
+sidebar 10 1
+navigation remove
+sidebar 1 1
+navigation stale-slot
+navigation next
+sidebar 3 1

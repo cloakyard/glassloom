@@ -1,0 +1,1 @@
+1024 selected rows, 120 resizes, replacement and clear, 0 row fetches
