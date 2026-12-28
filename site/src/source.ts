@@ -1,4 +1,8 @@
 export const sources = [
+  { path: "evidence/verification/menu-focus/README.md", file: "menu-focus", label: "Web menu focus and interrupted commands" },
+  { path: "evidence/performance/metal/receipts/README.md", file: "metal-receipts", label: "Metal animation at the display refresh rate" },
+  { path: "evidence/verification/web-gradients/cost/README.md", file: "gradient-cost", label: "Partial angular gradient cost" },
+  { path: "evidence/verification/shapes/response/README.md", file: "default-glass-motion", label: "Default glass on a moving backdrop" },
   { path: "evidence/performance/metal/animation/README.md", file: "metal-animation", label: "Metal animation between display ticks" },
   { path: "evidence/verification/search-focus-loss/README.md", file: "search-focus-loss", label: "Restoring tabs when Search loses focus on iPad" },
   { path: "evidence/verification/web-gradients/seam/README.md", file: "gradient-sampling", label: "Angular gradient seams during rotation" },

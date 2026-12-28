@@ -6,7 +6,13 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 **0.3.0-dev.1** · [Try Glassloom 0.3 from source](docs/integration.md#try-glassloom-03) · [Open release checks](docs/roadmap.md#release-milestones)
 
-[Metal animation](evidence/performance/metal/animation/README.md) now uses the original frame’s presentation callback to skip redundant draws during startup when the display refreshes faster than the scene.
+[Web menus](evidence/verification/menu-focus/README.md) respect focus redirects when a menu closes. If restoring focus disables a command or opens another menu, the old command stays cancelled.
+
+[Partial angular gradients](evidence/verification/web-gradients/cost/README.md) reuse column coordinates and skip angle calculations in flat areas. The tested 1280 × 720 sweep used 41–48% less CPU time in three browsers.
+
+[Metal animations](evidence/performance/metal/animation/README.md) use the original frame’s presentation callback to avoid drawing an unchanged scene during startup. When every refresh brings a new scene, [the scheduler](evidence/performance/metal/receipts/README.md) skips redundant requests until the next repeated scene.
+
+The [Mac inspector](docs/agent-inspection.md) can build hidden windows again after the animation changes. The Metal workflow now checks whether the inspector patches still apply.
 
 [Tablet Search](evidence/verification/search-focus-loss/README.md) restores the tabs when an app disables or hides the focused field. [Angular gradients on the Web](evidence/verification/web-gradients/seam/README.md) now blend the two sides of the seam at low pixel densities, reducing flicker during rotation.
 
