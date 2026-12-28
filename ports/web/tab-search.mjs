@@ -105,6 +105,7 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
   const styles = vars.map(name=>[name,root.style.getPropertyValue(name),root.style.getPropertyPriority(name)]);
   let resizing = 0, wide = false, frame = 0, value = 0, focus = 0, pull = 0, grip = 0, stage = "tabs", shift = 0;
   let releaseShift = 0, releaseFrom = 0, backLift = 0, recoil = 0;
+  let backCovered, closeCovered;
   const live = () => !signal.aborted;
   const traveling = () => value>0 || recoil>0;
   const idle = () => live() && !traveling();
@@ -169,7 +170,12 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
     // Register the next geometry update before the surface's paint.
     if (a.moving || b.moving || buttons.some(button=>button.layer.needsFrame())) queue();
     const extra = wide ? 0 : a.recoil ?? 0;
-    if (next===value && editing===focus && tuck===pull && carry===grip && lift===backLift && extra===recoil) return;
+    if (next===value && editing===focus && carry===grip && lift===backLift && extra===recoil &&
+        (wide || tuck===pull)) {
+      pull = tuck;
+      return;
+    }
+    const wasTraveling = traveling();
     if (extra!==recoil) {
       recoil = extra;
       root.style.setProperty(vars[6],recoil+"px");
@@ -182,14 +188,19 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
       grip = carry;
       root.style.setProperty(vars[4],String(grip));
     }
-    pull = tuck;
-    root.style.setProperty(vars[3],String(pull));
-    root.toggleAttribute("data-gl-search-travel",next>0 || recoil>0);
+    // Only the compact field tucks its trailing edge. Keep sampling the
+    // spring for a resize, but don't repaint a settled tablet for it.
+    const moved = next!==value || editing!==focus;
+    if (pull!==tuck) {
+      pull = tuck;
+      if (!wide) root.style.setProperty(vars[3],String(pull));
+    }
+    if (next!==value) root.style.setProperty(vars[0],String(next));
+    if (editing!==focus) root.style.setProperty(vars[1],String(editing));
     value = next;
     focus = editing;
-    targets();
-    root.style.setProperty(vars[0],String(value));
-    root.style.setProperty(vars[1],String(focus));
+    if (wasTraveling!==traveling()) root.toggleAttribute("data-gl-search-travel",traveling());
+    if (moved) targets();
     invalidate();
   }
   function advance(time) {
@@ -204,8 +215,14 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
     const hidden = stage==="editing" || (wide ? focus>=.5 : stage==="selected" || value>=.5);
     if (bar.inert!==hidden) bar.inert = hidden;
     const covered = wide ? value===0 || focus>=.5 : 3*value<=2+focus;
-    back.toggleAttribute("data-gl-search-covered",covered);
-    close.toggleAttribute("data-gl-search-covered",focus===0);
+    if (covered!==backCovered) {
+      backCovered = covered;
+      back.toggleAttribute("data-gl-search-covered",covered);
+    }
+    if ((focus===0)!==closeCovered) {
+      closeCovered = focus===0;
+      close.toggleAttribute("data-gl-search-covered",closeCovered);
+    }
   }
   function semantics() {
     targets();
@@ -308,6 +325,7 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
       const owner = root.getRootNode().activeElement;
       wide = next;
       root.toggleAttribute("data-gl-search-wide",wide);
+      if (pull) root.style.setProperty(vars[3],wide ? "0" : String(pull));
       semantics();
       if (owner===close && close.inert && stage==="editing") input.focus({preventScroll:true});
       if (bar.inert && bar.contains(owner) && stage==="selected") back.focus({preventScroll:true});

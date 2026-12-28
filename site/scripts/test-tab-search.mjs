@@ -1,6 +1,7 @@
 // Exercise only the public Web package. Playwright supplies browser touch
 // routing. The reversal probe controls the frame clock separately.
 import assert from "node:assert/strict";
+import {createHash} from "node:crypto";
 import {execFileSync} from "node:child_process";
 import {mkdtemp,readdir,readFile,rm,writeFile} from "node:fs/promises";
 import {tmpdir} from "node:os";
@@ -131,13 +132,16 @@ function verify(s,state,width,rtl=false) {
 
 // Advance a mounted control at the native presentation times or on
 // uniform manual clocks for the independent interruption test.
-function trace({hz=0,timestamps,interrupt,sequence}) {
+function trace({hz=0,timestamps,interrupt,sequence,measure=false}) {
   const {root,view}=window.test;
   const request=window.requestAnimationFrame, cancel=window.cancelAnimationFrame;
   const prior=Object.getOwnPropertyDescriptor(performance,"now");
   const scheduled=new Map(), readings=[];
   // Each trial follows the last on the same monotonic input clock.
   let id=0,time=Math.max(performance.now(),window.test.lastFrame??0);
+  // Use a fixed origin when hashing subpixel motion. Floating-point
+  // subtraction must not depend on how long the browser took to launch.
+  if (measure) time=100000+hz*10000;
   const start=time;
   function bounds() {
     const {left,right}=root.querySelector("[data-gl-search-field]").getBoundingClientRect();
@@ -713,6 +717,24 @@ async function routeDuringMotion(page,width,dir) {
         "term":undefined,kind+" "+dir+" "+ms+" ms");
     }
   }
+  // The trailing pull is not drawn while wide, but a split window
+  // can expose it again without a new sample from the spring.
+  if (!routingOnly && wide) {
+    const pull=await page.evaluate(()=>{
+      window.probe("opening",80);
+      const {root}=window.test;
+      const resize=width=>{
+        root.style.width=width+"px";
+        window.dispatchEvent(new Event("resize"));
+        return +root.style.getPropertyValue("--gl-search-pull");
+      };
+      const values=[402,820,402].map(resize);
+      root.style.removeProperty("width");
+      window.dispatchEvent(new Event("resize"));
+      return values;
+    });
+    assert(pull[0]>0 && pull[0]===pull[2] && !pull[1],"Search pull did not follow a split resize");
+  }
   report.actions={};
   for (const method of ["mouse","touchscreen"]) {
     const actions=report.actions[method]={};
@@ -773,6 +795,51 @@ async function routeDuringMotion(page,width,dir) {
   return report;
 }
 
+// Count calls at the CSSOM boundary. Browsers may coalesce unchanged
+// assignments. These are not counts of paints, GPU submissions or frames.
+async function measureUpdates(page,width) {
+  await page.goto("http://localhost/");
+  await page.evaluate(mount);
+  const result={};
+  for (const hz of [60,120]) {
+    await page.evaluate(()=>{
+      const {root}=window.test;
+      const write=CSSStyleDeclaration.prototype.setProperty;
+      const toggle=Element.prototype.toggleAttribute;
+      const counts={styles:0,sameStyle:0,targets:0,sameTarget:0};
+      CSSStyleDeclaration.prototype.setProperty=function(name,value,...rest) {
+        if (this===root.style && name.startsWith("--gl-search-")) {
+          counts.styles++;
+          if (this.getPropertyValue(name)===String(value)) counts.sameStyle++;
+        }
+        return write.call(this,name,value,...rest);
+      };
+      Element.prototype.toggleAttribute=function(name,force) {
+        if (name==="data-gl-search-travel" || name==="data-gl-search-covered") {
+          counts.targets++;
+          if (this.hasAttribute(name)===force) counts.sameTarget++;
+        }
+        return toggle.apply(this,arguments);
+      };
+      window.finishUpdates=()=>{
+        CSSStyleDeclaration.prototype.setProperty=write;
+        Element.prototype.toggleAttribute=toggle;
+        return counts;
+      };
+    });
+    const samples=await page.evaluate(trace,{hz,measure:true});
+    const counts=await page.evaluate(()=>window.finishUpdates());
+    assert.equal(samples.length,120);
+    if (!updatesOnly) {
+      assert.equal(counts.sameStyle,0,width+" px "+hz+" Hz repeated style");
+      assert.equal(counts.sameTarget,0,width+" px "+hz+" Hz repeated target");
+      assert(counts.targets>0 && counts.styles>0);
+    }
+    result[hz]={...counts,geometry:createHash("sha256").update(JSON.stringify(samples)).digest("hex")};
+  }
+  return result;
+}
+
 async function run(engine,dir) {
   const browser=await engine.launch();
   const failures=[];
@@ -789,6 +856,11 @@ async function run(engine,dir) {
         return route.fulfill({path:join(dir,file)});
       });
       try {
+        if (!measureOnly && !routingOnly) {
+          report.updates??={};
+          report.updates[width]=await measureUpdates(page,width);
+          if (updatesOnly) continue;
+        }
         if (!measureOnly) {
           const routing=report[width]={};
           for (const dir of ["ltr","rtl"]) routing[dir]=await routeDuringMotion(page,width,dir);
@@ -838,11 +910,13 @@ async function run(engine,dir) {
 
 const [, ,option,output]=process.argv;
 const supplied=process.env.GLASSLOOM_WEB_PACKAGE;
+const updatesOnly=option==="--measure-updates";
 const routingOnly=option==="--measure-routing";
 const measureOnly=option==="--measure-opening";
-if (option && ((!measureOnly && !routingOnly && option!=="--trajectory") || !output || ((measureOnly || routingOnly) && !supplied)))
-  throw new Error("Usage: node site/scripts/test-tab-search.mjs [--trajectory report.json] or set GLASSLOOM_WEB_PACKAGE and use --measure-opening or --measure-routing baseline.json");
-if (measureOnly || routingOnly) console.log("Measuring a historical package only. No acceptance checks.");
+const baseline=measureOnly || routingOnly || updatesOnly;
+if (option && ((!baseline && option!=="--trajectory") || !output || (baseline && !supplied)))
+  throw new Error("Usage: node site/scripts/test-tab-search.mjs [--trajectory report.json] or set GLASSLOOM_WEB_PACKAGE and use --measure-opening, --measure-routing or --measure-updates baseline.json");
+if (baseline) console.log("Recording a package comparison without enforcing the current limits.");
 const scratch=supplied ? null : await mkdtemp(join(tmpdir(),"glassloom-tab-search-"));
 try {
   const folder=supplied ? resolve(supplied) : join(scratch,"web");
@@ -854,7 +928,7 @@ try {
   const failures=runs.filter(result=>result.status==="rejected").map(result=>result.reason);
   if (failures.length) throw new AggregateError(failures,"Tab search checks failed");
   if (output) {
-    const timing=routingOnly ? {} : {samples:captures.map(data=>data.length),fromMs:timestamps[0],toMs:timestamps.at(-1)};
+    const timing=routingOnly || updatesOnly ? {} : {samples:captures.map(data=>data.length),fromMs:timestamps[0],toMs:timestamps.at(-1)};
     await writeFile(output,JSON.stringify({package:versions[0],...timing,browsers:runs.map(result=>result.value)},null,2)+"\n");
   }
 } finally {
