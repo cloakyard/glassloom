@@ -125,6 +125,7 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             site/orbit
+            reference/Orbit/WebKit
             .github/actions/web-toolchain
       - uses: ./.github/actions/web-toolchain
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
@@ -136,6 +137,8 @@ jobs:
         run: |
           npm ci --prefix site --ignore-scripts --no-audit --no-fund
           site/node_modules/.bin/playwright install --with-deps --only-shell chromium firefox webkit
+      - name: Check artwork sampling with intact and incomplete canvas tiles
+        run: node site/orbit/test-observer.mjs
       - name: Exercise the exact offline file in three engines
         timeout-minutes: 8
         env:

@@ -186,15 +186,16 @@ final class Gestures: XCTestCase {
                 let viewport = web.frame
                 let frame = button.frame
                 guard (viewport.width > viewport.height) == (phase == "landscape"),
-                      viewport.contains(frame), min(frame.width, frame.height) >= 43.5,
-                      button.isHittable else {
+                      viewport.contains(frame), min(frame.width, frame.height) >= 43.5 else {
                     previous = nil
                     return false
                 }
                 defer { previous = frame }
-                return frame == previous
+                return frame == previous && button.isHittable
             }
-            wait(for: [XCTNSPredicateExpectation(predicate: settled, object: button)], timeout: 15)
+            // On a cold hosted simulator a single XCUIElement diagnostic
+            // snapshot can take 14 s. The closure already owns the query.
+            wait(for: [XCTNSPredicateExpectation(predicate: settled, object: nil)], timeout: 45)
             let ready = XCTDarwinNotificationExpectation(notificationName: "org.cloakyard.glass.menu.\(phase)")
             button.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
             wait(for: [ready], timeout: 45)

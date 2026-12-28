@@ -84,25 +84,33 @@
     const {width,height,artWidth,artHeight} = extent;
     let stage = "artwork";
     try {
-      const sample = document.createElement("canvas");
-      sample.width = sample.height = 16;
-      const ctx = sample.getContext("2d");
+      let sample;
+      function copy(source,sx,sy) {
+        if (!sample) {
+          const tile = document.createElement("canvas");
+          tile.width = tile.height = 16;
+          sample = tile.getContext("2d");
+        }
+        sample.clearRect(0,0,16,16);
+        sample.drawImage(source,x*sx,y*sy,16*sx,16*sy,0,0,16,16);
+        return sample.getImageData(0,0,16,16).data;
+      }
       if (width<16 || height<16) return;
       const x = Math.round((rect.x+rect.width/2)*width/innerWidth)-8;
       const y = Math.round((rect.y+rect.height/2)*height/innerHeight)-8;
       let base;
       if (readArtwork) {
-        const sx = artWidth/width, sy = artHeight/height;
-        ctx.drawImage(art,x*sx,y*sy,16*sx,16*sy,0,0,16,16);
-        base = ctx.getImageData(0,0,16,16).data;
+        // Orbit paints an opaque 2D backdrop. At equal scale read the
+        // original pixels directly. Copying a whole canvas into a 2D
+        // context can force a synchronous snapshot even for a small crop.
+        base = artWidth===width && artHeight===height
+          ? art.getContext("2d").getImageData(x,y,16,16).data
+          : copy(art,artWidth/width,artHeight/height);
+        for (let i=3;i<base.length;i+=4) if (base[i]!==255) throw Error("Incomplete artwork sample");
       }
       stage = get("renderer").textContent;
       const gl = get("renderer").textContent==="WebGL 2" && canvas.getContext("webgl2");
-      if (!gl) {
-        ctx.clearRect(0,0,16,16);
-        ctx.drawImage(canvas,x,y,16,16,0,0,16,16);
-      }
-      const data = gl ? await readPanel(gl,x,y) : ctx.getImageData(0,0,16,16).data;
+      const data = gl ? await readPanel(gl,x,y) : copy(canvas,1,1);
       let visible = 0, changed = 0;
       for (let row=0;row<16;row++) for (let col=0;col<16;col++) {
         const i = 4*(16*row+col), j = gl ? 4*(16*(15-row)+col) : i;
