@@ -361,23 +361,23 @@ impl Pressure {
         point
     }
 
-    fn turn(self, now: Instant, period: Duration) -> (Instant, GlassSpringSample) {
-        let minimum = (period / 4).min(Duration::from_millis(72));
+    fn turn(self, now: Instant, timing: LensTiming) -> (Instant, GlassSpringSample) {
+        let minimum = (timing.period / 4).min(Duration::from_millis(72));
         let up = now.max(self.down + minimum);
-        (up, self.sample(up, period))
+        (up, self.sample(up, timing.lift))
     }
 
     fn released(
         mut self,
         (up, point): (Instant, GlassSpringSample),
-        period: Duration,
+        timing: LensTiming,
         scale: f64,
         bounce: f64,
     ) -> Self {
         self.up = Some(SpringRelease::new(
             up,
             point,
-            GlassSpring::new(period.mul_f64(scale), bounce).unwrap(),
+            timing.response(scale, bounce),
             false,
         ));
         self
@@ -387,18 +387,16 @@ impl Pressure {
         self.up.is_some_and(|release| release.landed(now))
     }
 
-    fn sample(self, now: Instant, period: Duration) -> GlassSpringSample {
+    fn sample(self, now: Instant, lift: GlassSpring) -> GlassSpringSample {
         if let Some(sample) = self.up.as_ref().and_then(|r| r.sample(now)) {
             return sample;
         }
-        GlassSpring::new(period.mul_f64(0.65), 0.25)
-            .unwrap()
-            .sample(
-                self.from.value,
-                1.,
-                self.from.velocity,
-                now.saturating_duration_since(self.down),
-            )
+        lift.sample(
+            self.from.value,
+            1.,
+            self.from.velocity,
+            now.saturating_duration_since(self.down),
+        )
     }
 }
 
@@ -460,6 +458,41 @@ impl RimShift {
     }
 }
 
+// A bar's face, shoulder and backing have separate contact histories,
+// but the same loading response. Rebuild it only when the style changes.
+// Releases own their original curves even through a timing change.
+#[derive(Clone, Copy)]
+struct LensTiming {
+    period: Duration,
+    lift: GlassSpring,
+}
+
+impl LensTiming {
+    const SCALE: f64 = 0.65;
+    const BOUNCE: f64 = 0.25;
+
+    fn new(period: Duration) -> Self {
+        Self {
+            period,
+            lift: GlassSpring::new(period.mul_f64(Self::SCALE), Self::BOUNCE).unwrap(),
+        }
+    }
+
+    fn response(self, scale: f64, bounce: f64) -> GlassSpring {
+        if scale == Self::SCALE && bounce == Self::BOUNCE {
+            self.lift
+        } else {
+            GlassSpring::new(self.period.mul_f64(scale), bounce).unwrap()
+        }
+    }
+}
+
+impl Default for LensTiming {
+    fn default() -> Self {
+        Self::new(Duration::ZERO)
+    }
+}
+
 #[derive(Default)]
 struct Motion {
     keys: Vec<ElementId>,
@@ -490,7 +523,7 @@ struct Motion {
     drag_landing: bool,
     carry: Option<Carry>,
     pending_selection: Option<usize>,
-    period: Duration,
+    timing: LensTiming,
     velocity: f64,
     last: Option<Frame>,
     leg: Option<(Instant, Frame)>,
@@ -617,7 +650,7 @@ impl Motion {
         self.backing = if touch_motion {
             let plate = self
                 .backing
-                .map(|p| Pressure::visible(p.sample(now, self.period)))
+                .map(|p| Pressure::visible(p.sample(now, self.timing.lift)))
                 .unwrap_or(pressure);
             (plate != from).then_some(Pressure {
                 from: plate,
@@ -632,7 +665,7 @@ impl Motion {
             .take()
             .filter(|_| touch_motion && !self.custom_lens)
             .map(|p| Pressure {
-                from: Pressure::visible(p.sample(now, self.period)),
+                from: Pressure::visible(p.sample(now, self.timing.lift)),
                 ..press
             });
         self.press = Some(press);
@@ -702,11 +735,12 @@ impl Motion {
 
     fn land(&mut self, now: Instant, cancelled: bool) {
         let Some(grip) = self.grip else { return };
-        let period = self.period;
+        let timing = self.timing;
+        let period = timing.period;
         let turn = self
             .press
             .filter(|_| !cancelled)
-            .map(|p| p.turn(now, period));
+            .map(|p| p.turn(now, timing));
         if grip.touch_motion {
             // Sample the held center, width and pressure before dropping
             // the grip. Several moves can arrive after the last paint.
@@ -715,19 +749,18 @@ impl Motion {
             let held = turn.and_then(|(up, point)| (up == now).then_some(point));
             self.last = Some(self.frame(now, held));
             self.drag_landing = grip.dragging;
-            if grip.dragging && !cancelled && !self.period.is_zero() {
+            if grip.dragging && !cancelled && !period.is_zero() {
                 self.carry = grip.center.carry(now);
             }
         }
         self.grip = None;
         if let Some(pull) = &mut self.pull {
-            pull.retarget(0., now, self.period.min(self.elasticity.duration));
+            pull.retarget(0., now, period.min(self.elasticity.duration));
         }
         if cancelled {
             // Cancel from the displayed depth with no launch impulse or
             // minimum tap pulse. All three axes stop at their first zero.
             // A free spring would briefly lift the lens again after rest.
-            let spring = GlassSpring::new(period.mul_f64(0.65), 0.25).unwrap();
             let returning = |value| {
                 let from = GlassSpringSample {
                     value,
@@ -736,7 +769,7 @@ impl Motion {
                 Pressure {
                     down: now,
                     from,
-                    up: Some(SpringRelease::new(now, from, spring, false)),
+                    up: Some(SpringRelease::new(now, from, timing.lift, false)),
                 }
             };
             self.press = self.last.map(|f| returning(f64::from(f.lift)));
@@ -745,7 +778,7 @@ impl Motion {
                 .into_iter()
                 .flatten()
             {
-                *axis = returning(Pressure::visible(axis.sample(now, period)).value);
+                *axis = returning(Pressure::visible(axis.sample(now, timing.lift)).value);
             }
         } else {
             let (scale, width_scale, bounce) = self.release_response(grip, now);
@@ -753,9 +786,9 @@ impl Motion {
             // clamping. A caught shoulder or backing has its own history.
             let common = self.press.zip(turn);
             let release = |axis: Option<Pressure>, split: bool, scale, bounce| {
-                axis.map(|p| (p, p.turn(now, period)))
+                axis.map(|p| (p, p.turn(now, timing)))
                     .or_else(|| common.filter(|_| split))
-                    .map(|(p, turn)| p.released(turn, period, scale, bounce))
+                    .map(|(p, turn)| p.released(turn, timing, scale, bounce))
             };
             self.shoulder = release(
                 self.shoulder,
@@ -765,7 +798,7 @@ impl Motion {
             );
             self.backing = release(self.backing, scale != 0.65, 0.65, 0.25);
             if let Some((press, turn)) = common {
-                self.press = Some(press.released(turn, period, scale, 0.25));
+                self.press = Some(press.released(turn, timing, scale, 0.25));
             }
             let paused = now.saturating_duration_since(grip.time).as_secs_f64();
             self.velocity *= (-paused / 0.04).exp();
@@ -802,7 +835,7 @@ impl Motion {
                     direction * drive,
                 ),
                 start: now,
-                period: self.period,
+                period: self.timing.period,
                 from: self.lean.map_or(px(0.), |p| p.coast(now)),
                 reach: self.elasticity.edge_travel.min(px(1.75)) * direction * pace,
             });
@@ -818,7 +851,7 @@ impl Motion {
         } else {
             ((44. - f64::from(f32::from(grip.origin.size.height))) / 8.).clamp(0., 1.)
         };
-        if !grip.touch_motion || self.period.is_zero() {
+        if !grip.touch_motion || self.timing.period.is_zero() {
             return (0.65, 0.65, 0.25);
         }
         // Match the Web dock's pickup clock. A one-millisecond change in
@@ -829,7 +862,7 @@ impl Motion {
         } else {
             self.press.map_or(0., |p| {
                 let age = now.saturating_duration_since(p.down).as_secs_f64()
-                    / (0.65 * self.period.as_secs_f64());
+                    / (0.65 * self.timing.period.as_secs_f64());
                 let t = (2. * age - 1.5).clamp(0., 1.);
                 t * t * (3. - 2. * t)
             })
@@ -856,7 +889,7 @@ impl Motion {
         };
         // Project one follower time constant. Only the fraction that
         // cannot travel before hitting the stop becomes an edge pulse.
-        let follow = self.period.min(self.elasticity.follow_duration);
+        let follow = self.timing.period.min(self.elasticity.follow_duration);
         let coast = self.velocity.abs() * follow.as_secs_f64() / std::f64::consts::TAU;
         let edge = if coast > 0. {
             (1. - f64::from(f32::from(room.max(px(0.)))) / coast).max(0.)
@@ -870,7 +903,7 @@ impl Motion {
         {
             self.recoil = Some(Recoil {
                 start: now,
-                period: self.period,
+                period: self.timing.period,
                 load: load as f32,
                 energy: energy as f32,
                 edge: edge as f32,
@@ -917,7 +950,7 @@ impl Motion {
                     return;
                 }
                 let (center, load) = grip.position(&self.boxes, self.elasticity);
-                let period = self.period.min(self.elasticity.duration);
+                let period = self.timing.period.min(self.elasticity.duration);
                 let target = grip.target_width(&self.boxes, center);
                 // A change of width and a change of direction share the
                 // incoming stretch, even in a coalesced packet.
@@ -933,14 +966,14 @@ impl Motion {
                     // cannot restart a resize as the sweep decays.
                     if target != grip.width.target() {
                         let stretch = f64::from(stretch());
-                        let resize = period.mul_f64(1. + stretch.powi(4)).min(self.period);
+                        let resize = period.mul_f64(1. + stretch.powi(4)).min(self.timing.period);
                         grip.width.retarget(target, now, resize);
                     }
                 } else {
                     grip.width.retarget(target, now, period);
                 }
                 let follow = if grip.touch_motion {
-                    self.period.min(self.elasticity.follow_duration)
+                    self.timing.period.min(self.elasticity.follow_duration)
                 } else {
                     Duration::ZERO
                 };
@@ -983,7 +1016,7 @@ impl Motion {
                         1.
                     };
                     self.velocity = (1. - lost) * self.velocity + delta * weight / 0.04;
-                    if !self.period.is_zero() {
+                    if !self.timing.period.is_zero() {
                         self.sweep = Some(Sweep::retarget(stretch(), now, self.velocity));
                     }
                     grip.time = now;
@@ -1071,7 +1104,7 @@ impl Motion {
             boxes: std::mem::take(&mut self.boxes),
             current: self.current,
             pending_selection: self.pending_selection,
-            period: self.period,
+            timing: self.timing,
             custom_lens: self.custom_lens,
             motion: self.motion,
             elasticity: self.elasticity,
@@ -1088,12 +1121,11 @@ impl Motion {
             };
         };
         if let Some(press) = self.press {
-            return press.sample(now, self.period);
+            return press.sample(now, self.timing.lift);
         }
         // A host-driven selection change can interrupt a press before the
         // release has been painted. Return from the last displayed depth.
-        let spring = GlassSpring::new(self.period.mul_f64(0.65), 0.25).unwrap();
-        spring.sample(
+        self.timing.lift.sample(
             f64::from(from.lift),
             target,
             0.,
@@ -1103,12 +1135,12 @@ impl Motion {
 
     fn plate(&self, mut rect: Rect, now: Instant) -> Rect {
         let travel = self.elasticity.plate_travel;
-        if self.period.is_zero() || self.pointer_lens.is_some() || travel == px(0.) {
+        if self.timing.period.is_zero() || self.pointer_lens.is_some() || travel == px(0.) {
             return rect;
         }
         let pressure = self
             .backing
-            .map_or_else(|| self.pressure(now), |p| p.sample(now, self.period))
+            .map_or_else(|| self.pressure(now), |p| p.sample(now, self.timing.lift))
             .value as f32;
         let rise = travel.min(rect.size.height * 0.1) * pressure.clamp(0., 1.);
         rect.origin.y -= rise * 0.5;
@@ -1117,7 +1149,9 @@ impl Motion {
     }
 
     fn sample(&mut self, now: Instant, style: GlassTabLens) -> Frame {
-        self.period = style.duration;
+        if self.timing.period != style.duration {
+            self.timing = LensTiming::new(style.duration);
+        }
         let mut next = self.frame(now, None);
         if !next.pointer
             && next.lift > 0.
@@ -1157,13 +1191,13 @@ impl Motion {
     }
 
     fn frame(&mut self, now: Instant, held: Option<GlassSpringSample>) -> Frame {
-        let period = self.period;
+        let period = self.timing.period;
         if period.is_zero() {
             self.shoulder = None;
             self.recoil = None;
             self.lean = None;
         }
-        if self.period.is_zero()
+        if period.is_zero()
             || self
                 .pull
                 .is_some_and(|p| p.target() == 0. && !p.moving(now))
@@ -1223,10 +1257,8 @@ impl Motion {
         };
         if let Some((start, from)) = self.leg {
             let t = now.saturating_duration_since(start);
-            let progress = |factor: f64, bounce| {
-                let spring = GlassSpring::new(period.mul_f64(factor), bounce).unwrap();
-                spring.sample(0., 1., 0., t).value as f32
-            };
+            let progress = |spring: GlassSpring| spring.sample(0., 1., 0., t).value as f32;
+            let ease = |factor| progress(GlassSpring::smooth(period.mul_f64(factor)));
             let distance = f64::from(f32::from(to.center().x - from.rect.center().x));
             // A touch on another destination can start dragging before
             // the lens arrives. Continue the approach from its visible edges.
@@ -1250,14 +1282,14 @@ impl Motion {
                 let launch = spring.launch(distance, self.velocity, 0.16);
                 spring.sample(0., 1., launch / distance, t).value as f32
             } else {
-                progress(1., 0.)
+                ease(1.)
             };
             // A drag can leave a wider label while its shoulders are
             // still opening. Carry that part of the sweep through lift
             // or a second press without retargeting the width spring.
             if !self.elasticity.duration.is_zero() && self.elasticity.sweep > 0. {
                 if from.spread > px(0.) && !pointer && !self.custom_lens && !period.is_zero() {
-                    next.spread = from.spread * (1. - progress(1., 0.));
+                    next.spread = from.spread * (1. - ease(1.));
                 }
                 if let Some(grip) = approach
                     && drag
@@ -1281,7 +1313,7 @@ impl Motion {
                 // keep closing after the center catches up. Pin the outside
                 // rim to the swept bounds, including on reversed layouts.
                 let resize = if grip.origin.size.width < from.rect.size.width {
-                    progress(0.8, 0.)
+                    ease(0.8)
                 } else {
                     travel * travel
                 };
@@ -1320,7 +1352,9 @@ impl Motion {
                 let distance = f32::from((next.rect.center().x - to.center().x).abs())
                     / f32::from(to.size.width * 0.16);
                 let u = distance.min(1.);
-                next.lift = next.lift.max(u * u * (3. - 2. * u) * progress(0.65, 0.25));
+                next.lift = next
+                    .lift
+                    .max(u * u * (3. - 2. * u) * progress(self.timing.lift));
             }
             if period.is_zero() || t.as_secs_f64() >= period.as_secs_f64() * 1.9 {
                 self.leg = None;
@@ -1364,7 +1398,7 @@ impl Motion {
             next.coast = shift.coast(now);
         }
         next.width_lift = self.shoulder.map_or(next.lift, |p| {
-            Pressure::visible(p.sample(now, self.period)).value as f32
+            Pressure::visible(p.sample(now, self.timing.lift)).value as f32
         });
         next
     }
@@ -2266,8 +2300,8 @@ mod tests {
             assert!(s.resting_release(at(260)));
             let mut later = s.press.unwrap();
             later.up = None;
-            let turn = later.turn(at(260), style.duration);
-            later = later.released(turn, style.duration, 0.65, 0.25);
+            let turn = later.turn(at(260), s.timing);
+            later = later.released(turn, s.timing, 0.65, 0.25);
             s.backing = Some(later);
             assert!(!s.resting_release(at(260)));
             s.backing = None;
@@ -2581,6 +2615,52 @@ mod tests {
     }
 
     #[test]
+    fn timing_changes_rebuild_the_held_lift_without_retiming_a_release() {
+        let down = Instant::now();
+        let at = |ms| down + Duration::from_millis(ms);
+        let bits = |s: GlassSpringSample| [s.value.to_bits(), s.velocity.to_bits()];
+        for touch in [false, true] {
+            let mut s = two_tabs();
+            let mut style = GlassTabLens::default();
+            let pos = s.sample(down, style).rect.center();
+            s.begin(0, pos, touch, down);
+            // Include sub-microsecond offsets at which rounding the scaled
+            // duration differently would change both value and derivative.
+            for (ms, ns) in [
+                (8, 350_000_000),
+                (25, 245_000_013),
+                (36, 245_000_013),
+                (45, 290_501_991),
+                (65, 350_000_000),
+            ] {
+                style.duration = Duration::from_nanos(ns);
+                let now = at(ms);
+                s.sample(now, style);
+                let wave = GlassSpring::new(style.duration.mul_f64(0.65), 0.25).unwrap();
+                let expected = wave.sample(0., 1., 0., now - down);
+                assert_eq!(bits(s.pressure(now)), bits(expected));
+            }
+            s.release(at(80));
+            let release = s.press.unwrap().up.unwrap();
+            style.duration = Duration::from_millis(220);
+            for ms in [80, 91, 105, 140] {
+                let now = at(ms);
+                s.sample(now, style);
+                assert_eq!(bits(s.pressure(now)), bits(release.sample(now).unwrap()));
+            }
+            style.duration = Duration::ZERO;
+            assert_eq!(s.sample(at(141), style).lift, 0.);
+            assert!(s.leg.is_none());
+            s.begin(0, pos, touch, at(142));
+            style.duration = Duration::from_millis(350);
+            s.sample(at(163), style);
+            let wave = GlassSpring::new(style.duration.mul_f64(0.65), 0.25).unwrap();
+            let expected = wave.sample(0., 1., 0., at(163) - at(142));
+            assert_eq!(bits(s.pressure(at(163))), bits(expected));
+        }
+    }
+
+    #[test]
     fn a_moving_lift_branches_from_one_full_precision_turn_even_between_paints() {
         let start = Instant::now();
         let at = |ms| start + Duration::from_millis(ms);
@@ -2601,7 +2681,7 @@ mod tests {
             );
             let incoming = s.press.unwrap();
             let turn = at(ms.max(72));
-            let expected = incoming.sample(turn, style.duration);
+            let expected = incoming.sample(turn, s.timing.lift);
             let before = crate::spring::before_turn(turn);
             // Windows can report zero elapsed time for adjacent ticks in
             // reverse order. Require a sample on the actual incoming branch.
@@ -2609,10 +2689,10 @@ mod tests {
             s.release(up);
             for axis in [s.press, s.shoulder, s.backing] {
                 let axis = axis.unwrap();
-                assert_eq!(axis.sample(turn, style.duration), expected);
+                assert_eq!(axis.sample(turn, s.timing.lift), expected);
                 assert_eq!(
-                    axis.sample(before, style.duration),
-                    incoming.sample(before, style.duration)
+                    axis.sample(before, s.timing.lift),
+                    incoming.sample(before, s.timing.lift)
                 );
             }
         }
@@ -2655,7 +2735,7 @@ mod tests {
                     let turn = at(416);
                     let points = |s: &Motion| {
                         [s.press, s.shoulder, s.backing]
-                            .map(|p| p.unwrap().sample(turn, style.duration))
+                            .map(|p| p.unwrap().sample(turn, s.timing.lift))
                     };
                     let incoming = points(&s);
                     assert_ne!(incoming[0], incoming[1]);
