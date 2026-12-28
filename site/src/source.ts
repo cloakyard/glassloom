@@ -1,4 +1,8 @@
 export const sources = [
+  { path: "evidence/verification/tabs/README.md", file: "tab-verification", label: "Tab selection, keyboard focus and motion on four platforms" },
+  { path: "evidence/verification/dock-feedback/README.md", file: "dock-feedback", label: "Web tab feedback during a host update" },
+  { path: "evidence/verification/indicators/README.md", file: "indicator-verification", label: "Progress and capacity on four platforms" },
+  { path: "evidence/verification/picker-mac/keyboard/README.md", file: "picker-keyboard", label: "Space during a Mac picker drag" },
   { path: "evidence/verification/orbit/README.md", file: "orbit-verification", label: "Orbit WebGL recovery, gestures and simulator limits" },
   { path: "evidence/verification/forms/README.md", file: "form-verification", label: "Form layout, traversal and edits on four platforms" },
   { path: "evidence/verification/navigation/README.md", file: "navigation-verification", label: "Navigation links, paths and columns on four platforms" },
