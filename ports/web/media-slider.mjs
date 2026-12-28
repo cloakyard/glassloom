@@ -297,15 +297,20 @@ export function mountMediaSlider(field,options = {}) {
   const config = {win,signal,rail,thumb,width,restHeight:height,touch,pointer,spring,rebound,
     instant:timing.duration===0,velocityWindow:timing.velocityWindow,invalidate,fraction};
   let displayed, grip = 0;
-  function refresh() {
+  function refresh(force) {
     if (signal.aborted) return;
     const f = fraction();
+    // Playback ticks can quantize to the same native step. The slider
+    // still owns the edit and event handling, but neither the rail nor
+    // the active glass needs another update at the same fraction.
+    const previous = displayed;
+    if (previous===f && force!==true) return;
     displayed = f;
     rail.style.setProperty("--progress","calc("+100*f+"% + "+(1-2*f)*width/2+"px)");
     // At the stops the whole rail is filled or empty. The value still
     // positions the centre of the thumb half a cap inside the track.
     if (f===0 || f===1) rail.style.setProperty("--gl-end-fill",100*f+"%");
-    else rail.style.removeProperty("--gl-end-fill");
+    else if (previous===0 || previous===1 || force===true) rail.style.removeProperty("--gl-end-fill");
     if (thumb.hasAttribute("data-lift")) motion.refresh();
   }
   function rollback() {
@@ -356,7 +361,7 @@ export function mountMediaSlider(field,options = {}) {
     });
   });
   refresh();
-  return {rail,thumb,layers:layers(config,motion),refresh,
+  return {rail,thumb,layers:layers(config,motion),refresh:()=>refresh(true),
     setValue(value) { slider.setValue(value); refresh(); },
     cancel() {
       if (signal.aborted) return;

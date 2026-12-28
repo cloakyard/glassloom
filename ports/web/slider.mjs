@@ -248,19 +248,30 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
     return style.direction === expected.direction && style.writingMode === expected.writingMode &&
       sameBox(expected.box,field.getBoundingClientRect());
   }
-  // A host can reset to the exact preview without emitting input or
-  // change. Check after dispatch so a later listener can veto the reset.
-  function watchReset(form) {
-    if (!form) return;
-    let reset;
-    function observe(event) {
+  // Capture has ended by the time onEnd runs. A player can replace
+  // the range or remount the same controls before change, rollback or
+  // a keyboard step. Guard just this handoff, including the fallback
+  // task for a key at a limit. An unchanged render keeps the edit.
+  function watchRelease(form) {
+    const events = new AbortController(), value = field.value;
+    let reset, interrupted = false;
+    const check = watchGesture(field,events.signal,()=>{ interrupted = true; });
+    form?.addEventListener("reset",event=>{
       if (!reset || reset.defaultPrevented) reset = event;
-    }
-    form.addEventListener("reset",observe,true);
+    },{signal:events.signal,capture:true});
     return () => {
-      form.removeEventListener("reset",observe,true);
-      return !!reset && !reset.defaultPrevented;
+      check();
+      events.abort();
+      // A later listener can veto a reset to the same numeric value.
+      return interrupted || field.value !== value || (!!reset && !reset.defaultPrevented);
     };
+  }
+  function replacedPreview() {
+    // A host assignment to valueAsNumber doesn't send input. Keep
+    // compatibility touch filtering and the glass thumb on that value.
+    const changed = preview !== field.value;
+    preview = field.value;
+    if (changed && !signal.aborted && field.type === "range") onRangeChange?.();
   }
   function releaseTrack(released) {
     if (!track) return true;
@@ -271,16 +282,16 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
       coast.events.abort();
     }
     track.form?.removeEventListener("reset",formReset);
-    const reset = onEnd || (!coast && onLift) ? watchReset(track.form) : undefined;
+    const replaced = onEnd || (!coast && onLift) ? watchRelease(track.form) : undefined;
     track = start = undefined;
     try {
       if (!coast) onLift?.(released);
       onEnd?.();
     } finally {
-      if (reset?.() && owner === before) {
+      if (replaced?.() && owner === before) {
         owner++;
-        preview = field.value;
         cancelContact();
+        replacedPreview();
       }
     }
     return owner === before;
@@ -378,9 +389,9 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
   function clearAdjustment() {
     if (!adjusting) return;
     win.clearTimeout(adjusting.timer);
-    const reset = adjusting.reset?.();
+    const replaced = adjusting.replaced?.();
     adjusting = undefined;
-    return reset;
+    return replaced;
   }
   function reset() {
     win.clearTimeout(release);
@@ -663,9 +674,9 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
     // A key at a limit may leave the thumb in place. If the browser
     // didn't emit change for this key, commit the touch preview once.
     clearAdjustment();
-    adjusting = {reset:confirm ? watchReset(field.form) : undefined};
+    adjusting = {replaced:confirm ? watchRelease(field.form) : undefined};
     adjusting.timer = win.setTimeout(() => {
-      if (clearAdjustment()) preview = field.value;
+      if (clearAdjustment()) replacedPreview();
       else if (confirm && !signal.aborted && field.value === preview) notify("change");
     },0);
   },{signal});
