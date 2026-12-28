@@ -181,7 +181,7 @@ export function trackForeground(schedule) {
     }
     return storage;
   }
-  function inspect(targets, area, painting, boxes, timeout, remember) {
+  function inspect(targets, area, painting, boxes, timeout, remember, tones) {
     if (!targets) { clear(); return; }
     return (batches, width, height, current) => {
       const layers = batches.flatMap(batch => batch.layers);
@@ -209,7 +209,7 @@ export function trackForeground(schedule) {
       const sampled = [];
       for (const [el, pixels] of labels) {
         const prior = changes && previous.labels.get(el);
-        if (pixels === prior && !changes.some(rect => pixels.width
+        if (pixels === prior && !pending?.previews?.has(el) && !changes.some(rect => pixels.width
           ? intersects(rect,pixels) : pixels.some(([x,y]) => contains(rect,x,y)))) {
           const saved = managed.get(el);
           if (saved) applyInk(el.style, saved, saved.ink);
@@ -231,6 +231,18 @@ export function trackForeground(schedule) {
           return;
         }
       }
+      // Only opt-in text boxes on adaptive plates get provisional ink.
+      // A hit above already has the exact answer. An older read must not
+      // undo a newer preview, even on unkeyed video or a quick reversal.
+      pending?.previews?.clear();
+      if (tones) for (const el of sampled) {
+        const box = labels.get(el);
+        if (!box.width) continue;
+        const choice = tones.preview(el,box,width,height);
+        if (!choice) continue;
+        applyChoice(el,choice);
+        if (pending) (pending.previews ??= new Set()).add(el);
+      }
       // One transfer per surface at a time. Coalesce motion, including a
       // final invalidation that arrives before the previous read completes.
       if (pending) {
@@ -239,7 +251,7 @@ export function trackForeground(schedule) {
         // it completes. Leave unaffected labels free to accept their result.
         // A live, unkeyed video still needs updates while frames keep moving.
         pending.stale = pending.dirty && new Set(painting ? sampled :
-          sampled.filter(el => labels.get(el) !== previous.labels.get(el)));
+          sampled.filter(el => pending.previews?.has(el) || labels.get(el) !== previous.labels.get(el)));
         return;
       }
       previous = {painting, labels, layers:painting ? layers : undefined};

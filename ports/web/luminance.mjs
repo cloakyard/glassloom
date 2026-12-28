@@ -34,6 +34,11 @@ export function linearSRGB() {
 // At most one 16 KiB read per new painting. Geometry-only updates can
 // move a control across the cached grid without reading the canvas again.
 const size = 64;
+const darkLimit = .099, lightLimit = .103;
+function brightness(pixels,i,linear) {
+  return .2126*linear[pixels[i]] + .7152*linear[pixels[i+1]] + .0722*linear[pixels[i+2]];
+}
+
 function measure(pixels, frame, box) {
   if (!pixels) return;
   const x = Math.max(frame.left,box.left), y = Math.max(frame.top,box.top);
@@ -49,7 +54,7 @@ function measure(pixels, frame, box) {
       const u = Math.min(size-1, Math.floor(size*(x-frame.left+width*(column+.5)/5)/frame.width));
       const i = (v*size+u)*4;
       if (pixels[i+3]!==255) continue;
-      sum += .2126*linear[pixels[i]] + .7152*linear[pixels[i+1]] + .0722*linear[pixels[i+2]];
+      sum += brightness(pixels,i,linear);
       count++;
     }
   }
@@ -101,7 +106,7 @@ export function trackMaterial(art) {
       // Reverse only after crossing the band. Swap ink with the glass,
       // avoiding a gray-on-gray frame as a bright edge scrolls underneath.
       // These are source values. The glass itself lifts dark midtones.
-      const threshold = item ? (item.dark ? .103 : .099) : .101;
+      const threshold = item ? (item.dark ? lightLimit : darkLimit) : .101;
       const dark = value < threshold;
       if (!item) {
         item = {original:target.getAttribute("data-gl-tone")};
@@ -116,6 +121,24 @@ export function trackMaterial(art) {
       return dark;
     },
     dark(target, fallback) { return managed.get(target)?.dark ?? fallback; },
+    // The plate can switch tone before a read of the finished glass returns.
+    // Bridge that gap using the same artwork grid, restricted to this label.
+    // If a cell crosses the opposite threshold, protect the text locally.
+    preview(label, box, width, height) {
+      const plate = managed.get(label.closest("[data-gl-tone]"));
+      if (!plate) return;
+      const x = Math.floor(box.x*size/width), y = Math.floor(box.y*size/height);
+      const right = Math.ceil((box.x+box.width)*size/width);
+      const bottom = Math.ceil((box.y+box.height)*size/height);
+      const linear = linearSRGB(), color = plate.dark ? "white" : "black";
+      for (let v = y; v < bottom; v++) for (let u = x; u < right; u++) {
+        const i = (v*size+u)*4;
+        const value = brightness(pixels,i,linear);
+        if (pixels[i+3]!==255 || (plate.dark ? value >= lightLimit : value < darkLimit))
+          return {color, face:plate.tone};
+      }
+      return {color, face:null};
+    },
     finish() {
       for (const [target,item] of managed) if (item.generation!==generation) restore(target,item);
       return managed.size>0;

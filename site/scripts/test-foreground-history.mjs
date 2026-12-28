@@ -21,10 +21,10 @@ function setup() {
   let scheduled = 0;
   const tracker = trackForeground(()=>scheduled++);
   const el = label();
-  function draw(key,{labels=[el],remember=true,dark=false,edges,foreground,width=80,stack=1,strength=.2}={}) {
+  function draw(key,{labels=[el],remember=true,dark=false,edges,foreground,width=80,stack=1,strength=.2,tones}={}) {
     const painting = key===undefined ? undefined : {key,dark,edges};
     const area = {left:0,top:0,width,height:30};
-    const inspect = tracker.inspect(labels,area,painting,undefined,25,remember);
+    const inspect = tracker.inspect(labels,area,painting,undefined,25,remember,tones);
     const lens = {x:0,y:0,width:80,height:30,radius:3,strength,foreground};
     return prepareLayers(Array(stack).fill(lens),width,area.height,true,inspect).request;
   }
@@ -39,6 +39,62 @@ function complete(request,gray) {
   }
   request.finish(bytes);
 }
+
+test("a provisional face survives a late unkeyed read and yields to the final pixels",()=>{
+  const {draw,el,scheduled,clear} = setup();
+  const tones = {preview:()=>({color:"white",face:null})};
+  const late = draw(undefined,{tones});
+  assert.equal(el.style.color,"white");
+  tones.preview = ()=>({color:"black",face:"light"});
+  assert.equal(draw(undefined,{tones}),undefined);
+  complete(late,0);
+  assert.equal(scheduled(),1);
+  assert.deepEqual([el.style.color,el.getAttribute(backing)],["black","light"]);
+  complete(draw(undefined,{tones}),255);
+  assert.deepEqual([el.style.color,el.getAttribute(backing)],["black",null]);
+  clear();
+  assert.deepEqual([el.style.color,el.style.priority],["navy","important"]);
+});
+
+test("moving back to the original position before completion revokes the preview",()=>{
+  const el = label();
+  let left = 10;
+  el.getBoundingClientRect = ()=>({left,top:8,width:8,height:4});
+  const tones = {preview:(_el,box)=>box.x<20 ? {color:"white",face:null} : {color:"black",face:"light"}};
+  const painting = {key:0,dark:false};
+  const tracker = trackForeground(()=>{});
+  function move(x) {
+    left=x;
+    const inspect = tracker.inspect([el],{left:0,top:0,width:80,height:30},painting,undefined,25,false,tones);
+    return prepareLayers([{x:0,y:0,width:80,height:30,radius:3}],80,30,true,inspect).request;
+  }
+  const early = move(10);
+  move(26);
+  assert.equal(el.getAttribute(backing),"light");
+  move(10);
+  assert.deepEqual([el.style.color,el.getAttribute(backing)],["white",null]);
+  complete(early,255);
+  assert.equal(el.style.color,"white");
+  complete(move(10),0);
+  tracker.clear();
+  assert.equal(el.style.color,"navy");
+});
+
+test("a cached result outranks an older estimate, including during opt-out",()=>{
+  const {draw,el,clear} = setup();
+  const tones = {preview:()=>({color:"white",face:"dark"})};
+  complete(draw(1,{tones}),255);
+  const slow = draw(2,{tones});
+  assert.equal(el.getAttribute(backing),"dark");
+  assert.equal(draw(1,{tones}),undefined);
+  assert.deepEqual([el.style.color,el.getAttribute(backing)],["black",null]);
+  complete(slow,0);
+  assert.equal(el.style.color,"black");
+  const last = draw(3,{tones});
+  clear();
+  complete(last,255);
+  assert.deepEqual([el.style.color,el.style.priority,el.getAttribute(backing)],["navy","important",null]);
+});
 
 test("a cached choice retains current legible ink and restores the latest host style",()=>{
   const {draw,el,clear} = setup();
