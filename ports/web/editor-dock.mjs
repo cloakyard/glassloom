@@ -810,8 +810,8 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
   }
   // A spring can start without changing placement until its first
   // sample. Queue the sleeping surface behind that sample on this tick.
-  function wake(idle) {
-    if (idle && lens.pending) invalidate?.();
+  function wake(idle,inkChanged = false) {
+    if (idle && (inkChanged || lens.pending)) invalidate?.();
   }
   let accessoryGrip = false;
   function position() {
@@ -886,10 +886,11 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     else if (drag) position();
   },{signal});
   function highlight(tab) {
-    if (drag.highlight === tab) return;
+    if (drag.highlight === tab) return false;
     drag.highlight?.removeAttribute("data-gl-highlight");
     drag.highlight = tab;
     tab?.setAttribute("data-gl-highlight","");
+    return true;
   }
   // The compositor may have presented a frame while the resting dock
   // had no pending draw. A touch cannot change that frame. Age input
@@ -1237,7 +1238,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
         root.toggleAttribute("data-gl-tracking",true);
         root.toggleAttribute("data-gl-pressed",true);
       }
-      highlight(drag.target?.node ?? selected());
+      const changed = highlight(drag.target?.node ?? selected());
       // Retain the grip position across motion preference changes. Only
       // the live lens needs the intermediate path through a reversal.
       drag.moved = false;
@@ -1251,7 +1252,10 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
         // A final movement on pointerup can release edge resistance.
         // A stationary up must leave the existing decay alone.
         const placed = placeGrip(drag.moved,undefined,drag.touch ? clock.input(e.timeStamp) : undefined);
-        if (!placed) wake(idle);
+        // Leaving a tablet row vertically can change its whole label
+        // while the grip stays at the same x and the spring is asleep.
+        // An up event hands painting to the release below.
+        if (!placed) wake(idle,changed && !up && drag.direct && drag.spacious);
       }
     },
     end({axis},event) {

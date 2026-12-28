@@ -55,10 +55,11 @@ async function run(page,dir){
       finally {proto.fillText=original}
       return {ink,icons};
     }
-    const contact=(name,button)=>{
+    const contact=(name,button,outside=false)=>{
       const b=button.getBoundingClientRect();
       button.dispatchEvent(new PointerEvent(name,{bubbles:true,cancelable:true,isPrimary:true,pointerId:73,
-        pointerType:"touch",button:0,buttons:name==="pointerup"?0:1,clientX:b.x+b.width/2,clientY:b.y+b.height/2}));
+        pointerType:"touch",button:0,buttons:name==="pointerup"?0:1,clientX:b.x+b.width/2,
+        clientY:outside ? b.bottom+16 : b.y+b.height/2}));
     };
     // Let ResizeObserver settle before counting wakes on a stationary bar.
     await frame(); await frame(); await frame();
@@ -126,9 +127,70 @@ async function run(page,dir){
     const stillHeld=bar.hasAttribute("data-gl-pressed");
     contact("pointerup",saved);
     const drag={stillHeld,reads,value:dock.value,changes:changes.slice()};
+    // On tablet the whole label changes tint when the contact leaves
+    // or re-enters the row. Do not repaint a sleeping surface by hand.
+    const turns=[];
+    if (innerWidth===820) {
+      dock.update({selection:"saved"});
+      saved.focus();
+      bar.style.setProperty("--gl-editor-tint","#ee0000");
+      async function settle() {
+        for(let i=0;i<180;i++) {
+          await frame();
+          if(!dock.pressurePending && !dock.indicator.getAnimations().length) return;
+        }
+        throw Error("Dock did not settle");
+      }
+      function accent() {
+        icons=[];
+        const box=bar.getBoundingClientRect();
+        const {foreground}=plate.material(box,2,dark);
+        const ctx=foreground.getContext("2d");
+        // Count accent pixels on the actual offscreen plate. Spare a
+        // margin at either edge for the expansion of a held tab.
+        return [home,mix,saved].filter(tab=>{
+          const b=tab.getBoundingClientRect();
+          const x=Math.round((b.left+b.width/2-box.left)*foreground.width/box.width);
+          const half=Math.round(b.width*foreground.width/box.width*.38);
+          const {data}=ctx.getImageData(x-half,0,2*half,foreground.height);
+          let count=0;
+          for(let i=0;i<data.length;i+=4) if(data[i]>160 && data[i+1]<80 && data[i+2]<80) count++;
+          return count>10;
+        }).map(tab=>tab.id).join();
+      }
+      function selected() {
+        const current=bar.querySelector('[aria-selected="true"]');
+        if(current?.id!==dock.value || current!==document.activeElement ||
+            ![home,mix,saved].every(tab=>
+              tab.getAttribute("aria-selected")===String(tab===current) &&
+              document.getElementById(tab.getAttribute("aria-controls")).hidden===(tab!==current)))
+          throw Error("Tab focus, selection and visible panel disagree");
+        return dock.value;
+      }
+      for(const reenter of [false,true]){
+        await settle();
+        changes=[];
+        contact("pointerdown",saved);
+        contact("pointermove",mix);
+        await settle();
+        let drawn=accent();
+        const start=drawn,steps=[];
+        for(const outside of reenter?[true,true,false,false]:[true,true]){
+          invalidations=0;
+          contact("pointermove",mix,outside);
+          await frame();
+          if(invalidations) drawn=accent();
+          steps.push({outside,wakes:invalidations,drawn,highlight:bar.querySelector("[data-gl-highlight]")?.id,
+            selected:selected(),changes:changes.length});
+        }
+        contact("pointerup",mix,!reenter);
+        await settle();
+        turns.push({start,steps,value:selected(),changes:[...changes],rest:accent()});
+      }
+    }
     for (const layer of layers) layer.destroy?.();
     dock.destroy();
-    return {first,availability,blocked,held,same,transient,recovery,drag};
+    return {first,availability,blocked,held,same,transient,recovery,drag,turns};
   });
 }
 
@@ -140,7 +202,7 @@ function matchesInk({ink,icons},muted) {
     icons.every(([id,value,selected],i)=>id===["mix","saved"][i%2] &&
       value===opacity(id) && !(id===muted && selected));
 }
-function check(result,totals) {
+function check(result,totals,vertical) {
   const {first,availability,blocked,held,same,transient,recovery,drag}=result;
   assert.ok(matchesInk(first));
   assert.deepEqual(blocked,[]);
@@ -162,6 +224,29 @@ function check(result,totals) {
   totals.taps+=Number(same.value==="mix" && same.changes.join()==="mix");
   totals.drags+=Number(drag.stillHeld && drag.value==="saved" && drag.changes.join()==="saved");
   totals.dockBoundsReads+=drag.reads;
+  for(const [index,{start,steps,value,changes,rest}] of result.turns.entries()) {
+    assert.equal(start,"mix");
+    assert.equal(steps.length,index?4:2);
+    for(const [i,step] of steps.entries()) {
+      const target=step.outside?"saved":"mix";
+      assert.equal(step.highlight,target);
+      assert.equal(step.selected,"saved");
+      assert.equal(step.changes,0);
+      if(i%2===0) {
+        vertical.changes++;
+        vertical.singleWakes+=Number(step.wakes===1);
+        vertical.correctTint+=Number(step.drawn===target);
+      } else {
+        assert.equal(step.wakes,0);
+        assert.equal(step.drawn,steps[i-1].drawn);
+        vertical.idleRepeats++;
+      }
+    }
+    assert.equal(value,index?"mix":"saved");
+    assert.equal(rest,value);
+    assert.deepEqual(changes,index?["mix"]:[]);
+    vertical.releases++;
+  }
 }
 const report={};
 for(const engine of [chromium,webkit,firefox]){
@@ -169,17 +254,21 @@ for(const engine of [chromium,webkit,firefox]){
   try {
     const totals={trials:0,changes:0,singleInvalidations:0,correctCSS:0,correctArtwork:0,
       correctHeldArtwork:0,taps:0,drags:0,dockBoundsReads:0};
-    report[engine.name()]={version:browser.version(),totals};
+    const counts=()=>({changes:0,singleWakes:0,correctTint:0,idleRepeats:0,releases:0});
+    const vertical={standard:counts(),reduced:counts()};
+    report[engine.name()]={version:browser.version(),totals,vertical};
     for(const width of [390,820]) for(const theme of ["light","dark"]) for(const reduced of [false,true]){
       const page=await browser.newPage({viewport:{width,height:844},deviceScaleFactor:2,hasTouch:true,
         colorScheme:theme,reducedMotion:reduced?"reduce":"no-preference"});
       const dir=theme==="dark"?"rtl":"ltr";
       const result=await run(page,dir);
-      check(result,totals);
+      check(result,totals,reduced?vertical.reduced:vertical.standard);
       await page.close();
     }
     if(!baseline) assert.deepEqual(totals,{trials:8,changes:40,singleInvalidations:40,correctCSS:40,
       correctArtwork:40,correctHeldArtwork:8,taps:8,drags:8,dockBoundsReads:0},engine.name());
+    if(!baseline) for(const mode of Object.values(vertical)) assert.deepEqual(mode,
+      {changes:6,singleWakes:6,correctTint:6,idleRepeats:6,releases:4},engine.name());
   } finally {await browser.close()}
 }
 console.log(JSON.stringify(report,null,2));
