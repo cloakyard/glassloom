@@ -177,12 +177,13 @@ python3 scripts/inspect-macos.py run native/strength --scenario touch-retry --ca
 python3 scripts/inspect-macos.py watch native/views --scenario lost-button --capture failure --jsonl
 ```
 
-**Twelve scenes cover 233 scenarios.** The first scenario listed for each scene is its default for `run` and `watch`. Ten [fixtures](../reference/inspection/scenes.rs) mount Glassloom controls in a 360 × 200 pt host. Glass Studio opens the actual example at 980 × 640 pt. Place Library opens a 680 × 400 pt window and a 440 × 218 pt Settings panel. The [scroll fixture](../reference/inspection/scroll.rs) adds a moving button and a fixed glass panel.
+**Thirteen scenes cover 254 scenarios.** The first scenario listed for each scene is its default for `run` and `watch`. Eleven [fixtures](../reference/inspection/scenes.rs) mount Glassloom controls in a 360 × 200 pt host. Glass Studio opens the actual example at 980 × 640 pt. Place Library opens a 680 × 400 pt window and a 440 × 218 pt Settings panel. The [scroll fixture](../reference/inspection/scroll.rs) adds a moving button and a fixed glass panel.
 
 | Scene | Scenarios | What to inspect |
 | --- | --- | --- |
 | `native/library` | `settings-return`, `settings-reopen`, `settings-fast-close` | [Follow the filter, selection and profile](#inspect-place-library) across two windows. |
 | `native/studio` | `drag-reverse`, `off-center`, `corner-clamp`, `lost-button`, `over-controls`, `river-circle`, `river-tile`, `resize-grip`, `escape`, `deactivate`, `regrip-rim`, `morph-grip` | Check grip, focus transfer, lens position, lifted size, corners and refraction after release. |
+| `native/split` | `mouse-resize`, `touch-resize`, `touch-vertical-resize`, `mouse-rtl-resize`, `mouse-drag-transfer`, `mouse-drag-transfer-burst`, `touch-drag-transfer`, `touch-drag-transfer-burst`, `mouse-drag-rtl-transfer-burst`, `touch-drag-vertical-transfer-burst`, `touch-transfer`, `touch-transfer-burst`, `touch-claim-transfer-burst`, `mouse-hold-away`, `mouse-hold-tap`, `touch-drag-escape`, `touch-drag-key`, `touch-cancel`, `mouse-lost-release`, `touch-jitter`, `touch-jitter-escape` | Compare the painted pane size with the saved preference through drag, focus transfer, mixed input and release. |
 | `native/scroll` | `wheel-return`, `touch-scroll`, `touch-cancel`, `touch-hold-scroll` | The backdrop moves under fixed glass. Wheel reversal restores the image. A pan cancels the button press and a fresh tap works at its new position. |
 | `native/stepper` | `touch-escape`, `touch-key`, `touch-deactivate`, `touch-blur` | Cancel a touch preview or hand the edit to the keyboard or a different window. |
 | `native/stepper` | `touch-drag-escape`, `touch-drag-key`, `touch-drag-deactivate`, `touch-drag-blur`, `touch-reverse`, `touch-drag-cancel`, `touch-drag-stray-up` | Drag to the other arrow, then change focus, cancel or release an unrelated mouse button. |
@@ -328,7 +329,7 @@ python3 scripts/compare-slider-scrubbing.py --check --traces evidence/macos/insp
 
 ### Run a native suite
 
-Use a scene name to run all its scenarios. Omit the name to run all 233. The first command saves every slider checkpoint. The second saves frames only for failed assertions.
+Use a scene name to run all its scenarios. Omit the name to run all 254. The first command saves every slider checkpoint. The second saves frames only for failed assertions.
 
 ```sh
 python3 scripts/inspect-macos.py suite native/strength --jobs 3 --capture frames
@@ -339,11 +340,13 @@ The runner builds once and pins the verified executable for the suite. Each scen
 
 Read the top-level `phase` and `status` first. Require `suite` and `passed`. The report counts successful scenarios in `passed` and individual checks in `checked`. Each entry in `results` has its own scene, scenario and status, in catalog order. Inspect its checkpoints, failures, artifacts or diagnostics just as for a single replay. If display or accessibility settings differ, or the viewport changes within a host, the suite fails with `reason` set to `settings-changed`. Restore consistent settings and rerun the suite.
 
-The macOS 27.3.1 run passed all 233 scenarios and 18,944 checks on an M2 Max at 2× in Light appearance. The [23 grouped tab scenarios](../evidence/macos/inspection/tab-focus/README.md) accounted for 2,012 checks. The [27 slider scenarios](../evidence/macos/inspection/slider-focus/README.md) accounted for 2,912 checks. Input and activation were simulated. The number of checks can vary with display and accessibility settings.
+The macOS 27.3.1 run passed all 254 scenarios and 20,135 checks on an M2 Max at 2× in Light appearance. The [21 split view scenarios](../evidence/macos/inspection/split-focus/README.md) accounted for 1,191 checks. Another 2,012 covered [grouped tabs](../evidence/macos/inspection/tab-focus/README.md) and 2,912 covered [sliders](../evidence/macos/inspection/slider-focus/README.md). Input and activation were simulated. The number of checks can vary with display and accessibility settings.
 
 ### Inspect focus transfer before paint
 
 Run `python3 scripts/inspect-macos.py run native/range --scenario touch-drag-transfer-burst --capture frames`. The press starts on Near. Drag to Far, move focus to Pin and lift before the next paint. Compare with `touch-drag-transfer`, which paints between the transfer and lift. In both cases Near stays selected and Space toggles Pin once. The [recorded frames](../evidence/macos/inspection/focus-transfer/README.md) show the old unintended selection and the corrected result.
+
+For split views, run `python3 scripts/inspect-macos.py run native/split --scenario touch-drag-transfer --capture frames`. At `cross`, the pane preview reaches 228 pt while the saved width stays at 180 pt. At `transfer`, require both `dividerPt` and `value` to read 180 with `changes` at zero. Compare `touch-drag-transfer-burst`, which sends the final motion and lift before paint. Both must leave focus on Pin. The [paired runs](../evidence/macos/inspection/split-focus/README.md) include a vertical rule, a horizontal rule and a mirrored layout.
 
 For [grouped tabs](../evidence/macos/inspection/tab-focus/README.md), run `python3 scripts/inspect-macos.py run native/views --scenario touch-drag-transfer --capture frames`. The lens moves to Notes at `preview`. After focus moves to Pin, inspect `rest` while the contact is still down. The raised lens must be gone and Today must keep its resting fill. Compare `touch-drag-transfer-burst` and its mouse counterpart, which release before paint. Space must check Pin without changing the destination. In `mouse-home-burst`, Home stays on Today and cancels the pending release. The following Right opens Map once.
 

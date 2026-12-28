@@ -243,7 +243,7 @@ python3 scripts/inspect-macos.py run native/scroll --scenario touch-cancel --cap
 python3 scripts/inspect-macos.py watch native/soundings --scenario drag-reverse --jsonl
 ```
 
-The suite builds once for all 233 scenarios. The macOS 27.3.1 run passed 18,944 checks with simulated input. Check the top-level `status` and examine each case in `results`. A source edit during a run makes the whole suite stale. Repeat after saving or use `watch` to follow a single interaction.
+The suite builds once for all 254 scenarios. The macOS 27.3.1 run passed 20,135 checks with simulated input. Check the top-level `status` and examine each case in `results`. A source edit during a run makes the whole suite stale. Repeat after saving or use `watch` to follow a single interaction.
 
 For a single replay, open the images listed in `artifacts` and read `observations.checkpoints`. The slider should reach 100 and return to 50. When the switch reverses, its lens should move both ways with no change to the host value. The tab preview should return to Today without changing the panel. In the scroll scene, the content moves 48 pt behind a fixed glass panel. After cancellation, the next tap should fire exactly once.
 
@@ -251,7 +251,7 @@ For [keyboard and window interruptions](agent-inspection.md#inspect-keyboard-and
 
 In [Place Library](agent-inspection.md#inspect-place-library), compare the profile at `edited` and `returned`. The new text should survive even when the panel closes in the same update. Use each checkpoint’s `viewport` to size the image for the active window.
 
-The [twelve scenes](../docs/agent-inspection.md#inspect-native-controls-on-macos) render into a private texture with simulated activation. Direct contacts exercise GPUI’s recognizer with synthetic samples. Use a visible window to test real focus, accessibility and presentation. Stop the watcher with Ctrl+C. Use `cargo clean --target-dir target/inspect-rust` to remove its isolated build.
+The [thirteen scenes](../docs/agent-inspection.md#inspect-native-controls-on-macos) render into a private texture with simulated activation. Direct contacts exercise GPUI’s recognizer with synthetic samples. Use a visible window to test real focus, accessibility and presentation. Stop the watcher with Ctrl+C. Use `cargo clean --target-dir target/inspect-rust` to remove its isolated build.
 
 ### Inspect a Web control without opening a window
 
@@ -2264,6 +2264,8 @@ The nested example and the [inspector host](../crates/glassloom/examples/scroll_
 During a drag the view previews the new size. Since 0.2, `.on_resize` fires once on release if the displayed size changed. Escape, focus loss, contact cancellation or a change to the axis, layout direction or limits discards the preview. Keyboard and accessibility changes commit immediately.
 
 **On 0.3 development builds**, a new left press [cancels an unfinished mouse drag](../evidence/macos/inspection/lost-release/README.md) before the next target handles the press. This also protects table rows from committing on an unrelated release. Moving or resizing the split view on either axis also cancels the drag. For example, mirroring a sidebar can move a nested horizontal divider sideways while its height stays the same. Releasing the pointer keeps the previous preference, including equal sharing. In 0.2, only changes along the resize axis cancel the drag.
+
+The development build restores the saved size on the frame when focus moves away. A release before that frame also leaves the preference unchanged. A finger tap can focus the rule. Small movements that the recognizer treats as a tap neither resize the pane nor end a physical mouse drag. Run `python3 scripts/inspect-macos.py suite native/split --capture frames` and compare the [recorded divider positions and callbacks](../evidence/macos/inspection/split-focus/README.md) with your own.
 
 On a Mac with Xcode, Rust and Python 3, run `./scripts/compare-split-access` from a graphical session with Accessibility permission. Keep the windows in front. A separate client operates the [nested dividers](../evidence/interaction/splits/macos/accessibility/splits.json) and [resizable inspector](../evidence/interaction/splits/macos/accessibility/scroll_bars.json) through the system Accessibility API. It checks focus, range limits, grip positions and notifications. Run `./scripts/compare-split-access --check-recorded` on any desktop to check the saved observations.
 
