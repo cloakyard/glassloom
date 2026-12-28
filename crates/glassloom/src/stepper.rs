@@ -142,6 +142,7 @@ impl Hold {
 
 struct State {
     focus: FocusHandle,
+    was_focused: bool,
     bounds: Bounds<Pixels>,
     value: f64,
     hold: Option<Hold>,
@@ -451,6 +452,7 @@ impl RenderOnce for GlassStepper {
             .detach();
             State {
                 focus,
+                was_focused: false,
                 bounds: Default::default(),
                 value,
                 hold: None,
@@ -487,6 +489,7 @@ impl RenderOnce for GlassStepper {
                 (self.change)(next, w, cx);
             }
         });
+        let focused = !disabled && focus.is_focused(window) && window.is_window_active();
         let held = state.update(cx, |s, cx| {
             let repeat = s.repeating_touch() || s.pending_touch.is_some();
             if (repeat || s.pending.part().is_some())
@@ -498,7 +501,11 @@ impl RenderOnce for GlassStepper {
             }
             s.value = value;
             s.adjust = Some((scale, adjust.clone()));
-            if disabled {
+            // Blur observers run after paint. Retire the highlight on the
+            // transfer frame without requiring focus for a pointer press.
+            let lost_focus = s.was_focused && !focused;
+            s.was_focused = focused;
+            if disabled || lost_focus {
                 s.stop(cx);
             } else if s
                 .hold
@@ -511,7 +518,6 @@ impl RenderOnce for GlassStepper {
             }
             s.hold.as_ref().and_then(|h| h.over)
         });
-        let focused = !disabled && focus.is_focused(window) && window.is_window_active();
         let dark = matches!(
             window.appearance(),
             WindowAppearance::Dark | WindowAppearance::VibrantDark
