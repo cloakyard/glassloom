@@ -82,6 +82,8 @@ on:
       - 'evidence/interaction/convergence/desktop/ordinary/**'
       - 'site/scripts/test-coast-startup.mjs'
       - 'scripts/check-webkit-close.py'
+      - 'scripts/check-search-startup.py'
+      - 'evidence/interaction/convergence/search-mobile/compact/**'
       - 'evidence/interaction/convergence/search-mobile/close/**'
       - 'evidence/interaction/convergence/menu/*.png'
       - 'evidence/interaction/convergence/menu/return.json'
@@ -272,6 +274,7 @@ jobs:
             evidence/interaction/convergence/desktop/ordinary
             evidence/interaction/convergence/search-apple
             evidence/interaction/convergence/search-mobile/close
+            evidence/interaction/convergence/search-mobile/compact
             evidence/interaction/convergence/search-web/cadence
             evidence/interaction/convergence/search-web/tablet/repeats
             evidence/interaction/convergence/search-web/tablet/landing
@@ -344,6 +347,7 @@ jobs:
           node site/scripts/test-search-pair.mjs "$RUNNER_TEMP/search-pair.html" "$RUNNER_TEMP/search-press.html" "$RUNNER_TEMP/search-taps.html" "$RUNNER_TEMP/search-rim.html" "$RUNNER_TEMP/search-recovery.html" "$RUNNER_TEMP/search-caps.html" "$RUNNER_TEMP/search-pipeline.html"
           captures=evidence/interaction/convergence/search-mobile/close
           /usr/bin/python3 scripts/check-webkit-close.py "$captures" --json | diff -u "$captures/timing.json" -
+          /usr/bin/python3 scripts/check-search-startup.py evidence/interaction/convergence/search-mobile/compact
       - name: Check stepped slider endpoints on SwiftUI captures and the packaged Web control
         run: |
           /usr/bin/python3 scripts/check-catalog-slider.py
