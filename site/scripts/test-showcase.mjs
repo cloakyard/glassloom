@@ -1470,6 +1470,12 @@ async function checkLayerTravel(page) {
     && document.querySelector("#layer-travel button").textContent === "Play");
 }
 
+// Live demos and evidence share a caption. Follow the same named links as
+// a reader so adding a demo cannot silently change which report is checked.
+function studyLinks(figure) {
+  return name => figure.getByRole("link", { name, exact: true }).getAttribute("href");
+}
+
 async function checkStudyFrames(page, appearance, id, steps) {
   const study = page.locator(id);
   const active = study.locator("figure:visible");
@@ -1486,7 +1492,7 @@ async function checkStudyFrames(page, appearance, id, steps) {
       await decodeCapture(image);
     }
   }
-  return active.locator("a").evaluateAll(nodes => nodes.map(a => a.href));
+  return studyLinks(active);
 }
 
 async function checkWindowPair(figure) {
@@ -1904,9 +1910,7 @@ async function checkNotebook(page, appearance) {
   const report = await (await page.request.get(await tuning.locator("a").getAttribute("href"))).json();
   const run = report["wayland/" + appearance + "/1"];
   assert(run.clearRestoredExactly && run.changedAreaPt2["clear-frosted"].menu > 500);
-  // The live Field Notes demo and the reports share the same caption.
-  // Follow each labeled link so adding a demo cannot shift the report index.
-  const href = name => active.getByRole("link", {name, exact:true}).getAttribute("href");
+  const href = studyLinks(active);
   assert.equal(await href("Try Field Notes"), "/showcase/notebook/");
   const tree = await (await page.request.get(await href("Linux focus and selections"))).json();
   const focused = step => tree.find(row => row.step === step).controls.find(c => c.focused);
@@ -1923,30 +1927,32 @@ async function checkNotebook(page, appearance) {
 }
 
 async function checkPalette(page, appearance) {
-  const links = await checkStudyFrames(page, appearance, "#palette",
+  const href = await checkStudyFrames(page, appearance, "#palette",
     ["below", "moved", "above", "right", "left", "start", "red", "half", "clear"]);
-  const frames = await (await page.request.get(links[0])).json();
+  const frames = await (await page.request.get(await href("SwiftUI positions and colors"))).json();
   assert.deepEqual(frames.find(r => r.step === "moved").content, [338, 121, 264, 216]);
-  const tree = await (await page.request.get(links[1])).json();
+  const tree = await (await page.request.get(await href("Linux focus and values"))).json();
   assert.equal(tree.find(r => r.step === "half").controls.find(c => c.name === "Opacity").value, 128);
-  assert((await (await page.request.get(links[2])).text()).includes("GlassColorPicker"));
-  assert((await (await page.request.get(links[3])).text()).includes('id="anchor-a-popover-and-edit-a-color"'));
+  assert((await (await page.request.get(await href("Tint studio source"))).text()).includes("GlassColorPicker"));
+  assert((await (await page.request.get(await href("Use the controls"))).text()).includes('id="anchor-a-popover-and-edit-a-color"'));
 }
 
 async function checkScrollBars(page, appearance) {
-  const links = await checkStudyFrames(page, appearance, "#scroll-bars",
+  const href = await checkStudyFrames(page, appearance, "#scroll-bars",
     ["start", "middle", "hard", "hidden", "end", "inspect"]);
-  const frames = await (await page.request.get(links[0])).json();
+  assert.equal(await href("Try Web scroll edges"), "/showcase/scroll-bars/");
+  const frames = await (await page.request.get(await href("SwiftUI geometry"))).json();
   assert.equal(frames.find(r => r.step === "inspect").frames.panel[2], 200);
-  const tree = await (await page.request.get(links[1])).json();
+  const tree = await (await page.request.get(await href("Linux focus and widths"))).json();
   assert.equal(tree.find(r => r.step === "done").controls.find(c => c.focused).name, "Details");
-  assert((await (await page.request.get(links[2])).text()).includes("GlassSafeAreaBar"));
-  assert((await (await page.request.get(links[3])).text()).includes('id="pin-controls-and-show-an-inspector"'));
+  assert((await (await page.request.get(await href("Palette source"))).text()).includes("GlassSafeAreaBar"));
+  assert((await (await page.request.get(await href("Pin controls"))).text()).includes('id="pin-controls-and-show-an-inspector"'));
 }
 
 async function checkDesktopFrames(page, figure, appearance) {
-  const report = await figure.getByRole("link", { name: "Windows measurements" }).evaluate(a => a.href);
-  const measured = await (await page.request.get(report)).json();
+  const href = studyLinks(figure);
+  const report = async platform => (await page.request.get(await href(platform + " measurements"))).json();
+  const [mac, linux, measured] = await Promise.all(["Mac", "Linux", "Windows"].map(report));
   assert.equal(measured.appearance, appearance);
   assert.equal(measured.windows_dpi, 96);
   const panels = figure.locator("[data-platform]:visible");
@@ -1960,7 +1966,7 @@ async function checkDesktopFrames(page, figure, appearance) {
       assert.equal(await image.evaluate(el => el.naturalWidth === Number(el.getAttribute("width"))), true);
     }
   }
-  return measured;
+  return { scores: mac[appearance], linux, measured, href };
 }
 
 async function checkLinuxSnapshots(page) {
@@ -2561,13 +2567,12 @@ async function checkCaptures(page) {
     await checkScrollBars(page, appearance);
     const collections = page.locator("#collection-layout");
     const visible = collections.locator("figure:visible");
-    const measured = await checkDesktopFrames(page, visible, appearance);
-    const collectionLinks = await visible.locator("a").evaluateAll(nodes => nodes.map(a => a.href));
-    const collectionReport = (await (await page.request.get(collectionLinks[0])).json())[appearance];
-    const grids = await (await page.request.get(collectionLinks[1])).json();
+    const { scores: collectionReport, linux: grids, measured, href: collectionLink } =
+      await checkDesktopFrames(page, visible, appearance);
+    assert.equal(await collectionLink("Try the Web collection"), "/showcase/collections/");
     assert.deepEqual(measured.hits, collectionReport.swiftui.hits);
     assert.equal(grids["wayland-2"].score.max_visible, collectionReport.score.max_visible);
-    assert((await page.request.head(collectionLinks[2])).ok());
+    assert((await page.request.head(await collectionLink("See the swatch browser"))).ok());
     for (const state of ["center", "end", "initial"]) {
       await collections.locator('input[value="' + state + '"]').check();
       assert.equal(await visible.locator("img:visible").count(), 5);
@@ -2769,11 +2774,8 @@ async function checkCaptures(page) {
         assert.equal(await example.getAttribute("data-path"), shape);
         await decodeCapture(example);
       }
-      const measured = await checkDesktopFrames(page, frame, appearance);
-      const links = await frame.locator(".study-links a").evaluateAll(nodes => nodes.map(a => a.href));
-      const scores = (await (await page.request.get(links[0])).json())[appearance];
-      const linux = await (await page.request.get(links[1])).json();
-      assert.equal(new URL(links[2]).hash, "#draw-a-path-in-a-canvas");
+      const { scores, linux, measured, href } = await checkDesktopFrames(page, frame, appearance);
+      assert.equal(new URL(await href("Draw a path"), origin).hash, "#draw-a-path-in-a-canvas");
       assert.deepEqual(measured.hits, scores.hits);
       for (const step of ["standard", "offset", "reversed"]) {
         await paths.locator('input[value="' + step + '"]').check();
@@ -3057,11 +3059,8 @@ async function checkCaptures(page) {
     {
       const adaptive = page.locator("#adaptive-layout");
       const frame = adaptive.locator("figure:visible");
-      const measured = await checkDesktopFrames(page, frame, appearance);
-      const links = await frame.locator(".study-links a").evaluateAll(nodes => nodes.map(a => a.href));
-      const scores = (await (await page.request.get(links[0])).json())[appearance];
-      const linux = await (await page.request.get(links[1])).json();
-      assert.equal(new URL(links[2]).hash, "#adapt-to-available-space");
+      const { scores, linux, measured, href } = await checkDesktopFrames(page, frame, appearance);
+      assert.equal(new URL(await href("Build an adaptive view"), origin).hash, "#adapt-to-available-space");
       for (const run of [...Object.values(linux), measured]) assert.deepEqual(run.hits, scores.swiftui.hits);
       for (const step of ["exact", "narrow", "short", "compact", "fallback"]) {
         await adaptive.locator('input[value="' + step + '"]').check();
@@ -3080,11 +3079,9 @@ async function checkCaptures(page) {
     {
       const split = page.locator("#split-views");
       const frame = split.locator("figure:visible");
-      const measured = await checkDesktopFrames(page, frame, appearance);
-      const links = await frame.locator(".study-links a").evaluateAll(nodes => nodes.map(a => a.href));
-      const scores = (await (await page.request.get(links[0])).json())[appearance];
-      const linux = await (await page.request.get(links[1])).json();
-      assert.equal(new URL(links[2]).hash, "#resize-two-panes");
+      const { scores, linux, measured, href } = await checkDesktopFrames(page, frame, appearance);
+      assert.equal(await href("Try Web dividers"), "/showcase/splits/");
+      assert.equal(new URL(await href("Build a split view"), origin).hash, "#resize-two-panes");
       assert.equal(linux["wayland-2"].accessibility.external_changes, 2);
       assert.equal(measured.accessibility.external_changes, 2);
       for (const step of ["initial", "grip", "leading", "trailing", "top", "bottom"]) {
