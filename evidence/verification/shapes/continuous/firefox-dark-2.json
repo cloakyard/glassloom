@@ -1,0 +1,188 @@
+{
+  "name": "firefox",
+  "version": "162.0.1",
+  "theme": "dark",
+  "scale": 2,
+  "tab": "Tab",
+  "focus": "- slider \"Move color boundary\": \"-40\"",
+  "renderer": "WebGL 2 · Shared glass shader",
+  "width": 1040,
+  "height": 704,
+  "rows": [
+    12,
+    64,
+    138,
+    154,
+    172,
+    190,
+    205,
+    288
+  ],
+  "samples": [
+    {
+      "offset": -40,
+      "ms": 261.54,
+      "sha256": "55601ec03da0c3303e5cd793b6c0c3b3c13ee0023c28580917450e40a94a6eb3"
+    },
+    {
+      "offset": -35,
+      "ms": 269.98,
+      "sha256": "a1884ea5df956a568a0ffb270b02b4d5bc9fb0f15abb02ed058b00c908a876c0"
+    },
+    {
+      "offset": -30,
+      "ms": 278.28,
+      "sha256": "5f9f3e2d049724d328501e51761bf689fea7f911b51d6416b791c7dc30e9bb27"
+    },
+    {
+      "offset": -25,
+      "ms": 286.62,
+      "sha256": "40641d30ef297c3c9e315890c1f63dc43889953128d250ab3295b805cdbf90f6"
+    },
+    {
+      "offset": -20,
+      "ms": 294.96,
+      "sha256": "48cab9b24872e82b4cef5b5b9530b44ecb41746517f164faa012d20434797524"
+    },
+    {
+      "offset": -15,
+      "ms": 303.3,
+      "sha256": "9dc46c982d92fb2eb228f1176dc4badc55719fe67361010fc16384eee0809e29"
+    },
+    {
+      "offset": -10,
+      "ms": 311.62,
+      "sha256": "8b3ea20c93b96e64619743429984228d48aedcb8686a32954dd3dbe8d5b87363"
+    },
+    {
+      "offset": -5,
+      "ms": 319.96,
+      "sha256": "e4faddca378fea382dbc0215fdefe40eebf6e3b20bd18bf84d36e2c674a9e546"
+    },
+    {
+      "offset": 0,
+      "ms": 326.66,
+      "sha256": "952227f2ebeb36ce1611c3751e6e6d64ef88a7675fae73edc81144217da77707"
+    },
+    {
+      "offset": 5,
+      "ms": 336.54,
+      "sha256": "ad58b30850d0d8a84bbf32c7028c941d085b092aca6e204610c0ea97885b0b02"
+    },
+    {
+      "offset": 10,
+      "ms": 344.88,
+      "sha256": "12bf53b2259ff45a58e6c0c6b12a4cf138abc08271ada24a3f6661662eef34f2"
+    },
+    {
+      "offset": 15,
+      "ms": 351.68,
+      "sha256": "ba21b829e5f3feda2132bbaffc2ff9d09a81c78af235c8b11da9accb061c16f4"
+    },
+    {
+      "offset": 20,
+      "ms": 360,
+      "sha256": "40a0dc8d5db3e9a65f37a101a4f17858496499e65823bddf21e11db4286ade4b"
+    },
+    {
+      "offset": 25,
+      "ms": 368.32,
+      "sha256": "97e5a163f61960a71f8cb537e1ff0886ded4752cd69a509d4e2c4a38e31015f6"
+    },
+    {
+      "offset": 30,
+      "ms": 378.2,
+      "sha256": "feb5a8f1f2da2cdd8b10995dd654506e0a3950ac5122e015d656a8e5422750ca"
+    },
+    {
+      "offset": 35,
+      "ms": 386.64,
+      "sha256": "5c9c06fb353a47673bbe7776d7b84046af8399499c5c0851663a1728ebb5cf01"
+    },
+    {
+      "offset": 40,
+      "ms": 394.88,
+      "sha256": "0210a5e1c0b88e27ba976db416d61a7d64dd46adfeac580339d10422d32f6cce"
+    },
+    {
+      "offset": 35,
+      "ms": 401.88,
+      "sha256": "5c9c06fb353a47673bbe7776d7b84046af8399499c5c0851663a1728ebb5cf01"
+    },
+    {
+      "offset": 30,
+      "ms": 411.62,
+      "sha256": "feb5a8f1f2da2cdd8b10995dd654506e0a3950ac5122e015d656a8e5422750ca"
+    },
+    {
+      "offset": 25,
+      "ms": 419.96,
+      "sha256": "97e5a163f61960a71f8cb537e1ff0886ded4752cd69a509d4e2c4a38e31015f6"
+    },
+    {
+      "offset": 20,
+      "ms": 428.28,
+      "sha256": "40a0dc8d5db3e9a65f37a101a4f17858496499e65823bddf21e11db4286ade4b"
+    },
+    {
+      "offset": 15,
+      "ms": 436.62,
+      "sha256": "ba21b829e5f3feda2132bbaffc2ff9d09a81c78af235c8b11da9accb061c16f4"
+    },
+    {
+      "offset": 10,
+      "ms": 444.96,
+      "sha256": "12bf53b2259ff45a58e6c0c6b12a4cf138abc08271ada24a3f6661662eef34f2"
+    },
+    {
+      "offset": 5,
+      "ms": 453.3,
+      "sha256": "ad58b30850d0d8a84bbf32c7028c941d085b092aca6e204610c0ea97885b0b02"
+    },
+    {
+      "offset": 0,
+      "ms": 461.62,
+      "sha256": "952227f2ebeb36ce1611c3751e6e6d64ef88a7675fae73edc81144217da77707"
+    },
+    {
+      "offset": -5,
+      "ms": 469.96,
+      "sha256": "e4faddca378fea382dbc0215fdefe40eebf6e3b20bd18bf84d36e2c674a9e546"
+    },
+    {
+      "offset": -10,
+      "ms": 478.04,
+      "sha256": "8b3ea20c93b96e64619743429984228d48aedcb8686a32954dd3dbe8d5b87363"
+    },
+    {
+      "offset": -15,
+      "ms": 486.62,
+      "sha256": "9dc46c982d92fb2eb228f1176dc4badc55719fe67361010fc16384eee0809e29"
+    },
+    {
+      "offset": -20,
+      "ms": 494.96,
+      "sha256": "48cab9b24872e82b4cef5b5b9530b44ecb41746517f164faa012d20434797524"
+    },
+    {
+      "offset": -25,
+      "ms": 503.3,
+      "sha256": "40641d30ef297c3c9e315890c1f63dc43889953128d250ab3295b805cdbf90f6"
+    },
+    {
+      "offset": -30,
+      "ms": 511.62,
+      "sha256": "5f9f3e2d049724d328501e51761bf689fea7f911b51d6416b791c7dc30e9bb27"
+    },
+    {
+      "offset": -35,
+      "ms": 519.96,
+      "sha256": "a1884ea5df956a568a0ffb270b02b4d5bc9fb0f15abb02ed058b00c908a876c0"
+    },
+    {
+      "offset": -40,
+      "ms": 528.28,
+      "sha256": "55601ec03da0c3303e5cd793b6c0c3b3c13ee0023c28580917450e40a94a6eb3"
+    }
+  ]
+}
