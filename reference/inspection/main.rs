@@ -108,6 +108,12 @@ impl Frame {
                     | "drag-on"
                     | "touch-on"
                     | "touch-tap"
+                    | "touch-escape"
+                    | "touch-deactivate"
+                    | "touch-key"
+                    | "touch-drag-key"
+                    | "touch-drag-deactivate"
+                    | "touch-drag-escape"
                     | "touch-short"
                     | "touch-short-left"
                     | "touch-short-tie"
@@ -247,7 +253,17 @@ impl Frame {
                     ("threeQuarters", 245, 75.),
                     ("maximum", 310, 100.),
                 ] {
-                    region(self, name, [x - 6, 82, x + 6, 86], stop == level);
+                    // A one-step key movement from 75 to 80 leaves
+                    // overlapping caps. Sample their two outer edges.
+                    let bounds = if scenario == "touch-drag-key" && level == 75. {
+                        [239, 82, 243, 84]
+                    } else {
+                        [x - 6, 82, x + 6, 86]
+                    };
+                    region(self, name, bounds, stop == level);
+                }
+                if scenario == "touch-drag-key" {
+                    region(self, "fourFifths", [260, 82, 264, 86], stop == 80.);
                 }
             }
             "native/scroll" => {
@@ -286,7 +302,13 @@ impl Frame {
                     selected
                         || matches!(
                             stage,
-                            "pending" | "press" | "hold" | "intruder" | "intruder-up" | "maintain"
+                            "pending"
+                                | "press"
+                                | "hold"
+                                | "retry"
+                                | "intruder"
+                                | "intruder-up"
+                                | "maintain"
                         ),
                 );
                 region(self, "counter", [120, 128, 248, 155], changed);
@@ -296,7 +318,8 @@ impl Frame {
                 region(self, "counter", [120, 107, 240, 140], value > 0);
                 // Once claimed, a direct contact keeps the plate lifted
                 // even outside its target. The action still depends on up.
-                let sliding = scenario.starts_with("touch-slide")
+                let sliding = (scenario.starts_with("touch-slide")
+                    || scenario.starts_with("touch-drag-"))
                     && matches!(
                         stage,
                         "slide" | "travel" | "outside" | "away" | "back" | "return"
@@ -306,7 +329,10 @@ impl Frame {
                         stage,
                         "press" | "hold" | "return" | "intruder" | "intruder-up" | "maintain"
                     );
-                if scenario != "key-press"
+                if stage == "final" && matches!(scenario, "mouse-key-burst" | "touch-drag-key") {
+                    // A keyboard ring may remain around the released face.
+                    region(self, "face", [144, 73, 216, 89], false);
+                } else if scenario != "key-press"
                     && (depressed || matches!(stage, "exit" | "rest" | "final" | "lost"))
                 {
                     region(self, "face", [113, 51, 247, 105], depressed);
@@ -406,7 +432,11 @@ impl Frame {
                     "press" if matches!(scenario, "lost-button" | "escape-burst") => Some(0),
                     "press" if scenario == "restart-outside" => Some(2),
                     "press" | "hold" | "intruder" | "intruder-up" | "maintain"
-                        if scenario.starts_with("mouse-") || scenario == "touch-tap" =>
+                        if scenario.starts_with("mouse-")
+                            || matches!(
+                                scenario,
+                                "touch-tap" | "touch-escape" | "touch-deactivate" | "touch-key"
+                            ) =>
                     {
                         Some(2)
                     }
@@ -452,7 +482,7 @@ impl Frame {
         let center = thumb.map(|l| l[0] + l[2] / 2.);
         let stage = self.stage;
         let expected = match (slider, stage) {
-            (_, "initial" | "final" | "rollback" | "abandoned") => {
+            (_, "initial" | "final" | "rollback" | "abandoned" | "cancelled") => {
                 self.check("restingThumb", json!(null), json!(center));
                 return;
             }
@@ -647,8 +677,11 @@ fn main() {
                     })
                     .unwrap();
             }
-            let active = !(scenario == "deactivate"
-                && matches!(frame.stage, "deactivate" | "release")
+            let active = !(matches!(
+                scenario.as_str(),
+                "touch-deactivate" | "touch-drag-deactivate"
+            ) && frame.stage == "deactivate"
+                || scenario == "deactivate" && matches!(frame.stage, "deactivate" | "release")
                 || scenario == "glide-deactivate"
                     && matches!(frame.stage, "deactivate" | "handoff"));
             frame.check(

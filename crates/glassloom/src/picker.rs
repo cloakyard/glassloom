@@ -812,6 +812,7 @@ impl RenderOnce for GlassSegmentedPicker {
                     });
                 })
                 .on_key_down(move |event: &KeyDownEvent, w, cx| {
+                    state.read(cx).pending.cancel();
                     if event.keystroke.modifiers != Default::default() {
                         return;
                     }

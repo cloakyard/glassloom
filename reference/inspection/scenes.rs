@@ -343,6 +343,13 @@ pub fn actions(scene: &str, scenario: &str) -> Vec<Action> {
         expected: Control::Scroll(offset),
         changes,
     };
+    let step = |stage, input, changed| match scene {
+        "native/check" => check(stage, input, changed),
+        "native/command" => command(stage, input, changed),
+        "native/soundings" => switch(stage, input, changed != 0),
+        "native/range" => picker(stage, input, 2 * changed, changed),
+        _ => slider(stage, input, if changed == 0 { 50. } else { 75. }, changed),
+    };
     let mut steps = match (scene, scenario) {
         ("native/scroll", "wheel-return") => vec![
             scroll("initial", Initial, 0., 0),
@@ -565,6 +572,131 @@ pub fn actions(scene: &str, scenario: &str) -> Vec<Action> {
             }
             events
         }
+        ("native/check" | "native/command", "mouse-key-burst") => {
+            // Host callbacks run immediately, but the next paint has not
+            // had a chance to retire a press from the old model yet.
+            let burst = if scene == "native/check" {
+                Burst(&[Press(128, 100), Space, Release(128, 100)])
+            } else {
+                Burst(&[Press(180, 82), Space, Release(180, 82)])
+            };
+            vec![
+                step("initial", Initial, 0),
+                step("focus", FocusNext, 0),
+                step("burst", burst, 1),
+                step("final", WaitMs(520), 1),
+            ]
+        }
+        (
+            "native/check" | "native/command" | "native/soundings" | "native/range"
+            | "native/strength",
+            "touch-escape"
+            | "touch-deactivate"
+            | "touch-key"
+            | "touch-drag-escape"
+            | "touch-drag-deactivate"
+            | "touch-drag-key",
+        ) => {
+            // A pending preview can still produce a tap, unlike an accepted
+            // drag. Deliver both kinds of late release to the same control.
+            let dragging = scenario.starts_with("touch-drag-");
+            let (x, y, drag_start, drag_end) = match scene {
+                "native/check" => (170, 100, 170, 170),
+                "native/command" => (180, 82, 180, 198),
+                "native/soundings" => (171, 100, 171, 196),
+                "native/range" => (244, 100, 116, 244),
+                _ => (245, 90, 180, 245),
+            };
+            let slider_drag = dragging && scene == "native/strength";
+            let deactivate = scenario.ends_with("-deactivate");
+            let mut events = vec![step("initial", Initial, 0)];
+            if !deactivate {
+                events.push(step("focus", FocusNext, 0));
+            }
+            let (down, lift) = if dragging {
+                (drag_start, drag_end)
+            } else {
+                (x, x)
+            };
+            events.extend([
+                step("press", sample(1, Down, down, y, &["begin"]), 0),
+                step("hold", WaitMs(200), 0),
+            ]);
+            if dragging {
+                let stage = if slider_drag {
+                    "mid"
+                } else if scene == "native/command" {
+                    "slide"
+                } else {
+                    "cross"
+                };
+                events.push(step(
+                    stage,
+                    sample(1, Move, lift, y, claim),
+                    usize::from(slider_drag),
+                ));
+            }
+            let late = sample(
+                1,
+                Up,
+                lift,
+                y,
+                if dragging { &["drag-ended"] } else { &["tap"] },
+            );
+            if scenario.ends_with("-key") {
+                if scene == "native/range" {
+                    events.extend([
+                        picker("key", ArrowRight, 0, 0),
+                        picker("late-up", late, 0, 0),
+                        picker("activate", Space, 1, 1),
+                        picker("final", WaitMs(520), 1, 1),
+                    ]);
+                } else if scene == "native/strength" {
+                    let (value, count) = if dragging { (80., 2) } else { (55., 1) };
+                    events.extend([
+                        slider("key", ArrowRight, value, count),
+                        slider("late-up", late, value, count),
+                        slider("final", WaitMs(520), value, count),
+                    ]);
+                } else {
+                    events.extend([
+                        step("key", Space, 1),
+                        step("late-up", late, 1),
+                        step("final", WaitMs(520), 1),
+                    ]);
+                }
+            } else {
+                let retry = |stage, input, changed| {
+                    if slider_drag {
+                        // The move and rollback each published one value.
+                        slider(
+                            stage,
+                            input,
+                            if changed == 0 { 50. } else { 75. },
+                            2 + changed,
+                        )
+                    } else {
+                        step(stage, input, changed)
+                    }
+                };
+                if deactivate {
+                    events.extend([
+                        retry("deactivate", Deactivate, 0),
+                        retry("reactivate", Reactivate, 0),
+                    ]);
+                } else {
+                    events.push(retry("escape", Escape, 0));
+                }
+                events.extend([
+                    retry("cancelled", WaitMs(520), 0),
+                    retry("late-up", late, 0),
+                    retry("retry", sample(2, Down, x, y, &["begin"]), 0),
+                    retry("release", sample(2, Up, x, y, &["tap"]), 1),
+                    retry("final", WaitMs(520), 1),
+                ]);
+            }
+            events
+        }
         (
             "native/check" | "native/command" | "native/soundings" | "native/range"
             | "native/strength",
@@ -591,13 +723,6 @@ pub fn actions(scene: &str, scenario: &str) -> Vec<Action> {
                 y,
                 if same { &["drag-ended"] } else { &["tap"] },
             );
-            let step = |stage, input, changed| match scene {
-                "native/check" => check(stage, input, changed),
-                "native/command" => command(stage, input, changed),
-                "native/soundings" => switch(stage, input, changed != 0),
-                "native/range" => picker(stage, input, 2 * changed, changed),
-                _ => slider(stage, input, if changed == 0 { 50. } else { 75. }, changed),
-            };
             let mut steps = vec![step("initial", Initial, 0)];
             if takeover {
                 steps.push(step("pending", contact, 0));

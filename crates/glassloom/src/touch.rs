@@ -60,6 +60,9 @@ enum Press {
 pub(crate) struct PendingPress(Cell<Press>);
 
 impl PendingPress {
+    /// Retire the control's copy of the down on interruption. GPUI clears
+    /// the visible preview on key down, but may still promote the late lift
+    /// to a click. A key can arrive before the next render or value change.
     pub(crate) fn cancel(&self) {
         self.0.set(Press::Idle);
     }

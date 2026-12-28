@@ -1087,6 +1087,7 @@ impl RenderOnce for GlassSlider {
                 .on_mouse_up(MouseButton::Left, release.clone())
                 .on_mouse_up_out(MouseButton::Left, release)
                 .on_key_down(move |event: &KeyDownEvent, w, cx| {
+                    state.read(cx).pending.cancel();
                     if state.read(cx).pointer_focus {
                         state.update(cx, |s, cx| {
                             s.pointer_focus = false;

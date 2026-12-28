@@ -246,6 +246,7 @@ impl RenderOnce for GlassCheckbox {
                 .tab_stop(true);
             cx.observe_window_activation(w, |s: &mut State, w, cx| {
                 if !w.is_window_active() {
+                    s.direct.pending.cancel();
                     s.track(Tracking::Idle, cx);
                 }
             })
@@ -432,6 +433,7 @@ impl RenderOnce for GlassCheckbox {
         let control = control.when(!disabled, |row| {
             let up = state.clone();
             let out = state.clone();
+            let key = state.clone();
             let press = self.press.clone();
             row.track_focus(&focus)
                 .tab_stop(true)
@@ -468,8 +470,10 @@ impl RenderOnce for GlassCheckbox {
                     }
                 })
                 .on_key_down(move |e: &KeyDownEvent, w, cx| {
+                    key.read(cx).direct.pending.cancel();
                     if e.keystroke.key == "space" && e.keystroke.modifiers == Default::default() {
                         if !e.is_held {
+                            key.update(cx, |s, cx| s.track(Tracking::Idle, cx));
                             (self.press)(w, cx);
                         }
                         w.prevent_default();

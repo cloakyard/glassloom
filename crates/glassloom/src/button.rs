@@ -1703,10 +1703,20 @@ impl RenderOnce for GlassButton {
                     }
                 })
                 .on_key_down(move |event: &KeyDownEvent, window, cx| {
+                    state.read(cx).direct.pending.cancel();
                     if event.keystroke.key.as_str() == "space"
                         && event.keystroke.modifiers == Default::default()
                     {
                         if toggle.is_none() || !event.is_held {
+                            // A key and the old pointer up can arrive before
+                            // the host repaints. Retire the pointer first.
+                            state.update(cx, |s, cx| {
+                                s.track(Tracking::Idle, cx);
+                                if s.hold.dragging {
+                                    s.hold.interrupt();
+                                    cx.notify();
+                                }
+                            });
                             (self.press)(window, cx);
                         }
                         cx.stop_propagation();
