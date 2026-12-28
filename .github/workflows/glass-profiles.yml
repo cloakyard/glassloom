@@ -69,6 +69,7 @@ on:
       - 'site/scripts/inspect.mjs'
       - 'site/scripts/build-aperture.mjs'
       - 'site/scripts/test-aperture.mjs'
+      - 'site/scripts/test-aperture-contrast.mjs'
       - 'site/src/aperture/**'
       - 'site/scripts/build-luminance.mjs'
       - 'site/scripts/test-adaptive-scroll.mjs'
