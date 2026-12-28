@@ -75,6 +75,17 @@ function mix(out, i, first, last, t) {
   out[i+3] = a * 255;
 }
 
+// Linear interpolation of atan on [0,1] in color-ramp units. With
+// |atan''| <= 1 the error is at most steps/(2π * 8 * 256²) < .00063.
+let octant;
+function angleTable() {
+  if (!octant) {
+    octant = new Float64Array(257);
+    for (let i = 0; i <= 256; i++) octant[i] = Math.atan(i / 256) * steps / (2 * Math.PI);
+  }
+  return octant;
+}
+
 // Angles live in unit coordinates, including on a non-square canvas.
 // At low density the endpoint colors can meet inside one pixel. Average
 // four premultiplied samples there. At 2x keep the native pixel centers.
@@ -86,6 +97,9 @@ function paintAngular(image, pixels, colors, center, start, sweep, scale) {
     return image;
   }
   const seam = 180 + sweep / 2, blend = 360 / 256;
+  const full = sweep === 360 && Math.abs(start) <= 360;
+  const table = full && angleTable();
+  const offset = steps * 2 - start * steps / 360;
   const axis = (start % 360 + seam) * Math.PI / 180;
   const nx = Math.cos(axis), ny = Math.sin(axis);
   const radius = .25 * clamp(2 - scale);
@@ -132,6 +146,25 @@ function paintAngular(image, pixels, colors, center, start, sweep, scale) {
       const nearSeam = along >= 0 && Math.abs(across) <= extent + (along + du + dv) * slope;
       const nearCenter = Math.abs(u) <= 4*du && Math.abs(v) <= 4*dv;
       if (!radius || !(nearSeam || nearCenter)) {
+        if (full && !nearSeam && !nearCenter) {
+          // Fold into the first octant, then restore the quadrant. Keep
+          // exact atan2 at the pole, around the seam and at any ramp
+          // boundary close enough for interpolation to affect rounding.
+          const a = Math.abs(u), b = Math.abs(v);
+          const t = (a > b ? b / a : a / b) * 256;
+          const j = Math.min(t | 0, 255);
+          let unit = table[j] + (t - j) * (table[j+1] - table[j]);
+          if (b > a) unit = steps / 4 - unit;
+          if (u < 0) unit = steps / 2 - unit;
+          const angle = (v < 0 ? -unit : unit) + offset;
+          const index = (angle + .5) | 0;
+          const slot = index & (steps - 1);
+          // Each half of the blend covers four ramp slots.
+          if (slot > 4 && slot < steps - 4 && Math.abs(angle - index) < .499) {
+            output[i] = pixels[slot];
+            continue;
+          }
+        }
         if (plateau > 0 && !nearSeam && along > 0 && Math.abs(across) < along * plateau) {
           output[i] = across < 0 ? pixels[steps] : pixels[0];
         } else {

@@ -7,7 +7,8 @@ import {join} from "node:path";
 import {build} from "esbuild";
 import {chromium,firefox,webkit} from "playwright";
 
-const [before,after="ports/web"]=process.argv.slice(2);
+const full=process.argv.includes("--full");
+const [before,after="ports/web"]=process.argv.slice(2).filter(x=>x!=="--full");
 assert(before,"Pass the previous Web module directory, then the candidate directory");
 const hashes={};
 async function load(dir,globalName) {
@@ -18,7 +19,7 @@ async function load(dir,globalName) {
 }
 const scripts=await Promise.all([load(before,"original"),load(after,"revised")]);
 
-function compare() {
+function compare(full) {
   const palettes=[
     [[0,0x2454ed],[.36,0x17beb7],[1,0xff6040]],
     [[0,0x2454ed,.2],[.68,0x35d699,.85],[1,0xff6040,.45]],
@@ -51,8 +52,15 @@ function compare() {
       check(pair,67,43,1,[.25+t/2,.75-t/2],t*720-360,t*360);
     }
   }
+  if (full) for (const pair of pairs) for (let i=0;i<400;i++) {
+    const scale=[1,1.25,1.5,1.75,2,3][i%6];
+    const center=[[.5,.5],[0,1],[.25,.75],[.72,.06],[-1,.6],[i/400,1-i/400],[0,0],[1,1],[1.5,-.2]][i%9];
+    const start=[-725,-360,-45,0,45,360,720,-.087890625,179.912109375,181.25,i*1.8-360][i%11];
+    check(pair,15+(i*91)%65,7+(i*13)%61,scale,center,start,360);
+  }
   const costs=[];
-  for (const [w,h,scale,sweep,count] of [[160,112,1,240,32],[1280,720,1,240,1],[1280,720,1,360,1],[640,360,2,240,1]]) {
+  const angle=full ? 360 : 240;
+  for (const [w,h,scale,sweep,count] of [[160,112,1,angle,32],[1280,720,1,240,1],[1280,720,1,360,1],[640,360,2,angle,1]]) {
     const g={type:"angular",center:[.25,.75],start:45,sweep};
     check(pairs[0],w,h,scale,g.center,g.start,sweep);
     const ms=[[],[]];
@@ -75,7 +83,7 @@ for (const engine of [chromium,firefox,webkit]) {
   try {
     const page=await browser.newPage();
     for (const content of scripts) await page.addScriptTag({content});
-    const result=await page.evaluate(compare);
+    const result=await page.evaluate(compare,full);
     console.log(JSON.stringify({engine:engine.name(),version:browser.version(),hashes,...result}));
   } finally {await browser.close()}
 }
