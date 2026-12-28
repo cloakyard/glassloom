@@ -261,6 +261,61 @@ async function handoff(page,engine) {
   return rings;
 }
 
+// Chromium's active tap highlight can expire between Space down and up,
+// cancelling the browser's keyboard click. Exercise a genuine hold as well
+// as the immediate keyboard retries above. No synthetic clicks or retry.
+async function stepperTouch(page) {
+  const traces={};
+  await page.evaluate(()=>{
+    const {plus}=fixture;
+    document.body.style.minHeight="200vh";
+    plus.addEventListener("touchend",e=>fixture.ends.push(e.defaultPrevented));
+    plus.addEventListener("click",e=>fixture.clicks.push([e.isTrusted,e.detail]),true);
+    plus.parentElement.addEventListener("pointercancel",()=>fixture.cancelled++);
+  });
+  for(const mode of ["cancel","tap","disabled","scroll"]) {
+    const {x,y}=await page.evaluate(mode=>{
+      const {number,plus,step,actions}=fixture;
+      number.value="5";
+      number.disabled=mode==="disabled";
+      step.refresh();
+      actions.length=0;
+      Object.assign(fixture,{ends:[],clicks:[],cancelled:0});
+      plus.focus();
+      const b=plus.getBoundingClientRect();
+      return {x:b.x+b.width/2,y:b.y+b.height/2};
+    },mode);
+    const keyboard=mode==="cancel" || mode==="tap";
+    await withTouch(page,async({start,move,lift})=>{
+      await start(x,y);
+      if(mode==="cancel") await page.keyboard.press("Escape");
+      if(mode==="scroll") {
+        await move(x,y-35);
+        await move(x,y-80);
+      }
+      await lift();
+      if(keyboard) await page.keyboard.press("Space",{delay:180});
+    });
+    if(mode==="scroll") await page.waitForFunction(()=>scrollY>0,null,{timeout:3000});
+    const result=traces[mode]=await page.evaluate(()=>{
+      const {ends,clicks,cancelled,actions,plus,number}=fixture;
+      return {ends,clicks,cancelled,actions,value:number.valueAsNumber,scrollY,
+        held:plus.hasAttribute("data-gl-stepping"),focus:plus===document.activeElement};
+    });
+    const edits=mode==="tap"?[6,7]:keyboard?[6]:[];
+    assert.deepEqual(result.actions,edits,mode+" touch and keyboard edits");
+    assert.equal(result.value,edits.at(-1)??5);
+    assert(!result.held);
+    assert.equal(result.cancelled,Number(mode==="scroll"));
+    assert.deepEqual(result.ends,[keyboard],"Only committed or cancelled step gestures own touchend");
+    if(keyboard) {
+      assert(result.focus);
+      assert.deepEqual(result.clicks,[[true,0]],"Expected one browser keyboard click");
+    }
+  }
+  return traces;
+}
+
 // A plain touch slider reuses the input but has no Glassloom focus
 // treatment. A destroyed media slider must not keep marking that field.
 async function remount(page) {
@@ -318,6 +373,7 @@ for(const engine of [chromium,webkit,firefox]){
       await page.emulateMedia({reducedMotion:"no-preference"});
       result.rings.standard=await handoff(page,engine);
       await remount(page);
+      if(engine===chromium && !baseline) result.stepperTouch=await stepperTouch(page);
       await page.close();
     }
   } finally {await browser.close()}

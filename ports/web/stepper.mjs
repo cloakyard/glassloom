@@ -1,4 +1,4 @@
-import {bindActivation,bindContact,changedAttribute,controlFocus,disabledRegion,sameBox,scrollHoldMs,watchGesture,watchFormReset,afterFormReset} from "./contact.mjs";
+import {bindActivation,bindContact,changedAttribute,claimTouch,controlFocus,disabledRegion,sameBox,scrollHoldMs,watchGesture,watchFormReset,afterFormReset} from "./contact.mjs";
 import {motionClock} from "./spring.mjs";
 
 // HTML accepts any casing of "any". Numeric steps need no case conversion.
@@ -173,6 +173,10 @@ export function mountStepper(field,{decrement,increment,repeatDelay = 500,repeat
       checkField();
       if (session.aborted || signal.aborted || !canStep(i) ||
           (mouse && group.getRootNode().activeElement!==buttons[i])) return cancel();
+      // A step is already owned by the pointer. Chromium's compatibility
+      // tap can clear :active during the next Space hold, even after Escape.
+      // Consume just this finger's release and leave scroll arbitration alone.
+      claimTouch(event,session);
       const repeatingTouch = event.pointerType==="touch" && touchRepeat;
       const clock = repeatingTouch ? motionClock(win) : null;
       const down = clock ? clock.input(event.timeStamp) : win.performance.now();

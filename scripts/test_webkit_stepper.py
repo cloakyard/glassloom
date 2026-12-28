@@ -21,6 +21,10 @@ class StepperReplay(unittest.TestCase):
         self.report["packages"]["current"] = self.report["packages"]["previous"]
         self.reject()
 
+    def test_retry_must_exercise_revised_stepper(self):
+        with self.assertRaises(ValueError):
+            grade["check"](self.report, self.model, archived=True, retry=True)
+
     def test_missing_reversal(self):
         self.current["touches"][5][-1] = "plus"
         self.reject()

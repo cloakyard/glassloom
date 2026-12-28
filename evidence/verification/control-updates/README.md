@@ -29,6 +29,14 @@ The browser versions, macOS build, viewport and appearances match the host updat
 
 The [standalone consumer](../../web/consumer.json) passed all three browsers. Two preview ZIPs matched SHA-256 `7c912f759b87322e2b3990a8eebfecb46617707d38610f76732f55bc015f2103`. All 84 file hashes verified. The extracted package reproduced the source replay exactly.
 
+## Space after a stepper touch
+
+In Chromium 161.0.8219.4 on macOS 27.3.1, a cancelled touch on an already focused increment button could lose the next keyboard step. Both Space events reached the button, yet releasing the key produced no browser click. CPU throttling reproduced the failure with the key held for 180 ms. The pointer session now claims the owning finger’s release through the shared touch handler. Native scrolling and keyboard activation remain under browser control.
+
+The [packaged replay](stepper-touch.json) used Glassloom `glassloom-e4cfb250c942756c`. Chromium received touch input through its automation protocol and keyboard input from Playwright. In both layout directions, cancelling with Escape and holding Space changed 5 to 6 once. A tap followed by Space changed 5 to 6 to 7. Each Space produced exactly one trusted keyboard click. A disabled target left the touch unconsumed. A vertical swipe scrolled 65 CSS px, delivered one pointer cancellation and left the value at 5. Neither path left the control pressed.
+
+The [test](../../../site/scripts/test-control-rebinding.mjs) also replays focus and input handoff in Firefox and WebKit. The directed 180 ms touch-to-keyboard check uses Chromium. Physical keyboard and touch combinations are unverified.
+
 ## SwiftUI reference and settled endpoints
 
 On the [iPhone 17](iPhone/interactions.json) and [iPad A16](iPad/interactions.json) simulators, XCTest ran five tests in both appearances on iOS and iPadOS 27.3 (24C64). All 20 passed with matching conditions. The [phone](iPhone/screenshots.json) and [tablet](iPad/screenshots.json) captures include the stepped slider at both limits, the stepper at its upper bound, two shape profiles and local image decoding success and failure. Row actions have assertions in the reports.

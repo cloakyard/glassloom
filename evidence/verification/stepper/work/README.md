@@ -35,6 +35,10 @@ The [page](../../../../reference/search-web/Stepper.html) recorded trusted WebKi
 
 In all three desktop engines the updated package also rejected all eight capitalizations of `step="any"` at mount without changing the buttons. An existing control switched to that value disabled both buttons, then accepted an increment immediately after restoring a numeric step.
 
+## Touch after the keyboard recovery fix
+
+The [Chromium keyboard fix](../../control-updates/README.md#space-after-a-stepper-touch) changes how the stepper handles a finger lifting. We repeated this comparison with `glassloom-e4cfb250c942756c` and the original `glassloom-427124e7d7dad0df` baseline on [iPhone 17](retry/iPhone-17.json) and [iPad A16](retry/iPad-A16.json) simulators running 27.3 (24C64). On both, the two taps, held reversal and fresh tap produced the same nine edits in order, with no extra step on lift. Each revised run used 18 native calculations. Both baseline runs used 89. These counts exclude two setup calls per control.
+
 ## Reproduce
 
 Use the [browser dependencies](../../../../docs/agent-inspection.md#first-replay). Running without arguments tests the checkout. The paired measurements used `glassloom-4b52b9662cfeab0b` and the previous `glassloom-427124e7d7dad0df`.

@@ -13,12 +13,17 @@ except ModuleNotFoundError:
     from scripts.webkit_fixture import MODELS, RUNTIME, SOURCE, capture, host, stage_module
 
 SAVED = SOURCE.parents[1] / "evidence/verification/stepper/work/mobile"
-# These archived traces refer to two specific extracted preview builds.
+# Both runs use the same baseline. Pin each extracted revision independently.
 PACKAGES = {
     "previous": dict(module="glassloom-427124e7d7dad0df",
                      stepper="0c13edc61233206bc176f0a092f7244c0c6d33d3180bd252909a01aaf2a7ea62"),
     "current": dict(module="glassloom-4b52b9662cfeab0b",
                     stepper="57260015d8eb41046248a843082e8448507c454a8975ad758355b5d99e7d71e8"),
+}
+RETRY = {
+    "previous": PACKAGES["previous"],
+    "current": dict(module="glassloom-e4cfb250c942756c",
+                    stepper="5ef71b000d8ba6e899d6cd6702f83539ef398018e6f102ce03df28d5ed911f78"),
 }
 
 
@@ -27,11 +32,11 @@ def stage(package, dest):
     return dict(module=module, stepper=hashlib.sha256((dest/"stepper.mjs").read_bytes()).hexdigest())
 
 
-def check(report, model, *, archived=False):
+def check(report, model, *, archived=False, retry=False):
     if report["model"] != model or report["runtime"] != RUNTIME:
         raise ValueError("Mismatched simulator")
     packages = report["packages"]
-    if archived and packages != PACKAGES:
+    if archived and packages != (RETRY if retry else PACKAGES):
         raise ValueError(f"Archived package mismatch for {model}")
     if packages["current"]["stepper"] == packages["previous"]["stepper"]:
         raise ValueError("Expected two different implementations")
@@ -68,7 +73,8 @@ def check(report, model, *, archived=False):
                 [release[-1] for release in row["released"]] != [4, 6, 18, 20]):
             raise ValueError(f"Unexpected number of native probes for {build}")
         calls.append(row["released"][-1][-1] - row["setupCalls"])
-    if archived and calls != [{"iPhone-17": 89, "iPad-A16": 91}[model], 18]:
+    baseline = 89 if retry else {"iPhone-17": 89, "iPad-A16": 91}[model]
+    if archived and calls != [baseline, 18]:
         raise ValueError(f"Unexpected archived probe totals for {model}")
     if not 0 < calls[1] < calls[0]:
         raise ValueError(f"Native step calculation count did not improve: {calls}")
@@ -86,6 +92,8 @@ def main():
         for model in MODELS:
             report = json.loads((SAVED / (model + ".json")).read_text())
             check(report, model, archived=True)
+            retry = json.loads((SAVED.parent / "retry" / (model + ".json")).read_text())
+            check(retry, model, archived=True, retry=True)
         return
 
     previous, current, out = [p.resolve() for p in args.capture]
