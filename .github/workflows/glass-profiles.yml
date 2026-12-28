@@ -98,6 +98,7 @@ on:
       - 'site/scripts/test-dock-feedback.mjs'
       - 'site/scripts/test-dock-scale.mjs'
       - 'site/scripts/test-dock-release.mjs'
+      - 'site/scripts/test-dock-measure.mjs'
       - 'site/scripts/test-sheet-interruptions.mjs'
       - 'site/scripts/test-sheet-edges.mjs'
       - 'site/scripts/test-collection-scroll.mjs'
@@ -682,6 +683,7 @@ jobs:
           node site/scripts/test-dock-feedback.mjs "${modules[0]}"
           node site/scripts/test-dock-scale.mjs "${modules[0]}" > "$RUNNER_TEMP/dock-scale.json"
           node site/scripts/test-dock-release.mjs "${modules[0]}" > "$RUNNER_TEMP/dock-release.jsonl"
+          node site/scripts/test-dock-measure.mjs "${modules[0]}" > "$RUNNER_TEMP/dock-measure.jsonl"
           node site/scripts/test-search-scale.mjs "${modules[0]}" > "$RUNNER_TEMP/search-scale.json"
           node site/scripts/test-sheet-interruptions.mjs "${modules[0]}" > "$RUNNER_TEMP/sheet-interruptions.json"
           node site/scripts/test-sheet-edges.mjs "${modules[0]}" > "$RUNNER_TEMP/sheet-edges.json"
