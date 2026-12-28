@@ -2,6 +2,12 @@
 
 **The menu narrows as it pulls away from a wide trigger.** The previous Web mask stayed at least as wide as the trigger. The new [shared reveal](../../../../ports/web/menu-motion.mjs) compresses the long axis, moving the outside shoulder farther toward the center of the destination. The effect scales down for short travel and disappears on a round icon or point anchor. The rows stay at their final coordinates.
 
+## Pressing before a command appears
+
+A stationary touch over the future Contours row could select it in the first 40 ms of opening Places. The browser delivered a click after the row became visible. The Web menu now consumes that click and keeps keyboard focus where the user moved it. Holding Return after choosing a command no longer reopens the menu.
+
+The [interruption replay](../../../../site/scripts/test-menu-interruptions.mjs) checked Chromium 161, Firefox 162 and WebKit 27.2 on macOS 27.3.1. All 360 interruption cases and 84 command outcomes from the SwiftUI study passed. The browser-routed touch test ran in Chromium at 402 and 820 CSS px with regular and reduced motion. The [native Mac comparison](../../../macos/inspection/menu-reveal/README.md) shows the corresponding press and hold on Metal, including submenus. Physical touch and keyboard handoff remain open.
+
 ## Held trigger and slide
 
 **A slide could shrink the button by 16.67 CSS px in a single frame.** The press previously ended just before the panel was positioned. The opener now carries its visible scale into the first 40 ms of the reveal. It still anchors the panel at its resting bounds. A stationary hold starts the reveal after 200 ms, down from 260 ms.

@@ -42,3 +42,15 @@ node site/scripts/test-search-tablet.mjs --trajectory opaque.json
 node site/scripts/test-search-tablet.mjs --hardware webgpu.json
 node site/scripts/test-search-tablet.mjs --webgl webgl.json
 ```
+
+## Starting a drag after holding still
+
+The tab lens used to spend the first animation callback after a long hold restarting its clock. With a 16 ms callback interval the lens now moves at 16 ms instead of 32 ms. It stays idle until the pointer moves. The [paired runs](drag-pickup.json) compare `glassloom-c5769f7b7e24dc94` with `glassloom-caeaa74d49389bb9` in Chromium 161, Firefox 162 and WebKit 27.2 on macOS 27.3.1.
+
+All 12 first and reversed 7 CSS px moves improved by one callback across the two writing directions. All three browsers also resumed on the next callback when motion was re-enabled during a hold. No release was committed during pickup. The 243 original and 227 independent poses retained the same center and width errors. The 60 Hz, 120 Hz and skipped-frame runs also agreed. These times come from injected pointer events and a controlled clock. A physical display can present the change later.
+
+Compare a previous extracted package against the current build from the repository root with the [landing test](../../../../../../site/scripts/test-tab-landing.mjs).
+
+```sh
+node site/scripts/test-tab-landing.mjs --compare target/previous/glassloom-web target/drag-pickup.json
+```
