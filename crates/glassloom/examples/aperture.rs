@@ -139,7 +139,13 @@ impl Surf {
         // Anchor deadlines to the source clock. A late draw skips expired
         // slots. While waiting for the decoder, avoid polling every refresh.
         let next = if self.presented < due {
-            now + Duration::from_millis(16)
+            // Other animations can redraw while the decoder is empty.
+            // Keep the outstanding retry instead of sliding it forward.
+            let retry = now + Duration::from_millis(16);
+            match &self.wake {
+                Some((pending, _)) if *pending > now => retry.min(*pending),
+                _ => retry,
+            }
         } else {
             self.started + Duration::from_nanos((due as f64 * 1e9 / self.fps).ceil() as u64)
         };
@@ -1111,6 +1117,17 @@ mod surf_tests {
             .unwrap();
         assert_eq!(retry - start, Duration::from_millis(16));
         assert_eq!(surf.presented, 0);
+        surf.wake = Some((retry, gpui::Task::ready(())));
+        let tick = start + Duration::from_millis(8);
+        assert_eq!(
+            surf.advance(tick, &mut settings, |_| unreachable!()),
+            Some(retry)
+        );
+        let second = surf
+            .advance(retry, &mut settings, |_| unreachable!())
+            .unwrap();
+        assert_eq!(second - retry, Duration::from_millis(16));
+        surf.wake = Some((second, gpui::Task::ready(())));
         send.try_send(frame()).unwrap();
         let mut uploads = 0;
         let next = surf
