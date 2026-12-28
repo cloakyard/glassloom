@@ -18,7 +18,7 @@ def adapter_name(path, require_hardware):
     name = match[1]
     # The hosted Microsoft Basic Render Driver reports is_software_emulated=false.
     if require_hardware and ("is_software_emulated: false" not in specs or
-                             re.search(r"Microsoft Basic|WARP|software|virtual|VMware|SwiftShader|"
+                             re.search(r"Microsoft Basic|WARP|software|virtual|VirtIO|VMware|SwiftShader|"
                                        r"llvmpipe|remote display|^unknown$", name, re.I)):
         raise ValueError(f"Hardware adapter required, got {name}")
     return name

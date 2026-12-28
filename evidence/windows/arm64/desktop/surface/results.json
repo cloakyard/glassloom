@@ -1,0 +1,33 @@
+{
+  "glass": [
+    [
+      134,
+      209,
+      199
+    ],
+    [
+      255,
+      204,
+      155
+    ]
+  ],
+  "opaque": [
+    [
+      229,
+      233,
+      235
+    ],
+    [
+      229,
+      233,
+      235
+    ]
+  ],
+  "size_px": [
+    370,
+    180
+  ],
+  "changed_capsule_pixels": 15481,
+  "dpi": 96,
+  "adapter": "Red Hat VirtIO GPU 3D controller"
+}

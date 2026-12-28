@@ -24,6 +24,12 @@ class SurfaceReadback(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Microsoft Basic Render Driver"):
             surface(self.recorded, require_hardware=True)
 
+    def test_virtio_can_verify_the_vm_without_claiming_a_physical_adapter(self):
+        guest = ROOT / "evidence/windows/arm64/desktop/surface"
+        self.assertEqual(surface(guest), json.loads((guest / "results.json").read_text()))
+        with self.assertRaisesRegex(ValueError, "VirtIO"):
+            surface(guest, require_hardware=True)
+
     def test_fractional_bounds_and_resize_spill(self):
         # Exercise the grader with synthetic DPI variants of the same readback.
         # Window resize deltas stay in device pixels at every scale.

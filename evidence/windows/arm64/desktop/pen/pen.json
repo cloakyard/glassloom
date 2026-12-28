@@ -1,0 +1,142 @@
+{
+  "source": "InjectSyntheticPointerInput",
+  "stages": [
+    "hover",
+    "preview",
+    "cancel",
+    "late-up",
+    "tip-preview",
+    "barrel",
+    "tip-lift",
+    "tap",
+    "keyboard",
+    "mouse",
+    "double-scale",
+    "before-up",
+    "ordinary-up"
+  ],
+  "events": [
+    "edit true",
+    "slider 80",
+    "slider 50",
+    "edit false",
+    "edit true",
+    "slider 20",
+    "slider 50",
+    "edit false",
+    "stepper 55",
+    "slider 60",
+    "stepper 55",
+    "edit true",
+    "slider 20",
+    "edit false",
+    "edit true",
+    "slider 80",
+    "edit false"
+  ],
+  "samples": [
+    [
+      "pen",
+      "Moved",
+      "155651",
+      "24579"
+    ],
+    [
+      "pen",
+      "Started",
+      "90134",
+      "24598"
+    ],
+    [
+      "pen",
+      "Moved",
+      "155670",
+      "24598"
+    ],
+    [
+      "pen",
+      "Ended",
+      "286720",
+      "24576"
+    ],
+    [
+      "pen",
+      "Started",
+      "90135",
+      "24599"
+    ],
+    [
+      "pen",
+      "Moved",
+      "155670",
+      "24598"
+    ],
+    [
+      "pen",
+      "Moved",
+      "155670",
+      "24598"
+    ],
+    [
+      "pen",
+      "Moved",
+      "155670",
+      "24598"
+    ],
+    [
+      "pen",
+      "Ended",
+      "286720",
+      "24576"
+    ],
+    [
+      "pen",
+      "Started",
+      "90135",
+      "24599"
+    ],
+    [
+      "pen",
+      "Ended",
+      "286720",
+      "24576"
+    ],
+    [
+      "pen",
+      "Started",
+      "90135",
+      "24599"
+    ],
+    [
+      "pen",
+      "Moved",
+      "155670",
+      "24598"
+    ],
+    [
+      "pen",
+      "Ended",
+      "286720",
+      "24576"
+    ],
+    [
+      "pen",
+      "Started",
+      "90135",
+      "24599"
+    ],
+    [
+      "pen",
+      "Moved",
+      "155670",
+      "24598"
+    ],
+    [
+      "pen",
+      "Ended",
+      "286720",
+      "24576"
+    ]
+  ],
+  "cancelled_up": false
+}
