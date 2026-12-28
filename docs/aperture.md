@@ -87,6 +87,27 @@ On a desktop with a working Vulkan adapter, run `./target/ubuntu/debug/examples/
 ./scripts/ubuntu-software-vulkan ./target/ubuntu/debug/examples/aperture
 ```
 
+### Play ocean footage in the native app
+
+Use a local video that you have permission to show. The following commands use FFmpeg and a fresh directory to prepare 16 seconds of silent footage at 30 frames per second. Run them in a shell on macOS or Linux, or in Git Bash on Windows.
+
+```sh
+mkdir aperture-surf
+ffmpeg -n -i "ocean.mp4" -t 16 -an -vf "fps=30,scale=1280:720:force_original_aspect_ratio=increase,crop=1280:720" -q:v 3 "aperture-surf/%06d.jpg"
+```
+
+Launch the native executable from the same directory. On macOS, for example, after building the example above, use the following command.
+
+```sh
+GLASSLOOM_SURF=aperture-surf GLASSLOOM_SURF_FPS=30 GLASSLOOM_SURF_SIZE=1280x720 ./target/debug/examples/aperture
+```
+
+Replace the executable with `./aperture.exe` on Windows or the Linux command above. For smooth playback, build with `--release` and use the corresponding `release` executable. The frame rate defaults to 30 and accepts 1–120, including fractional rates. The optional window size is in logical units and defaults to 1120 × 740.
+
+Whitewater now starts with the clear circle moving, the crosshair hidden and the usual controls available. Drag the lens to take over. Pausing lens motion keeps the waves moving. The app decodes JPEGs on a worker thread and queues up to three frames. Use consecutive filenames starting at `000001.jpg`. Playback loops at the first missing number after at least two frames. A slow renderer can skip frames. Launch without `GLASSLOOM_SURF` for the original still scenes.
+
+For a material comparison, add `GLASSLOOM_SURF_MATERIALS=1` to the same launch command before the executable. The lens stays near the center while the footage plays. Starting at three seconds, the picker switches to Regular, Frosted and Clear at two-second intervals. It repeats once and rests on Clear at 13 seconds. Selecting another material takes over from the demonstration.
+
 ## Exercise the lens
 
 | Key | Action |

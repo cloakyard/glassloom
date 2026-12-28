@@ -2,8 +2,8 @@
 #[path = "aperture/symbols.rs"]
 mod symbols;
 use glassloom::{
-    GlassButton, GlassImage, GlassMaterial, GlassMorph, GlassPairMotion, GlassPopover,
-    GlassSegmentedPicker, GlassShape, GlassSlider, GlassSurface, GlassSwitch,
+    GlassButton, GlassImage, GlassImageData, GlassMaterial, GlassMorph, GlassPairMotion,
+    GlassPopover, GlassSegmentedPicker, GlassShape, GlassSlider, GlassSurface, GlassSwitch,
     gpui::{
         self, App, Application, Bounds, Context, CursorStyle, Div, Entity, FocusHandle, FontWeight,
         HitboxBehavior, KeyDownEvent, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent,
@@ -12,7 +12,7 @@ use glassloom::{
         prelude::*, px, rgb, rgba, size,
     },
 };
-use std::time::Instant;
+use std::{env, fs, path::PathBuf, sync::mpsc, time::Instant};
 use symbols::{Symbol, icon};
 
 const TITLES: [&str; 3] = ["Whitewater", "Blue hour", "Spectrum"];
@@ -24,6 +24,101 @@ const SHAPES: [(&str, Symbol); 3] = [
 ];
 const LIFT: f32 = 8.;
 const DOCK_Y: f32 = 30.;
+
+// Optional film backdrop. Keep the original Whitewater art for normal launches.
+// A bounded decoder can work ahead without keeping the whole film in RAM or
+// blocking a pointer event on disk I/O. Each replaced GlassImage releases its tile.
+struct Surf {
+    frames: mpsc::Receiver<GlassImageData>,
+    fps: f64,
+    started: Instant,
+    presented: u64,
+    demo_material: Option<usize>,
+}
+
+impl Surf {
+    fn open() -> Option<Self> {
+        let folder = PathBuf::from(env::var_os("GLASSLOOM_SURF")?);
+        let fps = env::var("GLASSLOOM_SURF_FPS")
+            .ok()
+            .and_then(|value| value.parse::<f64>().ok())
+            .filter(|fps| (1.0..=120.0).contains(fps))
+            .unwrap_or(30.0);
+        let (send, frames) = mpsc::sync_channel(3);
+        std::thread::spawn(move || {
+            let mut index = 1;
+            loop {
+                let path = folder.join(format!("{index:06}.jpg"));
+                let encoded = match fs::read(&path) {
+                    Err(e) if e.kind() == std::io::ErrorKind::NotFound && index > 2 => {
+                        index = 1;
+                        continue;
+                    }
+                    result => result,
+                };
+                match encoded.and_then(|bytes| GlassImageData::from_encoded(&bytes, 1.)) {
+                    Ok(frame) => {
+                        if send.send(frame).is_err() {
+                            break;
+                        }
+                    }
+                    Err(e) => {
+                        eprintln!("Could not load {} — {e}", path.display());
+                        break;
+                    }
+                }
+                index += 1;
+            }
+        });
+        Some(Self {
+            frames,
+            fps,
+            started: Instant::now(),
+            presented: 0,
+            demo_material: (env::var("GLASSLOOM_SURF_MATERIALS").as_deref() == Ok("1"))
+                .then_some(0),
+        })
+    }
+
+    // Change the same committed value as the Material picker. The ordinary
+    // selection and strength springs still drive every intermediate frame.
+    fn compare_materials(&mut self, settings: &mut Settings) {
+        let Some(previous) = self.demo_material else {
+            return;
+        };
+        if settings.material != previous {
+            self.demo_material = None; // A manual selection takes precedence.
+            return;
+        }
+        let seconds = self.started.elapsed().as_secs();
+        settings.material = match seconds {
+            3 | 4 | 9 | 10 => 1,
+            5 | 6 | 11 | 12 => 2,
+            _ => 0,
+        };
+        self.demo_material = (seconds < 13).then_some(settings.material);
+    }
+
+    fn advance(&mut self, photo: &mut Photo, cx: &mut App) -> bool {
+        let due = (self.started.elapsed().as_secs_f64() * self.fps) as u64 + 1;
+        if due <= self.presented {
+            return true;
+        }
+        let mut latest = None;
+        for _ in 0..(due - self.presented).min(3) {
+            match self.frames.try_recv() {
+                Ok(frame) => latest = Some(frame),
+                Err(mpsc::TryRecvError::Empty) => break,
+                Err(mpsc::TryRecvError::Disconnected) => return false,
+            }
+        }
+        if let Some(frame) = latest {
+            photo.image = frame.into_image(cx);
+            self.presented = due;
+        }
+        true
+    }
+}
 
 struct Photo {
     image: GlassImage,
@@ -129,6 +224,7 @@ struct Grip {
 
 struct Aperture {
     photos: [Photo; 3],
+    surf: Option<Surf>,
     settings: Settings,
     focus: FocusHandle,
     opener: FocusHandle,
@@ -656,6 +752,16 @@ impl Aperture {
 
 impl Render for Aperture {
     fn render(&mut self, w: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        if self.settings.photo == 0
+            && let Some(surf) = &mut self.surf
+        {
+            surf.compare_materials(&mut self.settings);
+            if surf.advance(&mut self.photos[0], cx) {
+                w.request_animation_frame();
+            } else {
+                self.surf = None;
+            }
+        }
         if let Some((start, from)) = self.playback {
             let t = start.elapsed().as_secs_f32();
             let mix = t.min(1.);
@@ -814,11 +920,25 @@ fn open(w: &mut Window, cx: &mut App) -> Entity<Aperture> {
         };
         #[cfg(not(gpui_accesskit))]
         let heading_family = None;
+        let surf = Surf::open();
+        let mut settings = Settings {
+            marks: surf.is_none(),
+            ..Settings::default()
+        };
+        let playback = surf.as_ref().and_then(|s| {
+            if s.demo_material.is_some() {
+                settings.position = point(0.51, 0.45);
+                None
+            } else {
+                Some((s.started, settings.position))
+            }
+        });
         Aperture {
             photos,
+            surf,
             focus,
             heading_family,
-            settings: Settings::default(),
+            settings,
             panel: GlassPopover::new(size(px(310.), px(350.)))
                 .label("Lens adjustments")
                 .strength(0.72)
@@ -826,7 +946,7 @@ fn open(w: &mut Window, cx: &mut App) -> Entity<Aperture> {
             opener: cx.focus_handle(),
             done: cx.focus_handle(),
             grab: None,
-            playback: None,
+            playback,
             lift: GlassPairMotion::new(px(0.)),
             morph: GlassMorph::default(),
             strength: GlassPairMotion::new(px(0.)),
@@ -840,7 +960,20 @@ fn main() {
     #[cfg(not(gpui_accesskit))]
     let app = Application::new();
     app.run(|cx: &mut App| {
-        let bounds = Bounds::centered(None, size(px(1120.), px(740.)), cx);
+        let dimensions = env::var("GLASSLOOM_SURF_SIZE")
+            .ok()
+            .filter(|_| env::var_os("GLASSLOOM_SURF").is_some())
+            .and_then(|value| {
+                let (width, height) = value.split_once('x')?;
+                Some((width.parse::<u16>().ok()?, height.parse::<u16>().ok()?))
+            })
+            .filter(|&(width, height)| width >= 724 && height >= 480)
+            .unwrap_or((1120, 740));
+        let bounds = Bounds::centered(
+            None,
+            size(px(dimensions.0 as f32), px(dimensions.1 as f32)),
+            cx,
+        );
         let options = WindowOptions {
             app_id: Some("com.cloakyard.glassloom.aperture".into()),
             window_bounds: Some(WindowBounds::Windowed(bounds)),
