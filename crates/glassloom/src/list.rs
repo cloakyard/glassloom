@@ -159,9 +159,25 @@ impl Line {
     }
 }
 
-fn outline(sections: Vec<GlassListSection>, state: &GlassListState) -> Vec<Line> {
+struct Projection {
+    lines: Vec<Line>,
+    #[cfg(any(test, all(target_os = "macos", not(gpui_accesskit))))]
+    accessible: AccessibleRows,
+}
+
+// AppKit numbers rows without their section headings. Keep both coordinate
+// systems in sync while flattening the tree, including rows outside the viewport.
+#[cfg(any(test, all(target_os = "macos", not(gpui_accesskit))))]
+struct AccessibleRows {
+    headings: Vec<usize>,
+    indices: Vec<usize>,
+    ids: Vec<usize>,
+    selected: Option<[usize; 2]>,
+}
+
+fn outline(sections: Vec<GlassListSection>, state: &GlassListState) -> Projection {
     fn visit(
-        lines: &mut Vec<Line>,
+        projection: &mut Projection,
         rows: Vec<GlassListRow>,
         state: &GlassListState,
         depth: usize,
@@ -170,25 +186,46 @@ fn outline(sections: Vec<GlassListSection>, state: &GlassListState) -> Vec<Line>
         for mut row in rows {
             let id = row.id;
             let children = std::mem::take(&mut row.children);
-            lines.push(Line::Row {
+            #[cfg(any(test, all(target_os = "macos", not(gpui_accesskit))))]
+            {
+                let rows = &mut projection.accessible;
+                if state.selection == Some(id) {
+                    rows.selected = Some([rows.ids.len(), id]);
+                }
+                rows.indices.push(projection.lines.len());
+                rows.ids.push(id);
+            }
+            projection.lines.push(Line::Row {
                 row,
                 depth,
                 parent,
                 branch: !children.is_empty(),
             });
-            if state.is_expanded(id) {
-                visit(lines, children, state, depth + 1, Some(id));
+            if !children.is_empty() && state.is_expanded(id) {
+                visit(projection, children, state, depth + 1, Some(id));
             }
         }
     }
-    let mut lines = Vec::new();
+    let roots: usize = sections.iter().map(|s| s.rows.len()).sum();
+    let mut projection = Projection {
+        lines: Vec::with_capacity(roots + sections.len()),
+        #[cfg(any(test, all(target_os = "macos", not(gpui_accesskit))))]
+        accessible: AccessibleRows {
+            headings: Vec::new(),
+            indices: Vec::with_capacity(roots),
+            ids: Vec::with_capacity(roots),
+            selected: None,
+        },
+    };
     for section in sections {
         if !section.title.is_empty() {
-            lines.push(Line::Header(section.title));
+            #[cfg(any(test, all(target_os = "macos", not(gpui_accesskit))))]
+            projection.accessible.headings.push(projection.lines.len());
+            projection.lines.push(Line::Header(section.title));
         }
-        visit(&mut lines, section.rows, state, 0, None);
+        visit(&mut projection, section.rows, state, 0, None);
     }
-    lines
+    projection
 }
 
 type Change = Rc<dyn Fn(GlassListState, &mut Window, &mut App)>;
@@ -371,25 +408,14 @@ impl RenderOnce for GlassList {
         let tree_id = crate::windows_access::node_id(self.id.clone(), w, cx);
         #[cfg(any(gpui_accesskit, target_os = "windows", target_os = "macos"))]
         let label = tree_label(&self.sections);
-        let lines = Rc::new(outline(self.sections, &state));
+        let projection = outline(self.sections, &state);
+        let lines = Rc::new(projection.lines);
         #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
         let outline = crate::outline_access::Outline::default();
         #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
         let peer = outline.clone();
         #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
-        let headings: Vec<_> = lines
-            .iter()
-            .enumerate()
-            .filter_map(|(i, line)| line.id().is_none().then_some(i))
-            .collect();
-        #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
-        let indices = Rc::new(
-            lines
-                .iter()
-                .enumerate()
-                .filter_map(|(i, line)| line.id().map(|_| i))
-                .collect::<Vec<_>>(),
-        );
+        let headings = projection.accessible.headings;
         let navigation = lines.clone();
         let keys = state.clone();
         let change = self.change;
@@ -648,9 +674,10 @@ impl RenderOnce for GlassList {
             use crate::outline_access::{Request, Row, Rows};
             let model = navigation.clone();
             let state = keys.clone();
-            let ids = Rc::new(model.iter().filter_map(Line::id).collect());
+            let ids = Rc::new(projection.accessible.ids);
+            let indices = Rc::new(projection.accessible.indices);
             let slots = indices.clone();
-            let selected = crate::outline_access::Selection::Single(state.selection);
+            let selected = crate::outline_access::Selection::Single(projection.accessible.selected);
             let rows = Rows::new(ids, selected, move |index| {
                 let Line::Row {
                     row, depth, branch, ..
@@ -763,7 +790,7 @@ mod tests {
         }
     }
 
-    fn lines(state: &GlassListState) -> Vec<Line> {
+    fn projection(state: &GlassListState) -> Projection {
         outline(
             vec![
                 GlassListSection::new("Favorites").rows([GlassListRow::new(1, "One")]),
@@ -777,6 +804,33 @@ mod tests {
             ],
             state,
         )
+    }
+
+    fn lines(state: &GlassListState) -> Vec<Line> {
+        projection(state).lines
+    }
+
+    #[test]
+    fn accessible_indices_exclude_headings_and_collapsed_descendants() {
+        let mut state = GlassListState::new(Some(4));
+        state.set_expanded(3, true);
+        for open in [false, true, false, true] {
+            state.set_expanded(2, open);
+            let Projection { lines, accessible } = projection(&state);
+            assert_eq!(accessible.headings, [0, 2]);
+            assert_eq!(accessible.selected, open.then_some([3, 4]));
+            let expected: Vec<_> = lines.iter().filter_map(Line::id).collect();
+            assert_eq!(accessible.ids, expected);
+            assert_eq!(accessible.indices.len(), expected.len());
+            for (index, &line) in accessible.indices.iter().enumerate() {
+                assert_eq!(lines[line].id(), Some(expected[index]));
+                assert_eq!(
+                    line - accessible.headings.partition_point(|&h| h < line),
+                    index
+                );
+            }
+        }
+        assert_eq!(state.selection, Some(4));
     }
 
     #[test]

@@ -137,22 +137,15 @@ pub(crate) struct Row {
 }
 
 pub(crate) enum Selection {
-    Single(Option<usize>),
+    // Selected [row index, stable ID] in the expanded sidebar, if present.
+    Single(Option<[usize; 2]>),
     Multiple(Arc<BTreeSet<usize>>),
 }
 
 impl Selection {
-    fn unchanged(&self, previous: &Self) -> bool {
-        match (self, previous) {
-            (Self::Single(a), Self::Single(b)) => a == b,
-            (Self::Multiple(a), Self::Multiple(b)) => Arc::ptr_eq(a, b),
-            _ => false,
-        }
-    }
-
     fn contains(&self, id: usize) -> bool {
         match self {
-            Self::Single(row) => *row == Some(id),
+            Self::Single(row) => row.is_some_and(|[_, selected]| selected == id),
             Self::Multiple(rows) => rows.contains(&id),
         }
     }
@@ -179,23 +172,27 @@ impl Rows {
         }
     }
 
-    // A position is meaningful only in the same projection. Moving a row,
-    // hiding a branch or replacing the data must refresh AXSelectedRows even
-    // if the user did not change the selection.
+    // The sidebar computes its complete selection pair while flattening.
+    // The table only knows membership, so it also needs the same row order.
+    // A retained row lookup always depends on the entire projection.
     fn inherit(&mut self, previous: &mut Rows) -> bool {
-        if !Rc::ptr_eq(&previous.ids, &self.ids) {
-            return false;
+        let same_ids = Rc::ptr_eq(&previous.ids, &self.ids);
+        if same_ids {
+            self.reverse = std::mem::take(&mut previous.reverse);
         }
-        self.reverse = std::mem::take(&mut previous.reverse);
-        self.selected.unchanged(&previous.selected)
+        match (&self.selected, &previous.selected) {
+            (Selection::Single(a), Selection::Single(b)) => a == b,
+            (Selection::Multiple(a), Selection::Multiple(b)) => same_ids && Arc::ptr_eq(a, b),
+            _ => false,
+        }
     }
 
     fn selection(&self, painted: &[Record]) -> Vec<[usize; 2]> {
-        let count = match &self.selected {
-            Selection::Single(id) => usize::from(id.is_some()),
-            Selection::Multiple(ids) => ids.len(),
+        let ids = match &self.selected {
+            Selection::Single(row) => return row.as_slice().to_vec(),
+            Selection::Multiple(ids) => ids,
         };
-        if count == 0 {
+        if ids.is_empty() {
             return Vec::new();
         }
         let mut indices: Vec<_> = painted
@@ -204,12 +201,9 @@ impl Rows {
             .collect();
         // An offscreen selection may include hidden rows. Resolve only the
         // IDs that still occur in this projection, preserving display order.
-        if indices.len() != count {
+        if indices.len() != ids.len() {
             let locate = |&id: &usize| Some([self.locate(id, usize::MAX)?, id]);
-            indices = match &self.selected {
-                Selection::Single(id) => id.iter().filter_map(locate).collect(),
-                Selection::Multiple(ids) => ids.iter().filter_map(locate).collect(),
-            };
+            indices = ids.iter().filter_map(locate).collect();
         }
         indices.sort_unstable();
         indices
@@ -489,12 +483,31 @@ mod tests {
         assert_eq!(data.selection(&painted), [[0, 8], [2, 3]]);
         assert!(data.reverse.get().is_none());
         assert_eq!(data.selection(&painted[..1]), [[0, 8], [2, 3]]);
-        let mut list = rows(&ids, Selection::Single(Some(3)));
+    }
+
+    #[test]
+    fn offscreen_sidebar_selection_needs_no_reverse_index() {
+        let ids = Rc::new(vec![8, 5, 3]);
+        let mut list = rows(&ids, Selection::Single(Some([2, 3])));
         assert_eq!(list.selection(&[]), [[2, 3]]);
-        let mut same = rows(&ids, Selection::Single(Some(3)));
+        assert!(list.selected.contains(3));
+        assert!(list.reverse.get().is_none());
+        // An unrelated reorder can keep the selection, but a retained
+        // accessibility node still needs to resolve its new position.
+        assert_eq!(list.locate(8, 1), Some(0));
+        let mut same = rows(&Rc::new(vec![5, 8, 3]), Selection::Single(Some([2, 3])));
         assert!(same.inherit(&mut list));
-        let mut other = rows(&ids, Selection::Single(Some(8)));
-        assert!(!other.inherit(&mut same));
+        assert!(same.reverse.get().is_none());
+        assert_eq!(same.locate(8, 0), Some(1));
+        let mut moved = rows(&Rc::new(vec![3, 8, 5]), Selection::Single(Some([0, 3])));
+        assert!(!moved.inherit(&mut same));
+        assert_eq!(moved.selection(&[]), [[0, 3]]);
+        let mut other = rows(&ids, Selection::Single(Some([0, 8])));
+        assert!(!other.inherit(&mut moved));
         assert_eq!(other.selection(&[]), [[0, 8]]);
+        let mut collapsed = rows(&Rc::new(vec![5]), Selection::Single(None));
+        assert!(!collapsed.inherit(&mut other));
+        assert!(collapsed.selection(&[]).is_empty());
+        assert!(collapsed.reverse.get().is_none());
     }
 }
