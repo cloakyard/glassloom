@@ -20,6 +20,12 @@ def read_run(folder, taps=False, *, rim=False):
     if origin not in ("press", "lift"):
         raise ValueError(f"Unknown sample origin in {folder}")
     run = {"module": report["module"], "origin": origin, "sheets": []}
+    if report.get("matched"):
+        if taps or any(report[source + suffix].get("appearance") != appearance
+                       for suffix, appearance in (("", "light"), ("Dwell", "dark"))
+                       for source in ("Native", "Web")):
+            raise ValueError(f"Inconsistent matched appearance in {folder}")
+        run["matched"] = True
     count = 12 if taps else 10
     if taps:
         run["taps"] = True
@@ -65,7 +71,10 @@ def read_run(folder, taps=False, *, rim=False):
                         raise ValueError(f"Invalid press timing in {path}")
                     row.update(first=first, broad=broad)
                     if source == "Web" and "response" in take:
-                        row["marker"] = take["response"]["down"]["markerMs"]
+                        down = take["response"]["down"]
+                        row["marker"] = down["markerMs"]
+                        if "eventToLastMs" in down:
+                            row["issued"] = down["eventToLastMs"]
                 sheet["rows"].append(row)
         run["sheets"].append(sheet)
     return run
@@ -77,9 +86,14 @@ if __name__ == "__main__":
     parser.add_argument("--press", action="store_true", help="compare the first touch response")
     parser.add_argument("--rim", action="store_true", help="inspect the held tab edges on the two press strips")
     parser.add_argument("--taps", action="store_true", help="compare a tap and hold in opposite launch orders")
+    parser.add_argument("--caps", action="store_true", help="compare matched light and dark tab ends")
     parser.add_argument("--before", type=Path)
     parser.add_argument("--after", type=Path)
     args = parser.parse_args()
+    if args.caps:
+        args.rim = True
+        args.before = args.before or ROOT / "caps/before"
+        args.after = args.after or ROOT / "caps/after"
     if args.rim:
         if args.taps:
             parser.error("--rim requires the paired turn recordings")
@@ -96,6 +110,8 @@ if __name__ == "__main__":
         runs = [read_run(path, rim=args.rim) for path in (args.before or root / "before", args.after or root / "after")]
     if any(run["origin"] != ("press" if args.press or args.taps else "lift") for run in runs):
         parser.error("Both recordings must use the requested time origin")
+    if runs[0].get("matched") != runs[1].get("matched") or args.caps and not runs[0].get("matched"):
+        parser.error("Use two matched runs to compare the same artwork and titles")
     template = (HERE / "search-pair.html").read_text()
     if args.rim:
         runs[0]["inspectRim"] = True

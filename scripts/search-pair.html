@@ -18,8 +18,8 @@ button[aria-pressed=true]{color:white;background:#1b375d}
 .seek{margin:12px 0 0}.seek button{font-size:23px;min-width:44px;padding:0}
 input{flex:1;accent-color:#135eed;min-width:0;cursor:pointer;height:44px}
 #position{font-size:17px;font-weight:650;min-width:112px}
-figure{margin:14px 0;display:grid;grid-template-columns:220px minmax(0,1fr);gap:12px;align-items:center}
-figcaption{flex-wrap:wrap;gap:2px;font-weight:600}figcaption small{flex-basis:100%;font-weight:400}
+figure{margin:14px 0;display:grid;grid-template-columns:270px minmax(0,1fr);gap:12px;align-items:center}
+figcaption{flex-wrap:wrap;gap:2px;font-weight:600}figcaption small{flex-basis:100%;font-weight:400;text-wrap:balance}
 canvas{display:block;width:100%;border-radius:6px}small,footer,p{color:#52647e;font-size:13px}
 canvas.detail{image-rendering:pixelated;max-width:534px}
 .edge{font-weight:600;color:inherit}
@@ -78,6 +78,18 @@ if (press){
   document.querySelector("p:not(#region)").textContent = "Times start when the app received the touch. Negative times show the resting bar. Each step uses the nearest recorded frame, so two steps can show the same frame.";
   document.querySelector("footer").firstChild.textContent = "First and broad mark changes to more than 0.5% and 8% of the rail, counting differences above 15 grayscale levels. Page marks a plain patch outside the crop that changes as soon as WebKit receives the press.";
 }
+if (runs[0].matched) {
+  const title = "Search on a shared backdrop";
+  document.title = "Glassloom · "+title;
+  document.querySelector("h1").textContent = title;
+  $("take").setAttribute("aria-label","Appearance, speed and pause at Places");
+  for (const [i,option] of Array.from($("take").options).entries())
+    option.textContent = (i<2?"Light":"Dark")+" · "+option.textContent.replace("swapped ","");
+  if (press) {
+    $("region").textContent += " At sample 10, End shows the mean absolute difference from the paired SwiftUI image over a curved 12 pt strip at the left end.";
+    document.querySelector("footer").firstChild.textContent += " Issued measures the page event to the last draw or blit returning in JavaScript. It uses a separate clock from the recording.";
+  }
+}
 if (taps) {
   $("rim").hidden = true;
   document.title = "Glassloom · iPad tap and hold";
@@ -107,6 +119,23 @@ function edgeJump(ctx,y){
     peak = Math.max(peak,Math.abs(change));
   }
   return (peak/20).toFixed(2);
+}
+function endError(sheet,speed) {
+  // 12 pt inward from a 20 pt radius arc in the held frame. Keep
+  // the two images registered to the screen, even when one drifts.
+  const strip = document.createElement("canvas");
+  strip.width = 1180;
+  strip.height = 60;
+  const ctx = strip.getContext("2d");
+  ctx.drawImage(sheet.png,0,-60*(speed*10+9));
+  const pixels = ctx.getImageData(0,0,1180,60).data;
+  let sum = 0;
+  for (let y=14;y<46;y++) {
+    const x = Math.round(36-Math.sqrt(400-(y+.5-30)**2));
+    const start = y*1180+x;
+    for (let i=start;i<start+12;i++) sum+=Math.abs(pixels[i*4]-pixels[(i+590)*4]);
+  }
+  return (sum/(32*12)).toFixed(2);
 }
 function render(){
   const index = sample.valueAsNumber-1, take = $("take").selectedIndex;
@@ -142,6 +171,8 @@ function render(){
       if (row.late) label.append(Object.assign(document.createElement("small"),{
         textContent:row.late+(row.late===1?" late frame":" late frames"),style:"font-weight:700;color:#a03113"}));
     } else label.append(gap);
+    if (row.issued!=null) label.append(Object.assign(document.createElement("small"),{
+      textContent:"Issued "+row.issued+" ms on page clock"}));
     const zoom = active("zoom"), offset = zoom && !press ? 265 : 0;
     canvas.width = detail ? 178 : zoom && press ? 350 : 590-offset;
     canvas.height = 60;
@@ -155,6 +186,7 @@ function render(){
       const edge = document.createElement("small");
       edge.className = "edge";
       edge.textContent = "Top "+edgeJump(ctx,10)+" · Bottom "+edgeJump(ctx,44);
+      if (web && runs[i].matched && index===9) edge.textContent+=" · End "+endError(sheet,speed);
       label.append(edge);
     }
     figure.append(label,canvas);

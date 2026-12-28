@@ -152,8 +152,20 @@ def score(ms, frames, lift, *, record_late=False, matched=None):
     cap = cap_visible(ms, lift, frames[:, 15:45, 543:573], matched)
     misses = np.flatnonzero((ms > lift+550) & (final > .005))
     late = len(misses)
-    if initial[-1] < .05 or (late and not record_late):
-        raise ValueError("Unchanged or unsettled rail")
+    if matched == "dark" and initial[-1] < .05:
+        # A low-opacity selection moves by less than 15 levels. On the
+        # uniform fixture require the selection itself to move from the
+        # magnifier to Saved. Sample clear patches above the glyphs.
+        delta = rail[-1]-rail[0]
+        saved = np.median(delta[16:21, 132:177])
+        search = np.median(delta[16:21, 284:313])
+        if (saved < 10 or search > -10 or (delta > 9).mean() < .05
+                or np.median(abs(delta[16:21, 47:95])) > 3):
+            raise ValueError("Missing selection change from Search to Saved")
+    elif initial[-1] < .05:
+        raise ValueError("Unchanged rail")
+    if late and not record_late:
+        raise ValueError("Unsettled rail")
     if late and (ms[-1] < lift+1000 or max(final[ms > lift+900]) > .005):
         raise ValueError("Cannot measure late settling without a stable tail")
     # The gap between the rail and cap should stay empty throughout.

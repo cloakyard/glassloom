@@ -63,6 +63,27 @@ class SearchPairTests(unittest.TestCase):
                     with self.assertRaises(ValueError):
                         score(self.ms, broken, 100, matched=appearance)
 
+    def test_subtle_matched_dark_selection_must_move_to_saved(self):
+        frames = self.frames.copy()
+        cap = frames[:, 15:45, 543:573]
+        cap[:] = 73
+        cap[self.ms < 160] = 75
+        cap[self.ms < 160, 9:18, 10:20] = 230
+        frames[self.ms >= 260, :, :350] = 60
+        frames[self.ms < 160, 14:46, 278:316] = 73
+        frames[self.ms >= 260, 14:46, 125:188] = 73
+        score = lambda f: study["score"](self.ms, f, 100, matched="dark")
+        self.assertEqual(score(frames)["settledMs"], 160)
+        for x, shade in [(125, 60), (278, 73), (47, 73)]:
+            broken = frames.copy()
+            broken[self.ms >= 260, 14:46, x:x+60] = shade
+            with self.assertRaises(ValueError):
+                score(broken)
+        broken = frames.copy()
+        broken[-2, 5:30, :80] = 200
+        with self.assertRaises(ValueError):
+            score(broken)
+
     def test_last_frame_flicker(self):
         self.frames[-2, 5:30, :80] = 200
         with self.assertRaises(ValueError):
@@ -138,6 +159,72 @@ class SearchPairTests(unittest.TestCase):
             broken["edges"][0]["submission"].update(patch)
             with self.assertRaises(ValueError):
                 measure(self.ms, marker, 100, broken)
+
+    def test_matched_overhang_and_first_submission(self):
+        # A 12 pt strip follows a fixed 20 pt arc over 32 rows. No
+        # alignment to either renderer or to any sample's actual edge.
+        y = np.arange(14, 46)
+        x = np.rint(36-np.sqrt(400-(y-29.5)**2)).astype(int)[:, None]+np.arange(12)
+        errors = []
+        for phase in ("before", "after"):
+            folder = default / "caps" / phase
+            report = json.loads((folder / "results.json").read_bytes())
+            self.assertTrue(report["matched"])
+            self.assertEqual(report["origin"], "press")
+            turns = []
+            for suffix, appearance in (("", "light"), ("Dwell", "dark")):
+                for source in ("Native", "Web"):
+                    part = report[source+suffix]
+                    self.assertEqual(part["appearance"], appearance)
+                    for take in part["takes"]:
+                        self.assertLess(abs(take["previewMs"][-1]-235), 12)
+                        self.assertEqual(take["crossingFrames"], 0)
+                        self.assertLessEqual(take["settledMs"], 550)
+                        if source == "Web":
+                            self.assertEqual(take["response"]["down"]["markerMs"], take["firstMs"])
+                            self.assertEqual(take["response"]["up"]["markerMs"], take["capGoneMs"])
+                            if phase == "after":
+                                for action, edge in zip(("down", "up"), take["page"]["edges"], strict=True):
+                                    receipt = take["response"][action]
+                                    self.assertEqual(receipt["issueFrameDeltaMs"], 0)
+                                    self.assertEqual(edge["submission"]["frame"], edge["frame"])
+                                    for key, field in (("eventToFirstMs", "first"), ("eventToLastMs", "last")):
+                                        self.assertEqual(receipt[key], edge["submission"][field]-edge["event"])
+                with Image.open(folder / f"turns{suffix}.png") as image:
+                    self.assertEqual((image.size, image.mode), ((1180, 1200), "L"))
+                    frame = np.array(image, dtype=np.int16).reshape(2, 10, 60, 2, 590)[:, -1]
+                delta = abs(frame[:, :, 0]-frame[:, :, 1])
+                strip = delta[:, y[:, None], x]
+                turns.append(np.stack([strip.mean((1, 2)), strip[:, :, :2].mean((1, 2)),
+                                       delta[:, :, :350].mean((1, 2))]))
+            errors.append(np.stack(turns))
+        self.assertTrue(np.all(errors[1] < errors[0]))
+        np.testing.assert_allclose(errors[0][:, 0].mean(1), [85.96, 16.42], atol=.005)
+        np.testing.assert_allclose(errors[1][:, 0].mean(1), [24.32, 10.97], atol=.005)
+
+    def test_dark_tablet_ink(self):
+        folder = default.parents[2] / "dark-contrast"
+        minima = []
+        for version in ("before", "gray", "interim", "release"):
+            gpu, gl = [json.loads((folder / f"{version}-{suffix}.json").read_bytes())
+                       for suffix in ("webgpu", "webgl")]
+            self.assertEqual((gpu["backend"], gl["backend"]), ("WebGPU", "WebGL 2"))
+            for key in ("html", "script", "module", "samples"):
+                self.assertEqual(gpu[key], gl[key])
+            samples = gpu["samples"]
+            self.assertEqual(set(samples), {"landscape", "1a5980", "777777", "e6cc99", "301c45", "000000", "ffffff"})
+            for labels in samples.values():
+                self.assertEqual(set(labels), {"guide", "route", "saved", "search", "query"})
+                for sample in labels.values():
+                    rgb = np.array([sample["ink"], sample["plate"]])/255
+                    linear = np.where(rgb <= .04045, rgb/12.92, ((rgb+.055)/1.055)**2.4)
+                    ink, plate = linear @ [.2126, .7152, .0722]
+                    ratio = (ink+.05)/(plate+.05)
+                    self.assertAlmostEqual(ratio, sample["ratio"], delta=.005)
+                    if version == "release":
+                        self.assertGreaterEqual(ratio, 4.5)
+            minima.append(min(labels["guide"]["ratio"] for labels in samples.values()))
+        self.assertEqual(minima, [3.10, 1.94, 4.48, 4.61])
 
     def test_held_rim(self):
         # Fixed before either new gesture. Both strips use x 295–314 pt

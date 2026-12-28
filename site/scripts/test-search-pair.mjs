@@ -8,18 +8,18 @@ import {chromium,firefox,webkit} from "playwright";
 
 const root=new URL("../../evidence/interaction/convergence/search-web/tablet/drag/presented/",import.meta.url);
 const files=process.argv.slice(2);
-assert.ok([2,3,4,5].includes(files.length),"Use test-search-pair.mjs LIFT.html PRESS.html [TAPS.html [RIM.html [RECOVERY.html]]]");
+assert.ok([2,3,4,5,6].includes(files.length),"Use test-search-pair.mjs LIFT.html PRESS.html [TAPS.html [RIM.html [RECOVERY.html [CAPS.html]]]]");
 for (const engine of [chromium,webkit,firefox]) {
   const browser=await engine.launch();
   try {
     for (const [mode,file] of files.entries()) {
-      const press=mode!==0,recovery=mode===4,taps=mode===2||recovery,rim=mode===3;
+      const press=mode!==0,recovery=mode===4,taps=mode===2||recovery,rim=mode===3||mode===5;
       const page=await browser.newPage({offline:true,viewport:{width:390,height:844}});
       const reference=[];
       for (const phase of ["before","after"]) {
         const before=phase==="before";
         const folders=[phase+"/","press/"+phase+"/",before?"../../clock/presented/":"../../clock/presented/after/",
-          before?"glide/":"rim/",before?"../../clock/presented/ink/":"../../clock/presented/recovery/"];
+          before?"glide/":"rim/",before?"../../clock/presented/ink/":"../../clock/presented/recovery/","caps/"+phase+"/"];
         const folder=new URL(folders[mode],root);
         const report=JSON.parse(await readFile(new URL("results.json",folder)));
         const sheets=[];
@@ -56,6 +56,9 @@ for (const engine of [chromium,webkit,firefox]) {
           if ($("region").hidden===detail || document.documentElement.scrollWidth>innerWidth)
             throw Error("Cannot inspect crop on a narrow screen");
           for (let take=0;take<4;take++) {
+            if (reference[0].report.matched &&
+                !$("take").options[take].textContent.startsWith(take<2?"Light":"Dark"))
+              throw Error("Missing appearance");
             $("take").selectedIndex=take;
             $("take").dispatchEvent(new Event("change"));
             for (let i=0;i<length;i++) {
@@ -90,7 +93,21 @@ for (const engine of [chromium,webkit,firefox]) {
                     });
                     return (Math.max(...rows.slice(1).map((v,k)=>Math.abs(v-rows[k])))/20).toFixed(2);
                   };
-                  if (item.querySelector(".edge").textContent!=="Top "+jump(10)+" · Bottom "+jump(44))
+                  let edge="Top "+jump(10)+" · Bottom "+jump(44);
+                  if (web && reference[run].report.matched && i===9) {
+                    let sum=0;
+                    for (let y=14;y<46;y++) {
+                      const x=Math.round(36-Math.sqrt(400-(y-29.5)**2));
+                      for (let col=x;col<x+12;col++) {
+                        const idx=4*((top+y)*1180+col);
+                        sum+=Math.abs(expected[idx]-expected[idx+2360]);
+                      }
+                    }
+                    edge+=" · End "+(sum/384).toFixed(2);
+                    const last=row.response.down.eventToLastMs;
+                    if (last!=null && !item.textContent.includes("Issued "+last+" ms")) throw Error("Submission lost");
+                  }
+                  if (item.querySelector(".edge").textContent!==edge)
                     throw Error("Wrong edge change");
                 }
                 for (let y=0;y<60;y++) for (let x=0;x<w;x++)
@@ -110,7 +127,7 @@ for (const engine of [chromium,webkit,firefox]) {
       },{reference,press,taps,rim});
       assert.equal(count,taps ? 384 : press ? 480 : 320);
       assert.deepEqual(await page.pageErrors(),[]);
-      console.log(engine.name(),["lift","press","tap and hold","rim","label recovery"][mode],count,"crops and timestamps passed");
+      console.log(engine.name(),["lift","press","tap and hold","rim","label recovery","matched ends"][mode],count,"crops and timestamps passed");
       await page.close();
     }
   } finally {await browser.close();}

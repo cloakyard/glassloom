@@ -9,6 +9,8 @@
 | 200 ms and 100 ms | [Original turns](before/turns.png) | [Original turns](after/turns.png) |
 | 100 ms and 200 ms | [Exchanged pauses](before/turnsDwell.png) | [Exchanged pauses](after/turnsDwell.png) |
 
+For a direct comparison on the same background, open the [light and dark tab ends](caps/README.md). The matched captures add the first WebGL command times to the visible contact markers.
+
 ## What reached the simulator display
 
 The [first run](before/results.json) used `glassloom-10ab0f2a849e792b`. The [repeat](after/results.json) used `glassloom-6c51160181dca8b9`, including the shared renderer and contact changes. Times are in milliseconds. The first two columns of timing start at touch receipt. The last two start at lift.
