@@ -136,27 +136,42 @@ python3 scripts/inspect-macos.py run native/strength --scenario touch-retry --ca
 python3 scripts/inspect-macos.py watch native/views --scenario lost-button --capture failure --jsonl
 ```
 
-**Eleven scenes cover 139 scenarios.** The first scenario listed for each scene is its default for `run` and `watch`. Nine [fixtures](../reference/inspection/scenes.rs) mount Glassloom controls in a 360 × 200 pt host. Glass Studio opens the actual example at 980 × 640 pt. Place Library opens a 680 × 400 pt window and a 440 × 218 pt Settings panel. The [scroll fixture](../reference/inspection/scroll.rs) adds a moving button and a fixed glass panel.
+**Eleven scenes cover 168 scenarios.** The first scenario listed for each scene is its default for `run` and `watch`. Nine [fixtures](../reference/inspection/scenes.rs) mount Glassloom controls in a 360 × 200 pt host. Glass Studio opens the actual example at 980 × 640 pt. Place Library opens a 680 × 400 pt window and a 440 × 218 pt Settings panel. The [scroll fixture](../reference/inspection/scroll.rs) adds a moving button and a fixed glass panel.
 
 | Scene | Scenarios | What to inspect |
 | --- | --- | --- |
 | `native/library` | `settings-return`, `settings-reopen`, `settings-fast-close` | [Follow the filter, selection and profile](#inspect-place-library) across two windows. |
 | `native/studio` | `drag-reverse`, `off-center`, `corner-clamp`, `lost-button`, `over-controls`, `river-circle`, `river-tile`, `resize-grip`, `escape`, `deactivate`, `regrip-rim`, `morph-grip` | Check grip, focus transfer, lens position, lifted size, corners and refraction after release. |
-| `native/scroll` | `wheel-return`, `touch-scroll`, `touch-hold-scroll`, `touch-cancel` | The backdrop moves under fixed glass. Wheel reversal restores the image. A pan cancels the button press and a fresh tap works at its new position. |
-| `native/range` | `drag-far`, `escape-burst`, `lost-button`, `key-commit`, `touch-far`, `touch-reverse`, `touch-cancel`, `cancel-retry`, `restart-outside`, `touch-tap`, `mouse-owner`, `mouse-away`, `mouse-takeover` | The segmented picker previews Near, Mid and Far. Check each segment separately and count commits after cancellation or retry. |
-| `native/check` | `click`, `key-toggle`, `touch-tap`, `lost-burst`, `restart-outside`, `mouse-owner`, `mouse-away`, `mouse-takeover` | Check the checkbox mark and count value changes after a click, Space, a tap and an interrupted press. |
-| `native/command` | `press-return`, `press-exit`, `key-press`, `lost-burst`, `touch-tap`, `touch-scroll`, `touch-interrupt`, `touch-slide`, `touch-slide-return`, `touch-slide-exit`, `touch-slide-cancel`, `touch-slide-interrupt`, `touch-slide-hold-exit`, `touch-slide-hold-return`, `touch-slide-left`, `touch-slide-right`, `mouse-owner`, `mouse-away`, `mouse-takeover` | The [nine slides](../evidence/macos/inspection/command/README.md#first-movement-outside-after-a-hold) keep the face raised through travel, including a first sample 64 pt outside after 200 ms. Lifting inside commits once. Outside lifts, lost presses, cancellation and a second finger must leave the counter unchanged. Check the recovery tap separately. |
+| `native/scroll` | `wheel-return`, `touch-scroll`, `touch-cancel`, `touch-hold-scroll` | The backdrop moves under fixed glass. Wheel reversal restores the image. A pan cancels the button press and a fresh tap works at its new position. |
+| `native/range` | `drag-far`, `escape-burst`, `lost-button`, `key-commit`, `touch-far`, `touch-reverse`, `touch-cancel`, `cancel-retry`, `restart-outside`, `touch-tap`, `mouse-owner`, `mouse-away`, `mouse-takeover`, `touch-escape`, `touch-deactivate`, `touch-key`, `touch-drag-escape`, `touch-drag-deactivate`, `touch-drag-key` | The segmented picker previews Near, Mid and Far. Check each segment separately and count commits after cancellation or retry. |
+| `native/check` | `click`, `key-toggle`, `touch-tap`, `lost-burst`, `restart-outside`, `mouse-owner`, `mouse-away`, `mouse-takeover`, `touch-escape`, `touch-deactivate`, `touch-key`, `mouse-key-burst` | Check the checkbox mark and count value changes after a click, Space, a tap and an interrupted press. |
+| `native/command` | `press-return`, `press-exit`, `key-press`, `lost-burst`, `touch-tap`, `touch-scroll`, `touch-interrupt`, `touch-slide`, `touch-slide-return`, `touch-slide-exit`, `touch-slide-cancel`, `touch-slide-interrupt`, `touch-slide-hold-exit`, `touch-slide-hold-return`, `touch-slide-left`, `touch-slide-right`, `mouse-owner`, `mouse-away`, `mouse-takeover`, `touch-escape`, `touch-deactivate`, `touch-key`, `mouse-key-burst`, `touch-drag-escape`, `touch-drag-deactivate`, `touch-drag-key` | The [nine slides](../evidence/macos/inspection/command/README.md#first-movement-outside-after-a-hold) keep the face raised through travel, including a first sample 64 pt outside after 200 ms. Lifting inside commits once. Outside lifts, lost presses, cancellation and a second finger must leave the counter unchanged. Check the recovery tap separately. |
 | `native/tabs` | `click-mid`, `edge-click`, `lost-button`, `drag-far`, `restart-outside`, `touch-owner`, `mouse-owner`, `touch-covered`, `mouse-covered` | Desktop tab edges accept clicks. Losing the held mouse button cancels selection. Compare the bar with the visible page. |
 | `native/views` | `drag-far`, `click-mid`, `lost-button`, `key-burst`, `edge-click`, `gap-click`, `touch-far`, `touch-reverse`, `touch-cancel`, `cancel-retry`, `restart-outside`, `touch-owner`, `mouse-owner`, `touch-covered`, `mouse-covered` | The grouped tab lens can cross to Notes while Today stays visible. Check all three faces after release. The tab edge accepts a click and the gap ignores it. |
-| `native/strength` | `step-right`, `drag-return`, `restart-outside`, `restart-inside`, `touch-far`, `touch-reverse`, `touch-cancel`, `touch-retry`, `touch-tap`, `mouse-owner`, `mouse-away`, `mouse-takeover` | The stepped slider publishes each new stop. Check the thumb and material preview as the value changes. A second press either takes over immediately or ends the edit outside the slider. |
+| `native/strength` | `step-right`, `drag-return`, `restart-outside`, `restart-inside`, `touch-far`, `touch-reverse`, `touch-cancel`, `touch-retry`, `touch-tap`, `mouse-owner`, `mouse-away`, `mouse-takeover`, `touch-escape`, `touch-deactivate`, `touch-key`, `touch-drag-escape`, `touch-drag-deactivate`, `touch-drag-key` | The stepped slider publishes each new stop. Check the thumb and material preview as the value changes. A second press either takes over immediately or ends the edit outside the slider. |
 | `native/timeline` | `fast-right`, `fast-left`, `slow-right`, `slow-left`, `precise`, `stepped`, `reduced`, `cancel`, `regrip`, `keyboard`, `correction`, `deactivate`, `return`, `escape`, `rail`, `resize` | Check release distance, editing callbacks and final thumb pixels. Interrupt the release before its first frame. |
 | `native/timeline` | `pickup`, `pickup-return`, `pickup-inside`, `pickup-edge` | Grip off center, reverse and compare a thumb grip with a rail press one point away. |
 | `native/timeline` | `glide-regrip`, `glide-keyboard`, `glide-correction`, `glide-escape`, `glide-disable`, `glide-resize`, `glide-deactivate`, `glide-reduced` | Interrupt after a frame advances the value. Check the new owner and the last published position. |
-| `native/soundings` | `drag-on`, `drag-reverse`, `deactivate`, `touch-on`, `touch-reverse`, `touch-cancel`, `touch-retry`, `touch-short`, `touch-short-return`, `touch-short-left`, `touch-short-tie`, `touch-short-tie-left`, `touch-tap`, `mouse-owner`, `mouse-away`, `mouse-takeover` | The switch previews a new position while its binding keeps the initial value. A successful lift commits once. Reversal, cancellation and loss of activation restore the original value and pixels. |
+| `native/soundings` | `drag-on`, `drag-reverse`, `deactivate`, `touch-on`, `touch-reverse`, `touch-cancel`, `touch-retry`, `touch-short`, `touch-short-return`, `touch-short-left`, `touch-short-tie`, `touch-short-tie-left`, `touch-tap`, `mouse-owner`, `mouse-away`, `mouse-takeover`, `touch-escape`, `touch-deactivate`, `touch-key`, `touch-drag-escape`, `touch-drag-deactivate`, `touch-drag-key` | The switch previews a new position while its binding keeps the initial value. A successful lift commits once. Reversal, cancellation and loss of activation restore the original value and pixels. |
 
 To inspect [mixed mouse and touch input](../evidence/macos/inspection/control-ownership/README.md), run `mouse-owner`, `mouse-away` and `mouse-takeover` on the button, checkbox, picker, slider or switch. At `maintain`, the original mouse press must still be visible. At `final`, verify the intended action or value. Compare with `touch-tap` to check that the same control still accepts a finger on its own.
 
 For [interrupted tab drags](../evidence/macos/inspection/tab-ownership/README.md), check `native/tabs` and `native/views`. Today must stay visible until the original drag releases over Notes. In `touch-owner` and `mouse-owner`, the other device taps Map during the drag. Check that `intruder-up` still shows zero changes. In `touch-covered` and `mouse-covered`, `covered-up` must see the panel over the release point. Only the retry after the panel closes can select Notes. In `restart-outside`, look for the new press in the page inside the `lost` burst.
+
+### Inspect keyboard and window interruptions
+
+The [29 interruption replays](../evidence/macos/inspection/control-interruptions/README.md) cover the button, checkbox, segmented picker, slider and switch. Start with a stationary contact and repeat after the first drag movement where supported.
+
+```sh
+python3 scripts/inspect-macos.py run native/range --scenario touch-key --capture frames
+python3 scripts/inspect-macos.py run native/strength --scenario touch-drag-escape --capture frames
+python3 scripts/inspect-macos.py run native/command --scenario mouse-key-burst --capture frames
+```
+
+- In `touch-escape` and `touch-deactivate`, compare `cancelled` with `late-up`. The old lift must leave both `value` and `changes` alone. The fresh tap at `retry` and `release` commits once.
+- In `touch-key`, compare `key` with `late-up`. On the picker, Right moves the cursor to Mid. Lifting on Far must leave Near selected until Space commits Mid.
+- The button, picker, slider and switch also support `touch-drag-escape`, `touch-drag-deactivate` and `touch-drag-key`. The slider reaches 75% during the drag. Escape or deactivation restores 50% once. Right advances to 80% and the old lift must preserve it.
+- On the button and checkbox, `mouse-key-burst` dispatches a mouse press, Space and a mouse release before the next paint. Check for exactly one change at `burst` and `final`.
 
 ### Inspect an installed starter
 
@@ -260,7 +275,7 @@ python3 scripts/compare-slider-scrubbing.py --check --traces evidence/macos/insp
 
 ### Run a native suite
 
-Use a scene name to run all its scenarios. Omit the name to run all 139. The first command saves every slider checkpoint. The second saves frames only for failed assertions.
+Use a scene name to run all its scenarios. Omit the name to run all 168. The first command saves every slider checkpoint. The second saves frames only for failed assertions.
 
 ```sh
 python3 scripts/inspect-macos.py suite native/strength --jobs 3 --capture frames
@@ -270,6 +285,8 @@ python3 scripts/inspect-macos.py suite --capture failure
 The runner builds once and pins the verified executable for the suite. Each scenario starts in a fresh GPUI process. `--jobs` accepts 1 through 4 and defaults to 4. Use `--jobs 1` for sequential replay. For a single scenario use `run` with `--scenario`.
 
 Read the top-level `phase` and `status` first. Require `suite` and `passed`. The report counts successful scenarios in `passed` and individual checks in `checked`. Each entry in `results` has its own scene, scenario and status, in catalog order. Inspect its checkpoints, failures, artifacts or diagnostics just as for a single replay. If display or accessibility settings differ, or the viewport changes within a host, the suite fails with `reason` set to `settings-changed`. Restore consistent settings and rerun the suite.
+
+The [macOS 27.3.1 run](../evidence/macos/inspection/control-interruptions/README.md) passed all 168 scenarios and 12,985 checks on an M2 Max at 2× in Light appearance. Input and activation were simulated. The number of checks can vary with display and accessibility settings.
 
 ### Read a native replay
 
