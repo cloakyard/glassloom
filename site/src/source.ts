@@ -1,4 +1,7 @@
 export const sources = [
+  { path: "evidence/performance/metal/animation/README.md", file: "metal-animation", label: "Metal animation between display ticks" },
+  { path: "evidence/verification/search-focus-loss/README.md", file: "search-focus-loss", label: "Restoring tabs when Search loses focus on iPad" },
+  { path: "evidence/verification/web-gradients/seam/README.md", file: "gradient-sampling", label: "Angular gradient seams during rotation" },
   { path: "evidence/verification/picker/travel/README.md", file: "picker-travel", label: "Segmented picker travel in SwiftUI and WebKit" },
   { path: "evidence/verification/tab-focus/README.md", file: "web-tab-focus", label: "Web tab selection and editor focus" },
   { path: "evidence/verification/gradients/README.md", file: "desktop-gradient-verification", label: "Linear, radial and angular gradients on desktop" },

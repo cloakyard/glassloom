@@ -6,6 +6,10 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 **0.3.0-dev.1** · [Try Glassloom 0.3 from source](docs/integration.md#try-glassloom-03) · [Open release checks](docs/roadmap.md#release-milestones)
 
+[Metal animation](evidence/performance/metal/animation/README.md) now uses the original frame’s presentation callback to skip redundant draws during startup when the display refreshes faster than the scene.
+
+[Tablet Search](evidence/verification/search-focus-loss/README.md) restores the tabs when an app disables or hides the focused field. [Angular gradients on the Web](evidence/verification/web-gradients/seam/README.md) now blend the two sides of the seam at low pixel densities, reducing flicker during rotation.
+
 [Web segmented pickers](evidence/verification/picker/travel/README.md) now follow fast drags more closely and stretch the glass with movement while keeping touch targets fixed. [Tabs](evidence/verification/tab-focus/README.md) preserve focus when an app opens an editor and skip stale selection callbacks when the destination changes. [Linear, radial and angular gradients](evidence/verification/gradients/README.md) now have representative comparisons across all four platforms, including [Web](evidence/verification/web-gradients/README.md).
 
 [Rust gradients](evidence/performance/gradient-raster/README.md) redraw faster, especially horizontal and vertical fills. [Web segmented pickers](evidence/verification/picker/motion/README.md) skip repeated position and lift writes during holds and drags. The [motion inspector](docs/agent-protocol.md#measure-a-gesture) can replay three rapid taps and show the button and lens at each press, release and recoil.
