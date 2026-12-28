@@ -82,3 +82,9 @@ We repeated the paired WKWebView gestures on December 28 with Xcode 27.3 and the
 | iPadOS 27.3 | 687 | 726 | Clock area only in Frosted |
 
 All six launches used WebGL 2 with no recorded graphics errors. Every sampled panel had 256 visible pixels. All 256 differed from the original artwork in each direct comparison. The iOS 26.2 pair checks compatibility only. Local results leave the hosted 26.5 failure open.
+
+### Hosted iPad at the same backing size
+
+In [job 161397790597](https://github.com/cloakyard/glassloom/actions/runs/52193156359/job/161397790597) on `5912322a6`, all five XCTest methods completed. The separate graphics checks rejected both WebKit launches. On the first, the direct artwork sample had incomplete alpha at 1318 × 1896. On the second, with artwork sampling off, WebGL could not allocate the panel sample at the same size. Both lost the context and fell back to opaque after a lens draw reported out of memory (0x505) at 820 × 1180. Removing the artwork read alone did not recover live glass. The iPhone job was cancelled.
+
+Measure initial allocation and recovery separately on this runner. The failure also occurred at the smaller size after context loss. Starting there in a fresh process remains untested. Keep both panel checks and live Frosted and Clear assertions in the acceptance test.
