@@ -44,6 +44,18 @@ node site/scripts/test-menu-tap.mjs "$work/pkg-728c1cd46" --baseline
 node site/scripts/test-menu-tap.mjs "$work/pkg-ae9c52696" --baseline
 ```
 
+### Slow frames during placement checks
+
+On December 29 the previous tap test reported a leak on dismissal during the [packaged browser check](https://github.com/cloakyard/glassloom/actions/runs/52383795408/job/162030748432). The placement test paused the button but let the 400 ms panel reveal run while it waited for animation frames. A 520 ms scheduling delay reproduced the error in Chromium on macOS 27.3.1. The menu had closed and dispatched zero commands. The remaining animation was the opener fading back in as the return surface contracted.
+
+The test now samples both animations at the same time before yielding. It still requires the menu to close without dispatch, a leftover button animation or a return surface after resetting the reveal to zero. Tests for [a completed reveal](#return-from-a-settled-menu) cover the intentional return separately. The normal and [delayed runs](tap-slow-frame.jsonl) produced identical records across Chromium, Firefox and WebKit at both viewport sizes with and without Reduce Motion. This change affects the test clock. Production animation timing stays unchanged.
+
+```sh
+node site/scripts/test-menu-tap.mjs "$package" > target/menu-normal.jsonl
+node site/scripts/test-menu-tap.mjs "$package" --slow-frame > target/menu-delayed.jsonl
+cmp target/menu-normal.jsonl target/menu-delayed.jsonl
+```
+
 ## Switching between open commands
 
 Opening Layers while View was still open exposed a second jump. The browser delivered the touch release correctly, then clicking Layers dismissed View and cancelled the new button’s contraction. The shared panel now retires View while preserving the current scale and remaining time on Layers. It can skip constructing a return surface that the incoming menu would immediately replace.

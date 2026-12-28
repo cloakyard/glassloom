@@ -10,7 +10,7 @@ const [version] = (await readdir(folder)).filter(n=>/^glassloom-[a-f0-9]{16}$/.t
 assert(version,"Pass one packaged Web build");
 const baseline = process.argv.includes("--baseline");
 
-async function replay() {
+async function replay(slowFrame) {
   const {mountCommands,mountToolbarTitleMenu} = await import("/index.mjs");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const report = {};
@@ -51,10 +51,15 @@ async function replay() {
       sample(panel,0);
       if(kind==="commands") menu.close();
       else menu.dismiss();
-      check(!opened() && !commands && !opener.getAnimations().length,"Menu state leaked on dismissal");
+      check(!opened() && !commands && !opener.getAnimations().length &&
+        !document.querySelector(".gl-menu-return"),kind+" menu state leaked on dismissal");
     }
     const row=report[kind]={taps:0,releaseJump:0,clickJump:0,placement:0,settling:0,slideDrift:0};
-    const nextFrame = ()=>new Promise(resolve=>requestAnimationFrame(resolve));
+    const nextFrame = async (first = false)=>{
+      // Simulate a scheduling delay longer than the 400 ms panel reveal.
+      if (slowFrame && first && !reduced) await new Promise(resolve=>setTimeout(resolve,520));
+      await new Promise(resolve=>requestAnimationFrame(resolve));
+    };
     try {
       contact("down");
       contact("up");
@@ -86,9 +91,13 @@ async function replay() {
       sample(opener,175);
       contact("move",-35);
       check(opened(),"Slide did not open");
+      // Seek both effects before yielding. A slow frame can otherwise
+      // finish the reveal and remove it before reset() rewinds it to zero.
+      // Closing a completed reveal legitimately starts a return fade.
       for(const ms of [0,12,24,40]) {
         sample(opener,ms);
-        await nextFrame();
+        sample(panel,ms);
+        await nextFrame(ms===0);
         row.slideDrift=Math.max(row.slideDrift,moved(target,bounds(panel)));
       }
       contact("up",-35);
@@ -100,7 +109,8 @@ async function replay() {
         sample(opener,175);
         contact("move",-35);
         sample(opener,12);
-        await nextFrame();
+        sample(panel,12);
+        await nextFrame(true);
         const before=bounds(panel);
         root.style.transform="translate(-5px,7px)";
         await nextFrame();
@@ -207,7 +217,7 @@ for(const engine of [chromium,firefox,webkit]) {
         return route.fulfill({path:join(folder,version,path)});
       });
       await page.goto("http://localhost/");
-      const result=await page.evaluate(replay);
+      const result=await page.evaluate(replay,process.argv.includes("--slow-frame"));
       const routed=await routedTap(page,reduced);
       const sibling=await routedTap(page,reduced,true);
       assert.deepEqual(await page.pageErrors(),[]);
