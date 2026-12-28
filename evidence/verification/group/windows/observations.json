@@ -1,0 +1,1378 @@
+{
+  "states": [
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "start",
+      "window": 131822,
+      "title": "Group probe",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        200
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Group probe",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            239
+          ]
+        },
+        "focused": {
+          "role": "CheckBox",
+          "name": "First",
+          "enabled": true,
+          "rect": [
+            36,
+            92,
+            16,
+            16
+          ],
+          "toggle": "Off"
+        },
+        "controls": [
+          {
+            "role": "CheckBox",
+            "name": "First",
+            "enabled": true,
+            "rect": [
+              36,
+              92,
+              16,
+              16
+            ],
+            "toggle": "Off"
+          },
+          {
+            "role": "CheckBox",
+            "name": "Second",
+            "enabled": true,
+            "rect": [
+              72,
+              92,
+              16,
+              16
+            ],
+            "toggle": "Off"
+          },
+          {
+            "role": "CheckBox",
+            "name": "Outside",
+            "enabled": true,
+            "rect": [
+              104,
+              92,
+              16,
+              16
+            ],
+            "toggle": "Off"
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "first-on",
+      "window": 131822,
+      "title": "Group probe",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        200
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Group probe",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            239
+          ]
+        },
+        "focused": {
+          "role": "CheckBox",
+          "name": "First",
+          "enabled": true,
+          "rect": [
+            36,
+            92,
+            16,
+            16
+          ],
+          "toggle": "On"
+        },
+        "controls": [
+          {
+            "role": "CheckBox",
+            "name": "First",
+            "enabled": true,
+            "rect": [
+              36,
+              92,
+              16,
+              16
+            ],
+            "toggle": "On"
+          },
+          {
+            "role": "CheckBox",
+            "name": "Second",
+            "enabled": true,
+            "rect": [
+              72,
+              92,
+              16,
+              16
+            ],
+            "toggle": "Off"
+          },
+          {
+            "role": "CheckBox",
+            "name": "Outside",
+            "enabled": true,
+            "rect": [
+              104,
+              92,
+              16,
+              16
+            ],
+            "toggle": "Off"
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "next",
+      "window": 131822,
+      "title": "Group probe",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        200
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Group probe",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            239
+          ]
+        },
+        "focused": {
+          "role": "CheckBox",
+          "name": "Second",
+          "enabled": true,
+          "rect": [
+            72,
+            92,
+            16,
+            16
+          ],
+          "toggle": "Off"
+        },
+        "controls": [
+          {
+            "role": "CheckBox",
+            "name": "First",
+            "enabled": true,
+            "rect": [
+              36,
+              92,
+              16,
+              16
+            ],
+            "toggle": "On"
+          },
+          {
+            "role": "CheckBox",
+            "name": "Second",
+            "enabled": true,
+            "rect": [
+              72,
+              92,
+              16,
+              16
+            ],
+            "toggle": "Off"
+          },
+          {
+            "role": "CheckBox",
+            "name": "Outside",
+            "enabled": true,
+            "rect": [
+              104,
+              92,
+              16,
+              16
+            ],
+            "toggle": "Off"
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "second-on",
+      "window": 131822,
+      "title": "Group probe",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        200
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Group probe",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            239
+          ]
+        },
+        "focused": {
+          "role": "CheckBox",
+          "name": "Second",
+          "enabled": true,
+          "rect": [
+            72,
+            92,
+            16,
+            16
+          ],
+          "toggle": "On"
+        },
+        "controls": [
+          {
+            "role": "CheckBox",
+            "name": "First",
+            "enabled": true,
+            "rect": [
+              36,
+              92,
+              16,
+              16
+            ],
+            "toggle": "On"
+          },
+          {
+            "role": "CheckBox",
+            "name": "Second",
+            "enabled": true,
+            "rect": [
+              72,
+              92,
+              16,
+              16
+            ],
+            "toggle": "On"
+          },
+          {
+            "role": "CheckBox",
+            "name": "Outside",
+            "enabled": true,
+            "rect": [
+              104,
+              92,
+              16,
+              16
+            ],
+            "toggle": "Off"
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "outside",
+      "window": 131822,
+      "title": "Group probe",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        200
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Group probe",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            239
+          ]
+        },
+        "focused": {
+          "role": "CheckBox",
+          "name": "Outside",
+          "enabled": true,
+          "rect": [
+            104,
+            92,
+            16,
+            16
+          ],
+          "toggle": "Off"
+        },
+        "controls": [
+          {
+            "role": "CheckBox",
+            "name": "First",
+            "enabled": true,
+            "rect": [
+              36,
+              92,
+              16,
+              16
+            ],
+            "toggle": "On"
+          },
+          {
+            "role": "CheckBox",
+            "name": "Second",
+            "enabled": true,
+            "rect": [
+              72,
+              92,
+              16,
+              16
+            ],
+            "toggle": "On"
+          },
+          {
+            "role": "CheckBox",
+            "name": "Outside",
+            "enabled": true,
+            "rect": [
+              104,
+              92,
+              16,
+              16
+            ],
+            "toggle": "Off"
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "omit",
+      "window": 131822,
+      "title": "Group probe",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        200
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Group probe",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            239
+          ]
+        },
+        "focused": {
+          "role": "CheckBox",
+          "name": "Outside",
+          "enabled": true,
+          "rect": [
+            68,
+            92,
+            16,
+            16
+          ],
+          "toggle": "Off"
+        },
+        "controls": [
+          {
+            "role": "CheckBox",
+            "name": "First",
+            "enabled": true,
+            "rect": [
+              36,
+              92,
+              16,
+              16
+            ],
+            "toggle": "On"
+          },
+          {
+            "role": "CheckBox",
+            "name": "Outside",
+            "enabled": true,
+            "rect": [
+              68,
+              92,
+              16,
+              16
+            ],
+            "toggle": "Off"
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "back",
+      "window": 131822,
+      "title": "Group probe",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        200
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Group probe",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            239
+          ]
+        },
+        "focused": {
+          "role": "CheckBox",
+          "name": "First",
+          "enabled": true,
+          "rect": [
+            36,
+            92,
+            16,
+            16
+          ],
+          "toggle": "On"
+        },
+        "controls": [
+          {
+            "role": "CheckBox",
+            "name": "First",
+            "enabled": true,
+            "rect": [
+              36,
+              92,
+              16,
+              16
+            ],
+            "toggle": "On"
+          },
+          {
+            "role": "CheckBox",
+            "name": "Outside",
+            "enabled": true,
+            "rect": [
+              68,
+              92,
+              16,
+              16
+            ],
+            "toggle": "Off"
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "out",
+      "window": 131822,
+      "title": "Group probe",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        200
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Group probe",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            239
+          ]
+        },
+        "focused": {
+          "role": "CheckBox",
+          "name": "Outside",
+          "enabled": true,
+          "rect": [
+            68,
+            92,
+            16,
+            16
+          ],
+          "toggle": "Off"
+        },
+        "controls": [
+          {
+            "role": "CheckBox",
+            "name": "First",
+            "enabled": true,
+            "rect": [
+              36,
+              92,
+              16,
+              16
+            ],
+            "toggle": "On"
+          },
+          {
+            "role": "CheckBox",
+            "name": "Outside",
+            "enabled": true,
+            "rect": [
+              68,
+              92,
+              16,
+              16
+            ],
+            "toggle": "Off"
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "reinsert",
+      "window": 131822,
+      "title": "Group probe",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        200
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Group probe",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            239
+          ]
+        },
+        "focused": {
+          "role": "CheckBox",
+          "name": "Outside",
+          "enabled": true,
+          "rect": [
+            104,
+            92,
+            16,
+            16
+          ],
+          "toggle": "Off"
+        },
+        "controls": [
+          {
+            "role": "CheckBox",
+            "name": "First",
+            "enabled": true,
+            "rect": [
+              36,
+              92,
+              16,
+              16
+            ],
+            "toggle": "On"
+          },
+          {
+            "role": "CheckBox",
+            "name": "Second",
+            "enabled": true,
+            "rect": [
+              72,
+              92,
+              16,
+              16
+            ],
+            "toggle": "On"
+          },
+          {
+            "role": "CheckBox",
+            "name": "Outside",
+            "enabled": true,
+            "rect": [
+              104,
+              92,
+              16,
+              16
+            ],
+            "toggle": "Off"
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "empty",
+      "window": 131822,
+      "title": "Group probe",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        200
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Group probe",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            239
+          ]
+        },
+        "focused": {
+          "role": "CheckBox",
+          "name": "Outside",
+          "enabled": true,
+          "rect": [
+            32,
+            92,
+            16,
+            16
+          ],
+          "toggle": "Off"
+        },
+        "controls": [
+          {
+            "role": "CheckBox",
+            "name": "Outside",
+            "enabled": true,
+            "rect": [
+              32,
+              92,
+              16,
+              16
+            ],
+            "toggle": "Off"
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "alone",
+      "window": 131822,
+      "title": "Group probe",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        200
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Group probe",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            239
+          ]
+        },
+        "focused": {
+          "role": "CheckBox",
+          "name": "Outside",
+          "enabled": true,
+          "rect": [
+            32,
+            92,
+            16,
+            16
+          ],
+          "toggle": "Off"
+        },
+        "controls": [
+          {
+            "role": "CheckBox",
+            "name": "Outside",
+            "enabled": true,
+            "rect": [
+              32,
+              92,
+              16,
+              16
+            ],
+            "toggle": "Off"
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "outside-on",
+      "window": 131822,
+      "title": "Group probe",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        200
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Group probe",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            239
+          ]
+        },
+        "focused": {
+          "role": "CheckBox",
+          "name": "Outside",
+          "enabled": true,
+          "rect": [
+            32,
+            92,
+            16,
+            16
+          ],
+          "toggle": "On"
+        },
+        "controls": [
+          {
+            "role": "CheckBox",
+            "name": "Outside",
+            "enabled": true,
+            "rect": [
+              32,
+              92,
+              16,
+              16
+            ],
+            "toggle": "On"
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "restored",
+      "window": 131822,
+      "title": "Group probe",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        200
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Group probe",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            239
+          ]
+        },
+        "focused": {
+          "role": "CheckBox",
+          "name": "Outside",
+          "enabled": true,
+          "rect": [
+            104,
+            92,
+            16,
+            16
+          ],
+          "toggle": "On"
+        },
+        "controls": [
+          {
+            "role": "CheckBox",
+            "name": "First",
+            "enabled": true,
+            "rect": [
+              36,
+              92,
+              16,
+              16
+            ],
+            "toggle": "On"
+          },
+          {
+            "role": "CheckBox",
+            "name": "Second",
+            "enabled": true,
+            "rect": [
+              72,
+              92,
+              16,
+              16
+            ],
+            "toggle": "On"
+          },
+          {
+            "role": "CheckBox",
+            "name": "Outside",
+            "enabled": true,
+            "rect": [
+              104,
+              92,
+              16,
+              16
+            ],
+            "toggle": "On"
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "prev",
+      "window": 131822,
+      "title": "Group probe",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        200
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Group probe",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            239
+          ]
+        },
+        "focused": {
+          "role": "CheckBox",
+          "name": "Second",
+          "enabled": true,
+          "rect": [
+            72,
+            92,
+            16,
+            16
+          ],
+          "toggle": "On"
+        },
+        "controls": [
+          {
+            "role": "CheckBox",
+            "name": "First",
+            "enabled": true,
+            "rect": [
+              36,
+              92,
+              16,
+              16
+            ],
+            "toggle": "On"
+          },
+          {
+            "role": "CheckBox",
+            "name": "Second",
+            "enabled": true,
+            "rect": [
+              72,
+              92,
+              16,
+              16
+            ],
+            "toggle": "On"
+          },
+          {
+            "role": "CheckBox",
+            "name": "Outside",
+            "enabled": true,
+            "rect": [
+              104,
+              92,
+              16,
+              16
+            ],
+            "toggle": "On"
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "reverse",
+      "window": 131822,
+      "title": "Group probe",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        200
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Group probe",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            239
+          ]
+        },
+        "focused": {
+          "role": "CheckBox",
+          "name": "Second",
+          "enabled": true,
+          "rect": [
+            80,
+            92,
+            16,
+            16
+          ],
+          "toggle": "On"
+        },
+        "controls": [
+          {
+            "role": "CheckBox",
+            "name": "First",
+            "enabled": true,
+            "rect": [
+              36,
+              92,
+              16,
+              16
+            ],
+            "toggle": "On"
+          },
+          {
+            "role": "CheckBox",
+            "name": "Second",
+            "enabled": true,
+            "rect": [
+              80,
+              92,
+              16,
+              16
+            ],
+            "toggle": "On"
+          },
+          {
+            "role": "CheckBox",
+            "name": "Outside",
+            "enabled": true,
+            "rect": [
+              120,
+              92,
+              16,
+              16
+            ],
+            "toggle": "On"
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "normal",
+      "window": 131822,
+      "title": "Group probe",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        200
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Group probe",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            239
+          ]
+        },
+        "focused": {
+          "role": "CheckBox",
+          "name": "Second",
+          "enabled": true,
+          "rect": [
+            72,
+            92,
+            16,
+            16
+          ],
+          "toggle": "On"
+        },
+        "controls": [
+          {
+            "role": "CheckBox",
+            "name": "First",
+            "enabled": true,
+            "rect": [
+              36,
+              92,
+              16,
+              16
+            ],
+            "toggle": "On"
+          },
+          {
+            "role": "CheckBox",
+            "name": "Second",
+            "enabled": true,
+            "rect": [
+              72,
+              92,
+              16,
+              16
+            ],
+            "toggle": "On"
+          },
+          {
+            "role": "CheckBox",
+            "name": "Outside",
+            "enabled": true,
+            "rect": [
+              104,
+              92,
+              16,
+              16
+            ],
+            "toggle": "On"
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "first",
+      "window": 131822,
+      "title": "Group probe",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        200
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Group probe",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            239
+          ]
+        },
+        "focused": {
+          "role": "CheckBox",
+          "name": "First",
+          "enabled": true,
+          "rect": [
+            36,
+            92,
+            16,
+            16
+          ],
+          "toggle": "On"
+        },
+        "controls": [
+          {
+            "role": "CheckBox",
+            "name": "First",
+            "enabled": true,
+            "rect": [
+              36,
+              92,
+              16,
+              16
+            ],
+            "toggle": "On"
+          },
+          {
+            "role": "CheckBox",
+            "name": "Second",
+            "enabled": true,
+            "rect": [
+              72,
+              92,
+              16,
+              16
+            ],
+            "toggle": "On"
+          },
+          {
+            "role": "CheckBox",
+            "name": "Outside",
+            "enabled": true,
+            "rect": [
+              104,
+              92,
+              16,
+              16
+            ],
+            "toggle": "On"
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "wrap-back",
+      "window": 131822,
+      "title": "Group probe",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        200
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Group probe",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            239
+          ]
+        },
+        "focused": {
+          "role": "CheckBox",
+          "name": "Outside",
+          "enabled": true,
+          "rect": [
+            104,
+            92,
+            16,
+            16
+          ],
+          "toggle": "On"
+        },
+        "controls": [
+          {
+            "role": "CheckBox",
+            "name": "First",
+            "enabled": true,
+            "rect": [
+              36,
+              92,
+              16,
+              16
+            ],
+            "toggle": "On"
+          },
+          {
+            "role": "CheckBox",
+            "name": "Second",
+            "enabled": true,
+            "rect": [
+              72,
+              92,
+              16,
+              16
+            ],
+            "toggle": "On"
+          },
+          {
+            "role": "CheckBox",
+            "name": "Outside",
+            "enabled": true,
+            "rect": [
+              104,
+              92,
+              16,
+              16
+            ],
+            "toggle": "On"
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "wrap-next",
+      "window": 131822,
+      "title": "Group probe",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        200
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Group probe",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            376,
+            239
+          ]
+        },
+        "focused": {
+          "role": "CheckBox",
+          "name": "First",
+          "enabled": true,
+          "rect": [
+            36,
+            92,
+            16,
+            16
+          ],
+          "toggle": "On"
+        },
+        "controls": [
+          {
+            "role": "CheckBox",
+            "name": "First",
+            "enabled": true,
+            "rect": [
+              36,
+              92,
+              16,
+              16
+            ],
+            "toggle": "On"
+          },
+          {
+            "role": "CheckBox",
+            "name": "Second",
+            "enabled": true,
+            "rect": [
+              72,
+              92,
+              16,
+              16
+            ],
+            "toggle": "On"
+          },
+          {
+            "role": "CheckBox",
+            "name": "Outside",
+            "enabled": true,
+            "rect": [
+              104,
+              92,
+              16,
+              16
+            ],
+            "toggle": "On"
+          }
+        ]
+      }
+    }
+  ]
+}

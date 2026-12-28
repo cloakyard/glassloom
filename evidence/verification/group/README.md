@@ -1,6 +1,6 @@
 # Transparent groups on desktop
 
-On December 28, 2026, the Mac comparison passed after a fix for accessibility order. We compared a row of two conditional children and a sibling outside the group. [Web](../collections/README.md#transparent-groups) already covers a transparent group of buttons. Linux and Windows still need the interactive comparison.
+On December 28, 2026, the Mac comparison passed after a fix for accessibility order. We compared a row of two conditional children and a sibling outside the group. [Web](../collections/README.md#transparent-groups) already covers a transparent group of buttons. The [Linux](linux/README.md) and [Windows](windows/README.md) keyboard replays now compare the interactive row to the same SwiftUI reference.
 
 ## Restoring children
 
@@ -28,7 +28,7 @@ The [form study](../forms/README.md#layout-and-input) supplies visible light and
 * Windows Server 2022 build 20348 covered light at 96 DPI.
 * The [browser replay](../collections/web.json) covers six Chromium, WebKit and Firefox runs with keyboard traversal and the same marker boxes.
 
-The native group requests no transition. These comparisons cover the resulting positions, restoration and visible hit regions. The hidden test reads the settled tree after three draws and a 10 ms main-queue opportunity. It does not measure display timing, speech or the first frame of a conditional change. The peer fix handles new mounts. Reordering already mounted controls and mixing controls with custom accessibility views need their own checks. The existing Linux and Windows markers only accept pointer input. Repeat the checkbox sequence there with AT-SPI and UI Automation before closing those comparisons.
+The native group requests no transition. These comparisons cover the resulting positions, restoration and visible hit regions. The hidden test reads the settled tree after three draws and a 10 ms main-queue opportunity. It does not measure display timing, speech or the first frame of a conditional change. The peer fix handles new mounts. Reordering already mounted controls and mixing controls with custom accessibility views need their own checks. The separate marker study only uses pointer input. The interactive row adds 152 Linux stops with AT-SPI and 19 Windows stops with UI Automation.
 
 ## Reproduce
 

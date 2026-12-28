@@ -50,16 +50,16 @@ def check_tree(row, index, native):
     assert row["tree"] == expected, (row["step"], row["tree"])
 
 
-def check_frame(row, image, scale, theme):
+def check_frame(step, items, image, scale, theme, *, checkmark_ink=(22, 27)):
     # Compare the visible boxes, rings and checkmarks to the live tree. The
     # SwiftUI reference supplies positions and values, not colors or focus.
     assert image.shape == (200 * scale, 360 * scale, 3)
     painted = np.abs(image - [56, 143, 163]).max(axis=2) > 10
-    for item in row["tree"][2:]:
+    for item in items:
         x, y, w, h = map(int, item["rect"])
         patch = image[y*scale:(y+h)*scale, x*scale:(x+w)*scale]
         ink = (patch.min(axis=2) > 200).sum() / scale**2
-        assert (22 <= ink <= 27 if item["checked"] else ink == 0), (row["step"], ink)
+        assert (checkmark_ink[0] <= ink <= checkmark_ink[1] if item["checked"] else ink == 0), (step, ink)
         # A checked control has a blue fill. An unchecked control darkens
         # the test background in light appearance and lightens it in dark.
         r, g, b = np.median(patch, axis=(0, 1))
@@ -69,12 +69,12 @@ def check_frame(row, image, scale, theme):
             assert (g > 150 if theme == "dark" else g < 135)
         rim = 3 if item["focused"] else 0
         region = painted[(y-rim)*scale:(y+h+rim)*scale, (x-rim)*scale:(x+w+rim)*scale]
-        assert region.any(0).all() and region.any(1).all(), (row["step"], item["name"])
+        assert region.any(0).all() and region.any(1).all(), (step, item["name"])
         if rim:
             blue = image[(y-rim)*scale:y*scale, (x+6)*scale:(x+10)*scale, 2]
-            assert (blue >= 195).all(), (row["step"], "focus ring")
+            assert (blue >= 195).all(), (step, "focus ring")
         region[:] = False
-    assert not painted.any(), (row["step"], "extra control, stale ring or wrong position")
+    assert not painted.any(), (step, "extra control, stale ring or wrong position")
 
 
 def grade(path, theme, scale, backend, native):
@@ -92,7 +92,7 @@ def grade(path, theme, scale, backend, native):
         if step in native:
             controls = native[step]
         check_tree(row, index, controls)
-        check_frame(row, frame, scale, theme)
+        check_frame(step, row["tree"][2:], frame, scale, theme)
         boxes += len(controls)
     result = dict(os=data["os"], arch=data["arch"], states=len(frames),
                   callbacks=len(data["trace"]), controls=boxes)

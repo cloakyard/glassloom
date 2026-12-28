@@ -45,12 +45,12 @@ class LinuxGroup(unittest.TestCase):
                             ("empty", "omit"), ("restored", "outside"), ("reverse", "normal")):
             with self.subTest(step=step):
                 check = study["check_frame"]
-                check(self.rows[step], self.frames[step], 1, "light")
+                check(step, self.rows[step]["tree"][2:], self.frames[step], 1, "light")
                 with self.assertRaises(AssertionError):
-                    check(self.rows[step], self.frames[wrong], 1, "light")
+                    check(step, self.rows[step]["tree"][2:], self.frames[wrong], 1, "light")
         cropped = self.frames["start"].copy()
         cropped[:, :34] = [56, 143, 163]
         with self.assertRaises(AssertionError):
-            check(self.rows["start"], cropped, 1, "light")
+            check("start", self.rows["start"]["tree"][2:], cropped, 1, "light")
         with self.assertRaises(AssertionError):
-            check(self.rows["start"], self.frames["start"], 1, "dark")
+            check("start", self.rows["start"]["tree"][2:], self.frames["start"], 1, "dark")
