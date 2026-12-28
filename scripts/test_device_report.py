@@ -10,6 +10,21 @@ class Replay(unittest.TestCase):
         folder = Path(__file__).resolve().parents[1] / "evidence/interaction/refresh"
         self.phone = json.loads((folder / "iPhone.json").read_text())
         self.tablet = json.loads((folder / "iPad.json").read_text())
+        self.software = json.loads((folder / "chromium-software.json").read_text())
+
+    def test_complete_replay_preserves_renderer_evidence(self):
+        summary = check_report(self.software)
+        for name in ("WebGPU", "WebGL 2"):
+            self.assertEqual(summary[name]["cases"], 6)
+        self.assertIs(summary["WebGPU"]["isFallbackAdapter"], True)
+        self.assertIn("SwiftShader", summary["WebGL 2"]["renderer"])
+        del self.software["WebGPU"]["adapter"]
+        self.assertIsNone(check_report(self.software)["WebGPU"]["isFallbackAdapter"])
+        self.software["WebGPU"]["adapter"] = {"isFallbackAdapter": False}
+        self.assertIs(check_report(self.software)["WebGPU"]["isFallbackAdapter"], False)
+        self.software["WebGPU"]["adapter"]["isFallbackAdapter"] = "false"
+        with self.assertRaisesRegex(ValueError, "fallback flag"):
+            check_report(self.software)
 
     def test_unsupported_adapter_never_counts_as_webgpu(self):
         for report in (self.phone, self.tablet):

@@ -980,6 +980,8 @@ The test drives the real WebKit controls using XCTest and prints the renderer re
 
 For an agent-readable summary, pass the saved report or a single XCTest log to `python3 scripts/device_report.py --package ./glassloom-web report.json`. The checker compares the package ID and checksum list, six scales, pixel changes, restoration, opaque input, idle draws and 30 readbacks per renderer. Add `--simulator` only for simulator logs. It records the missing adapter as untested. The default rejects missing renderer coverage.
 
+The summary includes the WebGL 2 renderer and the WebGPU `isFallbackAdapter` flag. A value of `true` identifies a fallback adapter. A value of `null` means the browser did not supply the flag. Keep software timings separate from device measurements. Even a `false` flag cannot establish that a physical phone ran the test.
+
 To check the renderer without setting up a server, open [Glass in motion](https://glassloom.cloakyard.com/showcase/interaction/) on the device. For an offline test, use `interaction.html` from the [showcase build](https://github.com/cloakyard/glassloom/blob/dev/ports/web/README.md#take-the-demos-offline).
 
 To test **your own Volume build**, serve the entire `glassloom-web` directory over trusted HTTPS. Serve `.mjs` files as JavaScript. On a phone, `127.0.0.1` points to the phone itself. A plain HTTP address on your local network may lack a secure context. Only the generated `check-gpu.html` diagnostic can run directly from Downloads in this build.

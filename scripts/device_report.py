@@ -38,7 +38,18 @@ def check_backend(name, data, dpr):
     times = data["readbackMs"]
     require(len(times) == 30 and all(type(t) in (float, int) and math.isfinite(t) and t >= 0 for t in times),
             prefix + "expected 30 finite readback times")
-    return {"cases": len(cases), "readbackP95Ms": sorted(times)[28], "idleDraws": 0}
+    result = {"cases": len(cases), "readbackP95Ms": sorted(times)[28], "idleDraws": 0}
+    if name == "WebGPU":
+        # Some browsers omit adapterInfo or the fallback flag. Preserve
+        # unknowns instead of treating a missing flag as hardware evidence.
+        adapter = data.get("adapter", {})
+        require(isinstance(adapter, dict), prefix + "invalid adapter")
+        fallback = adapter.get("isFallbackAdapter")
+        require(fallback is None or isinstance(fallback, bool), prefix + "invalid fallback flag")
+        result["isFallbackAdapter"] = fallback
+    else:
+        result["renderer"] = data.get("renderer")
+    return result
 
 
 def check_report(report, *, simulator=False, package=None):

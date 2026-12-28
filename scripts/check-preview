@@ -392,6 +392,7 @@ done
 "$python" scripts/frame_study.py evidence/performance/metal --check-recorded
 refresh=evidence/interaction/refresh
 "$python" scripts/device_report.py --simulator "$refresh/iPhone.json" "$refresh/iPad.json"
+"$python" scripts/device_report.py "$refresh/chromium-software.json"
 "$python" scripts/frame_study.py "$refresh/metal" --check-recorded
 study=evidence/performance/metal/interleaved
 "$python" -B "$study/frames.py" "$study/frames" --check-recorded
