@@ -31,8 +31,6 @@ class Compact(unittest.TestCase):
         for p in (self.first, self.last):
             p.parent.mkdir(parents=True)
             self.write(p)
-        for number in ("1", "2"):
-            self.write(self.session / number / "diagnostics.log", b"")
         os.utime(self.last, ns=(time.time_ns(), self.first.stat().st_mtime_ns - 987654321))
         self.future = time.time_ns() + 2 * compact.AGE_NS
 
@@ -82,10 +80,15 @@ class Compact(unittest.TestCase):
             self.assertEqual(self.scan()["busy"], 1)
 
     def test_active_generation(self):
-        with (self.session / "2/diagnostics.log").open("ab"):
-            report = self.scan()
-        self.assertEqual(report["busy"], 1)
-        self.assertEqual(report["cloned"], 0)
+        for directory in (self.session / "1", self.session / "2", self.last.parent.parent):
+            log = directory / "diagnostics.log"
+            with log.open("ab"):
+                report = self.scan()
+            self.assertEqual(report["busy"], 1)
+            self.assertEqual(report["cloned"], 0)
+            self.assertEqual(self.scan()["cloned"], 0)
+            log.unlink()
+        self.assertEqual(self.scan()["cloned"], 1)
 
     def test_no_fallback_or_partial_replacement(self):
         old = self.last.stat()

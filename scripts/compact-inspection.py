@@ -44,20 +44,6 @@ class APFS:
         if buf.raw[72:77] != b"apfs\0":
             raise OSError("APFS required")
 
-    def idle_generation(self, fd, cutoff):
-        # The replay process keeps diagnostics.log open until its workers exit,
-        # even when a suite releases the build lock before rendering.
-        log = os.stat("diagnostics.log", dir_fd=fd, follow_symlinks=False)
-        if not stat.S_ISREG(log.st_mode) or log.st_nlink != 1 or log.st_uid != os.getuid():
-            raise ValueError("unsafe")
-        if max(log.st_ctime_ns, log.st_mtime_ns) > cutoff:
-            raise ValueError("recent")
-        path = fcntl.fcntl(fd, 50, bytes(1024)).split(b"\0", 1)[0]  # F_GETPATH
-        pids = ctypes.create_string_buffer(4096)
-        if checked(self.lib.proc_listpidspath(4, os.getuid(), path + b"/diagnostics.log",
-                                             2, pids, len(pids))):  # PROC_UID_ONLY, exclude event monitors
-            raise ValueError("busy")
-
     def clone_id(self, fd):
         # FSOPT_ATTR_CMN_EXTENDED and ATTR_CMNEXT_CLONEID (sys/attr.h).
         attrs = struct.pack("=HH5I", 5, 0, 0, 0, 0, 0, 0x100)
@@ -172,7 +158,14 @@ def scan(root, apply):
     seen = {}
 
     def visit(parent, prefix, pattern):
-        for name in sorted(os.listdir(parent)):
+        names = os.listdir(parent)
+        # inspect-macos opens diagnostics.log before rendering and removes
+        # it after workers finish. Leave active and retained failure logs
+        # alone, even if the generation itself looks old.
+        if pattern in ("cases|replay", "replay") and "diagnostics.log" in names:
+            counts["busy"] += 1
+            return
+        for name in sorted(names):
             if not re.fullmatch(pattern, name):
                 continue
             path = prefix + name
@@ -190,8 +183,6 @@ def scan(root, apply):
                     unchanged(info, os.fstat(fd))
                     if not image:
                         depth = path.count("/")
-                        if depth == 1:
-                            fs.idle_generation(fd, cutoff)
                         if name == "replay" and depth in (2, 6):
                             next_pattern = STAGE
                         else:
