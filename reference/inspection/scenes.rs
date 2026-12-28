@@ -64,6 +64,9 @@ struct Viewer {
     changes: usize,
     press_handled: bool,
     cover_notes: bool,
+    relocated: Option<bool>,
+    switch_disabled: bool,
+    finish_disabled_drag: bool,
     scroll: crate::scroll::Scroll,
     popup: Option<glassloom::GlassMenu>,
     menu: menu::Menu,
@@ -188,14 +191,23 @@ impl Render for Viewer {
             Control::Strength(value) => slider::slider_scene(&self.root, value, move |v, _, cx| {
                 change(Control::Strength(v), cx)
             }),
-            // Same enabled, unmodified control and centered host as examples/switch.rs.
-            Control::Soundings(checked) => centered().child(GlassSwitch::new(
-                "soundings",
-                "Soundings",
-                checked,
-                move |v, _, cx| change(Control::Soundings(v), cx),
-            )),
+            // Same centered host as examples/switch.rs.
+            Control::Soundings(checked) => centered().child(
+                GlassSwitch::new("soundings", "Soundings", checked, move |v, _, cx| {
+                    change(Control::Soundings(v), cx)
+                })
+                .disabled(self.switch_disabled)
+                .finish_drag_when_disabled(self.finish_disabled_drag),
+            ),
         };
+        if let Some(shifted) = self.relocated {
+            let y = if shifted { 32. } else { 0. };
+            return div()
+                .size_full()
+                .relative()
+                .bg(rgb(0x388fa3))
+                .child(host.absolute().top(px(y)).left_0());
+        }
         if let Some(pin) = self.pin.as_ref() {
             let view = cx.weak_entity();
             // Keep Pin clear of the dock and the destination title.
@@ -244,6 +256,8 @@ pub fn open(cx: &mut App, scene: &str, scenario: &str) -> gpui::AnyWindowHandle 
     };
     let timeline = timeline::Timeline::new(scenario);
     let transfer = scenario.contains("transfer");
+    let relocated = scenario.ends_with("-relocate").then_some(false);
+    let finish_disabled_drag = scenario.ends_with("-finish-disabled");
     let bounds = Bounds::new(point(px(128.), px(128.)), size(px(360.), px(200.)));
     cx.open_window(
         WindowOptions {
@@ -272,6 +286,9 @@ pub fn open(cx: &mut App, scene: &str, scenario: &str) -> gpui::AnyWindowHandle 
                 changes: 0,
                 press_handled: false,
                 cover_notes: false,
+                relocated,
+                switch_disabled: false,
+                finish_disabled_drag,
                 scroll: Default::default(),
                 popup: None,
                 menu: menu::Menu::new(scenario),
@@ -296,6 +313,8 @@ enum Input {
     Resize(u16),
     StudioResize(u16, u16),
     Disable,
+    Enable,
+    Relocate(bool),
     CoverNotes(bool),
     ReduceMotion,
     Contact {
@@ -648,6 +667,121 @@ pub fn actions(scene: &str, scenario: &str) -> Vec<Action> {
             ]);
             steps
         }
+        (
+            "native/strength" | "native/soundings",
+            "mouse-relocate" | "mouse-drag-relocate" | "touch-relocate" | "touch-drag-relocate",
+        )
+        | (
+            "native/soundings",
+            "mouse-disable"
+            | "mouse-drag-disable"
+            | "touch-disable"
+            | "touch-drag-disable"
+            | "mouse-drag-finish-disabled"
+            | "touch-drag-finish-disabled",
+        ) => {
+            // Restore the original location or enabled state before lifting.
+            // Neither must revive an interrupted preview. Only the switch's
+            // explicit opt-in may finish a drag while it remains disabled.
+            let slider_scene = scene == "native/strength";
+            let (x, y, end) = if slider_scene {
+                (180, 90, 245)
+            } else {
+                (171, 100, 196)
+            };
+            let touch = scenario.starts_with("touch-");
+            let drag = scenario.contains("-drag-");
+            let relocate = scenario.ends_with("-relocate");
+            let finish = scenario.ends_with("-finish-disabled");
+            let press = if touch {
+                sample(1, Down, x, y, &["begin"])
+            } else {
+                Press(x, y)
+            };
+            let mut events = vec![
+                step("initial", Initial, 0),
+                step("press", press, 0),
+                step("hold", WaitMs(215), 0),
+            ];
+            if drag {
+                let cross = if touch {
+                    sample(1, Move, end, y, claim)
+                } else {
+                    Drag(end, y)
+                };
+                events.push(step("cross", cross, usize::from(slider_scene)));
+                events.push(step(
+                    if slider_scene { "mid" } else { "preview" },
+                    WaitMs(255),
+                    usize::from(slider_scene),
+                ));
+            }
+            // The relocated paint still has the supplied slider value.
+            // Its deferred rollback must land by the next frame.
+            let interrupted = |stage, input| {
+                if slider_scene && drag && touch && stage != "relocated" {
+                    slider(stage, input, 50., 2)
+                } else {
+                    step(stage, input, usize::from(slider_scene && drag))
+                }
+            };
+            events.push(interrupted(
+                if relocate { "relocated" } else { "disabled" },
+                if relocate { Relocate(true) } else { Disable },
+            ));
+            if !finish {
+                events.push(interrupted(
+                    "restored",
+                    if relocate { Relocate(false) } else { Enable },
+                ));
+            }
+            let up = if touch {
+                sample(
+                    1,
+                    Up,
+                    if drag { end } else { x },
+                    y,
+                    if drag { &["drag-ended"] } else { &["tap"] },
+                )
+            } else {
+                Release(if slider_scene && drag { 115 } else { end }, y)
+            };
+            if finish {
+                events.push(switch("release", up, true));
+                events.push(switch("restored", Enable, true));
+            } else {
+                events.push(interrupted("late-up", up));
+                let retry = if slider_scene && drag && !touch {
+                    115
+                } else {
+                    end
+                };
+                let changes = 1 + usize::from(drag) + usize::from(touch && drag);
+                let commit = |stage, input| {
+                    if slider_scene {
+                        slider(stage, input, if retry == 115 { 25. } else { 75. }, changes)
+                    } else {
+                        switch(stage, input, true)
+                    }
+                };
+                if touch {
+                    events.push(interrupted("retry", sample(2, Down, retry, y, &["begin"])));
+                    events.push(commit("release", sample(2, Up, retry, y, &["tap"])));
+                } else {
+                    events.push(if slider_scene {
+                        commit("retry", Press(retry, y))
+                    } else {
+                        switch("retry", Press(retry, y), false)
+                    });
+                    events.push(commit("release", Release(retry, y)));
+                }
+                events.push(commit("final", WaitMs(540)));
+            }
+            if finish {
+                events.push(switch("final", WaitMs(540), true));
+            }
+            events
+        }
         ("native/command", "press-return" | "press-exit") => {
             let mut events = vec![
                 command("initial", Initial, 0),
@@ -741,13 +875,20 @@ pub fn actions(scene: &str, scenario: &str) -> Vec<Action> {
                 scenario,
                 "touch-move-transfer-burst" | "touch-claim-transfer-burst"
             ) {
+                let move_x = if strength {
+                    115
+                } else if drag {
+                    start
+                } else {
+                    end
+                };
                 events.extend([
                     step(
                         "transfer",
                         Contact {
                             id: 1,
                             phase: Move,
-                            x: 115,
+                            x: move_x,
                             y,
                             timestamp_ms: None,
                             focus_next: true,
@@ -755,7 +896,7 @@ pub fn actions(scene: &str, scenario: &str) -> Vec<Action> {
                         },
                         0,
                     ),
-                    step("late-up", sample(1, Up, 115, y, &["drag-ended"]), 0),
+                    step("late-up", sample(1, Up, move_x, y, &["drag-ended"]), 0),
                 ]);
             } else if scenario == "mouse-transfer-burst" {
                 events.push(step("transfer", burst, 0));
@@ -1593,11 +1734,17 @@ impl Input {
                 host.cover_notes = covered;
                 cx.notify();
             }),
-            Disable | ReduceMotion => viewer(window).update(cx, |host, cx| {
-                if matches!(self, Disable) {
-                    host.timeline.disabled = true;
-                } else {
+            Relocate(offset) => viewer(window).update(cx, |host, cx| {
+                host.relocated = Some(offset);
+                cx.notify();
+            }),
+            Enable | Disable | ReduceMotion => viewer(window).update(cx, |host, cx| {
+                if matches!(self, ReduceMotion) {
                     host.timeline.reduced = true;
+                } else if matches!(host.value, Control::Soundings(_)) {
+                    host.switch_disabled = matches!(self, Disable);
+                } else {
+                    host.timeline.disabled = matches!(self, Disable);
                 }
                 cx.notify();
             }),
@@ -1795,6 +1942,15 @@ impl Action {
         if !matches!(self.expected, Control::Timeline(_)) {
             check("value", json!(self.expected), json!(value));
             check("changes", json!(self.changes), json!(host.changes));
+        }
+        if matches!(host.value, Control::Soundings(_))
+            && matches!(self.input, Input::Disable | Input::Enable)
+        {
+            check(
+                "disabled",
+                json!(matches!(self.input, Input::Disable)),
+                json!(host.switch_disabled),
+            );
         }
         match self.input {
             Input::Contact { expect, .. } => check("actions", json!(expect), json!(actions)),

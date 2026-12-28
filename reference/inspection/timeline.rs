@@ -114,6 +114,45 @@ pub(super) fn actions(scenario: &str) -> Vec<Action> {
     let lift = if stepped { 0.7 } else { fraction(end) };
     let at = if slow { 665 } else { 533 };
     let claim: &'static [&'static str] = &["drag-started", "drag-moved"];
+    if scenario.ends_with("-disable-retry") {
+        let drag = scenario == "touch-drag-disable-retry";
+        let mut steps = vec![
+            step("initial", Initial, 0.5, 0),
+            step("press", contact(1, Down, 180, 0, &["begin"]), 0.5, 0),
+            step("hold", WaitMs(215), 0.5, 0),
+        ];
+        if drag {
+            steps.push(step("drag", contact(1, Move, 243, 300, claim), 0.75, 1));
+        }
+        let committed = if drag { 0.75 } else { 0.5 };
+        let n = usize::from(drag);
+        let late = if drag {
+            contact(1, Up, 117, 350, &["drag-moved", "drag-ended"])
+        } else {
+            contact(1, Up, 180, 350, &["tap"])
+        };
+        let grip = if drag { 243 } else { 180 };
+        steps.extend([
+            step("disabled", Input::Disable, committed, n),
+            step("restored", Input::Enable, committed, n),
+            step("late-up", late, committed, n),
+            step(
+                "retry",
+                contact(2, Down, grip, 500, &["begin"]),
+                committed,
+                n,
+            ),
+            step("drag-again", contact(2, Move, 117, 720, claim), 0.25, n + 1),
+            step(
+                "cancel",
+                contact(2, Cancel, 117, 730, &["drag-cancelled"]),
+                committed,
+                n + 2,
+            ),
+            step("final", WaitMs(500), committed, n + 2),
+        ]);
+        return steps;
+    }
     let mut steps = vec![
         step("initial", Initial, 0.5, 0),
         step("press", contact(1, Down, origin, 0, &["begin"]), 0.5, 0),
@@ -336,6 +375,33 @@ pub(super) fn verify(action: &Action, host: &Viewer, scenario: &str, frame: &mut
         "abort" | "final" if matches!(scenario, "regrip" | "glide-regrip") => 4,
         _ => 2,
     };
+    if scenario.ends_with("-disable-retry") {
+        let completed = if scenario == "touch-drag-disable-retry" {
+            2
+        } else {
+            0
+        };
+        edit_count = match action.stage {
+            "initial" | "press" | "hold" => 0,
+            "drag" => 1,
+            "drag-again" => completed + 1,
+            "cancel" | "final" => completed + 2,
+            _ => completed,
+        };
+        frame.state["disabled"] = json!(state.disabled);
+        frame.check(
+            "disabled",
+            json!(action.stage == "disabled"),
+            json!(state.disabled),
+        );
+        if action.stage == "hold" && frame.settings["reducedTransparency"] == false {
+            frame.check(
+                "lifted",
+                json!(1),
+                json!(frame.state["lenses"].as_array().unwrap().len()),
+            );
+        }
+    }
     frame.state["railPt"] = json!(state.rail_pt);
     frame.state["changes"] = json!(host.changes);
     frame.state["edits"] = json!(state.edits);

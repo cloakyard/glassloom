@@ -1,0 +1,707 @@
+{
+  "baseCommit": "fd5ba0ce7",
+  "settings": {
+    "adapter": "Apple M2 Max",
+    "renderer": "metal",
+    "scale": 2.0,
+    "viewport": {
+      "width": 360,
+      "height": 200
+    },
+    "nativeWindow": "hidden",
+    "activation": "simulated",
+    "appearance": "Light",
+    "reducedMotion": false,
+    "reducedTransparency": false,
+    "increasedContrast": false,
+    "backend": "macos",
+    "os": "macOS 27.3.1",
+    "capture": "frames",
+    "watch": false
+  },
+  "runs": {
+    "before": {
+      "checked": 8156,
+      "passed": 91,
+      "scenarios": 101,
+      "input": "abbf5518ab4caa6a7709f5274b0b37ec29ae0258964f22f1ba01e7ffaf1b7231"
+    },
+    "after": {
+      "checked": 8156,
+      "passed": 101,
+      "scenarios": 101,
+      "input": "7b62bbad33513b530cd6e1cadf03d2548aa34a324816d33bb911ecd9eeb2fe60"
+    }
+  },
+  "cases": [
+    {
+      "scene": "native/soundings",
+      "scenario": "touch-claim-transfer-burst",
+      "checked": 77,
+      "before": {
+        "status": "failed",
+        "failed": 13,
+        "late-up": {
+          "value": true,
+          "changes": 1,
+          "pinFocused": false,
+          "pinned": false
+        },
+        "final": {
+          "value": false,
+          "changes": 2,
+          "pinFocused": false,
+          "pinned": false
+        }
+      },
+      "after": {
+        "status": "passed",
+        "failed": 0,
+        "late-up": {
+          "value": false,
+          "changes": 0,
+          "pinFocused": true,
+          "pinned": false
+        },
+        "final": {
+          "value": false,
+          "changes": 0,
+          "pinFocused": true,
+          "pinned": true
+        }
+      }
+    },
+    {
+      "scene": "native/soundings",
+      "scenario": "touch-move-transfer-burst",
+      "checked": 86,
+      "before": {
+        "status": "passed",
+        "failed": 0,
+        "late-up": {
+          "value": false,
+          "changes": 0,
+          "pinFocused": true,
+          "pinned": false
+        },
+        "final": {
+          "value": false,
+          "changes": 0,
+          "pinFocused": true,
+          "pinned": true
+        }
+      },
+      "after": {
+        "status": "passed",
+        "failed": 0,
+        "late-up": {
+          "value": false,
+          "changes": 0,
+          "pinFocused": true,
+          "pinned": false
+        },
+        "final": {
+          "value": false,
+          "changes": 0,
+          "pinFocused": true,
+          "pinned": true
+        }
+      }
+    },
+    {
+      "scene": "native/soundings",
+      "scenario": "mouse-relocate",
+      "checked": 65,
+      "before": {
+        "status": "failed",
+        "failed": 11,
+        "liftedAt": [
+          "hold",
+          "relocated",
+          "restored",
+          "late-up"
+        ],
+        "late-up": {
+          "value": true,
+          "changes": 1
+        },
+        "final": {
+          "value": false,
+          "changes": 2
+        }
+      },
+      "after": {
+        "status": "passed",
+        "failed": 0,
+        "liftedAt": [
+          "hold"
+        ],
+        "late-up": {
+          "value": false,
+          "changes": 0
+        },
+        "final": {
+          "value": true,
+          "changes": 1
+        }
+      }
+    },
+    {
+      "scene": "native/soundings",
+      "scenario": "mouse-drag-relocate",
+      "checked": 80,
+      "before": {
+        "status": "failed",
+        "failed": 11,
+        "liftedAt": [
+          "hold",
+          "relocated",
+          "restored",
+          "late-up"
+        ],
+        "late-up": {
+          "value": true,
+          "changes": 1
+        },
+        "final": {
+          "value": false,
+          "changes": 2
+        }
+      },
+      "after": {
+        "status": "passed",
+        "failed": 0,
+        "liftedAt": [
+          "hold"
+        ],
+        "late-up": {
+          "value": false,
+          "changes": 0
+        },
+        "final": {
+          "value": true,
+          "changes": 1
+        }
+      }
+    },
+    {
+      "scene": "native/soundings",
+      "scenario": "touch-relocate",
+      "checked": 67,
+      "before": {
+        "status": "failed",
+        "failed": 11,
+        "liftedAt": [
+          "hold",
+          "relocated",
+          "restored",
+          "late-up"
+        ],
+        "late-up": {
+          "value": true,
+          "changes": 1
+        },
+        "final": {
+          "value": false,
+          "changes": 2
+        }
+      },
+      "after": {
+        "status": "passed",
+        "failed": 0,
+        "liftedAt": [
+          "hold"
+        ],
+        "late-up": {
+          "value": false,
+          "changes": 0
+        },
+        "final": {
+          "value": true,
+          "changes": 1
+        }
+      }
+    },
+    {
+      "scene": "native/soundings",
+      "scenario": "touch-drag-relocate",
+      "checked": 83,
+      "before": {
+        "status": "failed",
+        "failed": 11,
+        "liftedAt": [
+          "hold",
+          "relocated",
+          "restored",
+          "late-up"
+        ],
+        "late-up": {
+          "value": true,
+          "changes": 1
+        },
+        "final": {
+          "value": false,
+          "changes": 2
+        },
+        "image": {
+          "stage": "restored",
+          "file": "switch-before.png",
+          "sha256": "c6119f47575e38b69f670eb1d2f36c2861aa4f58af394389816a8ea8794e0650"
+        }
+      },
+      "after": {
+        "status": "passed",
+        "failed": 0,
+        "liftedAt": [
+          "hold"
+        ],
+        "late-up": {
+          "value": false,
+          "changes": 0
+        },
+        "final": {
+          "value": true,
+          "changes": 1
+        },
+        "image": {
+          "stage": "restored",
+          "file": "switch-after.png",
+          "sha256": "6e84cf77adb409fe86898981e940391e0ce43dd28058a2b5d14439e2657e67b6"
+        }
+      }
+    },
+    {
+      "scene": "native/soundings",
+      "scenario": "mouse-disable",
+      "checked": 65,
+      "before": {
+        "status": "passed",
+        "failed": 0,
+        "late-up": {
+          "value": false,
+          "changes": 0
+        },
+        "final": {
+          "value": true,
+          "changes": 1
+        }
+      },
+      "after": {
+        "status": "passed",
+        "failed": 0,
+        "late-up": {
+          "value": false,
+          "changes": 0
+        },
+        "final": {
+          "value": true,
+          "changes": 1
+        }
+      }
+    },
+    {
+      "scene": "native/soundings",
+      "scenario": "mouse-drag-disable",
+      "checked": 80,
+      "before": {
+        "status": "passed",
+        "failed": 0,
+        "late-up": {
+          "value": false,
+          "changes": 0
+        },
+        "final": {
+          "value": true,
+          "changes": 1
+        }
+      },
+      "after": {
+        "status": "passed",
+        "failed": 0,
+        "late-up": {
+          "value": false,
+          "changes": 0
+        },
+        "final": {
+          "value": true,
+          "changes": 1
+        }
+      }
+    },
+    {
+      "scene": "native/soundings",
+      "scenario": "touch-disable",
+      "checked": 67,
+      "before": {
+        "status": "passed",
+        "failed": 0,
+        "late-up": {
+          "value": false,
+          "changes": 0
+        },
+        "final": {
+          "value": true,
+          "changes": 1
+        }
+      },
+      "after": {
+        "status": "passed",
+        "failed": 0,
+        "late-up": {
+          "value": false,
+          "changes": 0
+        },
+        "final": {
+          "value": true,
+          "changes": 1
+        }
+      }
+    },
+    {
+      "scene": "native/soundings",
+      "scenario": "touch-drag-disable",
+      "checked": 83,
+      "before": {
+        "status": "passed",
+        "failed": 0,
+        "late-up": {
+          "value": false,
+          "changes": 0
+        },
+        "final": {
+          "value": true,
+          "changes": 1
+        }
+      },
+      "after": {
+        "status": "passed",
+        "failed": 0,
+        "late-up": {
+          "value": false,
+          "changes": 0
+        },
+        "final": {
+          "value": true,
+          "changes": 1
+        }
+      }
+    },
+    {
+      "scene": "native/soundings",
+      "scenario": "mouse-drag-finish-disabled",
+      "checked": 67,
+      "before": {
+        "status": "passed",
+        "failed": 0,
+        "final": {
+          "value": true,
+          "changes": 1
+        }
+      },
+      "after": {
+        "status": "passed",
+        "failed": 0,
+        "final": {
+          "value": true,
+          "changes": 1
+        }
+      }
+    },
+    {
+      "scene": "native/soundings",
+      "scenario": "touch-drag-finish-disabled",
+      "checked": 69,
+      "before": {
+        "status": "passed",
+        "failed": 0,
+        "final": {
+          "value": true,
+          "changes": 1
+        }
+      },
+      "after": {
+        "status": "passed",
+        "failed": 0,
+        "final": {
+          "value": true,
+          "changes": 1
+        }
+      }
+    },
+    {
+      "scene": "native/strength",
+      "scenario": "mouse-relocate",
+      "checked": 107,
+      "before": {
+        "status": "failed",
+        "failed": 2,
+        "liftedAt": [
+          "hold",
+          "relocated",
+          "restored",
+          "late-up"
+        ],
+        "late-up": {
+          "value": 50.0,
+          "changes": 0
+        },
+        "final": {
+          "value": 75.0,
+          "changes": 1
+        }
+      },
+      "after": {
+        "status": "passed",
+        "failed": 0,
+        "liftedAt": [
+          "hold"
+        ],
+        "late-up": {
+          "value": 50.0,
+          "changes": 0
+        },
+        "final": {
+          "value": 75.0,
+          "changes": 1
+        }
+      }
+    },
+    {
+      "scene": "native/strength",
+      "scenario": "mouse-drag-relocate",
+      "checked": 130,
+      "before": {
+        "status": "failed",
+        "failed": 2,
+        "liftedAt": [
+          "hold",
+          "relocated",
+          "restored",
+          "late-up"
+        ],
+        "late-up": {
+          "value": 75.0,
+          "changes": 1
+        },
+        "final": {
+          "value": 25.0,
+          "changes": 2
+        }
+      },
+      "after": {
+        "status": "passed",
+        "failed": 0,
+        "liftedAt": [
+          "hold"
+        ],
+        "late-up": {
+          "value": 75.0,
+          "changes": 1
+        },
+        "final": {
+          "value": 25.0,
+          "changes": 2
+        }
+      }
+    },
+    {
+      "scene": "native/strength",
+      "scenario": "touch-relocate",
+      "checked": 109,
+      "before": {
+        "status": "failed",
+        "failed": 2,
+        "liftedAt": [
+          "hold",
+          "relocated",
+          "restored",
+          "late-up"
+        ],
+        "late-up": {
+          "value": 50.0,
+          "changes": 0
+        },
+        "final": {
+          "value": 75.0,
+          "changes": 1
+        }
+      },
+      "after": {
+        "status": "passed",
+        "failed": 0,
+        "liftedAt": [
+          "hold"
+        ],
+        "late-up": {
+          "value": 50.0,
+          "changes": 0
+        },
+        "final": {
+          "value": 75.0,
+          "changes": 1
+        }
+      }
+    },
+    {
+      "scene": "native/strength",
+      "scenario": "touch-drag-relocate",
+      "checked": 133,
+      "before": {
+        "status": "failed",
+        "failed": 2,
+        "liftedAt": [
+          "hold",
+          "relocated",
+          "restored",
+          "late-up"
+        ],
+        "late-up": {
+          "value": 50.0,
+          "changes": 2
+        },
+        "final": {
+          "value": 75.0,
+          "changes": 3
+        },
+        "image": {
+          "stage": "restored",
+          "file": "slider-before.png",
+          "sha256": "536d1af66716f52b4c04f0302d77512221ffc5e9e92efb0bf683e7520287bf99"
+        }
+      },
+      "after": {
+        "status": "passed",
+        "failed": 0,
+        "liftedAt": [
+          "hold"
+        ],
+        "late-up": {
+          "value": 50.0,
+          "changes": 2
+        },
+        "final": {
+          "value": 75.0,
+          "changes": 3
+        },
+        "image": {
+          "stage": "restored",
+          "file": "slider-after.png",
+          "sha256": "8ab60bc504dcd59ad0aa8789454c2e1f816d1f385a5373d3d4e075eed328e217"
+        }
+      }
+    },
+    {
+      "scene": "native/timeline",
+      "scenario": "touch-disable-retry",
+      "checked": 93,
+      "before": {
+        "status": "failed",
+        "failed": 3,
+        "liftedAt": [
+          "hold",
+          "disabled",
+          "restored",
+          "late-up"
+        ],
+        "late-up": {
+          "value": 0.5,
+          "changes": 0,
+          "edits": []
+        },
+        "final": {
+          "value": 0.5,
+          "changes": 2,
+          "edits": [
+            true,
+            false
+          ]
+        },
+        "image": {
+          "stage": "disabled",
+          "file": "disabled-before.png",
+          "sha256": "738a9972bf3b63f3e1dd93535d4cb60d17b3535641fc003d63e1ce2c575435c2"
+        }
+      },
+      "after": {
+        "status": "passed",
+        "failed": 0,
+        "liftedAt": [
+          "hold"
+        ],
+        "late-up": {
+          "value": 0.5,
+          "changes": 0,
+          "edits": []
+        },
+        "final": {
+          "value": 0.5,
+          "changes": 2,
+          "edits": [
+            true,
+            false
+          ]
+        },
+        "image": {
+          "stage": "disabled",
+          "file": "disabled-after.png",
+          "sha256": "82b3638e0b9bb05000121b97935f909d703c7f6ebf32d25f0691cf4625e62858"
+        }
+      }
+    },
+    {
+      "scene": "native/timeline",
+      "scenario": "touch-drag-disable-retry",
+      "checked": 103,
+      "before": {
+        "status": "passed",
+        "failed": 0,
+        "liftedAt": [
+          "hold"
+        ],
+        "late-up": {
+          "value": 0.75,
+          "changes": 1,
+          "edits": [
+            true,
+            false
+          ]
+        },
+        "final": {
+          "value": 0.75,
+          "changes": 3,
+          "edits": [
+            true,
+            false,
+            true,
+            false
+          ]
+        }
+      },
+      "after": {
+        "status": "passed",
+        "failed": 0,
+        "liftedAt": [
+          "hold"
+        ],
+        "late-up": {
+          "value": 0.75,
+          "changes": 1,
+          "edits": [
+            true,
+            false
+          ]
+        },
+        "final": {
+          "value": 0.75,
+          "changes": 3,
+          "edits": [
+            true,
+            false,
+            true,
+            false
+          ]
+        }
+      }
+    }
+  ]
+}

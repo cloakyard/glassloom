@@ -147,6 +147,16 @@ fn points(x: Pixels) -> f64 {
 }
 
 impl TouchEdit {
+    // Only undo a preview still owned by this gesture. In particular a
+    // corrected host value must survive a layout change in the same frame.
+    fn rollback(self, value: &mut f64, last: Option<f64>) -> Option<(Change, f64)> {
+        if *value == self.original || last != Some(*value) {
+            return None;
+        }
+        *value = self.original;
+        Some((self.restore, self.original))
+    }
+
     fn position(
         &mut self,
         scale: GlassValueRange,
@@ -343,6 +353,38 @@ impl State {
         cx.notify();
     }
 
+    fn rollback(&mut self) -> Option<(Change, f64)> {
+        self.touch
+            .take()?
+            .rollback(&mut self.value, self.last_pointer_value)
+    }
+
+    fn relocate(&mut self, bounds: Bounds<Pixels>, w: &mut Window, cx: &mut Context<Self>) -> bool {
+        self.bounds = bounds;
+        self.pending.cancel();
+        if !self.thumb.is_pressed() && !self.thumb.previewing_touch() && self.coast.is_none() {
+            return false;
+        }
+        // Layout is first known during paint. Disarm and lower the cap in
+        // this frame. Defer only the host callbacks, never a future grip.
+        self.thumb = GlassSliderThumb::default();
+        self.coast = None;
+        self.follow = None;
+        let rollback = self.rollback();
+        let edit = self.editing.finish();
+        if rollback.is_some() || edit.is_some() {
+            w.defer(cx, move |w, cx| {
+                if let Some((restore, value)) = rollback {
+                    restore(value, w, cx);
+                }
+                if let Some(edit) = edit {
+                    edit(false, w, cx);
+                }
+            });
+        }
+        true
+    }
+
     fn end(&mut self, w: &mut Window, cx: &mut Context<Self>) {
         self.stop_coast(w, cx);
         self.pending.cancel();
@@ -351,12 +393,8 @@ impl State {
             self.thumb.release();
             // A successful release clears the touch before ending the edit.
             // Interruptions undo only the preview still owned by this gesture.
-            if let Some(touch) = self.touch.take()
-                && self.value != touch.original
-                && self.last_pointer_value == Some(self.value)
-            {
-                self.value = touch.original;
-                (touch.restore)(touch.original, w, cx);
+            if let Some((restore, value)) = self.rollback() {
+                restore(value, w, cx);
             }
             cx.notify();
             if let Some(edit) = self.editing.finish() {
@@ -588,7 +626,16 @@ impl RenderOnce for GlassSlider {
                     window.defer(cx, move |w, cx| edit(false, w, cx));
                 }
             }
-            if let Some(at) = preview.filter(|_| s.pending.part().is_some()) {
+            if disabled || replaced {
+                // A stationary preview has no editing observer yet, but its
+                // raised lens is just as stale as a captured drag.
+                s.touch = None;
+                s.follow = None;
+                s.thumb = GlassSliderThumb::default();
+                if let Some(edit) = s.editing.finish() {
+                    window.defer(cx, move |w, cx| edit(false, w, cx));
+                }
+            } else if let Some(at) = preview.filter(|_| s.pending.part().is_some()) {
                 s.thumb.preview_touch(true, at);
             } else if s.thumb.previewing_touch() {
                 s.thumb.preview_touch(false, Instant::now());
@@ -602,14 +649,6 @@ impl RenderOnce for GlassSlider {
             s.scale = scale;
             s.value = value;
             s.editing.next = self.editing;
-            if (disabled || replaced) && s.thumb.is_pressed() {
-                s.touch = None;
-                s.follow = None;
-                s.thumb = GlassSliderThumb::default();
-                if let Some(edit) = s.editing.finish() {
-                    window.defer(cx, move |w, cx| edit(false, w, cx));
-                }
-            }
             (s.thumb, s.follow, interrupted)
         });
         let show_ring = focused && !state.read(cx).pointer_focus;
@@ -639,7 +678,6 @@ impl RenderOnce for GlassSlider {
                 rgb(if dark { 0x0a84ff } else { 0x007aff }).into()
             }
         });
-        let accent = rail_accent(accent, dark, contact);
         let white = if mac26 && dark { 0.85 } else { 1. };
         let fixed_thumb = mac26 && reduced && self.opaque;
         let touch_change = self.change.clone();
@@ -703,14 +741,20 @@ impl RenderOnce for GlassSlider {
                 let x = rail.start;
                 let y = bounds.center().y;
                 let now = Instant::now();
+                let detached = tracking.read(_cx).bounds != bounds
+                    && tracking.update(_cx, |s, cx| s.relocate(bounds, w, cx));
+                let contact = contact && !detached;
+                let accent = rail_accent(accent, dark, contact);
                 let displayed = if momentum {
                     State::sample_coast(&tracking, bounds, now, &drag, w, _cx).unwrap_or(value)
                 } else {
                     value
                 };
                 let target = length * scale.fraction(displayed);
-                let offset = follow.map_or(target, |f| f.offset(target, length, now));
-                let (frame, animating) = if fixed_thumb {
+                let offset = follow
+                    .filter(|_| !detached)
+                    .map_or(target, |f| f.offset(target, length, now));
+                let (frame, animating) = if fixed_thumb || detached {
                     (crate::GlassSliderThumbFrame::REST, false)
                 } else {
                     thumb.geometry(now, reduced)
@@ -774,21 +818,6 @@ impl RenderOnce for GlassSlider {
                     w,
                     profile,
                 );
-                if tracking.read(_cx).bounds != bounds {
-                    let held = tracking.update(_cx, |s, _| {
-                        s.bounds = bounds;
-                        s.pending.cancel();
-                        s.thumb.is_pressed() || s.coast.is_some()
-                    });
-                    if held {
-                        // Never map a held pointer onto a different track.
-                        // Run host callbacks after paint, before the next input.
-                        let interrupted = tracking.clone();
-                        w.defer(_cx, move |w, cx| {
-                            interrupted.update(cx, |s, cx| s.end(w, cx));
-                        });
-                    }
-                }
                 #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
                 {
                     let (label, focus, action) = peer_spec;
@@ -1147,6 +1176,26 @@ mod tests {
 
     fn discrete(min: f64, max: f64, step: f64) -> GlassValueRange {
         GlassValueRange::new(min..=max).step(step)
+    }
+
+    #[test]
+    fn rollback_only_reverses_the_last_owned_slider_preview() {
+        for (mut value, last, undo) in [
+            (0.75, Some(0.75), true),
+            (0.5, Some(0.5), false),
+            (0.25, Some(0.75), false),
+            (0.75, None, false),
+        ] {
+            let before = value;
+            let edit = TouchEdit {
+                original: 0.5,
+                restore: Rc::new(|_, _, _| panic!("never invoke the host during paint")),
+                scrub: None,
+            };
+            let request = edit.rollback(&mut value, last);
+            assert_eq!(request.map(|(_, v)| v), undo.then_some(0.5));
+            assert_eq!(value, if undo { 0.5 } else { before });
+        }
     }
 
     #[test]

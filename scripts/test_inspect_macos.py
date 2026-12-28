@@ -148,6 +148,44 @@ class NativeQuery(unittest.TestCase):
 
 
 class Inspection(unittest.TestCase):
+    def test_range_feedback(self):
+        folder = mac.ROOT / "evidence/verification/range-feedback"
+        report = json.loads((folder / "replays.json").read_bytes())
+        cases = {(c["scene"], c["scenario"]): c for c in report["cases"]}
+        self.assertEqual(len(cases), 18)
+        self.assertEqual(sum(c["checked"] for c in cases.values()), 1564)
+        self.assertEqual(sum(c["before"]["status"] == "failed" for c in cases.values()), 10)
+        for (scene, scenario), case in cases.items():
+            with self.subTest(scene=scene, scenario=scenario):
+                self.assertIn(scenario, mac.CATALOG[scene]["scenarios"])
+                before, after = case["before"], case["after"]
+                self.assertEqual((after["status"], after["failed"]), ("passed", 0))
+                if scenario.endswith("-relocate"):
+                    self.assertIn("restored", before["liftedAt"])
+                    self.assertEqual(after["liftedAt"], ["hold"])
+                    if scene == "native/soundings":
+                        self.assertEqual(before["late-up"], {"value": True, "changes": 1})
+                        self.assertEqual(after["late-up"], {"value": False, "changes": 0})
+                        self.assertEqual(after["final"], {"value": True, "changes": 1})
+                    elif scenario == "touch-drag-relocate":
+                        self.assertEqual(after["late-up"], {"value": 50, "changes": 2})
+                    elif scenario == "mouse-drag-relocate":
+                        self.assertEqual(after["late-up"], {"value": 75, "changes": 1})
+                if scene == "native/timeline":
+                    pairs = 2 if scenario.startswith("touch-drag-") else 1
+                    self.assertEqual(after["final"]["edits"], [True, False] * pairs)
+                    self.assertEqual(after["liftedAt"], ["hold"])
+                if scenario == "touch-claim-transfer-burst":
+                    self.assertFalse(before["late-up"]["pinFocused"])
+                    self.assertTrue(after["late-up"]["pinFocused"])
+                    self.assertTrue(after["final"]["pinned"])
+                    self.assertEqual(after["final"]["changes"], 0)
+                for row in (before, after):
+                    if "image" in row:
+                        image = row["image"]
+                        digest = hashlib.sha256((folder / image["file"]).read_bytes()).hexdigest()
+                        self.assertEqual(image["sha256"], digest)
+
     def test_focus_transfer(self):
         folder = mac.ROOT / "evidence/macos/inspection/focus-transfer"
         report = json.loads((folder / "replays.json").read_bytes())
@@ -1305,8 +1343,9 @@ class Inspection(unittest.TestCase):
                 if name == "native/timeline":
                     stages = {f["stage"]: f for f in frames}
                     self.assertEqual(stages["press"]["edits"], [])
-                    self.assertEqual(stages["drag"]["edits"], [True])
-                    regrip = scenario in ("regrip", "glide-regrip")
+                    if scenario != "touch-disable-retry":
+                        self.assertEqual(stages["drag"]["edits"], [True])
+                    regrip = scenario in ("regrip", "glide-regrip", "touch-drag-disable-retry")
                     self.assertEqual(stages["final"]["edits"], [True, False] * (2 if regrip else 1))
                     if scenario.startswith(("glide-", "pickup")):
                         for f in frames:

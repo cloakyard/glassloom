@@ -102,29 +102,32 @@ impl Frame {
             self.check("restoredPixels", json!(true), json!(!changed));
         }
         if self.stage == "final" && matches!(scene, "native/strength" | "native/soundings") {
-            let commits = matches!(
-                scenario,
-                "step-right"
-                    | "drag-on"
-                    | "touch-on"
-                    | "touch-tap"
-                    | "touch-escape"
-                    | "touch-deactivate"
-                    | "touch-key"
-                    | "touch-drag-key"
-                    | "touch-drag-deactivate"
-                    | "touch-drag-escape"
-                    | "touch-short"
-                    | "touch-short-left"
-                    | "touch-short-tie"
-                    | "touch-short-tie-left"
-                    | "touch-far"
-                    | "touch-retry"
-                    | "restart-inside"
-                    | "mouse-owner"
-                    | "mouse-away"
-                    | "mouse-takeover"
-            );
+            let commits = scenario.ends_with("-relocate")
+                || scenario.ends_with("-disable")
+                || scenario.ends_with("-finish-disabled")
+                || matches!(
+                    scenario,
+                    "step-right"
+                        | "drag-on"
+                        | "touch-on"
+                        | "touch-tap"
+                        | "touch-escape"
+                        | "touch-deactivate"
+                        | "touch-key"
+                        | "touch-drag-key"
+                        | "touch-drag-deactivate"
+                        | "touch-drag-escape"
+                        | "touch-short"
+                        | "touch-short-left"
+                        | "touch-short-tie"
+                        | "touch-short-tie-left"
+                        | "touch-far"
+                        | "touch-retry"
+                        | "restart-inside"
+                        | "mouse-owner"
+                        | "mouse-away"
+                        | "mouse-takeover"
+                );
             let changed = if scenario.contains("transfer") {
                 self.changed_in(&prior[0], [130, 72, 230, 128])
             } else {
@@ -230,6 +233,13 @@ impl Frame {
             };
             region(self, "pin", [262, y, 273, y + 12], true);
         }
+        if stage == "relocated" {
+            // Confirm the host actually moved both the track and its cap.
+            let y = if scene == "native/strength" { 90 } else { 100 };
+            region(self, "vacated", [168, y - 4, 192, y + 4], true);
+            region(self, "relocated", [168, y + 28, 192, y + 36], true);
+            return;
+        }
         match scene {
             "native/context"
                 if stage != "opening" && stage != "hidden-press" && stage != "hidden-release" =>
@@ -271,6 +281,11 @@ impl Frame {
                 // Above the rail, away from ticks and labels. Exactly one of
                 // these stops may contain a cap, including in opaque mode.
                 let stop = self.state["strengthAtRender"].as_f64().unwrap();
+                if scenario.ends_with("-relocate")
+                    && matches!(stage, "hold" | "restored" | "late-up")
+                {
+                    region(self, "rail", [85, 89, 98, 91], stage == "hold");
+                }
                 if scenario.contains("transfer") {
                     // The active fill is independent of thumb recoil and stops
                     // as soon as Pin takes focus. Sample a filled unticked strip.
@@ -542,7 +557,11 @@ impl Frame {
         let center = thumb.map(|l| l[0] + l[2] / 2.);
         let stage = self.stage;
         let expected = match (slider, stage) {
-            (_, "initial" | "final" | "rollback" | "abandoned" | "cancelled") => {
+            (
+                _,
+                "initial" | "final" | "rollback" | "abandoned" | "cancelled" | "relocated"
+                | "restored" | "disabled",
+            ) => {
                 self.check("restingThumb", json!(null), json!(center));
                 return;
             }
@@ -617,7 +636,11 @@ fn capture(
     if matches!(scene, "native/strength" | "native/soundings") {
         frame.geometry(scene == "native/strength", &lenses, scenario);
     } else if scene == "native/timeline" {
-        if matches!(stage, "initial" | "final") || w.reduced_transparency() {
+        if matches!(
+            stage,
+            "initial" | "final" | "disabled" | "restored" | "late-up"
+        ) || w.reduced_transparency()
+        {
             frame.check("restingThumb", json!(0), json!(lenses.len()));
         }
     } else if scene == "native/context" {
