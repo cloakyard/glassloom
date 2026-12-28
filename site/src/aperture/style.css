@@ -148,9 +148,27 @@ h2 {font-size:20px;letter-spacing:-.04em;margin:0; font-weight:620}
 /* Align the three header surfaces on wide screens. On a compact
    portrait screen the scene group moves below both value pickers. */
 @media (min-width:760px) and (min-height:501px), (min-width:520px) and (max-height:500px) {
-  #film {position:fixed;top:var(--top);left:50%;transform:translateX(-50%)}
+  /* WebKit can include a second translated copy of unselected labels
+     in the accessible bounds. Center the real box without a transform. */
+  #film {position:fixed;top:var(--top);inset-inline:0;margin-inline:auto}
   #scenes [role=tab] {flex:1 0 auto;padding-inline:10px}
   #scenes svg {display:none}
+}
+/* Keep all three tablet groups on the system scene bar's 44/36 grid.
+   A finger can still start a drag anywhere in the full 44 px row. */
+@media (min-width:760px) and (min-height:501px) {
+  :is(#film,#finish,#shapes) {
+    --gl-tab-face-inset:4;
+    --gl-dock-radius:22px;
+    --gl-tab-radius:22px;
+    margin-block:4px;
+    padding-block:0;
+  }
+  #finish {width:clamp(230px,22vw + 16px,345px);font-size:15px}
+  #shapes {width:140px;--gl-editor-icon-size:21px}
+}
+@media (min-width:760px) and (min-height:501px) and (any-pointer: coarse) {
+  :root {--top:max(20px,env(safe-area-inset-top))}
 }
 @media (max-width:759px) and (min-height:501px) {
   :root {

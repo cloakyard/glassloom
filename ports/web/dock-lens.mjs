@@ -154,6 +154,10 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
     // The native 36 pt tab sits inside a 44 pt plate. Keep the Web hit
     // targets at least 44 px tall and trim just the optical bounds.
     const trim = top ? Math.min(plateInset,Math.max(0,(box.height-44)/2)) : 0;
+    // A compact plate can already be 44 px high. Its semantic targets
+    // reach the edge, while the glass face keeps a concentric gutter.
+    const faceInset = Math.max(0,Number(style.getPropertyValue("--gl-tab-face-inset")) || 0);
+    const gutter = height => Math.min(faceInset,height/4);
     // The phone's resting selection overlaps neighbouring slots. Keep a
     // four-point gutter on the outer tabs, even in a tightly fitted dock.
     const shoulder = b => touch && !top ? Math.max(0,Math.min(selectionOutset,
@@ -169,7 +173,7 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
     // Availability can change without moving a single label. Include it
     // in both cached ink variants to avoid a flash as the lens arrives.
     const muted = tabs.map(tab=>!availableTab(tab));
-    const key = JSON.stringify([color,wash,fill,accent,dark,touch,trim,!!slot,muted,font.fontSize,font.fontFamily,font.fontWeight,font.letterSpacing,
+    const key = JSON.stringify([color,wash,fill,accent,dark,touch,trim,faceInset,!!slot,muted,font.fontSize,font.fontFamily,font.fontWeight,font.letterSpacing,
       style.direction,bar.dataset.glSpace,tabs.map(t=>[t.id,t.textContent,t.offsetLeft,t.offsetWidth,t.offsetTop,t.offsetHeight])]);
     const pressed = bar.hasAttribute("data-gl-pressed");
     const animation = !reduced.matches && !pressed && marker.getAnimations()[0];
@@ -237,10 +241,10 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
           const pad = shoulder(b);
           // Keep the tablet hit region at 44 px as the ink narrows to
           // 36 px. Use the measured destination for RTL and split panes.
-          const gutter = slot ? 4 : trim;
+          const insetY = Math.max(slot ? 4 : trim,gutter(b.height));
           const end = transfer ? slot.button.getBoundingClientRect() : b;
-          selection(ctx,(end.x-b.x)*transfer-pad,gutter,
-            b.width+(end.width-b.width)*transfer+2*pad,b.height-2*gutter,1);
+          selection(ctx,(end.x-b.x)*transfer-pad,insetY,
+            b.width+(end.width-b.width)*transfer+2*pad,b.height-2*insetY,1);
         }
         if (disabled) ctx.globalAlpha = .45;
         ctx.fillStyle = ctx.strokeStyle = selected ? accent : color;
@@ -324,7 +328,8 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
     outset += flex/2;
     // The plate rises by 1.5 px per side with a 4 px inset. Allocate
     // its largest texture once, including when motion reverses in flight.
-    const rise = top ? .375*trim : touch ? Math.min(1.5,padding) : 0;
+    const cut = gutter(grip.height);
+    const rise = top ? .375*Math.max(trim,cut) : touch ? Math.min(1.5,padding) : 0;
     inset = trim-rise*spreadLift+flex*.25;
     const height = box.height-2*inset;
     plateHeight = height;
@@ -373,7 +378,10 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
     const pulse = autoElasticity && geometry!==pointer ? elasticity*(dock.releaseStrain ?? 0) : 0;
     const flatten = strain>0 ? (strain-pulse)*1.6+pulse*(1+(dock.edgeRate ?? 0)) : strain*1.2;
     const riseY = Math.max(lift,dock.verticalLift ?? 0);
-    const sy = (1+overY*riseY-2*trim*(1-riseY)/grip.height)*(1-flatten-squeeze);
+    // The CSS face is shorter than its grip. Raise it to the same held
+    // height and return to its own resting size without a snap on lift.
+    const sy = (1+overY*riseY-2*Math.max(trim,cut)*(1-riseY)/grip.height)*
+      (1-flatten-squeeze)/(1-2*cut/grip.height);
     face.style.scale = sx+" "+sy;
     // Follow the spread ink, leaving the hit targets and grip untouched.
     face.style.translate = touch && (outset || shift || compensation)
@@ -383,7 +391,7 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
     // fully raised tablet path free of a second layout read.
     const lens = !top || opacity ? face.getBoundingClientRect() : null;
     const rect = lens && [lens.x-box.x-shift,lens.y-box.y-inset,lens.width,lens.height];
-    const resting = touch ? rect : [grip.x-box.x,grip.y-box.y,grip.width,grip.height];
+    const resting = touch ? rect : [grip.x-box.x,grip.y-box.y+cut,grip.width,grip.height-2*cut];
     moving = lift>0;
     // In the top bar the whole destination changes tint at the crossing.
     // Once raised, the texture only changes on a new destination. The GPU

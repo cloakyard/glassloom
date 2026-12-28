@@ -77,10 +77,16 @@ async function layout(page) {
     const plate = document.getElementById(id);
     const choice = plate.querySelector('[aria-selected=true],[aria-checked=true]');
     const box = plate.getBoundingClientRect(), target = choice.getBoundingClientRect();
+    const lens = plate.querySelector(".gl-selection-face").getBoundingClientRect();
     const style = getComputedStyle(plate), face = getComputedStyle(choice);
-    return {id,height:box.height, selection:target.height,
+    return {id,height:box.height, selection:lens.height, hit:target.height,
       outerRadius:parseFloat(style.borderTopLeftRadius), innerRadius:parseFloat(face.borderTopLeftRadius),
-      inset:[target.y-box.y,box.bottom-target.bottom], color:face.color,
+      inset:[lens.y-box.y,box.bottom-lens.bottom], color:face.color,
+      misses:[...plate.querySelectorAll("button")].filter(button=>{
+        const b = button.getBoundingClientRect();
+        return b.width<44 || b.height<44 || [b.y+1,b.bottom-1].some(y=>
+          !button.contains(document.elementFromPoint(b.x+b.width/2,y)));
+      }).map(button=>button.id),
       wash:style.getPropertyValue("--gl-tab-wash"), fill:style.getPropertyValue("--gl-tab-selection"),
       tracks:plate.querySelectorAll(".gl-segmented,.gl-selection").length,
       clipped:[...plate.querySelectorAll("button")].some(b=>b.scrollWidth>b.clientWidth+1)};
@@ -88,7 +94,9 @@ async function layout(page) {
   for (const {id,...row} of rows) {
     assert.equal(row.height,rows[0].height,id);
     assert.equal(row.outerRadius,row.height/2,id);
-    assert.equal(row.innerRadius,row.selection/2,id);
+    assert.equal(row.innerRadius,row.hit/2,id);
+    assert.equal(row.selection,row.height-8,id);
+    assert.deepEqual(row.misses,[],id);
     assert.deepEqual(row.inset,[4,4],id);
     assert.equal(row.tracks,1,id);
     assert(!row.clipped,id);
@@ -113,6 +121,7 @@ async function midpoint(locator) {
 }
 
 async function selectors(page) {
+  await layout(page);
   const {mouse,keyboard} = page;
   const radio = name => page.getByRole("radio", {name, exact:true});
   const groups = page.getByRole("radiogroup");
@@ -373,7 +382,9 @@ async function touch(page) {
   const tabletBar = await bar.boundingBox();
   assert.equal(tabletBar.width,345);
   assert.equal(tabletBar.x+tabletBar.width/2,590);
-  assert.equal(tabletBar.y,(await page.locator("#tools").boundingBox()).y);
+  assert.equal(tabletBar.height,44);
+  const tools = await page.locator("#tools").boundingBox();
+  assert.equal(tabletBar.y+tabletBar.height/2,tools.y+tools.height/2);
   await scene(page,"Whitewater");
   await tap("play");
   const clearance = await page.evaluate(async () => {

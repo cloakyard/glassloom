@@ -430,6 +430,8 @@
 .gl-selection-face {
   position: absolute;
   inset: 0;
+  /* Unitless CSS pixels. Keep the button and keyboard ring at full size. */
+  inset-block: clamp(0px, calc(var(--gl-tab-face-inset, 0) * 1px), 25%);
   border-radius: 999px;
   pointer-events: none;
   background: var(--gl-selected);
