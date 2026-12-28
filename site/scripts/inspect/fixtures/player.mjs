@@ -4,7 +4,7 @@ import {editorLayer,loadShader,mountGlassButton,mountMediaSlider,mountSurface,mo
 
 const get = id => document.getElementById(id);
 const position = get("position"), repeat = get("repeat"), play = get("play");
-let invalidations = 0, dirty = false;
+let invalidations = 0, dirty = false, backdrop, painted;
 function invalidate() { invalidations++; dirty = true; }
 const events = {input:0,change:0,click:0,cancel:0,grips:0,releases:0};
 const slider = mountMediaSlider(position,{width:37,height:24,invalidate,
@@ -24,7 +24,7 @@ let materials = {};
 function observe(name, layer) {
   return {...layer,material(box,...args) {
     const result = layer.material(box,...args);
-    materials[name] = {center:box.x+box.width/2,width:box.width,height:box.height,lift:result.lift,role:result.role,
+    materials[name] = {center:box.x+box.width/2,centerY:box.y+box.height/2,width:box.width,height:box.height,lift:result.lift,role:result.role,
       magnification:result.magnification,opacity:result.lensOpacity};
     return result;
   }};
@@ -37,8 +37,12 @@ const surface = mountSurface({
   art:get("art"), canvas:get("lens"), shader:loadShader,
   layers:[plate,slider.layers[0],observe("position",slider.layers[1]),toggle.layers[0],
     observe("repeat",toggle.layers[1]),observe("play",button.layer)],
+  // The matrix keeps each procedural image fixed through a replay.
+  // Unset in regular player runs, preserving the unkeyed painter.
+  backdropKey:()=>backdrop,
   paintBackdrop(canvas,dark) {
     const ctx = canvas.getContext("2d"), {width:w,height:h} = canvas;
+    if (backdrop) dark = backdrop==="dark";
     const gradient = ctx.createLinearGradient(0,0,w,h);
     gradient.addColorStop(0,dark ? "#092641" : "#6baad5");
     gradient.addColorStop(.58,dark ? "#215567" : "#a2dedd");
@@ -52,11 +56,30 @@ const surface = mountSurface({
       ctx.lineTo(w,h); ctx.lineTo(0,h); ctx.fillStyle = dark ? "#14224462" : "#1565a544";
       ctx.fill();
     }
+    if (backdrop==="detail") {
+      // A high-frequency pattern traverses each moving control. The same
+      // CSS appearance is used for all three backgrounds in a matrix.
+      const pitch = w/32;
+      for (let y=0,row=0;y<h;y+=pitch,row++) {
+        for (let x=-pitch;x<w;x+=pitch*2) {
+          ctx.fillStyle = row%2 ? "#17294ad8" : "#782f5cc8";
+          ctx.fillRect(x+row%2*pitch,y,pitch,pitch);
+        }
+      }
+    }
+    painted = backdrop;
   },
   onState({mode}) { document.querySelector("p[role=status]").textContent = mode; }
 });
 
 window.player = {
+  async background(name) {
+    if (!["light","dark","detail"].includes(name)) return false;
+    backdrop = name;
+    surface.invalidate();
+    await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
+    return painted===name;
+  },
   get invalidations() { return invalidations; },
   get materials() { return materials; },
   events,

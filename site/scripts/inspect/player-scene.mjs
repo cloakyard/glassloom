@@ -62,13 +62,13 @@ function installClock({id,hz}) {
       output.contains(document.elementFromPoint(center(rect),rect.y+rect.height/2)) &&
       output.checkVisibility({opacityProperty:true,visibilityProperty:true});
     return {ms:now,value,readout,centerSpeed:round(centerSpeed),widthSpeed:round(widthSpeed),
-      width:round(shape.width),height:round(shape.height),center:round(center(shape)),
+      width:round(shape.width),height:round(shape.height),center:round(center(shape)),centerY:round(shape.y+shape.height/2),
       lift:round(Number(knob ? face.dataset.lift || 0 : face.style.getPropertyValue("--gl-touch-pressure"))),
       bounds:[box.x,box.y,box.width,box.height],hit:owns(center(box),box.y+box.height/2),
       events:{...player.events},pending:frames.size,invalidations:player.invalidations,
       material:player.materials[id] ?? null};
   }
-  async function advance({ms,type,dx=0}) {
+  async function advance({ms,type,dx=0}, deliver=false) {
     const request = window.requestAnimationFrame, cancel = window.cancelAnimationFrame;
     const original = Object.getOwnPropertyDescriptor(performance,"now");
     try {
@@ -85,10 +85,32 @@ function installClock({id,hz}) {
       else delete performance.now;
     }
     player.flush();
+    if (deliver) {
+      // A pointer change and the next control step can share a real paint.
+      // Wait behind the surface's own frame callback, on the real clock.
+      if (!type) await new Promise(resolve=>requestAnimationFrame(resolve));
+      return read();
+    }
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     return read();
   }
-  return {read,advance};
+  async function sample(step) {
+    const samples = [];
+    const canvas = document.getElementById("lens");
+    // Do not count checkpoint screenshots or protocol round trips as
+    // rendering work. Time only consecutive deliveries inside a segment.
+    let previous;
+    while (next*1000/hz <= step.ms) {
+      const state = await advance({ms:next*1000/hz},true);
+      const delivered = performance.now();
+      const visible = canvas.checkVisibility({opacityProperty:true,visibilityProperty:true});
+      samples.push({...state,visible,interval:previous==null ? null : delivered-previous});
+      previous = delivered;
+    }
+    const state = step.type ? await advance(step,true) : read();
+    return {state,samples};
+  }
+  return {read,advance,sample};
 }
 
 function timeline(scenario, span) {
@@ -116,7 +138,7 @@ function timeline(scenario, span) {
   }
 }
 
-export async function replayPlayer(page,scene,scenario,onCheckpoint,{hz=60,reducedMotion=false,renderer}) {
+export async function replayPlayer(page,scene,scenario,onCheckpoint,{hz=60,reducedMotion=false,renderer,matrixBackground}) {
   const checks = [], observations = {clock:"virtual",hz,checkpoints:[]};
   const check = (name,actual,expected,pass=actual===expected) => checks.push({name,actual,expected,pass});
   const field = page.locator("#"+scene.id);
@@ -124,13 +146,24 @@ export async function replayPlayer(page,scene,scenario,onCheckpoint,{hz=60,reduc
   check("target.id",await field.count(),1);
   check("target.role",await named.count(),1);
   check("target.match",await named.and(field).count(),1);
+  if (matrixBackground) {
+    check("background.painted",await page.evaluate(name=>window.player.background(name),matrixBackground),true);
+    observations.frames = [];
+    observations.input = [];
+  }
   if (checks.some(c=>!c.pass)) return {checks,observations};
   const clock = await page.evaluateHandle(installClock,{id:scene.id,hz});
   // Keep the handle for the final stability read. The isolated context
   // releases it after that check, including on cancellation.
   const read = () => clock.evaluate(c => c.read());
   for (const step of timeline(scenario,(await field.boundingBox()).width)) {
-    const state = await clock.evaluate((c,s) => c.advance(s),step);
+    let state;
+    if (matrixBackground) {
+      const result = await clock.evaluate((c,s) => c.sample(s),step);
+      observations.frames.push(...result.samples);
+      if (step.type) observations.input.push(step);
+      state = result.state;
+    } else state = await clock.evaluate((c,s) => c.advance(s),step);
     if (state.blocked) {
       check("press.hit",false,true);
       return {checks,observations};
