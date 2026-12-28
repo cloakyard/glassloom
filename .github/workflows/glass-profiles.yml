@@ -116,6 +116,9 @@ on:
       - 'site/scripts/test-stepper-parity.mjs'
       - 'site/scripts/replay-stepper-input.mjs'
       - 'scripts/verify-web-stepper.py'
+      - 'scripts/verify-stepper.py'
+      - 'reference/interaction/StepperReplay.swift'
+      - 'reference/interaction/StepperAX.swift'
       - 'evidence/verification/stepper/**'
       - 'site/scripts/test-navigation-input.mjs'
       - 'site/scripts/measure-search-cadence.mjs'
@@ -135,6 +138,7 @@ on:
       - 'site/scripts/test-menu-interruptions.mjs'
       - 'site/scripts/test-menu-ownership.mjs'
       - 'site/scripts/test-menu-shadow.mjs'
+      - 'site/scripts/test-menu-release.mjs'
       - 'site/scripts/test-tab-search.mjs'
       - 'site/scripts/test-search-pressure.mjs'
       - 'site/scripts/test-search-modality.mjs'
@@ -185,6 +189,7 @@ on:
       - 'evidence/interaction/convergence/menu/shadow/**'
       - 'evidence/verification/queued-toggles/**'
       - 'evidence/verification/stepper-relocation/**'
+      - 'evidence/verification/stepper-disable/**'
       - 'evidence/performance/metal/restart/**'
       - 'evidence/performance/metal/gesture-depth/**'
       - 'evidence/performance/metal/window-restart/**'
@@ -409,6 +414,7 @@ jobs:
             evidence/interaction/convergence/menu/shadow
             evidence/verification/queued-toggles
             evidence/verification/stepper-relocation
+            evidence/verification/stepper-disable
             evidence/performance/metal/restart
             evidence/performance/metal/gesture-depth
             evidence/performance/metal/window-restart
@@ -511,6 +517,7 @@ jobs:
           /usr/bin/python3 scripts/check-webkit-menu-shadow --check-recorded
           /usr/bin/python3 -m unittest scripts.test_inspect_macos.Inspection.test_queued_toggles
           /usr/bin/python3 -m unittest scripts.test_inspect_macos.Inspection.test_stepper_relocation
+          /usr/bin/python3 scripts/verify-stepper.py evidence/verification/stepper-disable --check-recorded
           /usr/bin/python3 evidence/performance/metal/restart/check.py evidence/performance/metal/restart/live --check-recorded
           /usr/bin/python3 evidence/performance/metal/window-restart/check.py evidence/performance/metal/window-restart/live --check-recorded
           /usr/bin/python3 -m unittest scripts.test_inspect_macos.Inspection.test_control_interruptions
@@ -656,6 +663,7 @@ jobs:
           node site/scripts/test-menu-handoff.mjs "$GLASSLOOM_WEB_PACKAGE" --dark
           node site/scripts/test-menu-interruptions.mjs "$GLASSLOOM_WEB_PACKAGE"
           node site/scripts/test-menu-ownership.mjs "$GLASSLOOM_WEB_PACKAGE" > "$RUNNER_TEMP/menu-ownership.json"
+          node site/scripts/test-menu-release.mjs
           node site/scripts/test-menu-shadow.mjs > "$RUNNER_TEMP/menu-shadow.jsonl"
           node site/scripts/test-dock-startup.mjs
           node site/scripts/test-webgl-validation.mjs

@@ -311,6 +311,7 @@ checkbox=evidence/interaction/checkbox
 "$python" scripts/verify-checkbox.py "$checkbox" --check-recorded
 "$python" scripts/verify-checkbox.py "$checkbox/navigation" --check-recorded --require-navigation
 stepper=evidence/interaction/stepper
+"$python" scripts/verify-stepper.py evidence/verification/stepper-disable --check-recorded
 "$python" scripts/verify-stepper.py "$stepper" --check-recorded
 interruptions=evidence/interaction/button/interruptions
 "$python" scripts/verify-button-interruptions.py "$interruptions" --check-recorded
