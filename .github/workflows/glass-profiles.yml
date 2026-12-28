@@ -119,6 +119,7 @@ on:
       - 'evidence/verification/control-updates/**'
       - 'evidence/interaction/apple-27/catalog/indicators-all.json'
       - 'site/scripts/test-stepper-parity.mjs'
+      - 'site/scripts/test-stepper-work.mjs'
       - 'site/scripts/replay-stepper-input.mjs'
       - 'scripts/verify-web-stepper.py'
       - 'scripts/verify-stepper.py'
@@ -195,6 +196,10 @@ on:
       - 'scripts/test_inspect_macos.py'
       - 'scripts/check-webkit-menu-shadow'
       - 'scripts/webkit_fixture.py'
+      - 'scripts/check-webkit-stepper'
+      - 'scripts/test_webkit_stepper.py'
+      - 'reference/search-web/Stepper.html'
+      - 'reference/search-web/StepperTests.swift'
       - 'scripts/check-webkit-touch-scale'
       - 'scripts/test_webkit_touch_scale.py'
       - 'reference/search-web/TouchScale.html'
@@ -563,6 +568,8 @@ jobs:
           /usr/bin/python3 scripts/check-tablet-repeats.py --compare transit --check
           /usr/bin/python3 -m unittest scripts.test_tablet_repeats scripts.test_search_drag_clock scripts.test_search_tap_clock scripts.test_search_pair
           /usr/bin/python3 scripts/check-webkit-menu-shadow --check-recorded
+          /usr/bin/python3 scripts/check-webkit-stepper --check-recorded
+          /usr/bin/python3 -m unittest scripts.test_webkit_stepper
           /usr/bin/python3 scripts/check-webkit-touch-scale --check-recorded
           /usr/bin/python3 scripts/test_webkit_touch_scale.py
           /usr/bin/python3 scripts/check-webkit-dock-scale --check-recorded
@@ -682,6 +689,7 @@ jobs:
           node site/scripts/test-calendar-work.mjs "${modules[0]}" > "$RUNNER_TEMP/calendar-work.log"
           node site/scripts/test-table-type.mjs "${modules[0]}" > "$RUNNER_TEMP/table-type.json"
           node site/scripts/test-thumb-lift.mjs "${modules[0]}" > "$RUNNER_TEMP/thumb-lift.jsonl"
+          node site/scripts/test-stepper-work.mjs "${modules[0]}" > "$RUNNER_TEMP/stepper-work.jsonl"
           node site/scripts/test-dock-feedback.mjs "${modules[0]}"
           node site/scripts/test-dock-scale.mjs "${modules[0]}" > "$RUNNER_TEMP/dock-scale.json"
           node site/scripts/test-dock-release.mjs "${modules[0]}" > "$RUNNER_TEMP/dock-release.jsonl"

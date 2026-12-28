@@ -1,0 +1,63 @@
+<!doctype html>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8">
+<title>Stepper contact test</title>
+<link rel="stylesheet" href="/current/layout.css">
+<style>
+body { font: 17px system-ui; margin: 100px 20px; }
+section { margin-bottom: 52px; }
+input { width: 70px; }
+p { min-height: 24px; }
+</style>
+<body>
+<script type="module">
+const records = {};
+let index = 0;
+const counts = new WeakMap();
+for (const name of ["stepUp","stepDown"]) {
+  const native = HTMLInputElement.prototype[name];
+  HTMLInputElement.prototype[name] = function(...args) {
+    counts.set(this,(counts.get(this) ?? 0)+1);
+    return native.apply(this,args);
+  };
+}
+for (const build of ["Previous","Current"]) {
+  const {mountStepper} = await import("/"+build.toLowerCase()+"/stepper.mjs");
+  const root = document.createElement("section");
+  root.innerHTML = '<label>'+build+' <input type="number" min=".25" max=".75" step=".125" value=".5"></label> '+
+    '<span><button type="button" aria-label="'+build+' decrease">−</button>'+
+    '<button type="button" aria-label="'+build+' increase">+</button></span><p></p>';
+  document.body.append(root);
+  const field = root.querySelector("input"), group = root.querySelector("span");
+  const [minus,plus] = group.children;
+  const row = records[build] = {touches:[], edits:[], released:[]};
+  // Retain only the detached native arithmetic probe during this test.
+  const clone = field.cloneNode;
+  let probe;
+  field.cloneNode = function(...args) { return probe = clone.apply(this,args); };
+  mountStepper(field,{decrement:minus,increment:plus,touchRepeat:true});
+  delete field.cloneNode;
+  const calls = () => counts.get(probe) ?? 0;
+  row.setupCalls = calls();
+  row.targets = [minus,plus].map(b => {
+    const {width,height} = b.getBoundingClientRect();
+    return [width,height];
+  });
+  for (const type of ["input","change"]) {
+    field.addEventListener(type,() => row.edits.push([type,field.valueAsNumber,performance.now()]));
+  }
+  for (const type of ["pointerdown","pointerup","pointercancel"]) {
+    group.addEventListener(type,e => {
+      row.touches.push([type,e.pointerType,e.isTrusted,e.isPrimary,e.timeStamp,
+        e.clientX < plus.getBoundingClientRect().left ? "minus" : "plus"]);
+      if (type === "pointerdown") return;
+      setTimeout(async () => {
+        row.released.push([field.valueAsNumber,!!group.querySelector("[data-gl-stepping]"),
+          minus.getAttribute("aria-disabled"),plus.getAttribute("aria-disabled"),calls()]);
+        const response = await fetch("/trace",{method:"POST",body:JSON.stringify({index:++index,records})});
+        if (response.ok) root.querySelector("p").textContent = build+" recorded "+row.released.length;
+      },100);
+    },true);
+  }
+}
+</script>

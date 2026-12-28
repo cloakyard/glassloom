@@ -1,0 +1,110 @@
+#!/usr/bin/env python3
+"""Drive both versions of the Web stepper in an isolated iPhone and iPad WKWebView."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import shutil
+import tempfile
+
+try:
+    from webkit_fixture import MODELS, RUNTIME, SOURCE, capture, host, stage_module
+except ModuleNotFoundError:
+    from scripts.webkit_fixture import MODELS, RUNTIME, SOURCE, capture, host, stage_module
+
+SAVED = SOURCE.parents[1] / "evidence/verification/stepper/work/mobile"
+# These archived traces refer to two specific extracted preview builds.
+PACKAGES = {
+    "previous": dict(module="glassloom-427124e7d7dad0df",
+                     stepper="0c13edc61233206bc176f0a092f7244c0c6d33d3180bd252909a01aaf2a7ea62"),
+    "current": dict(module="glassloom-4b52b9662cfeab0b",
+                    stepper="57260015d8eb41046248a843082e8448507c454a8975ad758355b5d99e7d71e8"),
+}
+
+
+def stage(package, dest):
+    module = stage_module(package, dest)
+    return dict(module=module, stepper=hashlib.sha256((dest/"stepper.mjs").read_bytes()).hexdigest())
+
+
+def check(report, model, *, archived=False):
+    if report["model"] != model or report["runtime"] != RUNTIME:
+        raise ValueError("Mismatched simulator")
+    packages = report["packages"]
+    if archived and packages != PACKAGES:
+        raise ValueError(f"Archived package mismatch for {model}")
+    if packages["current"]["stepper"] == packages["previous"]["stepper"]:
+        raise ValueError("Expected two different implementations")
+    calls = []
+    for build in ("Previous", "Current"):
+        row = report["records"][build]
+        if row["targets"] != [[47, 44], [47, 44]]:
+            raise ValueError(f"Changed stepper targets in {build}")
+        sides = ["plus", "plus", "minus", "minus", "plus", "minus", "plus", "plus"]
+        contacts = [(kind, pointer, trusted, primary, side) for kind,pointer,trusted,primary,_,side in row["touches"]]
+        expected = [("pointerdown" if i%2 == 0 else "pointerup", "touch", True, True, side)
+                    for i,side in enumerate(sides)]
+        if contacts != expected:
+            raise ValueError(f"Missing trusted touch or reversal in {build}: {contacts}")
+        times = [t[4] for t in row["touches"]]
+        edits_at = [t[-1] for t in row["edits"]]
+        if len(edits_at) != 18 or times != sorted(times) or edits_at != sorted(edits_at):
+            raise ValueError(f"Out-of-order contact or edit in {build}")
+        # Taps commit on lift. Six input/change pairs must land during one
+        # continuous contact, with no extra step on release at the lower limit.
+        if not (times[1] <= edits_at[0] <= edits_at[1] < times[2]
+                and times[3] <= edits_at[2] <= edits_at[3] < times[4]
+                and times[4] < edits_at[4] < edits_at[15] < times[5]
+                and times[5] - times[4] >= 4000 and times[7] <= edits_at[16]):
+            raise ValueError(f"Incorrect tap or hold ownership in {build}")
+        edits = [(kind,value) for kind,value,_ in row["edits"]]
+        if edits != [(kind,value) for value in (.625,.5,.625,.75,.625,.5,.375,.25,.375)
+                     for kind in ("input","change")]:
+            raise ValueError(f"Lost or duplicate decimal edits in {build}: {edits}")
+        states = [r[:-1] for r in row["released"]]
+        if states != [[v,False,str(v==.25).lower(),"false"] for v in (.625,.5,.25,.375)]:
+            raise ValueError(f"Incorrect release state in {build}: {states}")
+        if row["setupCalls"] != 2 or (build == "Current" and
+                [release[-1] for release in row["released"]] != [4, 6, 18, 20]):
+            raise ValueError(f"Unexpected number of native probes for {build}")
+        calls.append(row["released"][-1][-1] - row["setupCalls"])
+    if archived and calls != [{"iPhone-17": 89, "iPad-A16": 91}[model], 18]:
+        raise ValueError(f"Unexpected archived probe totals for {model}")
+    if not 0 < calls[1] < calls[0]:
+        raise ValueError(f"Native step calculation count did not improve: {calls}")
+    print(model, "matched 9 edits per build, native calculations", *calls, flush=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--capture", nargs=3, type=Path, metavar=("PREVIOUS", "CURRENT", "OUT"))
+    parser.add_argument("--check-recorded", action="store_true")
+    args = parser.parse_args()
+    if args.check_recorded == bool(args.capture):
+        parser.error("Choose either --check-recorded or --capture")
+    if args.check_recorded:
+        for model in MODELS:
+            report = json.loads((SAVED / (model + ".json")).read_text())
+            check(report, model, archived=True)
+        return
+
+    previous, current, out = [p.resolve() for p in args.capture]
+    out.mkdir(parents=True)
+    with tempfile.TemporaryDirectory(dir=out) as tmp:
+        source = Path(tmp)
+        pages = source/"pages"
+        pages.mkdir()
+        shutil.copyfile(SOURCE/"Stepper.html", pages/"explore.html")
+        packages = dict(previous=stage(previous, pages/"previous"), current=stage(current, pages/"current"))
+        if (pages/"current/layout.css").read_bytes() != (pages/"previous/layout.css").read_bytes():
+            raise ValueError("Cannot compare packages with different control styles")
+        with host(source, "StepperTests.swift") as traces:
+            for model in MODELS:
+                records, _ = capture(model, source, out, traces, name="Stepper")
+                report = dict(model=model, runtime=RUNTIME, packages=packages, records=records)
+                (out/(model+".json")).write_text(json.dumps(report,indent=2)+"\n")
+                check(report, model)
+
+
+if __name__ == "__main__":
+    main()

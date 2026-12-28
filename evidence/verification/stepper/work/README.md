@@ -20,11 +20,34 @@ The replay compared each direction against a fresh native number field after cha
 
 The [clock checks](../../../../site/scripts/test-stepper-clock.mjs) also exercised queued events, coalesced exits and interruption. A fresh run of the [appearance and input test](../../../../site/scripts/test-stepper-parity.mjs) matched all 24 [archived images](../web/) and six 15-state traces byte for byte. Those checks include light and dark appearances, keyboard focus, mouse input and simulated touch. The [SwiftUI reference](../mobile/README.md) remains the earlier iOS and iPadOS 27.3 simulator comparison.
 
+## iPhone and iPad simulator input
+
+On December 29, Xcode 27.3 ran the [same sequence](../../../../reference/search-web/StepperTests.swift) in a WKWebView on iOS and iPadOS 27.3 (24C64). Each portrait simulator used the same stylesheet for both builds. XCTest tapped plus and minus, held plus until the upper limit, crossed to minus without lifting, held until the lower limit, then lifted and tapped plus again. The test waited for the page to report each release before starting another gesture.
+
+| Trace | Native calls before | Native calls after | First repeat after contact, before → after |
+| --- | ---: | ---: | ---: |
+| [iPhone 17](mobile/iPhone-17.json) | 89 | 18 | 503 → 504 ms |
+| [iPad A16](mobile/iPad-A16.json) | 91 | 18 | 504 → 504 ms |
+
+Both builds made two additional calls at setup. The original count during the hold differed by two between devices. Across the two sequences, calls after setup fell from 180 to 36. Each edit still emitted one input and one change, with values 0.625, 0.5, 0.625, 0.75, 0.625, 0.5, 0.375, 0.25 and 0.375. Both targets measured 47 × 44 CSS pixels. Each of the four releases cleared pressure within the 100 ms observation interval. At the lower limit the minus button reported itself disabled.
+
+The [page](../../../../reference/search-web/Stepper.html) recorded trusted WebKit touch events and the time of each input. The delay above runs from pointer down to the first repeat input, before presentation. This comparison covers simulated input in WKWebView. The [SwiftUI measurements](../mobile/README.md) cover the native control separately. Physical latency, Safari browser chrome and pen input remain unmeasured.
+
+In all three desktop engines the updated package also rejected all eight capitalizations of `step="any"` at mount without changing the buttons. An existing control switched to that value disabled both buttons, then accepted an increment immediately after restoring a numeric step.
+
 ## Reproduce
 
-Use the [browser dependencies](../../../../docs/agent-inspection.md#first-replay). Running without arguments tests the checkout. The paired measurements used `glassloom-9b209e3038e8a89b` and the previous `glassloom-427124e7d7dad0df`.
+Use the [browser dependencies](../../../../docs/agent-inspection.md#first-replay). Running without arguments tests the checkout. The paired measurements used `glassloom-4b52b9662cfeab0b` and the previous `glassloom-427124e7d7dad0df`.
 
 ```sh
 node site/scripts/test-stepper-work.mjs "$current"/glassloom-* "$previous"/glassloom-*
 node site/scripts/test-stepper-parity.mjs "$output" "$current"/glassloom-*
+```
+
+Build the two preview directories with `node ports/web/build.mjs "$output"` in separate checkouts of `b1a0616ad` and `bd692d677`. Set `previous` and `current` to their absolute output directories. Regrading requires only Python. For another simulator capture, use the same Xcode runtime and XcodeGen on a Mac with both VMs stopped. The script deletes each disposable simulator before creating the next.
+
+```sh
+python3 scripts/check-webkit-stepper --check-recorded
+python3 -m unittest scripts.test_webkit_stepper
+scripts/check-webkit-stepper --capture "$previous" "$current" target/stepper-touch
 ```
