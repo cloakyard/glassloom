@@ -1,33 +1,20 @@
 #!/usr/bin/env python3
 """Exercise packaged command menus inside and outside a closed shadow root."""
 import argparse
-import functools
 import hashlib
-import http.server
 import json
 from pathlib import Path
 import shutil
-import subprocess
 import tempfile
-import threading
 
-SOURCE = Path(__file__).resolve().parents[1] / "reference/search-web"
+from webkit_fixture import MODELS, RUNTIME, SOURCE, capture, host, stage_module
+
 EVIDENCE = SOURCE.parents[1] / "evidence/interaction/convergence/menu/shadow"
-RUNTIME = "com.apple.CoreSimulator.SimRuntime.iOS-27-3"
-MODELS = ("iPhone-17", "iPad-A16")
-
-
-def sim(*args):
-    return subprocess.check_output(["xcrun", "simctl", *args], text=True, timeout=180).strip()
 
 
 def stage(package, dest):
-    if (package / "SHA256SUMS").is_file():
-        subprocess.run(["shasum", "-a", "256", "-c", "SHA256SUMS"], cwd=package,
-                       check=True, stdout=subprocess.DEVNULL)
-    module, = (item for item in package.glob("glassloom-*") if item.is_dir())
-    shutil.copytree(module, dest)
-    return dict(module=module.name, commandsSha256=hashlib.sha256((dest / "commands.mjs").read_bytes()).hexdigest())
+    module = stage_module(package, dest)
+    return dict(module=module, commandsSha256=hashlib.sha256((dest / "commands.mjs").read_bytes()).hexdigest())
 
 
 def check(report):
@@ -277,45 +264,24 @@ def check_recorded():
 
 
 def replay(model, source, out, packages, traces, args):
-    traces.clear()
-    device = sim("create", "Glassloom Menu", "com.apple.CoreSimulator.SimDeviceType." + model, RUNTIME)
-    try:
-        print("Checking", model, device, flush=True)
-        sim("bootstatus", device, "-b")
-        log = out / (model + ".log")
-        condition = ("MENU_REPEAT" if args.repeat else "MENU_ACTIONS" if args.compare_actions else
-                     "MENU_RELEASE" if args.probe_release else None)
-        flags = [f"SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) {condition}"] if condition else []
-        with log.open("w") as stream:
-            run = subprocess.run(["xcodebuild", "test", "-scheme", "SearchWeb", "-jobs", "2", *flags,
-                                  "-destination", f"id={device}", "-derivedDataPath", "build",
-                                  "-parallel-testing-enabled", "NO"], cwd=source, stdout=stream,
-                                 stderr=subprocess.STDOUT, timeout=300)
-        if traces:
-            records = max(traces, key=lambda trace: trace["index"])["records"]
-            (out / (model + "-events.json")).write_text(json.dumps(records, indent=2) + "\n")
-        if run.returncode or not traces:
-            raise SystemExit(f"Missing successful XCTest run or WebKit trace, see {log}")
-        rows, = (json.loads(line.removeprefix("Menu rows ")) for line in log.read_text().splitlines()
-                 if line.startswith("Menu rows "))
-        report = dict(model=model, runtime=RUNTIME, packages=packages, events=records)
-        if args.probe_release:
-            report["release"] = records.pop("release")
-        if args.rapid:
-            report["centersPt"] = rows
-        else:
-            report.update(rowsPt=rows, documentRuns=6 if args.repeat else 1)
-        (out / (model + ".json")).write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
-        if args.rapid:
-            print("Captured", model, rows, flush=True)
-            return
-        check(report)
-        print("Verified", model, rows, flush=True)
-    finally:
-        try:
-            sim("shutdown", device)
-        finally:
-            sim("delete", device)
+    condition = ("MENU_REPEAT" if args.repeat else "MENU_ACTIONS" if args.compare_actions else
+                 "MENU_RELEASE" if args.probe_release else None)
+    records, log = capture(model, source, out, traces, name="Menu", condition=condition)
+    rows, = (json.loads(line.removeprefix("Menu rows ")) for line in log.read_text().splitlines()
+             if line.startswith("Menu rows "))
+    report = dict(model=model, runtime=RUNTIME, packages=packages, events=records)
+    if args.probe_release:
+        report["release"] = records.pop("release")
+    if args.rapid:
+        report["centersPt"] = rows
+    else:
+        report.update(rowsPt=rows, documentRuns=6 if args.repeat else 1)
+    (out / (model + ".json")).write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
+    if args.rapid:
+        print("Captured", model, rows, flush=True)
+        return
+    check(report)
+    print("Verified", model, rows, flush=True)
 
 
 def main():
@@ -342,20 +308,6 @@ def main():
         parser.error("Expected package and output directories")
     out = args.output.resolve()
     out.mkdir(parents=True)
-    traces = []
-
-    class Handler(http.server.SimpleHTTPRequestHandler):
-        def do_POST(self):
-            length = int(self.headers.get("Content-Length", 0))
-            if self.path != "/trace" or not 0 < length <= 262144:
-                self.send_error(400)
-                return
-            trace = json.loads(self.rfile.read(length))
-            if not traces or trace["index"] > traces[-1]["index"]:
-                traces[:] = [trace]
-            self.send_response(204)
-            self.end_headers()
-
     with tempfile.TemporaryDirectory(dir=out) as tmp:
         source = Path(tmp)
         pages = source / "pages"
@@ -371,20 +323,10 @@ def main():
             packages["previous"] = stage(args.baseline, pages / "previous")
             html = html.replace('data-baseline="off"', 'data-baseline="on"')
         (pages / "explore.html").write_text(html)
-        handler = functools.partial(Handler, directory=pages)
-        with http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
-            shutil.copyfile(SOURCE / "project.yml", source / "project.yml")
-            host = (SOURCE / "SearchWeb.swift").read_text().replace(":PORT/", f":{server.server_port}/")
-            (source / "SearchWeb.swift").write_text(host)
-            fixture = "MenuRapidTests.swift" if args.rapid else "MenuShadowTests.swift"
-            shutil.copyfile(SOURCE / fixture, source / "SearchWebTests.swift")
-            subprocess.run(["xcodegen", "generate"], cwd=source, check=True)
-            threading.Thread(target=server.serve_forever, daemon=True).start()
-            try:
-                for model in [args.model] if args.model else MODELS:
-                    replay(model, source, out, packages, traces, args)
-            finally:
-                server.shutdown()
+        fixture = "MenuRapidTests.swift" if args.rapid else "MenuShadowTests.swift"
+        with host(source, fixture) as traces:
+            for model in [args.model] if args.model else MODELS:
+                replay(model, source, out, packages, traces, args)
 
 
 if __name__ == "__main__":
