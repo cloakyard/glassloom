@@ -94,7 +94,7 @@ def web(path, held):
                 assert score["keyboard_states"] == 7 and score["host_changes"] == 2
                 assert score["divider_thickness_pt"] == 1
                 for axis in ("column","row"):
-                    assert score[f"max_{axis}_error_pt"] <= (0.5 if scale==1 else 0)
+                    assert 0 <= score[f"max_{axis}_error_pt"] <= (0.5 if scale==1 else 0)
         for axis in ("column","row"):
             entry = speech[engine]["steps"][axis]
             assert entry["target"] in " ".join(entry["utterances"])

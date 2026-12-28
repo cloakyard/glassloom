@@ -28,6 +28,8 @@ The previous system-colored outline on Mint measured only 2.10∶1 in dark Chrom
 
 ## Repeat the comparison
 
+Run `python3 scripts/verify-layout-parity.py` to compare the archived Web scores, reflow samples and panel events against the SwiftUI observations. To remeasure pixels, use the live replay.
+
 Build the site with `npm --prefix site run build` and serve `site/dist` on loopback. With the project Playwright browsers and Python measurement dependencies installed, run the following command from the repository root. Add `--write` to replace the measured report after review.
 
 ```sh

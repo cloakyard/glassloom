@@ -123,6 +123,41 @@ def windows(root):
     print("Windows · 9 UI Automation states and 18 painted focus probes passed")
 
 
+def web(path):
+    # The live replay grades pixels with verify-stacks.py --web. Its archive
+    # retains the scores, wide dividers and interaction traces.
+    report = read(path)
+    reference = read(PROOF/"metal/results.json")
+    assert report["scale"] == 2 and set(report["engines"]) == {"chromium", "webkit", "firefox"}
+    traces = {}
+    for key, mode, count in (("typing", "fields", len(FIELD_STATES)), ("switches", "switches", len(SWITCH_STATES))):
+        panel = read(PROOF/("native-"+mode+".json"))
+        assert report["reference"] == panel["os"]
+        traces[key] = [dict(step=s["step"], focus=s["appFocus"], values=[c["value"] for c in s["controls"]])
+                       for s in panel["states"][:count]]
+    for engine, results in report["engines"].items():
+        for theme in THEMES:
+            row, native = results[theme], reference[theme]["swiftui"]
+            assert row["hits"] == native["hits"]
+            assert row["spacers_pt"] == {k: s["spacers_pt"] for k, s in native["states"].items()}
+            score = row["score"]
+            assert score["restored"] and 0 <= score["max_edge_error_pt"] <= 0.5
+            assert 0 <= score["max_divider_error_pt"] <= 0.5 and 0 <= score["max_contrast_error"] <= 4
+            for name, rule in native["states"]["wide"]["dividers"].items():
+                actual = row["dividers"][name]
+                assert actual["thickness_pt"] == rule["thickness_pt"]
+                assert abs(actual["center_pt"] - rule["center_pt"]) <= score["max_divider_error_pt"]
+                assert round(abs(actual["contrast"] - rule["contrast"]), 2) <= score["max_contrast_error"]
+            assert row["tab"] in ("Tab", "Alt+Tab")
+            assert [o["name"] for o in row["outlines"]] == ["Coral", "Blue", "Mint"]
+            assert all(o["contrast"] >= 3 for o in row["outlines"])
+            assert row["motion"] == [dict(reducedMotion=mode, state=state, matched=3, focus="Mint")
+                                     for mode in ("no-preference", "reduce") for state in ("compact", "restored")]
+            for key, trace in traces.items():
+                assert row[key] == trace, (engine, theme, key)
+    print("Web · 6 browser and appearance combinations passed with 72 reflow samples")
+
+
 def displacement(sample, tile, start, end):
     a, b = [sample["states"][s]["tiles"][tile]["bounds"] for s in (start, end)]
     return [y-x for x, y in zip(a, b, strict=True)]
@@ -163,6 +198,7 @@ if __name__ == "__main__":
         mac(PROOF)
         linux(PROOF/"linux/light")
         windows(PROOF/"windows")
+        web(PROOF.parent/"web-layout/results.json")
     if args.windows:
         windows(args.windows)
     if args.mac:
