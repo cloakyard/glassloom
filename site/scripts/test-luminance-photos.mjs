@@ -1,0 +1,175 @@
+// Stop the asynchronous foreground read, never the actual draw, to inspect
+// which ink is visible when a photo moves ahead of its previous readback.
+import assert from "node:assert/strict";
+import {mkdir,readdir,writeFile} from "node:fs/promises";
+import {join,resolve} from "node:path";
+import {fileURLToPath} from "node:url";
+import {chromium} from "playwright";
+
+const folder=resolve(process.env.GLASSLOOM_WEB_PACKAGE);
+const output=resolve(process.argv[2] || "target/luminance-photos");
+const versions=(await readdir(folder)).filter(name=>/^glassloom-[a-f0-9]{16}$/.test(name));
+assert.equal(versions.length,1);
+const root=join(folder,versions[0]);
+const files=new Set(await readdir(root));
+const photos=["coffee","camera","rocket","chelsea"];
+const html=`<!doctype html><link rel="stylesheet" href="/layout.css"><style>
+body {margin:0;background:black;font:600 13px/18px system-ui}
+canvas, main {position:absolute;inset:0;width:100%;height:100%}
+main {display:flex;align-items:center;justify-content:space-around}
+button.gl-button>span {width:160px;height:48px}
+.gl-legible {display:flex;align-items:center;gap:6px}
+.under .gl-legible>*,.mask canvas {opacity:0}
+.mask .gl-legible {color:white!important;background:transparent!important;box-shadow:none!important}
+.mask .gl-button>span {box-shadow:none!important}
+.reverse {background:white}
+.reverse .gl-legible {color:black!important}
+</style><body><canvas></canvas><canvas hidden></canvas><main></main>`;
+
+async function mount({backend,theme,photos}) {
+  const {mountSurface,mountGlassButton,setAdaptiveMaterial,loadShader}=await import("/index.mjs");
+  const [art,canvas]=document.querySelectorAll("canvas");
+  const labels=[],images={};
+  for (const photo of photos) {
+    const img=new Image();
+    img.src="/"+photo+".png";
+    await img.decode();
+    images[photo]=img;
+  }
+  const layers=[0,.5,1].map(strength=>{
+    const button=document.querySelector("main").appendChild(document.createElement("button"));
+    button.innerHTML='<span><span class="gl-legible"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="6.5" cy="6.5" r="5"/><path stroke-linecap="round" d="M10 10L14.5 14.5"/></svg><span>Search</span></span></span>';
+    labels.push(button.querySelector(".gl-legible"));
+    const {layer}=mountGlassButton(button,{invalidate:()=>surface.invalidate()});
+    return {...layer,material:(...args)=>({...layer.material(...args),strength})};
+  });
+  let pose,painted,state,frames=0,reads=0,blocked=false,release;
+  function paintBackdrop(el) {
+    const ctx=el.getContext("2d");
+    const img=images[pose?.photo??photos[0]];
+    const x=Math.round((img.width-192)*(pose?.step??0)/5);
+    ctx.setTransform(2,0,0,2,0,0);
+    for (const offset of [0,192,384])
+      ctx.drawImage(img,x,Math.floor(img.height/2)-40,192,80,offset,0,192,80);
+    painted=pose;
+  }
+  if (backend==="WebGPU") {
+    const map=GPUBuffer.prototype.mapAsync;
+    GPUBuffer.prototype.mapAsync=async function(...args) {
+      await map.apply(this,args);
+      if (args[0]===GPUMapMode.READ) {
+        if (blocked) await new Promise(resolve=>{release=resolve});
+        reads++;
+      }
+    };
+  } else {
+    const proto=WebGL2RenderingContext.prototype;
+    const read=proto.getBufferSubData,wait=proto.clientWaitSync;
+    proto.clientWaitSync=function(...args) {
+      if (blocked) {release=()=>{};return this.TIMEOUT_EXPIRED}
+      return wait.apply(this,args);
+    };
+    proto.getBufferSubData=function(...args) {
+      const result=read.apply(this,args);
+      if (args[0]===this.PIXEL_PACK_BUFFER) reads++;
+      return result;
+    };
+  }
+  setAdaptiveMaterial(true);
+  const surface=mountSurface({art,canvas,layers,paintBackdrop,backdropKey:()=>pose?.id??-1,shader:loadShader,
+    pixelRatio:2,appearance:()=>theme,webgpu:backend==="WebGPU",webgl:backend==="WebGL 2",
+    adaptiveForeground:labels,foregroundTimeoutMs:10000,onState:s=>{state=s;frames++}});
+  const tick=()=>new Promise(requestAnimationFrame);
+  async function wait(test) {
+    const start=performance.now();
+    while (!test()) {
+      if (state?.reason || performance.now()-start>12000)
+        throw Error(JSON.stringify({reason:String(state?.reason),mode:state?.mode,reads,frames,pose}));
+      await tick();
+    }
+    await tick();
+  }
+  function choices() {
+    return labels.map(el=>({
+      live:el.parentNode.hasAttribute("data-gl-live"),
+      tone:el.parentNode.dataset.glTone,ink:getComputedStyle(el).color,backing:el.dataset.glContrastBacking??null,
+      bounds:["x","y","width","height"].map(key=>el.getBoundingClientRect()[key])
+    }));
+  }
+  await wait(()=>state?.backend===backend && reads===1);
+  window.movePhoto=async next=>{
+    document.body.className="";
+    const before=reads;
+    blocked=true;
+    pose=next;
+    surface.invalidate();
+    await wait(()=>painted===pose && release);
+    if (reads!==before) throw Error("Unexpected intermediate read");
+    return choices();
+  };
+  window.finishPhoto=async()=>{
+    document.body.className="";
+    const before=reads;
+    blocked=false;
+    release();
+    release=null;
+    await wait(()=>reads===before+1);
+    return choices();
+  };
+}
+
+await mkdir(output,{recursive:true});
+const report={package:versions[0],runs:[]};
+for (const backend of ["WebGPU","WebGL 2"]) {
+  const args=backend==="WebGPU"?["--enable-unsafe-webgpu","--use-angle=swiftshader",
+    "--enable-features=Vulkan","--use-vulkan=swiftshader"]:["--use-angle=swiftshader","--enable-unsafe-swiftshader"];
+  const browser=await chromium.launch({args});
+  try {
+    report.browser=browser.version();
+    const session=await browser.newBrowserCDPSession();
+    const {gpu}=await session.send("SystemInfo.getInfo");
+    const adapter=gpu.devices[0].deviceString;
+    for (const theme of ["light","dark"]) {
+      const stem=backend.replace(" ","").toLowerCase()+"-"+theme;
+      const page=await browser.newPage({viewport:{width:576,height:80},deviceScaleFactor:2,colorScheme:theme});
+      await page.route("**/*",route=>{
+        const file=new URL(route.request().url()).pathname.slice(1);
+        if (!file) return route.fulfill({body:html,contentType:"text/html"});
+        if (photos.some(name=>name+".png"===file))
+          return route.fulfill({path:fileURLToPath(new URL("../../reference/groups/"+file,import.meta.url)),contentType:"image/png"});
+        if (!files.has(file)) return route.abort();
+        const contentType=file.endsWith(".mjs")?"text/javascript":file.endsWith(".css")?"text/css":"text/plain";
+        return route.fulfill({path:join(root,file),contentType});
+      });
+      await page.goto("http://127.0.0.1/");
+      await page.evaluate(mount,{backend,theme,photos});
+      async function capture(name,style="") {
+        await page.evaluate(style=>document.body.className=style,style);
+        return page.screenshot({path:join(output,stem+"-"+name+".png")});
+      }
+      await capture("mask","mask");
+      await capture("reverse","mask reverse");
+      const poses=[];
+      for (const photo of photos) for (let step=0;step<=5;step++) {
+        const pose={photo,step,id:poses.length};
+        const preview=await page.evaluate(p=>window.movePhoto(p),pose);
+        await capture(pose.id+"-preview");
+        await capture(pose.id+"-preview-under","under");
+        const settled=await page.evaluate(()=>window.finishPhoto());
+        await capture(pose.id+"-settled");
+        await capture(pose.id+"-settled-under","under");
+        for (const [i,el] of settled.entries()) {
+          assert(el.live && preview[i].live);
+          assert.equal(el.tone,preview[i].tone);
+          assert.deepEqual(el.bounds,preview[i].bounds);
+        }
+        poses.push({...pose,preview,settled});
+      }
+      assert.deepEqual(await page.pageErrors(),[]);
+      report.runs.push({stem,backend,theme,adapter,poses});
+      console.log(stem,adapter,poses.length,"poses");
+      await writeFile(join(output,"capture.json"),JSON.stringify(report,null,2)+"\n");
+      await page.close();
+    }
+  } finally {await browser.close()}
+}
