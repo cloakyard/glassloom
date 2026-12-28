@@ -1,4 +1,4 @@
-FROM rust:1-trixie@sha256:81a87d0b3d296888fc77f27fa8cd09a17b211a77f029254cbd6e67d148ec4539
+FROM rust:1-trixie@sha256:d8efef4176c256ac3b3a94cb964ce570e37906df5a818b4e8a0993a886b5932f
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
     clang cmake libclang-dev pkg-config libvulkan-dev mesa-vulkan-drivers vulkan-tools \
     libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev libfontconfig-dev libfreetype6-dev libasound2-dev libssl-dev \
@@ -9,3 +9,7 @@ RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-ins
     xdg-desktop-portal-gtk gsettings-desktop-schemas dconf-gsettings-backend python3-gi gir1.2-gtk-3.0 at-spi2-core gir1.2-atspi-2.0 \
     && rm -rf /var/lib/apt/lists/*
 RUN useradd --create-home runner
+# Docker's rust:1 tag can lag stable. Install once at image build time so
+# rust-toolchain.toml never triggers a download in a disposable test run.
+ENV RUSTUP_TOOLCHAIN=1.101.0
+RUN rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --component clippy,rustfmt --no-self-update
