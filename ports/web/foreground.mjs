@@ -265,13 +265,16 @@ export function trackForeground(schedule) {
         if (pixels.width) {
           const {x,y,width:w,height:h,stride} = pixels;
           const key = [x,y,w,h].join(",");
-          if (!positions.has(key)) {
-            const copy = {...pixels,offset:size};
-            size += stride*h;
-            positions.set(key,copy);
-            copies.push(copy);
+          const match = positions.get(key);
+          if (match) {
+            match.shared = true;
+            return match;
           }
-          return positions.get(key);
+          const copy = {...pixels,offset:size};
+          size += stride*h;
+          positions.set(key,copy);
+          copies.push(copy);
+          return copy;
         }
         return pixels.map(([x,y]) => {
           const key = y*width+x;
@@ -312,7 +315,13 @@ export function trackForeground(schedule) {
           if (!labels.has(el)) continue; // Retired during the transfer.
           if (!el.isConnected) { labels.delete(el); restore(el); continue; }
           if (request.stale && request.stale.has(el)) { labels.set(el, null); continue; }
-          const choice = ink(data, indices[i], bgra, packed);
+          // Identical text boxes share a transfer. Scan its pixels once
+          // too, including a fully transparent result. Each label still
+          // applies its own ink history and restores its own host style.
+          const sample = indices[i];
+          const choice = sample.shared && Object.hasOwn(sample,"choice")
+            ? sample.choice : ink(data, sample, bgra, packed);
+          if (sample.shared) sample.choice = choice;
           applyChoice(el,choice);
           choices?.push(choice);
         }

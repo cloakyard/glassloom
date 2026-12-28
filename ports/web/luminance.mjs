@@ -39,19 +39,15 @@ function brightness(pixels,i,linear) {
   return .2126*linear[pixels[i]] + .7152*linear[pixels[i+1]] + .0722*linear[pixels[i+2]];
 }
 
-function measure(pixels, frame, box) {
-  if (!pixels) return;
-  const x = Math.max(frame.left,box.left), y = Math.max(frame.top,box.top);
-  const width = Math.min(frame.right,box.right)-x, height = Math.min(frame.bottom,box.bottom)-y;
-  if (!(width>0 && height>0)) return;
+function measure(pixels, frame, x, y, width, height) {
   const linear = linearSRGB();
   let sum = 0, count = 0;
   // Stay inside the capsule shoulders and outside the refracting rim.
   for (let row = 0; row < 3; row++) {
-    const v = Math.min(size-1, Math.floor(size*(y-frame.top+height*(row+.5)/3)/frame.height));
+    const v = Math.min(size-1, Math.floor(size*(y+height*(row+.5)/3)/frame.height));
     for (let column = 0; column < 5; column++) {
       if (row!==1 && (column===0 || column===4)) continue;
-      const u = Math.min(size-1, Math.floor(size*(x-frame.left+width*(column+.5)/5)/frame.width));
+      const u = Math.min(size-1, Math.floor(size*(x+width*(column+.5)/5)/frame.width));
       const i = (v*size+u)*4;
       if (pixels[i+3]!==255) continue;
       sum += brightness(pixels,i,linear);
@@ -61,12 +57,26 @@ function measure(pixels, frame, box) {
   if (count) return sum/count;
 }
 
+const white = {color:"white", face:null}, black = {color:"black", face:null};
+const onDark = {color:"white", face:"dark"}, onLight = {color:"black", face:"light"};
+function estimate(pixels, dark, x, y, right, bottom) {
+  const linear = linearSRGB();
+  for (let v = y; v < bottom; v++) for (let u = x; u < right; u++) {
+    const i = (v*size+u)*4;
+    const value = brightness(pixels,i,linear);
+    if (pixels[i+3]!==255 || (dark ? value >= lightLimit : value < darkLimit))
+      return dark ? onDark : onLight;
+  }
+  return dark ? white : black;
+}
+
 export function trackMaterial(art) {
   const managed = new Map();
-  let probe, pixels, sampled, read, generation = 0;
+  let probe, pixels, sampled, read, previews, generation = 0, revision = 0;
   function prepare(painting) {
     read = true;
     if (painting && painting===sampled) return;
+    revision++;
     sampled = painting;
     pixels = undefined;
     try {
@@ -97,8 +107,18 @@ export function trackMaterial(art) {
     restore,
     resolve(target, box, frame, painting, fallback) {
       if (!read) prepare(painting);
-      const value = measure(pixels,frame,box);
       let item = managed.get(target);
+      const left = Math.max(frame.left,box.left), top = Math.max(frame.top,box.top);
+      const w = Math.min(frame.right,box.right)-left, h = Math.min(frame.bottom,box.bottom)-top;
+      const x = left-frame.left, y = top-frame.top;
+      // Press and spring frames can change the lens without moving the
+      // plate. Compare clipped numbers, never mutable DOMRect identities.
+      if (item?.revision === revision && item.x===x && item.y===y && item.w===w && item.h===h &&
+          item.width===frame.width && item.height===frame.height) {
+        item.generation = generation;
+        return item.dark;
+      }
+      const value = pixels && w>0 && h>0 ? measure(pixels,frame,x,y,w,h) : undefined;
       if (value===undefined) {
         if (item) restore(target,item);
         return fallback;
@@ -113,6 +133,11 @@ export function trackMaterial(art) {
         managed.set(target,item);
       }
       item.generation = generation;
+      if (sampled) {
+        item.revision = revision;
+        item.x = x; item.y = y; item.w = w; item.h = h;
+        item.width = frame.width; item.height = frame.height;
+      }
       if (item.dark!==dark) {
         item.dark = dark;
         item.tone = dark ? "dark" : "light";
@@ -130,14 +155,20 @@ export function trackMaterial(art) {
       const x = Math.floor(box.x*size/width), y = Math.floor(box.y*size/height);
       const right = Math.ceil((box.x+box.width)*size/width);
       const bottom = Math.ceil((box.y+box.height)*size/height);
-      const linear = linearSRGB(), color = plate.dark ? "white" : "black";
-      for (let v = y; v < bottom; v++) for (let u = x; u < right; u++) {
-        const i = (v*size+u)*4;
-        const value = brightness(pixels,i,linear);
-        if (pixels[i+3]!==255 || (plate.dark ? value >= lightLimit : value < darkLimit))
-          return {color, face:plate.tone};
+      // The backing depends only on the grid cells and the plate's
+      // current polarity. Moving video without a painting always resamples.
+      if (!sampled) return estimate(pixels,plate.dark,x,y,right,bottom);
+      previews ??= new WeakMap();
+      let last = previews.get(label);
+      if (!last) {
+        previews.set(label, last = {});
+      } else if (last.revision===revision && last.dark===plate.dark &&
+          last.x===x && last.y===y && last.right===right && last.bottom===bottom) {
+        return last.choice;
       }
-      return {color, face:null};
+      last.revision = revision; last.dark = plate.dark;
+      last.x = x; last.y = y; last.right = right; last.bottom = bottom;
+      return last.choice = estimate(pixels,plate.dark,x,y,right,bottom);
     },
     finish() {
       for (const [target,item] of managed) if (item.generation!==generation) restore(target,item);
@@ -146,7 +177,7 @@ export function trackMaterial(art) {
     clear() {
       for (const [target,item] of managed) restore(target,item);
       if (probe) probe.canvas.width = 1;
-      probe = pixels = sampled = undefined;
+      probe = pixels = sampled = previews = undefined;
     },
   };
 }

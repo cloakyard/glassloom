@@ -1,0 +1,29 @@
+{
+  "baseline": false,
+  "still": {
+    "draws": 120,
+    "probes": 1,
+    "plateCells": 33,
+    "labelCells": 225
+  },
+  "moving": {
+    "draws": 120,
+    "probes": 1,
+    "plateCells": 1342,
+    "labelCells": 13553
+  },
+  "unkeyed": {
+    "draws": 120,
+    "probes": 120,
+    "plateCells": 3960,
+    "labelCells": 27000
+  },
+  "packed": {
+    "calls": 24,
+    "cells": 20736
+  },
+  "aligned": {
+    "calls": 24,
+    "cells": 20736
+  }
+}
