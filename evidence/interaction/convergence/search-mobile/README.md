@@ -6,6 +6,21 @@ The [XCTest](../../../../reference/search-web/SearchWebTests.swift) opens `explo
 
 A separate `testSubmit` launches a fresh copy of the app on North Pier, types `Lake` and taps the software keyboard’s Search key. It checks that the list filters to Lake Cove, the keyboard and field disappear, and the destination reads Lake Cove in Lake district. This guards against the same Return key reopening Search when focus returns to the dock. Each report records the destination under `submitted`, separately from the eleven captured states.
 
+## Compact Search contrast and keyboard return
+
+On December 28, 2026, Xcode 27.3 (27C47) on macOS 27.3.1 ran `Glassloom-Web-dev-abd460e5f2b9.zip` in portrait WKWebView. Both the [iPhone 17](compact/phone.json) and [iPad A16](compact/pad.json) on iOS and iPadOS 27.3 (24C64) passed expansion and software keyboard submission using XCTest touch. Both reached **Lake Cove**. All 25 phone and 24 tablet accessibility rectangles across 11 states matched the [previous phone](caps/phone.json) and [tablet](caps/pad.json) reports. Both passed the [SwiftUI geometry checks](../../../../scripts/check-webkit-search), including the keyboard accessory adjustment. The two reports record the HTML and script hashes from the extracted ZIP.
+
+**The first [phone row](compact/phone.webp) showed the opaque fallback.** The four later rows showed glass. The first [previous phone row](caps/phone.webp) had already shown glass. The comparison below uses the returned tabs for Guide so that both samples have the landscape behind the selection. Across the six [tablet rows](compact/pad.webp) the only changed pixels from the [previous tablet](caps/pad.webp) were the blinking insertion point in the editing and typed rows, each 4 × 42 pixels.
+
+| Light appearance on the phone | Earlier contrast | Revised contrast |
+| --- | ---: | ---: |
+| Guide after returning to tabs | 5.82 | 8.06 |
+| Find places after selecting Search | 5.34 | 8.81 |
+| Find places above the keyboard | 5.15 | 8.39 |
+| Typed 77 | 9.21 | 9.21 |
+
+The [phone strip](compact/phone.webp) preserves each 96 pt row at 3×. These readings use the [browser probe’s luminance calculation](../search-web/dark-contrast/phone/README.md) on the screenshot RGB. Each row uses coordinates from its top left, in points. For Guide, sample the 11th darkest pixel in a 40 × 16 pt box centered at (72, 67) and the median of a 4 × 8 pt band at (49, 66). The other boxes measure 82 × 16 at (170, 52), 80 × 16 at (92, 52) and 16 × 16 at (57, 52). Each uses a 20 × 2 pt band 12 pt below its center. All exported strips matched the unscaled PNG crops. These are settled light samples on the bundled landscape. They cannot establish first glass latency, physical touch behavior or accessibility conformance.
+
 ## Search after the tab end and keyboard fixes
 
 Xcode 27.3 on macOS 27.3.1 ran the extracted `Glassloom-Web-dev-eefaa306098e.zip` on December 28, 2026. In portrait WKWebView the [iPhone 17](caps/phone.json) passed five states and the [iPad A16](caps/pad.json) passed six on iOS and iPadOS 27.3 simulators. XCTest sent taps, typed into the expanded field, checked dismissal and submitted Lake Cove with the software keyboard in a fresh process on each device.
