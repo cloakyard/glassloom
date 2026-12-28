@@ -3,8 +3,9 @@ import {parseArgs} from "node:util";
 import {spawn} from "node:child_process";
 
 const usage = `node site/scripts/inspect.mjs list [--backend web|macos] [--json]
-node site/scripts/inspect.mjs tree|drive|verify SCENE [--target ID] [--at X,Y]
+node site/scripts/inspect.mjs tree|drive|verify SCENE [--target ID] [--at X,Y | --edges]
   Use drive for newline-delimited JSON on stdin. verify accepts one or more --target IDs.
+  Add --edges to check the center and four edge midpoints of each target.
   Use a catalog scene, app/aperture or app/NAME from examples/inspect/NAME.
 node site/scripts/inspect.mjs matrix player/position|player/repeat|player/play [--scenario NAME] [--hz 60|120]
 node site/scripts/inspect.mjs suite [SCENE] --backend macos [--jobs 1|2|3|4]
@@ -23,7 +24,7 @@ const send = record => console.log(JSON.stringify(record));
 function parse(catalog) {
   const {values,positionals:[command,scene,...rest]} = parseArgs({allowPositionals:true,options:{
     target:{type:"string",multiple:true},at:string,scenario:string,hz:string,backend:string,renderer:string,adapter:string,capture:string,viewport:string,scale:string,
-    appearance:string,"reduced-motion":flag,json:flag,jsonl:flag,help:flag
+    appearance:string,"reduced-motion":flag,edges:flag,json:flag,jsonl:flag,help:flag
   }});
   if (values.help) return {command:"help"};
   if (command === "list" && !scene && Object.keys(values).every(k => k === "json" || k === "jsonl" || (k === "backend" && values.backend === "web")))
@@ -35,6 +36,7 @@ function parse(catalog) {
   if (command==="matrix" && !scene.startsWith("player/")) return;
   if (interactive && (values.scenario || values.hz)) return;
   if (command!=="verify" && (values.target!==undefined || values.at!==undefined)) return;
+  if (values.edges && (command!=="verify" || values.at!==undefined)) return;
   if (command==="verify" && (!values.target?.every(id=>/^[A-Za-z][\w.-]{0,63}$/.test(id)) || (values.at!==undefined && values.target.length!==1))) return;
   if (values.at!==undefined && !/^-?\d{1,5}(?:\.\d+)?,-?\d{1,5}(?:\.\d+)?$/.test(values.at)) return;
   const definition = local ? {scenarios:["initial"]} : catalog[scene];
@@ -49,7 +51,7 @@ function parse(catalog) {
   const [width,height] = viewport.split("x").map(Number);
   if (width<240 || height<240 || width>2560 || height>2560 || width*height*scale*scale>10000000) return;
   return {command,scene,scenario,...(command==="matrix" && {matrix:true}),
-    ...(command==="verify" && {targets:values.target,at:values.at?.split(",").map(Number)}),watch:command==="watch",backend,renderer,adapter,capture,scale:Number(scale),
+    ...(command==="verify" && {targets:values.target,edges:values.edges,at:values.at?.split(",").map(Number)}),watch:command==="watch",backend,renderer,adapter,capture,scale:Number(scale),
     ...(definition.virtual && {hz:Number(values.hz ?? 60)}),
     appearance,reducedMotion:!!values["reduced-motion"],viewport:{width,height}};
 }

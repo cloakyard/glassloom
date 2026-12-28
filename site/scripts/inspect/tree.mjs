@@ -1,7 +1,7 @@
 // One browser task takes the geometry and hit stack from the same layout.
 // Only fixture names, opted-in handles, enums, numbers and flags cross the page boundary.
 // Anonymous IDs describe DOM order in this snapshot. Query again after edits.
-function snapshot({mode,id,point,targets}) {
+function snapshot({mode,id,point,targets,edges}) {
   const body = document.body;
   // A named target only needs the alias candidates. Anonymous IDs and
   // full snapshots still use body order. Never carry IDs across edits.
@@ -227,10 +227,27 @@ function snapshot({mode,id,point,targets}) {
   if (mode==="tree") return tree;
   const lookup = new Map(nodes?.map(n=>[n.id,n]));
   if (mode==="hit") return hit(id);
-  const hits = targets.map(hit);
+  const hits = edges ? targets.flatMap(edgeHits) : targets.map(name=>hit(name));
   return {tree,hits,passed:hits.every(h=>h.reachable)};
 
-  function hit(id) {
+  function edgeHits(id) {
+    const center = hit(id);
+    if (!center.point || center.reason==="hidden") return [center];
+    // Use the full bounds, not the surviving clip. Stay inside the box
+    // to avoid rounded-off boundaries and skip curved capsule corners.
+    const {width,height} = lookup.get(id).rect;
+    const {x,y} = center.point;
+    const dx = width/2-Math.min(2,width/4), dy = height/2-Math.min(2,height/4);
+    return [
+      {...center,sample:"center"},
+      {...hit(id,{x,y:y-dy}),sample:"top"},
+      {...hit(id,{x:x+dx,y}),sample:"right"},
+      {...hit(id,{x,y:y+dy}),sample:"bottom"},
+      {...hit(id,{x:x-dx,y}),sample:"left"}
+    ];
+  }
+
+  function hit(id,p=point) {
     const target = byId.get(id);
     if (!target) return {target:mode==="hit" ? null : id,point:null,actual:null,stack:[],
       reachable:false,reason:"unknown-target",interceptedBy:null};
@@ -241,7 +258,7 @@ function snapshot({mode,id,point,targets}) {
       node = path.reverse().map(describe).at(-1);
     }
     const {rect,clipRect} = node;
-    const p = point ?? {x:rect.x+rect.width/2,y:rect.y+rect.height/2};
+    p ??= {x:rect.x+rect.width/2,y:rect.y+rect.height/2};
     const hits = inside(p,screen) ? document.elementsFromPoint(p.x,p.y) : [];
     // The browser can return anonymous descendants, ancestors and
     // interceptors. Number just those nodes, in the same order as tree().
@@ -294,13 +311,15 @@ export async function targetHandle(page,id) {
 }
 
 // Use from a Playwright test on a trusted synthetic page. No input is sent.
-export async function verifyTargets(page,targets,point) {
+export async function verifyTargets(page,targets,point,{edges=false}={}) {
   if (!Array.isArray(targets) || !targets.length ||
       !targets.every(id=>typeof id==="string" && /^[A-Za-z][\w.-]{0,63}$/.test(id)))
     throw new TypeError("Provide one or more target IDs");
+  if (typeof edges!=="boolean" || (edges && point!==undefined))
+    throw new TypeError("Edge checks require a boolean flag and no explicit point");
   if (point!==undefined && (targets.length!==1 || !Number.isFinite(point?.x) || !Number.isFinite(point?.y)))
     throw new TypeError("A viewport point requires a single ID and two finite coordinates");
-  return page.evaluate(snapshot,{mode:"verify",targets:[...new Set(targets)],point:point && {x:point.x,y:point.y}});
+  return page.evaluate(snapshot,{mode:"verify",targets:[...new Set(targets)],edges,point:point && {x:point.x,y:point.y}});
 }
 
 // Follow the same nodes through an action, even if a rerender assigns

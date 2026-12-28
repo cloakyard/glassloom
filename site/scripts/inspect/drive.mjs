@@ -94,8 +94,8 @@ export async function drive(root,command,options,emit,signal) {
       const ids = req.targets===undefined ? [target] : req.targets;
       if (!Array.isArray(ids) || !ids.length || !ids.every(token)) reject("bad-target");
       const p = point(req);
-      if (p && ids.length!==1) reject("bad-point");
-      return verifyTargets(page,ids,p);
+      if (p && (ids.length!==1 || req.edges)) reject("bad-point");
+      return verifyTargets(page,ids,p,{edges:req.edges});
     }
     if (op==="tree" || op==="snapshot") return {tree:await inspectTree(page)};
     if (op==="wait") {
@@ -164,6 +164,7 @@ export async function drive(root,command,options,emit,signal) {
     try {
       if (id===null || !op) reject("invalid-command");
       if (req.generation!==undefined && req.generation!==generation) reject("wrong-generation");
+      if (req.edges!==undefined && (op!=="verify" || typeof req.edges!=="boolean")) reject("bad-edges");
       if (req.trace!==undefined && ["reload","reset","quit"].includes(op)) reject("bad-trace");
       if (initial || op==="reload" || op==="reset") result = await load(op!=="reset",stop);
       else if (op==="quit") result = {};
@@ -199,7 +200,7 @@ export async function drive(root,command,options,emit,signal) {
   try {
     if (!await run({id:0},true)) return 1;
     if (command!=="drive") {
-      return await run({id:1,op:command,targets:options.targets,x:options.at?.[0],y:options.at?.[1]}) ? 0 : 1;
+      return await run({id:1,op:command,targets:options.targets,edges:options.edges,x:options.at?.[0],y:options.at?.[1]}) ? 0 : 1;
     }
     const reader = createInterface({input:process.stdin,crlfDelay:Infinity,signal});
     let failed=false;

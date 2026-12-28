@@ -73,6 +73,21 @@ These are layout hints. They cannot see unrelated siblings drawn into one canvas
 
 Use repeated `--target` options to query several centers in one browser task or a single target with `--at 90,120`. Check `hits[].actual`, `stack`, `interceptedBy` and `reason`. A successful check proves geometric reachability at that point. Assert the resulting state or callback after input to verify behavior. Roles and suggested actions are inferred from the DOM. Framework component names, canvas internals, closed shadow roots and the platform accessibility tree require separate instrumentation.
 
+### Check the edges of a control
+
+A transparent layer can block just the end of a tab. Add `--edges` to check the center and four edge midpoints of each target in the same layout.
+
+```sh
+node site/scripts/inspect.mjs verify app/aperture --renderer webgl --viewport 390x844 \
+  --edges --target aperture.scene-1 --target aperture.scene-3 --target aperture.sample
+```
+
+Each hit includes its `target`, `sample` (`center`, `top`, `right`, `bottom`, `left`), point and browser stack. Filter for `reachable === false` to find a failing edge. The offline viewer opens the first failure. Hidden or missing controls return one failure without a sample. Any failure makes the command exit 1. Omit `--edges` to check a specific point with `--at`.
+
+The four side points sit 2 CSS px inside the full bounding box, capped at a quarter of its width or height. Using the full box exposes clipped controls. Midpoints avoid the corners of a capsule. An irregular or rotated face may deliberately exclude a point. Inspect the frame before changing the control. Five points can miss a narrow obstruction between samples.
+
+In a live session send `{"id":1,"op":"verify","targets":["aperture.scene-1","aperture.scene-3"],"edges":true}`. In Playwright call `verifyTargets(page, targets, undefined, {edges:true})`. The [Aperture comparison](../evidence/performance/target-lookup/README.md#checking-control-edges) covers 14 controls across three viewport sizes.
+
 ## Keep the app warm
 
 For rapid corrections, capture the full tree once and use `probe` on a unique `data-gl-inspect` target between edits. The [lookup benchmark](../evidence/performance/target-lookup/README.md) measures handle and hit checks on a 4,004-node document. Each call resolves the current element and checks the live page. Request a new tree after an edit before reusing anonymous positions.
@@ -82,7 +97,7 @@ Run `node site/scripts/inspect.mjs drive SCENE` and keep stdin open. Read the in
 | Operation | Request fields and behavior |
 | --- | --- |
 | `tree`, `snapshot` | Return the current full hierarchy. Snapshot also saves a PNG. |
-| `probe`, `verify` | Supply `target` and optional `x`, `y`. Probe observes the point even when blocked. Verify fails an unreachable point and also accepts `targets` for multiple centers. Neither sends input. |
+| `probe`, `verify` | Supply `target` and optional `x`, `y`. Probe observes the point even when blocked. Verify fails an unreachable point and also accepts `targets` for several controls. Without coordinates, verify accepts `edges:true` to check five points per control. Neither sends input. |
 | `click`, `tap`, `down` | Supply `target` and optional `x`, `y`. The inspector checks the point before sending browser mouse or touch input. A blocked target fails the request. |
 | `move`, `up` | Continue a mouse press with `x` and `y`. Omit coordinates on release to use the last position. Use `wait` with `ms` from 0 to 5000 to hold. |
 | `focus`, `fill`, `key` | Focus a target, fill an editable plain text or search field using synthetic `text` up to 256 characters, or send `key`. Supported keys include Tab, Shift+Tab, arrows, Space, Enter, Escape, Home, End, PageUp, PageDown, Delete and Backspace. |

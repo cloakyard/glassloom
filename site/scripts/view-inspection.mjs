@@ -108,7 +108,7 @@ function viewer() {
       item(get("properties"),"dd",value);
     }
     if (follow) {
-      const hit = hits.find(h=>h.target===node.id);
+      const hit = hits.find(h=>h.target===node.id && !h.reachable) ?? hits.find(h=>h.target===node.id);
       if (hit && hit!==active) showHit(hit);
     }
   }
@@ -143,7 +143,8 @@ function viewer() {
     }
   }
   for (const [index,hit] of hits.entries())
-    item(get("checks"),"option",hit.target ?? "Missing target").value = String(index);
+    item(get("checks"),"option",hit.sample ? hit.target+" · "+hit.sample+(hit.reachable ? "" : " · failed")
+      : hit.target ?? "Missing target").value = String(index);
   get("checks").addEventListener("change",()=>{
     const hit = hits[Number(get("checks").value)];
     showHit(hit);
@@ -246,7 +247,8 @@ export async function renderInspection(input,output) {
   }
   for (const hit of hits) {
     const missing = hit.reason==="unknown-target";
-    check(typeof hit.reason==="string" && hit.reachable===(hit.reason==="hit") &&
+    check((hit.sample===undefined || ["center","top","right","bottom","left"].includes(hit.sample)) &&
+      typeof hit.reason==="string" && hit.reachable===(hit.reason==="hit") &&
       Array.isArray(hit.stack) && hit.stack.every(id=>parents.has(id)) &&
       hit.actual===(hit.stack[0] ?? null) && hit.interceptedBy===(hit.reason==="intercepted" ? hit.actual : null) &&
       (missing ? !parents.has(hit.target) && !hit.point && !hit.actual :

@@ -237,6 +237,53 @@ test("point diagnosis respects ancestor clipping, viewport bounds and the origin
   await assert.rejects(diagnoseHit(page,"play",{x:2}),TypeError);
 });
 
+test("edge checks catch a covered rim and partial clipping even when every center passes",async t=>{
+  const page = await fixture(t,`
+    <style>
+      button {display:block;width:120px;height:44px;padding:0;border:0;border-radius:999px}
+      #play {transform:scale(1.5);transform-origin:0 0}
+      aside {position:absolute;left:172px;top:0;width:8px;height:66px;opacity:0}
+      section {margin-top:44px;width:112px;overflow:hidden}
+      #retry {position:absolute;right:-4px;bottom:0}
+    </style>
+    <button id="play"></button><aside data-gl-inspect="overlay"></aside>
+    <section><button id="edit"></button></section>
+    <button id="retry"></button><button hidden id="swap" style="display:none"></button>`);
+  await page.evaluate(()=>{
+    window.events = [];
+    document.addEventListener("click",event=>events.push(event.target.dataset.glInspect ?? event.target.id));
+  });
+  const targets = ["play","edit","retry","play"];
+  const centers = await verifyTargets(page,targets);
+  assert(centers.passed);
+  const check = () => verifyTargets(page,targets,undefined,{edges:true});
+  const {tree,hits,passed} = await check();
+  assert(!passed);
+  assert.deepEqual(tree,centers.tree);
+  assert.equal(hits.length,15);
+  assert.deepEqual(hits.slice(0,5).map(h=>[h.sample,h.point.x,h.point.y]),[
+    ["center",90,33],["top",90,2],["right",178,33],["bottom",90,64],["left",2,33]
+  ]);
+  assert.deepEqual(hits.filter(h=>!h.reachable).map(h=>[h.target,h.sample,h.reason,h.interceptedBy]),[
+    ["play","right","intercepted","overlay"],["edit","right","clipped",null],
+    ["retry","right","outside-viewport",null]
+  ]);
+  assert.deepEqual(await page.evaluate(()=>events),[]);
+  await page.mouse.click(hits[2].point.x,hits[2].point.y);
+  await page.evaluate(()=>{
+    document.querySelector("aside").style.pointerEvents = "none";
+    document.querySelector("section").style.width = "120px";
+    document.querySelector("#retry").style.right = "0";
+  });
+  assert((await check()).passed);
+  await page.mouse.click(hits[2].point.x,hits[2].point.y);
+  assert.deepEqual(await page.evaluate(()=>events),["overlay","play"]);
+  const absent = await verifyTargets(page,["missing","swap"],undefined,{edges:true});
+  assert.deepEqual(absent.hits.map(h=>h.reason),["unknown-target","hidden"]);
+  await assert.rejects(verifyTargets(page,["play"],{x:90,y:33},{edges:true}),TypeError);
+  await assert.rejects(verifyTargets(page,["play"],undefined,{edges:"false"}),TypeError);
+});
+
 test("only unique explicit aliases and trusted controls resolve, including after a rerender",async t=>{
   const page = await fixture(t,`
     <button data-gl-inspect="checkout.submit">First</button>
@@ -356,6 +403,7 @@ test("offline report verifies frame integrity and keeps the interactive tree loc
   await assert.rejects(render({},{status:"passed"}));
   await assert.rejects(render({},{passed:true}));
   await assert.rejects(render({},{hits:[{...report.hits[0],actual:"play"}]}));
+  await assert.rejects(render({},{hits:[{...report.hits[0],sample:"unknown"}]}));
   await assert.rejects(render({},{status:"passed",
     hits:[{...report.hits[0],reason:"hit",reachable:true,interceptedBy:null}]}));
   await mkdir(join(dir,"5"));
@@ -366,6 +414,8 @@ test("offline report verifies frame integrity and keeps the interactive tree loc
   await render({},{status:"passed",hits:undefined},snapshot);
   const mixed = join(dir,"mixed.html");
   await render({},{hits:[...report.hits,await diagnoseHit(page,"missing")]},mixed);
+  const edges = join(dir,"edges.html");
+  await render({},await verifyTargets(page,["play"],undefined,{edges:true}),edges);
   await render();
   await assert.rejects(render(),{code:"EEXIST"});
   const content = await readFile(output,"utf8");
@@ -392,6 +442,11 @@ test("offline report verifies frame integrity and keeps the interactive tree loc
   assert(!await view.locator("#outline").isVisible());
   assert.equal(await view.locator("#tree [aria-current]").count(),0);
   assert.equal(await view.locator("#properties").innerText(),"");
+  await view.goto(pathToFileURL(edges).href);
+  await view.locator("#checks").selectOption("2");
+  assert.equal(await view.locator("#checks option:checked").textContent(),"play · right · failed");
+  assert.equal(await view.locator("#point").innerText(),"At 118, 22");
+  assert.equal(await view.locator("#result").innerText(),"Blocked by overlay");
   await view.goto(pathToFileURL(snapshot).href);
   assert.equal(await view.locator("#status").innerText(),"Passed");
   assert(!await view.locator("#diagnosis").isVisible());

@@ -38,6 +38,32 @@ The [benchmark](../../../site/scripts/measure-target-lookup.mjs) uses a syntheti
 
 The [tree tests](../../../site/scripts/test-inspect-tree.mjs) compare target identity and complete hit results before and after removing an anonymous blocker, resolving duplicate aliases and inserting a new first child. All seven tree tests and six [drive tests](../../../site/scripts/test-inspect-drive.mjs) passed in Chromium, including synthetic taps and Aperture pointer reversal.
 
+## Checking control edges
+
+On December 29, 2026, the [Web inspector](../../../docs/agent-protocol.md#check-the-edges-of-a-control) checked Aperture on macOS 27.3.1 (26C91), M2 Max, Node 26.15.1 and headless Chromium 161.0.8219.4. We used software WebGL 2 and WebGPU, 2× capture, light and dark browser settings and three viewports (390 × 844, 820 × 1180 and 1280 × 800 CSS px). In all 12 initial layouts the same 14 controls passed all 70 points, including the two ends of each selector and all four sides of the circular lens. The light and dark settings produced identical PNG hashes for each renderer and viewport. These 840 browser hit tests sent no input and do not measure physical touch or optical fidelity.
+
+The [regression test](../../../site/scripts/test-inspect-tree.mjs) covers a scaled capsule behind a transparent 8 px strip, another button inside a clipped wrapper and a third extending past the viewport. All three centers passed. Their right edges correctly returned `intercepted`, `clipped` and `outside-viewport`. A Playwright mouse click at the first failed point reached the overlay. After the fix, the same click reached the button and all 15 points passed.
+
+The [warm comparison](edges.json) used the phone layout, light setting and WebGL 2. We compared the same hit stacks across 30 rounds after six warmups. Each round alternated the order of the individual probes and the center check with the edge check between them. The individual probes received the coordinates in advance. The two batched calls also returned the 148-node tree. The measurements cover Playwright calls and data transfer. They exclude browser startup, packaging, CLI checks, screenshots and rendering latency.
+
+| Query | Median ms | p95 ms |
+| --- | ---: | ---: |
+| 14 centers and tree | 9.30 | 10.49 |
+| 70 points and tree in one call | 10.77 | 12.21 |
+| 70 individual point probes | 43.91 | 49.98 |
+
+Run `node site/scripts/measure-target-edges.mjs` at the repository root to repeat the comparison. To verify all 14 controls, run the following command. Repeat with `--renderer webgpu`, `--appearance dark` and the other two viewport sizes.
+
+```sh
+node site/scripts/inspect.mjs verify app/aperture --edges --renderer webgl \
+  --viewport 390x844 --appearance light --scale 2 \
+  --target aperture.reset --target aperture.adjust --target aperture.expand \
+  --target aperture.sample --target aperture.play \
+  --target aperture.scene-1 --target aperture.scene-2 --target aperture.scene-3 \
+  --target aperture.clear --target aperture.regular --target aperture.frosted \
+  --target aperture.circle --target aperture.tile --target aperture.capsule
+```
+
 ## Repeat locally
 
 From the repository root, with the site dependencies and Playwright browsers installed, run the following commands.

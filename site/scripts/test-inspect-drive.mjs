@@ -39,6 +39,7 @@ async function cli(t,command,scene,...args) {
     assert.doesNotMatch(value,privateData);
     const row = JSON.parse(value);
     assert.equal(row.schema,1);
+    if (row.op==="ready") assert.equal(row.status,"passed","Session startup: "+(row.reason ?? row.status));
     assert.equal(row.scene,scene);
     assert.match(row.session,/^session-[A-Za-z0-9_-]+$/);
     session ??= row.session;
@@ -109,6 +110,17 @@ test("tree and verify report the same opaque app and a failed point exits nonzer
   }
 });
 
+test("verify --edges checks each target in the same frame without dispatching input",async t=>{
+  const verify = await cli(t,"verify",app,"--target","route.save","--target","map.block","--edges");
+  const row = await verify.receive();
+  assert.equal(row.status,"passed");
+  assert.deepEqual(row.hits.map(h=>[h.target,h.sample]),["route.save","map.block"].flatMap(
+    id=>["center","top","right","bottom","left"].map(sample=>[id,sample])));
+  assert(!node(row,"route.save").pressed && !node(row,"map.block").pressed);
+  await checkFrame(row,1);
+  await verify.end(0);
+});
+
 test("Aperture keeps the lens under the pointer through pickup, reversal and release",async t=>{
   const script = await readFile(join(root,"evidence/interaction/aperture/gesture.jsonl"),"utf8");
   const commands = script.trim().split(/\r?\n/).map(line=>JSON.parse(line));
@@ -118,6 +130,11 @@ test("Aperture keeps the lens under the pointer through pickup, reversal and rel
   assert.equal(ready.source,"site/src/aperture");
   assert.equal(ready.backend,"WebGL 2");
   const sample = "aperture.sample";
+  const targets = ["reset","adjust","expand","sample","scene-1","scene-2","scene-3",
+    "clear","regular","frosted","circle","tile","capsule","play"].map(id=>"aperture."+id);
+  const edges = await send({op:"verify",targets,edges:true});
+  assert.equal(edges.hits.length,targets.length*5);
+  assert(edges.hits.every(h=>h.reachable));
   const center = ({x,y,width,height}) => [x+width/2,y+height/2];
   const near = (a,b) => assert(Math.abs(a-b)<1,`Expected ${a} within 1 CSS px of ${b}`);
   let rest, position, moves=0, released=false;
@@ -183,13 +200,17 @@ test("a transparent blocker stops clicks and taps until removed, then reload res
       await checkFrame(blocked,1);
     }
   }
+  const edges = await send({...save,op:"verify",edges:true},"failed");
+  assert.equal(edges.hits.length,5);
+  assert(edges.hits.every(h=>h.interceptedBy==="route.overlay"));
+  await checkFrame(edges,2);
   const removed = await send({op:"tap",target:"map.block"});
   assert(node(removed,"route.overlay").hidden);
   const fixed = await send({...save,op:"verify"});
   assert.equal(fixed.hits[0].actual,"route.save");
   assert.equal(fixed.hits[0].interceptedBy,null);
   assert(!fixed.hits[0].stack.includes("route.overlay"));
-  await checkFrame(fixed,2);
+  await checkFrame(fixed,3);
   assert(node(await send({...save,op:"click"}),"route.save").pressed);
   const reload = await send({op:"reload",generation:1});
   assert.equal(reload.generation,2);
@@ -209,6 +230,9 @@ test("malformed or out-of-scope input emits a sanitized error and the next comma
     [{op:"private-sentinel"},"invalid-command"],[{op:"key",key:"private-sentinel"},"bad-key"],
     [{op:"fill",target:"route.save",text:"private-sentinel"},"bad-fill"],
     [{op:"verify",targets:["map.block","route.save"],x:10,y:10},"bad-point"],
+    [{op:"verify",target:"route.save",x:10,y:10,edges:true},"bad-point"],
+    [{op:"verify",target:"route.save",edges:"false"},"bad-edges"],
+    [{op:"tap",target:"route.save",edges:true},"bad-edges"],
     [{op:"verify",target:"route.save",targets:["map.block"]},"bad-target"],
     [{op:"click",target:"route.save",trace:{targets:["route.save"],ms:0}},"bad-trace"],
     [{op:"click",target:"route.save",trace:{targets:["missing"]}},"unknown-trace-target"],
