@@ -1,4 +1,7 @@
 export const sources = [
+  { path: "evidence/performance/metal/variable-depth/README.md", file: "metal-variable-depth", label: "Metal queue depth when input speeds up" },
+  { path: "evidence/performance/table-snapshots/README.md", file: "table-snapshots", label: "Selection during table drags and resizes" },
+  { path: "evidence/performance/target-lookup/README.md", file: "target-lookup", label: "Control lookup and hit testing for agents" },
   { path: "evidence/performance/metal/radial/README.md", file: "metal-radial", label: "Metal backdrop copies and input latency" },
   { path: "evidence/performance/aperture/README.md", file: "aperture-frames", label: "Aperture playback and view redraws" },
   { path: "evidence/performance/calendar/README.md", file: "calendar-work", label: "Web calendar navigation and rendering work" },

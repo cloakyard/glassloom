@@ -10,6 +10,8 @@ The new [desktop text styles](docs/integration.md#choose-a-text-style) share siz
 
 Linux keeps fractional line heights when wrapping scaled text. Web [calendars](evidence/verification/typography/calendar/README.md) fit localized dates and [tables](evidence/verification/typography/table/README.md) keep the active editor in view when text grows. Aperture labels stay readable over more of the [sampled wave footage](evidence/verification/typography/aperture/motion/README.md).
 
+[Desktop tables](evidence/performance/table-snapshots/README.md) reuse selected and expanded row IDs during drags. On Mac, resizing a column also keeps the existing accessibility selection when the rows are unchanged. [Web inspector probes](evidence/performance/target-lookup/README.md) resolve named controls without rebuilding a full element map on every action.
+
 [Web calendars](evidence/performance/calendar/README.md) now update only the affected dates and navigation buttons when moving within a month. Compact Thai date labels fit in Linux Firefox. [Desktop editors](evidence/performance/text-cells/README.md) reuse glyph positions when reporting character bounds to accessibility tools.
 
 On Mac, [moving circles](evidence/performance/metal/radial/README.md) copy less of the backdrop. The 4K input latency check remains open. With a stationary lens, [Aperture](evidence/performance/aperture/README.md) follows the movie frame rate between animations.
