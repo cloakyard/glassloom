@@ -333,12 +333,72 @@ async function exercise(engine,browser,folder,width) {
   } finally { await page.close(); }
 }
 
+// Keep the real shader pending while a finger opens Search. Becoming live
+// must not restart the editor, collapse a selection, or replay the submit.
+async function lateGlass(browser,folder,width) {
+  const phone = width===402;
+  const page = await browser.newPage({viewport:{width,height:phone?874:1180},
+    hasTouch:true,isMobile:true,deviceScaleFactor:phone?3:2});
+  page.setDefaultTimeout(10000);
+  let release;
+  const gate = new Promise(resolve=>{release=resolve;});
+  try {
+    await page.addInitScript(()=>Object.defineProperty(navigator,"gpu",{value:undefined}));
+    await page.route("http://localhost/**",async route=>{
+      const path = new URL(route.request().url()).pathname;
+      if (path.endsWith(".wgsl")) await gate;
+      await route.fulfill({path:join(folder,path)});
+    });
+    await Promise.all([page.waitForRequest("**/*.wgsl"),page.goto("http://localhost/explore.html")]);
+    await page.evaluate(()=>{
+      const input = document.querySelector("#coast-query"), touches = [];
+      let blurs = 0;
+      input.addEventListener("blur",()=>blurs++);
+      window.addEventListener("pointerdown",e=>touches.push(e.isTrusted && e.pointerType==="touch"));
+      window.readEdit = () => ({
+        touches,blurs,focused:document.activeElement===input,query:input.value,
+        selection:[input.selectionStart,input.selectionEnd,input.selectionDirection],
+        boxes:[input.parentElement,input,document.querySelector(".results button")].map(el=>{
+          const {x,y,width,height} = el.getBoundingClientRect();
+          return [x,y,width,height];
+        }),
+      });
+    });
+    await page.locator("#route").tap();
+    await page.getByRole("button",{name:"Search",exact:true}).tap();
+    await page.locator("#coast-query").tap();
+    await page.keyboard.type("Lake Co");
+    await page.keyboard.press("Shift+ArrowLeft");
+    await page.keyboard.press("Shift+ArrowLeft");
+    await page.waitForFunction(()=>document.querySelector(".bar").style.getPropertyValue("--gl-search-edit")==="1");
+    await page.evaluate(observe);
+    const {boxes,...state} = await page.evaluate(()=>window.readEdit());
+    assert.deepEqual(state,{touches:[true,true,true],blurs:0,focused:true,query:"Lake Co",selection:[5,7,"backward"]});
+    assert(await page.evaluate(()=>document.querySelector("#coast > canvas+canvas").hidden));
+    release();
+    await page.waitForSelector('#coast[data-renderer="WebGL 2"] .bar[data-gl-tab-search=editing] '+
+      '[data-gl-search-field][data-gl-live]');
+    assert(await page.locator("#coast > canvas+canvas").isVisible());
+    assert.deepEqual(await page.evaluate(()=>window.readEdit()),{boxes,...state});
+    await page.keyboard.type("Cove");
+    await page.keyboard.down("Enter");
+    await page.keyboard.down("Enter");
+    await page.keyboard.up("Enter");
+    const {space,...result} = await page.evaluate(()=>window.readSearch());
+    assert.deepEqual(result,{from:["editing"],stage:"tabs",focus:"Search",query:"Lake Cove",
+      route:"route",title:"Lake Cove",clicks:[]});
+    assert.deepEqual(await page.pageErrors(),[]);
+    return {field:boxes[0],input:boxes[1],result:boxes[2]};
+  } finally { release(); await page.close(); }
+}
+
 async function run(engine,folder) {
   const browser = await engine.launch();
   try {
     for (const width of [402,820]) {
       try {
         const result = await exercise(engine,browser,folder,width);
+        if (engine===chromium) result.webglEdit = await lateGlass(browser,folder,width);
         console.log(JSON.stringify({engine:engine.name(),version:browser.version(),...result}));
       } catch (error) { throw new Error(engine.name()+" "+width,{cause:error}); }
     }
