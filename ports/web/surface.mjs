@@ -334,11 +334,27 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
         if (signal.aborted) return;
         if (!gl) return fallback(null,"webgl-context");
         webglBound = true;
-        const {openWebGLRenderer} = await import("./webgl.mjs");
+        // The generated GLSL and the original source are independent.
+        // Start both only once we own a permitted WebGL context. Keep
+        // loader failures classified separately from module failures.
+        let module, source;
+        try {
+          [module, source] = await Promise.all([
+            import("./webgl.mjs").catch(error => { throw {reason:"webgl-pipeline", error}; }),
+            load().catch(error => { throw {reason:"shader-load", error}; }),
+          ]);
+        } catch ({reason, error}) {
+          if (signal.aborted) return;
+          // A failed import must release an outstanding source request.
+          // A custom abort listener can synchronously unmount the surface.
+          request.abort();
+          if (pending === request) fallback(error, reason);
+          return;
+        }
         if (signal.aborted || reduced.matches || opaque()) return;
         const restored = restoringWebGL;
         restoringWebGL = false;
-        next = await openWebGLRenderer(canvas, load, signal, overlay, gl, preferStandalone, {
+        next = await module.openWebGLRenderer(canvas, () => source, signal, overlay, gl, preferStandalone, {
           restored,
           lowMemory: recoveryScale === 1,
           warmArtwork: layers.some(layer => layer[usesArtwork]),
