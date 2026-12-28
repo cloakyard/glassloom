@@ -496,7 +496,7 @@ async function initialize(gl, canvas, overlay, signal, standalone, {lowMemory = 
     const next = planSnapshot(batches, painting, retained, overlay && source, capacityLevels, reuseOutput && !request);
     if (next && next === retained) return;
     retained = next;
-    prepareArtwork(batches, images, releaseImage);
+    prepareArtwork(batches, images, releaseImage, !lowMemory);
     // Each glass lens gets an aligned range. Ink uses its own box uniform.
     // Keep a small existing buffer if a thumb briefly leaves its rail.
     if (!batches.length || (!count && capacity > 32)) {

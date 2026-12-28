@@ -1,4 +1,5 @@
 import {editorLayer,usesArtwork} from "./surface.mjs";
+import {alternateInkWidth} from "./glass.mjs";
 import {GlassProfiles} from "./profiles.mjs";
 import {spaciousDock,tabGlideLift,tabTransit} from "./editor-space.mjs";
 
@@ -379,7 +380,8 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
       // every title stays sharp through the last change in selection width.
       const bounds = !pressed && !lift && !outset && !shift && inset===trim
         ? {width:box.width,height} : plateBox;
-      return {...material,...ink(bounds,scale,key+active.id+"/"+frame,(ctx,w,h)=>{
+      const alternate = Math.round((bounds===plateBox ? box.width : plateBox.width)*scale);
+      return {...material,[alternateInkWidth]:alternate,...ink(bounds,scale,key+active.id+"/"+frame,(ctx,w,h)=>{
         plate(ctx,w,h);
         if (opacity>0) {
           ctx.save();

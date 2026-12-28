@@ -197,6 +197,7 @@ function layer(lens, width, height) {
   // at draw time, and only trust the caller about pixel edits with a key.
   const content = image && key !== undefined
     ? {image, key, width: image.width, height: image.height} : undefined;
+  if (content && lens[alternateInkWidth]) content.alternate = lens[alternateInkWidth];
   return {rect, values, image, content, foregroundOnly};
 }
 
@@ -212,10 +213,15 @@ export function sameLayer(before, after) {
   return covers(before.rect, after.rect) && covers(after.rect, before.rect) && sameMaterial(before.values, after.values);
 }
 
+// An animated dock can specify the other exact grid it will need. This
+// internal key also reserves just one spare texture per surface.
+export const alternateInkWidth = Symbol("alternateInkWidth");
+
 // Image identity survives reordering and repeated use by different lenses.
-// Keep one texture per visible keyed source, including lower layers whose
-// composite can be reused. Drop old images before allocating replacements.
-export function prepareArtwork(batches, images, release) {
+// Keep the visible keyed sources, including lower layers whose composite
+// can be reused. Spare storage follows the same visibility and disposal
+// rules, so settling, resizing or removing the dock retires it.
+export function prepareArtwork(batches, images, release, allowSpare = true) {
   for (const batch of batches) {
     for (const layer of batch.layers) {
       const {content} = layer;
@@ -223,9 +229,25 @@ export function prepareArtwork(batches, images, release) {
       const {image, width, height} = content;
       let entry = images.get(image);
       if (!entry || entry.width !== width || entry.height !== height) {
-        if (entry) release(entry);
-        entry = {width, height};
+        const spare = images.get(alternateInkWidth);
+        let replacement;
+        if (spare?.owner === image && spare.width === width && spare.height === height) {
+          replacement = spare;
+          images.delete(alternateInkWidth);
+        }
+        // At most 256 KiB of extra RGBA storage, only while in motion.
+        if (entry && allowSpare && content.alternate === entry.width && entry.height === height
+            && entry.width * height <= 65536 && (!spare || replacement)) {
+          entry.owner = image;
+          entry.visible = true;
+          images.set(alternateInkWidth, entry);
+        } else if (entry) release(entry);
+        entry = replacement ?? {width, height};
         images.set(image, entry);
+      } else if (content.alternate) {
+        const spare = images.get(alternateInkWidth);
+        if (spare?.owner === image && spare.width === content.alternate && spare.height === height)
+          spare.visible = true;
       }
       entry.visible = true;
       layer.artwork = entry;
