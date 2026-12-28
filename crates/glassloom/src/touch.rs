@@ -44,6 +44,31 @@ impl<T: Copy + Eq> Selection<T> {
     }
 }
 
+/// A press belongs to the layout box offered on down. Record the unscaled
+/// face at paint time, before applying optical lift or drag feedback. A
+/// later layout that returns to this box cannot re-arm an old release.
+#[derive(Default)]
+pub(crate) struct PressBounds(Cell<gpui::Bounds<Pixels>>);
+
+impl PressBounds {
+    pub(crate) fn relocated(
+        &self,
+        bounds: gpui::Bounds<Pixels>,
+        pending: &PendingPress,
+        tracking: bool,
+    ) -> bool {
+        if self.0.get() == bounds {
+            return false;
+        }
+        self.0.set(bounds);
+        if tracking || pending.part().is_some() {
+            pending.cancel();
+            return true;
+        }
+        false
+    }
+}
+
 /// GPUI offers a stationary down before offering the axis or synthesizing a
 /// mouse pair. The pair arrives *after* GPUI clears its preview. Remember
 /// the winning part on the original control so an interruption or a new
@@ -554,6 +579,29 @@ pub(crate) fn tap_regions(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn returning_to_the_original_face_does_not_restore_a_cancelled_press() {
+        use gpui::{Bounds, point, px, size};
+        let original = Bounds::new(point(px(40.), px(20.)), size(px(80.), px(28.)));
+        let mut moved = original;
+        moved.origin.y += px(32.);
+        let area = PressBounds::default();
+        let pending = PendingPress::default();
+        assert!(!area.relocated(original, &pending, false));
+        pending.remember(Some(2));
+        assert!(!area.relocated(original, &pending, false));
+        assert_eq!(pending.part(), Some(2));
+        assert!(area.relocated(moved, &pending, false));
+        assert!(!area.relocated(original, &pending, false));
+        assert!(!pending.accepts(true, Some(2)));
+        pending.remember(Some(2));
+        assert!(pending.accepts(true, Some(2)));
+        // Mouse tracking and claimed drags no longer have a pending tap.
+        let resized = Bounds::new(original.origin, size(px(70.), px(28.)));
+        assert!(area.relocated(resized, &pending, true));
+        assert!(!area.relocated(resized, &pending, true));
+    }
 
     #[test]
     fn thumb_and_rail_do_not_share_the_trailing_edge() {

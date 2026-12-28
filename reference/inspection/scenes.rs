@@ -668,7 +668,8 @@ pub fn actions(scene: &str, scenario: &str) -> Vec<Action> {
             steps
         }
         (
-            "native/strength" | "native/soundings",
+            "native/strength" | "native/soundings" | "native/check" | "native/command"
+            | "native/range",
             "mouse-relocate" | "mouse-drag-relocate" | "touch-relocate" | "touch-drag-relocate",
         )
         | (
@@ -684,13 +685,15 @@ pub fn actions(scene: &str, scenario: &str) -> Vec<Action> {
             // Neither must revive an interrupted preview. Only the switch's
             // explicit opt-in may finish a drag while it remains disabled.
             let slider_scene = scene == "native/strength";
-            let (x, y, end) = if slider_scene {
-                (180, 90, 245)
-            } else {
-                (171, 100, 196)
-            };
             let touch = scenario.starts_with("touch-");
             let drag = scenario.contains("-drag-");
+            let (x, y, end) = match scene {
+                "native/strength" => (180, 90, 245),
+                "native/check" => (128, 100, 128),
+                "native/command" => (180, 82, if drag { 198 } else { 180 }),
+                "native/range" => (if drag { 116 } else { 244 }, 100, 244),
+                _ => (171, 100, 196),
+            };
             let relocate = scenario.ends_with("-relocate");
             let finish = scenario.ends_with("-finish-disabled");
             let press = if touch {
@@ -709,12 +712,16 @@ pub fn actions(scene: &str, scenario: &str) -> Vec<Action> {
                 } else {
                     Drag(end, y)
                 };
-                events.push(step("cross", cross, usize::from(slider_scene)));
-                events.push(step(
-                    if slider_scene { "mid" } else { "preview" },
-                    WaitMs(255),
-                    usize::from(slider_scene),
-                ));
+                if scene == "native/command" {
+                    events.push(step("slide", cross, 0));
+                } else {
+                    events.push(step("cross", cross, usize::from(slider_scene)));
+                    events.push(step(
+                        if slider_scene { "mid" } else { "preview" },
+                        WaitMs(255),
+                        usize::from(slider_scene),
+                    ));
+                }
             }
             // The relocated paint still has the supplied slider value.
             // Its deferred rollback must land by the next frame.
@@ -761,7 +768,7 @@ pub fn actions(scene: &str, scenario: &str) -> Vec<Action> {
                     if slider_scene {
                         slider(stage, input, if retry == 115 { 25. } else { 75. }, changes)
                     } else {
-                        switch(stage, input, true)
+                        step(stage, input, 1)
                     }
                 };
                 if touch {
@@ -771,7 +778,7 @@ pub fn actions(scene: &str, scenario: &str) -> Vec<Action> {
                     events.push(if slider_scene {
                         commit("retry", Press(retry, y))
                     } else {
-                        switch("retry", Press(retry, y), false)
+                        step("retry", Press(retry, y), 0)
                     });
                     events.push(commit("release", Release(retry, y)));
                 }

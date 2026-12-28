@@ -148,6 +148,33 @@ class NativeQuery(unittest.TestCase):
 
 
 class Inspection(unittest.TestCase):
+    def test_relocated_controls(self):
+        folder = mac.ROOT / "evidence/verification/native-press"
+        report = json.loads((folder / "replays.json").read_bytes())
+        outcomes = {"native/check": True, "native/command": 1, "native/range": 2}
+        expected = {(scene, scenario) for scene in outcomes for scenario in mac.CATALOG[scene]["scenarios"]
+                    if scenario.endswith("-relocate")}
+        self.assertEqual(len(expected), 9)
+        self.assertEqual(len(report["cases"]), len(expected))
+        self.assertEqual(sum(row["checked"] for row in report["cases"]), 843)
+        for row in report["cases"]:
+            scene, scenario = row["scene"], row["scenario"]
+            with self.subTest(scene=scene, scenario=scenario):
+                expected.remove((scene, scenario))
+                before, after = row["before"], row["after"]
+                self.assertEqual(before["status"], "failed")
+                self.assertFalse(before["restingFace"])
+                self.assertEqual(before["late-up"], {"changes": 1, "value": outcomes[scene]})
+                self.assertEqual(after["status"], "passed")
+                self.assertTrue(after["restingFace"])
+                self.assertEqual(after["late-up"], {"changes": 0, "value": row["initial"]})
+                self.assertEqual(after["final"], {"changes": 1, "value": outcomes[scene]})
+                for probe in (before, after):
+                    if "image" in probe:
+                        image = probe["image"]
+                        self.assertEqual(image["sha256"], hashlib.sha256((folder / image["file"]).read_bytes()).hexdigest())
+        self.assertFalse(expected)
+
     def test_range_feedback(self):
         folder = mac.ROOT / "evidence/verification/range-feedback"
         report = json.loads((folder / "replays.json").read_bytes())
@@ -1276,6 +1303,17 @@ class Inspection(unittest.TestCase):
                             self.assertFalse(transfer["regions"][region]["changed"])
                         self.assertEqual(frames[-1]["input"]["kind"], "space")
                         self.assertEqual(frames[-1]["value"], 1)
+                if name in ("native/check", "native/command", "native/range") and scenario.endswith("-relocate"):
+                    stages = {f["stage"]: f for f in frames}
+                    self.assertTrue(stages["relocated"]["restingFace"])
+                    self.assertTrue(stages["relocated"]["regions"]["vacated"]["changed"])
+                    for stage in ("relocated", "restored", "late-up", "retry"):
+                        self.assertEqual((stages[stage]["value"], stages[stage]["changes"]), (frames[0]["value"], 0))
+                    if scenario.startswith("touch-"):
+                        lift = ["drag-ended"] if "-drag-" in scenario else ["tap"]
+                        self.assertEqual(stages["late-up"]["actions"], lift)
+                        self.assertEqual(stages["release"]["actions"], ["tap"])
+                    self.assertEqual(stages["final"]["changes"], 1)
                 if name == "native/command":
                     if scenario.startswith("touch-slide"):
                         self.check_command_slide(scenario, settings, frames)

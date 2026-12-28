@@ -161,6 +161,7 @@ impl Tracking {
 /// For a toggle, distinguish an external correction from acknowledgment
 /// of an earlier tap delivered before the next host render.
 pub(crate) struct DirectAction {
+    pub(crate) bounds: crate::touch::PressBounds,
     pub(crate) press_focus: crate::focus::PressFocus,
     pub(crate) pending: crate::touch::PendingPress,
     value: crate::touch::Selection<Option<CheckState>>,
@@ -169,6 +170,7 @@ pub(crate) struct DirectAction {
 impl DirectAction {
     pub(crate) fn new(value: Option<CheckState>) -> Self {
         Self {
+            bounds: Default::default(),
             press_focus: Default::default(),
             pending: Default::default(),
             value: crate::touch::Selection::new(value),
@@ -1346,6 +1348,22 @@ impl RenderOnce for GlassButton {
                             }),
                         )
                     };
+                    let s = state.read(cx);
+                    let relocated = s.direct.bounds.relocated(
+                        bounds,
+                        &s.direct.pending,
+                        s.tracking != Tracking::Idle || s.hold.dragging,
+                    );
+                    if relocated {
+                        state.update(cx, |s, cx| {
+                            s.hold = Default::default();
+                            s.feedback = None;
+                            s.track(Tracking::Idle, cx);
+                            cx.notify();
+                        });
+                    }
+                    let pressed = pressed && !relocated;
+                    let lift = if relocated { 0. } else { lift };
                     let padded = self.touch_size.is_some();
                     if let Some(action) = drag_action {
                         touch_lift::observe_drag(window, state.clone(), hitbox.clone(), action);

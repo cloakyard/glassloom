@@ -166,7 +166,16 @@ impl Frame {
 
     // Compare bounded regions, so movement of a label or another control
     // cannot stand in for the glass or a destination changing.
-    fn changed_in(&self, reference: &Frame, [x, y, right, bottom]: [u32; 4]) -> bool {
+    fn changed_in(&self, reference: &Frame, rect: [u32; 4]) -> bool {
+        self.changed_at_offset(reference, rect, 0)
+    }
+
+    fn changed_at_offset(
+        &self,
+        reference: &Frame,
+        [x, y, right, bottom]: [u32; 4],
+        dy: u32,
+    ) -> bool {
         if (self.width, self.height) != (reference.width, reference.height) {
             return true;
         }
@@ -175,9 +184,11 @@ impl Frame {
         let x = (x * self.width / width) as usize * 4;
         let end = (right * self.width / width) as usize * 4;
         let stride = self.width as usize * 4;
+        let shift = (dy * self.height / height) as usize * stride;
         (y * self.height / height..bottom * self.height / height).any(|row| {
             let offset = row as usize * stride;
-            self.rgba[offset + x..offset + end] != reference.rgba[offset + x..offset + end]
+            self.rgba[shift + offset + x..shift + offset + end]
+                != reference.rgba[offset + x..offset + end]
         })
     }
 
@@ -234,10 +245,26 @@ impl Frame {
             region(self, "pin", [262, y, 273, y + 12], true);
         }
         if stage == "relocated" {
-            // Confirm the host actually moved both the track and its cap.
-            let y = if scene == "native/strength" { 90 } else { 100 };
-            region(self, "vacated", [168, y - 4, 192, y + 4], true);
-            region(self, "relocated", [168, y + 28, 192, y + 36], true);
+            // Require the first displaced frame to show the resting face.
+            // The fixture has a uniform backdrop and moves exactly 32 pt.
+            let face = match scene {
+                "native/check" => Some([120, 92, 136, 108]),
+                "native/command" => Some([125, 64, 235, 101]),
+                "native/range" => Some([84, 88, 276, 112]),
+                _ => None,
+            };
+            if let Some(rect) = face {
+                let [x, y, right, bottom] = rect;
+                region(self, "vacated", rect, true);
+                region(self, "relocated", [x, y + 32, right, bottom + 32], true);
+                let restored = !self.changed_at_offset(initial, rect, 32);
+                self.state["restingFace"] = json!(restored);
+                self.check("restingFace", json!(true), json!(restored));
+            } else {
+                let y = if scene == "native/strength" { 90 } else { 100 };
+                region(self, "vacated", [168, y - 4, 192, y + 4], true);
+                region(self, "relocated", [168, y + 28, 192, y + 36], true);
+            }
             return;
         }
         match scene {
@@ -377,7 +404,8 @@ impl Frame {
                         stage,
                         "press" | "hold" | "return" | "intruder" | "intruder-up" | "maintain"
                     );
-                if stage == "transfer" && scenario.starts_with("mouse-")
+                if scenario.ends_with("-relocate") && matches!(stage, "restored" | "late-up")
+                    || stage == "transfer" && scenario.starts_with("mouse-")
                     || stage == "final" && matches!(scenario, "mouse-key-burst" | "touch-drag-key")
                 {
                     // A keyboard ring may remain around the released face.
@@ -499,6 +527,9 @@ impl Frame {
             }
             "native/range" => {
                 let pressed = match stage {
+                    "press" | "hold" if scenario.ends_with("-relocate") => {
+                        Some(if scenario.contains("-drag-") { 0 } else { 2 })
+                    }
                     "press" | "hold" if scenario.starts_with("touch-drag-transfer") => Some(0),
                     "press" | "hold" if scenario.starts_with("touch-transfer") => Some(2),
                     "press" if matches!(scenario, "lost-button" | "escape-burst") => Some(0),
@@ -520,6 +551,7 @@ impl Frame {
                 if pressed.is_some()
                     || matches!(scenario, "touch-drag-space" | "mouse-space-burst")
                         && matches!(stage, "key" | "late-up")
+                    || scenario.ends_with("-relocate") && matches!(stage, "restored" | "late-up")
                     || scenario.contains("transfer") && matches!(stage, "transfer" | "late-up")
                     || stage == "final"
                     || stage == "lost" && scenario == "restart-outside"

@@ -189,6 +189,7 @@ fn adjacent(enabled: &[bool], mut index: usize, forward: bool) -> usize {
 }
 
 struct PickerState {
+    bounds: crate::touch::PressBounds,
     press_focus: crate::focus::PressFocus,
     focus: FocusHandle,
     interaction: Interaction,
@@ -506,6 +507,7 @@ impl RenderOnce for GlassSegmentedPicker {
             })
             .detach();
             PickerState {
+                bounds: Default::default(),
                 press_focus: Default::default(),
                 focus,
                 interaction: Interaction::default(),
@@ -678,6 +680,19 @@ impl RenderOnce for GlassSegmentedPicker {
                 w.insert_hitbox(bounds, HitboxBehavior::Normal)
             },
             move |bounds: Bounds<Pixels>, hitbox: gpui::Hitbox, w, cx| {
+                let s = tracking_state.read(cx);
+                let relocated = s.bounds.relocated(
+                    bounds,
+                    &s.pending,
+                    s.interaction.origin.is_some() || s.interaction.contact.is_some(),
+                );
+                if relocated {
+                    tracking_state.update(cx, |s, cx| {
+                        s.set(Interaction::default(), cx);
+                        s.motion = None;
+                        cx.notify();
+                    });
+                }
                 if let Some(value) = strength {
                     GlassSurface::at_strength(value, px(6.))
                         .opaque(opaque)
@@ -688,7 +703,55 @@ impl RenderOnce for GlassSegmentedPicker {
                         );
                 }
                 if !shared {
+                    // Selection, pressure and dividers share the same paint.
+                    // A moved track can drop the old tint immediately, without
+                    // waiting for the next render or allocating overlay divs.
                     w.paint_quad(gpui::fill(bounds, track).corner_radii(radius));
+                    let active = highlighted.filter(|_| !relocated);
+                    let slot = |i: usize| {
+                        let mut face = bounds;
+                        face.origin.x += width * i as f32;
+                        face.size.width = width;
+                        face
+                    };
+                    if let Some(&available) = pointer_enabled.get(selected) {
+                        let tint = if available {
+                            1.
+                        } else if mac26_standard {
+                            0.42
+                        } else {
+                            0.7
+                        };
+                        w.paint_quad(
+                            gpui::fill(slot(selected), accent.opacity(tint)).corner_radii(radius),
+                        );
+                    }
+                    if let Some(index) = active.filter(|_| dim.is_none()) {
+                        // The selected face responds like the filled slider rail.
+                        let amount = match (dark, index == selected) {
+                            (_, true) if mac26_standard => 0.096,
+                            (false, false) if mac26_standard => 0.19,
+                            (true, true) => 27. / 255.,
+                            (true, false) => 46. / 255.,
+                            (false, true) => 24. / 255.,
+                            (false, false) => 43. / 255.,
+                        };
+                        w.paint_quad(
+                            gpui::fill(slot(index), normal.opacity(amount)).corner_radii(radius),
+                        );
+                    }
+                    for i in 1..count {
+                        if i != selected
+                            && i - 1 != selected
+                            && active != Some(i)
+                            && active != Some(i - 1)
+                        {
+                            let mut edge = slot(i);
+                            edge.origin.y += px(5.);
+                            edge.size = gpui::size(px(1.), px(14.));
+                            w.paint_quad(gpui::fill(edge, divider));
+                        }
+                    }
                 }
                 if let Some((target, options, select)) = drag {
                     track_contact(w, hitbox.clone(), width, target, options, select, shared);
@@ -825,52 +888,6 @@ impl RenderOnce for GlassSegmentedPicker {
                 .text_center()
                 .rounded(radius)
                 .text_color(ink.opacity(dimmed.unwrap_or(1.)));
-            if checked && !shared {
-                let tint = if !disabled {
-                    1.
-                } else if mac26_standard {
-                    0.42
-                } else {
-                    0.7
-                };
-                item = item.bg(accent.opacity(tint));
-            }
-            if pressed && dimmed.is_none() && !shared {
-                // The selected face responds like the filled slider rail.
-                // Dragging over an unselected option shades only the track.
-                let amount = match (dark, checked) {
-                    (_, true) if mac26_standard => 0.096,
-                    (false, false) if mac26_standard => 0.19,
-                    (true, true) => 27. / 255.,
-                    (true, false) => 46. / 255.,
-                    (false, true) => 24. / 255.,
-                    (false, false) => 43. / 255.,
-                };
-                item = item.child(
-                    div()
-                        .absolute()
-                        .inset_0()
-                        .rounded(radius)
-                        .bg(normal.opacity(amount)),
-                );
-            }
-            if !shared
-                && index > 0
-                && !checked
-                && index - 1 != selected
-                && !pressed
-                && highlighted != Some(index - 1)
-            {
-                item = item.child(
-                    div()
-                        .absolute()
-                        .left_0()
-                        .top(px(5.))
-                        .h(px(14.))
-                        .w(px(1.))
-                        .bg(divider),
-                );
-            }
             #[cfg(target_os = "windows")]
             {
                 use crate::windows_access::{Action, Node, Role, control};

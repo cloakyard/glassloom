@@ -320,6 +320,14 @@ impl RenderOnce for GlassCheckbox {
         let face = canvas(
             move |bounds, w, _| crate::touch::target(bounds, self.touch_size, w),
             move |row: Bounds<Pixels>, hit, w, _cx| {
+                let s = tracking.read(_cx);
+                let relocated =
+                    s.direct
+                        .bounds
+                        .relocated(row, &s.direct.pending, s.tracking != Tracking::Idle);
+                if relocated {
+                    tracking.update(_cx, |s, cx| s.track(Tracking::Idle, cx));
+                }
                 if !disabled {
                     let owner = tracking.entity_id();
                     let down = tracking.clone();
@@ -353,7 +361,7 @@ impl RenderOnce for GlassCheckbox {
                     );
                 }
                 w.paint_quad(fill(bounds, face_color).corner_radii(px(5.)));
-                if pressed {
+                if pressed && !relocated {
                     w.paint_quad(fill(bounds, ink.opacity(0.1)).corner_radii(px(5.)));
                 }
                 mark(bounds, value, mark_color, w, _cx);
