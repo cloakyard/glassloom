@@ -12,6 +12,25 @@ study = runpy.run_path(str(Path(__file__).with_name("verify-clear-timing.py")))
 
 
 class ClearTimingTests(unittest.TestCase):
+    def test_overlap_includes_waiting_for_the_surface(self):
+        logs = ("chart-input 1 10\nchart-input 0 50\n"
+                "preparation acquire_us=60..390\npreparation submit_us=400..410\n"
+                "preparation present_us=415..416\npreparation probe_us=55..395\n")
+        spans = study["submission_timing"]
+        self.assertEqual(spans(logs)["overlap_ms"], .335)
+        self.assertEqual(spans(logs.replace("55..395", "416..756"))["overlap_ms"], 0)
+        with self.assertRaises(AssertionError):
+            spans(logs.replace("60..390", "390..60"))
+        with self.assertRaises(ValueError):
+            spans(logs.replace("present_us", "missing"))
+        with self.assertRaises(AssertionError):
+            spans(logs + "preparation yield_us=55..75\n")
+
+    def test_input_during_private_submission_is_not_an_early_pair(self):
+        path = study["ROOT"]/"evidence/performance/reveal/priority/in-flight"
+        with self.assertRaisesRegex(AssertionError, "both inputs must precede"):
+            study["grade"](path, "light", "wayland-1", interrupt="dismiss")
+
     def test_early_and_settled_runs_are_not_interchangeable(self):
         early = study["ROOT"]/"evidence/performance/reveal/early"
         for mode in ("before", "after", "dismiss"):

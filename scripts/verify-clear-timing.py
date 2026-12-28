@@ -80,7 +80,29 @@ def check_tints(frames, bare, spans, scale, theme, dismiss):
         expected = np.rint(low + (high-low)*source/255)
         errors.append(abs(frames[:, inside] - expected).max(axis=(1, 2, 3)))
     assert np.min(errors, axis=0).max() <= 1, "unexpected tint or inconsistent lens strengths"
-    assert np.all(np.diff(np.argmin(errors, axis=0)) >= 0), "reverted to the first tint"
+    labels = np.argmin(errors, axis=0)
+    assert np.all(np.diff(labels) >= 0), "reverted to the first tint"
+    return labels
+
+
+def submission_timing(logs):
+    """Follow the first live frame after the second key, including surface acquisition."""
+    def spans(name):
+        return [(int(a), int(b)) for a, b in re.findall(
+            rf"^preparation {name}_us=(\d+)\.\.(\d+)$", logs, re.M)]
+
+    second = int(re.findall(r"^chart-input \d+ (\d+)$", logs, re.M)[1])
+    (begin, end), = spans("probe")
+    assert begin < end
+    waits = spans("yield")
+    assert len(waits) <= 1 and all(a <= b <= begin for a, b in waits)
+    frames = list(zip(spans("acquire"), spans("submit"), spans("present"), strict=True))
+    assert frames and all(a <= b <= c <= d <= e <= f for (a, b), (c, d), (e, f) in frames)
+    live = next(row for row in frames if row[0][0] >= second)
+    start, finish = live[0][0], live[-1][-1]
+    overlap = max(0, min(end, finish) - max(begin, start))
+    return dict(probe_ms=(end-begin)/1000, yield_ms=sum(b-a for a, b in waits)/1000,
+                overlap_ms=overlap/1000, present_ms=(finish-second)/1000)
 
 
 def grade(path, theme, engine, general=False, prepared=False, interrupt=None):
@@ -136,10 +158,12 @@ def grade(path, theme, engine, general=False, prepared=False, interrupt=None):
             changed = np.all(errors(bare) > 0, axis=1)
             clear = np.any(errors(reference("clear")) == 0, axis=1)
             quarter = np.all(errors(reference("quarter")) == 0, axis=1)
+            updated = quarter.copy()
             if interrupt != "before":
                 temporary = burst[~np.all(errors(bare)[burst] == 0, axis=1) & ~quarter[burst]]
                 if len(temporary):
-                    check_tints(frames[temporary], bare, ranges, scale, theme, interrupt == "dismiss")
+                    labels = check_tints(frames[temporary], bare, ranges, scale, theme, interrupt == "dismiss")
+                    updated[temporary] = labels == 1
             if interrupt == "dismiss":
                 assert not (clear[burst] | quarter[burst]).any(), "cancelled lens was presented"
                 rows.append(dict(state="dismissed", input_ms=round(handled-sent, 2)))
@@ -152,6 +176,10 @@ def grade(path, theme, engine, general=False, prepared=False, interrupt=None):
                 assert changed[burst[burst < reached[0]]].any(), "missing interim feedback"
             rows.append(dict(state="interrupted", input_ms=round(handled-sent, 2), feedback_ms=feedback,
                              quarter_ms=stable_interval(times, burst, quarter, handled)))
+            if interrupt == "after":
+                second = events[1]["handled_ms"]
+                following = burst[times[burst, 0] >= second]
+                rows[-1]["retarget_ms"] = stable_interval(times, following, updated, second)
             continue
         ids = np.flatnonzero((times[:, 0] >= handled) & (times[:, 1] < until))
         assert len(ids), (path, event)
@@ -188,6 +216,8 @@ def grade(path, theme, engine, general=False, prepared=False, interrupt=None):
         assert "llvmpipe" in (path/"vulkan.txt").read_text()
         result["pipeline_build_ms"] = round(int(builds[0][1])/1000, 2)
         result.update(preparation(logs, prepared, interrupt))
+        if interrupt and "preparation acquire_us=" in logs:
+            result["submission"] = submission_timing(logs)
     return result
 
 

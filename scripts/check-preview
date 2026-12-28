@@ -185,7 +185,10 @@ done
 "$python" scripts/verify-bitmap-refraction.py --check-recorded
 "$python" scripts/verify-clear-capsules.py --check-recorded
 "$python" scripts/verify-clear-timing.py --check-recorded
+"$python" -m unittest discover -s scripts -p test_menu_timing.py
+"$python" -m unittest discover -s scripts -p test_clear_timing.py
 reveal=evidence/performance/reveal
+"$python" scripts/verify-reveal-priority.py "$reveal/priority"
 for theme in light dark; do
     "$python" scripts/verify-clear-timing.py "$reveal/$theme/prepared" --linux "$theme" --prepared
     "$python" scripts/verify-clear-timing.py "$reveal/early/before/$theme" --linux "$theme" --interrupt-baseline
