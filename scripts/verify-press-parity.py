@@ -264,6 +264,8 @@ def web(folder):
 
 
 if __name__ == "__main__":
+    if not __debug__:
+        raise SystemExit("Run without Python optimization so the comparisons are enabled.")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--web", type=Path, default=PROOF / "web")
     parser.add_argument("--web-only", action="store_true")

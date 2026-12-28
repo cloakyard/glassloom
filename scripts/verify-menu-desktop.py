@@ -148,6 +148,8 @@ def verify(output, capture=None):
 
 
 if __name__ == "__main__":
+    if not __debug__:
+        raise SystemExit("Run without Python optimization so the comparisons are enabled.")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--capture", type=Path, help="both Linux appearance directories")
     args = parser.parse_args()

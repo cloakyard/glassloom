@@ -91,6 +91,8 @@ def verify(folder):
 
 
 if __name__ == "__main__":
+    if not __debug__:
+        raise SystemExit("Run without Python optimization so the comparisons are enabled.")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pack", nargs=2, type=Path, metavar=("BEFORE","AFTER"))
     parser.add_argument("--folder", type=Path, default=PROOF)
