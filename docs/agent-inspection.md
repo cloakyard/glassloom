@@ -407,6 +407,42 @@ AppKit keeps the window hidden and non-key. The driver simulates activation, key
 
 `--capture always` saves the final frame by default. Choose `frames` for every checkpoint, `failure` for all checkpoints on a failed assertion or `never` to skip PNGs. All modes read pixels for checks. Waits use elapsed time and capture only selected states. `gpuDrawMs` excludes the readback copy and is zero when unavailable. `drawAndReadbackMs` includes synchronous waiting. Testing AppKit event delivery, system focus, VoiceOver and display latency requires a visible window. Physical touch and SwiftUI fidelity need separate comparisons.
 
+### Query a saved native frame
+
+Save the inspector’s standard output on a Mac. A single replay, a suite and a completed JSONL watch all work. The report includes checkpoint geometry even with `--capture never`.
+
+```sh
+mkdir -p target
+python3 scripts/inspect-macos.py run native/context --scenario mouse-transfer --capture frames > target/context.json
+```
+
+Copy the JSON to a machine with this checkout and Python 3.11 or newer. The following queries run offline without rebuilding Rust, starting an app or reading a PNG.
+
+```sh
+python3 scripts/inspect-macos.py query --report target/context.json --stage row-press --at 61,84
+python3 scripts/inspect-macos.py query --report target/context.json --stage transfer --at 61,84
+```
+
+At `row-press` the coordinate falls inside the menu’s glass rectangle and the `panel` pixel probe. With Reduce Transparency enabled, the glass rectangle may be absent. At `transfer` focus has moved to Pin. The panel probe still covers the same coordinates, but `changed` is false and `observations.popupOpen` is false. A probe can remain in the report after the control disappears.
+
+| Field | How to use it |
+| --- | --- |
+| `viewportPt`, `scale` | Use the selected frame’s window size, including a resized Studio or a Library settings window. |
+| `areas` | `lens` entries describe painted glass. A `probe` is a named rectangle the fixture inspected for a pixel change or coverage. `boundsPt` lists left, top, right and bottom in window points. |
+| `point.areaIndices` | Zero-based indices into `areas` containing the point. Left and top edges count. Right and bottom edges are excluded. `point.pixel` locates the corresponding image pixel. |
+| `point.samples` | Exact coordinate matches from the same case, window and viewport, including contacts and events in bursts. Values and callback counts belong to the end of each listed checkpoint. |
+| `reportStatus`, `caseStatus`, `failures` | Check the recorded outcome separately. A query can succeed on a failed replay. |
+| `source`, `implementation`, `recordedArtifact` | Find the scenario, implementation and recorded PNG metadata. The query does not open these paths or verify that the PNG is still present. |
+
+**Native reports do not record a component tree or hit-test map.** `componentTree`, `point.hitTarget` and `point.clickable` are null. A rectangle may include transparent corners or be covered. Use actual inputs, callbacks and focus changes to check behavior. An empty sample list means the replay recorded no pointer event at that exact coordinate in that window and viewport.
+
+For a suite, select a single case with the scene and `--scenario`. Omit `--stage` to read `final` and list available `stages`. Omit `--at` to return all areas without a point query. Use `--report -` to read standard input until EOF. With JSONL the query reads the last generation and rejects stale or incomplete output. Ambiguous cases, missing stages and points outside the viewport return exit code 2.
+
+```sh
+python3 scripts/inspect-macos.py suite native/context --capture never > target/contexts.json
+node site/scripts/inspect.mjs query native/context --backend macos --report target/contexts.json --scenario mouse-key-before-paint --stage late-up --at 61,84
+```
+
 ### Watch native edits and clean the cache
 
 The [runner](../scripts/inspect-macos.py) prepares a private workspace under `target/inspect-macos/`. The first build fetches the checksum-verified GPUI archive unless `GLASS_GPUI_ARCHIVE` points to a local copy. Only the staged GPUI gets the [hidden window](../reference/inspection/window.patch), contact and readback hooks. Each request runs Cargo incrementally. The runner reuses `target/inspect-rust/inspection-replay` only when its bytes match Cargo's output. The `build` hash identifies that executable.
