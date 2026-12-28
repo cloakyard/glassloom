@@ -1,10 +1,10 @@
 //! Single-selection sidebar lists with stable row IDs, disclosure and fixed-height virtualization.
 use crate::{
-    GlassRowSize, GlassScrollReader, GlassScrollView,
+    GlassRowSize, GlassScrollReader, GlassScrollView, GlassTextStyle,
     collection::tap::{RowMenu, Taps, Target},
 };
 use gpui::{
-    App, ElementId, FocusHandle, FontWeight, Hsla, KeyDownEvent, MouseButton, PathBuilder, Pixels,
+    App, ElementId, FocusHandle, Hsla, KeyDownEvent, MouseButton, PathBuilder, Pixels,
     SharedString, Window, WindowAppearance, canvas, div, point, prelude::*, px, rgb, size,
 };
 use std::{collections::BTreeSet, rc::Rc};
@@ -382,15 +382,14 @@ impl RenderOnce for GlassList {
                     let Line::Header(title) = &lines[index] else {
                         unreachable!()
                     };
-                    let header = div()
+                    let header = GlassTextStyle::SUBHEADLINE
+                        .emphasized()
+                        .apply(div())
                         .id("heading")
                         .size_full()
                         .pl(px(14.))
                         .pt(px(15.))
                         .text_color(rgb(if dark { 0x868687 } else { 0x9f9fa0 }))
-                        .text_size(px(11.))
-                        .line_height(px(14.))
-                        .font_weight(FontWeight::SEMIBOLD)
                         .truncate()
                         .child(title.clone());
                     #[cfg(gpui_accesskit)]
@@ -443,7 +442,8 @@ impl RenderOnce for GlassList {
                     row_change(next, w, cx);
                 };
                 let touch = select.clone();
-                let mut line = div()
+                let mut line = GlassTextStyle::BODY
+                    .metrics(div())
                     .id(id)
                     .relative()
                     .flex()
@@ -454,8 +454,6 @@ impl RenderOnce for GlassList {
                     .pr(px(10.))
                     .gap(px(8.))
                     .rounded(px(8.))
-                    .text_size(px(13.))
-                    .line_height(px(16.))
                     .text_color(rgb(ink))
                     .when(selected, |el| el.bg(rgb(selection)))
                     .child(targets.region(Target::Row(id), move |_, w, cx| touch(w, cx)))
@@ -465,10 +463,10 @@ impl RenderOnce for GlassList {
                     .child(div().flex_1().min_w_0().truncate().child(row.label.clone()))
                     .when(row.badge != 0, |el| {
                         el.child(
-                            div()
+                            GlassTextStyle::FOOTNOTE
+                                .emphasized()
+                                .apply(div())
                                 .flex_none()
-                                .text_size(px(10.))
-                                .font_weight(FontWeight::SEMIBOLD)
                                 .text_color(rgb(secondary))
                                 .child(row.badge.to_string()),
                         )

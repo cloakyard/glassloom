@@ -4,7 +4,7 @@ mod mac;
 use crate::editor::{
     EditCommand, Editor, InputAppearance, Layout, contact, impl_input, input_appearance,
 };
-use crate::{GlassMaterial, GlassSurface, focus::focus};
+use crate::{GlassMaterial, GlassSurface, GlassTextStyle, focus::focus};
 use gpui::{
     App, Context, EventEmitter, FocusHandle, Focusable, FontWeight, KeyDownEvent, MouseButton,
     MouseDownEvent, MouseMoveEvent, PathBuilder, Render, SharedString, Window, WindowAppearance,
@@ -658,11 +658,10 @@ impl GlassSearch {
                 )
             })
             .aria_expanded(!self.options.is_empty());
-        let mut view = div()
+        let mut view = GlassTextStyle::BODY
+            .metrics(div())
             .relative()
             .w_full()
-            .text_size(px(13.))
-            .line_height(px(16.))
             .text_color(text);
         view = if slot.is_some() {
             view.child(field)
@@ -680,13 +679,13 @@ impl GlassSearch {
         };
         let mut scopes = None;
         if self.presented && !self.scopes.is_empty() {
-            let mut row = div()
+            let mut row = GlassTextStyle::SUBHEADLINE
+                .metrics(div())
                 .flex()
                 .items_center()
                 .h(px(36.))
                 .px(px(8.))
-                .gap(px(4.))
-                .text_size(px(11.));
+                .gap(px(4.));
             for (i, title) in self.scopes.iter().enumerate() {
                 let selected = i == self.scope;
                 let chip = div()

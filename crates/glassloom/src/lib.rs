@@ -111,8 +111,10 @@ pub use frame::{
 };
 mod label;
 mod launch;
+mod typography;
 pub use label::{GlassLabel, GlassLabelStyle, GlassText};
 pub use launch::{GlassDocumentLaunchView, GlassRenameButton, GlassRenameEvent};
+pub use typography::GlassTextStyle;
 mod list;
 #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
 mod outline_access;

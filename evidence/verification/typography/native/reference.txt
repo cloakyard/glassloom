@@ -1,0 +1,16 @@
+Version 27.3.1 (Build 26C91)
+role,preferred_pt,swiftui_one_line_pt,swiftui_two_lines_pt,advance_pt
+largeTitle,26.0,31.0,63.0,32.0
+title1,22.0,26.0,52.0,26.0
+title2,17.0,21.0,43.0,22.0
+title3,15.0,19.0,39.0,20.0
+headline,13.0,16.0,32.0,16.0
+body,13.0,16.0,32.0,16.0
+callout,12.0,15.0,30.0,15.0
+subheadline,11.0,14.0,28.0,14.0
+footnote,10.0,13.0,26.0,13.0
+caption1,10.0,13.0,26.0,13.0
+caption2,10.0,13.0,26.0,13.0
+mini,button_width,button_height,text_width_9pt,text_width_10pt
+Route,42.0,13.0,26.0,28.0
+Soundings,63.0,13.0,47.0,51.0

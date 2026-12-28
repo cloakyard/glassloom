@@ -3,7 +3,7 @@
 pub(super) mod scroll;
 
 use super::{GlassForm, GlassLabeledContent};
-use crate::{GlassMaterialSurface, GlassScrollReader, GlassScrollView};
+use crate::{GlassMaterialSurface, GlassScrollReader, GlassScrollView, GlassTextStyle};
 use gpui::{
     AnyElement, App, Div, ElementId, Pixels, Size, Window, WindowAppearance, div, prelude::*, px,
     rgba,
@@ -165,12 +165,11 @@ impl RenderOnce for GlassGroupedForm {
         let mut tracking = self
             .scroll
             .map(|reader| scroll::Rows::new(reader, window, cx));
-        let caption = |text| {
-            div()
+        let caption = |text, style: GlassTextStyle| {
+            style
+                .apply(div())
                 .w_full()
                 .px(px(10.))
-                .text_size(px(13.))
-                .line_height(px(16.))
                 .when(self.rtl, |d| d.text_right())
                 .child(text)
         };
@@ -204,15 +203,10 @@ impl RenderOnce for GlassGroupedForm {
                 .flex_col()
                 .w_full()
                 .gap(px(10.))
-                .child(caption(section.title).font_weight(gpui::FontWeight::SEMIBOLD))
+                .child(caption(section.title, GlassTextStyle::BODY.emphasized()))
                 .child(body);
             if let Some(note) = section.footer {
-                group = group.child(
-                    caption(note)
-                        .text_size(px(11.))
-                        .line_height(px(14.))
-                        .opacity(0.65),
-                );
+                group = group.child(caption(note, GlassTextStyle::SUBHEADLINE).opacity(0.65));
             }
             form = form.child(group);
         }

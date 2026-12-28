@@ -704,7 +704,8 @@ impl RenderOnce for GlassTable {
         } else {
             header.into_any_element()
         };
-        let table = div()
+        let table = crate::GlassTextStyle::BODY
+            .metrics(div())
             .id(self.id)
             .relative()
             .w(self.width)
@@ -715,8 +716,6 @@ impl RenderOnce for GlassTable {
             .overflow_hidden()
             .bg(rgb(if dark { 0x1e1e1e } else { 0xffffff }))
             .text_color(rgb(if dark { 0xe5e5e5 } else { 0x222222 }))
-            .text_size(px(13.))
-            .line_height(px(16.))
             .track_focus(&focus)
             .tab_stop(true)
             .child(view.taps.reset_on_input())

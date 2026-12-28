@@ -62,7 +62,8 @@ impl View {
     pub(super) fn header(self: &Rc<Self>, cx: &App) -> impl IntoElement + use<> {
         let rule = rgb(if self.dark { 0x414141 } else { 0xe5e5e5 });
         let sort = self.live.read(cx).state.sort();
-        let mut header = div()
+        let mut header = crate::GlassTextStyle::SUBHEADLINE
+            .metrics(div())
             .w_full()
             .flex_none()
             .h(px(self.layout.header))
@@ -71,7 +72,6 @@ impl View {
             .pl(px(LEFT))
             .border_b_1()
             .border_color(rule)
-            .text_size(px(11.))
             .child(
                 div()
                     .absolute()

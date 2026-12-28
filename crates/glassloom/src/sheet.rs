@@ -1,6 +1,8 @@
 //! A window-local, two-action confirmation sheet.
 use crate::focus::{fallback, focus, snapshot};
-use crate::{GlassButton, GlassSurface, pair_motion::reduced_motion, sheet_motion::Motion};
+use crate::{
+    GlassButton, GlassSurface, GlassTextStyle, pair_motion::reduced_motion, sheet_motion::Motion,
+};
 use gpui::{
     App, FocusHandle, FontWeight, KeyDownEvent, MouseButton, SharedString, WeakFocusHandle, Window,
     WindowAppearance, div, prelude::*, px, rgba, size,
@@ -321,7 +323,7 @@ impl RenderOnce for Confirmation {
             let action = |label: SharedString, handle: &FocusHandle, choice: SheetAction| {
                 let line = window.text_system().shape_line(
                     label.clone(),
-                    px(13.),
+                    GlassTextStyle::BODY.font_size,
                     &[text.to_run(label.len())],
                     None,
                 );
@@ -357,7 +359,8 @@ impl RenderOnce for Confirmation {
                 } else {
                     0x00000013
                 };
-                let label_view = div()
+                let label_view = GlassTextStyle::BODY
+                    .metrics(div())
                     .truncate()
                     .text_color(rgba(if destructive {
                         if dark { 0xff706aff } else { 0xc4221cff }
@@ -380,7 +383,6 @@ impl RenderOnce for Confirmation {
                         .flex()
                         .justify_center()
                         .items_center()
-                        .text_size(px(13.))
                         .child(label_view)
                         .when(ring, |el| {
                             el.child(
@@ -454,19 +456,17 @@ impl RenderOnce for Confirmation {
                     .text_color(rgba(if dark { 0xffffffff } else { 0x202020ff }))
                     .when(active, |el| el.opacity(frame.face))
                     .child(
-                        div()
+                        GlassTextStyle::BODY
+                            .metrics(div())
                             .id("dialog-copy")
                             .min_h_0()
                             .flex_1()
                             .overflow_y_scroll()
                             .px(px(6.))
-                            .text_size(px(13.))
-                            .line_height(px(16.))
                             .when(stacked, |el| el.text_center())
                             .child(
-                                div()
-                                    .font_weight(FontWeight::BOLD)
-                                    .child(crate::GlassText::new("title", data.title.clone())),
+                                crate::GlassText::new("title", data.title.clone())
+                                    .text_style(GlassTextStyle::HEADLINE),
                             )
                             .child(
                                 div()
@@ -508,6 +508,8 @@ impl RenderOnce for Confirmation {
                 .when(active, |el| el.overflow_y_scroll())
                 .when(!active, |el| el.overflow_hidden())
                 .child(
+                    // SheetReference uses a custom semibold 17 pt title,
+                    // whose single-line SwiftUI fitting height is 21 pt.
                     div()
                         .text_size(px(17.))
                         .line_height(px(21.))
@@ -515,10 +517,9 @@ impl RenderOnce for Confirmation {
                         .child(data.title.clone()),
                 )
                 .child(
-                    div()
+                    GlassTextStyle::BODY
+                        .metrics(div())
                         .mt(px(8.))
-                        .text_size(px(13.))
-                        .line_height(px(16.))
                         .child(data.message.clone()),
                 );
             // Glass and its neutral backing normally fade together. Over another

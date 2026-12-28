@@ -288,6 +288,8 @@ impl ButtonState {
 /// Large preserves the original 28-point GPUI button.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub enum GlassButtonSize {
+    /// Matches SwiftUI's compact 9 pt label on a 13 pt face. Prefer Small
+    /// or larger for text that meets the 10 pt desktop reading minimum.
     Mini,
     Small,
     Regular,
@@ -2083,15 +2085,16 @@ mod tests {
     #[test]
     fn desktop_size_metrics_preserve_the_default_and_fit_the_face() {
         assert_eq!(super::GlassButtonSize::default(), Large);
-        for (size, height) in [
-            (Mini, 13.),
-            (Small, 20.),
-            (Regular, 24.),
-            (Large, 28.),
-            (ExtraLarge, 36.),
+        for (size, height, font) in [
+            (Mini, 13., 9.),
+            (Small, 20., 11.),
+            (Regular, 24., 13.),
+            (Large, 28., 13.),
+            (ExtraLarge, 36., 13.),
         ] {
             let m = size.metrics();
             assert_eq!(m.height, height);
+            assert_eq!(m.font, font);
             assert!(m.radius * 2. <= m.height && m.font < m.height);
             assert!(m.padding >= m.radius);
         }

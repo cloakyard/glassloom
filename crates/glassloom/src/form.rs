@@ -233,12 +233,11 @@ impl RenderOnce for GlassGroupBox {
             w.appearance(),
             WindowAppearance::Dark | WindowAppearance::VibrantDark
         );
-        let label = div()
+        let label = crate::GlassTextStyle::SUBHEADLINE
+            .metrics(div())
             .flex()
             .w_full()
             .px(px(10.))
-            .text_size(px(11.))
-            .line_height(px(13.))
             .when(self.rtl, |d| d.justify_end())
             .child(self.label);
         div()

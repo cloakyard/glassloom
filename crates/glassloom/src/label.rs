@@ -1,4 +1,5 @@
 //! The title remains the accessible name in every presentation.
+use crate::GlassTextStyle;
 use gpui::{App, ElementId, SharedString, Window, WindowAppearance, div, prelude::*, px, rgba};
 
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
@@ -17,6 +18,7 @@ pub struct GlassLabel {
     title: SharedString,
     icon: gpui::AnyElement,
     style: GlassLabelStyle,
+    text_style: Option<GlassTextStyle>,
 }
 
 impl GlassLabel {
@@ -30,11 +32,19 @@ impl GlassLabel {
             title: title.into(),
             icon: icon.into_any_element(),
             style: GlassLabelStyle::default(),
+            text_style: None,
         }
     }
 
     pub fn style(mut self, style: GlassLabelStyle) -> Self {
         self.style = style;
+        self
+    }
+
+    /// Choose a desktop text role. By default labels use body metrics and
+    /// inherit the enclosing font weight.
+    pub fn text_style(mut self, style: GlassTextStyle) -> Self {
+        self.text_style = Some(style);
         self
     }
 }
@@ -45,15 +55,17 @@ impl RenderOnce for GlassLabel {
             window.appearance(),
             WindowAppearance::Dark | WindowAppearance::VibrantDark
         );
-        let label = div()
+        let label = match self.text_style {
+            Some(style) => style.apply(div()),
+            None => GlassTextStyle::BODY.metrics(div()),
+        };
+        let label = label
             .id(self.id)
             .relative()
             .flex()
             .flex_none()
             .items_center()
             .gap(px(8.))
-            .text_size(px(13.))
-            .line_height(px(16.))
             .text_color(rgba(if dark { 0xffffffd9 } else { 0x000000d9 }))
             .when(self.style != GlassLabelStyle::TitleOnly, |el| {
                 el.child(self.icon)
@@ -72,6 +84,7 @@ pub struct GlassText {
     id: ElementId,
     value: SharedString,
     announce: bool,
+    text_style: Option<GlassTextStyle>,
 }
 
 impl GlassText {
@@ -80,7 +93,14 @@ impl GlassText {
             id: id.into(),
             value: value.into(),
             announce: false,
+            text_style: None,
         }
+    }
+
+    /// Set a desktop text role. Omit this to inherit the container's style.
+    pub fn text_style(mut self, style: GlassTextStyle) -> Self {
+        self.text_style = Some(style);
+        self
     }
 
     /// Request polite announcements of changed status text without focusing it.
@@ -93,7 +113,11 @@ impl GlassText {
 
 impl RenderOnce for GlassText {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
-        let text = div().id(self.id).relative().child(self.value.clone());
+        let text = div()
+            .id(self.id)
+            .relative()
+            .when_some(self.text_style, |el, style| style.apply(el))
+            .child(self.value.clone());
         text_peer(text, self.value, self.announce)
     }
 }
