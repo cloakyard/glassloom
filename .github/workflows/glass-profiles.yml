@@ -116,6 +116,8 @@ on:
       - 'scripts/view-search-pair.py'
       - 'reference/search-web/ObserveTurn.swift'
       - 'reference/search-web/ObserveSubmission.js'
+      - 'reference/Orbit/WebKit/replay.py'
+      - 'evidence/interaction/convergence/orbit-webkit/readiness/**'
       - 'site/scripts/measure-search-contrast.mjs'
       - 'site/scripts/test-search-submission.mjs'
       - 'scripts/check-tablet-drag.py'
@@ -254,6 +256,8 @@ jobs:
             evidence/macos/inspection/focus-transfer
             evidence/interaction/convergence/search-web/dark-contrast
             reference/search-web
+            reference/Orbit/WebKit
+            evidence/interaction/convergence/orbit-webkit/readiness
             evidence/macos/contrast/increased/light
             evidence/macos/contrast/increased/dark
             evidence/macos/contrast/metal
@@ -304,6 +308,7 @@ jobs:
       - name: Verify tab layouts, openings, Back and Close recordings
         run: |
           /usr/bin/python3 scripts/check-search-tabs.py
+          /usr/bin/python3 evidence/interaction/convergence/orbit-webkit/readiness/check.py
           /usr/bin/python3 scripts/check-search-repeats.py
           /usr/bin/python3 scripts/check-search-close.py
           /usr/bin/python3 scripts/check-search-back.py

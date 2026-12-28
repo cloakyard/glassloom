@@ -1,0 +1,720 @@
+{
+  "htmlSha256": "1da740f31b7fe82b8bdc6b557c87608506a22824360c5d93e94c8429d542d731",
+  "devices": [
+    {
+      "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-3",
+      "type": "com.apple.CoreSimulator.SimDeviceType.iPhone-17",
+      "contact": {
+        "sha256": "397bec15821c2b573e0cdfee8f48054c30447978cecbefbbd40729c0f2d02ff7",
+        "displayScale": 3,
+        "requestedScale": 3,
+        "readArtwork": true,
+        "renderer": "WebGL 2",
+        "frames": 674,
+        "startup": [
+          {
+            "time": 126,
+            "viewport": [
+              402,
+              778
+            ],
+            "width": 300,
+            "height": 150,
+            "artWidth": 1136,
+            "artHeight": 2199,
+            "previous": [
+              [
+                "art",
+                "width",
+                null
+              ],
+              [
+                "art",
+                "height",
+                null
+              ]
+            ]
+          },
+          {
+            "time": 1174,
+            "viewport": [
+              402,
+              874
+            ],
+            "width": 300,
+            "height": 150,
+            "artWidth": 1072,
+            "artHeight": 2331,
+            "previous": [
+              [
+                "art",
+                "width",
+                "1136"
+              ],
+              [
+                "art",
+                "height",
+                "2199"
+              ]
+            ]
+          },
+          {
+            "time": 1400,
+            "viewport": [
+              402,
+              778
+            ],
+            "width": 1136,
+            "height": 2199,
+            "artWidth": 1136,
+            "artHeight": 2199,
+            "previous": [
+              [
+                "art",
+                "height",
+                "2331"
+              ],
+              [
+                "art",
+                "width",
+                "1072"
+              ],
+              [
+                "glass",
+                "width",
+                null
+              ],
+              [
+                "glass",
+                "height",
+                null
+              ]
+            ]
+          }
+        ],
+        "pixels": [
+          {
+            "time": 1431,
+            "viewport": [
+              402,
+              778
+            ],
+            "width": 1136,
+            "height": 2199,
+            "artWidth": 1136,
+            "artHeight": 2199,
+            "visible": 256,
+            "changed": 256
+          }
+        ],
+        "graphics": []
+      },
+      "panel": {
+        "sha256": "08c8011ebb45685def7f4719ada17846de68c7b719a3d8d4d09af3b71d2d19f8",
+        "displayScale": 3,
+        "requestedScale": 3,
+        "readArtwork": false,
+        "renderer": "WebGL 2",
+        "frames": 663,
+        "startup": [
+          {
+            "time": 146,
+            "viewport": [
+              402,
+              778
+            ],
+            "width": 300,
+            "height": 150,
+            "artWidth": 1136,
+            "artHeight": 2199,
+            "previous": [
+              [
+                "art",
+                "width",
+                null
+              ],
+              [
+                "art",
+                "height",
+                null
+              ]
+            ]
+          },
+          {
+            "time": 256,
+            "viewport": [
+              402,
+              874
+            ],
+            "width": 1072,
+            "height": 2331,
+            "artWidth": 1072,
+            "artHeight": 2331,
+            "previous": [
+              [
+                "art",
+                "width",
+                "1136"
+              ],
+              [
+                "art",
+                "height",
+                "2199"
+              ],
+              [
+                "glass",
+                "width",
+                null
+              ],
+              [
+                "glass",
+                "height",
+                null
+              ]
+            ]
+          }
+        ],
+        "pixels": [
+          {
+            "time": 280,
+            "viewport": [
+              402,
+              874
+            ],
+            "width": 1072,
+            "height": 2331,
+            "artWidth": 1072,
+            "artHeight": 2331,
+            "visible": 256
+          }
+        ],
+        "graphics": []
+      },
+      "single": {
+        "sha256": "636d66198163bb6e56d63f42ef9b2d6ff4dc4dbbad6d7beec45900d351dd5ce1",
+        "displayScale": 3,
+        "requestedScale": 1,
+        "readArtwork": true,
+        "renderer": "WebGL 2",
+        "frames": 673,
+        "startup": [
+          {
+            "time": 146,
+            "viewport": [
+              402,
+              874
+            ],
+            "width": 300,
+            "height": 150,
+            "artWidth": 402,
+            "artHeight": 874,
+            "previous": [
+              [
+                "art",
+                "width",
+                null
+              ],
+              [
+                "art",
+                "height",
+                null
+              ]
+            ]
+          },
+          {
+            "time": 238,
+            "viewport": [
+              402,
+              778
+            ],
+            "width": 300,
+            "height": 150,
+            "artWidth": 402,
+            "artHeight": 778,
+            "previous": [
+              [
+                "art",
+                "height",
+                "874"
+              ]
+            ]
+          },
+          {
+            "time": 268,
+            "viewport": [
+              402,
+              874
+            ],
+            "width": 402,
+            "height": 874,
+            "artWidth": 402,
+            "artHeight": 874,
+            "previous": [
+              [
+                "art",
+                "height",
+                "778"
+              ],
+              [
+                "glass",
+                "width",
+                null
+              ],
+              [
+                "glass",
+                "height",
+                null
+              ]
+            ]
+          }
+        ],
+        "pixels": [
+          {
+            "time": 290,
+            "viewport": [
+              402,
+              874
+            ],
+            "width": 402,
+            "height": 874,
+            "artWidth": 402,
+            "artHeight": 874,
+            "visible": 256,
+            "changed": 256
+          }
+        ],
+        "graphics": []
+      },
+      "stills": {
+        "Frosted": {
+          "artworkReadPair": {
+            "size": [
+              1206,
+              2622
+            ],
+            "changedBounds": [
+              244,
+              79,
+              273,
+              117
+            ],
+            "sha256": {
+              "OrbitFrosted.png": "ab4d99caf6272001a8fe9a4dd98660fbbd0a4fd219283bd8476bc5e402aafdf7",
+              "PanelFrosted.png": "cd055c3654cc5bac59f06d5660a172df10ec0703fdc3de73d842065e566fafd2"
+            }
+          },
+          "singleSha256": "97bb47dda8d50f3de644695a9aaf66a55f9e2a0a1042031c985d93356111d8ab",
+          "playingBox": [
+            68,
+            782,
+            88.67,
+            54
+          ],
+          "plateBox": [
+            64,
+            778,
+            274,
+            62
+          ],
+          "outer2pt": {
+            "pixels": 11040,
+            "meanAbsoluteRGB": 2.582,
+            "p95MaxChannel": 10
+          },
+          "interior": {
+            "pixels": 134448,
+            "meanAbsoluteRGB": 3.284,
+            "p95MaxChannel": 30
+          }
+        },
+        "Clear": {
+          "artworkReadPair": {
+            "size": [
+              2622,
+              1206
+            ],
+            "changedBounds": null,
+            "sha256": {
+              "OrbitClear.png": "ef6eccefdd4a5ac1c85189b3d32e862969c37c8b872106b7580e2c2acf1f15e2",
+              "PanelClear.png": "ef6eccefdd4a5ac1c85189b3d32e862969c37c8b872106b7580e2c2acf1f15e2"
+            }
+          },
+          "singleSha256": "994103d004919e25a7046f2af2362ec53244ab807f0b498f5badd2ef14c0c88e",
+          "playingBox": [
+            252,
+            334,
+            123.33,
+            44
+          ],
+          "plateBox": [
+            248,
+            330,
+            378,
+            52
+          ],
+          "outer2pt": {
+            "pixels": 14560,
+            "meanAbsoluteRGB": 8.011,
+            "p95MaxChannel": 53
+          },
+          "interior": {
+            "pixels": 157124,
+            "meanAbsoluteRGB": 2.333,
+            "p95MaxChannel": 21
+          }
+        }
+      }
+    },
+    {
+      "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-3",
+      "type": "com.apple.CoreSimulator.SimDeviceType.iPad-A16",
+      "contact": {
+        "sha256": "0153039ef74d2ee96a8d9b95cdb775e329dcca98c5fa3b2d8fe85556941997c9",
+        "displayScale": 2,
+        "requestedScale": 2,
+        "readArtwork": true,
+        "renderer": "WebGL 2",
+        "frames": 715,
+        "startup": [
+          {
+            "time": 178,
+            "viewport": [
+              820,
+              1128
+            ],
+            "width": 300,
+            "height": 150,
+            "artWidth": 1348,
+            "artHeight": 1854,
+            "previous": [
+              [
+                "art",
+                "width",
+                null
+              ],
+              [
+                "art",
+                "height",
+                null
+              ]
+            ]
+          },
+          {
+            "time": 1632,
+            "viewport": [
+              820,
+              1180
+            ],
+            "width": 300,
+            "height": 150,
+            "artWidth": 1318,
+            "artHeight": 1896,
+            "previous": [
+              [
+                "art",
+                "width",
+                "1348"
+              ],
+              [
+                "art",
+                "height",
+                "1854"
+              ]
+            ]
+          },
+          {
+            "time": 1822,
+            "viewport": [
+              820,
+              1128
+            ],
+            "width": 1348,
+            "height": 1854,
+            "artWidth": 1348,
+            "artHeight": 1854,
+            "previous": [
+              [
+                "art",
+                "height",
+                "1896"
+              ],
+              [
+                "art",
+                "width",
+                "1318"
+              ],
+              [
+                "glass",
+                "width",
+                null
+              ],
+              [
+                "glass",
+                "height",
+                null
+              ]
+            ]
+          }
+        ],
+        "pixels": [
+          {
+            "time": 1845,
+            "viewport": [
+              820,
+              1128
+            ],
+            "width": 1348,
+            "height": 1854,
+            "artWidth": 1348,
+            "artHeight": 1854,
+            "visible": 256,
+            "changed": 256
+          }
+        ],
+        "graphics": []
+      },
+      "panel": {
+        "sha256": "5fba8430c05795d2da6e14782d3ed29937ade323b7e87743e73e75644ac829c0",
+        "displayScale": 2,
+        "requestedScale": 2,
+        "readArtwork": false,
+        "renderer": "WebGL 2",
+        "frames": 729,
+        "startup": [
+          {
+            "time": 152,
+            "viewport": [
+              820,
+              1128
+            ],
+            "width": 300,
+            "height": 150,
+            "artWidth": 1348,
+            "artHeight": 1854,
+            "previous": [
+              [
+                "art",
+                "width",
+                null
+              ],
+              [
+                "art",
+                "height",
+                null
+              ]
+            ]
+          },
+          {
+            "time": 275,
+            "viewport": [
+              820,
+              1180
+            ],
+            "width": 1318,
+            "height": 1896,
+            "artWidth": 1318,
+            "artHeight": 1896,
+            "previous": [
+              [
+                "art",
+                "width",
+                "1348"
+              ],
+              [
+                "art",
+                "height",
+                "1854"
+              ],
+              [
+                "glass",
+                "width",
+                null
+              ],
+              [
+                "glass",
+                "height",
+                null
+              ]
+            ]
+          }
+        ],
+        "pixels": [
+          {
+            "time": 292,
+            "viewport": [
+              820,
+              1180
+            ],
+            "width": 1318,
+            "height": 1896,
+            "artWidth": 1318,
+            "artHeight": 1896,
+            "visible": 256
+          }
+        ],
+        "graphics": []
+      },
+      "single": {
+        "sha256": "7c4ca451f5a40dea974e4adb77b355067cfe77a5da9268816c330426bb4fc331",
+        "displayScale": 2,
+        "requestedScale": 1,
+        "readArtwork": true,
+        "renderer": "WebGL 2",
+        "frames": 729,
+        "startup": [
+          {
+            "time": 149,
+            "viewport": [
+              820,
+              1128
+            ],
+            "width": 300,
+            "height": 150,
+            "artWidth": 820,
+            "artHeight": 1128,
+            "previous": [
+              [
+                "art",
+                "width",
+                null
+              ],
+              [
+                "art",
+                "height",
+                null
+              ]
+            ]
+          },
+          {
+            "time": 273,
+            "viewport": [
+              820,
+              1180
+            ],
+            "width": 820,
+            "height": 1180,
+            "artWidth": 820,
+            "artHeight": 1180,
+            "previous": [
+              [
+                "art",
+                "height",
+                "1128"
+              ],
+              [
+                "glass",
+                "width",
+                null
+              ],
+              [
+                "glass",
+                "height",
+                null
+              ]
+            ]
+          }
+        ],
+        "pixels": [
+          {
+            "time": 288,
+            "viewport": [
+              820,
+              1180
+            ],
+            "width": 820,
+            "height": 1180,
+            "artWidth": 820,
+            "artHeight": 1180,
+            "visible": 256,
+            "changed": 256
+          }
+        ],
+        "graphics": []
+      },
+      "stills": {
+        "Frosted": {
+          "artworkReadPair": {
+            "size": [
+              1640,
+              2360
+            ],
+            "changedBounds": [
+              76,
+              20,
+              472,
+              43
+            ],
+            "sha256": {
+              "OrbitFrosted.png": "ff2e6e927b758ea17057827dd0dc214b4fa82c8b151996fe2a3b88304d3a7092",
+              "PanelFrosted.png": "7d8f513cfbb2fce7aa2c4533b96d89a5db53610121e55b320fafeffd9f099c68"
+            }
+          },
+          "singleSha256": "d1ff358a0c5b6387b58421845bf5fb78e2b6d8dd131b880a174b19fe547e9c6b",
+          "playingBox": [
+            270,
+            36,
+            93.33,
+            44
+          ],
+          "plateBox": [
+            266,
+            36,
+            288,
+            44
+          ],
+          "outer2pt": {
+            "pixels": 4972,
+            "meanAbsoluteRGB": 2.152,
+            "p95MaxChannel": 7
+          },
+          "interior": {
+            "pixels": 44064,
+            "meanAbsoluteRGB": 4.462,
+            "p95MaxChannel": 37
+          }
+        },
+        "Clear": {
+          "artworkReadPair": {
+            "size": [
+              2360,
+              1640
+            ],
+            "changedBounds": [
+              76,
+              20,
+              472,
+              43
+            ],
+            "sha256": {
+              "OrbitClear.png": "ab9eb3e44b078b749b33eac0f1246c49f5d0a8b837e5fd7c475d300d29c70602",
+              "PanelClear.png": "719292cb5318fd74f91f0cec42afb909fb7d0846345e39666341dc5926a71efb"
+            }
+          },
+          "singleSha256": "b429df5c868bb79a8ef52579c88930f9a3a2639fb8f9eaf65e2ecf0989311c83",
+          "playingBox": [
+            450,
+            36,
+            93.33,
+            44
+          ],
+          "plateBox": [
+            446,
+            36,
+            288,
+            44
+          ],
+          "outer2pt": {
+            "pixels": 4972,
+            "meanAbsoluteRGB": 5.955,
+            "p95MaxChannel": 24
+          },
+          "interior": {
+            "pixels": 44064,
+            "meanAbsoluteRGB": 4.278,
+            "p95MaxChannel": 44
+          }
+        }
+      }
+    }
+  ]
+}
