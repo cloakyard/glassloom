@@ -112,6 +112,7 @@ on:
       - 'evidence/macos/inspection/focus-transfer/**'
       - 'evidence/macos/inspection/slider-focus/**'
       - 'evidence/macos/inspection/tab-focus/**'
+      - 'evidence/macos/inspection/split-focus/**'
       - 'evidence/interaction/convergence/search-web/dark-contrast/**'
       - 'scripts/check-search-pair.py'
       - 'scripts/capture-search-pair'
@@ -264,6 +265,7 @@ jobs:
             evidence/macos/inspection/focus-transfer
             evidence/macos/inspection/slider-focus
             evidence/macos/inspection/tab-focus
+            evidence/macos/inspection/split-focus
             evidence/interaction/convergence/search-web/dark-contrast
             reference/search-web
             reference/Orbit/WebKit
@@ -342,6 +344,7 @@ jobs:
           /usr/bin/python3 -m unittest scripts.test_inspect_macos.Inspection.test_focus_transfer
           /usr/bin/python3 -m unittest scripts.test_inspect_macos.Inspection.test_slider_focus
           /usr/bin/python3 -m unittest scripts.test_inspect_macos.Inspection.test_tab_focus scripts.test_webkit_search
+          /usr/bin/python3 -m unittest scripts.test_inspect_macos.Inspection.test_split_focus
           /usr/bin/python3 scripts/view-search-pair.py "$RUNNER_TEMP/search-pair.html"
           /usr/bin/python3 scripts/view-search-pair.py "$RUNNER_TEMP/search-press.html" --press
           /usr/bin/python3 scripts/view-search-pair.py "$RUNNER_TEMP/search-taps.html" --taps
