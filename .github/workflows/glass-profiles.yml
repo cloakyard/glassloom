@@ -105,6 +105,7 @@ on:
       - 'scripts/inspect-macos.py'
       - 'scripts/test_inspect_macos.py'
       - 'evidence/macos/inspection/control-interruptions/**'
+      - 'evidence/macos/inspection/stepper/**'
       - 'scripts/check-search-pair.py'
       - 'scripts/capture-search-pair'
       - 'scripts/search-pair.html'
@@ -242,6 +243,7 @@ jobs:
             crates/glassloom/tests
             evidence/macos/dark
             evidence/macos/inspection/control-interruptions
+            evidence/macos/inspection/stepper
             evidence/macos/contrast/increased/light
             evidence/macos/contrast/increased/dark
             evidence/macos/contrast/metal
@@ -309,6 +311,7 @@ jobs:
           /usr/bin/python3 scripts/check-tablet-repeats.py --compare transit --check
           /usr/bin/python3 -m unittest scripts.test_tablet_repeats scripts.test_search_drag_clock scripts.test_search_tap_clock scripts.test_search_pair
           /usr/bin/python3 -m unittest scripts.test_inspect_macos.Inspection.test_control_interruptions
+          /usr/bin/python3 -m unittest scripts.test_inspect_macos.Inspection.test_stepper_interruptions
           /usr/bin/python3 scripts/view-search-pair.py "$RUNNER_TEMP/search-pair.html"
           /usr/bin/python3 scripts/view-search-pair.py "$RUNNER_TEMP/search-press.html" --press
           /usr/bin/python3 scripts/view-search-pair.py "$RUNNER_TEMP/search-taps.html" --taps

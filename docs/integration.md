@@ -242,15 +242,15 @@ python3 scripts/inspect-macos.py run native/scroll --scenario touch-cancel --cap
 python3 scripts/inspect-macos.py watch native/soundings --scenario drag-reverse --jsonl
 ```
 
-The suite builds once for all 168 scenarios. Check the top-level `status` and examine each case in `results`. A source edit during a run makes the whole suite stale. Repeat after saving or use `watch` to follow a single interaction.
+The suite builds once for all 192 scenarios. Check the top-level `status` and examine each case in `results`. A source edit during a run makes the whole suite stale. Repeat after saving or use `watch` to follow a single interaction.
 
 For a single replay, open the images listed in `artifacts` and read `observations.checkpoints`. The slider should reach 100 and return to 50. When the switch reverses, its lens should move both ways with no change to the host value. The tab preview should return to Today without changing the panel. In the scroll scene, the content moves 48 pt behind a fixed glass panel. After cancellation, the next tap should fire exactly once.
 
-For [keyboard and window interruptions](agent-inspection.md#inspect-keyboard-and-window-interruptions), compare the value and change count immediately before and after `late-up`. In the picker’s `touch-key` replay, Right moves the cursor to Mid. Lifting on Far must leave Near selected. Space commits Mid once. The [recorded macOS 27.3.1 suite](../evidence/macos/inspection/control-interruptions/README.md) passed 12,985 checks with simulated input.
+For [keyboard and window interruptions](agent-inspection.md#inspect-keyboard-and-window-interruptions), compare the value and change count immediately before and after `late-up`. In the picker’s `touch-key` replay, Right moves the cursor to Mid. Lifting on Far must leave Near selected. Space commits Mid once. Run `python3 scripts/inspect-macos.py suite native/stepper --capture frames` to check the arrows, live repeat and focus transfer in Copies. The [recorded macOS 27.3.1 suite](../evidence/macos/inspection/stepper/README.md) passed 14,650 checks with simulated input.
 
 In [Place Library](agent-inspection.md#inspect-place-library), compare the profile at `edited` and `returned`. The new text should survive even when the panel closes in the same update. Use each checkpoint’s `viewport` to size the image for the active window.
 
-The [eleven scenes](../docs/agent-inspection.md#inspect-native-controls-on-macos) render into a private texture with simulated activation. Direct contacts exercise GPUI’s recognizer with synthetic samples. Use a visible window to test real focus, accessibility and presentation. Stop the watcher with Ctrl+C. Use `cargo clean --target-dir target/inspect-rust` to remove its isolated build.
+The [twelve scenes](../docs/agent-inspection.md#inspect-native-controls-on-macos) render into a private texture with simulated activation. Direct contacts exercise GPUI’s recognizer with synthetic samples. Use a visible window to test real focus, accessibility and presentation. Stop the watcher with Ctrl+C. Use `cargo clean --target-dir target/inspect-rust` to remove its isolated build.
 
 ### Inspect a Web control without opening a window
 
