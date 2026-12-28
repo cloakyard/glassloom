@@ -96,6 +96,29 @@ class NativeQuery(unittest.TestCase):
         self.assertEqual(result["failures"], b["failures"])
         self.assertEqual(self.query(suite, "--scenario", a["scenario"])["caseStatus"], "passed")
 
+    def test_timeline_has_ordered_geometry_and_only_local_events(self):
+        case = self.receipt()
+        case.update(status="failed", failures=[dict(check="press.value")])
+        case["observations"]["checkpoints"][1]["atMs"] = 12.5
+        result = self.query(case, "--timeline", "--at", "15,20")
+        self.assertEqual(result["atPt"], [15, 20])
+        self.assertEqual(result["caseStatus"], "failed")
+        self.assertEqual(result["failures"], case["failures"])
+        self.assertIsNone(result["componentTree"])
+        self.assertEqual([f["stage"] for f in result["frames"]], ["initial", "press", "final"])
+        first, press, last = result["frames"]
+        self.assertEqual(first["point"]["samples"], [])
+        self.assertEqual(press["observations"]["atMs"], 12.5)
+        self.assertEqual(press["point"]["areaIndices"], [0, 1])
+        self.assertEqual(last["point"]["areaIndices"], [])
+        single = self.query(case, "--stage", "press", "--at", "15,20")
+        self.assertEqual(press["areas"], single["areas"])
+        self.assertEqual(press["point"]["samples"] + last["point"]["samples"], single["point"]["samples"])
+        self.assertEqual(last["point"]["samples"][0]["stage"], "final")
+        self.assertTrue(all(f["point"] is None for f in self.query(case, "--timeline")["frames"]))
+        case["observations"]["checkpoints"][1]["lenses"][0]["height"] = 0
+        self.query(case, "--timeline", error="invalid-report")
+
     def test_secondary_window_and_saved_artifact(self):
         case = self.receipt()
         case.update(scene="native/library", scenario="settings-return")
@@ -115,9 +138,31 @@ class NativeQuery(unittest.TestCase):
         self.assertEqual(result["point"]["samples"], [])
         self.assertIsNone(result["recordedArtifact"])
         self.assertEqual(self.query(case)["recordedArtifact"], case["artifacts"][0])
+        timeline = self.query(case, "--timeline", "--at", "540,190")
+        first, settings, last = timeline["frames"]
+        self.assertEqual(first["point"]["pixel"], [1080, 380])
+        self.assertIsNone(settings["point"])
+        self.assertEqual(settings["observations"]["window"], "settings")
+        self.assertEqual(settings["viewportPt"], result["viewportPt"])
+        self.assertEqual(last["recordedArtifact"], case["artifacts"][0])
+        self.query(case, "--timeline", "--at", "680,190", error="invalid-point")
         self.query(case, "--stage", "opened", "--at", "540,190", error="invalid-point")
         case["artifacts"][0]["path"] = "../other.png"
         self.query(case, error="invalid-report")
+
+    def test_timeline_checks_every_capture_without_opening_files(self):
+        case = self.receipt()
+        case["settings"]["capture"] = "frames"
+        folder = "target/inspect/session-abc/1/cases/native/context/mouse-transfer/replay"
+        case["artifacts"] = [
+            dict(stage=s, width=720, height=400, sha256="d" * 64, path=f"{folder}/{s}.png")
+            for s in ("initial", "press", "final")
+        ]
+        suite = dict(case, phase="suite", results=[case])
+        result = self.query(suite, "native/context", "--scenario", "mouse-transfer", "--timeline")
+        self.assertEqual([f["recordedArtifact"] for f in result["frames"]], case["artifacts"])
+        case["artifacts"][1]["width"] = 721
+        self.query(suite, "--timeline", error="invalid-report")
 
     def test_watch_does_not_reuse_stale_output(self):
         case = self.receipt()
@@ -140,7 +185,8 @@ class NativeQuery(unittest.TestCase):
         frame["stage"] = "initial"
         self.query(case, error="invalid-report")
         self.query("{}", error="invalid-report")
-        for args in (["query"], ["query", "--report", "-", "--jobs", "1"],
+        for args in (["query"], ["query", "--report", "-", "--jobs", "1"], ["list", "--timeline"],
+                     ["query", "--report", "-", "--timeline", "--stage", "press"],
                      ["query", "--report", "-", "--capture", "always"], ["list", "--stage", "final"]):
             result = subprocess.run([sys.executable, mac.__file__, *args], input=b"", capture_output=True)
             self.assertEqual(result.returncode, 2)

@@ -678,8 +678,7 @@ def recorded_point(position, frames, frame, viewport, scale, areas):
                 areaIndices=hits, samples=samples, clickable=None, hitTarget=None)
 
 
-def receipt_artifact(report, case, stage, viewport, scale):
-    artifact = next((a for a in case["artifacts"] if a["stage"] == stage), None)
+def receipt_artifact(report, case, stage, viewport, scale, artifact):
     if artifact is None:
         return None
     folder = Path("target/inspect") / report["session"] / str(report["generation"])
@@ -690,6 +689,21 @@ def receipt_artifact(report, case, stage, viewport, scale):
             or any(artifact[k] != viewport[k] * scale for k in ("width", "height"))):
         raise ValueError("invalid recorded capture")
     return artifact
+
+
+def query_frame(report, case, frame, artifacts, position, sample_frames):
+    stage = frame["stage"]
+    viewport = frame_viewport(case["scene"], case["settings"], frame, case["scenario"])
+    scale = case["settings"]["scale"]
+    if not all(type(viewport[k]) is int and viewport[k] > 0 for k in ("width", "height")):
+        raise ValueError("invalid viewport")
+    areas = list(frame_areas(frame))
+    artifact = receipt_artifact(report, case, stage, viewport, scale, artifacts.get(stage))
+    point = None
+    if position is not None and 0 <= position[0] < viewport["width"] and 0 <= position[1] < viewport["height"]:
+        point = recorded_point(position, sample_frames, frame, viewport, scale, areas)
+    return dict(stage=stage, viewportPt=viewport, areas=areas, point=point, recordedArtifact=artifact,
+                observations={k: v for k, v in frame.items() if k not in ("lenses", "regions")})
 
 
 def query_receipt(args):
@@ -737,36 +751,40 @@ def query_receipt(args):
                 or (report["status"] == "passed" and case["status"] != "passed")
                 or (case["status"] == "passed") != (not case["failures"])):
             return reject("invalid-report")
-        validate_report(dict(case, images=[a["stage"] for a in case["artifacts"]]), capture)
+        images = [a["stage"] for a in case["artifacts"]]
+        validate_report(dict(case, images=images), capture)
+        artifacts = dict(zip(images, case["artifacts"]))
         frames = case["observations"]["checkpoints"]
         stages = {f["stage"]: f for f in frames}
         stage = args.stage if args.stage is not None else "final"
         if stage not in stages:
             return reject("stage-not-found", stages=list(stages))
-        frame = stages[stage]
-        viewport = frame_viewport(scene, settings, frame, scenario)
         scale = settings["scale"]
-        if not (number(scale) and scale > 0
-                and all(type(viewport[k]) is int and viewport[k] > 0 for k in ("width", "height"))):
+        if not number(scale) or scale <= 0:
             return reject("invalid-report")
-        areas = list(frame_areas(frame))
-        artifact = receipt_artifact(report, case, stage, viewport, scale)
-        point = None
+        position = None
         if args.at is not None:
             try:
                 x, y = map(float, args.at.split(","))
             except ValueError:
                 return reject("invalid-point")
-            if not (0 <= x < viewport["width"] and 0 <= y < viewport["height"]):
-                return reject("invalid-point", viewportPt=viewport)
-            point = recorded_point((x, y), frames, frame, viewport, scale, areas)
+            position = (x, y)
+        if args.timeline:
+            # Each checkpoint contributes its own events once. Resizes or a
+            # second window may put the point outside some of the viewports.
+            timeline = [query_frame(report, case, f, artifacts, position, [f]) for f in frames]
+            if position is not None and all(f["point"] is None for f in timeline):
+                return reject("invalid-point")
+            result = dict(frames=timeline, atPt=position)
+        else:
+            result = query_frame(report, case, stages[stage], artifacts, position, frames)
+            if position is not None and result["point"] is None:
+                return reject("invalid-point", viewportPt=result["viewportPt"])
         emit(backend="macos", phase="query", status="ok", reportStatus=report["status"],
              session=report["session"], generation=report["generation"], build=report["build"],
              scene=scene, scenario=scenario, source=case["source"], implementation=case["implementation"],
              caseStatus=case["status"], failures=case["failures"], stages=list(stages),
-             viewportPt=viewport, scale=scale, stage=stage, areas=areas, point=point, settings=settings,
-             observations={k: v for k, v in frame.items() if k not in ("lenses", "regions")},
-             recordedArtifact=artifact, componentTree=None)
+             scale=scale, settings=settings, componentTree=None, **result)
         return 0
     except OSError:
         return reject("report-unreadable")
@@ -781,7 +799,10 @@ def main():
     parser.add_argument("--backend", choices=["macos"])
     parser.add_argument("--scenario")
     parser.add_argument("--report", type=Path, help="query a saved native JSON/JSONL report, or - for stdin")
-    parser.add_argument("--stage", help="recorded checkpoint to query (default: final)")
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument("--stage", help="recorded checkpoint to query (default: final)")
+    selection.add_argument("--timeline", action="store_true",
+                           help="return all checkpoints in order, with point samples local to each frame")
     parser.add_argument("--at", metavar="X,Y", help="window point to compare with paint, probes and recorded events")
     parser.add_argument("--starter-src", type=Path,
                         help="use a trusted Library or Glass Studio starter's src directory")
@@ -793,8 +814,8 @@ def main():
         if not args.report or args.starter_src is not None or args.jobs is not None or args.capture:
             parser.error("query requires --report and takes no build or capture options")
         return query_receipt(args)
-    if args.report is not None or args.stage is not None or args.at is not None:
-        parser.error("--report, --stage and --at require query")
+    if args.report is not None or args.stage is not None or args.timeline or args.at is not None:
+        parser.error("--report, --stage, --timeline and --at require query")
     overrides = None
     if args.starter_src is not None:
         if args.command == "list" or not CATALOG.get(args.scene, {}).get("starterFiles"):
