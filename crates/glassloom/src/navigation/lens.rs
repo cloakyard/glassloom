@@ -1673,7 +1673,8 @@ fn draw<K>(
     let radius = landing.radius(lens.size.height, if compact { 0. } else { lift });
     let night = dark(w);
     let opaque = matches!(landing, Landing::Dock { opaque: true, .. });
-    if lift > 0. && !opaque && !crate::reduced_transparency(w) {
+    let transparent = lift > 0. && !opaque && !crate::reduced_transparency(w);
+    if transparent {
         let paint = |w: &mut Window, cx: &mut App| {
             GlassSurface::at_strength(0., radius).paint_lens(
                 lens,
@@ -1704,7 +1705,7 @@ fn draw<K>(
     // specular shoulder so the clear face reads over a flat backdrop.
     let edge = rgba(if night { 0xffffff40 } else { 0xffffffaf });
     let [mut top, mut bottom, accent] = landing.tones(night, if compact { 0. } else { lift });
-    if compact {
+    if compact && transparent {
         top.a -= 0.28 * lift;
         bottom.a -= 0.28 * lift;
     }
