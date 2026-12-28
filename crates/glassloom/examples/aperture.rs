@@ -12,7 +12,12 @@ use glassloom::{
         prelude::*, px, rgb, rgba, size,
     },
 };
-use std::{env, fs, path::PathBuf, sync::mpsc, time::Instant};
+use std::{
+    env, fs,
+    path::PathBuf,
+    sync::mpsc,
+    time::{Duration, Instant},
+};
 use symbols::{Symbol, icon};
 
 const TITLES: [&str; 3] = ["Whitewater", "Blue hour", "Spectrum"];
@@ -34,6 +39,7 @@ struct Surf {
     started: Instant,
     presented: u64,
     demo_material: Option<usize>,
+    wake: Option<(Instant, gpui::Task<()>)>,
 }
 
 impl Surf {
@@ -77,46 +83,87 @@ impl Surf {
             presented: 0,
             demo_material: (env::var("GLASSLOOM_SURF_MATERIALS").as_deref() == Ok("1"))
                 .then_some(0),
+            wake: None,
         })
     }
 
     // Change the same committed value as the Material picker. The ordinary
     // selection and strength springs still drive every intermediate frame.
-    fn compare_materials(&mut self, settings: &mut Settings) {
-        let Some(previous) = self.demo_material else {
-            return;
-        };
+    fn compare_materials(&mut self, settings: &mut Settings, seconds: u64) -> Option<Instant> {
+        let previous = self.demo_material?;
         if settings.material != previous {
             self.demo_material = None; // A manual selection takes precedence.
-            return;
+            return None;
         }
-        let seconds = self.started.elapsed().as_secs();
-        settings.material = match seconds {
-            3 | 4 | 9 | 10 => 1,
-            5 | 6 | 11 | 12 => 2,
-            _ => 0,
+        // Keep transitions on their original boundaries even for a slow or
+        // fractional-rate source whose next image falls after the transition.
+        let (material, next) = match seconds {
+            0..=2 => (0, 3),
+            3..=4 => (1, 5),
+            5..=6 => (2, 7),
+            7..=8 => (0, 9),
+            9..=10 => (1, 11),
+            11..=12 => (2, 13),
+            _ => {
+                settings.material = 0;
+                self.demo_material = None;
+                return None;
+            }
         };
-        self.demo_material = (seconds < 13).then_some(settings.material);
+        settings.material = material;
+        self.demo_material = Some(material);
+        Some(self.started + Duration::from_secs(next))
     }
 
-    fn advance(&mut self, photo: &mut Photo, cx: &mut App) -> bool {
-        let due = (self.started.elapsed().as_secs_f64() * self.fps) as u64 + 1;
-        if due <= self.presented {
-            return true;
-        }
+    fn advance(
+        &mut self,
+        now: Instant,
+        settings: &mut Settings,
+        upload: impl FnOnce(GlassImageData),
+    ) -> Option<Instant> {
+        let elapsed = now.duration_since(self.started);
+        let material = self.compare_materials(settings, elapsed.as_secs());
+        let due = (elapsed.as_nanos() as f64 * self.fps / 1e9) as u64 + 1;
         let mut latest = None;
-        for _ in 0..(due - self.presented).min(3) {
+        for _ in 0..due.saturating_sub(self.presented).min(3) {
             match self.frames.try_recv() {
                 Ok(frame) => latest = Some(frame),
                 Err(mpsc::TryRecvError::Empty) => break,
-                Err(mpsc::TryRecvError::Disconnected) => return false,
+                Err(mpsc::TryRecvError::Disconnected) => return None,
             }
         }
         if let Some(frame) = latest {
-            photo.image = frame.into_image(cx);
+            upload(frame);
             self.presented = due;
         }
-        true
+        // Anchor deadlines to the source clock. A late draw skips expired
+        // slots. While waiting for the decoder, avoid polling every refresh.
+        let next = if self.presented < due {
+            now + Duration::from_millis(16)
+        } else {
+            self.started + Duration::from_nanos((due as f64 * 1e9 / self.fps).ceil() as u64)
+        };
+        Some(material.map_or(next, |at| at.min(next)))
+    }
+
+    fn schedule(&mut self, at: Instant, w: &Window, cx: &App) {
+        if self
+            .wake
+            .as_ref()
+            .is_some_and(|(pending, _)| *pending == at && *pending > Instant::now())
+        {
+            return;
+        }
+        let view = w.current_view();
+        let task = w.spawn(cx, async move |cx| {
+            while let Some(delay) = at.checked_duration_since(Instant::now()) {
+                cx.background_executor()
+                    .timer(delay.max(Duration::from_millis(1)))
+                    .await;
+            }
+            let _ = cx.update(|_, cx| cx.notify(view));
+        });
+        self.wake = Some((at, task));
     }
 }
 
@@ -752,12 +799,18 @@ impl Aperture {
 
 impl Render for Aperture {
     fn render(&mut self, w: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        if self.settings.photo == 0
-            && let Some(surf) = &mut self.surf
-        {
-            surf.compare_materials(&mut self.settings);
-            if surf.advance(&mut self.photos[0], cx) {
-                w.request_animation_frame();
+        if let Some(surf) = &mut self.surf {
+            if self.settings.photo != 0 {
+                surf.wake = None;
+            } else if let Some(next) = surf.advance(Instant::now(), &mut self.settings, |frame| {
+                self.photos[0].image = frame.into_image(cx);
+            }) {
+                if self.playback.is_some() {
+                    // The moving lens already schedules a full-rate frame below.
+                    surf.wake = None;
+                } else {
+                    surf.schedule(next, w, cx);
+                }
             } else {
                 self.surf = None;
             }
@@ -986,4 +1039,132 @@ fn main() {
         cx.open_window(options, open).expect("open Aperture");
         cx.activate(true);
     });
+}
+
+#[cfg(test)]
+mod surf_tests {
+    use super::*;
+
+    fn player(fps: f64) -> (Surf, mpsc::SyncSender<GlassImageData>) {
+        let (send, frames) = mpsc::sync_channel(3);
+        (
+            Surf {
+                frames,
+                fps,
+                started: Instant::now(),
+                presented: 0,
+                demo_material: None,
+                wake: None,
+            },
+            send,
+        )
+    }
+
+    fn frame() -> GlassImageData {
+        GlassImageData::from_rgba8(1, 1, 1., vec![255; 4]).unwrap()
+    }
+
+    #[test]
+    fn stationary_lens_samples_the_due_image_without_redundant_draws() {
+        for (fps, hz) in [
+            (30., 120u64),
+            (30., 60),
+            (24., 120),
+            (29.97, 120),
+            (120., 60),
+        ] {
+            let (mut surf, send) = player(fps);
+            let mut settings = Settings::default();
+            let mut next = surf.started;
+            let (mut draws, mut uploads) = (0, 0);
+            for tick in 0..10 * hz {
+                // First possible display opportunity at or after each tick.
+                let elapsed = Duration::from_nanos((tick * 1_000_000_000).div_ceil(hz));
+                let now = surf.started + elapsed;
+                // Independent integer clock for these rates. In floating
+                // seconds 4.1 × 30 falls just short of frame boundary 123.
+                let expected = tick * (fps * 1000.).round() as u64 / (1000 * hz) + 1;
+                if now >= next {
+                    while send.try_send(frame()).is_ok() {}
+                    next = surf.advance(now, &mut settings, |_| uploads += 1).unwrap();
+                    assert!(next > now);
+                    draws += 1;
+                }
+                assert_eq!(surf.presented, expected, "{fps} fps at {hz} Hz tick {tick}");
+            }
+            assert_eq!(draws, uploads);
+            assert_eq!(draws, (fps * 10.).ceil().min((10 * hz) as f64) as usize);
+            println!(
+                "{fps} fps / {hz} Hz · {} display ticks · {draws} draws",
+                10 * hz
+            );
+        }
+    }
+
+    #[test]
+    fn decoder_retries_then_resumes_on_the_original_clock() {
+        let (mut surf, send) = player(30.);
+        let mut settings = Settings::default();
+        let start = surf.started;
+        let retry = surf
+            .advance(start, &mut settings, |_| unreachable!())
+            .unwrap();
+        assert_eq!(retry - start, Duration::from_millis(16));
+        assert_eq!(surf.presented, 0);
+        send.try_send(frame()).unwrap();
+        let mut uploads = 0;
+        let next = surf
+            .advance(retry, &mut settings, |_| uploads += 1)
+            .unwrap();
+        assert_eq!(next - start, Duration::from_nanos(33_333_334));
+        // Pointer work can render before the next movie slot.
+        let early = retry + Duration::from_millis(3);
+        assert_eq!(
+            surf.advance(early, &mut settings, |_| unreachable!()),
+            Some(next)
+        );
+        for _ in 0..3 {
+            send.try_send(frame()).unwrap();
+        }
+        let late = start + Duration::from_secs(10);
+        assert_eq!(
+            surf.advance(late, &mut settings, |_| uploads += 1),
+            Some(next + Duration::from_secs(10))
+        );
+        assert!(matches!(
+            surf.frames.try_recv(),
+            Err(mpsc::TryRecvError::Empty)
+        ));
+        assert_eq!(uploads, 2);
+        drop(send);
+        assert!(
+            surf.advance(
+                late + Duration::from_secs(1),
+                &mut settings,
+                |_| unreachable!()
+            )
+            .is_none()
+        );
+    }
+
+    #[test]
+    fn fractional_movie_does_not_delay_materials_or_override_manual_changes() {
+        let (mut surf, send) = player(1.5);
+        let mut settings = Settings::default();
+        surf.demo_material = Some(0);
+        let before = surf.started + Duration::from_millis(2900);
+        send.try_send(frame()).unwrap();
+        let transition = surf.advance(before, &mut settings, |_| {}).unwrap();
+        assert_eq!(transition - surf.started, Duration::from_secs(3));
+        let next = surf
+            .advance(transition, &mut settings, |_| unreachable!())
+            .unwrap();
+        assert_eq!(settings.material, 1);
+        assert_eq!(next - surf.started, Duration::from_nanos(3_333_333_334));
+        settings.material = 2;
+        surf.advance(transition, &mut settings, |_| unreachable!())
+            .unwrap();
+        assert_eq!(surf.demo_material, None);
+        assert_eq!(settings.material, 2);
+    }
 }
