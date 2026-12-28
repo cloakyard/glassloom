@@ -13,7 +13,7 @@ const steps = (await readFile(file("reference/interaction/splits.steps"), "utf8"
 const keys = {up: "ArrowUp", "wrong-axis": "ArrowLeft", end: "End", home: "Home",
   tab: "Shift+Tab", left: "ArrowLeft", right: "ArrowRight"};
 
-async function measure(page, folder) {
+export async function measure(page, folder, sample) {
   await mkdir(folder);
   const board = page.locator("#benchmark");
   await board.scrollIntoViewIfNeeded();
@@ -48,7 +48,9 @@ async function measure(page, folder) {
       await points(x, y);
       await page.mouse.down();
       await points((x + endX)/2, (y + endY)/2);
+      if (sample) await sample(state,"half",dividers);
       await points(endX, endY);
+      if (sample) await sample(state,"full",dividers);
       await page.mouse.up();
     }
     await record(state);

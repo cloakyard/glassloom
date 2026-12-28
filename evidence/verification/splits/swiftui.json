@@ -1,0 +1,655 @@
+{
+  "increaseContrast" : false,
+  "keyboardUIMode" : 0,
+  "os" : "Version 27.3.1 (Build 26C91)",
+  "reduceMotion" : false,
+  "reduceTransparency" : false,
+  "scale" : 2,
+  "states" : [
+    {
+      "controls" : [
+        {
+          "actions" : [
+
+          ],
+          "AXEnabled" : false,
+          "AXFocused" : false,
+          "AXMaxValue" : 399,
+          "AXMinValue" : 0,
+          "AXOrientation" : "AXVerticalOrientation",
+          "AXRole" : "AXSplitter",
+          "AXValue" : 199.5,
+          "bounds" : [
+            223.5,
+            16,
+            1,
+            88
+          ],
+          "writable" : true
+        },
+        {
+          "actions" : [
+
+          ],
+          "AXEnabled" : false,
+          "AXFocused" : false,
+          "AXMaxValue" : 207,
+          "AXMinValue" : 0,
+          "AXOrientation" : "AXHorizontalOrientation",
+          "AXRole" : "AXSplitter",
+          "AXValue" : 103.5,
+          "bounds" : [
+            24,
+            231.5,
+            400,
+            1
+          ],
+          "writable" : true
+        }
+      ],
+      "step" : "initial"
+    },
+    {
+      "controls" : [
+        {
+          "actions" : [
+
+          ],
+          "AXEnabled" : false,
+          "AXFocused" : false,
+          "AXMaxValue" : 399,
+          "AXMinValue" : 0,
+          "AXOrientation" : "AXVerticalOrientation",
+          "AXRole" : "AXSplitter",
+          "AXValue" : 214.5,
+          "bounds" : [
+            238.5,
+            16,
+            1,
+            88
+          ],
+          "writable" : true
+        },
+        {
+          "actions" : [
+
+          ],
+          "AXEnabled" : false,
+          "AXFocused" : false,
+          "AXMaxValue" : 207,
+          "AXMinValue" : 0,
+          "AXOrientation" : "AXHorizontalOrientation",
+          "AXRole" : "AXSplitter",
+          "AXValue" : 103.5,
+          "bounds" : [
+            24,
+            231.5,
+            400,
+            1
+          ],
+          "writable" : true
+        }
+      ],
+      "step" : "column-half"
+    },
+    {
+      "controls" : [
+        {
+          "actions" : [
+
+          ],
+          "AXEnabled" : false,
+          "AXFocused" : false,
+          "AXMaxValue" : 399,
+          "AXMinValue" : 0,
+          "AXOrientation" : "AXVerticalOrientation",
+          "AXRole" : "AXSplitter",
+          "AXValue" : 229.5,
+          "bounds" : [
+            253.5,
+            16,
+            1,
+            88
+          ],
+          "writable" : true
+        },
+        {
+          "actions" : [
+
+          ],
+          "AXEnabled" : false,
+          "AXFocused" : false,
+          "AXMaxValue" : 207,
+          "AXMinValue" : 0,
+          "AXOrientation" : "AXHorizontalOrientation",
+          "AXRole" : "AXSplitter",
+          "AXValue" : 103.5,
+          "bounds" : [
+            24,
+            231.5,
+            400,
+            1
+          ],
+          "writable" : true
+        }
+      ],
+      "step" : "column-full"
+    },
+    {
+      "controls" : [
+        {
+          "actions" : [
+
+          ],
+          "AXEnabled" : false,
+          "AXFocused" : false,
+          "AXMaxValue" : 399,
+          "AXMinValue" : 0,
+          "AXOrientation" : "AXVerticalOrientation",
+          "AXRole" : "AXSplitter",
+          "AXValue" : 229.5,
+          "bounds" : [
+            253.5,
+            16,
+            1,
+            88
+          ],
+          "writable" : true
+        },
+        {
+          "actions" : [
+
+          ],
+          "AXEnabled" : false,
+          "AXFocused" : false,
+          "AXMaxValue" : 207,
+          "AXMinValue" : 0,
+          "AXOrientation" : "AXHorizontalOrientation",
+          "AXRole" : "AXSplitter",
+          "AXValue" : 103.5,
+          "bounds" : [
+            24,
+            231.5,
+            400,
+            1
+          ],
+          "writable" : true
+        }
+      ],
+      "step" : "column-release"
+    },
+    {
+      "controls" : [
+        {
+          "actions" : [
+
+          ],
+          "AXEnabled" : false,
+          "AXFocused" : false,
+          "AXMaxValue" : 399,
+          "AXMinValue" : 0,
+          "AXOrientation" : "AXVerticalOrientation",
+          "AXRole" : "AXSplitter",
+          "AXValue" : 199.5,
+          "bounds" : [
+            223.5,
+            16,
+            1,
+            88
+          ],
+          "writable" : true
+        },
+        {
+          "actions" : [
+
+          ],
+          "AXEnabled" : false,
+          "AXFocused" : false,
+          "AXMaxValue" : 207,
+          "AXMinValue" : 0,
+          "AXOrientation" : "AXHorizontalOrientation",
+          "AXRole" : "AXSplitter",
+          "AXValue" : 103.5,
+          "bounds" : [
+            24,
+            231.5,
+            400,
+            1
+          ],
+          "writable" : true
+        }
+      ],
+      "step" : "column-reverse"
+    },
+    {
+      "controls" : [
+        {
+          "actions" : [
+
+          ],
+          "AXEnabled" : false,
+          "AXFocused" : false,
+          "AXMaxValue" : 399,
+          "AXMinValue" : 0,
+          "AXOrientation" : "AXVerticalOrientation",
+          "AXRole" : "AXSplitter",
+          "AXValue" : 199.5,
+          "bounds" : [
+            223.5,
+            16,
+            1,
+            88
+          ],
+          "writable" : true
+        },
+        {
+          "actions" : [
+
+          ],
+          "AXEnabled" : false,
+          "AXFocused" : false,
+          "AXMaxValue" : 207,
+          "AXMinValue" : 0,
+          "AXOrientation" : "AXHorizontalOrientation",
+          "AXRole" : "AXSplitter",
+          "AXValue" : 112.5,
+          "bounds" : [
+            24,
+            240.5,
+            400,
+            1
+          ],
+          "writable" : true
+        }
+      ],
+      "step" : "row-half"
+    },
+    {
+      "controls" : [
+        {
+          "actions" : [
+
+          ],
+          "AXEnabled" : false,
+          "AXFocused" : false,
+          "AXMaxValue" : 399,
+          "AXMinValue" : 0,
+          "AXOrientation" : "AXVerticalOrientation",
+          "AXRole" : "AXSplitter",
+          "AXValue" : 199.5,
+          "bounds" : [
+            223.5,
+            16,
+            1,
+            88
+          ],
+          "writable" : true
+        },
+        {
+          "actions" : [
+
+          ],
+          "AXEnabled" : false,
+          "AXFocused" : false,
+          "AXMaxValue" : 207,
+          "AXMinValue" : 0,
+          "AXOrientation" : "AXHorizontalOrientation",
+          "AXRole" : "AXSplitter",
+          "AXValue" : 121.5,
+          "bounds" : [
+            24,
+            249.5,
+            400,
+            1
+          ],
+          "writable" : true
+        }
+      ],
+      "step" : "row-full"
+    },
+    {
+      "controls" : [
+        {
+          "actions" : [
+
+          ],
+          "AXEnabled" : false,
+          "AXFocused" : false,
+          "AXMaxValue" : 399,
+          "AXMinValue" : 0,
+          "AXOrientation" : "AXVerticalOrientation",
+          "AXRole" : "AXSplitter",
+          "AXValue" : 199.5,
+          "bounds" : [
+            223.5,
+            16,
+            1,
+            88
+          ],
+          "writable" : true
+        },
+        {
+          "actions" : [
+
+          ],
+          "AXEnabled" : false,
+          "AXFocused" : false,
+          "AXMaxValue" : 207,
+          "AXMinValue" : 0,
+          "AXOrientation" : "AXHorizontalOrientation",
+          "AXRole" : "AXSplitter",
+          "AXValue" : 121.5,
+          "bounds" : [
+            24,
+            249.5,
+            400,
+            1
+          ],
+          "writable" : true
+        }
+      ],
+      "step" : "row-release"
+    },
+    {
+      "controls" : [
+        {
+          "actions" : [
+
+          ],
+          "AXEnabled" : false,
+          "AXFocused" : false,
+          "AXMaxValue" : 399,
+          "AXMinValue" : 0,
+          "AXOrientation" : "AXVerticalOrientation",
+          "AXRole" : "AXSplitter",
+          "AXValue" : 199.5,
+          "bounds" : [
+            223.5,
+            16,
+            1,
+            88
+          ],
+          "writable" : true
+        },
+        {
+          "actions" : [
+
+          ],
+          "AXEnabled" : false,
+          "AXFocused" : false,
+          "AXMaxValue" : 207,
+          "AXMinValue" : 0,
+          "AXOrientation" : "AXHorizontalOrientation",
+          "AXRole" : "AXSplitter",
+          "AXValue" : 103.5,
+          "bounds" : [
+            24,
+            231.5,
+            400,
+            1
+          ],
+          "writable" : true
+        }
+      ],
+      "step" : "row-reverse"
+    },
+    {
+      "controls" : [
+        {
+          "actions" : [
+
+          ],
+          "AXEnabled" : false,
+          "AXFocused" : false,
+          "AXMaxValue" : 399,
+          "AXMinValue" : 0,
+          "AXOrientation" : "AXVerticalOrientation",
+          "AXRole" : "AXSplitter",
+          "AXValue" : 199.5,
+          "bounds" : [
+            223.5,
+            16,
+            1,
+            88
+          ],
+          "writable" : true
+        },
+        {
+          "actions" : [
+
+          ],
+          "AXEnabled" : false,
+          "AXFocused" : false,
+          "AXMaxValue" : 207,
+          "AXMinValue" : 0,
+          "AXOrientation" : "AXHorizontalOrientation",
+          "AXRole" : "AXSplitter",
+          "AXValue" : 103.5,
+          "bounds" : [
+            24,
+            231.5,
+            400,
+            1
+          ],
+          "writable" : true
+        }
+      ],
+      "step" : "tab"
+    },
+    {
+      "controls" : [
+        {
+          "actions" : [
+
+          ],
+          "AXEnabled" : false,
+          "AXFocused" : false,
+          "AXMaxValue" : 399,
+          "AXMinValue" : 0,
+          "AXOrientation" : "AXVerticalOrientation",
+          "AXRole" : "AXSplitter",
+          "AXValue" : 199.5,
+          "bounds" : [
+            223.5,
+            16,
+            1,
+            88
+          ],
+          "writable" : true
+        },
+        {
+          "actions" : [
+
+          ],
+          "AXEnabled" : false,
+          "AXFocused" : false,
+          "AXMaxValue" : 207,
+          "AXMinValue" : 0,
+          "AXOrientation" : "AXHorizontalOrientation",
+          "AXRole" : "AXSplitter",
+          "AXValue" : 103.5,
+          "bounds" : [
+            24,
+            231.5,
+            400,
+            1
+          ],
+          "writable" : true
+        }
+      ],
+      "step" : "backtab"
+    },
+    {
+      "controls" : [
+        {
+          "actions" : [
+
+          ],
+          "AXEnabled" : false,
+          "AXFocused" : false,
+          "AXMaxValue" : 399,
+          "AXMinValue" : 0,
+          "AXOrientation" : "AXVerticalOrientation",
+          "AXRole" : "AXSplitter",
+          "AXValue" : 199.5,
+          "bounds" : [
+            223.5,
+            16,
+            1,
+            88
+          ],
+          "writable" : true
+        },
+        {
+          "actions" : [
+
+          ],
+          "AXEnabled" : false,
+          "AXFocused" : false,
+          "AXMaxValue" : 207,
+          "AXMinValue" : 0,
+          "AXOrientation" : "AXHorizontalOrientation",
+          "AXRole" : "AXSplitter",
+          "AXValue" : 103.5,
+          "bounds" : [
+            24,
+            231.5,
+            400,
+            1
+          ],
+          "writable" : true
+        }
+      ],
+      "step" : "focus-0-0"
+    },
+    {
+      "controls" : [
+        {
+          "actions" : [
+
+          ],
+          "AXEnabled" : false,
+          "AXFocused" : false,
+          "AXMaxValue" : 399,
+          "AXMinValue" : 0,
+          "AXOrientation" : "AXVerticalOrientation",
+          "AXRole" : "AXSplitter",
+          "AXValue" : 199.5,
+          "bounds" : [
+            223.5,
+            16,
+            1,
+            88
+          ],
+          "writable" : true
+        },
+        {
+          "actions" : [
+
+          ],
+          "AXEnabled" : false,
+          "AXFocused" : false,
+          "AXMaxValue" : 207,
+          "AXMinValue" : 0,
+          "AXOrientation" : "AXHorizontalOrientation",
+          "AXRole" : "AXSplitter",
+          "AXValue" : 103.5,
+          "bounds" : [
+            24,
+            231.5,
+            400,
+            1
+          ],
+          "writable" : true
+        }
+      ],
+      "step" : "arrow-0"
+    },
+    {
+      "controls" : [
+        {
+          "actions" : [
+
+          ],
+          "AXEnabled" : false,
+          "AXFocused" : false,
+          "AXMaxValue" : 399,
+          "AXMinValue" : 0,
+          "AXOrientation" : "AXVerticalOrientation",
+          "AXRole" : "AXSplitter",
+          "AXValue" : 199.5,
+          "bounds" : [
+            223.5,
+            16,
+            1,
+            88
+          ],
+          "writable" : true
+        },
+        {
+          "actions" : [
+
+          ],
+          "AXEnabled" : false,
+          "AXFocused" : false,
+          "AXMaxValue" : 207,
+          "AXMinValue" : 0,
+          "AXOrientation" : "AXHorizontalOrientation",
+          "AXRole" : "AXSplitter",
+          "AXValue" : 103.5,
+          "bounds" : [
+            24,
+            231.5,
+            400,
+            1
+          ],
+          "writable" : true
+        }
+      ],
+      "step" : "focus-1-0"
+    },
+    {
+      "controls" : [
+        {
+          "actions" : [
+
+          ],
+          "AXEnabled" : false,
+          "AXFocused" : false,
+          "AXMaxValue" : 399,
+          "AXMinValue" : 0,
+          "AXOrientation" : "AXVerticalOrientation",
+          "AXRole" : "AXSplitter",
+          "AXValue" : 199.5,
+          "bounds" : [
+            223.5,
+            16,
+            1,
+            88
+          ],
+          "writable" : true
+        },
+        {
+          "actions" : [
+
+          ],
+          "AXEnabled" : false,
+          "AXFocused" : false,
+          "AXMaxValue" : 207,
+          "AXMinValue" : 0,
+          "AXOrientation" : "AXHorizontalOrientation",
+          "AXRole" : "AXSplitter",
+          "AXValue" : 103.5,
+          "bounds" : [
+            24,
+            231.5,
+            400,
+            1
+          ],
+          "writable" : true
+        }
+      ],
+      "step" : "arrow-1"
+    }
+  ]
+}

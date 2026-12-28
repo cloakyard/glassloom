@@ -51,7 +51,7 @@ export function bindDivider(divider, {horizontal = true, trailing = false, pane,
       divider.removeAttribute("data-keyboard");
       const origin = {sign:direction(), bounds:bounds()};
       if (divider.getRootNode().activeElement !== divider) {
-        divider.focus({preventScroll:true});
+        divider.focus({preventScroll:true,focusVisible:false});
         if (contact.aborted || signal.aborted || !divider.isConnected ||
             divider.getRootNode().activeElement !== divider || displaced(origin)) return false;
       }

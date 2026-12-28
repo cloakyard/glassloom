@@ -37,6 +37,22 @@ private final class StudyWindow: NSWindow {
                 let out = URL(fileURLWithPath: CommandLine.arguments[1])
                 try await Task.sleep(for: .milliseconds(600))
                 let recorder = try await ControlRecording(windowID: window.windowNumber, scale: window.backingScaleFactor)
+                if CommandLine.arguments[3] == "--grip" {
+                    // AppKit's splitter tracks in its own event loop. Keep
+                    // delivering the next drag even while the first is held.
+                    DispatchQueue.global().async {
+                        while let line = readLine() {
+                            let parts = line.split(separator: " ")
+                            guard parts.count == 3,
+                                  let type = ["down":NSEvent.EventType.leftMouseDown,
+                                              "move":.leftMouseDragged,"up":.leftMouseUp][String(parts[0])],
+                                  let x = Double(parts[1]), let y = Double(parts[2]) else { exit(3) }
+                            recorder.mouse(type,x,y)
+                        }
+                        exit(0)
+                    }
+                    return
+                }
                 let steps = try String(contentsOfFile: CommandLine.arguments[3], encoding: .utf8)
                 for line in steps.split(separator: "\n") {
                     let args = line.split(separator: " ")
