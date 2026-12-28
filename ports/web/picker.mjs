@@ -1,6 +1,6 @@
 import {bindContact,claimTouch,disabledRegion,heldVertical,sameBox,trackComposition,watchChoices} from "./contact.mjs";
 import {selectionMotion} from "./selection-motion.mjs";
-import {artwork,capsule,controlProfile,tabDockLayers} from "./dock-lens.mjs";
+import {artwork,capsule,controlProfile,disabledRadio,tabDockLayers} from "./dock-lens.mjs";
 import {bindEditorDock,dockOptions} from "./editor-dock.mjs";
 import {usesArtwork} from "./surface.mjs";
 
@@ -43,7 +43,7 @@ function pickerLayers(group,choices,state,options,needsFrame) {
       const wash = win.getComputedStyle(group,"::before").backgroundColor;
       const labels = choices.map(el=>{
         const css = win.getComputedStyle(el);
-        return [el.textContent.trim(),css.fontWeight+" "+css.fontSize+" "+css.fontFamily,css.color,el.disabled];
+        return [el.textContent.trim(),css.fontWeight+" "+css.fontSize+" "+css.fontFamily,css.color,disabledRadio(el)];
       });
       // Return the resting fill underneath the glyphs as the lens lands.
       // At full lift movement changes only the lens, never this texture.
@@ -97,11 +97,16 @@ export function mountPicker(group, onChange, optics = {}) {
   }
   // The dock is the sole contact recognizer and optical plate in this
   // presentation. Keyboard preview and the committed value stay here.
-  let dock;
+  let dock, layers;
   if (plate) {
     const adaptive = dockOptions({...optics.dock,showTogether:false});
     plate.dataset.glDock = "picker";
-    dock = bindEditorDock(plate,choices,()=>dock?.sync(),adaptive);
+    dock = bindEditorDock(plate,choices,()=>{
+      dock?.sync();
+      // An availability change can leave the marker in exactly the
+      // same place while the radio ink on a sleeping surface changes.
+      if (layers) adaptive.invalidate?.();
+    },adaptive);
   }
   const controller = new AbortController();
   const options = {signal: controller.signal};
@@ -109,7 +114,6 @@ export function mountPicker(group, onChange, optics = {}) {
   let selected = -1;
   let preview = null;
   let drag = null;
-  let layers;
   const state = {lift:0,index:0,signal:controller.signal};
   let emphasized;
   const motion = segmented && selectionMotion(win,controller.signal,()=>selected,(index,lift)=>{
@@ -132,7 +136,6 @@ export function mountPicker(group, onChange, optics = {}) {
     if (layers && (wasRaised || lift)) optics.invalidate?.();
   },optics.spring,undefined,()=>{ if (layers) optics.invalidate?.(); });
   if (segmented) group.style.setProperty("--gl-count",choices.length);
-  const active = () => choices.indexOf(group.getRootNode().activeElement);
   const available = i => !!choices[i] && group.contains(choices[i]) &&
     !choices[i].matches(':disabled,[aria-disabled="true" i],[hidden],[inert]');
   function cursor() {
@@ -150,6 +153,7 @@ export function mountPicker(group, onChange, optics = {}) {
       button.toggleAttribute("data-pressed", i === drag?.over);
     });
     if (focus) choices[position]?.focus({preventScroll: !!drag});
+    return choices[position];
   }
   function release(cancelled,stamp) {
     if (drag?.from!=null) motion.release(cancelled,stamp);
@@ -177,7 +181,8 @@ export function mountPicker(group, onChange, optics = {}) {
     if (e.defaultPrevented || composing(e)) return;
     group.removeAttribute("data-gl-direct");
     if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || disabledRegion(group)) return;
-    const current = cursor();
+    const target = choices.indexOf(e.target);
+    const current = available(target) ? target : cursor();
     if (current < 0) return;
     if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
       const rtl = win.getComputedStyle(group).direction === "rtl";
@@ -188,7 +193,9 @@ export function mountPicker(group, onChange, optics = {}) {
       preview = i;
       paint(true);
     } else if (e.key === " " || e.key === "Enter") {
-      if (!e.repeat) select(current);
+      // A host may disable the preview between the arrow and Return.
+      // Never activate the fallback tab stop in place of that radio.
+      if (!e.repeat) select(target < 0 ? current : target);
     } else if (e.key === "Escape" && (drag || preview !== null)) {
       cancel();
       paint(true);
@@ -284,7 +291,8 @@ export function mountPicker(group, onChange, optics = {}) {
       return layers ??= pickerLayers(group,choices,state,optics,motion.needsFrame);
     },
     update(value, unavailable = []) {
-      const focused = active() >= 0;
+      const scope = group.getRootNode(), focused = scope.activeElement;
+      const ownsFocus = choices.includes(focused);
       const blocked = new Set(unavailable);
       if (value !== selected || blocked.has(preview) ||
           (drag && (blocked.has(drag.origin) || blocked.has(drag.over)))) cancel();
@@ -296,8 +304,16 @@ export function mountPicker(group, onChange, optics = {}) {
       });
       const disabled = String(cursor() < 0);
       if (group.getAttribute("aria-disabled") !== disabled) group.setAttribute("aria-disabled", disabled);
-      paint(focused);
-      if (changed) dock?.sync();
+      // Chromium can fire blur while paint changes the tab stops.
+      // Respect a host redirect. WebKit and Firefox can leave focus on
+      // the disabled radio until after this update returns.
+      const stop = paint();
+      if (ownsFocus && !controller.signal.aborted) {
+        if (!stop) focused.blur();
+        else if (scope.activeElement===focused || !doc.activeElement || doc.activeElement===doc.body)
+          stop.focus({preventScroll:!!drag});
+      }
+      if (changed && !controller.signal.aborted) dock?.sync();
     },
     focus() { paint(true); },
     destroy() {

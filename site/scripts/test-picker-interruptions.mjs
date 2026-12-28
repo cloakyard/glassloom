@@ -1,0 +1,186 @@
+// Replay both picker presentations with real browser key and mouse delivery.
+// The optional directory is the versioned module folder from a Web ZIP.
+import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
+import {isDeepStrictEqual} from "node:util";
+import {join} from "node:path";
+import {fileURLToPath} from "node:url";
+import {build} from "esbuild";
+import {chromium, firefox, webkit} from "playwright";
+
+const root = process.argv[2] ?? fileURLToPath(new URL("../../ports/web/",import.meta.url));
+const {outputFiles} = await build({entryPoints:[join(root,"picker.mjs")],
+  bundle:true,write:false,format:"iife",globalName:"controls",loader:{".wgsl":"text"}});
+const css = await Promise.all(["layout","editor"].map(file=>readFile(join(root,file+".css"),"utf8")));
+
+async function replay(page,dock,dir) {
+  await page.setContent(`<style>${css.join("\n")}</style><input id="editor">
+    <div dir="${dir}" style="width:300px">
+      <div class="${dock ? "" : "gl-segmented"}" data-gl-section="range" role="radiogroup" aria-label="Range">
+        <button role="radio" id="near">Near</button>
+        <button role="radio" id="mid">Mid</button>
+        <button role="radio" id="far">Far</button>
+      </div>
+    </div>`);
+  await page.evaluate(dock=>{
+    const group = document.querySelector("[role=radiogroup]");
+    const radios = [...group.children];
+    let changes = [], wakes = 0;
+    const picker = controls.mountPicker(group,i=>{
+      changes.push(i);
+      picker.update(i,[1]);
+    },dock ? {dock:{invalidate:()=>wakes++}} : {});
+    const [layer] = picker.layers;
+    window.fixture = {
+      picker,radios,group,
+      read:()=>[document.activeElement.id,radios.map(el=>el.tabIndex),
+        radios.findIndex(el=>el.ariaChecked==="true"),changes.slice()],
+      start(index,blocked=[]) {
+        changes = [];
+        picker.update(index,blocked);
+        picker.focus();
+      },
+      // Read only canvas draws made by the actual ink layer. A cached full
+      // strength texture after disable must fail even if CSS has dimmed it.
+      ink() {
+        if (layer.enabled && !layer.enabled()) return [];
+        const samples = [];
+        const proto = CanvasRenderingContext2D.prototype, draw = proto.fillText;
+        proto.fillText = function(text,...args) {
+          if (text==="Mid") samples.push(Number(this.globalAlpha.toFixed(4)));
+          return draw.call(this,text,...args);
+        };
+        try {
+          layer.material(layer.target.getBoundingClientRect(),2,matchMedia("(prefers-color-scheme:dark)").matches);
+        } finally { proto.fillText = draw; }
+        return samples;
+      },
+      resetWake:()=>{ wakes=0; },
+      woke:()=>wakes>0,
+    };
+    fixture.start(0);
+  },dock);
+  const key = key=>page.keyboard.press(key);
+  const next = dir==="ltr" ? "ArrowRight" : "ArrowLeft";
+  const read = ()=>page.evaluate(()=>fixture.read());
+  const frame = ()=>page.evaluate(()=>new Promise(requestAnimationFrame));
+  const results = {};
+  await key(next);
+  await page.evaluate(()=>{
+    const {radios,picker} = fixture;
+    radios[1].addEventListener("blur",()=>document.querySelector("#editor").focus(),{once:true});
+    picker.update(0,[1]);
+  });
+  results.redirect = await read();
+  results.disabled = await page.evaluate(()=>{
+    fixture.start(0);
+    fixture.picker.update(0,[0,1,2]);
+    return fixture.read();
+  });
+  for (const confirm of ["Enter","Space"]) {
+    await page.evaluate(()=>fixture.start(0,[0]));
+    await key(next);
+    await page.evaluate(()=>fixture.radios[2].setAttribute("aria-disabled","true"));
+    await key(confirm);
+    results[confirm] = await read();
+    await page.evaluate(()=>fixture.radios[2].removeAttribute("aria-disabled"));
+  }
+  await page.evaluate(()=>{fixture.start(0); fixture.radios[2].focus();});
+  await key("Enter");
+  results.direct = await read();
+  await page.evaluate(()=>fixture.start(0,[1]));
+  await key(next);
+  results.skip = await read();
+  await key("Escape");
+  results.escape = await read();
+  await key(next);
+  await key("Space");
+  results.commit = await read();
+
+  await page.evaluate(()=>fixture.start(0));
+  await frame();
+  if (dock) {
+    await page.evaluate(async ()=>{
+      // The previous activation can still be gliding. Sample the
+      // stationary texture before testing invalidation.
+      const marker = fixture.group.parentElement.querySelector(".gl-selection");
+      await Promise.allSettled(marker.getAnimations().map(a=>a.finished));
+      fixture.ink();
+      fixture.resetWake();
+    });
+    await page.evaluate(()=>fixture.picker.update(0,[1]));
+    await frame();
+    results.woke = await page.evaluate(()=>fixture.woke());
+    results.dimmed = await page.evaluate(()=>fixture.ink());
+    results.cached = await page.evaluate(()=>fixture.ink());
+  }
+  await page.evaluate(()=>{
+    fixture.picker.update(0);
+    fixture.radios[1].setAttribute("aria-disabled","true");
+  });
+  await frame();
+  results.opacity = await page.evaluate(()=>Number(getComputedStyle(fixture.radios[1]).opacity));
+  const at = async id=>{
+    const b=await page.locator("#"+id).boundingBox();
+    await page.mouse.move(b.x+b.width/2,b.y+b.height/2);
+  };
+  await at("near");
+  await page.mouse.down();
+  await at("mid");
+  await frame();
+  await frame();
+  results.held = await page.evaluate(()=>fixture.ink());
+  await at("far");
+  results.tracking = (await read()).slice(2);
+  await key("Escape");
+  await page.mouse.up();
+  results.late = (await read()).slice(2);
+  await at("near");
+  await page.mouse.down();
+  await at("mid");
+  await page.mouse.up();
+  results.blocked = (await read()).slice(2);
+  await at("near");
+  await page.mouse.down();
+  await at("mid");
+  await at("far");
+  await page.mouse.up();
+  results.recovery = (await read()).slice(2);
+  await page.evaluate(()=>fixture.picker.destroy());
+  return results;
+}
+
+const home = ["near",[0,-1,-1],0,[]], fallback = ["mid",[-1,0,-1],0,[]];
+const committed = ["far",[-1,-1,0],2,[2]];
+const expected = {redirect:["editor",[0,-1,-1],0,[]],disabled:["",[-1,-1,-1],0,[]],
+  Enter:fallback,Space:fallback,direct:committed,skip:["far",[-1,-1,0],0,[]],escape:home,
+  commit:committed,opacity:.45,tracking:[0,[]],late:[0,[]],blocked:[0,[]],recovery:[2,[2]]};
+const failures = [];
+const records = [];
+for (const engine of [chromium,webkit,firefox]) {
+  const browser = await engine.launch();
+  try {
+    const page = await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:2});
+    const errors = [];
+    page.on("pageerror",error=>errors.push(error.message));
+    await page.addScriptTag({content:outputFiles[0].text});
+    for (const reducedMotion of ["no-preference","reduce"]) for (const dir of ["ltr","rtl"]) {
+      await page.emulateMedia({reducedMotion,colorScheme:dir==="ltr"?"light":"dark"});
+      for (const dock of [false,true]) {
+        const actual = await replay(page,dock,dir);
+        records.push({engine:engine.name(),version:browser.version(),reducedMotion,dir,dock,...actual});
+        const wrong = {};
+        for (const [name,value] of Object.entries({...expected,...(dock ? {woke:true,dimmed:[.45],cached:[]} : {})})) {
+          if (!isDeepStrictEqual(actual[name],value)) wrong[name]=actual[name];
+        }
+        if ((reducedMotion!=="reduce" && !actual.held.length) || actual.held.some(v=>Math.abs(v-.45)>.001))
+          wrong.held = actual.held;
+        if (Object.keys(wrong).length) failures.push({engine:engine.name(),reducedMotion,dir,dock,wrong});
+      }
+    }
+    assert.deepEqual(errors,[]);
+    console.error(engine.name(),browser.version(),"8 picker replays");
+  } finally { await browser.close(); }
+}
+console.log("[\n"+records.map(row=>"  "+JSON.stringify(row)).join(",\n")+"\n]");
+assert.deepEqual(failures,[]);

@@ -69,6 +69,9 @@ function touchPlate() {
   return profile;
 }
 
+// Match the DOM treatments when the optical foreground takes over.
+export const disabledRadio = button => button.matches(':disabled,[aria-disabled="true" i]');
+
 // Keep the semantic tabs in place. The renderer owns their ink only while
 // this pair is live. Draw both variants once per layout, never a DOM image.
 export function tabDockLayers(dock, options = {}, searchSlot) {
@@ -163,7 +166,10 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
       (touch ? (dark ? "#ffffff1e" : "#00000016") : (dark ? "#00000070" : "#ffffffa8"));
     const slot = searchSlot?.();
     const transfer = slot?.progress ?? 0;
-    const key = JSON.stringify([color,wash,fill,accent,dark,touch,trim,!!slot,font.fontSize,font.fontFamily,font.fontWeight,font.letterSpacing,
+    // Availability can change without moving a single label. Include it
+    // in both cached ink variants to avoid a flash as the lens arrives.
+    const muted = picker && tabs.map(disabledRadio);
+    const key = JSON.stringify([color,wash,fill,accent,dark,touch,trim,!!slot,muted,font.fontSize,font.fontFamily,font.fontWeight,font.letterSpacing,
       style.direction,bar.dataset.glSpace,tabs.map(t=>[t.id,t.textContent,t.offsetLeft,t.offsetWidth,t.offsetTop,t.offsetHeight])]);
     const pressed = bar.hasAttribute("data-gl-pressed");
     const animation = !reduced.matches && !pressed && marker.getAnimations()[0];
@@ -199,7 +205,7 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
     let layout, target;
     function measure() {
       const range = doc.createRange();
-      return tabs.map(tab=>{
+      return tabs.map((tab,i)=>{
         const b = tab===active && target ? target : tab.getBoundingClientRect();
         const graphic = paintIcon && tab.querySelector("svg")?.getBoundingClientRect();
         // An unwrapped label is an anonymous flex item. Measuring the
@@ -208,7 +214,7 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
           [...tab.childNodes].find(node=>node.nodeType===3 && node.textContent.trim()));
         range.selectNodeContents(text || tab);
         const label = range.getBoundingClientRect();
-        return {tab,b,label,graphic};
+        return {tab,b,label,graphic,disabled:muted && muted[i]};
       });
     }
     function paint(ctx,w,h,all) {
@@ -222,9 +228,9 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
       const baseline = top ? ctx.measureText("H").actualBoundingBoxAscent/2 : 0;
       ctx.direction = style.direction;
       layout ??= measure();
-      for (const {tab,b,label,graphic} of layout) {
+      for (const {tab,b,label,graphic,disabled} of layout) {
         if (!b.width || !b.height) continue;
-        const selected = all ?? (tab===active && transfer<.5);
+        const selected = !disabled && (all ?? (tab===active && transfer<.5));
         ctx.save();
         ctx.translate(b.x-box.x,b.y-box.y-(box.height-h)/2);
         if (tab===active && !lifted) {
@@ -236,6 +242,7 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
           selection(ctx,(end.x-b.x)*transfer-pad,gutter,
             b.width+(end.width-b.width)*transfer+2*pad,b.height-2*gutter,1);
         }
+        if (disabled) ctx.globalAlpha = .45;
         ctx.fillStyle = ctx.strokeStyle = selected ? accent : color;
         const x = label.x-b.x+label.width/2;
         // Leave a little more room under a stacked symbol. Apply the
