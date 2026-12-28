@@ -1,0 +1,62 @@
+{
+  "light": {
+    "x11-1": {
+      "os": "Debian GNU/Linux 13 (trixie)",
+      "arch": "aarch64",
+      "states": 19,
+      "callbacks": 3,
+      "controls": 48
+    },
+    "wayland-1": {
+      "os": "Debian GNU/Linux 13 (trixie)",
+      "arch": "aarch64",
+      "states": 19,
+      "callbacks": 3,
+      "controls": 48
+    },
+    "x11-2": {
+      "os": "Debian GNU/Linux 13 (trixie)",
+      "arch": "aarch64",
+      "states": 19,
+      "callbacks": 3,
+      "controls": 48
+    },
+    "wayland-2": {
+      "os": "Debian GNU/Linux 13 (trixie)",
+      "arch": "aarch64",
+      "states": 19,
+      "callbacks": 3,
+      "controls": 48
+    }
+  },
+  "dark": {
+    "x11-1": {
+      "os": "Debian GNU/Linux 13 (trixie)",
+      "arch": "aarch64",
+      "states": 19,
+      "callbacks": 3,
+      "controls": 48
+    },
+    "wayland-1": {
+      "os": "Debian GNU/Linux 13 (trixie)",
+      "arch": "aarch64",
+      "states": 19,
+      "callbacks": 3,
+      "controls": 48
+    },
+    "x11-2": {
+      "os": "Debian GNU/Linux 13 (trixie)",
+      "arch": "aarch64",
+      "states": 19,
+      "callbacks": 3,
+      "controls": 48
+    },
+    "wayland-2": {
+      "os": "Debian GNU/Linux 13 (trixie)",
+      "arch": "aarch64",
+      "states": 19,
+      "callbacks": 3,
+      "controls": 48
+    }
+  }
+}

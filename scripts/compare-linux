@@ -254,6 +254,9 @@ elif [ "${1:-}" = --glass-preparation ]; then
         preparation_flag=--timing
         shift
     fi
+elif [ "${1:-}" = --group-probe ]; then
+    example=group_probe
+    shift
 elif [ "${1:-}" = --menu ]; then
     example=menu
     menu=1
@@ -480,6 +483,18 @@ if [ "$menu_appearance" = 1 ]; then
         done
     done
     "${PYTHON:-python3}" scripts/verify-menu-appearance.py "$out"
+    exit 0
+fi
+if [ "$example" = group_probe ]; then
+    for appearance in light dark; do
+        for backend in x11 wayland; do
+            for scale in 1 2; do
+                dir="$out/$appearance/$backend-$scale"
+                run_window -e GLASS_GROUP_PROBE=1
+            done
+        done
+    done
+    "${PYTHON:-python3}" scripts/verify-group-linux.py --capture "$out"
     exit 0
 fi
 if [ "$menu_tracking" = 1 ]; then

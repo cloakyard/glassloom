@@ -68,6 +68,7 @@ if [[ ${GLASS_OPAQUE_BUTTON:-0} == 1 ]]; then title='Glass opaque buttons'; fi
 if [[ ${GLASS_SLIDER:-0} == 1 ]]; then title='Glass slider'; fi
 if [[ ${GLASS_BUTTON_SIZES:-0} == 1 ]]; then title='Glass button sizes'; fi
 if [[ ${GLASS_SHEET:-0} == 1 ]]; then title='Glass sheet'; fi
+if [[ ${GLASS_GROUP_PROBE:-0} == 1 ]]; then title='Group probe'; fi
 if [[ ${GLASS_MENU:-0} == 1 ]]; then title='Glass menu'; fi
 if [[ ${GLASS_SWITCH:-0} == 1 ]]; then title='Glass switch'; fi
 if [[ ${GLASS_TOOLBAR:-0} == 1 ]]; then title='Glass toolbar'; fi
@@ -279,7 +280,7 @@ set_appearance() {
     echo "The desktop settings portal did not report $1" >&2
     return 1
 }
-if [[ -n ${GLASS_PANE_LAYOUT:-} || ${GLASS_EDIT_IME:-0} != 0 || ${GLASS_STUDIO:-0} == 1 || ${GLASS_PALETTE:-0} == 1 || ${GLASS_NOTEBOOK:-0} == 1 || ${GLASS_SCROLL_BARS:-0} == 1 || ${GLASS_ADAPTIVE_TOOLBAR:-0} == 1 || ${GLASS_TABLE:-0} == 1 || ${GLASS_WAYPOINTS:-0} == 1 || -n ${GLASS_PREFERENCES:-} || ${GLASS_LIBRARY:-0} == 1 || ${GLASS_SCROLL_GLASS:-0} == 1 || ${GLASS_SHAPES:-0} == 1 || ${GLASS_SIDEBAR:-0} == 1 || ${GLASS_COLLECTIONS:-0} == 1 || ${GLASS_FIELDS:-0} == 1 || ${GLASS_SEARCH:-0} == 1 || ${GLASS_NAVIGATION:-0} == 1 || ${GLASS_FORMS:-0} == 1 || ${GLASS_SPLITS:-0} == 1 || ${GLASS_IMAGES:-0} == 1 || ${GLASS_GRADIENTS:-0} == 1 || ${GLASS_PATHS:-0} == 1 || ${GLASS_ADAPTIVE:-0} == 1 || ${GLASS_STACKS:-0} == 1 || ${GLASS_CHECKBOX:-0} == 1 || ${GLASS_INDICATORS:-0} == 1 || ${GLASS_STEPPER:-0} == 1 || ${GLASS_OPAQUE_BUTTON:-0} == 1 || ${GLASS_SLIDER:-0} == 1 || ${GLASS_BUTTON_SIZES:-0} == 1 || ${GLASS_SHEET:-0} == 1 || -n ${GLASS_PREPARATION:-} || ${GLASS_MENU:-0} == 1 || ${GLASS_TOOLBAR:-0} == 1 || ${GLASS_SWITCH:-0} == 1 ]]; then
+if [[ -n ${GLASS_PANE_LAYOUT:-} || ${GLASS_EDIT_IME:-0} != 0 || ${GLASS_STUDIO:-0} == 1 || ${GLASS_PALETTE:-0} == 1 || ${GLASS_NOTEBOOK:-0} == 1 || ${GLASS_SCROLL_BARS:-0} == 1 || ${GLASS_ADAPTIVE_TOOLBAR:-0} == 1 || ${GLASS_TABLE:-0} == 1 || ${GLASS_WAYPOINTS:-0} == 1 || -n ${GLASS_PREFERENCES:-} || ${GLASS_LIBRARY:-0} == 1 || ${GLASS_SCROLL_GLASS:-0} == 1 || ${GLASS_SHAPES:-0} == 1 || ${GLASS_SIDEBAR:-0} == 1 || ${GLASS_COLLECTIONS:-0} == 1 || ${GLASS_FIELDS:-0} == 1 || ${GLASS_SEARCH:-0} == 1 || ${GLASS_NAVIGATION:-0} == 1 || ${GLASS_FORMS:-0} == 1 || ${GLASS_SPLITS:-0} == 1 || ${GLASS_IMAGES:-0} == 1 || ${GLASS_GRADIENTS:-0} == 1 || ${GLASS_PATHS:-0} == 1 || ${GLASS_ADAPTIVE:-0} == 1 || ${GLASS_STACKS:-0} == 1 || ${GLASS_CHECKBOX:-0} == 1 || ${GLASS_INDICATORS:-0} == 1 || ${GLASS_STEPPER:-0} == 1 || ${GLASS_OPAQUE_BUTTON:-0} == 1 || ${GLASS_SLIDER:-0} == 1 || ${GLASS_BUTTON_SIZES:-0} == 1 || ${GLASS_SHEET:-0} == 1 || -n ${GLASS_PREPARATION:-} || ${GLASS_GROUP_PROBE:-0} == 1 || ${GLASS_MENU:-0} == 1 || ${GLASS_TOOLBAR:-0} == 1 || ${GLASS_SWITCH:-0} == 1 ]]; then
     set_appearance "$appearance"
     gsettings set org.gnome.desktop.interface toolkit-accessibility true
     gdbus call --session --dest org.a11y.Bus --object-path /org/a11y/bus --method org.freedesktop.DBus.Properties.Set org.a11y.Status ScreenReaderEnabled '<true>' >/dev/null
@@ -545,6 +546,12 @@ PYTHON
     checkpoint restored
     key Return
     checkpoint selected
+    vulkaninfo --summary >"$out/vulkan.txt" 2>/dev/null
+    exit 0
+fi
+if [[ ${GLASS_GROUP_PROBE:-0} == 1 ]]; then
+    if [[ $backend == x11 ]]; then geometry="$wid"; else geometry=$(rect); fi
+    python3 /study/ports/linux/group_probe.py "$app_pid" "$backend" "$geometry" "$out" >"$out/group.json"
     vulkaninfo --summary >"$out/vulkan.txt" 2>/dev/null
     exit 0
 fi

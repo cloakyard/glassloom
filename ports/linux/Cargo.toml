@@ -98,6 +98,10 @@ name = "slider"
 path = "../../crates/glassloom/examples/slider.rs"
 
 [[example]]
+name = "group_probe"
+path = "../../crates/glassloom/examples/group_probe.rs"
+
+[[example]]
 name = "checkbox"
 path = "../../crates/glassloom/examples/checkbox.rs"
 
