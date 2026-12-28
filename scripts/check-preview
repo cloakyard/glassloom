@@ -4,6 +4,10 @@ set -eu
 cd "$(dirname "$0")/.."
 python=${PYTHON:-python3}
 "$python" scripts/progress.py
+"$python" scripts/compare-touch-appkit --check-recorded
+for mode in --stepper --scroll-stepper --scroll-controls --scroll-origins; do
+    "$python" scripts/compare-touch-appkit --check-recorded "$mode"
+done
 ubuntu=evidence/interaction/ubuntu-arm
 "$python" scripts/check-ubuntu-touch.py "$ubuntu" --session --require-all --ubuntu-fonts
 "$python" scripts/check-ubuntu-vulkan.py "$ubuntu" --discarded

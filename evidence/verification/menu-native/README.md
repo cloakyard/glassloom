@@ -17,6 +17,12 @@ The four other failures involved an initially disabled row becoming enabled, rep
 
 The Apple M2 Max ran macOS 27.3.1 (26C91) with a hidden 360 × 200 pt Metal window at 2× in light appearance. GPUI dispatched mouse and keyboard events and routed synthetic contacts through its touch recognizer. Window activation was simulated. Reduce Motion, Reduce Transparency and Increase Contrast were off.
 
+## Direct contacts in the Mac example
+
+The [AppKit replay](https://github.com/cloakyard/glassloom/actions/runs/52288304051) stopped when the button and its open menu both reported the name Layers. The [test helper](../../../reference/interaction/DirectTouch.m) now distinguishes the two roles and reads the menu's accessible children in order. The app keeps its accessible names.
+
+On December 28, 2026 the eight examples on macOS 27.3.1 (Apple M2 Max) passed 466 frames with 118 callbacks using simulated direct contacts and accessibility actions. The [26 menu frames](../../interaction/touch/macos/menu.json) include 19 open states. In each one the button reported expanded, the menu held focus and the four 44 pt commands appeared in order with Currents disabled. Only Soundings and Depth contours fired, once each. The checker also compares every previously recorded menu field with the [macOS 26 recording](../../interaction/touch/macos/touch.json).
+
 ## SwiftUI comparisons
 
 We regraded the following saved runs. The mutation and mixed-input tests above exercise Glassloom independently.
@@ -29,10 +35,12 @@ The fixture identifies a command by panel path, index, label, shortcut hint, bra
 
 ## Recheck
 
-Run the first command on a logged-in Mac. The rest check saved evidence.
+Run the first two commands on a logged-in Mac. The rest check saved evidence.
 
 ```sh
 python3 scripts/inspect-macos.py suite native/menu --capture frames --jobs 3 --json
+scripts/compare-touch-appkit
+scripts/compare-touch-appkit --check-recorded
 python3 -m unittest scripts.test_inspect_macos.Inspection.test_menu_command_ownership
 python3 scripts/verify-menu.py evidence/interaction/menu --check-recorded
 python3 scripts/verify-menu-native-tree.py evidence/interaction/menu/finish/macos --reduced --check-recorded

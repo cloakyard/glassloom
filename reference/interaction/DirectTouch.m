@@ -48,13 +48,27 @@ static NSView *findView(NSView *root) {
 // concealed by a later rollback or an extra callback.
 static NSArray *steps;
 static BOOL measureScroll;
+
+static void addPeer(NSMutableDictionary *nodes, NSView *peer) {
+    if (!peer.isAccessibilityElement || !peer.accessibilityLabel.length) return;
+    // An open menu shares its accessible name with the button that opened it.
+    // Its commands now belong to the menu's AX tree, not the host's subviews.
+    BOOL menu = [peer.accessibilityRole isEqual:NSAccessibilityMenuRole];
+    NSString *key = menu ? [@"AXMenu:" stringByAppendingString:peer.accessibilityLabel]
+                         : peer.accessibilityLabel;
+    if (nodes[key]) {
+        NSLog(@"Duplicate accessibility peer for %@", key);
+        abort();
+    }
+    nodes[key] = peer;
+    if (menu) {
+        for (NSView *command in peer.accessibilityChildren) addPeer(nodes, command);
+    }
+}
+
 static NSDictionary<NSString *, NSView *> *peers(NSView *view) {
     NSMutableDictionary *peers = [NSMutableDictionary dictionary];
-    for (NSView *child in view.subviews) {
-        if (!child.isAccessibilityElement || !child.accessibilityLabel.length) continue;
-        if (peers[child.accessibilityLabel]) abort();
-        peers[child.accessibilityLabel] = child;
-    }
+    for (NSView *child in view.subviews) addPeer(peers, child);
     return peers;
 }
 
@@ -100,6 +114,12 @@ static void record(NSView *view) {
                                      choice.accessibilityValue]];
             }
             item[@"choices"] = choices;
+        }
+        if ([node.accessibilityRole isEqual:NSAccessibilityMenuButtonRole]) {
+            item[@"expanded"] = @(node.isAccessibilityExpanded);
+        }
+        if ([node.accessibilityRole isEqual:NSAccessibilityMenuRole]) {
+            item[@"commands"] = [node.accessibilityChildren valueForKey:@"accessibilityLabel"];
         }
         if ([node.accessibilityRole isEqual:NSAccessibilityMenuItemRole]) {
             item[@"height"] = @(NSHeight(node.frame));

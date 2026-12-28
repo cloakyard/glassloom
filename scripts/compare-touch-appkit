@@ -281,11 +281,20 @@ def verify(name, frames, steps=None):
             calendar_touch.verify(index, nodes, value)
             continue
         expected = roles.copy()
-        if name == "menu" and value:
-            expected.update(dict.fromkeys(("Depth contours", "Currents", "Soundings", "Reset view"), "AXMenuItem"))
+        if name == "menu":
+            commands = ["Depth contours", "Currents", "Soundings", "Reset view"]
+            if value:
+                expected["AXMenu:Layers"] = "AXMenu"
+                expected.update(dict.fromkeys(commands, "AXMenuItem"))
         if {label: node["role"] for label, node in nodes.items()} != expected:
             raise ValueError((name, index, "accessibility roles", nodes))
         if name == "menu":
+            if nodes["Layers"]["expanded"] is not bool(value):
+                raise ValueError((action, "menu expansion", nodes["Layers"]))
+            if value and nodes["AXMenu:Layers"]["commands"] != commands:
+                raise ValueError((action, "menu command order", nodes["AXMenu:Layers"]))
+            if value and [key for key, node in nodes.items() if node["focused"]] != ["AXMenu:Layers"]:
+                raise ValueError((action, "expected focus on the open menu", nodes))
             for label, node in nodes.items():
                 if node["role"] == "AXMenuItem" and (
                         node["height"] != 44 or node["enabled"] != (label != "Currents")):
@@ -317,6 +326,21 @@ def verify(name, frames, steps=None):
     print(name, len(frames), "frames,", sum(len(f["callbacks"]) for f in frames), "callbacks")
 
 
+def verify_recorded_menu(archive, original):
+    # Keep the macOS 26 recording unchanged. The later capture can be
+    # compared field for field once we omit the two new observations.
+    frames = json.loads((archive.parent / "menu.json").read_text())["studies"]["menu"]
+    verify("menu", frames)
+    if len(original) != len(frames):
+        raise ValueError("Incomplete original menu recording")
+    for index, (frame, previous) in enumerate(zip(frames, original)):
+        nodes = frame["accessibility"]
+        nodes.pop("AXMenu:Layers", None)
+        del nodes["Layers"]["expanded"]
+        if frame != previous:
+            raise ValueError(("original menu recording mismatch", index, frame, previous))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check-recorded", action="store_true", help="grade saved observations without a Mac")
@@ -339,7 +363,10 @@ def main():
         archive = ROOT / "evidence/interaction/touch/macos" / filename
         recording = json.loads(archive.read_text())
         for name, steps in plans.items():
-            verify(name, recording["studies"][name], steps)
+            if name == "menu":
+                verify_recorded_menu(archive, recording["studies"][name])
+            else:
+                verify(name, recording["studies"][name], steps)
         return
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / filename).unlink(missing_ok=True)
