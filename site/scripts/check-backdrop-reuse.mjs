@@ -891,6 +891,95 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
             if (live.size) throw Error("Leaked tile fixture resources");
           }
           if (blits) throw Error("Unexpected framebuffer blit on a direct WebGL surface");
+          // A cold plate and a revised symbol should upload before drawing.
+          // Live ink between two keyed layers still uses the scratch texture.
+          // Exercise the direct overlay and the retry after a rejected copy.
+          for (const retry of [false,true]) {
+            const canvas = document.createElement("canvas");
+            const ctx = canvas.getContext("webgl2",{alpha:true,antialias:false});
+            const {renderer} = await openWebGLRenderer(canvas,loadShader,undefined,true,ctx,false,{lowMemory:retry});
+            const w = 160, h = 80;
+            function paint(el,color) {
+              const ink = el.getContext("2d");
+              ink.fillStyle = color;
+              ink.fillRect(0,0,w,h);
+              return el;
+            }
+            function image(id,color) {
+              const el = document.createElement("canvas");
+              el.id = id; el.width = w; el.height = h;
+              return paint(el,color);
+            }
+            const source = image("source","navy"), plate = image("plate","orange");
+            const symbol = image("symbol","lime"), stream = image("stream","red"), badge = image("badge","blue");
+            const rail = (x,foreground,foregroundKey) =>
+              ({x,y:30,width:20,height:20,radius:0,foregroundOnly:true,foreground,foregroundKey});
+            const layers = [
+              {x:4,y:4,width:152,height:72,radius:12,foreground:plate,foregroundKey:1},
+              {x:10,y:12,width:140,height:56,radius:18},
+              rail(20,symbol,1),rail(50,stream),rail(80,badge,1),rail(110,symbol,1),
+            ];
+            const read = () => {
+              const pixels = new Uint8Array(w*h*4);
+              ctx.readPixels(0,0,w,h,ctx.RGBA,ctx.UNSIGNED_BYTE,pixels);
+              if (ctx.getError()) throw Error("Cannot read keyed overlay");
+              return pixels;
+            };
+            let draws = 0, uploads = [], rejected = false;
+            const draw = ctx.drawArrays;
+            ctx.drawArrays = function(...args) {
+              draws++;
+              return draw.apply(this,args);
+            };
+            for (const name of ["texImage2D","texSubImage2D"]) {
+              const transfer = ctx[name];
+              ctx[name] = function(...args) {
+                uploads.push(args.at(-1).id+"@"+draws);
+                return transfer.apply(this,args);
+              };
+            }
+            if (retry) {
+              // Inject only after the real canvas-to-snapshot copy. Preserve
+              // any earlier error and let WebGL replay on its full overlay.
+              let flipped = false;
+              const blit = ctx.blitFramebuffer, error = ctx.getError;
+              ctx.blitFramebuffer = function(...args) {
+                const result = blit.apply(this,args);
+                if (args[1]>args[3]) flipped = true;
+                return result;
+              };
+              ctx.getError = function() {
+                const code = error.call(this);
+                if (code!==this.NO_ERROR || !flipped || rejected) return code;
+                rejected = true;
+                return this.INVALID_OPERATION;
+              };
+            }
+            renderer.draw(source,layers,1);
+            if (rejected!==retry) throw Error("Did not exercise the requested WebGL copy path");
+            if (!retry && uploads.sort().join()!=="badge@0,plate@0,source@0,stream@4,symbol@0")
+              throw Error("Cold artwork uploads and preceding draw counts "+uploads);
+            const cold = read();
+            paint(symbol,"magenta");
+            layers[2].foregroundKey = layers[5].foregroundKey = 2;
+            paint(stream,"cyan");
+            draws = 0; uploads = [];
+            renderer.draw(source,layers,1);
+            if (uploads.join()!=="symbol@0,stream@2" || draws!==5)
+              throw Error("Unexpected work over retained plate "+JSON.stringify({uploads,draws}));
+            const revised = read();
+            if (!revised.some((v,i)=>v!==cold[i])) throw Error("Missing foreground edits");
+            // Compare both states against a full repaint with no cache keys.
+            const uncached = layers.map(layer=>({...layer,foregroundKey:undefined}));
+            renderer.draw(source,uncached);
+            if (read().some((v,i)=>v!==revised[i])) throw Error("Stale ink over retained plate, retry="+retry);
+            paint(symbol,"lime");
+            paint(stream,"red");
+            renderer.draw(source,uncached);
+            if (read().some((v,i)=>v!==cold[i])) throw Error("Incorrect initial artwork, retry="+retry);
+            renderer.destroy();
+            if (live.size) throw Error("Leaked keyed overlay resources");
+          }
         }
         if (!reference[0].some((v,i) => v !== reference[4][i])) throw new Error("Clear and Frosted were identical");
         return {frames:reference.length,errors,resumes,tabRestores,pageRestores,rotations,growth:cached.growth,baseline:fresh.sweep,reused:cached.sweep,
