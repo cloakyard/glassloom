@@ -85,10 +85,15 @@ on:
       - 'site/scripts/test-control-input.mjs'
       - 'site/scripts/test-picker-interruptions.mjs'
       - 'site/scripts/test-dock-feedback.mjs'
+      - 'site/scripts/test-control-rebinding.mjs'
+      - 'site/scripts/test-collection-parity.mjs'
+      - 'reference/interaction/sidebar*.steps'
+      - 'site/src/components/GroupScene.astro'
       - 'site/scripts/test-tab-parity.mjs'
       - 'site/scripts/test-indicator-parity.mjs'
       - 'scripts/verify-indicator-parity.py'
       - 'evidence/verification/dock-feedback/package/**'
+      - 'evidence/verification/control-updates/**'
       - 'evidence/interaction/apple-27/catalog/indicators-all.json'
       - 'site/scripts/test-stepper-parity.mjs'
       - 'site/scripts/replay-stepper-input.mjs'
@@ -366,6 +371,9 @@ jobs:
             evidence/verification/hardware
             evidence/verification/picker/package
             evidence/verification/dock-feedback/package
+            evidence/verification/control-updates
+            reference/interaction
+            site/src/components
             evidence/verification/stepper
             evidence/web/hardware/coast/raised
             site/public/brand
@@ -480,6 +488,7 @@ jobs:
       - name: Check stepped slider endpoints on SwiftUI captures and the packaged Web control
         run: |
           /usr/bin/python3 scripts/check-catalog-slider.py
+          /usr/bin/python3 scripts/check-catalog-slider.py --control-updates evidence/verification/control-updates
           node site/scripts/test-slider-endpoints.mjs
       - name: Measure raised slider, switch and picker optics with vGPU
         working-directory: scripts/webgpu
@@ -517,6 +526,7 @@ jobs:
           node site/scripts/check-apple-gpu.mjs evidence/verification/hardware
           node site/scripts/check-apple-gpu.mjs evidence/verification/picker/package --validation-only
           node site/scripts/check-apple-gpu.mjs evidence/verification/dock-feedback/package --validation-only
+          node site/scripts/check-apple-gpu.mjs evidence/verification/control-updates/package --validation-only
           node site/scripts/check-apple-gpu.mjs evidence/verification/stepper/package --validation-only
           node site/scripts/check-apple-gpu.mjs evidence/web/hardware/coast/raised --validation-only
           node site/scripts/check-apple-gpu.mjs evidence/interaction/convergence/search-web/tablet/drag/presented/repair/validation --validation-only
@@ -530,11 +540,13 @@ jobs:
           path: ${{ runner.temp }}/Glassloom-Device.html
           retention-days: 7
           if-no-files-found: error
-      - name: Check tabs, dock feedback and indicator updates in the extracted package
+      - name: Check host updates, tree focus, tabs and indicators in the extracted package
         run: |
           modules=("$RUNNER_TEMP"/unpacked/glassloom-web/glassloom-*)
           test "${#modules[@]}" -eq 1
           node site/scripts/test-dock-feedback.mjs "${modules[0]}"
+          node site/scripts/test-control-rebinding.mjs "${modules[0]}" > "$RUNNER_TEMP/updated-controls.json"
+          node site/scripts/test-collection-parity.mjs "${modules[0]}" > "$RUNNER_TEMP/collections.json"
           node site/scripts/test-tab-parity.mjs "${modules[0]}" > "$RUNNER_TEMP/tab-states.json"
           node site/scripts/test-indicator-parity.mjs "$RUNNER_TEMP/indicators" "${modules[0]}"
           /usr/bin/python3 scripts/verify-indicator-parity.py --web-only --web-dir "$RUNNER_TEMP/indicators"

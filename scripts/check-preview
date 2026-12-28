@@ -242,6 +242,10 @@ indicators=evidence/interaction/indicators
 "$python" -m unittest discover -s scripts -p test_indicator_parity.py
 links=evidence/interaction/links
 "$python" scripts/verify-picker-interruptions.py
+"$python" scripts/check-catalog-slider.py --control-updates evidence/verification/control-updates
+"$python" scripts/verify-collection-parity.py
+"$python" scripts/verify-shape-parity.py --supplemental
+"$python" -m unittest discover -s scripts -p test_shape_parity.py
 "$python" scripts/verify-form-parity.py
 "$python" -m unittest discover -s scripts -p test_form_parity.py
 "$python" scripts/verify-navigation-parity.py
