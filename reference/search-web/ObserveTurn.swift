@@ -3,6 +3,16 @@
 import WebKit
 
 struct TurnPage: UIViewRepresentable {
+    // A page call and its reply bracket the native sample. Use the
+    // same monotonic source as DragObserver, never the wall clock.
+    final class Clock: NSObject, WKScriptMessageHandlerWithReply {
+        func userContentController(_ userContentController: WKUserContentController,
+                                   didReceive message: WKScriptMessage,
+                                   replyHandler: @escaping (Any?, String?) -> Void) {
+            replyHandler(CACurrentMediaTime() * 1000, nil)
+        }
+    }
+
     final class Receipt: NSObject, WKScriptMessageHandler {
         func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
             guard let text = message.body as? String else { return }
@@ -16,6 +26,9 @@ struct TurnPage: UIViewRepresentable {
         let config = WKWebViewConfiguration()
         let content = config.userContentController
         content.add(Receipt(), name: "turn")
+        #if PAGE_CLOCK
+        content.addScriptMessageHandler(Clock(), contentWorld: .page, name: "clock")
+        #endif
         content.addUserScript(WKUserScript(source: """
         (() => {
           const root = document.querySelector("#coast"), bar = root.querySelector(".bar");
@@ -26,6 +39,19 @@ struct TurnPage: UIViewRepresentable {
           marker.style.cssText = "position:fixed;left:300px;top:90px;width:80px;height:16px;z-index:9999;pointer-events:none;background:black";
           document.body.append(marker);
           const edges = [];
+          // Sample only before the gesture and after the settling
+          // window. No bridge calls in pointer or render callbacks.
+          const clock = window.webkit.messageHandlers.clock;
+          async function sampleClock() {
+            const batch = [];
+            for (let i=0; i<12; i++) {
+              const sent = performance.now();
+              const native = await clock.postMessage(null);
+              batch.push([sent, native, performance.now()]);
+            }
+            return batch;
+          }
+          const before = clock && sampleClock();
           function contact(e) {
             const start = e.type === "pointerdown";
             if (start && !e.target.closest("#guide")) return;
@@ -41,9 +67,10 @@ struct TurnPage: UIViewRepresentable {
             }
             events.push([e.type,e.timeStamp,e.clientX,e.clientY,e.pointerType,selection(),
                          bar.dataset.glTabSearch,root.dataset.renderer]);
-            if (e.type === "pointerup" || e.type === "pointercancel") setTimeout(()=>{
+            if (e.type === "pointerup" || e.type === "pointercancel") setTimeout(async ()=>{
+              const bridge = clock && [await before, await sampleClock()];
               window.webkit.messageHandlers.turn.postMessage(JSON.stringify({
-                events,edges,selected:selection(),stage:bar.dataset.glTabSearch,
+                events,edges,bridge,selected:selection(),stage:bar.dataset.glTabSearch,
                 backend:root.dataset.renderer,live:!root.querySelector("canvas+canvas").hidden,
                 viewport:[innerWidth,innerHeight,devicePixelRatio]
               }));

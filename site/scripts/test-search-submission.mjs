@@ -21,7 +21,7 @@ const folder=resolve(input);
 const script=execFileSync(process.env.PYTHON ?? "python3",["-c",`
 import runpy,textwrap
 capture = runpy.run_path("scripts/capture-search-pair")
-source = capture["observer"](8080, True)
+source = capture["observer"](8080, submission=True, completion=True)
 print(textwrap.dedent(source.split('source: """')[1].split('""", injectionTime:')[0]))
 `],{encoding:"utf8",cwd:base});
 
@@ -122,6 +122,9 @@ for (const engine of software ? ["chromium"] : ["chromium","webkit"]) {
           checkPass(submission,index===1);
           assert(submission.first>=received && submission.last>=submission.first);
           assert(Number.isFinite(submission.frame));
+          assert.equal(submission.fault,undefined);
+          assert(Number.isFinite(submission.observed) && submission.observed>=submission.last);
+          if (!webgpu) assert(Number.isInteger(submission.polls) && submission.polls>0);
           assert([1,2].includes(submission.contacts));
           if (engine==="chromium") assert.equal(submission.contacts,1);
           if (submission.contacts===2) assert.deepEqual(receipt.edges[0].submission,receipt.edges[1].submission);

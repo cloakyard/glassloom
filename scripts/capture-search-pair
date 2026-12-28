@@ -15,7 +15,7 @@ host = runpy.run_path(str(ROOT / "scripts/check-webkit-search"))
 command = host["command"]
 
 
-def observer(port, submission=False):
+def observer(port, submission=False, completion=False):
     source = ROOT / "reference/search-web"
     swift = (source / "ObserveTurn.swift").read_text().replace(":PORT/", f":{port}/")
     if submission:
@@ -23,7 +23,10 @@ def observer(port, submission=False):
         if swift.count(anchor) != 1:
             raise ValueError("Missing page contact observer")
         hook = (source / "ObserveSubmission.js").read_text()
-        lines = [anchor, *("          " + line for line in hook.splitlines()), "          observeSubmission(root, edges);"]
+        if completion:
+            hook += "\n" + (source / "ObserveCompletion.js").read_text()
+        args = "root, edges, observeCompletion" if completion else "root, edges"
+        lines = [anchor, *("          " + line for line in hook.splitlines()), f"          observeSubmission({args});"]
         swift = swift.replace(anchor, "\n".join(lines))
     return swift
 
@@ -35,6 +38,12 @@ def build(folder, port):
         """      PRODUCT_BUNDLE_IDENTIFIER: org.cloakyard.glass.searchtabstests
       SWIFT_OBJC_BRIDGING_HEADER: TouchPath.h
       SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) PAIRED""")
+    if (folder / "page-clock").exists():
+        anchor = "      PRODUCT_BUNDLE_IDENTIFIER: org.cloakyard.glass.searchtabs\n"
+        if project.count(anchor) != 1:
+            raise ValueError("Missing SearchTabs app configuration")
+        project = project.replace(anchor, anchor +
+            "      SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) PAGE_CLOCK\n")
     (folder / "project.yml").write_text(project)
     shutil.copy(source / "TouchPath.h", folder)
     shutil.copy(source / "SearchDragTests.swift", folder / "SearchTabsTests.swift")
@@ -47,7 +56,7 @@ def build(folder, port):
             .background(DragClock())
             }""")
     app += (source / "DragClock.swift").read_text()
-    app += observer(port, (folder / "page-submission").exists())
+    app += observer(port, (folder / "page-submission").exists(), (folder / "page-completion").exists())
     (folder / "SearchTabs.swift").write_text(app)
     subprocess.run(["xcodegen", "generate"], cwd=folder, check=True)
 
@@ -122,6 +131,10 @@ if __name__ == "__main__":
                         help="use the SwiftUI titles and flat blue background, with dark exchanged pauses")
     parser.add_argument("--submission", action="store_true",
                         help="record the first WebGL draw cycle or WebGPU queue submission for each contact edge")
+    parser.add_argument("--bridge", action="store_true",
+                        help="bracket the page clock with UIKit samples and include submission timing")
+    parser.add_argument("--completion", action="store_true",
+                        help="include --bridge and observe command completion with a nonblocking probe")
     args = parser.parse_args()
     if args.matched and args.taps:
         parser.error("--matched uses both turn schedules")
@@ -134,7 +147,11 @@ if __name__ == "__main__":
     if args.matched:
         package = matched_page(package, folder)
     (folder / "page-marker").write_text("ObserveTurn contact marker v1\n")
-    if args.submission:
+    if args.completion:
+        (folder / "page-completion").write_text("Observed queue completion v1\n")
+    if args.bridge or args.completion:
+        (folder / "page-clock").write_text("CACurrentMediaTime and performance.now v1\n")
+    if args.submission or args.bridge or args.completion:
         (folder / "page-submission").write_text("ObserveSubmission v1\n")
     handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(package))
     with http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:

@@ -1,6 +1,6 @@
 // Installed only in the paired WKWebView diagnostic. Clock commands as
 // they return to JS. Never flush, wait for a fence, or read back pixels.
-function observeSubmission(root, edges) {
+function observeSubmission(root, edges, observeCompletion) {
   const canvas = root.querySelector("canvas+canvas");
   let next = 0, cycle, queue;
   function issued(backend, blit = false) {
@@ -15,6 +15,7 @@ function observeSubmission(root, edges) {
           const end = edges.length;
           cycle.contacts = end-next;
           while (next<end) edges[next++].submission = cycle;
+          observeCompletion?.(cycle, queue ?? canvas.getContext("webgl2"));
         }
         cycle = queue = undefined;
       });

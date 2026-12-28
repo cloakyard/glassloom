@@ -76,10 +76,11 @@ def page_response(ms, marker, lift, page, *, submission=False):
                 raise ValueError("Missing or mismatched overlay submission")
             first, last, tick = (cycle.get(k) for k in ("first", "last", "frame"))
             calls, blits, contacts = (cycle.get(k) for k in ("calls", "blits", "contacts"))
+            leading = cycle.get("leadingBlits", 0)
             if (not all(type(t) in (float, int) and np.isfinite(t) for t in (first, last, tick))
-                    or not all(type(n) is int for n in (calls, blits, contacts))
+                    or not all(type(n) is int for n in (calls, blits, contacts, leading))
                     or first < received or last < first or tick > first+1
-                    or calls < 1 or blits < 0 or contacts not in (1, 2)
+                    or calls < 1 or not 0 <= leading <= blits or contacts not in (1, 2)
                     or (page["backend"] == "WebGPU" and blits)):
                 raise ValueError("Invalid overlay submission")
             result[name].update(eventToFirstMs=round(first-stamp, 1), eventToLastMs=round(last-stamp, 1),
@@ -92,6 +93,58 @@ def page_response(ms, marker, lift, page, *, submission=False):
         elif down["last"] > up["first"]:
             raise ValueError("Reordered overlay submissions")
     return result
+
+
+def bridge_response(page, native, *, completion=False):
+    """Map page events to the UIKit receipt clock using two independent batches."""
+    # Each native timestamp was sampled between sending a WebKit message
+    # and its return. Allow a millisecond on either side for quantized
+    # page times. Do not presume equal transport time in both directions.
+    clock = np.asarray(page.get("bridge"))
+    edges = page["edges"]
+    if (clock.shape != (2, 12, 3) or clock.dtype.kind not in "iuf"
+            or not np.isfinite(clock).all() or np.any(clock < 0)
+            or np.any(np.diff(clock[:, :, [0, 2]].reshape(-1)) < 0)
+            or np.any(np.diff(clock[:, :, 1].reshape(-1)) <= 0)
+            or clock[0, -1, 2] >= edges[0]["event"]
+            or clock[1, 0, 0] < edges[-1]["received"] + 550):
+        raise ValueError("Invalid or mistimed WebKit clock exchange")
+    sent, sample, returned = clock.transpose(2, 0, 1)
+    low = (sample-returned).max(axis=1) - 1
+    high = (sample-sent).min(axis=1) + 1
+    if max(low) > min(high) or max(high-low) > 3:
+        raise ValueError("Unstable or imprecise WebKit clock offset")
+    # Use the union for uncertainty, even though the two batches agree.
+    lower, upper = float(min(low)), float(max(high))
+    origin = (lower+upper)/2
+    report = dict(uncertaintyMs=round((upper-lower)/2+1, 3))
+    native = np.asarray(native)
+    if (native.shape != (2, 2) or native.dtype.kind not in "iuf" or not np.isfinite(native).all()
+            or not np.all(np.diff(native, axis=0) > 0)):
+        raise ValueError("Expected down and up UIKit receipt and touch times")
+    for key, edge, (receipt, touch) in zip(("down", "up"), edges, native, strict=True):
+        # Check the independently stamped UITouch event against the
+        # original pointer timestamp to reject a different app launch.
+        if not lower-1 <= touch-edge["event"] <= upper+1:
+            raise ValueError("Page event and UIKit touch clocks disagree")
+        if receipt < touch or receipt > edge["received"] + upper + 1:
+            raise ValueError("UIKit receipt falls outside the touch and page dispatch interval")
+
+        def elapsed(value):
+            return round(float(value+origin-receipt), 3)
+        cycle = edge["submission"]
+        row = dict(receivedMs=elapsed(edge["received"]), firstDrawMs=elapsed(cycle["first"]),
+                   issuedMs=elapsed(cycle["last"]))
+        if completion or "observed" in cycle or "fault" in cycle:
+            observed = cycle.get("observed")
+            if (type(observed) not in (int, float) or not np.isfinite(observed)
+                    or not cycle["last"] <= observed <= clock[1, 0, 0] or "fault" in cycle
+                    or (page["backend"] == "WebGL 2" and
+                        (type(cycle.get("polls")) is not int or cycle["polls"] < 1))):
+                raise ValueError("Missing or invalid queue completion observation")
+            row["observedMs"] = elapsed(observed)
+        report[key] = row
+    return report
 
 
 def check_page(page, contacts, *, stationary=False):
@@ -249,11 +302,15 @@ def grade(folder, name, baseline, press=False, *, record_late=False, late_strips
             check_page(pages[i], contacts, stationary=stationary)
         if min(np.diff(pts)) <= 0:
             raise ValueError("Unordered presentation timestamps")
-        ms = timing["clock"](bits, contacts, pts, idle_level=MATCHED_IDLE if matched else (63 if web else 74))
+        quality = {} if (folder.parent / "page-clock").exists() else None
+        ms = timing["clock"](bits, contacts, pts, idle_level=MATCHED_IDLE if matched else (63 if web else 74),
+                             quality=quality)
         lift = contacts[-1][0]
         if ms[0] >= 0 or ms[-1] < lift+600:
             raise ValueError("Incomplete recording")
         result = score(ms, frames, lift, record_late=record_late and stationary, matched=report.get("appearance"))
+        if quality is not None:
+            result["movieClock"] = quality
         if result.get("lateFrames"):
             print(f"FAIL {name} {i+1}: {result['lateFrames']} frames over the 550 ms limit")
             if late_strips is not None:
@@ -268,6 +325,11 @@ def grade(folder, name, baseline, press=False, *, record_late=False, late_strips
                 raise ValueError("Missing page contact receipts")
             result["response"] = page_response(ms, marker, lift, pages[i],
                                                submission=(folder.parent / "page-submission").exists())
+            completion = (folder.parent / "page-completion").exists()
+            if completion or (folder.parent / "page-clock").exists() or "bridge" in pages[i]:
+                native = [[contact[0]*1000, contact[3]*1000] for contact in (received[0], received[-1])]
+                result["nativeEdges"] = native
+                result["aligned"] = bridge_response(pages[i], native, completion=completion)
         if result["crossingFrames"] and not (baseline and web):
             raise ValueError(f"Detached Search crossed the gap in {name} take {i+1}: {result}")
         print(name, i+1, result, flush=True)

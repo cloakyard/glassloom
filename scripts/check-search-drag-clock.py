@@ -68,7 +68,7 @@ def contacts_for(events, take):
     return np.column_stack((app, x, y, touch)).round(3).tolist()
 
 
-def clock(bits, contacts, pts, *, idle_level=74):
+def clock(bits, contacts, pts, *, idle_level=74, quality=None):
     # Before touch down the off-bar strip shows only the fixture background.
     idle = np.all(abs(bits.astype(int)-idle_level) <= 3, axis=(1, 2))
     if not idle[0] or np.any(np.diff(idle.astype(int)) > 0):
@@ -104,6 +104,9 @@ def clock(bits, contacts, pts, *, idle_level=74):
     p90 = np.percentile(residual, 90)
     if p90 > 16.7:
         raise ValueError("Clock residual exceeds one 60 Hz interval at p90")
+    if quality is not None:
+        quality.update(anchors=int(anchors.sum()), p90Ms=round(float(p90), 3),
+                       peakMs=round(float(max(residual)), 3))
     print(f"  {anchors.sum()} clock anchors. Absolute residual p90 {p90:.1f} ms, "
           f"peak {max(residual):.1f} ms")
     return ((elapsed + origin) / 3).round(3)
