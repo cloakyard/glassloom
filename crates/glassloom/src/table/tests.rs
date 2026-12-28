@@ -476,3 +476,62 @@ fn exact_widths_resolve_the_live_divider_by_key_after_hiding_and_moving() {
     assert_eq!(state.width("c"), Some(px(154.5)));
     assert_eq!(data.column_order(&state), ["c", "b", "a"]);
 }
+
+#[test]
+fn snapshots_share_unchanged_rows_and_isolate_edits_during_drags() {
+    use GlassTableSelection::*;
+    let row = GlassTableRow::new;
+    let data = GlassTableData::new(
+        [column("n")],
+        (0..256).map(|i| GlassDisclosureTableRow::new(row(2 * i), [row(2 * i + 1)]).into()),
+    );
+    let build = || {
+        let mut state = GlassTableState::default();
+        for id in (0..512).step_by(2) {
+            state.set_expanded(id, true);
+        }
+        state.select(Some(0));
+        assert!(data.select_row(&mut state, 511, Range));
+        state
+    };
+    let host = build();
+    let ids = data.visible_rows(&host);
+    let restored = build();
+    assert!(!std::ptr::eq(host.selection(), restored.selection()));
+    assert!(host.same_selection(&restored));
+    assert_eq!(host, restored);
+    let mut live = host.clone();
+    live.set_width("n", px(111.));
+    live.set_expanded(50, true);
+    data.reconcile(&mut live);
+    assert!(data.select_row(&mut live, 51, Add));
+    assert!(std::ptr::eq(host.selection(), live.selection()));
+    assert!(Rc::ptr_eq(&ids, &data.visible_rows(&live)));
+    assert_ne!(live, host);
+
+    assert!(data.select_row(&mut live, 51, Toggle));
+    assert!(!host.same_selection(&live));
+    assert!(host.selection().contains(&51));
+    assert!(!live.selection().contains(&51));
+    live.set_expanded(50, false);
+    assert!(host.is_expanded(50));
+    assert!(!data.select_row(&mut live, 51, Add));
+    assert_eq!(data.visible_rows(&live).len(), 511);
+    assert_eq!(data.visible_rows(&host).len(), 512);
+    assert!(data.select_row(&mut live, 52, Range));
+    assert_eq!(*live.selection(), [52].into());
+    assert!(data.select_row(&mut live, 54, AddRange));
+    assert_eq!(*live.selection(), [52, 53, 54].into());
+    assert!(data.select_row(&mut live, 53, Remove));
+    assert_eq!(*live.selection(), [52, 54].into());
+
+    let mut replaced = host.clone();
+    let replacement = GlassTableData::new([column("n")], [row(0)]);
+    replacement.reconcile(&mut replaced);
+    assert_eq!(*replaced.selection(), [0].into());
+    assert!(!replaced.is_expanded(0));
+    assert_eq!(replaced.current(), Some(0));
+    assert_eq!(host.selection().len(), 512);
+    assert_eq!(host.current(), Some(511));
+    assert!(host.is_expanded(0));
+}

@@ -7,6 +7,7 @@ use std::{
     cell::RefCell,
     collections::{BTreeMap, BTreeSet, HashMap},
     rc::Rc,
+    sync::Arc,
 };
 
 /// A column with a stable key independent of the displayed or translated title.
@@ -166,7 +167,7 @@ impl From<GlassDisclosureTableRow> for GlassTableRow {
 #[derive(Clone, Debug, PartialEq, Eq, Default)]
 struct Order {
     sort: Option<(SharedString, bool)>,
-    expanded: BTreeSet<usize>,
+    expanded: Arc<BTreeSet<usize>>,
 }
 
 /// Retain this state in the host across redraws. All choices are keyed by
@@ -174,7 +175,10 @@ struct Order {
 #[derive(Default, Clone, Debug, PartialEq)]
 pub struct GlassTableState {
     order: Order,
-    selection: BTreeSet<usize>,
+    // The host, current interaction and before-edit snapshots can all be
+    // alive during a drag. Share row sets until a writer changes membership.
+    // Arc keeps GlassTableState transferable independently of the UI.
+    selection: Arc<BTreeSet<usize>>,
     cursor: Option<usize>,
     anchor: Option<usize>,
     pub(super) widths: BTreeMap<SharedString, Pixels>,
@@ -187,11 +191,20 @@ impl GlassTableState {
     pub fn selection(&self) -> &BTreeSet<usize> {
         &self.selection
     }
+    pub(super) fn same_selection(&self, other: &Self) -> bool {
+        // Keep the shared allocation fast path even during row-drag checks.
+        // Independently restored snapshots still compare by value.
+        self.selection == other.selection
+    }
     pub fn current(&self) -> Option<usize> {
         self.cursor
     }
     pub fn select(&mut self, id: Option<usize>) {
-        self.selection = id.into_iter().collect();
+        if self.selection.len() != usize::from(id.is_some())
+            || self.selection.first().copied() != id
+        {
+            self.selection = Arc::new(id.into_iter().collect());
+        }
         self.anchor = id;
         self.cursor = id;
     }
@@ -543,10 +556,11 @@ impl GlassTableData {
         match action {
             Replace => state.select(Some(id)),
             Add | Remove | Toggle => {
-                if action == Remove || (action == Toggle && state.selection.contains(&id)) {
-                    state.selection.remove(&id);
-                } else {
-                    state.selection.insert(id);
+                let selected = state.selection.contains(&id);
+                if selected && action != Add {
+                    Arc::make_mut(&mut state.selection).remove(&id);
+                } else if !selected && action != Remove {
+                    Arc::make_mut(&mut state.selection).insert(id);
                 }
                 state.anchor = Some(id);
                 state.cursor = Some(id);
@@ -559,16 +573,17 @@ impl GlassTableData {
                 let start = state
                     .anchor
                     .and_then(|anchor| ids.iter().position(|&row| row == anchor));
-                if action == Range {
-                    state.selection.clear();
-                }
                 if start.is_none() {
                     state.anchor = Some(id);
                 }
                 let start = start.unwrap_or(end);
-                state
-                    .selection
-                    .extend(&ids[start.min(end)..=start.max(end)]);
+                let range = &ids[start.min(end)..=start.max(end)];
+                if action == Range {
+                    // Replacing a range must not copy the old one just to clear it.
+                    state.selection = Arc::new(range.iter().copied().collect());
+                } else {
+                    Arc::make_mut(&mut state.selection).extend(range);
+                }
                 state.cursor = Some(id);
             }
         }
@@ -581,11 +596,17 @@ impl GlassTableData {
         if !state.column_order.is_empty() {
             state.column_order = self.column_order(state);
         }
-        state.selection.retain(|id| self.0.items.contains_key(id));
-        state
-            .order
-            .expanded
-            .retain(|id| self.0.items.get(id).is_some_and(|i| i.branch));
+        fn retain(ids: &mut Arc<BTreeSet<usize>>, valid: impl Fn(&usize) -> bool) {
+            if let Some(ids) = Arc::get_mut(ids) {
+                ids.retain(valid);
+            } else if !ids.iter().all(&valid) {
+                *ids = Arc::new(ids.iter().filter(|id| valid(id)).copied().collect());
+            }
+        }
+        retain(&mut state.selection, |id| self.0.items.contains_key(id));
+        retain(&mut state.order.expanded, |id| {
+            self.0.items.get(id).is_some_and(|i| i.branch)
+        });
         if state
             .cursor
             .is_some_and(|id| !self.0.items.contains_key(&id))
@@ -890,10 +911,14 @@ impl GlassTableState {
     /// A hidden child stays selected. Keyboard navigation resumes at its
     /// closest visible ancestor without changing the user's sort order.
     pub fn set_expanded(&mut self, id: usize, open: bool) {
+        if open == self.is_expanded(id) {
+            return;
+        }
+        let expanded = Arc::make_mut(&mut self.order.expanded);
         if open {
-            self.order.expanded.insert(id);
+            expanded.insert(id);
         } else {
-            self.order.expanded.remove(&id);
+            expanded.remove(&id);
         }
     }
 

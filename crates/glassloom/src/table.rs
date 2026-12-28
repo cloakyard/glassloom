@@ -600,7 +600,7 @@ impl RenderOnce for GlassTable {
                 live.layout = layout;
             }
             if let Some(Drag::Row(grab)) = &live.drag
-                && (live.state.selection() != self.state.selection()
+                && (!live.state.same_selection(&self.state)
                     || live.state.current() != self.state.current()
                     || (grab.grouped()
                         && !(self.multiple && on_move.as_ref().is_some_and(|m| m.groups))))
