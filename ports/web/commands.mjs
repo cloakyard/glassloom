@@ -147,11 +147,18 @@ export function mountCommands(root, {bar, menus, context = () => null,
   }
   function open(i, touch = false) {
     const menu = menus[i], button = buttons[i];
-    if (disabled(button) || (menu.active && !menu.active())) return;
+    const available = () => popup.isConnected && bar.contains(button) && !disabled(button) &&
+      !button.closest("[hidden]") && button.getClientRects().length &&
+      getComputedStyle(button).visibility==="visible" && (!menu.active || menu.active());
+    if (!available()) return;
     if (trigger === button) return close();
-    const visit = presentation;
-    if (trigger) close(true,button);
-    if (events.signal.aborted || visit!==presentation) return;
+    if (trigger) {
+      const visit = presentation;
+      close(true,button);
+      // Restoring focus can remove the next opener or change which
+      // menus are active. Check again before binding the new target.
+      if (events.signal.aborted || visit!==presentation || !available()) return;
+    }
     presentation++;
     target = context();
     const focused = root.getRootNode().activeElement;
