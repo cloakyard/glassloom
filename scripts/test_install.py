@@ -117,6 +117,35 @@ class Installer(unittest.TestCase):
         self.assertIn("new directory", result.stderr)
         self.assertEqual(marker.read_bytes(), b"user build")
 
+    def test_starter_checks_reject_stale_or_unbundled_dependencies(self):
+        import runpy
+        import tomllib
+
+        tools = runpy.run_path(str(INSTALL.with_name("check-starters")))
+        vendor = self.dest / "vendor/glassloom"
+        (vendor / "gpui").mkdir(parents=True)
+        (vendor / "gpui/Cargo.toml").touch()
+        manifest = vendor / "Cargo.toml"
+        version = tomllib.loads((INSTALL.parents[1] / "crates/glassloom/Cargo.toml").read_text())["package"]["version"]
+        for actual in ("0.0.0", version):
+            manifest.write_text(f'[package]\nname="glassloom"\nversion="{actual}"\n[dependencies.gpui]\npath="gpui"\n')
+            if actual != version:
+                with self.assertRaisesRegex(ValueError, "version"):
+                    tools["check_vendor"](self.dest, "windows")
+        self.assertEqual(tools["check_vendor"](self.dest, "windows"), vendor)
+        check = tools["check_dependencies"]
+        dep = dict(name="glassloom", path=str(vendor))
+        package = dict(dependencies=[dep], features={})
+        with self.assertRaisesRegex(ValueError, "gpui_linux"):
+            check(package, vendor, "linux")
+        with self.assertRaisesRegex(ValueError, "windows-glass"):
+            check(package, vendor, "windows")
+        package["features"]["windows-glass"] = ["glassloom/windows-glass"]
+        check(package, vendor, "windows")
+        dep["path"] = None
+        with self.assertRaisesRegex(ValueError, "bundled glassloom"):
+            check(package, vendor, "macos")
+
     def test_export_selects_the_matching_cargo_product(self):
         import json
         import runpy

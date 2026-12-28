@@ -9,9 +9,38 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import tomllib
 
 ROOT = Path(__file__).resolve().parents[1]
 INSTALL = runpy.run_path(str(ROOT / "scripts/install"))
+
+
+def check_vendor(app, target):
+    """The installer must keep working after its output has moved."""
+    vendor = app / "vendor/glassloom"
+    expected = tomllib.loads((ROOT / "crates/glassloom/Cargo.toml").read_text(encoding="utf-8"))
+    installed = tomllib.loads((vendor / "Cargo.toml").read_text(encoding="utf-8"))
+    for key in ("name", "version"):
+        if installed["package"][key] != expected["package"][key]:
+            raise ValueError(f"Installed {target} library has the wrong {key}")
+    gpui = vendor / installed["dependencies"]["gpui"]["path"]
+    renderer = vendor / ("zed-linux/crates/gpui" if target == "linux" else "gpui")
+    if not gpui.samefile(renderer) or not (renderer / "Cargo.toml").is_file():
+        raise ValueError(f"Missing bundled GPUI renderer for {target}")
+    return vendor
+
+
+def check_dependencies(package, vendor, target):
+    dependencies = {dep["name"]: dep for dep in package["dependencies"]}
+    paths = {"glassloom": vendor}
+    if target == "linux":
+        paths["gpui_linux"] = vendor / "zed-linux/crates/gpui_linux"
+    for name, folder in paths.items():
+        location = dependencies.get(name, {}).get("path")
+        if not location or not Path(location).samefile(folder) or not (folder / "Cargo.toml").is_file():
+            raise ValueError(f"The {target} starter must use the bundled {name} dependency")
+    if target == "windows" and package["features"].get("windows-glass") != ["glassloom/windows-glass"]:
+        raise ValueError("The Windows starter must forward the windows-glass feature")
 
 
 def build(app, name, output, *, glass=False):
@@ -27,6 +56,7 @@ def build(app, name, output, *, glass=False):
 
 
 def check(app, target, metadata_only, output):
+    vendor = check_vendor(app, target)
     for name in INSTALL["STARTERS"]:
         # Keep the generated vendor path stable for Cargo. A single package
         # with many bins would let an unrelated starter silently supply JPEG
@@ -36,6 +66,7 @@ def check(app, target, metadata_only, output):
             INSTALL["write_app"](app, target, name)
         result = subprocess.check_output(["cargo", "metadata", "--no-deps", "--format-version", "1"], cwd=app)
         package, = json.loads(result)["packages"]
+        check_dependencies(package, vendor, target)
         binary, = [t for t in package["targets"] if t["kind"] == ["bin"]]
         if binary["name"] != "glassloom-app" or not Path(binary["src_path"]).samefile(app / "src/main.rs"):
             raise ValueError(f"{name}: unexpected app target {binary}")
