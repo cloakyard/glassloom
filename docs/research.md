@@ -257,6 +257,10 @@ Across [32 Metal windows](../evidence/performance/metal/plan/motion/README.md#me
 
 In a separate [launch-spacing study](../evidence/performance/metal/launch-spacing/README.md), delaying the next process by 1.5 seconds left median time to the first visible change nearly unchanged at 24.74 ms versus 24.69 ms. One immediate relaunch skipped the first position and displayed the second. This small sample leaves the cause unresolved.
 
+#### Presentation after a pause
+
+In [32 fixed-depth windows](../evidence/performance/metal/queue-timing/README.md), GPU execution p95 stayed below 2 ms at the median. At 120 Hz the median p95 from GPU completion to presentation was 28.73 ms with three drawables and 22.71 ms with two. The first movement after a pause appeared in all 16 three-drawable windows. Two drawables missed one movement even though the GPU completed it before the next input. [Inspect the skipped position](agent-inspection.md#trace-a-metal-presentation) to see the separate submission and callback clocks.
+
 #### Sharing a snapshot across independent circles
 
 The [updated Metal planner](../patches/glass_region.rs) uses the radius of the refracted image when it checks for dependencies between Regular circular lenses. In the stationary study it checked both directions of overlap and preserved paint order for dependent draws. It can join adjacent independent rows without increasing the union’s texture or transfer cost. Separate transfer bounds also trim unused pixels on aligned mip grids.

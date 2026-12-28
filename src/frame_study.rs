@@ -21,6 +21,7 @@ unsafe extern "C" {
         step: Option<unsafe extern "C" fn(*mut c_void)>,
     );
     fn probe_frame_acquire(layer: *mut c_void) -> *mut c_void;
+    fn probe_frame_restart(milliseconds: u32);
     fn probe_frame_wheel_queued(frame: u32);
     fn probe_frame_start(frame: u32, active: bool);
     fn probe_frame_wait(milliseconds: f64, confirmed: bool);
@@ -56,11 +57,13 @@ struct Study {
     opaque: bool,
     renderer: bool,
     image: Arc<gpui::RenderImage>,
+    halfway: Option<oneshot::Sender<()>>,
     end: Option<oneshot::Sender<()>>,
 }
 
 impl Study {
     fn interrupt(&mut self) {
+        self.halfway.take();
         self.wheel = Wheel::Interrupted;
         if let Some(end) = self.end.take() {
             let _ = end.send(());
@@ -102,7 +105,11 @@ impl Study {
         self.frame += 1;
         unsafe { probe_frame_start(self.frame, w.is_window_active()) };
         cx.notify();
-        if self.frame == LAST {
+        if self.frame == LAST / 2
+            && let Some(halfway) = self.halfway.take()
+        {
+            halfway.send(()).unwrap();
+        } else if self.frame == LAST {
             self.end.take().unwrap().send(()).unwrap();
         } else {
             self.schedule(w, cx);
@@ -244,8 +251,8 @@ pub fn run(path: PathBuf, width: u32, count: usize, mode: &str, hz: u32) {
     assert!(
         matches!(
             mode,
-            "opaque" | "independent" | "shared" | "renderer" | "travel"
-        ) && !(count == 1 && mode == "shared")
+            "opaque" | "independent" | "shared" | "renderer" | "travel" | "travel-shared"
+        ) && !(count == 1 && matches!(mode, "shared" | "travel-shared"))
     );
     let buffering = match std::env::var("GLASS_FRAME_DRAWABLES").as_deref() {
         Err(std::env::VarError::NotPresent) => None,
@@ -296,8 +303,18 @@ pub fn run(path: PathBuf, width: u32, count: usize, mode: &str, hz: u32) {
         }
         _ => panic!("GLASS_FRAME_LINK must be 0, 1 or 2"),
     }
-    let shared = mode == "shared";
-    let travel = mode == "travel";
+    let shared = matches!(mode, "shared" | "travel-shared");
+    let travel = matches!(mode, "travel" | "travel-shared");
+    let pause = std::env::var("GLASS_FRAME_RESTART_MS").ok().map(|value| {
+        let ms = value.parse::<u32>().expect("Invalid restart interval");
+        assert!((100..=5000).contains(&ms) && wheel && layer_request && travel);
+        assert!(
+            gpui::GLASS_REUSE_LINK.get().is_none(),
+            "Use ordered input for restarts"
+        );
+        unsafe { probe_frame_restart(ms) };
+        Duration::from_millis(ms.into())
+    });
     let opaque = mode == "opaque";
     gpui::GLASS_DRAWABLE_WAIT_TRACE
         .set(probe_frame_wait)
@@ -309,6 +326,7 @@ pub fn run(path: PathBuf, width: u32, count: usize, mode: &str, hz: u32) {
         .set(probe_frame_drawable)
         .unwrap();
     Application::new().run(move |cx: &mut App| {
+        let (halfway, paused) = oneshot::channel();
         let (end, done) = oneshot::channel();
         let image = gpui::Image::from_bytes(
             gpui::ImageFormat::Png,
@@ -344,6 +362,7 @@ pub fn run(path: PathBuf, width: u32, count: usize, mode: &str, hz: u32) {
                         opaque,
                         renderer,
                         image,
+                        halfway: pause.map(|_| halfway),
                         end: Some(end),
                     })
                 },
@@ -366,6 +385,19 @@ pub fn run(path: PathBuf, width: u32, count: usize, mode: &str, hz: u32) {
                 .timer(Duration::from_millis(450))
                 .await;
             handle.update(cx, |v, w, cx| v.advance(w, cx)).unwrap();
+            if let Some(duration) = pause
+                && paused.await.is_ok()
+            {
+                // No polling, idle redraw request or change of drawable depth.
+                // Resume the producer without catching up elapsed deadlines.
+                cx.background_executor().timer(duration).await;
+                handle
+                    .update(cx, |v, w, cx| {
+                        v.deadline = None;
+                        v.advance(w, cx);
+                    })
+                    .unwrap();
+            }
             done.await.unwrap();
             // A wheel event extends the keep-alive by one second. Observe a
             // separate full idle second after the last possible repeat.

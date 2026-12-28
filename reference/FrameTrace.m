@@ -102,8 +102,17 @@ static _Thread_local uint32_t lensCount, copyCount;
 static _Thread_local uint64_t copyPixels;
 static _Thread_local double drawableWait;
 static _Thread_local bool confirmedRedraws;
+static _Thread_local CFTimeInterval acquired;
+static uint32_t restartMs;
+
+// Enable the additional callback clocks only for the restart study.
+// No probe callback retains a drawable or a command buffer after return.
+void probe_frame_restart(uint32_t milliseconds) {
+    restartMs = milliseconds;
+}
 
 void probe_frame_wait(double milliseconds, bool confirmed) {
+    if (restartMs) acquired = CACurrentMediaTime();
     drawableWait = milliseconds;
     confirmedRedraws = confirmed;
 }
@@ -153,8 +162,19 @@ void probe_frame_drawable(void *raw, void *commands, bool transaction, float ima
         row[@"link_target"] = @((targetPresentation - epoch) * 1000);
     }
     [buffers addObject:row];
+    if (restartMs) {
+        row[@"acquired"] = @((acquired - epoch) * 1000);
+        [buffer addScheduledHandler:^(id<MTLCommandBuffer> result) {
+            double stamp = now_ms();
+            @synchronized (buffers) {
+                row[@"scheduled_callback"] = @(stamp);
+            }
+        }];
+    }
     [buffer addCompletedHandler:^(id<MTLCommandBuffer> result) {
+        double stamp = restartMs ? now_ms() : 0;
         @synchronized (buffers) {
+            if (restartMs) row[@"completed_callback"] = @(stamp);
             row[@"completed"] = @(result.status == MTLCommandBufferStatusCompleted);
             row[@"gpu_start"] = @((result.GPUStartTime - epoch) * 1000);
             row[@"gpu_end"] = @((result.GPUEndTime - epoch) * 1000);
@@ -162,7 +182,9 @@ void probe_frame_drawable(void *raw, void *commands, bool transaction, float ima
         }
     }];
     [drawable addPresentedHandler:^(id<MTLDrawable> result) {
+        double stamp = restartMs ? now_ms() : 0;
         @synchronized (buffers) {
+            if (restartMs) row[@"presented_callback"] = @(stamp);
             row[@"presented"] = @(result.presentedTime ? (result.presentedTime - epoch) * 1000 : 0);
         }
     }];
@@ -193,6 +215,7 @@ bool probe_frame_finish(void *host, const char *path) {
         if (wheels) {
             NSMutableDictionary *input = [trace mutableCopy];
             input[@"wheel_queued"] = wheels;
+            if (restartMs) input[@"restart_ms"] = @(restartMs);
             if (links.created || links.requests) {
                 input[@"layer"] = @{
                     @"requests": @(links.requests - atFirstWheel.requests),

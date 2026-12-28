@@ -25,9 +25,13 @@ def environment(trace):
 
 
 def capture_case(path, binary, width, count, mode, hz, pacing="standard", *, wheel=False,
-                 link=0, layer="0", limit=3):
+                 link=0, layer="0", limit=3, restart_ms=None):
+    env = os.environ.copy()
+    env.pop("GLASS_FRAME_RESTART_MS", None)
+    if restart_ms is not None:
+        env["GLASS_FRAME_RESTART_MS"] = str(restart_ms)
     subprocess.run([binary, "--frame-study", path.resolve(), str(width), str(count), mode, str(hz)],
-                   env={**os.environ, "GLASS_FRAME_PACING": pacing, "GLASS_FRAME_DRAWABLES": str(limit),
+                   env={**env, "GLASS_FRAME_PACING": pacing, "GLASS_FRAME_DRAWABLES": str(limit),
                         "GLASS_FRAME_WHEEL": "1" if wheel else "0",
                         "GLASS_FRAME_LINK": str(link), "GLASS_FRAME_LAYER": layer},
                    check=True, timeout=30)
@@ -117,7 +121,7 @@ def grade(trace, width, count, mode, hz, *, wheel=False, record_failed_delivery=
     rows = trace["drawables"]
     detailed = any(RENDER_TRACE.intersection(row) for row in rows)
     gpu_clock = detailed or any(GPU_CLOCK.intersection(row) for row in rows)
-    expected_lenses = 0 if mode == "opaque" else count // 8 if mode == "shared" else count
+    expected_lenses = 0 if mode == "opaque" else count // 8 if mode in ("shared", "travel-shared") else count
     for row in rows:
         assert (row["width"], row["height"]) == (width, width*9//16), "Wrong drawable size"
         assert row["completed"] == 1 and timestamp(row["gpu_ms"]) and 0 < row["gpu_ms"] < 1000

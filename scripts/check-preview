@@ -579,6 +579,10 @@ ordered_controls=evidence/interaction/apple-27/ordered-input
 "$python" evidence/performance/tab-lens/pressure/measure.py
 "$python" scripts/ordered_depth.py evidence/performance/metal/ordered-depth --check-recorded
 "$python" scripts/ordered_depth.py evidence/performance/metal/fixed-depth --fixed --check-recorded
+timing=evidence/performance/metal/queue-timing
+"$python" "$timing/check.py" "$timing/live" --check-recorded
+"$python" scripts/presentation_trace.py "$timing/smoke.json" --step 73 >/dev/null
+"$python" -m unittest scripts.test_presentation_trace
 spacing=evidence/performance/metal/launch-spacing
 "$python" "$spacing/test_spacing.py"
 "$python" "$spacing/check.py" "$spacing/live" --check-recorded

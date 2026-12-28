@@ -1,0 +1,164 @@
+"""Inspect ordered AppKit wheel updates from enqueue through Metal presentation."""
+import argparse
+from bisect import bisect_right
+from collections import Counter
+import json
+from pathlib import Path
+
+if __package__:
+    from .frame_study import check_pacing, grade, p95, timestamp
+else:
+    from frame_study import check_pacing, grade, p95, timestamp
+
+
+CALLBACK_CLOCKS = ("acquired", "scheduled_callback", "completed_callback", "presented_callback")
+
+
+def inspect(trace):
+    """Return one entry per input. A positive retry can recover a skipped submission."""
+    case = trace["case"]
+    # Match the release probe's accepted inputs even when the caller hasn't
+    # supplied a study matrix. Python otherwise treats 1 and True as equal.
+    assert all(type(case[k]) is int for k in ("width", "count", "hz"))
+    assert 960 <= case["width"] <= 3840 and case["count"] in (1, 8, 24) and case["hz"] in (60, 120)
+    assert case["mode"] in ("opaque", "independent", "shared", "renderer", "travel", "travel-shared")
+    assert case["count"] > 1 or case["mode"] not in ("shared", "travel-shared")
+    layer = trace.get("layer")
+    expected = dict(requests=144, callbacks=0, created=0, dropped=0, live_start=1, live_end=1)
+    assert "metal_link" not in trace and isinstance(layer, dict) and all(
+        type(layer.get(k)) is int and layer[k] == n for k, n in expected.items()
+    ), "Expected ordered wheel input"
+    assert all(type(i) is int for i, _, _ in trace["updates"])
+    assert all(type(i) is int for i, _ in trace["wheel_queued"])
+    stats = grade(trace, **case, wheel=True, record_failed_delivery=True)
+    rows = trace["drawables"]
+    assert rows, "No Metal submissions"
+    check_pacing(trace, "standard", limit=rows[0]["limit"])
+    assert stats["order_valid"], "Cannot attribute a tied or reversed presentation"
+    starts = {i: t for i, t, _ in trace["updates"]}
+    queued = dict(trace["wheel_queued"])
+    assert [i for i, _ in trace["wheel_queued"]] == list(starts), "Missing or repeated wheel input"
+    assert all(timestamp(t) and t <= starts[i] and (i == 1 or starts[i-1] < t)
+               for i, t in queued.items()), "Invalid enqueue clock"
+    pause = trace.get("restart_ms")
+    if "restart_ms" in trace:
+        assert type(pause) is int and 100 <= pause <= 5000
+        assert case["mode"] in ("travel", "travel-shared")
+        assert queued[73] - starts[72] >= pause, "Missing requested restart gap"
+    # Callbacks can arrive late and out of order. Use Metal's timestamps for
+    # presentation. Keep the host's observation time as a separate measurement.
+    submissions = {i: [] for i in starts}
+    shown = []
+    last_encoded = 0
+    for row in rows:
+        i = int(-row["x"] / trace["scale"])
+        assert not {"link_tick", "link_target", "link_deadline"}.intersection(row), "Linked drawable"
+        assert "presented" in row and "gpu_end" in row, "Incomplete Metal callbacks"
+        assert last_encoded <= row["encoded"], "Reordered submission"
+        last_encoded = row["encoded"]
+        assert i == 144 or row["encoded"] < starts[i + 1], "Encoded a stale scene"
+        if pause is not None:
+            for key in CALLBACK_CLOCKS:
+                assert timestamp(row.get(key)) and row[key] <= trace["end"], f"Invalid {key}"
+            assert starts[i] + row["drawable_wait_ms"] <= row["acquired"] <= row["encoded"]
+            assert row["encoded"] <= row["scheduled_callback"]
+            assert row["gpu_end"] <= row["completed_callback"]
+            assert max(row["encoded"], row["presented"]) <= row["presented_callback"]
+        else:
+            assert not any(k in row for k in CALLBACK_CLOCKS), "Missing restart metadata"
+        submissions[i].append(row)
+        if row["presented"]:
+            shown.append((row["presented"], i))
+    shown.sort()
+    stamps = [t for t, _ in shown]
+    assert all(a[1] <= b[1] for a, b in zip(shown, shown[1:]))
+    frames = []
+    for i, attempts in submissions.items():
+        frame = dict(step=i, enqueued=queued[i], handled=starts[i],
+                     dispatch_ms=starts[i]-queued[i], submissions=len(attempts),
+                     skipped=sum(r["presented"] == 0 for r in attempts))
+        frames.append(frame)
+        visible = min((r for r in attempts if r["presented"]), key=lambda r: r["presented"], default=None)
+        if visible is None:
+            frame["state"] = "skipped" if attempts else "unsubmitted"
+            continue
+        gpu_end, presented = visible["gpu_end"], visible["presented"]
+        # Count presentations strictly between GPU end and this position’s
+        # first visible submission. These are observations, not queue slots.
+        begin = bisect_right(stamps, gpu_end)
+        older = []
+        for pos in range(begin, len(shown)):
+            t, step = shown[pos]
+            if t >= presented:
+                break
+            older.append(step)
+        # A later submission can be displayed first even when both callbacks
+        # have positive timestamps. Only a real skip counts as recovery.
+        frame.update(state="shown" if attempts[0]["presented"] else "recovered",
+                     queue_to_screen_ms=presented-queued[i],
+                     drawable_wait_ms=visible["drawable_wait_ms"],
+                     gpu_ms=visible["gpu_ms"], post_gpu_ms=presented-gpu_end,
+                     intervening_steps=older,
+                     repeat_presentations=sum(shown[j-1][1] == shown[j][1]
+                                              for j in range(max(1, begin), begin+len(older))),
+                     first_intervening_to_screen_ms=presented-stamps[begin] if older else 0.)
+        if pause is not None:
+            frame.update(acquire_to_encode_ms=visible["encoded"]-visible["acquired"],
+                         gpu_callback_lag_ms=visible["completed_callback"]-gpu_end,
+                         presentation_callback_lag_ms=visible["presented_callback"]-presented)
+    return frames
+
+
+def summarize(frames):
+    visible = [f for f in frames if "queue_to_screen_ms" in f]
+    fields = ("queue_to_screen_ms", "drawable_wait_ms", "acquire_to_encode_ms",
+              "gpu_ms", "post_gpu_ms", "gpu_callback_lag_ms", "presentation_callback_lag_ms")
+    # Every input reached its handler, even when its scene never appeared.
+    timings = {"dispatch": p95([f["dispatch_ms"] for f in frames])} if frames else {}
+    timings.update({k.removesuffix("_ms"): p95([f[k] for f in visible])
+                    for k in fields if visible and k in visible[0]})
+    return dict(inputs=len(frames), shown=len(visible),
+                missing=[f["step"] for f in frames if "queue_to_screen_ms" not in f],
+                recovered=[f["step"] for f in visible if f["state"] == "recovered"],
+                p95_ms=timings,
+                earlier_presentations=dict(sorted(Counter(str(len(f["intervening_steps"]))
+                                                          for f in visible).items())),
+                repeats=sum(f["repeat_presentations"] for f in visible))
+
+
+def report(trace, step=None, all_steps=False):
+    if step is not None and (type(step) is not int or not 1 <= step <= 144 or all_steps):
+        raise ValueError("Select one step from 1 to 144 or all steps")
+    frames = inspect(trace)
+    measured = frames[24:]
+    if step is not None:
+        selected = [frames[step - 1]]
+    elif all_steps:
+        selected = frames
+    else:
+        # Surface dropped changes even if the remaining latencies look good.
+        selected = [f for f in frames if f["state"] != "shown"]
+        selected += sorted((f for f in measured if f["state"] == "shown"),
+                           key=lambda f: f["queue_to_screen_ms"], reverse=True)[:5]
+    attempts = {f["step"]: [] for f in selected}
+    for row in trace["drawables"]:
+        step_id = int(-row["x"] / trace["scale"])
+        if step_id in attempts:
+            attempts[step_id].append(row)
+    for f in selected:
+        f["attempts"] = attempts[f["step"]]
+    return dict(case=trace["case"], limit=trace["drawables"][0]["limit"],
+                warmup=summarize(frames[:24]), measured=summarize(measured), steps=selected)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("trace", type=Path)
+    choose = parser.add_mutually_exclusive_group()
+    choose.add_argument("--step", type=int, help="Inspect position 1–144, including all attempts")
+    choose.add_argument("--all", action="store_true", help="Include every step and submission")
+    args = parser.parse_args()
+    if not __debug__ or (args.step is not None and not 1 <= args.step <= 144):
+        parser.error("Use assertions and a position from 1 to 144")
+    trace = json.loads(args.trace.read_text())
+    print(json.dumps(report(trace, args.step, args.all), indent=2, allow_nan=False))

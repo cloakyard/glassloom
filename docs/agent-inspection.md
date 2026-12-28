@@ -573,6 +573,19 @@ Compare `scrollY` with `paintedY`, then `moving.y` with `moving.glassY`. A corre
 
 For a batch report, run `node site/scripts/check-inspection-contacts.mjs` for the software and opaque paths. Use `node site/scripts/check-inspection-contacts.mjs --hardware` for the phone and tablet viewports on a confirmed hardware WebGPU device. Each command writes its report as JSON to standard output.
 
+## Trace a Metal presentation
+
+Start with [a recorded restart](../evidence/performance/metal/queue-timing/README.md) to diagnose a missed movement without launching a window.
+
+```sh
+trace=evidence/performance/metal/queue-timing/live/reverse-1920-travel-shared-120-2-restart.json
+python3 scripts/presentation_trace.py "$trace" --step 73
+```
+
+The JSON separates the first 24 warmup inputs from the next 120. Without a selector it includes missed and recovered positions plus the five slowest measured presentations. Use `--all` to inspect all 144 inputs and their submissions. The command accepts ordered wheel traces that include drawable and GPU timestamps.
+
+For each step, compare dispatch time, drawable wait, GPU work and time from GPU completion to first presentation. `intervening_steps` lists older presentations observed in that last interval. The optional callback clocks show when the host learned the result. Position 73 in this recording is `skipped`. Its command buffer finished but Metal returned a zero presentation time. A missing callback invalidates the trace. An input with no submission is `unsubmitted`, and a successful retry after a skipped first attempt is `recovered`. Check the missing list before comparing percentiles, which omit absent presentations.
+
 ## Reading a result
 
 1. Read each line as JSON. Match `schema` 1, `session`, `generation`, `scene` and `scenario`. Use the newest generation. `input` fingerprints source files including uncommitted edits. `build` fingerprints the Web package or the actual macOS executable. The Web `module` name alone misses host changes.
