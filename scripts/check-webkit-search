@@ -16,7 +16,7 @@ import tempfile
 import threading
 import time
 
-from PIL import Image
+from PIL import Image, ImageChops, ImageStat
 
 ROOT = Path(__file__).resolve().parents[1]
 RUNTIME = "com.apple.CoreSimulator.SimRuntime.iOS-27-3"
@@ -92,6 +92,34 @@ def compare_native(report):
                 key_offset = frame["keyboard"][1] - native["focused"]["keyboard"]["rect"][1]
                 target[1] += key_offset - frame["accessory"][3]
             check(f"{state} {key}", frame[key], target)
+
+
+def resting_search(out, report):
+    """Compare the same Search hit rectangle before entry and after Close."""
+    scale = 3 if report["model"] == "iPhone-17" else 2
+    faces = []
+    samples = {}
+    for name in ("start", "returned"):
+        x, y, w, h = report["frames"][name]["search"]
+        left, top, width, height = (round(v * scale) for v in (x, y, w, h))
+        with Image.open(out / (name + ".png")) as shot:
+            if (min(left, top) < 0 or min(width, height) <= 0 or
+                    left + width > shot.width or top + height > shot.height):
+                raise ValueError(f"Invalid {name} Search bounds")
+            face = shot.crop((left, top, left + width, top + height)).convert("RGB")
+        faces.append(face)
+        median = ImageStat.Stat(face).median
+        # Coastline has blue artwork and the package's default opaque
+        # light and dark faces. This is specific to that fixed fixture.
+        fallback = any(max(abs(a - b) for a, b in zip(median, color)) <= 2
+                       for color in ((247, 248, 250), (32, 36, 44)))
+        samples[name] = dict(medianRGB=median, fallbackColor=fallback)
+    if faces[0].size != faces[1].size:
+        raise ValueError("Search changed size on return")
+    delta = ImageStat.Stat(ImageChops.difference(*faces)).mean
+    matched = max(delta) <= 1 and not any(item["fallbackColor"] for item in samples.values())
+    return dict(model=report["model"], package=report["package"], size=list(faces[0].size),
+                samples=samples, meanAbsoluteRGB=delta, matched=matched)
 
 
 def contact_sheet(out, report):
@@ -323,6 +351,8 @@ def main():
     parser.add_argument("model", choices=("iPhone-17", "iPad-A16"))
     parser.add_argument("output", type=Path, help="new output folder")
     parser.add_argument("--record-video", action="store_true", help="save the disposable simulator screen to movie.mov")
+    parser.add_argument("--require-matched-rest", action="store_true",
+                        help="reject Coastline fallback colors or different resting Search pixels")
     parser.add_argument("--profile-startup", action="store_true",
                         help="trace the WebGL 2 dock in the disposable test host and save startup.json")
     parser.add_argument("--delay-assets-ms", type=int, default=0,
@@ -382,6 +412,13 @@ def main():
         (out / "assets.json").write_text(json.dumps(receipt, indent=2) + "\n")
         if args.cache_assets:
             verify_cache(receipt)
+    rest = resting_search(out, json.loads((out / "frames.json").read_bytes()))
+    (out / "rest.json").write_text(json.dumps(rest, indent=2) + "\n")
+    if not rest["matched"]:
+        message = "Search optics differ or match a fallback color. Inspect rest.json and controls.webp."
+        if args.require_matched_rest:
+            raise SystemExit(message)
+        print(message)
 
 
 if __name__ == "__main__":

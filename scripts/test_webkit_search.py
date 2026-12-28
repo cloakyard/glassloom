@@ -5,8 +5,41 @@ import runpy
 import tempfile
 import unittest
 
+from PIL import Image
+
 check = runpy.run_path(str(Path(__file__).with_name("check-webkit-search")))
 archive = check["ROOT"] / "evidence/interaction/convergence/search-mobile/compact"
+
+
+class SearchRestingPixels(unittest.TestCase):
+    def test_same_bounds_can_hide_fallback_or_a_changed_surface(self):
+        sample = check["resting_search"]
+        for model, scale in (("iPhone-17", 3), ("iPad-A16", 2)):
+            with self.subTest(model=model), tempfile.TemporaryDirectory() as tmp:
+                base = Path(tmp)
+                report = dict(model=model, package="test", frames={
+                    name: dict(search=[10, 15, 44, 44]) for name in ("start", "returned")})
+
+                def paint(name, color):
+                    shot = Image.new("RGB", (70 * scale, 70 * scale), "red" if name == "start" else "black")
+                    shot.paste(color, (10 * scale, 15 * scale, 54 * scale, 59 * scale))
+                    shot.save(base / (name + ".png"))
+
+                blue = (127, 193, 225)
+                paint("returned", blue)
+                paint("start", blue)
+                self.assertTrue(sample(base, report)["matched"])
+                paint("start", (122, 193, 225))
+                self.assertFalse(sample(base, report)["matched"])
+                for fallback in ((247, 248, 250), (32, 36, 44)):
+                    paint("start", fallback)
+                    paint("returned", fallback)
+                    result = sample(base, report)
+                    self.assertTrue(result["samples"]["start"]["fallbackColor"])
+                    self.assertFalse(result["matched"])
+                report["frames"]["start"]["search"][0] = -1
+                with self.assertRaisesRegex(ValueError, "Invalid start"):
+                    sample(base, report)
 
 
 class WebKitSearchStartupTests(unittest.TestCase):
