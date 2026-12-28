@@ -239,6 +239,15 @@ done
 "$python" scripts/verify-group-linux.py
 "$python" scripts/verify-group-windows.py
 "$python" -m unittest scripts.test_group_linux
+"$python" scripts/verify-press-parity.py
+"$python" scripts/verify-tabview-parity.py
+"$python" scripts/verify-text-parity.py
+"$python" scripts/verify-sheet-parity.py --check-recorded
+"$python" scripts/verify-search-parity.py --check-recorded
+"$python" scripts/verify-scroll-parity.py
+"$python" scripts/verify-container-parity.py
+"$python" scripts/verify-luminance-split.py --check-recorded
+"$python" -m unittest scripts.test_press_parity scripts.test_text_parity scripts.test_scroll_parity scripts.test_container_parity
 "$python" scripts/verify-field-parity.py
 "$python" -m unittest scripts.test_field_parity
 editing=evidence/interaction/fields/editing

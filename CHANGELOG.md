@@ -6,6 +6,10 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 **0.3.0-dev.1** · [Try Glassloom 0.3 from source](docs/integration.md#try-glassloom-03) · [Open release checks](docs/roadmap.md#release-milestones)
 
+[Web sheets](evidence/verification/sheet-parity/README.md) now keep tablet detents 20 px above the lower edge by default. Set `--gl-sheet-extent: 640px` to keep the centred presentation area. [Segmented pickers](evidence/verification/picker-parity/README.md) preserve the resting selection until release with Reduce Motion. [Flat tabs](evidence/verification/tabview/README.md) keep steady text and rectangular corners during a pointer selection. Disabled Mac sliders use a [neutral thumb and track](evidence/verification/slider-desktop/README.md).
+
+The [Web inspector](docs/agent-protocol.md#inspect-how-glass-is-grouped) reports nested surfaces, moving selections and mismatched corner insets. Use [foreground protection](evidence/verification/luminance-split/README.md) for labels spanning light and dark artwork. The [Linux text comparison](evidence/verification/text/README.md) shows how an application can choose a closer fallback font.
+
 [Desktop steppers](evidence/verification/stepper-relocation/README.md) cancel a hold when the arrows move. A late release cannot restart repeat. [Disabling the control](evidence/verification/stepper-disable/README.md) also blocks further edits, even during a hold. Stationary controls [reuse arrow paths](evidence/performance/stepper-arrows/README.md) and skip invisible fills. The [native inspector](docs/agent-inspection.md#query-a-saved-native-frame) can now summarize lens movement, size changes and renderer peaks from a saved report with `--profile`.
 
 [Shared segmented pickers](evidence/verification/picker-native/README.md#catching-a-moving-capsule) now follow the grip when a returning capsule is caught over a divider. [Picker and toolbar motion](evidence/performance/pair-motion/README.md) skips redundant clock reads for repeated destinations and unused spring calculations during direct placement and Reduce Motion.

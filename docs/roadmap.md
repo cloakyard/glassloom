@@ -1,11 +1,11 @@
 ## Where the project stands
 
 <!-- progress:start -->
-**[SwiftUI component parity](components.md)** · 40 of 134 verified on all 4 platforms. 94 partial and 0 planned.
+**[SwiftUI component parity](components.md)** · 48 of 134 verified on all 4 platforms. 86 partial and 0 planned.
 
-375 of 536 component–platform pairs still need verification (70.0% pending). 536 have evidence (100.0%), including 375 partial and 161 verified comparisons.
+344 of 536 component–platform pairs still need verification (64.2% pending). 536 have evidence (100.0%), including 344 partial and 192 verified comparisons.
 
-**1.0 must-haves** · 36 of 45 components verified on all 4 platforms. 180/180 pairs have evidence (100.0%). 35 pairs still need verification.
+**1.0 must-haves** · 44 of 45 components verified on all 4 platforms. 180/180 pairs have evidence (100.0%). 4 pairs still need verification.
 
 [6 of 34 release checks remain open](#release-milestones). These checks cover different amounts of work and overlap with component testing.
 <!-- progress:end -->
@@ -41,6 +41,11 @@ Try [Coastline](../site/src/pages/showcase/explore.astro). Slide across the tabs
 
 | Interaction | Evidence on December 28, 2026 | Still required for 0.3 |
 | --- | --- | --- |
+| Whole-screen glass | The [Web inspector](agent-protocol.md#inspect-how-glass-is-grouped) distinguishes a moving selection from nested glass. [Shared toolbar glass](../evidence/verification/container/README.md) matched SwiftUI bridge height within 2 pt in all three browsers. | Verify arbitrary unions, transitions between independently sized surfaces and continuous recoil after separation. |
+| Text on mixed backgrounds | [Explicit foreground protection](../evidence/verification/luminance-split/README.md) brought all 79,344 sampled text pixels above 4.5∶1 on a split black and white background. Body adaptation alone missed 23,244. | Repeat with moving photographs, smaller icons and partial coverage. |
+| Desktop tab destinations | [All 48 pairs](../evidence/verification/tabview/README.md) restored page contents exactly. The flat pointer plate keeps neutral ink and a rectangular outline in motion. | Compare intermediate frames on Linux and Windows and refine Mac rim and baseline differences. |
+| Text metrics | [Static text](../evidence/verification/text/README.md) passed 442 line checks. The Place Library Linux heading’s largest width error fell from 26.5 to 3.5 pt. | Check font availability, selected and attributed desktop runs and Windows dark mode. |
+| Form and navigation controls | [Switches and buttons](../evidence/verification/press-parity/README.md), [scroll routing](../evidence/verification/scroll-parity/README.md), [search](../evidence/verification/search-parity/README.md) and [sheets](../evidence/verification/sheet-parity/README.md) passed representative comparisons. The Web tablet sheet now sits 20 px from the lower edge. | Check the 15.5 pt reduced-motion switch difference, 68 pt WebKit keyboard offset, 8 px expanded phone sheet inset and physical momentum. |
 | Adaptive material | [Light and dark controls](../evidence/interaction/luminance/material/README.md) can follow local backdrop luminance. Web and Rust have a global opt-in and local overrides. WebGPU and WebGL 2 passed the solid-color contrast tests. | Compare scrolling timing on Apple hardware and measure legibility across mixed photos and rapidly moving boundaries. Verify each native renderer. |
 | Aperture selection shapes | The [paired scene drag](../evidence/interaction/aperture/swiftui-27/turns/README.md) matched the order of all three title changes on iPhone and iPad. All three Web groups use the native scene bar’s 4 px gutter. Tablet plates now measure 44 px with a 36 px face and 44 px targets. | Repeat with physical input and different speeds. The first outward change appeared 83 ms later on Web for iPhone and 27 ms later for iPad. Compare the moving outline, symbols and remaining rim differences. |
 | Aperture on Web | [SwiftUI comparisons](../evidence/interaction/aperture/swiftui-27/README.md) guided the phone tab bar, tablet layout and refraction on large clear lenses. Mean absolute RGB error inside the circle fell from 15.78 to 6.20 on iPhone and from 13.15 to 5.82 on iPad. | Compare motion under matched input, additional scenes and appearances, and the remaining rim differences. |
