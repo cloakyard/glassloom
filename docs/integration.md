@@ -286,7 +286,7 @@ python3 scripts/inspect-macos.py run native/scroll --scenario touch-cancel --cap
 python3 scripts/inspect-macos.py watch native/soundings --scenario drag-reverse --jsonl
 ```
 
-The suite builds once for all 398 scenarios. The macOS 27.3.1 run passed 30,758 checks with simulated input. Check the top-level `status` and examine each case in `results`. A source edit during a run makes the whole suite stale. Repeat after saving or use `watch` to follow a single interaction.
+For offline debugging, [query the whole interaction](agent-inspection.md#query-a-saved-native-frame) with `--timeline`. The suite builds once for all 442 scenarios. The macOS 27.3.1 run passed 32,146 checks with simulated input. Check the top-level `status` and examine each case in `results`. A source edit during a run makes the whole suite stale. Repeat after saving or use `watch` to follow a single interaction.
 
 For a single replay, open the images listed in `artifacts` and read `observations.checkpoints`. The slider should reach 100 and return to 50. When the switch reverses, its lens should move both ways with no change to the host value. The tab preview should return to Today without changing the panel. In the scroll scene, the content moves 48 pt behind a fixed glass panel. After cancellation, the next tap should fire exactly once.
 
@@ -294,7 +294,7 @@ For [keyboard and window interruptions](agent-inspection.md#inspect-keyboard-and
 
 In [Place Library](agent-inspection.md#inspect-place-library), compare the profile at `edited` and `returned`. The new text should survive even when the panel closes in the same update. Use each checkpoint’s `viewport` to size the image for the active window.
 
-The [fifteen scenes](../docs/agent-inspection.md#inspect-native-controls-on-macos) render into a private texture with simulated activation. Direct contacts exercise GPUI’s recognizer with synthetic samples. Use a visible window to test real focus, accessibility and presentation. Stop the watcher with Ctrl+C. Use `cargo clean --target-dir target/inspect-rust` to remove its isolated build.
+The [sixteen scenes](../docs/agent-inspection.md#inspect-native-controls-on-macos) render into a private texture with simulated activation. Direct contacts exercise GPUI’s recognizer with synthetic samples. Use a visible window to test real focus, accessibility and presentation. Stop the watcher with Ctrl+C. Use `cargo clean --target-dir target/inspect-rust` to remove its isolated build.
 
 ### Inspect a Web control without opening a window
 
@@ -3727,7 +3727,7 @@ On macOS 26, the same hint lets a regular-size prominent text button with the st
 
 The hint also tints the default unaccented solid face with Reduce Transparency on macOS or `.opaque(true)` on desktop. A custom strength, increased contrast or an invalid or translucent color skips the adjustment.
 
-In the development build, a checkbox or toggle button cancels a mouse press if the host renders a different check state before release. This protects changes from a shortcut or another view. If the value stays the same, dragging out and back still activates the control on release.
+Use the Boolean passed to the callback as the next value. Two activations can arrive before your next render. [Switches, checkboxes and toggle buttons](../evidence/verification/queued-toggles/README.md) base each new command on the latest request until that render. Render the previous value to decline a request. Accepting a change preserves a later press already in progress. An unrelated edit from a shortcut or another view cancels that press.
 
 ```sh
 cargo run --locked -p glassloom --example checkbox -- --button

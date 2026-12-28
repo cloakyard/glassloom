@@ -1202,6 +1202,8 @@ pin.onclick = () => commands.invoke("pin");
 
 Use `before`, `after` or `replace` with the ID of an existing group. Command IDs and keyboard equivalents must be unique across the mounted set. Shortcuts use Ctrl, Meta, Alt and Shift in that order, followed by an uppercase key. On Apple devices Ctrl becomes Meta unless you supply an explicit `apple` shortcut. Keep a visible alternative for shortcuts the browser reserves.
 
+You can mount the command root inside an open or closed shadow tree, including nested roots. Keep the opener and menu in the same tree. Arrow keys follow the focused item there. Escape restores the previous focus, and a tap outside closes the menu. See the [browser and simulator checks](../../evidence/interaction/convergence/menu/shadow/README.md).
+
 Pass `context` to return the active target. Each command can define `enabled(target)` and `run(target)`. The menu saves this target while it holds focus and rechecks availability before acting. The optional `element` on the target receives focus on dismissal. For `textEditingCommands()`, also supply `model` and `editor` from the editing example below. The group owns its clipboard. Use one group per application. Call `commands.destroy()` when unmounting.
 
 [Lightbox](../../site/src/lightbox.ts) adds a browser-local Capture menu with `mountMenuExtra`. Its `setPanel(true)` switches the same trigger to a popover. `importFromDevices(provider)` reads optional photo, scan and sketch callbacks from the current source. The sample supplies local images without requesting hardware access. `toolbarDefault(item, {leading, trailing})` accepts two slot elements. Call `place("trailing")`, `place("hidden")`, `place("replace", otherButton)` or `place("leading")` to rearrange the actual control.

@@ -203,7 +203,7 @@ python3 scripts/inspect-macos.py run native/strength --scenario touch-retry --ca
 python3 scripts/inspect-macos.py watch native/views --scenario lost-button --capture failure --jsonl
 ```
 
-**Fifteen scenes cover 398 scenarios.** The first scenario listed for each scene is its default for `run` and `watch`. Thirteen [fixtures](../reference/inspection/scenes.rs) mount Glassloom controls in a 360 × 200 pt host. Glass Studio opens the actual example at 980 × 640 pt. Place Library opens a 680 × 400 pt window and a 440 × 218 pt Settings panel. The [scroll fixture](../reference/inspection/scroll.rs) adds a moving button and a fixed glass panel.
+**Sixteen scenes cover 442 scenarios.** The first scenario listed for each scene is its default for `run` and `watch`. Fourteen [fixtures](../reference/inspection/scenes.rs) mount Glassloom controls in a 360 × 200 pt host. Glass Studio opens the actual example at 980 × 640 pt. Place Library opens a 680 × 400 pt window and a 440 × 218 pt Settings panel. The [scroll fixture](../reference/inspection/scroll.rs) adds a moving button and a fixed glass panel.
 
 | Scene | Scenarios | What to inspect |
 | --- | --- | --- |
@@ -234,6 +234,9 @@ python3 scripts/inspect-macos.py watch native/views --scenario lost-button --cap
 | `native/range` | `mouse-transfer`, `mouse-transfer-burst`, `touch-transfer`, `touch-transfer-burst`, `touch-drag-transfer`, `touch-drag-transfer-burst` | Move focus to Pin before release. Repeat without a paint between the two events. |
 | `native/check` | `click`, `key-toggle`, `touch-tap`, `lost-burst`, `restart-outside`, `mouse-owner`, `mouse-away`, `mouse-takeover`, `touch-escape`, `touch-deactivate`, `touch-key`, `mouse-key-burst` | Check the checkbox mark and count value changes after a click, Space, a tap and an interrupted press. |
 | `native/check` | `mouse-transfer`, `mouse-transfer-burst`, `touch-transfer`, `touch-transfer-burst` | Move focus to Pin before release. Repeat without a paint between the two events. |
+| `native/toggle`, `native/check`, `native/soundings` | `mouse-rapid-double`, `mouse-rapid-triple`, `mouse-rapid-next`, `mouse-rapid-away`, `mouse-rapid-far-click`, `mouse-rapid-reject`, `key-rapid-reject`, `key-rapid-double`, `key-rapid-click`, `mouse-rapid-space`, `touch-rapid-click`, `mouse-rapid-tap`, `touch-rapid-double` | Inspect every requested value, including a rejected request, mixed input before a render and the next press held across it. |
+| `native/toggle` | `touch-rapid-padding`, `touch-rapid-padding-click`, `mouse-rapid-padding` | Tap the extra touch area of a real toggle button alone or alongside a mouse click. |
+| `native/soundings` | `mouse-rapid-stay`, `mouse-rapid-reverse` | Follow a click with a drag to the requested side or back to the original side before the next paint. |
 | `native/command` | `press-return`, `press-exit`, `key-press`, `lost-burst`, `touch-tap`, `touch-scroll`, `touch-interrupt`, `touch-slide`, `touch-slide-return`, `touch-slide-exit`, `touch-slide-cancel`, `touch-slide-interrupt`, `touch-slide-hold-exit`, `touch-slide-hold-return`, `touch-slide-left`, `touch-slide-right`, `mouse-owner`, `mouse-away`, `mouse-takeover`, `touch-escape`, `touch-deactivate`, `touch-key`, `mouse-key-burst`, `touch-drag-escape`, `touch-drag-deactivate`, `touch-drag-key` | The [nine slides](../evidence/macos/inspection/command/README.md#first-movement-outside-after-a-hold) keep the face raised through travel, including a first sample 64 pt outside after 200 ms. Lifting inside commits once. Outside lifts, lost presses, cancellation and a second finger must leave the counter unchanged. Check the recovery tap separately. |
 | `native/command` | `mouse-transfer`, `mouse-transfer-burst`, `touch-transfer`, `touch-transfer-burst`, `touch-drag-transfer`, `touch-drag-transfer-burst` | Move focus to Pin before release. Repeat without a paint between the two events. |
 | `native/tabs` | `click-mid`, `edge-click`, `lost-button`, `drag-far`, `restart-outside`, `touch-owner`, `mouse-owner`, `touch-covered`, `mouse-covered`, `mouse-rim-owner`, `touch-rim-cross`, `touch-rim-release`, `touch-rim-reverse`, `touch-rim-cancel`, `touch-rim-replace`, `mouse-queued-repeat`, `mouse-queued-return`, `mouse-queued-next` | Desktop tab edges accept clicks. Losing the held mouse button cancels selection. Compare the bar with the visible page. |
@@ -411,7 +414,7 @@ python3 scripts/compare-slider-scrubbing.py --check --traces evidence/macos/insp
 
 ### Run a native suite
 
-Use a scene name to run all its scenarios. Omit the name to run all 398. The first command saves every slider checkpoint. The second saves frames only for failed assertions.
+Use a scene name to run all its scenarios. Omit the name to run all 442. The first command saves every slider checkpoint. The second saves frames only for failed assertions.
 
 ```sh
 python3 scripts/inspect-macos.py suite native/strength --jobs 3 --capture frames
@@ -422,7 +425,7 @@ The runner builds once and pins the verified executable for the suite. Each scen
 
 Read the top-level `phase` and `status` first. Require `suite` and `passed`. The report counts successful scenarios in `passed` and individual checks in `checked`. Each entry in `results` has its own scene, scenario and status, in catalog order. Inspect its checkpoints, failures, artifacts or diagnostics just as for a single replay. If display or accessibility settings differ, or the viewport changes within a host, the suite fails with `reason` set to `settings-changed`. Restore consistent settings and rerun the suite.
 
-The macOS 27.3.1 run passed all 398 scenarios and 30,758 checks on an M2 Max at 2× in Dark appearance. The [72 picker scenarios](../evidence/verification/picker-native/README.md#catching-a-moving-capsule) covered 5,050 checks, including [queued changes](../evidence/verification/picker-queued/README.md). The [22 context menu scenarios](../evidence/macos/inspection/context-interruptions/README.md) covered 1,710 checks. The [34 menu scenarios](../evidence/verification/menu-native/README.md) covered 2,428 checks. The [21 split view scenarios](../evidence/macos/inspection/split-focus/README.md) accounted for 1,191 checks. The [two tab layouts](../evidence/verification/tab-edges/README.md) accounted for 3,793 checks and [sliders](../evidence/macos/inspection/slider-focus/README.md) for 3,391. Input and activation were simulated. The number of checks can vary with display and accessibility settings.
+The macOS 27.3.1 run passed all 442 scenarios and 32,146 checks on an M2 Max at 2× in Dark appearance. The [102 switch, toggle button and checkbox scenarios](../evidence/verification/queued-toggles/README.md) covered 5,428 checks. The [72 picker scenarios](../evidence/verification/picker-native/README.md#catching-a-moving-capsule) covered 5,050 checks, including [queued changes](../evidence/verification/picker-queued/README.md). The [22 context menu scenarios](../evidence/macos/inspection/context-interruptions/README.md) covered 1,710 checks. The [34 menu scenarios](../evidence/verification/menu-native/README.md) covered 2,428 checks. The [21 split view scenarios](../evidence/macos/inspection/split-focus/README.md) accounted for 1,191 checks. The [two tab layouts](../evidence/verification/tab-edges/README.md) accounted for 3,793 checks and [sliders](../evidence/macos/inspection/slider-focus/README.md) for 3,391. Input and activation were simulated. The number of checks can vary with display and accessibility settings.
 
 ### Inspect focus transfer before paint
 
@@ -465,6 +468,17 @@ Copy the JSON to a machine with this checkout and Python 3.11 or newer. The foll
 python3 scripts/inspect-macos.py query --report target/context.json --stage row-press --at 61,84
 python3 scripts/inspect-macos.py query --report target/context.json --stage transfer --at 61,84
 ```
+
+Use `--timeline` instead of `--stage` to read the entire interaction in one pass. For example, capture a click on a toggle button followed by a tap in its expanded touch area.
+
+```sh
+python3 scripts/inspect-macos.py run native/toggle --scenario mouse-rapid-padding --capture frames > target/toggle.json
+node site/scripts/inspect.mjs query native/toggle --backend macos --report target/toggle.json --timeline --at 171,123
+```
+
+Read `frames` in order. In this example the `queued` frame shows `observations.toggleRequests` equal to `[true, false]`. The two contacts at the queried point have `eventPaths` of `[[2], [3]]` inside the burst. Follow each zero-based path through `input.args` to see where the tap occurred relative to the mouse click. Counts and requested values cover the entire checkpoint. Individual events have no separate callback timestamps.
+
+Each frame keeps its own viewport, areas, observations and recorded artifact. In timeline mode, `point.samples` only includes events from that checkpoint. A point outside a resized viewport yields `null` for that frame. A point outside every viewport fails the query. [An eight-stage menu query](../evidence/performance/macos-inspection/offline-timeline.md) took a median 69 ms compared with 559 ms for eight separate CLI calls.
 
 At `row-press` the coordinate falls inside the menu’s glass rectangle and the `panel` pixel probe. With Reduce Transparency enabled, the glass rectangle may be absent. At `transfer` focus has moved to Pin. The panel probe still covers the same coordinates, but `changed` is false and `observations.popupOpen` is false. A probe can remain in the report after the control disappears.
 

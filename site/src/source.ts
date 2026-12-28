@@ -1,4 +1,8 @@
 export const sources = [
+  { path: "evidence/verification/queued-toggles/README.md", file: "queued-toggles", label: "Rapid switch and toggle input" },
+  { path: "evidence/interaction/convergence/menu/shadow/README.md", file: "menu-shadow", label: "Command menus in shadow roots" },
+  { path: "evidence/performance/macos-inspection/offline-timeline.md", file: "native-timeline", label: "Inspect a complete Mac interaction" },
+  { path: "evidence/performance/metal/restart/README.md", file: "metal-restart", label: "Redraws during a pause" },
   { path: "evidence/interaction/convergence/search-web/disabled-exit/README.md", file: "disabled-search-exit", label: "Leaving disabled Search on iPad" },
   { path: "evidence/performance/pair-motion/README.md", file: "pair-motion-cost", label: "Picker and toolbar motion cost" },
   { path: "evidence/performance/metal/gesture-depth/README.md", file: "metal-gesture-depth", label: "The first Metal frame after a pause" },
