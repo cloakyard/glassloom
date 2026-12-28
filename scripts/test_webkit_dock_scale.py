@@ -21,6 +21,15 @@ class DockScaleTests(unittest.TestCase):
         self.tabs["held"]["marker"][0] += 12
         self.reject()
 
+    def test_regression_requires_two_working_builds(self):
+        with self.assertRaises(ValueError):
+            grade["verify"](self.report, self.model, regression=True)
+        self.report = json.loads((grade["RELEASE"] / (self.model + ".json")).read_text())
+        self.reject()
+        self.report["records"]["previous"]["drags"][1]["settled"]["marker"][1] += 4
+        with self.assertRaises(ValueError):
+            grade["verify"](self.report, self.model, regression=True)
+
     def test_picker_cannot_commit_on_crossing(self):
         self.picker["crossing"]["selected"] = "regular"
         self.reject()

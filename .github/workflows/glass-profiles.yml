@@ -97,6 +97,7 @@ on:
       - 'reference/typography/index.html'
       - 'site/scripts/test-dock-feedback.mjs'
       - 'site/scripts/test-dock-scale.mjs'
+      - 'site/scripts/test-dock-release.mjs'
       - 'site/scripts/test-sheet-interruptions.mjs'
       - 'site/scripts/test-sheet-edges.mjs'
       - 'site/scripts/test-collection-scroll.mjs'
@@ -130,6 +131,7 @@ on:
       - 'site/scripts/test-adaptive-material.mjs'
       - 'site/scripts/test-luminance-preview.mjs'
       - 'site/scripts/test-luminance-photos.mjs'
+      - 'site/scripts/test-foreground-motion.mjs'
       - 'scripts/verify-luminance-photos.py'
       - 'evidence/verification/luminance-split/photos/**'
       - 'site/scripts/test-dock-startup.mjs'
@@ -140,6 +142,7 @@ on:
       - 'site/scripts/test-contact-overlap.mjs'
       - 'site/scripts/test-slider-endpoints.mjs'
       - 'site/scripts/test-menu-handoff.mjs'
+      - 'site/scripts/test-menu-tap.mjs'
       - 'site/scripts/replay-menu-input.mjs'
       - 'site/scripts/test-menu-interruptions.mjs'
       - 'site/scripts/test-menu-ownership.mjs'
@@ -200,6 +203,7 @@ on:
       - 'reference/search-web/DockScale.html'
       - 'reference/search-web/DockScaleTests.swift'
       - 'evidence/verification/dock-feedback/scale/**'
+      - 'evidence/verification/dock-feedback/release/scale/**'
       - 'reference/search-web/SearchScale.html'
       - 'reference/search-web/SearchScaleTests.swift'
       - 'scripts/check-webkit-search-scale'
@@ -468,6 +472,7 @@ jobs:
             evidence/verification/picker/package
             evidence/verification/dock-feedback/package
             evidence/verification/dock-feedback/scale
+            evidence/verification/dock-feedback/release/scale
             evidence/verification/search-parity/scale
             evidence/verification/search-parity/frames
             evidence/verification/luminance-split/photos
@@ -526,6 +531,7 @@ jobs:
         run: |
           node site/scripts/test-adaptive-material.mjs
           node --test site/scripts/test-luminance-preview.mjs
+          node site/scripts/test-foreground-motion.mjs
           /usr/bin/python3 scripts/verify-luminance-photos.py --check-recorded
       - name: Verify foreground history and readback cancellation
         run: node site/scripts/test-foreground-history.mjs
@@ -675,6 +681,7 @@ jobs:
           node site/scripts/test-table-type.mjs "${modules[0]}" > "$RUNNER_TEMP/table-type.json"
           node site/scripts/test-dock-feedback.mjs "${modules[0]}"
           node site/scripts/test-dock-scale.mjs "${modules[0]}" > "$RUNNER_TEMP/dock-scale.json"
+          node site/scripts/test-dock-release.mjs "${modules[0]}" > "$RUNNER_TEMP/dock-release.jsonl"
           node site/scripts/test-search-scale.mjs "${modules[0]}" > "$RUNNER_TEMP/search-scale.json"
           node site/scripts/test-sheet-interruptions.mjs "${modules[0]}" > "$RUNNER_TEMP/sheet-interruptions.json"
           node site/scripts/test-sheet-edges.mjs "${modules[0]}" > "$RUNNER_TEMP/sheet-edges.json"
@@ -712,6 +719,7 @@ jobs:
           node site/scripts/measure-coast.mjs "$GLASSLOOM_WEB_PACKAGE"
           node site/scripts/test-menu-handoff.mjs "$GLASSLOOM_WEB_PACKAGE"
           node site/scripts/test-menu-handoff.mjs "$GLASSLOOM_WEB_PACKAGE" --dark
+          node site/scripts/test-menu-tap.mjs "$GLASSLOOM_WEB_PACKAGE" > "$RUNNER_TEMP/menu-tap.jsonl"
           node site/scripts/test-menu-interruptions.mjs "$GLASSLOOM_WEB_PACKAGE"
           node site/scripts/test-menu-ownership.mjs "$GLASSLOOM_WEB_PACKAGE" > "$RUNNER_TEMP/menu-ownership.json"
           node site/scripts/test-menu-release.mjs

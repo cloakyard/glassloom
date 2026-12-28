@@ -1,0 +1,554 @@
+{
+  "model": "iPad-A16",
+  "packages": {
+    "current": "glassloom-8ea27363203d77e8",
+    "previous": "glassloom-066328ab721bf001"
+  },
+  "records": {
+    "current": {
+      "backend": "WebGL 2",
+      "drags": [
+        {
+          "buttons": [
+            [
+              130,
+              282.390625,
+              186.65625,
+              96
+            ],
+            [
+              316.65625,
+              282.390625,
+              186.65625,
+              96
+            ],
+            [
+              503.3125,
+              282.390625,
+              186.65625,
+              96
+            ]
+          ],
+          "changes": [
+            "saved"
+          ],
+          "crossing": {
+            "changes": 0,
+            "face": [
+              221.74717712402344,
+              270.960205078125,
+              233.15419006347656,
+              118.86083984375
+            ],
+            "focus": "",
+            "highlight": "library",
+            "ink": true,
+            "lens": true,
+            "live": true,
+            "marker": [
+              249.57325744628906,
+              282.390625,
+              186.65623474121094,
+              96
+            ],
+            "panels": [
+              "a"
+            ],
+            "selected": "home",
+            "tracking": true,
+            "x": 369
+          },
+          "end": [
+            596.5,
+            330.5
+          ],
+          "held": {
+            "changes": 0,
+            "face": [
+              493.251953125,
+              270.1806335449219,
+              230.65625,
+              120.41998291015625
+            ],
+            "focus": "",
+            "highlight": "saved",
+            "ink": true,
+            "lens": true,
+            "live": true,
+            "marker": [
+              503,
+              282.390625,
+              186.65625,
+              96
+            ],
+            "panels": [
+              "a"
+            ],
+            "selected": "home",
+            "tracking": true
+          },
+          "id": "tabs",
+          "moves": 64,
+          "pointer": -519465020,
+          "rest": {
+            "changes": 0,
+            "face": [
+              130,
+              282.390625,
+              186.65625,
+              96
+            ],
+            "focus": "",
+            "ink": true,
+            "lens": true,
+            "live": true,
+            "marker": [
+              130,
+              282.390625,
+              186.65625,
+              96
+            ],
+            "panels": [
+              "a"
+            ],
+            "selected": "home",
+            "tracking": false
+          },
+          "settled": {
+            "changes": 1,
+            "face": [
+              503.3125,
+              282.390625,
+              186.65625,
+              96
+            ],
+            "focus": "saved",
+            "ink": true,
+            "lens": true,
+            "live": true,
+            "marker": [
+              503.3125,
+              282.390625,
+              186.65625,
+              96
+            ],
+            "panels": [
+              "c"
+            ],
+            "selected": "saved",
+            "tracking": false
+          },
+          "start": [
+            223.5,
+            330.5
+          ]
+        },
+        {
+          "buttons": [
+            [
+              503.34375,
+              612.796875,
+              186.65625,
+              96
+            ],
+            [
+              316.6875,
+              612.796875,
+              186.65625,
+              96
+            ],
+            [
+              130.03125,
+              612.796875,
+              186.65625,
+              96
+            ]
+          ],
+          "changes": [
+            "frosted"
+          ],
+          "crossing": {
+            "changes": 0,
+            "face": [
+              365.3242492675781,
+              601.3468627929688,
+              233.14834594726562,
+              118.9000244140625
+            ],
+            "focus": "saved",
+            "highlight": "regular",
+            "ink": true,
+            "lens": true,
+            "live": true,
+            "marker": [
+              383.9875793457031,
+              612.796875,
+              186.65621948242188,
+              96
+            ],
+            "panels": [],
+            "selected": "clear",
+            "tracking": true,
+            "x": 451
+          },
+          "end": [
+            223.5,
+            661
+          ],
+          "held": {
+            "changes": 0,
+            "face": [
+              96.01075744628906,
+              600.5868530273438,
+              230.65623474121094,
+              120.4200439453125
+            ],
+            "focus": "saved",
+            "highlight": "frosted",
+            "ink": true,
+            "lens": true,
+            "live": true,
+            "marker": [
+              130.34375,
+              612.796875,
+              186.65625,
+              96
+            ],
+            "panels": [],
+            "selected": "clear",
+            "tracking": true
+          },
+          "id": "picker",
+          "moves": 70,
+          "pointer": -519465019,
+          "rest": {
+            "changes": 0,
+            "face": [
+              503.34375,
+              612.796875,
+              186.65625,
+              96
+            ],
+            "focus": "saved",
+            "ink": true,
+            "lens": true,
+            "live": true,
+            "marker": [
+              503.34375,
+              612.796875,
+              186.65625,
+              96
+            ],
+            "panels": [],
+            "selected": "clear",
+            "tracking": false
+          },
+          "settled": {
+            "changes": 1,
+            "face": [
+              130.03125,
+              612.796875,
+              186.65625,
+              96
+            ],
+            "focus": "frosted",
+            "ink": true,
+            "lens": true,
+            "live": true,
+            "marker": [
+              130.03125,
+              612.796875,
+              186.65625,
+              96
+            ],
+            "panels": [],
+            "selected": "frosted",
+            "tracking": false
+          },
+          "start": [
+            596.5,
+            661
+          ]
+        }
+      ],
+      "viewport": [
+        820,
+        1180,
+        2
+      ]
+    },
+    "previous": {
+      "backend": "WebGL 2",
+      "drags": [
+        {
+          "buttons": [
+            [
+              130,
+              282.390625,
+              186.65625,
+              96
+            ],
+            [
+              316.65625,
+              282.390625,
+              186.65625,
+              96
+            ],
+            [
+              503.3125,
+              282.390625,
+              186.65625,
+              96
+            ]
+          ],
+          "changes": [
+            "saved"
+          ],
+          "crossing": {
+            "changes": 0,
+            "face": [
+              221.0188446044922,
+              270.903564453125,
+              233.0970001220703,
+              118.97412109375
+            ],
+            "focus": "",
+            "highlight": "library",
+            "ink": true,
+            "lens": true,
+            "live": true,
+            "marker": [
+              249.0125732421875,
+              282.390625,
+              186.65625,
+              96
+            ],
+            "panels": [
+              "a"
+            ],
+            "selected": "home",
+            "tracking": true,
+            "x": 369
+          },
+          "end": [
+            596.5,
+            330.5
+          ],
+          "held": {
+            "changes": 0,
+            "face": [
+              493.251953125,
+              270.1806335449219,
+              230.65625,
+              120.41998291015625
+            ],
+            "focus": "",
+            "highlight": "saved",
+            "ink": true,
+            "lens": true,
+            "live": true,
+            "marker": [
+              503,
+              282.390625,
+              186.65625,
+              96
+            ],
+            "panels": [
+              "a"
+            ],
+            "selected": "home",
+            "tracking": true
+          },
+          "id": "tabs",
+          "moves": 43,
+          "pointer": -519465023,
+          "rest": {
+            "changes": 0,
+            "face": [
+              130,
+              282.390625,
+              186.65625,
+              96
+            ],
+            "focus": "",
+            "ink": true,
+            "lens": true,
+            "live": true,
+            "marker": [
+              130,
+              282.390625,
+              186.65625,
+              96
+            ],
+            "panels": [
+              "a"
+            ],
+            "selected": "home",
+            "tracking": false
+          },
+          "settled": {
+            "changes": 1,
+            "face": [
+              503.3125,
+              282.390625,
+              186.65625,
+              96
+            ],
+            "focus": "saved",
+            "ink": true,
+            "lens": true,
+            "live": true,
+            "marker": [
+              503.3125,
+              282.390625,
+              186.65625,
+              96
+            ],
+            "panels": [
+              "c"
+            ],
+            "selected": "saved",
+            "tracking": false
+          },
+          "start": [
+            223.5,
+            330.5
+          ]
+        },
+        {
+          "buttons": [
+            [
+              503.34375,
+              612.796875,
+              186.65625,
+              96
+            ],
+            [
+              316.6875,
+              612.796875,
+              186.65625,
+              96
+            ],
+            [
+              130.03125,
+              612.796875,
+              186.65625,
+              96
+            ]
+          ],
+          "changes": [
+            "frosted"
+          ],
+          "crossing": {
+            "changes": 0,
+            "face": [
+              365.4690246582031,
+              601.3895874023438,
+              233.23910522460938,
+              118.8145751953125
+            ],
+            "focus": "saved",
+            "highlight": "regular",
+            "ink": true,
+            "lens": true,
+            "live": true,
+            "marker": [
+              383.8304138183594,
+              612.796875,
+              186.65628051757812,
+              96
+            ],
+            "panels": [],
+            "selected": "clear",
+            "tracking": true,
+            "x": 451
+          },
+          "end": [
+            223.5,
+            661
+          ],
+          "held": {
+            "changes": 0,
+            "face": [
+              96.01075744628906,
+              600.5868530273438,
+              230.65623474121094,
+              120.4200439453125
+            ],
+            "focus": "saved",
+            "highlight": "frosted",
+            "ink": true,
+            "lens": true,
+            "live": true,
+            "marker": [
+              130.34375,
+              612.796875,
+              186.65625,
+              96
+            ],
+            "panels": [],
+            "selected": "clear",
+            "tracking": true
+          },
+          "id": "picker",
+          "moves": 57,
+          "pointer": -519465022,
+          "rest": {
+            "changes": 0,
+            "face": [
+              503.34375,
+              612.796875,
+              186.65625,
+              96
+            ],
+            "focus": "saved",
+            "ink": true,
+            "lens": true,
+            "live": true,
+            "marker": [
+              503.34375,
+              612.796875,
+              186.65625,
+              96
+            ],
+            "panels": [],
+            "selected": "clear",
+            "tracking": false
+          },
+          "settled": {
+            "changes": 1,
+            "face": [
+              130.03125,
+              612.796875,
+              186.65625,
+              96
+            ],
+            "focus": "frosted",
+            "ink": true,
+            "lens": true,
+            "live": true,
+            "marker": [
+              130.03125,
+              612.796875,
+              186.65625,
+              96
+            ],
+            "panels": [],
+            "selected": "frosted",
+            "tracking": false
+          },
+          "start": [
+            596.5,
+            661
+          ]
+        }
+      ],
+      "viewport": [
+        820,
+        1180,
+        2
+      ]
+    }
+  },
+  "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-3"
+}

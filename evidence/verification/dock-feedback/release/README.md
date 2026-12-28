@@ -42,3 +42,11 @@ node site/scripts/test-dock-release.mjs "$work/after"/glassloom-* > "$work/curre
 GLASSLOOM_WEB_PACKAGE="$work/after" node site/scripts/test-tab-landing.mjs --compare "$work/before" "$work/tab-landing.json"
 node site/scripts/test-dock-release.mjs
 ```
+
+## Dragging the combined package on Apple simulators
+
+On December 29, 2026, Xcode 27.3 drove WKWebView with XCTest on the [iPhone 17](scale/iPhone-17.json) and [iPad A16](scale/iPad-A16.json) simulators running 27.3 on macOS 27.3.1. Both builds used WebGL 2. The phone used 1.25× CSS scaling and the tablet 2×. Each build received a drag from Home to Saved and a mirrored picker drag from Clear to Frosted, crossing the center choice and pausing at the destination before release.
+
+In all eight drags the selected value stayed put until release, the face expanded under the held contact, and focus followed exactly one change. Before and after, the largest held marker error was 0.0094 pt on the phone and 0.3125 pt on the tablet. All markers settled on target. The earlier package was `glassloom-066328ab721bf001` and the updated package including the menu handoff was `glassloom-8ea27363203d77e8`. These drags cover behavior and geometry. Their timestamps cannot resolve a one-millisecond release difference or physical display latency.
+
+Run `python3 scripts/check-webkit-dock-scale --check-recorded` to check these recordings and the [original scale regression](../README.md). For a new comparison of two working packages, run `python3 scripts/check-webkit-dock-scale --regression "$previous" "$current" "$new_output"`. Both builds must track the target within 2 pt. The original comparison still requires the known error in the older build.
