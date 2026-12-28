@@ -2,6 +2,8 @@
 
 For input during compilation see [fast strength changes and cancellation](early/README.md). The measurements below cover a first press after a one-second pause.
 
+The [menu and switch checks](controls/README.md) cover shared workers, controls added later and the opaque fallback.
+
 On December 28, 2026 the same Linux ARM64 images example ran with and
 without the [surface preparation request](../../../docs/integration.md#prepare-glass-before-its-first-reveal).
 All 16 fresh windows used software Vulkan on Mesa 25.0.7 llvmpipe in

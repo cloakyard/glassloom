@@ -64,6 +64,20 @@ class PreparationTests(unittest.TestCase):
         with self.assertRaisesRegex(AssertionError, "unexpected work"):
             self.grade()
 
+    def test_paired_trigger_requires_the_correct_face_and_visible_ink(self):
+        for theme, face, ink in (("dark", (70, 70, 72), (227, 227, 227)),
+                                 ("light", (225, 225, 228), (34, 34, 35))):
+            trigger = np.full((12, 30, 3), face, dtype=np.uint8)
+            check = study["check_solid_trigger"]
+            with self.assertRaisesRegex(AssertionError, "ink"):
+                check(trigger, theme, 216)
+            trigger[3:9, 8:11] = ink
+            check(trigger, theme, 216)
+            with self.assertRaisesRegex(AssertionError, "ink"):
+                check(trigger, theme, 255)
+            with self.assertRaisesRegex(AssertionError, "face"):
+                check(trigger, "light" if theme == "dark" else "dark", 216)
+
     def test_a_missing_baseline_is_not_a_comparison(self):
         del self.rows["x11-1/reverse"]["previous"]
         with self.assertRaises(AssertionError):

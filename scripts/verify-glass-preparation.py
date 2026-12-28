@@ -55,6 +55,9 @@ def collect(root, previous, cases=CASES):
             # The original archived builds kept a full-window snapshot even
             # across frames without any lenses. New runs must drop that image.
             row["release_idle_images"] = True
+            if case in ("switch", "excluded"):
+                # These fixtures opt the menu into the solid, paired label.
+                row["trigger_ink_alpha"] = 216
             if previous and case in PAIRED:
                 old = previous/desktop/case
                 row["previous"] = receipt(old, {n: read(old/f"{n}.png") for n in states(case)})
@@ -120,7 +123,18 @@ def check_trace(trace, case, scale, previous=False, release_idle_images=False):
     assert events == expected, (case, events, expected)
 
 
-def check_pixels(frames, case, scale, theme):
+def check_solid_trigger(trigger, theme, alpha):
+    # The original recordings used full-strength ink. The current neutral
+    # resting fill and 216/255 foreground follow opaque_menu_trigger_colors.
+    assert alpha in (216, 255)
+    dark = theme == "dark"
+    face = np.array([70, 70, 72] if dark else [225, 225, 228])
+    ink = np.rint(face + ((255 if dark else 0) - face) * (alpha / 255))
+    assert np.all(trigger == face, axis=-1).mean() > .5, "wrong solid trigger face"
+    assert np.all(trigger == ink, axis=-1).sum() >= 4, "wrong solid trigger ink"
+
+
+def check_pixels(frames, case, scale, theme, trigger_ink_alpha=255):
     rest = frames["rest"]
     trigger_area = np.s_[78*scale:102*scale, 134*scale:226*scale]
     trigger = frames.get("added", rest)[trigger_area]
@@ -130,7 +144,10 @@ def check_pixels(frames, case, scale, theme):
         if case != "immediate":
             assert np.array_equal(rest[hidden], frames["removed"][hidden]), "control did not disappear"
             assert np.array_equal(frames["added"], frames["again"]), "control changed on repeated reveal"
-    assert (trigger.max() == 255) == (theme == "dark"), (case, "trigger appearance")
+    if case in ("switch", "excluded"):
+        check_solid_trigger(trigger, theme, trigger_ink_alpha)
+    else:
+        assert (trigger.max() == 255) == (theme == "dark"), (case, "trigger appearance")
     if case == "excluded":
         return
     panel = np.s_[122*scale:176*scale, 136*scale:238*scale]
@@ -166,7 +183,7 @@ def grade(root, theme, rows, cases=CASES):
         assert atlas.shape == (len(names)*340*scale, 360*scale, 3), key
         frames = dict(zip(names, np.vsplit(atlas, len(names)), strict=True))
         assert row["hashes"] == {k: sha256(v.tobytes()).hexdigest() for k, v in frames.items()}, key
-        check_pixels(frames, case, scale, theme)
+        check_pixels(frames, case, scale, theme, row.get("trigger_ink_alpha", 255))
         assert ("previous" in row) == (paired and case in PAIRED), key
         if case == "excluded":
             assert not row["events"]
