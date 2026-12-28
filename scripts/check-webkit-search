@@ -220,6 +220,13 @@ def startup_metrics(trace):
                 upToSelected=marks["selected"] - marks["pointerup"], **validation)
 
 
+def verify_visits(launches):
+    first, second = (launches[test]["trace"] for test in ("expansion", "submission"))
+    first_end = max(first["marks"]["afterLive2"], first["marks"]["selected"])
+    if first["origin"] + first_end >= second["origin"]:
+        raise ValueError("Expected expansion then a separate submission navigation")
+
+
 def startup_report(out, report):
     launches = {}
     for path in out.glob("*.trace"):
@@ -230,10 +237,7 @@ def startup_report(out, report):
         launches[test] = dict(trace=trace, intervals=startup_metrics(trace))
     if len(launches) != 2:
         raise ValueError("Missing launch trace for expansion or submission")
-    first, second = (launches[test]["trace"] for test in ("expansion", "submission"))
-    first_end = max(first["marks"]["afterLive2"], first["marks"]["selected"])
-    if first["origin"] + first_end >= second["origin"]:
-        raise ValueError("Expected expansion then a separate submission navigation")
+    verify_visits(launches)
     metadata = {key: report[key] for key in ("model", "runtime", "package", "sha256", "submitted")}
     return dict(**metadata, units="page times in ms since navigation, durations in ms, origin in Unix ms",
                 expansion=launches["expansion"], submission=launches["submission"])

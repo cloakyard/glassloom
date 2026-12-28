@@ -44,6 +44,7 @@ def read(folder, device, *, matched=False):
         measured = check["startup_metrics"](row["trace"])
         if measured != row["intervals"] or not {"sourceOverlap", "frameCheck"} <= measured.keys():
             raise ValueError(f"Missing or inconsistent WebGL timings in {report}")
+    check["verify_visits"](data)
     frames = {key: dict(sorted(row.items())) for key, row in layout["frames"].items()}
     data.update(sheet=base64.b64encode(sheet.read_bytes()).decode(), width=width, frames=frames)
     return data
@@ -83,18 +84,37 @@ def compare(pair):
     return result
 
 
+def match_profiles(pairs):
+    """Keep the software, workload and network comparable across all four runs."""
+    reference = pairs["phone"][0]
+    for pair in pairs.values():
+        for index, run in enumerate(pair):
+            if run["assets"] != reference["assets"]:
+                raise ValueError("Expected the same delays and cache policy on both devices and builds")
+            if run["runtime"] != reference["runtime"] or run["submitted"] != reference["submitted"]:
+                raise ValueError("Expected the same simulator runtime and submitted text across runs")
+            if any(run[key] != pairs["phone"][index][key] for key in ("package", "sha256")):
+                raise ValueError("Expected matching phone and tablet packages on each side")
+    return reference["assets"]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
     parser.add_argument("--report", type=Path, help="also write timing, geometry and pixel differences as JSON")
     parser.add_argument("--matched", action="store_true",
-                        help="compare runs with identical response delays and confirmed warm cache reuse")
+                        help="require matching packages per side, runtime, input, response delays and cache reuse")
     for side in ("before", "after"):
         parser.add_argument("--" + side, type=Path)
     args = parser.parse_args()
     base = ARCHIVE.parent / "parallel" if args.matched else ARCHIVE
     roots = [args.before or base / "before", args.after or base / "after"]
     pairs = {d: [read(root, d, matched=args.matched) for root in roots] for d in DEVICES}
+    if args.matched:
+        try:
+            assets = match_profiles(pairs)
+        except ValueError as error:
+            parser.error(str(error))
     summary = {"timing": "after minus before, milliseconds", "pixels": "left, top, right, bottom in crop pixels",
                "devices": {d: compare(pair) for d, pair in pairs.items()}}
     for device, pair in pairs.items():
@@ -105,9 +125,6 @@ def main():
             "A cached asset may skip this delay." if not args.before and not args.after
             else "Check response times on both visits. A cached asset can skip the server.")
     if args.matched:
-        assets = pairs["phone"][0]["assets"]
-        if any(run["assets"] != assets for pair in pairs.values() for run in pair):
-            parser.error("Matched comparison requires the same delays and cache policy on both devices and builds")
         summary["assets"] = assets
         note = (f"The server delayed the renderer and WGSL responses by {assets['delayMs']} ms each "
                 f"and GLSL by {assets['glslDelayMs']} ms. All second visits reused all three cached files.")

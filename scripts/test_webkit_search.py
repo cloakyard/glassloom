@@ -130,6 +130,26 @@ class WebKitSearchStartupTests(unittest.TestCase):
                     self.assertGreater(overlap, 750)
                     self.assertEqual(summary["devices"][device]["expansion"]["threeWayOverlapMs"], [0, overlap])
 
+    def test_viewer_rejects_mixed_simulator_runs(self):
+        viewer = runpy.run_path(str(Path(__file__).with_name("view-webkit-startup.py")))
+        root = archive / "parallel"
+        pairs = {key: [viewer["read"](root / side, key, matched=True) for side in ("before", "after")]
+                 for key in ("phone", "pad")}
+        self.assertEqual(viewer["match_profiles"](pairs), pairs["phone"][0]["assets"])
+        tablet = pairs["pad"][1]
+        for change in ({"package": pairs["pad"][0]["package"]}, {"sha256": {}},
+                       {"runtime": "27.1"}, {"submitted": "Another query"},
+                       {"assets": {**tablet["assets"], "glslDelayMs": 0}}):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                viewer["match_profiles"]({**pairs, "pad": [pairs["pad"][0], {**tablet, **change}]})
+        with self.assertRaisesRegex(ValueError, "separate submission"):
+            check["verify_visits"]({**tablet, "submission": tablet["expansion"]})
+        # A real layout regression must remain visible in a comparable run.
+        frames = tablet["frames"]
+        start = {key: box for key, box in frames["start"].items() if key != "search"}
+        altered = {**tablet, "frames": {**frames, "start": start}}
+        self.assertEqual(viewer["compare"]([tablet, altered])["changedControls"], {"start": ["search"]})
+
     def test_reject_invalid_error_samples(self):
         source = json.loads((archive / "draw/phone.json").read_bytes())["expansion"]["trace"]
         a, b = source["calls"]["getError"]["samples"]
