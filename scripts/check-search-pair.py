@@ -35,7 +35,35 @@ def decode(movie):
         if start and end-start >= 50:
             take = slice(start-1, end)
             image = Image.fromarray(np.vstack(frames[take, :120])).reduce(2)
-            yield pts[take], bits[take], np.array(image).reshape(-1, 60, 590)
+            # Center of the page's 80 × 16 pt contact marker, avoiding
+            # compression along its edges. No marker in the SwiftUI app.
+            marker = frames[take, 140:156, 160:280].mean(axis=(1, 2))
+            yield pts[take], bits[take], np.array(image).reshape(-1, 60, 590), marker
+
+
+def page_response(ms, marker, lift, page):
+    # Both intervals use one clock each. Never subtract a JavaScript
+    # timestamp from a movie PTS or a UIKit receipt.
+    changes = np.flatnonzero(np.diff(np.r_[False, marker > 128, False].astype(int)))
+    if len(changes) != 2 or len(marker) != len(ms) or not np.isfinite(marker).all():
+        raise ValueError("Missing or interrupted page contact marker")
+    on, off = changes
+    if (on == 0 or off == len(ms) or ms[on] < 0 or ms[on] >= lift or ms[off] < lift
+            or np.any((marker > 48) & (marker < 207))):
+        raise ValueError("Invalid page contact marker")
+    result = {}
+    for name, edge, event, visible in zip(("down", "up"), page["edges"],
+                                          (page["events"][0], page["events"][-1]),
+                                          (ms[on], ms[off]-lift), strict=True):
+        times = [edge.get(k, float("nan")) for k in ("event", "received", "frame", "callback")]
+        stamp, received, frame, callback = times
+        if (not np.isfinite(times).all() or stamp != event[1] or received < stamp-1
+                or callback < received or frame > callback+1):
+            raise ValueError("Invalid page dispatch timing")
+        result[name] = dict(dispatchMs=round(received-stamp, 1),
+                            callbackMs=round(callback-received, 1),
+                            markerMs=round(float(visible), 1))
+    return result
 
 
 def check_page(page, contacts):
@@ -100,7 +128,7 @@ def grade(folder, name, baseline):
     report = dict(sha256=hashlib.sha256(movie.read_bytes()).hexdigest(), takes=[])
     previews = []
     for i, (schedule, received, data) in enumerate(zip(schedules, events, decode(movie), strict=True)):
-        pts, bits, frames = data
+        pts, bits, frames, marker = data
         contacts = timing["contacts_for"](received, {"ms": schedule})
         if web:
             check_page(pages[i], contacts)
@@ -111,6 +139,10 @@ def grade(folder, name, baseline):
         if ms[0] >= 0 or ms[-1] < lift+600:
             raise ValueError("Incomplete recording")
         result = score(ms, frames, lift)
+        if web and ("edges" in pages[i] or (folder.parent / "page-marker").exists()):
+            if "edges" not in pages[i]:
+                raise ValueError("Missing page contact receipts")
+            result["response"] = page_response(ms, marker, lift, pages[i])
         if result["crossingFrames"] and not (baseline and web):
             raise ValueError(f"Detached Search crossed the gap in {name} take {i+1}: {result}")
         print(name, i+1, result, flush=True)

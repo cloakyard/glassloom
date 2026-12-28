@@ -1,5 +1,5 @@
 // Capture the page's input and rendering state independently of the
-// simulator movie. No work in animation frames or synthetic DOM input.
+// simulator movie. Mark the first possible page response outside the rail.
 import WebKit
 
 struct TurnPage: UIViewRepresentable {
@@ -21,15 +21,29 @@ struct TurnPage: UIViewRepresentable {
           const root = document.querySelector("#coast"), bar = root.querySelector(".bar");
           const selection = () => root.querySelector('[role=tab][aria-selected=true]')?.id;
           const events = [];
+          const marker = document.createElement("div");
+          marker.setAttribute("aria-hidden","true");
+          marker.style.cssText = "position:fixed;left:300px;top:90px;width:80px;height:16px;z-index:9999;pointer-events:none;background:black";
+          document.body.append(marker);
+          const edges = [];
           function contact(e) {
             const start = e.type === "pointerdown";
             if (start && !e.target.closest("#guide")) return;
             if (!start && !events.length) return;
+            if (start || e.type === "pointerup") {
+              const edge = {event:e.timeStamp,received:performance.now()};
+              edges.push(edge);
+              marker.style.background = start ? "white" : "black";
+              requestAnimationFrame(time=>{
+                edge.frame = time;
+                edge.callback = performance.now();
+              });
+            }
             events.push([e.type,e.timeStamp,e.clientX,e.clientY,e.pointerType,selection(),
                          bar.dataset.glTabSearch,root.dataset.renderer]);
             if (e.type === "pointerup" || e.type === "pointercancel") setTimeout(()=>{
               window.webkit.messageHandlers.turn.postMessage(JSON.stringify({
-                events,selected:selection(),stage:bar.dataset.glTabSearch,
+                events,edges,selected:selection(),stage:bar.dataset.glTabSearch,
                 backend:root.dataset.renderer,live:!root.querySelector("canvas+canvas").hidden,
                 viewport:[innerWidth,innerHeight,devicePixelRatio]
               }));

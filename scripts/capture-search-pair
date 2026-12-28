@@ -84,6 +84,7 @@ if __name__ == "__main__":
                    check=True, stdout=subprocess.DEVNULL)
     folder.mkdir(parents=True)
     shutil.copy(package / "SHA256SUMS", folder)
+    (folder / "page-marker").write_text("ObserveTurn contact marker v1\n")
     handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(package))
     with http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
         threading.Thread(target=server.serve_forever, daemon=True).start()
