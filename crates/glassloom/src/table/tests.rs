@@ -28,6 +28,63 @@ fn numeric_sort_preserves_subtrees_ties_and_missing_cells() {
 }
 
 #[test]
+fn collapsed_manual_projection_preserves_held_rows_across_moves() {
+    let row = GlassTableRow::new;
+    let folder = GlassDisclosureTableRow::new(row(1), [row(4)]);
+    let mut data = GlassTableData::new([column("name")], [folder.into(), row(2), row(3)]);
+    let mut state = GlassTableState::default();
+    let initial = data.visible_rows(&state);
+    state.set_expanded(1, true);
+    let expanded = data.visible_rows(&state);
+    state.set_expanded(1, false);
+    assert!(Rc::ptr_eq(&initial, &data.visible_rows(&state)));
+    assert!(data.move_to_start(3));
+    assert_eq!(*initial, [1, 2, 3]);
+    assert_eq!(*expanded, [1, 4, 2, 3]);
+    assert_eq!(*data.visible_rows(&state), [3, 1, 2]);
+    state.set_expanded(1, true);
+    assert_eq!(*data.visible_rows(&state), [3, 1, 4, 2]);
+}
+
+#[test]
+fn sort_keys_preserve_manual_ties_missing_values_and_nested_groups() {
+    let row = GlassTableRow::new;
+    let label = |id, title: &'static str| row(id).text("k", title);
+    let nested = GlassDisclosureTableRow::new(label(3, "a"), [row(7)]);
+    let folder = GlassDisclosureTableRow::new(
+        label(9, "a"),
+        [
+            row(6),
+            label(2, "a"),
+            row(1).number("k", 5),
+            nested.into(),
+            row(4),
+        ],
+    );
+    let mut data = GlassTableData::new(
+        [column("k"), column("other").sortable(false)],
+        [
+            row(10),
+            label(8, "a"),
+            folder.into(),
+            row(5).number("k", -2),
+        ],
+    );
+    assert!(data.move_to_start(9));
+    let mut state = GlassTableState::default();
+    state.set_expanded(9, true);
+    state.set_expanded(3, true);
+    state.sort_by("k", false);
+    let ascending = data.visible_rows(&state);
+    state.sort_by("k", true);
+    let descending = data.visible_rows(&state);
+    state.sort_by("other", false);
+    assert_eq!(*data.visible_rows(&state), [9, 6, 2, 1, 3, 7, 4, 10, 8, 5]);
+    assert_eq!(*ascending, [5, 9, 1, 2, 3, 7, 6, 4, 8, 10]);
+    assert_eq!(*descending, [9, 2, 3, 7, 1, 6, 4, 8, 5, 10]);
+}
+
+#[test]
 fn collapse_preserves_hidden_selection_and_resumes_at_visible_ancestor() {
     let row = GlassTableRow::new;
     let nested = GlassDisclosureTableRow::new(row(7), [row(8)]);

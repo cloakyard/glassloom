@@ -313,7 +313,15 @@ pub struct GlassTableMove {
     pub before: Option<usize>,
 }
 
-type Groups = BTreeMap<Option<usize>, Rc<Vec<usize>>>;
+// Moving rows never changes their parent, so only the order needs to
+// change when a sibling group is rearranged.
+#[derive(Clone)]
+struct Siblings {
+    ids: Rc<Vec<usize>>,
+    has_branches: bool,
+}
+
+type Groups = BTreeMap<Option<usize>, Siblings>;
 
 #[derive(Clone)]
 struct Source {
@@ -345,12 +353,14 @@ impl GlassTableData {
             parent: Option<usize>,
             depth: usize,
         ) {
+            let mut has_branches = false;
             let ids = rows
                 .into_iter()
                 .map(|mut row| {
                     let id = row.id;
                     let branch = !row.children.is_empty();
                     if branch {
+                        has_branches = true;
                         collect(
                             items,
                             groups,
@@ -376,7 +386,13 @@ impl GlassTableData {
                     id
                 })
                 .collect();
-            groups.insert(parent, Rc::new(ids));
+            groups.insert(
+                parent,
+                Siblings {
+                    ids: Rc::new(ids),
+                    has_branches,
+                },
+            );
         }
         let mut items = HashMap::new();
         let mut groups = Groups::new();
@@ -399,7 +415,7 @@ impl GlassTableData {
         self.move_row(GlassTableMove {
             row,
             parent,
-            before: self.0.groups[&parent].first().copied(),
+            before: self.0.groups[&parent].ids.first().copied(),
         })
     }
 
@@ -411,15 +427,17 @@ impl GlassTableData {
             return false;
         };
         let source = Rc::make_mut(&mut self.0);
-        let siblings = Rc::make_mut(source.groups.get_mut(&request.parent).unwrap());
+        // Release the cached root order before deciding whether another
+        // snapshot still requires a private copy of the sibling IDs.
+        source.projection.get_mut().take();
+        let siblings = Rc::make_mut(&mut source.groups.get_mut(&request.parent).unwrap().ids);
         siblings.remove(from);
         siblings.insert(to, request.row);
-        source.projection.get_mut().take();
         true
     }
 
     fn indices(&self, request: GlassTableMove) -> Option<(usize, usize)> {
-        let siblings = self.0.groups.get(&request.parent)?;
+        let siblings = &self.0.groups.get(&request.parent)?.ids;
         let from = siblings.iter().position(|&id| id == request.row)?;
         let boundary = match request.before {
             Some(target) => siblings.iter().position(|&id| id == target)?,
@@ -442,7 +460,7 @@ impl GlassTableData {
             return None;
         }
         let parent = self.0.items.get(&row)?.parent;
-        let group = &self.0.groups[&parent];
+        let group = &self.0.groups[&parent].ids;
         let index = group.iter().position(|&id| id == row)?;
         let before = match direction {
             GlassTableMoveDirection::Up => Some(group[index.checked_sub(1)?]),
@@ -463,7 +481,7 @@ impl GlassTableData {
     }
 
     pub(super) fn has_siblings(&self, id: usize) -> bool {
-        self.0.groups[&self.item(id).parent].len() > 1
+        self.0.groups[&self.item(id).parent].ids.len() > 1
     }
 
     pub(super) fn item(&self, id: usize) -> &Item {
@@ -491,37 +509,56 @@ impl GlassTableData {
             data: &GlassTableData,
             state: &GlassTableState,
             sort: Option<&(SharedString, bool)>,
-            siblings: &[usize],
+            group: &Siblings,
             ids: &mut Vec<usize>,
         ) {
-            let mut sorted;
-            let order = if let Some((key, desc)) = sort {
-                sorted = siblings.to_vec();
-                sorted.sort_by(|&a, &b| {
-                    let cell = |id| data.item(id).row.cells.get(key).map(|c| &c.sort);
-                    match (cell(a), cell(b)) {
-                        (Some(a), Some(b)) if *desc => b.cmp(a),
-                        (Some(a), Some(b)) => a.cmp(b),
-                        (a, b) => b.is_some().cmp(&a.is_some()),
-                    }
-                });
-                &sorted[..]
-            } else {
-                siblings
-            };
-            for &id in order {
+            let siblings = group.ids.as_slice();
+            let descend = group.has_branches && !state.order.expanded.is_empty();
+            if !descend && sort.is_none() {
+                ids.extend_from_slice(siblings);
+                return;
+            }
+            let mut append = |id| {
                 ids.push(id);
-                if state.is_expanded(id)
+                if descend
+                    && state.is_expanded(id)
                     && let Some(children) = data.0.groups.get(&Some(id))
                 {
                     visit(data, state, sort, children, ids);
                 }
+            };
+            if let Some((key, desc)) = sort
+                && siblings.len() > 1
+            {
+                // Resolve each cell once. A comparator that looks up both
+                // IDs repeatedly probes the row hash and column tree.
+                let mut keyed: Vec<_> = siblings
+                    .iter()
+                    .map(|&id| (id, data.item(id).row.cells.get(key).map(|c| &c.sort)))
+                    .collect();
+                keyed.sort_by(|(_, a), (_, b)| match (a, b) {
+                    (Some(a), Some(b)) if *desc => b.cmp(a),
+                    (Some(a), Some(b)) => a.cmp(b),
+                    (a, b) => b.is_some().cmp(&a.is_some()),
+                });
+                for (id, _) in keyed {
+                    append(id);
+                }
+            } else {
+                for &id in siblings {
+                    append(id);
+                }
             }
         }
         let roots = &self.0.groups[&None];
-        let mut ids = Vec::with_capacity(roots.len());
-        visit(self, state, sort, roots, &mut ids);
-        let ids = Rc::new(ids);
+        let ids = if sort.is_none() && (state.order.expanded.is_empty() || !roots.has_branches) {
+            // The manual, collapsed projection already exists in the source.
+            roots.ids.clone()
+        } else {
+            let mut ids = Vec::with_capacity(roots.ids.len());
+            visit(self, state, sort, roots, &mut ids);
+            Rc::new(ids)
+        };
         *cache = Some(Projection {
             order: state.order.clone(),
             ids: ids.clone(),

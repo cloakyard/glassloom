@@ -99,7 +99,7 @@ impl GlassTableData {
             }
             ancestor = self.item(id).parent;
         }
-        let siblings = &self.0.groups[&parent];
+        let siblings = &self.0.groups[&parent].ids;
         if selected.len() >= siblings.len() {
             return None;
         }
@@ -189,9 +189,10 @@ impl GlassTableData {
                 before,
             });
         }
-        let Some(siblings) = self.0.groups.get(&parent) else {
+        let Some(group) = self.0.groups.get(&parent) else {
             return false;
         };
+        let siblings = &group.ids;
         if rows.is_empty() || rows.len() >= siblings.len() {
             return false;
         }
@@ -225,7 +226,7 @@ impl GlassTableData {
         }
         remaining.splice(index..index, moving);
         let source = Rc::make_mut(&mut self.0);
-        source.groups.insert(parent, Rc::new(remaining));
+        source.groups.get_mut(&parent).unwrap().ids = Rc::new(remaining);
         source.projection.get_mut().take();
         true
     }
