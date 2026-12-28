@@ -558,6 +558,17 @@ function checkTapInk({session,take,clock,lift},readings) {
   const draws=readings.filter(p=>p.ink);
   const rest=draws.at(-1)?.ink;
   assert(rest?.cols===600 && rest.rows===88,name+" missing 300 × 44 pt resting ink at 2×");
+  // The draw width rounds to 600 on the way down as well as on recovery.
+  // Only the final approach qualifies. A long hold can still have a raised
+  // lens when the plate first rounds to its native grid.
+  const compressed=draws.findLastIndex(p=>Math.round(p.ink.drawWidth)<rest.cols);
+  const handoff=draws.findIndex(({ink,plate,submissions},i)=>i>compressed &&
+    Math.round(ink.drawWidth)===rest.cols && ink.drawHeight===rest.rows &&
+    plate?.opacity===1 && submissions[0]?.length===0);
+  assert(compressed>=0 && draws[compressed].time>lift && handoff>compressed,name+" missing plate recovery");
+  if (take!==3) assert(draws[handoff].ink.drawWidth<rest.cols,name+" no subpixel return before rest");
+  assert(draws.every(({ink},i)=>ink.cols===(i<handoff ? 634 : rest.cols) && ink.rows===rest.rows),
+    name+" expected a single return to native ink at +"+round(draws[handoff].time-lift)+" ms");
   let covered=false;
   for(const {time,ink,plate,submissions,returning} of draws) {
     if (time<=lift || submissions[0]?.length!==0 || plate?.opacity!==1 ||
@@ -575,8 +586,10 @@ function checkTapInk({session,take,clock,lift},readings) {
   assert(swaps.length<=1,name+" changed ink textures "+swaps.length+" times");
 }
 
-function checkRegrip({regripMs,colorScheme},readings,{before,after}) {
+function checkRegrip({regripMs,colorScheme,lift},readings,{before,after}) {
   const name=[backend,colorScheme,"second contact at +"+regripMs+" ms"].join(" ");
+  const held=readings.filter(p=>p.ink && p.time>=lift+regripMs && p.time<lift+regripMs+60);
+  assert(held.length && held.every(p=>p.ink.cols===634),name+" resting ink during second press");
   const draws=readings.filter(p=>p.ink).map(p=>p.ink);
   const changes=draws.filter((p,i)=>!i || p.id!==draws[i-1].id);
   assert.deepEqual(changes.map(p=>p.cols),regripMs===310 ? [634,600] : [634,600,634,600],name);
