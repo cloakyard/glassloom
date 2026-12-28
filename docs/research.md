@@ -173,6 +173,12 @@ The comparison script builds the app, captures both SwiftUI styles and writes la
 
 The [release probe](../src/frame_study.rs) moved one photograph a point per update under 1, 8 or 24 stationary 48 pt buttons. Opaque faces kept the same foreground controls. Individual Regular surfaces each sampled a backdrop. Shared rows used one horizontal group per eight buttons with 8 pt gaps and 32 pt spacing. Sharing changes the joins and the cost of sampling. It is appropriate when the buttons form a single toolbar.
 
+### December 29 focus and presentation
+
+The [focus comparison](../evidence/performance/focus/README.md) separates the cost of processing app updates from the time it takes to present a frame. With 1,000 live handles and 16 deferred callbacks, a release build spent 10.07 µs per update before the change and 0.32 µs after it. Releasing 24 handles together was slightly slower in small apps.
+
+The paired 24-button studies reversed launch order and kept the same backdrop work per draw. At 4K and a requested 120 Hz, the new build's median window p95 was 38.978 ms. The median wait between GPU completion and presentation was 29.660 ms. The faster CPU path did not resolve the delay. The [two capture sets](../evidence/performance/focus/README.md#presentation-with-24-buttons) also show why a single launch in each order can give opposite conclusions.
+
 ### December 27 performance audit
 
 The [32 standard runs](../evidence/performance/metal/27.3.1/results.json) used an Apple M2 Max on macOS 27.3.1 build 26C91, Metal driver 363.5.5, synchronized triple buffering and the built-in 3456 × 2234 display at 2×. The entire 4K drawable rendered, with its sides extending beyond the display. Each run discarded 24 warm-up updates, measured 120 and checked the last second of a 1.5 s pause. The scripted photo updates exclude physical input latency.

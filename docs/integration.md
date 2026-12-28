@@ -824,6 +824,20 @@ On wide Web layouts, selecting a tab from settled Search removes the separate Se
 
 On wide layouts, the field has no adjacent Close button by default. Pass `wideClose: true` for a visible Close action while editing. Compact layouts always include Close. The [example](../ports/web/example/explore.html) keeps the previous tab symbol and the magnifier in the Back button’s face and uses CSS to show the appropriate one. Its compact bar applies `--gl-search-shift` to the bottom inset and disables the default translation. This keeps the visible and accessible bounds aligned above the WebKit keyboard. Apply that shift only once.
 
+**Center a compact bar using layout.** In iOS and iPadOS 27.3 WKWebView, a transformed wrapper could give Search an accessibility frame that overlapped the next tab. Use inset positioning or a centered grid. If the entire bar needs a larger size, the [simulator study](../evidence/verification/search-parity/frames/README.md) kept the same visible geometry using CSS `zoom` on a wrapper. The example below centers a 304 px bar at 1.25× with 32 px below it on a 402 px viewport. Keep the default Search translation inside this wrapper. For narrower screens, let the bar shrink or remove the extra zoom.
+
+```css
+.search-host {
+  position: fixed;
+  width: 304px;
+  left: calc(50% - 152px);
+  bottom: 25.6px;
+  zoom: 1.25;
+}
+```
+
+Check the accessibility frame as well as the painted button. The test activated Search by name and tapped the center of the expanded field's accessibility frame. VoiceOver behavior still needs checking.
+
 Load `layout.css` before `editor.css`. Copy the `.bar` markup from `explore.html`, including the corresponding tab panels elsewhere in the page. Keep the search input mounted. Give each of the three buttons a single `span` for its face and a localized accessible name. Import `mountTabDock`, `mountTabSearch` and `mountSurface` from the same versioned `index.mjs`.
 
 ```js
@@ -1014,6 +1028,8 @@ When a media slider changes tracks in `onEnd`, call `slider.setValue(next)` to i
 In the development Web package, load `layout.css` and call `setAdaptiveMaterial(true)` from the package entry point to enable automatic glass for the document. One surface can override it with `adaptiveMaterial: false`. A layer can opt in independently with `adaptiveMaterial: true`. React accepts the same setting on `useEditorGlass`. The existing `adaptiveForeground` option works independently on specific labels. See [the Web API and scrolling example](../ports/web/README.md#adapt-glass-to-the-backdrop) and [the Rust setup](#choose-label-contrast-on-desktop).
 
 **A word crossing light and dark artwork needs its own contrast check.** In the [split-background test](../evidence/verification/luminance-split/README.md), every Clear and Regular label lost contrast somewhere with the global setting alone. Enabling `adaptiveForeground` on `gl-legible` spans kept every measured core pixel above 4.5∶1. The renderer can add a local solid backing. It keeps the material elsewhere transparent.
+
+During a delayed GPU read, the renderer uses a 64 × 64 preview of your artwork. A high local range of brightness beneath a label can signal a narrow highlight between samples. In that case, the renderer adds a temporary light or dark backing until it has the full reading. Across [four changing photographs](../evidence/verification/luminance-split/photos/README.md), this protected small text that briefly lost contrast on Clear glass. A backing may remain visible longer when the artwork changes continuously.
 
 ### Try automatic label contrast
 
