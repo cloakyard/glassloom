@@ -91,14 +91,14 @@ export function mountCommands(root, {bar, menus, context = () => null,
     const command = commands.get(id);
     return !!command && (!command.enabled || command.enabled(trigger ? target : context()));
   }
-  function close(restore = true) {
+  function close(restore = true, next) {
     if (!trigger) return;
     const opener = trigger, previous = owner;
     trigger = target = owner = null;
     prefix = "";
     entries.clear();
     opener.setAttribute("aria-expanded", "false");
-    motion.stop();
+    motion.stop(undefined,next);
     popup.hidePopover();
     popup.replaceChildren();
     // Resolve the current focus target after dismissal. A disabled or
@@ -138,7 +138,7 @@ export function mountCommands(root, {bar, menus, context = () => null,
     const menu = menus[i], button = buttons[i];
     if (disabled(button) || (menu.active && !menu.active())) return;
     if (trigger === button) return close();
-    if (trigger) close();
+    if (trigger) close(true,button);
     target = context();
     const focused = root.getRootNode().activeElement;
     owner = target?.element ?? (focused && root.contains(focused) ? focused : button);

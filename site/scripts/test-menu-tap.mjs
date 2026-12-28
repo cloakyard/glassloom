@@ -138,16 +138,19 @@ async function replay() {
 
 // Route a tap through the browser's actual pointerup and compatibility
 // click listeners. Seek only the pressure clock, keeping event order native.
-async function routedTap(page,reduced) {
-  await page.evaluate(async()=>{
+async function routedTap(page,reduced,sibling=false) {
+  await page.evaluate(async sibling=>{
     const {mountCommands}=await import("/index.mjs");
     const bar=document.body.appendChild(document.createElement("nav"));
     bar.style.cssText="position:fixed;top:90px;left:70px";
     const actions=[];
     const items=["Contours","Relief"].map(label=>({label,id:label,run:()=>actions.push(label)}));
-    const menu=mountCommands(document.body,{bar,menus:[{label:"Layers",groups:[{id:"map",items}]}]});
-    const [button]=menu.triggers;
+    const menus=[{label:"Layers",groups:[{id:"map",items}]}];
+    if(sibling) menus.push({label:"View",groups:[{id:"view",items:[{label:"Fit",id:"fit",run:()=>actions.push("fit")}]}]});
+    const menu=mountCommands(document.body,{bar,menus});
+    const [button,other]=menu.triggers;
     button.style.cssText="box-sizing:border-box;width:119px;height:51.5px";
+    other?.click();
     const width=()=>button.getBoundingClientRect().width;
     const trace={};
     document.addEventListener("pointerup",e=>{
@@ -157,12 +160,21 @@ async function routedTap(page,reduced) {
       }
       trace.lift=e.isTrusted && e.pointerType==="touch" && width();
     },{capture:true,once:true});
-    button.addEventListener("pointerup",()=>trace.up=width(),{once:true});
+    button.addEventListener("pointerup",()=>{
+      // Keep the outgoing menu open and freeze the next trigger's
+      // contraction. Its own click must not cancel that effect.
+      if(other) {
+        trace.before=other.getAttribute("aria-expanded");
+        for(const a of button.getAnimations()) { a.pause(); a.currentTime=0; }
+      }
+      trace.up=width();
+    },{once:true});
     button.addEventListener("click",e=>{
       trace.open=e.isTrusted && button.getAttribute("aria-expanded")==="true" && width();
+      if(other) trace.after=other.getAttribute("aria-expanded");
     },{once:true});
     window.trial={trace,actions,menu,bar};
-  });
+  },sibling);
   await page.getByRole("button",{name:"Layers"}).tap();
   const trace=await page.evaluate(()=>{
     const {trace,menu,actions,bar}=window.trial;
@@ -174,6 +186,11 @@ async function routedTap(page,reduced) {
   assert.deepEqual(trace.actions,[]);
   assert(Math.abs(trace.lift-(reduced?119:134.47))<.1 && trace.open && trace.up);
   if(!baseline) assert(Math.abs(trace.up-trace.lift)<.1,"Routed touch jumped before click");
+  if(sibling) {
+    assert.equal(trace.before,"true");
+    assert.equal(trace.after,"false");
+    if(!baseline) assert(Math.abs(trace.open-trace.up)<.1,"Switching menus cancelled the new trigger's lift");
+  }
   return trace;
 }
 
@@ -192,8 +209,9 @@ for(const engine of [chromium,firefox,webkit]) {
       await page.goto("http://localhost/");
       const result=await page.evaluate(replay);
       const routed=await routedTap(page,reduced);
+      const sibling=await routedTap(page,reduced,true);
       assert.deepEqual(await page.pageErrors(),[]);
-      console.log(JSON.stringify({version,engine:engine.name(),browser:browser.version(),width,reduced,routed,...result}));
+      console.log(JSON.stringify({version,engine:engine.name(),browser:browser.version(),width,reduced,routed,sibling,...result}));
       for(const row of Object.values(result)) {
         assert.equal(row.taps,20);
         if(!baseline) {

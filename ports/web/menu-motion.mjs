@@ -355,8 +355,8 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
     cancel();
     clear();
   }
-  function stop() {
-    interrupt();
+  function stop(keep) {
+    interrupt(keep);
     size.disconnect();
     panel.removeAttribute("data-gl-slide");
   }
@@ -580,9 +580,13 @@ export function menuMotion(panel,signal,keys=panel) {
   return {
     attach:rows.attach,
     hold:rows.hold,
-    stop(reason) {
+    stop(reason,next) {
       keyboard();
-      rows.stop();
+      rows.stop(next);
+      // Switching commands reuses this panel immediately. Retire the
+      // old reveal without cancelling the incoming button's contraction
+      // or constructing a return shell that could never be presented.
+      if (next) return stop(next);
       const from = origin;
       const elapsed = running?.effect?.target===panel ?
         Math.min(standard.duration,running.currentTime ?? 0) : standard.duration;
