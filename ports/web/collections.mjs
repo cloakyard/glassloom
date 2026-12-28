@@ -15,35 +15,41 @@ function validate(items, seen = new Set()) {
 }
 
 export function mountForEach(root, create, patch = () => {}) {
+  const {update, get, destroy} = keyedChildren(root, create, patch);
+  return {update, get, destroy};
+}
+
+function keyedChildren(root, create, patch) {
   const nodes = new Map();
+  function remove(id) {
+    nodes.get(id).remove();
+    nodes.delete(id);
+  }
+  function place(item, next) {
+    let node = nodes.get(item.id);
+    if (!node) {
+      node = create(item);
+      nodes.set(item.id, node);
+    }
+    patch(node, item);
+    if (node !== next) {
+      if (root.moveBefore && root.isConnected && node.parentNode === root) root.moveBefore(node, next);
+      else root.insertBefore(node, next);
+    }
+    return node;
+  }
   function update(items) {
     const keep = validate(items);
     const active = root.getRootNode().activeElement;
     const restore = active && root.contains(active);
-    for (const [id, node] of nodes) {
-      if (keep.has(id)) continue;
-      node.remove();
-      nodes.delete(id);
-    }
+    for (const id of nodes.keys()) if (!keep.has(id)) remove(id);
     let next = root.firstElementChild;
-    for (const item of items) {
-      let node = nodes.get(item.id);
-      if (!node) {
-        node = create(item);
-        nodes.set(item.id, node);
-      }
-      patch(node, item);
-      if (node !== next) {
-        if (root.moveBefore && root.isConnected && node.parentNode === root) root.moveBefore(node, next);
-        else root.insertBefore(node, next);
-      }
-      next = node.nextElementSibling;
-    }
+    for (const item of items) next = place(item, next).nextElementSibling;
     if (restore && root.contains(active) && root.getRootNode().activeElement !== active) {
       active.focus({preventScroll: true});
     }
   }
-  return {update, get: id => nodes.get(id), destroy: () => update([])};
+  return {update, get: id => nodes.get(id), destroy: () => update([]), place, remove};
 }
 
 // A single native scroll axis and fixed cell dimensions keep jumps independent
@@ -64,15 +70,13 @@ export function mountLazyCollection(root, {items, create, patch = () => {}, axis
   const events = new AbortController();
   let data = [], byId = new Map(), range = {start: 0, end: 0, lanes: 1};
   let pending, extent = 0, inset = 0, available = 0;
-  const cells = mountForEach(content, row => create(row.item, row.index), (node, row) => {
-    const {item, index} = row;
-    if (row.position) {
-      const track = inset + Math.floor(index / range.lanes) * stride;
-      const lane = range.lanes === 1 ? 0 : index % range.lanes * (cross + gap);
-      node.style.insetInlineStart = (horizontal ? track : lane) + "px";
-      node.style.top = (horizontal ? lane : track) + "px";
-      node.dataset.glIndex = index;
-    }
+  const rowAt = index => ({id: data[index].id, item: data[index], index});
+  const cells = keyedChildren(content, row => create(row.item, row.index), (node, {item, index}) => {
+    const track = inset + Math.floor(index / range.lanes) * stride;
+    const lane = range.lanes === 1 ? 0 : index % range.lanes * (cross + gap);
+    node.style.insetInlineStart = (horizontal ? track : lane) + "px";
+    node.style.top = (horizontal ? lane : track) + "px";
+    node.dataset.glIndex = index;
     patch(node, item, index);
   });
   const length = () => horizontal ? root.clientWidth : root.clientHeight;
@@ -146,19 +150,23 @@ export function mountLazyCollection(root, {items, create, patch = () => {}, axis
     // the viewport and include even a sliver of the last track.
     if (visible) lastOffset = pos;
     const start = visible ? Math.min(data.length, Math.max(0, Math.floor((pos - inset + gap) / stride)) * tracks) : 0;
-    const end = visible ? Math.min(data.length, Math.ceil((pos - inset + lengthPx) / stride) * tracks) : 0;
+    const end = visible ? Math.min(data.length, Math.max(0, Math.ceil((pos - inset + lengthPx) / stride)) * tracks) : 0;
     if (!changed && start === range.start && end === range.end && tracks === range.lanes) return;
-    // Scrolling changes the range but not the position of retained
-    // tracks. Data, sizing, inset or lane changes still lay out every cell.
-    const layout = changed || tracks !== range.lanes;
-    const rows = data.slice(start, end).map((item, i) => {
-      const index = start + i;
-      return {id: item.id, item, index, position: layout || index < range.start || index >= range.end};
-    });
+    const previous = range;
     range = {start, end, lanes: tracks};
     const active = root.getRootNode().activeElement;
     const restore = content.contains(active);
-    cells.update(rows);
+    if (changed || tracks !== previous.lanes || start >= previous.end || end <= previous.start) {
+      cells.update(Array.from({length: end - start}, (_, i) => rowAt(start + i)));
+    } else {
+      // A scroll only changes the two ends of an already validated run.
+      // Leave retained editors alone, including their uncommitted text.
+      for (let i = previous.start; i < start; i++) cells.remove(data[i].id);
+      for (let i = end; i < previous.end; i++) cells.remove(data[i].id);
+      const first = content.firstElementChild;
+      for (let i = start; i < previous.start; i++) cells.place(rowAt(i), first);
+      for (let i = previous.end; i < end; i++) cells.place(rowAt(i), null);
+    }
     if (restore && !content.contains(active)) root.focus({preventScroll: true});
     onRangeChange({...range});
   }
@@ -243,7 +251,7 @@ let nextOption = 0;
 
 // A listbox keeps DOM focus while its options enter and leave the viewport.
 // Selection belongs to the key. Only mounted options can be active descendants.
-export function mountLazyPicker(root, {selection, onChange = () => {}, onRangeChange, create, gap,
+export function mountLazyPicker(root, {selection, onChange = () => {}, onRangeChange, create, patch, gap,
   touchTarget = 44, cellWidth, cellHeight, ...options}) {
   if (!Number.isFinite(touchTarget) || touchTarget < 0) throw new RangeError("Invalid picker touch target");
   const events = new AbortController();
@@ -261,27 +269,25 @@ export function mountLazyPicker(root, {selection, onChange = () => {}, onRangeCh
     const active = reader.get(selected);
     if (active) attribute(root,"aria-activedescendant",active.id);
     else root.removeAttribute("aria-activedescendant");
-    // A selection change alone doesn't invalidate the positions or size
-    // of the visible range. Touch only the two affected options.
-    if (previous !== undefined) {
-      const old = reader.get(previous);
-      if (old && old !== active) attribute(old,"aria-selected",false);
-      if (active) attribute(active,"aria-selected",true);
-      return;
-    }
-    for (const node of root.firstElementChild.children) {
-      attribute(node,"aria-selected",node === active);
-      attribute(node,"aria-posinset",Number(node.dataset.glIndex) + 1);
-      attribute(node,"aria-setsize",reader.count);
-    }
+    const old = reader.get(previous);
+    if (old && old !== active) attribute(old,"aria-selected",false);
+    if (active) attribute(active,"aria-selected",true);
   }
   // Long-lived callbacks must not close over options.items after update().
+  const initialCount = options.items.length;
   reader = mountLazyCollection(root, {...options, gap, cellWidth:dimension(cellWidth), cellHeight:dimension(cellHeight),
     create(item, index) {
       const node = create(item, index);
       node.id ||= "gl-option-" + ++nextOption;
       node.setAttribute("role", "option");
       return node;
+    },
+    patch(node, item, index) {
+      patch?.(node, item, index);
+      // Position and count change only when an option enters or is laid out again.
+      attribute(node,"aria-selected",item.id === selected);
+      attribute(node,"aria-posinset",index + 1);
+      attribute(node,"aria-setsize",reader?.count ?? initialCount);
     },
     onRangeChange(range) {
       cancelPress?.();

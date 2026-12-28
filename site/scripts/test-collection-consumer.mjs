@@ -1,3 +1,4 @@
+import {checkCollectionScroll} from "./test-collection-scroll.mjs";
 import assert from "node:assert/strict";
 
 // Exercise the installed stylesheet and modules without the showcase.
@@ -123,6 +124,7 @@ export async function checkCollectionConsumer(page, src) {
     clean: [0, -1, null, false],
   });
   await checkPickerContact(page,src);
+  await checkCollectionScroll(page,src);
 }
 
 // A collapsed selection has a visible cursor but no selected treeitem.

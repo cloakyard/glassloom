@@ -1,0 +1,119 @@
+{
+  "chromium": {
+    "version": "161.0.8219.4",
+    "editors": {
+      "created": 160,
+      "patched": 1600,
+      "draft": [
+        "85",
+        2,
+        2,
+        true
+      ]
+    },
+    "resizePatches": [
+      80,
+      100
+    ],
+    "picker": {
+      "created": 160,
+      "patched": 1600
+    },
+    "updatePatches": 100,
+    "padded": {
+      "initial": [
+        0,
+        -1,
+        511
+      ],
+      "partial": [
+        0,
+        1,
+        1
+      ],
+      "restored": [
+        0,
+        -1,
+        511
+      ]
+    }
+  },
+  "webkit": {
+    "version": "27.2",
+    "editors": {
+      "created": 160,
+      "patched": 1600,
+      "draft": [
+        "85",
+        2,
+        2,
+        true
+      ]
+    },
+    "resizePatches": [
+      80,
+      100
+    ],
+    "picker": {
+      "created": 160,
+      "patched": 1600
+    },
+    "updatePatches": 100,
+    "padded": {
+      "initial": [
+        0,
+        -1,
+        511
+      ],
+      "partial": [
+        0,
+        1,
+        1
+      ],
+      "restored": [
+        0,
+        -1,
+        511
+      ]
+    }
+  },
+  "firefox": {
+    "version": "162.0.1",
+    "editors": {
+      "created": 160,
+      "patched": 1600,
+      "draft": [
+        "85",
+        2,
+        2,
+        true
+      ]
+    },
+    "resizePatches": [
+      80,
+      100
+    ],
+    "picker": {
+      "created": 160,
+      "patched": 1600
+    },
+    "updatePatches": 100,
+    "padded": {
+      "initial": [
+        0,
+        -1,
+        511
+      ],
+      "partial": [
+        0,
+        1,
+        1
+      ],
+      "restored": [
+        0,
+        -1,
+        511
+      ]
+    }
+  }
+}
