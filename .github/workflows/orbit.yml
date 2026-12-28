@@ -139,6 +139,8 @@ jobs:
           site/node_modules/.bin/playwright install --with-deps --only-shell chromium firefox webkit
       - name: Check artwork sampling with intact and incomplete canvas tiles
         run: node site/orbit/test-observer.mjs
+      - name: Limit a restored WebGL setup to one relink after INVALID_VALUE
+        run: node site/orbit/test-relink.mjs "$RUNNER_TEMP/Orbit.html"
       - name: Compare WebGL recovery allocations and pixels with and without direct layer copies
         timeout-minutes: 5
         run: node site/orbit/measure-allocation.mjs "$RUNNER_TEMP/Orbit.html" --verify

@@ -130,7 +130,19 @@ export async function openWebGLRenderer(canvas, shader, signal, overlay = false,
       verifiedSource = code;
     }
     reason = "webgl-pipeline";
-    return {renderer: await initialize(gl, canvas, overlay && gl.getContextAttributes().alpha, signal, standalone, options)};
+    const alpha = overlay && gl.getContextAttributes().alpha;
+    try {
+      return {renderer: await initialize(gl, canvas, alpha, signal, standalone, options)};
+    } catch (error) {
+      // On iOS a resize during context loss can leave INVALID_VALUE
+      // pending even before the first call on the restored context.
+      // initialize has disposed the failed programs. Relink once on
+      // this context, before any textures, and verify the new setup.
+      if (!options.restored || !(error instanceof UnsupportedPass) ||
+          error.code !== gl.INVALID_VALUE || signal?.aborted || gl.isContextLost()) throw error;
+      console.warn("Glassloom rebuilding restored WebGL pipeline", "webgl-pipeline", error);
+      return {renderer: await initialize(gl, canvas, alpha, signal, standalone, options)};
+    }
   } catch (error) {
     return {reason, error};
   }
@@ -225,7 +237,7 @@ async function initialize(gl, canvas, overlay, signal, standalone, {lowMemory = 
     const message = "WebGL " + stage + " failed (0x" + code.toString(16) + ")";
     if (code === gl.OUT_OF_MEMORY) throw Object.assign(new Error(message), {webglOutOfMemory:true});
     if (code === gl.INVALID_OPERATION || code === gl.INVALID_FRAMEBUFFER_OPERATION || code === gl.INVALID_VALUE)
-      throw new Unsupported(message);
+      throw Object.assign(new Unsupported(message), {code});
     throw new Error(message);
   }
   function texture(levels, w = width, h = height, format = gl.RGBA8) {
@@ -716,7 +728,7 @@ async function initialize(gl, canvas, overlay, signal, standalone, {lowMemory = 
     gl.disable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-    check();
+    check("pipeline setup");
     const renderer = {draw, destroy, releaseFrames, confirmFrame, maxDimension: limit};
     if (standalone) renderer.useGeneral = async request => {
       // Keep the bound context and artwork program. Drop the old lens and

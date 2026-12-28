@@ -242,7 +242,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
   // Both backends get one automatic replacement per mounted surface.
   // Neither a page restore nor a manual retry replenishes this allowance.
   let attemptedRecovery = false;
-  let presentedWebGL = false, recoveryScale = Infinity;
+  let presentedWebGL = false, restoringWebGL = false, recoveryScale = Infinity;
   const confirmed = () => { presentedWebGL = true; };
   function claimRecovery() {
     if (attemptedRecovery) return false;
@@ -336,7 +336,10 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
         webglBound = true;
         const {openWebGLRenderer} = await import("./webgl.mjs");
         if (signal.aborted || reduced.matches || opaque()) return;
+        const restored = restoringWebGL;
+        restoringWebGL = false;
         next = await openWebGLRenderer(canvas, load, signal, overlay, gl, preferStandalone, {
+          restored,
           lowMemory: recoveryScale === 1,
           warmArtwork: layers.some(layer => layer[usesArtwork]),
         });
@@ -651,7 +654,8 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
   canvas.addEventListener("webglcontextrestored", () => {
     if (failure !== "webgl-lost") return;
     // Only offer Retry once the browser can accept a new program.
-    failure = claimRecovery() ? null : "webgl-recovery-limit";
+    restoringWebGL = claimRecovery();
+    failure = restoringWebGL ? null : "webgl-recovery-limit";
     schedule();
   }, options);
   for (const pref of [dark, contrast, reduced]) pref.addEventListener("change", schedule, options);

@@ -54,7 +54,10 @@ cd site
 npx playwright install chromium firefox webkit
 node orbit/test.mjs ../Orbit.html
 node orbit/measure-allocation.mjs ../Orbit.html --verify
+node orbit/test-relink.mjs ../Orbit.html
 ```
+
+The last command uses real context loss in Chromium and injects a setup error. Only a single `INVALID_VALUE` on the restored context should recover automatically. A persistent failure leaves track controls editable and exposes Retry graphics. The [iPhone simulator runs](../../evidence/interaction/convergence/orbit-webkit/recovery/transient.md) reproduce the error without injection.
 
 The second check injects a memory error after real WebGL draws, then rejects the first direct copy on a separate launch. It compares [texture requests and screenshots](../../evidence/interaction/convergence/orbit-webkit/chromium/README.md) at rest, with the seek thumb held and after lift. Append `--apple-gpu` on an Apple silicon Mac to require Metal in Chromium. The first check also forces two consecutive memory failures, changes the track in opaque mode and retries graphics through the menu.
 
