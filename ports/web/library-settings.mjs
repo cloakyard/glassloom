@@ -1,7 +1,7 @@
 import {mountTouchSlider} from "./slider.mjs";
 import {mountPicker} from "./picker.mjs";
 import {mountSwitch} from "./switch.mjs";
-import {trackComposition} from "./contact.mjs";
+import {dialogNavigation,dialogTabTarget,preventReturnRepeat,trackComposition} from "./contact.mjs";
 
 const initial = {profile: "Home", previews: true, size: "Medium", strength: 50};
 const sizes = ["Small", "Medium", "Large"];
@@ -100,6 +100,12 @@ export function mountLibrarySettings(root, {channelName, onChange} = {}) {
     onChange?.({...state});
   }
   function cancelPreviews() {
+    // Some input methods drop compositionend when the field leaves the
+    // active window. Do not carry marked text or its input guard forward.
+    if (beforeComposition !== undefined) {
+      beforeComposition = undefined;
+      profile.value = state.profile;
+    }
     slider.cancel();
     toggle?.cancel();
   }
@@ -122,6 +128,15 @@ export function mountLibrarySettings(root, {channelName, onChange} = {}) {
     profile.focus();
     profile.select();
   }
+  trigger.addEventListener("keydown", preventReturnRepeat, {signal});
+  dialog.addEventListener("keydown", event => {
+    if (event.target.closest("dialog") !== dialog || composing(event) || !dialogNavigation(event)) return;
+    preventReturnRepeat(event);
+    if (event.key !== "Tab") return;
+    event.preventDefault();
+    event.stopPropagation();
+    dialogTabTarget(dialog,event.shiftKey)?.focus();
+  }, {signal});
   trigger.addEventListener("click", () => {
     // Tapping a button does not focus it in every browser. Give the modal
     // a consistent return target without changing keyboard shortcut focus.
@@ -139,6 +154,7 @@ export function mountLibrarySettings(root, {channelName, onChange} = {}) {
   }, {signal});
   profile.addEventListener("compositionstart", () => { beforeComposition = profile.value; }, {signal});
   profile.addEventListener("compositionend", () => {
+    if (beforeComposition === undefined) return;
     const unchanged = profile.value === beforeComposition;
     beforeComposition = undefined;
     if (profile.value === state.profile) return;

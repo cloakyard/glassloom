@@ -25,6 +25,16 @@ export function dialogNavigation(event) {
   return !event.altKey || (event.key === "Tab" && /^Mac/.test(navigator.platform));
 }
 
+// Both sheets and Settings wrap at their own modal boundary. Recompute on
+// each Tab because a control can be disabled, hidden or gain the radio stop.
+export function dialogTabTarget(dialog,backwards) {
+  const items = [...dialog.querySelectorAll("button,input,select,textarea,[href],[tabindex]")].filter(el =>
+    !el.matches(":disabled") && el.tabIndex >= 0 && !el.closest("[inert]") &&
+    el.getClientRects().length && getComputedStyle(el).visibility === "visible");
+  const i = items.indexOf(dialog.getRootNode().activeElement);
+  return backwards ? (i <= 0 ? items.at(-1) : items[i-1]) : items[i+1] ?? items[0];
+}
+
 // Opening or dismissing a panel can transfer focus before Return lifts.
 // Never activate the next command with the repeat of the previous one.
 export function preventReturnRepeat(event) {

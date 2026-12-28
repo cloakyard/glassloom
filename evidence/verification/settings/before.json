@@ -1,0 +1,257 @@
+{
+  "chromium": {
+    "version": "161.0.8219.4",
+    "light": {
+      "tab": "Tab",
+      "open": [
+        "profile",
+        "opener",
+        "profile",
+        "opener"
+      ],
+      "close": [
+        "opener",
+        "profile",
+        "opener",
+        "profile"
+      ],
+      "reverse": [
+        "body",
+        "Done",
+        "strength",
+        "Medium",
+        "previews"
+      ],
+      "forward": [
+        "previews",
+        "Medium",
+        "strength",
+        "Done",
+        "body"
+      ],
+      "conditional": [
+        "body",
+        "strength"
+      ],
+      "delegated": {
+        "nested": true,
+        "modified": true,
+        "translated": true,
+        "composing": true
+      },
+      "restored": "未確定",
+      "edited": "Atlas · Previews on · Medium · 50%"
+    },
+    "dark": {
+      "tab": "Tab",
+      "open": [
+        "profile",
+        "opener",
+        "profile",
+        "opener"
+      ],
+      "close": [
+        "opener",
+        "profile",
+        "opener",
+        "profile"
+      ],
+      "reverse": [
+        "body",
+        "Done",
+        "strength",
+        "Medium",
+        "previews"
+      ],
+      "forward": [
+        "previews",
+        "Medium",
+        "strength",
+        "Done",
+        "body"
+      ],
+      "conditional": [
+        "body",
+        "strength"
+      ],
+      "delegated": {
+        "nested": true,
+        "modified": true,
+        "translated": true,
+        "composing": true
+      },
+      "restored": "未確定",
+      "edited": "Atlas · Previews on · Medium · 50%"
+    }
+  },
+  "webkit": {
+    "version": "27.2",
+    "light": {
+      "tab": "Alt+Tab",
+      "open": [
+        "profile",
+        "opener",
+        "profile",
+        "opener"
+      ],
+      "close": [
+        "opener",
+        "profile",
+        "opener",
+        "profile"
+      ],
+      "reverse": [
+        "dialog",
+        "body",
+        "Done",
+        "strength",
+        "Medium"
+      ],
+      "forward": [
+        "previews",
+        "Medium",
+        "strength",
+        "Done",
+        "body"
+      ],
+      "conditional": [
+        "dialog",
+        "body"
+      ],
+      "delegated": {
+        "nested": true,
+        "modified": true,
+        "translated": true,
+        "composing": true
+      },
+      "restored": "未確定",
+      "edited": "Atlas · Previews on · Medium · 50%"
+    },
+    "dark": {
+      "tab": "Alt+Tab",
+      "open": [
+        "profile",
+        "opener",
+        "profile",
+        "opener"
+      ],
+      "close": [
+        "opener",
+        "profile",
+        "opener",
+        "profile"
+      ],
+      "reverse": [
+        "dialog",
+        "body",
+        "Done",
+        "strength",
+        "Medium"
+      ],
+      "forward": [
+        "previews",
+        "Medium",
+        "strength",
+        "Done",
+        "body"
+      ],
+      "conditional": [
+        "dialog",
+        "body"
+      ],
+      "delegated": {
+        "nested": true,
+        "modified": true,
+        "translated": true,
+        "composing": true
+      },
+      "restored": "未確定",
+      "edited": "Atlas · Previews on · Medium · 50%"
+    }
+  },
+  "firefox": {
+    "version": "162.0.1",
+    "light": {
+      "tab": "Tab",
+      "open": [
+        "profile",
+        "opener",
+        "profile",
+        "opener"
+      ],
+      "close": [
+        "opener",
+        "profile",
+        "opener",
+        "profile"
+      ],
+      "reverse": [
+        "dialog",
+        "body",
+        "profile",
+        "dialog",
+        "body"
+      ],
+      "forward": [
+        "previews",
+        "Medium",
+        "strength",
+        "Done",
+        "Done"
+      ],
+      "conditional": [
+        "dialog",
+        "body"
+      ],
+      "delegated": {
+        "nested": true,
+        "modified": true,
+        "translated": true,
+        "composing": true
+      },
+      "restored": "未確定",
+      "edited": "Atlas · Previews on · Medium · 50%"
+    },
+    "dark": {
+      "tab": "Tab",
+      "open": [
+        "profile",
+        "opener",
+        "profile",
+        "opener"
+      ],
+      "close": [
+        "opener",
+        "profile",
+        "opener",
+        "profile"
+      ],
+      "reverse": [
+        "dialog",
+        "body",
+        "profile",
+        "dialog",
+        "body"
+      ],
+      "forward": [
+        "previews",
+        "Medium",
+        "strength",
+        "Done",
+        "Done"
+      ],
+      "conditional": [
+        "dialog",
+        "body"
+      ],
+      "delegated": {
+        "nested": true,
+        "modified": true,
+        "translated": true,
+        "composing": true
+      },
+      "restored": "未確定",
+      "edited": "Atlas · Previews on · Medium · 50%"
+    }
+  }
+}

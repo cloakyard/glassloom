@@ -1,4 +1,4 @@
-import {bindBackdropTap,bindContact,dialogNavigation} from "./contact.mjs";
+import {bindBackdropTap,bindContact,dialogNavigation,dialogTabTarget} from "./contact.mjs";
 import {menuTiming} from "./menu-motion.mjs";
 
 const standard = menuTiming();
@@ -217,12 +217,7 @@ export function mountPresentation(dialog, {initial, closeButton, grip, scroller,
     } else if (scroller && ["PageUp","PageDown"].includes(event.key)) {
       scroller.scrollTop += (event.key === "PageUp" ? -1 : 1)*scroller.clientHeight;
     } else if (event.key === "Tab") {
-      const items = [...dialog.querySelectorAll("button,input,select,textarea,[href],[tabindex]")].filter(el =>
-        !el.matches(":disabled") && el.tabIndex >= 0 && !el.closest("[inert]") &&
-        el.getClientRects().length && getComputedStyle(el).visibility === "visible");
-      const i = items.indexOf(document.activeElement);
-      const target = event.shiftKey ? (i <= 0 ? items.at(-1) : items[i-1]) : items[i+1] ?? items[0];
-      (target ?? initial).focus();
+      (dialogTabTarget(dialog,event.shiftKey) ?? initial).focus();
     } else if (event.key === "Escape") dismiss();
     else return;
     event.preventDefault();

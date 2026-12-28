@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import {tabKey} from "./tab-key.mjs";
 
 // The IME may own a key even when that event lacks isComposing.
 // Keep the current selection and let the operating system handle it.
@@ -63,7 +64,7 @@ async function checkFindComposition(page, search, list) {
 
 // Use the distributed controllers and a modal, without the showcase.
 // The first bare key after Settings closes must leave Pine selected.
-export async function checkLibraryReturn(page, src) {
+export async function checkLibraryReturn(page, src, {baseline = false} = {}) {
   const original = page.viewportSize();
   const fixture = await page.evaluateHandle(async src => {
     const {mountLibrary,mountLibrarySettings} = await import(src);
@@ -209,9 +210,102 @@ export async function checkLibraryReturn(page, src) {
     await opener.press("Enter");
     await profile.press("Escape");
     await check(opener);
+    return await settingsFocus(page,host,baseline);
   } finally {
     await fixture.evaluate(destroy => destroy());
     await fixture.dispose();
     await page.setViewportSize(original);
   }
+}
+
+// Stay within the active modal when a field changes availability. Leaving a
+// marked range behind must not disable editing in the next presentation.
+async function settingsFocus(page,host,baseline) {
+  const opener = host.locator("[data-open-settings]");
+  const modal = host.locator("[data-settings]");
+  const profile = modal.locator("[name=profile]");
+  const tab = await tabKey(page);
+  const active = () => host.evaluate(root => {
+    const el = document.activeElement;
+    if (el === root.querySelector("[data-open-settings]")) return "opener";
+    if (el.matches("button")) return el.textContent;
+    return el.getAttribute("name") || el.localName;
+  });
+  const held = async () => {
+    const sequence = [];
+    for (let i=0; i<4; i++) {
+      await page.keyboard.down("Enter");
+      sequence.push(await active());
+    }
+    await page.keyboard.up("Enter");
+    return sequence;
+  };
+  const reopen = async () => {
+    await modal.evaluate(dialog => {
+      dialog.close();
+      dialog.closest("section").querySelector("[data-open-settings]").click();
+    });
+    assert.equal(await active(),"profile");
+  };
+  await opener.focus();
+  const open = await held();
+  if (!baseline) assert.deepEqual(open,Array(4).fill("profile"));
+  await reopen();
+  await modal.getByRole("button",{name:"Done"}).focus();
+  const close = await held();
+  if (!baseline) assert.deepEqual(close,Array(4).fill("opener"));
+  await reopen();
+  const traverse = async (reverse,count) => {
+    const result = [];
+    for (let i=0; i<count; i++) {
+      await page.keyboard.press((reverse?"Shift+":"")+tab);
+      result.push(await active());
+    }
+    return result;
+  };
+  const reverse = await traverse(true,5);
+  await profile.focus();
+  const forward = await traverse(false,5);
+  await profile.focus();
+  await modal.evaluate(dialog => {
+    dialog.querySelector("[name=previews]").disabled = true;
+    dialog.querySelector("[role=radiogroup]").inert = true;
+    dialog.querySelector("button:not([type])").hidden = true;
+  });
+  const conditional = await traverse(true,2);
+  if (!baseline) {
+    assert.deepEqual(reverse,["Done","strength","Medium","previews","profile"]);
+    assert.deepEqual(forward,["previews","Medium","strength","Done","profile"]);
+    assert.deepEqual(conditional,["strength","profile"]);
+  }
+  await profile.focus();
+  const delegated = await profile.evaluate(field=>{
+    const modal = field.closest("dialog");
+    const child = modal.appendChild(document.createElement("dialog"));
+    child.innerHTML = "<button>Close</button>";
+    child.showModal();
+    const key = (target,init) => target.dispatchEvent(new KeyboardEvent("keydown",
+      {bubbles:true,cancelable:true,...init}));
+    const nested = key(child.querySelector("button"),{key:"Tab"});
+    child.close();
+    child.remove();
+    field.focus();
+    const modified = key(field,{key:"Tab",ctrlKey:true});
+    const translated = key(field,{key:"Tab",keyCode:229});
+    field.dispatchEvent(new CompositionEvent("compositionstart",{bubbles:true}));
+    field.value = "未確定";
+    field.dispatchEvent(new InputEvent("input",{isComposing:true,bubbles:true}));
+    const composing = key(field,{key:"Tab"});
+    return {nested,modified,translated,composing};
+  });
+  assert(Object.values(delegated).every(Boolean));
+  await reopen();
+  const restored = await profile.inputValue();
+  await page.keyboard.type("Shore");
+  const edited = await host.locator("[data-summary]").textContent();
+  if (!baseline) {
+    assert.equal(restored,"Atlas");
+    assert.equal(edited,"Shore · Previews on · Medium · 50%");
+  }
+  return {tab,open,close,reverse,forward,conditional,delegated,restored,edited};
 }
