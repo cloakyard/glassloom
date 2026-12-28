@@ -102,6 +102,7 @@ export function mountPicker(group, onChange, optics = {}) {
   const choices = Array.from(group.querySelectorAll('button[role="radio"]'));
   const doc = group.ownerDocument, win = doc.defaultView;
   const segmented = group.classList.contains("gl-segmented");
+  const reduced = segmented && win.matchMedia("(prefers-reduced-motion: reduce)");
   const plate = optics.dock && group.parentElement;
   if (optics.dock && (segmented || !plate || plate.hasAttribute("data-gl-dock") ||
       !group.matches('[role="radiogroup"][data-gl-section]') || !choices.length ||
@@ -233,7 +234,13 @@ export function mountPicker(group, onChange, optics = {}) {
         choices:watchChoices(group,cancelContact),
         box:group.getBoundingClientRect(), direction:win.getComputedStyle(group).direction==="rtl" ? -1 : 1};
       lifetime.addEventListener("abort",drag.choices.disconnect,{once:true});
-      if (motion && origin===selected) drag.from = motion.press(drag.touch ? e.timeStamp : undefined);
+      if (motion && origin===selected) {
+        drag.from = motion.press(drag.touch ? e.timeStamp : undefined);
+        // SwiftUI keeps the selected face in place for a touch that starts
+        // in Reduce Motion. Only the label under the finger dims until lift.
+        // Changing the setting during an existing grip keeps its position.
+        drag.deferTravel = drag.touch && reduced.matches;
+      }
       preview = null;
       paint(true);
     },
@@ -254,7 +261,7 @@ export function mountPicker(group, onChange, optics = {}) {
       const slide = held || (axis==="x" && drag.origin===selected);
       const pointing = axis==="x" && drag.pointing;
       const over = drag.touch && !slide && !pointing && (axis || i!==drag.origin) ? -1 : i;
-      if (segmented && slide) {
+      if (segmented && slide && !(drag.deferTravel && reduced.matches)) {
         if (history) for (const point of history) follow(point.clientX-x,point.timeStamp);
         follow(dx,e.timeStamp);
       }
