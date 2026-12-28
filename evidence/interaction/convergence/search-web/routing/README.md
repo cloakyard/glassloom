@@ -30,7 +30,7 @@ The wide fixture uses the [iPad A16 layout](../../search-apple/README.md#ipad-a1
 
 At 0, 8, 16 and 18 ms the field center still overlaps the 49 px Search slot. All 12 clicks and taps on the field at 16 ms now activate the editor. For the return from editing, the test probes Back and the first tab at 0, 8, 16, 24, 32 and 40 ms. It presses the tab at 16 ms and Back at 16 and 40 ms. No hidden command may dismiss Search or change the destination.
 
-One boundary still differs across engines. At 16 ms after dismissal, tapping the old slot put focus back in the nearby field in Chromium and WebKit in both directions. Both Firefox taps and all six mouse clicks left Search selected. At 40 ms all twelve inputs left Search selected. Check these taps with a finger and a trackpad on a physical iPad.
+The [subsequent dismissal study](../dismissal/README.md) resolves the following difference between engines in this build. At 16 ms after dismissal, tapping the old slot put focus back in the nearby field in Chromium and WebKit in both directions. Both Firefox taps and all six mouse clicks left Search selected. At 40 ms all twelve inputs left Search selected. Check these taps with a finger and a trackpad on a physical iPad.
 
 ## Method
 

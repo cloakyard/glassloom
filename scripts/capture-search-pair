@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run paired Search turns or stationary contacts on one disposable iPad."""
+"""Run paired Search turns, stationary contacts or dismissal taps on one disposable iPad."""
 import argparse
 import functools
 import http.server
@@ -15,9 +15,14 @@ host = runpy.run_path(str(ROOT / "scripts/check-webkit-search"))
 command = host["command"]
 
 
-def observer(port, submission=False, completion=False):
+def observer(port, submission=False, completion=False, returns=False):
     source = ROOT / "reference/search-web"
     swift = (source / "ObserveTurn.swift").read_text().replace(":PORT/", f":{port}/")
+    if returns:
+        start = swift.index("        (() => {")
+        end = swift.index('        """', start)
+        js = (source / "ObserveReturn.js").read_text()
+        return swift[:start] + "".join("        " + line for line in js.splitlines(keepends=True)) + swift[end:]
     if submission:
         anchor = "          const edges = [];"
         if swift.count(anchor) != 1:
@@ -31,7 +36,7 @@ def observer(port, submission=False, completion=False):
     return swift
 
 
-def build(folder, port):
+def build(folder, port, returns=False):
     source = ROOT / "reference/search-tabs"
     project = (source / "project.yml").read_text().replace(
         "      PRODUCT_BUNDLE_IDENTIFIER: org.cloakyard.glass.searchtabstests",
@@ -46,7 +51,7 @@ def build(folder, port):
             "      SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) PAGE_CLOCK\n")
     (folder / "project.yml").write_text(project)
     shutil.copy(source / "TouchPath.h", folder)
-    shutil.copy(source / "SearchDragTests.swift", folder / "SearchTabsTests.swift")
+    shutil.copy(source / ("SearchReturnTests.swift" if returns else "SearchDragTests.swift"), folder / "SearchTabsTests.swift")
     app = (source / "SearchTabs.swift").read_text().replace(
         "            TabView(selection:", """            if CommandLine.arguments.contains("-web") {
                 TurnPage().ignoresSafeArea().background(DragClock())
@@ -55,8 +60,10 @@ def build(folder, port):
         ".tabViewSearchActivation(.searchTabSelection)", """.tabViewSearchActivation(.searchTabSelection)
             .background(DragClock())
             }""")
-    app += (source / "DragClock.swift").read_text()
-    app += observer(port, (folder / "page-submission").exists(), (folder / "page-completion").exists())
+    probe = "ReturnProbe" if returns else "DragClock"
+    app = app.replace("DragClock()", probe + "()")
+    app += (source / (probe + ".swift")).read_text()
+    app += observer(port, (folder / "page-submission").exists(), (folder / "page-completion").exists(), returns)
     (folder / "SearchTabs.swift").write_text(app)
     subprocess.run(["xcodegen", "generate"], cwd=folder, check=True)
 
@@ -87,7 +94,9 @@ def matched_page(package, folder):
 
 
 def run(folder, port, runs):
-    build(folder, port)
+    returns = runs == ["NativeReturn", "WebReturn"]
+    build(folder, port, returns)
+    test_class = "SearchReturnTests" if returns else "SearchDragTests"
     device = command("xcrun", "simctl", "create", "Glassloom paired turns",
                      "com.apple.CoreSimulator.SimDeviceType.iPad-A16", host["RUNTIME"])
     args = ["-scheme", "SearchTabs", "-destination", "id=" + device, "-derivedDataPath", "build"]
@@ -104,7 +113,7 @@ def run(folder, port, runs):
             out.mkdir()
             with (out / "run.log").open("w") as log, host["record_video"](device, out):
                 subprocess.run(["xcodebuild", "test-without-building", *args,
-                                "-only-testing:SearchTabsTests/SearchDragTests/test" + name,
+                                f"-only-testing:SearchTabsTests/{test_class}/test{name}",
                                 "-parallel-testing-enabled", "NO", "-resultBundlePath", out / "run.xcresult"],
                                cwd=folder, check=True, stdout=log, stderr=subprocess.STDOUT)
             documents = Path(command("xcrun", "simctl", "get_app_container", device,
@@ -115,8 +124,8 @@ def run(folder, port, runs):
                 if path.suffix in (".json", ".web"):
                     shutil.move(path, receipts / path.name)
             for suffix in (["json", "web"] if name.startswith("Web") else ["json"]):
-                if len(list(receipts.glob("*." + suffix))) != 2:
-                    raise ValueError(f"Expected two {suffix} traces in {receipts}")
+                if len(list(receipts.glob("*." + suffix))) != (10 if returns else 2):
+                    raise ValueError(f"Unexpected number of {suffix} traces in {receipts}")
     finally:
         subprocess.run(["xcrun", "simctl", "shutdown", device])
         command("xcrun", "simctl", "delete", device)
@@ -126,6 +135,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("package", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--returns", action="store_true", help="pair rapid taps during tablet Search dismissal")
     parser.add_argument("--taps", action="store_true", help="pair a tap and a 300 ms hold in both app orders")
     parser.add_argument("--matched", action="store_true",
                         help="use the SwiftUI titles and flat blue background, with dark exchanged pauses")
@@ -136,6 +146,8 @@ if __name__ == "__main__":
     parser.add_argument("--completion", action="store_true",
                         help="include --bridge and observe command completion with a nonblocking probe")
     args = parser.parse_args()
+    if args.returns and any([args.taps, args.matched, args.submission, args.bridge, args.completion]):
+        parser.error("--returns records its own touch sequence and page events")
     if args.matched and args.taps:
         parser.error("--matched uses both turn schedules")
     folder = args.output.resolve()
@@ -146,7 +158,8 @@ if __name__ == "__main__":
     shutil.copy(package / "SHA256SUMS", folder)
     if args.matched:
         package = matched_page(package, folder)
-    (folder / "page-marker").write_text("ObserveTurn contact marker v1\n")
+    if not args.returns:
+        (folder / "page-marker").write_text("ObserveTurn contact marker v1\n")
     if args.completion:
         (folder / "page-completion").write_text("Observed queue completion v1\n")
     if args.bridge or args.completion:
@@ -159,6 +172,6 @@ if __name__ == "__main__":
         try:
             sessions = (["WebTaps", "NativeTaps", "NativeRepeat", "WebRepeat"] if args.taps else
                         ["Web", "Native", "NativeDwell", "WebDwell"])
-            run(folder, server.server_port, sessions)
+            run(folder, server.server_port, ["NativeReturn", "WebReturn"] if args.returns else sessions)
         finally:
             server.shutdown()

@@ -251,6 +251,7 @@ links=evidence/interaction/links
 "$python" scripts/verify-row-action-parity.py
 "$python" scripts/verify-settings-parity.py --supplemental
 "$python" scripts/verify-group-parity.py
+"$python" scripts/check-search-return.py
 "$python" scripts/verify-menu.py evidence/interaction/menu --check-recorded
 "$python" -m unittest scripts.test_inspect_macos.Inspection.test_menu_command_ownership
 "$python" -m unittest discover -s scripts -p test_settings_parity.py
