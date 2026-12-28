@@ -256,6 +256,7 @@ links=evidence/interaction/links
 "$python" scripts/verify-settings-parity.py --supplemental
 "$python" scripts/verify-group-parity.py
 "$python" scripts/check-search-return.py
+"$python" scripts/check-aperture-pair.py
 "$python" scripts/check-adaptive-motion.py
 "$python" scripts/check-slider-ownership.py
 "$python" -m unittest scripts.test_inspect_macos.Inspection.test_picker_choice_replacement \

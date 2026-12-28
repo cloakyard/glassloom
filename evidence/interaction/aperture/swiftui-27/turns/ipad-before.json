@@ -1,0 +1,59 @@
+{
+  "html": "d3a2e98a8d8be92bab1cad74ab1b6e31e28369ec258671f0dda6f5e59e650d19",
+  "ax": [
+    [
+      "Scene tab",
+      "Whitewater",
+      241.0,
+      24.0,
+      122.0,
+      44.0,
+      true
+    ],
+    [
+      "Scene tab",
+      "Blue hour",
+      207.0,
+      24.0,
+      263.0,
+      44.0,
+      false
+    ],
+    [
+      "Scene tab",
+      "Spectrum",
+      314.0,
+      24.0,
+      265.0,
+      44.0,
+      false
+    ],
+    [
+      "After turn",
+      "Whitewater",
+      86.0,
+      24.0,
+      277.0,
+      44.0,
+      false
+    ],
+    [
+      "After turn",
+      "Blue hour",
+      207.0,
+      24.0,
+      263.0,
+      44.0,
+      true
+    ],
+    [
+      "After turn",
+      "Spectrum",
+      314.0,
+      24.0,
+      265.0,
+      44.0,
+      false
+    ]
+  ]
+}

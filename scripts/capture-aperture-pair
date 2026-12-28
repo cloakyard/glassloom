@@ -1,0 +1,75 @@
+#!/usr/bin/env python3
+"""Record the iOS 27 system tab bar and the bundled Web app on a disposable simulator."""
+import argparse
+import hashlib
+from pathlib import Path
+import runpy
+import shutil
+import subprocess
+
+ROOT = Path(__file__).resolve().parents[1]
+host = runpy.run_path(str(ROOT / "scripts/check-webkit-search"))
+command = host["command"]
+
+
+def build(folder, html):
+    tabs = ROOT / "reference/search-tabs"
+    reference = ROOT / "evidence/interaction/aperture/swiftui-27/Reference.swift"
+    project = (tabs / "project.yml").read_text().replace("SearchTabs", "Scene").replace(
+        "org.cloakyard.glass.searchtabs", "org.cloakyard.glass.scene").replace(
+        "sources: [Scene.swift]", "sources: [Scene.swift, Aperture.html, coast.jpg, river.jpg, prism.jpg]").replace(
+        "org.cloakyard.glass.scenetests", "org.cloakyard.glass.scenetests\n      SWIFT_OBJC_BRIDGING_HEADER: TouchPath.h")
+    (folder / "project.yml").write_text(project)
+    shutil.copy(tabs / "TouchPath.h", folder)
+    shutil.copy(ROOT / "reference/aperture/SceneTests.swift", folder)
+    shutil.copy(html, folder / "Aperture.html")
+    (folder / "html.sha256").write_text(hashlib.sha256(html.read_bytes()).hexdigest() + "\n")
+    for name in ["fieldwork/coast.jpg", "fieldwork/river.jpg", "aperture/prism.jpg"]:
+        shutil.copy(ROOT / "crates/glassloom/examples" / name, folder)
+    app = reference.read_text().replace(".statusBarHidden(true)", ".background(DragClock()).statusBarHidden(true)")
+    app = app.replace("let config = WKWebViewConfiguration()", "let config = WKWebViewConfiguration()\n        SceneProbe.attach(config)")
+    app += "\n" + (ROOT / "reference/aperture/SceneProbe.swift").read_text()
+    clock = (tabs / "DragClock.swift").read_text().replace("abs(touch.location(in: view).x - 304) < 5, ", "")
+    clock = clock.replace("x: 290 +", "x: 80 +")
+    (folder / "Scene.swift").write_text(app + "\n" + clock)
+    subprocess.run(["xcodegen", "generate"], cwd=folder, check=True)
+
+
+def run(model, folder, html):
+    folder.mkdir(parents=True)
+    build(folder, html)
+    device = command("xcrun", "simctl", "create", "Glassloom Scene turn",
+                     "com.apple.CoreSimulator.SimDeviceType." + model, host["RUNTIME"])
+    args = ["-scheme", "Scene", "-destination", "id=" + device, "-derivedDataPath", "build"]
+    try:
+        command("xcrun", "simctl", "boot", device)
+        subprocess.run(["xcodebuild", "-quiet", "build-for-testing", *args], cwd=folder, check=True)
+        command("xcrun", "simctl", "bootstatus", device, "-b")
+        command("xcrun", "simctl", "ui", device, "appearance", "dark")
+        for name in ["Native", "Web"]:
+            out = folder / name
+            out.mkdir()
+            print("Checking", name, flush=True)
+            with (out / "run.log").open("w") as log, host["record_video"](device, out):
+                result = subprocess.run(["xcodebuild", "test-without-building", *args,
+                    f"-only-testing:SceneTests/SceneTests/test{name}", "-parallel-testing-enabled", "NO",
+                    "-resultBundlePath", out / "run.xcresult"], cwd=folder, stdout=log, stderr=subprocess.STDOUT)
+            documents = Path(command("xcrun", "simctl", "get_app_container", device,
+                                     "org.cloakyard.glass.scene", "data")) / "Documents"
+            for path in documents.glob("*.json"):
+                shutil.move(path, out / "contact.json")
+            if name == "Web" and (documents / "scene.web").exists():
+                shutil.move(documents / "scene.web", out / "scene.web")
+            result.check_returncode()
+    finally:
+        subprocess.run(["xcrun", "simctl", "shutdown", device])
+        command("xcrun", "simctl", "delete", device)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("model", choices=["iPad-A16", "iPhone-17"])
+    parser.add_argument("html", type=Path)
+    parser.add_argument("folder", type=Path)
+    args = parser.parse_args()
+    run(args.model, args.folder.resolve(), args.html.resolve())
