@@ -1,0 +1,61 @@
+{
+  "system": "Windows 11 Pro",
+  "build": "26H2 26300.9457",
+  "vm": "UTM 5.0.9",
+  "host": "M2 Max, macOS 27.3.1",
+  "desktop": [
+    1728,
+    1044
+  ],
+  "driver": "100.6.101.58000",
+  "renderer": "D3D11, offscreen, requested feature level 10.1",
+  "target": "aarch64-pc-windows-gnullvm",
+  "rustc": "1.101.0",
+  "linker": "llvm-mingw 20261215",
+  "testOptLevel": 1,
+  "binarySha256": "f062ca4b59b99a65844aa1e0cf3c5880949c08a7e2f9813173fae73a8134468a",
+  "portableZipSha256": "76f32e5f297a4f97e1d1c0f8c76a07af29d01697888ef6dcdf5ea075891e85e9",
+  "hlslSha256": "4335ff5d0bc43ebfd2babf1ef6ccd87acf8a58712dccbdada4981a482217ec81",
+  "shellProbe": {
+    "HlslSHA256": "4335ff5d0bc43ebfd2babf1ef6ccd87acf8a58712dccbdada4981a482217ec81",
+    "HlslBytes": 101959,
+    "OS": "10.0.26300.0",
+    "HostCPU": "AMD64",
+    "NativeCPU": null,
+    "PowerShell": "5.1.26100.9457",
+    "Devices": [
+      {
+        "Driver": "default hardware request",
+        "AdapterName": "Red Hat VirtIO GPU 3D controller",
+        "Vendor": "0x1AF4",
+        "Device": "0x1050",
+        "FeatureLevel": "0xB000",
+        "FormatSupport": "0x11FEF3F3",
+        "Error": null,
+        "VertexBytes": 552,
+        "PixelBytes": 76152,
+        "DeviceCreated": true,
+        "VertexCreated": true,
+        "PixelCreated": true,
+        "AutoMips": true,
+        "Passed": true
+      },
+      {
+        "Driver": "WARP",
+        "AdapterName": "Microsoft Basic Render Driver",
+        "Vendor": "0x1414",
+        "Device": "0x008C",
+        "FeatureLevel": "0xB000",
+        "FormatSupport": "0x03FEF3F3",
+        "Error": null,
+        "VertexBytes": 552,
+        "PixelBytes": 76152,
+        "DeviceCreated": true,
+        "VertexCreated": true,
+        "PixelCreated": true,
+        "AutoMips": true,
+        "Passed": true
+      }
+    ]
+  }
+}

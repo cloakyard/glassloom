@@ -1,0 +1,266 @@
+{
+  "swiftui": {
+    "clear": {
+      "light": {
+        "backdrop": {
+          "interior": 3.735,
+          "rim": 5.89,
+          "median_offset_pt": 0.014
+        },
+        "backdrop-shifted": {
+          "interior": 3.798,
+          "rim": 6.297,
+          "median_offset_pt": 0.037
+        },
+        "steps-backdrop": {
+          "interior": 0.809,
+          "rim": 2.988
+        }
+      },
+      "dark": {
+        "backdrop": {
+          "interior": 3.735,
+          "rim": 5.89,
+          "median_offset_pt": 0.014
+        },
+        "backdrop-shifted": {
+          "interior": 3.798,
+          "rim": 6.297,
+          "median_offset_pt": 0.037
+        },
+        "steps-backdrop": {
+          "interior": 0.809,
+          "rim": 2.988
+        }
+      }
+    },
+    "regular": {
+      "light": {
+        "backdrop": {
+          "interior": 5.408,
+          "rim": 7.966,
+          "shoulders": 8.215
+        },
+        "backdrop-shifted": {
+          "interior": 5.399,
+          "rim": 8.615,
+          "shoulders": 11.593
+        },
+        "steps-backdrop": {
+          "interior": 4.051,
+          "rim": 6.041,
+          "shoulders": 6.323
+        }
+      },
+      "dark": {
+        "backdrop": {
+          "interior": 4.828,
+          "rim": 6.81,
+          "shoulders": 5.194
+        },
+        "backdrop-shifted": {
+          "interior": 5.361,
+          "rim": 7.602,
+          "shoulders": 8.874
+        },
+        "steps-backdrop": {
+          "interior": 3.541,
+          "rim": 6.631,
+          "shoulders": 7.788
+        }
+      }
+    },
+    "contrast-clear": {
+      "light": {
+        "backdrop": {
+          "interior": 1.645,
+          "rim": 2.869,
+          "shoulders": 5.998,
+          "median_offset_pt": 0.0
+        },
+        "backdrop-shifted": {
+          "interior": 1.577,
+          "rim": 3.16,
+          "shoulders": 7.169,
+          "median_offset_pt": 0.229
+        },
+        "steps-backdrop": {
+          "interior": 0.581,
+          "rim": 2.232,
+          "shoulders": 3.42
+        }
+      },
+      "dark": {
+        "backdrop": {
+          "interior": 1.645,
+          "rim": 2.869,
+          "shoulders": 5.998,
+          "median_offset_pt": 0.0
+        },
+        "backdrop-shifted": {
+          "interior": 1.577,
+          "rim": 3.16,
+          "shoulders": 7.169,
+          "median_offset_pt": 0.229
+        },
+        "steps-backdrop": {
+          "interior": 0.581,
+          "rim": 2.232,
+          "shoulders": 3.42
+        }
+      }
+    },
+    "contrast-regular": {
+      "light": {
+        "backdrop": {
+          "interior": 2.778,
+          "rim": 4.941,
+          "shoulders": 5.428
+        },
+        "backdrop-shifted": {
+          "interior": 2.792,
+          "rim": 5.105,
+          "shoulders": 6.099
+        },
+        "steps-backdrop": {
+          "interior": 2.97,
+          "rim": 4.326,
+          "shoulders": 4.904
+        }
+      },
+      "dark": {
+        "backdrop": {
+          "interior": 1.598,
+          "rim": 5.568,
+          "shoulders": 6.42
+        },
+        "backdrop-shifted": {
+          "interior": 1.836,
+          "rim": 6.024,
+          "shoulders": 7.77
+        },
+        "steps-backdrop": {
+          "interior": 0.99,
+          "rim": 4.741,
+          "shoulders": 6.46
+        }
+      }
+    }
+  },
+  "webgpu": {
+    "light-standard-backdrop-clear": {
+      "interior": 0.005,
+      "rim": 0.005
+    },
+    "light-standard-backdrop-shifted-clear": {
+      "interior": 0.005,
+      "rim": 0.003
+    },
+    "light-standard-steps-backdrop-clear": {
+      "interior": 0.003,
+      "rim": 0.001
+    },
+    "dark-standard-backdrop-clear": {
+      "interior": 0.005,
+      "rim": 0.005
+    },
+    "dark-standard-backdrop-shifted-clear": {
+      "interior": 0.005,
+      "rim": 0.003
+    },
+    "dark-standard-steps-backdrop-clear": {
+      "interior": 0.003,
+      "rim": 0.001
+    },
+    "light-standard-backdrop-regular": {
+      "interior": 0.089,
+      "rim": 0.104,
+      "shoulders": 0.091
+    },
+    "light-standard-backdrop-shifted-regular": {
+      "interior": 0.104,
+      "rim": 0.111,
+      "shoulders": 0.118
+    },
+    "light-standard-steps-backdrop-regular": {
+      "interior": 0.019,
+      "rim": 0.018,
+      "shoulders": 0.032
+    },
+    "dark-standard-backdrop-regular": {
+      "interior": 0.116,
+      "rim": 0.12,
+      "shoulders": 0.107
+    },
+    "dark-standard-backdrop-shifted-regular": {
+      "interior": 0.143,
+      "rim": 0.146,
+      "shoulders": 0.146
+    },
+    "dark-standard-steps-backdrop-regular": {
+      "interior": 0.028,
+      "rim": 0.026,
+      "shoulders": 0.058
+    },
+    "light-increased-backdrop-clear": {
+      "interior": 0.002,
+      "rim": 0.003,
+      "shoulders": 0.004
+    },
+    "light-increased-backdrop-shifted-clear": {
+      "interior": 0.002,
+      "rim": 0.003,
+      "shoulders": 0.005
+    },
+    "light-increased-steps-backdrop-clear": {
+      "interior": 0.002,
+      "rim": 0.0,
+      "shoulders": 0.001
+    },
+    "dark-increased-backdrop-clear": {
+      "interior": 0.002,
+      "rim": 0.003,
+      "shoulders": 0.004
+    },
+    "dark-increased-backdrop-shifted-clear": {
+      "interior": 0.002,
+      "rim": 0.003,
+      "shoulders": 0.005
+    },
+    "dark-increased-steps-backdrop-clear": {
+      "interior": 0.002,
+      "rim": 0.0,
+      "shoulders": 0.001
+    },
+    "light-increased-backdrop-regular": {
+      "interior": 0.036,
+      "rim": 0.035,
+      "shoulders": 0.03
+    },
+    "light-increased-backdrop-shifted-regular": {
+      "interior": 0.038,
+      "rim": 0.041,
+      "shoulders": 0.035
+    },
+    "light-increased-steps-backdrop-regular": {
+      "interior": 0.008,
+      "rim": 0.008,
+      "shoulders": 0.011
+    },
+    "dark-increased-backdrop-regular": {
+      "interior": 0.046,
+      "rim": 0.043,
+      "shoulders": 0.03
+    },
+    "dark-increased-backdrop-shifted-regular": {
+      "interior": 0.053,
+      "rim": 0.048,
+      "shoulders": 0.04
+    },
+    "dark-increased-steps-backdrop-regular": {
+      "interior": 0.01,
+      "rim": 0.013,
+      "shoulders": 0.016
+    }
+  }
+}

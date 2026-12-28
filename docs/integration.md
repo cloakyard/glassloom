@@ -1270,6 +1270,12 @@ The [calibration study](research.md#regular-capsule-calibration) includes the la
 
 Windows uses opaque surfaces by default. Use the MSVC Rust toolchain with Visual Studio C++ build tools and the Windows SDK. See [desktop prerequisites](#choose-your-desktop) for the Git Bash checks. A missing `link.exe` usually means the C++ tools are absent or the wrong Rust host is active.
 
+### Validate on Windows 11 ARM64
+
+The [portable D3D11 test](../evidence/windows/arm64/README.md#reproduce-from-a-mac) runs the production shader, clipped draws and snapshot planning without installing development tools in the guest. Build it on the Mac with the standalone [test manifest](../ports/windows/Cargo.toml) and LLVM-MinGW. Copy the resulting ZIP to the guest and extract to a new directory. Run `.\Run-Glassloom.cmd` for WARP and `.\Run-Glassloom.cmd adapter` for the system adapter. The second command leaves adapter failures visible. Check the printed adapter name and architecture before interpreting timings.
+
+To test a packaged browser app, run the [Edge harness](../ports/windows/edge/README.md) in a signed-in desktop session. It uses a temporary profile. The [recorded UTM run](../evidence/windows/arm64/README.md#edge-controls) exercised WebGL 2 over VirtIO and SwiftShader. Check WebGPU availability separately. Full GPUI applications still use the Windows toolchain below.
+
 ### Enable glass in the 0.2 starter
 
 After the first run, close the window. From the generated `glassloom-02` directory, run the following to enable the feature forwarded by the app.

@@ -8,6 +8,8 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Added
 
+- [Portable Windows D3D11 tests](evidence/windows/arm64/README.md) run the real renderer on an ARM64 guest without GPUI or a guest toolchain. The [Edge check](ports/windows/edge/README.md) verifies a packaged Web build on a signed-in Windows desktop, including automatic text contrast and the Search transition.
+
 - [Headless control for coding agents](docs/agent-protocol.md) on Web. Inspect element bounds, diagnose blocked taps, drive a synthetic app over standard input and keep one browser open across edits. Review snapshots and hit stacks offline.
 - [Motion comparisons](evidence/web/inspection/matrix/README.md) for five player gestures across three backgrounds at 60 and 120 virtual Hz. Web consumers can trace their own elements during a Playwright action. [Native replay queries](docs/agent-inspection.md#query-a-saved-native-frame) expose recorded Mac lenses, callbacks, focus and pixel probes.
 
