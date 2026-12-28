@@ -38,6 +38,31 @@ class SearchPairTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.score()
 
+    def test_matched_search_uses_glyph_polarity_and_clear_background(self):
+        score = study["score"]
+        for appearance, surface, glyph in [("dark", 57, 220), ("dark", 101, 235), ("light", 165, 25)]:
+            with self.subTest(appearance=appearance, surface=surface):
+                frames = self.frames.copy()
+                cap = frames[:, 15:45, 543:573]
+                cap[:] = 73
+                cap[self.ms < 160] = surface
+                # The first dark example has almost the same mean with
+                # and without the icon, as in the matched Web recording.
+                cap[self.ms < 160, 9:18, 10:20] = glyph
+                result = score(self.ms, frames, 100, matched=appearance)
+                self.assertEqual(result["capGoneMs"], 60)
+                self.assertEqual(result["settledMs"], 160)
+                if appearance == "dark":
+                    with self.assertRaises(ValueError):
+                        score(self.ms, frames, 100)
+                with self.assertRaises(ValueError):
+                    score(self.ms, frames, 100, matched="light" if appearance == "dark" else "dark")
+                for when, replacement in [(0, surface), (40, 73), (720, 65), (720, glyph)]:
+                    broken = frames.copy()
+                    broken[self.ms == when, 15:45, 543:573] = replacement
+                    with self.assertRaises(ValueError):
+                        score(self.ms, broken, 100, matched=appearance)
+
     def test_last_frame_flicker(self):
         self.frames[-2, 5:30, :80] = 200
         with self.assertRaises(ValueError):

@@ -15,6 +15,7 @@ taps = runpy.run_path(str(Path(__file__).with_name("check-search-tap-clock.py"))
 timing = taps["drag"]
 sessions = ("Web", "Native", "NativeDwell", "WebDwell")
 tap_sessions = ("WebTaps", "NativeTaps", "NativeRepeat", "WebRepeat")
+MATCHED_IDLE = 73  # Luma of the paired flat blue backdrop in the simulator movie.
 
 
 def decode(movie):
@@ -118,18 +119,41 @@ def check_page(page, contacts, *, stationary=False):
         raise ValueError("Page touch path differs from the scheduled turn")
 
 
-def score(ms, frames, lift, *, record_late=False):
+def cap_visible(ms, lift, pixels, matched):
+    if matched is None:
+        cap = pixels.mean(axis=(1, 2))
+        if cap[0]-cap[-1] < 45 or np.any(cap[ms < lift-40] < cap[-1]+40):
+            raise ValueError("Missing initial cap or early dismissal")
+        return cap > cap[-1]+30
+    # Only the matched capture has the same flat background on both
+    # platforms. A dark cap and the empty background have nearly equal
+    # means. Require the Search glyph with the correct contrast polarity
+    # and a surrounding surface, then require the whole patch to clear.
+    if matched == "dark":
+        glyph, surround = pixels > 180, pixels < 140
+    elif matched == "light":
+        glyph, surround = pixels < 40, pixels > 110
+    else:
+        raise ValueError("Unknown matched appearance")
+    present = (glyph.mean(axis=(1, 2)) >= .05) & (surround.mean(axis=(1, 2)) >= .5)
+    visible = (abs(pixels.astype(np.int16)-MATCHED_IDLE) > 15).mean(axis=(1, 2)) >= .05
+    visible |= abs(pixels.mean(axis=(1, 2))-MATCHED_IDLE) > 3
+    if not present[0] or not present[ms < lift-40].all() or visible[-1]:
+        raise ValueError("Missing matched cap, early dismissal or uncleared background")
+    return visible
+
+
+def score(ms, frames, lift, *, record_late=False, matched=None):
     # Difference against this recording's own idle reference. Ignore small
     # codec changes. Report both localized feedback and a broad rail change.
     rail = frames[:, :, :350].astype(np.int16)
     area = lambda at: (abs(rail-rail[at]) > 15).mean(axis=(1, 2))
     initial, final = area(0), area(-1)
-    cap = frames[:, 15:45, 543:573].mean(axis=(1, 2))
+    cap = cap_visible(ms, lift, frames[:, 15:45, 543:573], matched)
     misses = np.flatnonzero((ms > lift+550) & (final > .005))
     late = len(misses)
-    if (cap[0]-cap[-1] < 45 or np.any(cap[ms < lift-40] < cap[-1]+40)
-            or initial[-1] < .05 or (late and not record_late)):
-        raise ValueError("Missing initial cap, early dismissal, unchanged or unsettled rail")
+    if initial[-1] < .05 or (late and not record_late):
+        raise ValueError("Unchanged or unsettled rail")
     if late and (ms[-1] < lift+1000 or max(final[ms > lift+900]) > .005):
         raise ValueError("Cannot measure late settling without a stable tail")
     # The gap between the rail and cap should stay empty throughout.
@@ -139,7 +163,7 @@ def score(ms, frames, lift, *, record_late=False):
     last = lambda mask: float(ms[np.flatnonzero(mask)[-1]+1]-lift)
     first = lambda fraction: float(ms[np.flatnonzero(initial > fraction)[0]])
     result = dict(firstMs=round(first(.005), 1), broadMs=round(first(.08), 1),
-                  capGoneMs=round(last(cap > cap[-1]+30), 1),
+                  capGoneMs=round(last(cap), 1),
                   settledMs=round(last(final > .005), 1),
                   crossingFrames=int((changed >= 100).sum()), peakGapPixels=int(max(changed)))
     if record_late:
@@ -201,6 +225,9 @@ def grade(folder, name, baseline, press=False, *, record_late=False, late_strips
             raise ValueError("SwiftUI selection or schedule changed")
     movie = folder / "movie.mov"
     report = dict(sha256=hashlib.sha256(movie.read_bytes()).hexdigest(), takes=[])
+    matched = (folder.parent / "matched").is_dir()
+    if matched:
+        report["appearance"] = "dark" if name.endswith("Dwell") else "light"
     previews = []
     for i, (schedule, received, data) in enumerate(zip(schedules, events, decode(movie), strict=True)):
         pts, bits, frames, marker = data
@@ -210,11 +237,11 @@ def grade(folder, name, baseline, press=False, *, record_late=False, late_strips
             check_page(pages[i], contacts, stationary=stationary)
         if min(np.diff(pts)) <= 0:
             raise ValueError("Unordered presentation timestamps")
-        ms = timing["clock"](bits, contacts, pts, idle_level=63 if web else 74)
+        ms = timing["clock"](bits, contacts, pts, idle_level=MATCHED_IDLE if matched else (63 if web else 74))
         lift = contacts[-1][0]
         if ms[0] >= 0 or ms[-1] < lift+600:
             raise ValueError("Incomplete recording")
-        result = score(ms, frames, lift, record_late=record_late and stationary)
+        result = score(ms, frames, lift, record_late=record_late and stationary, matched=report.get("appearance"))
         if result.get("lateFrames"):
             print(f"FAIL {name} {i+1}: {result['lateFrames']} frames over the 550 ms limit")
             if late_strips is not None:
@@ -270,6 +297,10 @@ if __name__ == "__main__":
         parser.error("--taps requires a paired tap capture and checks both edges")
     module, = set(re.findall("glassloom-[a-f0-9]{16}", (args.capture / "SHA256SUMS").read_text()))
     data, sheets = {"module": module}, {}
+    if (args.capture / "matched").is_dir():
+        if args.taps:
+            parser.error("Matched captures use the turn schedules")
+        data["matched"] = True
     if args.press or args.taps:
         data["origin"] = "press"
     late_strips = []
