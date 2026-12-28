@@ -2,6 +2,22 @@
 
 On a 4,004-node page, median round-trip time for a handle or point probe fell **43–55%** in the [repeat](repeat.json). Each request used the same running browser and returned the same live control or hit result. The [inspector](../../../site/scripts/inspect/tree.mjs) now considers only elements that can supply an alias when resolving a name. For anonymous IDs it reads DOM order on demand. No index survives a page edit. Full tree and verification calls still describe every element.
 
+## Skipping private IDs
+
+A [second change](../../../site/scripts/inspect/tree.mjs) uses the browser's ID index to check which built-in control names exist. The inspector requests those names, explicit handles and Search controls together, preserving duplicate detection and DOM order. Elements with unrelated IDs stay in the full tree. A direct probe still returns the real hit stack, including anonymous blockers.
+
+On the same 4,004-node workload, all nine medians fell in both the [first](index-first.json) and [repeat](index-repeat.json) comparison with `4bae1191e`, which already includes modal handling. These are separate paired runs, each with six warmup pairs followed by 30 alternating measurements. The table gives the repeat in microseconds on the same Mac and browser versions. Other validation work was active.
+
+| Browser | Handle median | Named probe median | Anonymous probe median |
+| --- | ---: | ---: | ---: |
+| Chromium | 1,188 → 952.5 | 1,048.5 → 822 | 994 → 754.5 |
+| WebKit | 1,445 → 1,047.5 | 1,543 → 1,204.5 | 1,577 → 1,182 |
+| Firefox | 1,987 → 1,271.5 | 2,276.5 → 1,576 | 2,278 → 1,692 |
+
+Median lookup time fell 19.8–36.0% in the repeat. Firefox handle p95 rose from 3,472 to 6,331 µs in that run. The other eight p95 values fell. This measures browser automation round trips on a page dominated by private IDs. Full snapshots, dense groups of named controls and frame presentation have different costs.
+
+To repeat the newer comparison, use the same command below with `4bae1191e` as the baseline revision.
+
 ## Warm measurements
 
 | Browser | Operation | Median µs, before → after | p95 µs, before → after |

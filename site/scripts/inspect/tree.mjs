@@ -8,16 +8,24 @@ function snapshot({mode,id,point,targets}) {
   const partial = mode==="handle" || mode==="handles" || mode==="hit";
   let order;
   const ordered = ()=>order ??= body?.querySelectorAll("*") ?? [];
-  const selector = "[data-gl-inspect],[id],button[data-gl-search-back],button[data-gl-search-close],[data-gl-search-field] button";
-  const elements = body ? [body,...(partial ? body.querySelectorAll(selector) : ordered())] : [];
+  let selector = "[data-gl-inspect],button[data-gl-search-back],button[data-gl-search-close],[data-gl-search-field] button";
   const names = new Set(("art lens volume name stops contrast auto swap diagnostic retry " +
     "track play position loop repeat water moving fixed dock edit preview panel page title note type " +
     "solid photo background remove notice undo copy coast coast-guide coast-saved coast-route coast-query guide route saved").split(" "));
+  // Avoid copying every private list ID into JS for a point query. Use
+  // the document index only as a presence test for fixed, trusted names.
+  // The selector still returns *all* duplicates in body order.
+  if (partial) {
+    for (const name of names) {
+      if (Document.prototype.getElementById.call(document,name)) selector += ",#"+name;
+    }
+  }
+  const elements = body ? [body,...(partial ? body.querySelectorAll(selector) : ordered())] : [];
   const counts = new Map();
   const aliases = elements.map(el=>{
     const chosen = el.getAttribute("data-gl-inspect");
     const alias = chosen!==null ? (/^[A-Za-z][\w.-]{0,63}$/.test(chosen) && !/^n\d+$/.test(chosen) ? chosen : null) :
-      names.has(el.id) ? el.id :
+      names.has(el.id) ? el.id : el.localName!=="button" ? null :
       el.matches("button[data-gl-search-back]") ? "search-back" :
       el.matches("button[data-gl-search-close]") ? "search-close" :
       el.matches("[data-gl-search-field] button") ? "search-open" : null;

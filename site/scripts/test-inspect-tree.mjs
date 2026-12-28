@@ -271,6 +271,27 @@ test("only unique explicit aliases and trusted controls resolve, including after
   await hr.dispose();
 });
 
+test("indexed IDs still detect duplicates and follow replacement on a named document",async t=>{
+  const page = await fixture(t,`
+    <form name="getElementById"></form>
+    <article id="private-row"><button id="play"></button></article>
+    <button id="play"></button><input id="volume" data-gl-inspect="level">`);
+  assert.equal(await targetHandle(page,"play"),null);
+  assert.equal(await targetHandle(page,"volume"),null);
+  assert.equal((await diagnoseHit(page,"play")).reason,"unknown-target");
+  await page.locator("article").evaluate(el=>el.remove());
+  for (const id of ["play","level"]) {
+    const handle = await targetHandle(page,id);
+    assert.ok(handle);
+    await handle.dispose();
+    const {hits} = await verifyTargets(page,[id]);
+    assert.deepEqual(await diagnoseHit(page,id),hits[0]);
+  }
+  await page.locator("button").evaluate(el=>el.id="loop");
+  assert.equal(await targetHandle(page,"play"),null);
+  assert.equal((await diagnoseHit(page,"loop")).reachable,true);
+});
+
 test("targeted probes retain tree IDs across anonymous overlays, duplicate names and edits",async t=>{
   const page = await fixture(t,`
     <style>section,aside{position:absolute;left:4px;top:4px;width:136px;height:64px}
