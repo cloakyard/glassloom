@@ -245,6 +245,11 @@ indicators=evidence/interaction/indicators
 links=evidence/interaction/links
 "$python" scripts/verify-picker-interruptions.py
 "$python" scripts/check-catalog-slider.py --control-updates evidence/verification/control-updates
+"$python" scripts/verify-button-ownership.py
+"$python" scripts/verify-toolbar-parity.py --supplemental
+"$python" -m unittest discover -s scripts -p test_toolbar_parity.py
+"$python" scripts/verify-row-action-parity.py
+"$python" -m unittest discover -s scripts -p test_row_action_parity.py
 "$python" scripts/verify-collection-parity.py
 "$python" scripts/verify-shape-parity.py --supplemental
 "$python" -m unittest discover -s scripts -p test_shape_parity.py
