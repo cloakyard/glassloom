@@ -1,5 +1,10 @@
 import {editorLayer, mountSurface} from "../../../ports/web/surface.mjs";
-import {trackComposition} from "../../../ports/web/contact.mjs";
+import {controlFocus,trackComposition} from "../../../ports/web/contact.mjs";
+import {mountGlassButton} from "../../../ports/web/button.mjs";
+import {tabDockLayers} from "../../../ports/web/dock-lens.mjs";
+import {mountTabDock} from "../../../ports/web/navigation.mjs";
+import {mountPopover} from "../../../ports/web/popover.mjs";
+import {GlassProfiles} from "../../../ports/web/profiles.mjs";
 import {mountPicker} from "../../../ports/web/picker.mjs";
 import {mountMediaSlider} from "../../../ports/web/media-slider.mjs";
 import {mountSwitch} from "../../../ports/web/switch.mjs";
@@ -9,7 +14,13 @@ import coast from "../../../crates/glassloom/examples/fieldwork/coast.jpg?url";
 import river from "../../../crates/glassloom/examples/fieldwork/river.jpg?url";
 import prism from "../../../crates/glassloom/examples/aperture/prism.jpg?url";
 
-const scenes = [["Whitewater", coast], ["Blue hour", river], ["Spectrum", prism]];
+// One path per destination, shared by the DOM fallback and the refracting tab lens.
+const scenes = [
+  ["Whitewater", coast, "M2 6q2.5 3 5 0 2.5-3 5 0t5 0q2.5-3 5 0M2 12q2.5 3 5 0 2.5-3 5 0t5 0q2.5-3 5 0M2 18q2.5 3 5 0 2.5-3 5 0t5 0q2.5-3 5 0"],
+  ["Blue hour", river, "M10 3A9.3 9.3 0 1 0 21 14 8.6 8.6 0 0 1 10 3ZM17 2v6m-3-3h6m1 4v2m-1-1h2"],
+  ["Spectrum", prism, "M2 17a10 10 0 0 1 20 0M5.5 17a6.5 6.5 0 0 1 13 0M9 17a3 3 0 0 1 6 0"],
+];
+const scenePaths = scenes.map(([,,path]) => new Path2D(path));
 const materials = ["Clear", "Regular", "Frosted"];
 const shapes = ["Circle", "Tile", "Capsule"];
 const marks = {
@@ -29,7 +40,7 @@ const marks = {
 };
 const icon = name => '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">'+marks[name]+'</svg>';
 const button = (id, label, mark, attrs = "") =>
-  '<button id="'+id+'" aria-label="'+label+'" title="'+label+'" '+attrs+'>'+icon(mark)+'</button>';
+  '<button id="'+id+'" aria-label="'+label+'" title="'+label+'" '+attrs+'><span>'+icon(mark)+'</span></button>';
 const toggle = (id,label,checked) =>
   '<label class="row">'+label+'<span><input id="'+id+'" type="checkbox" role="switch" '+(checked?"checked":"")+'></span></label>';
 const root = document.querySelector("#aperture");
@@ -52,13 +63,19 @@ root.innerHTML = `
   </div>
   <div id="describe">Drag or use the arrow keys to move the lens. Shift moves farther. Space starts or pauses motion.</div>
   <div id="caption" aria-live="polite" aria-atomic="true">
-    <div id="count"><span id="number">01</span><b></b><span>03</span></div>
-    <h1 id="title">Whitewater</h1>
+    ${scenes.map(([name,url],i) => `<section id="view-${i+1}" role="tabpanel" aria-labelledby="scene-${i+1}" ${i?"hidden":""}>
+      <img alt="" hidden src="${url}">
+      <div class="count"><span>0${i+1}</span><b></b><span>03</span></div>
+      <h1>${name}</h1>
+    </section>`).join("")}
   </div>
   <footer>
-    <div class="plate" id="film">
-      <div id="scenes" class="gl-segmented" role="radiogroup" aria-label="Scene">
-        ${scenes.map(([name, url],i) => `<button id="scene-${i+1}" role="radio" title="${name}"><img alt="${name}" draggable="false" src="${url}"></button>`).join("")}
+    <div id="film">
+      <div id="scenes" data-gl-section="scenes" role="tablist" aria-label="Scene">
+        ${scenes.map(([name,,path],i) => `<button id="scene-${i+1}" role="tab" aria-controls="view-${i+1}">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round"><path d="${path}"/></svg>
+          <span>${name}</span>
+        </button>`).join("")}
       </div>
     </div>
     <div id="optics">
@@ -73,9 +90,9 @@ root.innerHTML = `
         </div>
       </div>
     </div>
-    <button id="play" aria-pressed="false" class="plate" title="Play motion" aria-label="Play motion">${icon("Play")}<span>Play</span></button>
+    <button id="play" aria-pressed="false" title="Play motion" aria-label="Play motion"><span>${icon("Play")}<span>Play</span></span></button>
   </footer>
-  <section id="panel" class="plate" role="dialog" aria-labelledby="heading" hidden>
+  <dialog id="panel" class="plate" aria-labelledby="heading">
     <div class="row"><h2 id="heading">Lens settings</h2>${button("close","Close settings","Close")}</div>
     <div class="row size"><label for="diameter">Lens size</label><output for="diameter" id="value"></output></div>
     <div id="size"><input id="diameter" type="range" min="140" max="380" value="270" step="5"></div>
@@ -84,27 +101,51 @@ root.innerHTML = `
     ${toggle("marks","Crosshair",true)}
     <hr>
     <p>Drag the lens or use the arrow keys. Press M for material, S for shape, or 1–3 to change scenes.</p>
-    <div class="row"><span id="engine">Glassloom 0.3</span><button id="retry" hidden>Retry</button></div>
-  </section>
+    <div class="row"><span id="engine">Glassloom 0.3</span><button id="retry" hidden><span>Retry</span></button></div>
+  </dialog>
   <div role="status" id="fallback" hidden></div>
 `;
 for (const element of root.querySelectorAll("button, input, #sample, #panel, #caption, #materials, #film, #scenes, #shapes, #forms, #tools")) {
   element.dataset.glInspect = "aperture." + element.id;
 }
 const lens = get("sample"), panel = get("panel"), diameter = get("diameter");
-const pictures = Array.from(root.querySelectorAll("#film img"));
+const pictures = Array.from(root.querySelectorAll("#caption img"));
 // The optional film build embeds one local clip. Keep the normal offline
 // file, inspector and website free of video requests and decoding work.
 const surf = get("whitewater");
 const touch = matchMedia("(pointer:coarse)");
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const morph = createGlassMorph(), pickup = createSpring({duration:340, bounce:.21});
+// A large viewing surface shows the same scene across its entire span.
+// Calibrate it once for every size, shape and backdrop. Leave the control
+// profiles alone so their smaller raised lenses retain their magnification.
+const optics = new GlassProfiles();
+optics.set("frost.active.clear",1.2);
+optics.set("frost.active.regular",15);
+const finish = createSpring({duration:290,bounce:0});
+let strength = 0, finishVelocity = 0;
 const clamp = (v, min, max) => Math.min(max, Math.max(min,v));
 let surface, scene = 0, material = 0, shape = 0, grip, playing, view, frame, lastFrame, shown;
 let lift = 0, velocity = 0, position = {x:.54,y:.42}, revision = 0;
 const invalidate = () => surface?.invalidate();
 const composing = trackComposition(root);
-const scenePicker = mountPicker(get("scenes"), selectScene, {invalidate, foreground:"dom"});
+const destinations = Array.from(get("scenes").children);
+const dock = mountTabDock(get("film"), {
+  adaptive:{container:document.documentElement, invalidate, breakpoints:{tablet:760,shortHeight:500}},
+  onChange:id => selectScene(destinations.indexOf(get(id))),
+});
+const sceneLayers = tabDockLayers(dock, {
+  paintIcon(ctx,tab,selected) {
+    ctx.lineWidth = selected ? 2.1 : 1.8;
+    ctx.stroke(scenePaths[destinations.indexOf(tab)]);
+  },
+});
+const playback = mountGlassButton(get("play"),{invalidate});
+const close = mountGlassButton(get("close"),{invalidate,navigation:true});
+// Grouped actions share their parent glass. Only the inner faces lift.
+for (const action of root.querySelectorAll("#tools button, #retry")) {
+  mountGlassButton(action,{navigation:true});
+}
 const shapePicker = mountPicker(get("forms"), setShape, {invalidate, foreground:"dom"});
 const picker = mountPicker(get("materials"), setMaterial, {invalidate});
 const size = mountMediaSlider(diameter, {invalidate});
@@ -115,7 +156,7 @@ function setMaterial(i) {
   material = i;
   picker.update(i);
   lens.dataset.material = materials[i];
-  invalidate();
+  schedule();
 }
 function setShape(i) {
   shape = i;
@@ -126,9 +167,7 @@ function setShape(i) {
 function selectScene(i) {
   scene = i;
   syncSurf();
-  get("title").textContent = scenes[i][0];
-  get("number").textContent = "0"+(i+1);
-  scenePicker.update(i);
+  if (dock.selection!==destinations[i].id) dock.update({selection:destinations[i].id});
   revision++;
   invalidate();
 }
@@ -221,6 +260,15 @@ function draw(time) {
   const rising = !reduced.matches && (Math.abs(sample.value-goal)>.01 || Math.abs(sample.velocity)>.1);
   lift = rising ? sample.value : goal;
   velocity = rising ? sample.velocity : 0;
+  const to = material/2;
+  const blend = finish.sample(strength,to,finishVelocity,dt);
+  const mixing = !reduced.matches && (Math.abs(blend.value-to)>.001 || Math.abs(blend.velocity)>.01);
+  const previous = strength;
+  strength = mixing ? clamp(blend.value,0,1) : to;
+  finishVelocity = mixing ? blend.velocity : 0;
+  if (strength!==previous) {
+    optics.set("brightness",-10*Math.min(1,strength*2));
+  }
   const face = morph.sample(target(),time,reduced.matches);
   if (playing) {
     playing.elapsed += dt;
@@ -242,7 +290,7 @@ function draw(time) {
     left:(x-face.width/2-lift)+"px",top:(y-face.height/2-lift)+"px",
     borderRadius:(face.radius+lift)+"px",
   });
-  if (playing || rising || face.active) schedule();
+  if (playing || rising || mixing || face.active) schedule();
   else lastFrame = undefined;
 }
 function layout() {
@@ -250,7 +298,7 @@ function layout() {
   const w = root.clientWidth, h = root.clientHeight;
   if (!w || !h) return;
   const header = root.querySelector("header"), caption = get("caption");
-  const reserveCaption = h>500 && (w<=810 || touch.matches);
+  const reserveCaption = h>500;
   view = {w,h, top:reserveCaption ? header.offsetTop+header.offsetHeight+12 : 12,
     bottom:reserveCaption && caption.offsetHeight>1 ? caption.offsetTop-12 : h-12};
   schedule();
@@ -260,7 +308,7 @@ function glide(on) {
   playing = on ? {x:position.x,y:position.y,elapsed:0} : null;
   const play = get("play"), label = on ? "Pause" : "Play";
   play.setAttribute("aria-label",play.title = label+" motion");
-  play.innerHTML = icon(label)+"<span>"+label+"</span>";
+  play.firstElementChild.innerHTML = icon(label)+"<span>"+label+"</span>";
   play.setAttribute("aria-pressed",String(on));
   schedule();
 }
@@ -311,20 +359,25 @@ document.addEventListener("visibilitychange", () => {
 window.addEventListener("resize",layout);
 reduced.addEventListener("change", () => { glide(false); schedule(); });
 
-function settings(open, focus = true) {
-  panel.hidden = !open;
-  get("adjust").setAttribute("aria-expanded",String(open));
-  if (focus) (open ? get("close") : get("adjust")).focus({preventScroll:true});
-  invalidate();
-}
-get("adjust").onclick = () => settings(panel.hidden);
-get("close").onclick = () => settings(false);
-document.addEventListener("pointerdown", e => {
-  if (!panel.hidden && !panel.contains(e.target) && !get("adjust").contains(e.target)) settings(false,false);
-},true);
-panel.addEventListener("focusout", e => {
-  if (e.relatedTarget && !panel.contains(e.relatedTarget) && e.relatedTarget!==get("adjust")) settings(false,false);
+// WebKit can restore a keyboard ring when a touch closes a modal. Track
+// the input that actually dismissed it, including a switch to Escape.
+const focusEvents = new AbortController();
+const adjustFocus = controlFocus(get("adjust"),focusEvents.signal);
+const closeFocus = controlFocus(get("close"),focusEvents.signal);
+let panelPointer;
+panel.addEventListener("pointerdown", e => { panelPointer = e.pointerType; },true);
+panel.addEventListener("keydown", () => { panelPointer = undefined; },true);
+const settings = mountPopover({
+  opener:get("adjust"),dialog:panel,initial:get("close"),adaptive:true,
+  edge:() => root.clientWidth<=600 ? "center" : "bottom",
+  onShow() {
+    panelPointer = panel.hasAttribute("data-gl-touch") ? "touch" : undefined;
+    closeFocus(panelPointer);
+    invalidate();
+  },
+  onClose() { adjustFocus(panelPointer); invalidate(); },
 });
+get("close").onclick = () => settings.dismiss();
 panel.addEventListener("scroll", () => surface?.invalidateLayout());
 diameter.oninput = () => { get("value").value = Math.round(diameter.valueAsNumber/270*100)+"%"; schedule(); };
 get("grid").onchange = () => {revision++; invalidate();};
@@ -342,11 +395,11 @@ full.onclick = async () => {
 };
 document.addEventListener("fullscreenchange", () => {
   const active = !!document.fullscreenElement;
-  full.innerHTML = icon(active?"Reduce":"Expand");
+  full.firstElementChild.innerHTML = icon(active?"Reduce":"Expand");
   full.setAttribute("aria-label",full.title = active?"Exit full screen":"Full screen");
 });
 function reset() {
-  release(false); glide(false); settings(false,false);
+  release(false); glide(false); settings.dismiss();
   position = {x:.54,y:.42};
   size.setValue(270); diameter.oninput();
   switches.forEach((control,i) => {
@@ -362,7 +415,7 @@ window.addEventListener("keydown", e => {
   const key = e.key.toLowerCase();
   if (key==="escape") {
     if (grip) release(false);
-    else if (!panel.hidden) settings(false);
+    else if (panel.open) settings.dismiss();
     else if (playing) glide(false);
     return;
   }
@@ -376,7 +429,7 @@ window.addEventListener("keydown", e => {
   else if (key==="s") setShape((shape+1)%3);
   else if (key==="p" || (key===" " && !e.target.closest("button,input"))) glide(!playing);
   else if (key==="r") reset();
-  else if (key==="a") settings(panel.hidden);
+  else if (key==="a") panel.open ? settings.dismiss() : settings.open();
   else if (key==="g") get("grid").click();
   else if (/^[123]$/.test(key)) selectScene(Number(key)-1);
   else return;
@@ -401,11 +454,11 @@ Promise.all(photos).then(results => {
     appearance:()=>"dark",backdropKey:()=>revision,paintBackdrop,
     webgpu: renderer!=="webgl" && renderer!=="opaque", webgl:renderer!=="opaque",
     layers:[
-      {...editorLayer(lens, () => ({strength:material/2, refracts:get("bend").checked})),
+      {...editorLayer(lens, () => ({strength, profiles:optics, refracts:get("bend").checked})),
         needsFrame:()=>!!frame},
-      ...["brand","tools","film","finish","shapes","play"].map(id=>editorLayer(get(id),()=>({strength:.48}))),
-      ...scenePicker.layers,...shapePicker.layers,...picker.layers,
-      editorLayer(panel,()=>({strength:.8})),...size.layers,...switches.flatMap(toggle=>toggle.layers),
+      ...["brand","tools","finish","shapes"].map(id=>editorLayer(get(id),()=>({strength:.48}))),
+      ...sceneLayers,playback.layer,...shapePicker.layers,...picker.layers,
+      editorLayer(panel,()=>({strength:.8})),close.layer,...size.layers,...switches.flatMap(toggle=>toggle.layers),
     ],
     onState({mode, canRetry, detail, backend}) {
       // The renderer also reports successful frames during drag and playback.

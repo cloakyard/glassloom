@@ -18,8 +18,12 @@ final class ShowcaseTests: XCTestCase {
     }
 
     private func selected(_ label: String) {
-        let radio = item(label)
-        XCTAssertTrue(radio.isSelected || (radio.value as? String) == "1", "Unselected \(label): \(radio.debugDescription)")
+        // A scene's tab panel and heading precede its tab and share its name.
+        // WebKit exposes selected tabs and checked radio buttons differently.
+        let choices = web.descendants(matching: .any)
+            .matching(NSPredicate(format: "label == %@", label)).allElementsBoundByIndex
+        XCTAssertTrue(choices.contains { $0.isSelected || ($0.value as? String) == "1" },
+                      "No selected tab or checked picker named \(label)")
     }
 
     private func capture(_ state: String) {

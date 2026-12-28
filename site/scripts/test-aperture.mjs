@@ -27,8 +27,13 @@ async function render(browser, options, test, renderer = "webgl") {
     assert.equal(await page.locator("#aperture").getAttribute("data-renderer"),
       renderer === "webgl" ? "WebGL 2" : "Opaque");
     assert.equal(await page.locator("#fallback").isVisible(), renderer === "opaque");
-    assert.equal(await page.locator("#film img").evaluateAll(images =>
+    assert.equal(await page.locator("#caption img").evaluateAll(images =>
       images.filter(img => img.src.startsWith("data:") && img.naturalWidth > 0).length), 3);
+    assert.equal(await page.locator("#film.gl-destinations #scenes[role=tablist] > [role=tab]").count(),3);
+    if (renderer==="webgl") await page.locator("#film[data-gl-tab-ink]").waitFor();
+    else assert.equal(await page.locator("#film[data-gl-tab-ink]").count(),0);
+    assert.deepEqual(await page.locator("button.gl-button:has(> span:only-child)").evaluateAll(
+      nodes => nodes.map(node => node.id).sort()), ["adjust","close","expand","play","reset","retry"]);
     await test(page);
     assert.deepEqual(errors, []);
     console.log(browser.browserType().name(), renderer, test.name, "passed offline");
@@ -64,11 +69,27 @@ async function layout(page) {
   assert.deepEqual(invalid, [], "Every toolbar control needs a visible, hittable 44 px target");
 }
 
+async function scene(page,name) {
+  const tab = page.getByRole("tab",{name,exact:true});
+  assert.equal(await tab.getAttribute("aria-selected"),"true");
+  assert.equal(await page.getByRole("tab",{selected:true}).count(),1);
+  assert.equal(await page.locator("#scenes [role=tab][tabindex='0'][aria-selected=true]").count(),1);
+  const panel = page.getByRole("tabpanel");
+  assert.equal(await tab.getAttribute("aria-controls"),await panel.getAttribute("id"));
+  assert.equal(await panel.getAttribute("aria-labelledby"),await tab.getAttribute("id"));
+  assert.equal(await panel.locator("h1:visible").innerText(),name);
+}
+
+async function midpoint(locator) {
+  const {x,y,width,height} = await locator.boundingBox();
+  return {x:x+width/2,y:y+height/2};
+}
+
 async function selectors(page) {
   const {mouse,keyboard} = page;
   const radio = name => page.getByRole("radio", {name, exact:true});
   const groups = page.getByRole("radiogroup");
-  assert.equal(await groups.count(), 3);
+  assert.equal(await groups.count(), 2);
   for (const group of await groups.all()) {
     assert.equal(await group.getByRole("radio").count(), 3);
     const stops = await group.getByRole("radio").evaluateAll(buttons =>
@@ -86,25 +107,45 @@ async function selectors(page) {
   assert(await radio("Tile").isChecked());
   assert.equal(await page.evaluate(() => document.activeElement.id), "tile");
 
-  for (const [from,to,cancel] of [["Tile","Capsule",true],["Tile","Circle",false],["Whitewater","Spectrum",false]]) {
-    const move = async name => {
-      const box = await radio(name).boundingBox();
-      await mouse.move(box.x+box.width/2, box.y+box.height/2, {steps:4});
-    };
-    await move(from);
+  const move = async locator => {
+    const {x,y} = await midpoint(locator);
+    await mouse.move(x,y,{steps:4});
+  };
+  for (const [from,to,cancel] of [["Tile","Capsule",true],["Tile","Circle",false]]) {
+    await move(radio(from));
     await mouse.down();
-    await move(to);
+    await move(radio(to));
     await frame(page);
     assert(await radio(from).isChecked(), "A preview must not commit during the drag");
-    await radio(to).locator("img,svg").waitFor({state:"visible"});
-    assert.equal(await page.locator("#scenes[data-gl-picker-ink],#forms[data-gl-picker-ink]").count(),0);
+    await radio(to).locator("svg").waitFor({state:"visible"});
+    assert.equal(await page.locator("#forms[data-gl-picker-ink]").count(),0);
     if (cancel) await keyboard.press("Escape");
     await mouse.up();
     assert(await radio(cancel ? from : to).isChecked());
   }
-  assert.equal(await page.locator("h1").innerText(), "Spectrum");
+
+  // Tabs activate on keyboard navigation. A pointer drag previews the new
+  // destination and keeps the old panel visible until the release.
+  const tab = name => page.getByRole("tab",{name,exact:true});
+  await tab("Whitewater").focus();
+  for (const [key,name] of [["ArrowRight","Blue hour"],["End","Spectrum"],["Home","Whitewater"]]) {
+    await keyboard.press(key);
+    await scene(page,name);
+    assert(await tab(name).evaluate(el => el.matches(":focus-visible")));
+  }
+  for (const cancel of [true,false]) {
+    await move(tab("Whitewater"));
+    await mouse.down();
+    await move(tab("Spectrum"));
+    await page.locator("#film[data-gl-tracking] #scene-3[data-gl-highlight]").waitFor();
+    await scene(page,"Whitewater");
+    if (cancel) await keyboard.press("Escape");
+    await mouse.up();
+    await scene(page,cancel ? "Whitewater" : "Spectrum");
+    assert.equal(await page.locator("#film:is([data-gl-tracking],[data-gl-pressed])").count(),0);
+  }
   await page.locator("#reset").click();
-  assert(await radio("Whitewater").isChecked());
+  await scene(page,"Whitewater");
   assert(await radio("Circle").isChecked());
 }
 
@@ -162,7 +203,7 @@ async function desktop(page) {
   await page.getByRole("radio", {name:"Capsule"}).click();
   await settled(page, {width:origin.width*1.42,height:origin.height*.64});
   await keyboard.press("3");
-  assert.equal(await page.locator("h1").innerText(), "Spectrum");
+  await scene(page,"Spectrum");
 
   await keyboard.press("a");
   await page.locator("#diameter").press("End");
@@ -171,10 +212,17 @@ async function desktop(page) {
   assert.equal(await page.evaluate(() => document.activeElement.id), "adjust");
   await page.locator("#reset").click();
   await settled(page, origin);
-  await page.locator("#play").click();
+  const play = page.locator("#play");
+  const faceNode = await page.locator("#play > span").elementHandle();
+  await play.hover();
+  await mouse.down();
+  await page.waitForFunction(el => parseFloat(el.style.getPropertyValue("--gl-pressure"))>.1,faceNode);
+  assert.equal(await play.getAttribute("aria-pressed"),"false");
+  await mouse.up();
   await page.waitForFunction(x => Math.abs(document.querySelector("#sample").getBoundingClientRect().x-x)>12,
     origin.x-origin.width/2);
   await page.getByRole("button",{name:"Pause motion"}).click();
+  assert(await faceNode.evaluate(el => el===document.querySelector("#play > span")));
   await frame(page);
   const stopped = await face(page);
   await frame(page);
@@ -184,6 +232,13 @@ async function desktop(page) {
 async function touch(page) {
   const tap = id => page.locator("#"+id).tap();
   await layout(page);
+  const bar = page.locator("#film");
+  const symbol = page.locator("#scene-1 svg");
+  assert(await symbol.isVisible());
+  const phoneBar = await bar.boundingBox();
+  const finish = await page.locator("#finish").boundingBox();
+  assert.equal(phoneBar.height,62);
+  assert(phoneBar.y > finish.y+finish.height);
   // Playwright taps work in both engines. Chromium's protocol also allows
   // cancellation and another grip before the release spring has settled.
   if (page.context().browser().browserType() === chromium) {
@@ -202,14 +257,31 @@ async function touch(page) {
       await send("touchMove",{x:start.x+30, y:start.y-62});
       await send("touchEnd");
       await settled(page,{...origin, x:origin.x+30, y:origin.y-62});
+
+      // A cancelled touch must leave the selected scene and motion intact.
+      await send("touchStart",await midpoint(page.locator("#scene-1")));
+      await send("touchMove",await midpoint(page.locator("#scene-3")));
+      await page.locator("#film[data-gl-tracking]").waitFor();
+      await scene(page,"Whitewater");
+      await send("touchCancel");
+      await scene(page,"Whitewater");
+      assert.equal(await page.locator("#film:is([data-gl-tracking],[data-gl-pressed])").count(),0);
+      const play = page.locator("#play");
+      const hit = await play.boundingBox();
+      await send("touchStart",await midpoint(play));
+      await page.waitForFunction(() => parseFloat(document.querySelector("#play > span").style.getPropertyValue("--gl-scale"))>1);
+      assert.deepEqual(await play.boundingBox(),hit,"Only the glass face should lift");
+      await send("touchCancel");
+      assert.equal(await play.getAttribute("aria-pressed"),"false");
     } finally {
       await cdp.detach();
     }
   }
   await tap("scene-2");
+  await scene(page,"Blue hour");
+  assert.equal(await page.locator("#scene-2:focus-visible").count(),0);
   await tap("regular");
   await tap("tile");
-  assert.equal(await page.locator("h1").innerText(), "Blue hour");
   assert.equal(await page.locator("#regular").getAttribute("aria-checked"), "true");
   assert.equal(await page.locator("#tile").getAttribute("aria-checked"), "true");
   await tap("adjust");
@@ -219,19 +291,29 @@ async function touch(page) {
   const switches = () => page.getByRole("switch").evaluateAll(nodes => nodes.map(n => n.checked));
   assert.deepEqual(await switches(), [false,true,false]);
   await tap("close");
+  assert.equal(await page.locator("#adjust").evaluate(el => getComputedStyle(el).outlineStyle),"none");
+  await page.keyboard.press("a");
+  await page.keyboard.press("Escape");
+  assert(await page.locator("#adjust").evaluate(el => el.matches(":focus-visible")));
   await tap("reset");
-  assert.equal(await page.locator("h1").innerText(), "Whitewater");
+  await scene(page,"Whitewater");
   assert.equal(await page.locator("#clear").getAttribute("aria-checked"), "true");
   assert.equal(await page.locator("#circle").getAttribute("aria-checked"), "true");
   await tap("adjust");
   assert.deepEqual(await switches(), [true,false,true]);
   await tap("close");
-  for (const [width,height] of [[320,568],[390,520],[660,530],[844,390],[768,1024]]) {
+  for (const [width,height] of [[320,568],[390,520],[660,530],[568,320],[844,390],[768,1024]]) {
     await page.setViewportSize({width,height});
     await frame(page);
     await layout(page);
+    // Rotation retargets the lens spring after the dock has reflowed.
+    await settled(page,{width:Math.min(width*.64,height*.41,270)});
+    if (width===568) {
+      const dock = await bar.boundingBox();
+      const lens = await face(page);
+      assert(dock.y+dock.height < lens.y-lens.height/2, "Landscape dock crosses the lens");
+    }
     if (height >= 501 && height <= 730) {
-      await settled(page,{width:Math.min(width*.64,height*.41,270)});
       const caption = await page.locator("#caption").boundingBox();
       const lens = await face(page);
       assert(caption.y > lens.y+lens.height/2, "Opening lens overlaps the title");
@@ -241,6 +323,12 @@ async function touch(page) {
   // landscape tablets. Manual drags can still reach the entire viewport.
   await page.setViewportSize({width:1180,height:820});
   await frame(page);
+  assert(await symbol.isHidden());
+  const tabletBar = await bar.boundingBox();
+  assert.equal(tabletBar.width,345);
+  assert.equal(tabletBar.x+tabletBar.width/2,590);
+  assert(tabletBar.y < 20);
+  await scene(page,"Whitewater");
   await tap("play");
   const clearance = await page.evaluate(async () => {
     const lens = document.querySelector("#sample"), caption = document.querySelector("#caption");

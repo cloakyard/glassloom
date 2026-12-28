@@ -7,13 +7,13 @@ import {parseArgs} from "node:util";
 import {build} from "esbuild";
 
 export async function aperture(root) {
-  const [js,layout,style,license] = await Promise.all([
+  const [js,layout,editor,style,license] = await Promise.all([
     build({
       absWorkingDir:root, entryPoints:["site/src/aperture/app.mjs"], write:false,
       bundle:true, minify:true, format:"iife", target:"es2022",
       loader:{".jpg":"dataurl",".wgsl":"text"},
     }),
-    ...["ports/web/layout.css","site/src/aperture/style.css","LICENSE"].map(name=>readFile(join(root,name),"utf8")),
+    ...["ports/web/layout.css","ports/web/editor.css","site/src/aperture/style.css","LICENSE"].map(name=>readFile(join(root,name),"utf8")),
   ]);
   const script = js.outputFiles[0].text;
   const html = `<!doctype html>
@@ -23,7 +23,7 @@ export async function aperture(root) {
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#07151c">
 <title>Aperture · Glassloom</title>
-<style>${layout}\n${style}</style>
+<style>${layout}\n${editor}\n${style}</style>
 </head>
 <body>
 <main id="aperture"><noscript>Enable JavaScript to move the lens.</noscript></main>
