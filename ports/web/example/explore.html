@@ -19,6 +19,14 @@ body { margin:0; overflow:hidden; }
 }
 @media(prefers-color-scheme:dark) {
   #coast { --gl-tab-wash:#0e213c70; }
+  #coast .bar[data-gl-tab-search]:not([data-gl-search-wide]) {
+    --gl-tab-wash:#0e213c96;
+    --gl-tab-selection:#ffffff12;
+    --gl-editor-tint:#c7f9ff;
+    --gl-editor-live-face:var(--gl-tab-wash);
+    --coast-held:#304359a0;
+  }
+  #coast .bar:not([data-gl-search-wide]) input::placeholder { opacity:.82; }
   /* The wide rail sits higher in the dark appearance. Keep the
      artwork's hue through both the bar and the detached field. */
   #coast [data-gl-search-wide] {
@@ -28,14 +36,20 @@ body { margin:0; overflow:hidden; }
     --gl-editor-live-face:var(--gl-tab-wash);
   }
 }
-/* Give the separate caps the same resting wash as the rail and field.
-   The Back cap already has the rail behind it. Preserve the touch tint. */
 @media(prefers-color-scheme:light) {
   #coast { --gl-tab-selection:#00000020; }
-  #coast .bar:not([data-gl-search-wide],[data-gl-search-travel]) [data-gl-search-field] button.gl-button > span[data-gl-live],
-  #coast [data-gl-search-close].gl-button > span[data-gl-live] {
-    background-color:color-mix(in srgb,var(--gl-tab-wash),#ffffff80 calc(100% * var(--gl-touch-pressure,0)));
+  #coast .bar[data-gl-tab-search]:not([data-gl-search-wide]) {
+    --gl-tab-selection:#58585839;
+    --gl-editor-tint:#00052a;
   }
+  #coast .bar:not([data-gl-search-wide]) input::placeholder { opacity:.94; }
+}
+/* The separate caps need the same resting wash as the rail and field.
+   Back already has the rail behind it. Keep a wash under the touch tint
+   in dark appearance so white artwork cannot erase the raised icon. */
+#coast .bar:not([data-gl-search-wide],[data-gl-search-travel]) [data-gl-search-field] button.gl-button > span[data-gl-live],
+#coast .bar:not([data-gl-search-wide]) [data-gl-search-close].gl-button > span[data-gl-live] {
+  background-color:color-mix(in srgb,var(--gl-tab-wash),var(--coast-held,#ffffff80) calc(100% * var(--gl-touch-pressure,0)));
 }
 #coast > canvas { position:absolute; inset:0; width:100%; height:100%; z-index:-2; }
 #coast .heading { position:absolute; inset: max(28px,env(safe-area-inset-top)) 24px auto; display:flex; align-items:center; justify-content:space-between; }
