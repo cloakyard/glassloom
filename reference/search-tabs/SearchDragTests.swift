@@ -9,6 +9,10 @@ final class SearchDragTests: XCTestCase {
     @MainActor func testNative() throws { try runTurns(web: false, dwell: false) }
     @MainActor func testWebDwell() throws { try runTurns(web: true, dwell: true) }
     @MainActor func testNativeDwell() throws { try runTurns(web: false, dwell: true) }
+    @MainActor func testWebTaps() throws { try runTurns(web: true, taps: true) }
+    @MainActor func testNativeTaps() throws { try runTurns(web: false, taps: true) }
+    @MainActor func testNativeRepeat() throws { try runTurns(web: false, taps: true) }
+    @MainActor func testWebRepeat() throws { try runTurns(web: true, taps: true) }
     #else
     @MainActor func testTurnWithoutEditing() throws {
         #if DRAG_DWELL
@@ -20,7 +24,7 @@ final class SearchDragTests: XCTestCase {
     #endif
 
     @MainActor
-    private func runTurns(web: Bool, dwell: Bool) throws {
+    private func runTurns(web: Bool, dwell: Bool = false, taps: Bool = false) throws {
         continueAfterFailure = false
         let app = XCUIApplication()
         XCUIDevice.shared.orientation = .portrait
@@ -59,6 +63,27 @@ final class SearchDragTests: XCTestCase {
                 points = tabs.prefix(3).map {
                     $0.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).screenPoint
                 }
+            }
+            if taps {
+                // Use the same screen point even when the two slot centers differ.
+                let target = app.coordinate(withNormalizedOffset: .zero)
+                    .withOffset(CGVector(dx: 303.75, dy: 54))
+                if take == 0 { target.tap() } else { target.press(forDuration: 0.3) }
+                Thread.sleep(forTimeInterval: 1.2)
+                XCTAssertFalse(keyboard.exists)
+                XCTAssertFalse(app.searchFields.firstMatch.exists)
+                if web {
+                    let page = app.webViews.firstMatch
+                    XCTAssertFalse(page.textFields["Find places"].firstMatch.exists)
+                    XCTAssertTrue(page.buttons["Search"].firstMatch.isHittable)
+                    // The Guide panel and the page receipt independently identify the selected tab.
+                    XCTAssertTrue(page.staticTexts["A walk along the water"].firstMatch.exists)
+                    print("Web tap", take + 1)
+                } else {
+                    XCTAssertEqual(tabs.indices.filter { tabs[$0].isSelected }, [0])
+                    print("Native tap", take + 1)
+                }
+                continue
             }
             let path = try XCTUnwrap(XCPointerEventPath(forTouchAt: points[0], offset: 0))
             for (index, ms) in zip([0, 2, 2, 1], time) {
