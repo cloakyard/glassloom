@@ -795,16 +795,17 @@
   }
 }
 
-/* Fixed-height, virtualized tree grid. The host owns the available height. */
+/* The virtual grid uses a uniform track at each text size. Keep a full line
+   of body text plus padding in the header even at accessibility sizes. */
 .gl-table-grid {
-  --gl-table-accent: #007aff;
+  --gl-table-accent: #0070f5;
   --gl-disclosure-width: 15px;
   --gl-table-header-height: 28px;
   position: relative;
   display: grid;
-  grid-template-rows: var(--gl-table-header-height) minmax(0, 1fr);
+  grid-template-rows: max(var(--gl-table-header-height), 1lh + 11px) minmax(0, 1fr);
   height: 100%;
-  font: 13px/1.2 system-ui, sans-serif;
+  font: .8125rem/1.3 system-ui, sans-serif;
   color: light-dark(#252525, #f5f5f5);
   background: light-dark(white, #1e1e1e);
   user-select: none;
@@ -812,7 +813,8 @@
 .gl-table-grid[data-comfortable] {
   --gl-disclosure-width: 44px;
   --gl-table-header-height: 44px;
-  font-size: 14px;
+  grid-template-rows: max(var(--gl-table-header-height), 1lh + 8px) minmax(0, 1fr);
+  font-size: .875rem;
 }
 .gl-table-grid[data-comfortable] .gl-table-grip {
   inset-inline-end: -12px;
@@ -840,8 +842,13 @@
 .gl-table-header {
   background: light-dark(white, #303030);
   box-shadow: inset 0 -1px light-dark(#ddd, #444);
-  font-size: 12px;
+  font-size: .75rem;
   font-weight: 500;
+}
+@supports (font: -apple-system-body) and (-webkit-touch-callout: none) {
+  .gl-table-grid { font: -apple-system-footnote; line-height: 1.3; }
+  .gl-table-grid[data-comfortable] { font: -apple-system-body; line-height: 1.3; }
+  .gl-table-header { font: -apple-system-footnote; font-weight: 500; line-height: 1.3; }
 }
 .gl-table-heading { position: relative; }
 .gl-table-heading::after {
@@ -854,9 +861,10 @@
 }
 .gl-table-heading .gl-table-title {
   display: block;
+  box-sizing: border-box;
   padding-inline: 8px;
   height: 100%;
-  line-height: var(--gl-table-header-height);
+  align-content: center;
   width: 100%;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -877,12 +885,13 @@
 .gl-table-heading[data-drop="start"]::before { inset-inline-start: -1px; }
 .gl-table-heading[data-drop="end"]::before { inset-inline-end: -1px; }
 .gl-table-heading[data-primary] .gl-table-title { padding-inline-start: calc(var(--gl-disclosure-width) + 2px); }
-.gl-table-heading[aria-sort] .gl-table-title { padding-inline-end: 19px; }
+.gl-table-heading[aria-sort] .gl-table-title { padding-inline-end: max(19px,1.5em); }
 .gl-table-heading[aria-sort] .gl-table-title::after {
   content: "⌃";
   position: absolute;
   inset-inline-end: 6px;
-  inset-block-start: 1px;
+  inset-block: 0;
+  align-content: center;
   opacity: .7;
 }
 .gl-table-heading[aria-sort="descending"] .gl-table-title::after { transform: rotate(180deg); }
@@ -940,7 +949,7 @@
   opacity: .65;
 }
 .gl-table-row[aria-selected="true"] .gl-table-move::before { opacity: 1; }
-.gl-table-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gl-table-text { padding-block: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gl-table-heading [data-trailing], .gl-table-cell[data-trailing] {
   text-align: end;
   justify-content: end;
@@ -986,17 +995,20 @@
 
 /* Each calendar is one lens. All 42 positions share its backing surface. */
 .gl-calendar-picker {
-  --gl-day-size: 30px;
-  --gl-nav-size: 32px;
-  --gl-day-pitch: 38px;
+  --gl-day-size: max(30px, 1.3125rem);
+  --gl-nav-size: max(32px, 1.5rem);
+  --gl-day-pitch: max(38px, 1.5rem);
   --gl-day-radius: 50%;
-  --gl-calendar-accent: #007aff;
+  --gl-calendar-accent: #0068da;
   box-sizing: border-box;
-  width: 308px;
-  height: 328px;
+  container-type: inline-size;
+  /* A percentage preferred width collapses a shrink-to-fit calendar host. */
+  width: max(308px, 14rem);
+  max-width: 100%;
+  height: fit-content;
   padding: 14px;
   border-radius: 22px;
-  font: 14px/1 system-ui, sans-serif;
+  font: .875rem/1.2 system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
   color: light-dark(#121820, #f7f8fb);
   user-select: none;
@@ -1006,21 +1018,28 @@
   box-shadow: inset 0 0 0 1px light-dark(#0001, #fff2);
 }
 .gl-calendar-picker[data-size="desktop"] {
-  --gl-day-size: 16px;
-  --gl-nav-size: 17px;
-  --gl-day-pitch: 18px;
+  --gl-day-size: max(16px, 1rem);
+  --gl-nav-size: max(17px, 1.0625rem);
+  --gl-day-pitch: max(18px, 1.125rem);
   --gl-day-radius: 5px;
-  width: 138px;
-  height: 148px;
+  width: max(138px, 8.625rem);
   padding: 2px 4.25px;
   border-radius: 6px;
-  font-size: 10px;
+  font-size: .625rem;
 }
-.gl-calendar-header { display: flex; align-items: center; height: 42px; }
-.gl-calendar-heading { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-inline: 6px; font: 600 17px/1.2 system-ui, sans-serif; }
+.gl-calendar-header { display: flex; align-items: center; min-height: 42px; }
+.gl-calendar-heading { flex: 1; overflow-wrap: anywhere; padding-inline: 6px; font: 600 1.0625rem system-ui, sans-serif; }
 .gl-calendar-weekdays, .gl-calendar-days { display: grid; align-items: center; justify-items: center; grid-template-columns: repeat(7, minmax(0, 1fr)); }
-.gl-calendar-weekdays { height: 30px; font-size: 12px; opacity: .77; }
-.gl-calendar-weekday { max-width: 100%; white-space: nowrap; overflow: hidden; }
+.gl-calendar-weekdays { min-height: max(30px, 1.25rem); font-size: .75rem; line-height: normal; opacity: .77; }
+.gl-calendar-weekday { text-align: center; }
+.gl-calendar-narrow { display: none; }
+/* Keep the title readable above the month buttons at large text sizes. */
+@container (width < 15rem) or (width < 15em) {
+  .gl-calendar-picker[data-size="large"] .gl-calendar-header { flex-wrap: wrap; justify-content: space-between; }
+  .gl-calendar-picker[data-size="large"] .gl-calendar-heading { flex-basis: 100%; text-align: center; }
+  .gl-calendar-short { display: none; }
+  .gl-calendar-narrow { display: inline; }
+}
 .gl-calendar-days { grid-auto-rows: var(--gl-day-pitch); }
 .gl-calendar-context { opacity: .32; }
 .gl-calendar-picker button {
@@ -1038,14 +1057,15 @@
   height: var(--gl-day-size);
   cursor: pointer;
 }
-.gl-calendar-header button { width: var(--gl-nav-size); height: var(--gl-nav-size); font-size: 23px; }
-.gl-calendar-picker[data-size="desktop"] .gl-calendar-heading { padding: 0; font-size: 13px; }
-.gl-calendar-picker[data-size="desktop"] :is(.gl-calendar-header, .gl-calendar-weekdays) { height: 18px; }
-.gl-calendar-picker[data-size="desktop"] .gl-calendar-weekdays { font-size: 10px; }
-.gl-calendar-picker[data-size="desktop"] .gl-calendar-header button { font-size: 12px; }
+.gl-calendar-header button { flex: none; width: var(--gl-nav-size); height: var(--gl-nav-size); font-size: 1.4375rem; line-height: 1; }
+.gl-calendar-picker[data-size="desktop"] .gl-calendar-heading { padding: 0; font-size: .8125rem; }
+.gl-calendar-picker[data-size="desktop"] :is(.gl-calendar-header, .gl-calendar-weekdays) { min-height: var(--gl-day-pitch); }
+.gl-calendar-picker[data-size="desktop"] .gl-calendar-weekdays { font-size: .625rem; }
+.gl-calendar-picker[data-size="desktop"] .gl-calendar-header button { font-size: .75rem; }
 .gl-calendar-picker button:disabled { opacity: .4; cursor: default; }
 .gl-calendar-picker .gl-calendar-day {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   width: 100%;
   height: 100%;
@@ -1054,8 +1074,8 @@
 .gl-calendar-marker {
   display: grid;
   place-items: center;
-  width: var(--gl-day-size);
-  height: var(--gl-day-size);
+  width: min(100%, var(--gl-day-size));
+  aspect-ratio: 1;
   border-radius: var(--gl-day-radius);
   pointer-events: none;
 }
@@ -1066,14 +1086,37 @@
 .gl-calendar-picker button:focus-visible { outline: 2px solid light-dark(#314459, #eee); outline-offset: -1px; }
 @media (any-pointer: coarse) {
   .gl-calendar-picker[data-size="large"] {
-    --gl-day-pitch: 44px;
-    --gl-nav-size: 44px;
-    width: min(100%, 336px);
+    --gl-day-pitch: max(44px, 1.5rem);
+    --gl-nav-size: max(44px, 1.5rem);
+    width: max(336px, 14rem);
     /* Spend the side insets before shrinking any of the seven hit areas. */
     padding-inline: clamp(0px, 50% - 154px, 14px);
-    height: 366px;
   }
-  .gl-calendar-picker[data-size="large"] .gl-calendar-header { height: 44px; }
+  .gl-calendar-picker[data-size="large"] .gl-calendar-header { min-height: 44px; }
+}
+/* On iOS the system Body size follows Dynamic Type even when rem stays
+   constant. Keep the month free to wrap. Only the fixed seven tracks need
+   a ceiling, with room for two tabular digits and the selection marker. */
+@supports (font: -apple-system-body) and (-webkit-touch-callout: none) {
+  .gl-calendar-picker[data-size] {
+    font: -apple-system-body;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+  }
+  .gl-calendar-picker .gl-calendar-heading { font: -apple-system-headline; }
+  .gl-calendar-weekdays { font-size: clamp(12px, 12em / 17, 8cqi); }
+  .gl-calendar-days {
+    font-size: clamp(14px, 14em / 17, 9cqi);
+    --gl-day-size: max(30px, 1.5em);
+    --gl-day-pitch: max(44px, 1.75em);
+  }
+  .gl-calendar-picker[data-size="desktop"] { width: max(138px, 138em / 17); }
+  .gl-calendar-picker[data-size="desktop"] .gl-calendar-heading { font: -apple-system-headline; font-size: calc(13em / 17); }
+  .gl-calendar-picker[data-size="desktop"] :is(.gl-calendar-days, .gl-calendar-weekdays) {
+    font-size: clamp(10px, 10em / 17, 8cqi);
+    --gl-day-size: 1.6em;
+    --gl-day-pitch: 1.8em;
+  }
 }
 .gl-calendar-picker[data-size="desktop"] button:focus-visible { outline-width: 1px; outline-offset: 0; }
 @media (forced-colors: active) {
