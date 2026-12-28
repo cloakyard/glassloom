@@ -18,10 +18,15 @@ def check_circles(metal, output):
         art = Image.fromarray(np.stack([((x + 3*y) // 3) % 2, ((5*x - y) // 17) % 2,
                                         ((x // 8) ^ (y // 23)) % 2], -1).astype(np.uint8) * 255).convert("RGBA")
 
+        poison = Image.new("RGBA", art.size, (255, 0, 255, 255))
+
         def check(name, lenses):
             key = f"{width}x{height}-{name}"
             original, _, fresh, _ = metal.draw(art, lenses, "sequential")
             assert fresh == len(lenses)
+            # A full reference draw just filled the transfer margins with
+            # valid data. Overwrite them before testing the smaller copies.
+            metal.draw(poison, lenses, "untrimmed")
             actual, pixels, passes, _ = metal.draw(art, lenses, "planned", upload=True)
             assert np.count_nonzero(np.any(actual != np.asarray(art)[:, :, :3], axis=2)) > 5000
             np.testing.assert_array_equal(original, actual, err_msg=key)
@@ -57,6 +62,8 @@ def check_circles(metal, output):
                 shifted = [circle(i, dx) for i in range(24)]
                 forward = check(f"move-{dx}", shifted)
                 reverse = check(f"return-{dx}", shifted[::-1])
+                if width in (960, 1920, 3840) and dx == 4 * scale:
+                    assert (forward, reverse) == (1, 1)
                 if width in (960, 1920) and dx in (2 * scale, 6 * scale):
                     assert (forward, reverse) == ((1, 8) if dx == 2 * scale else (8, 1))
         if width != 1920 or height != 1080:

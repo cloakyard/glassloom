@@ -67,7 +67,7 @@ def measure(trace, width, mode, hz):
                 within_budget=len(visible) == 120 and not misses_latency(stats))
 
 
-def verify(folder):
+def verify(folder, *, radial=False):
     hashes = check_receipts(folder, sequence)
     runs, cycles, conditions = [], {}, None
     for name, order, width, mode, hz, build in sequence():
@@ -81,12 +81,26 @@ def verify(folder):
         runs.append(dict(order=order, build=build, **r))
     # At each step compare the live transfer to the independently
     # rendered high-contrast offscreen motion matrix, including retries.
-    chart = json.loads((Path(__file__).parent / "offscreen/circles.json").read_text())
+    study = Path(__file__).resolve().parent
+    baseline = json.loads((study / "offscreen/circles.json").read_text())
+    chart = baseline
+    if radial:
+        chart = json.loads((study.parent / "radial/offscreen/circles.json").read_text())
+        assert chart.keys() == baseline.keys()
+        for name, case in chart.items():
+            assert case["max_rgb_error"] == 0 and case["lenses"] == baseline[name]["lenses"]
+            assert 0 < case["pixels"] <= baseline[name]["pixels"], name
+            assert 0 < case["passes"] <= baseline[name]["passes"], name
     summary = []
     for width in (1920, 3840):
         keys = ["grid", *(f"move-{i}" for i in range(1, 16))]
         reference = [chart[f"{width}x{width * 9 // 16}-{k}"] for k in keys]
         assert cycles[f"{width}-after"] == [[r["passes"], r["pixels"]] for r in reference]
+        if radial:
+            earlier = [baseline[f"{width}x{width * 9 // 16}-{k}"] for k in keys]
+            assert cycles[f"{width}-before"] == [[r["passes"], r["pixels"]] for r in earlier]
+            assert sum(r["passes"] for r in reference) < sum(r["passes"] for r in earlier)
+            assert sum(r["pixels"] for r in reference) < sum(r["pixels"] for r in earlier)
         for build in ("before", "after"):
             group = [r for r in runs if r["width"] == width and r["build"] == build]
             assert len(group) == 4
@@ -99,6 +113,9 @@ def verify(folder):
 
 
 if __name__ == "__main__":
-    report = run_study(__doc__, sequence, capture, verify)
+    report = run_study(__doc__, sequence, capture, verify, experiments=[
+        ("--radial", capture, lambda root: verify(root, radial=True),
+         "Check the tighter circle transfers against both offscreen schedules"),
+    ])
     for row in report["summary"]:
         print(row)
