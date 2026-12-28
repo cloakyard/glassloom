@@ -1,0 +1,93 @@
+#!/usr/bin/env python3
+"""Run the same Search turns in SwiftUI and WKWebView on one disposable iPad."""
+import argparse
+import functools
+import http.server
+import json
+from pathlib import Path
+import runpy
+import shutil
+import subprocess
+import threading
+
+ROOT = Path(__file__).resolve().parents[1]
+host = runpy.run_path(str(ROOT / "scripts/check-webkit-search"))
+command = host["command"]
+
+
+def build(folder, port):
+    source = ROOT / "reference/search-tabs"
+    project = (source / "project.yml").read_text().replace(
+        "      PRODUCT_BUNDLE_IDENTIFIER: org.cloakyard.glass.searchtabstests",
+        """      PRODUCT_BUNDLE_IDENTIFIER: org.cloakyard.glass.searchtabstests
+      SWIFT_OBJC_BRIDGING_HEADER: TouchPath.h
+      SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) PAIRED""")
+    (folder / "project.yml").write_text(project)
+    shutil.copy(source / "TouchPath.h", folder)
+    shutil.copy(source / "SearchDragTests.swift", folder / "SearchTabsTests.swift")
+    app = (source / "SearchTabs.swift").read_text().replace(
+        "            TabView(selection:", """            if CommandLine.arguments.contains("-web") {
+                TurnPage().ignoresSafeArea().background(DragClock())
+            } else {
+            TabView(selection:""").replace(
+        ".tabViewSearchActivation(.searchTabSelection)", """.tabViewSearchActivation(.searchTabSelection)
+            .background(DragClock())
+            }""")
+    app += (source / "DragClock.swift").read_text()
+    app += (ROOT / "reference/search-web/ObserveTurn.swift").read_text().replace(":PORT/", f":{port}/")
+    (folder / "SearchTabs.swift").write_text(app)
+    subprocess.run(["xcodegen", "generate"], cwd=folder, check=True)
+
+
+def run(folder, port, runs):
+    build(folder, port)
+    device = command("xcrun", "simctl", "create", "Glassloom paired turns",
+                     "com.apple.CoreSimulator.SimDeviceType.iPad-A16", host["RUNTIME"])
+    args = ["-scheme", "SearchTabs", "-destination", "id=" + device, "-derivedDataPath", "build"]
+    try:
+        command("xcrun", "simctl", "boot", device)
+        subprocess.run(["xcodebuild", "-quiet", "build-for-testing", *args], cwd=folder, check=True)
+        command("xcrun", "simctl", "bootstatus", device, "-b")
+        command("xcrun", "simctl", "ui", device, "appearance", "light")
+        for name in runs:
+            print("Capturing", name, flush=True)
+            out = folder / name
+            out.mkdir()
+            with (out / "run.log").open("w") as log, host["record_video"](device, out):
+                subprocess.run(["xcodebuild", "test-without-building", *args,
+                                "-only-testing:SearchTabsTests/SearchDragTests/test" + name,
+                                "-parallel-testing-enabled", "NO", "-resultBundlePath", out / "run.xcresult"],
+                               cwd=folder, check=True, stdout=log, stderr=subprocess.STDOUT)
+            documents = Path(command("xcrun", "simctl", "get_app_container", device,
+                                     "org.cloakyard.glass.searchtabs", "data")) / "Documents"
+            receipts = out / "receipts"
+            receipts.mkdir()
+            for path in documents.iterdir():
+                if path.suffix in (".json", ".web"):
+                    shutil.move(path, receipts / path.name)
+            for suffix in (["json", "web"] if name.startswith("Web") else ["json"]):
+                if len(list(receipts.glob("*." + suffix))) != 2:
+                    raise ValueError(f"Expected two {suffix} traces in {receipts}")
+    finally:
+        subprocess.run(["xcrun", "simctl", "shutdown", device])
+        command("xcrun", "simctl", "delete", device)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("package", type=Path)
+    parser.add_argument("output", type=Path)
+    args = parser.parse_args()
+    folder = args.output.resolve()
+    package = args.package.resolve()
+    subprocess.run(["shasum", "-a", "256", "-c", "SHA256SUMS"], cwd=package,
+                   check=True, stdout=subprocess.DEVNULL)
+    folder.mkdir(parents=True)
+    shutil.copy(package / "SHA256SUMS", folder)
+    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(package))
+    with http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        try:
+            run(folder, server.server_port, ["Web", "Native", "NativeDwell", "WebDwell"])
+        finally:
+            server.shutdown()

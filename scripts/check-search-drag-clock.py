@@ -68,9 +68,9 @@ def contacts_for(events, take):
     return np.column_stack((app, x, y, touch)).round(3).tolist()
 
 
-def clock(bits, contacts, pts):
+def clock(bits, contacts, pts, *, idle_level=74):
     # Before touch down the off-bar strip shows only the fixture background.
-    idle = np.all(abs(bits.astype(int)-74) <= 3, axis=(1, 2))
+    idle = np.all(abs(bits.astype(int)-idle_level) <= 3, axis=(1, 2))
     if not idle[0] or np.any(np.diff(idle.astype(int)) > 0):
         raise ValueError("Missing idle frame or clock disappeared")
     active = bits[~idle]
