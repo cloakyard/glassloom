@@ -1,5 +1,5 @@
 import {createSpring} from "./spring.mjs";
-import {bindContact,claimTouch,preventReturnRepeat,sameBox,watchChoices} from "./contact.mjs";
+import {bindContact,claimTouch,disabledRegion,preventReturnRepeat,sameBox,watchChoices} from "./contact.mjs";
 
 const period = 320;
 
@@ -208,7 +208,7 @@ function rowMotion(panel,reduced) {
 function trackRows(panel,signal,reduced,onResize,revealing) {
   const win = panel.ownerDocument.defaultView;
   const glide = rowMotion(panel,reduced);
-  const row = node => node?.closest?.('button[role^="menuitem"]:enabled:not([aria-disabled=true])');
+  const row = node => node?.closest?.('button[role^="menuitem"]');
   const fits = () => panel.clientHeight > 0 && panel.scrollHeight <= panel.clientHeight &&
     panel.scrollWidth <= panel.clientWidth;
   let start, bounds, direction, active, owner, point, frame, choices, light, handoff;
@@ -223,7 +223,7 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
   const hiddenInk = () => revealing() && parseFloat(win.getComputedStyle(panel).getPropertyValue("--gl-menu-ink"))===0;
   const hit = event => {
     const item = row(panel.getRootNode().elementFromPoint(event.clientX,event.clientY));
-    if (!item || !panel.contains(item) || hiddenInk()) return;
+    if (!item || !panel.contains(item) || item.matches(":disabled") || disabledRegion(item) || hiddenInk()) return;
     return item;
   };
   function highlight(next) {
@@ -271,14 +271,15 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
     begin(event,lifetime) {
       const item = row(event.target);
       if (!item || !panel.contains(item)) return false;
-      if ((event.pointerType!=="touch" && event.pointerType!=="pen") ||
-          !panel.hasAttribute("data-gl-slide") || !fits()) {
-        // Native taps lack a slide's release hit test. Disarm a press
-        // on invisible ink now, before its delayed click can arrive.
-        // Cancelling the contact leaves browser scrolling untouched.
-        if (hiddenInk()) return cancel();
-        return false;
+      // A stationary hold can outlive the reveal. A touch beginning on
+      // invisible ink never owns a row, even when this short panel fits.
+      // The separate drag from the opener still follows emerging labels.
+      if (hiddenInk() || item.matches(":disabled") || disabledRegion(item)) {
+        event.preventDefault(); // Also block compatibility mousedown from focusing the row.
+        return cancel();
       }
+      if ((event.pointerType!=="touch" && event.pointerType!=="pen") ||
+          !panel.hasAttribute("data-gl-slide") || !fits()) return false;
       rowGuard = claimTouch(event,lifetime,signal);
       start = item;
       choices = watchChoices(panel,cancel);

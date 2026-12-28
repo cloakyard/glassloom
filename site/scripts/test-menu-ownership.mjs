@@ -1,0 +1,214 @@
+// Exercise the actual command rows and native button listeners in an
+// isolated document. Pass the extracted module or package root to test the ZIP.
+import assert from "node:assert/strict";
+import {readdir} from "node:fs/promises";
+import {join,resolve} from "node:path";
+import {fileURLToPath} from "node:url";
+import {chromium,firefox,webkit} from "playwright";
+
+const baseline=process.argv.includes("--baseline");
+const path=process.argv.slice(2).find(arg=>!arg.startsWith("--")) ?? process.env.GLASSLOOM_WEB_PACKAGE;
+let folder=path ? resolve(path) : fileURLToPath(new URL("../../ports/web/",import.meta.url));
+const files=await readdir(folder);
+if (!files.includes("commands.mjs")) {
+  const versions=files.filter(name=>/^glassloom-[a-f0-9]{16}$/.test(name));
+  assert.equal(versions.length,1,"Expected a single Web module");
+  folder=join(folder,versions[0]);
+}
+
+async function setup() {
+  const {mountCommands}=await import("/commands.mjs");
+  window.trial=dir=>{
+    const root=document.body.appendChild(document.createElement("section"));
+    root.dir=dir;
+    root.innerHTML='<input id="editor" aria-label="Current map"><nav></nav>';
+    const editor=root.querySelector("input"), bar=root.querySelector("nav");
+    bar.style.cssText="position:fixed;left:48px;top:54px";
+    const actions=[];
+    let place="Lake";
+    const item=label=>({id:label,label,enabled:()=>label!=="Satellite",
+      run:target=>actions.push([target.place,label])});
+    const menu=mountCommands(root,{bar,context:()=>({place,element:editor}),
+      menus:[{label:"Layers",groups:[{id:"view",items:["Contours","Relief","Terrain","Satellite"].map(item)}]}]});
+    const [button]=menu.triggers, panel=root.querySelector('[role="menu"]');
+    button.style.cssText="width:119px;height:50px";
+    const open=()=>panel.matches(":popover-open");
+    const show=(ms=400)=>{
+      button.dispatchEvent(new PointerEvent("pointerdown",{pointerType:"touch",isPrimary:true,bubbles:true}));
+      button.dispatchEvent(new MouseEvent("click",{detail:1,bubbles:true}));
+      const animation=panel.getAnimations().find(a=>a.effect.target===panel);
+      if (animation) {
+        animation.pause();
+        animation.currentTime=ms;
+      }
+      return [...panel.children];
+    };
+    const state=()=>{
+      const el=document.activeElement;
+      const focus=el===editor?"editor":el===button?"trigger":el===panel?"panel":
+        panel.contains(el)?el.textContent:"other";
+      return {actions:[...actions],open:open(),focus};
+    };
+    const point=row=>{
+      const {left,top,width,height}=row.getBoundingClientRect();
+      return {x:left+width/2,y:top+height/2};
+    };
+    return {button,panel,editor,menu,show,point,state,select:()=>{place="Hill";},
+      destroy(){menu.destroy();root.remove();}};
+  };
+}
+
+function replay({dir,reduced}) {
+  const result={};
+  const play=(name,run)=>{
+    const app=window.trial(dir);
+    try {run(app);result[name]=app.state();}
+    finally {app.destroy();}
+  };
+  if (!reduced) for (const type of ["touch","pen","mouse"]) {
+    play("hold-"+type,({panel,show,point})=>{
+      const [first]=show(130);
+      const {x,y}=point(first);
+      if (!panel.hasAttribute("data-gl-slide") || Number(getComputedStyle(first).opacity)!==0 ||
+          document.elementFromPoint(x,y)!==first) throw Error("Missing short menu with transparent ink");
+      const send=(event,buttons)=>first.dispatchEvent(new PointerEvent(event,{pointerType:type,
+        pointerId:7,clientX:x,clientY:y,isPrimary:true,bubbles:true,cancelable:true,buttons}));
+      send("pointerdown",1);
+      panel.getAnimations().forEach(a=>a.finish());
+      if (Number(getComputedStyle(first).opacity)!==1) throw Error("Missing visible command");
+      send("pointerup",0);
+      first.dispatchEvent(new MouseEvent("click",{detail:1,bubbles:true,cancelable:true}));
+    });
+  }
+  for (const name of ["removed","dismissed","reopened","reattached"]) {
+    play(name,({show,menu,select,panel})=>{
+      const [old]=show();
+      if (name==="removed") old.remove();
+      else {
+        menu.close();
+        select();
+        if (name!=="dismissed") show();
+        if (name==="reattached") panel.append(old);
+      }
+      old.click();
+    });
+  }
+  for (const name of ["disabled","inert","hidden","removed"]) play("focus-"+name,({show,editor,menu})=>{
+    show();
+    if (name==="removed") editor.remove();
+    else editor[name]=true;
+    menu.close();
+  });
+  play("aria-disabled",({show})=>{
+    const [first]=show();
+    first.setAttribute("aria-disabled","TRUE");
+    first.click();
+  });
+  play("keyboard",({show,panel})=>{
+    const [first]=show();
+    first.setAttribute("aria-disabled","true");
+    panel.dispatchEvent(new KeyboardEvent("keydown",{key:"ArrowDown",bubbles:true,cancelable:true}));
+    document.activeElement.click();
+  });
+  play("disabled-trigger",({button,editor})=>{
+    editor.focus();
+    button.setAttribute("aria-disabled","true");
+    button.dispatchEvent(new KeyboardEvent("keydown",{key:"ArrowDown",bubbles:true,cancelable:true}));
+  });
+  play("restored",({show,point})=>{
+    const [first]=show();
+    const {x,y}=point(first);
+    const contact={pointerType:"touch",pointerId:7,isPrimary:true,bubbles:true,cancelable:true,clientX:x,clientY:y};
+    first.setAttribute("aria-disabled","true");
+    first.dispatchEvent(new PointerEvent("pointerdown",{...contact,buttons:1}));
+    first.removeAttribute("aria-disabled");
+    first.dispatchEvent(new PointerEvent("pointerup",contact));
+    first.dispatchEvent(new MouseEvent("click",{detail:1,bubbles:true,cancelable:true}));
+  });
+  play("valid",({show})=>{show()[1].click();});
+  return result;
+}
+
+// Hold a real browser contact on a transparent row through the fade.
+// Follow with a fresh tap at the same point so a stuck guard fails too.
+async function trusted(page,dir,pointer) {
+  const session=pointer==="touch" ? await page.context().newCDPSession(page) : null;
+  const touch=(type,...touchPoints)=>session.send("Input.dispatchTouchEvent",{type,touchPoints});
+  const spot=await page.evaluate(({dir,pointer})=>{
+    const app=window.held=window.trial(dir);
+    const [first]=app.show(130);
+    const {x,y}=app.point(first);
+    if (document.elementFromPoint(x,y)!==first || Number(getComputedStyle(first).opacity)!==0)
+      throw Error("No clipped command under the contact");
+    app.down=false;
+    first.addEventListener("pointerdown",event=>{app.down=event.isTrusted && event.pointerType===pointer;},{once:true});
+    return {x,y};
+  },{dir,pointer});
+  try {
+    if (session) await touch("touchStart",spot);
+    else {
+      await page.mouse.move(spot.x,spot.y);
+      await page.mouse.down();
+    }
+    await page.evaluate(()=>{
+      if (!held.down) throw Error("No trusted press");
+      held.panel.getAnimations().forEach(a=>a.finish());
+    });
+    if (session) await touch("touchEnd");
+    else await page.mouse.up();
+    const hold=await page.evaluate(()=>held.state());
+    if (!hold.open) return {hold};
+    if (session) await page.touchscreen.tap(spot.x,spot.y);
+    else await page.mouse.click(spot.x,spot.y);
+    return {hold,retry:await page.evaluate(()=>held.state())};
+  } finally {
+    await session?.detach();
+    await page.evaluate(()=>held.destroy());
+  }
+}
+
+const runs=[];
+for (const engine of [chromium,firefox,webkit]) {
+  const browser=await engine.launch();
+  try {
+    for (const [width,height,scale] of [[402,874,3],[820,1180,2]]) {
+      const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:scale,
+        hasTouch:true,isMobile:engine!==firefox});
+      await page.route("http://localhost/**",route=>{
+        const name=new URL(route.request().url()).pathname;
+        if (name==="/") return route.fulfill({contentType:"text/html",
+          body:'<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">'+
+               '<link rel="stylesheet" href="commands.css"><body></body>'});
+        return route.fulfill({path:join(folder,name)});
+      });
+      await page.goto("http://localhost/");
+      assert.deepEqual(await page.evaluate(()=>[innerWidth,innerHeight,devicePixelRatio]),[width,height,scale]);
+      await page.evaluate(setup);
+      for (const reduced of [false,true]) {
+        await page.emulateMedia({reducedMotion:reduced?"reduce":"no-preference"});
+        for (const dir of ["ltr","rtl"]) {
+          const rows=await page.evaluate(replay,{dir,reduced});
+          const touch=!reduced && engine===chromium ? await trusted(page,dir,"touch") : undefined;
+          const mouse=!reduced ? await trusted(page,dir,"mouse") : undefined;
+          runs.push({engine:engine.name(),version:browser.version(),width,dir,reduced,rows,touch,mouse});
+        }
+      }
+      assert.deepEqual(await page.pageErrors(),[]);
+      await page.close();
+    }
+  } finally {await browser.close();}
+}
+console.log("[\n"+runs.map(row=>JSON.stringify(row)).join(",\n")+"\n]");
+if (!baseline) for (const {rows,mouse,touch,engine,width,dir,reduced} of runs) {
+  const id=[engine,width,dir,reduced].join(" ");
+  for (const sample of [mouse,touch]) if (sample) {
+    assert.deepEqual(sample.hold,{open:true,focus:"panel",actions:[]},id+" trusted hold");
+    assert.deepEqual(sample.retry,{open:false,focus:"editor",actions:[["Lake","Contours"]]},id+" fresh tap");
+  }
+  for (const [name,state] of Object.entries(rows)) {
+    const command=["valid","keyboard"].includes(name);
+    const closed=name.startsWith("focus-") || ["dismissed","disabled-trigger"].includes(name) || command;
+    assert.deepEqual(state,{open:!closed,focus:name.startsWith("focus-")?"trigger":closed?"editor":"panel",
+      actions:command?[["Lake","Relief"]]:[]},id+" "+name);
+  }
+}

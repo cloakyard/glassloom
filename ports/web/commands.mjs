@@ -1,4 +1,4 @@
-import {touchActivation} from "./contact.mjs";
+import {disabledRegion,touchActivation} from "./contact.mjs";
 import {menuMotion,touchMenuPosition} from "./menu-motion.mjs";
 
 // Compose menus without mutating the host's original groups.
@@ -83,21 +83,33 @@ export function mountCommands(root, {bar, menus, context = () => null,
   const motion = menuMotion(popup,events.signal,root);
   let trigger = null, owner = null, target, prefix = "", typed = 0;
   const buttons = [];
+  const entries = new Map();
+  const disabled = node => node.matches(":disabled") || disabledRegion(node);
+  const current = entry => entries.has(entry) && entry.parentElement===popup && !disabled(entry);
+  const choices = () => [...popup.querySelectorAll('button[role="menuitem"]')].filter(current);
   function enabled(id) {
     const command = commands.get(id);
     return !!command && (!command.enabled || command.enabled(trigger ? target : context()));
   }
   function close(restore = true) {
     if (!trigger) return;
-    const opener = trigger;
-    trigger = null;
+    const opener = trigger, previous = owner;
+    trigger = target = owner = null;
+    prefix = "";
+    entries.clear();
     opener.setAttribute("aria-expanded", "false");
     motion.stop();
     popup.hidePopover();
     popup.replaceChildren();
-    if (restore) (owner?.isConnected && owner.getClientRects().length ? owner : opener).focus({preventScroll:true});
-    target = owner = null;
-    prefix = "";
+    // Resolve the current focus target after dismissal. A disabled or
+    // inert owner can still have bounds but cannot accept keyboard focus.
+    if (restore) {
+      for (const node of [previous,opener]) {
+        if (!node?.isConnected || disabled(node) || !node.getClientRects().length) continue;
+        node.focus({preventScroll:true});
+        if (node.getRootNode().activeElement===node || trigger) break;
+      }
+    }
   }
   function invoke(id) {
     if (events.signal.aborted || !enabled(id)) return false;
@@ -124,7 +136,7 @@ export function mountCommands(root, {bar, menus, context = () => null,
   }
   function open(i, touch = false) {
     const menu = menus[i], button = buttons[i];
-    if (menu.active && !menu.active()) return;
+    if (disabled(button) || (menu.active && !menu.active())) return;
     if (trigger === button) return close();
     if (trigger) close();
     target = context();
@@ -154,7 +166,7 @@ export function mountCommands(root, {bar, menus, context = () => null,
           hint.textContent = binding.replace("Meta+", "⌘").replace("Alt+","⌥").replace("Shift+","⇧");
           entry.append(hint);
         }
-        entry.onclick = () => invoke(item.id);
+        entries.set(entry,item.id);
         popup.append(entry);
       }
     }
@@ -164,6 +176,13 @@ export function mountCommands(root, {bar, menus, context = () => null,
     motion.open(button.getBoundingClientRect(),button);
     popup.focus({preventScroll:true});
   }
+  // Delegate to the active presentation. A detached command, even if
+  // reinserted later, must never run against a different editor.
+  listen(popup,"click",event=>{
+    const entry = event.target.closest('button[role="menuitem"]');
+    if (!current(entry) || !popup.matches(":popover-open") || event.defaultPrevented) return;
+    invoke(entries.get(entry));
+  });
   for (const [index, menu] of menus.entries()) {
     const button = document.createElement("button");
     button.type = "button";
@@ -172,17 +191,17 @@ export function mountCommands(root, {bar, menus, context = () => null,
     button.setAttribute("aria-haspopup", "menu");
     button.setAttribute("aria-expanded", "false");
     // Keep the editing target while a pointer moves to the menu bar.
-    button.onmousedown = e => e.preventDefault();
+    listen(button,"mousedown",e => e.preventDefault());
     const touched = touchActivation(button, events.signal);
-    button.onclick = event => open(index,touched(event));
+    listen(button,"click",event => open(index,touched(event)));
     motion.attach(button,() => open(index,true),close);
-    button.onkeydown = e => {
+    listen(button,"keydown",e => {
       if (e.key === "ArrowDown") {
         e.preventDefault();
         open(index);
-        popup.querySelector("button:enabled")?.focus();
+        choices()[0]?.focus();
       }
-    };
+    });
     buttons.push(button);
     bar.append(button);
   }
@@ -197,7 +216,7 @@ export function mountCommands(root, {bar, menus, context = () => null,
       return;
     }
     if (!trigger || event.ctrlKey || event.metaKey || event.altKey) return;
-    const items = [...popup.querySelectorAll("button:enabled")];
+    const items = choices();
     const i = items.indexOf(document.activeElement);
     const step = event.key === "ArrowLeft" ? -1 : 1;
     const dir = getComputedStyle(bar).direction === "rtl" ? -step : step;

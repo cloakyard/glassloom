@@ -102,14 +102,15 @@ async function replay({anchor,paths,results,disabled}) {
 
 const mismatches = [];
 await replayTouch(cases,["commands"],replay,(study,outcomes)=>{
+  const {device,backdrop} = study.conditions;
   let previous = "Relief"; // Explicitly selected before the first slide.
   for (const [i,{name,open,value}] of study.results.entries()) {
     const actual = outcomes[i];
     const selection = actual.actions[0] ?? previous;
     console.log(name,"SwiftUI",value,open,"Web",selection,actual.open,"callbacks",actual.actions.length);
     const inactive = name.includes("disabled") || name.includes("beyond");
-    if (actual.open!==open || selection!==value || actual.actions.length>1 ||
-        (inactive && actual.actions.length)) mismatches.push([device,backdrop,name]);
+    if (actual.open!==open || selection!==value || actual.actions.length!==(inactive ? 0 : 1))
+      mismatches.push([device,backdrop,name,actual]);
     previous = value;
   }
 });
