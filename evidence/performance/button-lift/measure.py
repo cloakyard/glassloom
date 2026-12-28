@@ -16,10 +16,13 @@ BEFORE = '6b3e896e9'
 AFTER = 'dce312446'
 
 
-def recorded_contacts():
+def recorded_contacts(*, include_holdout=False):
     records = []
     root = HERE.parents[1] / 'interaction/apple-27/buttons'
-    for study in ['retaps/initial', 'retaps', 'retaps/validation', 'retaps/brief', 'retaps/holdout', 'dwell', 'transitions']:
+    studies = ['retaps/initial', 'retaps', 'retaps/validation', 'retaps/brief', 'dwell', 'transitions']
+    if include_holdout:
+        studies.append('retaps/holdout')
+    for study in studies:
         for device in ['phone', 'tablet']:
             for mode in ['light', 'dark']:
                 name = f'{study}/{device}-{mode}'
@@ -87,5 +90,6 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--before', default=BEFORE)
     parser.add_argument('--after', default=AFTER)
+    parser.add_argument('--include-holdout', action='store_true', help='Also replay the December 28 simulator launches')
     args = parser.parse_args()
-    print(json.dumps(compare(args.before, args.after, recorded_contacts()), indent=2))
+    print(json.dumps(compare(args.before, args.after, recorded_contacts(include_holdout=args.include_holdout)), indent=2))

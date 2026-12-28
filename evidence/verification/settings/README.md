@@ -36,12 +36,19 @@ The [grader](../../../scripts/verify-settings-parity.py) rechecks the recorded d
 
 The rapid-close comparison covers 110 Glassloom frames across Mac, Linux and the Windows guest. It checks ownership, rendered edits, resizing, the first bare key after dismissal and explicit search re-entry. It measures settled frames. Native presentation timing, physical input, VoiceOver and Narrator speech, Windows dark and high-DPI Settings, document restoration after relaunch, extra panes and arbitrary custom focus orders remain open.
 
+## Packaged Web controls
+
+Two builds of `glassloom-137cb786eb5075ca` produced the same ZIP (SHA-256 `fc5a4ba3be1a2025f0b3cdedb9dc0f42a59f41a2a2047c1f2369043216f2e9c2`). All 84 checksum entries passed. Replaying Settings, button ownership and row actions from the extracted package produced byte-identical reports to the source runs. The tab search and keyboard modality tests also passed in all three browsers.
+
+On the Apple M2 Max, [Chromium](package/chromium-validation.json) and [WebKit](package/webkit-validation.json) each passed 1,000 recovery checks across WebGPU and WebGL 2. These checks cover recovery and output correctness. They do not measure latency.
+
 ## Repeat
 
 Run the [integration setup](../../../docs/integration.md) and install Playwright browsers. Use the repository root for these commands. For the live browser run serve the built site at `SITE_URL`. The module replay also accepts a directory of extracted Web modules as its first argument.
 
 ```sh
 python3 scripts/verify-settings-parity.py
+node site/scripts/check-apple-gpu.mjs evidence/verification/settings/package --validation-only
 python3 -m unittest discover -s scripts -p test_settings_parity.py
 node site/scripts/test-settings-parity.mjs > target/settings-focus.json
 node site/scripts/test-library-windows.mjs --out target/settings-tabs.json
