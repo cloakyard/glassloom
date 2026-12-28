@@ -1,6 +1,6 @@
 # Folders, sections and keyed rows
 
-This review supports representative List, Section and ForEach verification on macOS, Linux, Windows and Web for a single-selection sidebar. The transparent Group workflow also covers keyboard and accessible order on Web. Desktop Group still needs those checks with interactive children. The comparisons use settled states. They leave the animation between captures open.
+This review supports representative List, Section and ForEach verification on macOS, Linux, Windows and Web for a single-selection sidebar. The transparent Group workflow also covers keyboard and accessible order on Web. A [separate Mac comparison](../group/README.md) checks restored children. Interactive traversal still needs AT-SPI and UI Automation comparisons on Linux and Windows. The comparisons use settled states. They leave the animation between captures open.
 
 ## Keeping the active item visible
 

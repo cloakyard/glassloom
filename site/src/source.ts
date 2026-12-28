@@ -1,4 +1,8 @@
 export const sources = [
+  { path: "evidence/interaction/convergence/search-web/dismissal/README.md", file: "tablet-search-dismissal", label: "Tapping during Search dismissal on iPad" },
+  { path: "evidence/verification/menu-native/README.md", file: "menu-native-commands", label: "Mac menu commands under a held pointer" },
+  { path: "evidence/verification/menu-web/README.md", file: "menu-web-commands", label: "Web menu presses and keyboard focus" },
+  { path: "evidence/verification/group/README.md", file: "group-verification", label: "Restoring grouped controls on Mac" },
   { path: "evidence/verification/settings/README.md", file: "settings-verification", label: "Settings and independent Library windows" },
   { path: "evidence/interaction/convergence/search-web/routing/README.md", file: "search-during-motion", label: "Presses during Search expansion and return" },
   { path: "evidence/performance/button-lift/README.md", file: "button-lift-cpu", label: "CPU work during a button press" },

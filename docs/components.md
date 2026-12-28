@@ -4,14 +4,14 @@
 
 **34 of 134 verified on all 4 platforms. 100 partial and 0 planned.**
 
-399 of 536 component–platform pairs still need verification (74.4% pending). 536 have evidence (100.0%), including 399 partial and 137 verified comparisons.
+396 of 536 component–platform pairs still need verification (73.9% pending). 536 have evidence (100.0%), including 396 partial and 140 verified comparisons.
 
 | Platform | Verified | Partial | Planned | Still to verify |
 | --- | ---: | ---: | ---: | ---: |
-| macOS | 34 | 100 | 0 | 100 |
+| macOS | 36 | 98 | 0 | 98 |
 | Linux | 34 | 100 | 0 | 100 |
 | Windows | 34 | 100 | 0 | 100 |
-| Web | 35 | 99 | 0 | 99 |
+| Web | 36 | 98 | 0 | 98 |
 
 Each target needs a separate check on each platform. Partial results stay open. These counts measure verification coverage. The time needed varies by control and platform.
 
@@ -29,7 +29,7 @@ Must have covers the workflows required for 1.0. Good to have can ship as compar
 
 | Priority | Components | Verified on all platforms | Pairs with evidence | Pairs still open |
 | --- | ---: | ---: | ---: | ---: |
-| Must have | 45 | 30 | 180/180 | 59 |
+| Must have | 45 | 30 | 180/180 | 56 |
 | Good to have | 53 | 3 | 212/212 | 200 |
 | Post-1.0 | 36 | 1 | 144/144 | 140 |
 
@@ -89,7 +89,7 @@ Must have covers the workflows required for 1.0. Good to have can ship as compar
 
 | Apple API | Priority | Rust | macOS | Linux | Windows | Web | Next comparison |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [`Menu`](https://developer.apple.com/documentation/swiftui/menus-and-commands) | Must have | `GlassMenu` | [Partial](../evidence/interaction/menu/results.json) | [Partial](../evidence/interaction/atspi/controls.json) | [Partial](../evidence/interaction/menu/windows/light/results.json) | [Partial](../evidence/interaction/convergence/menu/README.md) | Web checks cover interrupted reveal, press-through selection and dismissal. Compare complete trajectories, submenus and spoken feedback for disabled items. |
+| [`Menu`](https://developer.apple.com/documentation/swiftui/menus-and-commands) | Must have | `GlassMenu` | [Verified](../evidence/verification/menu-native/README.md) | [Partial](../evidence/interaction/atspi/controls.json) | [Partial](../evidence/interaction/menu/windows/light/results.json) | [Verified](../evidence/verification/menu-web/README.md) | Reveal, keyboard and gesture selection, interruption and dismissal. Check complete trajectories, typeahead, disabled announcements and desktop submenus. |
 | [`contextMenu`](https://developer.apple.com/documentation/swiftui/menus-and-commands) | Must have | `GlassMenu` | [Verified](../evidence/verification/row-actions/README.md) | [Verified](../evidence/verification/row-actions/README.md) | [Verified](../evidence/verification/row-actions/README.md) | [Verified](../evidence/verification/row-actions/README.md) | Two row commands, direct Mac menu focus, dismissal and selection recovery. Check scrolling anchors, submenus, previews, command widths and spoken recovery. |
 | [`CommandMenu`](https://developer.apple.com/documentation/swiftui/menus-and-commands) | Good to have | `GlassCommandMenu` | [Partial](../evidence/interaction/notebook/mac/results.json) | [Partial](../evidence/interaction/notebook/linux/results.json) | [Partial](../evidence/interaction/notebook/windows/results.json) | [Partial](../evidence/web/notebook.json) | Compare native menu validation, shortcuts, localization and changes of active window. |
 | [`CommandGroup`](https://developer.apple.com/documentation/swiftui/menus-and-commands) | Good to have | `GlassCommandGroup` | [Partial](../evidence/interaction/notebook/mac/results.json) | [Partial](../evidence/interaction/notebook/linux/results.json) | [Partial](../evidence/interaction/notebook/windows/results.json) | [Partial](../evidence/web/notebook.json) | Check insertion and replacement alongside host and system groups on macOS. |
@@ -153,7 +153,7 @@ Must have covers the workflows required for 1.0. Good to have can ship as compar
 | [`DisclosureGroup`](https://developer.apple.com/documentation/swiftui/lists) | Good to have | `GlassListRow` | [Partial](../evidence/interaction/sidebar/results.json) | [Partial](../evidence/interaction/sidebar/linux/light/results.json) | [Partial](../evidence/interaction/sidebar/windows/light/results.json) | [Partial](../evidence/web/folders.json) | Compare standalone content, animation and native expanded state. Linux AT-SPI still omits the expanded flag. |
 | [`Section`](https://developer.apple.com/documentation/swiftui/view-groupings) | Must have | `GlassListSection` | [Verified](../evidence/verification/collections/README.md) | [Verified](../evidence/verification/collections/README.md) | [Verified](../evidence/verification/collections/README.md) | [Verified](../evidence/verification/collections/README.md) | Named sidebar headers and row order. Check pinned headers, footers, collapsible sections and non-list containers. |
 | [`ForEach`](https://developer.apple.com/documentation/swiftui/view-groupings) | Must have | `GlassListSection` | [Verified](../evidence/verification/collections/README.md) | [Verified](../evidence/verification/collections/README.md) | [Verified](../evidence/verification/collections/README.md) | [Verified](../evidence/verification/collections/README.md) | Keyed sidebar rows retain identity through insertions, removal and reversal. Check editing, non-list identity and animation between samples. |
-| [`Group`](https://developer.apple.com/documentation/swiftui/view-groupings) | Must have | `GlassGroup` | [Partial](../evidence/interaction/forms/results.json) | [Partial](../evidence/interaction/forms/linux/light/results.json) | [Partial](../evidence/interaction/forms/windows/light/results.json) | [Verified](../evidence/verification/collections/README.md) | Web children share insets without an extra keyboard or accessibility stop. Check desktop traversal, conditional children and modifier order. |
+| [`Group`](https://developer.apple.com/documentation/swiftui/view-groupings) | Must have | `GlassGroup` | [Verified](../evidence/verification/group/README.md) | [Partial](../evidence/interaction/forms/linux/light/results.json) | [Partial](../evidence/interaction/forms/windows/light/results.json) | [Verified](../evidence/verification/collections/README.md) | Transparent children, conditional restore and modifier order. Check Linux and Windows traversal with interactive children, key-window Tab and spoken order. |
 | [`badge`](https://developer.apple.com/documentation/swiftui/lists) | Good to have | `GlassListRow` | [Partial](../evidence/interaction/sidebar/results.json) | [Partial](../evidence/interaction/sidebar/linux/light/results.json) | [Partial](../evidence/interaction/sidebar/windows/light/results.json) | [Partial](../evidence/web/folders.json) | Check text badges, tab placement, dynamic count updates and announcements. |
 | [`refreshable`](https://developer.apple.com/documentation/swiftui/lists) | Good to have | `GlassRefreshable` | [Partial](../evidence/interaction/daybreak/mac/results.json) | [Partial](../evidence/interaction/daybreak/linux/results.json) | [Partial](../evidence/interaction/daybreak/windows/results.json) | [Partial](../evidence/web/daybreak.json) | Pull to arm, retreat to cancel and release to refresh. Check scroll handoff, trackpads and assistive alternatives. |
 | [`swipeActions`](https://developer.apple.com/documentation/swiftui/lists) | Post-1.0 | `GlassSwipeActions, GlassSwipeAction` | [Partial](../evidence/interaction/dispatch/mac/results.json) | [Partial](../evidence/interaction/dispatch/linux/results.json) | [Partial](../evidence/interaction/dispatch/windows/results.json) | [Partial](../evidence/web/dispatch.json) | Compare both edges, reversal, full swipe, keyboard alternatives and focus after removal. |
