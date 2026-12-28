@@ -66,3 +66,19 @@ PY
 ```
 
 In all six pairs of screenshots, every RGB value matched outside the system clock area. The two iPhone Clear pairs matched across the whole frame. The [comparison](compare.py) applies PNG orientation first and allows differences only in the left half of the top 24 pt on iPad or the top 47 pt on portrait iPhone. The receipts retain file hashes, upright dimensions and the exact bounds of any differences. To repeat with original or newly captured PNGs, install Pillow and run `python3 evidence/interaction/convergence/orbit-webkit/compare.py captures/iPhone` or supply the iPad folder. The JSON traces alone cannot regrade pixels.
+
+### Sampling the original artwork
+
+On the [next hosted iPhone run](https://github.com/cloakyard/glassloom/actions/runs/52190144451/job/161388114359), the first diagnostic snapshot used almost the entire 15 s layout wait. The artwork read also reported an invalid state with both canvases at 1072 × 2331. That run cancelled the iPad job.
+
+The [observer](../../../../reference/Orbit/WebKit/observe.js) now reads the original 16 × 16 tile directly at matching scales. It resamples only when sizes differ and rejects incomplete artwork. The layout wait allows 45 s and avoids passing the button as the expectation's diagnostic object. Two identical full-size readings and a hittable target are still required. Both launches still require live glass. The [synthetic tests](../../../../site/orbit/test-observer.mjs) passed six cases in each of Chromium 161, WebKit 27.2 and Firefox 162, including damaged artwork at both scales.
+
+We repeated the paired WKWebView gestures on December 28 with Xcode 27.3 and the offline player built from `glassloom-10ab0f2a849e792b`. The [local results](direct.json) retain the HTML and trace hashes, panel samples, PNG hashes and difference bounds. They summarize the captures. The original movies, traces and screenshots remain local.
+
+| iPhone 17 or iPad A16 simulator | DOM samples with artwork read | Without | Settled frame differences |
+| --- | ---: | ---: | --- |
+| iOS 26.2 | 571 | 611 | None |
+| iOS 27.3 | 611 | 642 | None |
+| iPadOS 27.3 | 687 | 726 | Clock area only in Frosted |
+
+All six launches used WebGL 2 with no recorded graphics errors. Every sampled panel had 256 visible pixels. All 256 differed from the original artwork in each direct comparison. The iOS 26.2 pair checks compatibility only. Local results leave the hosted 26.5 failure open.
