@@ -137,6 +137,7 @@ on:
       - 'site/scripts/test-tab-search.mjs'
       - 'site/scripts/test-search-pressure.mjs'
       - 'site/scripts/test-search-modality.mjs'
+      - 'site/scripts/test-search-disabled-exit.mjs'
       - 'site/scripts/test-search-tablet.mjs'
       - 'site/scripts/test-search-hold.mjs'
       - 'site/scripts/test-search-pair.mjs'
@@ -638,6 +639,7 @@ jobs:
           node site/scripts/test-search-pressure.mjs
           node site/scripts/measure-back-pressure.mjs
           node site/scripts/test-search-modality.mjs
+          node site/scripts/test-search-disabled-exit.mjs
           node site/scripts/test-search-tablet.mjs
           node site/scripts/test-search-tablet.mjs --landing
           node site/scripts/test-search-tablet.mjs --drag
