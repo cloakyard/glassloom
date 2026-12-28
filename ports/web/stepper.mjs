@@ -1,4 +1,4 @@
-import {bindContact,sameBox,scrollHoldMs,watchGesture,watchFormReset,afterFormReset} from "./contact.mjs";
+import {bindActivation,bindContact,disabledRegion,sameBox,scrollHoldMs,watchGesture,watchFormReset,afterFormReset} from "./contact.mjs";
 import {motionClock} from "./spring.mjs";
 
 // One number field owns the value, form reset, bounds and decimal lattice.
@@ -59,7 +59,7 @@ export function mountStepper(field,{decrement,increment,repeatDelay = 500,repeat
   function step(i) {
     const current = hold;
     refresh();
-    if (current!==hold || !canStep(i)) return false;
+    if (current!==hold || !canStep(i) || (!current && (!field.isConnected || disabledRegion(field)))) return false;
     const value = field.value = probe.value;
     if (current) current.value = value;
     publish("input");
@@ -120,7 +120,7 @@ export function mountStepper(field,{decrement,increment,repeatDelay = 500,repeat
   }
   const half = point => hold.boxes.findIndex(b=>point.clientX>=b.left && point.clientX<b.right &&
     point.clientY>=b.top && point.clientY<b.bottom);
-  const cancel = bindContact(group,{
+  const releaseContact = bindContact(group,{
     coalesced:"all",
     retainPan:touchRepeat && (()=>hold?.tracking),
     signal,
@@ -129,7 +129,7 @@ export function mountStepper(field,{decrement,increment,repeatDelay = 500,repeat
       if (i<0 || hold) return false;
       observer.takeRecords();
       refresh();
-      if (!field.isConnected || !canStep(i)) return cancel();
+      if (!field.isConnected || !canStep(i) || disabledRegion(field)) return cancel();
       const checkField = watchGesture(field,session,cancel);
       const mouse = event.pointerType==="mouse";
       if (mouse) {
@@ -206,6 +206,7 @@ export function mountStepper(field,{decrement,increment,repeatDelay = 500,repeat
     },
     cancel:clear,
   });
+  const cancel = bindActivation(group,signal,releaseContact,field);
   group.addEventListener("focusout",event=>{
     if (hold || !group.contains(event.relatedTarget)) cancel();
   },{signal});

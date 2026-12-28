@@ -382,6 +382,77 @@ export function anyContactPoint(event,test) {
   return test(event);
 }
 
+// A checkbox or button activates on Space *release*. A panel can become
+// unavailable and return between the two keys, just as during a drag.
+export function bindActivation(element,signal,release,field=element) {
+  // undefined is idle. false waits for a revoked Space to lift, without
+  // retaining a detached button, observer or path if that lift is lost.
+  let space;
+  function interrupt() {
+    if (!space) return;
+    space.events.abort();
+    space = false;
+  }
+  const cancel = stamp => { interrupt(); release?.(stamp); };
+  signal.addEventListener("abort",interrupt,{once:true});
+  element.addEventListener("keydown",event=>{
+    if (event.defaultPrevented || event.isComposing || event.keyCode===229) return;
+    if (event.key==="Escape" && space) {
+      interrupt();
+      event.preventDefault();
+      event.stopPropagation();
+      return;
+    }
+    const key = event.key===" ";
+    if (!key && !(event.key==="Enter" && event.target.localName==="button")) return;
+    if (key && event.repeat) {
+      if (!space) event.preventDefault();
+      return;
+    }
+    cancel();
+    const button = event.target;
+    if (signal.aborted || !field.isConnected || disabledRegion(button) || (element!==field && disabledRegion(field))) {
+      if (key) space = false;
+      event.preventDefault();
+      return;
+    }
+    if (!key) return;
+    const events = new AbortController();
+    const options = {signal:events.signal,capture:true};
+    const check = watchGesture(button,events.signal,interrupt);
+    const checkField = element===field ? null : watchGesture(field,events.signal,interrupt);
+    space = {events,button,check,checkField};
+    button.addEventListener("blur",interrupt,options);
+    button.ownerDocument.defaultView.addEventListener("pointerdown",interrupt,options);
+  },{signal});
+  element.addEventListener("keyup",event=>{
+    if (event.key!==" " || space===undefined) return;
+    if (space) space.check();
+    if (space) space.checkField?.();
+    const button = event.target;
+    const stale = !space || button!==space.button;
+    interrupt();
+    space = undefined;
+    if (!stale || event.defaultPrevented) return;
+    // Preventing keyup leaves the browser armed for a later key, even
+    // when that keydown is cancelled. Let it finish and consume only
+    // its own native click. A host's explicit .click() can still run.
+    const guard = new AbortController();
+    const options = {signal:guard.signal,capture:true};
+    const clear = () => guard.abort();
+    element.addEventListener("keydown",clear,options);
+    element.addEventListener("pointerdown",clear,options);
+    element.addEventListener("click",click=>{
+      if (click.detail || !click.isTrusted || event.defaultPrevented || click.target!==button) return;
+      click.preventDefault();
+      click.stopImmediatePropagation();
+      clear();
+    },options);
+    element.ownerDocument.defaultView.setTimeout(clear,0);
+  },{signal});
+  return cancel;
+}
+
 // A second finger revokes ownership until both contacts lift. Native button
 // activation owns taps. Grids can use implicit capture on the original cell.
 export function bindContact(element, {signal, begin, move, end, cancel, capture = true, coalesced = false, retainPan}) {

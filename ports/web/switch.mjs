@@ -1,4 +1,4 @@
-import {bindContact,controlFocus,heldVertical,sameBox,watchFormReset} from "./contact.mjs";
+import {bindActivation,bindContact,controlFocus,heldVertical,sameBox,watchFormReset} from "./contact.mjs";
 import {selectionMotion} from "./selection-motion.mjs";
 import {createSpring} from "./spring.mjs";
 import {artwork,capsule,controlProfile} from "./dock-lens.mjs";
@@ -100,7 +100,7 @@ export function mountSwitch(field,{spring,profiles,zoom=1,dispersion=.32,tapTrav
     const slack = drag.touch ? excess/(2+4*Math.abs(excess)) : 0;
     motion.move(drag.position+slack,time);
   }
-  const cancel = bindContact(field,{
+  const releaseContact = bindContact(field,{
     signal,coalesced:true,retainPan:heldVertical,
     begin(e) {
       if (field.matches(":disabled") || motion.contrast) return false;
@@ -149,6 +149,7 @@ export function mountSwitch(field,{spring,profiles,zoom=1,dispersion=.32,tapTrav
     },
     cancel(stamp) { release(true,stamp); },
   });
+  const cancel = bindActivation(field,signal,releaseContact);
   function refresh() {
     cancel();
     motion.refresh();

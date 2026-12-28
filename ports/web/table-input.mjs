@@ -1,4 +1,4 @@
-import {anyContactPoint, auxiliaryPen, bindContact, disabledRegion, sameBox, watchContact} from "./contact.mjs";
+import {anyContactPoint, auxiliaryPen, bindActivation, bindContact, disabledRegion, sameBox, watchContact} from "./contact.mjs";
 import {rowTouch} from "./row-input.mjs";
 
 export const topInset = 5, bottomInset = 10;
@@ -341,5 +341,5 @@ export function bindColumnMove(button, header, index, commit, signal) {
     cancel: clear
   });
   button.addEventListener("blur", cancel, {signal});
-  return cancel;
+  return button.localName==="button" ? bindActivation(button,signal,cancel) : cancel;
 }

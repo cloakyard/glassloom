@@ -15,7 +15,7 @@ export async function checkContactOverlap(page,src) {
     const step = mountStepper(number,{decrement:minus,increment:plus,repeatDelay:10000});
     const edits = [];
     host.onchange = e=>edits.push(e.target===field ? field.checked : number.valueAsNumber);
-    return {controls:[field,plus],edits,destroy() { toggle.destroy(); step.destroy(); host.remove(); }};
+    return {controls:[field,plus],number,edits,destroy() { toggle.destroy(); step.destroy(); host.remove(); }};
   },src);
   try {
     // Deliver actual mouse and touch events on the same element. Chromium
@@ -71,6 +71,29 @@ export async function checkContactOverlap(page,src) {
         if (edits.splice(0).length!==2) throw Error("Lost follow-up "+source+" activation");
       }
     });
+    // Firefox can dispatch both clicks even when the mouse took over
+    // a Space press. Retire just the keyboard action, leaving a fresh
+    // physical click and the following keyboard activation intact.
+    for (const i of [0,1]) {
+      const point = await fixture.evaluate(({controls},i)=>{
+        controls[i].focus();
+        const b = controls[i].getBoundingClientRect();
+        return [b.left+b.width/2,b.top+b.height/2];
+      },i);
+      await page.keyboard.down("Space");
+      await page.mouse.click(...point);
+      await page.keyboard.up("Space");
+      assert.equal(await fixture.evaluate(f=>f.edits.splice(0).length),1,"Mouse and Space fired twice");
+      await fixture.evaluate((f,i)=>f.controls[i].focus(),i);
+      await page.keyboard.press("Space");
+      assert.equal(await fixture.evaluate(f=>f.edits.splice(0).length),1,"Lost new Space after mouse takeover");
+      if (i===1) {
+        await fixture.evaluate(f=>f.number.ariaDisabled="true");
+        await page.mouse.click(...point);
+        await fixture.evaluate(f=>{ f.controls[1].click(); f.number.removeAttribute("aria-disabled"); });
+        assert.deepEqual(await fixture.evaluate(f=>f.edits.splice(0)),[],"Edited a disabled number through its stepper");
+      }
+    }
     // Escape releases capture. Lifting on the wrapping label can itself
     // forward a click, while lifting outside can leave no click to consume.
     // In both cases the next deliberate press of either label must work.

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import {checkContactExcursions} from "./test-contact-excursions.mjs";
+import {checkActivationOverlap} from "./test-activation-overlap.mjs";
 import {checkDragOwnership} from "./test-drag-ownership.mjs";
 import {checkContactAxis} from "./test-contact-axis.mjs";
 import {checkContactMotion} from "./test-contact-motion.mjs";
@@ -150,6 +151,7 @@ export async function checkContactConsumer(page,src) {
   const layout = await page.addStyleTag({url:new URL("layout.css",new URL(src,page.url())).href});
   try {
     await checkPanelInput(page,src);
+    await checkActivationOverlap(page,src);
     await checkSlottedControls(page,src);
     await checkScrollHandoff(page,src);
     await checkContactMotion(page,src);

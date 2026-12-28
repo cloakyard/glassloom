@@ -1,5 +1,5 @@
 import {mountLazyCollection, mountForEach} from "./collections.mjs";
-import {disabledRegion} from "./contact.mjs";
+import {bindActivation,disabledRegion} from "./contact.mjs";
 import {bindDivider} from "./panes.mjs";
 import {rowMenu} from "./row-input.mjs";
 import {bindColumnMove, bindMoveForm, bindTableBody, topInset, bottomInset} from "./table-input.mjs";
@@ -327,7 +327,7 @@ export function mountTable(root, {label, columns: specs, items, selection = [], 
         button.tabIndex = 0;
         button.setAttribute("aria-keyshortcuts", "Alt+ArrowLeft Alt+ArrowRight Alt+Home Alt+End");
         headerDrags.push(bindColumnMove(button, header, i, to => moveColumn(column.id, to), signal));
-      }
+      } else if (column.sortable!==false) bindActivation(button,signal);
       if (i < slots.length - 1) {
         const grip = element("grip");
         grip.setAttribute("aria-label", "Resize " + column.label);

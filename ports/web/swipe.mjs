@@ -1,4 +1,4 @@
-import {bindContact} from "./contact.mjs";
+import {bindActivation,bindContact} from "./contact.mjs";
 
 // Action zero is the outside action on either edge. An opened row can
 // slide shut without arming an action on the opposite edge.
@@ -97,7 +97,7 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
       }
     }
   },{signal});
-  const cancel = bindContact(button, {
+  const releaseContact = bindContact(button, {
     signal,
     begin() {
       if (!available()) return false;
@@ -130,13 +130,13 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
     },
     cancel:reset,
   });
+  const cancel = bindActivation(button,signal,releaseContact);
   // Leaving a fully swiped row must never invoke its action on a late lift.
   button.addEventListener("blur",cancel,{signal});
   button.addEventListener("click",() => opened ? close() : run(),{signal});
   root.addEventListener("keydown",event => {
     if (event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
     const key = event.key;
-    if (event.target === button && (key === "Enter" || key === " ")) cancel();
     if (key === "Escape" && opened) {
       close();
       button.focus();
