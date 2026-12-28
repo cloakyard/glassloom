@@ -1,0 +1,204 @@
+{
+  "reference": {
+    "sourceSha256": "b47d15f10c993ec6627eaa954385c0fe9a7deadf46a10132b3b24ea12af839d5",
+    "taps": [
+      {
+        "session": "canonical",
+        "take": 1,
+        "lift": 66.7,
+        "landing": {
+          "count": 35,
+          "center": {
+            "mae": 0.92,
+            "max": 2.23
+          },
+          "width": {
+            "mae": 0.78,
+            "max": 3.01
+          }
+        }
+      },
+      {
+        "session": "canonical",
+        "take": 2,
+        "lift": 63.3,
+        "landing": {
+          "count": 35,
+          "center": {
+            "mae": 0.89,
+            "max": 4.06
+          },
+          "width": {
+            "mae": 0.76,
+            "max": 3.33
+          }
+        }
+      },
+      {
+        "session": "one",
+        "take": 1,
+        "lift": 72.736,
+        "landing": {
+          "count": 51,
+          "center": {
+            "mae": 1.25,
+            "max": 9.45
+          },
+          "width": {
+            "mae": 1.67,
+            "max": 8.49
+          }
+        }
+      },
+      {
+        "session": "one",
+        "take": 2,
+        "lift": 79.988,
+        "landing": {
+          "count": 47,
+          "center": {
+            "mae": 1.12,
+            "max": 7.7
+          },
+          "width": {
+            "mae": 1.09,
+            "max": 5.08
+          }
+        }
+      },
+      {
+        "session": "two",
+        "take": 1,
+        "lift": 81.144,
+        "landing": {
+          "count": 47,
+          "center": {
+            "mae": 1.02,
+            "max": 3.93
+          },
+          "width": {
+            "mae": 1.06,
+            "max": 6.46
+          }
+        }
+      },
+      {
+        "session": "two",
+        "take": 2,
+        "lift": 78.921,
+        "landing": {
+          "count": 48,
+          "center": {
+            "mae": 1.01,
+            "max": 4.01
+          },
+          "width": {
+            "mae": 0.9,
+            "max": 3.34
+          }
+        }
+      }
+    ]
+  },
+  "shortened": {
+    "sourceSha256": "0d1c4e0b21e56705bc9f4752a6015bf87ac881ba80c76a6edf2549c2cec2ee59",
+    "taps": [
+      {
+        "session": "canonical",
+        "take": 1,
+        "lift": 66.7,
+        "landing": {
+          "count": 35,
+          "center": {
+            "mae": 0.92,
+            "max": 2.23
+          },
+          "width": {
+            "mae": 1.38,
+            "max": 5.3
+          }
+        }
+      },
+      {
+        "session": "canonical",
+        "take": 2,
+        "lift": 63.3,
+        "landing": {
+          "count": 35,
+          "center": {
+            "mae": 0.86,
+            "max": 4.06
+          },
+          "width": {
+            "mae": 1.21,
+            "max": 3.68
+          }
+        }
+      },
+      {
+        "session": "one",
+        "take": 1,
+        "lift": 72.736,
+        "landing": {
+          "count": 51,
+          "center": {
+            "mae": 1.23,
+            "max": 9.45
+          },
+          "width": {
+            "mae": 2.23,
+            "max": 8.49
+          }
+        }
+      },
+      {
+        "session": "one",
+        "take": 2,
+        "lift": 79.988,
+        "landing": {
+          "count": 47,
+          "center": {
+            "mae": 1.03,
+            "max": 7.7
+          },
+          "width": {
+            "mae": 1.65,
+            "max": 5.08
+          }
+        }
+      },
+      {
+        "session": "two",
+        "take": 1,
+        "lift": 81.144,
+        "landing": {
+          "count": 47,
+          "center": {
+            "mae": 0.88,
+            "max": 3.93
+          },
+          "width": {
+            "mae": 1.61,
+            "max": 6.46
+          }
+        }
+      },
+      {
+        "session": "two",
+        "take": 2,
+        "lift": 78.921,
+        "landing": {
+          "count": 48,
+          "center": {
+            "mae": 0.87,
+            "max": 4.01
+          },
+          "width": {
+            "mae": 1.4,
+            "max": 3.97
+          }
+        }
+      }
+    ]
+  }
+}

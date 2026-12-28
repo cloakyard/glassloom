@@ -12,7 +12,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent / "evidence/interaction/convergence/search-web/tablet/drag/presented"
 
 
-def read_run(folder):
+def read_run(folder, taps=False):
     report = json.loads((folder / "results.json").read_bytes())
     if not re.fullmatch(r"glassloom-[a-f0-9]{16}", report["module"]):
         raise ValueError(f"Unexpected module in {folder}")
@@ -20,17 +20,22 @@ def read_run(folder):
     if origin not in ("press", "lift"):
         raise ValueError(f"Unknown sample origin in {folder}")
     run = {"module": report["module"], "origin": origin, "sheets": []}
-    for suffix in ("", "Dwell"):
-        path = folder / f"turns{suffix}.png"
+    count = 12 if taps else 10
+    if taps:
+        run["taps"] = True
+    for suffix in ("Taps", "Repeat") if taps else ("", "Dwell"):
+        path = folder / (f"{suffix.lower()}.png" if taps else f"turns{suffix}.png")
         png = path.read_bytes()
-        # 2 columns × (2 speeds × 10 samples), each crop is 590 × 60.
+        # 2 columns × (2 gestures × count samples), each crop is 590 × 60.
         if (png[:16] != b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR" or
-                png[16:26] != struct.pack(">IIBB", 1180, 1200, 8, 0)):
-            raise ValueError(f"Expected a 1180 × 1200 grayscale sheet at {path}")
+                png[16:26] != struct.pack(">IIBB", 1180, 120*count, 8, 0)):
+            raise ValueError(f"Expected a 1180 × {120*count} grayscale sheet at {path}")
         sheet = {"image": base64.b64encode(png).decode("ascii"), "rows": []}
-        # Order matches the two ten-row strips in check-search-pair.py.
+        # Order matches the two gesture strips in check-search-pair.py.
         schedules = ([[300, 620, 720, 880, 1080], [300, 460, 660, 740, 840]] if suffix else
                      [[300, 620, 820, 980, 1180], [300, 460, 560, 640, 740]])
+        if taps:
+            schedules = ["tap", "hold"]
         for speed, schedule in enumerate(schedules):
             for source in ("Native", "Web"):
                 takes = report[source + suffix]["takes"]
@@ -38,7 +43,7 @@ def read_run(folder):
                     raise ValueError(f"Wrong speed or pause in {path} for {source}")
                 take = takes[speed]
                 times = take["previewMs"]
-                if (len(times) != 10 or not all(math.isfinite(t) for t in times)
+                if (len(times) != count or not all(math.isfinite(t) for t in times)
                         or any(a > b for a, b in zip(times, times[1:]))):
                     raise ValueError(f"Invalid preview times in {path} for {source}")
                 if not 0 <= take["crossingFrames"] <= take["frames"] or take["frames"] < 10:
@@ -46,7 +51,15 @@ def read_run(folder):
                 row = {k: take[k] for k in ("previewMs", "crossingFrames", "frames")}
                 if origin == "press":
                     first, broad = take["firstMs"], take["broadMs"]
-                    if not 0 <= first <= broad <= take["liftMs"] or times[0] >= 0 or times[-1] >= take["liftMs"]:
+                    lift = take["liftMs"]
+                    if taps:
+                        if (not 0 <= first <= broad or not 0 < lift < times[-1]
+                                or not 0 <= take["lateFrames"] <= take["frames"]
+                                or times[0] >= 0 or abs(times[5]-lift) > 35):
+                            raise ValueError(f"Invalid stationary timing in {path}")
+                        row.update(lift=round(lift, 1), settled=take["settledMs"], late=take["lateFrames"],
+                                   gone=take["capGoneMs"])
+                    elif not 0 <= first <= broad <= lift or times[0] >= 0 or times[-1] >= lift:
                         raise ValueError(f"Invalid press timing in {path}")
                     row.update(first=first, broad=broad)
                     if source == "Web" and "response" in take:
@@ -60,12 +73,19 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
     parser.add_argument("--press", action="store_true", help="compare the first touch response")
+    parser.add_argument("--taps", action="store_true", help="compare a tap and hold in opposite launch orders")
     parser.add_argument("--before", type=Path)
     parser.add_argument("--after", type=Path)
     args = parser.parse_args()
     root = ROOT / "press" if args.press else ROOT
-    runs = [read_run(path) for path in (args.before or root / "before", args.after or root / "after")]
-    if any(run["origin"] != ("press" if args.press else "lift") for run in runs):
+    if args.taps:
+        if args.press:
+            parser.error("--taps uses two launch orders from one paired recording")
+        folder = ROOT.parents[1] / "clock/presented"
+        runs = [read_run(path, taps=True) for path in (args.before or folder, args.after or folder / "after")]
+    else:
+        runs = [read_run(path) for path in (args.before or root / "before", args.after or root / "after")]
+    if any(run["origin"] != ("press" if args.press or args.taps else "lift") for run in runs):
         parser.error("Both recordings must use the requested time origin")
     template = (HERE / "search-pair.html").read_text()
     data = json.dumps(runs, allow_nan=False, separators=(",", ":")).replace("<", r"\u003c")

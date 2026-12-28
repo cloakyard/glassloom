@@ -102,6 +102,9 @@ on:
       - 'site/scripts/test-tablet-clock.mjs'
       - 'scripts/test_search_drag_clock.py'
       - 'scripts/test_search_pair.py'
+      - 'scripts/inspect-macos.py'
+      - 'scripts/test_inspect_macos.py'
+      - 'evidence/macos/inspection/control-interruptions/**'
       - 'scripts/check-search-pair.py'
       - 'scripts/capture-search-pair'
       - 'scripts/search-pair.html'
@@ -238,6 +241,7 @@ jobs:
             crates/glassloom/src
             crates/glassloom/tests
             evidence/macos/dark
+            evidence/macos/inspection/control-interruptions
             evidence/macos/contrast/increased/light
             evidence/macos/contrast/increased/dark
             evidence/macos/contrast/metal
@@ -304,9 +308,11 @@ jobs:
           /usr/bin/python3 scripts/check-tablet-drag.py --dwell --viewer "$RUNNER_TEMP/tablet-dwell.html"
           /usr/bin/python3 scripts/check-tablet-repeats.py --compare transit --check
           /usr/bin/python3 -m unittest scripts.test_tablet_repeats scripts.test_search_drag_clock scripts.test_search_tap_clock scripts.test_search_pair
+          /usr/bin/python3 -m unittest scripts.test_inspect_macos.Inspection.test_control_interruptions
           /usr/bin/python3 scripts/view-search-pair.py "$RUNNER_TEMP/search-pair.html"
           /usr/bin/python3 scripts/view-search-pair.py "$RUNNER_TEMP/search-press.html" --press
-          node site/scripts/test-search-pair.mjs "$RUNNER_TEMP/search-pair.html" "$RUNNER_TEMP/search-press.html"
+          /usr/bin/python3 scripts/view-search-pair.py "$RUNNER_TEMP/search-taps.html" --taps
+          node site/scripts/test-search-pair.mjs "$RUNNER_TEMP/search-pair.html" "$RUNNER_TEMP/search-press.html" "$RUNNER_TEMP/search-taps.html"
           captures=evidence/interaction/convergence/search-mobile/close
           /usr/bin/python3 scripts/check-webkit-close.py "$captures" --json | diff -u "$captures/timing.json" -
       - name: Check stepped slider endpoints on SwiftUI captures and the packaged Web control

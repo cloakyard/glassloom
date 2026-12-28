@@ -6,6 +6,7 @@ import runpy
 import unittest
 
 import numpy as np
+from PIL import Image
 
 study = runpy.run_path(str(Path(__file__).with_name("check-search-pair.py")))
 default = Path(__file__).resolve().parents[1] / "evidence/interaction/convergence/search-web/tablet/drag/presented"
@@ -212,3 +213,27 @@ class StationarySearchTests(unittest.TestCase):
                         self.assertEqual(response["dispatchMs"], round(edge["received"]-event[1], 1))
                         self.assertEqual(response["callbackMs"], round(edge["callback"]-edge["received"], 1))
                         self.assertGreaterEqual(response["markerMs"], 0)
+
+    def test_returning_plate_stops_resampling_neighbouring_labels(self):
+        folder = default.parents[1] / "clock/presented"
+        # Compare the two last visible samples, nominally 580 and 700 ms
+        # after lift. Exclude Guide (through x 353) to isolate the other
+        # two labels and the Search symbol in the rail.
+        for index, suffix in enumerate(("Taps", "Repeat")):
+            for revised in (False, True):
+                root = folder / "after" if revised else folder
+                data = json.loads((root / "results.json").read_bytes())
+                rows = data["Web" + suffix]["takes"]
+                with Image.open(root / (suffix.lower()+".png")) as sheet:
+                    rail = np.asarray(sheet, dtype=np.int16).reshape(2, 12, 60, 1180)[:, :, :, 590:940]
+                for gesture, row in enumerate(rows):
+                    with self.subTest(order=suffix, revised=revised, gesture=row["schedule"]):
+                        times = np.asarray(row["previewMs"][-2:]) - row["liftMs"]
+                        self.assertTrue(np.allclose(times, [580, 700], atol=20))
+                        changed = abs(rail[gesture, -2]-rail[gesture, -1]) > 15
+                        count = np.count_nonzero(changed[:, 124:])
+                        self.assertEqual(count, 0 if revised or gesture else (96, 105)[index])
+                        self.assertEqual(row["crossingFrames"], 0)
+                        if revised:
+                            self.assertEqual(row["lateFrames"], int(gesture == 0 and index == 0))
+                            self.assertLess(row["settledMs"], 570 if not gesture else 440)

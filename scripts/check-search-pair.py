@@ -11,8 +11,10 @@ import subprocess
 import numpy as np
 from PIL import Image
 
-timing = runpy.run_path(str(Path(__file__).with_name("check-search-drag-clock.py")))
+taps = runpy.run_path(str(Path(__file__).with_name("check-search-tap-clock.py")))
+timing = taps["drag"]
 sessions = ("Web", "Native", "NativeDwell", "WebDwell")
+tap_sessions = ("WebTaps", "NativeTaps", "NativeRepeat", "WebRepeat")
 
 
 def decode(movie):
@@ -66,14 +68,20 @@ def page_response(ms, marker, lift, page):
     return result
 
 
-def check_page(page, contacts):
+def check_page(page, contacts, *, stationary=False):
     events = page["events"]
-    if (page["viewport"] != [820, 1180, 2] or page["stage"] != "tabs" or page["selected"] != "route"
+    target = "guide" if stationary else "route"
+    if (page["viewport"] != [820, 1180, 2] or page["stage"] != "tabs" or page["selected"] != target
             or not page["live"] or page["backend"] not in ("WebGL 2", "WebGPU")):
-        raise ValueError("Missing live glass or final middle tab")
+        raise ValueError("Missing live glass or incorrect final tab")
     if ([e[0] for e in events] != ["pointerdown"] + ["pointermove"]*(len(events)-2) + ["pointerup"]
             or any(e[4:] != ["touch", "guide", "selected", page["backend"]] for e in events)):
         raise ValueError("Premature page change, cancellation or lost glass")
+    if stationary:
+        if (len(events) != 2 or any(e[2:4] != [304, 54] for e in events)
+                or not np.isclose(events[-1][1]-events[0][1], contacts[-1][3], atol=3)):
+            raise ValueError("Page tap differs from the stationary touch")
+        return
     # The page can coalesce packets. Match the actual path, endpoint and
     # delivered time span without requiring every UIKit move to reach JS.
     xs = np.array([e[2] for e in events])
@@ -85,37 +93,60 @@ def check_page(page, contacts):
         raise ValueError("Page touch path differs from the scheduled turn")
 
 
-def score(ms, frames, lift):
+def score(ms, frames, lift, *, record_late=False):
     # Difference against this recording's own idle reference. Ignore small
     # codec changes. Report both localized feedback and a broad rail change.
     rail = frames[:, :, :350].astype(np.int16)
     area = lambda at: (abs(rail-rail[at]) > 15).mean(axis=(1, 2))
     initial, final = area(0), area(-1)
     cap = frames[:, 15:45, 543:573].mean(axis=(1, 2))
+    late = int(np.count_nonzero(final[ms > lift+550] > .005))
     if (cap[0]-cap[-1] < 45 or np.any(cap[ms < lift-40] < cap[-1]+40)
-            or max(final[ms > lift+550]) > .005 or initial[-1] < .05):
+            or initial[-1] < .05 or (late and not record_late)):
         raise ValueError("Missing initial cap, early dismissal, unchanged or unsettled rail")
+    if late and (ms[-1] < lift+1000 or max(final[ms > lift+900]) > .005):
+        raise ValueError("Cannot measure late settling without a stable tail")
     # The gap between the rail and cap should stay empty throughout.
     # Ignore shadows immediately next to either control.
     gap = frames[:, :, 350:512]
     changed = (abs(gap.astype(np.int16)-gap[0]) > 20).sum(axis=(1, 2))
     last = lambda mask: float(ms[np.flatnonzero(mask)[-1]+1]-lift)
     first = lambda fraction: float(ms[np.flatnonzero(initial > fraction)[0]])
-    return dict(firstMs=round(first(.005), 1), broadMs=round(first(.08), 1),
-                capGoneMs=round(last(cap > cap[-1]+30), 1),
-                settledMs=round(last(final > .005), 1),
-                crossingFrames=int((changed >= 100).sum()), peakGapPixels=int(max(changed)))
+    result = dict(firstMs=round(first(.005), 1), broadMs=round(first(.08), 1),
+                  capGoneMs=round(last(cap > cap[-1]+30), 1),
+                  settledMs=round(last(final > .005), 1),
+                  crossingFrames=int((changed >= 100).sum()), peakGapPixels=int(max(changed)))
+    if record_late:
+        result["lateFrames"] = late
+    return result
 
 
-def grade(folder, name, baseline, press=False):
+def tap_contacts(events, gesture):
+    elapsed, duration = taps["contacts"](events)
+    if (gesture == "tap" and 0 < duration < 150 and elapsed < 150
+            or gesture == "hold" and abs(duration-300) < 20 and abs(elapsed-300) < 50):
+        return [[0, *events[0][1:3], 0], [elapsed, *events[1][1:3], duration]]
+    raise ValueError("Expected one tap and one 300 ms hold")
+
+
+def grade(folder, name, baseline, press=False, *, record_late=False):
     web = name.startswith("Web")
     schedules = timing["DWELL"] if name.endswith("Dwell") else timing["drag"]["TIMES"]
+    stationary = name in tap_sessions
+    if stationary:
+        schedules = ["tap", "hold"]
     log = (folder / "run.log").read_text()
     if "** TEST EXECUTE SUCCEEDED **" not in log:
         raise ValueError("Failed XCTest")
     events = sorted(json.loads(p.read_text()) for p in (folder / "receipts").glob("*.json"))
     pages = [json.loads(p.read_text()) for p in (folder / "receipts").glob("*.web")]
-    if web:
+    if stationary:
+        prefix = "Web" if web else "Native"
+        if (re.findall(rf"^{prefix} tap (\d)", log, re.M) != ["1", "2"]
+                or len(pages) != (2 if web else 0)):
+            raise ValueError("Expected a completed tap and hold")
+        pages.sort(key=lambda p: p["events"][-1][1]-p["events"][0][1])
+    elif web:
         pages.sort(key=lambda p: p["events"][0][1]-p["events"][-1][1])
         if len(pages) != 2 or re.findall(r"^Web turn (\d)", log, re.M) != ["1","2"]:
             raise ValueError("Missing page events")
@@ -129,16 +160,19 @@ def grade(folder, name, baseline, press=False):
     previews = []
     for i, (schedule, received, data) in enumerate(zip(schedules, events, decode(movie), strict=True)):
         pts, bits, frames, marker = data
-        contacts = timing["contacts_for"](received, {"ms": schedule})
+        contacts = (tap_contacts(received, schedule) if stationary else
+                    timing["contacts_for"](received, {"ms": schedule}))
         if web:
-            check_page(pages[i], contacts)
+            check_page(pages[i], contacts, stationary=stationary)
         if min(np.diff(pts)) <= 0:
             raise ValueError("Unordered presentation timestamps")
         ms = timing["clock"](bits, contacts, pts, idle_level=63 if web else 74)
         lift = contacts[-1][0]
         if ms[0] >= 0 or ms[-1] < lift+600:
             raise ValueError("Incomplete recording")
-        result = score(ms, frames, lift)
+        result = score(ms, frames, lift, record_late=record_late and stationary)
+        if result.get("lateFrames"):
+            print(f"FAIL {name} {i+1}: {result['lateFrames']} frames over the 550 ms limit")
         if web and ("edges" in pages[i] or (folder.parent / "page-marker").exists()):
             if "edges" not in pages[i]:
                 raise ValueError("Missing page contact receipts")
@@ -151,8 +185,17 @@ def grade(folder, name, baseline, press=False):
         times = ([ms[0], 15, 30, 45, 60, 75, 90, 120, 170, 235] if press else
                  [-50, 0, 50, 80, 110, 140, 180, 240, 350, 500])
         relative = ms if press else ms-lift
+        if stationary:
+            # Press and lift each use their own UIKit receipt as the origin.
+            # The preview records the true time of every nearest frame.
+            relative = ms
+            times = [ms[0], 15, 30, 45, 60, lift, lift+30, lift+60, lift+150, lift+450,
+                     lift+580, lift+700]
         indices = [int(np.argmin(abs(relative-t))) for t in times]
         previews.append(np.vstack(frames[indices]))
+        if stationary:
+            result.setdefault("lateFrames", 0)
+            result["touchMs"] = contacts[-1][3]
         report["takes"].append(dict(schedule=schedule, frames=len(pts), touchCount=len(contacts),
                                     liftMs=lift, page=pages[i] if web else None,
                                     previewMs=relative[indices].round(1).tolist(), **result))
@@ -165,15 +208,24 @@ if __name__ == "__main__":
     parser.add_argument("output", type=Path)
     parser.add_argument("--baseline", action="store_true", help="record Web crossings in the previous build")
     parser.add_argument("--press", action="store_true", help="sample the first 235 ms after contact instead of lift")
+    parser.add_argument("--taps", action="store_true", help="compare both orders of a tap and a stationary hold")
+    parser.add_argument("--record-late", action="store_true",
+                        help="keep tap misses after 550 ms in the report, requiring a stable tail")
     args = parser.parse_args()
+    if args.record_late and not args.taps:
+        parser.error("--record-late is only supported with --taps")
+    if args.taps and (args.press or args.baseline):
+        parser.error("--taps requires a paired tap capture and checks both edges")
     module, = set(re.findall("glassloom-[a-f0-9]{16}", (args.capture / "SHA256SUMS").read_text()))
     data, sheets = {"module": module}, {}
-    if args.press:
+    if args.press or args.taps:
         data["origin"] = "press"
-    for name in sessions:
-        data[name], sheets[name] = grade(args.capture / name, name, args.baseline, args.press)
+    for name in tap_sessions if args.taps else sessions:
+        data[name], sheets[name] = grade(args.capture / name, name, args.baseline, args.press,
+                                         record_late=args.record_late)
     args.output.mkdir(parents=True, exist_ok=False)
     (args.output / "results.json").write_text(json.dumps(data, separators=(",", ":"))+"\n")
-    for suffix in ("", "Dwell"):
+    for suffix in ("Taps", "Repeat") if args.taps else ("", "Dwell"):
         combined = np.vstack([np.hstack(columns) for columns in zip(sheets["Native"+suffix], sheets["Web"+suffix])])
-        Image.fromarray(combined).save(args.output / ("turns"+suffix+".png"))
+        stem = suffix.lower() if args.taps else "turns"+suffix
+        Image.fromarray(combined).save(args.output / (stem+".png"))

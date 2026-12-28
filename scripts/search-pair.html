@@ -59,6 +59,7 @@ figcaption{font-size:14px}figcaption small{flex-basis:auto}.seek{gap:4px}.seek b
 const runs = __CAPTURES__;
 const $ = id=>document.getElementById(id);
 const sample = $("sample"), frames = $("frames");
+const taps = runs[0].taps;
 const paired = ["Before","After"], platforms = ["SwiftUI","Web"];
 const press = runs[0].origin==="press";
 if (press){
@@ -67,6 +68,17 @@ if (press){
   $("zoom").textContent = "Zoom to tabs";
   document.querySelector("p").textContent = "Times start when the app received the touch. Negative times show the resting bar. Each step uses the nearest recorded frame, so two steps can show the same frame.";
   document.querySelector("footer").firstChild.textContent = "First and broad mark changes to more than 0.5% and 8% of the rail, counting differences above 15 grayscale levels. Page marks a plain patch outside the crop that changes as soon as WebKit receives the press.";
+}
+if (taps) {
+  document.title = "Glassloom · iPad tap and hold";
+  document.querySelector("h1").textContent = "Returning from Search";
+  $("take").setAttribute("aria-label","Stationary touch");
+  $("take").replaceChildren(new Option("Tap · Web first"),new Option("300 ms hold · Web first"),
+    new Option("Tap · SwiftUI first"),new Option("300 ms hold · SwiftUI first"));
+  sample.max = 12;
+  sample.value = 4;
+  document.querySelector("p").textContent = "Times start at touch receipt. Sample 1 shows the last idle frame. Sample 6 is nearest lift. Samples 7–12 are nearest 30, 60, 150, 450, 580 and 700 ms after lift. The launch order changes which app was recorded first. Each Web build has its own SwiftUI comparison.";
+  document.querySelector("footer").firstChild.textContent = "First measures visible rail feedback from touch. Gone and Settled measure button dismissal and rail settling from lift. Late frames differ from rest over more than 0.5% of the rail after 550 ms. ";
 }
 $("builds").textContent = runs.map((run,i)=>paired[i]+" · "+run.module).join("   /   ");
 const sheets = runs.flatMap(run=>run.sheets.map(sheet=>{
@@ -80,8 +92,8 @@ function render(){
   const index = sample.valueAsNumber-1, take = $("take").selectedIndex;
   const speed = take%2, filter = $("source").value;
   $("prev").disabled = index===0;
-  $("next").disabled = index===9;
-  $("position").value = "Sample "+(index+1)+"/10";
+  $("next").disabled = index===Number(sample.max)-1;
+  $("position").value = "Sample "+(index+1)+"/"+sample.max;
   const items = [];
   runs.forEach((run,i)=>{
     const sheet = run.sheets[Math.floor(take/2)];
@@ -100,14 +112,21 @@ function render(){
     label.append(paired[i]+" · "+platforms[web],Object.assign(document.createElement("span"),{textContent:stamp}));
     gap.textContent = press ? "First "+row.first+" · Broad "+row.broad+(row.marker==null?"":" · Page "+row.marker)+" ms"
       : "Crossings · "+row.crossingFrames+" of "+row.frames+" frames";
-    label.append(gap);
+    if (taps) {
+      const more = document.createElement("small");
+      gap.textContent = "First "+row.first+" · Lift "+row.lift+" ms";
+      more.textContent = "Gone "+row.gone+" · Settled "+row.settled+" ms";
+      label.append(gap,more);
+      if (row.late) label.append(Object.assign(document.createElement("small"),{
+        textContent:row.late+" late frames",style:"font-weight:700;color:#a03113"}));
+    } else label.append(gap);
     const zoom = active("zoom"), offset = zoom && !press ? 265 : 0;
     canvas.width = zoom && press ? 350 : 590-offset;
     canvas.height = 60;
     canvas.setAttribute("role","img");
     canvas.setAttribute("aria-label",platforms[web]+" at "+stamp+" from "+runs[i].origin+", "+
       (zoom ? press ? "tabs" : "Search region" : "full tab bar"));
-    canvas.getContext("2d").drawImage(sheet.png,web*590+offset,60*(speed*10+index),canvas.width,60,0,0,canvas.width,60);
+    canvas.getContext("2d").drawImage(sheet.png,web*590+offset,60*(speed*Number(sample.max)+index),canvas.width,60,0,0,canvas.width,60);
     figure.append(label,canvas);
     frames.append(figure);
   }
@@ -119,5 +138,5 @@ for (const id of ["zoom","sort"]) $(id).onclick=()=>{
 $("prev").onclick=()=>{sample.stepDown();render()};
 $("next").onclick=()=>{sample.stepUp();render()};
 sample.oninput=$("source").onchange=$("take").onchange=render;
-Promise.all(sheets).then(render).catch(()=>frames.textContent="Unable to read the four captured sheets.");
+Promise.all(sheets).then(render).catch(()=>frames.textContent="Unable to read the captured frames.");
 </script></html>

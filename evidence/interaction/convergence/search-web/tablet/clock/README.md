@@ -2,7 +2,7 @@
 
 On six returns from Search, the Web lens was already farther left than SwiftUI in **all 36 readable poses within 100 ms of touch receipt**. The size of the difference depends on when the comparison starts. SwiftUI first changed on screen 14–28 ms after the app received the press. The Web replay measures geometry sent to the renderer, before presentation.
 
-The [live drag recordings](../drag/presented/glide/README.md) illustrate why this matters. WKWebView took longer than SwiftUI to show the first change. Delaying a Web control to fit a recording could make it feel slower still. These measurements leave the product spring and input timing unchanged.
+The [paired tap and hold movies](presented/README.md) show a later response on Web and a separate label change as the rim settles. The [live drag recordings](../drag/presented/glide/README.md) illustrate why this matters. WKWebView took longer than SwiftUI to show the first change. Delaying a Web control to fit a recording could make it feel slower still. The measurements leave the product spring and input timing unchanged.
 
 ## Two clocks for the same frames
 
@@ -33,7 +33,7 @@ Mean absolute difference in points within the first 100 ms. Center and width are
 
 As a sensitivity check, we shifted only the sampled Web curve by 0–35.75 ms in quarter-millisecond steps, interpolating between submissions. The offset that minimized mean center error on session one was 21.25 ms. Applying it unchanged to session two would give 6.94 pt mean center error and 1.87 pt mean width error. This is a diagnostic estimate. It cannot isolate compositor delay, input delivery or a spring mismatch. The viewer and table keep the original samples.
 
-The [previous WebGPU](old-hardware.json) and [previous WebGL 2](old-webgl.json) reports used `glassloom-5c8637166b952d8e`. The [current WebGPU](new-hardware.json) and [current WebGL 2](new-webgl.json) reports used `glassloom-1edbb86d34334c47`. Chromium 161 on an M2 Max submitted matching bounds on both Metal paths. With [fewer keyframes](../../../../../performance/web-lift/glide/README.md), center and width changed by at most 0.02 pt across 890 paired samples per backend. The [opaque reports](new-trajectory.json) cover Chromium, Firefox and WebKit separately.
+The [previous WebGPU](old-hardware.json) and [previous WebGL 2](old-webgl.json) reports used `glassloom-5c8637166b952d8e`. The [WebGPU timing study](new-hardware.json) and [WebGL 2 timing study](new-webgl.json) reports used `glassloom-1edbb86d34334c47`. Chromium 161 on an M2 Max submitted matching bounds on both Metal paths. With [fewer keyframes](../../../../../performance/web-lift/glide/README.md), center and width changed by at most 0.02 pt across 890 paired samples per backend. The [opaque reports](new-trajectory.json) cover Chromium, Firefox and WebKit separately.
 
 ## Inspect or reproduce
 
@@ -47,7 +47,7 @@ python3 -m unittest scripts.test_search_tap_clock
 node site/scripts/test-tablet-clock.mjs target/tablet-clock.html
 ```
 
-The Node checks need the site dependencies and Playwright browsers. Set `GLASSLOOM_WEB_PACKAGE` to an extracted preview folder to inspect a particular build. The hardware runs require Metal. For another comparison, place the reports in a new directory beside copies of the two old reports and pass that directory to `compare-search-tap-clock.py --directory`.
+The Node checks need the site dependencies and Playwright browsers. Set `GLASSLOOM_WEB_PACKAGE` to an extracted preview folder to inspect a particular build. The hardware runs require Metal. Each checked replay compares early and landing errors to the retained report for that exact gesture, clock and browser. Increasing a mean or peak by more than one point fails the check. To collect experimental measurements without the error limits use `--measure-hardware`, `--measure-webgl` or `--measure-only` with an extracted package. For another comparison, place the reports in a new directory beside copies of the two old reports and pass that directory to `compare-search-tap-clock.py --directory`.
 
 ```sh
 node site/scripts/test-search-tablet.mjs --tap-clock --hardware new-hardware.json
