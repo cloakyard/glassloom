@@ -194,7 +194,7 @@ python3 scripts/inspect-macos.py run native/strength --scenario touch-retry --ca
 python3 scripts/inspect-macos.py watch native/views --scenario lost-button --capture failure --jsonl
 ```
 
-**Fifteen scenes cover 339 scenarios.** The first scenario listed for each scene is its default for `run` and `watch`. Thirteen [fixtures](../reference/inspection/scenes.rs) mount Glassloom controls in a 360 × 200 pt host. Glass Studio opens the actual example at 980 × 640 pt. Place Library opens a 680 × 400 pt window and a 440 × 218 pt Settings panel. The [scroll fixture](../reference/inspection/scroll.rs) adds a moving button and a fixed glass panel.
+**Fifteen scenes cover 359 scenarios.** The first scenario listed for each scene is its default for `run` and `watch`. Thirteen [fixtures](../reference/inspection/scenes.rs) mount Glassloom controls in a 360 × 200 pt host. Glass Studio opens the actual example at 980 × 640 pt. Place Library opens a 680 × 400 pt window and a 440 × 218 pt Settings panel. The [scroll fixture](../reference/inspection/scroll.rs) adds a moving button and a fixed glass panel.
 
 | Scene | Scenarios | What to inspect |
 | --- | --- | --- |
@@ -215,6 +215,9 @@ python3 scripts/inspect-macos.py watch native/views --scenario lost-button --cap
 | `native/stepper` | `touch-blur-burst`, `touch-drag-blur-burst` | Move focus to Reset and release without an intervening paint. |
 | `native/range` | `drag-far`, `escape-burst`, `lost-button`, `key-commit`, `touch-far`, `touch-reverse`, `touch-cancel`, `cancel-retry`, `restart-outside`, `touch-tap`, `mouse-owner`, `mouse-away`, `mouse-takeover`, `touch-escape`, `touch-deactivate`, `touch-key`, `touch-drag-escape`, `touch-drag-deactivate`, `touch-drag-key` | The segmented picker previews Near, Mid and Far. Check each segment separately and count commits after cancellation or retry. |
 | `native/range` | `mouse-space-burst`, `touch-drag-space` | [Press Space during a pointer preview](../evidence/verification/picker-mac/keyboard/README.md). Lifting must keep Near selected. Right then Space commits Mid once. |
+| `native/range` | `mouse-choice-replace`, `touch-choice-replace`, `touch-choice-expanded`, `mouse-choice-restore`, `touch-choice-restore`, `key-choice-replace`, `key-choice-restore` | Replace or restore the highlighted choice before releasing or confirming. |
+| `native/range` | `mouse-choice-origin`, `touch-choice-origin`, `mouse-choice-target`, `touch-choice-target`, `mouse-choice-other`, `touch-choice-other`, `key-choice-other` | Replace the origin, the destination or an unrelated choice during a preview. |
+| `native/range` | `mouse-shared-return`, `touch-shared-return`, `mouse-shared-left`, `touch-shared-left`, `mouse-shared-unselected`, `touch-shared-unselected` | Return the shared capsule to the exact pickup point from both directions or from an unselected choice. |
 | `native/range` | `mouse-transfer`, `mouse-transfer-burst`, `touch-transfer`, `touch-transfer-burst`, `touch-drag-transfer`, `touch-drag-transfer-burst` | Move focus to Pin before release. Repeat without a paint between the two events. |
 | `native/check` | `click`, `key-toggle`, `touch-tap`, `lost-burst`, `restart-outside`, `mouse-owner`, `mouse-away`, `mouse-takeover`, `touch-escape`, `touch-deactivate`, `touch-key`, `mouse-key-burst` | Check the checkbox mark and count value changes after a click, Space, a tap and an interrupted press. |
 | `native/check` | `mouse-transfer`, `mouse-transfer-burst`, `touch-transfer`, `touch-transfer-burst` | Move focus to Pin before release. Repeat without a paint between the two events. |
@@ -259,6 +262,8 @@ Compare [the recorded menu frames](../evidence/macos/inspection/menu-reveal/READ
 Run `touch-branch` to repeat the check in a child panel. With transparency enabled, two glass panels should remain in `lenses` after the early release. Compare `mouse-drag-hidden` with `mouse-drag-shown`. Both drags begin on the trigger. Only the one that releases on a visible label may invoke it. With Reduce Motion enabled the commands appear immediately and the replay skips hidden presses.
 
 For a [command replaced while held](../evidence/verification/menu-native/README.md), run `python3 scripts/inspect-macos.py run native/menu --scenario mouse-row-replace --capture frames`. At `late-up`, the old press should have produced zero changes. A new selection of Notes should produce the only change. Compare with `touch-trigger-escape` to check that a late lift cannot open a cancelled menu.
+
+For a [picker reversal](../evidence/verification/picker-native/README.md#returning-to-the-pickup-point), run `python3 scripts/inspect-macos.py run native/range --scenario touch-shared-return --capture frames`. Compare the capsule center at pickup with the return frame. Use `touch-choice-restore` to confirm that restoring a replaced label cannot revive a cancelled gesture.
 
 ### Inspect a context menu
 
@@ -389,7 +394,7 @@ python3 scripts/compare-slider-scrubbing.py --check --traces evidence/macos/insp
 
 ### Run a native suite
 
-Use a scene name to run all its scenarios. Omit the name to run all 339. The first command saves every slider checkpoint. The second saves frames only for failed assertions.
+Use a scene name to run all its scenarios. Omit the name to run all 359. The first command saves every slider checkpoint. The second saves frames only for failed assertions.
 
 ```sh
 python3 scripts/inspect-macos.py suite native/strength --jobs 3 --capture frames
@@ -400,7 +405,7 @@ The runner builds once and pins the verified executable for the suite. Each scen
 
 Read the top-level `phase` and `status` first. Require `suite` and `passed`. The report counts successful scenarios in `passed` and individual checks in `checked`. Each entry in `results` has its own scene, scenario and status, in catalog order. Inspect its checkpoints, failures, artifacts or diagnostics just as for a single replay. If display or accessibility settings differ, or the viewport changes within a host, the suite fails with `reason` set to `settings-changed`. Restore consistent settings and rerun the suite.
 
-The macOS 27.3.1 run passed all 339 scenarios and 26,836 checks on an M2 Max at 2× in Light appearance. The [22 context menu scenarios](../evidence/macos/inspection/context-interruptions/README.md) covered 1,710 checks. The [34 menu scenarios](../evidence/verification/menu-native/README.md) covered 2,428 checks. The [21 split view scenarios](../evidence/macos/inspection/split-focus/README.md) accounted for 1,191 checks. Another 2,012 covered [grouped tabs](../evidence/macos/inspection/tab-focus/README.md) and 2,912 covered [sliders](../evidence/macos/inspection/slider-focus/README.md). Input and activation were simulated. The number of checks can vary with display and accessibility settings.
+The macOS 27.3.1 run passed all 359 scenarios and 28,254 checks on an M2 Max at 2× in Light appearance. The [51 picker scenarios](../evidence/verification/picker-native/README.md) covered 3,790 checks. The [22 context menu scenarios](../evidence/macos/inspection/context-interruptions/README.md) covered 1,710 checks. The [34 menu scenarios](../evidence/verification/menu-native/README.md) covered 2,428 checks. The [21 split view scenarios](../evidence/macos/inspection/split-focus/README.md) accounted for 1,191 checks. Another 2,012 covered [grouped tabs](../evidence/macos/inspection/tab-focus/README.md) and 2,912 covered [sliders](../evidence/macos/inspection/slider-focus/README.md). Input and activation were simulated. The number of checks can vary with display and accessibility settings.
 
 ### Inspect focus transfer before paint
 

@@ -269,7 +269,7 @@ python3 scripts/inspect-macos.py run native/scroll --scenario touch-cancel --cap
 python3 scripts/inspect-macos.py watch native/soundings --scenario drag-reverse --jsonl
 ```
 
-The suite builds once for all 339 scenarios. The macOS 27.3.1 run passed 26,836 checks with simulated input. Check the top-level `status` and examine each case in `results`. A source edit during a run makes the whole suite stale. Repeat after saving or use `watch` to follow a single interaction.
+The suite builds once for all 359 scenarios. The macOS 27.3.1 run passed 28,254 checks with simulated input. Check the top-level `status` and examine each case in `results`. A source edit during a run makes the whole suite stale. Repeat after saving or use `watch` to follow a single interaction.
 
 For a single replay, open the images listed in `artifacts` and read `observations.checkpoints`. The slider should reach 100 and return to 50. When the switch reverses, its lens should move both ways with no change to the host value. The tab preview should return to Today without changing the panel. In the scroll scene, the content moves 48 pt behind a fixed glass panel. After cancellation, the next tap should fire exactly once.
 
@@ -961,6 +961,8 @@ To use the fader in your own page, open the generated `glassloom-web/app.mjs`. T
 
 The 0.2 demo uses `backdropKey: () => true` for a fixed drawing. The development fader uses `backdropKey: () => reverse` so **Switch background** repaints the gradient. Size and appearance changes repaint it automatically. For album art, [use the cover image as the key](../ports/web/README.md#reuse-an-unchanged-backdrop) and call `surface.invalidate()` when the track changes. Omit the key for a continuously moving background.
 
+When a media slider changes tracks in `onEnd`, call `slider.setValue(next)` to identify a replacement with identical bounds and position. The [Web player comparison](../evidence/verification/slider-web/README.md) covers a keyboard interruption during a drag.
+
 ### Make controls follow the background
 
 In the development Web package, load `layout.css` and call `setAdaptiveMaterial(true)` from the package entry point to enable automatic glass for the document. One surface can override it with `adaptiveMaterial: false`. A layer can opt in independently with `adaptiveMaterial: true`. React accepts the same setting on `useEditorGlass`. The existing `adaptiveForeground` option works independently on specific labels. See [the Web API and scrolling example](../ports/web/README.md#adapt-glass-to-the-backdrop) and [the Rust setup](#choose-label-contrast-on-desktop).
@@ -974,6 +976,8 @@ Pass `adaptiveForeground: () => enabled && labels` to `mountSurface`, where `lab
 If the same artwork recurs, opt in with `foregroundHistory: true` on the surface or React hook. Each `backdropKey` value must identify immutable artwork. For example, switch between two fixed gradients with `backdropKey: () => reversed`. When you edit the colors, assign a new key. Glassloom can reuse up to 16 completed decisions with matching glass and sample locations. First visits still need a GPU read. See the [key rules and measured behavior](../ports/web/README.md#adapt-text-to-the-glass).
 
 For mixed photos, load `layout.css` and put `gl-legible` on each short text span. Glassloom checks the opaque pixels under the span and adds a solid backing if neither black nor white reaches 4.5∶1 across them. The [readback limit](../ports/web/README.md#adapt-text-to-the-glass) is 64 KiB per box including row padding. Larger boxes and ordinary labels use five points, which can miss thin stripes. Keep a readable initial CSS color while waiting for the first result. Opaque mode, forced colors and stalled reads restore your styles.
+
+If adaptive glass and automatic text contrast are both on, the [moving label guard](../evidence/verification/adaptive-motion/README.md) uses the existing artwork sample while a GPU result is pending. The text may gain a temporary backing, especially over mixed photos. Keep `gl-legible` on the label itself.
 
 The [browser comparison](../evidence/interaction/luminance/web/README.md) shows the effect on stripes and moving boundaries. The [iPhone and iPad replay](../reference/luminance-web/README.md) checks the demo against two backgrounds with the option on and off. On desktop, [supply background colors](#choose-label-contrast-on-desktop).
 

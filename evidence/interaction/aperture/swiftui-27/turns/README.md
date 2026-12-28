@@ -12,7 +12,7 @@ The Web tablet bar sits 14 pt lower than the reference. An earlier drag from y =
 
 ## Visible motion
 
-Each strip shows SwiftUI on the left and the Web app on the right. From top to bottom, compare the last idle frame, pickup, the outward drag, the turn and settling. The nine requested times after contact were 180, 400, 480, 570, 750, 940, 1,060, 1,400 and 1,800 ms. Each image uses the nearest available frame from each recording. The actual times are in the reports. Some paired frames differ in age by up to 37 ms.
+Each strip shows SwiftUI on the left and the Web app on the right. From top to bottom, compare the last idle frame, pickup, the outward drag, the turn and settling. The nine requested times after contact were 180, 400, 480, 570, 750, 940, 1,060, 1,400 and 1,800 ms. Each image uses the nearest available frame from each recording. The actual times are in the reports. After contact, the paired frames differ in age by up to 37 ms.
 
 ![iPad A16 tab gestures in SwiftUI and WKWebView](ipad.png)
 

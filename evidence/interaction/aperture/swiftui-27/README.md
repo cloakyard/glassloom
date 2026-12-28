@@ -1,5 +1,7 @@
 # Aperture against SwiftUI Liquid Glass
 
+[The newer scene turn comparison](turns/README.md) supersedes the resting tablet dimensions below. All three Web plates now match the 44 pt scene bar with 36 pt selections and full-height touch targets. The earlier measurements remain here for comparison.
+
 **SwiftUI is on the left. Glassloom Web is on the right.** All views use the still Whitewater photograph, Clear, Circle, the default size and position, and no crosshair. Measurements use full-resolution simulator PNGs or the original layout bounds.
 
 ## Matching the three selection shapes

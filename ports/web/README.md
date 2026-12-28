@@ -156,6 +156,8 @@ The bar has its own `adaptive.spring.pullDuration` (the shorter of 300 ms and `d
 
 Pass `overhangX`, `overhangY` or `spread` as fractions to override the corresponding column for all inputs. For example, `tabDockLayers(dock, {zoom: 1.1, spread: 0})` keeps the bar still. On a touch tablet the plate is inset up to `plateInset` (4 CSS px) at the top and bottom. The resting plate keeps at least 44 px of height. The inset never shrinks the hit targets. Set `--gl-tab-selection` to a canvas color for the resting capsule.
 
+For a 44 px plate with 44 px buttons and a 36 px selection, set `--gl-tab-height: 44px`, `--gl-dock-padding: 4px`, `--gl-dock-radius: 22px`, `padding-block: 0` and `--gl-tab-face-inset: 4` on the dock. The inset is a unitless count of CSS pixels per side. It defaults to zero and clamps at a quarter of the button height. Use `plateInset: 0` and `selectionOutset: 0` for the glass layers. [Aperture](../../site/src/aperture/style.css) applies this to navigation and both radio groups. The visible face can grow on press without shrinking the keyboard or touch target.
+
 On wide touch docks, the lens can narrow during a sweep and open as the finger slows down. Its spring carries the motion through a reversal. [Inspect both directions](../../evidence/interaction/convergence/search-web/tablet/drag/timed/README.md) with 100 and 200 ms pauses. A custom `switchShapeDuration` keeps the original velocity response. The read-only `dock.sweep` combines signed drag and switch motion from −1 to 1 and returns to zero during a hold. The layer uses `dock.strain` to vary the width by up to 10%. It combines the response to the drag with the signed switch rebound. Set `elasticity` explicitly on `tabDockLayers` to use `dock.deformation` instead. This stretches the lens in either direction of travel and compresses it at a resisted end. The maximum is 0.25. Zero disables the layer’s extra scaling.
 
 When a finger touches a different tab, `adaptive.spring.phoneSwitchDuration` controls travel on phone and short layouts (90% of `duration`, normally 315 ms). `adaptive.spring.tabletSwitchDuration` controls tablet and wide layouts (45%, normally 157.5 ms). Set either period to zero for immediate placement on that layout. Keyboard and pen switches use `duration`. Drag tracking and the initial press keep their own timing. The ratio between the switch and press periods influences how the lens settles. A faster switch takes longer to unload after a steady hold. Set `releaseDuration` to choose a fixed period for the release.
@@ -324,6 +326,8 @@ checkbox.addEventListener("change", surface.invalidate);
 ```
 
 Pass an array or NodeList for specific text, or `true` to color each visible layer target. A function can return either setting or `false` on each draw. Invalidate after moving text or changing the setting, class or host color. Use `surface.setLayout({adaptiveForeground: newLabels})` to replace the targets without rebuilding the renderer.
+
+With both adaptive glass and `adaptiveForeground` active, a `gl-legible` label can use the current artwork sample while the GPU measurement is pending. Load `layout.css` and apply the class to the text span itself. A temporary solid backing may appear on a mixed photo, including under Frosted. See the [moving photo comparison](../../evidence/verification/adaptive-motion/README.md).
 
 In React, pass label refs to `useEditorGlass`. For a label that crosses bright and dark areas, load `layout.css` and add `gl-legible` to the text itself.
 
@@ -1638,6 +1642,8 @@ Use `direction: ltr` to put the minimum at the top. A horizontal slider follows 
 For paired fields, use `onBegin(pointerType)` to save the draft after the slider takes focus and `onCancel` to restore it after rollback. With `mountTouchSlider`, pass `onReturn()` to handle a completed drag back to its starting value separately. It defaults to `onCancel`. A return discards the preview without a change event. The media slider lets its glass settle on a return and clears the lens immediately on cancellation. Use `onEnd()` to release visual feedback when the slider loses ownership, including taps with no value change. If that callback switches documents or tracks, call `slider.setValue(next)` even when the numeric value stays the same. This prevents the old gesture from committing or rolling back the replacement.
 
 For a media timeline, pass `previewOnPress: true` to preview a bare-track press immediately. Update the time label on `input` and seek the decoder on `change`. The default waits for finger travel or release. Set `gripRadius` in CSS pixels to make the thumb easier to catch without changing the track limits. It defaults to `inset`.
+
+When a player loads a new track inside `onEnd`, call `slider.setValue(next)` even if its position and duration are unchanged. This identifies the replacement so a pending key or rollback cannot seek the new track. Use `slider.refresh()` to repaint the media thumb after an external change. See the [handoff tests](../../evidence/verification/slider-web/README.md).
 
 For the same finger tracking as a continuous media timeline, set `step="any"` and pass `{touchThreshold: "auto", touchGripRadius: 28.5}` to `mountTouchSlider`. The plain slider defaults to direct tracking. Keyboard and pen input keep their existing handling.
 
