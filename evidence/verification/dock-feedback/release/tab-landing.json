@@ -1,0 +1,1998 @@
+{
+  "before": {
+    "module": "glassloom-066328ab721bf001",
+    "results": [
+      {
+        "engine": "chromium",
+        "version": "161.0.8219.4",
+        "groups": {
+          "all": {
+            "count": 243,
+            "center": {
+              "mean": 1.2,
+              "max": 9.08,
+              "worst": {
+                "capture": "7HMljD",
+                "theme": "dark",
+                "gesture": 5,
+                "stamp": 0,
+                "ms": 29.2,
+                "native": 449.5,
+                "web": 458.58
+              }
+            },
+            "width": {
+              "mean": 2.8,
+              "max": 9.7,
+              "worst": {
+                "capture": "iH9I2H",
+                "theme": "light",
+                "gesture": 1,
+                "stamp": 0,
+                "ms": 37.71,
+                "native": 128.5,
+                "web": 138.2
+              }
+            }
+          },
+          "near": {
+            "count": 81,
+            "center": {
+              "mean": 0.75,
+              "max": 3.87,
+              "worst": {
+                "capture": "7HMljD",
+                "theme": "light",
+                "gesture": 1,
+                "stamp": 1,
+                "ms": 49.82,
+                "native": 398.25,
+                "web": 394.38
+              }
+            },
+            "width": {
+              "mean": 1.99,
+              "max": 5.73,
+              "worst": {
+                "capture": "3CLhmj",
+                "theme": "light",
+                "gesture": 1,
+                "stamp": 2,
+                "ms": 66.08,
+                "native": 103,
+                "web": 108.73
+              }
+            }
+          },
+          "far": {
+            "count": 81,
+            "center": {
+              "mean": 1.26,
+              "max": 9.08,
+              "worst": {
+                "capture": "7HMljD",
+                "theme": "dark",
+                "gesture": 5,
+                "stamp": 0,
+                "ms": 29.2,
+                "native": 449.5,
+                "web": 458.58
+              }
+            },
+            "width": {
+              "mean": 3.14,
+              "max": 9.01,
+              "worst": {
+                "capture": "3CLhmj",
+                "theme": "light",
+                "gesture": 5,
+                "stamp": 12,
+                "ms": 243.27,
+                "native": 75,
+                "web": 84.01
+              }
+            }
+          },
+          "wide": {
+            "count": 81,
+            "center": {
+              "mean": 1.6,
+              "max": 5.41,
+              "worst": {
+                "capture": "6hoFDI",
+                "theme": "light",
+                "gesture": 1,
+                "stamp": 4,
+                "ms": 116.29,
+                "native": 403.38,
+                "web": 408.79
+              }
+            },
+            "width": {
+              "mean": 3.26,
+              "max": 9.7,
+              "worst": {
+                "capture": "iH9I2H",
+                "theme": "light",
+                "gesture": 1,
+                "stamp": 0,
+                "ms": 37.71,
+                "native": 128.5,
+                "web": 138.2
+              }
+            }
+          },
+          "early": {
+            "count": 27,
+            "center": {
+              "mean": 2.21,
+              "max": 9.08,
+              "worst": {
+                "capture": "7HMljD",
+                "theme": "dark",
+                "gesture": 5,
+                "stamp": 0,
+                "ms": 29.2,
+                "native": 449.5,
+                "web": 458.58
+              }
+            },
+            "width": {
+              "mean": 3.45,
+              "max": 9.7,
+              "worst": {
+                "capture": "iH9I2H",
+                "theme": "light",
+                "gesture": 1,
+                "stamp": 0,
+                "ms": 37.71,
+                "native": 128.5,
+                "web": 138.2
+              }
+            }
+          }
+        },
+        "pickup": {
+          "touch": 16,
+          "pen": 16,
+          "mouse": 16
+        },
+        "travel": [
+          {
+            "mirror": false,
+            "strokes": [
+              {
+                "delay": 16,
+                "moved": true,
+                "idle": 0
+              },
+              {
+                "delay": 16,
+                "moved": true,
+                "idle": 0
+              }
+            ],
+            "heldIdle": 0,
+            "changes": []
+          },
+          {
+            "mirror": true,
+            "strokes": [
+              {
+                "delay": 16,
+                "moved": true,
+                "idle": 0
+              },
+              {
+                "delay": 16,
+                "moved": true,
+                "idle": 0
+              }
+            ],
+            "heldIdle": 0,
+            "changes": []
+          }
+        ],
+        "restoreMotion": 16,
+        "independent": {
+          "all": {
+            "count": 227,
+            "center": {
+              "mean": 1.55,
+              "max": 21.08,
+              "worst": {
+                "capture": "A5RjcL",
+                "theme": "light",
+                "gesture": 1,
+                "stamp": 0,
+                "ms": 310.08,
+                "native": 393.25,
+                "web": 414.33
+              }
+            },
+            "width": {
+              "mean": 3.87,
+              "max": 55.5,
+              "worst": {
+                "capture": "A5RjcL",
+                "theme": "light",
+                "gesture": 1,
+                "stamp": 0,
+                "ms": 310.08,
+                "native": 180.5,
+                "web": 125
+              }
+            }
+          },
+          "early": {
+            "count": 23,
+            "center": {
+              "mean": 3.12,
+              "max": 11.52,
+              "worst": {
+                "capture": "uea8Dr",
+                "theme": "light",
+                "gesture": 5,
+                "stamp": 0,
+                "ms": 25.08,
+                "native": 469.25,
+                "web": 457.73
+              }
+            },
+            "width": {
+              "mean": 2.36,
+              "max": 7.32,
+              "worst": {
+                "capture": "A5RjcL",
+                "theme": "dark",
+                "gesture": 1,
+                "stamp": 0,
+                "ms": 32.09,
+                "native": 129.5,
+                "web": 136.82
+              }
+            }
+          },
+          "delayed": {
+            "count": 6,
+            "center": {
+              "mean": 12.64,
+              "max": 21.08,
+              "worst": {
+                "capture": "A5RjcL",
+                "theme": "light",
+                "gesture": 1,
+                "stamp": 0,
+                "ms": 310.08,
+                "native": 393.25,
+                "web": 414.33
+              }
+            },
+            "width": {
+              "mean": 40.72,
+              "max": 55.5,
+              "worst": {
+                "capture": "A5RjcL",
+                "theme": "light",
+                "gesture": 1,
+                "stamp": 0,
+                "ms": 310.08,
+                "native": 180.5,
+                "web": 125
+              }
+            }
+          },
+          "regular": {
+            "count": 221,
+            "center": {
+              "mean": 1.25,
+              "max": 11.52,
+              "worst": {
+                "capture": "uea8Dr",
+                "theme": "light",
+                "gesture": 5,
+                "stamp": 0,
+                "ms": 25.08,
+                "native": 469.25,
+                "web": 457.73
+              }
+            },
+            "width": {
+              "mean": 2.87,
+              "max": 13.76,
+              "worst": {
+                "capture": "uea8Dr",
+                "theme": "light",
+                "gesture": 1,
+                "stamp": 9,
+                "ms": 220.12,
+                "native": 108.5,
+                "web": 94.74
+              }
+            }
+          }
+        },
+        "cadence": [
+          {
+            "hz": 0,
+            "samples": 492,
+            "center": 0,
+            "width": 0
+          },
+          {
+            "hz": 60,
+            "samples": 492,
+            "center": 0,
+            "width": 0
+          },
+          {
+            "hz": 120,
+            "samples": 492,
+            "center": 0,
+            "width": 0
+          }
+        ]
+      },
+      {
+        "engine": "webkit",
+        "version": "27.2",
+        "groups": {
+          "all": {
+            "count": 243,
+            "center": {
+              "mean": 1.2,
+              "max": 9.07,
+              "worst": {
+                "capture": "7HMljD",
+                "theme": "dark",
+                "gesture": 5,
+                "stamp": 0,
+                "ms": 29.2,
+                "native": 449.5,
+                "web": 458.57
+              }
+            },
+            "width": {
+              "mean": 2.8,
+              "max": 9.7,
+              "worst": {
+                "capture": "iH9I2H",
+                "theme": "light",
+                "gesture": 1,
+                "stamp": 0,
+                "ms": 37.71,
+                "native": 128.5,
+                "web": 138.2
+              }
+            }
+          },
+          "near": {
+            "count": 81,
+            "center": {
+              "mean": 0.75,
+              "max": 3.88,
+              "worst": {
+                "capture": "7HMljD",
+                "theme": "light",
+                "gesture": 1,
+                "stamp": 1,
+                "ms": 49.82,
+                "native": 398.25,
+                "web": 394.37
+              }
+            },
+            "width": {
+              "mean": 1.99,
+              "max": 5.73,
+              "worst": {
+                "capture": "3CLhmj",
+                "theme": "light",
+                "gesture": 1,
+                "stamp": 2,
+                "ms": 66.08,
+                "native": 103,
+                "web": 108.73
+              }
+            }
+          },
+          "far": {
+            "count": 81,
+            "center": {
+              "mean": 1.26,
+              "max": 9.07,
+              "worst": {
+                "capture": "7HMljD",
+                "theme": "dark",
+                "gesture": 5,
+                "stamp": 0,
+                "ms": 29.2,
+                "native": 449.5,
+                "web": 458.57
+              }
+            },
+            "width": {
+              "mean": 3.14,
+              "max": 9.01,
+              "worst": {
+                "capture": "3CLhmj",
+                "theme": "light",
+                "gesture": 5,
+                "stamp": 12,
+                "ms": 243.27,
+                "native": 75,
+                "web": 84.01
+              }
+            }
+          },
+          "wide": {
+            "count": 81,
+            "center": {
+              "mean": 1.6,
+              "max": 5.39,
+              "worst": {
+                "capture": "6hoFDI",
+                "theme": "light",
+                "gesture": 1,
+                "stamp": 4,
+                "ms": 116.29,
+                "native": 403.38,
+                "web": 408.77
+              }
+            },
+            "width": {
+              "mean": 3.26,
+              "max": 9.7,
+              "worst": {
+                "capture": "iH9I2H",
+                "theme": "light",
+                "gesture": 1,
+                "stamp": 0,
+                "ms": 37.71,
+                "native": 128.5,
+                "web": 138.2
+              }
+            }
+          },
+          "early": {
+            "count": 27,
+            "center": {
+              "mean": 2.2,
+              "max": 9.07,
+              "worst": {
+                "capture": "7HMljD",
+                "theme": "dark",
+                "gesture": 5,
+                "stamp": 0,
+                "ms": 29.2,
+                "native": 449.5,
+                "web": 458.57
+              }
+            },
+            "width": {
+              "mean": 3.45,
+              "max": 9.7,
+              "worst": {
+                "capture": "iH9I2H",
+                "theme": "light",
+                "gesture": 1,
+                "stamp": 0,
+                "ms": 37.71,
+                "native": 128.5,
+                "web": 138.2
+              }
+            }
+          }
+        },
+        "pickup": {
+          "touch": 16,
+          "pen": 16,
+          "mouse": 16
+        },
+        "travel": [
+          {
+            "mirror": false,
+            "strokes": [
+              {
+                "delay": 16,
+                "moved": true,
+                "idle": 0
+              },
+              {
+                "delay": 16,
+                "moved": true,
+                "idle": 0
+              }
+            ],
+            "heldIdle": 0,
+            "changes": []
+          },
+          {
+            "mirror": true,
+            "strokes": [
+              {
+                "delay": 16,
+                "moved": true,
+                "idle": 0
+              },
+              {
+                "delay": 16,
+                "moved": true,
+                "idle": 0
+              }
+            ],
+            "heldIdle": 0,
+            "changes": []
+          }
+        ],
+        "restoreMotion": 16,
+        "independent": {
+          "all": {
+            "count": 227,
+            "center": {
+              "mean": 1.55,
+              "max": 21.08,
+              "worst": {
+                "capture": "A5RjcL",
+                "theme": "light",
+                "gesture": 1,
+                "stamp": 0,
+                "ms": 310.08,
+                "native": 393.25,
+                "web": 414.33
+              }
+            },
+            "width": {
+              "mean": 3.87,
+              "max": 55.5,
+              "worst": {
+                "capture": "A5RjcL",
+                "theme": "light",
+                "gesture": 1,
+                "stamp": 0,
+                "ms": 310.08,
+                "native": 180.5,
+                "web": 125
+              }
+            }
+          },
+          "early": {
+            "count": 23,
+            "center": {
+              "mean": 3.12,
+              "max": 11.54,
+              "worst": {
+                "capture": "uea8Dr",
+                "theme": "light",
+                "gesture": 5,
+                "stamp": 0,
+                "ms": 25.08,
+                "native": 469.25,
+                "web": 457.71
+              }
+            },
+            "width": {
+              "mean": 2.36,
+              "max": 7.32,
+              "worst": {
+                "capture": "A5RjcL",
+                "theme": "dark",
+                "gesture": 1,
+                "stamp": 0,
+                "ms": 32.09,
+                "native": 129.5,
+                "web": 136.82
+              }
+            }
+          },
+          "delayed": {
+            "count": 6,
+            "center": {
+              "mean": 12.64,
+              "max": 21.08,
+              "worst": {
+                "capture": "A5RjcL",
+                "theme": "light",
+                "gesture": 1,
+                "stamp": 0,
+                "ms": 310.08,
+                "native": 393.25,
+                "web": 414.33
+              }
+            },
+            "width": {
+              "mean": 40.72,
+              "max": 55.5,
+              "worst": {
+                "capture": "A5RjcL",
+                "theme": "light",
+                "gesture": 1,
+                "stamp": 0,
+                "ms": 310.08,
+                "native": 180.5,
+                "web": 125
+              }
+            }
+          },
+          "regular": {
+            "count": 221,
+            "center": {
+              "mean": 1.25,
+              "max": 11.54,
+              "worst": {
+                "capture": "uea8Dr",
+                "theme": "light",
+                "gesture": 5,
+                "stamp": 0,
+                "ms": 25.08,
+                "native": 469.25,
+                "web": 457.71
+              }
+            },
+            "width": {
+              "mean": 2.87,
+              "max": 13.76,
+              "worst": {
+                "capture": "uea8Dr",
+                "theme": "light",
+                "gesture": 1,
+                "stamp": 9,
+                "ms": 220.12,
+                "native": 108.5,
+                "web": 94.74
+              }
+            }
+          }
+        },
+        "cadence": [
+          {
+            "hz": 0,
+            "samples": 492,
+            "center": 0,
+            "width": 0
+          },
+          {
+            "hz": 60,
+            "samples": 492,
+            "center": 0,
+            "width": 0
+          },
+          {
+            "hz": 120,
+            "samples": 492,
+            "center": 0,
+            "width": 0
+          }
+        ]
+      },
+      {
+        "engine": "firefox",
+        "version": "162.0.1",
+        "groups": {
+          "all": {
+            "count": 243,
+            "center": {
+              "mean": 1.2,
+              "max": 9.08,
+              "worst": {
+                "capture": "7HMljD",
+                "theme": "dark",
+                "gesture": 5,
+                "stamp": 0,
+                "ms": 29.2,
+                "native": 449.5,
+                "web": 458.58
+              }
+            },
+            "width": {
+              "mean": 2.8,
+              "max": 9.7,
+              "worst": {
+                "capture": "iH9I2H",
+                "theme": "light",
+                "gesture": 1,
+                "stamp": 0,
+                "ms": 37.71,
+                "native": 128.5,
+                "web": 138.2
+              }
+            }
+          },
+          "near": {
+            "count": 81,
+            "center": {
+              "mean": 0.76,
+              "max": 3.87,
+              "worst": {
+                "capture": "7HMljD",
+                "theme": "light",
+                "gesture": 1,
+                "stamp": 1,
+                "ms": 49.82,
+                "native": 398.25,
+                "web": 394.38
+              }
+            },
+            "width": {
+              "mean": 2,
+              "max": 5.75,
+              "worst": {
+                "capture": "3CLhmj",
+                "theme": "light",
+                "gesture": 1,
+                "stamp": 2,
+                "ms": 66.08,
+                "native": 103,
+                "web": 108.75
+              }
+            }
+          },
+          "far": {
+            "count": 81,
+            "center": {
+              "mean": 1.26,
+              "max": 9.08,
+              "worst": {
+                "capture": "7HMljD",
+                "theme": "dark",
+                "gesture": 5,
+                "stamp": 0,
+                "ms": 29.2,
+                "native": 449.5,
+                "web": 458.58
+              }
+            },
+            "width": {
+              "mean": 3.15,
+              "max": 9,
+              "worst": {
+                "capture": "3CLhmj",
+                "theme": "light",
+                "gesture": 5,
+                "stamp": 12,
+                "ms": 243.27,
+                "native": 75,
+                "web": 84
+              }
+            }
+          },
+          "wide": {
+            "count": 81,
+            "center": {
+              "mean": 1.6,
+              "max": 5.42,
+              "worst": {
+                "capture": "6hoFDI",
+                "theme": "light",
+                "gesture": 1,
+                "stamp": 4,
+                "ms": 116.29,
+                "native": 403.38,
+                "web": 408.79
+              }
+            },
+            "width": {
+              "mean": 3.26,
+              "max": 9.7,
+              "worst": {
+                "capture": "iH9I2H",
+                "theme": "light",
+                "gesture": 1,
+                "stamp": 0,
+                "ms": 37.71,
+                "native": 128.5,
+                "web": 138.2
+              }
+            }
+          },
+          "early": {
+            "count": 27,
+            "center": {
+              "mean": 2.2,
+              "max": 9.08,
+              "worst": {
+                "capture": "7HMljD",
+                "theme": "dark",
+                "gesture": 5,
+                "stamp": 0,
+                "ms": 29.2,
+                "native": 449.5,
+                "web": 458.58
+              }
+            },
+            "width": {
+              "mean": 3.46,
+              "max": 9.7,
+              "worst": {
+                "capture": "iH9I2H",
+                "theme": "light",
+                "gesture": 1,
+                "stamp": 0,
+                "ms": 37.71,
+                "native": 128.5,
+                "web": 138.2
+              }
+            }
+          }
+        },
+        "pickup": {
+          "touch": 16,
+          "pen": 16,
+          "mouse": 16
+        },
+        "travel": [
+          {
+            "mirror": false,
+            "strokes": [
+              {
+                "delay": 16,
+                "moved": true,
+                "idle": 0
+              },
+              {
+                "delay": 16,
+                "moved": true,
+                "idle": 0
+              }
+            ],
+            "heldIdle": 0,
+            "changes": []
+          },
+          {
+            "mirror": true,
+            "strokes": [
+              {
+                "delay": 16,
+                "moved": true,
+                "idle": 0
+              },
+              {
+                "delay": 16,
+                "moved": true,
+                "idle": 0
+              }
+            ],
+            "heldIdle": 0,
+            "changes": []
+          }
+        ],
+        "restoreMotion": 16,
+        "independent": {
+          "all": {
+            "count": 227,
+            "center": {
+              "mean": 1.55,
+              "max": 21.08,
+              "worst": {
+                "capture": "A5RjcL",
+                "theme": "light",
+                "gesture": 1,
+                "stamp": 0,
+                "ms": 310.08,
+                "native": 393.25,
+                "web": 414.33
+              }
+            },
+            "width": {
+              "mean": 3.87,
+              "max": 55.5,
+              "worst": {
+                "capture": "A5RjcL",
+                "theme": "light",
+                "gesture": 1,
+                "stamp": 0,
+                "ms": 310.08,
+                "native": 180.5,
+                "web": 125
+              }
+            }
+          },
+          "early": {
+            "count": 23,
+            "center": {
+              "mean": 3.12,
+              "max": 11.52,
+              "worst": {
+                "capture": "uea8Dr",
+                "theme": "light",
+                "gesture": 5,
+                "stamp": 0,
+                "ms": 25.08,
+                "native": 469.25,
+                "web": 457.73
+              }
+            },
+            "width": {
+              "mean": 2.36,
+              "max": 7.33,
+              "worst": {
+                "capture": "A5RjcL",
+                "theme": "dark",
+                "gesture": 1,
+                "stamp": 0,
+                "ms": 32.09,
+                "native": 129.5,
+                "web": 136.83
+              }
+            }
+          },
+          "delayed": {
+            "count": 6,
+            "center": {
+              "mean": 12.64,
+              "max": 21.08,
+              "worst": {
+                "capture": "A5RjcL",
+                "theme": "light",
+                "gesture": 1,
+                "stamp": 0,
+                "ms": 310.08,
+                "native": 393.25,
+                "web": 414.33
+              }
+            },
+            "width": {
+              "mean": 40.72,
+              "max": 55.5,
+              "worst": {
+                "capture": "A5RjcL",
+                "theme": "light",
+                "gesture": 1,
+                "stamp": 0,
+                "ms": 310.08,
+                "native": 180.5,
+                "web": 125
+              }
+            }
+          },
+          "regular": {
+            "count": 221,
+            "center": {
+              "mean": 1.25,
+              "max": 11.52,
+              "worst": {
+                "capture": "uea8Dr",
+                "theme": "light",
+                "gesture": 5,
+                "stamp": 0,
+                "ms": 25.08,
+                "native": 469.25,
+                "web": 457.73
+              }
+            },
+            "width": {
+              "mean": 2.87,
+              "max": 13.73,
+              "worst": {
+                "capture": "uea8Dr",
+                "theme": "light",
+                "gesture": 1,
+                "stamp": 9,
+                "ms": 220.12,
+                "native": 108.5,
+                "web": 94.77
+              }
+            }
+          }
+        },
+        "cadence": [
+          {
+            "hz": 0,
+            "samples": 492,
+            "center": 0,
+            "width": 0
+          },
+          {
+            "hz": 60,
+            "samples": 492,
+            "center": 0,
+            "width": 0
+          },
+          {
+            "hz": 120,
+            "samples": 492,
+            "center": 0,
+            "width": 0
+          }
+        ]
+      }
+    ]
+  },
+  "after": {
+    "module": "glassloom-fb60cbe1003c52bd",
+    "results": [
+      {
+        "engine": "chromium",
+        "version": "161.0.8219.4",
+        "groups": {
+          "all": {
+            "count": 243,
+            "center": {
+              "mean": 1.2,
+              "max": 9.08,
+              "worst": {
+                "capture": "7HMljD",
+                "theme": "dark",
+                "gesture": 5,
+                "stamp": 0,
+                "ms": 29.2,
+                "native": 449.5,
+                "web": 458.58
+              }
+            },
+            "width": {
+              "mean": 2.8,
+              "max": 9.7,
+              "worst": {
+                "capture": "iH9I2H",
+                "theme": "light",
+                "gesture": 1,
+                "stamp": 0,
+                "ms": 37.71,
+                "native": 128.5,
+                "web": 138.2
+              }
+            }
+          },
+          "near": {
+            "count": 81,
+            "center": {
+              "mean": 0.75,
+              "max": 3.87,
+              "worst": {
+                "capture": "7HMljD",
+                "theme": "light",
+                "gesture": 1,
+                "stamp": 1,
+                "ms": 49.82,
+                "native": 398.25,
+                "web": 394.38
+              }
+            },
+            "width": {
+              "mean": 1.99,
+              "max": 5.73,
+              "worst": {
+                "capture": "3CLhmj",
+                "theme": "light",
+                "gesture": 1,
+                "stamp": 2,
+                "ms": 66.08,
+                "native": 103,
+                "web": 108.73
+              }
+            }
+          },
+          "far": {
+            "count": 81,
+            "center": {
+              "mean": 1.26,
+              "max": 9.08,
+              "worst": {
+                "capture": "7HMljD",
+                "theme": "dark",
+                "gesture": 5,
+                "stamp": 0,
+                "ms": 29.2,
+                "native": 449.5,
+                "web": 458.58
+              }
+            },
+            "width": {
+              "mean": 3.14,
+              "max": 9.01,
+              "worst": {
+                "capture": "3CLhmj",
+                "theme": "light",
+                "gesture": 5,
+                "stamp": 12,
+                "ms": 243.27,
+                "native": 75,
+                "web": 84.01
+              }
+            }
+          },
+          "wide": {
+            "count": 81,
+            "center": {
+              "mean": 1.6,
+              "max": 5.41,
+              "worst": {
+                "capture": "6hoFDI",
+                "theme": "light",
+                "gesture": 1,
+                "stamp": 4,
+                "ms": 116.29,
+                "native": 403.38,
+                "web": 408.79
+              }
+            },
+            "width": {
+              "mean": 3.26,
+              "max": 9.7,
+              "worst": {
+                "capture": "iH9I2H",
+                "theme": "light",
+                "gesture": 1,
+                "stamp": 0,
+                "ms": 37.71,
+                "native": 128.5,
+                "web": 138.2
+              }
+            }
+          },
+          "early": {
+            "count": 27,
+            "center": {
+              "mean": 2.21,
+              "max": 9.08,
+              "worst": {
+                "capture": "7HMljD",
+                "theme": "dark",
+                "gesture": 5,
+                "stamp": 0,
+                "ms": 29.2,
+                "native": 449.5,
+                "web": 458.58
+              }
+            },
+            "width": {
+              "mean": 3.45,
+              "max": 9.7,
+              "worst": {
+                "capture": "iH9I2H",
+                "theme": "light",
+                "gesture": 1,
+                "stamp": 0,
+                "ms": 37.71,
+                "native": 128.5,
+                "web": 138.2
+              }
+            }
+          }
+        },
+        "pickup": {
+          "touch": 16,
+          "pen": 16,
+          "mouse": 16
+        },
+        "travel": [
+          {
+            "mirror": false,
+            "strokes": [
+              {
+                "delay": 16,
+                "moved": true,
+                "idle": 0
+              },
+              {
+                "delay": 16,
+                "moved": true,
+                "idle": 0
+              }
+            ],
+            "heldIdle": 0,
+            "changes": []
+          },
+          {
+            "mirror": true,
+            "strokes": [
+              {
+                "delay": 16,
+                "moved": true,
+                "idle": 0
+              },
+              {
+                "delay": 16,
+                "moved": true,
+                "idle": 0
+              }
+            ],
+            "heldIdle": 0,
+            "changes": []
+          }
+        ],
+        "restoreMotion": 16,
+        "independent": {
+          "all": {
+            "count": 227,
+            "center": {
+              "mean": 1.55,
+              "max": 21.08,
+              "worst": {
+                "capture": "A5RjcL",
+                "theme": "light",
+                "gesture": 1,
+                "stamp": 0,
+                "ms": 310.08,
+                "native": 393.25,
+                "web": 414.33
+              }
+            },
+            "width": {
+              "mean": 3.87,
+              "max": 55.5,
+              "worst": {
+                "capture": "A5RjcL",
+                "theme": "light",
+                "gesture": 1,
+                "stamp": 0,
+                "ms": 310.08,
+                "native": 180.5,
+                "web": 125
+              }
+            }
+          },
+          "early": {
+            "count": 23,
+            "center": {
+              "mean": 3.12,
+              "max": 11.52,
+              "worst": {
+                "capture": "uea8Dr",
+                "theme": "light",
+                "gesture": 5,
+                "stamp": 0,
+                "ms": 25.08,
+                "native": 469.25,
+                "web": 457.73
+              }
+            },
+            "width": {
+              "mean": 2.36,
+              "max": 7.32,
+              "worst": {
+                "capture": "A5RjcL",
+                "theme": "dark",
+                "gesture": 1,
+                "stamp": 0,
+                "ms": 32.09,
+                "native": 129.5,
+                "web": 136.82
+              }
+            }
+          },
+          "delayed": {
+            "count": 6,
+            "center": {
+              "mean": 12.64,
+              "max": 21.08,
+              "worst": {
+                "capture": "A5RjcL",
+                "theme": "light",
+                "gesture": 1,
+                "stamp": 0,
+                "ms": 310.08,
+                "native": 393.25,
+                "web": 414.33
+              }
+            },
+            "width": {
+              "mean": 40.72,
+              "max": 55.5,
+              "worst": {
+                "capture": "A5RjcL",
+                "theme": "light",
+                "gesture": 1,
+                "stamp": 0,
+                "ms": 310.08,
+                "native": 180.5,
+                "web": 125
+              }
+            }
+          },
+          "regular": {
+            "count": 221,
+            "center": {
+              "mean": 1.25,
+              "max": 11.52,
+              "worst": {
+                "capture": "uea8Dr",
+                "theme": "light",
+                "gesture": 5,
+                "stamp": 0,
+                "ms": 25.08,
+                "native": 469.25,
+                "web": 457.73
+              }
+            },
+            "width": {
+              "mean": 2.87,
+              "max": 13.76,
+              "worst": {
+                "capture": "uea8Dr",
+                "theme": "light",
+                "gesture": 1,
+                "stamp": 9,
+                "ms": 220.12,
+                "native": 108.5,
+                "web": 94.74
+              }
+            }
+          }
+        },
+        "cadence": [
+          {
+            "hz": 0,
+            "samples": 492,
+            "center": 0,
+            "width": 0
+          },
+          {
+            "hz": 60,
+            "samples": 492,
+            "center": 0,
+            "width": 0
+          },
+          {
+            "hz": 120,
+            "samples": 492,
+            "center": 0,
+            "width": 0
+          }
+        ]
+      },
+      {
+        "engine": "webkit",
+        "version": "27.2",
+        "groups": {
+          "all": {
+            "count": 243,
+            "center": {
+              "mean": 1.2,
+              "max": 9.07,
+              "worst": {
+                "capture": "7HMljD",
+                "theme": "dark",
+                "gesture": 5,
+                "stamp": 0,
+                "ms": 29.2,
+                "native": 449.5,
+                "web": 458.57
+              }
+            },
+            "width": {
+              "mean": 2.8,
+              "max": 9.7,
+              "worst": {
+                "capture": "iH9I2H",
+                "theme": "light",
+                "gesture": 1,
+                "stamp": 0,
+                "ms": 37.71,
+                "native": 128.5,
+                "web": 138.2
+              }
+            }
+          },
+          "near": {
+            "count": 81,
+            "center": {
+              "mean": 0.75,
+              "max": 3.88,
+              "worst": {
+                "capture": "7HMljD",
+                "theme": "light",
+                "gesture": 1,
+                "stamp": 1,
+                "ms": 49.82,
+                "native": 398.25,
+                "web": 394.37
+              }
+            },
+            "width": {
+              "mean": 1.99,
+              "max": 5.73,
+              "worst": {
+                "capture": "3CLhmj",
+                "theme": "light",
+                "gesture": 1,
+                "stamp": 2,
+                "ms": 66.08,
+                "native": 103,
+                "web": 108.73
+              }
+            }
+          },
+          "far": {
+            "count": 81,
+            "center": {
+              "mean": 1.26,
+              "max": 9.07,
+              "worst": {
+                "capture": "7HMljD",
+                "theme": "dark",
+                "gesture": 5,
+                "stamp": 0,
+                "ms": 29.2,
+                "native": 449.5,
+                "web": 458.57
+              }
+            },
+            "width": {
+              "mean": 3.14,
+              "max": 9.01,
+              "worst": {
+                "capture": "3CLhmj",
+                "theme": "light",
+                "gesture": 5,
+                "stamp": 12,
+                "ms": 243.27,
+                "native": 75,
+                "web": 84.01
+              }
+            }
+          },
+          "wide": {
+            "count": 81,
+            "center": {
+              "mean": 1.6,
+              "max": 5.39,
+              "worst": {
+                "capture": "6hoFDI",
+                "theme": "light",
+                "gesture": 1,
+                "stamp": 4,
+                "ms": 116.29,
+                "native": 403.38,
+                "web": 408.77
+              }
+            },
+            "width": {
+              "mean": 3.26,
+              "max": 9.7,
+              "worst": {
+                "capture": "iH9I2H",
+                "theme": "light",
+                "gesture": 1,
+                "stamp": 0,
+                "ms": 37.71,
+                "native": 128.5,
+                "web": 138.2
+              }
+            }
+          },
+          "early": {
+            "count": 27,
+            "center": {
+              "mean": 2.2,
+              "max": 9.07,
+              "worst": {
+                "capture": "7HMljD",
+                "theme": "dark",
+                "gesture": 5,
+                "stamp": 0,
+                "ms": 29.2,
+                "native": 449.5,
+                "web": 458.57
+              }
+            },
+            "width": {
+              "mean": 3.45,
+              "max": 9.7,
+              "worst": {
+                "capture": "iH9I2H",
+                "theme": "light",
+                "gesture": 1,
+                "stamp": 0,
+                "ms": 37.71,
+                "native": 128.5,
+                "web": 138.2
+              }
+            }
+          }
+        },
+        "pickup": {
+          "touch": 16,
+          "pen": 16,
+          "mouse": 16
+        },
+        "travel": [
+          {
+            "mirror": false,
+            "strokes": [
+              {
+                "delay": 16,
+                "moved": true,
+                "idle": 0
+              },
+              {
+                "delay": 16,
+                "moved": true,
+                "idle": 0
+              }
+            ],
+            "heldIdle": 0,
+            "changes": []
+          },
+          {
+            "mirror": true,
+            "strokes": [
+              {
+                "delay": 16,
+                "moved": true,
+                "idle": 0
+              },
+              {
+                "delay": 16,
+                "moved": true,
+                "idle": 0
+              }
+            ],
+            "heldIdle": 0,
+            "changes": []
+          }
+        ],
+        "restoreMotion": 16,
+        "independent": {
+          "all": {
+            "count": 227,
+            "center": {
+              "mean": 1.55,
+              "max": 21.08,
+              "worst": {
+                "capture": "A5RjcL",
+                "theme": "light",
+                "gesture": 1,
+                "stamp": 0,
+                "ms": 310.08,
+                "native": 393.25,
+                "web": 414.33
+              }
+            },
+            "width": {
+              "mean": 3.87,
+              "max": 55.5,
+              "worst": {
+                "capture": "A5RjcL",
+                "theme": "light",
+                "gesture": 1,
+                "stamp": 0,
+                "ms": 310.08,
+                "native": 180.5,
+                "web": 125
+              }
+            }
+          },
+          "early": {
+            "count": 23,
+            "center": {
+              "mean": 3.12,
+              "max": 11.54,
+              "worst": {
+                "capture": "uea8Dr",
+                "theme": "light",
+                "gesture": 5,
+                "stamp": 0,
+                "ms": 25.08,
+                "native": 469.25,
+                "web": 457.71
+              }
+            },
+            "width": {
+              "mean": 2.36,
+              "max": 7.32,
+              "worst": {
+                "capture": "A5RjcL",
+                "theme": "dark",
+                "gesture": 1,
+                "stamp": 0,
+                "ms": 32.09,
+                "native": 129.5,
+                "web": 136.82
+              }
+            }
+          },
+          "delayed": {
+            "count": 6,
+            "center": {
+              "mean": 12.64,
+              "max": 21.08,
+              "worst": {
+                "capture": "A5RjcL",
+                "theme": "light",
+                "gesture": 1,
+                "stamp": 0,
+                "ms": 310.08,
+                "native": 393.25,
+                "web": 414.33
+              }
+            },
+            "width": {
+              "mean": 40.72,
+              "max": 55.5,
+              "worst": {
+                "capture": "A5RjcL",
+                "theme": "light",
+                "gesture": 1,
+                "stamp": 0,
+                "ms": 310.08,
+                "native": 180.5,
+                "web": 125
+              }
+            }
+          },
+          "regular": {
+            "count": 221,
+            "center": {
+              "mean": 1.25,
+              "max": 11.54,
+              "worst": {
+                "capture": "uea8Dr",
+                "theme": "light",
+                "gesture": 5,
+                "stamp": 0,
+                "ms": 25.08,
+                "native": 469.25,
+                "web": 457.71
+              }
+            },
+            "width": {
+              "mean": 2.87,
+              "max": 13.76,
+              "worst": {
+                "capture": "uea8Dr",
+                "theme": "light",
+                "gesture": 1,
+                "stamp": 9,
+                "ms": 220.12,
+                "native": 108.5,
+                "web": 94.74
+              }
+            }
+          }
+        },
+        "cadence": [
+          {
+            "hz": 0,
+            "samples": 492,
+            "center": 0,
+            "width": 0
+          },
+          {
+            "hz": 60,
+            "samples": 492,
+            "center": 0,
+            "width": 0
+          },
+          {
+            "hz": 120,
+            "samples": 492,
+            "center": 0,
+            "width": 0
+          }
+        ]
+      },
+      {
+        "engine": "firefox",
+        "version": "162.0.1",
+        "groups": {
+          "all": {
+            "count": 243,
+            "center": {
+              "mean": 1.2,
+              "max": 9.08,
+              "worst": {
+                "capture": "7HMljD",
+                "theme": "dark",
+                "gesture": 5,
+                "stamp": 0,
+                "ms": 29.2,
+                "native": 449.5,
+                "web": 458.58
+              }
+            },
+            "width": {
+              "mean": 2.8,
+              "max": 9.7,
+              "worst": {
+                "capture": "iH9I2H",
+                "theme": "light",
+                "gesture": 1,
+                "stamp": 0,
+                "ms": 37.71,
+                "native": 128.5,
+                "web": 138.2
+              }
+            }
+          },
+          "near": {
+            "count": 81,
+            "center": {
+              "mean": 0.76,
+              "max": 3.87,
+              "worst": {
+                "capture": "7HMljD",
+                "theme": "light",
+                "gesture": 1,
+                "stamp": 1,
+                "ms": 49.82,
+                "native": 398.25,
+                "web": 394.38
+              }
+            },
+            "width": {
+              "mean": 2,
+              "max": 5.75,
+              "worst": {
+                "capture": "3CLhmj",
+                "theme": "light",
+                "gesture": 1,
+                "stamp": 2,
+                "ms": 66.08,
+                "native": 103,
+                "web": 108.75
+              }
+            }
+          },
+          "far": {
+            "count": 81,
+            "center": {
+              "mean": 1.26,
+              "max": 9.08,
+              "worst": {
+                "capture": "7HMljD",
+                "theme": "dark",
+                "gesture": 5,
+                "stamp": 0,
+                "ms": 29.2,
+                "native": 449.5,
+                "web": 458.58
+              }
+            },
+            "width": {
+              "mean": 3.15,
+              "max": 9,
+              "worst": {
+                "capture": "3CLhmj",
+                "theme": "light",
+                "gesture": 5,
+                "stamp": 12,
+                "ms": 243.27,
+                "native": 75,
+                "web": 84
+              }
+            }
+          },
+          "wide": {
+            "count": 81,
+            "center": {
+              "mean": 1.6,
+              "max": 5.42,
+              "worst": {
+                "capture": "6hoFDI",
+                "theme": "light",
+                "gesture": 1,
+                "stamp": 4,
+                "ms": 116.29,
+                "native": 403.38,
+                "web": 408.79
+              }
+            },
+            "width": {
+              "mean": 3.26,
+              "max": 9.7,
+              "worst": {
+                "capture": "iH9I2H",
+                "theme": "light",
+                "gesture": 1,
+                "stamp": 0,
+                "ms": 37.71,
+                "native": 128.5,
+                "web": 138.2
+              }
+            }
+          },
+          "early": {
+            "count": 27,
+            "center": {
+              "mean": 2.2,
+              "max": 9.08,
+              "worst": {
+                "capture": "7HMljD",
+                "theme": "dark",
+                "gesture": 5,
+                "stamp": 0,
+                "ms": 29.2,
+                "native": 449.5,
+                "web": 458.58
+              }
+            },
+            "width": {
+              "mean": 3.46,
+              "max": 9.7,
+              "worst": {
+                "capture": "iH9I2H",
+                "theme": "light",
+                "gesture": 1,
+                "stamp": 0,
+                "ms": 37.71,
+                "native": 128.5,
+                "web": 138.2
+              }
+            }
+          }
+        },
+        "pickup": {
+          "touch": 16,
+          "pen": 16,
+          "mouse": 16
+        },
+        "travel": [
+          {
+            "mirror": false,
+            "strokes": [
+              {
+                "delay": 16,
+                "moved": true,
+                "idle": 0
+              },
+              {
+                "delay": 16,
+                "moved": true,
+                "idle": 0
+              }
+            ],
+            "heldIdle": 0,
+            "changes": []
+          },
+          {
+            "mirror": true,
+            "strokes": [
+              {
+                "delay": 16,
+                "moved": true,
+                "idle": 0
+              },
+              {
+                "delay": 16,
+                "moved": true,
+                "idle": 0
+              }
+            ],
+            "heldIdle": 0,
+            "changes": []
+          }
+        ],
+        "restoreMotion": 16,
+        "independent": {
+          "all": {
+            "count": 227,
+            "center": {
+              "mean": 1.55,
+              "max": 21.08,
+              "worst": {
+                "capture": "A5RjcL",
+                "theme": "light",
+                "gesture": 1,
+                "stamp": 0,
+                "ms": 310.08,
+                "native": 393.25,
+                "web": 414.33
+              }
+            },
+            "width": {
+              "mean": 3.87,
+              "max": 55.5,
+              "worst": {
+                "capture": "A5RjcL",
+                "theme": "light",
+                "gesture": 1,
+                "stamp": 0,
+                "ms": 310.08,
+                "native": 180.5,
+                "web": 125
+              }
+            }
+          },
+          "early": {
+            "count": 23,
+            "center": {
+              "mean": 3.12,
+              "max": 11.52,
+              "worst": {
+                "capture": "uea8Dr",
+                "theme": "light",
+                "gesture": 5,
+                "stamp": 0,
+                "ms": 25.08,
+                "native": 469.25,
+                "web": 457.73
+              }
+            },
+            "width": {
+              "mean": 2.36,
+              "max": 7.33,
+              "worst": {
+                "capture": "A5RjcL",
+                "theme": "dark",
+                "gesture": 1,
+                "stamp": 0,
+                "ms": 32.09,
+                "native": 129.5,
+                "web": 136.83
+              }
+            }
+          },
+          "delayed": {
+            "count": 6,
+            "center": {
+              "mean": 12.64,
+              "max": 21.08,
+              "worst": {
+                "capture": "A5RjcL",
+                "theme": "light",
+                "gesture": 1,
+                "stamp": 0,
+                "ms": 310.08,
+                "native": 393.25,
+                "web": 414.33
+              }
+            },
+            "width": {
+              "mean": 40.72,
+              "max": 55.5,
+              "worst": {
+                "capture": "A5RjcL",
+                "theme": "light",
+                "gesture": 1,
+                "stamp": 0,
+                "ms": 310.08,
+                "native": 180.5,
+                "web": 125
+              }
+            }
+          },
+          "regular": {
+            "count": 221,
+            "center": {
+              "mean": 1.25,
+              "max": 11.52,
+              "worst": {
+                "capture": "uea8Dr",
+                "theme": "light",
+                "gesture": 5,
+                "stamp": 0,
+                "ms": 25.08,
+                "native": 469.25,
+                "web": 457.73
+              }
+            },
+            "width": {
+              "mean": 2.87,
+              "max": 13.73,
+              "worst": {
+                "capture": "uea8Dr",
+                "theme": "light",
+                "gesture": 1,
+                "stamp": 9,
+                "ms": 220.12,
+                "native": 108.5,
+                "web": 94.77
+              }
+            }
+          }
+        },
+        "cadence": [
+          {
+            "hz": 0,
+            "samples": 492,
+            "center": 0,
+            "width": 0
+          },
+          {
+            "hz": 60,
+            "samples": 492,
+            "center": 0,
+            "width": 0
+          },
+          {
+            "hz": 120,
+            "samples": 492,
+            "center": 0,
+            "width": 0
+          }
+        ]
+      }
+    ]
+  }
+}

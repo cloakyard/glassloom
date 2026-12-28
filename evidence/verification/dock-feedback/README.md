@@ -39,6 +39,10 @@ On the same M2 Max, [Chromium](package/chromium-validation.json) and [WebKit](pa
 node site/scripts/check-apple-gpu.mjs evidence/verification/dock-feedback/package --validation-only
 ```
 
+## Release timing
+
+In the [tap and hold comparison](release/README.md), extending a stationary press by 1 ms changed the returning tablet lens width by as much as 13.435 CSS px. Tabs and dock pickers now ease into a held return. All 240 pairs kept center, width and height differences below 0.5 CSS px. The separate SwiftUI quick-tap replay retained its previous errors.
+
 ## Scaled tabs and pickers
 
 A developer scaling an entire editor could see its selection fly beyond the dock. The controller measured buttons in the viewport and then applied the same distance inside the scaled container. On a 286.5 CSS px bar at twice its usual size, the right edge missed the last tab by 565 CSS px. The selected label also stayed at its original size in the glass texture.
