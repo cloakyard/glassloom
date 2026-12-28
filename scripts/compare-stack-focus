@@ -1,0 +1,29 @@
+#!/bin/bash
+# Read a matching SwiftUI panel and the public GPUI example from a separate AX process.
+set -eu
+cd "$(dirname "$0")/.."
+if [ "$#" = 0 ]; then
+    scripts/prepare
+    cargo build --locked -p glassloom --example stacks
+    set -- "${CARGO_TARGET_DIR:-target}/debug/examples/stacks"
+fi
+mkdir -p target
+run=$(mktemp -d "$PWD/target/stack-focus.XXXXXX")
+echo "Stack panel observations in $run"
+xcrun swiftc -parse-as-library reference/interaction/StackPanel.swift -o "$run/native"
+xcrun swiftc reference/interaction/StackPanelAX.swift -o "$run/client"
+capture() (
+    app=$1 name=$2 panel=$3
+    set --
+    if [ "$panel" = fields ]; then set -- --focus-study; fi
+    "$app" "$@" >"$run/$name-$panel.log" 2>&1 &
+    pid=$!
+    trap 'kill "$pid" 2>/dev/null || true' EXIT
+    sleep 1
+    "$run/client" "$pid" "$panel" >"$run/$name-$panel.json"
+)
+for panel in fields switches; do
+    capture "$run/native" native "$panel"
+    capture "$1" gpui "$panel"
+done
+"${PYTHON:-python3}" scripts/verify-layout-parity.py --mac "$run"

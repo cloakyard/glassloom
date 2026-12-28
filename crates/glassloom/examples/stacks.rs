@@ -1,11 +1,12 @@
 //! A glass preferences panel. In --study mode C switches between mirrored compact and wide layouts.
+//! Run with --focus-study for two editable rows that accept Tab even with Keyboard Navigation off.
 #[path = "stacks/scene.rs"]
 mod scene;
 
 use glassloom::{
-    GlassButton, GlassLayers, GlassMaterial, GlassStack, GlassSurface, GlassSwitch,
+    GlassButton, GlassLayers, GlassMaterial, GlassStack, GlassSurface, GlassSwitch, GlassTextField,
     gpui::{
-        App, Application, Bounds, Context, Div, FocusHandle, KeyDownEvent, Render, Window,
+        App, Application, Bounds, Context, Div, Entity, FocusHandle, KeyDownEvent, Render, Window,
         WindowBounds, WindowOptions, div, prelude::*, px, rgb, size,
     },
 };
@@ -15,10 +16,18 @@ struct Example {
     study: bool,
     compact: bool,
     settings: [bool; 2],
+    fields: Option<[Entity<GlassTextField>; 2]>,
 }
 
 impl Example {
     fn row(&self, label: &'static str, i: usize, cx: &Context<Self>) -> GlassStack {
+        if let Some(fields) = &self.fields {
+            return GlassStack::horizontal()
+                .w_full()
+                .child(["Name", "City"][i])
+                .spacer(px(16.))
+                .child(div().w(px(168.)).child(fields[i].clone()));
+        }
         let owner = cx.weak_entity();
         GlassStack::horizontal()
             .w_full()
@@ -43,6 +52,8 @@ impl Example {
         let settings = GlassStack::vertical()
             .w(px(288.))
             .gap(px(16.))
+            .text_size(px(13.))
+            .line_height(px(16.))
             .text_color(ink)
             .child(self.row("Show previews", 0, cx))
             .divider()
@@ -111,7 +122,12 @@ fn main() {
                 window.focus(&root, cx);
                 #[cfg(not(gpui_accesskit))]
                 window.focus(&root);
+                let fields = std::env::args().any(|arg| arg == "--focus-study").then(|| {
+                    ["Enter name", "Enter city"]
+                        .map(|label| cx.new(|cx| GlassTextField::new(label, window, cx)))
+                });
                 cx.new(|_| Example {
+                    fields,
                     settings: [true, false],
                     compact: false,
                     study: std::env::args().any(|arg| arg == "--study"),

@@ -15,7 +15,7 @@ const stacks = await reference("stacks/results.json");
 
 // Check logical geometry before rasterization. Intersect the oversize
 // buttons with their clipping parent. The pixel test also checks occlusion.
-async function boxes(frame) {
+export async function boxes(frame) {
   return frame.evaluate(root => {
     const origin = root.getBoundingClientRect();
     const bounds = {};
@@ -74,7 +74,7 @@ async function compareShapes(page, theme, accelerated) {
   }, !accelerated);
 }
 
-async function compareStacks(page, theme) {
+export async function compareStacks(page, theme) {
   const compact = page.locator("#compact");
   const native = stacks[theme].swiftui;
   return record(page, "stacks", theme, async (frame, capture) => {

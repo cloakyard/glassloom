@@ -1,0 +1,100 @@
+{
+  "build": "26300.10251",
+  "dpi": 96,
+  "fields": false,
+  "states": [
+    {
+      "step": "initial",
+      "controls": [
+        {
+          "name": "Show previews",
+          "role": "ControlType.Button",
+          "value": "1",
+          "focused": false,
+          "enabled": true,
+          "bounds": [
+            350,
+            136,
+            54,
+            24
+          ]
+        },
+        {
+          "name": "Play sounds",
+          "role": "ControlType.Button",
+          "value": "0",
+          "focused": false,
+          "enabled": true,
+          "bounds": [
+            350,
+            193,
+            54,
+            24
+          ]
+        }
+      ]
+    },
+    {
+      "step": "press-0",
+      "controls": [
+        {
+          "name": "Show previews",
+          "role": "ControlType.Button",
+          "value": "0",
+          "focused": true,
+          "enabled": true,
+          "bounds": [
+            350,
+            136,
+            54,
+            24
+          ]
+        },
+        {
+          "name": "Play sounds",
+          "role": "ControlType.Button",
+          "value": "0",
+          "focused": false,
+          "enabled": true,
+          "bounds": [
+            350,
+            193,
+            54,
+            24
+          ]
+        }
+      ]
+    },
+    {
+      "step": "press-1",
+      "controls": [
+        {
+          "name": "Show previews",
+          "role": "ControlType.Button",
+          "value": "0",
+          "focused": false,
+          "enabled": true,
+          "bounds": [
+            350,
+            136,
+            54,
+            24
+          ]
+        },
+        {
+          "name": "Play sounds",
+          "role": "ControlType.Button",
+          "value": "1",
+          "focused": true,
+          "enabled": true,
+          "bounds": [
+            350,
+            193,
+            54,
+            24
+          ]
+        }
+      ]
+    }
+  ]
+}

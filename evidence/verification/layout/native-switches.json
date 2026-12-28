@@ -1,0 +1,204 @@
+{
+  "appearance" : "NSAppearanceNameAqua",
+  "fields" : false,
+  "increaseContrast" : false,
+  "keyboardUIMode" : 0,
+  "os" : "Version 27.3.1 (Build 26C91)",
+  "reduceMotion" : false,
+  "reduceTransparency" : false,
+  "scale" : 2,
+  "states" : [
+    {
+      "appFocus" : -1,
+      "controls" : [
+        {
+          "bounds" : [
+            350,
+            135.5,
+            54,
+            24
+          ],
+          "enabled" : true,
+          "focused" : false,
+          "name" : "Show previews",
+          "role" : "AXCheckBox",
+          "value" : "1"
+        },
+        {
+          "bounds" : [
+            350,
+            192.5,
+            54,
+            24
+          ],
+          "enabled" : true,
+          "focused" : false,
+          "name" : "Play sounds",
+          "role" : "AXCheckBox",
+          "value" : "0"
+        }
+      ],
+      "step" : "initial"
+    },
+    {
+      "appFocus" : -1,
+      "controls" : [
+        {
+          "bounds" : [
+            350,
+            135.5,
+            54,
+            24
+          ],
+          "enabled" : true,
+          "focused" : false,
+          "name" : "Show previews",
+          "role" : "AXCheckBox",
+          "value" : "0"
+        },
+        {
+          "bounds" : [
+            350,
+            192.5,
+            54,
+            24
+          ],
+          "enabled" : true,
+          "focused" : false,
+          "name" : "Play sounds",
+          "role" : "AXCheckBox",
+          "value" : "0"
+        }
+      ],
+      "step" : "press-0"
+    },
+    {
+      "appFocus" : -1,
+      "controls" : [
+        {
+          "bounds" : [
+            350,
+            135.5,
+            54,
+            24
+          ],
+          "enabled" : true,
+          "focused" : false,
+          "name" : "Show previews",
+          "role" : "AXCheckBox",
+          "value" : "0"
+        },
+        {
+          "bounds" : [
+            350,
+            192.5,
+            54,
+            24
+          ],
+          "enabled" : true,
+          "focused" : false,
+          "name" : "Play sounds",
+          "role" : "AXCheckBox",
+          "value" : "1"
+        }
+      ],
+      "step" : "press-1"
+    },
+    {
+      "appFocus" : -1,
+      "controls" : [
+        {
+          "bounds" : [
+            350,
+            135.5,
+            54,
+            24
+          ],
+          "enabled" : true,
+          "focused" : false,
+          "name" : "Show previews",
+          "role" : "AXCheckBox",
+          "value" : "0"
+        },
+        {
+          "bounds" : [
+            350,
+            192.5,
+            54,
+            24
+          ],
+          "enabled" : true,
+          "focused" : false,
+          "name" : "Play sounds",
+          "role" : "AXCheckBox",
+          "value" : "1"
+        }
+      ],
+      "step" : "tab"
+    },
+    {
+      "appFocus" : -1,
+      "controls" : [
+        {
+          "bounds" : [
+            350,
+            135.5,
+            54,
+            24
+          ],
+          "enabled" : true,
+          "focused" : false,
+          "name" : "Show previews",
+          "role" : "AXCheckBox",
+          "value" : "0"
+        },
+        {
+          "bounds" : [
+            350,
+            192.5,
+            54,
+            24
+          ],
+          "enabled" : true,
+          "focused" : false,
+          "name" : "Play sounds",
+          "role" : "AXCheckBox",
+          "value" : "1"
+        }
+      ],
+      "step" : "space"
+    },
+    {
+      "appFocus" : -1,
+      "controls" : [
+        {
+          "bounds" : [
+            350,
+            135.5,
+            54,
+            24
+          ],
+          "enabled" : true,
+          "focused" : false,
+          "name" : "Show previews",
+          "role" : "AXCheckBox",
+          "value" : "0"
+        },
+        {
+          "bounds" : [
+            350,
+            192.5,
+            54,
+            24
+          ],
+          "enabled" : true,
+          "focused" : false,
+          "name" : "Play sounds",
+          "role" : "AXCheckBox",
+          "value" : "1"
+        }
+      ],
+      "step" : "backtab"
+    }
+  ]
+}

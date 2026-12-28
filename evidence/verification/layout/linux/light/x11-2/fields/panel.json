@@ -1,0 +1,195 @@
+{
+  "backend": "x11",
+  "scale": 2,
+  "fields": true,
+  "states": [
+    {
+      "step": "initial",
+      "controls": [
+        {
+          "name": "Enter name",
+          "role": "entry",
+          "value": "",
+          "enabled": true,
+          "focused": false,
+          "bounds": [
+            472,
+            271,
+            336,
+            48
+          ]
+        },
+        {
+          "name": "Enter city",
+          "role": "entry",
+          "value": "",
+          "enabled": true,
+          "focused": false,
+          "bounds": [
+            472,
+            385,
+            336,
+            48
+          ]
+        }
+      ]
+    },
+    {
+      "step": "focus-first",
+      "controls": [
+        {
+          "name": "Enter name",
+          "role": "entry",
+          "value": "",
+          "enabled": true,
+          "focused": true,
+          "bounds": [
+            472,
+            271,
+            336,
+            48
+          ]
+        },
+        {
+          "name": "Enter city",
+          "role": "entry",
+          "value": "",
+          "enabled": true,
+          "focused": false,
+          "bounds": [
+            472,
+            385,
+            336,
+            48
+          ]
+        }
+      ]
+    },
+    {
+      "step": "type-first",
+      "controls": [
+        {
+          "name": "Enter name",
+          "role": "entry",
+          "value": "a",
+          "enabled": true,
+          "focused": true,
+          "bounds": [
+            472,
+            271,
+            336,
+            48
+          ]
+        },
+        {
+          "name": "Enter city",
+          "role": "entry",
+          "value": "",
+          "enabled": true,
+          "focused": false,
+          "bounds": [
+            472,
+            385,
+            336,
+            48
+          ]
+        }
+      ]
+    },
+    {
+      "step": "tab",
+      "controls": [
+        {
+          "name": "Enter name",
+          "role": "entry",
+          "value": "a",
+          "enabled": true,
+          "focused": false,
+          "bounds": [
+            472,
+            271,
+            336,
+            48
+          ]
+        },
+        {
+          "name": "Enter city",
+          "role": "entry",
+          "value": "",
+          "enabled": true,
+          "focused": true,
+          "bounds": [
+            472,
+            385,
+            336,
+            48
+          ]
+        }
+      ]
+    },
+    {
+      "step": "type-second",
+      "controls": [
+        {
+          "name": "Enter name",
+          "role": "entry",
+          "value": "a",
+          "enabled": true,
+          "focused": false,
+          "bounds": [
+            472,
+            271,
+            336,
+            48
+          ]
+        },
+        {
+          "name": "Enter city",
+          "role": "entry",
+          "value": "b",
+          "enabled": true,
+          "focused": true,
+          "bounds": [
+            472,
+            385,
+            336,
+            48
+          ]
+        }
+      ]
+    },
+    {
+      "step": "backtab",
+      "controls": [
+        {
+          "name": "Enter name",
+          "role": "entry",
+          "value": "a",
+          "enabled": true,
+          "focused": true,
+          "bounds": [
+            472,
+            271,
+            336,
+            48
+          ]
+        },
+        {
+          "name": "Enter city",
+          "role": "entry",
+          "value": "b",
+          "enabled": true,
+          "focused": false,
+          "bounds": [
+            472,
+            385,
+            336,
+            48
+          ]
+        }
+      ]
+    }
+  ],
+  "appearance": "light",
+  "os": "Debian GNU/Linux 13 (trixie)"
+}

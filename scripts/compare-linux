@@ -187,6 +187,11 @@ elif [ "${1:-}" = --adaptive ]; then
 elif [ "${1:-}" = --stacks ]; then
     example=stacks
     shift
+    if [ "${1:-}" = --focus ]; then
+        [ "${GLASS_APPEARANCE:-light}" = light ] || { echo "Use light appearance for the stack focus comparison." >&2; exit 2; }
+        stack_focus=1
+        shift
+    fi
 elif [ "${1:-}" = --indicators ]; then
     example=indicators
     shift
@@ -591,7 +596,14 @@ for backend in x11 wayland; do
             gradients) run_window -e GLASS_GRADIENTS=1 ;;
             paths) run_window -e GLASS_PATHS=1 ;;
             adaptive) run_window -e GLASS_ADAPTIVE=1 ;;
-            stacks) run_window -e GLASS_STACKS=1 ;;
+            stacks)
+                run_window -e GLASS_STACKS=1
+                if [ "${stack_focus:-0}" = 1 ]; then
+                    for panel in fields switches; do
+                        dir="$out/$backend-$scale/$panel"
+                        run_window -e GLASS_STACKS=1 -e GLASS_STACK_PANEL="$panel"
+                    done
+                fi ;;
             indicators) run_window -e GLASS_INDICATORS=1 -e GLASS_INDICATOR_TEST="$indicator_test" ;;
             checkbox) run_window -e GLASS_CHECKBOX=1 -e GLASS_CHECKBOX_BUTTON="$checkbox_button" ;;
             stepper) run_window -e GLASS_STEPPER=1 ;;
@@ -658,6 +670,9 @@ if [ "$example" = shapes ] || [ "$example" = sidebar ] || [ "$example" = fields 
         set -- "$@" --baseline "evidence/interaction/fields/typography/before/$appearance/results.json"
     fi
     "${PYTHON:-python3}" "scripts/verify-$example.py" "$@"
+    if [ "${stack_focus:-0}" = 1 ]; then
+        "${PYTHON:-python3}" scripts/verify-layout-parity.py --linux "$out"
+    fi
     if [ "$example" = images ]; then
         "${PYTHON:-python3}" scripts/verify-bitmap-refraction.py "$out" --linux-strength-run "$appearance"
     fi

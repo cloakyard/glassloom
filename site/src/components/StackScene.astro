@@ -71,7 +71,12 @@
   .surface .gl-column { width: 416px; height: 100%; gap: 0; }
   .clipped { width: 80px; height: 72px; overflow: hidden; }
   button { cursor: pointer; border: none; padding: 0; border-radius: 0; }
-  button:focus-visible { outline: 3px solid CanvasText; outline-offset: -4px; }
+  /* These tile colors stay fixed in both appearances. White on mint falls
+     below 3:1, and an external outline would disappear behind the clip. */
+  button:focus-visible { outline: 3px solid black; outline-offset: -4px; }
+  @media (forced-colors: active) {
+    button:focus-visible { outline-color: Highlight; }
+  }
   .coral { background: #ff4040; }
   .mint { background: #1fcc80; }
   .blue { background: #2673ff; }
