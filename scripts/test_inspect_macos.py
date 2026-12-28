@@ -737,12 +737,50 @@ class Inspection(unittest.TestCase):
                         path = folder / f"{name}-{stage}-{version}.png"
                         self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), digest)
 
+    def test_picker_catch_during_return(self):
+        folder = mac.ROOT / "evidence/verification/picker-native"
+        report = json.loads((folder / "catch.json").read_bytes())
+        cases = {case["scenario"]: case for case in report["cases"]}
+        self.assertEqual(set(cases), {name for name in mac.CATALOG["native/range"]["scenarios"]
+                                      if "-shared-catch-" in name})
+        self.assertEqual(report["preservedFrames"], 445)
+        self.assertFalse(report["settings"]["reducedMotion"])
+        self.assertEqual((report["before"]["passed"], report["after"]["passed"]), (64, 72))
+        for name, case in cases.items():
+            with self.subTest(scenario=name):
+                self.assertEqual(case["stages"], ["initial", "press", "outward", "lift", "returning",
+                                                  "catch", "resume", "reverse", "edge", "release", "final"])
+                sign = -1 if name.endswith("-left") else 1
+                self.assertEqual(case["values"], [1] * 9 + [1 + sign] * 2)
+                self.assertEqual(case["changes"], [0] * 9 + [1] * 2)
+                self.assertEqual(case["inputs"][4], {"kind": "wait-ms", "args": 45})
+                grip = 50 if "-outer-" in name else 25
+                for event, dx in zip(case["inputs"][5:8], (grip, grip+15, grip), strict=True):
+                    touch = name.startswith("touch-")
+                    self.assertEqual(event["kind"] == "contact", touch)
+                    x = event["args"]["x"] if touch else event["args"][0]
+                    self.assertEqual(x, 180 + sign * dx)
+                before, after = case["before"], case["after"]
+                self.assertEqual((before["status"], after["status"]), ("failed", "passed"))
+                self.assertIn("resume.capsuleCenterPt", before["failures"])
+                self.assertEqual(after["failures"], [])
+                self.assertGreater(abs(before["centers"][6] - before["centers"][4] - 15 * sign), 20)
+                centers = after["centers"]
+                self.assertEqual(centers[2:4], [180 + 38 * sign] * 2)
+                self.assertTrue(10 < (centers[4] - 180) * sign < 38)
+                self.assertEqual(centers[5:8], [centers[4], centers[4] + 15 * sign, centers[4]])
+                self.assertEqual(centers[-1], 180 + 85 * sign)
+                for version in ("before", "after"):
+                    for stage, digest in case[version].get("pictures", {}).items():
+                        path = folder / f"{name}-{stage}-{version}.png"
+                        self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), digest)
+
     def test_picker_shared_capsule_reversal(self):
         folder = mac.ROOT / "evidence/verification/picker-native"
         report = json.loads((folder / "shared.json").read_bytes())
         cases = {case["scenario"]: case for case in report["cases"]}
         self.assertEqual(set(cases), {name for name in mac.CATALOG["native/range"]["scenarios"]
-                                      if "-shared-" in name})
+                                      if "-shared-" in name and "-catch-" not in name})
         for name, case in cases.items():
             with self.subTest(scenario=name):
                 before, after = case["before"], case["after"]

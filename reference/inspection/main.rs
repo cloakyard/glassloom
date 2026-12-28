@@ -187,6 +187,44 @@ impl Frame {
             (first + last + 1) as f64 / (2. * scale)
         });
         let left = scenario.ends_with("-left");
+        if scenario.contains("-shared-catch-") {
+            let sign = if left { -1. } else { 1. };
+            let progress = center.map(|x| (x - 180.) * sign);
+            let reduced = self.settings["reducedMotion"] == true;
+            let returning = prior
+                .iter()
+                .find(|f| f.stage == "returning")
+                .and_then(|f| f.state["capsuleCenterPt"].as_f64())
+                .map(|x| (x - 180.) * sign);
+            // Derive the next position from the last measured paint. A
+            // fixed time prediction would depend on the speed of the host.
+            let valid = progress.is_some_and(|p| match self.stage {
+                "initial" | "press" | "lift" | "returning" if reduced => p.abs() <= 1.,
+                "initial" | "press" => p.abs() <= 1.,
+                "outward" | "lift" => (p - 38.).abs() <= 1.,
+                "returning" => (10.0..38.0).contains(&p),
+                "catch" => returning.is_some_and(|x| (p - x).abs() <= 1.),
+                "resume" | "reverse" => returning.is_some_and(|x| {
+                    let anchor = if reduced && scenario.contains("-outer-") {
+                        85.
+                    } else {
+                        x
+                    };
+                    let delta = if self.stage == "resume" { 15. } else { 0. };
+                    (p - (anchor + delta).min(85.)).abs() <= 1.
+                }),
+                "edge" | "release" => p > 42. && p <= 86.,
+                "final" => (p - 85.).abs() <= 1.,
+                _ => false,
+            });
+            self.state["capsuleCenterPt"] = json!(center);
+            self.check(
+                "capsuleCenterPt",
+                json!(true),
+                json!(range.abs() >= 12. && valid),
+            );
+            return;
+        }
         let unselected = scenario.ends_with("-unselected");
         let expected = match self.stage {
             "initial" | "press" => 180.,

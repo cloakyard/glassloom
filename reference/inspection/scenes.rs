@@ -1274,6 +1274,49 @@ pub fn actions(scene: &str, scenario: &str) -> Vec<Action> {
             });
             steps
         }
+        ("native/range", name) if name.contains("-shared-catch-") => {
+            let touch = name.starts_with("touch-");
+            let left = name.ends_with("-left");
+            let at = |dx: u16| if left { 180 - dx } else { 180 + dx };
+            let down = |x| {
+                if touch {
+                    sample(1, Down, x, 100, &["begin"])
+                } else {
+                    Press(x, 100)
+                }
+            };
+            let drag = |x, first| {
+                if touch {
+                    sample(1, Move, x, 100, if first { claim } else { &["drag-moved"] })
+                } else {
+                    Drag(x, 100)
+                }
+            };
+            let up = |x| {
+                if touch {
+                    sample(1, Up, x, 100, &["drag-ended"])
+                } else {
+                    Release(x, 100)
+                }
+            };
+            // Lift inside Regular, then press the returning capsule on
+            // either side of the divider before the spring finishes.
+            let grip = if name.contains("-outer-") { 50 } else { 25 };
+            let goal = if left { 0 } else { 2 };
+            vec![
+                picker("initial", Initial, 1, 0),
+                picker("press", down(180), 1, 0),
+                picker("outward", drag(at(38), true), 1, 0),
+                picker("lift", up(at(38)), 1, 0),
+                picker("returning", WaitMs(45), 1, 0),
+                picker("catch", down(at(grip)), 1, 0),
+                picker("resume", drag(at(grip + 15), true), 1, 0),
+                picker("reverse", drag(at(grip), false), 1, 0),
+                picker("edge", drag(at(100), false), 1, 0),
+                picker("release", up(at(100)), goal, 1),
+                picker("final", WaitMs(650), goal, 1),
+            ]
+        }
         ("native/range", name) if name.contains("-shared-") => {
             let touch = name.starts_with("touch-");
             let unselected = name.ends_with("-unselected");

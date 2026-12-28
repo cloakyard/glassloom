@@ -39,3 +39,18 @@ python3 -m unittest scripts.test_inspect_macos.Inspection.test_picker_choice_rep
 python3 -m unittest scripts.test_inspect_macos.Inspection.test_picker_shared_capsule_reversal
 python3 scripts/verify-picker-interruptions.py
 ```
+
+## Catching a moving capsule
+
+Dragging Regular 38 pt leaves the grip inside its segment. Lift there and the capsule springs back toward its center. After 45 ms the capsule still crosses the divider. A new press can land on the same visible capsule from either side, even though the two hit targets have different values.
+
+The [eight replays](catch.json) pressed 25 or 50 pt from the center, moved another 15 pt outward, reversed to the pickup point and released over the far option. They used the Aperture fixture in Dark appearance on macOS 27.3.1, with the same hidden 2× Metal window, GPUI mouse and synthetic touches as above. Each test measures the capsule again before the second press. The recorded position supplies the expected starting point, so the test does not require a particular spring speed.
+
+| Movement | Earlier build at 81e88634c | Revised picker at 1b1790fea |
+| --- | --- | --- |
+| Touch inside Regular, going right | [209 pt](touch-shared-catch-inner-right-returning-before.png) to [195 pt](touch-shared-catch-inner-right-resume-before.png) | [209 pt](touch-shared-catch-inner-right-returning-after.png) to [224 pt](touch-shared-catch-inner-right-resume-after.png) |
+| Mouse over Clear, going left | [151 pt](mouse-shared-catch-outer-left-returning-before.png) to [95 pt](mouse-shared-catch-outer-left-resume-before.png) | [150.5 pt](mouse-shared-catch-outer-left-returning-after.png) to [135.5 pt](mouse-shared-catch-outer-left-resume-after.png) |
+
+The earlier build failed all eight resumed drags, although every final selection was correct. The revised picker kept the capsule stationary on pickup, moved it 15 pt and reversed exactly in all eight. It committed once at lift. All 445 frames in the other 64 cases matched their earlier SHA-256 digests. The suite passed 72 cases and 5,050 checks on the revision. The archive records the rendered centers at 2× and identifies both binaries and input snapshots. It does not measure event latency, a physical touchscreen or SwiftUI's mid-return behavior.
+
+Run `python3 scripts/inspect-macos.py suite native/range --capture frames` to collect all the checkpoints. For a single reversal use `python3 scripts/inspect-macos.py run native/range --scenario touch-shared-catch-inner-right --capture frames`. Compare `capsuleCenterPt` at `returning`, `catch`, `resume` and `reverse`.
