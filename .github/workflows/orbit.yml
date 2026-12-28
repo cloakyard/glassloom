@@ -139,6 +139,9 @@ jobs:
           site/node_modules/.bin/playwright install --with-deps --only-shell chromium firefox webkit
       - name: Check artwork sampling with intact and incomplete canvas tiles
         run: node site/orbit/test-observer.mjs
+      - name: Compare WebGL recovery allocations and pixels with and without direct layer copies
+        timeout-minutes: 5
+        run: node site/orbit/measure-allocation.mjs "$RUNNER_TEMP/Orbit.html" --verify
       - name: Exercise the exact offline file in three engines
         timeout-minutes: 8
         env:

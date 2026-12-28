@@ -6,18 +6,22 @@ import {readFileSync} from "node:fs";
 import {pathToFileURL} from "node:url";
 import {chromium} from "playwright";
 
-if (process.argv.length!==3) throw Error("Use node site/orbit/measure-allocation.mjs Orbit.html");
+const flags = process.argv.slice(3);
+if (!process.argv[2] || flags.some(flag=>!["--apple-gpu","--verify"].includes(flag)))
+  throw Error("Use node site/orbit/measure-allocation.mjs Orbit.html [--apple-gpu] [--verify]");
 const html = process.argv[2];
-const browser = await chromium.launch({args:["--use-angle=swiftshader","--enable-unsafe-swiftshader"]});
+const apple = flags.includes("--apple-gpu");
+const browser = await chromium.launch({args:apple ? ["--enable-gpu"] : ["--use-angle=swiftshader","--enable-unsafe-swiftshader"]});
 
-async function launch(scale, fail) {
+async function launch(scale, fail, rejectCopy=false) {
   const page = await browser.newPage({offline:true,viewport:{width:820,height:1180},deviceScaleFactor:scale,
     isMobile:true,hasTouch:true});
   try {
-    await page.addInitScript(fail=>{
+    await page.addInitScript(({fail,rejectCopy})=>{
       Object.defineProperty(navigator,"gpu",{value:{requestAdapter:async()=>null}});
       const proto = WebGL2RenderingContext.prototype;
-      const {texStorage2D,texImage2D,drawArrays,getError} = proto;
+      const {texStorage2D,texImage2D,drawArrays,getError,blitFramebuffer} = proto;
+      let rejected = false;
       const calls = window.attempts = [];
       function attempt(gl) {
         const {width,height} = gl.canvas;
@@ -49,8 +53,22 @@ async function launch(scale, fail) {
         if (pending(this)) attempt(this).draws++;
         return drawArrays.apply(this,args);
       };
+      // Fail only the first flipped read from the system framebuffer
+      // on recovery. A normal presentation flips the destination.
+      if (rejectCopy) proto.blitFramebuffer = function(...args) {
+        if (pending(this) && calls.length===2 && args[1]>args[3] && !this.getParameter(this.READ_FRAMEBUFFER_BINDING)) {
+          proto.blitFramebuffer = blitFramebuffer;
+          calls[1].rejected = rejected = true;
+          return;
+        }
+        return blitFramebuffer.apply(this,args);
+      };
       proto.getError = function() {
         const code = getError.call(this);
+        if (!code && rejected && pending(this)) {
+          rejected = false;
+          return this.INVALID_OPERATION;
+        }
         if (fail && !code && pending(this) && calls.at(-1)?.draws) {
           fail = false;
           calls.at(-1).injected = true;
@@ -58,7 +76,7 @@ async function launch(scale, fail) {
         }
         return code;
       };
-    },fail);
+    },{fail,rejectCopy});
     await page.goto(pathToFileURL(html).href,{waitUntil:"domcontentloaded"});
     await page.waitForFunction(()=>document.querySelector("#player[data-gl-live]") &&
       document.querySelector("#renderer").textContent==="WebGL 2");
@@ -67,7 +85,7 @@ async function launch(scale, fail) {
       const debug = gl.getExtension("WEBGL_debug_renderer_info");
       return {attempts:window.attempts,renderer:debug && gl.getParameter(debug.UNMASKED_RENDERER_WEBGL)};
     });
-    assert.match(renderer,/SwiftShader/);
+    assert.match(renderer,apple ? /ANGLE Metal Renderer: Apple M\d/ : /SwiftShader/);
     for (const attempt of attempts) {
       let bytes = 0;
       for (const {width,height,levels} of attempt.textures)
@@ -77,28 +95,55 @@ async function launch(scale, fail) {
     }
     assert.equal(attempts.length,fail ? 2 : 1);
     assert.equal(Boolean(attempts[0].injected),fail);
+    assert.equal(Boolean(attempts.at(-1).rejected),rejectCopy);
     if (fail) {
       // Compare the whole composition at rest, under a sustained touch
       // and after release. The injected error belongs to startup only.
       const sha256 = attempts.at(-1).screenshots = {};
       async function capture(state) {
         assert(await page.locator("#player[data-gl-live]").isVisible());
+        await page.evaluate(async ()=>{
+          const gl = document.querySelector("#glass").getContext("webgl2");
+          gl.finish();
+          if (gl.isContextLost() || gl.getError()) throw Error("Live glass failed");
+          await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
+        });
         sha256[state] = createHash("sha256").update(await page.screenshot()).digest("hex");
       }
       await page.waitForTimeout(450);
       await capture("initial");
       const thumb = await page.locator("#thumb").boundingBox();
+      // A busy GPU can present different intermediate thumb shapes on
+      // two real-time holds. Feed the same 60 frame times to each spring,
+      // retaining browser touch dispatch, frame scheduling and painting.
+      await page.evaluate(()=>{
+        const raf = requestAnimationFrame.bind(window);
+        let time;
+        for (const type of ["pointerdown","pointerup"]) addEventListener(type,e=>{
+          const start = time = Math.max(time ?? 0,e.timeStamp);
+          let n = 0;
+          const tick = ()=>{
+            time = start + ++n*1000/60;
+            if (n<60) raf(tick);
+            else window.poseReady = type;
+          };
+          raf(tick);
+        },{capture:true,once:true});
+        window.requestAnimationFrame = fn=>raf(stamp=>fn(time ?? stamp));
+      });
       const session = await page.context().newCDPSession(page);
       await session.send("Input.dispatchTouchEvent",{type:"touchStart",
         touchPoints:[{x:thumb.x+thumb.width/2,y:thumb.y+thumb.height/2}]});
-      await page.waitForTimeout(800);
-      assert(await page.locator("#thumb[data-lift][data-gl-live]").isVisible());
+      await page.waitForFunction(()=>window.poseReady==="pointerdown");
+      assert(await page.locator('#thumb[data-lift="1"][data-gl-live]').isVisible());
       await capture("held");
       await session.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
-      await page.waitForTimeout(800);
+      await page.waitForFunction(()=>window.poseReady==="pointerup");
       assert(await page.locator("#thumb:not([data-lift])").isVisible());
+      assert.equal(await page.locator("#thumb").evaluate(el=>el.style.transform),"");
       await capture("settled");
       assert.notEqual(sha256.initial,sha256.held);
+      assert.equal(sha256.initial,sha256.settled,"The stationary touch left a visible mark");
     }
     return {attempts,renderer};
   } finally { await page.close(); }
@@ -114,5 +159,17 @@ try {
   assert.deepEqual(retry.map(a=>[a.width,a.height]),[...normal,...single].map(a=>[a.width,a.height]));
   assert(normal[0].width>820 && normal[0].height>1180);
   const htmlSha256 = createHash("sha256").update(readFileSync(html)).digest("hex");
-  console.log(JSON.stringify({htmlSha256,chromium:browser.version(),renderer,normal,retry,single},null,2));
+  const report = {htmlSha256,chromium:browser.version(),renderer,normal,retry,single};
+  if (flags.includes("--verify")) {
+    const {attempts:blocked,renderer:blockedRenderer} = await launch(2,true,true);
+    assert.equal(blockedRenderer,renderer);
+    const direct = retry[1], fallback = blocked[1];
+    assert.deepEqual(direct.textures,single[0].textures,"Extra texture on automatic recovery");
+    assert.deepEqual(fallback.screenshots,direct.screenshots,"Offscreen retry changed the glass");
+    assert.equal(fallback.requestedTextureBytes-direct.requestedTextureBytes,
+      direct.width*direct.height*4,"Expected exactly one extra target when the copy is rejected");
+    assert(fallback.draws>direct.draws,"Rejected copy was not replayed");
+    report.blocked = blocked;
+  }
+  console.log(JSON.stringify(report,null,2));
 } finally { await browser.close(); }

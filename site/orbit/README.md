@@ -53,7 +53,10 @@ For an immediate check after a risky change, include `[orbit]` in the last commi
 cd site
 npx playwright install chromium firefox webkit
 node orbit/test.mjs ../Orbit.html
+node orbit/measure-allocation.mjs ../Orbit.html --verify
 ```
+
+The second check injects a memory error after real WebGL draws, then rejects the first direct copy on a separate launch. It compares [texture requests and screenshots](../../evidence/interaction/convergence/orbit-webkit/chromium/README.md) at rest, with the seek thumb held and after lift. Append `--apple-gpu` on an Apple silicon Mac to require Metal in Chromium. The first check also forces two consecutive memory failures, changes the track in opaque mode and retries graphics through the menu.
 
 The test runs with networking disabled. Chromium checks WebGPU and WebGL 2 separately, including a simulated missing adapter, touch cancellation, catching the sleeve mid-return, changed panel pixels and idle GPU submissions during playback. Firefox and WebKit check solid controls, keyboard selection and small layouts.
 

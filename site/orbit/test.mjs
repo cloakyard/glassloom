@@ -65,17 +65,18 @@ async function checkDesktop(browser) {
     !document.querySelector(".gl-selection-face").style.transform);
   await page.close();
 }
-async function checkAllocationFailure(browser,lateLoss=false) {
+async function checkAllocationFailure(browser,mode) {
   // Both Apple simulator families have rejected the first draw without
   // dispatching contextlost. Fail after real GL submissions on a dense display.
   const page = await browser.newPage({offline:true,viewport:{width:390,height:844},
     isMobile:true,hasTouch:true,deviceScaleFactor:2});
   try {
-    await page.addInitScript(late=>{
+    await page.addInitScript(mode=>{
       Object.defineProperty(navigator,"gpu",{value:{requestAdapter:async()=>null}});
       const proto = WebGL2RenderingContext.prototype;
       const {drawArrays,getError,clientWaitSync} = proto;
       window.drawWidths = [];
+      let failures = 0;
       proto.drawArrays = function(...args) {
         if (this.canvas.id==="glass" && drawWidths.at(-1)!==this.canvas.width)
           drawWidths.push(this.canvas.width);
@@ -83,7 +84,7 @@ async function checkAllocationFailure(browser,lateLoss=false) {
       };
       // Submission succeeded but the GPU lost this frame before the
       // confirmation fence signalled. Restoration must still use 1x.
-      if (late) proto.clientWaitSync = function(...args) {
+      if (mode==="lost") proto.clientWaitSync = function(...args) {
         if (this.canvas.id!=="glass" || !drawWidths.length) return clientWaitSync.apply(this,args);
         proto.clientWaitSync = clientWaitSync;
         const loss = this.getExtension("WEBGL_lose_context");
@@ -93,13 +94,31 @@ async function checkAllocationFailure(browser,lateLoss=false) {
       };
       else proto.getError = function() {
         const code = getError.call(this);
-        if (code || this.canvas.id!=="glass" || !drawWidths.length) return code;
-        proto.getError = getError;
+        if (code || this.canvas.id!=="glass" || drawWidths.length<=failures) return code;
+        if (++failures===(mode==="twice" ? 2 : 1)) proto.getError = getError;
         return this.OUT_OF_MEMORY;
       };
-    },lateLoss);
+    },mode);
     await page.goto(file,{waitUntil:"domcontentloaded"});
+    if (mode==="twice") {
+      // Exhaust the recovery allowance. Keep editing through a real
+      // opaque control, then explicitly restart at the safer density.
+      await page.waitForFunction(()=>drawWidths.length===2 &&
+        document.querySelector("#renderer").textContent==="Solid" && !document.querySelector("#retry").hidden);
+      assert.equal(await page.locator("#glass").evaluate(el=>el.width),1);
+      assert.match(await page.locator("#detail").textContent(),/out of graphics memory/);
+      await page.locator("#next").tap();
+      assert.equal(await page.locator("#song").innerText(),"Blue Hour");
+      await page.locator("#finish").tap();
+      await page.locator("#graphics summary").tap();
+      await page.locator("#retry").tap();
+      await page.keyboard.press("Escape");
+    }
     await page.waitForFunction(()=>drawWidths.length>1 && document.querySelector("#player[data-gl-live]"));
+    if (mode==="twice") {
+      assert.equal(await page.locator("#song").innerText(),"Blue Hour");
+      assert.equal(await page.locator("#glass").evaluate(el=>el.width),390);
+    }
     assert.deepEqual(await page.evaluate(()=>drawWidths),[780,390]);
     await page.setViewportSize({width:844,height:390});
     await page.waitForFunction(()=>document.querySelector("#glass").width===844 &&
@@ -564,8 +583,7 @@ async function check(engine,backend) {
     if (backend==="WebGL 2") {
       await page.close();
       await checkDesktop(browser);
-      await checkAllocationFailure(browser);
-      await checkAllocationFailure(browser,true);
+      for (const mode of ["memory","lost","twice"]) await checkAllocationFailure(browser,mode);
     }
     console.log(engine.name(),browser.version(),backend,"passed");
   } finally { await browser.close(); }

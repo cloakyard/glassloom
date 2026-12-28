@@ -582,6 +582,8 @@ Each mounted surface gets one automatic recovery, including a loss during setup.
 
 WebGL can also report `OUT_OF_MEMORY` without losing the context. If the first draw used automatic resolution above 1×, Glassloom releases that frame and uses the same recovery allowance to retry at 1× with a full backdrop upload. CSS geometry stays unchanged. An explicit `pixelRatio` takes precedence. Further failures leave controls editable in opaque mode. Check for `webgl-memory` in `onState` when troubleshooting.
 
+On the 1× retry, an overlay first tries to copy each layer from the canvas into its existing snapshot. If the driver rejects that copy, Glassloom keeps the snapshot and replays the frame once into a separate texture before displaying it. On the [820 × 1180 Orbit player](../../evidence/interaction/convergence/orbit-webkit/chromium/README.md) the direct copy saved 3,870,400 bytes of texture requests. A second memory error stops rendering without trying the larger allocation.
+
 Show **Retry glass** when `onState` reports `canRetry`. Call `surface.retry()` from the button or `retry()` from the React hook. A return value of `true` means the request was accepted. Wait for `backend` to confirm recovery. Neither a retry nor a page restore resets the automatic recovery limit.
 
 Pass `shader: loadShader` to share a verified download across surfaces using the same module. A custom loader receives an `AbortSignal` as its first argument. The packaged loader stops the fetch when the last waiting surface leaves. The verified shader stays available for offline recovery in that document. A fresh page load still needs the package assets.

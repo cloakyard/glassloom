@@ -109,6 +109,7 @@ async function waitForLink(gl, program, extension, signal) {
 // loader can return different bytes on any subsequent device or page restore.
 let verifiedSource;
 class UnsupportedPass extends Error {}
+class UnsupportedLayerCopy extends UnsupportedPass {}
 
 export async function openWebGLRenderer(canvas, shader, signal, overlay = false, context, standalone = false, options = {}) {
   let reason = "webgl-context";
@@ -150,10 +151,9 @@ async function initialize(gl, canvas, overlay, signal, standalone, {lowMemory = 
   let tile, copyOrigin;
   let glassHeight, inkHeight, lastHeight = 0, lastInkHeight = 0;
   let snapshotFrame, retained, filteredDepth = 0, capacityLevels = 0;
-  // On a reduced-density retry keep inter-layer copies off the system
-  // framebuffer. Some mobile drivers reject the flipped read from it even
-  // at 1x. The normal overlay still uses just the snapshot and the canvas.
-  let fullOverlay = overlay && lowMemory;
+  // Try the canvas and one snapshot first, even on a 1x retry. Reserve
+  // a separate full-size target for devices that reject the flipped copy.
+  let fullOverlay = false;
   let verifyRecovery = lowMemory;
   const damage = [];
   let width = 0, height = 0, disposed = false;
@@ -218,14 +218,14 @@ async function initialize(gl, canvas, overlay, signal, standalone, {lowMemory = 
     gl.deleteProgram(copy);
     releaseFrames();
   }
-  function check(stage = "glass pass") {
+  function check(stage = "glass pass", Unsupported = UnsupportedPass) {
     if (gl.isContextLost()) throw new Error("WebGL context lost");
     const code = gl.getError();
     if (code === gl.NO_ERROR) return;
     const message = "WebGL " + stage + " failed (0x" + code.toString(16) + ")";
     if (code === gl.OUT_OF_MEMORY) throw Object.assign(new Error(message), {webglOutOfMemory:true});
     if (code === gl.INVALID_OPERATION || code === gl.INVALID_FRAMEBUFFER_OPERATION || code === gl.INVALID_VALUE)
-      throw new UnsupportedPass(message);
+      throw new Unsupported(message);
     throw new Error(message);
   }
   function texture(levels, w = width, h = height, format = gl.RGBA8) {
@@ -464,8 +464,17 @@ async function initialize(gl, canvas, overlay, signal, standalone, {lowMemory = 
       // Replay once on this context, before sampling labels or presenting.
       // Never retry a denied source, allocation failure or lost context.
       if (!overlay || fullOverlay || !(error instanceof UnsupportedPass) || gl.isContextLost()) throw error;
+      // The first recovery draw checks each stage. Only a rejected
+      // direct copy can benefit from adding an offscreen target here.
+      if (verifyRecovery && !(error instanceof UnsupportedLayerCopy)) throw error;
       fullOverlay = true;
-      releaseFrames();
+      if (error instanceof UnsupportedLayerCopy) {
+        // The snapshot can contain a partial batch. Repaint it from
+        // the source, retaining its storage, checked uniforms and ink.
+        // Leave the failed batch's scissor before clearing the target.
+        retained = undefined;
+        gl.disable(gl.SCISSOR_TEST);
+      } else releaseFrames();
       console.warn("Glassloom retrying a full WebGL overlay", error.message);
       render(source, batches, depth, count, painting, false, request);
     }
@@ -610,7 +619,7 @@ async function initialize(gl, canvas, overlay, signal, standalone, {lowMemory = 
       }
       if ((!snapshotSource || batch !== batches[0]) && !retained?.reuse) {
         updateSnapshot(updates, direct);
-        if (verifyRecovery) check("layer copy");
+        if (verifyRecovery) check("layer copy", direct && overlay ? UnsupportedLayerCopy : UnsupportedPass);
       }
       // WebGL generates the entire level, including future lens positions.
       if (depth > filteredDepth) {

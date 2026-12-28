@@ -5,7 +5,7 @@
   "sourceSha256": {
     "shaders/glass.wgsl": "2d60b6c7ae9fbbe71797317e36e2f3b518a04ce52b3f3176685f1a04ad039882",
     "ports/web/glass.mjs": "0b22da945c91c713ff7174ea67f3fd44852d4cbd2875b1804bf65b5e50aeafad",
-    "ports/web/webgl.mjs": "677bef687cb9b209c45e9eb7a8144458dec2a25fe0ca7e6233dca05b3a4b6c04",
+    "ports/web/webgl.mjs": "f2f84ee91736eb06ccd646a68d14378cb270d9865d3b54871b0446ca0d528bfe",
     "ports/web/glass-glsl.mjs": "f6e86f032a45f692b06e761972be2f01fb9c8c73bc8addb6efad3ed1c63fbfba",
     "ports/web/profiles.mjs": "5a5d8cc0bca24bf5f2c75352c5546751be2fa03998a6ccb4effc675d696a3fcf",
     "ports/web/parameters.mjs": "f4df2a96bdd1f964740e2e5c873eb1d3c7203d52a3931c50ab37393ca5209e57",

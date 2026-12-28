@@ -1,0 +1,98 @@
+{
+  "htmlSha256": "f34cb334b29347203395d5ed915258b7f81c798b1c117c488293fc06ba834772",
+  "chromium": "161.0.8219.4",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Max, Unspecified Version)",
+  "normal": [
+    {
+      "width": 1318,
+      "height": 1896,
+      "draws": 5,
+      "textures": [
+        {
+          "width": 1318,
+          "height": 1896,
+          "levels": 5
+        },
+        {
+          "width": 463,
+          "height": 71,
+          "levels": 1,
+          "foreground": true
+        }
+      ],
+      "requestedTextureBytes": 13444092
+    }
+  ],
+  "retry": [
+    {
+      "width": 1318,
+      "height": 1896,
+      "draws": 5,
+      "textures": [
+        {
+          "width": 1318,
+          "height": 1896,
+          "levels": 5
+        },
+        {
+          "width": 463,
+          "height": 71,
+          "levels": 1,
+          "foreground": true
+        }
+      ],
+      "injected": true,
+      "requestedTextureBytes": 13444092
+    },
+    {
+      "width": 820,
+      "height": 1180,
+      "draws": 5,
+      "textures": [
+        {
+          "width": 820,
+          "height": 1180,
+          "levels": 1
+        },
+        {
+          "width": 820,
+          "height": 1180,
+          "levels": 4
+        },
+        {
+          "width": 288,
+          "height": 44,
+          "levels": 1,
+          "foreground": true
+        }
+      ],
+      "requestedTextureBytes": 9060964,
+      "screenshots": {
+        "initial": "e91aff78e51a8367dbb5e944ae6c0c6001313fa5c54ac0c78ff65421c2843d30",
+        "held": "2f815f3083bd71197e2c38616aaa97cf30b17d4d9e3587bef0f73013ae66e230",
+        "settled": "e91aff78e51a8367dbb5e944ae6c0c6001313fa5c54ac0c78ff65421c2843d30"
+      }
+    }
+  ],
+  "single": [
+    {
+      "width": 820,
+      "height": 1180,
+      "draws": 5,
+      "textures": [
+        {
+          "width": 820,
+          "height": 1180,
+          "levels": 4
+        },
+        {
+          "width": 288,
+          "height": 44,
+          "levels": 1,
+          "foreground": true
+        }
+      ],
+      "requestedTextureBytes": 5190564
+    }
+  ]
+}
