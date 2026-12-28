@@ -240,10 +240,12 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
       close.toggleAttribute("data-gl-search-covered",closeCovered);
     }
   }
-  function semantics() {
+  function semantics(previousStage) {
     targets();
     open.inert = stage!=="tabs";
-    input.inert = stage==="tabs";
+    // The field is live in both Search stages. A host may make it inert
+    // while editing. Keep that lock through dismissal and layout changes.
+    if (stage==="tabs" || previousStage==="tabs") input.inert = stage==="tabs";
     back.inert = stage!=="selected";
     close.inert = stage!=="editing" || (wide && !wideClose);
     close.toggleAttribute("data-gl-search-hidden",wide && !wideClose);
@@ -303,7 +305,8 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
   // Check the shared ancestor for inertness and each control for both
   // inherited fieldset disabling and explicit accessibility state.
   const disabled = ':disabled, [aria-disabled="true" i]';
-  const unavailable = ()=>disabledRegion(field) || input.matches(disabled) || open.matches(disabled);
+  const unavailable = ()=>disabledRegion(field) || input.matches(disabled) || open.matches(disabled) ||
+    (stage!=="tabs" && input.inert) || input.closest("[hidden]");
   function change(next, stamp, reason) {
     // Leaving a wide editor restores the destinations even when the app
     // disabled Search during the edit. Keep new entry points gated.
@@ -313,10 +316,10 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
       return;
     }
     const owner = root.getRootNode().activeElement;
-    const wasEditing = stage==="editing";
+    const previousStage = stage, wasEditing = stage==="editing";
     stage = next;
     slot?.cancel(stamp);
-    semantics();
+    semantics(previousStage);
     const now = clock.input(stamp);
     if (next==="editing" && releaseFrom && !departure) departure = edit.departure();
     const b = edit.to(+(stage==="editing"),now,reduced.matches);
@@ -479,7 +482,11 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
   // A keyboard user can tab directly out of the editor. Reveal the
   // destinations again without overriding the browser's focus target.
   root.addEventListener("focusout",e=>{
-    if (wide && stage==="editing" && e.relatedTarget && !root.contains(e.relatedTarget))
+    if (!wide || stage!=="editing") return;
+    // Native disablement, hiding and inertness can drop focus to the
+    // document. The following Tab then starts outside this listener.
+    // A null target alone can also mean the window lost focus.
+    if (e.relatedTarget ? !root.contains(e.relatedTarget) : e.target===input && unavailable())
       change("selected",e.timeStamp,"outside");
   },{signal});
   // On a tablet, tapping outside the field returns to the Search

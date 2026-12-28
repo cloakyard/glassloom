@@ -96,6 +96,7 @@ on:
       - 'site/scripts/test-picker-interruptions.mjs'
       - 'site/scripts/test-picker-motion-work.mjs'
       - 'site/scripts/test-picker-travel.mjs'
+      - 'site/scripts/test-gradient-sampling.mjs'
       - 'evidence/verification/picker/travel/*.json'
       - 'evidence/verification/picker/travel/validation/*.json'
       - 'site/scripts/test-typography.mjs'
@@ -166,6 +167,7 @@ on:
       - 'site/scripts/test-search-modality.mjs'
       - 'site/scripts/test-search-scale.mjs'
       - 'site/scripts/test-search-disabled-exit.mjs'
+      - 'site/scripts/test-search-focus-loss.mjs'
       - 'site/scripts/test-search-tablet.mjs'
       - 'site/scripts/test-search-hold.mjs'
       - 'site/scripts/test-search-pair.mjs'
@@ -722,6 +724,7 @@ jobs:
           node site/scripts/test-picker-motion-work.mjs "${modules[0]}" > "$RUNNER_TEMP/picker-motion.jsonl"
           node site/scripts/test-picker-travel.mjs "${modules[0]}" > "$RUNNER_TEMP/picker-travel.jsonl"
           node site/scripts/test-picker-travel.mjs "${modules[0]}" --validation > "$RUNNER_TEMP/picker-validation.jsonl"
+          node site/scripts/test-gradient-sampling.mjs "${modules[0]}" > "$RUNNER_TEMP/gradient-sampling.jsonl"
           node site/scripts/test-stepper-work.mjs "${modules[0]}" > "$RUNNER_TEMP/stepper-work.jsonl"
           node site/scripts/test-dock-feedback.mjs "${modules[0]}"
           node site/scripts/test-dock-scale.mjs "${modules[0]}" > "$RUNNER_TEMP/dock-scale.json"
@@ -778,6 +781,7 @@ jobs:
           node site/scripts/measure-back-pressure.mjs
           node site/scripts/test-search-modality.mjs
           node site/scripts/test-search-disabled-exit.mjs
+          node site/scripts/test-search-focus-loss.mjs
           node site/scripts/test-search-tablet.mjs
           node site/scripts/test-search-tablet.mjs --landing
           node site/scripts/test-search-tablet.mjs --drag
