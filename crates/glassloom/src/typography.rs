@@ -91,6 +91,15 @@ impl GlassTextStyle {
 mod tests {
     use super::{GlassTextStyle as Style, *};
 
+    // GPUI 0.3 stores the refinement directly. The 0.2 desktop adapter
+    // only creates it once a text property is set.
+    fn applied_style(view: &mut impl Styled) -> &gpui::TextStyleRefinement {
+        #[cfg(gpui_accesskit)]
+        return view.text_style();
+        #[cfg(not(gpui_accesskit))]
+        view.text_style().as_ref().expect("text style applied")
+    }
+
     #[test]
     fn desktop_size_and_line_advance_match_the_swiftui_reference() {
         for (style, size, advance, normal, emphasized) in [
@@ -108,7 +117,7 @@ mod tests {
         ] {
             assert_eq!(style.weight, FontWeight(normal));
             let mut view = style.emphasized().scaled(2.).apply(gpui::div());
-            let text = view.text_style().as_ref().unwrap();
+            let text = applied_style(&mut view);
             assert_eq!(text.font_weight, Some(FontWeight(emphasized)));
             assert_eq!(text.font_size, Some(px(size * 2.).into()));
             assert_eq!(text.line_height, Some(px(advance * 2.).into()));
@@ -126,7 +135,7 @@ mod tests {
         let mut view = body
             .scaled(1.25)
             .metrics(gpui::div().font_weight(FontWeight::BOLD));
-        let text = view.text_style().as_ref().unwrap();
+        let text = applied_style(&mut view);
         assert_eq!(text.font_weight, Some(FontWeight::BOLD));
         assert_eq!(text.font_size, Some(px(16.25).into()));
         assert_eq!(text.line_height, Some(px(20.).into()));
