@@ -76,6 +76,12 @@ The startup style in `triggerStyle` was sampled before the linked sheet took eff
 
 The [shared release listener](../../../../../ports/web/contact.mjs) now checks the originating guard and optional owner before consuming a touch end. It still allows a hold or drag to block a duplicate click after pointer tracking finishes. A [deterministic test](../../../../../site/scripts/test-menu-release.mjs) retains a registered callback and deliberately delivers it late. The earlier package failed the tap assertion. The revised source passed the tap, menu teardown, cancellation, unrelated finger, retained drag and duplicate delivery cases.
 
+### Replaying the revised package
+
+The [same iPadOS 27.3 sequence](ipad-release-fixed.json) against the extracted `glassloom-df434f24b459bba6` package caught the late callback again. In document pair 2, listener 35 ran after guard 34 had disarmed, this time at a touch-end timestamp of 4,520 ms. The callback returned without cancelling the event. All 36 recorded menu contacts reached window bubble unprevented. The deterministic test also passed against this package.
+
+All 12 initial trigger taps opened a menu. Eleven double taps left it open without delivering a row click. On document pair 6, the first contact chose Coast once. The next contact landed on the exposed trigger while the return layer was still present, reopened the menu and the outside tap closed it. We do not attribute that one selection to the fix. The repeat verifies the outcome of late delivery in pair 2. Reliable command activation from double taps and the causes of both isolated trigger misses remain unverified. These simulator runs used XCTest input, with neither physical devices nor a direct SwiftUI animation comparison.
+
 The stress modes capture input for diagnosis. The archived check verifies the observations above, including failures. It does not require a new build to reproduce a missed tap. Run each mode against an extracted Web package and a fresh output directory.
 
 ```sh

@@ -105,21 +105,26 @@ def rapid_contacts(report):
     return sorted(reopens)
 
 
-def check_row_actions(report, *, interrupted=False, stale=False):
+def check_row_actions(report, *, study):
     # Inspect the computed values on the contacts. One opener never showed
     # the row and must not enter either side of the touch-action comparison.
     order = ["auto", "manipulation", "manipulation", "auto", "auto", "manipulation"]
     for name in ("Document", "Closed"):
         sample = report["events"][name]
-        if len(sample["pairs"]) != len(order) or sample["commands"]:
+        # In the revised replay one first contact chose Coast. The second
+        # then landed on the newly exposed trigger during the return.
+        selected = study == "fixed" and name == "Document"
+        if len(sample["pairs"]) != len(order) or sample["commands"] != (["Coast"] if selected else []):
             raise ValueError(f"Incomplete row comparison in {name}")
         groups = contact_groups(sample)
         for index, (group, pair, action) in enumerate(zip(groups, sample["pairs"], order)):
-            missed = interrupted and name == "Document" and index == 1
+            missed = study == "missed" and name == "Document" and index == 1
+            reopened = selected and index == 5
             clicks = [event for event in group if event[0] == "click"]
             ends = [event for event in group if event[0] == "touchend"]
             contacts = pair["contacts"]
-            if (len(contacts) != 3 or len(ends) != 3 or pair["chosen"] or pair["open"] == missed
+            if (len(contacts) != 3 or len(ends) != 3 or pair["open"] == missed
+                    or pair["chosen"] != (["Coast"] if reopened else [])
                     or pair["scales"] != [1, 1] or any(point[4] != 1 for point in contacts)
                     or pair["clicks"] != [event[1] for event in clicks]):
                 raise ValueError(f"Changed zoom, contact or click history in {name} pair {index}")
@@ -130,36 +135,43 @@ def check_row_actions(report, *, interrupted=False, stale=False):
                         or bounds[:2] != [[24, 90, 120, 46]] * 2):
                     raise ValueError("Missing the interrupted opener before row comparison")
                 continue
-            expected = [[name], ["Coast"], ["Coast"]]
-            if stale and name == "Document" and index == 1:
+            expected = [[name], ["Coast"], [name if reopened else "Coast"]]
+            if reopened:
+                last = [event for event in group if event[0] == "press"][-1]
+                if last[4:] != [False, True, False] or contacts[-1][1:3] != [name, "pinch-zoom"]:
+                    raise ValueError("Missing reopen during the return animation")
+            if study == "stale" and name == "Document" and index == 1:
                 expected[-1].append("prevented")
-            if not interrupted:
+            if study != "missed":
                 styles = sample["contactStyle"][index * 3:index * 3 + 3]
                 if ([entry[:3] for entry in styles] != [point[:3] for point in contacts]
-                        or [entry[3:] for entry in styles] != [["auto", "text"], ["auto", "none"], ["auto", "none"]]
+                        or any(entry[3:] != ["auto", "text" if entry[1] == name else "none"] for entry in styles)
                         or contacts[0][2] != "pinch-zoom"):
                     raise ValueError(f"Unexpected computed contact styles in {name}")
-            if ([event[2:] for event in clicks] != [[name]]
+            rows = contacts[1:2] if reopened else contacts[1:]
+            if ([event[2:] for event in clicks] != (expected if reopened else [[name]])
                     or [event[2:] for event in ends] != expected
-                    or any(point[1:4] != ["Coast", action, "pinch-zoom"] for point in contacts[1:])):
+                    or any(point[1:4] != ["Coast", action, "pinch-zoom"] for point in rows)):
                 raise ValueError(f"Unexpected row style or activation in {name} pair {index}")
 
 
 def check_release(report, *, paired=False, stale=False):
     """Identify late callbacks separately from legitimate drag ownership."""
     if paired:
-        check_row_actions(report, stale=stale)
+        check_row_actions(report, study="stale" if stale else "fixed")
     trace = report["release"]
     touches = {}
     for name, sample in report["events"].items():
         events = sample["events"]
         groups = contact_groups(sample, 6 if paired else 14)
-        if (any(not group[-1][2] for group in (groups if paired else groups[:-1]))
-                or sample["commands"] != ([] if paired else ["Lake"] * 3)
-                or sample["changes"] != ["open", "close"] * (6 if paired else 16)):
+        if paired:
+            if sample["changes"] != ["open", "close"] * (6 + len(sample["commands"])):
+                raise ValueError(f"Unexpected open and close count in {name}")
+        elif (any(not group[-1][2] for group in groups[:-1])
+                or sample["commands"] != ["Lake"] * 3 or sample["changes"] != ["open", "close"] * 16):
             raise ValueError(f"Unexpected activation or dismissal in {name}")
         taps = [event[2] for event in events if event[0] == "click"]
-        if taps != ([name] * 6 if paired else [name] * 8 + [name, "Lake", name] * 2 + [name] * 3):
+        if not paired and taps != [name] * 8 + [name, "Lake", name] * 2 + [name] * 3:
             raise ValueError(f"Unexpected compatibility click history in {name}")
         for event in events:
             if event[0] == "touchend":
@@ -215,9 +227,12 @@ def check_recorded():
             or packages["current"]["commandsSha256"] == packages["previous"]["commandsSha256"]):
         raise ValueError("Expected distinct archived builds")
 
-    def read(name, model, paired=True):
+    def read(name, model, paired=True, revised=False):
         report = json.loads((EVIDENCE / (name + ".json")).read_text())
         expected = packages if paired else {"current": packages["current"]}
+        if revised:
+            # The shared contact module changed. The command client stayed byte-identical.
+            expected = {"current": dict(packages["current"], module="glassloom-df434f24b459bba6")}
         if report["model"] != model or report["runtime"] != RUNTIME or report["packages"] != expected:
             raise ValueError(f"Unexpected {name} runtime, model or packages")
         return report
@@ -252,10 +267,13 @@ def check_recorded():
     rapid = read("ipad-rapid", MODELS[1], paired=False)
     if rapid_contacts(rapid) != [(294, True), (299, True), (363, False), (491, False)]:
         raise ValueError("Missing quick reopens during and after the return animation")
-    check_row_actions(read("ipad-actions", MODELS[1], paired=False), interrupted=True)
+    check_row_actions(read("ipad-actions", MODELS[1], paired=False), study="missed")
     check_release(read("ipad-release", MODELS[1], paired=False))
     check_release(read("ipad-release-actions", MODELS[1], paired=False), paired=True, stale=True)
-    print("Verified menu replays, rapid input, two missed reopens and a late touchend callback")
+    revised = read("ipad-release-fixed", MODELS[1], paired=False, revised=True)
+    if check_release(revised, paired=True) != [("Document", "Coast", 4520)]:
+        raise ValueError("Unexpected revised listener dispatch order")
+    print("Verified menu replays, two missed reopens and the iPad release traces before and after the fix")
 
 
 def replay(model, source, out, packages, traces, args):
