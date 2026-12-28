@@ -97,12 +97,34 @@ def grade_labels(path):
     return before, after
 
 
+def compare_repeat(root, standard):
+    """Compare new AppKit and GPUI captures without replacing the reference strips."""
+    for theme in THEMES:
+        with Image.open(ARCHIVE / f"{theme}-labels.png") as strip:
+            swift, _, gpui = np.split(np.asarray(strip.convert("RGB")), 3, axis=1)
+        for app, expected in (("swiftui", swift), ("gpui", gpui)):
+            actual = label_strip(standard / theme / app)
+            np.testing.assert_array_equal(actual, expected, err_msg=f"{theme} {app} labels changed")
+            for name in STEPS:
+                path = Path(theme) / app / f"{name}.png"
+                with Image.open(ARCHIVE / path) as saved, Image.open(root / path) as repeat:
+                    np.testing.assert_array_equal(np.asarray(repeat.convert("RGB")), np.asarray(saved.convert("RGB")),
+                                                  err_msg=f"Changed interruption frame: {path}")
+    print(f"{len(THEMES)*2*len(STEPS)} interruption frames and "
+          f"{len(THEMES)*3*len(picker['EXPECTED'])} paired label crops match the archive")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path, nargs="?", default=ARCHIVE)
-    parser.add_argument("--labels", nargs=2, type=Path, metavar=("BEFORE", "AFTER"),
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--compare-standard", type=Path, metavar="STANDARD",
+                      help="compare new interruption frames and standard label crops with the saved Mac samples")
+    mode.add_argument("--labels", nargs=2, type=Path, metavar=("BEFORE", "AFTER"),
                         help="standard compare-picker runs to extract the three-way label strips")
     args = parser.parse_args()
+    if args.compare_standard and args.root.resolve() == ARCHIVE.resolve():
+        parser.error("--compare-standard requires a fresh interruptions directory as the first argument")
     for theme in THEMES:
         interruption(args.root, theme)
         if args.labels:
@@ -110,6 +132,8 @@ if __name__ == "__main__":
             folders = (after / theme / "swiftui", before / theme / "gpui", after / theme / "gpui")
             strip = np.hstack([label_strip(folder) for folder in folders])
             Image.fromarray(strip).save(args.root / (theme + "-labels.png"))
+    if args.compare_standard:
+        compare_repeat(args.root, args.compare_standard)
     if args.labels or args.root == ARCHIVE:
         trials = [grade_labels(args.root / (t + "-labels.png")) for t in THEMES]
         before, after = np.hstack(trials)
