@@ -73,8 +73,32 @@ function dateSet(values) {
 function formats(locale) {
   const formatter = options => new Intl.DateTimeFormat(locale, {calendar: "gregory", timeZone: "UTC", ...options});
   return {large: formatter({month: "long", year: "numeric"}), desktop: formatter({month: "short", year: "numeric"}),
-    label: formatter({month: "long", day: "numeric", year: "numeric"}), number: formatter({day: "numeric"}),
-    weekday: formatter({weekday: "short"})};
+    label: formatter({month: "long", day: "numeric", year: "numeric"}),
+    // Day-only dates can include a suffix such as 日. Keep it in the spoken
+    // date, while each marker contains only the localized day number.
+    number: new Intl.NumberFormat(locale, {useGrouping: false}),
+    weekday: formatter({weekday: "short"}), narrow: formatter({weekday: "narrow"})};
+}
+
+function weekdayLabels(format, firstWeekday, make) {
+  const english = format.weekday.resolvedOptions().locale.startsWith("en");
+  const days = Array.from({length: 7}, (_, i) => asDate(dayIn("2024-01", 7 + (firstWeekday + i) % 7)));
+  const labels = days.map(date => format.weekday.format(date));
+  // Some locales use full weekday names even for "short". Use Intl's narrow
+  // form for the whole row instead of slicing a localized word or grapheme.
+  const long = labels.some(label => label.length > 4);
+  return labels.map((label, i) => {
+    const node = make("span", "weekday");
+    if (english) node.textContent = label.slice(0, 2);
+    else if (long) node.textContent = format.narrow.format(days[i]);
+    else {
+      const short = make("span", "short"), narrow = make("span", "narrow");
+      short.textContent = label;
+      narrow.textContent = format.narrow.format(days[i]);
+      node.append(short, narrow);
+    }
+    return node;
+  });
 }
 
 function mountCalendar(host, options, multiple) {
@@ -98,7 +122,7 @@ function mountCalendar(host, options, multiple) {
   const {signal} = events;
   let state = {min: "0001-01-01", max: "9999-12-31", firstWeekday: 0, size: "large",
     locale: "en-US", dir: "ltr", excluded: new Set(), value: multiple ? new Set() : undefined};
-  let cursor, preferred, range, format, rendered;
+  let cursor, preferred, range, format, rendered, weekdayKey;
   const buttons = new Map();
   const active = () => element.getRootNode().activeElement;
   const selected = iso => multiple ? state.value.has(iso) : state.value === iso;
@@ -128,33 +152,29 @@ function mountCalendar(host, options, multiple) {
     navigation(today, labels.today ?? "Go to today", "•", !disabled && range.allowed(state.today) && state.today);
 
     // Keep real day buttons stable while moving or toggling within a page.
-    const key = [month, state.size, state.locale, state.firstWeekday].join("/");
+    const week = [state.locale, state.firstWeekday].join("/");
+    if (weekdayKey !== week) {
+      weekdayKey = week;
+      weekdays.replaceChildren(...weekdayLabels(format, state.firstWeekday, make));
+    }
+    const key = [month, state.size, week].join("/");
     if (rendered !== key) {
       rendered = key;
       buttons.clear();
-      const week = Array.from({length: 7}, (_, i) => {
-        const node = make("span", "weekday");
-        const sunday = asDate("2024-01-07");
-        sunday.setUTCDate(7 + (state.firstWeekday + i) % 7);
-        const text = format.weekday.format(sunday);
-        node.textContent = format.weekday.resolvedOptions().locale.startsWith("en") ? text.slice(0, 2) : text;
-        return node;
-      });
-      weekdays.replaceChildren(...week);
       const offset = (asDate(first).getUTCDay() + 7 - state.firstWeekday) % 7;
       const cells = Array.from({length: 42}, (_, i) => {
         const iso = shift(first, i - offset);
         if (!iso || monthOf(iso) !== month) {
           const spacer = make("span", "context");
           spacer.setAttribute("aria-hidden", "true");
-          if (desktop && iso) spacer.textContent = format.number.format(asDate(iso));
+          if (desktop && iso) spacer.textContent = format.number.format(dayOf(iso));
           return spacer;
         }
         const button = make("button", "day");
         button.dataset.date = iso;
         button.setAttribute("aria-label", format.label.format(asDate(iso)));
         const marker = make("span", "marker");
-        marker.textContent = format.number.format(asDate(iso));
+        marker.textContent = format.number.format(dayOf(iso));
         button.append(marker);
         buttons.set(iso, button);
         return button;
