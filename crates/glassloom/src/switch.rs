@@ -261,7 +261,7 @@ impl Gesture {
         }
     }
 
-    fn release_touch(
+    fn request_release(
         self,
         checked: &mut crate::touch::Selection<bool>,
         right: bool,
@@ -269,6 +269,14 @@ impl Gesture {
         let value = self.release(checked.for_touch(), right)?;
         checked.request(value).then_some(value)
     }
+}
+
+// Keyboard, assistive activation and expanded taps can arrive between a
+// release and its acknowledgement. Turn the latest request exactly once.
+fn request_toggle(checked: &mut crate::touch::Selection<bool>) -> bool {
+    let value = !checked.for_touch();
+    checked.request(value);
+    value
 }
 
 /// The response used when sampling a switch on an explicit clock.
@@ -711,14 +719,17 @@ impl State {
 
     fn track(&mut self, gesture: Gesture, cx: &mut Context<Self>) {
         self.pending.cancel();
-        let checked = if gesture.touch_tracking() {
-            self.checked.for_touch()
-        } else {
-            self.checked.committed
-        };
+        let checked = self.checked.for_touch();
         if self.input.track(gesture, checked, Instant::now()) {
             cx.notify();
         }
+    }
+
+    fn toggle(&mut self, cx: &mut Context<Self>) -> bool {
+        // Even if the host declines the request, the next render must
+        // retire it before a later key or click reads this switch.
+        cx.notify();
+        request_toggle(&mut self.checked)
     }
 
     fn finish(&mut self, right: bool, w: &Window, cx: &mut Context<Self>) -> Option<bool> {
@@ -727,11 +738,7 @@ impl State {
         if !w.is_window_active() || self.transferred(w) {
             return None;
         }
-        if gesture.touch_tracking() || w.is_touch_tap() {
-            gesture.release_touch(&mut self.checked, right)
-        } else {
-            gesture.release(self.checked.committed, right)
-        }
+        gesture.request_release(&mut self.checked, right)
     }
 }
 
@@ -884,7 +891,9 @@ impl RenderOnce for GlassSwitch {
             .filter(|_| !disabled && state.read(cx).pending.part().is_some());
         let (frame, animating) = state.update(cx, |s, _| {
             let previous = s.checked.committed;
-            let tracking = preview.is_some() || s.input.gesture.touch_tracking();
+            // An acknowledgement can arrive after the next mouse down,
+            // just as it can during the next touch preview.
+            let tracking = preview.is_some() || s.input.gesture != Gesture::Idle;
             let takeover = s.checked.sync(checked, tracking);
             if takeover || (disabled && !s.finishing_disabled_drag) {
                 s.pending.cancel();
@@ -931,19 +940,14 @@ impl RenderOnce for GlassSwitch {
                     if !s.pending.accepts(w.is_touch_tap(), None) || s.transferred(w) {
                         return;
                     }
-                    let value = target.update(cx, |s, cx| {
-                        let value = !s.checked.for_touch();
-                        s.checked.request(value);
-                        cx.notify();
-                        value
-                    });
+                    let value = target.update(cx, |s, cx| s.toggle(cx));
                     change(value, w, cx);
                 }) as crate::button::PressAction
             });
             (area, action)
         });
-        // Keyboard and assistive activation toggle the committed setting.
-        // Retire any pointer preview synchronously, before the host redraws.
+        // Keyboard and assistive activation retire the pointer preview
+        // synchronously so its late release cannot undo their request.
         let toggle = {
             let change = release.clone();
             let target = state.downgrade();
@@ -951,11 +955,11 @@ impl RenderOnce for GlassSwitch {
                 let Some(target) = target.upgrade() else {
                     return;
                 };
-                target.read(cx).pending.cancel();
-                if target.read(cx).input.gesture != Gesture::Idle {
-                    target.update(cx, |s, cx| s.track(Gesture::Idle, cx));
-                }
-                change(!checked, w, cx);
+                let value = target.update(cx, |s, cx| {
+                    s.track(Gesture::Idle, cx);
+                    s.toggle(cx)
+                });
+                change(value, w, cx);
             }
         };
         #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
@@ -1250,20 +1254,57 @@ mod tests {
         for initial in [false, true] {
             let mut state = crate::touch::Selection::new(initial);
             let tap = Gesture::Press(point(px(12.), px(12.)));
-            assert_eq!(tap.release_touch(&mut state, false), Some(!initial));
-            assert_eq!(tap.release_touch(&mut state, false), Some(initial));
+            assert_eq!(tap.request_release(&mut state, false), Some(!initial));
+            assert_eq!(tap.request_release(&mut state, false), Some(initial));
             assert_eq!(state.committed, initial);
             assert_eq!(
-                Gesture::TouchHold.release_touch(&mut state, true),
+                Gesture::TouchHold.request_release(&mut state, true),
                 Some(!initial)
             );
             let drag = Gesture::TouchDrag(!initial);
-            assert_eq!(drag.release_touch(&mut state, !initial), None);
-            assert_eq!(Gesture::Idle.release_touch(&mut state, initial), None);
+            assert_eq!(drag.request_release(&mut state, !initial), None);
+            assert_eq!(Gesture::Idle.request_release(&mut state, initial), None);
             assert!(!state.sync(!initial, true));
-            assert_eq!(drag.release_touch(&mut state, initial), Some(initial));
-            // An ordinary mouse still targets the last committed setting.
-            assert_eq!(tap.release(state.committed, true), Some(initial));
+            assert_eq!(drag.request_release(&mut state, initial), Some(initial));
+            // An ordinary click immediately after a touch uses its request.
+            assert_eq!(tap.request_release(&mut state, true), Some(!initial));
+        }
+    }
+
+    #[test]
+    fn queued_clicks_keys_and_drags_share_one_unpainted_setting() {
+        let click = Gesture::Press(point(px(12.), px(12.)));
+        for initial in [false, true] {
+            let mut checked = crate::touch::Selection::new(initial);
+            assert_eq!(request_toggle(&mut checked), !initial);
+            assert_eq!(request_toggle(&mut checked), initial);
+            assert_eq!(click.request_release(&mut checked, initial), Some(!initial));
+            // The next drag can stop on the last request or reverse it.
+            let drag = Gesture::Drag(!initial);
+            assert_eq!(drag.request_release(&mut checked, !initial), None);
+            assert_eq!(drag.request_release(&mut checked, initial), Some(initial));
+            assert_eq!(request_toggle(&mut checked), !initial);
+            assert_eq!(checked.committed, initial);
+            assert_eq!(click.request_release(&mut checked, initial), Some(initial));
+            assert_eq!(Gesture::Idle.request_release(&mut checked, !initial), None);
+            assert!(!checked.sync(initial, false));
+        }
+    }
+
+    #[test]
+    fn a_switch_acknowledgement_preserves_the_next_press_and_a_rejection_allows_retry() {
+        let click = Gesture::Press(point(px(12.), px(12.)));
+        for initial in [false, true] {
+            let mut checked = crate::touch::Selection::new(initial);
+            assert_eq!(click.request_release(&mut checked, initial), Some(!initial));
+            assert!(!checked.sync(!initial, click != Gesture::Idle));
+            assert_eq!(click.request_release(&mut checked, initial), Some(initial));
+            // Reject the second click. The next activation must retry it.
+            assert!(!checked.sync(!initial, false));
+            assert_eq!(request_toggle(&mut checked), initial);
+            // An unrelated host change still wins over an active press.
+            assert!(!checked.sync(initial, true));
+            assert!(checked.sync(!initial, true));
         }
     }
 
