@@ -133,7 +133,22 @@ impl Pacing {
         }
     }
 
-    /// Keep retrying idle scenes until a repeat reaches the display.
+    /// Between animation steps a faster display may ask for the same scene.
+    /// Track the original submission instead of drawing a copy to confirm it.
+    /// Only receipt() arms the grace period, after successful encoding.
+    pub(crate) fn invalidate_animation(&mut self) {
+        self.invalidate();
+        if !self.enabled() && matches!(self.tracking, Tracking::Idle) {
+            self.begin_idle(Instant::now());
+        }
+    }
+
+    fn begin_idle(&mut self, now: Instant) {
+        self.scene = Some(Presentation::default());
+        self.idle_refresh = Some(now + Duration::from_millis(850));
+    }
+
+    /// Keep retrying idle scenes until a submission reaches the display.
     /// Input without a visual change does not invalidate that proof.
     pub(crate) fn repeat_allowed(&mut self, idle: bool) -> bool {
         self.repeat_at(idle, Instant::now)
@@ -168,8 +183,7 @@ impl Pacing {
             return false;
         }
         if idle && !self.enabled() && self.scene.is_none() {
-            self.scene = Some(Presentation::default());
-            self.idle_refresh = Some(now() + Duration::from_millis(850));
+            self.begin_idle(now());
         }
         true
     }
@@ -308,6 +322,66 @@ impl Pacing {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn animation_can_confirm_the_first_draw_between_display_ticks() {
+        let mut p = Pacing::default();
+        p.invalidate_animation();
+        let first = p.receipt().unwrap();
+        assert!(!p.repeat_allowed(true));
+        p.invalidate_animation();
+        let next = p.receipt().unwrap();
+        first.presented(1.);
+        assert!(next.pending());
+        assert!(!p.repeat_allowed(true));
+        next.presented(2.);
+        assert!(!p.repeat_allowed(true));
+        assert!(p.repeat_at(true, || Instant::now() + Duration::from_secs(1)));
+        assert!(!p.repeat_allowed(true));
+        // No more animation callbacks. Standard dirty draws have no guard.
+        p.invalidate();
+        assert!(p.receipt().is_none());
+        assert!(p.repeat_allowed(true));
+    }
+
+    #[test]
+    fn failed_skipped_or_silent_animation_draws_still_recover() {
+        let mut p = Pacing::default();
+        p.invalidate_animation();
+        p.submission_failed();
+        assert!(p.repeat_allowed(true));
+        let skipped = p.receipt().unwrap();
+        skipped.presented(0.);
+        assert!(p.repeat_allowed(true));
+        let silent = p.receipt().unwrap();
+        for _ in 0..3 {
+            assert!(!p.repeat_allowed(true));
+        }
+        assert!(p.repeat_allowed(true));
+        p.receipt().unwrap().presented(1.);
+        silent.presented(0.);
+        assert!(!p.repeat_allowed(true));
+    }
+
+    #[test]
+    fn animation_preserves_ordered_input_and_explicit_pacing() {
+        let mut p = Pacing::default();
+        assert!(p.request_ordered());
+        assert!(!p.advanced_tick());
+        p.invalidate_animation();
+        let ordered = p.receipt().unwrap();
+        assert!(p.advanced_tick());
+        assert!(p.advanced_tick());
+        assert!(!p.advanced_tick());
+        ordered.presented(1.);
+        p.set_enabled(true);
+        p.invalidate_animation();
+        let frame = p.receipt().unwrap();
+        assert!(p.scene.is_none());
+        assert!(p.repeat_allowed(true));
+        frame.presented(2.);
+        assert!(!p.repeat_allowed(true));
+    }
 
     #[test]
     fn a_failed_clear_retries_once_and_never_starts_an_idle_loop() {

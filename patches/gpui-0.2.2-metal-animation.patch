@@ -1,0 +1,67 @@
+--- a/src/window.rs
++++ b/src/window.rs
+@@ -1154,1 +1154,2 @@
+                 let requested = request_frame_options.require_presentation || needs_present.get();
++                let idle = last_input.is_none() || elapsed >= Duration::from_millis(50);
+@@ -1160,3 +1161,7 @@
+                                 let arena_clear_needed = window.draw(cx);
+-                                window.present();
++                                // Leave the final 100 ms of the original one-second boost
++                                // for normal retries if a presentation callback is lost.
++                                let animation = keep_alive && idle && !requested
++                                    && !request_frame_options.force_render && elapsed < Duration::from_millis(900);
++                                window.present(animation);
+                                 // drop the arena elements after present to reduce latency
+@@ -1168,3 +1173,3 @@
+                     handle
+-                        .update(&mut cx, |_, window, _| window.present())
++                        .update(&mut cx, |_, window, _| window.present(false))
+                         .log_err();
+@@ -1179,3 +1184,3 @@
+                             // presentation. A dirty frame always takes the path above.
+-                            if last_input.is_none() || elapsed >= Duration::from_millis(50) {
++                            if idle {
+                                 window.platform_window.repeat_idle_frame(scene);
+@@ -2236,4 +2241,12 @@
+     #[profiling::function]
+-    fn present(&self) {
+-        self.platform_window.draw(&self.rendered_frame.scene);
++    fn present(&self, idle_animation: bool) {
++        // A callback can reschedule without changing this scene on every
++        // display tick. Give Metal a receipt for the first draw in that case.
++        if cfg!(target_os = "macos") && idle_animation
++            && !RefCell::borrow(&self.next_frame_callbacks).is_empty()
++        {
++            self.platform_window.draw_idle_animation(&self.rendered_frame.scene);
++        } else {
++            self.platform_window.draw(&self.rendered_frame.scene);
++        }
+         self.needs_present.set(false);
+--- a/src/platform.rs
++++ b/src/platform.rs
+@@ -512,2 +512,5 @@
+     fn draw(&self, scene: &Scene);
++    fn draw_idle_animation(&self, scene: &Scene) {
++        self.draw(scene);
++    }
+     fn repeat_idle_frame(&self, scene: &Scene) {
+--- a/src/platform/mac/window.rs
++++ b/src/platform/mac/window.rs
+@@ -1564,2 +1564,7 @@
+     #[cfg(not(feature = "macos-blade"))]
++    fn draw_idle_animation(&self, scene: &crate::Scene) {
++        self.0.lock().renderer.draw_idle_animation(scene);
++    }
++
++    #[cfg(not(feature = "macos-blade"))]
+     fn repeat_idle_frame(&self, scene: &crate::Scene) {
+--- a/src/platform/mac/metal_renderer.rs
++++ b/src/platform/mac/metal_renderer.rs
+@@ -496,2 +496,7 @@
+         self.pacing.invalidate();
++        self.submit(scene);
++    }
++
++    pub fn draw_idle_animation(&mut self, scene: &Scene) {
++        self.pacing.invalidate_animation();
+         self.submit(scene);
