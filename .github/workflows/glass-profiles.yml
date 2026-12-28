@@ -85,6 +85,8 @@ on:
       - 'site/scripts/test-control-input.mjs'
       - 'site/scripts/test-picker-interruptions.mjs'
       - 'site/scripts/test-dock-feedback.mjs'
+      - 'site/scripts/test-sheet-interruptions.mjs'
+      - 'site/scripts/test-collection-scroll.mjs'
       - 'site/scripts/test-control-rebinding.mjs'
       - 'site/scripts/test-slider-ownership.mjs'
       - 'site/scripts/test-button-ownership.mjs'
@@ -566,6 +568,7 @@ jobs:
           modules=("$RUNNER_TEMP"/unpacked/glassloom-web/glassloom-*)
           test "${#modules[@]}" -eq 1
           node site/scripts/test-dock-feedback.mjs "${modules[0]}"
+          node site/scripts/test-sheet-interruptions.mjs "${modules[0]}" > "$RUNNER_TEMP/sheet-interruptions.json"
           node site/scripts/test-button-ownership.mjs "${modules[0]}" > "$RUNNER_TEMP/button-ownership.json"
           node site/scripts/test-row-action-parity.mjs "${modules[0]}" > "$RUNNER_TEMP/row-actions.json"
           node site/scripts/test-control-rebinding.mjs "${modules[0]}" > "$RUNNER_TEMP/updated-controls.json"
