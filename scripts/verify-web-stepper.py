@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Compare the horizontal Web stepper with the iPhone and iPad SwiftUI fixtures."""
+import argparse
 import json
 from pathlib import Path
 
@@ -29,6 +30,31 @@ def geometry(image, scale):
                        -13 + (rows.min()+rows.max()+1)/(2*scale),
                        (np.ptp(cols)+1)/scale, (np.ptp(rows)+1)/scale])
     return size, face, image[y, x], np.array(bounds)
+
+
+def symbol_error(image, target):
+    # Fixed 17 × 17 pt crops at 2×, retaining all registration and color errors.
+    def crops(frame):
+        y, x = np.array(frame.shape[:2]) // 2
+        return np.stack([frame[y-17:y+17, cx-17:cx+17] for cx in (x-47, x+47)])
+    return abs(crops(image) - crops(target)).mean()
+
+
+def check_strokes(folder, rest):
+    y, x = np.array(rest.shape[:2]) // 2
+    # At 2× the minus has four rows of ink. Its first column is rounded.
+    tip = abs(rest[y-2:y+2, x-60, 0] - rest[y, x-12, 0])
+    assert min(tip[1:3]) > max(tip[0], tip[3]) + 60, folder
+    for state in ("rest", "limit"):
+        image = rest if state == "rest" else pixels(folder / "limit.png")
+        center = image[y-10:y+11, x+47, 0]
+        # The vertical stroke stays continuous through the intersection.
+        assert np.ptp(center) <= 2, (folder, state, center)
+        contrast = abs(center.mean() - rest[y, x-12, 0])
+        if state == "rest":
+            assert contrast > 225, folder
+        else:
+            assert 90 <= contrast <= 100, folder
 
 
 def check_input(path):
@@ -62,6 +88,11 @@ def check_input(path):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--web-dir", type=Path, default=ROOT / "web",
+                        help="Replay output from site/scripts/test-stepper-parity.mjs")
+    web_dir = parser.parse_args().web_dir
+    errors = []
     native = json.loads((ROOT / "mobile/results.json").read_text())
     for theme in ("light", "dark"):
         references = []
@@ -76,12 +107,17 @@ def main():
             assert reference[0] == (93, 32) and list(reference[3][1, 2:]) == [1, 24]
             references.append(reference)
 
+        tablet = pixels(ROOT / f"mobile/iPad-{theme}.png")
         for engine in ("chromium", "firefox", "webkit"):
-            folder = ROOT / "web" / engine / theme
+            folder = web_dir / engine / theme
             check_input(folder / "trace.json")
             rest = pixels(folder / "rest.png")
             size, face, divider, bounds = geometry(rest, 2)
-            before = geometry(pixels(folder / "before.png"), 2)[3]
+            old = pixels(ROOT / "web" / engine / theme / "before.png")
+            before = geometry(old, 2)[3]
+            check_strokes(folder, rest)
+            errors.append((symbol_error(old, tablet), symbol_error(rest, tablet)))
+            assert errors[-1][1] < errors[-1][0] and errors[-1][1] <= 13, folder
             for target, fill, line, symbols in references:
                 assert size == target and np.array_equal(face, fill), folder
                 assert abs(divider-line).max() <= 2, folder
@@ -98,6 +134,8 @@ def main():
             assert count > 100 and ring("down")[0] == 0, folder
             # Same ring moves to the other half, even when aria-disabled at 20.
             assert .98 <= ring("limit")[1] / ink <= 1.02, folder
+    old, current = np.mean(errors, axis=0)
+    print(f"Web symbol crops vs iPad, RGB mean absolute error {old:.2f} → {current:.2f} out of 255")
     print("Web Stepper passed 12 native comparisons and 90 input states across three engines.")
 
 

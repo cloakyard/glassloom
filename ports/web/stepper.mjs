@@ -24,6 +24,17 @@ export function mountStepper(field,{decrement,increment,repeatDelay = 500,repeat
   const probe = field.cloneNode();
   let hold, timer, notification;
   group.classList.add("gl-stepper");
+  // Keep the original DOM text and accessible names. Only the standard
+  // single-character symbols use strokes independent of the host font.
+  function symbols() {
+    buttons.forEach((button,i) => {
+      const text = button.childElementCount ? "" : button.textContent.trim();
+      if (i ? text==="+" : text==="−" || text==="-")
+        button.dataset.glStepSymbol = i ? "plus" : "minus";
+      else button.removeAttribute("data-gl-step-symbol");
+    });
+  }
+  symbols();
   function canStep(i) {
     if (signal.aborted || field.type!=="number" || field.step==="any" ||
         field.matches(":disabled") || field.readOnly || buttons[i].matches(":disabled,[hidden],[inert]")) return false;
@@ -224,14 +235,25 @@ export function mountStepper(field,{decrement,increment,repeatDelay = 500,repeat
     cancel();
     afterFormReset(field,signal,event,refresh);
   });
-  const observer = new win.MutationObserver(() => { cancel(); refresh(); });
+  const observer = new win.MutationObserver(records => {
+    // A label update alone should not interrupt a running hold.
+    if (records.some(r => r.type!=="attributes" && r.target!==group)) symbols();
+    if (records.some(r => r.type==="attributes" || r.target===group)) {
+      cancel();
+      refresh();
+    }
+  });
   observer.observe(field,{attributes:true,attributeFilter:["min","max","step","type","value","disabled","readonly"]});
   observer.observe(group,{childList:true});
-  for (const b of buttons) observer.observe(b,{attributes:true,attributeFilter:["disabled","hidden","inert"]});
+  for (const b of buttons) observer.observe(b,{
+    attributes:true,attributeFilter:["disabled","hidden","inert"],
+    childList:true,characterData:true,subtree:true,
+  });
   refresh();
   return {refresh,cancel,destroy() {
     if (signal.aborted) return;
     observer.disconnect();
+    for (const button of buttons) button.removeAttribute("data-gl-step-symbol");
     events.abort();
     clear();
     group.classList.remove("gl-stepper");

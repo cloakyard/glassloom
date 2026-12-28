@@ -106,6 +106,29 @@ async function check(page,dir) {
   await set(10,false);
   await plus.tap();
   await checkState("recovery",12,null,[12]);
+  // Live host edits must not leave a replacement label hidden behind a glyph.
+  const markers=()=>group.evaluate(el=>Array.from(el.children,b=>b.dataset.glStepSymbol??""));
+  assert.deepEqual(await markers(),["minus","plus"]);
+  await minus.evaluate(el=>{el.firstChild.data="Fewer"});
+  await plus.evaluate(el=>{el.innerHTML="<span>+</span>"});
+  assert.deepEqual(await markers(),["",""]);
+  assert(await minus.getByText("Fewer").isVisible());
+  assert(await plus.locator("span").isVisible());
+  await minus.evaluate(el=>{el.textContent="-"});
+  await plus.evaluate(el=>{el.textContent="+"});
+  assert.deepEqual(await markers(),["minus","plus"]);
+  if (page.context().browser().browserType()===chromium) {
+    await page.emulateMedia({forcedColors:"active"});
+    assert(await page.evaluate(()=>matchMedia("(forced-colors: active)").matches));
+    for(const button of [minus,plus]){
+      const style=await button.evaluate(el=>[parseFloat(getComputedStyle(el).fontSize),
+        getComputedStyle(el,"::after").content]);
+      assert(style[0]>0 && style[1]==="none");
+    }
+  }
+  await page.evaluate(()=>window.stepper.destroy());
+  assert.deepEqual(await markers(),["",""]);
+  assert.equal(await group.locator("[aria-disabled],[data-gl-focus]").count(),0);
   return {tab,boxes,states};
 }
 for (const engine of [chromium,webkit,firefox]) {

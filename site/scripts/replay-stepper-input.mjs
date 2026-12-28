@@ -167,7 +167,7 @@ async function run() {
 }
 
 if (process.argv[2]==="--check-recorded") {
-  const report = JSON.parse(await readFile(archive,"utf8"));
+  const report = JSON.parse(await readFile(process.argv[3] || archive,"utf8"));
   verify(report);
   console.log(report.version,report.samples.length,"trials passed");
 } else {

@@ -33,9 +33,17 @@ The [browser replay](../../../site/scripts/test-stepper-parity.mjs) mounted the 
 
 All six browser captures measure 93 × 32 with a 24 px divider, up from 14 px. The plus grew from 10.5 to 13 px high. At half local contrast the two symbol centers and divider center were within 0.5 pt of each native reference per axis, and sizes within 1 pt. On white and black the sampled face colors matched and the center divider differed by at most two RGB levels per channel. Each button retains a 47 × 44 CSS pixel target.
 
+The standard symbols use rounded strokes. For both symbols we compared fixed 17 × 17 pt crops at 2× with the iPad image, without registration or color correction. Mean absolute RGB error across the six pairs of crops fell from 30.36 to 11.51 levels out of 255. The [grader](../../../scripts/verify-web-stepper.py) checks the rounded minus tip and looks for gaps or doubled ink in the disabled plus. Each browser also replaced both labels, restored them and removed the controller. Chromium checked its native text fallback under emulated forced colors.
+
 Each of the [Chromium](web/chromium/light/trace.json), [Firefox](web/firefox/light/trace.json) and [WebKit](web/webkit/light/trace.json) traces has 15 checkpoints per appearance. Increment and decrement matched the native 10 → 12 → 10 sequence. Space and Return changed the field once each. Holding reached 20 by twos without an extra release edit. Both limits rejected further activation. Disabling mid-hold stopped repeats and the next tap after re-enabling worked.
 
 The [keyboard ring](web/webkit/dark/focus.png) disappears on [mouse press](web/webkit/dark/down.png) and returns at the [upper limit](web/webkit/dark/limit.png) with only the symbol dimmed. We compare total contrast above the face with the enabled ring, allowing 2% for rasterization. The [Web repeat study](../../interaction/apple-27/stepper/README.md#web-replay) covers timing. Device touch, spoken feedback, other fonts and backdrops remain unverified.
+
+In a separate [Chromium touch replay](web/handoff.json), nine input sequences ran inside a scrolling container. Fast, slow and late vertical moves produced no edits. Crossing to the other button redirected both repeat ticks. Reversing after two ticks gave 1 → 2 → 1 → 0 → −1 → −2. Cancellation and a second contact both left the field at zero. See [the simulator comparison](../../interaction/apple-27/handoff/README.md) for gesture handoff limits.
+
+## Packaged Web control
+
+Two builds of `glassloom-22a8ab0343c0ae09` produced the same preview ZIP with SHA-256 `ea69c1ba4f7793b09b5e04e3818d36ccf2fb38dfe6cd066d9147112a64ed92be`. All 84 manifest entries passed. Replaying the extracted module produced identical stepper screenshots, traces and all 24 [picker traces](../picker/after.json). On Apple M2 Max, [Chromium](package/chromium-validation.json) and [WebKit](package/webkit-validation.json) passed 1,000 recovery checks each across WebGPU and WebGL 2. These results cover restoration, surface order, scale and fallback. They do not measure latency or mobile device behavior.
 
 ## Repeat
 
@@ -45,4 +53,14 @@ From the repository root with the Python measurement dependencies installed, run
 python3 scripts/verify-stepper-parity.py
 python3 scripts/verify-web-stepper.py
 python3 -m unittest discover -s scripts -p test_stepper.py
+node site/scripts/check-apple-gpu.mjs evidence/verification/stepper/package --validation-only
+node site/scripts/replay-stepper-input.mjs --check-recorded evidence/verification/stepper/web/handoff.json
+```
+
+To capture new browser observations, install the site dependencies and Playwright browsers. Run on macOS to compare with the original browser environment.
+
+```sh
+node site/scripts/test-stepper-parity.mjs target/stepper-web
+python3 scripts/verify-web-stepper.py --web-dir target/stepper-web
+node site/scripts/replay-stepper-input.mjs
 ```

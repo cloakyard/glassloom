@@ -26,7 +26,9 @@ The [SwiftUI comparison](../../../docs/research.md#desktop-segmented-picker) est
 
 ## Packaged replay
 
-Two builds of the [tested module](../../web/consumer.json) produced the same ZIP with SHA-256 `ee3022799631fa7cca7323e29b3c169d6068b4b38d085e5002323c2913d7cd61`. All 84 manifest entries passed. The extracted picker produced the same 24 traces as the source. On the M2 Max, [Chromium](package/chromium-validation.json) and [WebKit](package/webkit-validation.json) passed 2,000 WebGPU and WebGL 2 recovery checks. Regrade them with `node site/scripts/check-apple-gpu.mjs evidence/verification/picker/package --validation-only`. These observations concern recovery. The [timing measurements](../hardware/README.md) refer to an earlier ZIP.
+Two builds of `glassloom-f18bd4cb0992eea8` produced the same ZIP with SHA-256 `ee3022799631fa7cca7323e29b3c169d6068b4b38d085e5002323c2913d7cd61`. All 84 manifest entries passed. The extracted picker produced the same 24 traces as the source. On the M2 Max, [Chromium](package/chromium-validation.json) and [WebKit](package/webkit-validation.json) passed 2,000 WebGPU and WebGL 2 recovery checks. Regrade them with `node site/scripts/check-apple-gpu.mjs evidence/verification/picker/package --validation-only`. These observations concern recovery. The [timing measurements](../hardware/README.md) refer to an earlier ZIP.
+
+The [later Web build](../stepper/README.md#packaged-web-control) includes the Stepper changes. It reproduced the same 24 picker traces.
 
 ## Repeat
 
