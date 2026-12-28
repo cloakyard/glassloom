@@ -54,6 +54,7 @@ struct Specimen {
     selection: usize,
     slider_steps: Option<Vec<i32>>,
     disabled: bool,
+    middle_disabled: bool,
     alternate: bool,
     progress: indicators::Mode,
     removed: bool,
@@ -487,6 +488,7 @@ impl Render for Specimen {
                         },
                     )
                     .track_focus(&self.focus)
+                    .disabled_option(1, self.middle_disabled)
                     .disabled(self.disabled),
                 );
         }
@@ -784,6 +786,7 @@ extern "C" fn command(context: *mut c_void, op: i32) -> i32 {
                 };
             }
             match op {
+                10..=11 if v.control == Control::Picker => v.middle_disabled = op == 10,
                 10..=13 if v.control == Control::Checkbox => v.selection = (op - 10) as usize,
                 1 if matches!(
                     v.control,
@@ -942,6 +945,7 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
                             _ => 0,
                         },
                         disabled: false,
+                        middle_disabled: false,
                         alternate: false,
                         progress: indicators::Mode::Known,
                         removed: false,

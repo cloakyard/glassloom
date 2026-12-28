@@ -42,14 +42,19 @@ private final class FixtureWindow: NSWindow {
         app.activate(ignoringOtherApps: true)
         startPickerReplay(window: window, directory: URL(fileURLWithPath: CommandLine.arguments[1])) { op in
             switch op {
-            case 1:
-                // Focus the mounted public AppKit control without changing desktop Keyboard Navigation.
+            case 1, 10, 11:
+                // A disabled Text still exposes an enabled AX segment on macOS 27.3.1.
+                // Target the public segmented control mounted by the SwiftUI picker.
                 @MainActor func segmented(in view: NSView) -> NSSegmentedControl? {
                     if let control = view as? NSSegmentedControl { return control }
                     return view.subviews.lazy.compactMap { segmented(in: $0) }.first
                 }
-                guard let control = segmented(in: window.contentView!),
-                      window.makeFirstResponder(control) else { fatalError("Cannot focus segmented control") }
+                guard let control = segmented(in: window.contentView!) else { fatalError("Missing segmented control") }
+                if op == 1 {
+                    guard window.makeFirstResponder(control) else { fatalError("Cannot focus segmented control") }
+                } else {
+                    control.setEnabled(op == 11, forSegment: 1)
+                }
             case 2: model.disabled = true
             case 3: model.disabled = false; model.alternate = true
             case 5: return Int32(model.changes)

@@ -1,0 +1,78 @@
+{
+  "increaseContrast" : false,
+  "keyboardNavigation" : false,
+  "os" : "Version 27.3.1 (Build 26C91)",
+  "phases" : {
+    "across" : {
+      "changes" : 0,
+      "selection" : 0
+    },
+    "blocked-access" : {
+      "changes" : 0,
+      "selection" : 0
+    },
+    "blocked-click" : {
+      "changes" : 0,
+      "selection" : 0
+    },
+    "blocked-release" : {
+      "changes" : 1,
+      "selection" : 2
+    },
+    "commit" : {
+      "changes" : 1,
+      "selection" : 2
+    },
+    "enabled" : {
+      "changes" : 2,
+      "selection" : 0
+    },
+    "escape" : {
+      "changes" : 2,
+      "selection" : 0
+    },
+    "focus-far" : {
+      "changes" : 1,
+      "selection" : 2
+    },
+    "guarded" : {
+      "changes" : 1,
+      "selection" : 2
+    },
+    "initial" : {
+      "changes" : 0,
+      "selection" : 0
+    },
+    "keyboard" : {
+      "changes" : 2,
+      "selection" : 0
+    },
+    "late-release" : {
+      "changes" : 3,
+      "selection" : 1
+    },
+    "over-disabled" : {
+      "changes" : 0,
+      "selection" : 0
+    },
+    "recovery" : {
+      "changes" : 4,
+      "selection" : 2
+    },
+    "skip" : {
+      "changes" : 1,
+      "selection" : 2
+    },
+    "tracking" : {
+      "changes" : 2,
+      "selection" : 0
+    },
+    "unavailable" : {
+      "changes" : 0,
+      "selection" : 0
+    }
+  },
+  "reduceMotion" : false,
+  "reduceTransparency" : false,
+  "scale" : 2
+}

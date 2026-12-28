@@ -755,6 +755,8 @@ impl RenderOnce for GlassSegmentedPicker {
             state.update(cx, |s, _| s.motion = None);
         }
 
+        let system_labels =
+            !shared && matches!(crate::control_style::macos_version(), Some((27, _)));
         for (index, label) in self.labels.into_iter().enumerate() {
             let disabled = !enabled[index];
             let checked = index == selected;
@@ -964,7 +966,9 @@ impl RenderOnce for GlassSegmentedPicker {
                     .when(pressed, |el| el.opacity(dimmed.unwrap_or(0.72)))
                     .child((face.content)(index, ink));
             } else {
-                item = item.child(label);
+                // One point of top padding shifts centered text down 0.5 pt.
+                // The native 24 pt track, selection and hit area stay fixed.
+                item = item.when(system_labels, |el| el.pt(px(1.))).child(label);
             }
             group = group.child(item);
         }
