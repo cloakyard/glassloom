@@ -52,6 +52,7 @@ struct Study {
     deadline: Option<Instant>,
     count: usize,
     shared: bool,
+    travel: bool,
     opaque: bool,
     renderer: bool,
     image: Arc<gpui::RenderImage>,
@@ -170,7 +171,14 @@ impl Render for Study {
         let cols = self.count.min(8);
         let rows = self.count / cols;
         let pitch = diameter + gap;
-        let x0 = (viewport.width - (pitch * cols as f32 - gap)) * 0.5;
+        // Move faces and labels together by one device pixel at 2×. The
+        // photograph still travels left and identifies the encoded step.
+        let travel = if self.travel {
+            self.frame as f32 * 0.5
+        } else {
+            0.
+        };
+        let x0 = (viewport.width - (pitch * cols as f32 - gap)) * 0.5 + px(travel);
         let y0 = (viewport.height - (px(84.) * (rows - 1) as f32 + diameter)) * 0.5;
         for i in 0..self.count {
             let x = x0 + pitch * (i % cols) as f32;
@@ -234,8 +242,10 @@ pub fn run(path: PathBuf, width: u32, count: usize, mode: &str, hz: u32) {
     assert!(matches!(hz, 60 | 120));
     assert!((960..=3840).contains(&width) && matches!(count, 1 | 8 | 24));
     assert!(
-        matches!(mode, "opaque" | "independent" | "shared" | "renderer")
-            && !(count == 1 && mode == "shared")
+        matches!(
+            mode,
+            "opaque" | "independent" | "shared" | "renderer" | "travel"
+        ) && !(count == 1 && mode == "shared")
     );
     let buffering = match std::env::var("GLASS_FRAME_DRAWABLES").as_deref() {
         Err(std::env::VarError::NotPresent) => None,
@@ -287,6 +297,7 @@ pub fn run(path: PathBuf, width: u32, count: usize, mode: &str, hz: u32) {
         _ => panic!("GLASS_FRAME_LINK must be 0, 1 or 2"),
     }
     let shared = mode == "shared";
+    let travel = mode == "travel";
     let opaque = mode == "opaque";
     gpui::GLASS_DRAWABLE_WAIT_TRACE
         .set(probe_frame_wait)
@@ -329,6 +340,7 @@ pub fn run(path: PathBuf, width: u32, count: usize, mode: &str, hz: u32) {
                         deadline: None,
                         count,
                         shared,
+                        travel,
                         opaque,
                         renderer,
                         image,

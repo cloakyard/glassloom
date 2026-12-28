@@ -8,7 +8,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(ROOT / "scripts"))
-from frame_study import check_pacing, environment, grade, misses_latency, p95
+from frame_study import capture_case, check_pacing, environment, grade, misses_latency, p95
 from paired_frames import check_receipts, paired_cases, run_study
 
 
@@ -29,6 +29,11 @@ def capture(path, binary, width, mode, hz):
     path.write_text(json.dumps(trace, separators=(",", ":")) + "\n")
 
 
+def capture_current(path, binary, width, mode, hz):
+    assert mode == "independent"
+    capture_case(path, binary, width, 24, "travel", hz, wheel=True, layer="ordered")
+
+
 def measure(trace, width, mode, hz):
     stats = grade(trace, width, 24, mode, hz, wheel=True)
     check_pacing(trace, "standard", limit=3)
@@ -41,7 +46,11 @@ def measure(trace, width, mode, hz):
     first, cycle = {}, {}
     previous = 0
     for row in trace["drawables"]:
-        assert row["policy"] == "default" and not row["transaction"] and "presented" in row
+        if mode == "travel":
+            assert "policy" not in row, "Unexpected experimental presentation policy"
+        else:
+            assert row["policy"] == "default"
+        assert row["transaction"] is False and "presented" in row
         step = int(-row["x"] / trace["scale"])
         assert previous <= row["encoded"] and (step == 144 or row["encoded"] < starts[step + 1])
         previous = row["encoded"]
@@ -67,7 +76,8 @@ def measure(trace, width, mode, hz):
                 within_budget=len(visible) == 120 and not misses_latency(stats))
 
 
-def verify(folder, *, radial=False):
+def verify(folder, *, radial=False, same_plan=False):
+    assert not (radial and same_plan)
     hashes = check_receipts(folder, sequence)
     runs, cycles, conditions = [], {}, None
     for name, order, width, mode, hz, build in sequence():
@@ -75,7 +85,7 @@ def verify(folder, *, radial=False):
         if conditions is None:
             conditions = environment(data)
         assert environment(data) == conditions, name
-        r = measure(data, width, mode, hz)
+        r = measure(data, width, "travel" if same_plan else mode, hz)
         cycle = r.pop("cycle")
         assert cycles.setdefault(f"{width}-{build}", cycle) == cycle, name
         runs.append(dict(order=order, build=build, **r))
@@ -84,7 +94,7 @@ def verify(folder, *, radial=False):
     study = Path(__file__).resolve().parent
     baseline = json.loads((study / "offscreen/circles.json").read_text())
     chart = baseline
-    if radial:
+    if radial or same_plan:
         chart = json.loads((study.parent / "radial/offscreen/circles.json").read_text())
         assert chart.keys() == baseline.keys()
         for name, case in chart.items():
@@ -96,6 +106,8 @@ def verify(folder, *, radial=False):
         keys = ["grid", *(f"move-{i}" for i in range(1, 16))]
         reference = [chart[f"{width}x{width * 9 // 16}-{k}"] for k in keys]
         assert cycles[f"{width}-after"] == [[r["passes"], r["pixels"]] for r in reference]
+        if same_plan:
+            assert cycles[f"{width}-before"] == cycles[f"{width}-after"], "Changed transfer schedule"
         if radial:
             earlier = [baseline[f"{width}x{width * 9 // 16}-{k}"] for k in keys]
             assert cycles[f"{width}-before"] == [[r["passes"], r["pixels"]] for r in earlier]
@@ -114,6 +126,8 @@ def verify(folder, *, radial=False):
 
 if __name__ == "__main__":
     report = run_study(__doc__, sequence, capture, verify, experiments=[
+        ("--same-plan", capture_current, lambda root: verify(root, same_plan=True),
+         "Use the standard travel fixture and require identical per-position work in both builds"),
         ("--radial", capture, lambda root: verify(root, radial=True),
          "Check the tighter circle transfers against both offscreen schedules"),
     ])
