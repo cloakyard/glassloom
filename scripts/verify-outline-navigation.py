@@ -1,12 +1,10 @@
 """Verify paged AppKit navigation against row IDs, visible bounds and actual painted markers."""
 import argparse
-import io
 import json
 from pathlib import Path
 import runpy
 
 import numpy as np
-from PIL import Image, ImageCms
 
 BASE = runpy.run_path(str(Path(__file__).with_name("verify-outlines.py")))
 ROOT = BASE["ROOT"] / "navigation"
@@ -56,17 +54,7 @@ def layout(table, name):
 
 
 def table_pixels(folder, name, scale):
-    if scale == 1:
-        return TABLE["read_rgb"](folder, name)[-328:][64:]
-    # A built-in Retina display attaches its own ICC profile. The identity
-    # markers are specified in sRGB. Preserve every device pixel.
-    with Image.open(folder / (name + ".png")) as image:
-        assert image.size == (560*scale, (328+32)*scale), (name, image.size)
-        area = image.crop((0, image.height-264*scale, image.width, image.height)).convert("RGB")
-        if "icc_profile" in image.info:
-            profile = ImageCms.getOpenProfile(io.BytesIO(image.info["icc_profile"]))
-            area = ImageCms.profileToProfile(area, profile, ImageCms.createProfile("sRGB"))
-        return np.asarray(area, dtype=np.int16)
+    return TABLE["table_rgb"](folder, name, scale)[-264 * scale:]
 
 
 def verify_frame(folder, table, f, selected, offset, dark, prior, scale=1):

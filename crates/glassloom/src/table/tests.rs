@@ -5,6 +5,37 @@ fn column(key: &'static str) -> GlassTableColumn {
 }
 
 #[test]
+fn visibility_shares_device_pixels_and_respects_width_limits() {
+    let data = GlassTableData::new(
+        [
+            GlassTableColumn::new("title", "Title", px(242.)).max_width(px(334.)),
+            GlassTableColumn::new("genre", "Genre", px(161.)),
+            GlassTableColumn::new("tracks", "Tracks", px(120.)).max_width(px(194.)),
+        ],
+        [],
+    );
+    for (scale, title) in [(1., 248.), (1.25, 248.2), (1.5, 248.33333), (2., 248.5)] {
+        let mut state = GlassTableState::default();
+        let toggle =
+            |s: &mut GlassTableState| data.toggle_column_at_scale(s, "genre", px(560.), scale);
+        assert!(toggle(&mut state));
+        assert_eq!(state.width("tracks"), Some(px(194.)));
+        assert_eq!(state.width("title"), Some(px(329.)));
+        assert!(toggle(&mut state));
+        let widths = data.fit(&state, px(523.));
+        assert!((f32::from(widths[0].width) - title).abs() < 0.0001);
+        assert_eq!(widths[1].width, px(161.));
+        assert_eq!(widths.iter().map(|s| f32::from(s.width)).sum::<f32>(), 523.);
+    }
+    for scale in [0., -1., f32::INFINITY, f32::NAN] {
+        let mut state = GlassTableState::default();
+        assert!(!data.toggle_column_at_scale(&mut state, "genre", px(560.), scale));
+        assert!(state.column_visible("genre"));
+        assert_eq!(state.width("title"), None);
+    }
+}
+
+#[test]
 fn numeric_sort_preserves_subtrees_ties_and_missing_cells() {
     let row = |id, n| GlassTableRow::new(id).number("n", n);
     let folder = GlassDisclosureTableRow::new(row(1, 14), [row(4, 31), row(5, 3)]);

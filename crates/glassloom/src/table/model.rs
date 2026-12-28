@@ -782,6 +782,22 @@ impl GlassTableData {
         key: &str,
         table_width: Pixels,
     ) -> bool {
+        self.toggle_column_at_scale(state, key, table_width, 1.)
+    }
+
+    /// Like [`Self::toggle_column`], but divide spare width in device pixels.
+    /// Pass `window.scale_factor()` to keep half-point dividers on a 2× screen.
+    /// The table width and saved preferences stay in logical pixels.
+    pub fn toggle_column_at_scale(
+        &self,
+        state: &mut GlassTableState,
+        key: &str,
+        table_width: Pixels,
+        scale: f32,
+    ) -> bool {
+        if !scale.is_finite() || scale <= 0. {
+            return false;
+        }
         let Some(column) = self.columns().iter().find(|c| c.key.as_ref() == key) else {
             return false;
         };
@@ -805,7 +821,7 @@ impl GlassTableData {
                 .clamp(column.min, column.max)
         };
         state.set_column_visible(column.key.clone(), !visible);
-        distribute(&mut slots, delta);
+        distribute(&mut slots, delta, scale);
         for slot in slots {
             state.set_width(self.columns()[slot.index].key.clone(), slot.width);
         }
@@ -912,8 +928,8 @@ impl Slot {
 }
 
 // Visibility changes share space among surviving columns. Give the first
-// columns the odd points and repeat only when a column reached its limit.
-fn distribute(slots: &mut [Slot], mut delta: Pixels) {
+// columns the odd device pixels and redistribute overflow at width limits.
+fn distribute(slots: &mut [Slot], mut delta: Pixels, scale: f32) {
     let grow = delta > px(0.);
     let eligible = |s: &Slot| {
         if grow {
@@ -929,7 +945,13 @@ fn distribute(slots: &mut [Slot], mut delta: Pixels) {
         }
         for slot in slots.iter_mut().filter(|s| eligible(s)) {
             let remaining = f32::from(delta);
-            let share = (remaining.abs() / count as f32).ceil().min(remaining.abs());
+            // The final slot takes the remainder, including any fraction
+            // left by a logical width that falls between device pixels.
+            let share = if count == 1 {
+                remaining.abs()
+            } else {
+                ((remaining.abs() * scale / count as f32).ceil() / scale).min(remaining.abs())
+            };
             delta -= slot.adjust(px(share.copysign(remaining)));
             count -= 1;
         }

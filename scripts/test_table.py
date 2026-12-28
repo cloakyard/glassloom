@@ -81,3 +81,27 @@ class TableReplayTests(unittest.TestCase):
         with patch.dict(table["pixels"].__globals__, read_rgb=broken):
             with self.assertRaisesRegex(AssertionError, "insertion line"):
                 self.verify()
+
+
+class RetinaTableTests(unittest.TestCase):
+    def test_restoring_a_column_places_both_dividers_on_the_backing_grid(self):
+        root = table["REPO"] / "evidence/performance/table-order/retina"
+        for theme in ("light", "dark"):
+            with self.subTest(theme=theme):
+                folder = root / theme
+                layout = json.loads((folder / "swiftui/shown.json").read_text())
+                self.assertEqual(layout["columns"], [258.5, 419.5, 533])
+                self.assertEqual(layout["scale"], 2)
+                state = json.loads((folder / "gpui/shown.json").read_text())
+                self.assertEqual(state["widths"], [248.5, 161, 113.5])
+                self.assertEqual(state["selection"], layout["selection"])
+                args = ("shown", layout, 2, theme == "dark", [layout["selection"]])
+                swift, _ = table["pixels"](folder / "swiftui", *args)
+                rows, _ = table["pixels"](folder / "gpui", *args)
+                self.assertEqual(rows, swift)
+                # The previous model rounded away half a point after the same edit.
+                before = folder / "before/gpui"
+                old = json.loads((before / "shown.json").read_text())
+                self.assertEqual(old["widths"], [248, 161, 114])
+                with self.assertRaisesRegex(AssertionError, "258.5"):
+                    table["pixels"](before, *args)

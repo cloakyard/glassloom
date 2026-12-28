@@ -49,11 +49,34 @@ def order(name):
     return [1, 14, 15, *range(2, 14)] if name in OPEN | REVEALED else list(range(1, 14))
 
 
+def table_rgb(folder, name, scale, *, raw=False):
+    # On a Retina Mac the recorder embeds the display profile. The identity
+    # markers have known sRGB channels, so compare them in their source space.
+    if scale != 2 or (folder.name not in ("gpui", "swiftui") and folder.parent.name != "gpui"):
+        return read_rgb(folder, name)
+    from io import BytesIO
+    from PIL import Image, ImageCms
+    with Image.open(folder / (name + ".png")) as image:
+        # ScreenCaptureKit can append one point of black padding below
+        # the 32 pt title bar and 328 pt window on macOS 27.
+        if image.size == (1120, 722) and folder.name != "swiftui":
+            assert image.crop((0, 720, 1120, 722)).convert("RGB").getbbox() is None, name
+            image = image.crop((0, 0, 1120, 720))
+        expected = (1120, 656 if folder.name == "swiftui" else 720)
+        assert image.size == expected, (folder, name, image.size)
+        rgb = image.convert("RGB")
+        if not raw and (profile := image.info.get("icc_profile")):
+            source = ImageCms.getOpenProfile(BytesIO(profile))
+            rgb = ImageCms.profileToProfile(rgb, source, ImageCms.createProfile("sRGB"))
+        return np.asarray(rgb, dtype=np.int16)
+
+
 def pixels(folder, name, ref, scale, dark, selected, *, wayland=False, rows=None):
-    image = read_rgb(folder, name)
+    image = table_rgb(folder, name, scale)
     # The GPUI Mac window includes a title bar. All probes use content coordinates.
     height, width = round(328 * scale), round(560 * scale)
-    assert image.shape[1] == width and image.shape[0] == height + (32 if folder.name == "gpui" else 0), folder
+    title = 32 * scale if folder.name == "gpui" else 0
+    assert image.shape[1] == width and image.shape[0] == height + title, (folder, image.shape)
     image = image[-height:]
     assert (image[round(77 * scale), round(185 * scale), 0] < 70) == dark, (folder, name, "theme")
     y = round(77 * scale)
@@ -61,7 +84,13 @@ def pixels(folder, name, ref, scale, dark, selected, *, wayland=False, rows=None
         # Locate the header divider itself, independently of reported widths.
         x = round(edge * scale)
         rule = image[y-3:y+4, x-3:x+2, 0]
-        assert np.abs(rule - image[y, round(150 * scale), 0]).min(axis=0).max() >= 12, (folder, name, edge)
+        ink = np.abs(rule - image[y, round(150 * scale), 0]).min(axis=0) >= 12
+        if scale == 2 and folder.name in ("gpui", "swiftui"):
+            # A one-point rule ends exactly at the reported right edge.
+            # Catch a half-point drift even when both dividers are visible.
+            assert np.flatnonzero(ink).tolist() == [1, 2], (folder, name, edge, ink)
+        else:
+            assert ink.any(), (folder, name, edge)
 
     if len(ref["columns"]) == 2:
         # Removing Genre must remove its old divider as well.
@@ -193,6 +222,7 @@ def verify_edits(folder, reference, backend, scale, dark):
     """The host controls manual order. Its requests must survive cancellation,
     command dispatch, display projection and platform accessibility updates."""
     frames = {}
+    native_scale = scale if backend == "mac" else 1
     native_edits = ["selected", "hidden", "shown", "manual", "drag", "key-up", "key-down",
                     "open", "nested", "branch", "sorted"]
     native = {r["state"]: r for r in read(reference, native_edits, "edits.json")}
@@ -211,7 +241,7 @@ def verify_edits(folder, reference, backend, scale, dark):
         if name in native:
             layout = native[name]
             assert layout["selection"] == selection and layout["rows"] == len(order(name)), name
-            assert layout["active"] and layout["scale"] == 1 and ("Dark" in layout["appearance"]) == dark
+            assert layout["active"] and layout["scale"] == native_scale and ("Dark" in layout["appearance"]) == dark
         if name in HOLD:
             layout = native["edge-return" if name == "edge-top" else "edge-drop"]
         elif name == "edge-cancel":
@@ -226,7 +256,7 @@ def verify_edits(folder, reference, backend, scale, dark):
         shown, thumb = pixels(folder, name, layout, scale, dark, [] if name in POPUP else [selection],
                               wayland=backend == "wayland")
         if name in native:
-            reference_rows, reference_thumb = pixels(reference, name, layout, 1, dark, [selection])
+            reference_rows, reference_thumb = pixels(reference, name, layout, native_scale, dark, [selection])
             assert reference_rows == shown and np.max(np.abs(np.subtract(thumb, reference_thumb))) <= 2, name
         if backend != "mac":
             accessibility(row, shown, [selection], widths, scale, backend == "windows", backend == "web")
@@ -257,7 +287,7 @@ def verify_edits(folder, reference, backend, scale, dark):
 def verify_column_layout(folder, scale=1):
     """Measure the cell marker and focus ring independently of the data log."""
     def image(name):
-        return read_rgb(folder, name)[-round(328 * scale):]
+        return table_rgb(folder, name, scale)[-round(328 * scale):]
 
     for name, x in [("cascade", 31), ("preview", 31), ("cancel", 31), ("outside", 31),
                     ("last", 312), ("header", 312), ("middle", 203), ("first", 312),
@@ -280,17 +310,17 @@ def verify_native_columns(folder):
     assert np.allclose(moved["widths"], [initial["widths"][i] for i in moved["slots"]], atol=1), moved
 
 
-def verify_position_reveal(folder):
+def verify_position_reveal(folder, scale=1):
     """A focused Dawn alone is insufficient when both moved releases fit."""
     for name in ("end", "escape", "back"):
-        image = read_rgb(folder / "positions", name)[-328:]
+        image = table_rgb(folder / "positions", name, scale)[-328 * scale:]
         # Read the uninterrupted selection at the trailing edge, independently
         # of the callback, then locate the two colored row identifiers in it.
-        red, green, blue = image[92:, 500].T
-        selected = np.flatnonzero((red < 45) & (green > 55) & (blue > 160)) + 92
-        assert len(selected) == 48 and selected[-1] - selected[0] == 47, (folder, name, selected)
+        red, green, blue = image[92 * scale:, 500 * scale].T
+        selected = np.flatnonzero((red < 45) & (green > 55) & (blue > 160)) + 92 * scale
+        assert len(selected) == 48 * scale and selected[-1] - selected[0] == 48 * scale - 1, (folder, name, selected)
         for i, row in enumerate((2, 3)):
-            marker = image[selected[0] + i * 24 + 12, 31]
+            marker = image[selected[0] + (i * 24 + 12) * scale, 31 * scale]
             assert np.max(np.abs(marker - [242, 46, row * 16])) <= 5, (folder, name, row, marker)
 
 
@@ -362,8 +392,8 @@ def check_drop_frames(folder, conditions, scale=1):
         assert conditions[idle + ".png"] == conditions[name + ".png"], (folder, name, "window changed")
         # Ignore the title bar and toolbar. Compare all rows, including
         # clipping, the drop indicator and the scroll thumb.
-        early = read_rgb(folder, name)[-round(236 * scale):]
-        late = read_rgb(folder, idle)[-round(236 * scale):]
+        early = table_rgb(folder, name, scale, raw=True)[-round(236 * scale):]
+        late = table_rgb(folder, idle, scale, raw=True)[-round(236 * scale):]
         if early.shape != late.shape:
             raise AssertionError((folder, name, "row image resized", early.shape, late.shape))
         if not np.array_equal(early, late):
@@ -379,12 +409,13 @@ def check_drop_frames(folder, conditions, scale=1):
 
 def verify(folder, reference, backend, dark=False, scale=1):
     native = read(reference, STEPS)
+    native_scale = scale if backend == "mac" else 1
     assert [s["selection"] for s in native] == SELECTIONS, reference
     steps = STEPS + EXTRA if backend in ("x11", "wayland", "web") else STEPS
     actual = read(folder, steps)
     if backend == "mac":
         conditions = json.loads((folder / "conditions.json").read_text())
-        check_drop_frames(folder, conditions)
+        check_drop_frames(folder, conditions, scale)
         for name in steps + EDITS:
             sample = conditions[name + ".png"]
             assert sample["applicationActive"] and sample["mainWindow"] and sample["keyWindow"], name
@@ -399,7 +430,7 @@ def verify(folder, reference, backend, dark=False, scale=1):
     for index, row in enumerate(actual):
         name = row["state"]
         ref = native[min(index, len(native)-1)]
-        assert ref["active"] and ref["outline"] and ref["pitch"] == 24 and ref["scale"] == 1
+        assert ref["active"] and ref["outline"] and ref["pitch"] == 24 and ref["scale"] == native_scale
         assert ("Dark" in ref["appearance"]) == dark and ref["rows"] == len(order(name))
         expected = 11 if name == "range" else ref["selection"]
         assert row["selection"] == expected and row["ids"] == order(name), (folder, name, "identity")
@@ -410,7 +441,7 @@ def verify(folder, reference, backend, dark=False, scale=1):
         selected = [11, 12] if name == "range" else [expected]
         shown, thumb = pixels(folder, name, geometry, scale, dark, selected)
         if name in STEPS:
-            swift_rows, swift_thumb = pixels(reference, name, ref, 1, dark, selected)
+            swift_rows, swift_thumb = pixels(reference, name, ref, native_scale, dark, selected)
             assert swift_rows == shown and np.max(np.abs(np.subtract(thumb, swift_thumb))) <= 2, (name, thumb, swift_thumb)
         else:
             assert thumb == frames["reset" if name == "thumb-top" else "back"]["thumb"], name
@@ -430,9 +461,12 @@ if __name__ == "__main__":
     source.add_argument("--web", nargs=3, metavar=("FOLDER", "THEME", "SCALE"))
     for platform in ("mac", "windows", "x11", "wayland"):
         source.add_argument("--" + platform, type=Path)
+    parser.add_argument("--retina", action="store_true", help="Compare a 2× SwiftUI reference and Mac capture")
     parser.add_argument("--groups-only", action="store_true", help="Check only the Linux group replay")
     parser.add_argument("--reference", type=Path, help="Override the SwiftUI capture root")
     args = parser.parse_args()
+    if args.retina and not args.mac:
+        parser.error("--retina requires --mac")
     reference = args.reference or args.mac or ROOT / "mac"
     if args.web:
         path, theme, factor = args.web
@@ -456,16 +490,16 @@ if __name__ == "__main__":
         path = path or ROOT / platform
         for theme in ("light",) if platform == "x11" else ("light", "dark"):
             theme_dir = path if platform == "x11" else path / theme
-            scales = {"x11": [1, 1.25, 1.5, 2], "wayland": [1, 2]}.get(platform, [1])
+            scales = {"mac": [2 if args.retina else 1], "x11": [1, 1.25, 1.5, 2], "wayland": [1, 2]}.get(platform, [1])
             for scale in scales:
                 folder = theme_dir / str(scale) if len(scales) > 1 else theme_dir
                 if platform == "mac":
                     folder /= "gpui"
                 if not args.check_recorded:
                     if platform in ("mac", "windows"):
-                        verify_position_reveal(folder)
+                        verify_position_reveal(folder, scale)
                         verify_native_columns(reference / theme / "swiftui")
-                        verify_column_layout(folder / "columns")
+                        verify_column_layout(folder / "columns", scale)
                     groups = verify_groups(folder, reference / theme / "swiftui", platform, scale, theme == "dark")
                     (folder / "group-results.json").write_text(json.dumps(groups, indent=2) + "\n")
                     print(platform, theme, scale, len(groups), "group states")

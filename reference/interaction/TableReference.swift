@@ -142,6 +142,7 @@ private func table(in view: NSView) -> NSTableView? {
                 guard let grid = table(in: view) else { throw ReplayError(message: "Missing native table") }
                 let steps = try String(contentsOfFile: CommandLine.arguments[3], encoding: .utf8)
                 var states = [[String: Any]]()
+                var lastClick: CGPoint?
                 for line in steps.split(separator: "\n") {
                     let parts = line.split(separator: ":").map(String.init)
                     let name = parts[0]
@@ -150,9 +151,32 @@ private func table(in view: NSView) -> NSTableView? {
                         let x = CGFloat(Int(parts[1])!), y = CGFloat(Int(parts[2])!)
                         let toX = parts.count == 5 ? CGFloat(Int(parts[3])!) : x
                         let toY = parts.count == 5 ? CGFloat(Int(parts[4])!) : y
-                        recorder.mouse(.leftMouseDown, x, y)
+                        let start = CGPoint(x: x, y: y)
+                        // Adjacent single clicks on the same sort header must
+                        // fall outside AppKit's double-click tracking interval.
+                        if lastClick == start {
+                            try await Task.sleep(for: .seconds(NSEvent.doubleClickInterval))
+                        }
+                        lastClick = parts.count == 3 ? start : nil
+                        // On macOS 27 the first drag establishes the divider
+                        // anchor. Grip one point inside its hit area and begin
+                        // tracking at the recorded start of the measured travel.
+                        let tracking: Bool
+                        if #available(macOS 27, *) { tracking = parts.count == 5 }
+                        else { tracking = false }
+                        let grip = tracking ? x - (toX > x ? 1 : -1) : x
+                        recorder.mouse(.mouseMoved, grip, y)
+                        try await Task.sleep(for: .milliseconds(55))
+                        recorder.mouse(.leftMouseDown, grip, y)
                         try await Task.sleep(for: .milliseconds(65))
                         if parts.count == 5 {
+                            if tracking {
+                                for i in 0..<4 {
+                                    let t = CGFloat(i) / 4
+                                    recorder.mouse(.leftMouseDragged, x + (toX - x) * t, y + (toY - y) * t)
+                                    try await Task.sleep(for: .milliseconds(18))
+                                }
+                            }
                             recorder.mouse(.leftMouseDragged, toX, toY)
                             try await Task.sleep(for: .milliseconds(90))
                         }
@@ -281,7 +305,7 @@ private func table(in view: NSView) -> NSTableView? {
                 // Observe real column identity and width after an AppKit move.
                 // SwiftUI's user-drag policy is independent of this API.
                 let declared = grid.tableColumns
-                func layoutRecord() -> [String: Any] {
+                @MainActor func layoutRecord() -> [String: Any] {
                     let slots = grid.tableColumns.map { column in
                         declared.firstIndex(where: { $0 === column }) ?? -1
                     }

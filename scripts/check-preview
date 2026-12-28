@@ -76,6 +76,7 @@ END
 "$python" scripts/verify-windows-fields.py evidence/verification/arm-replay/fields --check-recorded
 "$python" scripts/verify-windows-components.py --check-recorded
 "$python" scripts/verify-table.py --check-recorded
+PYTHONPATH=scripts "$python" -m unittest test_table.RetinaTableTests
 "$python" scripts/verify-outlines.py --check-recorded
 "$python" scripts/verify-outline-navigation.py --check-recorded
 "$python" scripts/verify-outline-client.py --check-recorded

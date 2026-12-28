@@ -134,10 +134,18 @@ impl Library {
         let move_to_top = cx.weak_entity();
         let mut menu = GlassMenu::new("release-menu", "Release actions").item(
             if visible { "Hide Genre" } else { "Show Genre" },
-            move |_, cx| {
+            move |window, cx| {
                 let _ = toggle.update(cx, |view, cx| {
                     view.menu = None;
-                    view.data.toggle_column(&mut view.state, "genre", px(560.));
+                    // Match AppKit's backing grid. The other desktop examples
+                    // share logical width preferences across display scales.
+                    let scale = if cfg!(target_os = "macos") {
+                        window.scale_factor()
+                    } else {
+                        1.
+                    };
+                    view.data
+                        .toggle_column_at_scale(&mut view.state, "genre", px(560.), scale);
                     cx.notify();
                 });
             },
