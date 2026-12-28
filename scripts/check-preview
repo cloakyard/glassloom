@@ -239,6 +239,7 @@ activity=evidence/interaction/activity
 indicators=evidence/interaction/indicators
 "$python" scripts/verify-indicators.py "$indicators" --check-recorded
 links=evidence/interaction/links
+"$python" scripts/verify-link-parity.py
 "$python" scripts/verify-links.py "$links" --check-recorded
 "$python" scripts/verify-links.py "$links/navigation" --require-navigation --check-recorded
 variants=evidence/interaction/button/variants

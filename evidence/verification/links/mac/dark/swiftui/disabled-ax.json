@@ -1,0 +1,23 @@
+[
+  {
+    "actions" : [
+      "AXPress"
+    ],
+    "enabled" : false,
+    "name" : "Field notes",
+    "role" : "AXLink",
+    "url" : "https:\/\/example.invalid\/notes"
+  },
+  {
+    "name" : "Bookmarks",
+    "role" : "AXStaticText"
+  },
+  {
+    "name" : "Downloads",
+    "role" : "AXStaticText"
+  },
+  {
+    "name" : "Favorites",
+    "role" : "AXUnknown"
+  }
+]

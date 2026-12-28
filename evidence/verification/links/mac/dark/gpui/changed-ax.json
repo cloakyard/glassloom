@@ -1,0 +1,23 @@
+[
+  {
+    "actions" : [
+      "AXPress"
+    ],
+    "enabled" : true,
+    "name" : "Field notes",
+    "role" : "AXLink",
+    "url" : "https:\/\/example.invalid\/second?view=map#top"
+  },
+  {
+    "name" : "Bookmarks",
+    "role" : "AXStaticText"
+  },
+  {
+    "name" : "Downloads",
+    "role" : "AXStaticText"
+  },
+  {
+    "name" : "Favorites",
+    "role" : "AXStaticText"
+  }
+]

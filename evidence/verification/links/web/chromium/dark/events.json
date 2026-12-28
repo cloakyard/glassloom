@@ -1,0 +1,25 @@
+{
+  "engine": "chromium",
+  "version": "161.0.8219.4",
+  "theme": "dark",
+  "scale": 2,
+  "names": [
+    "Bookmarks",
+    "Downloads",
+    "Favorites"
+  ],
+  "destinations": [
+    "https://example.invalid/notes",
+    "https://example.invalid/notes",
+    "https://example.invalid/second?view=map#top"
+  ],
+  "tabStops": [
+    null,
+    "0",
+    "-1",
+    "3"
+  ],
+  "traversal": "Shift+Tab",
+  "activation": "Enter",
+  "disabledFocus": false
+}
