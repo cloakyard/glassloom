@@ -301,7 +301,9 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
   const disabled = ':disabled, [aria-disabled="true" i]';
   const unavailable = ()=>disabledRegion(field) || input.matches(disabled) || open.matches(disabled);
   function change(next, stamp, reason) {
-    if (!live() || (next!=="tabs" && unavailable())) return;
+    // Leaving a wide editor restores the destinations even when the app
+    // disabled Search during the edit. Keep new entry points gated.
+    if (!live() || (next!=="tabs" && reason!=="outside" && unavailable())) return;
     if (stage===next) {
       if (next==="editing" && root.getRootNode().activeElement!==input) input.focus({preventScroll:true});
       return;

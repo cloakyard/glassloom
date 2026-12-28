@@ -1,0 +1,12 @@
+{"engine":"chromium","version":"161.0.8219.4","reducedMotion":"reduce","mode":"touch","stage":"editing","inert":true,"focus":""}
+{"engine":"chromium","version":"161.0.8219.4","reducedMotion":"reduce","mode":"keyboard","stage":"editing","inert":true,"focus":"outside"}
+{"engine":"chromium","version":"161.0.8219.4","reducedMotion":"no-preference","mode":"touch","stage":"editing","inert":true,"focus":""}
+{"engine":"chromium","version":"161.0.8219.4","reducedMotion":"no-preference","mode":"keyboard","stage":"editing","inert":true,"focus":"outside"}
+{"engine":"firefox","version":"162.0.1","reducedMotion":"reduce","mode":"touch","stage":"editing","inert":true,"focus":""}
+{"engine":"firefox","version":"162.0.1","reducedMotion":"reduce","mode":"keyboard","stage":"editing","inert":true,"focus":"outside"}
+{"engine":"firefox","version":"162.0.1","reducedMotion":"no-preference","mode":"touch","stage":"editing","inert":true,"focus":""}
+{"engine":"firefox","version":"162.0.1","reducedMotion":"no-preference","mode":"keyboard","stage":"editing","inert":true,"focus":"outside"}
+{"engine":"webkit","version":"27.2","reducedMotion":"reduce","mode":"touch","stage":"editing","inert":true,"focus":""}
+{"engine":"webkit","version":"27.2","reducedMotion":"reduce","mode":"keyboard","stage":"editing","inert":true,"focus":"outside"}
+{"engine":"webkit","version":"27.2","reducedMotion":"no-preference","mode":"touch","stage":"editing","inert":true,"focus":""}
+{"engine":"webkit","version":"27.2","reducedMotion":"no-preference","mode":"keyboard","stage":"editing","inert":true,"focus":"outside"}
