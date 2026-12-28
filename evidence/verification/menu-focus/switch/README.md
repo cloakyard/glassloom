@@ -27,7 +27,15 @@ Physical touch, assistive technology speech, animation timing and SwiftUI visual
 
 Two builds of the 0.3 Web preview produced the same ZIP with SHA-256 `05f4f08cd04df1a4d819d9a0c2566a243c2c9d5e9248daf46d5cac6758f2ef8d`. All 84 file checksums passed. We ran the same 174 switches from the extracted `glassloom-37eb718f8da0e249` package. The trace matched [after.jsonl](after.jsonl) byte for byte.
 
-The [iPhone 17](iPhone-17.json) and [iPad A16](iPad-A16.json) simulators on iOS and iPadOS 27.3 repeated the [WKWebView dismissal checks](../README.md#wkwebview-touch-checks) on this package. Four normal touch commands ran once each and four commands revoked during dismissal stayed cancelled. These checks exercise the Edit row in a document and a closed shadow root. Switching between menu openers was tested in the desktop browsers above.
+The [iPhone 17](iPhone-17.json) and [iPad A16](iPad-A16.json) simulators on iOS and iPadOS 27.3 repeated the [WKWebView dismissal checks](../README.md#wkwebview-touch-checks) on this package. Four normal touch commands ran once each and four commands revoked during dismissal stayed cancelled. These checks exercise the Edit row in a document and a closed shadow root.
+
+## Switching by touch
+
+In the first iPhone layout the two openers were 138 CSS px wide with a 6 px gap. The touch panel expands over Edit and covered the center of View. XCTest aimed at View and [activated Apply Edit](overlap-iPhone-17.json). Only the first trial ran. This failed layout shows why an adjacent button’s frame alone cannot establish reachability.
+
+The [fixture](../../../../reference/search-web/MenuFocusSwitch.html) now places the openers at opposite ends of the bar and keeps the packaged panel size and motion. The [test](../../../../reference/search-web/MenuFocusSwitchTests.swift) taps the center of each opener. It requires at least 44 pt of height. The [verifier](../../../../scripts/check-webkit-menu-focus) checks the trusted touch events, the document name passed to the command, expanded states and focus before and after each switch. The normal document uses left-to-right layout. The closed shadow root reverses the layout.
+
+All 16 portrait trials passed on [iPhone 17](openers-iPhone-17.json) and [iPad A16](openers-iPad-A16.json) simulators running iOS and iPadOS 27.3. Four successful switches applied View to River exactly once after focus moved from Lake. Disabling, hiding or removing View during dismissal left the editor focused with both menus closed in the other 12 trials. The test waits for the initial reveal to finish. It leaves mid-reveal taps, tightly spaced bars, hardware touch and VoiceOver announcements open.
 
 ## Reproduce
 
@@ -40,3 +48,10 @@ node site/scripts/test-menu-switch.mjs "$out/package" > "$out/result.jsonl"
 ```
 
 The test writes the observations before asserting. The previous package exits with 138 failed cases.
+
+To run the mobile version, follow the [simulator prerequisites](../README.md#repeat-on-ios-and-ipados). Use the same package as above. The runner starts and deletes one simulator at a time.
+
+```sh
+python3 scripts/check-webkit-menu-focus --switch "$out/package" "$out/openers"
+python3 scripts/check-webkit-menu-focus --check-recorded
+```

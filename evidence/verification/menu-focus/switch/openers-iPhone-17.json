@@ -1,0 +1,310 @@
+{
+  "model": "iPhone-17",
+  "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-3",
+  "packages": {
+    "current": {
+      "module": "glassloom-37eb718f8da0e249",
+      "commandsSha256": "55f60a3b00d2aa29ff49e7a0b79f4ba17187caf665db0670bbf21b63e469204f"
+    }
+  },
+  "records": {
+    "Document Rebind": {
+      "events": [
+        "pointerdown Edit",
+        "pointerup Edit",
+        "click Edit",
+        "pointerdown View",
+        "pointerup View",
+        "click View",
+        "restore Lake",
+        "pointerdown Apply View",
+        "pointerup Apply View",
+        "click Apply View",
+        "restore River",
+        "run View/River"
+      ],
+      "before": {
+        "open": "Edit Document Rebind",
+        "expanded": [
+          "true",
+          "false"
+        ],
+        "focus": "panel"
+      },
+      "touch": true,
+      "after": {
+        "open": "View Document Rebind",
+        "expanded": [
+          "false",
+          "true"
+        ],
+        "focus": "panel"
+      },
+      "final": {
+        "open": null,
+        "expanded": [
+          "false",
+          "false"
+        ],
+        "focus": "editor"
+      }
+    },
+    "Document Disable": {
+      "events": [
+        "pointerdown Edit",
+        "pointerup Edit",
+        "click Edit",
+        "pointerdown View",
+        "pointerup View",
+        "click View",
+        "restore Lake"
+      ],
+      "before": {
+        "open": "Edit Document Disable",
+        "expanded": [
+          "true",
+          "false"
+        ],
+        "focus": "panel"
+      },
+      "touch": true,
+      "after": {
+        "open": null,
+        "expanded": [
+          "false",
+          "false"
+        ],
+        "focus": "editor"
+      },
+      "final": {
+        "open": null,
+        "expanded": [
+          "false",
+          "false"
+        ],
+        "focus": "editor"
+      }
+    },
+    "Document Hide": {
+      "events": [
+        "pointerdown Edit",
+        "pointerup Edit",
+        "click Edit",
+        "pointerdown View",
+        "pointerup View",
+        "click View",
+        "restore Lake"
+      ],
+      "before": {
+        "open": "Edit Document Hide",
+        "expanded": [
+          "true",
+          "false"
+        ],
+        "focus": "panel"
+      },
+      "touch": true,
+      "after": {
+        "open": null,
+        "expanded": [
+          "false",
+          "false"
+        ],
+        "focus": "editor"
+      },
+      "final": {
+        "open": null,
+        "expanded": [
+          "false",
+          "false"
+        ],
+        "focus": "editor"
+      }
+    },
+    "Document Remove": {
+      "events": [
+        "pointerdown Edit",
+        "pointerup Edit",
+        "click Edit",
+        "pointerdown View",
+        "pointerup View",
+        "click View",
+        "restore Lake"
+      ],
+      "before": {
+        "open": "Edit Document Remove",
+        "expanded": [
+          "true",
+          "false"
+        ],
+        "focus": "panel"
+      },
+      "touch": true,
+      "after": {
+        "open": null,
+        "expanded": [
+          "false",
+          "false"
+        ],
+        "focus": "editor"
+      },
+      "final": {
+        "open": null,
+        "expanded": [
+          "false",
+          "false"
+        ],
+        "focus": "editor"
+      }
+    },
+    "Closed Rebind": {
+      "events": [
+        "pointerdown Edit",
+        "pointerup Edit",
+        "click Edit",
+        "pointerdown View",
+        "pointerup View",
+        "click View",
+        "restore Lake",
+        "pointerdown Apply View",
+        "pointerup Apply View",
+        "click Apply View",
+        "restore River",
+        "run View/River"
+      ],
+      "before": {
+        "open": "Edit Closed Rebind",
+        "expanded": [
+          "true",
+          "false"
+        ],
+        "focus": "panel"
+      },
+      "touch": true,
+      "after": {
+        "open": "View Closed Rebind",
+        "expanded": [
+          "false",
+          "true"
+        ],
+        "focus": "panel"
+      },
+      "final": {
+        "open": null,
+        "expanded": [
+          "false",
+          "false"
+        ],
+        "focus": "editor"
+      }
+    },
+    "Closed Disable": {
+      "events": [
+        "pointerdown Edit",
+        "pointerup Edit",
+        "click Edit",
+        "pointerdown View",
+        "pointerup View",
+        "click View",
+        "restore Lake"
+      ],
+      "before": {
+        "open": "Edit Closed Disable",
+        "expanded": [
+          "true",
+          "false"
+        ],
+        "focus": "panel"
+      },
+      "touch": true,
+      "after": {
+        "open": null,
+        "expanded": [
+          "false",
+          "false"
+        ],
+        "focus": "editor"
+      },
+      "final": {
+        "open": null,
+        "expanded": [
+          "false",
+          "false"
+        ],
+        "focus": "editor"
+      }
+    },
+    "Closed Hide": {
+      "events": [
+        "pointerdown Edit",
+        "pointerup Edit",
+        "click Edit",
+        "pointerdown View",
+        "pointerup View",
+        "click View",
+        "restore Lake"
+      ],
+      "before": {
+        "open": "Edit Closed Hide",
+        "expanded": [
+          "true",
+          "false"
+        ],
+        "focus": "panel"
+      },
+      "touch": true,
+      "after": {
+        "open": null,
+        "expanded": [
+          "false",
+          "false"
+        ],
+        "focus": "editor"
+      },
+      "final": {
+        "open": null,
+        "expanded": [
+          "false",
+          "false"
+        ],
+        "focus": "editor"
+      }
+    },
+    "Closed Remove": {
+      "events": [
+        "pointerdown Edit",
+        "pointerup Edit",
+        "click Edit",
+        "pointerdown View",
+        "pointerup View",
+        "click View",
+        "restore Lake"
+      ],
+      "before": {
+        "open": "Edit Closed Remove",
+        "expanded": [
+          "true",
+          "false"
+        ],
+        "focus": "panel"
+      },
+      "touch": true,
+      "after": {
+        "open": null,
+        "expanded": [
+          "false",
+          "false"
+        ],
+        "focus": "editor"
+      },
+      "final": {
+        "open": null,
+        "expanded": [
+          "false",
+          "false"
+        ],
+        "focus": "editor"
+      }
+    }
+  }
+}

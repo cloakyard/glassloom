@@ -1,18 +1,23 @@
 #!/usr/bin/env python3
-"""Verify that WKWebView honors command revocation during focus restoration."""
+"""Check WKWebView command execution and menu switching during focus restoration."""
 import argparse
 import hashlib
 import json
 from pathlib import Path
 import tempfile
 
-from webkit_fixture import MODELS, RUNTIME, SOURCE, capture, host, stage_module
+try:
+    from webkit_fixture import MODELS, RUNTIME, SOURCE, capture, host, stage_module
+except ModuleNotFoundError:
+    from scripts.webkit_fixture import MODELS, RUNTIME, SOURCE, capture, host, stage_module
 
 SAVED = SOURCE.parents[1] / "evidence/verification/menu-focus"
 ARCHIVE = {
     "previous": ("glassloom-822f076d84f558cd", "068c285ebba35f2abfe0913fffe1480e3bfb12a11240cd1bde79df9ae8a10f75"),
     "current": ("glassloom-83934282eb4d381e", "1ccfa66392f74412e4c66cba69e96163ac2335c168aadbd1a2a41e485f309d7b"),
 }
+PREVIEW = {"current": dict(module="glassloom-37eb718f8da0e249",
+                           commandsSha256="55f60a3b00d2aa29ff49e7a0b79f4ba17187caf665db0670bbf21b63e469204f")}
 
 
 def stage(package, dest):
@@ -48,20 +53,56 @@ def check(report, model, *, archived=False):
     print("Verified", model, len(expected), "menu focus trials", flush=True)
 
 
+def check_switch(report, model):
+    if report["model"] != model or report["runtime"] != RUNTIME:
+        raise ValueError("Mismatched menu switch simulator")
+    if set(report["packages"]) != {"current"}:
+        raise ValueError("Expected a single current Web package")
+    expected = {}
+    closed = dict(open=None, expanded=["false", "false"], focus="editor")
+    for tree in ("Document", "Closed"):
+        for mode in ("Rebind", "Disable", "Hide", "Remove"):
+            name = f"{tree} {mode}"
+            events = [f"{kind} {target}" for target in ("Edit", "View")
+                      for kind in ("pointerdown", "pointerup", "click")]
+            events.append("restore Lake")
+            after = closed
+            if mode == "Rebind":
+                after = dict(open="View " + name, expanded=["false", "true"], focus="panel")
+                events.extend(["pointerdown Apply View", "pointerup Apply View", "click Apply View",
+                               "restore River", "run View/River"])
+            expected[name] = dict(events=events, touch=True, after=after, final=closed,
+                                  before=dict(open="Edit " + name, expanded=["true", "false"], focus="panel"))
+    if report["records"] != expected:
+        for name, sample in expected.items():
+            if report["records"].get(name) != sample:
+                raise ValueError(f"{model} {name} expected {sample}, observed {report['records'].get(name)}")
+        raise ValueError("Unexpected extra menu switch observations")
+    print("Verified", model, len(expected), "menu switch trials", flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("package", type=Path, nargs="?", help="extracted Web ZIP or ports/web/build.mjs output")
     parser.add_argument("output", type=Path, nargs="?", help="new directory for reports and Xcode logs")
     parser.add_argument("--baseline", type=Path, help="also reproduce the bug with a pre-fix package")
     parser.add_argument("--model", choices=MODELS, help="limit to one model")
+    parser.add_argument("--switch", action="store_true", help="tap a second opener during dismissal")
     parser.add_argument("--check-recorded", action="store_true", help="validate saved traces without Xcode")
     args = parser.parse_args()
     if args.check_recorded:
-        if args.package or args.output or args.model or args.baseline:
+        if args.package or args.output or args.model or args.baseline or args.switch:
             parser.error("Use --check-recorded alone")
         for model in MODELS:
             check(json.loads((SAVED / (model + ".json")).read_text()), model, archived=True)
+            for prefix, verify in (("", check), ("openers-", check_switch)):
+                report = json.loads((SAVED / "switch" / (prefix + model + ".json")).read_text())
+                if report["packages"] != PREVIEW:
+                    raise ValueError("Mismatched preview package")
+                verify(report, model)
         return
+    if args.switch and args.baseline:
+        parser.error("--baseline is for command activation only")
     if not args.package or not args.output:
         parser.error("Expected package and output directories")
     out = args.output.resolve()
@@ -71,17 +112,19 @@ def main():
         pages = source / "pages"
         pages.mkdir()
         packages = {"current": stage(args.package, pages / "current")}
-        html = (SOURCE / "MenuFocus.html").read_text()
+        fixture = "MenuFocusSwitch" if args.switch else "MenuFocus"
+        html = (SOURCE / (fixture + ".html")).read_text()
         if args.baseline:
             packages["previous"] = stage(args.baseline, pages / "previous")
             html = html.replace('data-baseline="off"', 'data-baseline="on"')
         (pages / "explore.html").write_text(html)
-        with host(source, "MenuFocusTests.swift") as traces:
+        with host(source, fixture + "Tests.swift") as traces:
             for model in [args.model] if args.model else MODELS:
-                records, _ = capture(model, source, out, traces, name="Menu Focus")
+                records, _ = capture(model, source, out, traces, name=fixture)
                 report = dict(model=model, runtime=RUNTIME, packages=packages, records=records)
                 (out / (model + ".json")).write_text(json.dumps(report, indent=2) + "\n")
-                check(report, model)
+                verify = check_switch if args.switch else check
+                verify(report, model)
 
 
 if __name__ == "__main__":

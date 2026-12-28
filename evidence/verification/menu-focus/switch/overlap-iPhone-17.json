@@ -1,0 +1,43 @@
+{
+  "Document Rebind": {
+    "events": [
+      "pointerdown Edit",
+      "pointerup Edit",
+      "click Edit",
+      "pointerdown Apply Edit",
+      "pointerup Apply Edit",
+      "click Apply Edit",
+      "restore Lake",
+      "run Edit/Lake"
+    ],
+    "final": {
+      "open": null,
+      "expanded": [
+        "false",
+        "false"
+      ],
+      "focus": "editor"
+    }
+  },
+  "Document Disable": {
+    "events": []
+  },
+  "Document Hide": {
+    "events": []
+  },
+  "Document Remove": {
+    "events": []
+  },
+  "Closed Rebind": {
+    "events": []
+  },
+  "Closed Disable": {
+    "events": []
+  },
+  "Closed Hide": {
+    "events": []
+  },
+  "Closed Remove": {
+    "events": []
+  }
+}
