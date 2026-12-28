@@ -2,16 +2,16 @@
 
 <!-- Generated from swiftui-components.json by scripts/progress.py --write. -->
 
-**49 of 134 verified on all 4 platforms. 85 partial and 0 planned.**
+**50 of 134 verified on all 4 platforms. 84 partial and 0 planned.**
 
-340 of 536 component–platform pairs still need verification (63.4% pending). 536 have evidence (100.0%), including 340 partial and 196 verified comparisons.
+336 of 536 component–platform pairs still need verification (62.7% pending). 536 have evidence (100.0%), including 336 partial and 200 verified comparisons.
 
 | Platform | Verified | Partial | Planned | Still to verify |
 | --- | ---: | ---: | ---: | ---: |
-| macOS | 49 | 85 | 0 | 85 |
-| Linux | 49 | 85 | 0 | 85 |
-| Windows | 49 | 85 | 0 | 85 |
-| Web | 49 | 85 | 0 | 85 |
+| macOS | 50 | 84 | 0 | 84 |
+| Linux | 50 | 84 | 0 | 84 |
+| Windows | 50 | 84 | 0 | 84 |
+| Web | 50 | 84 | 0 | 84 |
 
 Each target needs a separate check on each platform. Partial results stay open. These counts measure verification coverage. The time needed varies by control and platform.
 
@@ -30,7 +30,7 @@ Must have covers the workflows required for 1.0. Good to have can ship as compar
 | Priority | Components | Verified on all platforms | Pairs with evidence | Pairs still open |
 | --- | ---: | ---: | ---: | ---: |
 | Must have | 45 | 45 | 180/180 | 0 |
-| Good to have | 53 | 3 | 212/212 | 200 |
+| Good to have | 53 | 4 | 212/212 | 196 |
 | Post-1.0 | 36 | 1 | 144/144 | 140 |
 
 ## Glass and grouping
@@ -67,7 +67,7 @@ Must have covers the workflows required for 1.0. Good to have can ship as compar
 | [`Picker`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | Must have | `GlassSegmentedPicker` | [Verified](../evidence/verification/picker-parity/README.md) | [Verified](../evidence/verification/picker-parity/README.md) | [Verified](../evidence/verification/picker-parity/README.md) | [Verified](../evidence/verification/picker-parity/README.md) | Compared segmented selection, preview, cancellation, focus and reduced motion. Extend to mixed Escape input, speech, inline, menu, radio, palette, navigation link and wheel variants. |
 | [`Slider`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | Must have | `GlassSlider` | [Verified](../evidence/verification/slider-desktop/README.md) | [Verified](../evidence/verification/slider-desktop/README.md) | [Verified](../evidence/verification/slider-desktop/README.md) | [Verified](../evidence/verification/slider-web/README.md) | Checked positions, held thumb, release, keyboard, disabled style and accessibility. Check rapid reversals, Wayland frame timing at 2×, Windows scaling and decimal speech. |
 | [`Stepper`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | Good to have | `GlassStepper` | [Verified](../evidence/verification/stepper/README.md) | [Verified](../evidence/verification/stepper/README.md) | [Verified](../evidence/verification/stepper/README.md) | [Verified](../evidence/verification/stepper/README.md) | Desktop arrows and the horizontal Web control matched representative input, limits and focus checks. When disabled during a Mac hold, Glassloom stopped and SwiftUI continued to the limit. Check prior keyboard focus, speech and high-DPI Windows repeat timing. |
-| [`DatePicker`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | Good to have | `GlassDatePicker` | [Partial](../evidence/interaction/almanac/mac/results.json) | [Partial](../evidence/interaction/almanac/linux/results.json) | [Partial](../evidence/interaction/almanac/windows/results.json) | [Partial](../evidence/web/almanac.json) | Compare graphical selection in two sizes, leap days and range changes. Check field, compact, wheel and time entry, locales and other calendars. |
+| [`DatePicker`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | Good to have | `GlassDatePicker` | [Verified](../evidence/verification/date-picker/README.md) | [Verified](../evidence/verification/date-picker/README.md) | [Verified](../evidence/verification/date-picker/README.md) | [Verified](../evidence/verification/date-picker/README.md) | Graphical date selection, leap days, range changes and focus. Compare active styling, timing, compact fields, wheels, time entry, other calendars and speech. |
 | [`MultiDatePicker`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | Post-1.0 | `GlassMultiDatePicker` | [Partial](../evidence/interaction/almanac/mac/results.json) | [Partial](../evidence/interaction/almanac/linux/results.json) | [Partial](../evidence/interaction/almanac/windows/results.json) | [Partial](../evidence/web/almanac.json) | Toggle sessions across months, skip blocked days and narrow the range. Compare with iOS, including accessible announcements. |
 | [`ColorPicker`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | Good to have | `GlassColorPicker` | [Partial](../evidence/interaction/palette/mac/results.json) | [Partial](../evidence/interaction/palette/linux/results.json) | [Partial](../evidence/interaction/palette/windows/results.json) | [Partial](../evidence/web/palette.json) | Compared live sRGB previews and alpha over black and white. Tested commit and rollback. Compare wider color spaces, panel behavior and accessibility. |
 

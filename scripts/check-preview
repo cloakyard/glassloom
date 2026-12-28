@@ -239,6 +239,8 @@ done
 "$python" scripts/verify-group-linux.py
 "$python" scripts/verify-group-windows.py
 "$python" -m unittest scripts.test_group_linux
+"$python" scripts/verify-date-picker.py
+"$python" scripts/test_date_picker.py
 "$python" scripts/verify-press-parity.py
 "$python" scripts/verify-tabview-parity.py
 "$python" scripts/verify-text-parity.py

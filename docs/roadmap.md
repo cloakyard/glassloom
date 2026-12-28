@@ -1,9 +1,9 @@
 ## Where the project stands
 
 <!-- progress:start -->
-**[SwiftUI component parity](components.md)** · 49 of 134 verified on all 4 platforms. 85 partial and 0 planned.
+**[SwiftUI component parity](components.md)** · 50 of 134 verified on all 4 platforms. 84 partial and 0 planned.
 
-340 of 536 component–platform pairs still need verification (63.4% pending). 536 have evidence (100.0%), including 340 partial and 196 verified comparisons.
+336 of 536 component–platform pairs still need verification (62.7% pending). 536 have evidence (100.0%), including 336 partial and 200 verified comparisons.
 
 **1.0 must-haves** · 45 of 45 components verified on all 4 platforms. 180/180 pairs have evidence (100.0%). 0 pairs still need verification.
 
@@ -82,6 +82,7 @@ For each control, keep a reference recording, the input path, timestamps, measur
 
 | Area | Verified this run | Next check |
 | --- | --- | --- |
+| Graphical dates | [DatePicker](../evidence/verification/date-picker/README.md) passed 51 selection marker comparisons on four platforms, including February 29 and the upper bound. A fresh Mac run passed 60 Almanac steps. | Check Linux 1× alignment, active styling, time entry, other calendars and spoken feedback. |
 | Segmented selection | [All four ports](../evidence/verification/picker-parity/README.md) passed the segmented control replay. Web now keeps the resting selection during a reduced-motion drag until release. | Check keyboard cancellation during a pointer gesture and the other picker styles. |
 | Desktop sliders | The [disabled Mac thumb](../evidence/verification/slider-desktop/README.md) matched both SwiftUI appearances after removing the blue cast. Linux and Windows positions differed by at most 5 and 3 pt respectively. | Recheck scaling, fast reversals and spoken decimal values. |
 | Dynamic groups | [Linux](../evidence/verification/group/linux/README.md) and [Windows 11 ARM](../evidence/verification/group/windows/README.md) matched 171 keyboard stops, including removing and restoring every grouped child. | Check speech and reordering of already mounted children. |
