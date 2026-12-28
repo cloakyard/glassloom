@@ -1,0 +1,119 @@
+--- a/src/frame_study.rs
++++ b/src/frame_study.rs
+@@ -32,7 +32,9 @@
+         x: f32,
+     );
++    fn probe_depth() -> bool;
+     fn probe_frame_finish(host: *mut c_void, path: *const c_char) -> bool;
+ }
+
++const FLEX: bool = option_env!("GLASS_STUDY_FLEX").is_some();
+ const LAST: u32 = 144;
+
+@@ -56,4 +58,5 @@
+     renderer: bool,
+     image: Arc<gpui::RenderImage>,
++    half: Option<oneshot::Sender<()>>,
+     end: Option<oneshot::Sender<()>>,
+ }
+@@ -61,4 +64,5 @@
+ impl Study {
+     fn interrupt(&mut self) {
++        self.half.take();
+         self.wheel = Wheel::Interrupted;
+         if let Some(end) = self.end.take() {
+@@ -102,4 +106,8 @@
+         unsafe { probe_frame_start(self.frame, w.is_window_active()) };
+         cx.notify();
++        if self.frame == 72 {
++            self.half.take().unwrap().send(()).unwrap();
++            return;
++        }
+         if self.frame == LAST {
+             self.end.take().unwrap().send(()).unwrap();
+@@ -301,4 +309,5 @@
+         .unwrap();
+     Application::new().run(move |cx: &mut App| {
++        let (half, paused) = oneshot::channel();
+         let (end, done) = oneshot::channel();
+         let image = gpui::Image::from_bytes(
+@@ -335,4 +344,5 @@
+                         renderer,
+                         image,
++                        half: Some(half),
+                         end: Some(end),
+                     })
+@@ -363,9 +373,29 @@
+                 .await;
+             handle.update(cx, |v, w, cx| v.advance(w, cx)).unwrap();
++            if paused.await.is_ok() {
++                cx.background_executor().timer(Duration::from_millis(300)).await;
++                handle.update(cx, |_, w, _| {
++                    if unsafe { probe_depth() } && FLEX {
++                        assert!(GlassBuffering::Double.apply(w));
++                    }
++                }).unwrap();
++                cx.background_executor().timer(Duration::from_millis(120)).await;
++                handle.update(cx, |v, w, cx| {
++                    v.deadline = None;
++                    v.hz = std::env::var("GLASS_RETURN_HZ").unwrap().parse().unwrap();
++                    v.advance(w, cx);
++                }).unwrap();
++            }
+             done.await.unwrap();
++            cx.background_executor().timer(Duration::from_millis(250)).await;
++            handle.update(cx, |_, w, _| {
++                if FLEX {
++                    assert!(GlassBuffering::Triple.apply(w));
++                }
++            }).unwrap();
+             // A wheel event extends the keep-alive by one second. Observe a
+             // separate full idle second after the last possible repeat.
+             cx.background_executor()
+-                .timer(Duration::from_millis(if wheel { 2500 } else { 1500 }))
++                .timer(Duration::from_millis(if wheel { 2250 } else { 1250 }))
+                 .await;
+             handle
+--- a/reference/FrameTrace.m
++++ b/reference/FrameTrace.m
+@@ -176,4 +176,32 @@
+ }
+
++static NSDictionary *decision;
++
++bool probe_depth(void) {
++    @synchronized (buffers) {
++        double stamp = now_ms(), first[73] = {};
++        bool complete = frames.count == 72;
++        for (NSDictionary *row in buffers) {
++            NSInteger i = (NSInteger)(-[row[@"x"] doubleValue] / 2.);
++            double t = [row[@"presented"] doubleValue];
++            if (i < 1 || i > 72 || ![row[@"completed"] boolValue] || t <= 0 || t > stamp) {
++                complete = false;
++                continue;
++            }
++            if (!first[i] || t < first[i]) first[i] = t;
++        }
++        unsigned slow = 0;
++        for (int i = 1; i <= 72; ++i) {
++            if (first[i] <= first[i-1]) complete = false;
++            if (i > 48 && first[i] - [frames[i-1][1] doubleValue] > 1000./30.) slow++;
++        }
++        double period = ([frames[71][1] doubleValue] - [frames[47][1] doubleValue]) / 24.;
++        bool eligible = complete && period < 12 && slow >= 4;
++        decision = @{@"stamp": @(stamp), @"count": @(buffers.count), @"complete": @(complete),
++                     @"slow": @(slow), @"period": @(period), @"eligible": @(eligible)};
++        return eligible;
++    }
++}
++
+ bool probe_frame_finish(void *host, const char *path) {
+     NSView *view = (__bridge NSView *)host;
+@@ -202,4 +230,7 @@
+             NSMutableDictionary *input = [trace mutableCopy];
+             input[@"wheel_queued"] = wheels;
++            input[@"decision"] = decision;
++            input[@"final_limit"] = @(((CAMetalLayer *)view.layer).maximumDrawableCount);
++            input[@"return_hz"] = @(atoi(getenv("GLASS_RETURN_HZ")));
+             if (links.created || links.requests) {
+                 input[@"layer"] = @{

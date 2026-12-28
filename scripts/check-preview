@@ -264,6 +264,7 @@ links=evidence/interaction/links
 "$python" scripts/check-adaptive-motion.py
 "$python" scripts/check-slider-ownership.py
 "$python" -m unittest scripts.test_inspect_macos.Inspection.test_picker_choice_replacement \
+    scripts.test_inspect_macos.Inspection.test_picker_catch_during_return \
     scripts.test_inspect_macos.Inspection.test_picker_shared_capsule_reversal \
     scripts.test_inspect_macos.Inspection.test_picker_follow_up_before_paint
 "$python" scripts/verify-menu.py evidence/interaction/menu --check-recorded
@@ -460,6 +461,8 @@ done
 depth=evidence/performance/metal/variable-depth
 "$python" "$depth/check.py" "$depth/live" --check-recorded
 "$python" "$depth/pressure.py" "$depth/guard" --check-recorded
+gesture=evidence/performance/metal/gesture-depth
+"$python" "$gesture/check.py" "$gesture/live" --check-recorded
 radial=evidence/performance/metal/radial
 "$python" "$radial/stages.py" --check-recorded
 "$python" scripts/transfer_report.py "$radial/offscreen" --check-recorded
