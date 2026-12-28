@@ -25,9 +25,15 @@ class ClearTimingTests(unittest.TestCase):
             spans(logs.replace("present_us", "missing"))
         with self.assertRaises(AssertionError):
             spans(logs + "preparation yield_us=55..75\n")
+        with self.assertRaisesRegex(AssertionError, "after private submission"):
+            spans(logs.replace("0 50", "0 65"))
+        with self.assertRaisesRegex(AssertionError, "invalid live frame order"):
+            spans(logs + logs[logs.index("preparation acquire"):logs.index("preparation probe")])
 
     def test_input_during_private_submission_is_not_an_early_pair(self):
         path = study["ROOT"]/"evidence/performance/reveal/priority/in-flight"
+        with self.assertRaisesRegex(AssertionError, "after private submission"):
+            study["submission_timing"]((path/"window.log").read_text())
         with self.assertRaisesRegex(AssertionError, "both inputs must precede"):
             study["grade"](path, "light", "wayland-1", interrupt="dismiss")
 

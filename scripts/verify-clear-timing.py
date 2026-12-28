@@ -93,11 +93,15 @@ def submission_timing(logs):
 
     second = int(re.findall(r"^chart-input \d+ (\d+)$", logs, re.M)[1])
     (begin, end), = spans("probe")
-    assert begin < end
+    assert second < begin < end, "input arrived after private submission started"
     waits = spans("yield")
     assert len(waits) <= 1 and all(a <= b <= begin for a, b in waits)
     frames = list(zip(spans("acquire"), spans("submit"), spans("present"), strict=True))
-    assert frames and all(a <= b <= c <= d <= e <= f for (a, b), (c, d), (e, f) in frames)
+    previous = 0
+    for (a, b), (c, d), (e, f) in frames:
+        assert previous <= a <= b <= c <= d <= e <= f, "invalid live frame order"
+        previous = f
+    assert previous >= second, "missing follow-up presentation"
     live = next(row for row in frames if row[0][0] >= second)
     start, finish = live[0][0], live[-1][-1]
     overlap = max(0, min(end, finish) - max(begin, start))
