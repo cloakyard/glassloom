@@ -591,6 +591,27 @@ class Inspection(unittest.TestCase):
             digest = hashlib.sha256((folder / (version + ".png")).read_bytes()).hexdigest()
             self.assertEqual(frame["keyPng"], digest)
 
+    def test_flat_tab_lens_alignment(self):
+        folder = mac.ROOT / "evidence/verification/tab-edges"
+        report = json.loads((folder / "alignment.json").read_bytes())
+        before, after = report["before"], report["after"]
+        self.assertEqual((before["passed"], after["passed"]), (12, 18))
+        self.assertEqual((len(before["failed"]), after["failed"]), (6, []))
+        for run in [before, after]:
+            self.assertEqual((run["checked"], run["frames"], run["painted"]), (1099, 136, 78))
+            self.assertEqual(hashlib.sha256((folder / run["image"]).read_bytes()).hexdigest(), run["sha256"])
+        self.assertGreater(before["centerErrorMaxPt"], 4)
+        self.assertLess(after["centerErrorMaxPt"], 0.01)
+        self.assertGreater(after["minTopPt"], 15)
+        self.assertAlmostEqual(before["preview"]["height"], after["preview"]["height"], delta=0.1)
+        # A real clipping parent still takes precedence over centering.
+        self.assertEqual(report["parent"]["preview"]["y"], 20)
+        self.assertEqual(report["parent"]["failed"], ["hold.selectionCenter", "preview.selectionCenter"])
+        self.assertEqual(report["unmasked"]["failed"], [])
+        for run in (after, report["unmasked"]):
+            preview = run["preview"]
+            self.assertAlmostEqual(preview["y"] + preview["height"] / 2, report["centerPt"], delta=0.01)
+
     def test_tab_edges_and_rapid_clicks(self):
         folder = mac.ROOT / "evidence/verification/tab-edges"
         report = json.loads((folder / "replays.json").read_bytes())
@@ -1579,6 +1600,10 @@ class Inspection(unittest.TestCase):
                                              [("cover", True), ("covered-up", True), ("uncover", False)])
                 if name == "native/tabs":
                     self.assertIn("firstShadow", frames[-1]["regions"])
+                    for point in frames:
+                        for lens in point["lenses"]:
+                            self.assertGreater(lens["y"], 0)
+                            self.assertAlmostEqual(lens["y"] + lens["height"] / 2, 31.5, delta=0.5)
                 if name == "native/check":
                     areas = {"label", "box", "counter"}
                     expected = 2 if scenario == "key-toggle" else 1

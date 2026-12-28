@@ -335,11 +335,14 @@ impl<K: Eq + Clone + Into<ElementId> + 'static> RenderOnce for GlassTabView<K> {
         if let Some(lens) = lens {
             bar = bar.child(lens.overlay(titles, self.select, landing));
         }
+        // The page clips its own contents. Give the 23 pt bar room for
+        // up to one extra height of glass, split evenly above and below.
+        // The bar still clips horizontally and inherits the parent mask.
+        let rim = px(12.);
         let view = div()
             .id(self.id)
             .relative()
             .size_full()
-            .overflow_hidden()
             .child(
                 div()
                     .absolute()
@@ -356,8 +359,10 @@ impl<K: Eq + Clone + Into<ElementId> + 'static> RenderOnce for GlassTabView<K> {
             .child(
                 div()
                     .absolute()
-                    .top_0()
+                    .top(-rim)
+                    .py(rim)
                     .w_full()
+                    .overflow_hidden()
                     .flex()
                     .justify_center()
                     .child(bar),

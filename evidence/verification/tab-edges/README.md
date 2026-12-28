@@ -15,7 +15,7 @@ Both native tab layouts now use the [same visible target](../../../crates/glassl
 
 Cancellation and replacing Notes with Draft during a drag both ended the preview. Restoring Notes before lift did not revive the old press. Three rapid mouse sequences already passed in both layouts. Clicking Map twice sent one callback. Clicking Map then Today sent two. Pressing Notes before the inspector painted Map preserved the second press until release.
 
-The [18 new replay summaries](replays.json) include six border cases and three rapid sequences per layout. Each pair in `values` gives the zero-based destination and callback count at the corresponding stage. `centers` reports the horizontal midpoint of each moving lens in points. `focus` lists stages with keyboard focus on the grouped dock, the scene’s only tab stop. The flat scene has no keyboard stop. The screenshots show the inspector’s full viewport, which clips the top of the flat bar’s expanded lens.
+The [18 new replay summaries](replays.json) include six border cases and three rapid sequences per layout. Each pair in `values` gives the zero-based destination and callback count at the corresponding stage. `centers` reports the horizontal midpoint of each moving lens in points. `focus` lists stages with keyboard focus on the grouped dock, the scene’s only tab stop. The flat scene has no keyboard stop. These initial images preserve the original flat bar against the top edge of the inspector. [The follow-up](#centering-the-raised-lens) shows the complete lens.
 
 | Scene | Earlier | Revised | Frames per run | Revised checks |
 | --- | ---: | ---: | ---: | ---: |
@@ -23,6 +23,14 @@ The [18 new replay summaries](replays.json) include six border cases and three r
 | Grouped dock | 26/32 | 32/32 | 279 | 2,694 |
 
 The earlier run made 3,791 checks. Two additional checks ran on the selected flat bar after the edge releases began working. The full Mac suite passed 30,022 checks in 390 scenarios across 3,124 frames.
+
+## Centering the raised lens
+
+The original 360 × 200 pt scene placed the 23 pt flat bar at the top of the window. Moving it down 20 pt revealed a second issue. The bar still confined the glass to its own top edge. During a drag to Notes, the lens sat [4.3 pt below the label center](tabs-padded-preview.png). The [flat tab view](../../../crates/glassloom/src/navigation.rs) now keeps the page and horizontal clipping in place and gives the glass 12 pt above and below the bar. The [revised preview](tabs-aligned-preview.png) centers the lens on the 31.5 pt axis. The hit targets and bar height are unchanged. The flat scene now sends edge contacts at y = 21 pt and center presses at 31 pt.
+
+In the [alignment check](alignment.json), adding vertical centering to the existing horizontal check exposed six failures. The revised control passed 18 of 18 flat scenarios and 1,099 checks. Across 136 frames, all 78 moving lenses centered within 0.01 pt. The 36 initial and final images changed only in the 3.5 pt of previously hidden shadow above the selected tab. Input sequences, selection, callback counts and contact actions stayed identical between these two runs.
+
+A separate control run surrounded the flat view with a full-size GPUI container using `overflow_hidden()` inside the padded scene. The lens respected the enclosing clip at y = 20 pt, so the two centering checks failed as expected. Removing that container restored the y = 15.7 pt top edge during the same preview. A host that clips directly at the bar still needs room for the expanded glass.
 
 ## Conditions and repeatability
 

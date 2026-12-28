@@ -56,6 +56,12 @@ enum Control {
     Studio([f64; 2], bool),
 }
 
+// Reserve room above the flat bar for the raised glass. The inspector
+// reports and replays absolute window points, including burst events.
+pub(super) const FLAT_TOP: u16 = 20;
+pub(super) const FLAT_ROW: u16 = FLAT_TOP + 11;
+const FLAT_EDGE: u16 = FLAT_TOP + 1;
+
 struct Viewer {
     root: FocusHandle,
     pin: Option<FocusHandle>,
@@ -229,12 +235,13 @@ impl Render for Viewer {
                 div()
                     .size_full()
                     .bg(rgb(0x388fa3))
+                    .when(flat, |host| host.pt(px(f32::from(FLAT_TOP))))
                     .child(if flat { tabs } else { tabs.section(group) })
                     .when(self.cover_notes, |host| {
                         host.child(
                             div()
                                 .absolute()
-                                .top(px(if flat { 0. } else { 150. }))
+                                .top(px(if flat { f32::from(FLAT_TOP) } else { 150. }))
                                 .right_0()
                                 .w(px(132.))
                                 .h(px(44.))
@@ -1481,17 +1488,21 @@ pub fn actions(scene: &str, scenario: &str) -> Vec<Action> {
             "restart-outside" | "touch-owner" | "mouse-owner" | "touch-covered" | "mouse-covered",
         ) => {
             let flat = scene == "native/tabs";
-            let (first, last, y) = if flat { (109, 251, 11) } else { (64, 296, 178) };
+            let (first, last, y) = if flat {
+                (109, 251, FLAT_ROW)
+            } else {
+                (64, 296, 178)
+            };
             let mut steps = vec![tab("initial", Initial, 0, 0)];
             if scenario == "restart-outside" {
                 // No move with the button up. A fresh press in the page
                 // must not transfer the old drag to another destination.
                 let burst = if flat {
                     Burst(&[
-                        Press(109, 11),
-                        Drag(251, 11),
+                        Press(109, FLAT_ROW),
+                        Drag(251, FLAT_ROW),
                         Press(330, 100),
-                        Release(251, 11),
+                        Release(251, FLAT_ROW),
                     ])
                 } else {
                     Burst(&[
@@ -1648,11 +1659,15 @@ pub fn actions(scene: &str, scenario: &str) -> Vec<Action> {
                 [Press(180, y), Release(180, y), Press(x, y), Release(x, y)]
             }
             let inputs: &'static [_] = match (flat, name) {
-                (true, "mouse-queued-repeat") => &const { pair(11, 180) },
+                (true, "mouse-queued-repeat") => &const { pair(FLAT_ROW, 180) },
                 (false, "mouse-queued-repeat") => &const { pair(178, 180) },
-                (true, "mouse-queued-return") => &const { pair(11, 109) },
+                (true, "mouse-queued-return") => &const { pair(FLAT_ROW, 109) },
                 (false, "mouse-queued-return") => &const { pair(178, 64) },
-                (true, "mouse-queued-next") => &[Press(180, 11), Release(180, 11), Press(251, 11)],
+                (true, "mouse-queued-next") => &[
+                    Press(180, FLAT_ROW),
+                    Release(180, FLAT_ROW),
+                    Press(251, FLAT_ROW),
+                ],
                 (false, "mouse-queued-next") => {
                     &[Press(180, 178), Release(180, 178), Press(296, 178)]
                 }
@@ -1669,7 +1684,7 @@ pub fn actions(scene: &str, scenario: &str) -> Vec<Action> {
             ];
             if name == "mouse-queued-next" {
                 let release = if flat {
-                    Release(251, 11)
+                    Release(251, FLAT_ROW)
                 } else {
                     Release(296, 178)
                 };
@@ -1687,7 +1702,7 @@ pub fn actions(scene: &str, scenario: &str) -> Vec<Action> {
             let (first, last, y, rim) = if scene == "native/views" {
                 (64, 296, 178, 163)
             } else {
-                (109, 251, 11, 1)
+                (109, 251, FLAT_ROW, FLAT_EDGE)
             };
             let mut steps = vec![tab("initial", Initial, 0, 0)];
             if name == "mouse-rim-owner" {
@@ -1798,7 +1813,11 @@ pub fn actions(scene: &str, scenario: &str) -> Vec<Action> {
             ]
         }
         ("native/tabs", "click-mid" | "edge-click" | "lost-button" | "drag-far") => {
-            let y = if scenario == "edge-click" { 1 } else { 11 };
+            let y = if scenario == "edge-click" {
+                FLAT_EDGE
+            } else {
+                FLAT_ROW
+            };
             let (start, end, value) = match scenario {
                 "drag-far" => (109, 251, 2),
                 "lost-button" => (180, 180, 0),

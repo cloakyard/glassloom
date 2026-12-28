@@ -254,7 +254,7 @@ impl Frame {
         // panel would otherwise look like a failure of the control.
         if scenario.ends_with("-covered") && matches!(stage, "cover" | "covered-up" | "uncover") {
             let (x, y) = if scene == "native/tabs" {
-                (251, 11)
+                (251, u32::from(scenes::FLAT_ROW))
             } else {
                 (296, 178)
             };
@@ -283,11 +283,14 @@ impl Frame {
                     } else {
                         109.
                     };
-                    self.check(
-                        "selectionCenter",
-                        json!(true),
-                        json!(centers.first().is_some_and(|x| (x - expected).abs() <= 14.)),
-                    );
+                    let row = f64::from(scenes::FLAT_ROW) + 0.5;
+                    let centered = self.state["lenses"].get(0).is_some_and(|lens| {
+                        let x = lens["x"].as_f64().unwrap() + lens["width"].as_f64().unwrap() / 2.;
+                        let y = lens["y"].as_f64().unwrap() + lens["height"].as_f64().unwrap() / 2.;
+                        (x - expected).abs() <= 14. && (y - row).abs() <= 0.5
+                    });
+                    self.state["expectedCenterPt"] = json!([expected, row]);
+                    self.check("selectionCenter", json!(true), json!(centered));
                 }
             }
             if matches!(stage, "rest" | "final") {
@@ -517,7 +520,8 @@ impl Frame {
                 }
             }
             "native/tabs" => {
-                region(self, "panel", [16, 54, 344, 176], value != 0);
+                let top = u32::from(scenes::FLAT_TOP);
+                region(self, "panel", [16, top + 54, 344, 176], value != 0);
                 if stage == "final" {
                     // The mouse may still hover another tab after cancellation.
                     // Sample the shadows below the buttons, clear of the hover fill.
@@ -530,10 +534,10 @@ impl Frame {
                     .enumerate()
                     {
                         let changed = value != 0 && (index == 0 || index == value as usize);
-                        region(self, name, [x - 9, 24, x + 9, 27], changed);
+                        region(self, name, [x - 9, top + 24, x + 9, top + 27], changed);
                     }
                     if value != 0 {
-                        region(self, "bar", [70, 2, 290, 22], true);
+                        region(self, "bar", [70, top + 2, 290, top + 22], true);
                     }
                 }
             }
