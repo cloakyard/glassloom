@@ -529,9 +529,24 @@ async function check(engine,backend) {
       assert.equal((await state())[0],before,"Playback repainted stationary glass");
       await tap("#playing .play");
       await tap("#queue");
+      // The player animates height separately from the entering queue.
+      // Wait for both targets before aiming at a specific row. A paused
+      // track may already have a positive position from the seek above.
+      const panelReady = tab=>page.waitForFunction(id=>{
+        const button = document.getElementById(id);
+        const panel = document.getElementById(button.getAttribute("aria-controls"));
+        return button.getAttribute("aria-selected")==="true" &&
+          !panel.hidden && [panel,document.getElementById("player")].every(node=>
+            node.getAnimations().every(a=>a.playState==="finished"));
+      },tab);
+      await panelReady("queue");
       await el("#queuePanel .row").nth(1).tap();
-      await page.waitForFunction(()=>document.querySelector("audio").currentTime>0);
+      await panelReady("listen");
       assert.equal(await el("#song").innerText(),"Blue Hour");
+      await page.waitForFunction(()=>{
+        const audio = document.querySelector("audio");
+        return !audio.paused && audio.currentTime>0;
+      });
       await tap("#next");
       assert.equal(await el("#song").innerText(),"Canopy");
       await tap("#previous");
