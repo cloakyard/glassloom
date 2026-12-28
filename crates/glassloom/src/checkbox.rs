@@ -315,12 +315,19 @@ impl RenderOnce for GlassCheckbox {
             move |row: Bounds<Pixels>, hit, w, _cx| {
                 if !disabled {
                     let owner = tracking.entity_id();
+                    let down = tracking.clone();
                     crate::touch::PendingPress::observe(
                         w,
                         hit,
                         &tracking,
                         |s| &s.direct.pending,
-                        move |_, w, cx| crate::touch::preview_press(w, owner, 0, cx),
+                        move |_, w, cx| {
+                            if down.read(cx).tracking != Tracking::Idle {
+                                crate::touch::PendingPress::protect_mouse(w, cx);
+                            } else {
+                                crate::touch::preview_press(w, owner, 0, cx);
+                            }
+                        },
                     );
                 }
                 let bounds = Bounds::new(
@@ -433,16 +440,24 @@ impl RenderOnce for GlassCheckbox {
                     if w.is_touch_tap() && state.read(cx).direct.pending.part().is_none() {
                         return;
                     }
-                    state.update(cx, |s, cx| s.track(Tracking::down(Some(value)), cx));
+                    state.update(cx, |s, cx| {
+                        s.track(Tracking::down(Some(value)), cx);
+                        s.direct.pending.arm_mouse(w.is_touch_tap());
+                    });
                     crate::request_glass_frame(w);
                     cx.stop_propagation();
                 })
-                .on_mouse_up_out(MouseButton::Left, move |_, _, cx| {
-                    if out.read(cx).tracking != Tracking::Idle {
+                .on_mouse_up_out(MouseButton::Left, move |_, w, cx| {
+                    if out.read(cx).tracking != Tracking::Idle
+                        && out.read(cx).direct.pending.owns_up(w.is_touch_tap())
+                    {
                         out.update(cx, |s, cx| s.track(Tracking::Idle, cx));
                     }
                 })
                 .on_mouse_up(MouseButton::Left, move |_: &MouseUpEvent, w, cx| {
+                    if !up.read(cx).direct.pending.owns_up(w.is_touch_tap()) {
+                        return;
+                    }
                     let armed = up.read(cx).tracking != Tracking::Idle;
                     let activate = up.update(cx, |s, cx| {
                         s.track(Tracking::Idle, cx);

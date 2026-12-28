@@ -515,7 +515,12 @@ impl RenderOnce for GlassSlider {
                 .tab_stop(true);
             cx.on_blur(&focus, w, |s: &mut State, w, cx| {
                 s.pointer_focus = false;
-                s.end(w, cx);
+                // A tap elsewhere can move focus without releasing the
+                // physical mouse. Its own up, deactivation or a lost
+                // button still ends the edit.
+                if !w.last_input_was_touch() || !mouse_edit(&s.thumb, s.touch.as_ref()) {
+                    s.end(w, cx);
+                }
             })
             .detach();
             cx.observe_window_activation(w, |s: &mut State, w, cx| {
@@ -799,7 +804,7 @@ impl RenderOnce for GlassSlider {
                         touch::ScrollGrip::Slider.on_thumb(
                             w,
                             tracking.clone(),
-                            |s| &s.pending,
+                            |s| (&s.pending, mouse_edit(&s.thumb, s.touch.as_ref())),
                             (_hitbox.clone(), cap),
                             |_, _| {}, // Continuous pickup keeps the binding and contact origins.
                             |_, _| {},
@@ -931,7 +936,7 @@ impl RenderOnce for GlassSlider {
                         let s = previous.read(cx);
                         if s.coast.is_some() {
                             previous.update(cx, |s, cx| s.stop_coast(w, cx));
-                        } else if mouse_edit(&s.thumb, s.touch.as_ref()) {
+                        } else if !w.is_touch_tap() && mouse_edit(&s.thumb, s.touch.as_ref()) {
                             previous.update(cx, |s, cx| s.end(w, cx));
                         }
                     });
@@ -1025,7 +1030,7 @@ impl RenderOnce for GlassSlider {
             let up = adjust.clone();
             let release = move |e: &MouseUpEvent, w: &mut Window, cx: &mut App| {
                 let s = released.read(cx);
-                if !mouse_edit(&s.thumb, s.touch.as_ref()) {
+                if !mouse_edit(&s.thumb, s.touch.as_ref()) || !s.pending.owns_up(w.is_touch_tap()) {
                     return;
                 }
                 up(Input::Pointer(scale.at(s.bounds, e.position.x)), w, cx);
@@ -1067,6 +1072,7 @@ impl RenderOnce for GlassSlider {
                         }
                         s.thumb.press_at(e.position.x, at);
                         s.begin_edit(w, cx);
+                        s.pending.arm_mouse(w.is_touch_tap());
                     });
                     down(
                         Input::Pointer(scale.at(pressed.read(cx).bounds, e.position.x)),

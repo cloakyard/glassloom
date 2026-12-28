@@ -48,16 +48,49 @@ impl<T: Copy + Eq> Selection<T> {
 /// mouse pair. The pair arrives *after* GPUI clears its preview. Remember
 /// the winning part on the original control so an interruption or a new
 /// control at the same coordinates cannot inherit an older contact.
+#[derive(Clone, Copy, Default)]
+enum Press {
+    #[default]
+    Idle,
+    Preview(usize),
+    Tap,
+}
+
 #[derive(Default)]
-pub(crate) struct PendingPress(Cell<Option<usize>>);
+pub(crate) struct PendingPress(Cell<Press>);
 
 impl PendingPress {
     pub(crate) fn cancel(&self) {
-        self.0.set(None);
+        self.0.set(Press::Idle);
     }
 
     pub(crate) fn part(&self) -> Option<usize> {
-        self.0.get()
+        match self.0.get() {
+            Press::Preview(part) => Some(part),
+            _ => None,
+        }
+    }
+
+    fn remember(&self, part: Option<usize>) {
+        self.0.set(part.map_or(Press::Idle, Press::Preview));
+    }
+
+    /// A promoted pair is dispatched as two separate mouse events. A tap
+    /// outside a held control still reaches its global and outside-up hooks.
+    /// Only accept that up if this control accepted its matching down.
+    pub(crate) fn arm_mouse(&self, tap: bool) {
+        self.0.set(if tap { Press::Tap } else { Press::Idle });
+    }
+
+    pub(crate) fn owns_up(&self, tap: bool) -> bool {
+        matches!(self.0.get(), Press::Tap) == tap
+    }
+
+    /// Consume a second contact on this control before it can become a
+    /// click. Leave other controls free to handle their own contacts.
+    pub(crate) fn protect_mouse(w: &mut Window, cx: &mut App) {
+        w.prevent_default();
+        cx.stop_propagation();
     }
 
     /// A pan or cancellation may clear a preview without a synthetic mouse
@@ -79,15 +112,13 @@ impl PendingPress {
                 pending(state.read(cx)).cancel();
             } else if contains(&hit, at, w) {
                 offer(at, w, cx);
-                pending(state.read(cx))
-                    .0
-                    .set(w.touch_preview(state.entity_id()));
+                pending(state.read(cx)).remember(w.touch_preview(state.entity_id()));
             }
         });
     }
 
     pub(crate) fn offer(&self, event: &TouchDragEvent, owner: gpui::EntityId, w: &mut Window) {
-        self.0.set(w.touch_preview(owner));
+        self.remember(w.touch_preview(owner));
         if self.part().is_some() {
             // GPUI on Linux needs interest registered on the stationary
             // offer to dispatch the later, directional offer.
@@ -96,8 +127,11 @@ impl PendingPress {
     }
 
     pub(crate) fn accepts(&self, tap: bool, part: Option<usize>) -> bool {
-        let origin = self.0.take();
-        !tap || origin.is_some_and(|p| part.is_none_or(|i| i == p))
+        match self.0.take() {
+            Press::Preview(p) => !tap || part.is_none_or(|i| i == p),
+            Press::Tap => !tap || part.is_none(),
+            Press::Idle => !tap,
+        }
     }
 }
 
@@ -163,7 +197,7 @@ impl ScrollGrip {
         self,
         w: &mut Window,
         state: Entity<T>,
-        pending: fn(&T) -> &PendingPress,
+        pending: fn(&T) -> (&PendingPress, bool),
         (hit, thumb): (Hitbox, gpui::Bounds<Pixels>),
         remember_grip: fn(&T, Option<Pixels>),
         take: impl Fn(&mut Window, &mut App) + 'static,
@@ -174,17 +208,21 @@ impl ScrollGrip {
             }
             let owner = state.entity_id();
             let at = event.start_position;
-            let press = pending(state.read(cx));
+            let (press, mouse_held) = pending(state.read(cx));
             if event.position == at {
                 if phase.capture() {
                     press.cancel();
                 } else if contains(&hit, at, w) {
+                    if mouse_held {
+                        PendingPress::protect_mouse(w, cx);
+                        return;
+                    }
                     // Measure against the painted thumb before the pending
                     // press can lift or retarget it. Rail hits use absolute x.
                     let on_thumb = in_bounds(thumb, at);
                     remember_grip(state.read(cx), on_thumb.then(|| at.x - thumb.center().x));
                     preview_press(w, owner, self.down_part(on_thumb), cx);
-                    pending(state.read(cx)).offer(event, owner, w);
+                    pending(state.read(cx)).0.offer(event, owner, w);
                 }
             } else if phase.bubble()
                 && press.part().is_some()
@@ -527,14 +565,34 @@ mod tests {
     }
 
     #[test]
+    fn a_promoted_release_cannot_end_a_real_mouse_press() {
+        let press = PendingPress::default();
+        // A real mouse can take over before a pending tap is promoted.
+        press.remember(Some(2));
+        press.arm_mouse(false);
+        assert!(press.owns_up(false));
+        assert!(!press.owns_up(true));
+        assert!(!press.accepts(true, Some(2)));
+        // A fresh tap owns its own pair. Retiring it revokes the up.
+        press.remember(Some(2));
+        assert!(press.accepts(true, Some(2)));
+        press.arm_mouse(true);
+        assert!(press.owns_up(true));
+        assert!(!press.owns_up(false));
+        assert_eq!(press.part(), None);
+        press.cancel();
+        assert!(!press.owns_up(true));
+    }
+
+    #[test]
     fn a_button_requires_its_own_down_even_when_temporarily_disabled() {
         let mut original = crate::button::DirectAction::new(None);
-        original.pending.0.set(Some(0));
+        original.pending.remember(Some(0));
         // An ordinary button can suspend and resume its own press.
         original.sync(None, false);
         assert!(original.accepts(true));
         assert!(!original.accepts(true));
-        original.pending.0.set(Some(0));
+        original.pending.remember(Some(0));
         original.sync(None, true); // A presented sheet blocks the opener.
         original.sync(None, false);
         assert!(!original.accepts(true));
@@ -549,20 +607,20 @@ mod tests {
         use crate::CheckState::*;
         for start in [Off, Mixed, On] {
             let mut action = crate::button::DirectAction::new(Some(start));
-            action.pending.0.set(Some(0));
+            action.pending.remember(Some(0));
             assert!(action.accepts(true));
             let accepted = Some(start.next_value().into());
-            action.pending.0.set(Some(0));
+            action.pending.remember(Some(0));
             action.sync(accepted, false);
             assert!(action.accepts(true));
             action.sync(Some(start), false);
 
             // The same change without an outstanding request is external.
-            action.pending.0.set(Some(0));
+            action.pending.remember(Some(0));
             action.sync(accepted, false);
             action.sync(Some(start), false);
             assert!(!action.accepts(true));
-            action.pending.0.set(Some(0));
+            action.pending.remember(Some(0));
             assert!(action.accepts(true));
         }
     }
@@ -591,23 +649,23 @@ mod tests {
 
     #[test]
     fn interrupted_preview_cannot_turn_into_a_tap_on_a_replacement() {
-        let original = PendingPress(Cell::new(Some(1)));
+        let original = PendingPress(Cell::new(Press::Preview(1)));
         original.cancel();
         assert!(!original.accepts(true, Some(1)));
         assert!(!PendingPress::default().accepts(true, None));
         assert!(original.accepts(false, Some(1))); // A real mouse needs no preview.
 
         // Re-gripping arms exactly one new pair, on the original part.
-        original.0.set(Some(1));
+        original.remember(Some(1));
         assert!(!original.accepts(true, Some(0)));
         assert!(!original.accepts(true, Some(1)));
-        original.0.set(Some(1));
+        original.remember(Some(1));
         assert!(original.accepts(true, Some(1)));
         assert!(!original.accepts(true, Some(1)));
 
         // The rail and the thumb are both valid origins for the same control.
         for part in [0, usize::MAX] {
-            let held = PendingPress(Cell::new(Some(part)));
+            let held = PendingPress(Cell::new(Press::Preview(part)));
             assert!(held.accepts(true, None));
             assert!(held.part().is_none());
         }

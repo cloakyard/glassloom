@@ -135,8 +135,9 @@ impl Tracking {
         inside: impl Fn(&T, &MouseMoveEvent, &Window) -> bool + 'static,
     ) {
         let previous = state.clone();
-        window.on_mouse_event(move |event: &MouseDownEvent, phase, _, cx| {
+        window.on_mouse_event(move |event: &MouseDownEvent, phase, w, cx| {
             if phase.capture()
+                && !w.is_touch_tap()
                 && event.button == MouseButton::Left
                 && current(previous.read(cx)) != Self::Idle
             {
@@ -1431,7 +1432,13 @@ impl RenderOnce for GlassButton {
                         #[cfg(gpui_accesskit)]
                         let release_hitbox = hitbox.clone();
                         window.on_mouse_event(move |event: &MouseUpEvent, phase, window, cx| {
-                            if event.button != MouseButton::Left {
+                            if event.button != MouseButton::Left
+                                || !released
+                                    .read(cx)
+                                    .direct
+                                    .pending
+                                    .owns_up(window.is_touch_tap())
+                            {
                                 return;
                             }
                             if phase.capture() && (disabled || !window.is_window_active()) {
@@ -1665,7 +1672,10 @@ impl RenderOnce for GlassButton {
                     if circular {
                         cx.stop_propagation();
                     }
-                    down.update(cx, |s, cx| s.track(Tracking::down(toggle), cx));
+                    down.update(cx, |s, cx| {
+                        s.track(Tracking::down(toggle), cx);
+                        s.direct.pending.arm_mouse(window.is_touch_tap());
+                    });
                     crate::request_glass_frame(window);
                 })
                 .on_mouse_up_out(MouseButton::Left, move |_, _window, cx| {
@@ -1674,9 +1684,14 @@ impl RenderOnce for GlassButton {
                         // The face checks the release position during bubbling.
                         return;
                     }
-                    out.update(cx, |s, cx| s.track(Tracking::Idle, cx));
+                    if out.read(cx).direct.pending.owns_up(_window.is_touch_tap()) {
+                        out.update(cx, |s, cx| s.track(Tracking::Idle, cx));
+                    }
                 })
                 .on_mouse_up(MouseButton::Left, move |event, window, cx| {
+                    if !up.read(cx).direct.pending.owns_up(window.is_touch_tap()) {
+                        return;
+                    }
                     let armed = matches!(up.read(cx).tracking, Tracking::Pointer { .. })
                         && up.read(cx).target.tracks(event.position);
                     let activate = up.update(cx, |s, cx| {

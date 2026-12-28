@@ -565,6 +565,62 @@ pub fn actions(scene: &str, scenario: &str) -> Vec<Action> {
             }
             events
         }
+        (
+            "native/check" | "native/command" | "native/soundings" | "native/range"
+            | "native/strength",
+            "mouse-owner" | "mouse-away" | "mouse-takeover",
+        ) => {
+            // A held mouse must survive both a tap on the same control and
+            // a promoted click elsewhere. A mouse can also take over from
+            // a touch preview before its first decisive movement.
+            let (x, other, y) = match scene {
+                "native/check" => (170, 128, 100),
+                "native/command" => (180, 190, 82),
+                "native/soundings" => (171, 189, 100),
+                "native/range" => (244, 180, 100),
+                _ => (180, 115, 90),
+            };
+            let takeover = scenario == "mouse-takeover";
+            let same = scenario == "mouse-owner";
+            let other = if scenario == "mouse-away" { 330 } else { other };
+            let contact = sample(1, Down, other, y, &["begin"]);
+            let lift = sample(
+                1,
+                Up,
+                other,
+                y,
+                if same { &["drag-ended"] } else { &["tap"] },
+            );
+            let step = |stage, input, changed| match scene {
+                "native/check" => check(stage, input, changed),
+                "native/command" => command(stage, input, changed),
+                "native/soundings" => switch(stage, input, changed != 0),
+                "native/range" => picker(stage, input, 2 * changed, changed),
+                _ => slider(stage, input, if changed == 0 { 50. } else { 75. }, changed),
+            };
+            let mut steps = vec![step("initial", Initial, 0)];
+            if takeover {
+                steps.push(step("pending", contact, 0));
+            }
+            steps.extend([step("press", Press(x, y), 0), step("hold", WaitMs(180), 0)]);
+            if !takeover {
+                steps.push(step("intruder", contact, 0));
+            }
+            steps.extend([
+                step("intruder-up", lift, 0),
+                step("maintain", WaitMs(180), 0),
+            ]);
+            if scene == "native/strength" {
+                steps.extend([
+                    step("mid", Drag(245, y), 1),
+                    step("release", Release(245, y), 1),
+                ]);
+            } else {
+                steps.push(step("release", Release(x, y), 1));
+            }
+            steps.push(step("final", WaitMs(520), 1));
+            steps
+        }
         ("native/check", "click" | "lost-burst" | "restart-outside") => {
             let mut steps = vec![check("initial", Initial, 0)];
             if scenario == "lost-burst" {
@@ -600,6 +656,27 @@ pub fn actions(scene: &str, scenario: &str) -> Vec<Action> {
             check("hold", WaitMs(170), 0),
             check("release", sample(1, Up, 170, 100, &["tap"]), 1),
             check("final", WaitMs(120), 1),
+        ],
+        ("native/range", "touch-tap") => vec![
+            picker("initial", Initial, 0, 0),
+            picker("press", sample(1, Down, 244, 100, &["begin"]), 0, 0),
+            picker("hold", WaitMs(180), 0, 0),
+            picker("release", sample(1, Up, 244, 100, &["tap"]), 2, 1),
+            picker("final", WaitMs(520), 2, 1),
+        ],
+        ("native/strength", "touch-tap") => vec![
+            slider("initial", Initial, 50., 0),
+            slider("press", sample(1, Down, 245, 90, &["begin"]), 50., 0),
+            slider("hold", WaitMs(180), 50., 0),
+            slider("release", sample(1, Up, 245, 90, &["tap"]), 75., 1),
+            slider("final", WaitMs(520), 75., 1),
+        ],
+        ("native/soundings", "touch-tap") => vec![
+            switch("initial", Initial, false),
+            switch("press", sample(1, Down, 171, 100, &["begin"]), false),
+            switch("hold", WaitMs(180), false),
+            switch("release", sample(1, Up, 171, 100, &["tap"]), true),
+            switch("final", WaitMs(520), true),
         ],
         ("native/range", "restart-outside") => vec![
             picker("initial", Initial, 0, 0),

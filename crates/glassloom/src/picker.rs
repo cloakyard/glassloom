@@ -174,12 +174,15 @@ fn track_contact(
         let selected = state.read(cx).selected.committed;
         let contact = match event.phase {
             TouchPhase::Started => {
-                if input.origin.is_some() || input.contact.is_some() {
-                    return;
-                }
                 let Some(index) = option(event.start_position, w) else {
                     return;
                 };
+                if input.origin.is_some() || input.contact.is_some() {
+                    if event.position == event.start_position {
+                        crate::touch::PendingPress::protect_mouse(w, cx);
+                    }
+                    return;
+                }
                 if event.position == event.start_position {
                     crate::touch::preview_press(w, state.entity_id(), index, cx);
                     state.read(cx).pending.offer(event, state.entity_id(), w);
@@ -516,8 +519,9 @@ impl RenderOnce for GlassSegmentedPicker {
                 // A new press or a lost button may precede the first pressed frame.
                 if !disabled {
                     let previous = tracking_state.clone();
-                    w.on_mouse_event(move |event: &MouseDownEvent, phase, _, cx| {
+                    w.on_mouse_event(move |event: &MouseDownEvent, phase, w, cx| {
                         if phase.capture()
+                            && !w.is_touch_tap()
                             && event.button == MouseButton::Left
                             && previous.read(cx).interaction.origin.is_some()
                         {
@@ -723,6 +727,7 @@ impl RenderOnce for GlassSegmentedPicker {
                             window.prevent_default();
                         }
                         down.update(cx, |s, cx| {
+                            s.pending.arm_mouse(window.is_touch_tap());
                             s.set(
                                 Interaction {
                                     origin: Some(index),
@@ -737,7 +742,9 @@ impl RenderOnce for GlassSegmentedPicker {
                     .on_mouse_up(MouseButton::Left, move |_, w, cx| {
                         // A keyboard command or direct drag can take ownership
                         // before a late release reaches the picker.
-                        if up.read(cx).interaction.origin.is_none() {
+                        if up.read(cx).interaction.origin.is_none()
+                            || !up.read(cx).pending.owns_up(w.is_touch_tap())
+                        {
                             return;
                         }
                         let changed = up.update(cx, |s, cx| {
@@ -756,8 +763,10 @@ impl RenderOnce for GlassSegmentedPicker {
                 let up = state.clone();
                 item = item
                     .on_mouse_down(MouseButton::Left, |_, w, _| w.prevent_default())
-                    .on_mouse_up(MouseButton::Left, move |_, _, cx| {
-                        if up.read(cx).interaction.origin.is_some() {
+                    .on_mouse_up(MouseButton::Left, move |_, w, cx| {
+                        if up.read(cx).interaction.origin.is_some()
+                            && up.read(cx).pending.owns_up(w.is_touch_tap())
+                        {
                             up.update(cx, |s, cx| s.set(Interaction::default(), cx));
                         }
                     });
@@ -795,9 +804,9 @@ impl RenderOnce for GlassSegmentedPicker {
             let action = self.select;
             el.track_focus(&focus)
                 .tab_stop(true)
-                .on_mouse_up_out(MouseButton::Left, move |_, _, cx| {
+                .on_mouse_up_out(MouseButton::Left, move |_, w, cx| {
                     outside.update(cx, |s, cx| {
-                        if s.interaction.origin.is_some() {
+                        if s.interaction.origin.is_some() && s.pending.owns_up(w.is_touch_tap()) {
                             s.set(Interaction::default(), cx);
                         }
                     });

@@ -997,7 +997,7 @@ impl RenderOnce for GlassSwitch {
                         grip.on_thumb(
                             w,
                             target.clone(),
-                            |s| &s.pending,
+                            |s| (&s.pending, s.input.gesture.mouse_tracking()),
                             (_hitbox.clone(), cap),
                             |s, offset| s.grip_offset.set(offset),
                             move |w, cx| {
@@ -1053,6 +1053,7 @@ impl RenderOnce for GlassSwitch {
                     if !phase.capture()
                         || e.button != MouseButton::Left
                         || !up.read(cx).input.gesture.mouse_tracking()
+                        || !up.read(cx).pending.owns_up(w.is_touch_tap())
                     {
                         return;
                     }
@@ -1063,8 +1064,9 @@ impl RenderOnce for GlassSwitch {
                     }
                 });
                 let previous = tracking.clone();
-                w.on_mouse_event(move |e: &MouseDownEvent, phase, _, cx| {
+                w.on_mouse_event(move |e: &MouseDownEvent, phase, w, cx| {
                     if phase.capture()
+                        && !w.is_touch_tap()
                         && e.button == MouseButton::Left
                         && previous.read(cx).input.gesture.mouse_tracking()
                     {
@@ -1151,7 +1153,10 @@ impl RenderOnce for GlassSwitch {
                     if state.read(cx).input.gesture != Gesture::Idle {
                         return;
                     }
-                    state.update(cx, |s, cx| s.track(Gesture::Press(event.position), cx));
+                    state.update(cx, |s, cx| {
+                        s.track(Gesture::Press(event.position), cx);
+                        s.pending.arm_mouse(_w.is_touch_tap());
+                    });
                     // Present the first lift even if the pointer never moves.
                     crate::request_glass_frame(_w);
                     cx.stop_propagation();

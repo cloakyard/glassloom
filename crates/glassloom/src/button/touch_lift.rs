@@ -220,6 +220,10 @@ pub(super) fn observe(
         |s| &s.direct.pending,
         move |at, w, cx| {
             if admits(at) {
+                if down.read(cx).tracking != Tracking::Idle {
+                    touch::PendingPress::protect_mouse(w, cx);
+                    return;
+                }
                 touch::preview_press(w, owner, 0, cx);
                 if let Some(start) = w.touch_preview_started_at(owner)
                     && ((standalone && !reduced_motion(cx)) || down.read(cx).feedback.is_some())

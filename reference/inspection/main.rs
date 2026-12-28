@@ -107,6 +107,7 @@ impl Frame {
                 "step-right"
                     | "drag-on"
                     | "touch-on"
+                    | "touch-tap"
                     | "touch-short"
                     | "touch-short-left"
                     | "touch-short-tie"
@@ -114,6 +115,9 @@ impl Frame {
                     | "touch-far"
                     | "touch-retry"
                     | "restart-inside"
+                    | "mouse-owner"
+                    | "mouse-away"
+                    | "mouse-takeover"
             );
             self.check("finalPixelsChanged", json!(commits), json!(changed));
         }
@@ -231,7 +235,9 @@ impl Frame {
                 );
             }
             "native/strength"
-                if scenario.starts_with("touch-") || scenario.starts_with("restart-") =>
+                if scenario.starts_with("touch-")
+                    || scenario.starts_with("restart-")
+                    || scenario.starts_with("mouse-") =>
             {
                 // Above the rail, away from ticks and labels. Exactly one of
                 // these stops may contain a cap, including in opaque mode.
@@ -277,7 +283,11 @@ impl Frame {
                     self,
                     "box",
                     [123, 95, 133, 105],
-                    selected || matches!(stage, "press" | "hold"),
+                    selected
+                        || matches!(
+                            stage,
+                            "pending" | "press" | "hold" | "intruder" | "intruder-up" | "maintain"
+                        ),
                 );
                 region(self, "counter", [120, 128, 248, 155], changed);
                 region(self, "label", [145, 90, 215, 110], false);
@@ -291,7 +301,11 @@ impl Frame {
                         stage,
                         "slide" | "travel" | "outside" | "away" | "back" | "return"
                     );
-                let depressed = sliding || matches!(stage, "press" | "hold" | "return");
+                let depressed = sliding
+                    || matches!(
+                        stage,
+                        "press" | "hold" | "return" | "intruder" | "intruder-up" | "maintain"
+                    );
                 if scenario != "key-press"
                     && (depressed || matches!(stage, "exit" | "rest" | "final" | "lost"))
                 {
@@ -391,6 +405,11 @@ impl Frame {
                 let pressed = match stage {
                     "press" if matches!(scenario, "lost-button" | "escape-burst") => Some(0),
                     "press" if scenario == "restart-outside" => Some(2),
+                    "press" | "hold" | "intruder" | "intruder-up" | "maintain"
+                        if scenario.starts_with("mouse-") || scenario == "touch-tap" =>
+                    {
+                        Some(2)
+                    }
                     "hold" | "return" => Some(0),
                     "mid" => Some(1),
                     "cross" | "far" | "preview" => Some(2),
@@ -437,7 +456,7 @@ impl Frame {
                 self.check("restingThumb", json!(null), json!(center));
                 return;
             }
-            (true, "hold" | "return" | "regrip") => 180.,
+            (true, "hold" | "return" | "regrip" | "maintain") => 180.,
             (true, "mid") => 245.,
             (true, "stretch" | "preview") => 310.,
             (true, "retry-preview" | "second-hold") => 115.,
@@ -449,7 +468,7 @@ impl Frame {
             {
                 171.
             }
-            (false, "hold" | "return" | "regrip") => 171.,
+            (false, "hold" | "return" | "regrip" | "maintain") => 171.,
             (false, "preview" | "retry-preview") => 189.,
             _ => return,
         };
