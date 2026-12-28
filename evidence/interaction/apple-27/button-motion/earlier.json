@@ -103,6 +103,14 @@
         "longest_gap_ms": 28.114,
         "gaps_over_1_5_periods": 4
       },
+      "metal": {
+        "displayed": 384,
+        "event_to_encode_p95_ms": 2.447,
+        "encode_to_gpu_end_p95_ms": 2.621,
+        "gpu_end_to_present_p95_ms": 21.78,
+        "event_to_present_p95_ms": 24.194,
+        "majority_after_gpu": 384
+      },
       "optics": {
         "shared": 384,
         "adjacent": 383,
@@ -164,6 +172,14 @@
         "gap_p95_ms": 11.471,
         "longest_gap_ms": 12.775,
         "gaps_over_1_5_periods": 1
+      },
+      "metal": {
+        "displayed": 384,
+        "event_to_encode_p95_ms": 8.849,
+        "encode_to_gpu_end_p95_ms": 2.81,
+        "gpu_end_to_present_p95_ms": 29.886,
+        "event_to_present_p95_ms": 39.603,
+        "majority_after_gpu": 384
       },
       "optics": {
         "shared": 318,
@@ -227,6 +243,14 @@
         "longest_gap_ms": 27.099,
         "gaps_over_1_5_periods": 1
       },
+      "metal": {
+        "displayed": 384,
+        "event_to_encode_p95_ms": 2.648,
+        "encode_to_gpu_end_p95_ms": 2.857,
+        "gpu_end_to_present_p95_ms": 21.527,
+        "event_to_present_p95_ms": 24.187,
+        "majority_after_gpu": 384
+      },
       "optics": {
         "shared": 381,
         "adjacent": 377,
@@ -288,6 +312,14 @@
         "gap_p95_ms": 11.697,
         "longest_gap_ms": 19.804,
         "gaps_over_1_5_periods": 7
+      },
+      "metal": {
+        "displayed": 384,
+        "event_to_encode_p95_ms": 9.358,
+        "encode_to_gpu_end_p95_ms": 2.889,
+        "gpu_end_to_present_p95_ms": 29.521,
+        "event_to_present_p95_ms": 40.157,
+        "majority_after_gpu": 384
       },
       "optics": {
         "shared": 325,

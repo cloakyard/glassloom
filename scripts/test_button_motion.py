@@ -36,6 +36,20 @@ class MovingButton(unittest.TestCase):
         self.assertEqual(result, dict(visible=3, latency_p95_ms=11, gap_p95_ms=33,
                                       longest_gap_ms=33, gaps_over_1_5_periods=1))
 
+    def test_first_presentation_ignores_skips_repeats_and_callback_arrival(self):
+        def frame(step, start, end, stamp):
+            return dict(step=step, encoded_ms=start, gpu_end_ms=end, presented_ms=stamp,
+                        callback_ms=stamp+12)
+        events = [{"ms": 1}, {"ms": 5}]
+        frames = [frame(1, 2, 4, 0), frame(1, 6, 8, 13), frame(1, 3, 4, 10),
+                  frame(2, 6, 11, 12), frame(385, 101, 102, 200)]
+        self.assertEqual(motion["presentation"](events, frames),
+                         dict(displayed=2, event_to_encode_p95_ms=2, encode_to_gpu_end_p95_ms=5,
+                              gpu_end_to_present_p95_ms=6, event_to_present_p95_ms=9,
+                              majority_after_gpu=1))
+        with self.assertRaises(AssertionError):
+            motion["presentation"](events, [frame(1, 2, 9, 7)])
+
     def test_change_uses_signed_residuals_only_for_adjacent_positions(self):
         native = np.zeros((3, 80, 224, 3), dtype=np.uint8)
         native[1] = 50

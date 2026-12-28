@@ -32,9 +32,24 @@ Each window contributes its own visible events. A duplicate frame cannot improve
 | Dark 60 Hz | 26.351 | 18.567 | 27.233 | 18.041 |
 | Dark 120 Hz | 20.022 | 30.848 | 19.891 | 33.254 |
 
-**After idle**, each window reported all 36 final positions. SwiftUI settled at 28.584 ms p95 and Glassloom at 20.982 ms. The separate Glassloom Metal callback clock reported 65.996 ms p95. Twelve final positions needed a second submission and 16 of 32 intermediate positions were absent on that clock. The continuous sweep displayed 1,535 of 1,536 positions in Metal, missing the first light 120 Hz step. All of these counts refer to the new run.
+**After idle**, each window reported all 36 final positions. SwiftUI settled at 28.584 ms p95 and Glassloom at 20.982 ms. The separate Glassloom Metal presentation clock reported 65.996 ms p95. Twelve final positions needed a second submission and 16 of 32 intermediate positions were absent on that clock. The continuous sweep displayed 1,535 of 1,536 positions in Metal, missing the first light 120 Hz step. All of these counts refer to the new run.
 
 A captured window can include content that a drawable never presented. There is no equivalent drawable clock for the SwiftUI window here. These results cannot establish physical display latency or a performance lead. Repeat on a quiet host with matched presentation measurements, varying order and load.
+
+## Where the time went in Metal
+
+**In all 3,071 displayed sweep positions across both runs, more than half the event-to-presentation time elapsed after GPU completion.** The [probe](../../../../reference/interaction/ButtonReplay.swift) records the encoding hook, command buffer GPU end time and the drawable’s presentation time on a common host clock. Use the earliest positive presentation time per step. Late delivery of a callback cannot inflate this metric. The skipped position has no stage times.
+
+| New sweep | Event to encode | Encode to GPU end | GPU end to presentation | Event to presentation |
+| --- | ---: | ---: | ---: | ---: |
+| Light 60 Hz | 2.306 | 2.583 | 22.050 | 24.348 |
+| Light 120 Hz | 0.629 | 2.347 | 22.108 | 24.346 |
+| Dark 60 Hz | 0.743 | 2.402 | 21.712 | 24.333 |
+| Dark 120 Hz | 8.314 | 2.461 | 30.074 | 40.492 |
+
+Each column gives an independent p95 in milliseconds. The last column uses the full interval from each event, so adding the other percentiles would give a misleading result. At dark 120 Hz the earlier run also had a long event-to-encode tail (9.358 ms) and a 29.521 ms tail after GPU completion. The earlier light 120 Hz sweep behaved similarly to dark. A theme-specific cause is unproven.
+
+Prioritize a controlled frame pacing experiment. Measure queue depth and display-link phase while keeping the scene and shader fixed. Check both the first update and the last update after idle. Any change must preserve the final position and avoid extra idle submissions. These observations cannot distinguish compositor scheduling from time in a drawable queue.
 
 ## Recheck
 

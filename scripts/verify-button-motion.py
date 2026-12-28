@@ -41,6 +41,30 @@ def timing(stamps, events, first, rate):
                 gaps_over_1_5_periods=int((gaps > 1500/rate).sum()))
 
 
+def presentation(events, drawables):
+    """Use presentedTime, never callback delivery, and one displayed submission per step."""
+    first = {}
+    for row in drawables:
+        step = row["step"]
+        if not 1 <= step <= 384:
+            continue
+        stamp = row["presented_ms"]
+        assert np.isfinite(stamp) and stamp >= 0
+        if stamp and (step not in first or stamp < first[step]["presented_ms"]):
+            first[step] = row
+    samples = np.array([[events[step-1]["ms"], row["encoded_ms"], row["gpu_end_ms"],
+                         row["presented_ms"]] for step, row in first.items()])
+    assert first and np.isfinite(samples).all()
+    stages = np.diff(samples, axis=1)
+    assert (stages >= 0).all()
+    total = samples[:, 3] - samples[:, 0]
+    return dict(displayed=len(samples), event_to_encode_p95_ms=p95(stages[:, 0]),
+                encode_to_gpu_end_p95_ms=p95(stages[:, 1]),
+                gpu_end_to_present_p95_ms=p95(stages[:, 2]),
+                event_to_present_p95_ms=p95(total),
+                majority_after_gpu=int((2 * stages[:, 2] > total).sum()))
+
+
 def optics(native, glass, steps, face):
     # Soundings is the 92 × 28 pt large capsule at 2×. Distance is in
     # physical pixels from the ideal silhouette, negative on the inside.
@@ -97,6 +121,9 @@ def audit(folder):
                 ids = indices[path]
                 first = arrivals(offsets[ids], stamps, data["events"][384]["ms"])
                 pair[app] = timing(stamps, data["events"], first, rate)
+                if app == "layer":
+                    pair["metal"] = presentation(data["events"], data["drawables"])
+                    assert pair["metal"]["displayed"] == layer["sweep"][f"{theme}/{app}/{rate}"]["displayed"]
                 images[app] = {x: frames[ids[i]] for x, i in first.items()}
                 face &= masks(path, theme)[1]
             assert face.sum() > 2500
