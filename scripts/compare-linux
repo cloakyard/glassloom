@@ -15,6 +15,7 @@ example=linux_glass
 clear_chart=0
 clear_timing=0
 clear_prepared=0
+clear_interrupt=0
 clear_general=0
 indicator_test=indicators
 checkbox_button=0
@@ -180,8 +181,9 @@ elif [ "${1:-}" = --images ]; then
             case "${1:-}" in
                 --general) clear_general=1; shift ;;
                 --prepared) clear_prepared=1; shift ;;
+                --interrupt|--dismiss) clear_prepared=1; clear_interrupt=${1#--}; shift ;;
             esac
-            case "${1:-}" in --*) echo "Expected --general or --prepared, then an output directory" >&2; exit 2 ;; esac
+            case "${1:-}" in --*) echo "Expected --general, --prepared, --interrupt or --dismiss, then an output directory" >&2; exit 2 ;; esac
         fi
     fi
 elif [ "${1:-}" = --gradients ]; then
@@ -641,6 +643,7 @@ for backend in x11 wayland; do
                 set -- -e GLASS_IMAGES=1 -e GLASS_CLEAR_CHART="$clear_chart"
                 if [ "$clear_timing" = 1 ]; then
                     set -- "$@" -e GLASS_CLEAR_TIMING=1
+                    if [ "$clear_interrupt" != 0 ]; then set -- "$@" -e GLASS_CLEAR_INTERRUPT="$clear_interrupt"; fi
                     # Keep historical first-draw runs cold unless explicitly paired.
                     if [ "$clear_prepared" = 0 ]; then set -- "$@" -e GLASS_PROBE_COLD=1; fi
                 fi
@@ -709,7 +712,8 @@ fi
 if [ "$clear_timing" = 1 ]; then
     set -- "$out" --linux "$appearance"
     if [ "$clear_general" = 1 ]; then set -- "$@" --general; fi
-    if [ "$clear_prepared" = 1 ]; then set -- "$@" --prepared; fi
+    if [ "$clear_interrupt" != 0 ]; then set -- "$@" "--$clear_interrupt"
+    elif [ "$clear_prepared" = 1 ]; then set -- "$@" --prepared; fi
     "${PYTHON:-python3}" scripts/verify-clear-timing.py "$@"
     exit 0
 fi

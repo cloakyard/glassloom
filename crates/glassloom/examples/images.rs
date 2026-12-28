@@ -1,4 +1,4 @@
-//! Press C to cycle layouts. Left and Right adjust the capsule through 21 strengths.
+//! Press C to cycle layouts or Escape to reset. Left and Right adjust the capsule through 21 strengths.
 #[path = "images/scene.rs"]
 mod scene;
 use glassloom::gpui::{
@@ -34,6 +34,10 @@ impl Render for Example {
             move |view, event: &KeyDownEvent, _, cx| {
                 match event.keystroke.key.as_str() {
                     "c" if !event.is_held => view.state = (view.state + 1) % states,
+                    "escape" if !event.is_held => {
+                        view.state = 0;
+                        view.strength_step = 10;
+                    }
                     "left" | "right" if matches!(view.content, Content::Artwork(_)) => {
                         view.state = scene::GLASS;
                         view.strength_step = if event.keystroke.key == "left" {

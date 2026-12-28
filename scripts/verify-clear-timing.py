@@ -40,21 +40,50 @@ def stable_interval(times, indices, matches, handled):
     return [round(float(lower), 2), round(float(upper), 2)]
 
 
-def preparation(logs, prepared):
+def preparation(logs, prepared, interrupt=None):
     workers = re.findall(r"^glass-worker launch_us=\d+$", logs, re.M)
     submissions = re.findall(r"^glass-prepared 16x16 submit_us=(\d+)$", logs, re.M)
     ready = re.findall(r"^glass-ready (\w+)$", logs, re.M)
-    if not prepared:
+    if not prepared and not interrupt:
         assert not (workers or submissions or ready), "cold run used a preparation worker"
         return {}
     assert len(workers) == len(submissions) == 1, "expected one shared preparation draw"
-    assert ready == ["true"], "the first live draw did not reuse a prepared target"
-    assert logs.index("glass-prepared ") < logs.index("chart-input 1 ") < logs.index("glass-ready "), \
-        "preparation must finish before the first key"
+    assert ready == (["false"] if interrupt == "before" else ["true"]), "unexpected pipeline handoff"
+    first = logs.index("chart-input 1 ")
+    done = logs.index("glass-prepared ")
+    draw = logs.index("glass-ready ")
+    if interrupt:
+        second = logs.index("chart-input 0 " if interrupt == "dismiss" else "chart-input 2 ")
+        assert logs.index("glass-worker ") < first < done, "first input must interrupt preparation"
+        if interrupt == "before":
+            assert first < draw < second, "baseline must attempt a blocking draw"
+        else:
+            assert first < second < done < draw, "both inputs must precede a single prepared draw"
+            if interrupt == "dismiss":
+                assert done < logs.index("chart-input 1 ", second) < draw, "dismissed lens reappeared"
+    else:
+        assert done < first < draw, "preparation must finish before the first key"
     return {"worker_submit_ms": round(int(submissions[0])/1000, 2)}
 
 
-def grade(path, theme, engine, general=False, prepared=False):
+def check_tints(frames, bare, spans, scale, theme, dismiss):
+    """Check the neutral endpoint fit on every lens, skipping the antialiased edge."""
+    # The flat calibration maps black and white to these 8-bit values. One
+    # alpha blend can differ by a code value on the intermediate stripes.
+    endpoints = [(32, 255)]
+    if not dismiss:
+        endpoints.append((70, 255) if theme == "light" else (32, 214))
+    inside = np.concatenate([np.arange((lo+2)*scale, (hi-2)*scale) for lo, hi in spans])
+    source = bare[inside].astype(float)
+    errors = []
+    for low, high in endpoints:
+        expected = np.rint(low + (high-low)*source/255)
+        errors.append(abs(frames[:, inside] - expected).max(axis=(1, 2, 3)))
+    assert np.min(errors, axis=0).max() <= 1, "unexpected tint or inconsistent lens strengths"
+    assert np.all(np.diff(np.argmin(errors, axis=0)) >= 0), "reverted to the first tint"
+
+
+def grade(path, theme, engine, general=False, prepared=False, interrupt=None):
     mac = engine == "swiftui"
     scale = 2 if mac else int(engine[-1])
     info = json.loads((path/"timing.json").read_text())
@@ -88,6 +117,8 @@ def grade(path, theme, engine, general=False, prepared=False):
         delta = frames[:, y*scale:(y+2)*scale] - bare[y*scale:(y+2)*scale]
         assert np.abs(delta).mean(axis=(1, 2, 3)).max() <= (3 if mac else 0), (path, "exposed backdrop")
     states = tuple(s for s in STATES if not mac or s != "quarter")
+    if interrupt == "dismiss":
+        states = ("clear", "bare", *states)
     events = info["events"]
     assert [event["state"] for event in events] == list(states)
     pre = np.flatnonzero(times[:, 1] < events[0]["sent_ms"])
@@ -97,6 +128,31 @@ def grade(path, theme, engine, general=False, prepared=False):
         sent, handled = event["sent_ms"], event["handled_ms"]
         until = events[i+1]["sent_ms"] if i+1 < len(events) else np.inf
         assert sent <= handled < until
+        if interrupt and i == 0:
+            # The first reveal is superseded. Separate initial feedback from
+            # the final pixels so that a temporary tint never counts as glass.
+            assert 60 <= until - sent < 150, "expected two rapid key presses"
+            burst = np.flatnonzero((times[:, 0] >= handled) & (times[:, 1] < events[2]["sent_ms"]))
+            changed = np.all(errors(bare) > 0, axis=1)
+            clear = np.any(errors(reference("clear")) == 0, axis=1)
+            quarter = np.all(errors(reference("quarter")) == 0, axis=1)
+            if interrupt != "before":
+                temporary = burst[~np.all(errors(bare)[burst] == 0, axis=1) & ~quarter[burst]]
+                if len(temporary):
+                    check_tints(frames[temporary], bare, ranges, scale, theme, interrupt == "dismiss")
+            if interrupt == "dismiss":
+                assert not (clear[burst] | quarter[burst]).any(), "cancelled lens was presented"
+                rows.append(dict(state="dismissed", input_ms=round(handled-sent, 2)))
+                continue
+            feedback = stable_interval(times, burst, changed, handled)
+            reached = burst[quarter[burst]]
+            assert len(reached) and quarter[burst[burst >= reached[0]]].all(), "stale Quarter"
+            if interrupt == "after":
+                assert not clear[burst].any(), "superseded Clear lens was presented"
+                assert changed[burst[burst < reached[0]]].any(), "missing interim feedback"
+            rows.append(dict(state="interrupted", input_ms=round(handled-sent, 2), feedback_ms=feedback,
+                             quarter_ms=stable_interval(times, burst, quarter, handled)))
+            continue
         ids = np.flatnonzero((times[:, 0] >= handled) & (times[:, 1] < until))
         assert len(ids), (path, event)
         state = "clear" if event["state"] == "return" else event["state"]
@@ -106,7 +162,12 @@ def grade(path, theme, engine, general=False, prepared=False):
         assert errors(reference(state))[ids[-1]].max() <= (3 if mac else 0), (path, state)
         goal = frames[ids[-1]] if mac else reference(state)
         matches = np.all(errors(goal) <= (.5 if mac else 0), axis=1)
-        assert not matches[pre[-1]], (path, "indistinguishable transition", state)
+        if interrupt == "dismiss" and i == 1:
+            # A very fast Escape can arrive before even the tint is shown.
+            reached = ids[matches[ids]]
+            assert len(reached) and matches[ids[ids >= reached[0]]].all(), "stale redraw after Escape"
+        else:
+            assert not matches[pre[-1]], (path, "indistinguishable transition", state)
         interval = stable_interval(times, ids, matches, handled)
         rows.append(dict(state=event["state"], input_ms=round(handled-sent, 2), stable_ms=interval))
         pre = ids
@@ -115,7 +176,10 @@ def grade(path, theme, engine, general=False, prepared=False):
     if not mac:
         logs = (path/"window.log").read_text()
         inputs = re.findall(r"^chart-input (\d+) (\d+)$", logs, re.M)
-        assert [int(state) for state, _ in inputs] == [1, 2, 3, 4, 5, 0, 1], (path, inputs)
+        expected = [1, 2, 3, 4, 5, 0, 1]
+        if interrupt == "dismiss":
+            expected = [1, 0, *expected]
+        assert [int(state) for state, _ in inputs] == expected, (path, inputs)
         epochs = [int(timestamp) - round(event["handled_ms"] * 1000)
                   for (_, timestamp), event in zip(inputs, events, strict=True)]
         assert len(set(epochs)) == 1, (path, "input clock mismatch")
@@ -123,7 +187,7 @@ def grade(path, theme, engine, general=False, prepared=False):
         assert len(builds) == 1 and builds[0][0] == ("false" if general else "true"), (path, builds)
         assert "llvmpipe" in (path/"vulkan.txt").read_text()
         result["pipeline_build_ms"] = round(int(builds[0][1])/1000, 2)
-        result.update(preparation(logs, prepared))
+        result.update(preparation(logs, prepared, interrupt))
     return result
 
 
@@ -212,15 +276,18 @@ if __name__ == "__main__":
     pipeline = parser.add_mutually_exclusive_group()
     pipeline.add_argument("--general", action="store_true")
     pipeline.add_argument("--prepared", action="store_true")
+    pipeline.add_argument("--interrupt", dest="interrupt", action="store_const", const="after")
+    pipeline.add_argument("--interrupt-baseline", dest="interrupt", action="store_const", const="before")
+    pipeline.add_argument("--dismiss", dest="interrupt", action="store_const", const="dismiss")
     args = parser.parse_args()
-    if (args.prepared or args.general) and not args.linux:
-        parser.error("--prepared and --general require --linux")
+    if (args.prepared or args.general or args.interrupt) and not args.linux:
+        parser.error("pipeline options require --linux")
     if args.mac:
         for theme in THEMES:
             print(theme, grade(args.directory/theme/"swiftui", theme, "swiftui"))
     elif args.linux:
         for engine in LINUX:
-            print(engine, grade(args.directory/engine, args.linux, engine, args.general, args.prepared))
+            print(engine, grade(args.directory/engine, args.linux, engine, args.general, args.prepared, args.interrupt))
     elif args.record_settled:
         (args.directory/"settled-rgb.json").write_text(json.dumps(settled_hashes(args.record_settled), indent=2)+"\n")
     elif args.record_press:

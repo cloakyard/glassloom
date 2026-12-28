@@ -1,26 +1,31 @@
 --- a/crates/gpui/src/window.rs
 +++ b/crates/gpui/src/window.rs
-@@ -1540,6 +1540,9 @@
+@@ -1540,6 +1540,12 @@
      /// a given rem size.
      rem_size_override_stack: SmallVec<[Pixels; 8]>,
      pub(crate) viewport_size: Size<Pixels>,
 +    glass_worker: Arc<()>,
++    // A switch may finish before the same worker prepares the ordinary shader.
++    glass_surface_worker: Arc<()>,
++    glass_reveal_pending: bool,
 +    host_increased_contrast: bool,
 +    system_increased_contrast: bool,
      requested_width: Option<Pixels>,
      layout_engine: Option<TaffyLayoutEngine>,
      pub(crate) root: Option<AnyView>,
-@@ -2755,6 +2758,9 @@
+@@ -2755,6 +2761,11 @@
              rem_size: px(16.),
              rem_size_override_stack: SmallVec::new(),
              viewport_size: content_size,
 +            glass_worker: Arc::default(),
++            glass_surface_worker: Arc::default(),
++            glass_reveal_pending: false,
 +            host_increased_contrast: false,
 +            system_increased_contrast: cx.increased_contrast,
              requested_width: None,
              layout_engine: Some(TaffyLayoutEngine::new()),
              root: None,
-@@ -4218,6 +4224,8 @@
+@@ -4218,6 +4229,8 @@
      /// the contents of the new [`Scene`], use [`Self::present`].
      #[profiling::function]
      pub fn draw(&mut self, cx: &mut App) -> ArenaClearNeeded {
@@ -29,7 +34,7 @@
          // Drain every draw in profiler builds so a previous frame's
          // first-invalidation timestamp can't be attributed to this one.
          #[cfg(feature = "profiler")]
-@@ -5543,6 +5551,46 @@
+@@ -5543,6 +5556,74 @@
          self.insert_quad(quad);
      }
  
@@ -47,8 +52,9 @@
 +            && self.element_opacity() > 0.0
 +            && !bounds.intersect(&self.content_mask().bounds).is_empty()
 +        {
-+            let (requested, _) = self.next_frame.scene.prepare_glass
-+                .get_or_insert_with(|| (kind, Arc::downgrade(&self.glass_worker)));
++            let (requested, _, _) = self.next_frame.scene.prepare_glass.get_or_insert_with(|| {
++                (kind, Arc::downgrade(&self.glass_worker), Arc::downgrade(&self.glass_surface_worker))
++            });
 +            requested.insert(kind);
 +        }
 +    }
@@ -57,6 +63,33 @@
 +    /// A control can keep animating with quads until its first real lens is cheap.
 +    pub fn preparing_interactive_glass(&self) -> bool {
 +        Arc::strong_count(&self.glass_worker) > 1
++    }
++
++    /// Keep a newly revealed surface responsive during the first software draw.
++    /// All surfaces painted in one frame must make the same handoff decision.
++    pub fn defer_glass_reveal(&mut self, bounds: Bounds<Pixels>) -> bool {
++        if self.glass_reveal_pending {
++            return true;
++        }
++        if Arc::strong_count(&self.glass_surface_worker) == 1 {
++            return false;
++        }
++        // A switch-only worker can accept a surface request while lifting.
++        self.prepare_glass(bounds, crate::GlassPreparation::SURFACE);
++        self.glass_reveal_pending = true;
++        self.on_next_frame(Self::finish_glass_reveal);
++        true
++    }
++
++    fn finish_glass_reveal(&mut self, _: &mut App) {
++        if Arc::strong_count(&self.glass_surface_worker) > 1 {
++            // Poll once per window without invalidating any views or redrawing.
++            self.on_next_frame(Self::finish_glass_reveal);
++        } else {
++            self.glass_reveal_pending = false;
++            // Resolve current visibility, appearance and strength, never replay input.
++            self.refresh();
++        }
 +    }
 +
 +    /// Whether either the host or the desktop requires increased contrast.
@@ -76,7 +109,7 @@
      /// Paint a moving thumb without rounding its two edges separately.
      /// A zero-blur shadow is one analytic rounded-rect fill. Only the
      /// raster bounds expand to cover the partially occupied edge pixels.
-@@ -5574,7 +5622,7 @@
+@@ -5574,7 +5655,7 @@
          bounds: Bounds<Pixels>,
          lens: crate::GlassLens,
      ) -> bool {
@@ -91,7 +124,7 @@
      pub polychrome_sprites: Vec<PolychromeSprite>,
      pub surfaces: Vec<PaintSurface>,
      pub backdrops: Vec<GlassBackdrop>,
-+    pub prepare_glass: Option<(GlassPreparation, std::sync::Weak<()>)>,
++    pub prepare_glass: Option<(GlassPreparation, std::sync::Weak<()>, std::sync::Weak<()>)>,
      pub native_views: Vec<PaintNativeView>,
      animations: Vec<SpriteAnimation>,
  }
@@ -113,7 +146,7 @@
      target_format: wgpu::TextureFormat,
      max_texture_size: u32,
  }
-@@ -1186,6 +1187,48 @@
+@@ -1186,6 +1187,51 @@
          }
  
          core.resources.queue.present(frame);
@@ -122,7 +155,7 @@
 +        {
 +            let request = scene.prepare_glass.as_ref();
 +            let software = core.adapter_info.device_type == wgpu::DeviceType::Cpu;
-+            let task = request.and_then(|(kind, worker)| {
++            let task = request.and_then(|(kind, worker, _)| {
 +                use crate::liquid_glass::Warmup;
 +                let format = self.surface_config.format;
 +                if core.glass.is_none() && core.glass_preparation.is_none() {
@@ -144,6 +177,8 @@
 +                }
 +            });
 +            if let Some((warmup, worker)) = task {
++                // Include surface work queued after a switch, even on a later frame.
++                let surface = request.filter(|_| software).and_then(|(_, _, token)| token.upgrade());
 +                let device = core.resources.device.clone();
 +                let queue = core.resources.queue.clone();
 +                if let Err(error) = std::thread::Builder::new()
@@ -153,6 +188,7 @@
 +                        // A lifted control can start before popup preparation completes.
 +                        drop(worker);
 +                        warmup.prepare_remaining(&device, &queue);
++                        drop(surface);
 +                    })
 +                {
 +                    log::warn!("Could not prepare interactive glass: {error}");
@@ -162,7 +198,7 @@
          #[cfg(not(target_family = "wasm"))]
          if core.atlas.take_dropped_textures() {
              core.atlas.schedule_reclaim_poll();
-@@ -1320,6 +1363,7 @@
+@@ -1320,6 +1366,7 @@
              adapter_info: context.adapter.get_info(),
              depth_texture: None,
              glass: None,
@@ -170,7 +206,7 @@
              target_format,
              max_texture_size,
          }
-@@ -1436,14 +1480,19 @@
+@@ -1436,14 +1483,19 @@
              None
          } else {
              use crate::liquid_glass::GlassTarget;

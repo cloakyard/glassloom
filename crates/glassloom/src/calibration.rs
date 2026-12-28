@@ -706,6 +706,60 @@ impl GlassCalibration {
         contrast: bool,
     ) -> Option<f32> {
         let host = solid_host(Some(backdrop))?;
+        Some(luminance(self.surface_response(
+            host, backing, strength, dark, active, contrast,
+        )))
+    }
+
+    // Fit a single translucent fill to the calibrated black and white endpoints.
+    // A straight-alpha fill over x yields lo + (hi - lo) * x. Constrain both
+    // extremes when the host paired the surface with an explicit foreground.
+    #[cfg(any(test, all(target_os = "linux", gpui_accesskit)))]
+    pub(crate) fn reveal_tint(
+        &self,
+        backing: Rgba,
+        strength: f32,
+        light: SurfaceLight,
+        white_ink: Option<bool>,
+    ) -> Rgba {
+        let endpoint = |host| {
+            let face = self.surface_response(
+                rgb(host),
+                backing,
+                strength,
+                light.dark,
+                light.active,
+                light.contrast,
+            );
+            let gray = 0.2126 * face.r + 0.7152 * face.g + 0.0722 * face.b;
+            // Leave room for 8-bit blending at the 4.5:1 contrast boundary.
+            match white_ink {
+                Some(true) => gray.min(116. / 255.),
+                Some(false) => gray.max(120. / 255.),
+                None => gray,
+            }
+        };
+        let lo = endpoint(0);
+        let hi = endpoint(0xffffff);
+        let a = 1. - (hi - lo).clamp(0., 1.);
+        let value = if a > 0. { (lo / a).min(1.) } else { 0. };
+        Rgba {
+            r: value,
+            g: value,
+            b: value,
+            a,
+        }
+    }
+
+    fn surface_response(
+        &self,
+        host: Rgba,
+        backing: Rgba,
+        strength: f32,
+        dark: bool,
+        active: bool,
+        contrast: bool,
+    ) -> Rgba {
         let Rgba { r, g, b, .. } = quantize(host.blend(backing));
         let w = 0.2126 * r + 0.7152 * g + 0.0722 * b;
         let blend = |clear: f32, regular: f32, frosted: f32| {
@@ -773,7 +827,7 @@ impl GlassCalibration {
         let saturation = if contrast { 1. } else { self.value(Saturation) };
         let brightness = self.value(Brightness) / 255.;
         let [r, g, b] = face.map(|v| unit(gray + (v - gray) * saturation + brightness));
-        Some(luminance(quantize(Rgba { r, g, b, a: 1. })))
+        quantize(Rgba { r, g, b, a: 1. })
     }
 
     pub(crate) fn button_strength(&self, dark: bool) -> f32 {
@@ -1185,6 +1239,49 @@ mod tests {
         dark: true,
         ..ACTIVE
     };
+    #[test]
+    fn reveal_tint_matches_calibrated_endpoints_and_keeps_the_paired_ink_readable() {
+        let profile = GlassCalibration::default();
+        for dark in [false, true] {
+            for active in [false, true] {
+                for contrast in [false, true] {
+                    let light = SurfaceLight {
+                        dark,
+                        active,
+                        contrast,
+                        adaptive: false,
+                    };
+                    for step in 0..=20 {
+                        let strength = step as f32 / 20.;
+                        for a in [0., 0.45, 1.] {
+                            let base = Rgba {
+                                a,
+                                ..rgb(if dark { 0x19191c } else { 0xf8f8fa })
+                            };
+                            let tint = profile.reveal_tint(base, strength, light, None);
+                            assert!((0. ..=1.).contains(&tint.a));
+                            for host in [rgb(0), rgb(0xffffff)] {
+                                let face = profile
+                                    .surface_response(host, base, strength, dark, active, contrast);
+                                let estimate = host.blend(tint);
+                                assert!((luminance(face) - luminance(estimate)).abs() < 0.001);
+                            }
+                            for white_ink in [false, true] {
+                                let tint =
+                                    profile.reveal_tint(base, strength, light, Some(white_ink));
+                                let ink = if white_ink { 1.05 } else { 0.05 };
+                                for host in [0, 0xffffff, 0x808080, 0xff0000, 0x00ff00, 0x0000ff] {
+                                    let y = luminance(quantize(rgb(host).blend(tint))) + 0.05;
+                                    assert!(y.max(ink) / y.min(ink) >= 4.5);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     #[test]
     fn adaptive_material_keeps_rendered_face_contrast_on_both_scroll_directions() {
         let profile = GlassCalibration::default();

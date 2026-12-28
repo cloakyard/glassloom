@@ -1,0 +1,15 @@
+glass-worker launch_us=32
+chart-input 1 1798483612118443
+chart-input 0 1798483612212568
+glass-pipeline ordinary=true build_us=241986
+glass-prepared 16x16 submit_us=567638
+chart-input 1 1798483613413163
+glass-ready true
+glass-target 1120x720 direct=true
+chart-input 2 1798483613771066
+chart-input 3 1798483614130062
+chart-input 4 1798483614484357
+chart-input 5 1798483614838749
+chart-input 0 1798483615204509
+chart-input 1 1798483615569635
+glass-target 1120x720 direct=true

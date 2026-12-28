@@ -38,14 +38,35 @@ def sample():
     samples.append([round(begin, 3), round(end, 3)])
 
 
-sample()
-for state in ("clear", "quarter", "regular", "frosted", "return", "bare", "clear"):
+interrupt = os.environ.get("GLASS_CLEAR_INTERRUPT")
+if interrupt:
+    # The X11 window can map before the first frame is visible.
+    while "glass-worker " not in (output/"window.log").read_text():
+        assert now() < 3000, "no preparation worker"
+        time.sleep(.004)
+    while True:
+        sample()
+        if max(hi-lo for lo, hi in frames[-1].getextrema()) > 50:
+            break
+        assert now() < 3000, "chart is still blank"
+else:
+    sample()
+states = ("clear", "quarter", "regular", "frosted", "return", "bare", "clear")
+if interrupt == "dismiss":
+    states = ("clear", "bare", *states)
+for i, state in enumerate(states):
     # Sample while the virtual keyboard is still connected. Waiting for wtype
     # to exit first includes its key-release and disconnect delays in the result.
     event = {"state": state, "sent_ms": round(now(), 3)}
-    command = ["xdotool", "key", "c"] if backend == "x11" else ["wtype", "-s", "120", "-P", "c", "-s", "70", "-p", "c"]
+    key = "Escape" if i == 1 and interrupt == "dismiss" else "c"
+    command = ["xdotool", "key", key] if backend == "x11" else [
+        "wtype", "-s", "15" if interrupt else "120", "-P", key, "-s", "30" if interrupt else "70", "-p", key]
+    duration = 1200
+    if interrupt:
+        # Retarget during preparation, wait through completion, then exercise warm draws.
+        duration = 80 if i == 0 else 1200 if i == 1 else 350
     with subprocess.Popen(command) as delivery:
-        while now() - event["sent_ms"] < 1200:
+        while now() - event["sent_ms"] < duration:
             sample()
             time.sleep(.004)
         assert delivery.wait(timeout=2) == 0

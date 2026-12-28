@@ -12,6 +12,33 @@ study = runpy.run_path(str(Path(__file__).with_name("verify-clear-timing.py")))
 
 
 class ClearTimingTests(unittest.TestCase):
+    def test_early_and_settled_runs_are_not_interchangeable(self):
+        early = study["ROOT"]/"evidence/performance/reveal/early"
+        for mode in ("before", "after", "dismiss"):
+            path = early/mode/"dark/wayland-1"
+            result = study["grade"](path, "dark", "wayland-1", interrupt=mode)
+            self.assertEqual(result["events"][1]["state"], "bare" if mode == "dismiss" else "quarter")
+            with self.assertRaises(AssertionError):
+                study["grade"](path, "dark", "wayland-1", prepared=True)
+        with self.assertRaises(AssertionError):
+            study["grade"](early/"before/light/x11-2", "light", "x11-2", interrupt="after")
+
+    def test_reveal_requires_consistent_faces_and_forward_progress(self):
+        bare = np.zeros((12, 4, 3), dtype=np.int16)
+        bare[:, 2:] = 255
+        clear = np.where(bare, 255, 32)
+        quarter = np.where(bare, 214, 32)
+        mixed = clear.copy()
+        mixed[6:] = quarter[6:]
+        def grade(frames, dismiss=False):
+            study["check_tints"](np.stack(frames), bare, [(0, 6), (6, 12)], 1, "dark", dismiss)
+        grade([clear, quarter])
+        for frames in ([quarter, clear], [mixed], [bare]):
+            with self.assertRaises(AssertionError):
+                grade(frames)
+        with self.assertRaises(AssertionError):
+            grade([quarter], True)
+
     def test_first_draw_must_use_the_reported_preparation_path(self):
         worker = "glass-worker launch_us=50\nglass-prepared 16x16 submit_us=452000\n"
         event = "chart-input 1 10\n"

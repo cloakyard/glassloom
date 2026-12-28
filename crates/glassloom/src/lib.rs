@@ -284,6 +284,8 @@ pub struct GlassSurface {
     radius: Pixels,
     opaque: bool,
     paired_tones: Option<[u8; 2]>,
+    #[cfg(all(target_os = "linux", gpui_accesskit))]
+    reveal_white_ink: Option<bool>,
     refracts: bool,
     pull_sheet: bool,
     continuous: bool,
@@ -377,6 +379,8 @@ impl GlassSurface {
             },
             opaque: false,
             paired_tones: None,
+            #[cfg(all(target_os = "linux", gpui_accesskit))]
+            reveal_white_ink: None,
             refracts: true,
             pull_sheet: false,
             continuous: false,
@@ -420,25 +424,69 @@ impl GlassSurface {
     /// While hidden, this child paints nothing. On Linux software Vulkan a
     /// visible host can prepare the single-surface shader after presentation,
     /// before the first reveal. Requests in one window share the same worker.
-    /// Use this for likely interactions, since preparation can consume CPU
-    /// even if the user never reveals the surface. This does not animate the
+    /// If input arrives mid-preparation, a calibrated tint follows the current
+    /// strength until the refracting surface is ready. Use this for likely
+    /// interactions, since preparation can consume CPU even if the user
+    /// never reveals the surface. This does not animate the
     /// transition or hide any siblings.
     pub fn reveal_when(self, visible: bool) -> Canvas<()> {
-        if visible {
+        if visible && !cfg!(all(target_os = "linux", gpui_accesskit)) {
             return self.into_element();
         }
         canvas(
             |_, _, _| (),
-            move |_bounds, _, _window, _| {
+            move |bounds, _, window, cx| {
                 #[cfg(all(target_os = "linux", gpui_accesskit))]
-                if self.can_prepare_reveal(_bounds, reduced_transparency(_window)) {
-                    _window.prepare_glass(_bounds, gpui::GlassPreparation::SURFACE);
+                if self.can_prepare_reveal(bounds, reduced_transparency(window)) {
+                    if !visible {
+                        window.prepare_glass(bounds, gpui::GlassPreparation::SURFACE);
+                    } else if window.defer_glass_reveal(bounds) {
+                        self.paint_reveal_tint(bounds, window, self.profile(window, cx));
+                        return;
+                    }
+                }
+                if visible {
+                    self.paint_with_calibration(bounds, window, self.profile(window, cx));
                 }
             },
         )
         .absolute()
         .inset_0()
         .size_full()
+    }
+
+    #[cfg(all(target_os = "linux", gpui_accesskit))]
+    fn paint_reveal_tint(
+        &self,
+        bounds: Bounds<Pixels>,
+        w: &mut Window,
+        profile: &GlassCalibration,
+    ) {
+        let Some(g) = self.geometry(bounds) else {
+            return;
+        };
+        let dark = self.dark(w);
+        let tint = profile.reveal_tint(
+            self.backing_color(dark),
+            self.strength,
+            calibration::SurfaceLight {
+                dark,
+                active: w.is_window_active(),
+                contrast: !button::standard_contrast(w),
+                adaptive: self.material_dark.is_some(),
+            },
+            self.reveal_white_ink,
+        );
+        // As for the thumb cap, a zero-blur shadow gives us an analytic
+        // rounded rectangle without compiling a path or gradient pipeline.
+        let face = gpui::BoxShadow {
+            color: tint.into(),
+            offset: Default::default(),
+            blur_radius: Pixels::ZERO,
+            spread_radius: Pixels::ZERO,
+            inset: false,
+        };
+        w.paint_drop_shadows(g.bounds, g.radius.into(), &[face]);
     }
 
     #[cfg(any(test, all(target_os = "linux", gpui_accesskit)))]
@@ -565,7 +613,7 @@ impl GlassSurface {
         };
         let pair = profile.surface_pair_in(samples, self.backing_color(dark), self.strength, light);
         match pair {
-            Some((ink, opacity)) => (self.content_backing(opacity), ink),
+            Some((ink, opacity)) => self.content_backing(opacity).paired_with(ink),
             None => (self, fallback),
         }
     }
@@ -599,7 +647,18 @@ impl GlassSurface {
             Some([tone, _]) => calibration::contrasting_ink(rgb(u32::from(tone) * 0x010101), 1.),
             None => rgb(if dark { 0xffffff } else { 0 }),
         };
-        (self, ink)
+        self.paired_with(ink)
+    }
+
+    fn paired_with(self, ink: gpui::Rgba) -> (Self, gpui::Rgba) {
+        #[cfg(all(target_os = "linux", gpui_accesskit))]
+        let surface = Self {
+            reveal_white_ink: Some(ink.r == 1.),
+            ..self
+        };
+        #[cfg(not(all(target_os = "linux", gpui_accesskit)))]
+        let surface = self;
+        (surface, ink)
     }
 
     /// Fill a horizontal pair of equal members inside the host bounds, sampling the backdrop once.

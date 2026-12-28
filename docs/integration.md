@@ -2576,7 +2576,11 @@ fn overlay(show_glass: bool) -> Div {
 
 When the value is false, the surface draws nothing. On Linux software Vulkan, a visible host can request a background draw after presentation. Eligible surfaces in the window share the pipeline. An opaque surface, a group or a fully clipped host skips this work. On other renderers the flag just controls visibility. The host still owns input, accessibility and any animation.
 
-Preparation costs CPU time even if the user never opens the overlay. Keep ordinary conditional mounting for rarely used overlays. The [Linux comparison](../evidence/performance/reveal/README.md) measures the first visible change after the worker has had time to finish. An immediate interaction can still pay the compilation cost.
+Preparation costs CPU time even if the user never opens the overlay. Keep ordinary conditional mounting for rarely used overlays. The [Linux comparison](../evidence/performance/reveal/README.md) measures a first interaction after a one-second pause.
+
+If the overlay opens during software Vulkan preparation, Glassloom fits a temporary tint to the current material and backing. It follows the host bounds and radius. Refraction and continuous corners arrive with the live surface. If you use a Glassloom foreground pair, apply its returned ink so the temporary fill can preserve contrast. Keep updating the same visibility and strength values during preparation. The window refreshes once using the latest state. A dismissed overlay stays hidden.
+
+To try this in the chart, press C twice quickly after it opens, or press C followed by Escape. The [early input tests](../evidence/performance/reveal/early/README.md) measure key handling, first feedback and completed glass separately. A software driver submission can still delay the visible result.
 
 ### Load and refresh an image
 
