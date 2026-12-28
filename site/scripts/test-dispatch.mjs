@@ -232,6 +232,17 @@ async function touch(browser,errors) {
     await send("touchMove",move(180));
     await send("touchEnd");
     assert.equal((await page.evaluate(observe)).sheet,350);
+    const middle = await restingGrip(page);
+    const rise = dy => ({x:middle.x+middle.width/2, y:middle.y+16-dy,id:1});
+    await send("touchStart",rise(0));
+    await send("touchMove",rise(98)); // 106 px more height, 8 px less bottom margin.
+    await send("touchEnd");
+    await restingGrip(page);
+    const sheet = page.locator(".gl-sheet");
+    assert.deepEqual(await sheet.boundingBox(),{x:0,y:324,width:390,height:456});
+    assert.equal(await page.locator("#grip").getAttribute("aria-valuenow"),"456");
+    await page.keyboard.press("ArrowDown");
+    assert.deepEqual(await sheet.boundingBox(),{x:8,y:422,width:374,height:350});
     await page.locator("#read").tap();
     assert((await page.evaluate(observe)).cover);
     await page.locator("#back").tap();
@@ -239,7 +250,7 @@ async function touch(browser,errors) {
     await page.locator("#close").tap();
     assert.equal((await page.evaluate(observe)).focus,"A field guide to tide pools");
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth+1));
-    return {cancel:true,secondContact:true,reversal:true,fullSwipe:true,sheet:[176,350],restored:true};
+    return {cancel:true,secondContact:true,reversal:true,fullSwipe:true,sheet:[176,350,456,350],restored:true};
   } finally { await page.close(); }
 }
 

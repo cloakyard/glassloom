@@ -12,6 +12,7 @@ export function mountDispatch(root: HTMLElement) {
   const grip = get("grip"), read = get("read"), mirror = get("mirror");
   const sheet = mountPresentation(root.querySelector(".gl-sheet"), {
     initial:grip, grip, closeButton:get("close"), detents:[176,350,456], scroller:get("itinerary"),
+    expandToEdges:true,
   });
   const reader = mountPresentation(root.querySelector(".gl-cover"), {
     initial:get("reader"), closeButton:get("back"), dismissOutside:false,

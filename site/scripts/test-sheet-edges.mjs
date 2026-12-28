@@ -1,0 +1,184 @@
+// Resolve compact sheet geometry and interrupted motion from live DOM frames.
+import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
+import {join,resolve} from "node:path";
+import {fileURLToPath} from "node:url";
+import {build} from "esbuild";
+import {chromium,firefox,webkit} from "playwright";
+
+const folder=process.argv[2]?resolve(process.argv[2]):fileURLToPath(new URL("../../ports/web/",import.meta.url));
+const {outputFiles}=await build({entryPoints:[join(folder,"presentation.mjs")],
+  bundle:true,write:false,format:"iife",globalName:"controls"});
+const css=await readFile(join(folder,"presentation.css"),"utf8");
+
+function replay() {
+  const dialog=document.querySelector("dialog"), grip=dialog.firstElementChild;
+  const opener=document.querySelector("#opener"), close=dialog.lastElementChild;
+  const changes=[];
+  const mount=(options={})=>controls.mountPresentation(dialog,{grip,initial:grip,closeButton:close,
+    detents:[302,460,812],onChange:v=>changes.push(v),...options});
+  const open=sheet=>{
+    sheet.open(opener);
+    for (const animation of dialog.getAnimations()) animation.finish();
+  };
+  function sample() {
+    const rect=dialog.getBoundingClientRect(), css=getComputedStyle(dialog);
+    if (document.activeElement!==grip || grip.getAttribute("role")!=="slider")
+      throw Error("Lost accessible grip focus");
+    const value=+grip.getAttribute("aria-valuenow");
+    if (value!==Math.round(rect.height) || value<+grip.getAttribute("aria-valuemin") ||
+        value>+grip.getAttribute("aria-valuemax") || grip.getAttribute("aria-valuetext")!==value+" pixels")
+      throw Error("Accessible grip value disagrees with visible height");
+    return [rect.x,rect.y,rect.width,rect.height,parseFloat(css.paddingBottom),
+      parseFloat(css.borderBottomLeftRadius),value];
+  }
+  const key=key=>grip.dispatchEvent(new KeyboardEvent("keydown",{key,bubbles:true,cancelable:true}));
+  function hold() {
+    const {y}=grip.getBoundingClientRect();
+    const send=(type,dy=0)=>grip.dispatchEvent(new PointerEvent("pointer"+type,{
+      bubbles:true,cancelable:true,pointerType:"touch",isPrimary:true,pointerId:7,
+      clientX:201,clientY:y+20+dy,buttons:type==="up"?0:1}));
+    send("down");
+    return send;
+  }
+  const states={};
+  const sheet=mount({expandToEdges:true});
+  open(sheet);
+  states.small=sample();
+  key("ArrowUp");
+  states.middle=sample();
+  const up=hold();
+  up("move",-172);
+  states.half=sample();
+  up("move",-344);
+  states.top=sample();
+  up("move",-172);
+  states.reverse=sample();
+  up("cancel");
+  states.cancelled=sample();
+  const next=hold();
+  next("move",-264);
+  const before=sample()[1];
+  next("up",-264);
+  const [snap]=dialog.getAnimations();
+  if (snap) {
+    snap.pause();
+    snap.currentTime=0;
+    states.snapJump=sample()[1]-before;
+    snap.currentTime=40;
+    const y=sample()[1];
+    const second=hold();
+    states.pickup=sample()[1]-y;
+    second("move",12);
+    states.follow=sample()[1]-y;
+    second("cancel");
+  }
+  states.committed=sample();
+  const stale=hold();
+  stale("move",172);
+  key("Escape");
+  stale("up",172);
+  states.escape=sample();
+  // Simulate a keyboard shrinking only the visual viewport, then a
+  // release before the resize notification on return to full size.
+  Object.defineProperty(visualViewport,"height",{configurable:true,value:380});
+  visualViewport.dispatchEvent(new Event("resize"));
+  states.keyboard=sample();
+  const late=hold();
+  late("move",48);
+  delete visualViewport.height;
+  late("up",48);
+  states.earlyRelease=sample();
+  visualViewport.dispatchEvent(new Event("resize"));
+  states.restored=sample();
+  key("ArrowDown");
+  states.lower=sample();
+  sheet.destroy();
+  if (document.activeElement!==opener || dialog.style.getPropertyValue("--gl-sheet-expansion"))
+    throw Error("Destroy left sheet state behind");
+  states.changes=changes.splice(0);
+  for (const [name,options] of [
+    ["default",{}],
+    ["nearby",{expandToEdges:true,detents:[804,812]}],
+    ["custom",{expandToEdges:true,margin:14}]
+  ]) {
+    const control=mount(options);
+    open(control);
+    key("End");
+    states[name]=sample();
+    control.destroy();
+  }
+  changes.length=0;
+  const live=mount({expandToEdges:true});
+  open(live);
+  window.inspectSheet=()=>({box:sample(),changes:changes.slice()});
+  return states;
+}
+
+const results=[];
+for (const engine of [chromium,firefox,webkit]) {
+  const browser=await engine.launch();
+  try {
+    for (const reducedMotion of ["no-preference","reduce"]) {
+      const page=await browser.newPage({hasTouch:true,reducedMotion,viewport:{width:402,height:874},deviceScaleFactor:3});
+      await page.setContent(`<!doctype html><style>${css}</style><button id="opener">Review</button>
+        <dialog class="gl-sheet" style="--gl-sheet-safe-bottom:34px" aria-label="Review">
+          <div aria-label="Height"></div><button>Close</button></dialog>`);
+      await page.addScriptTag({content:outputFiles[0].text});
+      const states=await page.evaluate(replay);
+      const middle=[8,406,386,460,26,54,460], expanded=[0,62,402,812,34,0,812];
+      assert.deepEqual(states.small,[8,564,386,302,26,54,302]);
+      for (const name of ["middle","cancelled","lower"]) assert.deepEqual(states[name],middle,name);
+      for (const name of ["half","reverse"]) assert.deepEqual(states[name],[4,234,394,636,30,27,636],name);
+      for (const name of ["top","committed","escape","earlyRelease","restored","custom"])
+        assert.deepEqual(states[name],expanded,name);
+      for (const name of ["default","nearby"]) assert.deepEqual(states[name],[8,54,386,812,26,54,812],name);
+      assert.deepEqual(states.keyboard,[8,502,386,364,26,54,364]);
+      assert.deepEqual(states.changes,[460,812,460]);
+      if (reducedMotion==="reduce") assert.equal(states.snapJump,undefined);
+      else {
+        assert(Math.abs(states.snapJump)<.1 && Math.abs(states.pickup)<.1,JSON.stringify(states));
+        assert(Math.abs(states.follow-12)<.2,JSON.stringify(states));
+      }
+      await page.keyboard.press("End");
+      const resized=async (width,height,visible)=>{
+        // Layout and the visual viewport can move before resize is
+        // delivered. Read both geometry and ARIA only after the handler.
+        await page.evaluate(()=>{window.resized=false;
+          addEventListener("resize",()=>window.resized=true,{once:true})});
+        await page.setViewportSize({width,height});
+        await page.waitForFunction(value=>window.resized &&
+          +document.querySelector('[role=slider]').getAttribute("aria-valuenow")===value,visible);
+        const {box,changes}=await page.evaluate(()=>window.inspectSheet());
+        assert.deepEqual(changes,[812]);
+        return box;
+      };
+      await page.mouse.move(201,80);
+      await page.mouse.down();
+      await page.mouse.move(201,252);
+      assert.deepEqual((await page.evaluate(()=>window.inspectSheet())).box,states.half);
+      states.short=await resized(402,380,364);
+      assert.deepEqual(states.short,[8,8,386,364,26,54,364]);
+      await page.mouse.up(); // A late release must not commit the old preview.
+      states.returned=await resized(402,874,812);
+      assert.deepEqual(states.returned,expanded);
+      // Crossing the compact breakpoint while dragging must also roll
+      // back the preview, even when all three detents still fit.
+      await page.mouse.move(201,80);
+      await page.mouse.down();
+      await page.mouse.move(201,252);
+      assert.deepEqual((await page.evaluate(()=>window.inspectSheet())).box,states.half);
+      states.wide=await resized(820,874,812);
+      assert.deepEqual(states.wide,[120,42,580,812,0,32,812]);
+      await page.mouse.up();
+      states.compact=await resized(402,874,812);
+      assert.deepEqual(states.compact,expanded);
+      await page.keyboard.press("Escape");
+      assert.equal(await page.evaluate(()=>document.activeElement.id),"opener");
+      assert.deepEqual(await page.pageErrors(),[]);
+      results.push({engine:engine.name(),version:browser.version(),reducedMotion,states});
+      await page.close();
+    }
+  } finally { await browser.close() }
+}
+console.log(JSON.stringify(results,null,2));

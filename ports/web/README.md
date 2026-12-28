@@ -1275,6 +1275,7 @@ const grip = dialog.querySelector("#grip");
 const sheet = mountPresentation(dialog, {
   grip, initial: grip, scroller: dialog.querySelector("#stops"),
   closeButton: dialog.querySelector("#close"), detents: [176,350,456],
+  expandToEdges: true,
 });
 const row = document.querySelector(".gl-swipe");
 const button = row.querySelector("button");
@@ -1290,6 +1291,8 @@ Give the grip an accessible name. On touch devices its target is at least 44 CSS
 A managed sheet uses an 8 px `margin` and a maximum width of 580 px. Put a short title inside the grip to make the whole heading draggable. Keep action buttons outside it.
 
 Below 700 px, the sheet reserves the bottom safe area inside its height. Include room for this padding when choosing detents. The default reads `env(safe-area-inset-bottom)`. Set `--gl-sheet-safe-bottom` if your host supplies its own inset. The sheet subtracts its margin before padding the content. The lower corners follow that clearance.
+
+Use `expandToEdges: true` for a large compact sheet like [Dispatch](../../site/src/dispatch.ts). The default is `false`. The side and bottom margins shrink as you drag from the penultimate height to the tallest. At the top stop the bottom corners straighten and the full safe-area inset becomes padding. The width cap still applies. Lower stops keep their margins. If the keyboard clips the tallest height or the last two heights differ by no more than the margin, the sheet keeps floating. With `detents: [302,812]` on a 402 × 874 px viewport, the tall sheet occupies the full width from y = 62 to 874.
 
 At viewport widths of 700 px and above, detents share a lower edge 20 px above the bottom by default. Taller stops can reduce that gap to the sheet margin. Set `--gl-sheet-extent: 640px` for a centred presentation area that expands for taller stops, or `100dvh` to use just the margin. Adjust the width and corners with `--gl-sheet-width` and `--gl-sheet-radius`.
 

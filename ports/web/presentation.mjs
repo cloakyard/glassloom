@@ -48,24 +48,51 @@ export function presentationMotion(dialog,signal,spring) {
   return {enter,stop,slide,catchSlide,enabled};
 }
 
-// Native modal dialogs handle background inertness and nesting. When a grip
-// is supplied, use it to choose a height without moving focus out of the sheet.
+/**
+ * Native modal dialogs handle background inertness and nesting. A grip
+ * changes the visible height without moving focus out of the sheet.
+ * @param {HTMLDialogElement} dialog
+ * @param {object} options
+ * @param {HTMLElement} options.initial
+ * @param {HTMLElement} options.closeButton
+ * @param {HTMLElement} [options.grip]
+ * @param {HTMLElement} [options.scroller]
+ * @param {number[]} [options.detents] Visible heights in CSS pixels.
+ * @param {{duration?: number, bounce?: number}} [options.spring]
+ * @param {number} [options.margin=8]
+ * @param {number} [options.pullLimit=112]
+ * @param {boolean} [options.expandToEdges=false] Remove the compact sheet's
+ *   side and bottom margins at the tallest unclipped detent.
+ * @param {(height: number) => void} [options.onChange]
+ * @param {() => void} [options.onDismiss]
+ * @param {boolean} [options.dismissOutside=true]
+ */
 export function mountPresentation(dialog, {initial, closeButton, grip, scroller, detents = [], spring,
-  margin = 8, pullLimit = 112, onChange = () => {}, onDismiss = () => {}, dismissOutside = true}) {
+  margin = 8, pullLimit = 112, expandToEdges = false, onChange = () => {}, onDismiss = () => {}, dismissOutside = true}) {
   const heights = [...new Set(detents)].sort((a,b) => a-b);
   if (grip && (!heights.length || heights.some(h => !Number.isFinite(h) || h <= 0))) {
     throw new RangeError("Supply positive sheet heights");
   }
   if (![margin,pullLimit].every(n => Number.isFinite(n) && n>=0))
     throw new RangeError("Expected nonnegative sheet margin and pull limit");
+  if (typeof expandToEdges !== "boolean") throw new TypeError("Expected a boolean expandToEdges");
   const win = dialog.ownerDocument.defaultView;
   const events = new AbortController();
   const {signal} = events;
   const motion = presentationMotion(dialog,signal,spring);
   let opener, presented = false, selected = 0, dragHeight;
   let pull = 0, preview = 0, caught = 0;
-  let dragMin, dragMax;
+  let dragMin, dragMax, dragExpanded;
   const sheet = grip && dialog.classList.contains("gl-sheet");
+  const compact = sheet && expandToEdges && win.matchMedia("(width < 700px)");
+  const last = heights.at(-1), start = heights.at(-2) ?? 0;
+  let expand = false;
+  // Heights describe the whole sheet. The grip travels one margin less
+  // than that on the final interval because the bottom also moves.
+  const expansion = height => expand && height>start ? (height-start)/(last-start) : 0;
+  const edge = height => height - margin*expansion(height);
+  const heightAt = distance => expand && distance>start
+    ? distance + margin*(distance-start)/(last-start-margin) : distance;
   function translate(offset) {
     if (pull===offset) return;
     pull = offset;
@@ -74,10 +101,14 @@ export function mountPresentation(dialog, {initial, closeButton, grip, scroller,
   }
   const stops = () => {
     const limit = Math.max(1, (win.visualViewport?.height ?? win.innerHeight) - 2*margin);
+    // A stop clipped by the keyboard is still a floating sheet. Read
+    // viewport geometry only at pickup, resize and commit, never per move.
+    expand = compact && compact.matches && last<=limit && last-start>margin;
     return [...new Set(heights.map(height => Math.min(height,limit)))];
   };
   function resize(pixels) {
     preview = pixels;
+    if (compact) dialog.style.setProperty("--gl-sheet-expansion",String(expansion(pixels)));
     dialog.style.height = pixels + "px";
     grip.setAttribute("aria-valuenow",String(Math.round(pixels)));
     grip.setAttribute("aria-valuetext",Math.round(pixels) + " pixels");
@@ -90,7 +121,7 @@ export function mountPresentation(dialog, {initial, closeButton, grip, scroller,
     grip.setAttribute("aria-valuemax",String(Math.round(sizes.at(-1))));
     // Commit the detent and accessible value once. Animate only the
     // difference between the released top edge and the committed one.
-    const offset = pull + sizes[next] - preview;
+    const offset = pull + edge(sizes[next]) - edge(preview);
     translate(0);
     resize(sizes[next]);
     if (settle && sheet) motion.slide(offset);
@@ -132,27 +163,30 @@ export function mountPresentation(dialog, {initial, closeButton, grip, scroller,
       // Catch the visible edge if a second press interrupts the return.
       const offset = sheet ? motion.catchSlide() : 0;
       translate(offset);
-      dragHeight = preview-offset;
       const sizes = stops();
+      dragHeight = edge(preview)-offset;
+      dragExpanded = expand;
       // Both viewport resize listeners cancel the gesture.
-      dragMin = sizes[0];
-      dragMax = sizes.at(-1);
+      dragMin = edge(sizes[0]);
+      dragMax = edge(sizes.at(-1));
       caught = clamp(dragHeight)-dragHeight;
     },
     move({dy,axis}) {
       if (axis !== "y") return;
       const raw = dragHeight-dy;
-      const height = clamp(raw);
+      const distance = clamp(raw);
+      const height = heightAt(distance);
       if (height!==preview) resize(height);
       // A 42.5 pt downward pull displaced the iPad sheet about 31 pt.
       // Keep overscroll out of the detent list and the scrollable area.
-      translate(resist(height-raw));
+      translate(resist(distance-raw));
     },
     end() {
       const sizes = stops();
       // Resize can arrive after pointerup. A preview measured against
       // the old stops cannot choose a detent in the new viewport.
-      if (sizes[0]!==dragMin || sizes.at(-1)!==dragMax) return select(selected,false,sizes);
+      if (expand!==dragExpanded || edge(sizes[0])!==dragMin || edge(sizes.at(-1))!==dragMax)
+        return select(selected,false,sizes);
       const nearest = sizes.reduce((best,h,i) => Math.abs(preview-h) < Math.abs(preview-sizes[best]) ? i : best,0);
       select(nearest===Math.min(selected,sizes.length-1) ? selected : nearest,true,sizes);
     },
@@ -219,6 +253,8 @@ export function mountPresentation(dialog, {initial, closeButton, grip, scroller,
     };
     win.addEventListener("resize",adjust,{signal});
     win.visualViewport?.addEventListener("resize",adjust,{signal});
+    // WebKit can deliver both resize events before updating the query.
+    if (compact) compact.addEventListener("change",adjust,{signal});
     dialog.addEventListener("wheel",event => {
       if (event.ctrlKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
       const down = event.deltaY > 0;
@@ -255,6 +291,7 @@ export function mountPresentation(dialog, {initial, closeButton, grip, scroller,
     if (sheet) {
       dialog.style.removeProperty("--gl-sheet-margin");
       dialog.style.removeProperty("--gl-sheet-tallest");
+      if (compact) dialog.style.removeProperty("--gl-sheet-expansion");
       grip.removeAttribute("data-gl-grip");
     }
   }};

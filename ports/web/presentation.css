@@ -24,8 +24,12 @@
    inside its measured height so the grip still reports the visible detent. */
 @media (width < 700px) {
   .gl-sheet:has([data-gl-grip]) {
-    --gl-sheet-clearance: max(0px, var(--gl-sheet-safe-bottom,env(safe-area-inset-bottom,0px)) - var(--gl-sheet-margin));
-    --gl-sheet-bottom-radius: min(54px,36px + var(--gl-sheet-clearance));
+    --gl-sheet-floating: calc(1 - var(--gl-sheet-expansion,0));
+    --gl-sheet-inset: calc(var(--gl-sheet-margin) * var(--gl-sheet-floating));
+    --gl-sheet-clearance: max(0px, var(--gl-sheet-safe-bottom,env(safe-area-inset-bottom,0px)) - var(--gl-sheet-inset));
+    --gl-sheet-bottom-radius: calc(min(54px,36px + var(--gl-sheet-clearance)) * var(--gl-sheet-floating));
+    bottom: var(--gl-sheet-inset);
+    width: min(var(--gl-sheet-width,580px),100vw - 2 * var(--gl-sheet-inset));
     padding-bottom: var(--gl-sheet-clearance);
     border-radius: var(--gl-sheet-radius,36px 36px var(--gl-sheet-bottom-radius) var(--gl-sheet-bottom-radius));
   }
