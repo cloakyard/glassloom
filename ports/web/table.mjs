@@ -470,19 +470,28 @@ export function mountTable(root, {label, columns: specs, items, selection = [], 
     pick(id, event);
   }
 
-  function setDensity(next) {
-    if (signal.aborted) return;
-    const size = cellSize(next);
-    density = next;
-    if (size === reader.cellSize) return;
+  // CSS sizes the header from the current body line height. Compact
+  // headers have 4px more padding than rows. Read one track, never cells.
+  function trackHeight() {
+    const comfortable = grid.hasAttribute("data-comfortable");
+    return Math.max(comfortable ? 44 : 24, header.offsetHeight - (comfortable ? 0 : 4));
+  }
+  function resizeTracks() {
     stopResizing();
     input.cancel();
     menu?.close();
     const keepCursor = grid.getRootNode().activeElement === grid && reader.get(cursor);
-    grid.toggleAttribute("data-comfortable",size === 44);
-    reader.setCellSize(size);
+    reader.setCellSize(trackHeight());
     if (keepCursor) reveal(cursor);
     input.sync();
+  }
+  function setDensity(next) {
+    if (signal.aborted) return;
+    const comfortable = cellSize(next) === 44;
+    density = next;
+    if (grid.hasAttribute("data-comfortable") === comfortable) return;
+    grid.toggleAttribute("data-comfortable",comfortable);
+    resizeTracks();
   }
 
   sort = sort && {...sort};
@@ -493,7 +502,13 @@ export function mountTable(root, {label, columns: specs, items, selection = [], 
   });
   root.append(grid);
   buildHeader();
-  reader = mountLazyCollection(body, {items: [], cellHeight: initialSize, cellWidth: "fill", gap: 0,
+  // Run before the collection's own resize callback. A growing header
+  // must not evict the focused editor before setCellSize can anchor it.
+  const observer = new ResizeObserver(resized);
+  observer.observe(grid);
+  observer.observe(body);
+  observer.observe(header);
+  reader = mountLazyCollection(body, {items: [], cellHeight: trackHeight(), cellWidth: "fill", gap: 0,
     paddingStart: topInset, paddingEnd: bottomInset, create: createRow, patch: patchRow, onRangeChange: syncSelection});
   if (actions) {
     menu = rowMenu(grid, {body, selector: ".gl-table-row", itemFor: key => model.byId.get(key)?.item,
@@ -511,7 +526,9 @@ export function mountTable(root, {label, columns: specs, items, selection = [], 
   }, {signal});
   grid.addEventListener("keydown", keydown, {signal});
   let lastWidth = available(), lastHeight = body.clientHeight;
-  const observer = new ResizeObserver(() => {
+  function resized() {
+    if (signal.aborted) return;
+    if (grid.clientHeight && trackHeight() !== reader.cellSize) resizeTracks();
     const width = available(), height = body.clientHeight;
     if (lastWidth === width && lastHeight === height) return;
     input.cancel();
@@ -521,9 +538,7 @@ export function mountTable(root, {label, columns: specs, items, selection = [], 
     lastWidth = width;
     slots = fit(columns, lastWidth, order);
     layout();
-  });
-  observer.observe(grid);
-  observer.observe(body);
+  }
   coarse.addEventListener("change",() => setDensity(density),{signal});
   display();
   return {
