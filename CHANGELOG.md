@@ -89,6 +89,11 @@ The [Aperture browser app](docs/aperture.md) now uses the same glass capsule and
 
 ### Fixed
 
+- Web steppers now match the iPhone and iPad control proportions, retain generous hit targets and keep the keyboard ring visible at a range limit. Mouse presses clear the ring.
+- Web navigation links now use Glassloom buttons. Holding Return no longer opens a second destination as focus changes.
+- Web pickers reject stale keyboard activations when a choice becomes unavailable and redraw disabled labels in the lens. Mac picker labels now align more closely with SwiftUI.
+- Grouped forms scroll the focused editor into view when a stacked row is taller than the pane. Page Up still lets you scroll away.
+
 - Web dialogs and menus ignore held Return after focus moves. A disabled Web link releases focus immediately. Pointer resizing keeps keyboard focus available without flashing the splitter ring.
 - The stack example matches SwiftUI’s 57 pt row spacing. The Web layout example keeps keyboard focus visible over all three overlapping colors.
 

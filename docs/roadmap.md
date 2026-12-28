@@ -1,11 +1,11 @@
 ## Where the project stands
 
 <!-- progress:start -->
-**[SwiftUI component parity](components.md)** · 9 of 134 verified on all 4 platforms. 125 partial and 0 planned.
+**[SwiftUI component parity](components.md)** · 14 of 134 verified on all 4 platforms. 120 partial and 0 planned.
 
-500 of 536 component–platform pairs still need verification (93.3% pending). 536 have evidence (100.0%), including 500 partial and 36 verified comparisons.
+480 of 536 component–platform pairs still need verification (89.6% pending). 536 have evidence (100.0%), including 480 partial and 56 verified comparisons.
 
-**1.0 must-haves** · 7 of 45 components verified on all 4 platforms. 180/180 pairs have evidence (100.0%). 152 pairs still need verification.
+**1.0 must-haves** · 11 of 45 components verified on all 4 platforms. 180/180 pairs have evidence (100.0%). 136 pairs still need verification.
 
 [6 of 34 release checks remain open](#release-milestones). These checks cover different amounts of work and overlap with component testing.
 <!-- progress:end -->
@@ -76,6 +76,10 @@ For each control, keep a reference recording, the input path, timestamps, measur
 
 | Area | Verified this run | Next check |
 | --- | --- | --- |
+| Forms | [Form](../evidence/verification/forms/README.md) passed 168 desktop and 84 Web focus and edit checks. A short Mac pane now reveals the focused field inside an oversized row. | Replay the short pane on Windows and Linux. Check speech after selection on Wayland. |
+| Navigation | [NavigationStack, NavigationLink and NavigationSplitView](../evidence/verification/navigation/README.md) passed representative comparisons on four platforms. Web links use glass buttons. A held Return no longer advances twice. | Check interactive back gestures, list destinations and spoken widths. |
+| Stepper | [Desktop arrows and Web buttons](../evidence/verification/stepper/README.md) passed. Both simulators measured a 93 × 32 pt face. Three browser engines matched it and kept a visible keyboard ring at the limit. | Check a disabled hold on Mac and high-DPI Windows repeat timing. |
+| Picker | [Mac label alignment](../evidence/verification/picker-mac/README.md) improved across 138 crops. [Web](../evidence/verification/picker/README.md) rejected all 48 stale activations and repainted disabled labels. | Keep partial. The native Mac control committed on release after posted Escape. Glassloom canceled. Check physical Escape and other picker styles. |
 | Web GPU recovery | [The packaged build](../evidence/verification/hardware/README.md) passed 2,000 restores on the M2 Max. All 52 timing cases had zero idle draws. At 4K on WebKit WebGL 2, independent and shared rows both measured 39 ms p95. | Check physical mobile devices and display latency. |
 | Links and labels | [Four platforms](../evidence/verification/links/README.md) matched the representative text link and three label layouts. Disabling a focused Web link now clears focus immediately, including during a destination change. | Check multiline labels and actual speech. |
 | Layout | [Desktop](../evidence/verification/layout/README.md) and [Web](../evidence/verification/web-layout/README.md) matched SwiftUI on three stacks, spacers and dividers. The example now matches the 57 pt row spacing. All 96 Linux and 18 Windows focus probes matched the visible rings. | Compare custom alignment, dynamic text and fractional scaling. |

@@ -3586,6 +3586,8 @@ In a browser, try [Almanac](../site/src/pages/showcase/almanac.astro). Import `m
 
 ## Add a segmented picker
 
+Keep the committed selection separate from the keyboard or drag preview. If an option becomes disabled before activation, Glassloom discards that activation. Escape cancels a drag, including the following release. See the [Web keyboard cases](../evidence/verification/picker/README.md) and the [difference from the Mac SwiftUI control](../evidence/verification/picker-mac/README.md).
+
 `GlassSegmentedPicker` shows one choice from a list of text labels. Give it a stable ID, an accessible group name, the options in display order, and the selected index. Store the index in your view. The callback receives the new index once per change.
 
 ```rust
@@ -4213,6 +4215,8 @@ python ports/windows/ranges_pen.py target/debug/examples/ranges.exe target/range
 The touch pass compares all three UI Automation values during a vertical swipe, a cancelled preview, a stepper tap, keyboard and mouse edits and a drag at simulated 192 DPI. It also sends an arrow key and UI Automation writes during live drags. The log must contain one end callback per edit, even when an assistive write confirms the preview. Inspect `target/ranges/touch/ranges.json`, `app.log` and `touch.json` together. The pen pass uses `InjectSyntheticPointerInput`. It sends `WM_CANCELMODE` during a preview and checks for rollback before the tip lifts. It also requests a cancelled release in a separate stroke. The debug build records the pointer flags received in `target/ranges/pen/pen.json`. Check physical touch, pen and display transitions separately.
 
 ## Add a stepper
+
+Desktop uses a vertical arrow pair. On Web, leave room for two adjacent 47 × 44 CSS pixel targets even though the visible face is only 93 × 32. At a range limit the unavailable symbol dims and the keyboard outline stays visible. See the [desktop and browser measurements](../evidence/verification/stepper/README.md).
 
 Use `GlassStepper` for a quantity with a lower and upper limit. Keep the current value in your view and display it beside the arrows. Supply a stable ID and an accessible label even when the visible label lives elsewhere.
 

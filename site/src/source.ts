@@ -1,4 +1,9 @@
 export const sources = [
+  { path: "evidence/verification/forms/README.md", file: "form-verification", label: "Form layout, traversal and edits on four platforms" },
+  { path: "evidence/verification/navigation/README.md", file: "navigation-verification", label: "Navigation links, paths and columns on four platforms" },
+  { path: "evidence/verification/stepper/README.md", file: "stepper-verification", label: "Stepper appearance, limits and repeat on four platforms" },
+  { path: "evidence/verification/picker-mac/README.md", file: "mac-picker-verification", label: "Mac picker labels and drag interruption against SwiftUI" },
+  { path: "evidence/verification/picker/README.md", file: "web-picker-verification", label: "Web picker focus, disabled labels and canceled input" },
   { path: "evidence/verification/links/README.md", file: "link-verification", label: "Link states and label presentations on four platforms" },
   { path: "evidence/verification/splits/README.md", file: "split-verification", label: "Split view motion and focus on four platforms" },
   { path: "evidence/verification/layout/README.md", file: "stack-verification", label: "Desktop stacks, spacers and dividers" },
