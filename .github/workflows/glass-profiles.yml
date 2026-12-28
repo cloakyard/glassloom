@@ -135,6 +135,7 @@ on:
       - 'site/scripts/test-tab-landing.mjs'
       - 'evidence/interaction/convergence/desktop/ordinary/**'
       - 'site/scripts/test-coast-startup.mjs'
+      - 'site/scripts/test-coast-type.mjs'
       - 'scripts/check-webkit-close.py'
       - 'scripts/check-search-startup.py'
       - 'evidence/interaction/convergence/search-mobile/compact/**'
@@ -570,6 +571,7 @@ jobs:
         run: |
           modules=("$RUNNER_TEMP"/unpacked/glassloom-web/glassloom-*)
           test "${#modules[@]}" -eq 1
+          node site/scripts/test-coast-type.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/coast-type.json"
           node site/scripts/test-typography.mjs "${modules[0]}" > "$RUNNER_TEMP/typography.json"
           node site/scripts/test-dock-feedback.mjs "${modules[0]}"
           node site/scripts/test-sheet-interruptions.mjs "${modules[0]}" > "$RUNNER_TEMP/sheet-interruptions.json"
