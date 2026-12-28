@@ -1,0 +1,93 @@
+{
+  "htmlSha256": "5cfbe5f5656c9b1f57f6dabf6512755145d9d9d3f88628f13ffff18f26429bd1",
+  "chromium": "161.0.8219.4",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+  "normal": [
+    {
+      "width": 1318,
+      "height": 1896,
+      "draws": 5,
+      "textures": [
+        {
+          "width": 1318,
+          "height": 1896,
+          "levels": 5
+        },
+        {
+          "width": 463,
+          "height": 71,
+          "levels": 1,
+          "foreground": true
+        }
+      ],
+      "requestedTextureBytes": 13444092
+    }
+  ],
+  "retry": [
+    {
+      "width": 1318,
+      "height": 1896,
+      "draws": 5,
+      "textures": [
+        {
+          "width": 1318,
+          "height": 1896,
+          "levels": 5
+        },
+        {
+          "width": 463,
+          "height": 71,
+          "levels": 1,
+          "foreground": true
+        }
+      ],
+      "injected": true,
+      "requestedTextureBytes": 13444092
+    },
+    {
+      "width": 820,
+      "height": 1180,
+      "draws": 5,
+      "textures": [
+        {
+          "width": 820,
+          "height": 1180,
+          "levels": 4
+        },
+        {
+          "width": 288,
+          "height": 44,
+          "levels": 1,
+          "foreground": true
+        }
+      ],
+      "requestedTextureBytes": 5190564,
+      "screenshots": {
+        "initial": "170a3d0f2c963a11a26c00ca2a589bc3dcbd8e7153dd57dae6bdc52b4522c783",
+        "held": "5f320c5d6db2a2f1be0b4240604c2d90c14b3634861e7e43afc79e09ab476c67",
+        "settled": "170a3d0f2c963a11a26c00ca2a589bc3dcbd8e7153dd57dae6bdc52b4522c783"
+      }
+    }
+  ],
+  "single": [
+    {
+      "width": 820,
+      "height": 1180,
+      "draws": 5,
+      "textures": [
+        {
+          "width": 820,
+          "height": 1180,
+          "levels": 4
+        },
+        {
+          "width": 288,
+          "height": 44,
+          "levels": 1,
+          "foreground": true
+        }
+      ],
+      "requestedTextureBytes": 5190564
+    }
+  ]
+}

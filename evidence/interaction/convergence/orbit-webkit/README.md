@@ -88,3 +88,51 @@ All six launches used WebGL 2 with no recorded graphics errors. Every sampled pa
 In [job 161397790597](https://github.com/cloakyard/glassloom/actions/runs/52193156359/job/161397790597) on `5912322a6`, all five XCTest methods completed. The separate graphics checks rejected both WebKit launches. On the first, the direct artwork sample had incomplete alpha at 1318 × 1896. On the second, with artwork sampling off, WebGL could not allocate the panel sample at the same size. Both lost the context and fell back to opaque after a lens draw reported out of memory (0x505) at 820 × 1180. Removing the artwork read alone did not recover live glass. The iPhone job was cancelled.
 
 Measure initial allocation and recovery separately on this runner. The failure also occurred at the smaller size after context loss. Starting there in a fresh process remains untested. Keep both panel checks and live Frosted and Clear assertions in the acceptance test.
+
+### Initial backing size and the visible cost of 1×
+
+The [three-launch replay](../../../../reference/Orbit/WebKit/Gestures.swift) adds a fresh process that requests 1× before the first draw. Only this process sees a different JavaScript pixel ratio. The screen density, offline player, native viewport and CSS hit targets stay the same. Each launch must independently pass the live WebGL or WebGPU and gesture tests. The 1× launch repeats the full artwork comparison. A recovery before the first sample fails that startup check.
+
+On December 28, 2026, Xcode 27.3 (27C47) on macOS 27.3.1 ran the Web gestures above using the offline `glassloom-6c51160181dca8b9` player. The [results](allocation.json) preserve the HTML and trace hashes, backing sizes before the first sample and settled screenshot comparisons. XCTest supplied touch input. The screen settings were unchanged from the earlier pairs.
+
+| Simulator | Normal, DOM frames | Without artwork read | Fresh 1× | First 1× panel |
+| --- | ---: | ---: | ---: | ---: |
+| iPad A16, iPadOS 27.3 | 716 | 725 | 731 | 820 × 1128 |
+| iPhone 17, iOS 27.3 | 593 | 620 | 682 | 402 × 778 |
+
+All six launches used WebGL 2 and reported zero graphics errors. The probe found 256 visible pixels each time. All 256 differed from the artwork on each of the four launches that read it. At normal scale the two sets of stills matched outside the clock area. The hosted 26.5 failure remains open.
+
+On the iPad A16 the first normal launch alternated the artwork between 1348 × 1854 and 1318 × 1896 twice before allocating the first full overlay. The 1× launch sampled the panel at 820 × 1128 and resized to 820 × 1180 afterwards. A final screenshot alone would miss those changes. These launches shared a simulator and shader caches. The difference in startup work cannot be attributed to scale alone.
+
+The [still analysis](allocation.py) uses the resting three-tab plate. It checks that Playing has the same bounds in both launches and reconstructs the centred bar from three equal slots with 4 pt padding. The tablet glass trims the vertical padding. Pixels are grouped by distance inside the capsule. The interior includes the text and any icons. Values are mean absolute differences per RGB channel on the 0–255 scale, comparing normal to 1×. The receipt also gives the 95th percentile of the largest channel difference per pixel. These differences quantify a change from the shipped rendering. A SwiftUI comparison requires a separate matched native recording.
+
+| Simulator | Finish | Outer 2 pt | Interior |
+| --- | --- | ---: | ---: |
+| iPad A16 | Frosted | 2.152 | 4.462 |
+| iPad A16 | Clear | 5.955 | 4.278 |
+| iPhone 17 | Frosted | 2.582 | 3.284 |
+| iPhone 17 | Clear | 8.011 | 2.333 |
+
+To repeat with the original HTML and fresh captures, install NumPy and Pillow. The archived summaries alone cannot regrade pixels.
+
+```sh
+python3 evidence/interaction/convergence/orbit-webkit/allocation.py Orbit.html captures/iPad captures/iPhone
+```
+
+### Why a 1× retry can allocate more than a 1× start
+
+On the same Mac, Chromium 161 with SwiftShader ran the identical file offline in a fixed 820 × 1180 touch viewport. The [probe](../../../../site/orbit/measure-allocation.mjs) disables the WebGPU adapter and counts explicit WebGL texture storage through the first live panel. On its second launch it injects one `OUT_OF_MEMORY` after actual draw calls. Two repetitions gave [identical counts](webgl-requests.json).
+
+| Attempt | Canvas | Requested RGBA texture bytes |
+| --- | --- | ---: |
+| Normal or pre-failure | 1318 × 1896 | 13,444,092 |
+| Automatic retry | 820 × 1180 | 9,060,964 |
+| Fresh 1× | 820 × 1180 | 5,190,564 |
+
+The retry [keeps layer copies off the system framebuffer](../../../../ports/web/webgl.mjs). On this frame that requires a second 820 × 1180 RGBA texture, accounting for all 3,870,400 extra bytes. Check whether the driver supports the flipped framebuffer copy before considering changes to that safeguard. The counts include mip levels and foreground ink. They exclude canvas storage, driver alignment, temporary uploads and actual memory residency. SwiftShader cannot establish what the hosted simulator allocated or why WebKit lost its context.
+
+In an isolated copy of `3ebeda647` we changed the initial `fullOverlay` value to `false` in `ports/web/webgl.mjs`. This keeps the full upload and per-pass error checks on recovery and tries the direct framebuffer path first. The [experimental retry](direct-pilot.json) requested 5,190,564 bytes, 42.7% fewer than the existing retry. The complete PNG hashes matched the existing retry initially, during a held seek touch and after release. The two players differed only in this experimental renderer change and the resulting version metadata.
+
+The pilot stays outside the shipped renderer. Repeat on mobile WebKit with a working flipped copy, a rejected copy and a lost context before considering that change. Check that an unsupported pass can still switch to the offscreen target without another visible failure. The player retains its automatic scale and existing fallback.
+
+To repeat the synthetic failure with the site's Playwright Chromium, run `node site/orbit/measure-allocation.mjs Orbit.html`. To compare the pilot, rebuild the offline file after the one-line change in a separate checkout and repeat with its HTML. Compare the last `retry` entry in each report, including the three screenshot hashes.
