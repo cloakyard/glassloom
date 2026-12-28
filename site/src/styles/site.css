@@ -143,8 +143,16 @@
 .metrics :is(th, td):first-child { padding-inline-start: 0; }
 .metrics :is(th, td):last-child { padding-inline-end: 0; text-align: end; font-variant-numeric: tabular-nums; }
 .showcase-intro { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 24px; }
+.showcase-intro > div { flex: 1 1 51rem; min-width: 0; }
 .showcase-intro :is(h1, .picker) { margin-block-start: 0; }
 .showcase-intro .site-lede { margin-block-end: 0; }
+.showcase-intro .site-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 0 24px;
+  margin-block-end: 0;
+}
+.showcase-intro .text-link { justify-content: space-between; margin: 0; }
 .highlight .site-actions { align-items: center; gap: 24px; margin-block-end: 0; }
 .highlight .text-link { margin: 0; }
 .highlight video:not([controls]) { cursor: pointer; }
@@ -267,11 +275,39 @@ main:has(input[name=appearance][value=dark]:checked) :is(a, span).capture-dark {
   .site-header { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 8px; }
   .site-header .site-brand { grid-area: 1 / 1; justify-self: start; align-self: start; }
   .desktop-nav { display: none; }
-  .site-header .mobile-nav { display: block; grid-area: 1 / 1 / 2 / -1; min-width: 0; pointer-events: none; }
-  .mobile-nav summary { display: flex; pointer-events: auto; list-style: none; min-height: 44px; width: fit-content; margin-left: auto; }
+  .site-header .mobile-nav { position: relative; display: block; grid-area: 1 / 1 / 2 / -1; min-width: 0; pointer-events: none; }
+  .mobile-nav summary { display: flex; pointer-events: auto; list-style: none; min-height: 44px; width: fit-content; margin-inline-start: auto; }
   .mobile-nav summary::-webkit-details-marker { display: none; }
-  .mobile-nav nav { pointer-events: auto; }
-  .mobile-nav [aria-current]::after { left: 12px; }
+  .mobile-nav[open] summary svg { rotate: 180deg; }
+  /* Keep the trigger and the document still. Short landscape viewports
+     scroll the panel instead of wrapping links into another column. */
+  .mobile-nav .site-nav {
+    position: absolute;
+    inset-inline-end: 0;
+    inset-block-start: 100%;
+    z-index: 9;
+    inline-size: min(100%, 18rem);
+    max-block-size: max(56px, 100dvh - 88px);
+    flex-wrap: nowrap;
+    overflow: auto;
+    overscroll-behavior: contain;
+    pointer-events: auto;
+  }
+  .mobile-nav .site-nav a { flex: none; padding-block: 6px; }
+  .mobile-nav .site-nav a:focus-visible { outline-offset: -3px; }
+  .mobile-nav .site-nav:dir(rtl) { --site-seed: 0 75% 91% 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    .mobile-nav summary svg { transition: rotate 180ms ease-out; }
+    .mobile-nav[open]:not(:has(:focus-visible)) .site-nav {
+      animation: site-nav-reveal var(--site-reveal-time) ease-out;
+      animation-timing-function: var(--site-reveal);
+    }
+  }
+}
+@keyframes site-nav-reveal {
+  from { clip-path: inset(var(--site-seed, 0 0 91% 75%) round 26px); opacity: 0; }
+  20% { opacity: 1; }
+  to { clip-path: inset(0 round 26px); }
 }
 @container (max-width: 26rem) {
   .jump { column-gap: 16px; }

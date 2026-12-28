@@ -3,6 +3,7 @@ import "../styles/showcase.css";
 import "../styles/site.css";
 import SocialImage from "../components/SocialImage.astro";
 import Icon from "../components/Icon.astro";
+import { menuCurves, menuTiming } from "../../../ports/web/menu-motion.mjs";
 const { noindex = false, title = "Glassloom", description = "Glassloom brings Liquid Glass surfaces and controls to Rust apps built with GPUI. Explore the materials and compare them with SwiftUI." } = Astro.props;
 const pageTitle = (title === "Glassloom" ? "Glassloom · Liquid Glass for Rust apps" : title + " · Glassloom") + " · Cloakyard";
 const path = Astro.url.pathname.replace(/\/$/, "") || "/";
@@ -13,6 +14,9 @@ const { light, dark } = import.meta.env.GLASSLOOM_MARKS;
 const links = [["/showcase/", "Showcase"], ["/docs/", "Docs"], ["/components/", "Components"], ["/roadmap/", "Roadmap"], [source, "Source"]];
 const current = (href: string) => path === href.replace(/\/$/, "") ? "page"
   : href === "/showcase/" && path.startsWith(href) ? "location" : undefined;
+// Sample the same opening spring as the Web menus at build time. Public
+// navigation stays a native disclosure even when scripts are unavailable.
+const reveal = { "--site-reveal": menuCurves().lead, "--site-reveal-time": menuTiming().duration + "ms" };
 ---
 <!doctype html>
 <html lang="en">
@@ -48,7 +52,7 @@ const current = (href: string) => path === href.replace(/\/$/, "") ? "page"
       <nav class="site-nav desktop-nav" aria-label="Primary navigation">
         {links.map(([href, name]) => <a href={href} aria-current={current(href)}>{name}{name === "Source" && <Icon name="link" size={16} />}</a>)}
       </nav>
-      <details class="mobile-nav">
+      <details class="mobile-nav" style={reveal}>
         <summary class="site-button site-button--quiet">Menu <Icon name="chevron" size={16} /></summary>
         <nav class="site-nav" aria-label="Primary navigation">
           {links.map(([href, name]) => <a href={href} aria-current={current(href)}>{name}{name === "Source" && <Icon name="link" size={16} />}</a>)}
@@ -68,18 +72,49 @@ const current = (href: string) => path === href.replace(/\/$/, "") ? "page"
     </footer>
     <script>
       const menu = document.querySelector<HTMLDetailsElement>(".mobile-nav")!;
+      const opener = menu.querySelector("summary")!;
+      const panel = menu.querySelector("nav")!;
+      const desktop = document.querySelector<HTMLElement>(".desktop-nav")!;
       function closeMenu(restoreFocus = false) {
         if (!menu.open) return;
         menu.open = false;
-        if (restoreFocus) menu.querySelector("summary")?.focus();
+        if (restoreFocus) opener.focus({ preventScroll: true });
       }
+      // A browser may blur the outgoing link before delivering the resize.
+      // Preserve its destination across text zoom and split-window changes.
+      let focused: HTMLElement | null = null;
+      document.addEventListener("focusin", event => {
+        const target = event.target;
+        if (!(target instanceof HTMLElement)) return;
+        if (!menu.contains(target)) closeMenu();
+        focused = desktop.contains(target) || menu.contains(target) ? target : null;
+      });
+      document.addEventListener("focusout", event => {
+        if (focused && focused === event.target && focused.getClientRects().length) focused = null;
+      });
+      const layout = new ResizeObserver(([entry]) => {
+        if (entry.contentRect.width > 0) {
+          if (focused && desktop.contains(focused)) opener.focus({ preventScroll: true });
+          return;
+        }
+        closeMenu();
+        if (focused && menu.contains(focused)) {
+          const href = focused.getAttribute("href");
+          const target = Array.from(desktop.querySelectorAll("a")).find(a => a.getAttribute("href") === href);
+          (target ?? desktop.querySelector<HTMLElement>("[aria-current]") ?? desktop.querySelector("a"))?.focus({ preventScroll: true });
+        }
+      });
+      layout.observe(menu);
+      menu.addEventListener("toggle", () => {
+        if (menu.open && !panel.contains(document.activeElement)) panel.scrollTop = 0;
+      });
       document.addEventListener("keydown", event => {
-        if (event.key === "Escape") closeMenu(menu.contains(document.activeElement));
+        if (event.key === "Escape" && !event.defaultPrevented && !event.isComposing) closeMenu(menu.contains(document.activeElement));
       });
       document.addEventListener("pointerdown", event => {
         if (event.target instanceof Node && !menu.contains(event.target)) closeMenu();
       });
-      menu.querySelector("nav")?.addEventListener("click", event => {
+      panel.addEventListener("click", event => {
         if (event.target instanceof Element && event.target.closest("a") && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) closeMenu();
       });
       window.addEventListener("pageshow", () => closeMenu());

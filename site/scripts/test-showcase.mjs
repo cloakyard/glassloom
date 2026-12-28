@@ -252,6 +252,34 @@ async function checkSmallMarks(page) {
   });
 }
 
+async function checkNavigation(page) {
+  await page.setViewportSize({ width: 390, height: 780 });
+  await page.goto(new URL("/showcase/", origin).href);
+  const menu = page.locator(".mobile-nav");
+  const summary = menu.locator("summary");
+  const main = page.locator("main");
+  const top = await main.evaluate(el => el.offsetTop);
+  await summary.focus();
+  await page.keyboard.press("Enter");
+  assert.equal(await main.evaluate(el => el.offsetTop), top, "Opening the menu must not shift the page");
+
+  // Keep the same destination when the header swaps at a container breakpoint.
+  await menu.locator('a[href="/docs/"]').focus();
+  await page.setViewportSize({ width: 1024, height: 740 });
+  await page.waitForFunction(() => document.activeElement.matches('.desktop-nav a[href="/docs/"]'));
+  assert(!await menu.evaluate(el => el.open));
+  await page.setViewportSize({ width: 667, height: 240 });
+  await page.waitForFunction(() => document.activeElement.matches(".mobile-nav summary"));
+  await page.keyboard.press("Enter");
+  assert(await menu.locator("nav").evaluate(el => el.getBoundingClientRect().bottom <= innerHeight));
+  await menu.locator("a").last().focus();
+  await page.keyboard.press("Escape");
+  assert(await summary.evaluate(el => !el.parentElement.open && document.activeElement === el));
+  await page.keyboard.press("Enter");
+  await main.locator("a").first().focus();
+  assert(!await menu.evaluate(el => el.open), "Moving focus into the page must dismiss the menu");
+}
+
 async function checkShell(page, route, width, textSize) {
   await page.setViewportSize({ width, height: 900 });
   await page.goto(new URL(route, origin).href);
@@ -274,6 +302,11 @@ async function checkShell(page, route, width, textSize) {
     await page.keyboard.press("Enter");
     assert(await menu.evaluate(el => el.open));
     assert.equal(await menu.locator("nav a").count(), 5);
+    const links = page.locator(".mobile-nav nav a, .site-actions > a:visible, .study-links > a:visible");
+    assert(await links.evaluateAll(items => items.every(item => {
+      const { width, height } = item.getBoundingClientRect();
+      return width >= 44 && height >= 44;
+    })), route + " needs 44px menu and action links");
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), route);
     await page.keyboard.press("Escape");
     assert(await summary.evaluate(el => !el.parentElement.open && el === document.activeElement));
@@ -362,7 +395,7 @@ async function checkShell(page, route, width, textSize) {
     assert.equal(phases.length, await page.locator('section[aria-labelledby="release-milestones"] h3').count());
     assert(phases.every(p => p.name && p.label && p.total === p.count && p.verified === p.done));
     assert.equal(phases.reduce((n, p) => n + p.count, 0), labels.length);
-    const summary = page.locator('article a[href="#release-milestones"]').locator("..");
+    const summary = page.locator('article p > a[href="#release-milestones"]').locator("..");
     const text = await summary.innerText();
     assert(text.includes(`${labels.length-done} of ${labels.length} release checks remain open`));
     assert(!(await page.locator("article").innerText()).includes("% complete"));
@@ -4103,6 +4136,7 @@ for (const engine of [chromium, webkit, firefox]) {
       console.log(engine.name()+" passed the Metal comparisons, timing table and linked report.");
       continue;
     }
+    await checkNavigation(page);
     for (const theme of ["light", "dark"]) {
       await page.emulateMedia({ colorScheme: theme });
       for (const [width, textSize] of [[1440, 16], [390, 16], [320, 32]]) {
