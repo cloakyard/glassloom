@@ -269,7 +269,7 @@ python3 scripts/inspect-macos.py run native/scroll --scenario touch-cancel --cap
 python3 scripts/inspect-macos.py watch native/soundings --scenario drag-reverse --jsonl
 ```
 
-The suite builds once for all 372 scenarios. The macOS 27.3.1 run passed 28,778 checks with simulated input. Check the top-level `status` and examine each case in `results`. A source edit during a run makes the whole suite stale. Repeat after saving or use `watch` to follow a single interaction.
+The suite builds once for all 390 scenarios. The macOS 27.3.1 run passed 30,022 checks with simulated input. Check the top-level `status` and examine each case in `results`. A source edit during a run makes the whole suite stale. Repeat after saving or use `watch` to follow a single interaction.
 
 For a single replay, open the images listed in `artifacts` and read `observations.checkpoints`. The slider should reach 100 and return to 50. When the switch reverses, its lens should move both ways with no change to the host value. The tab preview should return to Today without changing the panel. In the scroll scene, the content moves 48 pt behind a fixed glass panel. After cancellation, the next tap should fire exactly once.
 
@@ -861,7 +861,7 @@ Sample once at rest, then at each activation and display tick. Pass the current 
 
 Focus the editor on entry to `Editing`. For one-tap editing, go straight there from `Tabs`. Back, Close and Escape return to `Tabs`. Let the input method handle Escape first during composition.
 
-For an overlay keyboard, set `dock.keyboard_top` to `Some(top)` including accessories, in the same coordinates as `pane`. If the keyboard shrinks the pane, use `Some(pane.bottom())`. Both keep the compact field 8 points above the keyboard. Set it back to `None` when the keyboard hides.
+For an overlay keyboard, set `dock.keyboard_top` to `Some(top)` including accessories, in the same coordinates as `pane`. If the keyboard shrinks the pane, use `Some(pane.bottom())`. Both keep the compact field 8 points above the keyboard. Set it back to `None` when the keyboard hides. Keep sampling while `frame.active` is true, even when focus changes again. If [Search reopens](../evidence/verification/search-refocus/README.md) before the new keyboard appears, the field continues its vertical return until the next keyboard measurement.
 
 At a pane width of 700 logical pixels the row moves to the top. In this layout an outside tap while editing should restore `Selected`. Set `dock.compact = true` to keep the bottom row or `dock.wide_close = true` to add a desktop Close button. The [shared replay](../crates/glassloom/tests/tab_search.rs) checks interrupted motion and mirrored field edges. Native rendering, keyboard behavior and physical touch still need verification in your host.
 

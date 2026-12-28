@@ -65,6 +65,15 @@ Run `node site/scripts/test-control-cadence.mjs` for software rendering or add `
 
 ### Diagnose a delayed Search lens
 
+Check the [resting Search pixels](../evidence/verification/search-refocus/README.md#simulator-startup) separately from the accessibility frames. With both VMs stopped, run the following on the Mac using an extracted Web preview and a new output directory. Repeat with `iPad-A16` after the phone simulator exits.
+
+```sh
+scripts/check-webkit-search /path/to/glassloom-web iPhone-17 target/phone-start \
+  --profile-startup --require-matched-rest
+```
+
+Read `rest.json` and the lossless `controls.webp` strip, even on a failed check. The first and last rows should show the same Search surface. A matching fallback color or a channel mean absolute difference over one level out of 255 fails strict mode. This is specific to Coastline’s blue artwork. Use `startup.json` to compare `interactiveToLive`, `lastLinkToFirstStatus` and `frameCheck` on both launches. A live renderer timestamp alone cannot establish what was on screen.
+
 Start with the [paired iPad recordings](../evidence/interaction/convergence/search-web/tablet/drag/presented/README.md) to see what reached the simulator display. Build a single offline file from the checkout using Python. Choose a new output path.
 
 ```sh
@@ -194,7 +203,7 @@ python3 scripts/inspect-macos.py run native/strength --scenario touch-retry --ca
 python3 scripts/inspect-macos.py watch native/views --scenario lost-button --capture failure --jsonl
 ```
 
-**Fifteen scenes cover 372 scenarios.** The first scenario listed for each scene is its default for `run` and `watch`. Thirteen [fixtures](../reference/inspection/scenes.rs) mount Glassloom controls in a 360 × 200 pt host. Glass Studio opens the actual example at 980 × 640 pt. Place Library opens a 680 × 400 pt window and a 440 × 218 pt Settings panel. The [scroll fixture](../reference/inspection/scroll.rs) adds a moving button and a fixed glass panel.
+**Fifteen scenes cover 390 scenarios.** The first scenario listed for each scene is its default for `run` and `watch`. Thirteen [fixtures](../reference/inspection/scenes.rs) mount Glassloom controls in a 360 × 200 pt host. Glass Studio opens the actual example at 980 × 640 pt. Place Library opens a 680 × 400 pt window and a 440 × 218 pt Settings panel. The [scroll fixture](../reference/inspection/scroll.rs) adds a moving button and a fixed glass panel.
 
 | Scene | Scenarios | What to inspect |
 | --- | --- | --- |
@@ -226,8 +235,8 @@ python3 scripts/inspect-macos.py watch native/views --scenario lost-button --cap
 | `native/check` | `mouse-transfer`, `mouse-transfer-burst`, `touch-transfer`, `touch-transfer-burst` | Move focus to Pin before release. Repeat without a paint between the two events. |
 | `native/command` | `press-return`, `press-exit`, `key-press`, `lost-burst`, `touch-tap`, `touch-scroll`, `touch-interrupt`, `touch-slide`, `touch-slide-return`, `touch-slide-exit`, `touch-slide-cancel`, `touch-slide-interrupt`, `touch-slide-hold-exit`, `touch-slide-hold-return`, `touch-slide-left`, `touch-slide-right`, `mouse-owner`, `mouse-away`, `mouse-takeover`, `touch-escape`, `touch-deactivate`, `touch-key`, `mouse-key-burst`, `touch-drag-escape`, `touch-drag-deactivate`, `touch-drag-key` | The [nine slides](../evidence/macos/inspection/command/README.md#first-movement-outside-after-a-hold) keep the face raised through travel, including a first sample 64 pt outside after 200 ms. Lifting inside commits once. Outside lifts, lost presses, cancellation and a second finger must leave the counter unchanged. Check the recovery tap separately. |
 | `native/command` | `mouse-transfer`, `mouse-transfer-burst`, `touch-transfer`, `touch-transfer-burst`, `touch-drag-transfer`, `touch-drag-transfer-burst` | Move focus to Pin before release. Repeat without a paint between the two events. |
-| `native/tabs` | `click-mid`, `edge-click`, `lost-button`, `drag-far`, `restart-outside`, `touch-owner`, `mouse-owner`, `touch-covered`, `mouse-covered` | Desktop tab edges accept clicks. Losing the held mouse button cancels selection. Compare the bar with the visible page. |
-| `native/views` | `drag-far`, `click-mid`, `lost-button`, `key-burst`, `edge-click`, `gap-click`, `touch-far`, `touch-reverse`, `touch-cancel`, `cancel-retry`, `restart-outside`, `touch-owner`, `mouse-owner`, `touch-covered`, `mouse-covered`, `mouse-drag-transfer`, `mouse-drag-transfer-burst`, `touch-drag-transfer`, `touch-drag-transfer-burst`, `mouse-drag-escape`, `touch-drag-escape`, `mouse-arrow-burst`, `mouse-home-burst` | The grouped tab lens can cross to Notes while Today stays visible. Check all three faces after release. The tab edge accepts a click and the gap ignores it. |
+| `native/tabs` | `click-mid`, `edge-click`, `lost-button`, `drag-far`, `restart-outside`, `touch-owner`, `mouse-owner`, `touch-covered`, `mouse-covered`, `mouse-rim-owner`, `touch-rim-cross`, `touch-rim-release`, `touch-rim-reverse`, `touch-rim-cancel`, `touch-rim-replace`, `mouse-queued-repeat`, `mouse-queued-return`, `mouse-queued-next` | Desktop tab edges accept clicks. Losing the held mouse button cancels selection. Compare the bar with the visible page. |
+| `native/views` | `drag-far`, `click-mid`, `lost-button`, `key-burst`, `edge-click`, `gap-click`, `touch-far`, `touch-reverse`, `touch-cancel`, `cancel-retry`, `restart-outside`, `touch-owner`, `mouse-owner`, `touch-covered`, `mouse-covered`, `mouse-drag-transfer`, `mouse-drag-transfer-burst`, `touch-drag-transfer`, `touch-drag-transfer-burst`, `mouse-drag-escape`, `touch-drag-escape`, `mouse-arrow-burst`, `mouse-home-burst`, `mouse-rim-owner`, `touch-rim-cross`, `touch-rim-release`, `touch-rim-reverse`, `touch-rim-cancel`, `touch-rim-replace`, `mouse-queued-repeat`, `mouse-queued-return`, `mouse-queued-next` | The grouped tab lens can cross to Notes while Today stays visible. Check all three faces after release. The tab edge accepts a click and the gap ignores it. |
 | `native/strength` | `step-right`, `drag-return`, `restart-outside`, `restart-inside`, `touch-far`, `touch-reverse`, `touch-cancel`, `touch-retry`, `touch-tap`, `mouse-owner`, `mouse-away`, `mouse-takeover`, `touch-escape`, `touch-deactivate`, `touch-key`, `touch-drag-escape`, `touch-drag-deactivate`, `touch-drag-key` | The stepped slider publishes each new stop. Check the thumb and material preview as the value changes. A second press either takes over immediately or ends the edit outside the slider. |
 | `native/strength` | `mouse-transfer`, `mouse-transfer-burst`, `mouse-move-transfer-burst`, `touch-transfer`, `touch-transfer-burst`, `touch-claim-transfer-burst`, `touch-drag-transfer`, `touch-drag-transfer-burst`, `touch-move-transfer-burst` | Move focus to Pin during a press or drag. Check the rail tint on the first frame, the glass preview and which control receives Space. |
 | `native/timeline` | `fast-right`, `fast-left`, `slow-right`, `slow-left`, `precise`, `stepped`, `reduced`, `cancel`, `regrip`, `keyboard`, `correction`, `deactivate`, `return`, `escape`, `rail`, `resize` | Check release distance, editing callbacks and final thumb pixels. Interrupt the release before its first frame. |
@@ -250,6 +259,8 @@ The [button, checkbox and picker replays](../evidence/verification/native-press/
 To check [live stepper repeat](../evidence/macos/inspection/stepper/README.md), run `python3 scripts/inspect-macos.py run native/stepper --scenario touch-repeat-blur --capture frames`. Copies advances from 5 to 6. The first frame after focus moves to Reset should show neither arrow pressed. After another 570 ms and a late lift, the value must still be 6.
 
 To inspect [mixed mouse and touch input](../evidence/macos/inspection/control-ownership/README.md), run `mouse-owner`, `mouse-away` and `mouse-takeover` on the button, checkbox, picker, slider or switch. At `maintain`, the original mouse press must still be visible. At `final`, verify the intended action or value. Compare with `touch-tap` to check that the same control still accepts a finger on its own.
+
+Run `python3 scripts/inspect-macos.py run native/views --scenario mouse-rim-owner --capture frames` to check [the tab border](../evidence/verification/tab-edges/README.md). At `intruder-up`, the tap on Map must leave Today selected and Notes in preview. In the padded flat scene, inspect the edge at y = 21 pt and the raised lens center at y = 31.5 pt. The original mouse release should select Notes once. For the opposite direction, try `touch-rim-reverse` in both layouts. It should end on Today without a callback. Use `mouse-queued-next` to check two presses separated by a selection update.
 
 For [interrupted tab drags](../evidence/macos/inspection/tab-ownership/README.md), check `native/tabs` and `native/views`. Today must stay visible until the original drag releases over Notes. In `touch-owner` and `mouse-owner`, the other device taps Map during the drag. Check that `intruder-up` still shows zero changes. In `touch-covered` and `mouse-covered`, `covered-up` must see the panel over the release point. Only the retry after the panel closes can select Notes. In `restart-outside`, look for the new press in the page inside the `lost` burst.
 
@@ -399,7 +410,7 @@ python3 scripts/compare-slider-scrubbing.py --check --traces evidence/macos/insp
 
 ### Run a native suite
 
-Use a scene name to run all its scenarios. Omit the name to run all 372. The first command saves every slider checkpoint. The second saves frames only for failed assertions.
+Use a scene name to run all its scenarios. Omit the name to run all 390. The first command saves every slider checkpoint. The second saves frames only for failed assertions.
 
 ```sh
 python3 scripts/inspect-macos.py suite native/strength --jobs 3 --capture frames
@@ -410,7 +421,7 @@ The runner builds once and pins the verified executable for the suite. Each scen
 
 Read the top-level `phase` and `status` first. Require `suite` and `passed`. The report counts successful scenarios in `passed` and individual checks in `checked`. Each entry in `results` has its own scene, scenario and status, in catalog order. Inspect its checkpoints, failures, artifacts or diagnostics just as for a single replay. If display or accessibility settings differ, or the viewport changes within a host, the suite fails with `reason` set to `settings-changed`. Restore consistent settings and rerun the suite.
 
-The macOS 27.3.1 run passed all 372 scenarios and 28,778 checks on an M2 Max at 2× in Light appearance. The [64 picker scenarios](../evidence/verification/picker-queued/README.md) covered 4,314 checks. The [22 context menu scenarios](../evidence/macos/inspection/context-interruptions/README.md) covered 1,710 checks. The [34 menu scenarios](../evidence/verification/menu-native/README.md) covered 2,428 checks. The [21 split view scenarios](../evidence/macos/inspection/split-focus/README.md) accounted for 1,191 checks. Another 2,012 covered [grouped tabs](../evidence/macos/inspection/tab-focus/README.md) and 2,912 covered [sliders](../evidence/macos/inspection/slider-focus/README.md). Input and activation were simulated. The number of checks can vary with display and accessibility settings.
+The macOS 27.3.1 run passed all 390 scenarios and 30,022 checks on an M2 Max at 2× in Dark appearance. The [64 picker scenarios](../evidence/verification/picker-queued/README.md) covered 4,314 checks. The [22 context menu scenarios](../evidence/macos/inspection/context-interruptions/README.md) covered 1,710 checks. The [34 menu scenarios](../evidence/verification/menu-native/README.md) covered 2,428 checks. The [21 split view scenarios](../evidence/macos/inspection/split-focus/README.md) accounted for 1,191 checks. The [two tab layouts](../evidence/verification/tab-edges/README.md) accounted for 3,793 checks and [sliders](../evidence/macos/inspection/slider-focus/README.md) for 3,391. Input and activation were simulated. The number of checks can vary with display and accessibility settings.
 
 ### Inspect focus transfer before paint
 

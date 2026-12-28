@@ -1,4 +1,8 @@
 export const sources = [
+  { path: "evidence/verification/tab-edges/README.md", file: "native-tab-edges", label: "Tab borders and rapid input on Mac" },
+  { path: "evidence/verification/search-refocus/README.md", file: "search-refocus", label: "Reopening Search while the keyboard leaves" },
+  { path: "evidence/verification/sheet-web/README.md", file: "web-sheet-interruptions", label: "Catching a moving sheet on the Web" },
+  { path: "evidence/verification/collection-scroll/README.md", file: "web-collection-scroll", label: "Preserving edits while scrolling on the Web" },
   { path: "evidence/verification/scene-work/README.md", file: "scene-render-work", label: "Drawing overlapping glass in Aperture" },
   { path: "evidence/verification/picker-queued/README.md", file: "queued-picker-clicks", label: "Rapid Mac picker clicks between frames" },
   { path: "evidence/verification/adaptive-reuse/README.md", file: "adaptive-sampling", label: "Reusing background measurements" },
