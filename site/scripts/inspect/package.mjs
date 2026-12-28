@@ -4,7 +4,7 @@
 import {execFile} from "node:child_process";
 import {createHash} from "node:crypto";
 import {watch} from "node:fs";
-import {mkdir, mkdtemp, readFile, readdir, rm, writeFile} from "node:fs/promises";
+import {mkdir, mkdtemp, realpath, readFile, readdir, rm, writeFile} from "node:fs/promises";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {promisify} from "node:util";
@@ -42,7 +42,20 @@ async function snapshot(root, directories) {
   return {files,id:fingerprint(files)};
 }
 
-export const sources = root => snapshot(root,inputs);
+// App registrations are local pairs in the trusted workspace. Never follow
+// a path into another project or add user fixtures to the shipped Web ZIP.
+export async function sources(root, app) {
+  const base = await snapshot(root,inputs);
+  if (!app) return base;
+  if (!/^[a-z][a-z0-9-]{0,47}$/.test(app)) throw Error("Invalid fixture name");
+  const path = join(await realpath(root),"examples","inspect",app);
+  if (await realpath(path)!==path) throw Error("Registration must be a directory in the workspace");
+  const local = await snapshot(path,{".":/^(index\.html|app\.mjs)$/});
+  if (local.files.size!==2) throw Error("Incomplete fixture");
+  base.files.set("inspect.html",local.files.get("index.html"));
+  base.files.set("inspect.mjs",local.files.get("app.mjs"));
+  return {files:base.files,id:fingerprint(base.files)};
+}
 
 export function watchSources(root, changed, error) {
   const watchers = [];
@@ -75,6 +88,12 @@ export async function build(source, signal) {
     for (const name of ["player.html","player.mjs","scroll.html","scroll.mjs"]) {
       const text = source.files.get(fixtures+"/"+name).toString();
       bundle.files.set(name,Buffer.from(text.replaceAll("./glassloom/","./"+version+"/")));
+    }
+    if (source.files.has("inspect.html")) {
+      for (const name of ["inspect.html","inspect.mjs"]) {
+        const text = source.files.get(name).toString();
+        bundle.files.set(name,Buffer.from(text.replaceAll("./glassloom/","./"+version+"/")));
+      }
     }
     return {files:bundle.files,version,id:fingerprint(bundle.files)};
   } finally {

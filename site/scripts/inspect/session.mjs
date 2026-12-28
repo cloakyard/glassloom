@@ -7,7 +7,7 @@ import {catalog, launch, openScene, previewStyle, inspectScene, InspectionError}
 
 // Keep the session local. An exited CLI leaves the latest artifacts available
 // for review, but a long-lived watcher cannot accumulate unbounded frames.
-async function saveImages(root, directory, images) {
+export async function saveImages(root, directory, images) {
   const artifacts = [];
   if (images.size) await mkdir(directory,{recursive:true});
   for (const [stage,bytes] of images) {
@@ -19,7 +19,7 @@ async function saveImages(root, directory, images) {
   return artifacts;
 }
 
-function failure(error, stage) {
+export function failure(error, stage) {
   if (error instanceof InspectionError) return {status:error.status,reason:error.message};
   if (error.name === "TimeoutError" || error.killed) return {status:"timeout",reason:stage};
   // Never pass page text, compiler output or a browser exception to a client.
@@ -58,7 +58,7 @@ export async function runSession(root, options, emit, signal) {
     // Playwright's default timeout does not bound page.evaluate or a
     // stalled animation frame. Reclaim the context even in that case.
     active = new AbortController();
-    const deadline = AbortSignal.timeout(15000);
+    const deadline = AbortSignal.timeout(options.matrix ? 180000 : 15000);
     const interrupted = AbortSignal.any([active.signal,signal,deadline]);
     const cancel = () => { void host?.context.close().catch(() => {}); };
     interrupted.addEventListener("abort",cancel);
@@ -114,6 +114,14 @@ export async function runSession(root, options, emit, signal) {
         checkGeneration();
         return bundle;
       });
+      if (options.matrix) {
+        const bundle = await packed;
+        await current();
+        stage = "motion-matrix";
+        const {runMotionMatrix} = await import("./matrix.mjs");
+        const result = await runMotionMatrix(browser,options,bundle,current,interrupted);
+        return await publish(result,"matrix");
+      }
       // Draw the exact source edit while the packager works. Only publish it
       // if the built bytes differ by that same CSS alone. Always run the
       // authoritative replay with fresh state and a new document.

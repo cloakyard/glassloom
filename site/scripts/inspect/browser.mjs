@@ -29,7 +29,7 @@ export const catalog = Object.fromEntries([...drivers].map(([name,{definition}])
 export {launch} from "./adapter.mjs";
 const mime = {html:"text/html",css:"text/css",mjs:"text/javascript",wgsl:"text/plain"};
 const origin = "http://127.0.0.1";
-const settle = page => page.evaluate(async () => {
+export const settle = page => page.evaluate(async () => {
   await document.fonts.ready;
   await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 });
@@ -45,9 +45,10 @@ export class InspectionError extends Error {
 // over an immutable build. Identify the response inside the loaded document.
 export async function openScene(browser, options, pendingBundle, token) {
   const {scene,scenario,renderer,viewport,scale,appearance,reducedMotion} = options;
-  const {definition:{path},script,touch} = drivers.get(scene);
+  const {definition:{path},script,touch} = scene.startsWith("app/")
+    ? {definition:{path:"/inspect.html"},script:"inspect.mjs",touch:true} : drivers.get(scene);
   const context = await browser.newContext({viewport,deviceScaleFactor:scale,colorScheme:appearance,
-    hasTouch:scenario === "touch-cancel" || touch,
+    hasTouch:options.interactive || scenario === "touch-cancel" || touch,
     reducedMotion:reducedMotion ? "reduce" : "no-preference",
     serviceWorkers:"block",acceptDownloads:false,locale:"en-US",timezoneId:"UTC"});
   try {
@@ -114,7 +115,14 @@ export async function previewStyle(host, patch, token) {
   await page.locator("#volume").press("ArrowLeft");
 }
 
-async function ready(page, path) {
+export async function ready(page, path) {
+  if (path==="/inspect.html") {
+    const value = await page.waitForFunction(() => {
+      const backend = document.body?.dataset.glInspectReady;
+      return ["WebGPU","WebGL 2","Solid"].includes(backend) && backend;
+    });
+    try { return await value.jsonValue(); } finally { await value.dispose(); }
+  }
   if (path==="/explore.html") {
     const result = await page.waitForFunction(() => {
       const backend = document.querySelector("#coast")?.dataset.renderer;
@@ -137,7 +145,7 @@ async function ready(page, path) {
 
 // Never publish a screenshot from the wrong document, an unapproved
 // surface or a page with a protected field. No editor text leaves the page.
-async function receipt(host, path) {
+export async function receipt(host, path) {
   const {page,token,documentURL} = host;
   if (page.url() !== documentURL) throw new InspectionError("stale","navigation");
   const state = await page.evaluate(({token,path}) => {

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glassloom · Cove Trail</title>
+<link rel="stylesheet" href="./glassloom/layout.css">
+<style>
+  :root { color-scheme:light dark; font:1rem system-ui,sans-serif }
+  body { margin:0; color:light-dark(#0e2439,#f6fbff) }
+  main { height:100svh; display:flex; flex-direction:column; align-items:center;
+    justify-content:space-between; position:relative; isolation:isolate }
+  canvas { position:absolute; inset:0; width:100%; height:100%; z-index:-1; pointer-events:none }
+  #test { margin:16px; align-self:flex-end; font-size:.87rem; font-weight:600 }
+  #test[aria-pressed=true] { color:light-dark(#a82f10,#ffb7a0) }
+  section { margin:16px; padding:22px; width:min(360px,calc(100% - 32px)); box-sizing:border-box;
+    background:Canvas; box-shadow:0 6px 28px #14244026; border-radius:36px }
+  section[data-gl-live] { background:light-dark(#ffffff47,#04182c66) }
+  h1 { margin:0; font-size:1.6rem; letter-spacing:-.03em }
+  p { margin:4px 0 20px; font-size:.92rem }
+  .action { position:relative }
+  #save, #save > span { width:100%; font-weight:600 }
+  #save[aria-pressed=true] > span { color:white; background:#036d52 }
+  #cover { position:absolute; inset:0; z-index:40; opacity:0 }
+</style>
+<main data-gl-inspect="map">
+  <canvas id="art" aria-hidden="true"></canvas>
+  <canvas id="lens" aria-hidden="true" hidden></canvas>
+  <button id="test" data-gl-inspect="map.block" aria-pressed="false"><span>Simulate blocker</span></button>
+  <section data-gl-inspect="route" aria-labelledby="title">
+    <h1 id="title">Cove Trail</h1>
+    <p>Coastal walk · 3.2 km · 45 min</p>
+    <div class="action">
+      <button id="save" data-gl-inspect="route.save" aria-pressed="false"><span>Save route</span></button>
+      <div id="cover" data-gl-inspect="route.overlay" aria-hidden="true" hidden></div>
+    </div>
+  </section>
+</main>
+<script type="module" src="./inspect.mjs"></script>
+</html>

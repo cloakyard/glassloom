@@ -1,7 +1,7 @@
 // One browser task takes the geometry and hit stack from the same layout.
 // Only fixture names, opted-in handles, enums, numbers and flags cross the page boundary.
 // Anonymous IDs describe DOM order in this snapshot. Query again after edits.
-function snapshot({mode,id,point}) {
+function snapshot({mode,id,point,targets}) {
   const body = document.body;
   const elements = body ? [body,...body.querySelectorAll("*")] : [];
   const names = new Set(("art lens volume name stops contrast auto swap diagnostic retry " +
@@ -19,10 +19,8 @@ function snapshot({mode,id,point}) {
     return alias;
   });
   const ids = new Map(elements.map((el,i)=>[el,counts.get(aliases[i])===1 ? aliases[i] : "n"+i]));
-  const target = mode!=="tree" && elements.find(el=>ids.get(el)===id);
-  if (mode==="handle") return target ?? null;
-  if (mode==="hit" && !target) return {target:null,point:null,actual:null,stack:[],
-    reachable:false,reason:"unknown-target",interceptedBy:null};
+  const byId = new Map(elements.map(el=>[ids.get(el),el]));
+  if (mode==="handle") return byId.get(id) ?? null;
 
   const tags = new Set(("body header footer main nav aside section article h1 h2 h3 h4 h5 h6 p div span small " +
     "details summary dialog form fieldset legend label button input select option textarea output progress meter " +
@@ -111,29 +109,45 @@ function snapshot({mode,id,point}) {
       checked:el.matches("input[type=checkbox],input[type=radio]") ? (el.indeterminate ? "mixed" : el.checked) : state(el,"checked"),
       selected:tag==="option" ? el.selected : state(el,"selected"),pressed:state(el,"pressed"),expanded:state(el,"expanded"),actions};
   }
-  if (mode==="tree") return {viewport,nodes:elements.map(describe)};
-  const path = [];
-  for (let el=target;ids.has(el);el=el.parentElement) path.push(el);
-  const node = path.reverse().map(describe).at(-1);
-  const {rect,clipRect} = node;
-  const p = point ?? {x:rect.x+rect.width/2,y:rect.y+rect.height/2};
-  const hits = inside(p,screen) ? document.elementsFromPoint(p.x,p.y) : [];
-  const stack = [...new Set(hits.filter(el=>ids.has(el)).map(el=>ids.get(el)))];
-  const actual = stack[0] ?? null;
-  const own = target.contains(hits[0] ?? null);
-  let reason;
-  if (node.hidden) reason = "hidden";
-  else if (node.inert) reason = "inert";
-  else if (node.disabled) reason = "disabled";
-  else if (!inside(p,screen)) reason = "outside-viewport";
-  else if (!inside(p,rect)) reason = "outside-target";
-  else if (own) reason = "hit";
-  else if (node.pointerEvents==="none") reason = "pointer-events-none";
-  else if (!inside(p,clipRect) && !stack.includes(id)) reason = "clipped";
-  else if (!stack.includes(id)) reason = "no-hit";
-  else reason = "intercepted";
-  return {target:id,point:p,actual,stack,reachable:reason==="hit",reason,
-    interceptedBy:reason==="intercepted" ? actual : null};
+  // Geometry and every requested hit are collected in one browser task.
+  const nodes = mode==="hit" ? null : elements.map(describe);
+  const tree = {viewport,nodes};
+  if (mode==="tree") return tree;
+  const lookup = new Map(nodes?.map(n=>[n.id,n]));
+  if (mode==="hit") return hit(id);
+  const hits = targets.map(hit);
+  return {tree,hits,passed:hits.every(h=>h.reachable)};
+
+  function hit(id) {
+    const target = byId.get(id);
+    if (!target) return {target:mode==="hit" ? null : id,point:null,actual:null,stack:[],
+      reachable:false,reason:"unknown-target",interceptedBy:null};
+    let node = lookup.get(id);
+    if (!node) {
+      const path = [];
+      for (let el=target;ids.has(el);el=el.parentElement) path.push(el);
+      node = path.reverse().map(describe).at(-1);
+    }
+    const {rect,clipRect} = node;
+    const p = point ?? {x:rect.x+rect.width/2,y:rect.y+rect.height/2};
+    const hits = inside(p,screen) ? document.elementsFromPoint(p.x,p.y) : [];
+    const stack = [...new Set(hits.filter(el=>ids.has(el)).map(el=>ids.get(el)))];
+    const actual = stack[0] ?? null;
+    const own = target.contains(hits[0] ?? null);
+    let reason;
+    if (node.hidden) reason = "hidden";
+    else if (node.inert) reason = "inert";
+    else if (node.disabled) reason = "disabled";
+    else if (!inside(p,screen)) reason = "outside-viewport";
+    else if (!inside(p,rect)) reason = "outside-target";
+    else if (own) reason = "hit";
+    else if (node.pointerEvents==="none") reason = "pointer-events-none";
+    else if (!inside(p,clipRect) && !stack.includes(id)) reason = "clipped";
+    else if (!stack.includes(id)) reason = "no-hit";
+    else reason = "intercepted";
+    return {target:id,point:p,actual,stack,reachable:reason==="hit",reason,
+      interceptedBy:reason==="intercepted" ? actual : null};
+  }
 }
 
 export async function inspectTree(page) {
@@ -153,4 +167,14 @@ export async function targetHandle(page,id) {
   const element = handle.asElement();
   if (!element) await handle.dispose();
   return element;
+}
+
+// Use from a Playwright test on a trusted synthetic page. No input is sent.
+export async function verifyTargets(page,targets,point) {
+  if (!Array.isArray(targets) || !targets.length ||
+      !targets.every(id=>typeof id==="string" && /^[A-Za-z][\w.-]{0,63}$/.test(id)))
+    throw new TypeError("Provide one or more target IDs");
+  if (point!==undefined && (targets.length!==1 || !Number.isFinite(point?.x) || !Number.isFinite(point?.y)))
+    throw new TypeError("A viewport point requires a single ID and two finite coordinates");
+  return page.evaluate(snapshot,{mode:"verify",targets:[...new Set(targets)],point:point && {x:point.x,y:point.y}});
 }

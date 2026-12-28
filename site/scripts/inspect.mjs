@@ -3,6 +3,10 @@ import {parseArgs} from "node:util";
 import {spawn} from "node:child_process";
 
 const usage = `node site/scripts/inspect.mjs list [--backend web|macos] [--json]
+node site/scripts/inspect.mjs tree|drive|verify SCENE [--target ID] [--at X,Y]
+  Use drive for newline-delimited JSON on stdin. verify accepts one or more --target IDs.
+  Use a catalog scene or app/NAME from examples/inspect/NAME.
+node site/scripts/inspect.mjs matrix player/position|player/repeat|player/play [--scenario NAME] [--hz 60|120]
 node site/scripts/inspect.mjs suite [SCENE] --backend macos [--jobs 1|2|3|4]
   [--starter-src DIR] [--capture always|frames|failure|never]
 node site/scripts/inspect.mjs run|watch SCENE --backend macos [--scenario NAME]
@@ -18,25 +22,35 @@ const send = record => console.log(JSON.stringify(record));
 
 function parse(catalog) {
   const {values,positionals:[command,scene,...rest]} = parseArgs({allowPositionals:true,options:{
-    scenario:string,hz:string,backend:string,renderer:string,adapter:string,capture:string,viewport:string,scale:string,
+    target:{type:"string",multiple:true},at:string,scenario:string,hz:string,backend:string,renderer:string,adapter:string,capture:string,viewport:string,scale:string,
     appearance:string,"reduced-motion":flag,json:flag,jsonl:flag,help:flag
   }});
   if (values.help) return {command:"help"};
   if (command === "list" && !scene && Object.keys(values).every(k => k === "json" || k === "jsonl" || (k === "backend" && values.backend === "web")))
     return {command};
-  if (rest.length || !["run","watch"].includes(command) || !Object.hasOwn(catalog,scene)) return;
-  const {scenario=catalog[scene].scenarios[0],renderer="webgpu",adapter="software",capture="always",scale="2",
+  const interactive = ["drive","tree","verify"].includes(command);
+  const local = interactive && /^app\/[a-z][a-z0-9-]{0,47}$/.test(scene);
+  if (rest.length || (!interactive && !["run","watch","matrix"].includes(command)) ||
+      (!local && !Object.hasOwn(catalog,scene))) return;
+  if (command==="matrix" && !scene.startsWith("player/")) return;
+  if (interactive && (values.scenario || values.hz)) return;
+  if (command!=="verify" && (values.target!==undefined || values.at!==undefined)) return;
+  if (command==="verify" && (!values.target?.every(id=>/^[A-Za-z][\w.-]{0,63}$/.test(id)) || (values.at!==undefined && values.target.length!==1))) return;
+  if (values.at!==undefined && !/^-?\d{1,5}(?:\.\d+)?,-?\d{1,5}(?:\.\d+)?$/.test(values.at)) return;
+  const definition = local ? {scenarios:["initial"]} : catalog[scene];
+  const {scenario=definition.scenarios[0],renderer="webgpu",adapter="software",capture="always",scale="2",
     appearance="light",backend="web",viewport=scene.startsWith("editor/") || scene.startsWith("scroll/") || scene.startsWith("coast/") ? "390x844" : "390x520"} = values;
-  if (values.hz !== undefined && (!catalog[scene].virtual || !["60","120"].includes(values.hz))) return;
-  if (backend !== "web" || !catalog[scene].scenarios.includes(scenario) ||
+  if (values.hz !== undefined && (!definition.virtual || !["60","120"].includes(values.hz))) return;
+  if (backend !== "web" || !definition.scenarios.includes(scenario) ||
       !["software","hardware"].includes(adapter) || (adapter === "hardware" && renderer !== "webgpu") ||
       !["always","frames","failure","never"].includes(capture) ||
       !["webgpu","webgl","opaque"].includes(renderer) || !["light","dark"].includes(appearance) ||
       !["1","2","3"].includes(scale) || !/^\d{3,4}x\d{3,4}$/.test(viewport)) return;
   const [width,height] = viewport.split("x").map(Number);
   if (width<240 || height<240 || width>2560 || height>2560 || width*height*scale*scale>10000000) return;
-  return {command,scene,scenario,watch:command==="watch",backend,renderer,adapter,capture,scale:Number(scale),
-    ...(catalog[scene].virtual && {hz:Number(values.hz ?? 60)}),
+  return {command,scene,scenario,...(command==="matrix" && {matrix:true}),
+    ...(command==="verify" && {targets:values.target,at:values.at?.split(",").map(Number)}),watch:command==="watch",backend,renderer,adapter,capture,scale:Number(scale),
+    ...(definition.virtual && {hz:Number(values.hz ?? 60)}),
     appearance,reducedMotion:!!values["reduced-motion"],viewport:{width,height}};
 }
 
@@ -73,6 +87,10 @@ async function main() {
   }
   const controller = new AbortController();
   for (const event of ["SIGINT","SIGTERM"]) process.once(event,() => controller.abort());
+  if (["drive","verify","tree"].includes(command)) {
+    const {drive} = await import("./inspect/drive.mjs");
+    return drive(root,command,options,send,controller.signal);
+  }
   return runSession(root,options,send,controller.signal);
 }
 
