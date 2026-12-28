@@ -62,6 +62,7 @@ for theme, colors in report["observations"].items():
     print(theme, "sidebar background in SwiftUI and Glassloom:", colors["swiftui"], colors["gpui"])
 END
 "$python" scripts/verify-windows-fields.py --check-recorded
+"$python" scripts/verify-windows-fields.py evidence/verification/arm-replay/fields --check-recorded
 "$python" scripts/verify-windows-components.py --check-recorded
 "$python" scripts/verify-table.py --check-recorded
 "$python" scripts/verify-outlines.py --check-recorded
@@ -244,6 +245,7 @@ done
 "$python" scripts/verify-group-windows.py
 "$python" -m unittest scripts.test_group_linux
 "$python" scripts/verify-date-picker.py
+"$python" scripts/verify-vm-almanac.py --archive evidence/verification/arm-replay
 "$python" scripts/test_date_picker.py
 "$python" scripts/verify-press-parity.py
 "$python" scripts/verify-tabview-parity.py

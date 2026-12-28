@@ -54,6 +54,24 @@ class DatePickerTests(unittest.TestCase):
                 with self.assertRaises(AssertionError):
                     check(points, baseline)
 
+    def test_wayland_rejects_a_shifted_target_or_paint(self):
+        vm = runpy.run_path(str(Path(__file__).with_name("verify-vm-almanac.py")))
+        folder = grade["OUT"].parent / "arm-replay"
+        markers = grade["load"](folder / "results.json")["linux"]["markers"]
+        check = vm["check_wayland"]
+        controls = grade["load"](folder / "wayland/controls.json")
+        leap, = [row for row in controls["smallLeap"] if row["focused"]]
+        leap["box"][0] += 1
+        with patch.dict(vm["picker"], load=lambda _: controls), self.assertRaises(AssertionError):
+            check(folder / "wayland", markers)
+
+        def shifted(path):
+            image = grade["rgb"](path)
+            return np.roll(image, 1, axis=0) if path.stem == "smallLeap" else image
+
+        with patch.dict(vm["picker"], rgb=shifted), self.assertRaises(AssertionError):
+            check(folder / "wayland", markers)
+
 
 if __name__ == "__main__":
     unittest.main()

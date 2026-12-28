@@ -1,0 +1,289 @@
+{
+  "desktop": [
+    {
+      "name": "Winter studio",
+      "role": "button",
+      "focused": true,
+      "box": [
+        16,
+        10,
+        128,
+        32
+      ]
+    },
+    {
+      "name": "Desktop",
+      "role": "toggle button",
+      "focused": false,
+      "box": [
+        575,
+        14,
+        73,
+        24
+      ]
+    },
+    {
+      "name": "January 31, 2024",
+      "role": "toggle button",
+      "focused": false,
+      "box": [
+        170,
+        289,
+        16,
+        16
+      ]
+    },
+    {
+      "name": "February 6, 2024",
+      "role": "toggle button",
+      "focused": false,
+      "box": [
+        483,
+        235,
+        16,
+        16
+      ]
+    },
+    {
+      "name": "February 21, 2024",
+      "role": "toggle button",
+      "focused": false,
+      "box": [
+        502,
+        271,
+        16,
+        16
+      ]
+    }
+  ],
+  "smallFebruary": [
+    {
+      "name": "Desktop",
+      "role": "toggle button",
+      "focused": false,
+      "box": [
+        575,
+        14,
+        73,
+        24
+      ]
+    },
+    {
+      "name": "February 1, 2024",
+      "role": "toggle button",
+      "focused": true,
+      "box": [
+        188,
+        217,
+        16,
+        16
+      ]
+    },
+    {
+      "name": "February 6, 2024",
+      "role": "toggle button",
+      "focused": false,
+      "box": [
+        483,
+        235,
+        16,
+        16
+      ]
+    },
+    {
+      "name": "February 21, 2024",
+      "role": "toggle button",
+      "focused": false,
+      "box": [
+        502,
+        271,
+        16,
+        16
+      ]
+    }
+  ],
+  "smallEarlier": [
+    {
+      "name": "Desktop",
+      "role": "toggle button",
+      "focused": false,
+      "box": [
+        575,
+        14,
+        73,
+        24
+      ]
+    },
+    {
+      "name": "February 27, 2024",
+      "role": "toggle button",
+      "focused": true,
+      "box": [
+        151,
+        289,
+        16,
+        16
+      ]
+    },
+    {
+      "name": "February 6, 2024",
+      "role": "toggle button",
+      "focused": false,
+      "box": [
+        483,
+        235,
+        16,
+        16
+      ]
+    },
+    {
+      "name": "February 21, 2024",
+      "role": "toggle button",
+      "focused": false,
+      "box": [
+        502,
+        271,
+        16,
+        16
+      ]
+    }
+  ],
+  "smallLeap": [
+    {
+      "name": "Desktop",
+      "role": "toggle button",
+      "focused": false,
+      "box": [
+        575,
+        14,
+        73,
+        24
+      ]
+    },
+    {
+      "name": "February 29, 2024",
+      "role": "toggle button",
+      "focused": true,
+      "box": [
+        188,
+        289,
+        16,
+        16
+      ]
+    },
+    {
+      "name": "February 6, 2024",
+      "role": "toggle button",
+      "focused": false,
+      "box": [
+        483,
+        235,
+        16,
+        16
+      ]
+    },
+    {
+      "name": "February 21, 2024",
+      "role": "toggle button",
+      "focused": false,
+      "box": [
+        502,
+        271,
+        16,
+        16
+      ]
+    }
+  ],
+  "smallFirst": [
+    {
+      "name": "Desktop",
+      "role": "toggle button",
+      "focused": false,
+      "box": [
+        575,
+        14,
+        73,
+        24
+      ]
+    },
+    {
+      "name": "March 1, 2024",
+      "role": "toggle button",
+      "focused": true,
+      "box": [
+        207,
+        217,
+        16,
+        16
+      ]
+    },
+    {
+      "name": "February 6, 2024",
+      "role": "toggle button",
+      "focused": false,
+      "box": [
+        483,
+        235,
+        16,
+        16
+      ]
+    },
+    {
+      "name": "February 21, 2024",
+      "role": "toggle button",
+      "focused": false,
+      "box": [
+        502,
+        271,
+        16,
+        16
+      ]
+    }
+  ],
+  "smallCommit": [
+    {
+      "name": "Desktop",
+      "role": "toggle button",
+      "focused": false,
+      "box": [
+        575,
+        14,
+        73,
+        24
+      ]
+    },
+    {
+      "name": "March 15, 2024",
+      "role": "toggle button",
+      "focused": true,
+      "box": [
+        207,
+        253,
+        16,
+        16
+      ]
+    },
+    {
+      "name": "February 6, 2024",
+      "role": "toggle button",
+      "focused": false,
+      "box": [
+        483,
+        235,
+        16,
+        16
+      ]
+    },
+    {
+      "name": "February 21, 2024",
+      "role": "toggle button",
+      "focused": false,
+      "box": [
+        502,
+        271,
+        16,
+        16
+      ]
+    }
+  ]
+}
