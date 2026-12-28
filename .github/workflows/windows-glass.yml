@@ -8,6 +8,7 @@ on:
       - '.github/actions/rust-toolchain/**'
       - '.github/workflows/windows-glass.yml'
       - 'ports/windows/**'
+      - 'scripts/test_windows_field_ranges.py'
       - 'shaders/glass.wgsl'
       - 'reference/groups/stripes.png'
       - 'reference/groups/brick.png'
@@ -412,6 +413,8 @@ jobs:
           for study in sidebar sidebar-scroll sidebar-scroll-215; do
             python ports/windows/layouts.py "$study" target/debug/examples/sidebar.exe "target/windows-study/$study"
           done
+      - name: Check recovery from stale Windows text ranges
+        run: python -m unittest scripts.test_windows_field_ranges
       - name: Select and replace text through the Windows field provider
         shell: bash
         run: python ports/windows/field_ranges.py target/debug/examples/fields.exe target/windows-study/field-ranges
