@@ -1,0 +1,844 @@
+{
+  "scene": "native/range",
+  "settings": {
+    "adapter": "Apple M2 Max",
+    "renderer": "metal",
+    "scale": 2.0,
+    "viewport": {
+      "width": 360,
+      "height": 200
+    },
+    "nativeWindow": "hidden",
+    "activation": "simulated",
+    "appearance": "Light",
+    "reducedMotion": false,
+    "reducedTransparency": false,
+    "increasedContrast": false,
+    "backend": "macos",
+    "os": "macOS 27.3.1",
+    "capture": "frames",
+    "watch": false
+  },
+  "before": {
+    "build": "a3d7e2d41a442b1f57b98aaf69c8fcbc32ea22e2f782f301ec26c02d89c61202",
+    "input": "0c7279b7932da6ae1715e5fb2036f48fc23e761120a0972a8a5611538dfa57a1",
+    "passed": 45,
+    "checked": 3790,
+    "scenarios": 51,
+    "frames": 390
+  },
+  "after": {
+    "build": "fb75de0535202a25b9d4dc0f3a89ad88ae4c769bc1d7b6e1745c3bae60c29235",
+    "input": "2093d2060aa79ffb2a3dd990a61faa2cade820747c75af3e2b25654cd6e5b274",
+    "passed": 51,
+    "checked": 3790,
+    "scenarios": 51,
+    "frames": 390
+  },
+  "cases": [
+    {
+      "scenario": "mouse-shared-return",
+      "checked": 56,
+      "stages": [
+        "initial",
+        "press",
+        "across",
+        "pickup",
+        "opposite",
+        "release",
+        "final"
+      ],
+      "inputs": [
+        {
+          "kind": "initial"
+        },
+        {
+          "kind": "press",
+          "args": [
+            188,
+            100
+          ]
+        },
+        {
+          "kind": "drag",
+          "args": [
+            273,
+            100
+          ]
+        },
+        {
+          "kind": "drag",
+          "args": [
+            188,
+            100
+          ]
+        },
+        {
+          "kind": "drag",
+          "args": [
+            103,
+            100
+          ]
+        },
+        {
+          "kind": "release",
+          "args": [
+            103,
+            100
+          ]
+        },
+        {
+          "kind": "wait-ms",
+          "args": 650
+        }
+      ],
+      "contacts": [],
+      "before": {
+        "status": "failed",
+        "firstFailure": {
+          "check": "pickup.capsuleCenterPt",
+          "expected": true,
+          "actual": false
+        },
+        "values": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0
+        ],
+        "changes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "centers": [
+          180.0,
+          180.0,
+          265.0,
+          265.0,
+          95.0,
+          95.0,
+          95.0
+        ]
+      },
+      "after": {
+        "status": "passed",
+        "firstFailure": null,
+        "values": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0
+        ],
+        "changes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "centers": [
+          180.0,
+          180.0,
+          265.0,
+          180.0,
+          95.0,
+          95.0,
+          95.0
+        ]
+      }
+    },
+    {
+      "scenario": "touch-shared-return",
+      "checked": 61,
+      "stages": [
+        "initial",
+        "press",
+        "across",
+        "pickup",
+        "opposite",
+        "release",
+        "final"
+      ],
+      "inputs": [
+        {
+          "kind": "initial"
+        },
+        {
+          "kind": "contact",
+          "args": {
+            "id": 1,
+            "phase": "down",
+            "x": 188,
+            "y": 100
+          }
+        },
+        {
+          "kind": "contact",
+          "args": {
+            "id": 1,
+            "phase": "move",
+            "x": 273,
+            "y": 100
+          }
+        },
+        {
+          "kind": "contact",
+          "args": {
+            "id": 1,
+            "phase": "move",
+            "x": 188,
+            "y": 100
+          }
+        },
+        {
+          "kind": "contact",
+          "args": {
+            "id": 1,
+            "phase": "move",
+            "x": 103,
+            "y": 100
+          }
+        },
+        {
+          "kind": "contact",
+          "args": {
+            "id": 1,
+            "phase": "up",
+            "x": 103,
+            "y": 100
+          }
+        },
+        {
+          "kind": "wait-ms",
+          "args": 650
+        }
+      ],
+      "contacts": [
+        [
+          "begin"
+        ],
+        [
+          "drag-started",
+          "drag-moved"
+        ],
+        [
+          "drag-moved"
+        ],
+        [
+          "drag-moved"
+        ],
+        [
+          "drag-ended"
+        ]
+      ],
+      "before": {
+        "status": "failed",
+        "firstFailure": {
+          "check": "pickup.capsuleCenterPt",
+          "expected": true,
+          "actual": false
+        },
+        "values": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0
+        ],
+        "changes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "centers": [
+          180.0,
+          180.0,
+          265.0,
+          265.0,
+          95.0,
+          95.0,
+          95.0
+        ],
+        "pictures": {
+          "pickup": "1b3073fbe17f4d56182ac7ff4801c892b63ae18837dd03a28738d0bdac8cf87d"
+        }
+      },
+      "after": {
+        "status": "passed",
+        "firstFailure": null,
+        "values": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0
+        ],
+        "changes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "centers": [
+          180.0,
+          180.0,
+          265.0,
+          180.0,
+          95.0,
+          95.0,
+          95.0
+        ],
+        "pictures": {
+          "pickup": "cdab44e6f3b074520252e35b92070227c3d3a14e6791254947b8697d1bd9b4e2"
+        }
+      }
+    },
+    {
+      "scenario": "mouse-shared-left",
+      "checked": 56,
+      "stages": [
+        "initial",
+        "press",
+        "across",
+        "pickup",
+        "opposite",
+        "release",
+        "final"
+      ],
+      "inputs": [
+        {
+          "kind": "initial"
+        },
+        {
+          "kind": "press",
+          "args": [
+            188,
+            100
+          ]
+        },
+        {
+          "kind": "drag",
+          "args": [
+            103,
+            100
+          ]
+        },
+        {
+          "kind": "drag",
+          "args": [
+            188,
+            100
+          ]
+        },
+        {
+          "kind": "drag",
+          "args": [
+            273,
+            100
+          ]
+        },
+        {
+          "kind": "release",
+          "args": [
+            273,
+            100
+          ]
+        },
+        {
+          "kind": "wait-ms",
+          "args": 650
+        }
+      ],
+      "contacts": [],
+      "before": {
+        "status": "failed",
+        "firstFailure": {
+          "check": "pickup.capsuleCenterPt",
+          "expected": true,
+          "actual": false
+        },
+        "values": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          2
+        ],
+        "changes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "centers": [
+          180.0,
+          180.0,
+          95.0,
+          95.0,
+          265.0,
+          265.0,
+          265.0
+        ]
+      },
+      "after": {
+        "status": "passed",
+        "firstFailure": null,
+        "values": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          2
+        ],
+        "changes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "centers": [
+          180.0,
+          180.0,
+          95.0,
+          180.0,
+          265.0,
+          265.0,
+          265.0
+        ]
+      }
+    },
+    {
+      "scenario": "touch-shared-left",
+      "checked": 61,
+      "stages": [
+        "initial",
+        "press",
+        "across",
+        "pickup",
+        "opposite",
+        "release",
+        "final"
+      ],
+      "inputs": [
+        {
+          "kind": "initial"
+        },
+        {
+          "kind": "contact",
+          "args": {
+            "id": 1,
+            "phase": "down",
+            "x": 188,
+            "y": 100
+          }
+        },
+        {
+          "kind": "contact",
+          "args": {
+            "id": 1,
+            "phase": "move",
+            "x": 103,
+            "y": 100
+          }
+        },
+        {
+          "kind": "contact",
+          "args": {
+            "id": 1,
+            "phase": "move",
+            "x": 188,
+            "y": 100
+          }
+        },
+        {
+          "kind": "contact",
+          "args": {
+            "id": 1,
+            "phase": "move",
+            "x": 273,
+            "y": 100
+          }
+        },
+        {
+          "kind": "contact",
+          "args": {
+            "id": 1,
+            "phase": "up",
+            "x": 273,
+            "y": 100
+          }
+        },
+        {
+          "kind": "wait-ms",
+          "args": 650
+        }
+      ],
+      "contacts": [
+        [
+          "begin"
+        ],
+        [
+          "drag-started",
+          "drag-moved"
+        ],
+        [
+          "drag-moved"
+        ],
+        [
+          "drag-moved"
+        ],
+        [
+          "drag-ended"
+        ]
+      ],
+      "before": {
+        "status": "failed",
+        "firstFailure": {
+          "check": "pickup.capsuleCenterPt",
+          "expected": true,
+          "actual": false
+        },
+        "values": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          2
+        ],
+        "changes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "centers": [
+          180.0,
+          180.0,
+          95.0,
+          95.0,
+          265.0,
+          265.0,
+          265.0
+        ]
+      },
+      "after": {
+        "status": "passed",
+        "firstFailure": null,
+        "values": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          2
+        ],
+        "changes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "centers": [
+          180.0,
+          180.0,
+          95.0,
+          180.0,
+          265.0,
+          265.0,
+          265.0
+        ]
+      }
+    },
+    {
+      "scenario": "mouse-shared-unselected",
+      "checked": 48,
+      "stages": [
+        "initial",
+        "press",
+        "across",
+        "pickup",
+        "release",
+        "final"
+      ],
+      "inputs": [
+        {
+          "kind": "initial"
+        },
+        {
+          "kind": "press",
+          "args": [
+            103,
+            100
+          ]
+        },
+        {
+          "kind": "drag",
+          "args": [
+            188,
+            100
+          ]
+        },
+        {
+          "kind": "drag",
+          "args": [
+            103,
+            100
+          ]
+        },
+        {
+          "kind": "release",
+          "args": [
+            103,
+            100
+          ]
+        },
+        {
+          "kind": "wait-ms",
+          "args": 650
+        }
+      ],
+      "contacts": [],
+      "before": {
+        "status": "failed",
+        "firstFailure": {
+          "check": "pickup.capsuleCenterPt",
+          "expected": true,
+          "actual": false
+        },
+        "values": [
+          1,
+          1,
+          1,
+          1,
+          0,
+          0
+        ],
+        "changes": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "centers": [
+          180.0,
+          180.0,
+          180.0,
+          180.0,
+          180.0,
+          95.0
+        ],
+        "pictures": {
+          "pickup": "ae0f52e92d7fe01bc747dc9689adac71f0fcadfeaed842da4c75432d0b6d5f8c"
+        }
+      },
+      "after": {
+        "status": "passed",
+        "firstFailure": null,
+        "values": [
+          1,
+          1,
+          1,
+          1,
+          0,
+          0
+        ],
+        "changes": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "centers": [
+          180.0,
+          180.0,
+          180.0,
+          95.0,
+          95.0,
+          95.0
+        ],
+        "pictures": {
+          "pickup": "47da295a10c7d1aadded9080ada0c93e234e4d35cb5163638bc7ff9680ebf1a5"
+        }
+      }
+    },
+    {
+      "scenario": "touch-shared-unselected",
+      "checked": 52,
+      "stages": [
+        "initial",
+        "press",
+        "across",
+        "pickup",
+        "release",
+        "final"
+      ],
+      "inputs": [
+        {
+          "kind": "initial"
+        },
+        {
+          "kind": "contact",
+          "args": {
+            "id": 1,
+            "phase": "down",
+            "x": 103,
+            "y": 100
+          }
+        },
+        {
+          "kind": "contact",
+          "args": {
+            "id": 1,
+            "phase": "move",
+            "x": 188,
+            "y": 100
+          }
+        },
+        {
+          "kind": "contact",
+          "args": {
+            "id": 1,
+            "phase": "move",
+            "x": 103,
+            "y": 100
+          }
+        },
+        {
+          "kind": "contact",
+          "args": {
+            "id": 1,
+            "phase": "up",
+            "x": 103,
+            "y": 100
+          }
+        },
+        {
+          "kind": "wait-ms",
+          "args": 650
+        }
+      ],
+      "contacts": [
+        [
+          "begin"
+        ],
+        [
+          "drag-started",
+          "drag-moved"
+        ],
+        [
+          "drag-moved"
+        ],
+        [
+          "drag-ended"
+        ]
+      ],
+      "before": {
+        "status": "failed",
+        "firstFailure": {
+          "check": "pickup.capsuleCenterPt",
+          "expected": true,
+          "actual": false
+        },
+        "values": [
+          1,
+          1,
+          1,
+          1,
+          0,
+          0
+        ],
+        "changes": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "centers": [
+          180.0,
+          180.0,
+          180.0,
+          180.0,
+          180.0,
+          95.0
+        ]
+      },
+      "after": {
+        "status": "passed",
+        "firstFailure": null,
+        "values": [
+          1,
+          1,
+          1,
+          1,
+          0,
+          0
+        ],
+        "changes": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "centers": [
+          180.0,
+          180.0,
+          180.0,
+          95.0,
+          95.0,
+          95.0
+        ]
+      }
+    }
+  ]
+}

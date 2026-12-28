@@ -63,13 +63,15 @@ struct Interaction {
 #[derive(PartialEq, Copy, Clone)]
 struct Slide {
     start: Pixels,
-    current: Pixels,
+    // None is a stationary press. A drag that reaches its pickup point
+    // again still owns the capsule, even at zero displacement.
+    current: Option<Pixels>,
 }
 
 impl Slide {
-    fn offset(self, origin: usize, width: Pixels, count: usize) -> Pixels {
-        (width * origin as f32 + (self.current - self.start))
-            .clamp(px(0.), width * count.saturating_sub(1) as f32)
+    fn offset(self, origin: usize, width: Pixels, count: usize) -> Option<Pixels> {
+        let delta = self.current? - self.start;
+        Some((width * origin as f32 + delta).clamp(px(0.), width * count.saturating_sub(1) as f32))
     }
 }
 
@@ -91,8 +93,9 @@ impl Interaction {
         let mut slide = self.slide;
         if pressed.is_some()
             && let Some(scrub) = &mut slide
+            && (scrub.current.is_some() || x != scrub.start)
         {
-            scrub.current = x;
+            scrub.current = Some(x);
         }
         let next = Self {
             pressed,
@@ -105,8 +108,7 @@ impl Interaction {
     fn preview(self, width: Pixels, count: usize) -> Option<Pixels> {
         self.pressed?;
         let origin = self.origin.or_else(|| self.contact.map(|c| c.origin))?;
-        let slide = self.slide?;
-        (slide.start != slide.current).then(|| slide.offset(origin, width, count))
+        self.slide?.offset(origin, width, count)
     }
 
     fn cursor(self, selected: usize, enabled: &[bool]) -> Option<usize> {
@@ -345,7 +347,7 @@ fn track_contact(
                 pressed,
                 slide: shared.then_some(Slide {
                     start: event.start_position.x,
-                    current: event.position.x,
+                    current: Some(event.position.x),
                 }),
                 ..Interaction::default()
             }
@@ -978,7 +980,7 @@ impl RenderOnce for GlassSegmentedPicker {
                                     pressed: Some(index),
                                     slide: shared.then_some(Slide {
                                         start: event.position.x,
-                                        current: event.position.x,
+                                        current: None,
                                     }),
                                     ..Interaction::default()
                                 },
@@ -1135,17 +1137,21 @@ mod tests {
             pressed: Some(1),
             slide: Some(Slide {
                 start: px(191.),
-                current: px(191.),
+                current: None,
             }),
             ..Default::default()
         };
         let left = Some(MouseButton::Left);
         assert_eq!(down.preview(px(85.), 3), None);
+        assert!(down.mouse_move(left, true, px(191.), || Some(1)).is_none());
         let mut drag = down;
         for (x, hit, expected) in [
             (200., 1, 94.),
             (235., 2, 129.),
             (302., 2, 170.),
+            (192., 1, 86.),
+            (191., 1, 85.),
+            (190., 1, 84.),
             (162., 1, 56.),
             (84., 0, 0.),
         ] {
@@ -1172,7 +1178,7 @@ mod tests {
             pressed: Some(1),
             slide: Some(Slide {
                 start: px(17.),
-                current: px(67.),
+                current: Some(px(67.)),
             }),
             ..Default::default()
         };
@@ -1209,7 +1215,7 @@ mod tests {
                 pressed: Some(2),
                 slide: Some(Slide {
                     start: px(12.),
-                    current: px(108.),
+                    current: Some(px(108.)),
                 }),
                 ..Default::default()
             };

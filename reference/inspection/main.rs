@@ -36,7 +36,9 @@ impl Frame {
     }
 
     fn compare(&mut self, prior: &[Frame], scene: &str, scenario: &str) {
-        if let Some(initial) = prior.first() {
+        if scene == "native/range" && scenario.contains("-shared-") {
+            self.picker_capsule(prior, scenario);
+        } else if let Some(initial) = prior.first() {
             self.surface(initial, scene, scenario);
         }
         if scene == "native/timeline"
@@ -161,6 +163,45 @@ impl Frame {
             "capPosition",
             json!(true),
             json!(center.is_some_and(|x| (x - expected).abs() <= 0.75)),
+        );
+    }
+
+    fn picker_capsule(&mut self, prior: &[Frame], scenario: &str) {
+        // Sample below the text. Use the resting plate and selected fill
+        // as endpoints so both light and dark ink work at either scale.
+        let initial = prior.first().unwrap_or(self);
+        let scale = self.width as f64 / 360.;
+        let row = (118. * scale) as usize * self.width as usize;
+        let pixel =
+            |f: &Frame, x: usize, channel: usize| f64::from(f.rgba[(row + x) * 4 + channel]);
+        let sample = |x: f64, channel| pixel(initial, (x * scale) as usize, channel);
+        let channel = (0..3)
+            .max_by_key(|&c| (sample(180., c) - sample(95., c)).abs() as u8)
+            .unwrap();
+        let base = sample(95., channel);
+        let range = sample(180., channel) - base;
+        let mut selected = ((56. * scale) as usize..(304. * scale) as usize)
+            .filter(|&x| (pixel(self, x, channel) - base) / range > 0.5);
+        let center = selected.next().map(|first| {
+            let last = selected.next_back().unwrap_or(first);
+            (first + last + 1) as f64 / (2. * scale)
+        });
+        let left = scenario.ends_with("-left");
+        let unselected = scenario.ends_with("-unselected");
+        let expected = match self.stage {
+            "initial" | "press" => 180.,
+            "across" if unselected => 180.,
+            "across" if left => 95.,
+            "across" => 265.,
+            "pickup" if !unselected => 180.,
+            _ if left => 265.,
+            _ => 95.,
+        };
+        self.state["capsuleCenterPt"] = json!(center);
+        self.check(
+            "capsuleCenterPt",
+            json!(true),
+            json!(range.abs() >= 12. && center.is_some_and(|x| (x - expected).abs() <= 1.)),
         );
     }
 

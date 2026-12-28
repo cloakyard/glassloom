@@ -66,6 +66,7 @@ struct Viewer {
     cover_notes: bool,
     relocated: Option<bool>,
     replaced_choice: Option<usize>,
+    shared_picker: bool,
     switch_disabled: bool,
     finish_disabled_drag: bool,
     scroll: crate::scroll::Scroll,
@@ -132,6 +133,48 @@ impl Render for Viewer {
             Control::Copies(value) => centered()
                 .relative()
                 .child(stepper::controls(value, change)),
+            Control::Range(value) if self.shared_picker => {
+                // Match the material picker on Aperture's shared 60 pt plate.
+                let (surface, ink) = glassloom::GlassSurface::at_strength(0.42, px(30.))
+                    .content_backing(0.35)
+                    .with_adaptive_foreground(window);
+                let labels = ["Clear", "Regular", "Frosted"];
+                let picker = GlassSegmentedPicker::new(
+                    "range",
+                    "Material",
+                    labels,
+                    value,
+                    move |index, _, cx| change(Control::Range(index), cx),
+                )
+                .on_shared_surface(
+                    size(px(85.), px(48.)),
+                    ink,
+                    move |index, color| {
+                        div()
+                            .text_color(color)
+                            .text_size(px(15.))
+                            .font_weight(if index == value {
+                                gpui::FontWeight::SEMIBOLD
+                            } else {
+                                gpui::FontWeight::MEDIUM
+                            })
+                            .child(labels[index])
+                    },
+                );
+                centered().child(
+                    div()
+                        .relative()
+                        .flex_none()
+                        .flex()
+                        .items_center()
+                        .justify_center()
+                        .occlude()
+                        .px(px(6.))
+                        .h(px(60.))
+                        .child(surface)
+                        .child(picker),
+                )
+            }
             Control::Range(value) => centered().child(
                 GlassSegmentedPicker::new(
                     "range",
@@ -241,6 +284,7 @@ impl Render for Viewer {
 }
 
 pub fn open(cx: &mut App, scene: &str, scenario: &str) -> gpui::AnyWindowHandle {
+    let shared_picker = scenario.contains("-shared-");
     let value = match scene {
         "native/studio" => return studio::open(cx, scenario),
         "native/views" => Control::Views(0),
@@ -248,7 +292,7 @@ pub fn open(cx: &mut App, scene: &str, scenario: &str) -> gpui::AnyWindowHandle 
         "native/scroll" => Control::Scroll(0.),
         "native/command" => Control::Command(0),
         "native/check" => Control::Check(false),
-        "native/range" => Control::Range(0),
+        "native/range" => Control::Range(usize::from(shared_picker)),
         "native/stepper" => Control::Copies(5),
         "native/context" => Control::PointMenu(0),
         "native/menu" => Control::Menu(0),
@@ -295,6 +339,7 @@ pub fn open(cx: &mut App, scene: &str, scenario: &str) -> gpui::AnyWindowHandle 
                 cover_notes: false,
                 relocated,
                 replaced_choice: None,
+                shared_picker,
                 switch_disabled: false,
                 finish_disabled_drag,
                 scroll: Default::default(),
@@ -1155,6 +1200,54 @@ pub fn actions(scene: &str, scenario: &str) -> Vec<Action> {
             check("release", sample(1, Up, 170, 100, &["tap"]), 1),
             check("final", WaitMs(120), 1),
         ],
+        ("native/range", name) if name.contains("-shared-") => {
+            let touch = name.starts_with("touch-");
+            let unselected = name.ends_with("-unselected");
+            let left = name.ends_with("-left");
+            // Grip eight points right of center, pass a divider, then
+            // return to exactly the original coordinate without lifting.
+            let pickup = if unselected { 103 } else { 188 };
+            let across = if unselected {
+                188
+            } else if left {
+                103
+            } else {
+                273
+            };
+            let end = if left { 273 } else { 103 };
+            let drag = |x, first| {
+                if touch {
+                    sample(1, Move, x, 100, if first { claim } else { &["drag-moved"] })
+                } else {
+                    Drag(x, 100)
+                }
+            };
+            let down = if touch {
+                sample(1, Down, pickup, 100, &["begin"])
+            } else {
+                Press(pickup, 100)
+            };
+            let up = if touch {
+                sample(1, Up, end, 100, &["drag-ended"])
+            } else {
+                Release(end, 100)
+            };
+            let goal = if left { 2 } else { 0 };
+            let mut steps = vec![
+                picker("initial", Initial, 1, 0),
+                picker("press", down, 1, 0),
+                picker("across", drag(across, true), 1, 0),
+                picker("pickup", drag(pickup, false), 1, 0),
+            ];
+            if !unselected {
+                steps.push(picker("opposite", drag(end, false), 1, 0));
+            }
+            steps.extend([
+                picker("release", up, goal, 1),
+                picker("final", WaitMs(650), goal, 1),
+            ]);
+            steps
+        }
         ("native/range", name) if name.contains("-choice-") => {
             // The selected value and the three segment bounds stay fixed.
             // Change the label in one slot, then allow the old input to finish.

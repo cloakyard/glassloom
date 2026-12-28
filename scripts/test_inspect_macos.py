@@ -620,6 +620,40 @@ class Inspection(unittest.TestCase):
                         path = folder / f"{name}-{stage}-{version}.png"
                         self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), digest)
 
+    def test_picker_shared_capsule_reversal(self):
+        folder = mac.ROOT / "evidence/verification/picker-native"
+        report = json.loads((folder / "shared.json").read_bytes())
+        cases = {case["scenario"]: case for case in report["cases"]}
+        self.assertEqual(set(cases), {name for name in mac.CATALOG["native/range"]["scenarios"]
+                                      if "-shared-" in name})
+        for name, case in cases.items():
+            with self.subTest(scenario=name):
+                before, after = case["before"], case["after"]
+                self.assertEqual((before["status"], after["status"]), ("failed", "passed"))
+                self.assertEqual(before["firstFailure"]["check"], "pickup.capsuleCenterPt")
+                self.assertIsNone(after["firstFailure"])
+                self.assertEqual(case["stages"][:4], ["initial", "press", "across", "pickup"])
+                self.assertEqual(case["stages"][-2:], ["release", "final"])
+                xs = [i["args"]["x"] if i["kind"] == "contact" else i["args"][0]
+                      for i in case["inputs"][1:-1]]
+                self.assertEqual(xs[0], xs[2])
+                self.assertEqual(abs(xs[0] - xs[1]), 85)
+                goal = 2 if name.endswith("-left") else 0
+                held = len(xs) - 1
+                self.assertEqual(after["changes"], [0] * (held + 1) + [1, 1])
+                self.assertEqual(after["values"], [1] * (held + 1) + [goal, goal])
+                self.assertEqual(before["values"], after["values"])
+                self.assertEqual(before["changes"], after["changes"])
+                # The stationary press keeps Regular. Each subsequent drag
+                # sample must offset the capsule by the original 8 pt grip.
+                centers = [180, 180] + [x - 8 for x in xs[1:]] + [xs[-1] - 8]
+                self.assertEqual(after["centers"], centers)
+                self.assertEqual(abs(before["centers"][3] - centers[3]), 85)
+                for version in ("before", "after"):
+                    for stage, digest in case[version].get("pictures", {}).items():
+                        path = folder / f"{name}-{stage}-{version}.png"
+                        self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), digest)
+
     def test_control_ownership(self):
         folder = mac.ROOT / "evidence/macos/inspection/control-ownership"
         report = json.loads((folder / "replays.json").read_bytes())
