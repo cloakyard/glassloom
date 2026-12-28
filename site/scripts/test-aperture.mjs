@@ -1,7 +1,7 @@
 // Exercise the file a user downloads. The test never starts a server.
 import assert from "node:assert/strict";
 import {existsSync} from "node:fs";
-import {chromium, webkit} from "playwright";
+import {chromium, firefox, webkit} from "playwright";
 import sharp from "sharp";
 
 const file = new URL("../../target/Aperture.html", import.meta.url);
@@ -61,6 +61,50 @@ async function layout(page) {
   assert.deepEqual(invalid, [], "Every toolbar control needs a visible, hittable 44 px target");
 }
 
+async function selectors(page) {
+  const {mouse,keyboard} = page;
+  const radio = name => page.getByRole("radio", {name, exact:true});
+  const groups = page.getByRole("radiogroup");
+  assert.equal(await groups.count(), 3);
+  for (const group of await groups.all()) {
+    assert.equal(await group.getByRole("radio").count(), 3);
+    const stops = await group.getByRole("radio").evaluateAll(buttons =>
+      buttons.filter(b => b.tabIndex===0).map(b => b.getAttribute("aria-checked")));
+    assert.deepEqual(stops, ["true"]);
+  }
+  await radio("Circle").focus();
+  await keyboard.press("ArrowRight");
+  assert.equal(await page.evaluate(() => document.activeElement.id), "tile");
+  assert(await radio("Circle").isChecked());
+  await keyboard.press("Space");
+  assert(await radio("Tile").isChecked());
+  await keyboard.press("ArrowRight");
+  await keyboard.press("Escape");
+  assert(await radio("Tile").isChecked());
+  assert.equal(await page.evaluate(() => document.activeElement.id), "tile");
+
+  for (const [from,to,cancel] of [["Tile","Capsule",true],["Tile","Circle",false],["Whitewater","Spectrum",false]]) {
+    const move = async name => {
+      const box = await radio(name).boundingBox();
+      await mouse.move(box.x+box.width/2, box.y+box.height/2, {steps:4});
+    };
+    await move(from);
+    await mouse.down();
+    await move(to);
+    await frame(page);
+    assert(await radio(from).isChecked(), "A preview must not commit during the drag");
+    await radio(to).locator("img,svg").waitFor({state:"visible"});
+    assert.equal(await page.locator("#scenes[data-gl-picker-ink],#forms[data-gl-picker-ink]").count(),0);
+    if (cancel) await keyboard.press("Escape");
+    await mouse.up();
+    assert(await radio(cancel ? from : to).isChecked());
+  }
+  assert.equal(await page.locator("h1").innerText(), "Spectrum");
+  await page.locator("#reset").click();
+  assert(await radio("Whitewater").isChecked());
+  assert(await radio("Circle").isChecked());
+}
+
 async function desktop(page) {
   await layout(page);
   const lens = page.locator("#sample");
@@ -108,7 +152,7 @@ async function desktop(page) {
   assert(difference > 2, "Material change left the painted lens unchanged");
   await keyboard.press("s");
   await page.waitForFunction(() => parseFloat(document.querySelector("#sample").style.borderRadius) < 75);
-  await page.getByRole("button", {name:"Capsule"}).click();
+  await page.getByRole("radio", {name:"Capsule"}).click();
   await settled(page, {width:origin.width*1.42,height:origin.height*.64});
   await keyboard.press("3");
   assert.equal(await page.locator("h1").innerText(), "Spectrum");
@@ -159,7 +203,7 @@ async function touch(page) {
   await tap("tile");
   assert.equal(await page.locator("h1").innerText(), "Blue hour");
   assert.equal(await page.locator("#regular").getAttribute("aria-checked"), "true");
-  assert.equal(await page.locator("#tile").getAttribute("aria-pressed"), "true");
+  assert.equal(await page.locator("#tile").getAttribute("aria-checked"), "true");
   await tap("adjust");
   await tap("bend");
   await tap("grid");
@@ -170,7 +214,7 @@ async function touch(page) {
   await tap("reset");
   assert.equal(await page.locator("h1").innerText(), "Whitewater");
   assert.equal(await page.locator("#clear").getAttribute("aria-checked"), "true");
-  assert.equal(await page.locator("#circle").getAttribute("aria-pressed"), "true");
+  assert.equal(await page.locator("#circle").getAttribute("aria-checked"), "true");
   await tap("adjust");
   assert.deepEqual(await switches(), [true,false,true]);
   await tap("close");
@@ -188,6 +232,39 @@ async function touch(page) {
 }
 
 async function reducedMotion(page) {
+  // Check command submission in the same animation callback as layout.
+  // This does not time browser presentation or assume a fixed draw count.
+  const trace = await page.evaluate(async () => {
+    const lens = document.querySelector("#sample");
+    const tick = () => new Promise(resolve => requestAnimationFrame(resolve));
+    const gl = WebGL2RenderingContext.prototype, draw = gl.drawArrays;
+    let calls = 0;
+    gl.drawArrays = function(...args) {
+      if (this.canvas.id === "lens") calls++;
+      return draw.apply(this,args);
+    };
+    try {
+      lens.focus();
+      for (let n=0;n<10;n++) await tick();
+      const start = calls;
+      for (let n=0;n<6;n++) await tick();
+      const idle = calls-start, submitted = [], positions = [];
+      for (let n=0;n<20;n++) {
+        const x = lens.getBoundingClientRect().x, before = calls;
+        lens.dispatchEvent(new KeyboardEvent("keydown",{key:n%2?"ArrowLeft":"ArrowRight",bubbles:true}));
+        await tick();
+        positions.push(Math.round(Math.abs(lens.getBoundingClientRect().x-x)));
+        submitted.push(calls-before);
+        await tick(); await tick(); await tick();
+      }
+      return {idle,positions,submitted};
+    } finally {
+      gl.drawArrays = draw;
+    }
+  });
+  assert.equal(trace.idle,0);
+  assert(trace.positions.every(delta => delta===8));
+  assert(trace.submitted.every(draws => draws>0), "Glass missed the first layout refresh");
   const origin = await face(page);
   await page.mouse.move(origin.x, origin.y);
   await page.mouse.down();
@@ -202,14 +279,18 @@ async function reducedMotion(page) {
 
 const wide = {viewport:{width:1120,height:740}};
 const phone = {viewport:{width:390,height:844},isMobile:true,hasTouch:true};
-for (const engine of [chromium,webkit]) {
-  if (engine === webkit && !existsSync(webkit.executablePath())) {
-    console.warn("Skipped WebKit touch replay. Install Playwright WebKit to include it.");
+const engines = process.argv.includes("--chromium-only") ? [chromium] : [chromium,webkit,firefox];
+for (const engine of engines) {
+  if (engine !== chromium && !existsSync(engine.executablePath())) {
+    console.warn("Skipped missing Playwright engine",engine.name());
     continue;
   }
   const browser = await engine.launch();
   try {
+    await render(browser,wide,selectors);
+    if (engine === firefox) continue;
     if (engine === chromium) {
+      await render(browser,wide,selectors,"opaque");
       await render(browser,wide,desktop);
       await render(browser,{...wide,reducedMotion:"reduce"},reducedMotion);
       await render(browser,phone,touch,"opaque");

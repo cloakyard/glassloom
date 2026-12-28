@@ -57,7 +57,7 @@ header {
 header>*{pointer-events:auto}
 #brand { font-weight:640; letter-spacing:-.65px; font-size:20px; gap:10px; padding:0 20px 0 14px; min-height:52px }
 #brand svg { width:29px; height:29px }
-#tools button[aria-expanded=true],#shapes button[aria-pressed=true] { background:#ffffff40;box-shadow:0 1px 5px #0000000d }
+#tools button[aria-expanded=true] { background:#ffffff40;box-shadow:0 1px 5px #0000000d }
 #tools { gap:2px }
 #tools svg {width:21px;height:21px}
 #caption {
@@ -73,11 +73,25 @@ footer {
   display:flex; align-items:center; gap:14px; justify-content:space-between; pointer-events:none;
 }
 footer>* {pointer-events:auto}
-#film {padding:7px; gap:5px}
-#film button { border-radius:22px; width:clamp(60px,5.6vw,96px);height:49px; position:relative; overflow:hidden }
-#film img { width:100%;height:100%;object-fit:cover; pointer-events:none; transition:opacity .25s;opacity:.76 }
-#film button[aria-pressed=true] img,#film button:hover img{opacity:1}
-#film button[aria-pressed=true]::after { content:"";position:absolute;inset:0; border-radius:inherit;border:2px solid white;box-shadow:inset 0 0 0 1px #00132044 }
+#film {padding:6px}
+#scenes {grid-auto-columns:clamp(64px,6vw,96px)}
+#scenes::before,#forms::before {background:none}
+#scenes>button[role=radio] {height:48px; padding:3px 4px}
+#scenes img {display:block; width:100%; height:100%; border-radius:999px; object-fit:cover; pointer-events:none; transition:opacity .2s; opacity:.76}
+#scenes button[aria-checked=true] img,#scenes button[data-gl-emphasis] img,#scenes button:hover img {opacity:1}
+#scenes::after {
+  z-index:1; inset-block:calc(1px - 4px * var(--gl-lift));
+  inset-inline-start:calc(var(--gl-index,0) * var(--step) + 2px - 6px * var(--gl-lift));
+  width:calc(var(--step) - 4px + 12px * var(--gl-lift));
+  background:none; border:2px solid currentColor;
+  box-shadow:0 1px 5px #00132066,inset 0 0 0 1px #00132044;
+}
+#forms {grid-auto-columns:44px}
+#forms::after {inset-block:calc(2px - 6px * var(--gl-lift));background-color:#ffffff40}
+#forms>button[role=radio] {display:grid;place-items:center;padding:0}
+#scenes:not([data-gl-direct])>button[role=radio]:focus-visible::after,
+#forms:not([data-gl-direct])>button[role=radio]:focus-visible::after {inset:0;outline:3px solid #9edfff;outline-offset:1px;box-shadow:0 0 0 5px #07151c}
+@media(forced-colors:active) {#forms::after {border:2px solid Highlight}}
 #optics { display:flex; gap:10px; align-items:center; pointer-events:none }
 #optics>* {pointer-events:auto}
 #finish {padding:8px}
@@ -117,7 +131,7 @@ h2 {font-size:20px;letter-spacing:-.04em;margin:0; font-weight:620}
 @media (max-width:960px) {
   :root {--pad:24px}
   footer {gap:10px}
-  #film button { width:58px; height:46px }
+  #scenes {grid-auto-columns:60px}
   #play {width:60px; padding:0}
   #play span {display:none}
   #materials {width:218px}
@@ -133,7 +147,7 @@ h2 {font-size:20px;letter-spacing:-.04em;margin:0; font-weight:620}
   h1 {font-size:clamp(40px,11vw,70px)}
   footer {flex-wrap:wrap;gap:14px 0}
   #film{gap:4px;padding:6px}
-  #film button{width:clamp(56px,16vw,78px)}
+  #scenes {grid-auto-columns:clamp(56px,16vw,78px)}
   #optics { order:3; width:100%;gap:8px }
   #finish{flex:1;min-width:0;padding:5px}
   #materials {width:100%}
@@ -160,7 +174,8 @@ h2 {font-size:20px;letter-spacing:-.04em;margin:0; font-weight:620}
   #count{font-size:10px}
   #film,#shapes,#finish{padding:4px}
   #film{gap:1px}
-  #film button {width:clamp(44px,7vw,65px);height:44px}
+  #scenes {grid-auto-columns:clamp(44px,7vw,65px)}
+  #scenes>button[role=radio] {height:44px}
   #play{width:52px;height:52px;padding:0}
   #play span{display:none}
   #brand{font-size:16px; padding:0 12px;gap:6px}

@@ -61,6 +61,7 @@ on:
       - 'site/scripts/opaque-rendering.mjs'
       - 'site/scripts/inspect.mjs'
       - 'site/scripts/build-aperture.mjs'
+      - 'site/scripts/test-aperture.mjs'
       - 'site/src/aperture/**'
       - 'crates/glassloom/examples/fieldwork/*.jpg'
       - 'crates/glassloom/examples/aperture/*.jpg'
@@ -297,6 +298,8 @@ jobs:
           sudo apt-get install -y libvulkan1
       - name: Inspect hierarchy, gestures, background changes and offline reports
         run: |
+          node site/scripts/build-aperture.mjs
+          node site/scripts/test-aperture.mjs --chromium-only
           node site/scripts/test-inspect-tree.mjs
           node site/scripts/test-inspect-drive.mjs
           node site/scripts/test-inspect-matrix.mjs

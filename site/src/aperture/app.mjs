@@ -1,4 +1,5 @@
 import {editorLayer, mountSurface} from "../../../ports/web/surface.mjs";
+import {trackComposition} from "../../../ports/web/contact.mjs";
 import {mountPicker} from "../../../ports/web/picker.mjs";
 import {mountMediaSlider} from "../../../ports/web/media-slider.mjs";
 import {mountSwitch} from "../../../ports/web/switch.mjs";
@@ -55,8 +56,10 @@ root.innerHTML = `
     <h1 id="title">Whitewater</h1>
   </div>
   <footer>
-    <div class="plate" id="film" role="group" aria-label="Scenes">
-      ${scenes.map(([name, url],i) => `<button id="scene-${i+1}" title="${name}" aria-pressed="${!i}"><img alt="${name}" draggable="false" src="${url}"></button>`).join("")}
+    <div class="plate" id="film">
+      <div id="scenes" class="gl-segmented" role="radiogroup" aria-label="Scene">
+        ${scenes.map(([name, url],i) => `<button id="scene-${i+1}" role="radio" title="${name}"><img alt="${name}" draggable="false" src="${url}"></button>`).join("")}
+      </div>
     </div>
     <div id="optics">
       <div id="finish" class="plate">
@@ -64,11 +67,13 @@ root.innerHTML = `
           ${materials.map(name => '<button role="radio" id="'+name.toLowerCase()+'">'+name+'</button>').join("")}
         </div>
       </div>
-      <div id="shapes" class="plate" role="group" aria-label="Lens shape">
-        ${shapes.map((name,i) => button(name.toLowerCase(),name,name,'aria-pressed="'+!i+'"')).join("")}
+      <div id="shapes" class="plate">
+        <div id="forms" class="gl-segmented" role="radiogroup" aria-label="Lens shape">
+          ${shapes.map(name => button(name.toLowerCase(),name,name,'role="radio"')).join("")}
+        </div>
       </div>
     </div>
-    <button id="play" class="plate" title="Play motion" aria-label="Play motion">${icon("Play")}<span>Play</span></button>
+    <button id="play" aria-pressed="false" class="plate" title="Play motion" aria-label="Play motion">${icon("Play")}<span>Play</span></button>
   </footer>
   <section id="panel" class="plate" role="dialog" aria-labelledby="heading" hidden>
     <div class="row"><h2 id="heading">Lens settings</h2>${button("close","Close settings","Close")}</div>
@@ -83,7 +88,7 @@ root.innerHTML = `
   </section>
   <div role="status" id="fallback" hidden></div>
 `;
-for (const element of root.querySelectorAll("button, input, #sample, #panel, #caption, #materials, #film, #shapes, #tools")) {
+for (const element of root.querySelectorAll("button, input, #sample, #panel, #caption, #materials, #film, #scenes, #shapes, #forms, #tools")) {
   element.dataset.glInspect = "aperture." + element.id;
 }
 const lens = get("sample"), panel = get("panel"), diameter = get("diameter");
@@ -94,6 +99,9 @@ const clamp = (v, min, max) => Math.min(max, Math.max(min,v));
 let surface, scene = 0, material = 0, shape = 0, grip, playing, view, frame, lastFrame, shown;
 let lift = 0, velocity = 0, position = {x:.54,y:.42}, revision = 0;
 const invalidate = () => surface?.invalidate();
+const composing = trackComposition(root);
+const scenePicker = mountPicker(get("scenes"), selectScene, {invalidate, foreground:"dom"});
+const shapePicker = mountPicker(get("forms"), setShape, {invalidate, foreground:"dom"});
 const picker = mountPicker(get("materials"), setMaterial, {invalidate});
 const size = mountMediaSlider(diameter, {invalidate});
 const switches = ["bend","grid","marks"].map(id => mountSwitch(get(id),{invalidate}));
@@ -107,7 +115,7 @@ function setMaterial(i) {
 }
 function setShape(i) {
   shape = i;
-  shapes.forEach((name,j) => get(name.toLowerCase()).setAttribute("aria-pressed", String(i===j)));
+  shapePicker.update(i);
   lens.dataset.shape = shapes[i];
   schedule();
 }
@@ -115,7 +123,7 @@ function selectScene(i) {
   scene = i;
   get("title").textContent = scenes[i][0];
   get("number").textContent = "0"+(i+1);
-  pictures.forEach((img,j) => img.parentElement.setAttribute("aria-pressed", String(i===j)));
+  scenePicker.update(i);
   revision++;
   invalidate();
 }
@@ -144,7 +152,11 @@ function paintBackdrop(canvas) {
 }
 
 function schedule() {
-  if (!frame && !document.hidden) frame = requestAnimationFrame(draw);
+  if (frame || document.hidden) return;
+  // Book layout first and the glass pass in the same refresh. During a
+  // spring, needsFrame renews the pass after this callback renews layout.
+  frame = requestAnimationFrame(draw);
+  surface?.invalidateLayout();
 }
 function target() {
   const limit = Math.min(view.w*.64, view.h*.41);
@@ -187,7 +199,6 @@ function draw(time) {
   });
   if (playing || rising || face.active) schedule();
   else lastFrame = undefined;
-  surface?.invalidateLayout();
 }
 function layout() {
   if (grip) release(false);
@@ -197,6 +208,7 @@ function layout() {
   schedule();
 }
 function glide(on) {
+  if (!on && !playing) return;
   playing = on ? {x:position.x,y:position.y,elapsed:0} : null;
   const play = get("play"), label = on ? "Pause" : "Play";
   play.setAttribute("aria-label",play.title = label+" motion");
@@ -290,10 +302,8 @@ function reset() {
   setMaterial(0);setShape(0);selectScene(0);
 }
 get("reset").onclick = reset;
-shapes.forEach((name,i) => get(name.toLowerCase()).onclick = () => setShape(i));
-pictures.forEach((img,i) => img.parentElement.onclick = () => selectScene(i));
 window.addEventListener("keydown", e => {
-  if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.isComposing) return;
+  if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || composing(e)) return;
   const key = e.key.toLowerCase();
   if (key==="escape") {
     if (grip) release(false);
@@ -333,9 +343,11 @@ Promise.all(photos).then(results => {
     appearance:()=>"dark",backdropKey:()=>revision,paintBackdrop,
     webgpu: renderer!=="webgl" && renderer!=="opaque", webgl:renderer!=="opaque",
     layers:[
-      editorLayer(lens, () => ({strength:material/2, refracts:get("bend").checked})),
+      {...editorLayer(lens, () => ({strength:material/2, refracts:get("bend").checked})),
+        needsFrame:()=>!!frame},
       ...["brand","tools","film","finish","shapes","play"].map(id=>editorLayer(get(id),()=>({strength:.48}))),
-      ...picker.layers,editorLayer(panel,()=>({strength:.8})),...size.layers,...switches.flatMap(toggle=>toggle.layers),
+      ...scenePicker.layers,...shapePicker.layers,...picker.layers,
+      editorLayer(panel,()=>({strength:.8})),...size.layers,...switches.flatMap(toggle=>toggle.layers),
     ],
     onState({mode, canRetry, detail, backend}) {
       // The renderer also reports successful frames during drag and playback.

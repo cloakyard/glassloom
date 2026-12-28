@@ -139,8 +139,8 @@ test("Aperture keeps the lens under the pointer through pickup, reversal and rel
       near(rect.width,rest.width);
       released = true;
     } else if (command.op==="snapshot") {
-      assert(node(row,"aperture.scene-3").pressed);
-      assert(node(row,"aperture.tile").pressed);
+      assert(node(row,"aperture.scene-3").checked);
+      assert(node(row,"aperture.tile").checked);
       await checkFrame(row,1);
     }
     if (position) center(rect).forEach((value,i)=>near(value,position[i]));

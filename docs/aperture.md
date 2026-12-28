@@ -103,6 +103,8 @@ On a desktop with a working Vulkan adapter, run `./target/ubuntu/debug/examples/
 
 Grab the lens to give it keyboard focus. Space also toggles playback when the lens has focus. Focused controls keep their own keyboard actions.
 
+Scene, Material and Lens shape each have one Tab stop. Drag the selected capsule onto a neighbor and reverse direction. The glass follows the contact while the picture and lens keep their current values. Lift to commit or press Escape to cancel. With the keyboard, use Left and Right to preview a choice and Space to select it. The [Web pickers](../ports/web/README.md) preserve the original thumbnails and symbols during pickup. In [Rust](../crates/glassloom/examples/aperture.rs), use `GlassSegmentedPicker::on_shared_surface` to place a custom icon or thumbnail on an existing glass plate. Keep each option’s accessible name even when the plate only shows the image.
+
 1. Select **Blue hour**. Press near the edge of the circle and drag across the river. Reverse direction, then release and pick it up again during the spring return. Check that the point under your finger stays put at pickup.
 2. Start another drag. Press Escape before releasing. The lens should return to its previous position and stay there when you lift.
 3. Choose **Spectrum** and turn on the grid. In **Lens settings**, vary the size and toggle **Refraction** at the same position. Watch the lines crossing the rim. Hide **Crosshair** for an unobstructed view.
@@ -115,6 +117,8 @@ node site/scripts/inspect.mjs tree app/aperture --renderer webgl --viewport 390x
 node site/scripts/inspect.mjs verify app/aperture --renderer webgl --viewport 390x844 \
   --target aperture.sample --target aperture.play
 ```
+
+For coding agents, read the `checked` state of the nine radios under `aperture.scenes`, `aperture.materials` and `aperture.forms`. Playback reports `pressed`. See [the recorded gesture](../evidence/interaction/aperture/gesture.jsonl) for a selection, drag reversal and settings inspection.
 
 ## Compare results
 
