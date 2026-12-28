@@ -18,8 +18,9 @@ const privateData = /private-sentinel|Cove Trail|Save route|Simulate blocker|Rem
 async function cli(t,command,scene,...args) {
   await mkdir(output,{recursive:true});
   const tmp = await mkdtemp(join(output,"cli-"));
+  const defaults = args.includes("--renderer") ? [] : ["--renderer","opaque","--reduced-motion"];
   const child = spawn(process.execPath,["site/scripts/inspect.mjs",command,scene,
-    "--renderer","opaque","--reduced-motion","--scale","1",...args],
+    ...defaults,"--scale","1",...args],
     {cwd:root,env:{...process.env,TMPDIR:tmp,TMP:tmp,TEMP:tmp},timeout:45000});
   const closed = once(child,"close");
   let stderr = "", session;
@@ -106,6 +107,46 @@ test("tree and verify report the same opaque app and a failed point exits nonzer
     await checkFrame(row,1);
     await verify.end(outside ? 1 : 0);
   }
+});
+
+test("Aperture keeps the lens under the pointer through pickup, reversal and release",async t=>{
+  const script = await readFile(join(root,"evidence/interaction/aperture/gesture.jsonl"),"utf8");
+  const commands = script.trim().split(/\r?\n/).map(line=>JSON.parse(line));
+  const {receive,send,end} = await cli(t,"drive","app/aperture","--renderer","webgl",
+    "--viewport","390x844","--capture","never");
+  const ready = await receive();
+  assert.equal(ready.source,"site/src/aperture");
+  assert.equal(ready.backend,"WebGL 2");
+  const sample = "aperture.sample";
+  const center = ({x,y,width,height}) => [x+width/2,y+height/2];
+  const near = (a,b) => assert(Math.abs(a-b)<1,`Expected ${a} within 1 CSS px of ${b}`);
+  let rest, position, moves=0, released=false;
+  assert.equal(commands.pop().op,"quit");
+  for (const command of commands) {
+    const row = await send(command);
+    const rect = node(row,sample).rect;
+    if (command.op==="verify") {
+      assert(row.passed);
+      rest ??= rect;
+    } else if (command.op==="down") {
+      assert(row.trace.summary[0].stretchPx>0);
+      assert(rect.width>rest.width);
+      position = center(rest);
+    } else if (command.op==="move") {
+      position = [command.x,command.y];
+      moves++;
+    } else if (command.op==="up") {
+      near(rect.width,rest.width);
+      released = true;
+    } else if (command.op==="snapshot") {
+      assert(node(row,"aperture.scene-3").pressed);
+      assert(node(row,"aperture.tile").pressed);
+      await checkFrame(row,1);
+    }
+    if (position) center(rect).forEach((value,i)=>near(value,position[i]));
+  }
+  assert(moves>=2 && released);
+  await end(0);
 });
 
 test("a transparent blocker stops clicks and taps until removed, then reload resets the app",async t=>{

@@ -60,6 +60,11 @@ on:
       - 'site/scripts/check-surface-scale.mjs'
       - 'site/scripts/opaque-rendering.mjs'
       - 'site/scripts/inspect.mjs'
+      - 'site/scripts/build-aperture.mjs'
+      - 'site/src/aperture/**'
+      - 'crates/glassloom/examples/fieldwork/*.jpg'
+      - 'crates/glassloom/examples/aperture/*.jpg'
+      - 'evidence/interaction/aperture/gesture.jsonl'
       - 'examples/inspect/**'
       - 'site/scripts/inspect/**'
       - 'site/scripts/test-inspect-*.mjs'
@@ -273,6 +278,10 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             crates/glassloom/src
+            crates/glassloom/examples/aperture
+            crates/glassloom/examples/fieldwork
+            site/src/aperture
+            evidence/interaction/aperture
             examples/inspect
             evidence/web/inspection/matrix
             ports/web
