@@ -582,21 +582,19 @@ impl RenderOnce for GlassSegmentedPicker {
             // labels need no shaping or measurement during a drag.
             face.size.width
         } else {
-            let text_style = window.text_style();
+            // Layout measures the same advances as shape_line without
+            // copying labels into owned strings or preparing decorations.
+            let mut run = window.text_style().to_run(0);
             state
                 .read(cx)
                 .labels
                 .iter()
                 .flat_map(|label| label.lines())
                 .map(|line| {
+                    run.len = line.len();
                     window
                         .text_system()
-                        .shape_line(
-                            line.to_owned().into(),
-                            px(13.),
-                            &[text_style.to_run(line.len())],
-                            None,
-                        )
+                        .layout_line(line, px(13.), std::slice::from_ref(&run), None)
                         .width
                         .ceil()
                 })
