@@ -1,7 +1,11 @@
 export const sources = [
+  { path: "evidence/verification/settings/README.md", file: "settings-verification", label: "Settings and independent Library windows" },
+  { path: "evidence/interaction/convergence/search-web/routing/README.md", file: "search-during-motion", label: "Presses during Search expansion and return" },
+  { path: "evidence/performance/button-lift/README.md", file: "button-lift-cpu", label: "CPU work during a button press" },
+  { path: "evidence/interaction/apple-27/buttons/retaps/holdout/README.md", file: "button-repeat-comparison", label: "Rapid presses on iPhone and iPad simulators" },
   { path: "evidence/verification/toolbar/README.md", file: "toolbar-verification", label: "Toolbar navigation and command groups" },
   { path: "evidence/verification/row-actions/README.md", file: "row-action-verification", label: "Context menus, alerts and destructive confirmations" },
-  { path: "evidence/verification/native-press/README.md", file: "native-press", label: "Mac controls moving during a press" },
+  { path: "evidence/verification/native-press/README.md", file: "native-press", label: "Layout and scale changes during a press on Mac and Linux" },
   { path: "evidence/verification/button-ownership/README.md", file: "button-ownership", label: "Web button release and native submission" },
   { path: "evidence/verification/collections/README.md", file: "collection-verification", label: "List selection, keyed rows and group focus" },
   { path: "evidence/verification/shapes/README.md", file: "drawing-verification", label: "Shapes, adaptive color and decorative images" },

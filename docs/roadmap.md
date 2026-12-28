@@ -1,11 +1,11 @@
 ## Where the project stands
 
 <!-- progress:start -->
-**[SwiftUI component parity](components.md)** · 31 of 134 verified on all 4 platforms. 103 partial and 0 planned.
+**[SwiftUI component parity](components.md)** · 34 of 134 verified on all 4 platforms. 100 partial and 0 planned.
 
-408 of 536 component–platform pairs still need verification (76.1% pending). 536 have evidence (100.0%), including 408 partial and 128 verified comparisons.
+399 of 536 component–platform pairs still need verification (74.4% pending). 536 have evidence (100.0%), including 399 partial and 137 verified comparisons.
 
-**1.0 must-haves** · 27 of 45 components verified on all 4 platforms. 180/180 pairs have evidence (100.0%). 68 pairs still need verification.
+**1.0 must-haves** · 30 of 45 components verified on all 4 platforms. 180/180 pairs have evidence (100.0%). 59 pairs still need verification.
 
 [6 of 34 release checks remain open](#release-milestones). These checks cover different amounts of work and overlap with component testing.
 <!-- progress:end -->
@@ -76,9 +76,13 @@ For each control, keep a reference recording, the input path, timestamps, measur
 
 | Area | Verified this run | Next check |
 | --- | --- | --- |
+| Search during motion | [Three browser engines](../evidence/interaction/convergence/search-web/routing/README.md) reduced premature dismissals from 72 to zero. All 36 visible presses and 36 Escape interruptions worked. The 1,368 geometry comparisons stayed unchanged. | At 16 ms on tablet return, four of six taps refocused the editor. Compare with a SwiftUI interruption at the same time. |
+| Settings and Library windows | [Both workflows](../evidence/verification/settings/README.md) passed on all four targets. The new Web runs covered 48 two-tab checkpoints and 72 Tab steps. The desktop recheck covered 110 recorded rapid-close frames. | Check relaunch, extra panes, Windows dark mode and high DPI, physical input and spoken return. |
+| Display scale changes | [Wayland](../evidence/verification/native-press/README.md#wayland-output-scale-during-a-press) preserved the first checkbox tap when scaling from 1× to 2× during contact. All 86 steps passed in the headless Linux test, including fixed-scale Wayland and four X11 scales. | Repeat on physical displays. |
+| Button CPU work | On M2 Max, the [Rust controller](../evidence/performance/button-lift/README.md) took 32.6% less time for a fresh hold and 2.9% less for two repeat grips. Both builds agreed on 117,288 ticks. | [Fresh simulator traces](../evidence/interaction/apple-27/buttons/retaps/holdout/README.md) still show 3.12 pt mean error on the third press. Measure hardware presentation separately. |
 | Button interruptions | [All nine Mac replays](../evidence/verification/native-press/README.md) cleared the stale press when a button, checkbox or picker moved. On Web [98 interrupted presses](../evidence/verification/button-ownership/README.md) produced zero stale submissions and 42 valid presses submitted once. | Compare interrupted motion and the remaining rapid-tap width errors with a physical touch trace. |
 | Toolbar navigation | The [shared plate](../evidence/verification/toolbar/README.md) matched 204 of 204 SwiftUI clicks, up from 152. Both gaps also passed 576 Web clicks across 12 widths. All three toolbar components passed the representative workflow on four platforms. | Check browser zoom, mixed display scales and overflow speech. |
-| Row commands | [Review alerts and destructive confirmation](../evidence/verification/row-actions/README.md) passed all four targets. The new Mac replay focused all 12 prompts and restored list focus. Web blocked all 18 stale actions. | Mac menu focus still reports the window. Check spoken focus and long localized titles. |
+| Row commands | The [two-command menu](../evidence/verification/row-actions/README.md#mac-menu-commands), alert and destructive confirmation passed on four targets. The Mac checks covered 14 highlighted commands, 12 focused prompts and four rejected stale actions. Web blocked all 18 stale callbacks. | Compare the 126 pt menu with SwiftUI’s 180 pt menu, long titles and VoiceOver speech. |
 | Windows drawing | The [62 UI Automation states](../evidence/verification/shapes/README.md#windows) verified six drawing primitives at 96 DPI. All six Tab frames preserved focus and pixels. | Check fractional scaling, the dark ellipse border and compact continuous rim. |
 | Range and switch updates | The [Mac inspector](../evidence/verification/range-feedback/README.md) passed 101 of 101 slider and switch replays, up from 91. The full native suite passed 25,184 checks. [Three Web engines](../evidence/verification/control-updates/README.md) cancelled all 36 stale releases and kept all 36 valid stepper taps. | Compare interrupted drags with SwiftUI when a host changes during contact. |
 | Mobile slider limits | [20 SwiftUI tests](../evidence/verification/control-updates/README.md) passed across iPhone 17 and iPad A16 simulators in both appearances. Chromium matched the sampled rail colors and thumb insets in 24 settled states. | Measure physical touch and presentation timing. |

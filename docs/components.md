@@ -2,16 +2,16 @@
 
 <!-- Generated from swiftui-components.json by scripts/progress.py --write. -->
 
-**31 of 134 verified on all 4 platforms. 103 partial and 0 planned.**
+**34 of 134 verified on all 4 platforms. 100 partial and 0 planned.**
 
-408 of 536 component–platform pairs still need verification (76.1% pending). 536 have evidence (100.0%), including 408 partial and 128 verified comparisons.
+399 of 536 component–platform pairs still need verification (74.4% pending). 536 have evidence (100.0%), including 399 partial and 137 verified comparisons.
 
 | Platform | Verified | Partial | Planned | Still to verify |
 | --- | ---: | ---: | ---: | ---: |
-| macOS | 31 | 103 | 0 | 103 |
-| Linux | 32 | 102 | 0 | 102 |
-| Windows | 32 | 102 | 0 | 102 |
-| Web | 33 | 101 | 0 | 101 |
+| macOS | 34 | 100 | 0 | 100 |
+| Linux | 34 | 100 | 0 | 100 |
+| Windows | 34 | 100 | 0 | 100 |
+| Web | 35 | 99 | 0 | 99 |
 
 Each target needs a separate check on each platform. Partial results stay open. These counts measure verification coverage. The time needed varies by control and platform.
 
@@ -29,7 +29,7 @@ Must have covers the workflows required for 1.0. Good to have can ship as compar
 
 | Priority | Components | Verified on all platforms | Pairs with evidence | Pairs still open |
 | --- | ---: | ---: | ---: | ---: |
-| Must have | 45 | 27 | 180/180 | 68 |
+| Must have | 45 | 30 | 180/180 | 59 |
 | Good to have | 53 | 3 | 212/212 | 200 |
 | Post-1.0 | 36 | 1 | 144/144 | 140 |
 
@@ -90,7 +90,7 @@ Must have covers the workflows required for 1.0. Good to have can ship as compar
 | Apple API | Priority | Rust | macOS | Linux | Windows | Web | Next comparison |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [`Menu`](https://developer.apple.com/documentation/swiftui/menus-and-commands) | Must have | `GlassMenu` | [Partial](../evidence/interaction/menu/results.json) | [Partial](../evidence/interaction/atspi/controls.json) | [Partial](../evidence/interaction/menu/windows/light/results.json) | [Partial](../evidence/interaction/convergence/menu/README.md) | Web checks cover interrupted reveal, press-through selection and dismissal. Compare complete trajectories, submenus and spoken feedback for disabled items. |
-| [`contextMenu`](https://developer.apple.com/documentation/swiftui/menus-and-commands) | Must have | `GlassMenu` | [Partial](../evidence/verification/row-actions/README.md) | [Verified](../evidence/verification/row-actions/README.md) | [Verified](../evidence/verification/row-actions/README.md) | [Verified](../evidence/verification/row-actions/README.md) | Two row commands and stable selection. Mac menu focus still reports the window. Check scrolling anchors, submenus, previews and spoken recovery. |
+| [`contextMenu`](https://developer.apple.com/documentation/swiftui/menus-and-commands) | Must have | `GlassMenu` | [Verified](../evidence/verification/row-actions/README.md) | [Verified](../evidence/verification/row-actions/README.md) | [Verified](../evidence/verification/row-actions/README.md) | [Verified](../evidence/verification/row-actions/README.md) | Two row commands, direct Mac menu focus, dismissal and selection recovery. Check scrolling anchors, submenus, previews, command widths and spoken recovery. |
 | [`CommandMenu`](https://developer.apple.com/documentation/swiftui/menus-and-commands) | Good to have | `GlassCommandMenu` | [Partial](../evidence/interaction/notebook/mac/results.json) | [Partial](../evidence/interaction/notebook/linux/results.json) | [Partial](../evidence/interaction/notebook/windows/results.json) | [Partial](../evidence/web/notebook.json) | Compare native menu validation, shortcuts, localization and changes of active window. |
 | [`CommandGroup`](https://developer.apple.com/documentation/swiftui/menus-and-commands) | Good to have | `GlassCommandGroup` | [Partial](../evidence/interaction/notebook/mac/results.json) | [Partial](../evidence/interaction/notebook/linux/results.json) | [Partial](../evidence/interaction/notebook/windows/results.json) | [Partial](../evidence/web/notebook.json) | Check insertion and replacement alongside host and system groups on macOS. |
 | [`SidebarCommands`](https://developer.apple.com/documentation/swiftui/menus-and-commands) | Good to have | `GlassCommandGroup::sidebar` | [Partial](../evidence/interaction/notebook/mac/results.json) | [Partial](../evidence/interaction/notebook/linux/results.json) | [Partial](../evidence/interaction/notebook/windows/results.json) | [Partial](../evidence/web/notebook.json) | Check native labels and focus after hiding a sidebar with a focused row. |
@@ -219,12 +219,12 @@ Must have covers the workflows required for 1.0. Good to have can ship as compar
 
 | Apple API | Priority | Rust | macOS | Linux | Windows | Web | Next comparison |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [`WindowGroup`](https://developer.apple.com/documentation/swiftui/windows) | Must have | `GlassWindowGroup` | [Partial](../evidence/interaction/library-settings-return/results.json) | [Partial](../evidence/interaction/library-settings-return/linux/light/results.json) | [Partial](../evidence/interaction/library-settings-return/windows/light/results.json) | [Partial](../evidence/web/library.json) | Verify restoration after relaunch, document identity, hardware display scaling, and Mac assistive focus on the reactivated editor. |
+| [`WindowGroup`](https://developer.apple.com/documentation/swiftui/windows) | Must have | `GlassWindowGroup` | [Verified](../evidence/verification/settings/README.md) | [Verified](../evidence/verification/settings/README.md) | [Verified](../evidence/verification/settings/README.md) | [Verified](../evidence/verification/settings/README.md) | Shared preferences and independent Library queries through close and return. Check relaunch, document restoration, hardware scaling and arbitrary window groups. |
 | [`Window`](https://developer.apple.com/documentation/swiftui/windows) | Good to have | `GlassWindow` | [Partial](../evidence/interaction/studio/mac/results.json) | [Partial](../evidence/interaction/studio/linux/results.json) | [Partial](../evidence/interaction/studio/windows/results.json) | [Partial](../evidence/web/studio.json) | One instance survives repeated activation. Check sizing, title-bar closing, restoration and focus after minimization. |
 | [`UtilityWindow`](https://developer.apple.com/documentation/swiftui/windows) | Post-1.0 | `GlassWindow::utility` | [Partial](../evidence/interaction/studio/mac/results.json) | [Partial](../evidence/interaction/studio/linux/results.json) | [Partial](../evidence/interaction/studio/windows/results.json) | [Partial](../evidence/web/studio.json) | The tools window retains its shared value on reopen. Check floating order, deactivation and lifetime across applications. |
 | [`WindowVisibilityToggle`](https://developer.apple.com/documentation/swiftui/windows) | Post-1.0 | `GlassWindow::visibility_toggle` | [Partial](../evidence/interaction/studio/mac/results.json) | [Partial](../evidence/interaction/studio/linux/results.json) | [Partial](../evidence/interaction/studio/windows/results.json) | [Partial](../evidence/web/studio.json) | Show and Hide follow scene lifetime. Check minimized windows, native close and menu state. |
 | [`MenuBarExtra`](https://developer.apple.com/documentation/swiftui/windows) | Good to have | `GlassMenuBarExtra, GlassMenuBarStyle, GlassStatusItem` | [Partial](../evidence/interaction/lightbox/mac/results.json) | [Partial](../evidence/interaction/lightbox/linux/results.json) | [Partial](../evidence/interaction/lightbox/windows/results.json) | [Partial](../evidence/web/lightbox.json) | Compare native status clicks, menu and panel placement, focus and dismissal across applications. |
-| [`Settings`](https://developer.apple.com/documentation/swiftui/windows) | Must have | `GlassSettingsWindow` | [Partial](../evidence/interaction/library-settings/results.json) | [Partial](../evidence/interaction/library-speech/delivery/summary.json) | [Partial](../evidence/interaction/library-settings-access/windows/light/results.json) | [Partial](../evidence/web/library.json) | Repeat Profile, close and return announcements with physical input. Compare pane navigation, reverse and conditional focus traversal, spoken updates and relaunch. |
+| [`Settings`](https://developer.apple.com/documentation/swiftui/windows) | Must have | `GlassSettingsWindow` | [Verified](../evidence/verification/settings/README.md) | [Verified](../evidence/verification/settings/README.md) | [Verified](../evidence/verification/settings/README.md) | [Verified](../evidence/verification/settings/README.md) | Profile, previews, size, slider and focus return. Check extra panes, physical input, Windows high DPI and spoken announcements. |
 | [`SettingsLink`](https://developer.apple.com/documentation/swiftui/windows) | Good to have | `GlassSettingsWindow, GlassButton` | [Partial](../evidence/interaction/library-settings/results.json) | [Partial](../evidence/interaction/library-speech/keymap/summary.json) | [Partial](../evidence/interaction/library-settings-access/windows/light/results.json) | [Partial](../evidence/web/library.json) | Compare keyboard activation from different requesters and spoken focus after closing Settings. Orca announced Profile through the Linux button. |
 | [`AlertScene`](https://developer.apple.com/documentation/swiftui/modal-presentations) | Post-1.0 | `GlassAlertScene` | [Partial](../evidence/interaction/studio/mac/results.json) | [Partial](../evidence/interaction/studio/linux/results.json) | [Partial](../evidence/interaction/studio/windows/results.json) | [Partial](../evidence/web/studio.json) | Cancel, confirm and destructive Return are recorded. Compare native alert behavior, explicit destructive activation and announcements. |
 | [`DocumentGroup`](https://developer.apple.com/documentation/swiftui/documents) | Post-1.0 | `GlassDocumentGroup` | [Partial](../evidence/interaction/studio/mac/results.json) | [Partial](../evidence/interaction/studio/linux/results.json) | [Partial](../evidence/interaction/studio/windows/results.json) | [Partial](../evidence/web/quill.json) | Keyed in-memory documents keep independent undo history. Verify file identity, save conflicts, recovery and restoration. |

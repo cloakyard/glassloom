@@ -89,6 +89,11 @@ The [Aperture browser app](docs/aperture.md) now uses the same glass capsule and
 
 ### Fixed
 
+- [Web Search](evidence/interaction/convergence/search-web/routing/README.md) keeps taps on the moving editor. Hidden commands no longer dismiss it, and Escape cancels a held Back or Close press.
+- [Library Settings](evidence/verification/settings/README.md) keeps keyboard traversal inside the dialog, ignores repeated Return on open and close, and restores the committed Profile after an interrupted composition.
+- [Mac context menus](evidence/verification/row-actions/README.md#mac-menu-commands) accept accessibility focus on individual commands and reject actions from an earlier opening.
+- [Display scale changes](evidence/verification/native-press/README.md#wayland-output-scale-during-a-press) preserve presses when pixel rounding shifts a control’s edges.
+- [Rust buttons](evidence/performance/button-lift/README.md) skip redundant lift calculations during a sustained press while preserving the motion on release.
 - [Buttons, checkboxes and pickers](evidence/verification/native-press/README.md) stop tracking a press when layout moves the control. [Web buttons](evidence/verification/button-ownership/README.md) discard stale releases and submit once when Return is held.
 - [Library row actions](evidence/verification/row-actions/README.md) use the shared touch reveal and ignore callbacks from a closed prompt. Mac alerts and destructive confirmations expose their title and message to accessibility clients.
 - [Previous and Next](evidence/verification/toolbar/README.md) share the library toolbar's glass surface, with separate action targets and a neutral gap.
