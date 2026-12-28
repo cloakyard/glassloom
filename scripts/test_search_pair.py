@@ -42,6 +42,22 @@ class SearchPairTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.score()
 
+    def test_late_settling_requires_a_long_stable_tail(self):
+        self.frames[self.ms == 680, 5:30, :80] = 200
+        measure = study["score"]
+        with self.assertRaises(ValueError):
+            measure(self.ms, self.frames, 100, record_late=True)
+        ms = np.arange(-40, 1161, 20)
+        frames = np.pad(self.frames, ((0, len(ms)-len(self.ms)), (0, 0), (0, 0)), mode="edge")
+        with self.assertRaises(ValueError):
+            measure(ms, frames, 100)
+        result = measure(ms, frames, 100, record_late=True)
+        self.assertEqual(result["settledMs"], 600)
+        self.assertEqual(result["lateFrames"], 1)
+        frames[ms == 1020, 5:30, :80] = 200
+        with self.assertRaises(ValueError):
+            measure(ms, frames, 100, record_late=True)
+
     def test_page_response_uses_separate_clocks(self):
         marker = np.where((self.ms >= 40) & (self.ms < 160), 250, 4)
         page = dict(events=[["pointerdown", 4004], ["pointerup", 4104]], edges=[
@@ -87,3 +103,112 @@ class SearchPairTests(unittest.TestCase):
                     changed["events"][1][5] = "route"
                     with self.assertRaises(ValueError):
                         study["check_page"](changed, last)
+
+
+class StationarySearchTests(unittest.TestCase):
+    # The paired iPad 27.3 WebTaps receipts. UIKit delivery and UITouch
+    # timestamps are in seconds. Page event timestamps are in milliseconds.
+    tap = [[113206.94504983336, 304, 54, 113206.94330820833, 0],
+           [113207.01787412503, 304, 54, 113207.009974875, 3]]
+    hold = [[113217.20203562503, 304, 54, 113217.19907079167, 0],
+            [113217.51761933336, 304, 54, 113217.49907079167, 3]]
+
+    @staticmethod
+    def page(down=4907, up=4974, backend="WebGL 2"):
+        return dict(viewport=[820, 1180, 2], selected="guide", stage="tabs", live=True, backend=backend,
+                    events=[["pointerdown", down, 304, 54, "touch", "guide", "selected", backend],
+                            ["pointerup", up, 304, 54, "touch", "guide", "selected", backend]])
+
+    def test_tap_and_hold_use_touch_duration_not_delivery(self):
+        contacts = study["tap_contacts"]
+        tap, hold = contacts(self.tap, "tap"), contacts(self.hold, "hold")
+        self.assertEqual(tap, [[0, 304, 54, 0], [72.824, 304, 54, 66.667]])
+        self.assertEqual(hold, [[0, 304, 54, 0], [315.584, 304, 54, 300]])
+        check = study["check_page"]
+        check(self.page(), tap, stationary=True)
+        check(self.page(4609, 4909), hold, stationary=True)
+        check(self.page(4609, 4909, "WebGPU"), hold, stationary=True)
+        # Three milliseconds of page timestamp rounding are permitted.
+        check(self.page(4609, 4912), hold, stationary=True)
+        for page, received in ((self.page(), hold), (self.page(4609, 4909), tap),
+                               (self.page(4609, 4925), hold), (self.page(4609, 4913), hold)):
+            with self.subTest(page=page), self.assertRaises(ValueError):
+                check(page, received, stationary=True)
+
+    def test_reject_wrong_schedule_or_invalid_ui_touch(self):
+        contacts = study["tap_contacts"]
+        for records, schedule in ((self.tap, "hold"), (self.hold, "tap"), (self.tap[::-1], "tap"),
+                                  (self.tap[:1], "tap"), (self.tap, "drag")):
+            with self.subTest(records=records, schedule=schedule), self.assertRaises(ValueError):
+                contacts(records, schedule)
+        for column, value in ((0, self.tap[0][0]), (1, 304.25), (2, 55), (3, np.nan), (4, 4)):
+            records = copy.deepcopy(self.tap)
+            records[1][column] = value
+            with self.subTest(column=column), self.assertRaises(ValueError):
+                contacts(records, "tap")
+        # Isolate each duration check while the two clocks still agree
+        # within the allowed 50 ms delivery jitter.
+        for schedule, delivery, touch in (("tap", 151, 130), ("tap", 130, 151),
+                                          ("hold", 351, 310), ("hold", 300, 321)):
+            records = [[1, 304, 54, 1, 0], [1+delivery/1000, 304, 54, 1+touch/1000, 3]]
+            with self.subTest(delivery=delivery, touch=touch), self.assertRaises(ValueError):
+                contacts(records, schedule)
+
+    def test_stationary_page_requires_uninterrupted_guide_touch(self):
+        check = study["check_page"]
+        tap = study["tap_contacts"](self.tap, "tap")
+        for change in (dict(selected="route"), dict(stage="selected"), dict(live=False),
+                       dict(viewport=[1180, 820, 2]), dict(backend="Solid")):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                check({**self.page(), **change}, tap, stationary=True)
+        for index, column, value in ((0, 0, "pointermove"), (1, 0, "pointercancel"),
+                                     (1, 1, np.nan), (0, 2, 304.5), (1, 3, 55), (0, 4, "mouse"),
+                                     (1, 5, "route"), (0, 6, "tabs"), (1, 7, "WebGPU")):
+            page = self.page()
+            page["events"][index][column] = value
+            with self.subTest(event=index, column=column), self.assertRaises(ValueError):
+                check(page, tap, stationary=True)
+        page = self.page()
+        page["events"].insert(1, ["pointermove", 4940, *page["events"][0][2:]])
+        with self.assertRaises(ValueError):
+            check(page, tap, stationary=True)
+        with self.assertRaises(ValueError):
+            check(self.page(), tap)  # A stationary tap cannot stand in for the drag study.
+
+    def test_archived_taps_and_holds(self):
+        path = default.parents[1] / "clock/presented/results.json"
+        report = json.loads(path.read_bytes())
+        self.assertEqual(report["origin"], "press")
+        sessions = study["tap_sessions"]
+        self.assertEqual(sessions, ("WebTaps", "NativeTaps", "NativeRepeat", "WebRepeat"))
+        self.assertEqual(len({report[name]["sha256"] for name in sessions}), len(sessions))
+        for name in sessions:
+            takes = report[name]["takes"]
+            self.assertEqual([row["schedule"] for row in takes], ["tap", "hold"])
+            for row in takes:
+                with self.subTest(name=name, schedule=row["schedule"]):
+                    self.assertEqual(row["touchCount"], 2)
+                    self.assertEqual(row["crossingFrames"], 0)
+                    self.assertGreaterEqual(row["broadMs"], row["firstMs"])
+                    # Both archived Web taps missed the 550 ms gate. The
+                    # report must retain those misses alongside the holds.
+                    expected_late = {"WebTaps": 6, "WebRepeat": 5}.get(name, 0)
+                    self.assertEqual(row["lateFrames"], expected_late if row["schedule"] == "tap" else 0)
+                    self.assertEqual(row["settledMs"] > 550, row["lateFrames"] > 0)
+                    preview = row["previewMs"]
+                    self.assertEqual(len(preview), 12)
+                    self.assertLess(preview[0], 0)
+                    self.assertEqual(preview, sorted(preview))
+                    self.assertGreater(preview[-1], row["liftMs"]+650)
+                    page = row["page"]
+                    if name.startswith("Native"):
+                        self.assertIsNone(page)
+                        continue
+                    contacts = [[0, 304, 54, 0], [row["liftMs"], 304, 54, row["touchMs"]]]
+                    study["check_page"](page, contacts, stationary=True)
+                    for edge, event, key in zip(page["edges"], page["events"], ("down", "up"), strict=True):
+                        response = row["response"][key]
+                        self.assertEqual(edge["event"], event[1])
+                        self.assertEqual(response["dispatchMs"], round(edge["received"]-event[1], 1))
+                        self.assertEqual(response["callbackMs"], round(edge["callback"]-edge["received"], 1))
+                        self.assertGreaterEqual(response["markerMs"], 0)
