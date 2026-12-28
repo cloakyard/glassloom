@@ -276,6 +276,35 @@ If a callback revokes artwork, return from it immediately. Glassloom stops the r
 
 After authorizing a new viewport-sized preview, pass `surface.setBackdrop({paintBackdrop, backdropKey})`. The first frame repaints even when the key matches the old file. For PDF, résumé and private fields, use a procedural background or leave the source revoked. Never give the renderer the document, export pixels or a private foreground layer.
 
+### Adapt glass to the backdrop
+
+Use `setAdaptiveMaterial(true)` once at startup to let each glass control follow the artwork directly behind it. The default is off. A floating control over a bright page uses light glass with dark ink. The same control over a dark photo uses dark glass with light ink. Neighboring controls can make different choices. The page's own appearance and artwork stay unchanged.
+
+Load `layout.css` for inherited text and `currentColor` icons. Import the functions from the same build. The [scrolling example](../../site/src/luminance/app.mjs) uses real buttons, a switch and a picker. From the repository root, run `npm --prefix site run build:luminance` and open `target/Adaptive Glass.html`. Scroll in either direction or use the arrow. Turn the switch off to compare with fixed dark glass. Try the same movement in Clear, Regular and Frosted.
+
+```js
+import {editorLayer, mountSurface, setAdaptiveMaterial} from "./glassloom/index.mjs";
+
+setAdaptiveMaterial(true);
+const surface = mountSurface({
+  art, canvas, shader, paintBackdrop, scrollSource: window,
+  layers: [
+    editorLayer(toolbar),
+    {...editorLayer(lens), adaptiveMaterial: false},
+  ],
+});
+
+surface.setLayout({adaptiveMaterial: false});     // Pin this surface.
+surface.setLayout({adaptiveMaterial: undefined}); // Inherit again.
+```
+
+- The document setting updates both mounted and future surfaces. For an iframe, pass its document as the second argument. Use `setAdaptiveMaterial(false)` to disable it.
+- An explicit `adaptiveMaterial` boolean on `mountSurface`, `setLayout` or React’s `useEditorGlass` overrides that default. A boolean on a layer takes precedence over the surface. The ordinary `appearance` still controls the backdrop painter and fixed layers.
+- Use `surface.invalidate()` when your artwork changes. For a scrolling painter with a `backdropKey`, include the scroll position in that key. With an unchanged key, moving controls reuse a single cached sample grid. The optional probe reads one 64 × 64 sRGB copy of the app’s backdrop per new painting, shared by every adaptive layer. It can introduce a synchronous transfer on live video. Disabling the option avoids this read.
+- The layer’s `material` and `present` callbacks get its resolved `dark` value. The target receives `data-gl-tone="light"` or `"dark"` while active. Use this attribute for custom tints or hard-coded label colors. For `tabDockLayers`, set the override on the plate. Its lifted selection follows the same tone. Forced colors, opaque rendering, revocation and disposal restore the host styling.
+
+The choice uses mean linear relative luminance at up to 11 interior points. The initial crossover is 0.101. A dark control switches at 0.103 and a light control switches below 0.099. These are Glassloom settings for the sampled artwork. The rendered glass has its own brightness. Appearance and ink switch together to avoid a low-contrast intermediate fade. A small detail can still fall between samples. Combine with [automatic label contrast](#adapt-text-to-the-glass) for mixed images and check the smallest type against your actual backgrounds. See the [measurements and limitations](../../evidence/interaction/luminance/material/README.md).
+
 ### Adapt text to the glass
 
 In **Try the glass fader**, enable **Automatic text contrast**. Move the slider to Clear, choose **Switch background**, then try Frosted. Glassloom selects black or white for each label independently. The default leaves your CSS alone.

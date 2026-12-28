@@ -10,6 +10,8 @@ The [Aperture browser app](docs/aperture.md) now uses the same glass capsule and
 
 ### Added
 
+- [Adaptive glass](docs/integration.md#make-controls-follow-the-background) can switch the material and foreground together as content moves behind controls. It is opt-in through `setAdaptiveMaterial(true)` on the Web or `GlassAdaptiveMaterial::Enabled.apply(cx)` in Rust. Aperture includes an Adaptive glass switch in Lens settings.
+
 - The [iPhone and iPad replay](evidence/interaction/refresh/mobile.md) tests Aperture, WebGL recovery and opaque input with XCTest. It saves portrait and landscape frames on request.
 - Rust pickers can place custom content on an existing plate with `GlassSegmentedPicker::on_shared_surface`. Web pickers accept `foreground: "dom"` to keep photos and icons visible during a drag.
 

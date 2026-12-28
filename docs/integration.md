@@ -941,6 +941,10 @@ To use the fader in your own page, open the generated `glassloom-web/app.mjs`. T
 
 The 0.2 demo uses `backdropKey: () => true` for a fixed drawing. The development fader uses `backdropKey: () => reverse` so **Switch background** repaints the gradient. Size and appearance changes repaint it automatically. For album art, [use the cover image as the key](../ports/web/README.md#reuse-an-unchanged-backdrop) and call `surface.invalidate()` when the track changes. Omit the key for a continuously moving background.
 
+### Make controls follow the background
+
+In the development Web package, load `layout.css` and call `setAdaptiveMaterial(true)` from the package entry point to enable automatic glass for the document. One surface can override it with `adaptiveMaterial: false`. A layer can opt in independently with `adaptiveMaterial: true`. React accepts the same setting on `useEditorGlass`. The existing `adaptiveForeground` option works independently on specific labels. See [the Web API and scrolling example](../ports/web/README.md#adapt-glass-to-the-backdrop) and [the Rust setup](#choose-label-contrast-on-desktop).
+
 ### Try automatic label contrast
 
 Serve the [development Web package](#get-the-development-web-package), open [Glass strength](http://127.0.0.1:8080/?glass) and choose **Automatic text contrast**. Move to **Clear**, choose **Switch background**, then try **Frosted**. With WebGPU or WebGL 2 active, the labels can switch between black and white independently.
@@ -1503,6 +1507,32 @@ let (surface, ink) = GlassSurface::new(GlassMaterial::Clear, px(38.))
 ```
 
 If one ink cannot cover the range, Glassloom increases the backing behind the surface. A requested `content_backing` is a minimum. Even with one color, a partial backing can increase. Mixed and partially backed fields target an estimated 5.5∶1 to allow for variation near the edge. Empty samples retain the default policy.
+
+**Let the material follow scrolling content.** In 0.3, call `GlassAdaptiveMaterial::Enabled.apply(cx)` once at app startup to opt in for controls with known backgrounds. The default is `Disabled`. Store one `GlassMaterialHistory::default()` per moving surface in your view. Each frame, pass evenly spaced opaque sRGB samples from your own content under the control.
+
+```rust
+use glassloom::{
+    gpui::{App, Rgba, Window, div, prelude::*, px},
+    GlassAdaptiveMaterial, GlassMaterial, GlassMaterialHistory, GlassSurface,
+};
+
+fn configure(cx: &mut App) {
+    GlassAdaptiveMaterial::Enabled.apply(cx);
+}
+
+fn hud(history: &mut GlassMaterialHistory, samples: &[Rgba], window: &Window, cx: &App)
+    -> impl IntoElement
+{
+    let (face, ink) = GlassSurface::new(GlassMaterial::Regular, px(22.))
+        .with_material_over_samples(samples, history, window, cx);
+    div().relative().w(px(140.)).h(px(44.))
+        .flex().items_center().justify_center()
+        .child(face)
+        .child(div().text_color(ink).child("Soundings"))
+}
+```
+
+The mean luminance selects a dark or light material. History holds the previous choice near the crossover to avoid flicker. Use `.adaptive_material(true)` or `.adaptive_material(false)` before resolving a surface to override the app setting. Standalone glass text buttons and menus accept the same override, take a uniform color through `.opaque_backdrop(color)` and retain history by control ID. Omit the hint if the background is unknown. Solid fallbacks and Reduce Transparency take precedence.
 
 The [Metal comparison](../evidence/interaction/luminance/metal/README.md) shows why both sides of an edge matter. Inspect fine details and the rim, especially if you cannot describe the whole backdrop. Use an opaque treatment when needed. On the Web, [opt in per label](#try-automatic-label-contrast) to sample the rendered glass directly.
 
