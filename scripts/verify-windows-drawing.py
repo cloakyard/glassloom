@@ -16,7 +16,12 @@ def check_window(study, folder, states, size, *, require_access=False):
     expected = list(states)
     # Old archives contain neither the Tab frame nor automation records.
     # Never treat an incomplete new capture as a legacy one.
-    access = require_access or any("automation" in r or r["state"] == "tab" for r in observations)
+    # Interactive component studies also use this window check. Their UIA
+    # reports describe actionable children and follow their own key sequence.
+    drawing = study in {"images", "shapes", "gradients"}
+    access = require_access or (drawing and any(
+        "automation" in r or r["state"] == "tab" for r in observations
+    ))
     if access:
         expected.insert(1, "tab")
     assert [r["state"] for r in observations] == expected, folder

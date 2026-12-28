@@ -34,9 +34,17 @@ The archived shape, image and gradient captures identify the software Vulkan ada
 
 ### Windows
 
-The [Windows replay](../../../ports/windows/drawing.py) retained one foreground window while the keyboard advanced the scenes. The source check guards against registering a second [UI Automation peer](../../../crates/glassloom/src/windows_access.rs). The archive lacks an external UI Automation reading of these canvases. The [dark appearance](../../interaction/shapes/windows/dark/results.json) also has two outstanding targets outside the four circular-corner samples. The ellipse border reached 88.81% overlap against 88.89% required. The compact continuous gray rim scored 5.044 against a target below 4.429. High-DPI Windows and screen reader speech remain unmeasured.
+The [Windows Server 2022 run](https://github.com/cloakyard/glassloom/actions/runs/52280425891) used [build 20348 at 96 DPI](windows/environment.json). We checked the downloaded `windows-drawing` archive from revision `1b6c6ae0c` against SHA-256 `ddd9029077674e2a68321ede90b6b5c921e9458aa9aa4b59fc4d977c2deb2eb2`. In both appearances the [external UI Automation client](../../../ports/windows/read-controls.ps1) queried the exact window handle captured for every frame.
 
-The next Windows capture will query the window handle of each frame in [the external reader](../../../ports/windows/read-controls.ps1). Across the three fixtures in both appearances the [grader](../../../scripts/verify-windows-drawing.py) requires 62 matching states, including six Tab frames. It checks focus, interactive patterns, children and unchanged pixels after Tab. Older captures can still be checked with `--check-recorded`. A fresh `--capture` requires the UI Automation records. Windows stays partial until that run is graded.
+All 62 [shape](windows/shapes-light/observations.json), [bitmap](windows/images-light/observations.json) and [gradient](windows/gradients-light/observations.json) observations kept focus on the enabled window, with no child controls or interactive patterns. Tab preserved all six initial images pixel for pixel. The C key advanced the boards, and 21 pointer probes in each appearance matched SwiftUI. The [grader](../../../scripts/verify-windows-drawing.py) also checked restoration, clipping, swatches and template edges against the original thresholds.
+
+The representative scope covers the four circular-corner primitives, adaptive sRGB swatches and decorative images. Two [dark-mode targets](windows/shapes-dark/results.json) outside that set remain open. The ellipse border reached 88.81% overlap against 88.89% required. The compact continuous gray rim scored 5.044 against a target below 4.429. Higher Windows scale factors, Narrator output and physical display timing still need verification.
+
+```sh
+for theme in light dark; do
+  python3 scripts/verify-windows-drawing.py "$theme" --capture evidence/verification/shapes/windows --check-recorded
+done
+```
 
 ## Web controls
 

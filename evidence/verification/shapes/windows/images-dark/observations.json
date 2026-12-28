@@ -1,0 +1,312 @@
+{
+  "states": [
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "center",
+      "window": 3539314,
+      "title": "Glass images",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        360
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass images",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            576,
+            399
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass images",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            576,
+            399
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "controls": []
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "tab",
+      "window": 3539314,
+      "title": "Glass images",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        360
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass images",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            576,
+            399
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass images",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            576,
+            399
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "controls": []
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "start",
+      "window": 3539314,
+      "title": "Glass images",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        360
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass images",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            576,
+            399
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass images",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            576,
+            399
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "controls": []
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "end",
+      "window": 3539314,
+      "title": "Glass images",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        360
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass images",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            576,
+            399
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass images",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            576,
+            399
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "controls": []
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "overflow",
+      "window": 3539314,
+      "title": "Glass images",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        360
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass images",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            576,
+            399
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass images",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            576,
+            399
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "controls": []
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "glass",
+      "window": 3539314,
+      "title": "Glass images",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        360
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass images",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            576,
+            399
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass images",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            576,
+            399
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "controls": []
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "restored",
+      "window": 3539314,
+      "title": "Glass images",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        360
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass images",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            576,
+            399
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass images",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            576,
+            399
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "controls": []
+      }
+    }
+  ]
+}

@@ -60,6 +60,20 @@ class WindowsDrawing(unittest.TestCase):
             return grader["check_window"](study, folder, states, size, require_access=True)
         return rows, check
 
+    def test_live_split_controls_do_not_imply_a_decorative_tab_capture(self):
+        with TemporaryDirectory() as temp:
+            folder = Path(temp)
+            size = [448, 352]
+            states = ["initial", "narrow"]
+            rows = [dict(state=name, window=44, windows=1, title="Glass splits", dpi=96,
+                         size=size, translation_px=[0, 0],
+                         automation={"controls": [{"role": "Thumb", "name": "Column width"}]})
+                    for name in states]
+            (folder / "observations.json").write_text(json.dumps(dict(states=rows)))
+            self.assertIsNone(grader["check_window"]("splits", folder, states, size))
+            with self.assertRaises(AssertionError):
+                grader["check_window"]("splits", folder, states[::-1], size)
+
     def test_three_same_window_sequences(self):
         for study in drawing["STUDIES"]:
             with self.subTest(study=study), TemporaryDirectory() as temp:
