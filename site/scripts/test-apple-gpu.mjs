@@ -10,6 +10,7 @@ import {join} from "node:path";
 import {chromium,webkit} from "playwright";
 import {installMeter} from "./measure-recovery.mjs";
 import {checkBackdropReuse} from "./check-backdrop-reuse.mjs";
+import {checkOrder} from "./check-surface-order.mjs";
 import {checkSurfaceBudget} from "./check-surface-scale.mjs";
 import {checkStartupLoss,checkWebGLLoss} from "./test-gpu-fallbacks.mjs";
 import {disableGlassAPIs} from "./opaque-rendering.mjs";
@@ -42,85 +43,6 @@ function track(engine) {
     }
     return gl;
   };
-}
-
-// The two top patches are solid at the sampled row. The bottom half
-// leaves both refractive layers visible. Reverse them and clip the new
-// top in place, then make sure the complete original frame returns.
-async function order(page,src,backend) {
-  return page.evaluate(async ({src,backend}) => {
-    if (backend==="WebGL 2") Object.defineProperty(navigator,"gpu",{value:undefined});
-    const {mountSurface,loadShader} = await import(src);
-    document.body.innerHTML = "<canvas></canvas><canvas></canvas><div></div><div></div>";
-    const [art,canvas,left,right] = document.body.children;
-    art.style.cssText = "position:fixed;top:0;left:0;width:168px;height:96px";
-    left.style.cssText = right.style.cssText = "position:fixed;top:16px;width:88px;height:64px";
-    left.style.left = "16px";
-    right.style.left = "64px";
-    const read = document.createElement("canvas").getContext("2d",{willReadFrequently:true});
-    let clip, pending;
-    function layer(target,color,strength) {
-      const foreground = document.createElement("canvas");
-      const ctx = foreground.getContext("2d");
-      ctx.fillStyle = color;
-      ctx.fillRect(0,0,foreground.width,foreground.height/2);
-      return {target,material:()=>({radius:16,strength,foreground,foregroundKey:1,clip:target===left ? clip : undefined})};
-    }
-    const a = layer(left,"red",.3), b = layer(right,"blue",.8);
-    const surface = mountSurface({art,canvas,shader:loadShader,layers:[a,b],backdropKey:()=>1,
-      paintBackdrop(el) {
-        const ctx = el.getContext("2d");
-        ctx.fillStyle = "#488";
-        ctx.fillRect(0,0,el.width,el.height);
-        ctx.fillStyle = "#deb";
-        for (let x=0;x<el.width;x+=21) ctx.fillRect(x,0,9,el.height);
-      },
-      onState(state) {
-        if (!pending || !state.backend && !state.reason) return;
-        if (state.backend!==backend) return pending.fail(new Error(state.mode));
-        read.canvas.width = canvas.width;
-        read.canvas.height = canvas.height;
-        read.drawImage(canvas,0,0);
-        pending.ok(read.getImageData(0,0,canvas.width,canvas.height).data);
-        pending = null;
-      }});
-    async function draw(pixelRatio,layers,expected) {
-      const scale = pixelRatio ?? devicePixelRatio;
-      const pixels = await new Promise((resolve,reject) => {
-        const timer = setTimeout(()=>reject(new Error("Waiting for overlap paint")),10000);
-        pending = {ok:buffer=>{ clearTimeout(timer); resolve(buffer); },fail:reject};
-        surface.setLayout({pixelRatio,layers});
-        surface.invalidate();
-      });
-      if (canvas.width!==168*scale || canvas.height!==96*scale) throw Error("Wrong device scale");
-      const colors = [36,84,132].map(x => {
-        const i = 4*(32*scale*canvas.width+x*scale);
-        return { "255,0,0,255":"R", "0,0,255,255":"B" }[pixels.slice(i,i+4).join(",")] ?? "?";
-      }).join("");
-      if (colors!==expected) throw Error(backend+" "+scale+"× "+colors+" instead of "+expected);
-      return pixels;
-    }
-    const cases = [];
-    try {
-      for (const ratio of [undefined,1,1.25,1.5,2,undefined]) {
-        const initial = await draw(ratio,[a,b],"RBB");
-        const reversed = await draw(ratio,[b,a],"RRB");
-        clip = {x:16,y:16,width:48,height:64};
-        await draw(ratio,[b,a],"RBB");
-        clip = undefined;
-        const restored = await draw(ratio,[a,b],"RBB");
-        if (initial.some((v,i)=>v!==restored[i])) throw Error("Stale pixels after layer reversal");
-        const first = canvas.width*canvas.height*2;
-        let changed = 0;
-        for (let i=first;i<initial.length;i+=4) {
-          if (initial[i]!==reversed[i] || initial[i+1]!==reversed[i+1] || initial[i+2]!==reversed[i+2]) changed++;
-        }
-        if (changed<100) throw Error("No visible refraction change after layer reversal");
-        cases.push({ratio:ratio??"auto",width:canvas.width,height:canvas.height,changed});
-      }
-      return {devicePixelRatio,cases};
-    } finally { surface.destroy(); }
-  },{src,backend});
 }
 
 // Sample only this browser's processes, outside the timed frame loop.
@@ -222,7 +144,7 @@ try {
     for (const backend of hardware) {
       const page = await runner("order",backend).newPage({viewport:null});
       await page.goto(origin);
-      report.orderTests[backend] = await order(page,src,backend);
+      report.orderTests[backend] = await page.evaluate(checkOrder,{src,backend});
       await page.close();
     }
     const opaque = await runner("opaque","Solid").newPage();
