@@ -61,8 +61,9 @@ export function dockOptions(options) {
     bounce:spring.releaseBounce ?? spring.bounce});
   // A settled touch or drag stays wide longer after lift. Keep quick
   // taps on their own clock. The plate can still compress independently.
-  spring.touchCurve = stretch => spring.releaseDuration===undefined
-    ? createSpring({duration:duration*.95*stretch,bounce:spring.releaseBounce ?? spring.bounce}) : release;
+  spring.touchCurve = (stretch,hold=1) => spring.releaseDuration===undefined
+    ? createSpring({duration:pressPeriod+(duration*.95*stretch-pressPeriod)*hold,
+        bounce:spring.releaseBounce ?? spring.bounce}) : release;
   spring.touchReturn = spring.touchCurve(1);
   spring.makeLift = () => createLift(press,minimum,release);
   // A drag hands off a fully raised lens. Let it shrink a little more
@@ -255,7 +256,10 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
   // Hand off over half a press period centered on the start of the
   // inward bend. Keep the same fraction for this entire stroke.
   function pickupAt(now) {
-    return ease(2*(now-rimReturn.start)/spring.pressPeriod-1.5);
+    return holdWeight((now-rimReturn.start)/spring.pressPeriod);
+  }
+  function holdWeight(age) {
+    return ease(2*age-1.5);
   }
   // The shoulder recovers over five quarters of the press period.
   // Sample it at contact time too, even if no frame ran since press.
@@ -281,7 +285,9 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
         rimReturn = undefined;
         return;
       }
-      const rise = ease((t-1)*1.5);
+      let rise = ease((t-1)*1.5);
+      if (rimReturn.bendAtLift!==undefined)
+        rise = rimReturn.bendAtLift+(rise-rimReturn.bendAtLift)*rimReturn.continuation;
       const free = Math.max(0,1-plateLift)*fall;
       const load = rimReturn.dragAt===undefined ? fall : restraint;
       const bend = span*rise*load*Math.sqrt(Math.max(0,value));
@@ -540,11 +546,16 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
         updateOutline(now,Math.min(1,response.sample(now).lift));
       held = false;
       let liftAt = now;
+      // A stationary finger can lift just before or just after the
+      // press period. Use the same half-period handoff as a pickup,
+      // preserving both quick switches and settled holds.
+      const age = spring.pressPeriod ? (now-heldSince)/spring.pressPeriod : 1;
+      const hold = dragged ? 1 : holdWeight(age);
       if (touch && !cancelled && !dragged && impulse?.speed && impulse.tablet &&
-          impulse.excess && spring.releaseDuration===undefined && now-heldSince<spring.pressPeriod) {
+          impulse.excess && spring.releaseDuration===undefined && age<1) {
         // Only travel faster than pressure can carry a lens past lift.
         // A hold, a drag and a cancelled tap keep their own returns.
-        const remaining = 1-(now-heldSince)/spring.pressPeriod;
+        const remaining = 1-age;
         const load = Math.min(1,2*impulse.excess)*ease(remaining*1.5);
         const {curve,speed,distance,leverage} = impulse;
         // Across one and two slots, the measured crest changes much less
@@ -554,15 +565,20 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
         // Up to two destination widths, the rim trails the grip for a
         // full press period. Longer switches transfer the load sooner.
         // Measure actual travel here, before the two-slot impulse cap.
-        const inertia = ease(3-impulse.travel/Math.max(1,grip.width));
+        const inertia = ease(3-impulse.travel/Math.max(1,grip.width))*ease(4*remaining);
         rimReturn = {start:now,curve,speed:speed*load,reach:distance*load/(20+4*inertia),inertia,
           transfer:curve.delay+spring.pressPeriod*inertia,
           span:Math.min(grip.height/2,grip.width/3),opening:.3*Math.sqrt(2/Math.max(1,slots))};
         liftAt += curve.delay*2.5*Math.min(1,slots)*load;
+      } else if (touch && !cancelled && !dragged && rimReturn?.shoulder && hold<1) {
+        // Keep the exact bend at lift. Over the second half of the
+        // handoff, allow progressively more of the bend to continue.
+        rimReturn.bendAtLift = ease(1.5*(age-1));
+        rimReturn.continuation = ease(4*(age-1));
       }
       relaxOutline(now,(cancelled || dragged) && !!rimReturn?.shoulder);
       resist(0,now);
-      let curve = touch && (dragged || now-heldSince>=spring.pressPeriod)
+      let curve = touch && hold
         ? spring.touchReturn : dragged ? spring.dragReturn : undefined;
       let verticalCurve;
       if (touch && !cancelled && curve?.omega) {
@@ -574,7 +590,7 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
         const pace = Math.min(1,6*Math.abs(stretch)*(1-pull));
         const energy = stretch**2*(1-pull)*(1+edge);
         const extra = load*(1-pace)+(1-load)*edge*energy/2;
-        if (extra) curve = spring.touchCurve(1+extra);
+        if (extra || hold<1) curve = spring.touchCurve(1+extra,hold);
         // At rest and at full recoil the transverse spring follows
         // its own period. Between them the two responses share load.
         // Blend toward the midpoint of the short and long returns
