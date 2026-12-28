@@ -371,6 +371,7 @@ enum Input {
     CoverNotes(bool),
     SwapCommand(bool),
     ReplaceChoice(Option<usize>),
+    SetRange(usize),
     ReduceMotion,
     Contact {
         id: u32,
@@ -1200,6 +1201,67 @@ pub fn actions(scene: &str, scenario: &str) -> Vec<Action> {
             check("release", sample(1, Up, 170, 100, &["tap"]), 1),
             check("final", WaitMs(120), 1),
         ],
+        ("native/range", name) if name.contains("-queued-") => {
+            // The mouse can deliver several events between paints. Key
+            // dispatch can force a draw, so check both input orders too.
+            const DOWN: Input = Press(180, 100);
+            const UP: Input = Release(180, 100);
+            const FAR: Input = Press(244, 100);
+            const LIFT: Input = Release(244, 100);
+            let mut steps = vec![picker("initial", Initial, 0, 0)];
+            if name.starts_with("key-") || name.ends_with("-key") {
+                steps.push(picker("focus", FocusNext, 0, 0));
+            }
+            let events: &'static [Input] = match name {
+                "mouse-queued-repeat" => &[DOWN, UP, DOWN, UP],
+                "mouse-queued-return" => &[DOWN, UP, Press(116, 100), Release(116, 100)],
+                "mouse-queued-next" | "mouse-queued-cancel" => &[DOWN, UP, FAR],
+                "mouse-queued-drag" => &[DOWN, UP, Press(116, 100), Drag(244, 100)],
+                "mouse-queued-redirect" => &[DOWN, UP, DOWN, SetRange(2)],
+                "mouse-queued-reject" => &[DOWN, UP, SetRange(0)],
+                "mouse-queued-replace" => &[DOWN, UP, FAR, ReplaceChoice(Some(2))],
+                "key-queued-repeat" => &[ArrowRight, Space, Space],
+                "key-queued-return" => &[ArrowRight, Space, ArrowRight, ArrowRight, Space],
+                "key-queued-next" => &[ArrowRight, Space, ArrowRight],
+                "mouse-queued-key" => &[DOWN, UP, ArrowRight],
+                "key-queued-mouse" => &[ArrowRight, Space, FAR],
+                _ => unreachable!(),
+            };
+            let (value, changes) = match name {
+                "mouse-queued-return" | "key-queued-return" => (0, 2),
+                "mouse-queued-redirect" => (2, 1),
+                "mouse-queued-reject" => (0, 1),
+                _ => (1, 1),
+            };
+            steps.push(picker("queued", Burst(events), value, changes));
+            match name {
+                "mouse-queued-cancel" => {
+                    steps.push(picker("cancel", Escape, 1, 1));
+                    steps.push(picker("late-up", LIFT, 1, 1));
+                }
+                "mouse-queued-redirect" => steps.push(picker("late-up", UP, 2, 1)),
+                "mouse-queued-reject" => steps.push(picker("retry", Burst(&[DOWN, UP]), 1, 2)),
+                "mouse-queued-replace" => {
+                    steps.push(picker("restore", ReplaceChoice(None), 1, 1));
+                    steps.push(picker("late-up", LIFT, 1, 1));
+                }
+                "key-queued-next" | "mouse-queued-key" => {
+                    steps.push(picker("release", Space, 2, 2))
+                }
+                "mouse-queued-next" | "key-queued-mouse" | "mouse-queued-drag" => {
+                    steps.push(picker("release", LIFT, 2, 2));
+                }
+                _ => {}
+            }
+            let last = steps.last().unwrap();
+            steps.push(Action {
+                stage: "final",
+                input: WaitMs(160),
+                expected: last.expected,
+                changes: last.changes,
+            });
+            steps
+        }
         ("native/range", name) if name.contains("-shared-") => {
             let touch = name.starts_with("touch-");
             let unselected = name.ends_with("-unselected");
@@ -1915,6 +1977,10 @@ impl Input {
             }),
             SwapCommand(alternate) => viewer(window).update(cx, |host, cx| {
                 host.menu.alternate = alternate;
+                cx.notify();
+            }),
+            SetRange(index) => viewer(window).update(cx, |host, cx| {
+                host.value = Control::Range(index);
                 cx.notify();
             }),
             ReplaceChoice(index) => viewer(window).update(cx, |host, cx| {

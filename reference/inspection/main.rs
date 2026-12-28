@@ -567,6 +567,25 @@ impl Frame {
                 region(self, "lower", [173, 102, 187, 109], lower);
             }
             "native/range" => {
+                if scenario.contains("-queued-") {
+                    // The newly committed Mid and the following press on Far
+                    // must both be visible in the first paint after the burst.
+                    let held = stage == "queued"
+                        && matches!(
+                            scenario,
+                            "mouse-queued-cancel"
+                                | "mouse-queued-drag"
+                                | "mouse-queued-next"
+                                | "key-queued-mouse"
+                        );
+                    for (i, name) in ["near", "middle", "far"].into_iter().enumerate() {
+                        let left = 84 + 64 * i as u32;
+                        let changed =
+                            value != 0 && (i == 0 || i == value as usize) || held && i == 2;
+                        region(self, name, [left + 6, 93, left + 12, 107], changed);
+                    }
+                    return;
+                }
                 if scenario.contains("-choice-") && stage != "final" {
                     // Sample the tint clear of the updated text and focus ring.
                     // The replaced glyphs alone must not count as feedback.

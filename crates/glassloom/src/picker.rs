@@ -240,16 +240,17 @@ impl PickerState {
         }
     }
 
-    fn finish(&mut self, index: usize, touch: bool, w: &Window, cx: &mut Context<Self>) -> bool {
+    fn finish(&mut self, index: usize, w: &Window, cx: &mut Context<Self>) -> bool {
+        let idle = self.interaction == Interaction::default();
         self.set(Interaction::default(), cx);
         if self.press_focus.transferred(&self.focus, w) {
             return false;
         }
-        if !touch {
-            return index != self.selected.committed;
-        }
+        // Rapid clicks can arrive before the host paints its last selection.
+        // Re-selecting the requested option is a no-op. Returning to the
+        // previously painted option is a real change.
         let changed = self.selected.request(index);
-        if changed {
+        if changed && idle {
             // Expanded taps may have had no drag or pressed state to clear.
             cx.notify();
         }
@@ -357,7 +358,7 @@ fn track_contact(
             && w.is_window_active()
             && let Some(index) = pressed
         {
-            if state.update(cx, |s, cx| s.finish(index, true, w, cx)) {
+            if state.update(cx, |s, cx| s.finish(index, w, cx)) {
                 select(index, w, cx);
             }
         } else if input != next {
@@ -542,7 +543,10 @@ impl RenderOnce for GlassSegmentedPicker {
             if s.pending.part().is_some_and(&unavailable) {
                 s.pending.cancel();
             }
-            let tracking = s.interaction.contact.is_some()
+            // Acknowledging the previous release must not cancel a newer
+            // mouse press or touch. A different host selection still wins.
+            let tracking = s.interaction.origin.is_some()
+                || s.interaction.contact.is_some()
                 || (preview.is_some() && preview == s.pending.part());
             let interaction = if s.selected.sync(selected, tracking) {
                 s.pending.cancel();
@@ -999,7 +1003,7 @@ impl RenderOnce for GlassSegmentedPicker {
                         }
                         let changed = up.update(cx, |s, cx| {
                             if w.is_window_active() {
-                                s.finish(index, w.is_touch_tap(), w, cx)
+                                s.finish(index, w, cx)
                             } else {
                                 s.set(Interaction::default(), cx);
                                 false
@@ -1108,7 +1112,7 @@ impl RenderOnce for GlassSegmentedPicker {
                             .read(cx)
                             .pending
                             .accepts(w.is_touch_tap(), Some(index))
-                        && state.update(cx, |s, cx| s.finish(index, true, w, cx))
+                        && state.update(cx, |s, cx| s.finish(index, w, cx))
                     {
                         action(index, w, cx);
                     }
