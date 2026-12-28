@@ -8,6 +8,45 @@ import numpy as np
 from PIL import Image
 
 PHASES = (("initial", 700, 364), ("resized", 804, 404), ("restored", 700, 364))
+METAL_PHASES = (*PHASES[:2], ("blurred", 804, 404), ("blur-resized", 700, 364),
+                ("unblurred", 700, 364), PHASES[-1])
+
+
+def check_background(c, phase):
+    opaque = phase in ("initial", "restored")
+    blurred = phase in ("blurred", "blur-resized")
+    assert c["windowOpaque"] == c["layerOpaque"] == opaque, (phase, "window or layer opacity", c)
+    assert c["effectViews"] == c["activeBackdrops"] == int(blurred), (phase, "AppKit backdrop", c)
+    return "opaque" if opaque else "blurred" if blurred else "transparent"
+
+
+def check_idle(directory, conditions, scale, appearance):
+    ranges = {}
+    for scene, phase in (("opaque", "initial"), ("transparent", "resized"), ("blurred", "blurred"),
+                         ("unblurred", "unblurred"), ("redrawn", "unblurred"), ("restored", "restored")):
+        name = f"idle-{scene}.png"
+        c = conditions[name]
+        assert c["appearance"] == ("NSAppearanceNameAqua" if appearance == "light" else "NSAppearanceNameDarkAqua")
+        assert c["applicationActive"] and c["keyWindow"] and c["mainWindow"] and c["scale"] == scale
+        assert not (c["increaseContrast"] or c["reduceTransparency"])
+        assert c["surfaceGeneration"] == 2 * len(METAL_PHASES)
+        assert (c["drawableWidth"], c["drawableHeight"], c["drawableCount"]) == (700*scale, 364*scale, 3)
+        background = check_background(c, phase)
+        with Image.open(directory / name) as image:
+            assert "A" in image.getbands(), (name, "missing alpha")
+            pixels = np.asarray(image.convert("RGBA"))
+        h, w, _ = pixels.shape
+        assert (h, w) == (396*scale, 700*scale), (name, pixels.shape)
+        # An empty capture would also give zero alpha in the center.
+        stripe = pixels[h//4:3*h//4, 12*scale:28*scale].astype(np.int16)
+        assert np.all(stripe[:, :, 3] == 255) and np.all(stripe[:, :, 2] > stripe[:, :, 0] + 64), (name, "stripe")
+        center = pixels[h//4:3*h//4, w//4:3*w//4, 3]
+        ranges[scene] = [int(center.min()), int(center.max())]
+        # The system backdrop can apply its own tint in a window-only capture.
+        if background != "blurred":
+            expected = 255 if background == "opaque" else 0
+            assert ranges[scene] == [expected, expected], (name, "stale clear alpha", ranges[scene])
+    return ranges
 
 
 def frame(directory, name):
@@ -54,11 +93,12 @@ def linux_events(directory, scale, appearance, rounds=None):
     return dict(adapter=adapter, draw_call_us=events)
 
 
-def check(directory, scale, appearance, mac, rounds=None):
+def check(directory, scale, appearance, mac, rounds=None, *, legacy_metal=False):
     conditions = json.loads((directory / "conditions.json").read_text()) if mac else {}
     info = dict(os=conditions["initial-a.png"]["os"]) if mac else linux_events(directory, scale, appearance, rounds)
     rows = []
-    for i, (phase, w, h) in enumerate(PHASES):
+    phases = METAL_PHASES if mac and not legacy_metal else PHASES
+    for i, (phase, w, h) in enumerate(phases):
         shape = ((h + (32 if mac else 0))*scale, w*scale, 3)
         y, x = np.ogrid[:shape[0], :shape[1]]
         dx = (x+.5)/scale - w/2
@@ -92,23 +132,27 @@ def check(directory, scale, appearance, mac, rounds=None):
                     assert not (c["increaseContrast"] or c["reduceTransparency"])
                     assert c["os"] == info["os"]
                     assert c.get("surfaceGeneration", 0) == i*2 + (j+1 if key == recovered else 0)
-                c = conditions[recovered+".png"]
-                assert (c["drawableWidth"], c["drawableHeight"]) == (w*scale, h*scale)
-                assert c["drawableCount"] == (2 if phase == "resized" else 3)
+                    if not legacy_metal:
+                        row["background"] = check_background(c, phase)
+                    if not legacy_metal or key == recovered:
+                        assert (c["drawableWidth"], c["drawableHeight"]) == (w*scale, h*scale)
+                        assert c["drawableCount"] == (2 if phase in ("resized", "blurred") else 3)
                 error = np.abs(after-frame(directory, native))
                 row.update(swiftui_face_mae=round(float(error[face].mean()), 3),
                            swiftui_rim_mae=round(float(error[rim].mean()), 3))
             rows.append(row)
+    if mac and not legacy_metal:
+        info["idle_alpha"] = check_idle(directory, conditions, scale, appearance)
     if rounds is not None:
         info.update(rounds=rounds, matched_frames=len(rows) * len(trials(rounds)))
     return dict(**info, frames=rows)
 
 
-def verify(root, linux=None, rounds=None):
+def verify(root, linux=None, rounds=None, *, legacy_metal=False):
     if linux:
         return {f"{backend}-{scale}": check(root/f"{backend}-{scale}", scale, linux, False, rounds)
                 for backend in ("x11", "wayland") for scale in (1, 2)}
-    return {theme: check(root/theme, 2, theme, True) for theme in ("light", "dark")}
+    return {theme: check(root/theme, 2, theme, True, legacy_metal=legacy_metal) for theme in ("light", "dark")}
 
 
 if __name__ == "__main__":
@@ -125,9 +169,12 @@ if __name__ == "__main__":
         rounds = previous["x11-1"].get("rounds") if args.check_recorded else 1
     if rounds is not None and (not args.linux or rounds < 1):
         parser.error("--rounds requires Linux and a positive count")
-    report = verify(args.directory, args.linux, rounds)
+    # Only the previous three-phase archive may omit window and effect metadata.
+    legacy_metal = not args.linux and args.check_recorded and len(previous["light"]["frames"]) == 6
+    report = verify(args.directory, args.linux, rounds, legacy_metal=legacy_metal)
     if args.check_recorded:
         assert previous == report, dest
     else:
         dest.write_text(json.dumps(report, indent=2)+"\n")
-    print(f"Verified {len(report)*6*len(trials(rounds))} recovered surfaces with pixel-identical controls in {args.directory}")
+    matched = sum(len(item["frames"]) for item in report.values()) * len(trials(rounds))
+    print(f"Verified {matched} recovered surfaces with pixel-identical controls in {args.directory}")

@@ -64,9 +64,25 @@ pub(crate) struct Pacing {
     tracking: Tracking,
     defer_repeats: u8,
     idle_grace: u8,
+    clear_attempts: u8,
 }
 
 impl Pacing {
+    pub(crate) fn background_changed(&mut self) {
+        self.invalidate();
+        // The retained drawable still has the previous clear alpha. After
+        // GPUI's boost ends, reserve one draw and at most one retry.
+        self.clear_attempts = 2;
+    }
+
+    pub(crate) fn clear_pending(&self) -> bool {
+        self.clear_attempts != 0
+    }
+
+    pub(crate) fn submission_failed(&mut self) {
+        self.clear_attempts = self.clear_attempts.saturating_sub(1);
+    }
+
     pub(crate) fn set_enabled(&mut self, enabled: bool) {
         if self.enabled() != enabled {
             self.cancel_tracking();
@@ -154,6 +170,9 @@ impl Pacing {
     }
 
     pub(crate) fn receipt(&mut self) -> Option<Presentation> {
+        // Every successfully encoded scene contains the current clear,
+        // including ordinary dirty frames without presentation tracing.
+        self.clear_attempts = 0;
         // A callback belongs only to this successful input draw. The
         // ordered path has a two-tick guard at either drawable limit.
         let ticks = match self.tracking {
@@ -258,6 +277,40 @@ impl Pacing {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_failed_clear_retries_once_and_never_starts_an_idle_loop() {
+        let mut p = Pacing::default();
+        assert!(!p.clear_pending());
+        p.background_changed();
+        assert!(p.clear_pending());
+        p.invalidate(); // Window::present invalidates before each attempt.
+        p.submission_failed();
+        assert!(p.clear_pending());
+        p.invalidate();
+        p.submission_failed();
+        for _ in 0..120 {
+            assert!(!p.clear_pending());
+            p.submission_failed();
+        }
+    }
+
+    #[test]
+    fn a_successful_encode_retires_the_latest_clear_even_without_tracing() {
+        for failed_first in [false, true] {
+            let mut p = Pacing::default();
+            p.background_changed();
+            p.submission_failed();
+            p.background_changed(); // Supersede the old clear, reset its budget.
+            if failed_first {
+                p.submission_failed();
+            }
+            assert!(p.clear_pending());
+            p.invalidate();
+            assert!(p.receipt().is_none());
+            assert!(!p.clear_pending());
+        }
+    }
 
     #[test]
     fn missing_idle_receipt_allows_a_retry_after_three_ticks() {

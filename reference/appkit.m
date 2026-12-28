@@ -249,8 +249,28 @@ void probe_capture(void *view, const char *path, bool dark, void *context, Captu
     if (getenv("GLASSLOOM_PREFERENCE_STUDY") && specimenKind == 2) {
         conditions[@"swiftuiReduceTransparency"] = @(probe_swiftui_reduced_transparency());
     }
-    if (surfaceGeneration) {
-        CAMetalLayer *layer = (CAMetalLayer *)[(__bridge NSView *)view layer];
+    if ([NSProcessInfo.processInfo.arguments containsObject:@"--capture-recovery"]) {
+        NSView *host = (__bridge NSView *)view;
+        CAMetalLayer *layer = (CAMetalLayer *)host.layer;
+        NSView *content = window.contentView;
+        NSUInteger count = 0, active = 0;
+        // A clear layer alone cannot tell a blurred window from plain
+        // transparency. Check the effect view in the actual stacking order.
+        BOOL belowHost = YES;
+        for (NSView *child in content.subviews) {
+            if (child == host) belowHost = NO;
+            if (![child isKindOfClass:NSVisualEffectView.class]) continue;
+            NSVisualEffectView *effect = (NSVisualEffectView *)child;
+            ++count;
+            if (belowHost && !effect.hiddenOrHasHiddenAncestor &&
+                effect.state == NSVisualEffectStateActive &&
+                effect.blendingMode == NSVisualEffectBlendingModeBehindWindow &&
+                NSEqualRects(effect.frame, content.bounds)) ++active;
+        }
+        conditions[@"windowOpaque"] = @(window.opaque);
+        conditions[@"layerOpaque"] = @(layer.opaque);
+        conditions[@"effectViews"] = @(count);
+        conditions[@"activeBackdrops"] = @(belowHost ? 0 : active);
         conditions[@"surfaceGeneration"] = @(surfaceGeneration);
         conditions[@"drawableWidth"] = @(layer.drawableSize.width);
         conditions[@"drawableHeight"] = @(layer.drawableSize.height);
