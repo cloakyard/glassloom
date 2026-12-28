@@ -14,6 +14,19 @@ The [grader](../../../scripts/verify-field-parity.py) reopens the [46-state sequ
 
 The desktop studies use scripted input and synthetic samples. See [field measurements](../../../docs/research.md#single-line-fields) for the individual comparisons.
 
+## Translucent cards on Retina
+
+On macOS 27.3.1 (26C91), an Apple M2 Max rendered the [two-card example](../../../crates/glassloom/examples/field_cards/scene.rs) on its built-in 3456 × 2234 Liquid Retina XDR display at 2×. Both runs used active key windows with Reduce Transparency, Increase Contrast and Reduce Motion off. The [keyboard replay](../../../src/field_cards.rs) moved focus in both directions, switched the built-in outline on and off, typed, selected text and undid the edit. Two runs of 11 states per appearance gave the same [contrast measurements](cards/contrast.json).
+
+| Card | Light prompt | Light focus | Dark prompt | Dark focus |
+| --- | ---: | ---: | ---: | ---: |
+| Track title | 9.69∶1 | [5.53∶1](cards/light/title.png) | 12.82∶1 | [6.07∶1](cards/dark/title.png) |
+| Artist name | 9.85∶1 | [5.85∶1](cards/light/artist.png) | 13.33∶1 | [6.27∶1](cards/dark/artist.png) |
+
+In the 800 × 514 px captures, the top edges sit 49 and 50 px into their respective rows after the nominal 64 px title bar. Sampling both at 48 px mixed the second outline with two rows of backdrop and reported 2.33∶1. The [grader](../../../scripts/verify-field-cards.py) locates the 304 × 64 pt rectangle on each idle card before it looks at focus. Every pixel across the straight 2 pt band on all four sides must reach 3∶1 against both the card and the background. Rounded corners, moving backgrounds and screen reader speech are outside this measurement.
+
+Run `python3 scripts/verify-field-cards.py evidence/verification/fields/cards --check-recorded` to regrade the second run. For a fresh capture, build with `cargo build --locked -p glassloom-probe --features presentation-trace` after `./scripts/prepare`, then run `python3 scripts/verify-field-cards.py "$(mktemp -d)" --capture target/debug/glassloom-probe`.
+
 ## Web preview
 
 On December 28, 2026 the [browser replay](../../../site/scripts/test-field-parity.mjs) loaded the extracted Web module and layout sheet on macOS 27.3.1 (26C91). It uses native input elements with Glassloom labels and the public `mountSecureField` helper. The host handles form submission and select-on-return. Each engine ran 17 matched checkpoints in Light with standard motion and Dark with reduced motion at 2×. A second run produced identical [observations](web.json).

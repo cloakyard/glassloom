@@ -1,0 +1,32 @@
+{
+  "light": {
+    "os": "Version 27.3.1 (Build 26C91)",
+    "scale": 2,
+    "reduceTransparency": false,
+    "increaseContrast": false,
+    "reduceMotion": false,
+    "title": {
+      "prompt": 9.69,
+      "focus": 5.53
+    },
+    "artist": {
+      "prompt": 9.85,
+      "focus": 5.85
+    }
+  },
+  "dark": {
+    "os": "Version 27.3.1 (Build 26C91)",
+    "scale": 2,
+    "reduceTransparency": false,
+    "increaseContrast": false,
+    "reduceMotion": false,
+    "title": {
+      "prompt": 12.82,
+      "focus": 6.07
+    },
+    "artist": {
+      "prompt": 13.33,
+      "focus": 6.27
+    }
+  }
+}

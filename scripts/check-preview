@@ -278,6 +278,8 @@ done
 "$python" -m unittest scripts.test_press_parity scripts.test_text_parity scripts.test_scroll_parity scripts.test_container_parity
 "$python" scripts/verify-field-parity.py
 "$python" -m unittest scripts.test_field_parity
+"$python" -m unittest scripts.test_field_cards
+"$python" scripts/verify-field-cards.py evidence/verification/fields/cards --check-recorded
 editing=evidence/interaction/fields/editing
 "$python" scripts/verify-fields.py "$editing" --editing --check-recorded
 for theme in light dark; do

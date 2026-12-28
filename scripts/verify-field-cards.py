@@ -29,6 +29,33 @@ def read(path, scale):
         return np.asarray(content, dtype=np.int16)
 
 
+def card_edges(row, card, scale):
+    """Locate each card on the idle image, independently of the focus stroke."""
+    def extent(line, start, length):
+        pixels = np.flatnonzero(np.max(abs(line - card), axis=1) <= 3)
+        assert pixels.size, "missing idle card"
+        low, high = pixels[0], pixels[-1] + 1
+        assert abs(low - start * scale) <= scale and high - low == length * scale, (
+            "unexpected card bounds", low, high)
+        return low, high
+
+    # A 257 pt window can distribute its extra point between flex rows.
+    # The two rims can land on different device-pixel offsets at 2×.
+    left, right = extent(row[56 * scale], 48, 304)
+    top, bottom = extent(row[:, 200 * scale], 24, 64)
+    horizontal = slice(left + 32 * scale, right - 32 * scale)
+    vertical = slice(top + 22 * scale, bottom - 22 * scale)
+    width = 2 * scale
+    return ((slice(top, top + width), horizontal), (slice(bottom - width, bottom), horizontal),
+            (vertical, slice(left, left + width)), (vertical, slice(right - width, right)))
+
+
+def focus_contrast(row, edges, card, background):
+    # All pixels in each straight 2 pt band must contrast with both neighbors.
+    stroke = np.concatenate([row[edge].reshape(-1, 3) for edge in edges])
+    return min(contrast(stroke, card).min(), contrast(stroke, background).min())
+
+
 def grade(folder, dark):
     conditions = json.loads((folder / "conditions.json").read_text())
     appearance = "NSAppearanceNameDarkAqua" if dark else "NSAppearanceNameAqua"
@@ -73,15 +100,14 @@ def grade(folder, dark):
         count = 10 * scale ** 2
         ink = np.partition(ratios, -count)[-count]
         assert ink >= 4.5, (name, "prompt contrast", ink)
+        edges = card_edges(idle[row], card, scale)
 
         def check_focus(frame, double=False):
             delta = np.max(abs(frame - idle), axis=2) > 12
             other = delta[:112*scale] if index else delta[112*scale:]
             assert not other.any(), (name, "inactive card changed")
-            for y in (23, 85):
-                assert crop(delta, 80, y, 320, y+5).any(axis=0).all(), (name, "horizontal rim")
-            for x in (47, 349):
-                assert crop(delta, x, 46, x+5, 66).any(axis=1).all(), (name, "vertical rim")
+            rim = focus_contrast(frame[row], edges, card, background)
+            assert rim >= 3, (name, "focus contrast", rim)
             # Exclude text, selection and the blinking caret, but keep every
             # corner and the entire outset area of the built-in focus ring.
             crop(delta, 70, 46, 330, 66)[:] = False
@@ -90,11 +116,9 @@ def grade(folder, dark):
                 assert extra.sum() > 400 * scale ** 2, (name, "missing control ring")
             else:
                 assert not extra.any(), (name, "extra focus outline")
+            return rim
 
-        check_focus(focused)
-        stroke = np.median(crop(focused, 120, 24, 280, 26), axis=(0, 1))
-        rim = min(contrast(stroke, card), contrast(stroke, background))
-        assert rim >= 3, (name, "focus contrast", rim)
+        rim = check_focus(focused)
         report[name] = dict(prompt=round(float(ink), 2), focus=round(float(rim), 2))
         if index == 0:
             for state in ("restored", "reverse", "typed", "selected", "styled-selected", "undo"):
@@ -113,7 +137,9 @@ def grade(folder, dark):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
-    parser.add_argument("--capture", type=Path, help="Path to glassloom-probe on macOS")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--capture", type=Path, help="Path to glassloom-probe on macOS")
+    mode.add_argument("--check-recorded", action="store_true")
     args = parser.parse_args()
     results = {}
     for theme in ("light", "dark"):
@@ -124,4 +150,8 @@ if __name__ == "__main__":
                            check=True, timeout=45)
         results[theme] = grade(folder, theme == "dark")
         print("field cards", theme, results[theme], flush=True)
-    (args.root / "contrast.json").write_text(json.dumps(results, indent=2) + "\n")
+    path = args.root / "contrast.json"
+    if args.check_recorded:
+        assert results == json.loads(path.read_text()), "field card contrast report changed"
+    else:
+        path.write_text(json.dumps(results, indent=2) + "\n")
