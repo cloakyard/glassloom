@@ -21,3 +21,9 @@ All 96 fresh drags committed once. The range returned to 50 after every interrup
 In 18 additional synthetic touch sequences, lifting before the browser delivered mutation records still cancelled a hidden range. The first summary remained usable while its disclosure collapsed. Rewriting an existing open attribute preserved the edit. In the [menu replay](../../../../../site/scripts/test-action-consumer.mjs), touch could still slide directly from the trigger onto a command.
 
 Run `npm --prefix site run test:web-consumer` for the normal layout. For the mirrored run, set the test page's document direction to `rtl` and emulate dark appearance and reduced motion before calling `checkPanelClosure`. These results cover event delivery and final values. Physical touch, stylus input, screen readers and presented frames remain unverified.
+
+## Keyboard interruptions
+
+On December 28, 2026 the [Space replay](../../../../../site/scripts/test-activation-overlap.mjs) used Playwright keyboard input on macOS 27.3.1 in Chromium 161, WebKit 27.2 and Firefox 162. Tests mounted controls inside an open shadow root. They covered a switch, a stepper with a separate input and buttons, a swipe action row and sortable headers with and without reordering.
+
+Across the three browsers, the previous preview (`glassloom-6c51160181dca8b9`) committed 45 of 48 stale releases and two of 15 subsequent keys cancelled by the host. The shared activation guard rejected all of them. All 30 fresh Space presses and programmatic clicks still worked. The [overlap replay](../../../../../site/scripts/test-contact-overlap.mjs) also checks pointer takeover. These are browser events. Repeat with a physical keyboard and screen reader.

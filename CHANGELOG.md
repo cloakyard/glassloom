@@ -67,6 +67,10 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Fixed
 
+- [Flat and grouped tabs](evidence/macos/inspection/tab-ownership/README.md) keep the original input device in control and reject stale or obscured releases.
+- [Web controls](evidence/interaction/convergence/controls/panels/README.md#keyboard-interruptions) discard interrupted Space presses before a switch, stepper, swipe row or sortable header can activate.
+- [Web tabs](evidence/web/hardware/coast/README.md) wake their glass on the first pressure frame even on the current tab. Coastline now uploads only the sampled part of its opaque landscape. The [offline Search viewer](docs/agent-inspection.md#diagnose-a-delayed-search-lens) also compares the first 235 ms of a press.
+
 - [Wide Web tab bars](evidence/interaction/convergence/search-web/tablet/drag/presented/README.md) no longer send a second Search icon across the bar after a tab selection.
 - [Switches, sliders and segmented pickers](evidence/interaction/convergence/controls/panels/README.md) discard stale presses when a panel closes and reopens. WebKit can press a focused switch again.
 
