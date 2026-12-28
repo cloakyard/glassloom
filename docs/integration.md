@@ -962,6 +962,8 @@ Pass the tab bar, the editor container and the surface options (`art`, `canvas`,
 - **Lift quickly on a wide dock.** Tap a tab from Search, then touch the moving lens again as it narrows. The lens continues from its visible position and width. A small wobble during the tap leaves the switch intact. Set `adaptive.spring.releaseDuration` in milliseconds for a fixed release without the extra rebound. [Replay the landing](agent-inspection.md#diagnose-a-delayed-search-lens) to check custom settings.
 - **Pull beyond either end.** `adaptive.spring.edgeTravel` limits how far the grip moves beyond the end. The layer option `plateTravel` controls the bar’s flex separately. Neither moves the buttons.
 
+If a layout animates within the bar, invalidate the surface on each change. The Web dock [measures each visible slot once per draw](../evidence/verification/dock-feedback/measure/README.md) and shares that measurement between the label painter and selection lens. Relative positions determine when to refresh the lettering. Moving the entire bar together can reuse the same texture.
+
 Check cancellation, a second touch during the return and Reduce Motion. [Lens options and defaults](../ports/web/README.md#magnify-labels-under-a-moving-tab) · [Compare a SwiftUI recording](#compare-tab-motion-on-mac)
 
 ### Try the React editor on dev
