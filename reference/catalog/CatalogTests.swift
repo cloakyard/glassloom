@@ -20,6 +20,27 @@ final class CatalogTests: XCTestCase {
         XCTAssertTrue(element.waitForExistence(timeout: 6), "Missing \(element)", file: file, line: line)
     }
 
+    func testUnsupportedPaste() {
+        let app = launch("unsupportedPaste")
+        let paste = app.buttons["paste-route"].firstMatch
+        require(paste)
+        require(app.staticTexts["Pastes 0, saves 0"])
+        print("Unsupported paste AX enabled=\(paste.isEnabled), frame=\(paste.frame)")
+        XCTAssertGreaterThan(paste.frame.width, 0)
+        XCTAssertGreaterThan(paste.frame.height, 0)
+        capture("Unsupported content")
+        // Verify delivery directly. AX may report enabled even on a muted button.
+        let point = app.coordinate(withNormalizedOffset: .zero)
+            .withOffset(CGVector(dx: paste.frame.midX, dy: paste.frame.midY))
+        point.tap()
+        require(app.staticTexts["Pastes 0, saves 0"])
+        point.press(forDuration: 0.6)
+        require(app.staticTexts["Pastes 0, saves 0"])
+        app.buttons["Save route"].tap()
+        require(app.staticTexts["Pastes 0, saves 1"])
+        capture("After unsupported contacts")
+    }
+
     func testGlassButton() {
         let app = launch("actions")
         let button = app.buttons["save"], disabled = app.buttons["disabled"]

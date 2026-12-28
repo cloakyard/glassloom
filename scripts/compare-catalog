@@ -283,6 +283,9 @@ TESTS = {
         "SidebarCommands": "toggle the tablet sidebar and check compact detail stays in place on phone",
         "InspectorCommands": "open and close with the shortcut, then repeat with the toolbar",
     }),
+    "testUnsupportedPaste": ("unsupportedPaste", {
+        "PasteButton": "tap and hold with an unsupported type, verify no delivery and use the adjacent action",
+    }),
 }
 TEST_PAGES = {name: page for name, (page, _) in TESTS.items()}
 INTERACTIONS = {target: action for _, targets in TESTS.values() for target, action in targets.items()}

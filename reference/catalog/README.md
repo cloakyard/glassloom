@@ -232,10 +232,14 @@ Three command cases used `b62094cc`. The toolbar comparison used `f80c40fc`.
 The document scene used `314e6d57`. The original case plans, launch conditions
 and attachments remain unchanged.
 
-The 122 named targets include 44 of 45 Must have, 48 of 53 Good to have and
-30 of 36 Post-1.0 entries. Eleven APIs are unavailable on these devices.
-`PasteButton` remains untested because we could not verify isolation from
-the host pasteboard. We left the clipboard untouched.
+The baseline's 122 named targets include 44 of 45 Must have, 48 of 53 Good
+to have and 30 of 36 Post-1.0 entries. The [separate PasteButton
+test](../../evidence/interaction/apple-27/catalog/0.3/paste/README.md)
+brings the current plan to 52 cases and 123 targets, including 31 Post-1.0
+entries. The other eleven APIs are unavailable on these devices.
+The test taps and holds with a fresh unsupported content type, checks for
+zero deliveries and uses an adjacent action. It never seeds a pasteboard
+or loads a provider. A supported paste still needs an isolated clipboard.
 The counts describe native reference coverage. Glassloom platform checks
 remain separate.
 
@@ -417,7 +421,7 @@ fixed. Floating windows and external displays remain open.
 
 ### Vertical scrolling and control tracking
 
-Run this supplemental case separately from the 51 catalog cases. It uses a
+Run this supplemental case separately from the main catalog cases. It uses a
 single [scroll view](GesturePage.swift) and keeps the original coverage count.
 
 ```sh

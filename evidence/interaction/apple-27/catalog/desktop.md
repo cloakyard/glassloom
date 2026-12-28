@@ -1,6 +1,6 @@
-# Catalog entries without directed simulator input
+# Desktop references and gaps in simulator coverage
 
-The [interaction audit](../../../../scripts/audit_interactions.py) lists 12 of 134 API entries without a directed iPhone or iPad test. The [catalog plan](../../../../scripts/compare-catalog) excludes 11 because the APIs are unavailable in the iOS SDK. The remaining entry, `PasteButton`, appears on the Actions page. [Pasteboard isolation was unverified](../../../../reference/catalog/README.md), so the tests left the clipboard untouched.
+The [interaction audit](../../../../scripts/audit_interactions.py) lists 11 of 134 API entries without a directed iPhone or iPad test. All 11 are unavailable in the iOS SDK. This archive also includes `PasteButton`, which has since gained a [directed test for unsupported content](0.3/paste/README.md). Successful paste remains open.
 
 Six entries have a SwiftUI Mac behavior replay. A seventh exposed disabled visibility commands. Five have earlier Glassloom desktop examples only. These checks describe the scope of the archived input and leave platform status unchanged.
 

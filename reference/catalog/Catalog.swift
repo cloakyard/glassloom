@@ -150,6 +150,7 @@ private struct CatalogPage: View {
 
     @ViewBuilder private var content: some View {
         switch page {
+        case "unsupportedPaste": UnsupportedPaste()
         case "shortcuts": Color.clear
         case "glass": glass
         case "groups": groups
@@ -442,5 +443,23 @@ private struct CatalogPage: View {
             } }
         }.foregroundStyle(.teal).frame(width: 300, height: 230)
             .padding().containerShape(RoundedRectangle(cornerRadius: 26))
+    }
+}
+
+// Ask SwiftUI for a fresh dynamic type. The fixture never seeds a clipboard
+// or requests the contents of a provider.
+private struct UnsupportedPaste: View {
+    @State private var type = UTType(filenameExtension: UUID().uuidString)!
+    @State private var deliveries = 0
+    @State private var saves = 0
+
+    var body: some View {
+        VStack(spacing: 28) {
+            PasteButton(supportedContentTypes: [type]) { _ in deliveries += 1 }
+                .accessibilityIdentifier("paste-route")
+            Button("Save route") { saves += 1 }
+                .buttonStyle(.glass)
+            Text("Pastes \(deliveries), saves \(saves)")
+        }
     }
 }

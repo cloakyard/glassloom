@@ -17,9 +17,10 @@ comparisons.
 **200 of 204 executions passed.** A single case can cover multiple entries.
 117 of 122 directed targets passed with matching conditions in all four
 combinations. The remaining five were DocumentGroup, DocumentGroupLaunchScene,
-SidebarCommands, InspectorCommands and TextEditingCommands. The other
-[12 entries](../desktop.md) have no directed simulator test. Eleven are
-unavailable on iOS. PasteButton requires an isolated clipboard.
+SidebarCommands, InspectorCommands and TextEditingCommands. The first
+pass omitted 12 entries. [Eleven](../desktop.md) are unavailable on iOS.
+A [separate PasteButton test](paste/README.md) now covers unsupported
+content. A successful paste still requires an isolated clipboard.
 
 The runner recorded cases individually, including missing launch conditions
 when the system document browser failed to open the new document. Keep this
