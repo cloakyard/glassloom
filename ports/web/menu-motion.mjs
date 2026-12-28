@@ -219,12 +219,11 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
   // Mirroring can change row contents without moving the outer rectangle.
   const matchesPress = () => sameBox(bounds,panel.getBoundingClientRect()) &&
     direction===win.getComputedStyle(panel).direction;
+  // The expanding mask can expose a button before its label appears.
+  const hiddenInk = () => revealing() && parseFloat(win.getComputedStyle(panel).getPropertyValue("--gl-menu-ink"))===0;
   const hit = event => {
     const item = row(panel.getRootNode().elementFromPoint(event.clientX,event.clientY));
-    if (!item || !panel.contains(item)) return;
-    // An expanding mask can already contain a button whose label is
-    // still transparent. Never activate it on an early finger lift.
-    if (revealing() && parseFloat(win.getComputedStyle(panel).getPropertyValue("--gl-menu-ink"))===0) return;
+    if (!item || !panel.contains(item) || hiddenInk()) return;
     return item;
   };
   function highlight(next) {
@@ -269,10 +268,16 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
   const cancel = bindContact(panel,{
     signal,capture:false,
     begin(event) {
-      if ((event.pointerType!=="touch" && event.pointerType!=="pen") ||
-          !panel.hasAttribute("data-gl-slide") || !fits()) return false;
       const item = row(event.target);
       if (!item || !panel.contains(item)) return false;
+      if ((event.pointerType!=="touch" && event.pointerType!=="pen") ||
+          !panel.hasAttribute("data-gl-slide") || !fits()) {
+        // Native taps lack a slide's release hit test. Disarm a press
+        // on invisible ink now, before its delayed click can arrive.
+        // Cancelling the contact leaves browser scrolling untouched.
+        if (hiddenInk()) return cancel();
+        return false;
+      }
       start = item;
       choices = watchChoices(panel,cancel);
       measurePress();

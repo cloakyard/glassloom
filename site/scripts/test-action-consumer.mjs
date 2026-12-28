@@ -199,6 +199,23 @@ async function checkMenuSlides(page,src) {
         click(copy);
         check();
         if (log.length) throw Error("Early release ran an invisible command");
+        // A mouse or native tap on an overflowing panel has no slide
+        // preview. Delay its compatibility click until the ink appears.
+        for (const type of ["touch","pen","mouse"]) {
+          const overflow = type!=="mouse";
+          popup.style.maxHeight = overflow ? "132px" : "";
+          opening.currentTime = 130;
+          const box = copy.getBoundingClientRect();
+          if (opacity(0)!==0 || (popup.scrollHeight>popup.clientHeight)!==overflow ||
+              document.elementFromPoint(box.left+box.width/2,box.top+box.height/2)!==copy)
+            throw Error("Missing transparent command target for "+type);
+          send(copy,"pointerdown",copy,type);
+          send(copy,"pointerup",copy,type);
+          opening.currentTime = 280;
+          if (opacity(0)!==1) throw Error("Delayed click preceded the reveal");
+          if (click(copy) || log.length || !popup.matches(":popover-open"))
+            throw Error("Failed to suppress "+type+" click after a press on invisible ink");
+        }
         opening.currentTime = 223.5;
         const outline = getComputedStyle(popup).clipPath;
         if (!(opacity(0)>0 && opacity(0)<1 && Math.abs(opacity(1)-.52*opacity(0))<.01))
