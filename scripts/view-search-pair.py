@@ -1,0 +1,60 @@
+#!/usr/bin/env python3
+"""Build an offline iPad Search viewer from two check-search-pair.py reports."""
+import argparse
+import base64
+import json
+import math
+from pathlib import Path
+import re
+import struct
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent / "evidence/interaction/convergence/search-web/tablet/drag/presented"
+
+
+def read_run(folder):
+    report = json.loads((folder / "results.json").read_bytes())
+    if not re.fullmatch(r"glassloom-[a-f0-9]{16}", report["module"]):
+        raise ValueError(f"Unexpected module in {folder}")
+    run = {"module": report["module"], "sheets": []}
+    for suffix in ("", "Dwell"):
+        path = folder / f"turns{suffix}.png"
+        png = path.read_bytes()
+        # 2 columns × (2 speeds × 10 samples), each crop is 590 × 60.
+        if (png[:16] != b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR" or
+                png[16:26] != struct.pack(">IIBB", 1180, 1200, 8, 0)):
+            raise ValueError(f"Expected a 1180 × 1200 grayscale sheet at {path}")
+        sheet = {"image": base64.b64encode(png).decode("ascii"), "rows": []}
+        # Order matches the two ten-row strips in check-search-pair.py.
+        schedules = ([[300, 620, 720, 880, 1080], [300, 460, 660, 740, 840]] if suffix else
+                     [[300, 620, 820, 980, 1180], [300, 460, 560, 640, 740]])
+        for speed, schedule in enumerate(schedules):
+            for source in ("Native", "Web"):
+                takes = report[source + suffix]["takes"]
+                if len(takes) != 2 or takes[speed]["schedule"] != schedule:
+                    raise ValueError(f"Wrong speed or pause in {path} for {source}")
+                take = takes[speed]
+                times = take["previewMs"]
+                if (len(times) != 10 or not all(math.isfinite(t) for t in times)
+                        or any(a > b for a, b in zip(times, times[1:]))):
+                    raise ValueError(f"Invalid preview times in {path} for {source}")
+                if not 0 <= take["crossingFrames"] <= take["frames"] or take["frames"] < 10:
+                    raise ValueError(f"Invalid frame count in {path} for {source}")
+                sheet["rows"].append({k: take[k] for k in ("previewMs", "crossingFrames", "frames")})
+        run["sheets"].append(sheet)
+    return run
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("output", type=Path)
+    parser.add_argument("--before", type=Path, default=ROOT / "before")
+    parser.add_argument("--after", type=Path, default=ROOT / "after")
+    args = parser.parse_args()
+    runs = [read_run(path) for path in (args.before, args.after)]
+    template = (HERE / "search-pair.html").read_text()
+    data = json.dumps(runs, allow_nan=False, separators=(",", ":")).replace("<", r"\u003c")
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    with args.output.open("x") as output:
+        output.write(template.replace("__CAPTURES__", data))
+    print(args.output)

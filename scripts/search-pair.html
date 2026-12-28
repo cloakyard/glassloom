@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glassloom · iPad Search release</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#162542;font:15px/1.4 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1000px;margin:auto;padding:clamp(12px,4vw,42px)}
+header,.controls,.seek,figcaption{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{margin:0 0 24px}.tag{font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:#425674}
+h1{font-size:clamp(27px,4vw,42px);letter-spacing:-.04em;line-height:1.15;margin:7px 0 0}
+.panel{background:white;border:1px solid #dbe2ec;border-radius:22px;box-shadow:0 8px 28px #1a3b7007;padding:0 clamp(12px,3vw,24px)}
+.controls{padding:16px 0;flex-wrap:wrap;border-bottom:1px solid #e1e6ef;gap:8px}
+button,select{font:inherit;font-size:14px;font-weight:580;border-radius:12px;padding:8px 12px;background:#f0f3f8;border:0;color:inherit;min-height:44px;cursor:pointer}
+button:hover{background:#e2e8f1}button:disabled{opacity:.42;cursor:default}select{max-width:100%;appearance:none;padding-right:32px;background:
+ linear-gradient(45deg,transparent 50%,currentColor 50%) right 17px center/5px 5px no-repeat,
+ linear-gradient(135deg,currentColor 50%,transparent 50%) right 12px center/5px 5px no-repeat,#f0f3f8}
+@media(forced-colors:active){select{appearance:auto}}
+button[aria-pressed=true]{color:white;background:#1b375d}
+.seek{margin:12px 0 0}.seek button{font-size:23px;min-width:44px;padding:0}
+input{flex:1;accent-color:#135eed;min-width:0;cursor:pointer;height:44px}
+#position{font-size:17px;font-weight:650;min-width:112px}
+figure{margin:14px 0;display:grid;grid-template-columns:220px minmax(0,1fr);gap:12px;align-items:center}
+figcaption{flex-wrap:wrap;gap:2px;font-weight:600}figcaption small{flex-basis:100%;font-weight:400}
+canvas{display:block;width:100%;border-radius:6px}small,footer,p{color:#52647e;font-size:13px}
+p{border-top:1px solid #e1e6ef;padding:13px 0;margin:18px 0 0}
+footer{margin:14px 4px;overflow-wrap:anywhere}
+:focus-visible{outline:3px solid #356ec6;outline-offset:3px}
+@media(max-width:740px){
+header{display:block;margin-bottom:16px}.controls>*{flex:auto}figure{grid-template-columns:1fr;gap:4px}
+figcaption{font-size:14px}figcaption small{flex-basis:auto}.seek{gap:4px}.seek button{min-width:44px}
+#position{font-size:14px;min-width:89px}}
+@media(max-width:440px){figcaption small{flex-basis:100%}.controls>*{font-size:13px;padding:7px;min-width:0}.controls select{padding-right:30px}}
+@media(prefers-contrast:more){button,select,.panel{border:1px solid currentColor}}
+</style>
+<main>
+<header><div><div class="tag">Glassloom &nbsp; / &nbsp; 0.3 &nbsp; · &nbsp; iPad</div>
+<h1>Search after lift</h1></div><small>SwiftUI and Web · Simulator capture</small></header>
+<section class="panel" aria-label="Recorded frames">
+<div class="controls">
+<select id="take" aria-label="Sweep speed and pause at Places">
+<option>Slow · 200 ms pause</option><option>Fast · 100 ms pause</option>
+<option>Slow · 100 ms swapped pause</option><option>Fast · 200 ms swapped pause</option>
+</select>
+<select id="source" aria-label="Show captures"><option value="">Both platforms</option><option value="Web">Web only</option><option value="SwiftUI">SwiftUI only</option></select>
+<button id="zoom" aria-pressed="false">Zoom to Search</button>
+<button id="sort" aria-pressed="false">Sort by time</button>
+</div>
+<div class="seek">
+<output id="position" for="sample"></output>
+<button id="prev" aria-label="Previous sample">‹</button>
+<input id="sample" type="range" min="1" max="10" step="1" value="5" aria-label="Sample">
+<button id="next" aria-label="Next sample">›</button>
+</div>
+<div id="frames" aria-live="polite" aria-atomic="true"></div>
+<p>Times are measured from lift in each recording. Negative values precede lift. Each step shows the nearest captured frame. The recordings have different frame times and the steps are uneven.</p>
+</section>
+<footer>A crossing frame is one where at least 100 pixels in the space between the tabs and Search changed by more than 20 grayscale levels from rest. Counts cover the entire recording. Zoom shows the Search button and its path.<br><span id="builds"></span></footer>
+</main>
+<script>
+const runs = __CAPTURES__;
+const $ = id=>document.getElementById(id);
+const sample = $("sample"), frames = $("frames");
+const paired = ["Before","After"], platforms = ["SwiftUI","Web"];
+$("builds").textContent = runs.map((run,i)=>paired[i]+" · "+run.module).join("   /   ");
+const sheets = runs.flatMap(run=>run.sheets.map(sheet=>{
+  const image = new Image();
+  image.src = "data:image/png;base64,"+sheet.image;
+  sheet.png = image;
+  return image.decode();
+}));
+const active = id=>$(id).getAttribute("aria-pressed")==="true";
+function render(){
+  const index = sample.valueAsNumber-1, take = $("take").selectedIndex;
+  const speed = take%2, filter = $("source").value;
+  $("prev").disabled = index===0;
+  $("next").disabled = index===9;
+  $("position").value = "Sample "+(index+1)+"/10";
+  const items = [];
+  runs.forEach((run,i)=>{
+    const sheet = run.sheets[Math.floor(take/2)];
+    for (const web of [0,1]){
+      if (filter && filter!==platforms[web]) continue;
+      const row = sheet.rows[2*speed+web];
+      items.push({i,web,sheet,row,time:row.previewMs[index]});
+    }
+  });
+  if (active("sort")) items.sort((a,b)=>a.time-b.time);
+  frames.replaceChildren();
+  for (const {i,web,sheet,row,time} of items){
+    const figure = document.createElement("figure"), label = document.createElement("figcaption");
+    const gap = document.createElement("small"), canvas = document.createElement("canvas");
+    const stamp = (time>0?"+":"")+time.toFixed(1)+" ms";
+    label.append(paired[i]+" · "+platforms[web],Object.assign(document.createElement("span"),{textContent:stamp}));
+    gap.textContent = "Crossings · "+row.crossingFrames+" of "+row.frames+" frames";
+    label.append(gap);
+    const offset = active("zoom") ? 265 : 0;
+    canvas.width = 590-offset;
+    canvas.height = 60;
+    canvas.setAttribute("role","img");
+    canvas.setAttribute("aria-label",platforms[web]+" at "+stamp+" from lift, "+(offset?"Search region":"full tab bar"));
+    canvas.getContext("2d").drawImage(sheet.png,web*590+offset,60*(speed*10+index),canvas.width,60,0,0,canvas.width,60);
+    figure.append(label,canvas);
+    frames.append(figure);
+  }
+}
+for (const id of ["zoom","sort"]) $(id).onclick=()=>{
+  $(id).setAttribute("aria-pressed",String(!active(id)));
+  render();
+};
+$("prev").onclick=()=>{sample.stepDown();render()};
+$("next").onclick=()=>{sample.stepUp();render()};
+sample.oninput=$("source").onchange=$("take").onchange=render;
+Promise.all(sheets).then(render).catch(()=>frames.textContent="Unable to read the four captured sheets.");
+</script></html>
