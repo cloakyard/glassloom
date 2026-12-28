@@ -1291,7 +1291,7 @@ A managed sheet uses an 8 px `margin` and a maximum width of 580 px. Put a short
 
 Below 700 px, the sheet reserves the bottom safe area inside its height. Include room for this padding when choosing detents. The default reads `env(safe-area-inset-bottom)`. Set `--gl-sheet-safe-bottom` if your host supplies its own inset. The sheet subtracts its margin before padding the content. The lower corners follow that clearance.
 
-From 700 px viewport width, the detents share a lower edge within a centred 640 px area that expands for taller stops. Set `--gl-sheet-width`, `--gl-sheet-extent` or `--gl-sheet-radius` to tune the layout. Set the extent to `100dvh` to keep the sheet at the bottom.
+At viewport widths of 700 px and above, detents share a lower edge 20 px above the bottom by default. Taller stops can reduce that gap to the sheet margin. Set `--gl-sheet-extent: 640px` for a centred presentation area that expands for taller stops, or `100dvh` to use just the margin. Adjust the width and corners with `--gl-sheet-width` and `--gl-sheet-radius`.
 
 Pulling past a stop moves the sheet with resistance while the accessible height stays in range. Release commits the nearest stop once and springs the visible edge into place. A [second drag](../../evidence/verification/sheet-web/README.md) can catch the moving edge during opening or return. If the keyboard temporarily makes two detents the same height, the sheet restores your selected detent when space returns without firing `onChange`. Set `pullLimit` (112 CSS pixels) to zero to disable overtravel.
 
