@@ -49,6 +49,7 @@ on:
       - 'site/scripts/test-device-replay.mjs'
       - 'site/public/brand/glassloom-108.png'
       - 'evidence/web/hardware/display/**'
+      - 'site/scripts/measure-render-state.mjs'
       - 'site/scripts/measure-recovery.mjs'
       - 'site/scripts/build-offline.mjs'
       - 'site/scripts/device-check.mjs'
@@ -93,6 +94,12 @@ on:
       - 'scripts/check-search-drag.py'
       - 'scripts/check-search-drag-clock.py'
       - 'scripts/test_search_drag_clock.py'
+      - 'scripts/test_search_pair.py'
+      - 'scripts/check-search-pair.py'
+      - 'scripts/capture-search-pair'
+      - 'scripts/search-pair.html'
+      - 'scripts/view-search-pair.py'
+      - 'reference/search-web/ObserveTurn.swift'
       - 'scripts/check-tablet-drag.py'
       - 'scripts/tablet-drag.html'
       - 'evidence/interaction/convergence/menu/study/*/light/gesture-17.json'
@@ -284,7 +291,8 @@ jobs:
           /usr/bin/python3 scripts/check-tablet-drag.py --timed --viewer "$RUNNER_TEMP/tablet-timed.html"
           /usr/bin/python3 scripts/check-tablet-drag.py --dwell --viewer "$RUNNER_TEMP/tablet-dwell.html"
           /usr/bin/python3 scripts/check-tablet-repeats.py --compare transit --check
-          /usr/bin/python3 -m unittest scripts.test_tablet_repeats scripts.test_search_drag_clock
+          /usr/bin/python3 -m unittest scripts.test_tablet_repeats scripts.test_search_drag_clock scripts.test_search_pair
+          /usr/bin/python3 scripts/view-search-pair.py "$RUNNER_TEMP/search-pair.html"
           captures=evidence/interaction/convergence/search-mobile/close
           /usr/bin/python3 scripts/check-webkit-close.py "$captures" --json | diff -u "$captures/timing.json" -
       - name: Check stepped slider endpoints on SwiftUI captures and the packaged Web control
@@ -345,6 +353,7 @@ jobs:
         env:
           GLASSLOOM_WEB_PACKAGE: ${{ runner.temp }}/unpacked/glassloom-web
         run: |
+          node site/scripts/measure-render-state.mjs "$GLASSLOOM_WEB_PACKAGE"/glassloom-*
           node site/scripts/test-menu-handoff.mjs "$GLASSLOOM_WEB_PACKAGE"
           node site/scripts/test-menu-handoff.mjs "$GLASSLOOM_WEB_PACKAGE" --dark
           node site/scripts/test-menu-interruptions.mjs "$GLASSLOOM_WEB_PACKAGE"
