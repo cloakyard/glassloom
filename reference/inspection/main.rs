@@ -503,6 +503,8 @@ impl Frame {
                     _ => None,
                 };
                 if pressed.is_some()
+                    || matches!(scenario, "touch-drag-space" | "mouse-space-burst")
+                        && matches!(stage, "key" | "late-up")
                     || scenario.contains("transfer") && matches!(stage, "transfer" | "late-up")
                     || stage == "final"
                     || stage == "lost" && scenario == "restart-outside"

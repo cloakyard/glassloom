@@ -4,6 +4,8 @@ On December 28, 2026, a SwiftUI picker and a GlassSegmentedPicker ran in separat
 
 ## Disabled choice and interruption
 
+[Space during a mouse press or touch drag](keyboard/README.md) cancels the Glassloom preview before the next paint. A late release keeps the original choice. The equivalent mixed input on the SwiftUI picker is still open.
+
 Disabling the Text inside a SwiftUI Picker left the middle segment enabled in the Accessibility tree. For this comparison the [fixture](../../../reference/interaction/PickerReference.swift) calls the public `setEnabled(_:forSegment:)` on the NSSegmentedControl mounted by SwiftUI. The probe reapplies the setting after a binding change because SwiftUI can rebuild the segments.
 
 - The disabled middle segment remained visible and rejected both AXPress and a click. Dragging from Near through Mid to Far committed once, on release. Releasing on Mid kept Far.

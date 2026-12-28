@@ -793,7 +793,8 @@ pub fn actions(scene: &str, scenario: &str) -> Vec<Action> {
                 step("final", WaitMs(520), 1),
             ]
         }
-        (
+        ("native/range", "touch-drag-space")
+        | (
             "native/check" | "native/command" | "native/soundings" | "native/range"
             | "native/strength",
             "touch-escape"
@@ -849,7 +850,15 @@ pub fn actions(scene: &str, scenario: &str) -> Vec<Action> {
                 y,
                 if dragging { &["drag-ended"] } else { &["tap"] },
             );
-            if scenario.ends_with("-key") {
+            if scenario == "touch-drag-space" {
+                events.extend([
+                    picker("key", Space, 0, 0),
+                    picker("late-up", late, 0, 0),
+                    picker("cursor", ArrowRight, 0, 0),
+                    picker("activate", Space, 1, 1),
+                    picker("final", WaitMs(520), 1, 1),
+                ]);
+            } else if scenario.ends_with("-key") {
                 if scene == "native/range" {
                     events.extend([
                         picker("key", ArrowRight, 0, 0),
@@ -1036,6 +1045,15 @@ pub fn actions(scene: &str, scenario: &str) -> Vec<Action> {
             command("focus", FocusNext, 0),
             command("activate", Space, 1),
             command("final", WaitMs(400), 1),
+        ],
+        ("native/range", "mouse-space-burst") => vec![
+            picker("initial", Initial, 0, 0),
+            picker("focus", FocusNext, 0, 0),
+            picker("press", Press(244, 100), 0, 0),
+            picker("late-up", Burst(&[Space, Release(244, 100)]), 0, 0),
+            picker("cursor", ArrowRight, 0, 0),
+            picker("activate", Space, 1, 1),
+            picker("final", WaitMs(520), 1, 1),
         ],
         ("native/range", "drag-far") => vec![
             picker("initial", Initial, 0, 0),

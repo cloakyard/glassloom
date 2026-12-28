@@ -117,6 +117,45 @@ impl Interaction {
             .or_else(|| enabled.iter().position(|&available| available))
     }
 
+    fn at_cursor(index: usize) -> Self {
+        Self {
+            keyboard: Some(index),
+            ..Self::default()
+        }
+    }
+
+    // Return the new owner and an optional selection request. Space takes
+    // ownership even on the committed option. Otherwise a late mouse-up
+    // or direct lift could still commit the old preview before repaint.
+    fn key(
+        self,
+        key: &str,
+        held: bool,
+        selected: usize,
+        enabled: &[bool],
+    ) -> Option<(Self, Option<usize>)> {
+        let current = self.cursor(selected, enabled)?;
+        match key {
+            "left" | "right" => {
+                let next = adjacent(enabled, current, key == "right");
+                Some((Self::at_cursor(next), None))
+            }
+            "escape"
+                if self.origin.is_some()
+                    || self.contact.is_some()
+                    || Some(current) != Self::default().cursor(selected, enabled) =>
+            {
+                Some((Self::default(), None))
+            }
+            "space" if held => Some((self, None)),
+            "space" => Some((
+                Self::at_cursor(current),
+                (current != selected).then_some(current),
+            )),
+            _ => None,
+        }
+    }
+
     // Reconcile a live preview before painting or exposing it to an assistive client.
     // Do not revive a cancelled drag or a stale cursor when an option returns.
     fn reconcile(self, enabled: &[bool]) -> Self {
@@ -858,13 +897,8 @@ impl RenderOnce for GlassSegmentedPicker {
                         Action::Focus if !disabled => {
                             crate::focus::focus(&handle, w, cx);
                             cursor.update(cx, |s, cx| {
-                                s.set(
-                                    Interaction {
-                                        keyboard: Some(index),
-                                        ..Interaction::default()
-                                    },
-                                    cx,
-                                )
+                                s.pending.cancel();
+                                s.set(Interaction::at_cursor(index), cx);
                             });
                         }
                         Action::Click if !disabled && !checked => action(index, w, cx),
@@ -1016,41 +1050,20 @@ impl RenderOnce for GlassSegmentedPicker {
                         return;
                     }
                     let input = state.read(cx).interaction;
-                    let Some(current) = input.cursor(selected, &enabled) else {
-                        return;
-                    };
-                    let cursor = match event.keystroke.key.as_str() {
-                        "left" => adjacent(&enabled, current, false),
-                        "right" => adjacent(&enabled, current, true),
-                        "escape"
-                            if input.origin.is_some()
-                                || input.contact.is_some()
-                                || Some(current)
-                                    != Interaction::default().cursor(selected, &enabled) =>
-                        {
-                            state.update(cx, |s, cx| s.set(Interaction::default(), cx));
-                            cx.stop_propagation();
-                            return;
+                    if let Some((next, request)) = input.key(
+                        event.keystroke.key.as_str(),
+                        event.is_held,
+                        selected,
+                        &enabled,
+                    ) {
+                        if next != input {
+                            state.update(cx, |s, cx| s.set(next, cx));
                         }
-                        "space" => {
-                            if !event.is_held && current != selected {
-                                action(current, w, cx);
-                            }
-                            cx.stop_propagation();
-                            return;
+                        if let Some(index) = request {
+                            action(index, w, cx);
                         }
-                        _ => return,
-                    };
-                    state.update(cx, |s, cx| {
-                        s.set(
-                            Interaction {
-                                keyboard: Some(cursor),
-                                ..Interaction::default()
-                            },
-                            cx,
-                        )
-                    });
-                    cx.stop_propagation();
+                        cx.stop_propagation();
+                    }
                 })
         });
         if let Some((size, enabled, action, state)) = tap {
@@ -1149,6 +1162,36 @@ mod tests {
                     .mouse_move(left, true, px(67.), || Some(1))
                     .is_none()
             );
+        }
+    }
+
+    #[test]
+    fn space_retires_each_preview_even_when_the_selection_does_not_change() {
+        for direct in [false, true] {
+            let held = Interaction {
+                origin: (!direct).then_some(0),
+                contact: direct.then_some(Contact {
+                    origin: 0,
+                    scroll: false,
+                }),
+                pressed: Some(2),
+                slide: Some(Slide {
+                    start: px(12.),
+                    current: px(108.),
+                }),
+                ..Default::default()
+            };
+            let enabled = [true; 3];
+            let (owner, request) = held.key("space", false, 0, &enabled).unwrap();
+            assert_eq!(request, None);
+            assert!(owner.origin.is_none() && owner.contact.is_none());
+            assert!(owner.pressed.is_none() && owner.slide.is_none());
+            assert_eq!(owner.preview(px(48.), 3), None);
+            assert_eq!(owner.cursor(0, &enabled), Some(0));
+            let (next, request) = owner.key("right", false, 0, &enabled).unwrap();
+            assert_eq!(request, None);
+            assert_eq!(next.key("space", false, 0, &enabled).unwrap().1, Some(1));
+            assert_eq!(next.key("space", true, 0, &enabled).unwrap().1, None);
         }
     }
 

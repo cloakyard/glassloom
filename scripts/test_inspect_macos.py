@@ -460,6 +460,27 @@ class Inspection(unittest.TestCase):
             digest = hashlib.sha256((folder / (version + ".png")).read_bytes()).hexdigest()
             self.assertEqual(digest, picker[version]["finalPng"])
 
+    def test_picker_space_interrupts_a_held_preview(self):
+        folder = mac.ROOT / "evidence/verification/picker-mac/keyboard"
+        report = json.loads((folder / "replays.json").read_bytes())
+        self.assertEqual(report["scene"], "native/range")
+        cases = {case["scenario"]: case for case in report["cases"]}
+        self.assertEqual(set(cases), {"mouse-space-burst", "touch-drag-space"})
+        self.assertTrue(set(cases).issubset(mac.CATALOG["native/range"]["scenarios"]))
+        for name, case in cases.items():
+            with self.subTest(scenario=name):
+                before, after = case["before"], case["after"]
+                self.assertEqual((before["status"], after["status"]), ("failed", "passed"))
+                self.assertEqual((before["lateUp"]["value"], before["lateUp"]["changes"]), (2, 1))
+                self.assertEqual(after["lateUp"], {"value": 0, "changes": 0, "changedRegions": []})
+                self.assertEqual(after["final"], {"value": 1, "changes": 1,
+                                                   "changedRegions": ["near", "middle"]})
+        for version in ("before", "after"):
+            frame = cases["touch-drag-space"][version]
+            self.assertEqual(frame["keyFarChanged"], version == "before")
+            digest = hashlib.sha256((folder / (version + ".png")).read_bytes()).hexdigest()
+            self.assertEqual(frame["keyPng"], digest)
+
     def test_control_ownership(self):
         folder = mac.ROOT / "evidence/macos/inspection/control-ownership"
         report = json.loads((folder / "replays.json").read_bytes())

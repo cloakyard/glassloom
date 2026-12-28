@@ -63,6 +63,7 @@ CATALOG = {
     "native/range": dict(name="Range", source=f"{NATIVE}/scenes.rs",
                          implementation="crates/glassloom/src/picker.rs",
                          scenarios=["drag-far", "escape-burst", "lost-button", "key-commit",
+                                    "mouse-space-burst", "touch-drag-space",
                                     "touch-far", "touch-reverse", "touch-cancel", "cancel-retry",
                                     "restart-outside", "touch-tap", "mouse-owner", "mouse-away", "mouse-takeover",
                                     "touch-escape", "touch-deactivate", "touch-key",

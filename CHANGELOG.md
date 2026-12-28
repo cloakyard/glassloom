@@ -89,6 +89,7 @@ The [Aperture browser app](docs/aperture.md) now uses the same glass capsule and
 
 ### Fixed
 
+- Pressing Space while dragging a Rust segmented picker cancels its preview. Lifting no longer commits a second choice.
 - Web steppers now match the iPhone and iPad control proportions, retain generous hit targets and keep the keyboard ring visible at a range limit. Mouse presses clear the ring.
 - Web navigation links now use Glassloom buttons. Holding Return no longer opens a second destination as focus changes.
 - Web pickers reject stale keyboard activations when a choice becomes unavailable and redraw disabled labels in the lens. Mac picker labels now align more closely with SwiftUI.
