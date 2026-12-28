@@ -10,6 +10,7 @@ use gpui::{
     size,
 };
 use std::{
+    cell::Cell,
     rc::Rc,
     time::{Duration, Instant},
 };
@@ -140,15 +141,43 @@ impl Hold {
     }
 }
 
+// The arrows and the optional enlarged touch area share a center. Track
+// the visible face with the same scale-rounding rules as other controls.
+// A change to touch padding alone must not interrupt a physical mouse.
+#[derive(Default)]
+struct Targets {
+    face: crate::touch::PressBounds,
+    touch_size: Cell<Option<gpui::Size<Pixels>>>,
+}
+
+impl Targets {
+    fn relocated(
+        &self,
+        bounds: Bounds<Pixels>,
+        touch_size: Option<gpui::Size<Pixels>>,
+        scale: f32,
+        pending: &crate::touch::PendingPress,
+        hold: Option<&Hold>,
+        pending_touch: bool,
+    ) -> bool {
+        let resized = self.touch_size.replace(touch_size) != touch_size;
+        self.face
+            .relocated(bounds, scale, pending, hold.is_some() || pending_touch)
+            || (resized
+                && (pending_touch
+                    || pending.part().is_some()
+                    || hold.is_some_and(|h| h.touch_steps.is_some())))
+    }
+}
+
 struct State {
     focus: FocusHandle,
     press_focus: crate::focus::PressFocus,
-    bounds: Bounds<Pixels>,
+    targets: Targets,
     value: f64,
     hold: Option<Hold>,
     pending: crate::touch::PendingPress,
     pending_touch: Option<Contact>,
-    touch_bounds: Option<Bounds<Pixels>>,
     repeat: Option<gpui::Task<()>>,
     adjust: Option<(GlassValueRange, Adjust)>,
 }
@@ -175,11 +204,11 @@ impl State {
         &mut self,
         phase: TouchPhase,
         at: Point<Pixels>,
+        bounds: Bounds<Pixels>,
         w: &Window,
         cx: &mut Context<Self>,
     ) -> Option<(f64, Adjust)> {
         let (scale, adjust) = self.adjust.clone()?;
-        let bounds = self.touch_bounds?;
         let over = Half::at(bounds, at).filter(|_| at.x < bounds.right() && at.y < bounds.bottom());
         let Some(half) = over else {
             self.stop(cx);
@@ -307,7 +336,7 @@ fn direct_repeat(state: &gpui::Entity<State>, hit: gpui::Hitbox, w: &mut Window)
         } else if !s.repeating_touch() {
             return;
         }
-        let edit = state.update(cx, |s, cx| s.direct(phase, at, w, cx));
+        let edit = state.update(cx, |s, cx| s.direct(phase, at, hit.bounds, w, cx));
         if let Some((value, adjust)) = edit {
             adjust(Input::Pointer(value), w, cx);
         }
@@ -454,12 +483,11 @@ impl RenderOnce for GlassStepper {
             State {
                 focus,
                 press_focus: Default::default(),
-                bounds: Default::default(),
+                targets: Default::default(),
                 value,
                 hold: None,
                 pending: Default::default(),
                 pending_touch: None,
-                touch_bounds: None,
                 repeat: None,
                 adjust: None,
             }
@@ -544,23 +572,26 @@ impl RenderOnce for GlassStepper {
         let face = canvas(
             move |bounds, w, _| crate::touch::target(bounds, self.touch_size, w),
             move |bounds, hit, w, cx| {
+                let state = paint_state.read(cx);
+                let relocated = state.targets.relocated(
+                    bounds,
+                    self.touch_size,
+                    w.scale_factor(),
+                    &state.pending,
+                    state.hold.as_ref(),
+                    state.pending_touch.is_some(),
+                );
+                if relocated {
+                    // Drop the timer even while the pointer is stationary
+                    // or outside the arrows waiting to re-enter.
+                    paint_state.update(cx, |s, cx| s.stop(cx));
+                }
                 if !disabled {
                     let mid = bounds.center().y;
                     let owner = paint_state.entity_id();
                     // Keep the preview, cancellation and release on the regular
                     // display tick while the contact can still become a scroll.
                     let down = paint_state.clone();
-                    if paint_state.read(cx).touch_bounds != Some(hit.bounds) {
-                        paint_state.update(cx, |s, cx| {
-                            if s.repeating_touch()
-                                || s.pending_touch.is_some()
-                                || s.pending.part().is_some()
-                            {
-                                s.stop(cx);
-                            }
-                            s.touch_bounds = Some(hit.bounds);
-                        });
-                    }
                     if self.touch_repeat {
                         direct_repeat(&paint_state, hit.clone(), w);
                     }
@@ -592,9 +623,6 @@ impl RenderOnce for GlassStepper {
                         },
                     );
                 }
-                if paint_state.read(cx).bounds != bounds {
-                    paint_state.update(cx, |s, _| s.bounds = bounds);
-                }
                 let ink = if let Some((surface, ink)) = material {
                     surface.paint_with_calibration(
                         bounds,
@@ -606,8 +634,9 @@ impl RenderOnce for GlassStepper {
                     Hsla::from(rgb(if dark { 0xffffff } else { 0 }))
                 };
                 // Waiting touches and captured holds share one highlight.
-                let highlighted =
-                    held.or_else(|| preview.filter(|h| !disabled && h.available(scale, value)));
+                let highlighted = held
+                    .or_else(|| preview.filter(|h| !disabled && h.available(scale, value)))
+                    .filter(|_| !relocated);
                 let half_height = bounds.size.height / 2.;
                 for half in [Half::Up, Half::Down] {
                     let up = half == Half::Up;
@@ -808,7 +837,8 @@ impl RenderOnce for GlassStepper {
                 .tab_stop(true)
                 .on_mouse_down(MouseButton::Left, move |e, w, cx| {
                     w.prevent_default();
-                    let Some(half) = Half::at(state.read(cx).bounds, e.position) else {
+                    let Some(half) = Half::at(state.read(cx).targets.face.painted(), e.position)
+                    else {
                         return;
                     };
                     let current = state.read(cx);
@@ -923,6 +953,48 @@ mod tests {
             }
             assert_eq!(changes, expected);
         }
+    }
+
+    #[test]
+    fn moving_the_stepper_retires_pressed_and_paused_holds_on_the_first_frame() {
+        let now = Instant::now();
+        let face = Bounds::new(point(px(170.), px(88.)), size(px(20.), px(24.)));
+        let mut moved = face;
+        moved.origin.x += px(32.);
+        let padding = Some(size(px(44.), px(88.)));
+        for mut hold in [Hold::begin(Half::Up, now), Hold::touch(Half::Down, now)] {
+            for over in [hold.over, None] {
+                hold.retarget(over, now);
+                let targets = Targets::default();
+                let pending = crate::touch::PendingPress::default();
+                assert!(!targets.relocated(face, padding, 2., &pending, None, false));
+                assert!(!targets.relocated(face, padding, 2., &pending, Some(&hold), false));
+                assert!(targets.relocated(moved, padding, 2., &pending, Some(&hold), false));
+                assert_eq!(targets.face.painted(), moved);
+                assert_eq!(Half::at(targets.face.painted(), face.center()), None);
+                assert!(!targets.relocated(face, padding, 2., &pending, None, false));
+            }
+        }
+    }
+
+    #[test]
+    fn touch_padding_and_display_scale_have_distinct_effects_on_stepper_holds() {
+        let now = Instant::now();
+        let targets = Targets::default();
+        let pending = crate::touch::PendingPress::default();
+        let mouse = Hold::begin(Half::Up, now);
+        let touch = Hold::touch(Half::Down, now);
+        let face = Bounds::new(point(px(170.), px(88.)), size(px(20.), px(24.)));
+        let mut snapped = face;
+        snapped.origin.x += px(0.5);
+        let padding = Some(size(px(44.), px(88.)));
+        assert!(!targets.relocated(face, None, 1., &pending, None, false));
+        assert!(!targets.relocated(face, padding, 1., &pending, Some(&mouse), false));
+        assert!(!targets.relocated(snapped, padding, 2., &pending, Some(&mouse), false));
+        assert!(targets.relocated(snapped, None, 2., &pending, Some(&touch), false));
+        assert!(targets.relocated(snapped, padding, 2., &pending, None, true));
+        // The same half-point shift without a scale change is real movement.
+        assert!(targets.relocated(face, padding, 2., &pending, Some(&mouse), false));
     }
 
     #[test]
