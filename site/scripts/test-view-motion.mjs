@@ -15,7 +15,7 @@ const sha=bytes=>createHash("sha256").update(bytes).digest("hex");
 async function fixture(dir) {
   const width=320,height=360,scene="player/position",scenario="stretch-return";
   const checkpoints=[{phase:"initial",ms:0,width:37,height:24,center:160,centerY:180,lift:0},
-    {phase:"held",ms:650},{phase:"final",ms:2200}];
+    {phase:"held",ms:38000/60},{phase:"final",ms:2200}];
   const trajectory=Array.from({length:132},(_,i)=>{
     const t=(i+1)*1000/60;
     const face=t<1200 ? 57 : 37;
@@ -111,7 +111,8 @@ test("a local matrix becomes one offline motion viewer",async t=>{
       return [...document.images].map(img=>[img.naturalWidth,img.naturalHeight]);
     });
     assert.deepEqual(await dimensions(),Array(3).fill([320,360]));
-    assert.equal(await page.locator("#time").textContent(),"650 ms");
+    assert.equal(await page.locator("#time").textContent(),"633.333 ms");
+    assert.equal(await page.locator("#capture").textContent(),"Capture");
     assert.equal(await page.locator("#face").textContent(),"57 px");
     assert.equal(await page.locator("#metrics tr").count(),3);
     await page.locator("#tick").press("ArrowRight");

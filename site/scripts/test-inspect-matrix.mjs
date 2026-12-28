@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import {test} from "node:test";
+import {readFile} from "node:fs/promises";
 import {fileURLToPath} from "node:url";
 import {launch} from "./inspect/browser.mjs";
 import {runMotionMatrix} from "./inspect/matrix.mjs";
@@ -22,6 +23,7 @@ test("per-frame motion against three procedural backgrounds",async t=>{
     {scene:"player/repeat",scenario:"drag-on",renderer:"webgpu"},
     {scene:"player/repeat",scenario:"drag-cancel",renderer:"opaque",reducedMotion:true},
     {scene:"player/play",scenario:"press-exit",appearance:"dark"},
+    {scene:"player/play",scenario:"triple-tap",renderer:"webgpu",hz:120},
   ]) {
     const config = {...settings,...options};
     const {scenario,hz,renderer} = config;
@@ -32,6 +34,13 @@ test("per-frame motion against three procedural backgrounds",async t=>{
       assert.equal(o.clock,"virtual");
       assert.equal(o.hz,hz);
       assert.deepEqual(o.backgrounds.map(b=>b.background),["light","dark","detail"]);
+      if (scenario==="triple-tap") {
+        const path=new URL("../../evidence/interaction/apple-27/buttons/retaps/phone-light.json",import.meta.url);
+        const {taps}=JSON.parse(await readFile(path,"utf8")).groups[5];
+        assert.deepEqual(o.input,taps.flatMap(({down,up})=>[{type:"down",ms:down},{type:"up",ms:up}]));
+        for (const [a,b] of [[0,1],[1,2]])
+          assert(!o.trajectory.some(([ms])=>ms>taps[a].up && ms<=taps[b].down));
+      }
       assert.equal(o.trajectory.length,o.backgrounds[0].checkpoints.at(-1).ms*hz/1000);
       assert.ok(o.trajectory.every((r,i)=>r.length===o.columns.length && Math.abs(r[0]-(i+1)*1000/hz)<.001));
       if (scenario==="stretch-return") {

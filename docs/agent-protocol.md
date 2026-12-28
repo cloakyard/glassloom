@@ -129,7 +129,15 @@ node site/scripts/inspect.mjs matrix player/position --scenario stretch-return \
 node site/scripts/view-motion.mjs target/inspect/slider.json target/inspect/slider.html
 ```
 
-Also try `player/position` with `regrip`, `player/repeat` with `drag-on` or `drag-cancel` and `player/play` with `press-exit`. Use both `--hz 60` and `--hz 120`. Add `--reduced-motion` to test accessibility behavior. For an actual WebGPU adapter use `--renderer webgpu --adapter hardware`.
+Also try `player/position` with `regrip`, `player/repeat` with `drag-on` or `drag-cancel` and `player/play` with `press-exit` or `triple-tap`. Use both `--hz 60` and `--hz 120`. Add `--reduced-motion` to test accessibility behavior. For an actual WebGPU adapter use `--renderer webgpu --adapter hardware`.
+
+To find dropped presses, run the following replay. It uses [iPhone contact times](../evidence/web/inspection/matrix/README.md#three-rapid-taps) with two gaps shorter than a frame. In the offline viewer, step through the three taps and check that the button grows on the third tap and compresses during recoil. With reduced motion, check the tint instead. Synthetic pointer events test feedback. They do not generate browser clicks.
+
+```sh
+node site/scripts/inspect.mjs matrix player/play --scenario triple-tap \
+  --hz 120 --capture frames > target/inspect/taps.json
+node site/scripts/view-motion.mjs target/inspect/taps.json target/inspect/taps.html
+```
 
 To compare the two virtual rates, run the same command with `--hz 60` into `target/inspect/slider-60.json`. Run `node site/scripts/compare-motion.mjs target/inspect/slider-60.json target/inspect/slider.json`. This checks every common timestamp, rejects mismatched build or gesture settings and locates the first disagreement. [Recheck the archived Apple GPU runs](../evidence/web/inspection/matrix/README.md) without a browser.
 

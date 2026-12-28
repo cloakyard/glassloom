@@ -89,6 +89,7 @@ on:
       - 'site/scripts/compare-motion.mjs'
       - 'site/scripts/test-compare-motion.mjs'
       - 'evidence/web/inspection/matrix/**'
+      - 'evidence/interaction/apple-27/buttons/retaps/phone-light.json'
       - 'site/scripts/test-inspection.mjs'
       - 'site/scripts/test-control-cadence.mjs'
       - 'site/scripts/test-control-input.mjs'
@@ -416,6 +417,7 @@ jobs:
             evidence/interaction/aperture
             examples/inspect
             evidence/web/inspection/matrix
+            evidence/interaction/apple-27/buttons/retaps
             ports/web
             shaders
             site/scripts
@@ -438,7 +440,7 @@ jobs:
           node site/scripts/test-view-motion.mjs
           node site/scripts/test-compare-motion.mjs
           folder=evidence/web/inspection/matrix
-          for gesture in stretch-return regrip drag-on drag-cancel press-exit; do
+          for gesture in stretch-return regrip drag-on drag-cancel press-exit triple-tap; do
             node site/scripts/compare-motion.mjs "$folder/$gesture-60.json" "$folder/$gesture-120.json"
           done
 

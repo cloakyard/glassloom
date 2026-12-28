@@ -133,6 +133,11 @@ test("player detects lost feedback, blocked grips and invisible glass",async t =
     ["player/play","held.readout",() => {
       document.querySelector("output").style.transform="translateY(-120vh)";
     }],
+    ...[false,true].map(reduced => ["player/play",reduced ? "held.tint" : "third.carry",() => {
+      document.addEventListener("pointerdown",event => {
+        if (event.pointerId===3) event.stopImmediatePropagation();
+      },true);
+    },"triple-tap",reduced]),
     ...[false,true].map(reduced => ["player/position","caught.grips",() => {
       document.addEventListener("pointerdown",event => {
         if (event.pointerId===2) event.stopImmediatePropagation();

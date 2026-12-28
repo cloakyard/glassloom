@@ -33,7 +33,7 @@ On a Linux host missing browser libraries, use Playwright's `install --with-deps
 | `scroll/soundings` | `wheel-overlap`, `touch-scroll`, `hold-scroll`, `touch-resize` | Nested scrolling, fixed overlay, hit order, fresh pixels, cancellation and recovery tap |
 | `player/position` | `stretch-return`, `regrip` | Moving glass thumb, elastic rail, value feedback, return without a change, second grip during recoil |
 | `player/repeat` | `drag-on`, `drag-cancel` | Switch travel, commit on release, rollback on cancellation |
-| `player/play` | `press-exit` | Press, leave the button, return and cancel without activation |
+| `player/play` | `press-exit`, `triple-tap` | Exit and cancel, or inspect lift across three taps with two releases between frames |
 
 The first scenario in each row is the default. Keyboard and mouse use browser input. In the two range examples, the drag holds for two animation frames before moving beyond the maximum and returning. A simulated Chromium touch previews 100%, then cancels back to 50% without a committed change.
 

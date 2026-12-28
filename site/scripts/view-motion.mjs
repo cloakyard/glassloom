@@ -135,7 +135,7 @@ function viewer() {
   const find = ms=>Math.round(ms*hz/1000);
   const device = backend==="Solid" ? backend : backend+" · "+(adapter==="hardware" ? "Hardware" : "SwiftShader");
   const action = {"stretch-return":"Stretch and return",regrip:"Release and regrip","drag-on":"Drag to turn on",
-    "drag-cancel":"Drag and cancel","press-exit":"Press, exit and return"};
+    "drag-cancel":"Drag and cancel","press-exit":"Press, exit and return","triple-tap":"Three rapid taps"};
   set("heading",control+" · "+action[scenario]);
   set("context",device+" · Synthetic touch · "+hz+" Hz simulation");
   set("status",issues.length ? issues.length+" failed check"+(issues.length===1 ? "" : "s") : "Checks passed");
@@ -153,8 +153,9 @@ function viewer() {
       plot();
     };
   }
+  const labels = scenario==="triple-tap" ? {pickup:"First tap",second:"Second tap",held:"Third tap"} : {};
   for (const [i,{phase,ms}] of phases.entries())
-    item(stage,"option",title(phase)+" · "+ms+" ms").value=i;
+    item(stage,"option",(Object.hasOwn(labels,phase) ? labels[phase] : title(phase))+" · "+fmt(ms)+" ms").value=i;
   for (const [i,values] of profiles.entries()) {
     const tr = item(byId("metrics"),"tr","");
     item(tr,"th",names[i]).scope="row";
@@ -182,11 +183,13 @@ function viewer() {
       showing=closest;
       stage.value=closest;
       for (const [i,image] of screens.entries()) {
-        image.alt=names[i]+" background at "+phases[closest].ms+" ms";
+        image.alt=names[i]+" background at "+fmt(phases[closest].ms)+" ms";
         image.src="data:image/png;base64,"+pictures[closest][i];
       }
     }
-    set("capture",phases[closest].ms===ms ? "Capture" : phases.length===1 ? "Final capture" : "Nearest capture");
+    // Matrix rows round to a microsecond. Checkpoints retain their exact
+    // virtual timestamp, including repeating fractions at 60 and 120 Hz.
+    set("capture",fmt(phases[closest].ms)===fmt(ms) ? "Capture" : phases.length===1 ? "Final capture" : "Nearest capture");
     set("time",fmt(ms)+" ms");
     tick.setAttribute("aria-valuetext",fmt(ms)+" milliseconds");
     set("face",fmt(row[k])+unit);

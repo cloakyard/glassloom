@@ -7,7 +7,7 @@ function playerScene(id,name,role,module,scenarios) {
 export const playerScenes = {
   "player/position":playerScene("position","Position","slider","media-slider",["stretch-return","regrip"]),
   "player/repeat":playerScene("repeat","Repeat","switch","switch",["drag-on","drag-cancel"]),
-  "player/play":playerScene("play","Play","button","button",["press-exit"]),
+  "player/play":playerScene("play","Play","button","button",["press-exit","triple-tap"]),
 };
 
 function installClock({id,hz}) {
@@ -117,6 +117,15 @@ function timeline(scenario, span) {
   const edge = span/2+36;
   const start = [{phase:"initial",ms:0},{type:"down",ms:0},{phase:"pickup",ms:100},{phase:"held",ms:650}];
   switch (scenario) {
+    case "triple-tap":
+      // Soundings, iPhone 17 light, retaps/phone-light.json, group 6.
+      // Keep both up/down gaps between ticks. Check the last shared
+      // 60/120 Hz sample before each lift, even if no frame saw the gap.
+      return [{phase:"initial",ms:0},{type:"down",ms:0},{phase:"pickup",ms:5000/60},
+        {type:"up",ms:86.301},{type:"down",ms:87.629},{phase:"second",ms:8000/60},
+        {type:"up",ms:136.137},{type:"down",ms:137.395},{phase:"held",ms:200},
+        {type:"up",ms:202.759},{phase:"release",ms:250},{phase:"recoil",ms:400},
+        {phase:"final",ms:1100}];
     case "stretch-return":
       return [...start,{type:"move",dx:edge,ms:650},{phase:"stretched",ms:700},{phase:"end",ms:1150},
         {type:"move",ms:1150},{phase:"returned",ms:1200},{type:"up",ms:1200},{phase:"release",ms:1250},
@@ -216,14 +225,15 @@ function grade({id},scenario,points,reduced,renderer,check) {
     near("held.height",held.height,reduced ? 24 : slider ? 37 : 38);
   }
   near("rest.width",initial.width,rest);
-  near("held.width",held.width,reduced ? rest : raised);
+  const repeated = scenario==="triple-tap";
+  if (!repeated) near("held.width",held.width,reduced ? rest : raised);
   near("held.center",held.center,initial.center);
   check("held.change",held.events.change,0);
-  check("held.quiet",held.pending,0);
+  if (!repeated) check("held.quiet",held.pending,0);
   if (!reduced) {
     positive("pickup.growth",pickup.width-rest);
     positive("pickup.remaining",raised-pickup.width);
-    check("held.pressure",held.lift,1);
+    if (!repeated) check("held.pressure",held.lift,1);
   }
   near("final.width",final.width,rest);
   check("final.pressure",final.lift,0);
@@ -273,6 +283,23 @@ function grade({id},scenario,points,reduced,renderer,check) {
     check("final.cancel",final.events.cancel,Number(!committed));
     check("final.value",final.value,committed);
     near("final.center",final.center,initial.center+(committed ? 22 : 0));
+  } else if (repeated) {
+    // The inspector sends pointer events. Native browser click synthesis
+    // is outside this clock, so grade feedback independently of activation.
+    check("final.cancel",final.events.cancel,0);
+    for (const point of [pickup,samples.second,held]) {
+      near(point.phase+".center",point.center,initial.center);
+      positive(point.phase+".tint",point.lift);
+    }
+    if (!reduced) {
+      positive("second.carry",samples.second.width-pickup.width);
+      positive("second.partial",rest+2-samples.second.width);
+      positive("third.carry",held.width-samples.second.width-1);
+      positive("third.remaining",raised-held.width);
+      positive("third.pending",held.pending);
+      positive("release.visible",samples.release.width-rest);
+      positive("recoil.compression",rest-samples.recoil.width);
+    }
   } else {
     check("exited.pressure",samples.exited.lift,0);
     near("exited.width",samples.exited.width,rest);
