@@ -1,8 +1,22 @@
 # Inspect or operate only a control belonging to the supplied library window.
 param([long]$Window, [ValidateSet("read","focus","select","invoke","value","clear","toggle","range")][string]$Operation = "read",
-      [string]$Role, [string]$Name, [string]$Value, [int]$ClientX, [int]$ClientY, [switch]$Patterns, [string]$ButtonBounds)
+      [string]$Role, [string]$Name, [string]$Value, [int]$ClientX, [int]$ClientY, [switch]$Patterns, [string]$ButtonBounds,
+      [switch]$Stream)
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
+if ($Stream) {
+    # One local reader per example. Keep the UIA assemblies warm but get a
+    # fresh root, focus and descendants on each request. Never accept code,
+    # paths or mutating operations from the stream.
+    $probe = $PSCommandPath
+    while ($null -ne ($line = [Console]::ReadLine())) {
+        $request = ConvertFrom-Json -InputObject $line
+        $response = & $probe -Window $request.hwnd -ClientX $request.x -ClientY $request.y `
+            -Patterns:([bool]$request.patterns) -ButtonBounds $request.buttons
+        [Console]::WriteLine([string]$response)
+    }
+    return
+}
 Add-Type -AssemblyName UIAutomationClient
 Add-Type -AssemblyName UIAutomationTypes
 $element = [Windows.Automation.AutomationElement]

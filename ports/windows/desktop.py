@@ -7,8 +7,37 @@ import subprocess
 import os
 import time
 
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import ExitStack, contextmanager
+
 from window_pixels import client_image, frame_ready
-from contextlib import contextmanager
+
+
+@contextmanager
+def control_reader():
+    """Reuse PowerShell between snapshots and keep the per-frame deadline."""
+    probe = Path(__file__).with_name("read-controls.ps1")
+    with ThreadPoolExecutor(max_workers=1) as worker, subprocess.Popen(
+        ["powershell.exe", "-NoProfile", "-NonInteractive", "-File", str(probe), "-Stream"],
+        stdin=subprocess.PIPE, stdout=subprocess.PIPE, creationflags=subprocess.CREATE_NO_WINDOW,
+    ) as process:
+        def read(hwnd, origin, patterns, buttons):
+            request = dict(hwnd=hwnd, x=origin.x, y=origin.y, patterns=patterns, buttons=buttons)
+            process.stdin.write(json.dumps(request, ensure_ascii=True).encode("ascii") + b"\n")
+            process.stdin.flush()
+            raw = worker.submit(process.stdout.readline).result(timeout=30 if buttons else 20)
+            if not raw:
+                raise RuntimeError("Windows UI Automation reader exited before returning a snapshot")
+            return json.loads(raw.decode("utf-8-sig"))
+
+        try:
+            yield read
+        finally:
+            process.stdin.close()
+            try:
+                process.wait(timeout=2)
+            except subprocess.TimeoutExpired:
+                process.kill()
 
 
 @contextmanager
@@ -19,6 +48,10 @@ def desktop(executable, output, *, inspect_controls=False, inspect_button=None, 
     enum_proc = ctypes.WINFUNCTYPE(wintypes.BOOL, hwnd_type, wintypes.LPARAM)
     user.EnumWindows.argtypes = [enum_proc, wintypes.LPARAM]
     user.GetForegroundWindow.restype = hwnd_type
+    user.SetForegroundWindow.argtypes = [hwnd_type]
+    user.SendMessageTimeoutW.argtypes = [hwnd_type, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM,
+                                         wintypes.UINT, wintypes.UINT, ctypes.POINTER(ctypes.c_size_t)]
+    user.GetCursorPos.argtypes = [ctypes.POINTER(wintypes.POINT)]
     user.GetWindowThreadProcessId.argtypes = [hwnd_type, ctypes.POINTER(wintypes.DWORD)]
     user.IsWindowVisible.argtypes = [hwnd_type]
     user.GetWindowTextW.argtypes = [hwnd_type, wintypes.LPWSTR, ctypes.c_int]
@@ -34,7 +67,8 @@ def desktop(executable, output, *, inspect_controls=False, inspect_button=None, 
     states = []
     initial_positions = {}
 
-    with (output / "app.log").open("w") as log:
+    with (output / "app.log").open("w") as log, ExitStack() as stack:
+        reader = None
         app = subprocess.Popen([str(executable.resolve()), *arguments], stdout=log, stderr=subprocess.STDOUT,
                                creationflags=subprocess.CREATE_NO_WINDOW,
                                env={**os.environ, "GLASSLOOM_REPORT_GPU": "1"})
@@ -57,8 +91,34 @@ def desktop(executable, output, *, inspect_controls=False, inspect_button=None, 
                     raise ctypes.WinError(ctypes.get_last_error())
                 return found
 
+            def activate(hwnd):
+                if user.SetForegroundWindow(hwnd):
+                    return
+                # Windows may deny a background test runner foreground access.
+                # Only click a visible, owned, non-client caption. Never guess
+                # at a point within the example or click an obscuring window.
+                rect, pos = wintypes.RECT(), wintypes.POINT()
+                if not user.GetWindowRect(hwnd, ctypes.byref(rect)) or not user.GetCursorPos(ctypes.byref(pos)):
+                    return
+                point = wintypes.POINT((rect.left + rect.right) // 2, rect.top + 16)
+                hit = ctypes.c_size_t()
+                xy = (point.x & 0xffff) | ((point.y & 0xffff) << 16)
+                if not user.SendMessageTimeoutW(hwnd, 0x84, 0, xy, 2, 250, ctypes.byref(hit)) or hit.value != 2:
+                    return  # WM_NCHITTEST must return HTCAPTION
+                if user.WindowFromPoint(point) != hwnd or hwnd not in windows():
+                    return
+                if not user.SetCursorPos(point.x, point.y):
+                    return
+                try:
+                    if user.WindowFromPoint(point) == hwnd and hwnd in windows():
+                        user.mouse_event(2, 0, 0, 0, 0)
+                        user.mouse_event(4, 0, 0, 0, 0)
+                finally:
+                    user.SetCursorPos(pos.x, pos.y)
+
             def active(title, count):
                 deadline = time.monotonic() + 15
+                requested = False
                 while time.monotonic() < deadline:
                     if app.poll() is not None:
                         raise RuntimeError(f"Library exited with {app.returncode}")
@@ -66,6 +126,14 @@ def desktop(executable, output, *, inspect_controls=False, inspect_button=None, 
                     hwnd = user.GetForegroundWindow()
                     if visible.get(hwnd) == title and len(visible) == count:
                         return hwnd
+                    # A process launched from a background validation task can
+                    # start behind the desktop. Request activation once for the
+                    # first owned window only. Never repair later focus loss.
+                    if not states and not requested and count == len(visible) == 1:
+                        first, = visible
+                        if visible[first] == title:
+                            activate(first)
+                            requested = True
                     time.sleep(.1)
                 raise RuntimeError(f"Expected active {title!r} and {count} windows, saw {visible}")
 
@@ -104,6 +172,7 @@ def desktop(executable, output, *, inspect_controls=False, inspect_button=None, 
                 pointer(hwnd, x, y, 4)
 
             def capture(step, title, count, *, modal=False, witness_pixels=()):
+                nonlocal reader
                 hwnd = active(title, count)
                 rect, origin = wintypes.RECT(), wintypes.POINT()
                 if not user.GetClientRect(hwnd, ctypes.byref(rect)) or not user.ClientToScreen(hwnd, ctypes.byref(origin)):
@@ -150,13 +219,10 @@ def desktop(executable, output, *, inspect_controls=False, inspect_button=None, 
                 if callable(inspect_controls):
                     states[-1]["automation"] = inspect_controls(hwnd, origin)
                 elif inspect_controls or inspect_button:
-                    probe = Path(__file__).with_name("read-controls.ps1")
-                    raw = subprocess.check_output(["powershell.exe", "-NoProfile", "-NonInteractive",
-                                                   "-File", str(probe), str(hwnd), "-ClientX", str(origin.x),
-                                                   "-ClientY", str(origin.y),
-                                                   *(["-Patterns"] if title in ("Glass menu", "Glass sheet") else []),
-                                                   *(["-ButtonBounds", inspect_button] if inspect_button else [])], timeout=30 if inspect_button else 20)
-                    states[-1]["automation"] = json.loads(raw.decode("utf-8-sig"))
+                    if reader is None:
+                        reader = stack.enter_context(control_reader())
+                    states[-1]["automation"] = reader(
+                        hwnd, origin, title in ("Glass menu", "Glass sheet"), inspect_button)
                 (output / "observations.json").write_text(json.dumps({"states": states}, indent=2) + "\n")
                 return hwnd
 
