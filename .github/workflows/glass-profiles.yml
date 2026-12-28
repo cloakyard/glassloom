@@ -177,6 +177,12 @@ on:
       - 'scripts/test_search_pair.py'
       - 'scripts/inspect-macos.py'
       - 'scripts/test_inspect_macos.py'
+      - 'scripts/check-webkit-menu-shadow'
+      - 'reference/search-web/MenuShadow.html'
+      - 'reference/search-web/MenuShadowTests.swift'
+      - 'evidence/interaction/convergence/menu/shadow/**'
+      - 'evidence/verification/queued-toggles/**'
+      - 'evidence/performance/metal/restart/**'
       - 'evidence/macos/inspection/control-interruptions/**'
       - 'evidence/macos/inspection/stepper/**'
       - 'evidence/macos/inspection/focus-transfer/**'
@@ -395,6 +401,9 @@ jobs:
             evidence/macos/inspection/split-focus
             evidence/macos/inspection/menu-reveal
             evidence/macos/inspection/context-interruptions
+            evidence/interaction/convergence/menu/shadow
+            evidence/verification/queued-toggles
+            evidence/performance/metal/restart
             evidence/interaction/convergence/search-web/dark-contrast
             evidence/verification/scene-work
             evidence/interaction/aperture/swiftui-27/turns
@@ -491,6 +500,9 @@ jobs:
           /usr/bin/python3 scripts/check-tablet-drag.py --dwell --viewer "$RUNNER_TEMP/tablet-dwell.html"
           /usr/bin/python3 scripts/check-tablet-repeats.py --compare transit --check
           /usr/bin/python3 -m unittest scripts.test_tablet_repeats scripts.test_search_drag_clock scripts.test_search_tap_clock scripts.test_search_pair
+          /usr/bin/python3 scripts/check-webkit-menu-shadow --check-recorded
+          /usr/bin/python3 -m unittest scripts.test_inspect_macos.Inspection.test_queued_toggles
+          /usr/bin/python3 evidence/performance/metal/restart/check.py evidence/performance/metal/restart/live --check-recorded
           /usr/bin/python3 -m unittest scripts.test_inspect_macos.Inspection.test_control_interruptions
           /usr/bin/python3 -m unittest scripts.test_inspect_macos.Inspection.test_stepper_interruptions
           /usr/bin/python3 -m unittest scripts.test_inspect_macos.Inspection.test_focus_transfer
