@@ -1,0 +1,84 @@
+"""Replay Search startup receipts and reject incomplete timing evidence without Xcode."""
+import json
+from pathlib import Path
+import runpy
+import tempfile
+import unittest
+
+check = runpy.run_path(str(Path(__file__).with_name("check-webkit-search")))
+archive = check["ROOT"] / "evidence/interaction/convergence/search-mobile/compact"
+
+
+class WebKitSearchStartupTests(unittest.TestCase):
+    def setUp(self):
+        self.receipt = json.loads((archive / "timeline/phone.json").read_bytes())
+        self.trace = self.receipt["expansion"]["trace"]
+
+    def test_replay_archived_timelines(self):
+        for device in ("phone", "pad"):
+            with self.subTest(device=device), tempfile.TemporaryDirectory() as tmp:
+                frames = json.loads((archive / f"{device}.json").read_bytes())
+                report = json.loads((archive / f"timeline/{device}.json").read_bytes())
+                for test in ("expansion", "submission"):
+                    (Path(tmp) / f"{test}-row.trace").write_text(json.dumps(report[test]["trace"]))
+                self.assertEqual(check["startup_report"](Path(tmp), frames), report)
+
+    def test_interaction_can_precede_live_glass(self):
+        result = check["startup_metrics"](self.trace)
+        self.assertLess(result["downMinusLive"], 0)
+        self.assertGreater(result["callbacksDuringLink"], 0)
+        self.assertLess(self.trace["calls"]["linkPoll"]["busy"], result["lastLinkToFirstStatus"])
+        self.assertEqual(result["drawCallbackGap"], 331)
+
+    def test_link_poll_requires_extension(self):
+        self.trace["parallel"] = False
+        with self.assertRaisesRegex(ValueError, "without the extension"):
+            check["startup_metrics"](self.trace)
+
+    def test_callback_gap_must_surround_the_draw(self):
+        self.trace["callbacks"][-2] = self.trace["calls"]["drawArrays"]["first"] + 1
+        with self.assertRaisesRegex(ValueError, "bracket the first draw"):
+            check["startup_metrics"](self.trace)
+
+    def test_missing_and_duplicate_launch(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for index, reason in enumerate(("Missing launch", "Unexpected startup trace")):
+                (Path(tmp) / f"expansion-{index}.trace").write_text(json.dumps(self.trace))
+                with self.assertRaisesRegex(ValueError, reason):
+                    check["startup_report"](Path(tmp), self.receipt)
+
+    def test_overlapping_navigations(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for test in ("expansion", "submission"):
+                (Path(tmp) / f"{test}-row.trace").write_text(json.dumps(self.trace))
+            with self.assertRaisesRegex(ValueError, "separate submission"):
+                check["startup_report"](Path(tmp), self.receipt)
+
+    def test_invalid_startup_evidence(self):
+        for path, bad in [
+            ("marks.interactive", None), ("marks.pointerdown", 0), ("marks.pointerup", float("nan")),
+            ("live.targets", 0), ("live.renderer", "Checking WebGL 2…"), ("shader", [9, 1]),
+            ("callbacks", []), ("callbacks", self.trace["callbacks"][:-1]),
+            ("callbacks", list(reversed(self.trace["callbacks"]))), ("parallel", 1),
+            ("calls.linkProgram.count", 17), ("calls.getError.busy", 100000),
+            ("calls.drawArrays.first", self.trace["calls"]["linkStatus"]["first"] - 1),
+            ("calls.linkPoll.last", self.trace["marks"]["live"]),
+        ]:
+            with self.subTest(path=path):
+                trace = json.loads(json.dumps(self.trace))
+                target = trace
+                *fields, key = path.split(".")
+                for field in fields:
+                    target = target[field]
+                target[key] = bad
+                with self.assertRaises(ValueError):
+                    check["startup_metrics"](trace)
+
+    def test_unobserved_draw_cannot_prove_live_glass(self):
+        del self.trace["calls"]["drawArrays"]
+        with self.assertRaisesRegex(ValueError, "Incomplete WebGL"):
+            check["startup_metrics"](self.trace)
+
+
+if __name__ == "__main__":
+    unittest.main()

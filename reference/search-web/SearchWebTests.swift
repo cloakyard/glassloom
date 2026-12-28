@@ -6,6 +6,9 @@ final class SearchWebTests: XCTestCase {
         continueAfterFailure = false
         let app = XCUIApplication()
         XCUIDevice.shared.orientation = .portrait
+        #if SEARCH_STARTUP
+        app.launchEnvironment["SEARCH_STARTUP_TEST"] = "expansion"
+        #endif
         app.launch()
         let web = app.webViews.firstMatch
         let search = web.buttons["Search"].firstMatch
@@ -112,6 +115,9 @@ final class SearchWebTests: XCTestCase {
         continueAfterFailure = false
         let app = XCUIApplication()
         XCUIDevice.shared.orientation = .portrait
+        #if SEARCH_STARTUP
+        app.launchEnvironment["SEARCH_STARTUP_TEST"] = "submission"
+        #endif
         app.launch()
         let web = app.webViews.firstMatch
         let search = web.buttons["Search"].firstMatch

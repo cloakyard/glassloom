@@ -11,7 +11,14 @@ import WebKit
 
 struct Browser: UIViewRepresentable {
     func makeUIView(context: Context) -> WKWebView {
+        #if SEARCH_STARTUP
+        let config = WKWebViewConfiguration()
+        config.userContentController.add(StartupTrace(), name: "startup")
+        config.userContentController.addUserScript(StartupTrace.script)
+        let web = WKWebView(frame: .zero, configuration: config)
+        #else
         let web = WKWebView()
+        #endif
         web.scrollView.contentInsetAdjustmentBehavior = .never
         let url = URL(string: "http://127.0.0.1:PORT/explore.html")!
         web.load(URLRequest(url: url))
@@ -20,3 +27,112 @@ struct Browser: UIViewRepresentable {
 
     func updateUIView(_ web: WKWebView, context: Context) {}
 }
+
+#if SEARCH_STARTUP
+// Profiling belongs to this disposable host. Keep the packaged HTML, modules,
+// shader integrity checks and normal XCTest launches unchanged.
+private final class StartupTrace: NSObject, WKScriptMessageHandler {
+    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard message.frameInfo.isMainFrame, let text = message.body as? String,
+              let test = ProcessInfo.processInfo.environment["SEARCH_STARTUP_TEST"],
+              ["expansion", "submission"].contains(test) else { return }
+        let path = URL.documentsDirectory.appendingPathComponent("\(test)-\(UUID().uuidString).trace")
+        do { try Data(text.utf8).write(to: path, options: .atomic) }
+        catch { assertionFailure("Cannot save startup trace: \(error)") }
+    }
+
+    static let script = WKUserScript(source: """
+    (() => {
+      const marks = {script:performance.now()}, callbacks = [], calls = {};
+      let live, parallel;
+      document.addEventListener("readystatechange", () => {
+        if (document.readyState !== "interactive") return;
+        const root = document.getElementById("coast"), bar = root.querySelector(".bar");
+        const [art,canvas] = root.querySelectorAll("canvas");
+        const button = bar.querySelector("[data-gl-search-field] button");
+        if (bar.inert) marks.inertBar = performance.now();
+
+        // Only wrap calls the page already makes. No extra driver queries,
+        // readbacks, fences, layout reads or per-frame bridge messages.
+        const restore = [];
+        function watch(object, name, key = () => name, after) {
+          const original = object[name];
+          object[name] = function(...args) {
+            const start = performance.now();
+            const result = original.apply(this, args);
+            const end = performance.now();
+            const op = key(...args);
+            const row = calls[op] ??= {first:start, count:0, busy:0};
+            row.last = end;
+            row.count++;
+            row.busy += end-start;
+            after?.(args, result);
+            return result;
+          };
+          restore.push(() => delete object[name]);
+        }
+        watch(art, "getContext", () => "artContext");
+        watch(canvas, "getContext", type => type, ([type], gl) => {
+          if (type !== "webgl2" || !gl) return;
+          watch(gl, "getExtension", () => "getExtension", ([key], result) => {
+            if (key === "KHR_parallel_shader_compile") parallel = !!result;
+          });
+          watch(gl, "getProgramParameter", (_, key) => key === gl.LINK_STATUS ? "linkStatus" : "linkPoll");
+          for (const name of ["getParameter","compileShader","linkProgram","clientWaitSync",
+              "getUniformLocation","getActiveUniformBlockParameter","texSubImage2D",
+              "generateMipmap","drawArrays","blitFramebuffer","getError","fenceSync"]) watch(gl, name);
+        });
+        const observer = new MutationObserver(() => {
+          const stage = bar.dataset.glTabSearch;
+          if (stage === "tabs" && !bar.inert && !button.inert) marks.interactive ??= performance.now();
+          if (stage === "selected") marks.selected ??= performance.now();
+          const renderer = root.dataset.renderer;
+          if (renderer) marks.firstState ??= performance.now();
+          if (!live && !canvas.hidden && (renderer === "WebGL 2" || renderer === "WebGPU")) {
+            const targets = bar.querySelectorAll("[data-gl-live]").length;
+            if (targets) {
+              marks.live = performance.now();
+              live = {renderer, targets};
+              for (const undo of restore) undo();
+            }
+          }
+          sendWhenReady();
+        });
+        observer.observe(root, {subtree:true, attributes:true,
+          attributeFilter:["data-gl-tab-search","inert","data-renderer","data-gl-live","hidden"]});
+        for (const event of ["pointerdown","pointerup"]) {
+          button.addEventListener(event, e => {
+            if (e.isTrusted && e.isPrimary && e.pointerType === "touch") marks[event] ??= performance.now();
+          }, {capture:true, passive:true});
+        }
+        // Sample callback delivery while the driver starts. Stop after the
+        // second callback requested after the observed live state.
+        function sample() {
+          callbacks.push(performance.now());
+          if (!live) requestAnimationFrame(sample);
+          else requestAnimationFrame(() => {
+            marks.afterLive = performance.now();
+            requestAnimationFrame(() => {
+              marks.afterLive2 = performance.now();
+              sendWhenReady();
+            });
+          });
+        }
+        requestAnimationFrame(sample);
+        let sent = false;
+        function sendWhenReady() {
+          if (sent || marks.selected === undefined || marks.afterLive2 === undefined) return;
+          sent = true;
+          observer.disconnect();
+          const resource = performance.getEntriesByType("resource").find(r => r.name.endsWith(".wgsl"));
+          const shader = resource && [resource.startTime, resource.responseEnd];
+          const origin = performance.timeOrigin;
+          window.webkit.messageHandlers.startup.postMessage(JSON.stringify({
+            origin, marks, callbacks, calls, live, parallel, shader
+          }));
+        }
+      });
+    })();
+    """, injectionTime: .atDocumentStart, forMainFrameOnly: true)
+}
+#endif

@@ -6,6 +6,7 @@ import functools
 import hashlib
 import http.server
 import json
+import math
 from pathlib import Path
 import re
 import shutil
@@ -133,7 +134,88 @@ def record_video(device, out):
         raise SystemExit(f"Video capture failed, see {out / 'movie.log'}")
 
 
-def replay(package, kind, source, port, out, video):
+def startup_metrics(trace):
+    """Check page-clock evidence. Let input arrive before glass on a slow launch."""
+    def ordered(values):
+        return (all(type(v) in (int, float) and math.isfinite(v) and v >= 0 for v in values)
+                and all(a <= b for a, b in zip(values, values[1:])))
+
+    if not ordered([trace.get("origin")]):
+        raise ValueError("Missing navigation origin")
+    marks, calls = trace["marks"], trace["calls"]
+    live = trace["live"]
+    if live["renderer"] != "WebGL 2" or type(live["targets"]) is not int or live["targets"] < 1:
+        raise ValueError("Expected a visible WebGL 2 canvas and live Search controls")
+    for path in ("script inertBar interactive firstState live afterLive afterLive2",
+                 "interactive pointerdown pointerup selected"):
+        if not ordered([marks.get(name) for name in path.split()]):
+            raise ValueError(f"Missing or out-of-order startup events: {path}")
+    callbacks = trace["callbacks"]
+    if (len(callbacks) < 2 or not ordered([marks["inertBar"], *callbacks, marks["afterLive"], marks["afterLive2"]])
+            or not callbacks[0] <= marks["live"] <= callbacks[-1]):
+        raise ValueError("Missing or unordered animation callbacks across startup")
+    shader = trace.get("shader")
+    if not shader or len(shader) != 2 or not ordered([marks["interactive"], *shader, marks["live"]]):
+        raise ValueError("Incomplete shader resource timing")
+    for name, call in calls.items():
+        first, last, busy = call["first"], call["last"], call["busy"]
+        if (not ordered([marks["interactive"], first, last, marks["live"]])
+                or not ordered([busy, last-first + 1e-6]) or type(call["count"]) is not int or call["count"] < 1):
+            raise ValueError(f"Invalid startup call interval: {name}")
+    required = {"artContext", "webgl2", "compileShader", "linkProgram", "linkStatus", "drawArrays", "getError"}
+    if required - calls.keys() or type(trace.get("parallel")) is not bool:
+        raise ValueError("Incomplete WebGL 2 setup")
+    links, status, draw = calls["linkProgram"], calls["linkStatus"], calls["drawArrays"]
+    if (not ordered([callbacks[0], calls["artContext"]["first"], calls["webgl2"]["first"], calls["webgl2"]["last"],
+                     calls["compileShader"]["first"], links["first"], links["last"],
+                     status["first"], status["last"], draw["first"], draw["last"], calls["getError"]["last"]])
+            or status["count"] != links["count"]):
+        raise ValueError("Expected the dock programs to link and be checked before the first draw")
+    if trace["parallel"]:
+        poll = calls.get("linkPoll")
+        if not poll or not ordered([links["last"], poll["first"], poll["last"], status["first"]]):
+            raise ValueError("Incomplete parallel link polling")
+    elif "linkPoll" in calls:
+        raise ValueError("Unexpected parallel link polls without the extension")
+    # Count callbacks strictly within the link interval. Equal clock readings
+    # can be different JS tasks rounded to the same millisecond.
+    during = [t for t in callbacks if links["last"] < t < status["first"]]
+    # The final sample is the first that sees the live state. Use this gap
+    # only if its two endpoints bracket the draw as well.
+    if not callbacks[-2] <= draw["first"] <= callbacks[-1]:
+        raise ValueError("The final callback interval does not bracket the first draw")
+    return dict(inertToInteractive=marks["interactive"] - marks["inertBar"],
+                interactiveToLive=marks["live"] - marks["interactive"],
+                lastLinkToFirstStatus=status["first"] - links["last"],
+                callbacksDuringLink=len(during),
+                lastStatusToFirstDraw=draw["first"] - status["last"],
+                firstDrawToLive=marks["live"] - draw["first"],
+                drawCallbackGap=callbacks[-1] - callbacks[-2],
+                maxCallbackGap=max(b - a for a, b in zip(callbacks, callbacks[1:])),
+                downMinusLive=marks["pointerdown"] - marks["live"],
+                upToSelected=marks["selected"] - marks["pointerup"])
+
+
+def startup_report(out, report):
+    launches = {}
+    for path in out.glob("*.trace"):
+        test = path.name.split("-")[0]
+        if test in launches or test not in ("expansion", "submission"):
+            raise ValueError(f"Unexpected startup trace: {path.name}")
+        trace = json.loads(path.read_bytes())
+        launches[test] = dict(trace=trace, intervals=startup_metrics(trace))
+    if len(launches) != 2:
+        raise ValueError("Missing launch trace for expansion or submission")
+    first, second = (launches[test]["trace"] for test in ("expansion", "submission"))
+    first_end = max(first["marks"]["afterLive2"], first["marks"]["selected"])
+    if first["origin"] + first_end >= second["origin"]:
+        raise ValueError("Expected expansion then a separate submission navigation")
+    metadata = {key: report[key] for key in ("model", "runtime", "package", "sha256", "submitted")}
+    return dict(**metadata, units="page times in ms since navigation, durations in ms, origin in Unix ms",
+                expansion=launches["expansion"], submission=launches["submission"])
+
+
+def replay(package, kind, source, port, out, video, profile=False):
     steps = ["start", "selected", "editing", "typed", "returned"]
     if kind == "iPad-A16":
         steps.insert(-1, "outside")
@@ -145,9 +227,10 @@ def replay(package, kind, source, port, out, video):
     try:
         print("Checking", kind, device, flush=True)
         command("xcrun", "simctl", "bootstatus", device, "-b")
+        flags = ["SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) SEARCH_STARTUP"] if profile else []
         recording = record_video(device, out) if video else nullcontext()
         with (out / "run.log").open("w") as log, recording:
-            run = subprocess.run(["xcodebuild", "test", "-scheme", "SearchWeb", "-jobs", "2",
+            run = subprocess.run(["xcodebuild", "test", "-scheme", "SearchWeb", "-jobs", "2", *flags,
                                   "-destination", f"id={device}", "-derivedDataPath", "build",
                                   "-parallel-testing-enabled", "NO", "-resultBundlePath", "run.xcresult"],
                                  cwd=source, stdout=log, stderr=subprocess.STDOUT)
@@ -160,6 +243,11 @@ def replay(package, kind, source, port, out, video):
                     name = item["suggestedHumanReadableName"].split("_")[0]
                     if name in steps and item["exportedFileName"].endswith(".png"):
                         shutil.copyfile(artifacts / item["exportedFileName"], out / (name + ".png"))
+        if profile and not run.returncode:
+            documents = Path(command("xcrun", "simctl", "get_app_container", device,
+                                     "org.cloakyard.glass.searchweb", "data")) / "Documents"
+            for trace in documents.glob("*.trace"):
+                shutil.copyfile(trace, out / trace.name)
         if run.returncode:
             raise SystemExit(f"XCTest failed, see {out / 'run.log'}")
         lines = (out / "run.log").read_text().splitlines()
@@ -178,6 +266,11 @@ def replay(package, kind, source, port, out, video):
         (out / "frames.json").write_text(json.dumps(report, indent=2) + "\n")
         contact_sheet(out, report)
         compare_native(report)
+        if profile:
+            startup = startup_report(out, report)
+            (out / "startup.json").write_text(json.dumps(startup, indent=2) + "\n")
+            for test in ("expansion", "submission"):
+                print(test, "startup intervals (ms) and callback count", startup[test]["intervals"])
         print("Verified", kind, version, len(frames), "screens")
     finally:
         subprocess.run(["xcrun", "simctl", "shutdown", device], check=False)
@@ -190,6 +283,8 @@ def main():
     parser.add_argument("model", choices=("iPhone-17", "iPad-A16"))
     parser.add_argument("output", type=Path, help="new output folder")
     parser.add_argument("--record-video", action="store_true", help="save the disposable simulator screen to movie.mov")
+    parser.add_argument("--profile-startup", action="store_true",
+                        help="trace the WebGL 2 dock in the disposable test host and save startup.json")
     args = parser.parse_args()
     package = args.package.resolve()
     if not (package / "explore.html").is_file():
@@ -206,7 +301,7 @@ def main():
         shutil.copytree(ROOT / "reference/search-web", source)
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:
-            replay(package, args.model, source, server.server_port, out, args.record_video)
+            replay(package, args.model, source, server.server_port, out, args.record_video, args.profile_startup)
         finally:
             server.shutdown()
 
