@@ -1,4 +1,4 @@
-import {bindContact} from "./contact.mjs";
+import {bindContact,changedAttribute} from "./contact.mjs";
 import {createLift,createSpring,dragSpeed,motionClock} from "./spring.mjs";
 import {availableTab, editorBreakpoints, editorDefaults, spaciousDock, tabAccessory, tabGlideLift, tabTransit, watchEditorSpace} from "./editor-space.mjs";
 
@@ -1326,8 +1326,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     // Declarative hosts may write the same attributes while a finger is
     // down. Keep that grip. A disable/restore within one task still has
     // an intermediate old value and must invalidate the original target.
-    if (!records.some(r => r.type==="childList" ||
-        r.target.getAttribute(r.attributeName)!==r.oldValue)) return false;
+    if (!records.some(r => r.type==="childList" || changedAttribute(r))) return false;
     const lostFocus = focusedTab && !usable(focusedTab);
     if (lostFocus) focusedTab = null;
     refresh({},joined);

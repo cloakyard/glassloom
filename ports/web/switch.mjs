@@ -151,10 +151,19 @@ export function mountSwitch(field,{spring,profiles,zoom=1,dispersion=.32,tapTrav
     cancel(stamp) { release(true,stamp); },
   });
   const cancel = bindActivation(field,signal,releaseContact);
+  let committed = field.checked;
   function refresh() {
     cancel();
+    committed = field.checked;
     motion.refresh();
   }
+  // A host can set the default on a pristine checkbox without a change
+  // event. Once edited, the default need not be its current value.
+  const defaults = new win.MutationObserver(()=>{
+    if (field.checked!==committed) refresh();
+  });
+  defaults.observe(field,{attributeFilter:["checked"]});
+  signal.addEventListener("abort",()=>defaults.disconnect(),{once:true});
   field.addEventListener("change",refresh,{signal});
   field.addEventListener("blur",cancel,{signal});
   watchFormReset(field,signal,refresh);

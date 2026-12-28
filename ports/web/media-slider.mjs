@@ -336,7 +336,7 @@ export function mountMediaSlider(field,options = {}) {
       if (released!=null && win.performance.now()-released>=releaseDuration) motion.reset();
       else motion.release(released);
     },
-    onEnd,
+    onEnd,onRangeChange:refresh,
     onReturn:rollback,
     onCancel() {
       motion.reset();

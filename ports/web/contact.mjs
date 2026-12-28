@@ -174,7 +174,15 @@ export function afterFormReset(field,signal,event,refresh) {
 
 const panelAttributes = ["hidden","inert","aria-disabled"];
 const controlAttributes = [...panelAttributes,"disabled"];
-const inputAttributes = [...controlAttributes,"form"];
+const inputAttributes = [...controlAttributes,"form","type"];
+const numericAttributes = [...inputAttributes,"min","max","step","readonly"];
+
+// Compare every old value with the final one. An exact rewrite can be
+// ignored, but changing a limit and then restoring it leaves a record
+// whose old value differs, even before the observer's first microtask.
+export function changedAttribute(record) {
+  return record.target.getAttribute(record.attributeName)!==record.oldValue;
+}
 
 // A distributed control belongs to the panel around its slot too. Walk
 // through that panel before continuing at the shadow host.
@@ -229,7 +237,7 @@ export function watchGesture(element,signal,interrupt) {
         // Rewriting an already-present boolean attribute keeps the panel
         // open. A close followed by a reopen also leaves a null oldValue.
         if (attributeName==="open" && oldValue!==null && target.hasAttribute("open")) continue;
-        if (attributeName==="form" && target.getAttribute(attributeName)===oldValue) continue;
+        if (!changedAttribute(record)) continue;
         if ((attributeName==="slot" || attributeName==="name") &&
             (target.getAttribute(attributeName) ?? "") === (oldValue ?? "")) continue;
         if (attributeName !== "aria-disabled" || oldValue?.toLowerCase() === "true" ||
@@ -255,7 +263,9 @@ export function watchGesture(element,signal,interrupt) {
     const own = node === element;
     const disabled = own || (node.tagName === "FIELDSET" &&
       !node.querySelector(":scope > legend")?.contains(element));
-    let attributeFilter = own && input ? inputAttributes : disabled ? controlAttributes : panelAttributes;
+    let attributeFilter = disabled ? controlAttributes : panelAttributes;
+    if (own && input) attributeFilter = element.type==="range" || element.type==="number"
+      ? numericAttributes : inputAttributes;
     // A panel can disappear and reopen with the same bounds before
     // pointerup. The first summary stays interactive through a collapse.
     if (node.localName==="dialog" || (node.localName==="details" &&
@@ -280,8 +290,7 @@ export function watchGesture(element,signal,interrupt) {
 // changing the outer bounds. Watch just that list during a press. Drain
 // pending changes at lift as well, before the observer microtask runs.
 export function watchChoices(group,interrupt) {
-  const changed = records => records.some(r => r.type==="childList" ||
-    r.target.getAttribute(r.attributeName)!==r.oldValue);
+  const changed = records => records.some(r => r.type==="childList" || changedAttribute(r));
   const observer = new group.ownerDocument.defaultView.MutationObserver(records => {
     if (changed(records)) interrupt();
   });
@@ -629,7 +638,12 @@ export function bindContact(element, {signal, begin, move, end, cancel, capture 
         if (id === e.pointerId) finish(auxiliaryPen(e) ? undefined : e);
       },options);
       doc.addEventListener("keydown",e => {
-        if (e.key !== "Escape" || e.isComposing) return;
+        if (e.key !== "Escape" || e.isComposing) {
+          // A keyboard adjustment can take over the current preview before
+          // the observer runs, just like the last pointer sample.
+          contact?.checkRemoval();
+          return;
+        }
         e.preventDefault();
         e.stopPropagation();
         interrupt();

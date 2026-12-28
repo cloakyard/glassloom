@@ -1,4 +1,4 @@
-import {bindContact, disabledRegion, sameBox, watchGesture, afterFormReset} from "./contact.mjs";
+import {bindContact, changedAttribute, disabledRegion, sameBox, watchGesture, afterFormReset} from "./contact.mjs";
 import {createSpring,dragSpeed} from "./spring.mjs";
 import {editorDefaults} from "./editor-space.mjs";
 
@@ -53,7 +53,7 @@ function settledValue(active,glide,value,released) {
 // Finger and pen previews use its own range/step sanitization, including decimal steps.
 export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewOnPress = false,
   thumbOnly = false, mouse = false, touchThreshold = 0, touchGripRadius = gripRadius,
-  touchMomentum = false, onBegin, onEnd, onCancel, onReturn = onCancel, onOverrun, onSample, onLift} = {}) {
+  touchMomentum = false, onBegin, onEnd, onCancel, onReturn = onCancel, onOverrun, onSample, onLift, onRangeChange} = {}) {
   if (field.tagName !== "INPUT" || field.type !== "range") throw new TypeError("Expected a range input");
   if (!Number.isFinite(inset) || inset < 0) throw new RangeError("Invalid thumb inset");
   if (![gripRadius,touchGripRadius].every(n=>Number.isFinite(n) && n>=0) ||
@@ -622,9 +622,17 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
   }
   const size = new win.ResizeObserver(layout);
   size.observe(field);
-  const attributes = new win.MutationObserver(layout);
-  attributes.observe(field, {attributes:true, attributeFilter:[
-    "class","style","dir","min","max","step","form","type","disabled",
+  const rangeKeys = ["min","max","step","type","value"];
+  const attributes = new win.MutationObserver(records=>{
+    if (!records.some(changedAttribute)) return;
+    layout();
+    // Updating limits, step or a pristine default can move the native
+    // thumb without sending input. Read the browser's sanitized value.
+    if (!signal.aborted && field.type==="range" && onRangeChange &&
+        records.some(r=>rangeKeys.includes(r.attributeName))) onRangeChange();
+  });
+  attributes.observe(field, {attributeOldValue:true, attributeFilter:[
+    "class","style","dir","form","disabled",...rangeKeys,
   ]});
   win.addEventListener("resize",layout,{signal});
   signal.addEventListener("abort",() => {
@@ -640,6 +648,7 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
     if (!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","PageUp","PageDown","Home","End"].includes(event.key)) return;
     if (disabledRegion(field)) return event.preventDefault();
     if ((start == null && !touching) || event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
+    track?.coast?.check();
     // A tray can move without resizing the field. Validate the pointer's
     // preview before the browser uses it as the base for a keyboard step.
     if (track && !ownsTrack()) {

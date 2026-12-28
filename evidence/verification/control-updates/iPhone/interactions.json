@@ -1,0 +1,365 @@
+{
+  "device": "com.apple.CoreSimulator.SimDeviceType.iPhone-17",
+  "input": "XCTest simulated touch and typing",
+  "plan": {
+    "testValues": {
+      "page": "values",
+      "targets": {
+        "Picker": "tap and check the selected segment and binding",
+        "Stepper": "increment, hold each direction and check both bounds",
+        "Toggle": "tap the switch track and check its value and binding"
+      }
+    },
+    "testBoundedSlider": {
+      "page": "adjustment",
+      "targets": {
+        "Slider": "hold a stepped thumb, drag beyond each end and verify both limits"
+      }
+    },
+    "testShapeProfiles": {
+      "page": "profiles",
+      "targets": {
+        "Rectangle": "invert the fill and compare painted and exposed points",
+        "RoundedRectangle": "invert the fill and compare painted and exposed points",
+        "UnevenRoundedRectangle": "invert the fill and compare painted and exposed points",
+        "Circle": "invert the fill and compare painted and exposed points",
+        "Ellipse": "invert the fill and compare painted and exposed points",
+        "Capsule": "invert the fill and compare painted and exposed points",
+        "ConcentricRectangle": "invert the fill and compare painted and exposed points",
+        "ContainerRelativeShape": "invert the fill and compare painted and exposed points",
+        "Path": "invert the fill and compare painted and exposed points",
+        "Canvas": "invert the fill and compare painted and exposed points",
+        "Color": "check the full black to white range on a reference tile",
+        "ZStack": "check opposing color changes on the foreground and exposed backing"
+      }
+    },
+    "testLocalImage": {
+      "page": "arriving",
+      "targets": {
+        "AsyncImage": "fail decoding invalid data then verify pixels of a locally decoded PNG"
+      }
+    },
+    "testRowActions": {
+      "page": "list",
+      "targets": {
+        "DisclosureGroup": "collapse and expand saved places",
+        "List": "reveal and activate the action on a saved place",
+        "swipeActions": "swipe left, pin and check the target"
+      }
+    }
+  },
+  "modes": {
+    "light": {
+      "tests": {
+        "testBoundedSlider": "Passed",
+        "testLocalImage": "Passed",
+        "testRowActions": "Passed",
+        "testShapeProfiles": "Passed",
+        "testValues": "Passed"
+      },
+      "pages": {
+        "values": {
+          "os": "Version 27.3 (Build 24C64)",
+          "reduceMotion": false,
+          "height": 874,
+          "windowSample": 1,
+          "platform": "iOS",
+          "page": "values",
+          "appearance": "light",
+          "reduceTransparency": false,
+          "width": 402,
+          "increaseContrast": false,
+          "scale": 3,
+          "presented": false
+        },
+        "adjustment": {
+          "os": "Version 27.3 (Build 24C64)",
+          "height": 874,
+          "increaseContrast": false,
+          "windowSample": 1,
+          "appearance": "light",
+          "reduceTransparency": false,
+          "platform": "iOS",
+          "reduceMotion": false,
+          "scale": 3,
+          "width": 402,
+          "presented": false,
+          "page": "adjustment"
+        },
+        "profiles": {
+          "scale": 3,
+          "presented": false,
+          "increaseContrast": false,
+          "windowSample": 1,
+          "os": "Version 27.3 (Build 24C64)",
+          "page": "profiles",
+          "width": 402,
+          "appearance": "light",
+          "reduceMotion": false,
+          "platform": "iOS",
+          "reduceTransparency": false,
+          "height": 874
+        },
+        "arriving": {
+          "height": 874,
+          "appearance": "light",
+          "scale": 3,
+          "width": 402,
+          "page": "arriving",
+          "presented": false,
+          "windowSample": 1,
+          "reduceTransparency": false,
+          "increaseContrast": false,
+          "platform": "iOS",
+          "os": "Version 27.3 (Build 24C64)",
+          "reduceMotion": false
+        },
+        "list": {
+          "width": 402,
+          "presented": false,
+          "windowSample": 1,
+          "page": "list",
+          "os": "Version 27.3 (Build 24C64)",
+          "platform": "iOS",
+          "height": 874,
+          "reduceTransparency": false,
+          "scale": 3,
+          "increaseContrast": false,
+          "appearance": "light",
+          "reduceMotion": false
+        }
+      },
+      "conditions": {
+        "testValues": {
+          "os": "Version 27.3 (Build 24C64)",
+          "reduceMotion": false,
+          "height": 874,
+          "windowSample": 1,
+          "platform": "iOS",
+          "page": "values",
+          "appearance": "light",
+          "reduceTransparency": false,
+          "width": 402,
+          "increaseContrast": false,
+          "scale": 3,
+          "presented": false
+        },
+        "testBoundedSlider": {
+          "os": "Version 27.3 (Build 24C64)",
+          "height": 874,
+          "increaseContrast": false,
+          "windowSample": 1,
+          "appearance": "light",
+          "reduceTransparency": false,
+          "platform": "iOS",
+          "reduceMotion": false,
+          "scale": 3,
+          "width": 402,
+          "presented": false,
+          "page": "adjustment"
+        },
+        "testShapeProfiles": {
+          "scale": 3,
+          "presented": false,
+          "increaseContrast": false,
+          "windowSample": 1,
+          "os": "Version 27.3 (Build 24C64)",
+          "page": "profiles",
+          "width": 402,
+          "appearance": "light",
+          "reduceMotion": false,
+          "platform": "iOS",
+          "reduceTransparency": false,
+          "height": 874
+        },
+        "testLocalImage": {
+          "height": 874,
+          "appearance": "light",
+          "scale": 3,
+          "width": 402,
+          "page": "arriving",
+          "presented": false,
+          "windowSample": 1,
+          "reduceTransparency": false,
+          "increaseContrast": false,
+          "platform": "iOS",
+          "os": "Version 27.3 (Build 24C64)",
+          "reduceMotion": false
+        },
+        "testRowActions": {
+          "width": 402,
+          "presented": false,
+          "windowSample": 1,
+          "page": "list",
+          "os": "Version 27.3 (Build 24C64)",
+          "platform": "iOS",
+          "height": 874,
+          "reduceTransparency": false,
+          "scale": 3,
+          "increaseContrast": false,
+          "appearance": "light",
+          "reduceMotion": false
+        }
+      },
+      "status": 0,
+      "matchingConditions": true,
+      "automationWarnings": {}
+    },
+    "dark": {
+      "tests": {
+        "testBoundedSlider": "Passed",
+        "testLocalImage": "Passed",
+        "testRowActions": "Passed",
+        "testShapeProfiles": "Passed",
+        "testValues": "Passed"
+      },
+      "pages": {
+        "values": {
+          "increaseContrast": false,
+          "reduceTransparency": false,
+          "width": 402,
+          "height": 874,
+          "os": "Version 27.3 (Build 24C64)",
+          "scale": 3,
+          "presented": false,
+          "platform": "iOS",
+          "appearance": "dark",
+          "windowSample": 1,
+          "page": "values",
+          "reduceMotion": false
+        },
+        "adjustment": {
+          "os": "Version 27.3 (Build 24C64)",
+          "reduceMotion": false,
+          "width": 402,
+          "height": 874,
+          "page": "adjustment",
+          "scale": 3,
+          "presented": false,
+          "platform": "iOS",
+          "increaseContrast": false,
+          "appearance": "dark",
+          "reduceTransparency": false,
+          "windowSample": 1
+        },
+        "profiles": {
+          "os": "Version 27.3 (Build 24C64)",
+          "reduceTransparency": false,
+          "width": 402,
+          "windowSample": 1,
+          "platform": "iOS",
+          "height": 874,
+          "increaseContrast": false,
+          "reduceMotion": false,
+          "page": "profiles",
+          "appearance": "dark",
+          "scale": 3,
+          "presented": false
+        },
+        "arriving": {
+          "windowSample": 1,
+          "os": "Version 27.3 (Build 24C64)",
+          "width": 402,
+          "presented": false,
+          "platform": "iOS",
+          "height": 874,
+          "scale": 3,
+          "page": "arriving",
+          "reduceTransparency": false,
+          "appearance": "dark",
+          "increaseContrast": false,
+          "reduceMotion": false
+        },
+        "list": {
+          "width": 402,
+          "os": "Version 27.3 (Build 24C64)",
+          "reduceTransparency": false,
+          "appearance": "dark",
+          "platform": "iOS",
+          "page": "list",
+          "windowSample": 1,
+          "increaseContrast": false,
+          "reduceMotion": false,
+          "height": 874,
+          "scale": 3,
+          "presented": false
+        }
+      },
+      "conditions": {
+        "testValues": {
+          "increaseContrast": false,
+          "reduceTransparency": false,
+          "width": 402,
+          "height": 874,
+          "os": "Version 27.3 (Build 24C64)",
+          "scale": 3,
+          "presented": false,
+          "platform": "iOS",
+          "appearance": "dark",
+          "windowSample": 1,
+          "page": "values",
+          "reduceMotion": false
+        },
+        "testBoundedSlider": {
+          "os": "Version 27.3 (Build 24C64)",
+          "reduceMotion": false,
+          "width": 402,
+          "height": 874,
+          "page": "adjustment",
+          "scale": 3,
+          "presented": false,
+          "platform": "iOS",
+          "increaseContrast": false,
+          "appearance": "dark",
+          "reduceTransparency": false,
+          "windowSample": 1
+        },
+        "testShapeProfiles": {
+          "os": "Version 27.3 (Build 24C64)",
+          "reduceTransparency": false,
+          "width": 402,
+          "windowSample": 1,
+          "platform": "iOS",
+          "height": 874,
+          "increaseContrast": false,
+          "reduceMotion": false,
+          "page": "profiles",
+          "appearance": "dark",
+          "scale": 3,
+          "presented": false
+        },
+        "testLocalImage": {
+          "windowSample": 1,
+          "os": "Version 27.3 (Build 24C64)",
+          "width": 402,
+          "presented": false,
+          "platform": "iOS",
+          "height": 874,
+          "scale": 3,
+          "page": "arriving",
+          "reduceTransparency": false,
+          "appearance": "dark",
+          "increaseContrast": false,
+          "reduceMotion": false
+        },
+        "testRowActions": {
+          "width": 402,
+          "os": "Version 27.3 (Build 24C64)",
+          "reduceTransparency": false,
+          "appearance": "dark",
+          "platform": "iOS",
+          "page": "list",
+          "windowSample": 1,
+          "increaseContrast": false,
+          "reduceMotion": false,
+          "height": 874,
+          "scale": 3,
+          "presented": false
+        }
+      },
+      "status": 0,
+      "matchingConditions": true,
+      "automationWarnings": {}
+    }
+  }
+}

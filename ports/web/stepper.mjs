@@ -1,4 +1,4 @@
-import {bindActivation,bindContact,controlFocus,disabledRegion,sameBox,scrollHoldMs,watchGesture,watchFormReset,afterFormReset} from "./contact.mjs";
+import {bindActivation,bindContact,changedAttribute,controlFocus,disabledRegion,sameBox,scrollHoldMs,watchGesture,watchFormReset,afterFormReset} from "./contact.mjs";
 import {motionClock} from "./spring.mjs";
 
 // One number field owns the value, form reset, bounds and decimal lattice.
@@ -99,7 +99,7 @@ export function mountStepper(field,{decrement,increment,repeatDelay = 500,repeat
     if (!hold) return false;
     // The value field is separate from the captured button group. A
     // same-task limit change can precede the observer callback at lift.
-    if (observer.takeRecords().length) { refresh(); return false; }
+    if (reconcile(observer.takeRecords())) { refresh(); return false; }
     return field.isConnected && group.isConnected && field.value===hold.value &&
       buttons.every((b,i)=>b.parentElement===group && sameBox(hold.boxes[i],b.getBoundingClientRect()));
   }
@@ -139,7 +139,7 @@ export function mountStepper(field,{decrement,increment,repeatDelay = 500,repeat
     begin(event,session,axes) {
       const i = buttons.findIndex(b=>b.contains(event.target));
       if (i<0 || hold) return false;
-      observer.takeRecords();
+      reconcile(observer.takeRecords());
       refresh();
       if (!field.isConnected || !canStep(i) || disabledRegion(field)) return cancel();
       const checkField = watchGesture(field,session,cancel);
@@ -235,18 +235,22 @@ export function mountStepper(field,{decrement,increment,repeatDelay = 500,repeat
     cancel();
     afterFormReset(field,signal,event,refresh);
   });
-  const observer = new win.MutationObserver(records => {
-    // A label update alone should not interrupt a running hold.
+  function reconcile(records) {
+    // Refresh labels on synchronous drains too. A label update alone
+    // should not interrupt a running hold.
     if (records.some(r => r.type!=="attributes" && r.target!==group)) symbols();
-    if (records.some(r => r.type==="attributes" || r.target===group)) {
+    return records.some(r => r.type==="attributes" ? changedAttribute(r) : r.target===group);
+  }
+  const observer = new win.MutationObserver(records => {
+    if (reconcile(records)) {
       cancel();
       refresh();
     }
   });
-  observer.observe(field,{attributes:true,attributeFilter:["min","max","step","type","value","disabled","readonly"]});
+  observer.observe(field,{attributeOldValue:true,attributeFilter:["min","max","step","type","value","disabled","readonly"]});
   observer.observe(group,{childList:true});
   for (const b of buttons) observer.observe(b,{
-    attributes:true,attributeFilter:["disabled","hidden","inert"],
+    attributeOldValue:true,attributeFilter:["disabled","hidden","inert"],
     childList:true,characterData:true,subtree:true,
   });
   refresh();
