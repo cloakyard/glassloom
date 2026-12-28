@@ -656,23 +656,39 @@ impl RenderOnce for GlassSlider {
             window.appearance(),
             WindowAppearance::Dark | WindowAppearance::VibrantDark
         );
-        let mac26 = crate::control_style::macos_26() && crate::button::standard_contrast(window);
+        let version = crate::control_style::macos_version();
+        let mac26 = matches!(version, Some((26, _))) && crate::button::standard_contrast(window);
         let contact = !disabled && !interrupted && (thumb.is_pressed() || thumb.previewing_touch());
-        let muted = mac26 && disabled && self.accent.is_none() && self.track.is_none();
-        let opacity = if disabled && !muted { 0.42 } else { 1. };
+        let system_disabled = disabled && self.accent.is_none() && self.track.is_none();
+        let muted = system_disabled && mac26;
+        // At standard contrast SwiftUI 27 keeps a white cap and draws the
+        // disabled value with neutral ink over the unfilled rail.
+        let neutral = system_disabled
+            && matches!(version, Some((27, _)))
+            && !self.opaque
+            && crate::button::standard_contrast(window);
+        let opacity = if disabled && !muted && !neutral {
+            0.42
+        } else {
+            1.
+        };
         let track = self.track.unwrap_or_else(|| {
             rgba(match (mac26, dark, muted) {
                 (true, true, true) => 0xffffff1f,
                 (true, false, true) => 0x0000001f,
                 (true, true, false) => 0xffffff1a,
                 (true, false, false) => 0x0000001a,
+                (false, true, _) if neutral => 0xffffff19,
+                (false, false, _) if neutral => 0x00000019,
                 (false, true, _) => 0xffffff38,
                 (false, false, _) => 0x00000024,
             })
             .into()
         });
         let accent = self.accent.unwrap_or_else(|| {
-            if mac26 {
+            if neutral {
+                rgba(if dark { 0xffffff0d } else { 0xffffff20 }).into()
+            } else if mac26 {
                 crate::control_style::selection(dark)
             } else {
                 rgb(if dark { 0x0a84ff } else { 0x007aff }).into()

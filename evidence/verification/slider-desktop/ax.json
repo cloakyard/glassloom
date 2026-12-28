@@ -1,0 +1,15 @@
+{
+  "focused" : true,
+  "maximum" : 100,
+  "minimum" : 0,
+  "name" : "Glass strength",
+  "role" : "AXSlider",
+  "values" : {
+    "AXDecrement" : 50,
+    "AXIncrement" : 55,
+    "initial" : 50,
+    "set_-5" : 0,
+    "set_73" : 75,
+    "set_110" : 100
+  }
+}

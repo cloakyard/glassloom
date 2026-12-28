@@ -84,7 +84,7 @@ private final class SliderWindow: NSWindow {
         window.makeKeyAndOrderFront(nil)
         app.activate(ignoringOtherApps: true)
         startSliderReplay(window: window, directory: URL(fileURLWithPath: CommandLine.arguments[1]), stepped: stepped) { op in
-            if op == 2 { model.disabled = true }
+            if op == 2 || op == 3 { model.disabled = op == 2 }
             if stepped && op == 5 { return Int32(model.edits.count) }
             if stepped && op >= 100 { return model.edits[Int(op - 100)] }
             return Int32((model.value * 10000).rounded())

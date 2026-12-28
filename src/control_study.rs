@@ -749,8 +749,8 @@ extern "C" fn command(context: *mut c_void, op: i32) -> i32 {
             }
             if v.control == Control::Slider {
                 return match op {
-                    2 => {
-                        v.disabled = true;
+                    2 | 3 => {
+                        v.disabled = op == 2;
                         cx.notify();
                         v.selection as i32
                     }

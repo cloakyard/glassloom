@@ -125,7 +125,10 @@ private func recordSlider(windowID: Int, scale: CGFloat, directory: URL, stepped
         do {
             try await Task.sleep(for: .milliseconds(900))
             guard window.isKeyWindow else { throw ReplayError(message: "Slider window must be key") }
-            if ProcessInfo.processInfo.environment["GLASS_SLIDER_GEOMETRY"] == "1" {
+            if let client = ProcessInfo.processInfo.environment["GLASS_SLIDER_FOCUS_CLIENT"] {
+                let recording = try await ControlRecording(windowID: window.windowNumber, scale: window.backingScaleFactor)
+                try await checkFocus(recording, client: client, directory: directory, command: command)
+            } else if ProcessInfo.processInfo.environment["GLASS_SLIDER_GEOMETRY"] == "1" {
                 let scale = window.backingScaleFactor
                 let recording = try await ControlRecording(windowID: window.windowNumber, scale: scale)
                 guard scale == 2, recording.config.width == 1816, [944, 946].contains(recording.config.height) else {
@@ -165,4 +168,52 @@ public func startGPUISliderReplay(_ view: UnsafeRawPointer, _ path: UnsafePointe
                       stepped: stepped, metalLayer: host.layer as? CAMetalLayer) {
         command(context, $0)
     }
+}
+
+// Run AX out of process so the main thread can answer accessibility queries.
+@available(macOS 26, *)
+private func checkFocus(_ recording: ControlRecording, client: String, directory: URL,
+                        command: @escaping SliderCommand) async throws {
+    var samples: [[String: Any]] = []
+    func sample(_ name: String, _ action: String = "observe") async throws {
+        try await Task.sleep(for: .milliseconds(230))
+        let task = Process()
+        task.executableURL = URL(fileURLWithPath: client)
+        task.arguments = [String(getpid()), directory.appendingPathComponent(name + ".json").path, action]
+        try task.run()
+        task.waitUntilExit()
+        guard task.terminationStatus == 0 else { throw ReplayError(message: "AX observation failed at " + name) }
+        try await recording.capture(to: directory.appendingPathComponent(name + ".png"))
+        samples.append(["stage": name, "value": await command(0), "changes": await command(5),
+                        "key": await MainActor.run { NSApp.keyWindow?.windowNumber == recording.windowID }])
+    }
+    func arrow() {
+        for down in [true, false] { recording.key(down, "\u{f703}", 124) }
+    }
+    try await sample("rest")
+    try await sample("focus", "focus")
+    arrow()
+    try await sample("right")
+    _ = await command(2)
+    try await sample("disabled")
+    arrow()
+    try await sample("blocked")
+    try await sample("blocked-ax", "increment")
+    _ = await command(3)
+    try await sample("restored")
+    try await sample("refocus", "focus")
+    arrow()
+    try await sample("retry")
+    try await sample("increment", "increment")
+    let ws = NSWorkspace.shared
+    let report: [String: Any] = [
+        "os": ProcessInfo.processInfo.operatingSystemVersionString,
+        "dark": await MainActor.run { NSApp.keyWindow?.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua },
+        "scale": await MainActor.run { NSApp.keyWindow?.backingScaleFactor ?? 0 },
+        "reduceMotion": ws.accessibilityDisplayShouldReduceMotion,
+        "reduceTransparency": ws.accessibilityDisplayShouldReduceTransparency,
+        "increaseContrast": ws.accessibilityDisplayShouldIncreaseContrast, "states": samples
+    ]
+    try JSONSerialization.data(withJSONObject: report, options: [.prettyPrinted, .sortedKeys])
+        .write(to: directory.appendingPathComponent("input.json"))
 }

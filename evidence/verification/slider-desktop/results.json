@@ -1,0 +1,182 @@
+{
+  "macOS": {
+    "focus": {
+      "light": {
+        "os": "Version 27.3.1 (Build 26C91)",
+        "states_per_engine": 10,
+        "disabled_mae": {
+          "fill": 0.333,
+          "track": 0.333,
+          "thumb": 0.0
+        },
+        "previous_disabled_mae": {
+          "fill": 26.0,
+          "track": 5.333,
+          "thumb": 81.279
+        }
+      },
+      "dark": {
+        "os": "Version 27.3.1 (Build 26C91)",
+        "states_per_engine": 10,
+        "disabled_mae": {
+          "fill": 0.667,
+          "track": 0.333,
+          "thumb": 0.0
+        },
+        "previous_disabled_mae": {
+          "fill": 23.667,
+          "track": 1.667,
+          "thumb": 73.088
+        }
+      }
+    },
+    "geometry": {
+      "caps": {
+        "count": 60,
+        "mean_pt": 0.0,
+        "max_pt": 0.0
+      },
+      "rail": {
+        "count": 24,
+        "mean_pt": 0.0,
+        "max_pt": 0.0
+      },
+      "ticks": {
+        "count": 126,
+        "mean_pt": 0.0,
+        "max_pt": 0.0
+      }
+    },
+    "motion": {
+      "swiftui": {
+        "drags": 32,
+        "value_changes": 256,
+        "center_mae_pt": 0.0,
+        "intermediate": 411,
+        "moving_frames": 546
+      },
+      "layer": {
+        "drags": 32,
+        "value_changes": 256,
+        "center_mae_pt": 4.494,
+        "intermediate": 0,
+        "moving_frames": 510
+      },
+      "smooth": {
+        "drags": 32,
+        "value_changes": 256,
+        "center_mae_pt": 2.878,
+        "intermediate": 329,
+        "moving_frames": 508
+      },
+      "smooth-double": {
+        "drags": 32,
+        "value_changes": 256,
+        "center_mae_pt": 6.11,
+        "intermediate": 379,
+        "moving_frames": 546
+      }
+    },
+    "pointer": {
+      "width_error_pt": {
+        "rest": 0.0,
+        "held": 0.0,
+        "mid": 1.0,
+        "dragged": 1.0,
+        "released": 0.0
+      },
+      "interior_mae": {
+        "held": 5.836,
+        "mid": 7.334,
+        "dragged": 5.513
+      },
+      "previous_interior_mae": {
+        "held": 23.01,
+        "mid": 22.395,
+        "dragged": 23.211
+      },
+      "interruption": [
+        {
+          "event": "press",
+          "percent": "75",
+          "editing": "true"
+        },
+        {
+          "event": "reverse",
+          "percent": "30",
+          "editing": "true"
+        },
+        {
+          "event": "past-right",
+          "percent": "100",
+          "editing": "true"
+        },
+        {
+          "event": "past-left",
+          "percent": "0",
+          "editing": "true"
+        },
+        {
+          "event": "return",
+          "percent": "37",
+          "editing": "true"
+        },
+        {
+          "event": "escape",
+          "percent": "37",
+          "editing": "false"
+        },
+        {
+          "event": "late-move",
+          "percent": "37",
+          "editing": "false"
+        },
+        {
+          "event": "late-up",
+          "percent": "37",
+          "editing": "false"
+        }
+      ]
+    }
+  },
+  "linux": {
+    "light": {
+      "centers": 24,
+      "max_error_pt": 5.0,
+      "widths": 12,
+      "max_width_error_pt": 2.0
+    },
+    "dark": {
+      "centers": 24,
+      "max_error_pt": 5.0,
+      "widths": 12,
+      "max_width_error_pt": 2.0
+    },
+    "linked_at_spi": 72
+  },
+  "windows": {
+    "light": {
+      "uia": 33,
+      "centers": 12,
+      "max_error_pt": 3.0,
+      "widths": 12,
+      "max_width_error_pt": 2.0
+    },
+    "arm64": {
+      "uia": 33,
+      "touch": 17,
+      "pen": 13,
+      "centers": 12,
+      "max_error_pt": 3.0,
+      "widths": 12,
+      "max_width_error_pt": 2.0
+    },
+    "dark": {
+      "uia": 33,
+      "centers": 12,
+      "max_error_pt": 3.0,
+      "widths": 12,
+      "max_width_error_pt": 2.0
+    }
+  }
+}

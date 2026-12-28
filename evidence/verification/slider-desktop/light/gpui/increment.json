@@ -1,0 +1,12 @@
+{
+  "actionStatus" : 0,
+  "enabled" : true,
+  "focused" : true,
+  "focusIsSlider" : true,
+  "focusRole" : "AXSlider",
+  "label" : "Distance",
+  "max" : 10000,
+  "min" : 0,
+  "role" : "AXSlider",
+  "value" : 7500
+}

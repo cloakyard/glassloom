@@ -1,0 +1,12 @@
+{
+  "actionStatus" : 0,
+  "enabled" : false,
+  "focused" : null,
+  "focusIsSlider" : false,
+  "focusRole" : "AXWindow",
+  "label" : "Distance",
+  "max" : 1,
+  "min" : 0,
+  "role" : "AXSlider",
+  "value" : 0.59999999999999998
+}

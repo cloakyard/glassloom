@@ -1,0 +1,70 @@
+{
+  "dark" : false,
+  "increaseContrast" : false,
+  "os" : "Version 27.3.1 (Build 26C91)",
+  "reduceMotion" : false,
+  "reduceTransparency" : false,
+  "scale" : 2,
+  "states" : [
+    {
+      "changes" : 0,
+      "key" : true,
+      "stage" : "rest",
+      "value" : 6000
+    },
+    {
+      "changes" : 0,
+      "key" : true,
+      "stage" : "focus",
+      "value" : 6000
+    },
+    {
+      "changes" : 0,
+      "key" : true,
+      "stage" : "right",
+      "value" : 6000
+    },
+    {
+      "changes" : 0,
+      "key" : true,
+      "stage" : "disabled",
+      "value" : 6000
+    },
+    {
+      "changes" : 0,
+      "key" : true,
+      "stage" : "blocked",
+      "value" : 6000
+    },
+    {
+      "changes" : 0,
+      "key" : true,
+      "stage" : "blocked-ax",
+      "value" : 6000
+    },
+    {
+      "changes" : 0,
+      "key" : true,
+      "stage" : "restored",
+      "value" : 6000
+    },
+    {
+      "changes" : 0,
+      "key" : true,
+      "stage" : "refocus",
+      "value" : 6000
+    },
+    {
+      "changes" : 0,
+      "key" : true,
+      "stage" : "retry",
+      "value" : 6000
+    },
+    {
+      "changes" : 1,
+      "key" : true,
+      "stage" : "increment",
+      "value" : 6500
+    }
+  ]
+}
