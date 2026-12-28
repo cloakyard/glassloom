@@ -1,0 +1,1251 @@
+{
+  "baselineHtml": "f34cb334b29347203395d5ed915258b7f81c798b1c117c488293fc06ba834772",
+  "candidateHtml": "67c61eb81535ed3bcfbc7897c6b38289d9826803f80e53c06f9154e244459fae",
+  "probe": "99bff09b584af7de8685b89f2fe74faabafc4a4c9fa978ca56825555a4080143",
+  "devices": [
+    {
+      "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-3",
+      "type": "com.apple.CoreSimulator.SimDeviceType.iPhone-17",
+      "savedRetryBytes": 1405392,
+      "runs": {
+        "Baseline": {
+          "traceSha256": "e0442b4247d8896978a7cdfcd6b41aff5e8a966f023cdbedde287b39ec25503e",
+          "scale": 3,
+          "domFrames": 634,
+          "liveSeekFrames": 117,
+          "liveTabFrames": 111,
+          "landscape": [
+            874,
+            402
+          ],
+          "finalSeek": "30.9",
+          "renderer": "WebGL 2",
+          "first": {
+            "width": 1072,
+            "height": 2331,
+            "viewport": [
+              402,
+              874
+            ],
+            "draws": 5,
+            "textures": [
+              {
+                "width": 1072,
+                "height": 2331,
+                "levels": 5,
+                "rgba8": true
+              },
+              {
+                "width": 731,
+                "height": 165,
+                "levels": 1,
+                "rgba8": true
+              }
+            ],
+            "injected": 2611
+          },
+          "retry": {
+            "width": 402,
+            "height": 874,
+            "viewport": [
+              402,
+              874
+            ],
+            "draws": 5,
+            "textures": [
+              {
+                "width": 402,
+                "height": 874,
+                "levels": 1,
+                "rgba8": true
+              },
+              {
+                "width": 402,
+                "height": 874,
+                "levels": 4,
+                "rgba8": true
+              },
+              {
+                "width": 274,
+                "height": 62,
+                "levels": 1,
+                "rgba8": true
+              }
+            ]
+          },
+          "requestedRetryBytes": 3339084,
+          "graphics": [
+            {
+              "time": 2611,
+              "message": "Glassloom reducing WebGL resolution",
+              "reason": "webgl-memory",
+              "width": 1072,
+              "height": 2331,
+              "artWidth": 1072,
+              "artHeight": 2331,
+              "error": "Error",
+              "detail": "WebGL glass pass failed (0x505)"
+            }
+          ],
+          "pixels": [
+            {
+              "time": 2946,
+              "viewport": [
+                402,
+                874
+              ],
+              "width": 402,
+              "height": 874,
+              "artWidth": 402,
+              "artHeight": 874,
+              "visible": 256,
+              "changed": 256
+            }
+          ],
+          "Frosted": {
+            "size": [
+              1206,
+              2622
+            ],
+            "sha256": "9fb0a327e733b319532854dff028a9acf6cc446a4d138f8c0d1e8196b30cced9",
+            "changedBounds": null
+          },
+          "Clear": {
+            "size": [
+              2622,
+              1206
+            ],
+            "sha256": "994103d004919e25a7046f2af2362ec53244ab807f0b498f5badd2ef14c0c88e",
+            "changedBounds": null
+          }
+        },
+        "Memory": {
+          "traceSha256": "ea0cf8d28481a3b5f8dd4dcc3c99bf2e2569dd2ce6641cbea20c057b26168f0c",
+          "scale": 3,
+          "domFrames": 668,
+          "liveSeekFrames": 127,
+          "liveTabFrames": 107,
+          "landscape": [
+            874,
+            402
+          ],
+          "finalSeek": "30.9",
+          "renderer": "WebGL 2",
+          "first": {
+            "width": 1136,
+            "height": 2199,
+            "viewport": [
+              402,
+              778
+            ],
+            "draws": 5,
+            "textures": [
+              {
+                "width": 1136,
+                "height": 2199,
+                "levels": 5,
+                "rgba8": true
+              },
+              {
+                "width": 775,
+                "height": 175,
+                "levels": 1,
+                "rgba8": true
+              }
+            ],
+            "injected": 409
+          },
+          "retry": {
+            "width": 402,
+            "height": 874,
+            "viewport": [
+              402,
+              874
+            ],
+            "draws": 5,
+            "textures": [
+              {
+                "width": 402,
+                "height": 874,
+                "levels": 4,
+                "rgba8": true
+              },
+              {
+                "width": 274,
+                "height": 62,
+                "levels": 1,
+                "rgba8": true
+              }
+            ]
+          },
+          "requestedRetryBytes": 1933692,
+          "graphics": [
+            {
+              "time": 410,
+              "message": "Glassloom reducing WebGL resolution",
+              "reason": "webgl-memory",
+              "width": 1136,
+              "height": 2199,
+              "artWidth": 1136,
+              "artHeight": 2199,
+              "error": "Error",
+              "detail": "WebGL glass pass failed (0x505)"
+            }
+          ],
+          "pixels": [
+            {
+              "time": 750,
+              "viewport": [
+                402,
+                874
+              ],
+              "width": 402,
+              "height": 874,
+              "artWidth": 402,
+              "artHeight": 874,
+              "visible": 256,
+              "changed": 256
+            }
+          ],
+          "Frosted": {
+            "size": [
+              1206,
+              2622
+            ],
+            "sha256": "57d598726678f67bcce6c1a3ba425466baec448ecff89497e2a06c6644c66994",
+            "changedBounds": [
+              168,
+              79,
+              277,
+              117
+            ]
+          },
+          "Clear": {
+            "size": [
+              2622,
+              1206
+            ],
+            "sha256": "994103d004919e25a7046f2af2362ec53244ab807f0b498f5badd2ef14c0c88e",
+            "changedBounds": null
+          }
+        },
+        "RejectedCopy": {
+          "traceSha256": "4343d4e1608243b425c0f7ac50e65cb13de8ab907b5dffeead7f7801745594ed",
+          "scale": 3,
+          "domFrames": 683,
+          "liveSeekFrames": 129,
+          "liveTabFrames": 122,
+          "landscape": [
+            874,
+            402
+          ],
+          "finalSeek": "30.9",
+          "renderer": "WebGL 2",
+          "first": {
+            "width": 1136,
+            "height": 2199,
+            "viewport": [
+              402,
+              778
+            ],
+            "draws": 5,
+            "textures": [
+              {
+                "width": 1136,
+                "height": 2199,
+                "levels": 5,
+                "rgba8": true
+              },
+              {
+                "width": 775,
+                "height": 175,
+                "levels": 1,
+                "rgba8": true
+              }
+            ],
+            "injected": 356
+          },
+          "retry": {
+            "width": 402,
+            "height": 874,
+            "viewport": [
+              402,
+              874
+            ],
+            "draws": 7,
+            "textures": [
+              {
+                "width": 402,
+                "height": 874,
+                "levels": 4,
+                "rgba8": true
+              },
+              {
+                "width": 402,
+                "height": 874,
+                "levels": 1,
+                "rgba8": true
+              },
+              {
+                "width": 274,
+                "height": 62,
+                "levels": 1,
+                "rgba8": true
+              }
+            ],
+            "flipped": 506,
+            "rejected": 506
+          },
+          "requestedRetryBytes": 3339084,
+          "graphics": [
+            {
+              "time": 356,
+              "message": "Glassloom reducing WebGL resolution",
+              "reason": "webgl-memory",
+              "width": 1136,
+              "height": 2199,
+              "artWidth": 1136,
+              "artHeight": 2199,
+              "error": "Error",
+              "detail": "WebGL glass pass failed (0x505)"
+            },
+            {
+              "time": 506,
+              "message": "Glassloom retrying a full WebGL overlay",
+              "reason": "WebGL layer copy failed (0x502)",
+              "width": 402,
+              "height": 874,
+              "artWidth": 402,
+              "artHeight": 874
+            }
+          ],
+          "pixels": [
+            {
+              "time": 840,
+              "viewport": [
+                402,
+                874
+              ],
+              "width": 402,
+              "height": 874,
+              "artWidth": 402,
+              "artHeight": 874,
+              "visible": 256,
+              "changed": 256
+            }
+          ],
+          "Frosted": {
+            "size": [
+              1206,
+              2622
+            ],
+            "sha256": "57d598726678f67bcce6c1a3ba425466baec448ecff89497e2a06c6644c66994",
+            "changedBounds": [
+              168,
+              79,
+              277,
+              117
+            ]
+          },
+          "Clear": {
+            "size": [
+              2622,
+              1206
+            ],
+            "sha256": "994103d004919e25a7046f2af2362ec53244ab807f0b498f5badd2ef14c0c88e",
+            "changedBounds": null
+          }
+        },
+        "FirstLostContextFailure": {
+          "traceSha256": "ef00df8acc6ea17b4cbfb6bc97b21566dcbe701e8485e52efb15e6185b82fd14",
+          "domFrames": 696,
+          "graphics": [
+            {
+              "time": 2087,
+              "message": "webglcontextlost",
+              "detail": "",
+              "width": 1136,
+              "height": 2199,
+              "artWidth": 1136,
+              "artHeight": 2199
+            },
+            {
+              "time": 2142,
+              "message": "webglcontextrestored",
+              "detail": "",
+              "width": 1,
+              "height": 1,
+              "artWidth": 402,
+              "artHeight": 874
+            },
+            {
+              "time": 2213,
+              "message": "Glassloom switched to an opaque surface",
+              "reason": "webgl-pipeline",
+              "width": 1,
+              "height": 1,
+              "artWidth": 402,
+              "artHeight": 874,
+              "error": "Error",
+              "detail": "WebGL glass pass failed (0x501)"
+            }
+          ],
+          "memory": [
+            {
+              "width": 1136,
+              "height": 2199,
+              "viewport": [
+                402,
+                778
+              ],
+              "draws": 5,
+              "textures": [
+                {
+                  "width": 1136,
+                  "height": 2199,
+                  "levels": 5,
+                  "rgba8": true
+                },
+                {
+                  "width": 775,
+                  "height": 175,
+                  "levels": 1,
+                  "rgba8": true
+                }
+              ],
+              "injected": 2079
+            }
+          ],
+          "pixels": [],
+          "sizes": [
+            {
+              "time": 225,
+              "viewport": [
+                402,
+                778
+              ],
+              "width": 300,
+              "height": 150,
+              "artWidth": 1136,
+              "artHeight": 2199,
+              "previous": [
+                [
+                  "art",
+                  "width",
+                  null
+                ],
+                [
+                  "art",
+                  "height",
+                  null
+                ]
+              ]
+            },
+            {
+              "time": 1922,
+              "viewport": [
+                402,
+                874
+              ],
+              "width": 300,
+              "height": 150,
+              "artWidth": 1072,
+              "artHeight": 2331,
+              "previous": [
+                [
+                  "art",
+                  "width",
+                  "1136"
+                ],
+                [
+                  "art",
+                  "height",
+                  "2199"
+                ]
+              ]
+            },
+            {
+              "time": 2080,
+              "viewport": [
+                402,
+                778
+              ],
+              "width": 1136,
+              "height": 2199,
+              "artWidth": 1136,
+              "artHeight": 2199,
+              "previous": [
+                [
+                  "art",
+                  "height",
+                  "2331"
+                ],
+                [
+                  "art",
+                  "width",
+                  "1072"
+                ],
+                [
+                  "glass",
+                  "width",
+                  null
+                ],
+                [
+                  "glass",
+                  "height",
+                  null
+                ]
+              ]
+            },
+            {
+              "time": 2087,
+              "viewport": [
+                402,
+                874
+              ],
+              "width": 1,
+              "height": 1,
+              "artWidth": 1136,
+              "artHeight": 2199,
+              "previous": [
+                [
+                  "glass",
+                  "height",
+                  "2199"
+                ],
+                [
+                  "glass",
+                  "width",
+                  "1136"
+                ]
+              ]
+            },
+            {
+              "time": 2121,
+              "viewport": [
+                402,
+                874
+              ],
+              "width": 1,
+              "height": 1,
+              "artWidth": 402,
+              "artHeight": 874,
+              "previous": [
+                [
+                  "art",
+                  "height",
+                  "2199"
+                ],
+                [
+                  "art",
+                  "width",
+                  "1136"
+                ]
+              ]
+            },
+            {
+              "time": 18797,
+              "viewport": [
+                874,
+                402
+              ],
+              "width": 1,
+              "height": 1,
+              "artWidth": 874,
+              "artHeight": 874,
+              "previous": [
+                [
+                  "art",
+                  "width",
+                  "402"
+                ]
+              ]
+            },
+            {
+              "time": 18823,
+              "viewport": [
+                874,
+                402
+              ],
+              "width": 1,
+              "height": 1,
+              "artWidth": 874,
+              "artHeight": 402,
+              "previous": [
+                [
+                  "art",
+                  "height",
+                  "874"
+                ]
+              ]
+            },
+            {
+              "time": 29132,
+              "viewport": [
+                402,
+                874
+              ],
+              "width": 1,
+              "height": 1,
+              "artWidth": 402,
+              "artHeight": 874,
+              "previous": [
+                [
+                  "art",
+                  "width",
+                  "874"
+                ],
+                [
+                  "art",
+                  "height",
+                  "402"
+                ]
+              ]
+            }
+          ],
+          "finalFrame": {
+            "time": 29846,
+            "viewport": [
+              402,
+              874
+            ],
+            "renderer": "Solid",
+            "live": false,
+            "thumbLive": false,
+            "tabLive": false,
+            "theme": "light",
+            "finish": "Clear",
+            "detail": "This page is secure, but the browser did not expose WebGPU. The browser could not load or compile the WebGL 2 glass shader.",
+            "favorite": true,
+            "open": false,
+            "menu": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "thumb": [
+              241.86,
+              559.81,
+              37,
+              24
+            ],
+            "value": "30.9",
+            "tab": "listen",
+            "lens": [
+              68,
+              782,
+              88.67,
+              54
+            ]
+          }
+        },
+        "LostContext": {
+          "traceSha256": "32ea8a0559922ede1de40251cca3e7248c09a8bd78256453bed1f23ebe33d48f",
+          "scale": 3,
+          "domFrames": 621,
+          "liveSeekFrames": 108,
+          "liveTabFrames": 104,
+          "landscape": [
+            874,
+            402
+          ],
+          "finalSeek": "30.9",
+          "renderer": "WebGL 2",
+          "first": {
+            "width": 1072,
+            "height": 2331,
+            "viewport": [
+              402,
+              874
+            ],
+            "draws": 5,
+            "textures": [
+              {
+                "width": 1072,
+                "height": 2331,
+                "levels": 5,
+                "rgba8": true
+              },
+              {
+                "width": 731,
+                "height": 165,
+                "levels": 1,
+                "rgba8": true
+              }
+            ],
+            "injected": 2128
+          },
+          "retry": {
+            "width": 402,
+            "height": 874,
+            "viewport": [
+              402,
+              874
+            ],
+            "draws": 5,
+            "textures": [
+              {
+                "width": 402,
+                "height": 874,
+                "levels": 4,
+                "rgba8": true
+              },
+              {
+                "width": 274,
+                "height": 62,
+                "levels": 1,
+                "rgba8": true
+              }
+            ]
+          },
+          "requestedRetryBytes": 1933692,
+          "graphics": [
+            {
+              "time": 2140,
+              "message": "webglcontextlost",
+              "detail": "",
+              "width": 1072,
+              "height": 2331,
+              "artWidth": 1072,
+              "artHeight": 2331
+            },
+            {
+              "time": 2205,
+              "message": "webglcontextrestored",
+              "detail": "",
+              "width": 1,
+              "height": 1,
+              "artWidth": 402,
+              "artHeight": 874
+            }
+          ],
+          "pixels": [
+            {
+              "time": 2299,
+              "viewport": [
+                402,
+                874
+              ],
+              "width": 402,
+              "height": 874,
+              "artWidth": 402,
+              "artHeight": 874,
+              "visible": 256,
+              "changed": 256
+            }
+          ],
+          "isolatedReplay": true,
+          "Frosted": {
+            "size": [
+              1206,
+              2622
+            ],
+            "sha256": "73350dcd4c69f34884b6ff8545b4120182c09ca9cb40bb403bcc1ced31d2d06b",
+            "changedBounds": [
+              168,
+              79,
+              277,
+              117
+            ]
+          },
+          "Clear": {
+            "size": [
+              2622,
+              1206
+            ],
+            "sha256": "994103d004919e25a7046f2af2362ec53244ab807f0b498f5badd2ef14c0c88e",
+            "changedBounds": null
+          }
+        }
+      }
+    },
+    {
+      "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-3",
+      "type": "com.apple.CoreSimulator.SimDeviceType.iPad-A16",
+      "savedRetryBytes": 3870400,
+      "runs": {
+        "Baseline": {
+          "traceSha256": "e89882acf2d79372a39a0b150c319c5237b7cf109a7b075adfac1ffa689f7f0c",
+          "scale": 2,
+          "domFrames": 680,
+          "liveSeekFrames": 133,
+          "liveTabFrames": 124,
+          "landscape": [
+            1180,
+            820
+          ],
+          "finalSeek": "30.9",
+          "renderer": "WebGL 2",
+          "first": {
+            "width": 1318,
+            "height": 1896,
+            "viewport": [
+              820,
+              1180
+            ],
+            "draws": 5,
+            "textures": [
+              {
+                "width": 1318,
+                "height": 1896,
+                "levels": 5,
+                "rgba8": true
+              },
+              {
+                "width": 463,
+                "height": 71,
+                "levels": 1,
+                "rgba8": true
+              }
+            ],
+            "injected": 2016
+          },
+          "retry": {
+            "width": 820,
+            "height": 1180,
+            "viewport": [
+              820,
+              1180
+            ],
+            "draws": 5,
+            "textures": [
+              {
+                "width": 820,
+                "height": 1180,
+                "levels": 1,
+                "rgba8": true
+              },
+              {
+                "width": 820,
+                "height": 1180,
+                "levels": 4,
+                "rgba8": true
+              },
+              {
+                "width": 288,
+                "height": 44,
+                "levels": 1,
+                "rgba8": true
+              }
+            ]
+          },
+          "requestedRetryBytes": 9060964,
+          "graphics": [
+            {
+              "time": 2017,
+              "message": "Glassloom reducing WebGL resolution",
+              "reason": "webgl-memory",
+              "width": 1318,
+              "height": 1896,
+              "artWidth": 1318,
+              "artHeight": 1896,
+              "error": "Error",
+              "detail": "WebGL glass pass failed (0x505)"
+            }
+          ],
+          "pixels": [
+            {
+              "time": 2152,
+              "viewport": [
+                820,
+                1180
+              ],
+              "width": 820,
+              "height": 1180,
+              "artWidth": 820,
+              "artHeight": 1180,
+              "visible": 256,
+              "changed": 256
+            }
+          ],
+          "Frosted": {
+            "size": [
+              1640,
+              2360
+            ],
+            "sha256": "674f5bbb89c15a346f9679f227420ee5a924b8be7f1256cc51c5b0691052568b",
+            "changedBounds": null
+          },
+          "Clear": {
+            "size": [
+              2360,
+              1640
+            ],
+            "sha256": "7078bbd2fdbb69df95c87d4cf1dd28d218e90a5c6910c8c9f0cdd321df4600e0",
+            "changedBounds": null
+          }
+        },
+        "Memory": {
+          "traceSha256": "8003dc08cd4b7cf175bd5fa22c28b01e144425a990903f5ccb5c63f176da9d4a",
+          "scale": 2,
+          "domFrames": 690,
+          "liveSeekFrames": 134,
+          "liveTabFrames": 106,
+          "landscape": [
+            1180,
+            820
+          ],
+          "finalSeek": "30.9",
+          "renderer": "WebGL 2",
+          "first": {
+            "width": 1348,
+            "height": 1854,
+            "viewport": [
+              820,
+              1128
+            ],
+            "draws": 5,
+            "textures": [
+              {
+                "width": 1348,
+                "height": 1854,
+                "levels": 5,
+                "rgba8": true
+              },
+              {
+                "width": 473,
+                "height": 72,
+                "levels": 1,
+                "rgba8": true
+              }
+            ],
+            "injected": 396
+          },
+          "retry": {
+            "width": 820,
+            "height": 1180,
+            "viewport": [
+              820,
+              1180
+            ],
+            "draws": 5,
+            "textures": [
+              {
+                "width": 820,
+                "height": 1180,
+                "levels": 4,
+                "rgba8": true
+              },
+              {
+                "width": 288,
+                "height": 44,
+                "levels": 1,
+                "rgba8": true
+              }
+            ]
+          },
+          "requestedRetryBytes": 5190564,
+          "graphics": [
+            {
+              "time": 396,
+              "message": "Glassloom reducing WebGL resolution",
+              "reason": "webgl-memory",
+              "width": 1348,
+              "height": 1854,
+              "artWidth": 1348,
+              "artHeight": 1854,
+              "error": "Error",
+              "detail": "WebGL glass pass failed (0x505)"
+            }
+          ],
+          "pixels": [
+            {
+              "time": 492,
+              "viewport": [
+                820,
+                1180
+              ],
+              "width": 820,
+              "height": 1180,
+              "artWidth": 820,
+              "artHeight": 1180,
+              "visible": 256,
+              "changed": 256
+            }
+          ],
+          "Frosted": {
+            "size": [
+              1640,
+              2360
+            ],
+            "sha256": "d9866d676c8e5c1832f738cb9e5563b7c3f771a931fddc7f31ea02a18b30477a",
+            "changedBounds": [
+              77,
+              20,
+              472,
+              43
+            ]
+          },
+          "Clear": {
+            "size": [
+              2360,
+              1640
+            ],
+            "sha256": "fa9e64a98c48e13390151a3521baf52a0075e6447231d771ece4c04e5010edc3",
+            "changedBounds": [
+              77,
+              21,
+              93,
+              43
+            ]
+          }
+        },
+        "RejectedCopy": {
+          "traceSha256": "71bd0a80ae3628e4584acefcf71519c71f058ab5143dadcf227c029e865e8748",
+          "scale": 2,
+          "domFrames": 660,
+          "liveSeekFrames": 132,
+          "liveTabFrames": 116,
+          "landscape": [
+            1180,
+            820
+          ],
+          "finalSeek": "30.9",
+          "renderer": "WebGL 2",
+          "first": {
+            "width": 1318,
+            "height": 1896,
+            "viewport": [
+              820,
+              1180
+            ],
+            "draws": 5,
+            "textures": [
+              {
+                "width": 1318,
+                "height": 1896,
+                "levels": 5,
+                "rgba8": true
+              },
+              {
+                "width": 463,
+                "height": 71,
+                "levels": 1,
+                "rgba8": true
+              }
+            ],
+            "injected": 532
+          },
+          "retry": {
+            "width": 820,
+            "height": 1180,
+            "viewport": [
+              820,
+              1180
+            ],
+            "draws": 7,
+            "textures": [
+              {
+                "width": 820,
+                "height": 1180,
+                "levels": 4,
+                "rgba8": true
+              },
+              {
+                "width": 820,
+                "height": 1180,
+                "levels": 1,
+                "rgba8": true
+              },
+              {
+                "width": 288,
+                "height": 44,
+                "levels": 1,
+                "rgba8": true
+              }
+            ],
+            "flipped": 687,
+            "rejected": 688
+          },
+          "requestedRetryBytes": 9060964,
+          "graphics": [
+            {
+              "time": 532,
+              "message": "Glassloom reducing WebGL resolution",
+              "reason": "webgl-memory",
+              "width": 1318,
+              "height": 1896,
+              "artWidth": 1318,
+              "artHeight": 1896,
+              "error": "Error",
+              "detail": "WebGL glass pass failed (0x505)"
+            },
+            {
+              "time": 688,
+              "message": "Glassloom retrying a full WebGL overlay",
+              "reason": "WebGL layer copy failed (0x502)",
+              "width": 820,
+              "height": 1180,
+              "artWidth": 820,
+              "artHeight": 1180
+            }
+          ],
+          "pixels": [
+            {
+              "time": 967,
+              "viewport": [
+                820,
+                1180
+              ],
+              "width": 820,
+              "height": 1180,
+              "artWidth": 820,
+              "artHeight": 1180,
+              "visible": 256,
+              "changed": 256
+            }
+          ],
+          "Frosted": {
+            "size": [
+              1640,
+              2360
+            ],
+            "sha256": "d9866d676c8e5c1832f738cb9e5563b7c3f771a931fddc7f31ea02a18b30477a",
+            "changedBounds": [
+              77,
+              20,
+              472,
+              43
+            ]
+          },
+          "Clear": {
+            "size": [
+              2360,
+              1640
+            ],
+            "sha256": "57280ec32370a17bf95c7ea632be333ac8ed21fe2c72fff2ecfc5b354dd317a8",
+            "changedBounds": [
+              77,
+              20,
+              472,
+              43
+            ]
+          }
+        },
+        "LostContext": {
+          "traceSha256": "f489ef43553ec7eaa0dd20f81ad89dd7e9b1501d53830137435ae4c5234ef1a8",
+          "scale": 2,
+          "domFrames": 653,
+          "liveSeekFrames": 101,
+          "liveTabFrames": 100,
+          "landscape": [
+            1180,
+            820
+          ],
+          "finalSeek": "30.9",
+          "renderer": "WebGL 2",
+          "first": {
+            "width": 1318,
+            "height": 1896,
+            "viewport": [
+              820,
+              1180
+            ],
+            "draws": 5,
+            "textures": [
+              {
+                "width": 1318,
+                "height": 1896,
+                "levels": 5,
+                "rgba8": true
+              },
+              {
+                "width": 463,
+                "height": 71,
+                "levels": 1,
+                "rgba8": true
+              }
+            ],
+            "injected": 1752
+          },
+          "retry": {
+            "width": 820,
+            "height": 1180,
+            "viewport": [
+              820,
+              1180
+            ],
+            "draws": 5,
+            "textures": [
+              {
+                "width": 820,
+                "height": 1180,
+                "levels": 4,
+                "rgba8": true
+              },
+              {
+                "width": 288,
+                "height": 44,
+                "levels": 1,
+                "rgba8": true
+              }
+            ]
+          },
+          "requestedRetryBytes": 5190564,
+          "graphics": [
+            {
+              "time": 1772,
+              "message": "webglcontextlost",
+              "detail": "",
+              "width": 1318,
+              "height": 1896,
+              "artWidth": 1318,
+              "artHeight": 1896
+            },
+            {
+              "time": 1829,
+              "message": "webglcontextrestored",
+              "detail": "",
+              "width": 1,
+              "height": 1,
+              "artWidth": 820,
+              "artHeight": 1180
+            }
+          ],
+          "pixels": [
+            {
+              "time": 1933,
+              "viewport": [
+                820,
+                1180
+              ],
+              "width": 820,
+              "height": 1180,
+              "artWidth": 820,
+              "artHeight": 1180,
+              "visible": 256,
+              "changed": 256
+            }
+          ],
+          "Frosted": {
+            "size": [
+              1640,
+              2360
+            ],
+            "sha256": "83b9326d2733c1bc6a263676ea99651ce0913d32046c98c136e06018fe745b90",
+            "changedBounds": [
+              77,
+              20,
+              471,
+              43
+            ]
+          },
+          "Clear": {
+            "size": [
+              2360,
+              1640
+            ],
+            "sha256": "af2d5309af067c751ddb0e341b7f88f64d675f1570456de77a4745790e9019d8",
+            "changedBounds": [
+              77,
+              20,
+              472,
+              43
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

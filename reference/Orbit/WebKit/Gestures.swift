@@ -162,12 +162,25 @@ final class Gestures: XCTestCase {
         orbit(readArtwork: true, singleScale: true)
     }
 
-    private func orbit(readArtwork: Bool, singleScale: Bool = false) {
+    func testOrbitMemoryRecovery() {
+        orbit(readArtwork: true, fault: "Memory")
+    }
+
+    func testOrbitRejectedCopy() {
+        orbit(readArtwork: true, fault: "RejectedCopy")
+    }
+
+    func testOrbitLostContext() {
+        orbit(readArtwork: true, fault: "LostContext")
+    }
+
+    private func orbit(readArtwork: Bool, singleScale: Bool = false, fault: String? = nil) {
         continueAfterFailure = false
         let app = XCUIApplication()
         if !readArtwork { app.launchArguments.append("-skipArtworkReadback") }
         if singleScale { app.launchArguments.append("-singleScale") }
-        let prefix = singleScale ? "Single" : (readArtwork ? "Orbit" : "Panel")
+        if let fault { app.launchArguments.append("-" + fault) }
+        let prefix = fault ?? (singleScale ? "Single" : (readArtwork ? "Orbit" : "Panel"))
         XCUIDevice.shared.orientation = .portrait
         defer { XCUIDevice.shared.orientation = .portrait }
         app.launch()

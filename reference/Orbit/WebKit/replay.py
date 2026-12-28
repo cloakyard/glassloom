@@ -1,4 +1,5 @@
 """Replay the offline player on private iPhone and iPad simulators in CI."""
+import argparse
 import json
 from pathlib import Path
 import signal
@@ -7,6 +8,7 @@ import sys
 import tempfile
 
 
+PROBES = {"Memory": "MemoryRecovery", "RejectedCopy": "RejectedCopy", "LostContext": "LostContext"}
 STILLS = ("BeforePull", "AfterPull", "SwiftUIRegular", "SwiftUIMenu", "OrbitFrosted", "OrbitClear",
           "PanelFrosted", "PanelClear", "SingleFrosted", "SingleClear",
           "SwiftUISeek", "SwiftUIFavorite", "SwiftUIQueue", "SwiftUILightSaved",
@@ -163,7 +165,53 @@ def verify_pair(out, *, single_scale=False):
         raise AssertionError("; ".join(failures))
 
 
-def export_stills(result_bundle, out):
+def verify_recovery(trace, fault, *, baseline=False):
+    # Require real glass through both orientations, including an optical
+    # change relative to the photo and a lifted lens between the tab slots.
+    assert trace["displayScale"] == trace["scale"] > 1
+    assert fault in PROBES and trace["fault"] == fault
+    assert not baseline or fault == "Memory"
+    assert not any(trace[prop] for prop in ("reducedMotion", "reducedTransparency", "contrast"))
+    verify(trace)
+    first, retry = trace["memory"]
+    assert first["width"] > first["viewport"][0] and first["height"] > first["viewport"][1]
+    assert first["draws"] > 0 and retry["draws"] > 0 and "injected" not in retry
+    assert [retry["width"], retry["height"]] == retry["viewport"]
+    full = [t for t in retry["textures"] if [t["width"], t["height"]] == retry["viewport"]]
+    assert all(t["rgba8"] for t in retry["textures"])
+    # The old path allocated its target before the snapshot. The driver
+    # fallback must first try the snapshot and then add exactly one target.
+    order = ["snapshot" if t["levels"] > 1 else "target" for t in full]
+    expected = ["target", "snapshot"] if baseline else ["snapshot"]
+    if fault == "RejectedCopy":
+        expected.append("target")
+    assert order == expected, f"Unexpected recovery texture order {order!r}"
+    events = trace["graphics"]
+    assert (events[0]["width"], events[0]["height"]) == (first["width"], first["height"])
+    if fault == "LostContext":
+        assert [e["message"] for e in events] == ["webglcontextlost", "webglcontextrestored"]
+    else:
+        warning = events[0]
+        assert warning["message"] == "Glassloom reducing WebGL resolution" and warning["reason"] == "webgl-memory"
+        assert warning["detail"] == "WebGL glass pass failed (0x505)"
+        if fault == "RejectedCopy":
+            assert len(events) == 2 and events[1]["message"] == "Glassloom retrying a full WebGL overlay"
+            assert events[1]["reason"] == "WebGL layer copy failed (0x502)"
+            assert warning["time"] <= retry["flipped"] <= retry["rejected"] <= events[1]["time"]
+        else:
+            assert len(events) == 1
+    assert len(trace["pixels"]) == 1, "Expected one recovered panel sample"
+    sample = trace["pixels"][0]
+    assert first["injected"] <= events[0]["time"] <= events[-1]["time"] <= sample["time"]
+    assert [sample["width"], sample["height"]] == [sample["artWidth"], sample["artHeight"]] == sample["viewport"]
+    assert any(s["width"] > s["height"] and [s["width"], s["height"]] ==
+               [s["artWidth"], s["artHeight"]] == s["viewport"] for s in trace["sizes"]), \
+        "Missing 1× landscape rendering"
+    assert trace["frames"][-1]["renderer"] == "WebGL 2"
+    print("WebGL recovery", fault, trace["memory"])
+
+
+def export_stills(result_bundle, out, stills=STILLS):
     # Keep lossless pixels for optical comparisons. XCTest also attaches
     # unrelated diagnostics, including movies, on failure.
     with tempfile.TemporaryDirectory() as folder:
@@ -174,14 +222,23 @@ def export_stills(result_bundle, out):
         manifest = json.loads((attachments / "manifest.json").read_text())
         for test in manifest:
             for item in test["attachments"]:
-                for name in STILLS:
+                for name in stills:
                     if item["suggestedHumanReadableName"].startswith(name):
                         png = (attachments / item["exportedFileName"]).read_bytes()
                         if png.startswith(b"\x89PNG\r\n\x1a\n"):
                             (out / f"{name}.png").write_bytes(png)
 
 
-def replay(out, family, runtime, kind):
+def replay(out, family, runtime, kind, *, faults=(), baseline=False):
+    stills = [f + name for f in faults for name in ("Frosted", "Clear")] if faults else STILLS
+    traces = [f.lower() + ".json" for f in faults] if faults else ["contact.json", "panel.json", "single.json"]
+
+    def check():
+        if not faults:
+            return verify_pair(out, single_scale=True)
+        for fault, path in zip(faults, traces):
+            verify_recovery(json.loads((out / path).read_bytes()), fault, baseline=baseline)
+
     out.mkdir()
     print(f"{family}: {runtime} / {kind}", flush=True)
     (out / "device.json").write_text(json.dumps(dict(runtime=runtime, type=kind)))
@@ -189,11 +246,14 @@ def replay(out, family, runtime, kind):
     try:
         sim("bootstatus", device, "-b", timeout=420)
         print(f"{family} booted, starting the gesture test", flush=True)
-        bundle = Path("build") / f"{family}.xcresult"
+        bundle = Path("build") / (f"{family}-recovery.xcresult" if faults else f"{family}.xcresult")
         runner = ["xcodebuild", "test-without-building", "-scheme", "OrbitWeb",
                   "-resultBundlePath", bundle,
                   "-destination", "id=" + device, "-derivedDataPath", "build",
                   "-parallel-testing-enabled", "NO"]
+        mode = "-only-testing" if faults else "-skip-testing"
+        for fault in faults or PROBES:
+            runner.append(mode + ":OrbitWebTests/Gestures/testOrbit" + PROBES[fault])
         movie = out / "replay.mp4"
         process = subprocess.Popen(["xcrun", "simctl", "io", device, "recordVideo", "--codec=h264", movie])
         try:
@@ -210,27 +270,27 @@ def replay(out, family, runtime, kind):
             # Keep the last recorded interaction even on an XCTest timeout.
             try:
                 data = sim("get_app_container", device, "org.cloakyard.glass.orbitweb", "data")
-                for name in ("contact.json", "panel.json", "single.json"):
+                for name in traces:
                     path = Path(data) / "Documents" / name
                     if path.is_file():
                         (out / name).write_bytes(path.read_bytes())
             except (OSError, subprocess.SubprocessError) as error:
                 print(f"{family} trace unavailable: {error!r}", file=sys.stderr)
             try:
-                export_stills(bundle, out)
+                export_stills(bundle, out, stills)
             except (OSError, subprocess.SubprocessError, ValueError, KeyError) as error:
                 print(f"{family} stills unavailable: {error!r}", file=sys.stderr)
         if result.returncode:
             # A failed native control should not hide the independent WebKit
             # renderer diagnosis in the same simulator session.
             try:
-                verify_pair(out, single_scale=True)
+                check()
             except AssertionError as error:
                 print(f"{family} WebKit verification failed: {error!r}", file=sys.stderr)
             result.check_returncode()
         assert process.returncode == 0 and movie.stat().st_size > 0
-        verify_pair(out, single_scale=True)
-        missing = [name for name in STILLS if not (out / f"{name}.png").is_file()]
+        check()
+        missing = [name for name in stills if not (out / f"{name}.png").is_file()]
         assert not missing, f"Missing stills {missing}"
     finally:
         subprocess.run(["xcrun", "simctl", "shutdown", device], check=False)
@@ -238,16 +298,29 @@ def replay(out, family, runtime, kind):
 
 
 if __name__ == "__main__":
-    output = Path("captures")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--memory", action="append_const", dest="faults", const="Memory",
+                        help="test 1× recovery from an injected WebGL memory error")
+    parser.add_argument("--baseline", action="store_true",
+                        help="with --memory, require the previous player's separate overlay")
+    parser.add_argument("--reject", action="append_const", dest="faults", const="RejectedCopy",
+                        help="also reject the flipped copy during 1× recovery")
+    parser.add_argument("--loss", action="append_const", dest="faults", const="LostContext",
+                        help="lose and restore the context before frame confirmation")
+    parser.add_argument("families", nargs="*")
+    args = parser.parse_args()
+    if args.baseline and args.faults != ["Memory"]:
+        parser.error("--baseline requires --memory alone")
+    output = Path("memory-captures" if args.faults else "captures")
     output.mkdir()
     (output / "runtimes.txt").write_text(sim("list", "runtimes"))
     devices = json.loads(sim("list", "devices", "available", "--json"))["devices"]
     failed = []
-    for family in sys.argv[1:] or ("iPhone", "iPad"):
+    for family in args.families or ("iPhone", "iPad"):
         if family not in ("iPhone", "iPad"):
             sys.exit("Expected iPhone or iPad")
         try:
-            replay(output / family, family, *select(devices, family))
+            replay(output / family, family, *select(devices, family), faults=args.faults, baseline=args.baseline)
         except Exception as error:
             print(f"{family} failed: {error!r}", file=sys.stderr)
             failed.append(family)

@@ -107,6 +107,9 @@ private struct ControlChart: View {
 private struct WebPlayer: UIViewRepresentable {
     final class Recorder: NSObject, WKScriptMessageHandler {
         let readArtwork = !ProcessInfo.processInfo.arguments.contains("-skipArtworkReadback")
+        let fault = ["Memory", "RejectedCopy", "LostContext"].first {
+            ProcessInfo.processInfo.arguments.contains("-" + $0)
+        }
         let singleScale = ProcessInfo.processInfo.arguments.contains("-singleScale")
 
         func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
@@ -119,7 +122,8 @@ private struct WebPlayer: UIViewRepresentable {
             }
             guard let trace = message.body as? String else { return }
             do {
-                let name = singleScale ? "single.json" : (readArtwork ? "contact.json" : "panel.json")
+                let name = fault.map { $0.lowercased() + ".json" }
+                    ?? (singleScale ? "single.json" : (readArtwork ? "contact.json" : "panel.json"))
                 let url = URL.documentsDirectory.appendingPathComponent(name)
                 try trace.write(to: url, atomically: true, encoding: .utf8)
             } catch { fatalError("Could not save WebKit trace: \(error)") }
@@ -132,7 +136,13 @@ private struct WebPlayer: UIViewRepresentable {
         let script = try! String(contentsOf: url, encoding: .utf8)
         let recorder = Recorder()
         config.userContentController.add(recorder, name: "contact")
-        if recorder.singleScale {
+        if let fault = recorder.fault {
+            let url = Bundle.main.url(forResource: "memory", withExtension: "js")!
+            let probe = try! String(contentsOf: url, encoding: .utf8)
+            let start = "{ const fault = '\(fault)'; \(probe)\n}"
+            config.userContentController.addUserScript(WKUserScript(source: start,
+                injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        } else if recorder.singleScale {
             // Only the test page sees a lower requested backing scale.
             // Keep the same file, viewport, CSS layout and screen density.
             let start = """

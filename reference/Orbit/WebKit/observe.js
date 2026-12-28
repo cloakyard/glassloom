@@ -2,6 +2,7 @@
 // DOM samples include layout and recorder overhead. They are not presentation timestamps.
 (() => {
   const log = {agent:navigator.userAgent, scale:devicePixelRatio, readArtwork,
+    fault:window.orbitFault, memory:window.orbitMemory,
     displayScale:window.orbitDisplayScale ?? devicePixelRatio, sizes:[],
     reducedMotion:matchMedia("(prefers-reduced-motion: reduce)").matches,
     contrast:matchMedia("(prefers-contrast: more)").matches,
@@ -88,6 +89,9 @@
   // Never read the canvas repeatedly during a gesture.
   const probe = new MutationObserver(async ()=>{
     if (canvas.hidden || !get("player").hasAttribute("data-gl-live")) return;
+    // The diagnostic loss occurs after drawing and before confirmation.
+    // Wait for the new canvas rather than reading an invalid context.
+    if (log.fault==="LostContext" && canvas.getContext("webgl2")?.isContextLost()) return;
     const rect = get("player").getBoundingClientRect();
     if (!rect.width || !rect.height) return;
     const extent = {viewport:[innerWidth,innerHeight],...buffers()};
