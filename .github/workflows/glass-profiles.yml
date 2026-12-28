@@ -95,6 +95,11 @@ on:
       - 'scripts/check-search-hold-release.py'
       - 'scripts/check-search-drag.py'
       - 'scripts/check-search-drag-clock.py'
+      - 'scripts/check-search-tap-clock.py'
+      - 'scripts/compare-search-tap-clock.py'
+      - 'scripts/test_search_tap_clock.py'
+      - 'scripts/tablet-clock.html'
+      - 'site/scripts/test-tablet-clock.mjs'
       - 'scripts/test_search_drag_clock.py'
       - 'scripts/test_search_pair.py'
       - 'scripts/check-search-pair.py'
@@ -108,6 +113,7 @@ on:
       - 'evidence/interaction/convergence/menu/study/*/light/gesture-18.json'
       - 'evidence/interaction/convergence/search-web/tablet/repeats/**'
       - 'evidence/interaction/convergence/search-web/tablet/landing/**'
+      - 'evidence/interaction/convergence/search-web/tablet/clock/**'
       - 'scripts/check-tablet-repeats.py'
       - 'scripts/test_tablet_repeats.py'
       - 'scripts/tablet-returns.html'
@@ -245,6 +251,7 @@ jobs:
             evidence/interaction/convergence/search-web/cadence
             evidence/interaction/convergence/search-web/tablet/repeats
             evidence/interaction/convergence/search-web/tablet/landing
+            evidence/interaction/convergence/search-web/tablet/clock
             evidence/interaction/convergence/search-web/tablet/hold/release
             evidence/interaction/convergence/search-web/tablet/drag
             evidence/interaction/apple-27/catalog/scroll-timing
@@ -287,13 +294,16 @@ jobs:
           /usr/bin/python3 scripts/check-search-hold-release.py
           /usr/bin/python3 scripts/check-search-drag.py
           /usr/bin/python3 scripts/check-search-drag-clock.py
+          /usr/bin/python3 scripts/check-search-tap-clock.py
+          /usr/bin/python3 scripts/compare-search-tap-clock.py --viewer "$RUNNER_TEMP/tablet-clock.html"
+          node site/scripts/test-tablet-clock.mjs "$RUNNER_TEMP/tablet-clock.html"
           /usr/bin/python3 scripts/check-menu-dark.py
           /usr/bin/python3 scripts/check-tablet-drag.py --viewer "$RUNNER_TEMP/tablet-drag.html"
           /usr/bin/python3 scripts/check-tablet-drag.py --compare evidence/interaction/convergence/search-web/tablet/drag/turn
           /usr/bin/python3 scripts/check-tablet-drag.py --timed --viewer "$RUNNER_TEMP/tablet-timed.html"
           /usr/bin/python3 scripts/check-tablet-drag.py --dwell --viewer "$RUNNER_TEMP/tablet-dwell.html"
           /usr/bin/python3 scripts/check-tablet-repeats.py --compare transit --check
-          /usr/bin/python3 -m unittest scripts.test_tablet_repeats scripts.test_search_drag_clock scripts.test_search_pair
+          /usr/bin/python3 -m unittest scripts.test_tablet_repeats scripts.test_search_drag_clock scripts.test_search_tap_clock scripts.test_search_pair
           /usr/bin/python3 scripts/view-search-pair.py "$RUNNER_TEMP/search-pair.html"
           /usr/bin/python3 scripts/view-search-pair.py "$RUNNER_TEMP/search-press.html" --press
           node site/scripts/test-search-pair.mjs "$RUNNER_TEMP/search-pair.html" "$RUNNER_TEMP/search-press.html"
@@ -372,6 +382,7 @@ jobs:
           node site/scripts/test-search-tablet.mjs --drag
           node site/scripts/test-search-tablet.mjs --timed-drag
           node site/scripts/test-search-tablet.mjs --dwell
+          node site/scripts/test-search-tablet.mjs --tap-clock
           node site/scripts/test-search-hold.mjs
           node site/scripts/test-tab-landing.mjs
           node site/scripts/test-coast-startup.mjs

@@ -14,10 +14,11 @@ import {disableGlassAPIs} from "./opaque-rendering.mjs";
 // Independent simulator recordings have their own timestamps and gaps.
 // Only the measurement commands accept these extra, uncalibrated traces.
 const reference=process.argv[2]==="--reference" ? process.argv[3] : null;
+const tapClock=process.argv[2]==="--tap-clock";
 const dwell=process.argv[2]==="--dwell";
 const timed=dwell || process.argv[2]==="--timed-drag";
 const drag=timed || process.argv[2]==="--drag";
-const landing=drag || !!reference || process.argv[2]==="--landing";
+const landing=drag || tapClock || !!reference || process.argv[2]==="--landing";
 const round=n=>Number(n.toFixed(2));
 const apple=new URL("../../evidence/interaction/convergence/search-apple/",import.meta.url);
 async function trajectories(folder) {
@@ -62,7 +63,25 @@ async function recorded(repeat) {
     return {take,lift,points,landing,moves,repeat,contacts};
   });
 }
-const flights=timed ? [...await recorded(false),...await recorded(true)]
+// Replay the same contours twice. Only change which clock supplies the
+// down and up events. Keep the observed frame times for paired scoring.
+async function taps(session) {
+  const data=JSON.parse(await readFile(new URL("back/clock/"+session+"/replay.json",apple)));
+  assert.deepEqual(data.map(t=>t.take),[1,2,3]);
+  return data.flatMap(({take,lift,lastDetached,frames})=>{
+    const first=frames[0][1];
+    assert(first>0 && first<lift && frames[0][2]===null && Math.abs(lastDetached-lift)<50);
+    assert(frames.every((p,i)=>!i || (p[0]===frames[i-1][0]+1 && p[1]>frames[i-1][1])));
+    return ["visual","receipt"].map(clock=>{
+      const origin=clock==="visual" ? first : 0;
+      const points=frames.slice(clock==="visual" ? 1 : 0).map(([frame,ms,x,width])=>
+        ({frame,time:ms-origin,x,width,ms}));
+      return {session,take,clock,points,landing:true,lift:clock==="visual" ? lastDetached-origin : lift};
+    });
+  });
+}
+const flights=tapClock ? [...await taps("one"),...await taps("two")]
+  : timed ? [...await recorded(false),...await recorded(true)]
   : drag ? [...await trajectories(new URL("drag/",apple)),...await trajectories(new URL("drag/repeat/",apple))]
   : await trajectories(new URL("back/pad/",apple));
 
@@ -343,6 +362,9 @@ function install({lift,points,landing,moves,contacts:receipts}) {
     if (name==="pointerup") {
       step(0);
       for(const p of points) if(p.time<=lift) step(p.time);
+      // A receipt can fall between two paints. Preserve its timestamp
+      // without inventing an extra display tick at the release.
+      now=origin+lift;
     }
     Object.defineProperty(event,"timeStamp",{value:now});
   },{capture:true,once:true});
@@ -489,7 +511,7 @@ function landingTrace(flight,frames) {
   // Preserve the independent first-leg checks for both rendering modes.
   const early=points.filter(p=>p.time<=round(lift+66.7));
   const launch={...flight,points:early}, start={...frames,readings:readings.slice(0,early.length+1)};
-  if (!reference && !drag) {
+  if (!reference && !drag && !tapClock) {
     if (hardware) submitted(launch,start);
     else compare(launch,start,measureOnly);
   }
@@ -512,7 +534,7 @@ function landingTrace(flight,frames) {
     const pack=p=>p ? [round(p.x),round(p.width),round(p.opacity)] : [null,null,null];
     samples.push(hardware ? [ms,...pack(lens),...pack(plate),submissions.length] : [ms,...pack(row)]);
     const native=points[i-1];
-    if (native?.x!=null) errors.push({ms,x:Math.abs(visible.x-native.x),
+    if (native?.x!=null) errors.push({ms,fromReceipt:native.ms,x:Math.abs(visible.x-native.x),
       width:Math.abs(visible.width-native.width)});
   }
   const last=readings.at(-1),rest=hardware ? last.plate : last;
@@ -525,8 +547,13 @@ function landingTrace(flight,frames) {
     return {count:data.length,center:stats("x"),width:stats("width")};
   }
   const late=errors.filter(p=>p.ms>66.7);
-  if (!reference && !drag) assert.equal(late.length,35);
+  if (!reference && !drag && !tapClock) assert.equal(late.length,35);
   const result={take,lift,adapter,full:score(errors),landing:score(late),rest:[round(rest.x),round(rest.width)],samples};
+  if (tapClock) {
+    const first=errors.filter(p=>p.fromReceipt<=100);
+    assert(first.length>=4 && late.length>=25,"Too few paired iPad poses");
+    return {...result,session:flight.session,clock:flight.clock,first100:score(first)};
+  }
   if (drag) {
     result.repeat=flight.repeat;
     const [a,,c]=flight.moves;
@@ -596,7 +623,7 @@ const backend=webgl ? "WebGL 2" : "WebGPU";
 const measureOnly=option==="--measure-only" || option==="--measure-hardware" || option==="--measure-webgl";
 if (reference && !measureOnly) throw new Error("--reference lens.csv requires a measurement command");
 if (option && ((!hardware && !measureOnly && option!=="--trajectory") || !output || (measureOnly && !supplied)))
-  throw new Error("Use optional --landing, --drag, --timed-drag or --dwell followed by --trajectory, --hardware or --webgl with an output path. For --measure-only, --measure-hardware or --measure-webgl also set GLASSLOOM_WEB_PACKAGE.");
+  throw new Error("Use optional --landing, --tap-clock, --drag, --timed-drag or --dwell followed by --trajectory, --hardware or --webgl with an output path. For --measure-only, --measure-hardware or --measure-webgl also set GLASSLOOM_WEB_PACKAGE.");
 if (measureOnly) console.log("Measurement only. Calibrated error limits disabled.");
 const scratch=supplied ? null : await mkdtemp(join(tmpdir(),"glassloom-tablet-"));
 try {
@@ -619,7 +646,8 @@ try {
         if (landing) {
           const result=landingTrace(flight,frames);
           runs.push(result);
-          console.log(engine.name(),result.take,result.landing);
+          if (tapClock) console.log(engine.name(),result.session,result.take,result.clock,result.first100);
+          else console.log(engine.name(),result.take,result.landing);
           continue;
         }
         const result=hardware ? submitted(flight,frames) : compare(flight,frames,measureOnly);

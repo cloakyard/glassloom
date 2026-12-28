@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glassloom · iPad Search timing</title>
+<style>
+:root{color-scheme:light dark;--ink:#172337;--muted:#526277;--paper:#fbfcfe;--line:#d3dbea;--native:#425269;--web:#006355;--visual:#6e48a0}
+@media(prefers-color-scheme:dark){
+ :root{--ink:#f1f4fa;--muted:#a5b5ca;--paper:#111923;--line:#394859;--native:#d6dfed;--web:#56e2b8;--visual:#c9afff}
+}
+*{box-sizing:border-box}
+body{margin:0 auto;padding:clamp(14px,4vw,38px);max-width:800px;background:var(--paper);color:var(--ink);font:15px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+p,figure,h1{margin:0}
+h1{font-size:clamp(24px,5vw,36px);letter-spacing:-.035em;margin:.15em 0}
+header,footer{color:var(--muted);font-size:13px}
+nav,.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+nav{margin:18px 0 12px}
+button,select{font:inherit;border:1px solid var(--line);padding:8px 12px;border-radius:10px;background:transparent;color:inherit;cursor:pointer;min-height:44px}
+button:disabled{opacity:.5;cursor:default}
+button:enabled:hover,select:hover{border-color:var(--web)}
+select{flex:1;min-width:130px}
+input{width:100%;accent-color:var(--web);margin:0;min-height:38px}
+canvas{width:100%;border-radius:12px;display:block;margin:6px 0 9px;background:#aaa}
+figcaption{font-size:13px;color:var(--muted)}
+figure{margin-top:14px}
+#readout{font-weight:600}
+#phase{color:var(--web)}
+#lanes{display:grid;gap:10px;margin:16px 0 20px}
+.track{height:12px;background:linear-gradient(var(--line),var(--line)) center/100% 1px no-repeat;position:relative}
+.mark{background:currentColor;border-radius:8px;position:absolute;height:100%}
+.native{color:var(--native)}.web{color:var(--web)}.visual{color:var(--visual)}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:14px}
+td,th{padding:8px 0;border-bottom:1px solid var(--line)}
+th:first-child{text-align:left}
+th{font-weight:600}
+footer{margin-top:16px}
+footer p+p{margin-top:10px}
+@media(max-width:465px){body{font-size:14px}button,select{padding:6px 8px}table{font-size:12px}}
+</style>
+<header>GLASSLOOM &nbsp; / &nbsp; MOTION STUDY &nbsp; 03</header>
+<h1>Returning from Search</h1>
+<p>Compare the same iPad frame with two Web replays. Each starts the spring at a different point in the recording.</p>
+<nav aria-label="Recording">
+<select id="session" aria-label="Session"><option>Session 1</option><option>Session 2</option></select>
+<select id="gesture" aria-label="Gesture"><option>First tap</option><option>Second tap</option><option>300 ms hold</option></select>
+</nav>
+<div class="row" id="readout" aria-live="polite"><span id="frame"></span><span id="phase"></span></div>
+<input type="range" id="seek" min="0" aria-label="SwiftUI frame">
+<div class="row">
+<button id="prev">Previous</button><button id="peak">Early peak</button>
+<button id="lift">Release</button><button id="next">Next</button>
+</div>
+<figure>
+<figcaption>SwiftUI · iPadOS 27.3 simulator · grayscale crop</figcaption>
+<canvas width="350" height="60" aria-label="Original SwiftUI tab bar"></canvas>
+</figure>
+<div id="lanes" aria-hidden="true">
+<div class="track native"><div class="mark"></div></div>
+<div class="track web"><div class="mark"></div></div>
+<div class="track visual"><div class="mark"></div></div>
+</div>
+<table aria-label="Selection geometry and signed errors in points">
+<thead><tr><th>Lens bounds</th><th>Center</th><th>Width</th><th>Δ center</th><th>Δ width</th></tr></thead>
+<tbody>
+<tr class="native"><th>SwiftUI</th><td></td><td></td><td></td><td></td></tr>
+<tr class="web"><th>Web · touch</th><td></td><td></td><td></td><td></td></tr>
+<tr class="visual"><th>Web · visual</th><td></td><td></td><td></td><td></td></tr>
+</tbody></table>
+<footer>
+<p id="note"></p>
+<p>Bars show measured horizontal bounds in points. Web · touch starts at app receipt. Web · visual starts at the first changed frame. A negative center difference means the Web selection is farther left. Dashes indicate an unreadable rim or an unavailable comparison.</p>
+<p>Early peak finds the largest absolute center difference for Web · touch in the first 100 ms. WebGPU measurements describe submitted geometry. Display latency can change the visible result.</p>
+<p id="build"></p>
+</footer>
+<script type="module">
+const study=/*study*/;
+const el=id=>document.getElementById(id);
+const seek=el("seek"), session=el("session"), gesture=el("gesture");
+const ctx=document.querySelector("canvas").getContext("2d");
+const marks=document.querySelectorAll(".mark"), lines=document.querySelectorAll("tbody tr");
+const sheets=study.sessions.map(s=>s.images.map(data=>{
+  const img=new Image();
+  img.src="data:image/png;base64,"+data;
+  return img;
+}));
+let run;
+const value=x=>x==null ? "—" : x.toFixed(2);
+const diff=(x,y)=>x==null || y==null ? "—" : (x>y ? "+" : "")+value(x-y);
+function display(index){
+  seek.value=index;
+  const j=seek.valueAsNumber;
+  const [frame,ms,x,w,sheet,row,vx,vw,tx,tw]=run.rows[j];
+  ctx.drawImage(sheets[session.selectedIndex][sheet],0,row*60,350,60,0,0,350,60);
+  el("frame").textContent="Frame "+frame+" · "+ms.toFixed(1)+" ms";
+  el("phase").textContent=ms<run.lift ? "Pressed" : "Released";
+  el("prev").disabled=j===0;
+  el("next").disabled=j===run.rows.length-1;
+  seek.setAttribute("aria-valuetext",el("frame").textContent);
+  for (const [i,[cx,width]] of [[x,w],[tx,tw],[vx,vw]].entries()){
+    const mark=marks[i];
+    mark.hidden=cx==null;
+    if (!mark.hidden){
+      mark.style.left=(cx-width/2-230)/3.5+"%";
+      mark.style.width=width/3.5+"%";
+    }
+    const cells=[value(cx),value(width),i ? diff(cx,x) : "—",i ? diff(width,w) : "—"];
+    cells.forEach((s,k)=>lines[i].cells[k+1].textContent=s);
+  }
+  el("note").textContent="First visible change at "+run.rows[0][1].toFixed(1)+" ms. Release at "+run.lift.toFixed(1)+" ms after touch receipt.";
+}
+function peak(){
+  const error=([,ms,x,,,,,,tx])=>ms<=100 && x!=null ? Math.abs(tx-x) : -1;
+  const scores=run.rows.map(error);
+  display(scores.indexOf(Math.max(...scores)));
+}
+function select(){
+  run=study.sessions[session.selectedIndex].runs[gesture.selectedIndex];
+  seek.max=run.rows.length-1;
+  peak();
+}
+Promise.all(sheets.flat().map(img=>img.decode())).then(()=>{
+  el("build").textContent=study.module+" · Chromium / Metal";
+  gesture.onchange=session.onchange=select;
+  seek.oninput=()=>display(seek.valueAsNumber);
+  el("prev").onclick=()=>display(seek.valueAsNumber-1);
+  el("next").onclick=()=>display(seek.valueAsNumber+1);
+  el("peak").onclick=peak;
+  el("lift").onclick=()=>display(run.rows.findIndex(r=>r[1]>=run.lift));
+  select();
+  document.body.dataset.ready="true";
+});
+</script>
+</html>
