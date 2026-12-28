@@ -608,6 +608,8 @@ fn capture(
         if matches!(stage, "initial" | "final") || w.reduced_transparency() {
             frame.check("restingThumb", json!(0), json!(lenses.len()));
         }
+    } else if scene == "native/menu" {
+        scenes::menu::verify(&mut frame, scenario);
     } else if scene == "native/split" {
         scenes::split::verify(&mut frame, scenario);
     } else if scene == "native/check" {

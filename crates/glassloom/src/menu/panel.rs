@@ -234,13 +234,21 @@ impl Panels {
                     source,
                     depth > 0,
                     if depth > 0 { left } else { flip },
-                    s.reveals[depth].elapsed(),
+                    s.reveals[depth].started.elapsed(),
                     self.surface
                         .opening_time(s.touch_rows, self.position.is_some(), depth),
                 )
             };
-            if reveal.is_some() {
+            let list_reveal = reveal.map(|frame| {
                 window.request_animation_frame();
+                let radius = px(crate::GlassCalibration::for_window(window, cx)
+                    .value(crate::GlassParameter::MenuPanelRadius));
+                let ink = frame.label_opacity(scroll.bounds(), radius, row_height);
+                (frame, radius, ink)
+            });
+            let rows_visible = list_reveal.is_none_or(|(_, _, ink)| ink > 0.);
+            if state.read(cx).reveals[depth].rows_visible != rows_visible {
+                state.update(cx, |s, _| s.reveals[depth].rows_visible = rows_visible);
             }
             let panel = self
                 .surface
@@ -513,7 +521,7 @@ impl Panels {
                     })
                     .child(div().overflow_hidden().whitespace_nowrap().child(caption))
                     .on_mouse_move(move |event, w, cx| {
-                        if on_move.read(cx).contact.is_some() {
+                        if !rows_visible || on_move.read(cx).contact.is_some() {
                             return;
                         }
                         on_move.update(cx, |s, cx| {
@@ -526,6 +534,10 @@ impl Panels {
                         w.prevent_default();
                         cx.stop_propagation();
                         on_down.update(cx, |s, cx| {
+                            if !rows_visible {
+                                s.tracking.pressed = false;
+                                return;
+                            }
                             let mut next = s.tracking.clone();
                             next.point(depth, enabled.then_some(i), branch);
                             next.pressed = true;
@@ -538,7 +550,10 @@ impl Panels {
                     .on_mouse_up(MouseButton::Left, move |_, w, cx| {
                         let pressed = on_up.read(cx).tracking.pressed;
                         on_up.update(cx, |s, _| s.tracking.pressed = false);
-                        if pressed && let Some(action) = &choose {
+                        if rows_visible
+                            && pressed
+                            && let Some(action) = &choose
+                        {
                             action(w, cx);
                         }
                         cx.stop_propagation();
@@ -647,10 +662,7 @@ impl Panels {
                     },
                 )),
             }
-            .child(if let Some(frame) = reveal {
-                let radius = px(crate::GlassCalibration::for_window(window, cx)
-                    .value(crate::GlassParameter::MenuPanelRadius));
-                let ink = frame.label_opacity(scroll.bounds(), radius, row_height);
+            .child(if let Some((frame, radius, ink)) = list_reveal {
                 panel.child(motion::RevealingList(
                     list.opacity(ink).into_any_element(),
                     frame,

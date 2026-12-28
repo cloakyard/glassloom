@@ -73,6 +73,11 @@ impl State {
     // ScrollHandle measures the wrapper, including any preceding separator.
     // Use the actual button rectangle and respect clipping at both edges.
     fn row_at(&self, depth: usize, at: Point<Pixels>, items: &[Item]) -> Option<Row> {
+        // Still claim the contact and allow scrolling, but never promote a
+        // press on an unpainted command into a tap when the label appears.
+        if !self.reveals.get(depth)?.rows_visible {
+            return None;
+        }
         let list = &self.scrolls[depth];
         let height = self.row_height();
         let mut items = items;

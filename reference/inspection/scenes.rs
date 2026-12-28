@@ -19,6 +19,9 @@ mod slider;
 #[path = "stepper.rs"]
 mod stepper;
 
+#[path = "menu.rs"]
+pub(super) mod menu;
+
 #[path = "split.rs"]
 pub(super) mod split;
 
@@ -41,6 +44,7 @@ enum Control {
     Check(bool),
     Range(usize),
     Copies(usize),
+    Menu(usize),
     Split(u16),
     Views(usize),
     Flat(usize),
@@ -57,6 +61,7 @@ struct Viewer {
     press_handled: bool,
     cover_notes: bool,
     scroll: crate::scroll::Scroll,
+    menu: menu::Menu,
     split: split::Layout,
     timeline: timeline::Timeline,
 }
@@ -80,6 +85,7 @@ impl Render for Viewer {
                 .bg(rgb(0x388fa3))
         };
         let host = match self.value {
+            Control::Menu(_) => self.menu.control(change),
             Control::Split(value) => div()
                 .size_full()
                 .child(self.split.control(value, window, change)),
@@ -219,6 +225,7 @@ pub fn open(cx: &mut App, scene: &str, scenario: &str) -> gpui::AnyWindowHandle 
         "native/check" => Control::Check(false),
         "native/range" => Control::Range(0),
         "native/stepper" => Control::Copies(5),
+        "native/menu" => Control::Menu(0),
         "native/split" => Control::Split(split::Layout::for_scenario(scenario).size()),
         "native/strength" => Control::Strength(50.),
         "native/timeline" => Control::Timeline(0.5),
@@ -256,6 +263,7 @@ pub fn open(cx: &mut App, scene: &str, scenario: &str) -> gpui::AnyWindowHandle 
                 press_handled: false,
                 cover_notes: false,
                 scroll: Default::default(),
+                menu: menu::Menu::new(scenario),
                 split: split::Layout::for_scenario(scenario),
                 timeline,
             })
@@ -356,6 +364,9 @@ pub fn actions(scene: &str, scenario: &str) -> Vec<Action> {
     use Input::*;
     if scene == "native/stepper" {
         return stepper::actions(scenario);
+    }
+    if scene == "native/menu" {
+        return menu::actions(scenario);
     }
     if scene == "native/split" {
         return split::actions(scenario);

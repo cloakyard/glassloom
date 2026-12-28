@@ -40,6 +40,23 @@ impl MenuIds {
     }
 }
 
+// The list receives its final layout before the moving glass can show
+// commands. Hit testing must use the last frame, even if the event loop
+// has since stalled long enough for the animation clock to finish.
+struct Opening {
+    started: std::time::Instant,
+    rows_visible: bool,
+}
+
+impl Opening {
+    fn new() -> Self {
+        Self {
+            started: std::time::Instant::now(),
+            rows_visible: false,
+        }
+    }
+}
+
 struct State {
     focus: FocusHandle,
     // A mouse-opened menu still accepts keys when macOS Keyboard Navigation
@@ -56,7 +73,7 @@ struct State {
     #[cfg(target_os = "windows")]
     menu_ids: Vec<MenuIds>,
     trigger: gpui::Bounds<gpui::Pixels>,
-    reveals: Vec<std::time::Instant>,
+    reveals: Vec<Opening>,
     first_enabled: Option<usize>,
     app_menu: Option<GlassCommandMenu>,
     snapshot: Option<GlassMenuItems>,
@@ -190,7 +207,7 @@ impl State {
             }
             if tracking.open {
                 self.reveals
-                    .resize_with(tracking.path.len() + 1, std::time::Instant::now);
+                    .resize_with(tracking.path.len() + 1, Opening::new);
             }
             self.tracking = tracking;
             cx.notify();
@@ -236,7 +253,7 @@ fn open(state: &Entity<State>, pressed: bool, w: &mut Window, cx: &mut App) {
         if opening {
             // Start the root reveal at activation. Command queries and focus
             // transfer may already occupy part of its first display interval.
-            s.reveals.push(std::time::Instant::now());
+            s.reveals.push(Opening::new());
             s.snapshot = s.app_menu.as_ref().map(|menu| menu.items(w, cx));
         }
         if (s.app_menu.is_some() || !crate::button::keyboard_navigation(cx))
