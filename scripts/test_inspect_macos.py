@@ -127,6 +127,43 @@ class Inspection(unittest.TestCase):
                         self.assertEqual(new[release]["changes"], 0)
                     self.assertEqual((new["final"]["value"], new["final"]["changes"]), (1, 1))
 
+    def test_menu_reveal(self):
+        folder = mac.ROOT / "evidence/macos/inspection/menu-reveal"
+        report = json.loads((folder / "replays.json").read_bytes())
+        cases = report["cases"]
+        self.assertTrue(set(cases).issubset(mac.CATALOG["native/menu"]["scenarios"]))
+        self.assertEqual(len(cases), 13)
+        self.assertEqual(sum(c["checked"] for c in cases.values()), 776)
+        for version, passed in (("before", 6), ("after", 13)):
+            run = report["runs"][version]
+            self.assertEqual((run["passed"], run["checked"]), (passed, 776))
+        for name, case in cases.items():
+            with self.subTest(scenario=name):
+                old, new = case["before"], case["after"]
+                self.assertEqual({k: f["input"] for k, f in old.items()},
+                                 {k: f["input"] for k, f in new.items()})
+                hidden = name in ("mouse-drag-hidden", "touch-reveal", "touch-reveal-hold",
+                                  "touch-branch", "mouse-reveal", "mouse-reveal-hold", "mouse-branch")
+                self.assertEqual(bool(case["failuresBefore"]), hidden)
+                self.assertEqual((new["final"]["value"], new["final"]["changes"]), (2, 1))
+                self.assertFalse(new["final"]["notesVisible"])
+                if hidden:
+                    for point in (old, new):
+                        self.assertFalse(point["early-press"]["notesVisible"])
+                    self.assertEqual(old["early-release"]["changes"], 1)
+                    self.assertEqual(old["early-release"]["menuLenses"], 0)
+                    self.assertEqual(new["early-release"]["changes"], 0)
+                    self.assertEqual(new["early-release"]["menuLenses"], 2 if name.endswith("-branch") else 1)
+                    self.assertTrue(new["revealed"]["notesVisible"])
+                    self.assertEqual(new["row-press"]["changes"], 0)
+                    self.assertEqual(new["row-release"]["changes"], 1)
+        for name, stage in (("touch-reveal-hold", "early-press"), ("touch-reveal-hold", "revealed"),
+                            ("touch-branch", "revealed"), ("mouse-reveal", "revealed")):
+            for version in ("before", "after"):
+                path = folder / f"{name}-{stage}-{version}.png"
+                digest = hashlib.sha256(path.read_bytes()).hexdigest()
+                self.assertEqual(cases[name][version][stage]["png"], digest)
+
     def test_split_focus(self):
         folder = mac.ROOT / "evidence/macos/inspection/split-focus"
         report = json.loads((folder / "replays.json").read_bytes())
@@ -969,6 +1006,17 @@ class Inspection(unittest.TestCase):
                     self.assertGreaterEqual(len(contacts), 2)
                     self.assertEqual(contacts[0]["actions"], ["begin"])
                     self.assertTrue(all("actions" in f for f in contacts))
+                if name == "native/menu":
+                    stages = {f["stage"]: f for f in frames}
+                    self.assertEqual((frames[-1]["value"], frames[-1]["changes"]), (2, 1))
+                    if "early-release" in stages:
+                        self.assertFalse(stages["early-press"]["notesVisible"])
+                        self.assertEqual(stages["early-release"]["changes"], 0)
+                        self.assertTrue(stages["revealed"]["notesVisible"])
+                    if "row-press" in stages:
+                        self.assertTrue(stages["row-press"]["notesVisible"])
+                        self.assertEqual(stages["row-press"]["changes"], 0)
+                        self.assertEqual(stages["row-release"]["changes"], 1)
                 if name == "native/scroll" and scenario == "touch-hold-scroll":
                     self.check_held_scroll(frames)
                 if name == "native/stepper":

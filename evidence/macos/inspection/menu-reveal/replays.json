@@ -1,0 +1,2794 @@
+{
+  "runs": {
+    "before": {
+      "input": "316718c908cde71f3fc6bb4b516e53260b941998adacdd5f55ca33796bd820bc",
+      "build": "9683b17b6e3cce3d63440d03e6346cade33192e6d1d41aa5eb3adc580036ecda",
+      "checked": 776,
+      "passed": 6
+    },
+    "after": {
+      "input": "27f5088a981268817eaada9d6df6d98fd9154f286ad7f4099bdf8a4c920f799e",
+      "build": "5c1115c42bb2966a1b18cadc35ff07dab0dcb300a629a97a4ac8622de620b90a",
+      "checked": 776,
+      "passed": 13
+    }
+  },
+  "cases": {
+    "touch-reveal": {
+      "checked": 73,
+      "before": {
+        "initial": {
+          "input": {
+            "kind": "initial"
+          },
+          "value": 0,
+          "changes": 0,
+          "menuLenses": 0
+        },
+        "trigger": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 1,
+              "phase": "down",
+              "x": 61,
+              "y": 27
+            }
+          },
+          "value": 0,
+          "changes": 0,
+          "actions": [
+            "begin"
+          ],
+          "menuLenses": 0
+        },
+        "opening": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 1,
+              "phase": "up",
+              "x": 61,
+              "y": 27
+            }
+          },
+          "value": 0,
+          "changes": 0,
+          "actions": [
+            "tap"
+          ],
+          "menuLenses": 1
+        },
+        "early-press": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 3,
+              "phase": "down",
+              "x": 61,
+              "y": 114
+            }
+          },
+          "value": 0,
+          "changes": 0,
+          "notesVisible": false,
+          "actions": [
+            "begin"
+          ],
+          "menuLenses": 1
+        },
+        "early-release": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 3,
+              "phase": "up",
+              "x": 61,
+              "y": 114
+            }
+          },
+          "value": 2,
+          "changes": 1,
+          "actions": [
+            "drag-ended"
+          ],
+          "menuLenses": 0
+        },
+        "revealed": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 420
+          },
+          "value": 2,
+          "changes": 1,
+          "notesVisible": false,
+          "menuLenses": 0
+        },
+        "row-press": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 4,
+              "phase": "down",
+              "x": 61,
+              "y": 114
+            }
+          },
+          "value": 2,
+          "changes": 1,
+          "notesVisible": false,
+          "actions": [
+            "begin"
+          ],
+          "menuLenses": 0
+        },
+        "row-release": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 4,
+              "phase": "up",
+              "x": 61,
+              "y": 114
+            }
+          },
+          "value": 2,
+          "changes": 1,
+          "actions": [
+            "tap"
+          ],
+          "menuLenses": 0
+        },
+        "final": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 34
+          },
+          "value": 2,
+          "changes": 1,
+          "notesVisible": false,
+          "menuLenses": 0
+        }
+      },
+      "failuresBefore": [
+        "early-release.value",
+        "early-release.changes",
+        "early-release.menuLenses",
+        "revealed.value",
+        "revealed.changes",
+        "revealed.menuLenses",
+        "revealed.notesVisible",
+        "row-press.value",
+        "row-press.changes",
+        "row-press.menuLenses",
+        "row-press.notesVisible",
+        "row-release.actions"
+      ],
+      "after": {
+        "initial": {
+          "input": {
+            "kind": "initial"
+          },
+          "value": 0,
+          "changes": 0,
+          "menuLenses": 0
+        },
+        "trigger": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 1,
+              "phase": "down",
+              "x": 61,
+              "y": 27
+            }
+          },
+          "value": 0,
+          "changes": 0,
+          "actions": [
+            "begin"
+          ],
+          "menuLenses": 0
+        },
+        "opening": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 1,
+              "phase": "up",
+              "x": 61,
+              "y": 27
+            }
+          },
+          "value": 0,
+          "changes": 0,
+          "actions": [
+            "tap"
+          ],
+          "menuLenses": 1
+        },
+        "early-press": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 3,
+              "phase": "down",
+              "x": 61,
+              "y": 114
+            }
+          },
+          "value": 0,
+          "changes": 0,
+          "notesVisible": false,
+          "actions": [
+            "begin"
+          ],
+          "menuLenses": 1
+        },
+        "early-release": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 3,
+              "phase": "up",
+              "x": 61,
+              "y": 114
+            }
+          },
+          "value": 0,
+          "changes": 0,
+          "actions": [
+            "drag-ended"
+          ],
+          "menuLenses": 1
+        },
+        "revealed": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 420
+          },
+          "value": 0,
+          "changes": 0,
+          "notesVisible": true,
+          "menuLenses": 1
+        },
+        "row-press": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 4,
+              "phase": "down",
+              "x": 61,
+              "y": 114
+            }
+          },
+          "value": 0,
+          "changes": 0,
+          "notesVisible": true,
+          "actions": [
+            "begin"
+          ],
+          "menuLenses": 1
+        },
+        "row-release": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 4,
+              "phase": "up",
+              "x": 61,
+              "y": 114
+            }
+          },
+          "value": 2,
+          "changes": 1,
+          "actions": [
+            "drag-ended"
+          ],
+          "menuLenses": 0
+        },
+        "final": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 34
+          },
+          "value": 2,
+          "changes": 1,
+          "notesVisible": false,
+          "menuLenses": 0
+        }
+      }
+    },
+    "touch-reveal-hold": {
+      "checked": 73,
+      "before": {
+        "initial": {
+          "input": {
+            "kind": "initial"
+          },
+          "value": 0,
+          "changes": 0,
+          "menuLenses": 0
+        },
+        "trigger": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 1,
+              "phase": "down",
+              "x": 61,
+              "y": 27
+            }
+          },
+          "value": 0,
+          "changes": 0,
+          "actions": [
+            "begin"
+          ],
+          "menuLenses": 0
+        },
+        "opening": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 1,
+              "phase": "up",
+              "x": 61,
+              "y": 27
+            }
+          },
+          "value": 0,
+          "changes": 0,
+          "actions": [
+            "tap"
+          ],
+          "menuLenses": 1
+        },
+        "early-press": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 3,
+              "phase": "down",
+              "x": 61,
+              "y": 114
+            }
+          },
+          "value": 0,
+          "changes": 0,
+          "notesVisible": false,
+          "actions": [
+            "begin"
+          ],
+          "menuLenses": 1,
+          "png": "7a5ad93f0d47c238dbd65c58144c0a0fc6d48b8ad510f854619e7c9867fbcfb1"
+        },
+        "revealed": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 420
+          },
+          "value": 0,
+          "changes": 0,
+          "notesVisible": true,
+          "menuLenses": 1,
+          "png": "36d3b7bc07a9384950707b6b5457896405a6a9e5166f7559ca500a38556ea4b6"
+        },
+        "early-release": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 3,
+              "phase": "up",
+              "x": 61,
+              "y": 114
+            }
+          },
+          "value": 2,
+          "changes": 1,
+          "actions": [
+            "drag-ended"
+          ],
+          "menuLenses": 0
+        },
+        "row-press": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 4,
+              "phase": "down",
+              "x": 61,
+              "y": 114
+            }
+          },
+          "value": 2,
+          "changes": 1,
+          "notesVisible": false,
+          "actions": [
+            "begin"
+          ],
+          "menuLenses": 0
+        },
+        "row-release": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 4,
+              "phase": "up",
+              "x": 61,
+              "y": 114
+            }
+          },
+          "value": 2,
+          "changes": 1,
+          "actions": [
+            "tap"
+          ],
+          "menuLenses": 0
+        },
+        "final": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 34
+          },
+          "value": 2,
+          "changes": 1,
+          "notesVisible": false,
+          "menuLenses": 0
+        }
+      },
+      "failuresBefore": [
+        "early-release.value",
+        "early-release.changes",
+        "early-release.menuLenses",
+        "row-press.value",
+        "row-press.changes",
+        "row-press.menuLenses",
+        "row-press.notesVisible",
+        "row-release.actions"
+      ],
+      "after": {
+        "initial": {
+          "input": {
+            "kind": "initial"
+          },
+          "value": 0,
+          "changes": 0,
+          "menuLenses": 0
+        },
+        "trigger": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 1,
+              "phase": "down",
+              "x": 61,
+              "y": 27
+            }
+          },
+          "value": 0,
+          "changes": 0,
+          "actions": [
+            "begin"
+          ],
+          "menuLenses": 0
+        },
+        "opening": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 1,
+              "phase": "up",
+              "x": 61,
+              "y": 27
+            }
+          },
+          "value": 0,
+          "changes": 0,
+          "actions": [
+            "tap"
+          ],
+          "menuLenses": 1
+        },
+        "early-press": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 3,
+              "phase": "down",
+              "x": 61,
+              "y": 114
+            }
+          },
+          "value": 0,
+          "changes": 0,
+          "notesVisible": false,
+          "actions": [
+            "begin"
+          ],
+          "menuLenses": 1,
+          "png": "619edbc81d31ab81cfa907d0b7796e47db11f75980adacfdc5a30efc488988d9"
+        },
+        "revealed": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 420
+          },
+          "value": 0,
+          "changes": 0,
+          "notesVisible": true,
+          "menuLenses": 1,
+          "png": "54b9a8564550e162e6138c53c5e3bb65ae63a7c1f38fc446c36e8ff357e912b8"
+        },
+        "early-release": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 3,
+              "phase": "up",
+              "x": 61,
+              "y": 114
+            }
+          },
+          "value": 0,
+          "changes": 0,
+          "actions": [
+            "drag-ended"
+          ],
+          "menuLenses": 1
+        },
+        "row-press": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 4,
+              "phase": "down",
+              "x": 61,
+              "y": 114
+            }
+          },
+          "value": 0,
+          "changes": 0,
+          "notesVisible": true,
+          "actions": [
+            "begin"
+          ],
+          "menuLenses": 1
+        },
+        "row-release": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 4,
+              "phase": "up",
+              "x": 61,
+              "y": 114
+            }
+          },
+          "value": 2,
+          "changes": 1,
+          "actions": [
+            "drag-ended"
+          ],
+          "menuLenses": 0
+        },
+        "final": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 34
+          },
+          "value": 2,
+          "changes": 1,
+          "notesVisible": false,
+          "menuLenses": 0
+        }
+      }
+    },
+    "touch-during-reveal": {
+      "checked": 56,
+      "before": {
+        "initial": {
+          "input": {
+            "kind": "initial"
+          },
+          "value": 0,
+          "changes": 0,
+          "menuLenses": 0
+        },
+        "trigger": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 1,
+              "phase": "down",
+              "x": 61,
+              "y": 27
+            }
+          },
+          "value": 0,
+          "changes": 0,
+          "actions": [
+            "begin"
+          ],
+          "menuLenses": 0
+        },
+        "opening": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 1,
+              "phase": "up",
+              "x": 61,
+              "y": 27
+            }
+          },
+          "value": 0,
+          "changes": 0,
+          "actions": [
+            "tap"
+          ],
+          "menuLenses": 1
+        },
+        "revealed": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 240
+          },
+          "value": 0,
+          "changes": 0,
+          "notesVisible": true,
+          "menuLenses": 1
+        },
+        "row-press": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 2,
+              "phase": "down",
+              "x": 61,
+              "y": 114
+            }
+          },
+          "value": 0,
+          "changes": 0,
+          "notesVisible": true,
+          "actions": [
+            "begin"
+          ],
+          "menuLenses": 1
+        },
+        "row-release": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 2,
+              "phase": "up",
+              "x": 61,
+              "y": 114
+            }
+          },
+          "value": 2,
+          "changes": 1,
+          "actions": [
+            "drag-ended"
+          ],
+          "menuLenses": 0
+        },
+        "final": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 34
+          },
+          "value": 2,
+          "changes": 1,
+          "notesVisible": false,
+          "menuLenses": 0
+        }
+      },
+      "failuresBefore": [],
+      "after": {
+        "initial": {
+          "input": {
+            "kind": "initial"
+          },
+          "value": 0,
+          "changes": 0,
+          "menuLenses": 0
+        },
+        "trigger": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 1,
+              "phase": "down",
+              "x": 61,
+              "y": 27
+            }
+          },
+          "value": 0,
+          "changes": 0,
+          "actions": [
+            "begin"
+          ],
+          "menuLenses": 0
+        },
+        "opening": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 1,
+              "phase": "up",
+              "x": 61,
+              "y": 27
+            }
+          },
+          "value": 0,
+          "changes": 0,
+          "actions": [
+            "tap"
+          ],
+          "menuLenses": 1
+        },
+        "revealed": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 240
+          },
+          "value": 0,
+          "changes": 0,
+          "notesVisible": true,
+          "menuLenses": 1
+        },
+        "row-press": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 2,
+              "phase": "down",
+              "x": 61,
+              "y": 114
+            }
+          },
+          "value": 0,
+          "changes": 0,
+          "notesVisible": true,
+          "actions": [
+            "begin"
+          ],
+          "menuLenses": 1
+        },
+        "row-release": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 2,
+              "phase": "up",
+              "x": 61,
+              "y": 114
+            }
+          },
+          "value": 2,
+          "changes": 1,
+          "actions": [
+            "drag-ended"
+          ],
+          "menuLenses": 0
+        },
+        "final": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 34
+          },
+          "value": 2,
+          "changes": 1,
+          "notesVisible": false,
+          "menuLenses": 0
+        }
+      }
+    },
+    "touch-instant": {
+      "checked": 48,
+      "before": {
+        "initial": {
+          "input": {
+            "kind": "initial"
+          },
+          "value": 0,
+          "changes": 0,
+          "menuLenses": 0
+        },
+        "trigger": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 1,
+              "phase": "down",
+              "x": 61,
+              "y": 27
+            }
+          },
+          "value": 0,
+          "changes": 0,
+          "actions": [
+            "begin"
+          ],
+          "menuLenses": 0
+        },
+        "opening": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 1,
+              "phase": "up",
+              "x": 61,
+              "y": 27
+            }
+          },
+          "value": 0,
+          "changes": 0,
+          "actions": [
+            "tap"
+          ],
+          "menuLenses": 1
+        },
+        "row-press": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 4,
+              "phase": "down",
+              "x": 61,
+              "y": 114
+            }
+          },
+          "value": 0,
+          "changes": 0,
+          "notesVisible": true,
+          "actions": [
+            "begin"
+          ],
+          "menuLenses": 1
+        },
+        "row-release": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 4,
+              "phase": "up",
+              "x": 61,
+              "y": 114
+            }
+          },
+          "value": 2,
+          "changes": 1,
+          "actions": [
+            "drag-ended"
+          ],
+          "menuLenses": 0
+        },
+        "final": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 34
+          },
+          "value": 2,
+          "changes": 1,
+          "notesVisible": false,
+          "menuLenses": 0
+        }
+      },
+      "failuresBefore": [],
+      "after": {
+        "initial": {
+          "input": {
+            "kind": "initial"
+          },
+          "value": 0,
+          "changes": 0,
+          "menuLenses": 0
+        },
+        "trigger": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 1,
+              "phase": "down",
+              "x": 61,
+              "y": 27
+            }
+          },
+          "value": 0,
+          "changes": 0,
+          "actions": [
+            "begin"
+          ],
+          "menuLenses": 0
+        },
+        "opening": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 1,
+              "phase": "up",
+              "x": 61,
+              "y": 27
+            }
+          },
+          "value": 0,
+          "changes": 0,
+          "actions": [
+            "tap"
+          ],
+          "menuLenses": 1
+        },
+        "row-press": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 4,
+              "phase": "down",
+              "x": 61,
+              "y": 114
+            }
+          },
+          "value": 0,
+          "changes": 0,
+          "notesVisible": true,
+          "actions": [
+            "begin"
+          ],
+          "menuLenses": 1
+        },
+        "row-release": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 4,
+              "phase": "up",
+              "x": 61,
+              "y": 114
+            }
+          },
+          "value": 2,
+          "changes": 1,
+          "actions": [
+            "drag-ended"
+          ],
+          "menuLenses": 0
+        },
+        "final": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 34
+          },
+          "value": 2,
+          "changes": 1,
+          "notesVisible": false,
+          "menuLenses": 0
+        }
+      }
+    },
+    "touch-branch": {
+      "checked": 96,
+      "before": {
+        "initial": {
+          "input": {
+            "kind": "initial"
+          },
+          "value": 0,
+          "changes": 0,
+          "menuLenses": 0
+        },
+        "trigger": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 1,
+              "phase": "down",
+              "x": 61,
+              "y": 27
+            }
+          },
+          "value": 0,
+          "changes": 0,
+          "actions": [
+            "begin"
+          ],
+          "menuLenses": 0
+        },
+        "opening": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 1,
+              "phase": "up",
+              "x": 61,
+              "y": 27
+            }
+          },
+          "value": 0,
+          "changes": 0,
+          "actions": [
+            "tap"
+          ],
+          "menuLenses": 1
+        },
+        "parent": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 420
+          },
+          "value": 0,
+          "changes": 0,
+          "menuLenses": 1
+        },
+        "branch-press": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 2,
+              "phase": "down",
+              "x": 61,
+              "y": 70
+            }
+          },
+          "value": 0,
+          "changes": 0,
+          "actions": [
+            "begin"
+          ],
+          "menuLenses": 1
+        },
+        "branch-open": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 2,
+              "phase": "up",
+              "x": 61,
+              "y": 70
+            }
+          },
+          "value": 0,
+          "changes": 0,
+          "actions": [
+            "drag-ended"
+          ],
+          "menuLenses": 2
+        },
+        "early-press": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 3,
+              "phase": "down",
+              "x": 143,
+              "y": 114
+            }
+          },
+          "value": 0,
+          "changes": 0,
+          "notesVisible": false,
+          "actions": [
+            "begin"
+          ],
+          "menuLenses": 2
+        },
+        "early-release": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 3,
+              "phase": "up",
+              "x": 143,
+              "y": 114
+            }
+          },
+          "value": 2,
+          "changes": 1,
+          "actions": [
+            "drag-ended"
+          ],
+          "menuLenses": 0
+        },
+        "revealed": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 420
+          },
+          "value": 2,
+          "changes": 1,
+          "notesVisible": false,
+          "menuLenses": 0,
+          "png": "3e1ba0bcc5f30aba3bde455c81e9d6821019dbb89071d00b3bc593701cbf4583"
+        },
+        "row-press": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 4,
+              "phase": "down",
+              "x": 143,
+              "y": 114
+            }
+          },
+          "value": 2,
+          "changes": 1,
+          "notesVisible": false,
+          "actions": [
+            "begin"
+          ],
+          "menuLenses": 0
+        },
+        "row-release": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 4,
+              "phase": "up",
+              "x": 143,
+              "y": 114
+            }
+          },
+          "value": 2,
+          "changes": 1,
+          "actions": [
+            "tap"
+          ],
+          "menuLenses": 0
+        },
+        "final": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 34
+          },
+          "value": 2,
+          "changes": 1,
+          "notesVisible": false,
+          "menuLenses": 0
+        }
+      },
+      "failuresBefore": [
+        "early-release.value",
+        "early-release.changes",
+        "early-release.menuLenses",
+        "revealed.value",
+        "revealed.changes",
+        "revealed.menuLenses",
+        "revealed.notesVisible",
+        "row-press.value",
+        "row-press.changes",
+        "row-press.menuLenses",
+        "row-press.notesVisible",
+        "row-release.actions"
+      ],
+      "after": {
+        "initial": {
+          "input": {
+            "kind": "initial"
+          },
+          "value": 0,
+          "changes": 0,
+          "menuLenses": 0
+        },
+        "trigger": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 1,
+              "phase": "down",
+              "x": 61,
+              "y": 27
+            }
+          },
+          "value": 0,
+          "changes": 0,
+          "actions": [
+            "begin"
+          ],
+          "menuLenses": 0
+        },
+        "opening": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 1,
+              "phase": "up",
+              "x": 61,
+              "y": 27
+            }
+          },
+          "value": 0,
+          "changes": 0,
+          "actions": [
+            "tap"
+          ],
+          "menuLenses": 1
+        },
+        "parent": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 420
+          },
+          "value": 0,
+          "changes": 0,
+          "menuLenses": 1
+        },
+        "branch-press": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 2,
+              "phase": "down",
+              "x": 61,
+              "y": 70
+            }
+          },
+          "value": 0,
+          "changes": 0,
+          "actions": [
+            "begin"
+          ],
+          "menuLenses": 1
+        },
+        "branch-open": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 2,
+              "phase": "up",
+              "x": 61,
+              "y": 70
+            }
+          },
+          "value": 0,
+          "changes": 0,
+          "actions": [
+            "drag-ended"
+          ],
+          "menuLenses": 2
+        },
+        "early-press": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 3,
+              "phase": "down",
+              "x": 143,
+              "y": 114
+            }
+          },
+          "value": 0,
+          "changes": 0,
+          "notesVisible": false,
+          "actions": [
+            "begin"
+          ],
+          "menuLenses": 2
+        },
+        "early-release": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 3,
+              "phase": "up",
+              "x": 143,
+              "y": 114
+            }
+          },
+          "value": 0,
+          "changes": 0,
+          "actions": [
+            "drag-ended"
+          ],
+          "menuLenses": 2
+        },
+        "revealed": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 420
+          },
+          "value": 0,
+          "changes": 0,
+          "notesVisible": true,
+          "menuLenses": 2,
+          "png": "d8087ccb6b11cc151cbbee00ae77e6287b2a1b5736ac83ee64bbc1ca9ec07965"
+        },
+        "row-press": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 4,
+              "phase": "down",
+              "x": 143,
+              "y": 114
+            }
+          },
+          "value": 0,
+          "changes": 0,
+          "notesVisible": true,
+          "actions": [
+            "begin"
+          ],
+          "menuLenses": 2
+        },
+        "row-release": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 4,
+              "phase": "up",
+              "x": 143,
+              "y": 114
+            }
+          },
+          "value": 2,
+          "changes": 1,
+          "actions": [
+            "drag-ended"
+          ],
+          "menuLenses": 0
+        },
+        "final": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 34
+          },
+          "value": 2,
+          "changes": 1,
+          "notesVisible": false,
+          "menuLenses": 0
+        }
+      }
+    },
+    "mouse-reveal": {
+      "checked": 67,
+      "before": {
+        "initial": {
+          "input": {
+            "kind": "initial"
+          },
+          "value": 0,
+          "changes": 0,
+          "menuLenses": 0
+        },
+        "trigger": {
+          "input": {
+            "kind": "press",
+            "args": [
+              61,
+              27
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "menuLenses": 1
+        },
+        "opening": {
+          "input": {
+            "kind": "release",
+            "args": [
+              61,
+              27
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "menuLenses": 1
+        },
+        "early-press": {
+          "input": {
+            "kind": "press",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "notesVisible": false,
+          "menuLenses": 1
+        },
+        "early-release": {
+          "input": {
+            "kind": "release",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 2,
+          "changes": 1,
+          "menuLenses": 0
+        },
+        "revealed": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 420
+          },
+          "value": 2,
+          "changes": 1,
+          "notesVisible": false,
+          "menuLenses": 0,
+          "png": "3e1ba0bcc5f30aba3bde455c81e9d6821019dbb89071d00b3bc593701cbf4583"
+        },
+        "row-press": {
+          "input": {
+            "kind": "press",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 2,
+          "changes": 1,
+          "notesVisible": false,
+          "menuLenses": 0
+        },
+        "row-release": {
+          "input": {
+            "kind": "release",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 2,
+          "changes": 1,
+          "menuLenses": 0
+        },
+        "final": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 34
+          },
+          "value": 2,
+          "changes": 1,
+          "notesVisible": false,
+          "menuLenses": 0
+        }
+      },
+      "failuresBefore": [
+        "early-release.value",
+        "early-release.changes",
+        "early-release.menuLenses",
+        "revealed.value",
+        "revealed.changes",
+        "revealed.menuLenses",
+        "revealed.notesVisible",
+        "row-press.value",
+        "row-press.changes",
+        "row-press.menuLenses",
+        "row-press.notesVisible"
+      ],
+      "after": {
+        "initial": {
+          "input": {
+            "kind": "initial"
+          },
+          "value": 0,
+          "changes": 0,
+          "menuLenses": 0
+        },
+        "trigger": {
+          "input": {
+            "kind": "press",
+            "args": [
+              61,
+              27
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "menuLenses": 1
+        },
+        "opening": {
+          "input": {
+            "kind": "release",
+            "args": [
+              61,
+              27
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "menuLenses": 1
+        },
+        "early-press": {
+          "input": {
+            "kind": "press",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "notesVisible": false,
+          "menuLenses": 1
+        },
+        "early-release": {
+          "input": {
+            "kind": "release",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "menuLenses": 1
+        },
+        "revealed": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 420
+          },
+          "value": 0,
+          "changes": 0,
+          "notesVisible": true,
+          "menuLenses": 1,
+          "png": "47d34260da0af8e46075d52fe616cd802b7425dec9d8399ba5c1b6f7b5cc517f"
+        },
+        "row-press": {
+          "input": {
+            "kind": "press",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "notesVisible": true,
+          "menuLenses": 1
+        },
+        "row-release": {
+          "input": {
+            "kind": "release",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 2,
+          "changes": 1,
+          "menuLenses": 0
+        },
+        "final": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 34
+          },
+          "value": 2,
+          "changes": 1,
+          "notesVisible": false,
+          "menuLenses": 0
+        }
+      }
+    },
+    "mouse-reveal-hold": {
+      "checked": 67,
+      "before": {
+        "initial": {
+          "input": {
+            "kind": "initial"
+          },
+          "value": 0,
+          "changes": 0,
+          "menuLenses": 0
+        },
+        "trigger": {
+          "input": {
+            "kind": "press",
+            "args": [
+              61,
+              27
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "menuLenses": 1
+        },
+        "opening": {
+          "input": {
+            "kind": "release",
+            "args": [
+              61,
+              27
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "menuLenses": 1
+        },
+        "early-press": {
+          "input": {
+            "kind": "press",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "notesVisible": false,
+          "menuLenses": 1
+        },
+        "revealed": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 420
+          },
+          "value": 0,
+          "changes": 0,
+          "notesVisible": true,
+          "menuLenses": 1
+        },
+        "early-release": {
+          "input": {
+            "kind": "release",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 2,
+          "changes": 1,
+          "menuLenses": 0
+        },
+        "row-press": {
+          "input": {
+            "kind": "press",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 2,
+          "changes": 1,
+          "notesVisible": false,
+          "menuLenses": 0
+        },
+        "row-release": {
+          "input": {
+            "kind": "release",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 2,
+          "changes": 1,
+          "menuLenses": 0
+        },
+        "final": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 34
+          },
+          "value": 2,
+          "changes": 1,
+          "notesVisible": false,
+          "menuLenses": 0
+        }
+      },
+      "failuresBefore": [
+        "early-release.value",
+        "early-release.changes",
+        "early-release.menuLenses",
+        "row-press.value",
+        "row-press.changes",
+        "row-press.menuLenses",
+        "row-press.notesVisible"
+      ],
+      "after": {
+        "initial": {
+          "input": {
+            "kind": "initial"
+          },
+          "value": 0,
+          "changes": 0,
+          "menuLenses": 0
+        },
+        "trigger": {
+          "input": {
+            "kind": "press",
+            "args": [
+              61,
+              27
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "menuLenses": 1
+        },
+        "opening": {
+          "input": {
+            "kind": "release",
+            "args": [
+              61,
+              27
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "menuLenses": 1
+        },
+        "early-press": {
+          "input": {
+            "kind": "press",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "notesVisible": false,
+          "menuLenses": 1
+        },
+        "revealed": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 420
+          },
+          "value": 0,
+          "changes": 0,
+          "notesVisible": true,
+          "menuLenses": 1
+        },
+        "early-release": {
+          "input": {
+            "kind": "release",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "menuLenses": 1
+        },
+        "row-press": {
+          "input": {
+            "kind": "press",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "notesVisible": true,
+          "menuLenses": 1
+        },
+        "row-release": {
+          "input": {
+            "kind": "release",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 2,
+          "changes": 1,
+          "menuLenses": 0
+        },
+        "final": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 34
+          },
+          "value": 2,
+          "changes": 1,
+          "notesVisible": false,
+          "menuLenses": 0
+        }
+      }
+    },
+    "mouse-instant": {
+      "checked": 44,
+      "before": {
+        "initial": {
+          "input": {
+            "kind": "initial"
+          },
+          "value": 0,
+          "changes": 0,
+          "menuLenses": 0
+        },
+        "trigger": {
+          "input": {
+            "kind": "press",
+            "args": [
+              61,
+              27
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "menuLenses": 1
+        },
+        "opening": {
+          "input": {
+            "kind": "release",
+            "args": [
+              61,
+              27
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "menuLenses": 1
+        },
+        "row-press": {
+          "input": {
+            "kind": "press",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "notesVisible": true,
+          "menuLenses": 1
+        },
+        "row-release": {
+          "input": {
+            "kind": "release",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 2,
+          "changes": 1,
+          "menuLenses": 0
+        },
+        "final": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 34
+          },
+          "value": 2,
+          "changes": 1,
+          "notesVisible": false,
+          "menuLenses": 0
+        }
+      },
+      "failuresBefore": [],
+      "after": {
+        "initial": {
+          "input": {
+            "kind": "initial"
+          },
+          "value": 0,
+          "changes": 0,
+          "menuLenses": 0
+        },
+        "trigger": {
+          "input": {
+            "kind": "press",
+            "args": [
+              61,
+              27
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "menuLenses": 1
+        },
+        "opening": {
+          "input": {
+            "kind": "release",
+            "args": [
+              61,
+              27
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "menuLenses": 1
+        },
+        "row-press": {
+          "input": {
+            "kind": "press",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "notesVisible": true,
+          "menuLenses": 1
+        },
+        "row-release": {
+          "input": {
+            "kind": "release",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 2,
+          "changes": 1,
+          "menuLenses": 0
+        },
+        "final": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 34
+          },
+          "value": 2,
+          "changes": 1,
+          "notesVisible": false,
+          "menuLenses": 0
+        }
+      }
+    },
+    "mouse-branch": {
+      "checked": 74,
+      "before": {
+        "initial": {
+          "input": {
+            "kind": "initial"
+          },
+          "value": 0,
+          "changes": 0,
+          "menuLenses": 0
+        },
+        "trigger": {
+          "input": {
+            "kind": "press",
+            "args": [
+              61,
+              27
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "menuLenses": 1
+        },
+        "opening": {
+          "input": {
+            "kind": "release",
+            "args": [
+              61,
+              27
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "menuLenses": 1
+        },
+        "branch-open": {
+          "input": {
+            "kind": "burst",
+            "args": [
+              {
+                "kind": "arrow-down"
+              },
+              {
+                "kind": "arrow-right"
+              }
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "menuLenses": 2
+        },
+        "early-press": {
+          "input": {
+            "kind": "press",
+            "args": [
+              143,
+              84
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "notesVisible": false,
+          "menuLenses": 2
+        },
+        "early-release": {
+          "input": {
+            "kind": "release",
+            "args": [
+              143,
+              84
+            ]
+          },
+          "value": 2,
+          "changes": 1,
+          "menuLenses": 0
+        },
+        "revealed": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 420
+          },
+          "value": 2,
+          "changes": 1,
+          "notesVisible": false,
+          "menuLenses": 0
+        },
+        "row-press": {
+          "input": {
+            "kind": "press",
+            "args": [
+              143,
+              84
+            ]
+          },
+          "value": 2,
+          "changes": 1,
+          "notesVisible": false,
+          "menuLenses": 0
+        },
+        "row-release": {
+          "input": {
+            "kind": "release",
+            "args": [
+              143,
+              84
+            ]
+          },
+          "value": 2,
+          "changes": 1,
+          "menuLenses": 0
+        },
+        "final": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 34
+          },
+          "value": 2,
+          "changes": 1,
+          "notesVisible": false,
+          "menuLenses": 0
+        }
+      },
+      "failuresBefore": [
+        "early-release.value",
+        "early-release.changes",
+        "early-release.menuLenses",
+        "revealed.value",
+        "revealed.changes",
+        "revealed.menuLenses",
+        "revealed.notesVisible",
+        "row-press.value",
+        "row-press.changes",
+        "row-press.menuLenses",
+        "row-press.notesVisible"
+      ],
+      "after": {
+        "initial": {
+          "input": {
+            "kind": "initial"
+          },
+          "value": 0,
+          "changes": 0,
+          "menuLenses": 0
+        },
+        "trigger": {
+          "input": {
+            "kind": "press",
+            "args": [
+              61,
+              27
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "menuLenses": 1
+        },
+        "opening": {
+          "input": {
+            "kind": "release",
+            "args": [
+              61,
+              27
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "menuLenses": 1
+        },
+        "branch-open": {
+          "input": {
+            "kind": "burst",
+            "args": [
+              {
+                "kind": "arrow-down"
+              },
+              {
+                "kind": "arrow-right"
+              }
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "menuLenses": 2
+        },
+        "early-press": {
+          "input": {
+            "kind": "press",
+            "args": [
+              143,
+              84
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "notesVisible": false,
+          "menuLenses": 2
+        },
+        "early-release": {
+          "input": {
+            "kind": "release",
+            "args": [
+              143,
+              84
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "menuLenses": 2
+        },
+        "revealed": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 420
+          },
+          "value": 0,
+          "changes": 0,
+          "notesVisible": true,
+          "menuLenses": 2
+        },
+        "row-press": {
+          "input": {
+            "kind": "press",
+            "args": [
+              143,
+              84
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "notesVisible": true,
+          "menuLenses": 2
+        },
+        "row-release": {
+          "input": {
+            "kind": "release",
+            "args": [
+              143,
+              84
+            ]
+          },
+          "value": 2,
+          "changes": 1,
+          "menuLenses": 0
+        },
+        "final": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 34
+          },
+          "value": 2,
+          "changes": 1,
+          "notesVisible": false,
+          "menuLenses": 0
+        }
+      }
+    },
+    "mouse-drag": {
+      "checked": 37,
+      "before": {
+        "initial": {
+          "input": {
+            "kind": "initial"
+          },
+          "value": 0,
+          "changes": 0,
+          "menuLenses": 0
+        },
+        "trigger": {
+          "input": {
+            "kind": "press",
+            "args": [
+              61,
+              27
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "menuLenses": 1
+        },
+        "over-row": {
+          "input": {
+            "kind": "drag",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "notesVisible": true,
+          "menuLenses": 1
+        },
+        "row-release": {
+          "input": {
+            "kind": "release",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 2,
+          "changes": 1,
+          "menuLenses": 0
+        },
+        "final": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 34
+          },
+          "value": 2,
+          "changes": 1,
+          "notesVisible": false,
+          "menuLenses": 0
+        }
+      },
+      "failuresBefore": [],
+      "after": {
+        "initial": {
+          "input": {
+            "kind": "initial"
+          },
+          "value": 0,
+          "changes": 0,
+          "menuLenses": 0
+        },
+        "trigger": {
+          "input": {
+            "kind": "press",
+            "args": [
+              61,
+              27
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "menuLenses": 1
+        },
+        "over-row": {
+          "input": {
+            "kind": "drag",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "notesVisible": true,
+          "menuLenses": 1
+        },
+        "row-release": {
+          "input": {
+            "kind": "release",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 2,
+          "changes": 1,
+          "menuLenses": 0
+        },
+        "final": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 34
+          },
+          "value": 2,
+          "changes": 1,
+          "notesVisible": false,
+          "menuLenses": 0
+        }
+      }
+    },
+    "mouse-drag-hidden": {
+      "checked": 60,
+      "before": {
+        "initial": {
+          "input": {
+            "kind": "initial"
+          },
+          "value": 0,
+          "changes": 0,
+          "menuLenses": 0
+        },
+        "trigger": {
+          "input": {
+            "kind": "press",
+            "args": [
+              61,
+              27
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "menuLenses": 1
+        },
+        "early-press": {
+          "input": {
+            "kind": "drag",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "notesVisible": false,
+          "menuLenses": 1
+        },
+        "early-release": {
+          "input": {
+            "kind": "release",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 2,
+          "changes": 1,
+          "menuLenses": 0
+        },
+        "revealed": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 420
+          },
+          "value": 2,
+          "changes": 1,
+          "notesVisible": false,
+          "menuLenses": 0
+        },
+        "row-press": {
+          "input": {
+            "kind": "press",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 2,
+          "changes": 1,
+          "notesVisible": false,
+          "menuLenses": 0
+        },
+        "row-release": {
+          "input": {
+            "kind": "release",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 2,
+          "changes": 1,
+          "menuLenses": 0
+        },
+        "final": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 34
+          },
+          "value": 2,
+          "changes": 1,
+          "notesVisible": false,
+          "menuLenses": 0
+        }
+      },
+      "failuresBefore": [
+        "early-release.value",
+        "early-release.changes",
+        "early-release.menuLenses",
+        "revealed.value",
+        "revealed.changes",
+        "revealed.menuLenses",
+        "revealed.notesVisible",
+        "row-press.value",
+        "row-press.changes",
+        "row-press.menuLenses",
+        "row-press.notesVisible"
+      ],
+      "after": {
+        "initial": {
+          "input": {
+            "kind": "initial"
+          },
+          "value": 0,
+          "changes": 0,
+          "menuLenses": 0
+        },
+        "trigger": {
+          "input": {
+            "kind": "press",
+            "args": [
+              61,
+              27
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "menuLenses": 1
+        },
+        "early-press": {
+          "input": {
+            "kind": "drag",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "notesVisible": false,
+          "menuLenses": 1
+        },
+        "early-release": {
+          "input": {
+            "kind": "release",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "menuLenses": 1
+        },
+        "revealed": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 420
+          },
+          "value": 0,
+          "changes": 0,
+          "notesVisible": true,
+          "menuLenses": 1
+        },
+        "row-press": {
+          "input": {
+            "kind": "press",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "notesVisible": true,
+          "menuLenses": 1
+        },
+        "row-release": {
+          "input": {
+            "kind": "release",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 2,
+          "changes": 1,
+          "menuLenses": 0
+        },
+        "final": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 34
+          },
+          "value": 2,
+          "changes": 1,
+          "notesVisible": false,
+          "menuLenses": 0
+        }
+      }
+    },
+    "mouse-drag-shown": {
+      "checked": 45,
+      "before": {
+        "initial": {
+          "input": {
+            "kind": "initial"
+          },
+          "value": 0,
+          "changes": 0,
+          "menuLenses": 0
+        },
+        "trigger": {
+          "input": {
+            "kind": "press",
+            "args": [
+              61,
+              27
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "menuLenses": 1
+        },
+        "early-press": {
+          "input": {
+            "kind": "drag",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "notesVisible": false,
+          "menuLenses": 1
+        },
+        "revealed": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 420
+          },
+          "value": 0,
+          "changes": 0,
+          "notesVisible": true,
+          "menuLenses": 1
+        },
+        "row-release": {
+          "input": {
+            "kind": "release",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 2,
+          "changes": 1,
+          "menuLenses": 0
+        },
+        "final": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 34
+          },
+          "value": 2,
+          "changes": 1,
+          "notesVisible": false,
+          "menuLenses": 0
+        }
+      },
+      "failuresBefore": [],
+      "after": {
+        "initial": {
+          "input": {
+            "kind": "initial"
+          },
+          "value": 0,
+          "changes": 0,
+          "menuLenses": 0
+        },
+        "trigger": {
+          "input": {
+            "kind": "press",
+            "args": [
+              61,
+              27
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "menuLenses": 1
+        },
+        "early-press": {
+          "input": {
+            "kind": "drag",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "notesVisible": false,
+          "menuLenses": 1
+        },
+        "revealed": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 420
+          },
+          "value": 0,
+          "changes": 0,
+          "notesVisible": true,
+          "menuLenses": 1
+        },
+        "row-release": {
+          "input": {
+            "kind": "release",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 2,
+          "changes": 1,
+          "menuLenses": 0
+        },
+        "final": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 34
+          },
+          "value": 2,
+          "changes": 1,
+          "notesVisible": false,
+          "menuLenses": 0
+        }
+      }
+    },
+    "keyboard": {
+      "checked": 36,
+      "before": {
+        "initial": {
+          "input": {
+            "kind": "initial"
+          },
+          "value": 0,
+          "changes": 0,
+          "menuLenses": 0
+        },
+        "trigger": {
+          "input": {
+            "kind": "press",
+            "args": [
+              61,
+              27
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "menuLenses": 1
+        },
+        "opening": {
+          "input": {
+            "kind": "release",
+            "args": [
+              61,
+              27
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "menuLenses": 1
+        },
+        "choose": {
+          "input": {
+            "kind": "burst",
+            "args": [
+              {
+                "kind": "arrow-down"
+              },
+              {
+                "kind": "arrow-down"
+              },
+              {
+                "kind": "space"
+              }
+            ]
+          },
+          "value": 2,
+          "changes": 1,
+          "menuLenses": 0
+        },
+        "final": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 34
+          },
+          "value": 2,
+          "changes": 1,
+          "notesVisible": false,
+          "menuLenses": 0
+        }
+      },
+      "failuresBefore": [],
+      "after": {
+        "initial": {
+          "input": {
+            "kind": "initial"
+          },
+          "value": 0,
+          "changes": 0,
+          "menuLenses": 0
+        },
+        "trigger": {
+          "input": {
+            "kind": "press",
+            "args": [
+              61,
+              27
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "menuLenses": 1
+        },
+        "opening": {
+          "input": {
+            "kind": "release",
+            "args": [
+              61,
+              27
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "menuLenses": 1
+        },
+        "choose": {
+          "input": {
+            "kind": "burst",
+            "args": [
+              {
+                "kind": "arrow-down"
+              },
+              {
+                "kind": "arrow-down"
+              },
+              {
+                "kind": "space"
+              }
+            ]
+          },
+          "value": 2,
+          "changes": 1,
+          "menuLenses": 0
+        },
+        "final": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 34
+          },
+          "value": 2,
+          "changes": 1,
+          "notesVisible": false,
+          "menuLenses": 0
+        }
+      }
+    }
+  },
+  "settings": {
+    "adapter": "Apple M2 Max",
+    "renderer": "metal",
+    "scale": 2.0,
+    "viewport": {
+      "width": 360,
+      "height": 200
+    },
+    "nativeWindow": "hidden",
+    "activation": "simulated",
+    "appearance": "Light",
+    "reducedMotion": false,
+    "reducedTransparency": false,
+    "increasedContrast": false,
+    "backend": "macos",
+    "os": "macOS 27.3.1",
+    "capture": "frames",
+    "watch": false
+  }
+}
