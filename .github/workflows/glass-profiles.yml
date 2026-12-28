@@ -108,6 +108,7 @@ on:
       - 'evidence/macos/inspection/control-interruptions/**'
       - 'evidence/macos/inspection/stepper/**'
       - 'evidence/macos/inspection/focus-transfer/**'
+      - 'evidence/macos/inspection/slider-focus/**'
       - 'evidence/interaction/convergence/search-web/dark-contrast/**'
       - 'scripts/check-search-pair.py'
       - 'scripts/capture-search-pair'
@@ -116,6 +117,7 @@ on:
       - 'scripts/view-search-pair.py'
       - 'reference/search-web/ObserveTurn.swift'
       - 'reference/search-web/ObserveSubmission.js'
+      - 'reference/search-web/ObserveCompletion.js'
       - 'reference/Orbit/WebKit/replay.py'
       - 'evidence/interaction/convergence/orbit-webkit/readiness/**'
       - 'site/scripts/measure-search-contrast.mjs'
@@ -254,6 +256,7 @@ jobs:
             evidence/macos/inspection/control-interruptions
             evidence/macos/inspection/stepper
             evidence/macos/inspection/focus-transfer
+            evidence/macos/inspection/slider-focus
             evidence/interaction/convergence/search-web/dark-contrast
             reference/search-web
             reference/Orbit/WebKit
@@ -329,6 +332,7 @@ jobs:
           /usr/bin/python3 -m unittest scripts.test_inspect_macos.Inspection.test_control_interruptions
           /usr/bin/python3 -m unittest scripts.test_inspect_macos.Inspection.test_stepper_interruptions
           /usr/bin/python3 -m unittest scripts.test_inspect_macos.Inspection.test_focus_transfer
+          /usr/bin/python3 -m unittest scripts.test_inspect_macos.Inspection.test_slider_focus
           /usr/bin/python3 scripts/view-search-pair.py "$RUNNER_TEMP/search-pair.html"
           /usr/bin/python3 scripts/view-search-pair.py "$RUNNER_TEMP/search-press.html" --press
           /usr/bin/python3 scripts/view-search-pair.py "$RUNNER_TEMP/search-taps.html" --taps
@@ -336,7 +340,8 @@ jobs:
           taps=evidence/interaction/convergence/search-web/tablet/clock/presented
           /usr/bin/python3 scripts/view-search-pair.py "$RUNNER_TEMP/search-recovery.html" --taps --before "$taps/ink" --after "$taps/recovery"
           /usr/bin/python3 scripts/view-search-pair.py "$RUNNER_TEMP/search-caps.html" --caps
-          node site/scripts/test-search-pair.mjs "$RUNNER_TEMP/search-pair.html" "$RUNNER_TEMP/search-press.html" "$RUNNER_TEMP/search-taps.html" "$RUNNER_TEMP/search-rim.html" "$RUNNER_TEMP/search-recovery.html" "$RUNNER_TEMP/search-caps.html"
+          /usr/bin/python3 scripts/view-search-pair.py "$RUNNER_TEMP/search-pipeline.html" --pipeline
+          node site/scripts/test-search-pair.mjs "$RUNNER_TEMP/search-pair.html" "$RUNNER_TEMP/search-press.html" "$RUNNER_TEMP/search-taps.html" "$RUNNER_TEMP/search-rim.html" "$RUNNER_TEMP/search-recovery.html" "$RUNNER_TEMP/search-caps.html" "$RUNNER_TEMP/search-pipeline.html"
           captures=evidence/interaction/convergence/search-mobile/close
           /usr/bin/python3 scripts/check-webkit-close.py "$captures" --json | diff -u "$captures/timing.json" -
       - name: Check stepped slider endpoints on SwiftUI captures and the packaged Web control

@@ -75,6 +75,10 @@ def read_run(folder, taps=False, *, rim=False):
                         row["marker"] = down["markerMs"]
                         if "eventToLastMs" in down:
                             row["issued"] = down["eventToLastMs"]
+                        if "aligned" in take:
+                            row["aligned"] = take["aligned"]
+                            row["residual"] = take["movieClock"]["p90Ms"]
+                            row["gone"] = take["capGoneMs"]
                 sheet["rows"].append(row)
         run["sheets"].append(sheet)
     return run
@@ -87,9 +91,14 @@ if __name__ == "__main__":
     parser.add_argument("--rim", action="store_true", help="inspect the held tab edges on the two press strips")
     parser.add_argument("--taps", action="store_true", help="compare a tap and hold in opposite launch orders")
     parser.add_argument("--caps", action="store_true", help="compare matched light and dark tab ends")
+    parser.add_argument("--pipeline", action="store_true", help="inspect command and display timing from UIKit input")
     parser.add_argument("--before", type=Path)
     parser.add_argument("--after", type=Path)
     args = parser.parse_args()
+    if args.pipeline:
+        args.caps = True
+        args.before = args.before or ROOT / "pipeline/before"
+        args.after = args.after or ROOT / "pipeline/after"
     if args.caps:
         args.rim = True
         args.before = args.before or ROOT / "caps/before"
@@ -115,6 +124,13 @@ if __name__ == "__main__":
     template = (HERE / "search-pair.html").read_text()
     if args.rim:
         runs[0]["inspectRim"] = True
+    if args.pipeline:
+        for run in runs:
+            for sheet in run["sheets"]:
+                for row in sheet["rows"][1::2]:
+                    if any("observedMs" not in row.get("aligned", {}).get(k, {}) for k in ("down", "up")):
+                        parser.error("Both recordings require --completion")
+        runs[0]["pipeline"] = True
     data = json.dumps(runs, allow_nan=False, separators=(",", ":")).replace("<", r"\u003c")
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with args.output.open("x") as output:

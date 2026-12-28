@@ -154,11 +154,91 @@ class SearchPairTests(unittest.TestCase):
         self.assertEqual(report["up"], dict(dispatchMs=11, callbackMs=3, markerMs=60,
                                             eventToFirstMs=12, eventToLastMs=13, issueFrameDeltaMs=0))
         for patch in (dict(backend="WebGPU"), dict(first=4006), dict(last=4023), dict(last=4120),
-                      dict(frame=None), dict(first=float("nan")), dict(calls=0), dict(blits=-1), dict(contacts=2)):
+                      dict(frame=None), dict(first=float("nan")), dict(calls=0), dict(blits=-1), dict(contacts=2),
+                      dict(leadingBlits=-1), dict(leadingBlits=True), dict(leadingBlits=2)):
             broken = copy.deepcopy(page)
             broken["edges"][0]["submission"].update(patch)
             with self.assertRaises(ValueError):
                 measure(self.ms, marker, 100, broken)
+
+    def test_pipeline_receipts(self):
+        for path in ("before/results.json", "after/results.json", "unfenced.json"):
+            report = json.loads((default / "pipeline" / path).read_bytes())
+            self.assertTrue(report["matched"])
+            self.assertEqual(report["origin"], "press")
+            for source in study["sessions"]:
+                self.assertEqual(len(report[source]["takes"]), 2)
+                for take in report[source]["takes"]:
+                    fit = take["movieClock"]
+                    self.assertGreater(fit["anchors"], 0)
+                    self.assertTrue(0 <= fit["p90Ms"] <= fit["peakMs"])
+                    self.assertEqual(take["crossingFrames"], 0)
+                    self.assertLessEqual(take["settledMs"], 550)
+                    if source.startswith("Native"):
+                        continue
+                    page, native = take["page"], take["nativeEdges"]
+                    completion = path != "unfenced.json"
+                    aligned = study["bridge_response"](page, native, completion=completion)
+                    self.assertEqual(aligned, take["aligned"])
+                    self.assertEqual("observedMs" in aligned["up"], completion)
+                    self.assertAlmostEqual(native[1][0]-native[0][0], take["liftMs"], places=1)
+                    response = take["response"]
+                    self.assertEqual(response["down"]["markerMs"], take["firstMs"])
+                    self.assertEqual(response["up"]["markerMs"], take["capGoneMs"])
+                    for key in ("down", "up"):
+                        self.assertEqual(response[key]["issueFrameDeltaMs"], 0)
+                        if path == "after/results.json":
+                            self.assertEqual(aligned[key]["firstDrawMs"], aligned[key]["issuedMs"])
+                    lift = take["liftMs"]
+                    ms = np.array([-1, response["down"]["markerMs"], lift+response["up"]["markerMs"]])
+                    self.assertEqual(study["page_response"](ms, np.array([0, 255, 0]), lift,
+                                                            page, submission=True), response)
+
+    def test_reject_wrong_origin_or_unreliable_completion(self):
+        report = json.loads((default / "pipeline/after/results.json").read_bytes())
+        take = report["Web"]["takes"][0]
+        page, native = take["page"], take["nativeEdges"]
+        measure = study["bridge_response"]
+        for bad in (native[::-1], np.add(native, 100), native[:1],
+                    np.add(native, [250, 0]), np.add(native, [-250, 0])):
+            with self.assertRaises(ValueError):
+                measure(page, bad)
+        batches = np.array(page["bridge"])
+        drift = batches.copy()
+        drift[1, :, 1] += 10
+        late = batches.copy()
+        late[1] -= late[1, 0, 0] - page["edges"][1]["received"] - 500
+        for bad in (None, batches[::-1], batches[:, :-1], batches[:, :, ::-1], drift, late,
+                    batches*float("nan")):
+            with self.assertRaises(ValueError):
+                measure(dict(page, bridge=bad), native)
+        for patch in (dict(observed=None), dict(observed=0), dict(observed=float("nan")),
+                      dict(observed=float(batches[1, 0, 0]+1)), dict(polls=0), dict(fault="wait")):
+            broken = copy.deepcopy(page)
+            broken["edges"][0]["submission"].update(patch)
+            with self.assertRaises(ValueError):
+                measure(broken, native, completion=True)
+        del page["edges"][0]["submission"]["observed"]
+        with self.assertRaises(ValueError):
+            measure(page, native, completion=True)
+
+    def test_webgl_artwork_order_and_frame_digests(self):
+        logs = json.loads((default / "pipeline/uploads.json").read_bytes())
+        for adapter in ("metal", "software"):
+            old, new = (logs[adapter][k] for k in ("before", "after"))
+            self.assertEqual(old["gl"], new["gl"])
+            self.assertEqual(old["chromium"], new["chromium"])
+            self.assertEqual(len(old["runs"]), 8)
+            for a, b in zip(old["runs"], new["runs"], strict=True):
+                for key in ("backend", "colorScheme", "width", "frames", "digest"):
+                    self.assertEqual(a[key], b[key])
+                self.assertEqual(b["frames"], 25)
+                self.assertRegex(b["digest"], r"^[0-9a-f]{64}$")
+                if b["backend"] == "WebGL 2":
+                    count = {390: 10, 820: 24}[b["width"]]
+                    for mode in ("full", "overlay"):
+                        self.assertEqual(a[mode], dict(uploads=count, afterDraw=count))
+                        self.assertEqual(b[mode], dict(uploads=count, afterDraw=0))
 
     def test_matched_overhang_and_first_submission(self):
         # A 12 pt strip follows a fixed 20 pt arc over 32 rows. No

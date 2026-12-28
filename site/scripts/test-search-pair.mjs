@@ -8,18 +8,19 @@ import {chromium,firefox,webkit} from "playwright";
 
 const root=new URL("../../evidence/interaction/convergence/search-web/tablet/drag/presented/",import.meta.url);
 const files=process.argv.slice(2);
-assert.ok([2,3,4,5,6].includes(files.length),"Use test-search-pair.mjs LIFT.html PRESS.html [TAPS.html [RIM.html [RECOVERY.html [CAPS.html]]]]");
+assert.ok([2,3,4,5,6,7].includes(files.length),"Use test-search-pair.mjs LIFT.html PRESS.html [TAPS.html [RIM.html [RECOVERY.html [CAPS.html [PIPELINE.html]]]]]");
 for (const engine of [chromium,webkit,firefox]) {
   const browser=await engine.launch();
   try {
     for (const [mode,file] of files.entries()) {
-      const press=mode!==0,recovery=mode===4,taps=mode===2||recovery,rim=mode===3||mode===5;
+      const press=mode!==0,recovery=mode===4,taps=mode===2||recovery,rim=mode===3||mode>=5,pipeline=mode===6;
       const page=await browser.newPage({offline:true,viewport:{width:390,height:844}});
       const reference=[];
       for (const phase of ["before","after"]) {
         const before=phase==="before";
         const folders=[phase+"/","press/"+phase+"/",before?"../../clock/presented/":"../../clock/presented/after/",
-          before?"glide/":"rim/",before?"../../clock/presented/ink/":"../../clock/presented/recovery/","caps/"+phase+"/"];
+          before?"glide/":"rim/",before?"../../clock/presented/ink/":"../../clock/presented/recovery/","caps/"+phase+"/",
+          "pipeline/"+phase+"/"];
         const folder=new URL(folders[mode],root);
         const report=JSON.parse(await readFile(new URL("results.json",folder)));
         const sheets=[];
@@ -31,7 +32,7 @@ for (const engine of [chromium,webkit,firefox]) {
       }
       await page.goto(pathToFileURL(resolve(file)).href);
       await page.waitForSelector("#frames canvas");
-      const count=await page.evaluate(async({reference,press,taps,rim})=>{
+      const count=await page.evaluate(async({reference,press,taps,rim,pipeline})=>{
         const $=id=>document.getElementById(id);
         if (document.documentElement.scrollWidth>innerWidth) throw Error("Horizontal overflow");
         const raw=document.createElement("canvas");
@@ -61,6 +62,18 @@ for (const engine of [chromium,webkit,firefox]) {
               throw Error("Missing appearance");
             $("take").selectedIndex=take;
             $("take").dispatchEvent(new Event("change"));
+            if ($("timing").hidden===pipeline) throw Error("Wrong timing mode");
+            if (pipeline) for (const up of [true,false]) {
+              $("edge").selectedIndex=+up;
+              $("edge").dispatchEvent(new Event("change"));
+              for (const [i,ref] of reference.entries()) {
+                const row=ref.report[take<2?"Web":"WebDwell"].takes[take%2];
+                const t=row.aligned[up?"up":"down"];
+                const values=[t.receivedMs,t.firstDrawMs,t.issuedMs,t.observedMs,up?row.capGoneMs:row.firstMs];
+                const actual=[...$("timing").querySelectorAll("tbody tr")].map(r=>r.cells[1+i].textContent);
+                if (values.map(v=>v.toFixed(1)).join()!==actual.join()) throw Error("Incorrect WebKit stage timing");
+              }
+            }
             for (let i=0;i<length;i++) {
               $("sample").value=i+1;
               $("sample").dispatchEvent(new Event("input"));
@@ -105,7 +118,7 @@ for (const engine of [chromium,webkit,firefox]) {
                     }
                     edge+=" · End "+(sum/384).toFixed(2);
                     const last=row.response.down.eventToLastMs;
-                    if (last!=null && !item.textContent.includes("Issued "+last+" ms")) throw Error("Submission lost");
+                    if (!pipeline && last!=null && !item.textContent.includes("Issued "+last+" ms")) throw Error("Submission lost");
                   }
                   if (item.querySelector(".edge").textContent!==edge)
                     throw Error("Wrong edge change");
@@ -124,10 +137,10 @@ for (const engine of [chromium,webkit,firefox]) {
         if (times.length!==2 || times[0]>times[1] || $("frames").textContent.includes("SwiftUI"))
           throw Error("Incorrect order or filter");
         return count;
-      },{reference,press,taps,rim});
+      },{reference,press,taps,rim,pipeline});
       assert.equal(count,taps ? 384 : press ? 480 : 320);
       assert.deepEqual(await page.pageErrors(),[]);
-      console.log(engine.name(),["lift","press","tap and hold","rim","label recovery","matched ends"][mode],count,"crops and timestamps passed");
+      console.log(engine.name(),["lift","press","tap and hold","rim","label recovery","matched ends","pipeline"][mode],count,"crops and timestamps passed");
       await page.close();
     }
   } finally {await browser.close();}

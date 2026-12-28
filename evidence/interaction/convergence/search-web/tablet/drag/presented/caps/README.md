@@ -56,6 +56,6 @@ The packaged browser replay matched all 200 full-frame and overlay images on App
 
 ## Recheck command recording on a CPU
 
-Run `node site/scripts/test-search-submission.mjs "$GLASSLOOM_WEB_PACKAGE" --software` with Playwright Chromium. This checks the same observer on SwiftShader at 1× using WebGPU in light and WebGL 2 in dark. CI uses the extracted preview. The default run keeps the 2× hardware and WebKit checks.
+Run `node site/scripts/test-search-submission.mjs "$GLASSLOOM_WEB_PACKAGE" --software` with Playwright Chromium. This checks the same observer on SwiftShader at 1× using WebGPU in light and WebGL 2 in dark, then at 2× using WebGL 2 in dark. CI uses the extracted preview. The default run keeps the 2× hardware and WebKit checks.
 
-Three local software runs at 1× recorded separate down and up commands in both renderers. One earlier 2× SwiftShader trial recorded only a single WebGL draw on release, below this fixture’s two-draw expectation. The 2× hardware run passed. Investigate the software draw count separately. Software timings cannot predict iPad display latency.
+A 2× software replay exposed a missed copy in the original observer. A release can restore the retained bar with `blitFramebuffer` before drawing the moving lens. Three of five follow-up trials restored the bar and two redrew it. The observer now counts copies preceding the first draw in `leadingBlits`. A WebGL release with one draw requires a preceding restore on the correct canvas. A copy alone, a later copy or activity on another canvas cannot qualify. A first press still needs the bar and lens. The [timing report](../pipeline/README.md) follows the commands to the first recorded change. Software timings cannot predict iPad display latency.

@@ -23,6 +23,12 @@ figcaption{flex-wrap:wrap;gap:2px;font-weight:600}figcaption small{flex-basis:10
 canvas{display:block;width:100%;border-radius:6px}small,footer,p{color:#52647e;font-size:13px}
 canvas.detail{image-rendering:pixelated;max-width:534px}
 .edge{font-weight:600;color:inherit}
+#timing{border-top:1px solid #e1e6ef;padding-top:14px}
+#timing h2{font-size:17px;margin:0}
+#timing table{border-collapse:collapse;font-size:14px;width:100%;margin:10px 0}
+#timing :is(td,th){text-align:right;padding:5px 0 5px 8px}
+#timing :is(td,th):first-child{padding-left:0;text-align:left}
+#timing td{width:28%;background:linear-gradient(to right,#dbeafe var(--pc),transparent var(--pc)) no-repeat 8px bottom / calc(100% - 8px) 3px}
 p{border-top:1px solid #e1e6ef;padding:13px 0;margin:18px 0 0}
 footer{margin:14px 4px;overflow-wrap:anywhere}
 :focus-visible{outline:3px solid #356ec6;outline-offset:3px}
@@ -54,6 +60,11 @@ figcaption{font-size:14px}figcaption small{flex-basis:auto}.seek{gap:4px}.seek b
 <button id="next" aria-label="Next sample">›</button>
 </div>
 <div id="frames" aria-live="polite" aria-atomic="true"></div>
+<section id="timing" aria-label="WebKit timing" hidden>
+<div class="controls"><h2>WebKit timing</h2><select aria-label="Measure from" id="edge"><option>From press</option><option>From lift</option></select></div>
+<table aria-label="Milliseconds after UIKit received the touch"><thead><tr><th>Stage · ms</th><th>Before</th><th>After</th></tr></thead><tbody></tbody></table>
+<small id="accuracy"></small>
+</section>
 <p id="region" hidden>Top and bottom show the largest change between adjacent row averages on a 0–255 grayscale. The fixed strip spans x 295–314 pt at y 34–39 and 68–73 pt. The glass moves through this strip. Use the last sample to compare the held lens.</p>
 <p>Times are measured from lift in each recording. Negative values precede lift. Each step shows the nearest captured frame. The recordings have different frame times and the steps are uneven.</p>
 </section>
@@ -87,7 +98,9 @@ if (runs[0].matched) {
     option.textContent = (i<2?"Light":"Dark")+" · "+option.textContent.replace("swapped ","");
   if (press) {
     $("region").textContent += " At sample 10, End shows the mean absolute difference from the paired SwiftUI image over a curved 12 pt strip at the left end.";
-    document.querySelector("footer").firstChild.textContent += " Issued measures the page event to the last draw or blit returning in JavaScript. It uses a separate clock from the recording.";
+    document.querySelector("footer").firstChild.textContent += runs[0].pipeline
+      ? " Timing starts at UIKit touch receipt. Completion is the first time JavaScript saw the queue finish, including polling delay. Visible measures the first rail change on press or the disappearance of Search after lift. The crops always follow the press."
+      : " Issued measures the page event to the last draw or blit returning in JavaScript. It uses a separate clock from the recording.";
   }
 }
 if (taps) {
@@ -137,6 +150,30 @@ function endError(sheet,speed) {
   }
   return (sum/(32*12)).toFixed(2);
 }
+function showTiming(items){
+  const rows=items.filter(item=>item.web).sort((a,b)=>a.i-b.i).map(item=>item.row);
+  $("timing").hidden=!runs[0].pipeline || rows.length!==2;
+  if ($("timing").hidden) return;
+  const up=$("edge").selectedIndex===1;
+  const cells=rows.map(row=>{
+    const t=row.aligned[up?"up":"down"];
+    return [t.receivedMs,t.firstDrawMs,t.issuedMs,t.observedMs,up?row.gone:row.first];
+  });
+  const scale=Math.max(1,...cells.flat());
+  const table=$("timing").querySelector("tbody");
+  table.replaceChildren();
+  ["Page input","First draw","Final command","Completion seen","Visible"].forEach((stage,k)=>{
+    const line=table.insertRow();
+    line.insertCell().textContent=stage;
+    for(const values of cells){
+      const cell=line.insertCell();
+      cell.textContent=values[k].toFixed(1);
+      cell.style.setProperty("--pc",Math.max(0,100*values[k]/scale)+"%");
+    }
+  });
+  $("accuracy").textContent="Page clock within ±"+(Math.ceil(10*Math.max(...rows.map(r=>r.aligned.uncertaintyMs)))/10)+
+    " ms. Movie clock residuals at p90 were "+rows.map(r=>r.residual.toFixed(1)).join(" and ")+" ms. Values near zero can overlap.";
+}
 function render(){
   const index = sample.valueAsNumber-1, take = $("take").selectedIndex;
   const speed = take%2, filter = $("source").value;
@@ -152,6 +189,7 @@ function render(){
       items.push({i,web,sheet,row,time:row.previewMs[index]});
     }
   });
+  showTiming(items);
   if (active("sort")) items.sort((a,b)=>a.time-b.time);
   frames.replaceChildren();
   const detail = active("rim");
@@ -171,7 +209,7 @@ function render(){
       if (row.late) label.append(Object.assign(document.createElement("small"),{
         textContent:row.late+(row.late===1?" late frame":" late frames"),style:"font-weight:700;color:#a03113"}));
     } else label.append(gap);
-    if (row.issued!=null) label.append(Object.assign(document.createElement("small"),{
+    if (!runs[0].pipeline && row.issued!=null) label.append(Object.assign(document.createElement("small"),{
       textContent:"Issued "+row.issued+" ms on page clock"}));
     const zoom = active("zoom"), offset = zoom && !press ? 265 : 0;
     canvas.width = detail ? 178 : zoom && press ? 350 : 590-offset;
@@ -200,6 +238,6 @@ for (const id of ["zoom","sort","rim"]) $(id).onclick=()=>{
 };
 $("prev").onclick=()=>{sample.stepDown();render()};
 $("next").onclick=()=>{sample.stepUp();render()};
-sample.oninput=$("source").onchange=$("take").onchange=render;
+sample.oninput=$("source").onchange=$("take").onchange=$("edge").onchange=render;
 Promise.all(sheets).then(render).catch(()=>frames.textContent="Unable to read the captured frames.");
 </script></html>
