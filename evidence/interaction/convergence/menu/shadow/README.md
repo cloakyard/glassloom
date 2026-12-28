@@ -35,3 +35,54 @@ Use `python3 scripts/check-webkit-menu-shadow --check-recorded` to validate the 
 python3 scripts/check-webkit-menu-shadow /path/to/glassloom-web /path/to/new-output --baseline /path/to/earlier-web
 python3 scripts/check-webkit-menu-shadow /path/to/glassloom-web /path/to/repeat-output --baseline /path/to/earlier-web --model iPad-A16 --repeat
 ```
+
+### Reopening during the return animation
+
+A [second XCTest sequence](../../../../../reference/search-web/MenuRapidTests.swift) exercised the same revised package on an iPad A16 simulator with iPadOS 27.3, Xcode 27.3 and macOS 27.3.1. It used fixed screen coordinates so a tap could land on whichever control was visible when the finger came down. The [rapid trace](ipad-rapid.json) records the trigger centre, trusted events and the observed state at each contact. Each `press` entry contains time in milliseconds, x, y, whether the trigger is covered, whether the return layer exists, and whether the menu is open.
+
+| Gesture | Document | Closed shadow root |
+| --- | --- | --- |
+| Tap Lake, reopen, tap outside | Reopened after 491 and 363 ms | Reopened after 294 and 299 ms |
+| Hold the trigger and drag to Lake | Committed once | Committed once |
+| Double-tap Coast over the trigger | No command in three trials | No command in three trials |
+
+Intervals run from the Lake click to the next trigger press on the page clock. The two fastest presses landed while the return layer still existed. Neither produced an extra command. Each drag held contact for 1,250 ms in total. The menu consumed the touch end and prevented a second activation.
+
+For all six double taps, the second contact began in the same recorded millisecond that the first lifted. Both landed on Coast while the menu was still open. Neither contact delivered a trusted click to the menu. The subsequent outside tap dismissed it. This differs from the earlier single reopening miss, where the press reached the trigger.
+
+### Does row touch handling change the result?
+
+A [paired comparison](ipad-actions.json) repeated the double taps six times in each tree. The fixture alternated the packaged row rule and an isolated `touch-action: manipulation` override in A/B/B/A/A/B order. The parent menu kept `pinch-zoom`. Each pair records the computed row and parent styles, viewport scale at contact and resize, and clicks reaching window capture.
+
+The viewport remained at scale 1. Neither the six default pairs nor the five pairs that reached a row with `manipulation` sent a row click to the window. Both touches ended without a prevented default in those eleven pairs. The trace provides no evidence of actual viewport zoom. It cannot establish which system gesture recognizer handled the contacts. Synthesizing a second activation or changing the production row style would risk interfering with cancellation and scrolling.
+
+The remaining pair missed the opener itself. In the document, 375 ms after the outside press, a 66 ms tap reached the trigger. Both trigger measurements were 120 × 46 pt at (24, 90). No return layer was present. The touch end was marked prevented and no click followed. Neither contact of the subsequent double tap reached a row, so this pair is excluded from the style comparison.
+
+### Following a touch through release
+
+The [listener probe](../../../../../reference/search-web/MenuReleaseTrace.mjs) wraps registration and dispatch in the disposable page only. The [release trace](ipad-release.json) adds eight consecutive open and outside-dismiss cycles per tree before repeating the rapid sequence. In 48 in-menu contacts, the following outcomes were observed.
+
+| Contact | Count | Guard at window capture of the touch end | Outcome |
+| --- | ---: | --- | --- |
+| Single trigger or Lake tap | 34 | Disarmed | 34 trusted clicks |
+| Double taps on Coast | 12 contacts | Disarmed | No click, all ended unprevented |
+| Hold and drag to Lake | 2 | Armed | One command per drag, no extra click |
+
+Each contact installed one passive touch-start listener. It attached a non-passive capture listener to that target for the release. The two menu instances had separate owner signals. Only the two drag guards received touch ends. Each disarmed itself and called `preventDefault` in `contact.mjs` at line 505. Window capture observed both releases as unprevented and window bubble observed both as prevented. No contact dispatched a guard after it was disarmed. The other touch listeners recorded on the two sections were passive fixture observers.
+
+A [repeat of the style comparison](ipad-release-actions.json) caught a late callback. The second contact on Coast in document pair 2 released at 4,560 ms. WebKit had a single capture listener for that release, with listener ID 35 and combined signal 33 from menu owner 8 and guard 34. The page disarmed guard 34 **before** window capture. Window capture saw an uncancelled event. Listener 35 then ran, disarmed 34 again, and called `preventDefault` from the same contact code as a drag. Window bubble saw a prevented event. No second copy of the menu or document-level cancellation was needed.
+
+The startup style in `triggerStyle` was sampled before the linked sheet took effect. In the repeat, `contactStyle` reports the timestamp, target, computed touch action, user selection and WebKit user selection on each press. Both triggers used `pinch-zoom`, `auto` and `text`. Coast used `auto` or `manipulation`, `auto` and `none`. All 12 trigger taps opened their menus. This late callback explains a cancelled release on a row. Neither earlier missed trigger tap captured listener dispatch, so its cause remains open. Even the unprevented double taps yielded no row clicks.
+
+The [shared release listener](../../../../../ports/web/contact.mjs) now checks the originating guard and optional owner before consuming a touch end. It still allows a hold or drag to block a duplicate click after pointer tracking finishes. A [deterministic test](../../../../../site/scripts/test-menu-release.mjs) retains a registered callback and deliberately delivers it late. The earlier package failed the tap assertion. The revised source passed the tap, menu teardown, cancellation, unrelated finger, retained drag and duplicate delivery cases.
+
+The stress modes capture input for diagnosis. The archived check verifies the observations above, including failures. It does not require a new build to reproduce a missed tap. Run each mode against an extracted Web package and a fresh output directory.
+
+```sh
+python3 scripts/check-webkit-menu-shadow /path/to/glassloom-web /path/to/rapid --model iPad-A16 --rapid
+python3 scripts/check-webkit-menu-shadow /path/to/glassloom-web /path/to/styles --model iPad-A16 --compare-actions
+python3 scripts/check-webkit-menu-shadow /path/to/glassloom-web /path/to/releases --model iPad-A16 --probe-release
+python3 scripts/check-webkit-menu-shadow /path/to/glassloom-web /path/to/paired --model iPad-A16 --probe-release --compare-actions
+python3 scripts/check-webkit-menu-shadow --check-recorded
+GLASSLOOM_WEB_PACKAGE=/path/to/glassloom-web node site/scripts/test-menu-release.mjs
+```

@@ -10,6 +10,8 @@
 <body>
 <script type="module">
   const records={};
+  if (document.documentElement.hasAttribute("data-release"))
+    records.release=(await import("./MenuReleaseTrace.mjs")).watchReleases();
   const samples=[["Document",false],["Closed",true]];
   if (document.documentElement.dataset.baseline==="on") samples.unshift(["Previous",true]);
   let index=0;
@@ -33,6 +35,52 @@
     }}));
     const menu=mountCommands(root,{bar,menus:[{label:name,groups:[{id:"maps",items}]}]});
     const panel=root.querySelector('[role="menu"]'), [button]=menu.triggers;
+    if (records.release) {
+      const style=getComputedStyle(button);
+      // The linked sheet may not have loaded when the menu mounted.
+      sample.triggerStyle=[style.touchAction,style.userSelect,style.webkitUserSelect];
+      sample.contactStyle=[];
+      root.addEventListener("pointerdown",e=>{
+        if (!e.isTrusted || e.pointerType!=="touch") return;
+        const target=e.target.closest("button");
+        if (!target) return;
+        const computed=getComputedStyle(target);
+        sample.contactStyle.push([Math.round(e.timeStamp),target.textContent,
+          computed.touchAction,computed.userSelect,computed.webkitUserSelect]);
+      },{capture:true,passive:true});
+    }
+    if (document.documentElement.hasAttribute("data-actions")) {
+      // A/B/B/A/A/B in the same position and on the same menu. Only
+      // override the row. The scrollable ancestor retains its own rule.
+      const style=document.createElement("style");
+      style.textContent=".try-action .gl-command-popup button {touch-action:manipulation}";
+      root.append(style);
+      sample.pairs=[];
+      let pair;
+      const scale=()=>window.visualViewport.scale;
+      window.visualViewport.addEventListener("resize",()=>{
+        if (pair) pair.scales.push(scale());
+      });
+      window.addEventListener("click",e=>{
+        if (pair && e.isTrusted && e.composedPath().includes(host)) pair.clicks.push(Math.round(e.timeStamp));
+      },true);
+      root.addEventListener("pointerdown",e=>{
+        if (!e.isTrusted || e.pointerType!=="touch") return;
+        pair??={scales:[scale()],clicks:[],contacts:[],start:sample.commands.length};
+        const target=e.target.closest("button");
+        pair.contacts.push([Math.round(e.timeStamp),target?.textContent,
+          target && getComputedStyle(target).touchAction,getComputedStyle(panel).touchAction,scale()]);
+      },true);
+      window.addEventListener("pointerdown",e=>{
+        if (!pair || !e.isTrusted || e.pointerType!=="touch" || e.clientX<=innerWidth*.8) return;
+        pair.scales.push(scale());
+        pair.open=panel.matches(":popover-open");
+        pair.chosen=sample.commands.slice(pair.start);
+        sample.pairs.push(pair);
+        pair=undefined;
+        root.classList.toggle("try-action",[1,2,5].includes(sample.pairs.length));
+      },true);
+    }
     // Record the exact layout reads already requested by the menu.
     // Extra geometry checks here could change the timing of a failed tap.
     const bounds=button.getBoundingClientRect.bind(button);
@@ -58,6 +106,10 @@
     const tracked=e=>e.isTrusted && e.isPrimary && e.pointerType==="touch";
     root.addEventListener("pointerdown",e=>{
       if (!tracked(e)) return;
+      if (document.documentElement.hasAttribute("data-rapid"))
+        sample.events.push(["press",Math.round(e.timeStamp),e.clientX,e.clientY,
+          button.hasAttribute("data-gl-menu-covered"),!!root.querySelector(".gl-menu-return"),
+          panel.matches(":popover-open")]);
       const row=e.target.closest('[role="menuitem"]');
       if (row) {
         sample.taps.push(row.getAttribute("aria-label"));
@@ -67,8 +119,13 @@
       report();
     },true);
     window.addEventListener("pointerdown",e=>{
-      if (tracked(e) && panel.matches(":popover-open") && !e.composedPath().includes(host))
-        sample.taps.push("outside");
+      if (!tracked(e) || e.composedPath().includes(host)) return;
+      const open=panel.matches(":popover-open");
+      if (open) sample.taps.push("outside");
+      if (document.documentElement.hasAttribute("data-rapid") && e.clientX>innerWidth*.8) {
+        sample.events.push(["outside",Math.round(e.timeStamp),open]);
+        report();
+      }
     },true);
     // An opener can expand and collapse in a single event. Attribute
     // history preserves both steps even when no row reaches the screen.

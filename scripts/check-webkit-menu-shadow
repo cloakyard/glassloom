@@ -53,6 +53,160 @@ def check(report):
             raise ValueError(f"Invalid {name} selection or dismissal: {events}")
 
 
+def contact_groups(sample, count=6):
+    # The test separates gestures with outside taps. Both observers see
+    # those taps but only the active menu records the preceding contacts.
+    groups, pending = [], []
+    for event in sample["events"]:
+        if event[0] == "outside":
+            if pending:
+                groups.append(pending + [event])
+                pending = []
+        elif pending or event[0] == "pointerdown":
+            pending.append(event)
+    if len(groups) != count or pending:
+        raise ValueError(f"Expected {count} complete gestures per menu")
+    return groups
+
+
+def rapid_contacts(report):
+    reopens = []
+    for name in ("Document", "Closed"):
+        sample = report["events"][name]
+        groups = contact_groups(sample)
+        if sample["commands"] != ["Lake"] * 3 or sample["changes"] != ["open", "close"] * 8:
+            raise ValueError(f"Unexpected command count or menu state in {name}")
+        for index, group in enumerate(groups):
+            down = [e for e in group if e[0] == "pointerdown"]
+            up = [e for e in group if e[0] == "pointerup"]
+            ends = [e for e in group if e[0] == "touchend"]
+            clicks = [e for e in group if e[0] == "click"]
+            presses = [e for e in group if e[0] == "press"]
+            if index < 2:
+                targets = [name, "Lake", name]
+                if [e[2] for e in clicks] != targets:
+                    raise ValueError(f"Missing single-tap click in {name}")
+                reopens.append((down[2][1] - clicks[1][1], presses[2][5]))
+            elif index < 5:
+                # Record the observed absence of a compatibility click.
+                # The second touch still landed on Coast, not the trigger.
+                targets = [name, "Coast", "Coast"]
+                if (down[2][1] != up[1][1] or [e[2] for e in clicks] != [name]
+                        or not all(press[6] for press in presses[1:])):
+                    raise ValueError(f"Unexpected double-tap delivery in {name}")
+            else:
+                targets = [name]
+                if clicks or up[0][1] - down[0][1] < 550 or ends[0][-1] != "prevented":
+                    raise ValueError(f"Missing long-press drag delivery in {name}")
+            if (any([e[2] for e in stream] != targets for stream in (down, up, ends))
+                    or len(presses) != len(targets) or group[-1][2] != (index < 5)
+                    or (index < 5 and any(e[-1] == "prevented" for e in ends))):
+                raise ValueError(f"Incomplete contact sequence in {name} gesture {index}")
+    return sorted(reopens)
+
+
+def check_row_actions(report, *, interrupted=False, stale=False):
+    # Inspect the computed values on the contacts. One opener never showed
+    # the row and must not enter either side of the touch-action comparison.
+    order = ["auto", "manipulation", "manipulation", "auto", "auto", "manipulation"]
+    for name in ("Document", "Closed"):
+        sample = report["events"][name]
+        if len(sample["pairs"]) != len(order) or sample["commands"]:
+            raise ValueError(f"Incomplete row comparison in {name}")
+        groups = contact_groups(sample)
+        for index, (group, pair, action) in enumerate(zip(groups, sample["pairs"], order)):
+            missed = interrupted and name == "Document" and index == 1
+            clicks = [event for event in group if event[0] == "click"]
+            ends = [event for event in group if event[0] == "touchend"]
+            contacts = pair["contacts"]
+            if (len(contacts) != 3 or len(ends) != 3 or pair["chosen"] or pair["open"] == missed
+                    or pair["scales"] != [1, 1] or any(point[4] != 1 for point in contacts)
+                    or pair["clicks"] != [event[1] for event in clicks]):
+                raise ValueError(f"Changed zoom, contact or click history in {name} pair {index}")
+            if missed:
+                bounds = [event[2:] for event in group if event[0] == "bounds"]
+                if (contacts[0][0] - groups[0][-1][1] != 375 or ends[0][-1] != "prevented"
+                        or clicks or any(point[1] != name for point in contacts)
+                        or bounds[:2] != [[24, 90, 120, 46]] * 2):
+                    raise ValueError("Missing the interrupted opener before row comparison")
+                continue
+            expected = [[name], ["Coast"], ["Coast"]]
+            if stale and name == "Document" and index == 1:
+                expected[-1].append("prevented")
+            if not interrupted:
+                styles = sample["contactStyle"][index * 3:index * 3 + 3]
+                if ([entry[:3] for entry in styles] != [point[:3] for point in contacts]
+                        or [entry[3:] for entry in styles] != [["auto", "text"], ["auto", "none"], ["auto", "none"]]
+                        or contacts[0][2] != "pinch-zoom"):
+                    raise ValueError(f"Unexpected computed contact styles in {name}")
+            if ([event[2:] for event in clicks] != [[name]]
+                    or [event[2:] for event in ends] != expected
+                    or any(point[1:4] != ["Coast", action, "pinch-zoom"] for point in contacts[1:])):
+                raise ValueError(f"Unexpected row style or activation in {name} pair {index}")
+
+
+def check_release(report, *, paired=False, stale=False):
+    """Identify late callbacks separately from legitimate drag ownership."""
+    if paired:
+        check_row_actions(report, stale=stale)
+    trace = report["release"]
+    touches = {}
+    for name, sample in report["events"].items():
+        events = sample["events"]
+        groups = contact_groups(sample, 6 if paired else 14)
+        if (any(not group[-1][2] for group in (groups if paired else groups[:-1]))
+                or sample["commands"] != ([] if paired else ["Lake"] * 3)
+                or sample["changes"] != ["open", "close"] * (6 if paired else 16)):
+            raise ValueError(f"Unexpected activation or dismissal in {name}")
+        taps = [event[2] for event in events if event[0] == "click"]
+        if taps != ([name] * 6 if paired else [name] * 8 + [name, "Lake", name] * 2 + [name] * 3):
+            raise ValueError(f"Unexpected compatibility click history in {name}")
+        for event in events:
+            if event[0] == "touchend":
+                touches[event[1]] = (name, event[2], event[-1] == "prevented")
+
+    owners = {}
+    registrations = [i for i, e in enumerate(trace) if e[0] == "listen" and e[4] != "section"]
+    if len(touches) != (36 if paired else 48) or len(registrations) != 2 * len(touches):
+        raise ValueError("Missing or duplicated touch listener")
+    late = []
+    for offset, (moment, (root, target, prevented)) in enumerate(sorted(touches.items())):
+        start, end = registrations[2 * offset:2 * offset + 2]
+        down, up = trace[start], trace[end]
+        finish = next(i for i in range(end, len(trace)) if trace[i][0] == "bubble")
+        capture = next(i for i in range(end, finish) if trace[i][0] == "capture")
+        contact = trace[start:finish]
+        combined, = [entry for entry in contact if entry[0] == "any"]
+        owner, guard = combined[3:]
+        if (down[3:7] != ["touchstart", target, False, True]
+                or up[3:] != ["touchend", target, True, False, combined[2]]
+                or owner != owners.setdefault(root, owner)
+                or trace[capture][2:5] != [moment, False, True]
+                or trace[finish][2:] != [moment, prevented, True, trace[capture][5]]):
+            raise ValueError(f"Unexpected owner, listener or release in {root} at {moment}")
+        before = [entry[2] for entry in trace[start:capture] if entry[0] == "abort"]
+        after = [entry[2] for entry in trace[capture:finish] if entry[0] == "abort"]
+        guards = [entry[2] for entry in contact if entry[0] == "dispatch" and entry[4] == 2]
+        calls = [entry for entry in contact if entry[0] == "prevent"]
+        drag = not paired and prevented
+        delivered = up[2] in guards
+        if delivered and guard in before:
+            late.append((root, target, moment))
+        if (before != ([down[7]] if drag else [down[7], guard])
+                or after != ([guard] if prevented else [])
+                or guards != ([down[2], up[2]] if delivered else [down[2]])
+                or len(calls) != int(prevented)
+                or prevented and (not delivered or calls[0][2:5] != [target, False, True]
+                                  or "end@/current/contact.mjs" not in calls[0][5])):
+            raise ValueError(f"Unexpected guard lifetime or preventDefault in {root} at {moment}")
+    total = int(stale) if paired else 2
+    if len(set(owners.values())) != 2 or sum(e[0] == "prevent" for e in trace) != total:
+        raise ValueError("Unexpected global prevention or shared menu owner")
+    if stale and late != [("Document", "Coast", 4560)]:
+        raise ValueError("Missing listener delivery after a tap had disarmed its guard")
+    return late
+
+
 def check_recorded():
     """Keep the unresolved missed tap distinct from the completed replays."""
     packages = json.loads((EVIDENCE / "iphone.json").read_text())["packages"]
@@ -61,9 +215,10 @@ def check_recorded():
             or packages["current"]["commandsSha256"] == packages["previous"]["commandsSha256"]):
         raise ValueError("Expected distinct archived builds")
 
-    def read(name, model):
+    def read(name, model, paired=True):
         report = json.loads((EVIDENCE / (name + ".json")).read_text())
-        if report["model"] != model or report["runtime"] != RUNTIME or report["packages"] != packages:
+        expected = packages if paired else {"current": packages["current"]}
+        if report["model"] != model or report["runtime"] != RUNTIME or report["packages"] != expected:
             raise ValueError(f"Unexpected {name} runtime, model or packages")
         return report
 
@@ -94,17 +249,25 @@ def check_recorded():
     if (missed["events"] != dict(Document=partial, Closed=untouched, Previous=untouched)
             or "XCTAssertTrue failed" not in missed["xctest"][-2]):
         raise ValueError("Missing the original failed iPad reopen attempt")
-    print("Verified three completed simulator replays and one unresolved iPad reopen miss")
+    rapid = read("ipad-rapid", MODELS[1], paired=False)
+    if rapid_contacts(rapid) != [(294, True), (299, True), (363, False), (491, False)]:
+        raise ValueError("Missing quick reopens during and after the return animation")
+    check_row_actions(read("ipad-actions", MODELS[1], paired=False), interrupted=True)
+    check_release(read("ipad-release", MODELS[1], paired=False))
+    check_release(read("ipad-release-actions", MODELS[1], paired=False), paired=True, stale=True)
+    print("Verified menu replays, rapid input, two missed reopens and a late touchend callback")
 
 
-def replay(model, source, out, packages, traces, repeat):
+def replay(model, source, out, packages, traces, args):
     traces.clear()
     device = sim("create", "Glassloom Menu", "com.apple.CoreSimulator.SimDeviceType." + model, RUNTIME)
     try:
         print("Checking", model, device, flush=True)
         sim("bootstatus", device, "-b")
         log = out / (model + ".log")
-        flags = ["SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) MENU_REPEAT"] if repeat else []
+        condition = ("MENU_REPEAT" if args.repeat else "MENU_ACTIONS" if args.compare_actions else
+                     "MENU_RELEASE" if args.probe_release else None)
+        flags = [f"SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) {condition}"] if condition else []
         with log.open("w") as stream:
             run = subprocess.run(["xcodebuild", "test", "-scheme", "SearchWeb", "-jobs", "2", *flags,
                                   "-destination", f"id={device}", "-derivedDataPath", "build",
@@ -117,9 +280,17 @@ def replay(model, source, out, packages, traces, repeat):
             raise SystemExit(f"Missing successful XCTest run or WebKit trace, see {log}")
         rows, = (json.loads(line.removeprefix("Menu rows ")) for line in log.read_text().splitlines()
                  if line.startswith("Menu rows "))
-        report = dict(model=model, runtime=RUNTIME, packages=packages, rowsPt=rows,
-                      events=records, documentRuns=6 if repeat else 1)
+        report = dict(model=model, runtime=RUNTIME, packages=packages, events=records)
+        if args.probe_release:
+            report["release"] = records.pop("release")
+        if args.rapid:
+            report["centersPt"] = rows
+        else:
+            report.update(rowsPt=rows, documentRuns=6 if args.repeat else 1)
         (out / (model + ".json")).write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
+        if args.rapid:
+            print("Captured", model, rows, flush=True)
+            return
         check(report)
         print("Verified", model, rows, flush=True)
     finally:
@@ -137,7 +308,14 @@ def main():
     parser.add_argument("--baseline", type=Path, help="compare a previous Web package on the same page")
     parser.add_argument("--model", choices=MODELS, help="limit to one model")
     parser.add_argument("--repeat", action="store_true", help="exercise six consecutive document menu cycles")
+    parser.add_argument("--rapid", action="store_true", help="trace rapid reopens, double taps and drag selection")
+    parser.add_argument("--compare-actions", action="store_true", help="compare default rows with touch-action manipulation")
+    parser.add_argument("--probe-release", action="store_true", help="record touch guard lifetimes and cancellation stacks")
     args = parser.parse_args()
+    if args.compare_actions or args.probe_release:
+        args.rapid = True
+    if args.rapid and (args.baseline or args.repeat or args.check_recorded):
+        parser.error("--rapid is a separate gesture sequence")
     if args.check_recorded:
         if args.package or args.output or args.model or args.repeat or args.baseline:
             parser.error("Use --check-recorded alone")
@@ -151,10 +329,12 @@ def main():
     class Handler(http.server.SimpleHTTPRequestHandler):
         def do_POST(self):
             length = int(self.headers.get("Content-Length", 0))
-            if self.path != "/trace" or not 0 < length <= 65536:
+            if self.path != "/trace" or not 0 < length <= 262144:
                 self.send_error(400)
                 return
-            traces.append(json.loads(self.rfile.read(length)))
+            trace = json.loads(self.rfile.read(length))
+            if not traces or trace["index"] > traces[-1]["index"]:
+                traces[:] = [trace]
             self.send_response(204)
             self.end_headers()
 
@@ -164,6 +344,11 @@ def main():
         pages.mkdir()
         packages = {"current": stage(args.package, pages / "current")}
         html = (SOURCE / "MenuShadow.html").read_text()
+        if args.rapid:
+            html = html.replace('data-baseline="off"', 'data-rapid data-actions' if args.compare_actions else 'data-rapid')
+        if args.probe_release:
+            html = html.replace("data-rapid", "data-rapid data-release", 1)
+            shutil.copyfile(SOURCE / "MenuReleaseTrace.mjs", pages / "MenuReleaseTrace.mjs")
         if args.baseline:
             packages["previous"] = stage(args.baseline, pages / "previous")
             html = html.replace('data-baseline="off"', 'data-baseline="on"')
@@ -173,12 +358,13 @@ def main():
             shutil.copyfile(SOURCE / "project.yml", source / "project.yml")
             host = (SOURCE / "SearchWeb.swift").read_text().replace(":PORT/", f":{server.server_port}/")
             (source / "SearchWeb.swift").write_text(host)
-            shutil.copyfile(SOURCE / "MenuShadowTests.swift", source / "SearchWebTests.swift")
+            fixture = "MenuRapidTests.swift" if args.rapid else "MenuShadowTests.swift"
+            shutil.copyfile(SOURCE / fixture, source / "SearchWebTests.swift")
             subprocess.run(["xcodegen", "generate"], cwd=source, check=True)
             threading.Thread(target=server.serve_forever, daemon=True).start()
             try:
                 for model in [args.model] if args.model else MODELS:
-                    replay(model, source, out, packages, traces, args.repeat)
+                    replay(model, source, out, packages, traces, args)
             finally:
                 server.shutdown()
 
