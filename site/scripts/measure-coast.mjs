@@ -48,8 +48,27 @@ function sample(webgl) {
     Object.defineProperty(e,"timeStamp",{value:now});
     tab.dispatchEvent(e);
   }
-  const hashes=[];
-  function tick(dt) {
+  // Use the same 20 pt strip and two six-row windows as the iPad
+  // display comparison. Average each 2×2 block before differencing.
+  const hashes=[],rim=[];
+  function inspectRim(data,ms) {
+    const left=Math.round(rect.x+rect.width/2)-10, middle=Math.round(rect.y+rect.height/2);
+    if (Math.abs(left-295)>1 || middle!==54) throw Error("Guide moved outside the reference crop");
+    function row(y) {
+      let sum=0;
+      for (let dy=0;dy<2;dy++) for (let dx=0;dx<40;dx++) {
+        const i=4*((y*2+dy)*width+left*2+dx);
+        sum+=.299*data[i]+.587*data[i+1]+.114*data[i+2];
+      }
+      return sum/80;
+    }
+    for (const offset of [-20,14]) {
+      const samples=Array.from({length:6},(_,i)=>row(middle+offset+i));
+      const jump=Math.max(...samples.slice(1).map((v,i)=>Math.abs(v-samples[i])));
+      rim.push({ms,edge:offset<0?"top":"bottom",jump:+jump.toFixed(2)});
+    }
+  }
+  function tick(dt,heldMs) {
     const before=draws;
     now+=dt;
     if (document.timeline!==timeline || timeline.currentTime!==now) throw Error("Lost Coastline timeline");
@@ -63,11 +82,14 @@ function sample(webgl) {
     ctx.drawImage(art,0,0);
     ctx.drawImage(canvas,0,0);
     const data=ctx.getImageData(0,0,width,height).data;
+    if (heldMs && innerWidth===820) inspectRim(data,heldMs);
     hashes.push(crypto.subtle.digest("SHA-256",data).then(buf=>
       Array.from(new Uint8Array(buf),n=>n.toString(16).padStart(2,"0")).join("")));
   }
   contact("pointerdown");
-  for (const t of [16,16,32,80,420]) tick(t);
+  for (const t of [16,16,32]) tick(t);
+  tick(80,144);
+  tick(420,564);
   contact("pointercancel");
   for (const t of [16,32,80,600]) tick(t);
   function click(selector) {
@@ -87,7 +109,7 @@ function sample(webgl) {
   click("[data-gl-search-back]");
   for (const t of [16,32,64,120,480]) tick(t);
   if (document.querySelector(".bar").dataset.glTabSearch!=="tabs") throw Error("Search did not close");
-  return Promise.all(hashes).then(hashes=>({hashes,device,copies,pixels,draws,width,height}));
+  return Promise.all(hashes).then(hashes=>({hashes,device,copies,pixels,draws,width,height,rim}));
 }
 
 const [path,option]=process.argv.slice(2);
@@ -128,6 +150,10 @@ try {
     console.error(backend,width,colorScheme,full.pixels,overlay.pixels,images.filter((h,i)=>h===hashes[i]).length,"identical");
     assert(new Set(hashes).size>=10);
     assert.deepEqual(images,hashes);
+    assert.equal(full.rim.length,width===820 ? 4 : 0);
+    for (const {ms,edge,jump} of full.rim) {
+      assert(jump<=32,`${backend} ${colorScheme} ${ms} ms ${edge} inner rim jumped ${jump}/255`);
+    }
     assert(overlay.pixels>0 && overlay.pixels<full.pixels/2);
     report.runs.push({backend,width,height,colorScheme,frames:hashes.length,full,overlay});
   }

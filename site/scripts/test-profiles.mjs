@@ -56,6 +56,23 @@ for (const role of ["slider","switch"]) {
   assert.equal(lensParameters({...raised,lensOpacity:.25})[17],.75);
   const optical = {...raised,strength:0,profiles:clear,dispersion:.1};
   assert.equal(lensParameters(optical)[16],.125);
+  // Only a raised tab can use the otherwise empty single-member slot.
+  // The two edges share the overhang equally, independent of screen scale.
+  const tab = {...optical,controlBevel:"tab",plateHeight:44,bend:-7};
+  for (const scale of [1,1.25,2,3]) {
+    for (const [height,support] of [[38,1],[46,1],[49,.5],[52,0],[74,0]]) {
+      const lens = {...tab,height,scale};
+      const expected = lensParameters({...lens,plateHeight:undefined});
+      expected[14] = support;
+      assert.deepEqual(lensParameters(lens),expected);
+    }
+  }
+  for (const plateHeight of [NaN,Infinity,-1,0,"44",null])
+    assert.throws(()=>lensParameters({...tab,plateHeight}),RangeError);
+  for (const option of [{continuous:true},{controlBevel:"track"},{controlBevel:"selection"},{controlBevel:undefined}])
+    assert.throws(()=>lensParameters({...tab,...option}),RangeError);
+  for (const option of [{contrast:true},{active:false},{refracts:false},{profiles:tuned}])
+    assert.deepEqual(lensParameters({...tab,...option}),lensParameters({...tab,...option,plateHeight:undefined}));
   // The touch bevel works even at unit zoom, with a single sharp
   // backdrop. Never replace the contrast or custom frost finish.
   for (const controlBevel of ["track","selection","tab"]) {

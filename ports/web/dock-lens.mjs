@@ -106,7 +106,7 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
   const pointer = {zoom:options.zoom ?? 1.14,overhangX:options.overhangX ?? 0,
     overhangY:options.overhangY ?? 0,spread:options.spread ?? 0};
   let lift = 0, moving = false, outset = 0, inset = 0, shift = 0, geometry = direct, focus = 1;
-  let plateProfile, slots, reflection = 1;
+  let plateHeight, plateProfile, slots, reflection = 1;
   let flight, previousCenter, launchCenter, launchLift = 0, caught = 0;
   function land() {
     flight = previousCenter = undefined;
@@ -315,6 +315,7 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
     const rise = top ? .375*trim : touch ? Math.min(1.5,padding) : 0;
     inset = trim-rise*spreadLift+flex*.25;
     const height = box.height-2*inset;
+    plateHeight = height;
     const plateBox = {width:box.width+2*padding,height:box.height-2*(trim-rise)};
     // The touch bar's end pull shifts the capsule without squeezing it.
     // An explicit elasticity still controls both directions on all sizes.
@@ -479,7 +480,7 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
       lensOpacity:t*t*(3-2*t),bend:-.12,brightness:dark ? -12/255 : 0,dispersion:dispersion*lift*focus,
       rim:.14*lift,highlight:.22*lift,halo:.1*lift,
       lift:.12*lift,magnification:1+(geometry.zoom-1)*lift*focus};
-    return {role:"switch",strength:0,profiles:reading,controlBevel:"tab",
+    return {role:"switch",strength:0,profiles:reading,controlBevel:"tab",plateHeight,
       lensOpacity:t*t*(3-2*t),brightness:(dark ? -5 : 19)/255,rim:dark ? .8 : 1,
       highlight:lift*reflection,halo:Math.sqrt(reflection),
       bend:-geometry.edgeDepth*lift,magnification:1+(geometry.zoom-1)*lift,

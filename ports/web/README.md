@@ -168,6 +168,8 @@ For a tap or keyboard switch, `settleWidth` controls the magnifier’s rise and 
 
 `edgeDepth` limits how far the rounded ends pull lettering inward. It defaults to 10 CSS px on phone and short layouts and 7 CSS px on tablet and wide layouts.
 
+Press a tab over contrasting artwork. While its top and bottom edges sit close to the bar, the lens bends light back into the bar. As those edges lift clear, they pick up the exposed artwork. `tabDockLayers` uses the current painted height throughout the press, drag and return. The hit targets stay in place.
+
 On touch, the upper and lower edges separate colors in opposite directions. The center stays sharp. Set `dispersion` from 0 to 1 (default 0.75 for touch and pen, 0.2 for a mouse). Zero keeps magnification and refraction without the color split.
 
 In dark appearance on phone and short layouts, the bright rim softens as soon as the finger or pen lifts from a drag. `tabDockLayers(dock, {releaseHighlight: 0.2})` sets the fraction of the reflection retained during that return. Use 1 to keep the pressed highlight or 0 to remove it. This setting leaves the zoom and the tablet rim unchanged.
@@ -427,6 +429,7 @@ surface.destroy(); // When the host view is removed
 | `role` in a material | Choose `surface`, `button`, `menu`, `slider`, `switch` or `pull-sheet`. A group uses the surface role. The host supplies button `pressed` state and thumb `lift` from 0 to 1. Set `refracts: false` to disable displacement. |
 | `magnification` | An optional center scale for a lifted `slider` or `switch`. The default of 1 preserves the existing lens. Use a finite value ≥ 1, for example `1 + 0.14 * dock.lift`. The lens samples layers beneath it, including foreground artwork. Place the track or symbols before the lens in the layer list. |
 | `lensOpacity` | Fade a standalone `slider` or `switch` from the original pixels (0) to the full lens (1, the default). This includes the rim. Foreground artwork on the same layer stays visible. `tabDockLayers` handles the fade automatically. |
+| `plateHeight` | Optional positive height in CSS px for a centered, circular `controlBevel: "tab"` lens. Use the supporting bar’s painted height. The upper and lower rays transition from the bar to the exposed backdrop as each edge projects 1 to 4 px beyond the bar. Omit for a fully exposed lens. |
 | `dispersion` | For `pull-sheet` this is a fraction of the bend (see below). For `controlBevel: "tab"` it blends from neutral (0) to full color separation (1). Each outer ray reaches up to 2 CSS px at the rounded ends. At the top and bottom the limit is the smaller of 80% of the bevel depth and 15% of the lens radius. Other single lenses use a maximum red-to-blue separation of 0 to 1 CSS px. The `lift.dispersion` profile defaults to 0.2 times the lift for sliders and switches. Ordinary panels, buttons and menus use `surface.dispersion` (default 0). Disabled for inactive and high-contrast rendering. |
 
 For a clear sheet sliding over a live backdrop, add `editorLayer(panel, () => ({role: "pull-sheet"}))` to the layer stack. Give the panel a uniform CSS corner radius, move the full panel with a transform and call `surface.invalidate()` after each move. The host handles input and dimming. Keep labels and buttons above the sheet. Omit `strength`, `standard` and `bend`.

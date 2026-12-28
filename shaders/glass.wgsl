@@ -12,7 +12,7 @@ struct Material {
     increased_contrast: f32,
     brightness: f32,
     center_offset: f32,
-    spacing: f32,
+    spacing: f32, // single circular tab: fraction of lip supported by plate
     members: f32,
     diameters: vec3f, // single: (dispersion, 1 - opacity, 1 - 1/zoom or negative sheet depth)
     layout_flags: f32, // vertical 1, button 2, bevel 4 switch / 8 selection / 12 slider / 16 tab
@@ -217,7 +217,12 @@ fn touch_control(pixel: vec2f, texture_size: vec2f, normal: vec2f, distance: f32
     // Keep the face zoom through the ends of a tab. Replacing it with
     // the bevel alone can cancel the bend entirely on a wide symbol.
     let shoulder = select(0.0, offset.x * (1.0 - lip), tab);
-    let ray = mix(offset, vec2f(shoulder, 0.0) - normal * depth * vec2f(1.0, 1.0 - 1.88 * lip), turn);
+    // When the lip rides on the plate, its vertical ray still bends
+    // inward. Folding the bare backdrop over this seam would introduce
+    // a second high-contrast edge just inside the reflection.
+    let support = select(0.0, max(0.0, material.spacing), tab);
+    let fold = 1.0 - (1.88 - 1.16 * support) * lip;
+    let ray = mix(offset, vec2f(shoulder, 0.0) - normal * depth * vec2f(1.0, fold), turn);
     let uv = (pixel + ray) / texture_size;
     var color = textureSampleLevel(backdrop, filtering, uv, 0.0).rgb;
     if tab && turn > 0.0 {
@@ -261,7 +266,7 @@ fn touch_control(pixel: vec2f, texture_size: vec2f, normal: vec2f, distance: f32
     // exposed lip travels farther through the glass, losing transmission
     // before the outer reflection. Keep this independent of dispersion.
     color = 0.90 * color + select(0.0, 0.092, material.dark > 0.5);
-    color -= 0.042 * lip * turn;
+    color -= 0.042 * lip * turn * (1.0 - support);
     let rim = glass_rim(distance);
     // A custom rim can extend past the bevel. Skip the lighting only
     // where both the bevel and the entire halo have fallen to zero.
@@ -305,7 +310,7 @@ fn touch_control(pixel: vec2f, texture_size: vec2f, normal: vec2f, distance: f32
     let glow = 0.07 * shine;
     color *= 1.0 - 0.09 * upper * upper * turn * (1.0 - edge) * (1.0 - lip);
     let crest = edge * rim.highlight;
-    let reflection = saturate(shine * crest + glow * halo);
+    let reflection = saturate(shine * crest + glow * halo) * (1.0 - 0.72 * support * lip);
     return mix(color, vec3f(1), reflection) + tint * (select(0.14, 0.52, dark) * saturate(crest));
 }
 

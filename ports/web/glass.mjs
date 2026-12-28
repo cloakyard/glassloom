@@ -25,6 +25,10 @@ export function lensParameters(lens) {
   if (bevel !== undefined && (!standalone || (bevel !== "track" && bevel !== "selection" && bevel !== "tab"))) {
     throw new RangeError("A track, selection or tab bevel requires a standalone slider or switch");
   }
+  const plate = lens.plateHeight;
+  if (plate !== undefined && (bevel !== "tab" || continuous || !Number.isFinite(plate) || plate <= 0)) {
+    throw new RangeError("A supporting plate requires a positive height and a circular tab bevel");
+  }
   if (!Number.isFinite(zoom) || zoom < 1 || (zoom !== 1 && !standalone)) {
     throw new RangeError("Magnification requires a standalone slider or switch and a scale of at least one");
   }
@@ -93,6 +97,13 @@ export function lensParameters(lens) {
   values[12] = brightness;
   values[13] = group ? span * scale / 2 : 0;
   values[14] = group ? spacing * scale : continuous ? -scale : 0;
+  // A lone circular tab has no join. Use its free spacing slot for the
+  // fraction of the lip backed by the plate. Ease the fold in as each
+  // edge clears the one-point rim and crosses the four-point halo.
+  if (control === 16 && plate !== undefined) {
+    const t = Math.max(0,Math.min(1,((height-plate)/2-1)/3));
+    values[14] = 1-t*t*(3-2*t);
+  }
   values[15] = group ? members : 1;
   values[16] = split;
   values[17] = 1 - opacity;
