@@ -1,0 +1,68 @@
+{
+  "start": {
+    "paintedPixels": 20616,
+    "meanPainted": 0.06747,
+    "mean": 0.02156,
+    "max": 1
+  },
+  "fractional": {
+    "paintedPixels": 32182,
+    "meanPainted": 0.77686,
+    "mean": 0.24803,
+    "max": 6
+  },
+  "large": {
+    "paintedPixels": 46300,
+    "meanPainted": 1.00151,
+    "mean": 0.31946,
+    "max": 6
+  },
+  "double": {
+    "paintedPixels": 82230,
+    "meanPainted": 0.06153,
+    "mean": 0.01961,
+    "max": 1
+  },
+  "odd": {
+    "paintedPixels": 46507,
+    "meanPainted": 2.02529,
+    "mean": 0.66841,
+    "max": 32
+  },
+  "return": {
+    "paintedPixels": 20616,
+    "meanPainted": 0.06747,
+    "mean": 0.02156,
+    "max": 1
+  },
+  "restart": {
+    "paintedPixels": 20616,
+    "meanPainted": 0.06747,
+    "mean": 0.02156,
+    "max": 1
+  },
+  "clip": {
+    "paintedPixels": 10308,
+    "meanPainted": 0.0584,
+    "mean": 0.00933,
+    "max": 1
+  },
+  "clear": {
+    "paintedPixels": 16556,
+    "meanPainted": 0.10441,
+    "mean": 0.0268,
+    "max": 1
+  },
+  "reverse": {
+    "paintedPixels": 20616,
+    "meanPainted": 0.08886,
+    "mean": 0.0284,
+    "max": 1
+  },
+  "scroll": {
+    "paintedPixels": 20616,
+    "meanPainted": 0.08736,
+    "mean": 0.02792,
+    "max": 1
+  }
+}
