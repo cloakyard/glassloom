@@ -18,12 +18,27 @@ The [capture](capture.json) used the extracted `glassloom-29f29d2cd2b30d44` modu
 
 ## What to enable
 
-Load the package's `layout.css` and mark the actual label with `<span class="gl-legible">Contrast</span>`. Use the exported document preference for glass tone and give the surface a list of the text spans it should protect.
+Use the [same package](../../../ports/web/README.md#adapt-glass-to-the-backdrop) for the stylesheet and module. The example assumes the extracted module directory is named `glassloom`, and the host supplies the two canvases and its own `paintBackdrop` function.
+
+```html
+<link rel="stylesheet" href="./glassloom/layout.css">
+<div id="plate"><span class="gl-legible">Contrast</span></div>
+```
 
 ```js
+import {loadShader, mountSurface, setAdaptiveMaterial, shapeLayer} from "./glassloom/index.mjs"
+
+const plate = document.querySelector("#plate")
+const label = plate.querySelector(".gl-legible")
 setAdaptiveMaterial(true)
+const surface = mountSurface({
+  art, canvas, shader: loadShader, paintBackdrop,
+  layers: [shapeLayer(plate, () => ({strength: 0.5}))]
+})
 surface.setLayout({adaptiveForeground: [label]})
 ```
+
+For an existing surface, keep the document preference and pass the full list of protected labels to `setLayout`. Supply `adaptiveForeground: false` to remove foreground protection while leaving the adaptive material enabled.
 
 [Adaptive material](../../../ports/web/luminance.mjs) samples the source artwork to choose one plate tone. The label inherits an ink color. [Adaptive foreground](../../../ports/web/foreground.mjs) inspects the finished glass under the supplied label and can request a solid backing behind just that text. The test observed one completed foreground transfer for all 24 labels on each surface. The word remains one color. This does not provide per-glyph inversion or a guarantee during motion. Passing `true` for the whole panel and supplying a specific text span have [different coverage](../../interaction/luminance/web/README.md).
 
