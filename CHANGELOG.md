@@ -6,6 +6,8 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 **0.3.0-dev.1** · [Try Glassloom 0.3 from source](docs/integration.md#try-glassloom-03) · [Open release checks](docs/roadmap.md#release-milestones)
 
+[Rust gradients](evidence/performance/gradient-raster/README.md) redraw faster, especially horizontal and vertical fills. [Web segmented pickers](evidence/verification/picker/motion/README.md) skip repeated position and lift writes during holds and drags. The [motion inspector](docs/agent-protocol.md#measure-a-gesture) can replay three rapid taps and show the button and lens at each press, release and recoil.
+
 [Desktop tables](evidence/performance/table-order/README.md) now sort large lists and open folders faster. On Retina displays, [restoring a column](docs/integration.md#build-a-table) can split an odd point evenly across neighboring columns with `toggle_column_at_scale`.
 
 [Web toolbars and docks](evidence/performance/web-bands/README.md) can move together over the same artwork while refreshing only the exposed strips. [Web switches](evidence/verification/thumb-lift/rail/README.md) skip repeated rail updates. [Rust buttons](evidence/performance/button-lift/coefficients/README.md) reuse pressure calculations through a hold or rapid re-grip.
