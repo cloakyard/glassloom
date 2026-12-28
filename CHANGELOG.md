@@ -89,6 +89,9 @@ The [Aperture browser app](docs/aperture.md) now uses the same glass capsule and
 
 ### Fixed
 
+- Web dialogs and menus ignore held Return after focus moves. A disabled Web link releases focus immediately. Pointer resizing keeps keyboard focus available without flashing the splitter ring.
+- The stack example matches SwiftUI’s 57 pt row spacing. The Web layout example keeps keyboard focus visible over all three overlapping colors.
+
 - [Aperture](evidence/interaction/refresh/README.md) now keeps the glass and lens position on the same Web animation callback. Each picker has one Tab stop and cancels a pending selection on Escape.
 - Web Search and tab controls respect canceled input and unavailable choices. The mobile site menu opens without pushing the page down.
 

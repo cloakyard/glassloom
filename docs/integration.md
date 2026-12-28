@@ -3080,6 +3080,8 @@ By default, a link asks the operating system to open the supplied URL. Pass a tr
 
 On Windows, a link exposes its title as the UI Automation name and its destination as a read-only value. To try the three label styles, run `cargo run --locked -p glassloom --example button_sizes -- --links`. In the Windows example, Tab to Field notes and press Space. Press 2 to disable it, then click the background and press 7 to give the same link its replacement URL. The example intercepts every URL locally. See the [native comparison](research.md#links-and-labels) for focus, cancellation and the accessible names.
 
+For Web, keep a real anchor and use Enter to activate it. Apply `.gl-link` to opt into the measured colors and focus outline. For a standalone link, set `draggable="false"` so a pointer can leave the control and return during a press. Import `setLinkDestination` from the [development Web package](#get-the-development-web-package). Call `setLinkDestination(anchor, null)` to disable it and release focus, then pass a trusted URL to restore navigation. See the [comparison with SwiftUI](../evidence/verification/links/README.md) for keyboard and accessibility differences.
+
 ## Choose a default action
 
 Use `GlassButtonStyle::Bordered` for a subdued capsule or `GlassButtonStyle::Plain` for an unframed label. Both respond to presses. Plain limits hit testing to the label box. The glass options are `Glass` and `GlassProminent`.

@@ -1,4 +1,8 @@
 export const sources = [
+  { path: "evidence/verification/links/README.md", file: "link-verification", label: "Link states and label presentations on four platforms" },
+  { path: "evidence/verification/splits/README.md", file: "split-verification", label: "Split view motion and focus on four platforms" },
+  { path: "evidence/verification/layout/README.md", file: "stack-verification", label: "Desktop stacks, spacers and dividers" },
+  { path: "evidence/verification/web-layout/README.md", file: "web-stack-verification", label: "Web layout, reflow and focus against SwiftUI" },
   { path: "evidence/interaction/ubuntu-arm/README.md", file: "ubuntu-arm", label: "Ubuntu ARM64 controls, editing and software Vulkan in UTM" },
   { path: "evidence/interaction/ubuntu-arm/session.json", file: "ubuntu-arm-session", label: "Ubuntu Wayland and XWayland replay hashes and adapter selection" },
   { path: "evidence/interaction/ubuntu-arm/atspi.json", file: "ubuntu-arm-atspi", label: "Ubuntu focus, switch callbacks and slider adjustments through AT-SPI" },
