@@ -41,7 +41,8 @@
 .gl-segmented > button[role=radio][data-gl-emphasis] { font-weight: 600; }
 .gl-segmented > button[role=radio]:is(:disabled,[aria-disabled="true" i]) { opacity: .45; cursor: default; }
 .gl-segmented > button[role=radio]:focus-visible { outline: none; }
-.gl-segmented:not([data-gl-direct]) > button[role=radio]:focus-visible::after {
+.gl-segmented:not([data-gl-focus=direct]) > button[role=radio]:focus-visible::after,
+.gl-segmented[data-gl-focus=keyboard] > button[role=radio]:focus::after {
   content: ""; position: absolute; inset: 5px 0; border-radius: 999px;
   pointer-events: none; outline: 2px solid var(--gl-focus,currentColor);
 }

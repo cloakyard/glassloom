@@ -13,6 +13,53 @@ const {outputFiles} = await build({entryPoints:[join(root,"picker.mjs")],
   bundle:true,write:false,format:"iife",globalName:"controls",loader:{".wgsl":"text"}});
 const css = await Promise.all(["layout","editor"].map(file=>readFile(join(root,file+".css"),"utf8")));
 
+// Start from pointer focus outside the control, then cancel before lift.
+// Chromium can route the finger through the browser. The other engines
+// and pen cases send PointerEvents to the same controls and use real keys.
+async function cancelDrag(page,kind,next) {
+  await page.evaluate(()=>{
+    fixture.start(0,[1]);
+    fixture.escaped = false;
+  });
+  await page.locator("#editor").click();
+  const session = kind==="touch" && page.context().browser().browserType()===chromium
+    ? await page.context().newCDPSession(page) : null;
+  async function pointer(phase,id) {
+    const b = await page.locator("#"+id).boundingBox();
+    const point = {x:b.x+b.width/2,y:b.y+b.height/2};
+    if (session) {
+      const type = {down:"touchStart",move:"touchMove",up:"touchEnd"}[phase];
+      return session.send("Input.dispatchTouchEvent",{type,touchPoints:phase==="up"?[]:[point]});
+    }
+    await page.evaluate(({kind,phase,id,point})=>{
+      document.getElementById(id).dispatchEvent(new PointerEvent("pointer"+phase,{
+        pointerType:kind,pointerId:11,isPrimary:true,button:0,buttons:phase==="up"?0:1,
+        clientX:point.x,clientY:point.y,bubbles:true,cancelable:true,
+      }));
+    },{kind,phase,id,point});
+  }
+  const sample = ()=>page.evaluate(()=>{
+    const {read,radios} = fixture;
+    const ring = getComputedStyle(document.activeElement,"::after");
+    return [...read(),radios.findIndex(el=>el.hasAttribute("data-pressed")),
+      ring.content!=="none" && ring.outlineStyle==="solid"];
+  });
+  try {
+    await pointer("down","near");
+    await pointer("move","far");
+    const drag = await sample();
+    await page.keyboard.press("Escape");
+    const escape = await sample();
+    await pointer("up","far");
+    const late = await sample();
+    const escaped = await page.evaluate(()=>fixture.escaped);
+    await page.keyboard.press(next);
+    const preview = await sample();
+    await page.keyboard.press("Space");
+    return {drag,escape,late,escaped,preview,commit:await sample()};
+  } finally { await session?.detach(); }
+}
+
 async function replay(page,dock,dir) {
   await page.setContent(`<style>${css.join("\n")}</style><input id="editor">
     <div dir="${dir}" style="width:300px">
@@ -58,6 +105,9 @@ async function replay(page,dock,dir) {
       resetWake:()=>{ wakes=0; },
       woke:()=>wakes>0,
     };
+    group.parentElement.addEventListener("keydown",e=>{
+      if (e.key==="Escape") fixture.escaped = true;
+    });
     fixture.start(0);
   },dock);
   const key = key=>page.keyboard.press(key);
@@ -146,12 +196,18 @@ async function replay(page,dock,dir) {
   await at("far");
   await page.mouse.up();
   results.recovery = (await read()).slice(2);
+  if (!dock) {
+    results.touch = await cancelDrag(page,"touch",next);
+    results.pen = await cancelDrag(page,"pen",next);
+  }
   await page.evaluate(()=>fixture.picker.destroy());
   return results;
 }
 
 const home = ["near",[0,-1,-1],0,[]], fallback = ["mid",[-1,0,-1],0,[]];
 const committed = ["far",[-1,-1,0],2,[2]];
+const cancelled = {drag:[...home,2,false],escape:[...home,-1,true],late:[...home,-1,true],escaped:false,
+  preview:["far",[-1,-1,0],0,[],-1,true],commit:[...committed,-1,true]};
 const expected = {redirect:["editor",[0,-1,-1],0,[]],disabled:["",[-1,-1,-1],0,[]],
   Enter:fallback,Space:fallback,direct:committed,skip:["far",[-1,-1,0],0,[]],escape:home,
   commit:committed,opacity:.45,tracking:[0,[]],late:[0,[]],blocked:[0,[]],recovery:[2,[2]]};
@@ -170,7 +226,8 @@ for (const engine of [chromium,webkit,firefox]) {
         const actual = await replay(page,dock,dir);
         records.push({engine:engine.name(),version:browser.version(),reducedMotion,dir,dock,...actual});
         const wrong = {};
-        for (const [name,value] of Object.entries({...expected,...(dock ? {woke:true,dimmed:[.45],cached:[]} : {})})) {
+        const extra = dock ? {woke:true,dimmed:[.45],cached:[]} : {touch:cancelled,pen:cancelled};
+        for (const [name,value] of Object.entries({...expected,...extra})) {
           if (!isDeepStrictEqual(actual[name],value)) wrong[name]=actual[name];
         }
         if ((reducedMotion!=="reduce" && !actual.held.length) || actual.held.some(v=>Math.abs(v-.45)>.001))

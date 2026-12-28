@@ -38,6 +38,31 @@ async function keyboard(page) {
   const preview=await read();
   await page.keyboard.press("Space");
   const commit=await read();
+
+  // Once the raised WebGL ink lands, Escape must give the DOM label
+  // and its keyboard ring back even if the finger is still down.
+  const point = (phase,i)=>page.evaluate(([phase,i])=>{
+    const choices=document.querySelectorAll("[role=radio]");
+    const box=choices[i].getBoundingClientRect();
+    choices[1].dispatchEvent(new PointerEvent("pointer"+phase,{
+      pointerType:"touch",pointerId:9,isPrimary:true,buttons:phase==="up"?0:1,
+      clientX:box.left+box.width/2,clientY:box.top+box.height/2,bubbles:true,cancelable:true,
+    }));
+  },[phase,i]);
+  await point("down",1);
+  await point("move",0);
+  await page.waitForFunction(()=>control.read().ink || matchMedia("(prefers-reduced-motion: reduce)").matches);
+  await page.keyboard.press("Escape");
+  await page.waitForFunction(()=>!control.read().ink && !control.read().lift);
+  const restored=await page.evaluate(()=>{
+    const {pressed,opacity,edits}=control.read();
+    const ring=getComputedStyle(document.activeElement,"::after");
+    return {pressed,opacity,edits,ring:ring.content!=="none" && ring.outlineStyle==="solid"};
+  });
+  assert.deepEqual(restored,{pressed:-1,opacity:[1,1,1],edits:[2,1],ring:true});
+  await point("up",0);
+  assert.deepEqual(await read(),commit);
+  assert.deepEqual(await page.evaluate(()=>control.read().edits),[2,1]);
   return {far,preview,commit};
 }
 

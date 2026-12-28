@@ -519,7 +519,7 @@ export function claimTouch(event,lifetime,signal) {
 // A second finger revokes ownership until both contacts lift. Native button
 // activation owns taps. Grids can use implicit capture on the original cell.
 export function bindContact(element, {signal, begin, move, end, cancel, capture = true,
-  coalesced = false, retainPan, nativeClick = false, escapeOwner}) {
+  coalesced = false, retainPan, nativeClick = false, escapeOwner, onEscape}) {
   const doc = element.ownerDocument;
   let contact, starting, interrupted, labelGuard, suppress = false;
   // A cancelled release can land on the wrapping label. WebKit then
@@ -673,6 +673,9 @@ export function bindContact(element, {signal, begin, move, end, cancel, capture 
           return;
         }
         cancelWithEscape(e,interrupt,escapeOwner);
+        // Capture consumes Escape before a focused control can update its
+        // input modality. Keep the key away from any enclosing dialog.
+        onEscape?.(e);
       },options);
       const touch = event.pointerType==="touch";
       const scroll = retainPan && touch ? scrollAxes(element) : null;

@@ -186,10 +186,15 @@ export function mountPicker(group, onChange, optics = {}) {
     const i = choices.indexOf(group.getRootNode().elementFromPoint(e.clientX, e.clientY)?.closest("button"));
     return available(i) ? i : -1;
   }
+  // Firefox can keep :focus-visible off when a key cancels the press
+  // without changing the focused radio. Scope the override to this visit.
+  function keyboardFocus() {
+    if (segmented && group.dataset.glFocus!=="keyboard") group.dataset.glFocus = "keyboard";
+  }
   group.addEventListener("keydown", e => {
     if (e.defaultPrevented || composing(e)) return;
-    group.removeAttribute("data-gl-direct");
     if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || disabledRegion(group)) return;
+    keyboardFocus();
     const target = choices.indexOf(e.target);
     const current = available(target) ? target : cursor();
     if (current < 0) return;
@@ -219,7 +224,7 @@ export function mountPicker(group, onChange, optics = {}) {
   }
   const cancelContact = dock ? dock.cancel : bindContact(group, {
     signal: controller.signal, coalesced: segmented,
-    retainPan:segmented && heldVertical,
+    retainPan:segmented && heldVertical, onEscape:keyboardFocus,
     begin(e,lifetime,scroll) {
       // A disabled option must leave keyboard focus on the current choice.
       e.preventDefault();
@@ -228,7 +233,10 @@ export function mountPicker(group, onChange, optics = {}) {
       claimTouch(e,lifetime);
       // Some browsers keep :focus-visible on a programmatic focus transfer
       // after touch. Preserve actual focus for keyboard handoff.
-      if (segmented) group.toggleAttribute("data-gl-direct",e.pointerType!=="mouse");
+      if (segmented) {
+        if (e.pointerType==="mouse") group.removeAttribute("data-gl-focus");
+        else group.dataset.glFocus = "direct";
+      }
       drag = {origin, over: origin, touch: e.pointerType === "touch",
         pointing:segmented && origin!==selected && scroll?.y,
         choices:watchChoices(group,cancelContact),
@@ -282,7 +290,7 @@ export function mountPicker(group, onChange, optics = {}) {
     },
   });
   function reset() {
-    group.removeAttribute("data-gl-direct");
+    if (segmented) group.removeAttribute("data-gl-focus");
     cancel();
     paint();
   }
