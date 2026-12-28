@@ -119,6 +119,7 @@ on:
       - 'reference/interaction/sidebar*.steps'
       - 'site/src/components/GroupScene.astro'
       - 'site/scripts/test-tab-parity.mjs'
+      - 'site/scripts/test-tab-focus.mjs'
       - 'site/scripts/test-indicator-parity.mjs'
       - 'scripts/verify-indicator-parity.py'
       - 'evidence/verification/dock-feedback/package/**'
@@ -722,6 +723,7 @@ jobs:
           node site/scripts/test-slider-ownership.mjs "${modules[0]}" > "$RUNNER_TEMP/slider-ownership.json"
           node site/scripts/test-collection-parity.mjs "${modules[0]}" > "$RUNNER_TEMP/collections.json"
           node site/scripts/test-tab-parity.mjs "${modules[0]}" > "$RUNNER_TEMP/tab-states.json"
+          node site/scripts/test-tab-focus.mjs "${modules[0]}" > "$RUNNER_TEMP/tab-focus.json"
           node site/scripts/test-indicator-parity.mjs "$RUNNER_TEMP/indicators" "${modules[0]}"
           /usr/bin/python3 scripts/verify-indicator-parity.py --web-only --web-dir "$RUNNER_TEMP/indicators"
       - name: Compare stepper symbols with SwiftUI and exercise the extracted buttons

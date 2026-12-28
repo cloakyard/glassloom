@@ -20,6 +20,13 @@ export function mountTabs(group, onChange = () => {}) {
   return bindTabs(group, onChange, () => false);
 }
 
+// Hiding or moving a tab can leave focus on the document. Restore that
+// loss, but respect a host that already focused an editor or another tab.
+function canRestoreFocus(group, previous) {
+  const doc = group.ownerDocument;
+  return group.getRootNode().activeElement===previous || !doc.activeElement || doc.activeElement===doc.body;
+}
+
 function bindTabs(group, onChange, showTogether) {
   const events = new AbortController();
   const {signal} = events;
@@ -54,8 +61,14 @@ function bindTabs(group, onChange, showTogether) {
       const hidden = joined ? !group.contains(tab) || !availableTab(tab) : !selected;
       if (panels[i].hidden !== hidden) panels[i].hidden = hidden;
     });
-    if (refocus) active?.focus();
+    if (refocus && !signal.aborted && active===next && canRestoreFocus(group,focused)) next?.focus();
     return changed;
+  }
+  function choose(tab) {
+    // Focus handlers can replace the destination or destroy the dock
+    // synchronously. Never publish the superseded choice to the host.
+    if (activate(tab) && !signal.aborted && active===tab && group.contains(tab) && availableTab(tab))
+      onChange(tab.id);
   }
   function update(key) {
     const next = choice(key);
@@ -70,11 +83,12 @@ function bindTabs(group, onChange, showTogether) {
   for (const tab of tabs) tab.addEventListener("click", event => {
     if (event.defaultPrevented || !group.contains(tab) || !availableTab(tab) || disabledRegion(group)) return;
     tabNavigation.set(event, group);
-    const changed = activate(tab);
     const scope = group.getRootNode(), focus = scope.activeElement;
-    if (changed) onChange(tab.id);
-    // The selection callback can open a document or focus its editor.
-    if (!signal.aborted && active===tab && scope.activeElement===focus) tab.focus();
+    const owner = group.ownerDocument.activeElement;
+    choose(tab);
+    // Both activation and the selection callback can transfer focus.
+    if (!signal.aborted && active===tab && scope.activeElement===focus &&
+        group.ownerDocument.activeElement===owner) tab.focus();
   }, {signal});
   group.addEventListener("keydown", event => {
     if (!known.has(event.target) || event.defaultPrevented || event.altKey || event.ctrlKey ||
@@ -101,8 +115,7 @@ function bindTabs(group, onChange, showTogether) {
     }
     event.preventDefault();
     tabNavigation.set(event, group);
-    const tab = choices[index];
-    if (activate(tab)) onChange(tab.id);
+    choose(choices[index]);
   }, {signal});
   return {get value() { return active?.id; }, update,
     refresh(key = active?.id) {
@@ -182,7 +195,7 @@ export function mountTabDock(root, {selection, hiddenSections = [], order = [], 
     tabs.refresh(selection);
     if (!changed && previous === tabs.value) return;
     editor?.sync();
-    if (refocus) {
+    if (refocus && !destroyed && canRestoreFocus(root,focused)) {
       const current = root.querySelector('[role="tab"][aria-selected="true"]');
       (current || accessory?.querySelector("button, a, input, [tabindex]"))?.focus({preventScroll: true});
     }
