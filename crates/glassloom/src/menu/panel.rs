@@ -139,14 +139,6 @@ impl Panels {
         let mut label = &self.label;
         let state = &self.state;
         let (dark, opaque, accent) = (self.dark, self.opaque, self.accent);
-        // Enabled text, disabled text and separators over the panel face.
-        let [foreground, disabled, divider] = match (opaque, dark) {
-            (true, true) => [216, 63, 36],
-            (true, false) => [216, 66, 27],
-            (false, true) => [255, 102, 40],
-            (false, false) => [255, 77, 35],
-        }
-        .map(|alpha| rgba(if dark { 0xffffff00 | alpha } else { alpha }));
         let viewport = window.viewport_size();
         let rtl = self.direction.is_rtl();
         let mut left = rtl;
@@ -241,7 +233,9 @@ impl Panels {
             };
             let list_reveal = reveal.map(|frame| {
                 window.request_animation_frame();
-                let radius = px(crate::GlassCalibration::for_window(window, cx)
+                let radius = px(self
+                    .surface
+                    .profile(window, cx)
                     .value(crate::GlassParameter::MenuPanelRadius));
                 let ink = frame.label_opacity(scroll.bounds(), radius, row_height);
                 (frame, radius, ink)
@@ -250,19 +244,27 @@ impl Panels {
             if state.read(cx).reveals[depth].rows_visible != rows_visible {
                 state.update(cx, |s, _| s.reveals[depth].rows_visible = rows_visible);
             }
-            let panel = self
-                .surface
-                .panel(window, cx, reveal, move |w| {
-                    if let Some((list, i, bounds, offset, row)) = anchor
-                        && (list.bounds() != bounds
-                            || list.offset() != offset
-                            || list.bounds_for_item(i) != row)
-                    {
-                        // Paint runs after the new scroll bounds are available.
-                        // A synchronous refresh is ignored while drawing.
-                        w.request_animation_frame();
-                    }
-                })
+            let (panel, ink) = self.surface.panel(window, cx, reveal, move |w| {
+                if let Some((list, i, bounds, offset, row)) = anchor
+                    && (list.bounds() != bounds
+                        || list.offset() != offset
+                        || list.bounds_for_item(i) != row)
+                {
+                    // Paint runs after the new scroll bounds are available.
+                    // A synchronous refresh is ignored while drawing.
+                    w.request_animation_frame();
+                }
+            });
+            let white_ink = ink.unwrap_or(dark);
+            // Enabled text, disabled text and separators over the panel face.
+            let [foreground, disabled, divider] = match (opaque, white_ink) {
+                (true, true) => [216, 63, 36],
+                (true, false) => [216, 66, 27],
+                (false, true) => [255, 102, 40],
+                (false, false) => [255, 77, 35],
+            }
+            .map(|alpha| rgba(if white_ink { 0xffffff00 | alpha } else { alpha }));
+            let panel = panel
                 .id(("menu-panel", depth))
                 .flex()
                 .flex_col()

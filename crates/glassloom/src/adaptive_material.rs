@@ -1,0 +1,137 @@
+//! Resolve each control's appearance from app-owned, opaque sRGB samples.
+
+use crate::calibration::{luminance, solid_host};
+use gpui::{App, Rgba};
+
+/// Application policy for surfaces with known backgrounds. Controls without
+/// samples keep their usual appearance. The policy never reads the display.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum GlassAdaptiveMaterial {
+    /// Keep the window's material and the existing foreground behavior.
+    #[default]
+    Disabled,
+    /// Choose the material appearance and foreground together.
+    Enabled,
+}
+
+struct Installed(GlassAdaptiveMaterial);
+impl gpui::Global for Installed {}
+
+impl GlassAdaptiveMaterial {
+    /// Install the application default outside render. Local overrides win.
+    pub fn apply(self, cx: &mut App) {
+        if self != Self::current(cx) {
+            cx.set_global(Installed(self));
+            cx.refresh_windows();
+        }
+    }
+
+    /// Read the policy for this GPUI application.
+    pub fn current(cx: &App) -> Self {
+        cx.try_global::<Installed>()
+            .map_or(Self::default(), |p| p.0)
+    }
+
+    pub(crate) fn enabled(local: Option<bool>, cx: &App) -> bool {
+        local.unwrap_or_else(|| Self::current(cx) == Self::Enabled)
+    }
+}
+
+/// Retain one decision per moving surface. Store this in your view and pass
+/// it to [crate::GlassSurface::with_material_over_samples] on every render.
+/// Buttons and menus maintain their own history under the control's stable ID.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct GlassMaterialHistory {
+    dark: Option<bool>,
+}
+
+impl GlassMaterialHistory {
+    /// The most recent resolved appearance, or `None` when following the window.
+    pub fn is_dark(&self) -> Option<bool> {
+        self.dark
+    }
+
+    pub(crate) fn resolve(&mut self, enabled: bool, samples: &[Rgba]) -> Option<bool> {
+        self.dark = if enabled && !samples.is_empty() {
+            samples
+                .iter()
+                .try_fold(0_f64, |sum, &sample| {
+                    Some(sum + f64::from(luminance(solid_host(Some(sample))?)))
+                })
+                .map(|total| self.choose((total / samples.len() as f64) as f32))
+        } else {
+            None
+        };
+        self.dark
+    }
+
+    // Use linear relative luminance. A small change around the midpoint
+    // must not flip the surface back and forth while the backdrop scrolls.
+    fn choose(&self, y: f32) -> bool {
+        match self.dark {
+            Some(true) => y < 0.103,
+            Some(false) => y < 0.099,
+            None => y < 0.101,
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use gpui::rgb;
+
+    #[test]
+    fn adaptive_material_holds_gray_until_the_opposite_threshold() {
+        let mut dark = GlassMaterialHistory::default();
+        let mut light = GlassMaterialHistory::default();
+        assert_eq!(
+            GlassAdaptiveMaterial::default(),
+            GlassAdaptiveMaterial::Disabled
+        );
+        assert_eq!(dark.resolve(true, &[rgb(0x555555)]), Some(true));
+        assert_eq!(light.resolve(true, &[rgb(0x5b5b5b)]), Some(false));
+        assert!(!light.choose(0.099));
+        assert!(!dark.choose(0.103));
+        assert!(!GlassMaterialHistory::default().choose(0.101));
+        for _ in 0..32 {
+            assert_eq!(dark.resolve(true, &[rgb(0x595959)]), Some(true));
+            assert_eq!(light.resolve(true, &[rgb(0x595959)]), Some(false));
+        }
+        assert_eq!(dark.resolve(true, &[rgb(0x5b5b5b)]), Some(false));
+        assert_eq!(light.resolve(true, &[rgb(0x555555)]), Some(true));
+        assert_eq!(dark.resolve(false, &[rgb(0)]), None);
+        assert_eq!(dark.resolve(true, &[rgb(0x595959)]), Some(true));
+        assert_eq!(dark.is_dark(), Some(true));
+    }
+
+    #[test]
+    fn adaptive_material_uses_linear_mean_and_rejects_the_whole_invalid_set() {
+        let mut history = GlassMaterialHistory::default();
+        let white = rgb(0xffffff);
+        let black = rgb(0);
+        // Encoded gray averaging would incorrectly darken a 25% white field.
+        assert_eq!(
+            history.resolve(true, &[white, black, black, black]),
+            Some(false)
+        );
+        assert_eq!(history.resolve(true, &[rgb(0x0000ff)]), Some(true));
+        for bad in [
+            Rgba {
+                r: f32::NAN,
+                ..black
+            },
+            Rgba { g: -0.1, ..white },
+            Rgba {
+                b: f32::INFINITY,
+                ..white
+            },
+            Rgba { a: 0.99, ..white },
+        ] {
+            assert_eq!(history.resolve(true, &[white]), Some(false));
+            assert_eq!(history.resolve(true, &[white, bad]), None);
+            assert_eq!(history.is_dark(), None);
+        }
+        assert_eq!(history.resolve(true, &[]), None);
+    }
+}

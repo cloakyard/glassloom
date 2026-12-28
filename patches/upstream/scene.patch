@@ -290,7 +290,7 @@
      AppContext, IntoElement, Render, VisualContext, bench, property_test, register_action, test,
 --- a/crates/gpui/src/window.rs
 +++ b/crates/gpui/src/window.rs
-@@ -5509,6 +5509,80 @@
+@@ -5509,6 +5509,98 @@
          self.insert_quad(quad);
      }
  
@@ -308,6 +308,27 @@
 +        &mut self,
 +        bounds: Bounds<Pixels>,
 +        lens: crate::GlassLens,
++        increased_contrast: bool,
++    ) -> bool {
++        let dark = matches!(self.appearance(), WindowAppearance::Dark | WindowAppearance::VibrantDark);
++        self.paint_glass_appearance(bounds, lens, dark, increased_contrast)
++    }
++
++    /// Record one lens with its own appearance, without changing the window.
++    pub fn try_paint_glass_surface_in(
++        &mut self,
++        bounds: Bounds<Pixels>,
++        lens: crate::GlassLens,
++        dark: bool,
++    ) -> bool {
++        self.paint_glass_appearance(bounds, lens, dark, self.increased_contrast())
++    }
++
++    fn paint_glass_appearance(
++        &mut self,
++        bounds: Bounds<Pixels>,
++        lens: crate::GlassLens,
++        dark: bool,
 +        increased_contrast: bool,
 +    ) -> bool {
 +        let crate::GlassLens {
@@ -358,10 +379,7 @@
 +                    button,
 +                    inactive: !self.is_window_active(),
 +                    increased_contrast,
-+                    dark: matches!(
-+                        self.appearance(),
-+                        WindowAppearance::Dark | WindowAppearance::VibrantDark
-+                    ),
++                    dark,
 +                    opacity: self.element_opacity(),
 +                });
 +        }

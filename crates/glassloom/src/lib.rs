@@ -12,6 +12,7 @@
 //! - [`GlassMaterial`] selects Clear, Regular or Frosted. [`GlassSurface::at_strength`]
 //!   interpolates between them at 0, 0.5 and 1.
 //! - [`GlassProfiles`] shares calibration settings across controls.
+//! - [`GlassAdaptiveMaterial`] opts sampled controls into a local glass appearance.
 //! - [`GlassSlider`] and [`GlassButton`] handle interaction. [`GlassToolbarGroup`]
 //!   lets several buttons share one surface.
 //! - [`GlassAdaptiveToolbar`] adapts actions to the available width.
@@ -36,6 +37,8 @@ pub use animation::{
 mod alert_scene;
 pub use alert_scene::GlassAlertScene;
 mod adaptive;
+mod adaptive_material;
+pub use adaptive_material::{GlassAdaptiveMaterial, GlassMaterialHistory};
 mod arrangement;
 pub use adaptive::{GlassGeometry, GlassGeometryReader, GlassViewThatFits};
 pub use arrangement::{GlassArrangementFrames, GlassArrangementPlacement, GlassArrangementView};
@@ -222,6 +225,15 @@ fn can_sample_backdrop(opaque: bool, reduced: bool) -> bool {
     !opaque && !reduced
 }
 
+fn can_sample_material(opaque: bool) -> bool {
+    can_sample_backdrop(opaque, false)
+        && cfg!(any(
+            target_os = "macos",
+            target_os = "windows",
+            gpui_accesskit
+        ))
+}
+
 /// Named positions on the glass strength scale.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum GlassMaterial {
@@ -263,6 +275,8 @@ impl GlassMaterial {
 /// A decorative background. Input and accessibility belong to its host control.
 #[derive(Clone, Copy, Debug)]
 pub struct GlassSurface {
+    adaptive_material: Option<bool>,
+    material_dark: Option<bool>,
     backing: f32,
     strength: f32,
     radius: Pixels,
@@ -350,6 +364,8 @@ impl GlassSurface {
             value.clamp(0., 1.)
         };
         Self {
+            adaptive_material: None,
+            material_dark: None,
             backing: 0.,
             strength,
             radius: if f32::from(radius).is_nan() {
@@ -381,6 +397,13 @@ impl GlassSurface {
         } else {
             opacity.clamp(0., 1.)
         };
+        self
+    }
+
+    /// Override [`GlassAdaptiveMaterial`] for this surface. Call before
+    /// resolving a foreground over one or more known backdrop samples.
+    pub fn adaptive_material(mut self, enabled: bool) -> Self {
+        self.adaptive_material = Some(enabled);
         self
     }
 
@@ -433,37 +456,82 @@ impl GlassSurface {
     /// opacity is a floor. Empty or invalid sets, groups and solid fallbacks
     /// retain the usual policy. No framebuffer read is required. Unsampled
     /// details, blur across edges and the rim can still affect actual contrast.
+    /// With [`GlassAdaptiveMaterial`] enabled this resolves a fresh material
+    /// each call. For motion, use [`Self::with_material_over_samples`].
     pub fn with_foreground_over_samples(
         self,
         samples: &[gpui::Rgba],
         window: &Window,
         cx: &gpui::App,
     ) -> (Self, gpui::Rgba) {
-        let (surface, fallback) = self.with_adaptive_foreground(window);
+        self.with_material_over_samples(samples, &mut GlassMaterialHistory::default(), window, cx)
+    }
+
+    /// Resolve the glass and its foreground over a moving backdrop. Pass an
+    /// equal-area sample of opaque sRGB colors and keep one history per view.
+    /// When [`GlassAdaptiveMaterial`] is enabled, the mean relative luminance
+    /// selects the appearance, while the darkest and brightest details guide
+    /// contrast. Turning adaptation off or supplying invalid samples clears
+    /// the decision. This never reads back a window or changes its appearance.
+    pub fn with_material_over_samples(
+        self,
+        samples: &[gpui::Rgba],
+        history: &mut GlassMaterialHistory,
+        window: &Window,
+        cx: &gpui::App,
+    ) -> (Self, gpui::Rgba) {
+        let (mut surface, fallback) = self.with_adaptive_foreground(window);
+        surface.material_dark = None;
         if surface.paired_tones.is_some()
             || surface.members != 1
-            || !can_sample_backdrop(surface.opaque, false)
-            || !cfg!(any(
-                target_os = "macos",
-                target_os = "windows",
-                gpui_accesskit
-            ))
+            || !can_sample_material(surface.opaque)
         {
+            *history = GlassMaterialHistory::default();
             return (surface, fallback);
         }
-        let dark = GlassProfiles::dark(window.appearance());
-        let profile = GlassCalibration::for_window(window, cx);
-        let pair = profile.surface_pair(
+        surface.material_dark = history.resolve(
+            GlassAdaptiveMaterial::enabled(surface.adaptive_material, cx),
             samples,
-            surface.backing_color(dark),
-            surface.strength,
-            dark,
-            window.is_window_active(),
-            !button::standard_contrast(window),
         );
+        surface.pair_samples(samples, fallback, Lens::Surface, window, cx)
+    }
+
+    fn dark(&self, window: &Window) -> bool {
+        self.material_dark
+            .unwrap_or_else(|| GlassProfiles::dark(window.appearance()))
+    }
+
+    fn profile<'a>(&self, window: &Window, cx: &'a gpui::App) -> &'a GlassCalibration {
+        GlassProfiles::current(cx).for_dark(self.dark(window))
+    }
+
+    fn pair_samples(
+        self,
+        samples: &[gpui::Rgba],
+        fallback: gpui::Rgba,
+        lens: Lens,
+        window: &Window,
+        cx: &gpui::App,
+    ) -> (Self, gpui::Rgba) {
+        let dark = self.dark(window);
+        let light = calibration::SurfaceLight {
+            dark,
+            active: window.is_window_active(),
+            contrast: !button::standard_contrast(window),
+            adaptive: self.material_dark.is_some(),
+        };
+        let profile = self.profile(window, cx);
+        let control;
+        let profile = if matches!(lens, Lens::Surface) {
+            profile
+        } else {
+            control = profile.control_response(self.strength, lens, &light);
+            &control
+        };
+        let pair = profile.surface_pair_in(samples, self.backing_color(dark), self.strength, light);
         match pair {
-            Some((ink, opacity)) => (surface.content_backing(opacity), ink),
-            None => (surface, fallback),
+            Some((ink, opacity)) => (self.content_backing(opacity), ink),
+            None => (self, fallback),
         }
     }
 
@@ -676,10 +744,7 @@ impl GlassSurface {
             return false;
         };
         let bounds = geometry.bounds;
-        let dark = matches!(
-            window.appearance(),
-            gpui::WindowAppearance::Dark | gpui::WindowAppearance::VibrantDark
-        );
+        let dark = self.dark(window);
         let reduced = reduced_transparency(window);
         if (self.opaque || reduced)
             && let Lens::Menu { backdrop } = lens
@@ -699,7 +764,8 @@ impl GlassSurface {
         if sample
             && self.backing > 0.
             && self.members == 1
-            && matches!(lens, Lens::Surface | Lens::PullSheet { .. })
+            && (self.material_dark.is_some()
+                || matches!(lens, Lens::Surface | Lens::PullSheet { .. }))
         {
             let base = self.backing_color(dark);
             window.paint_quad(gpui::fill(bounds, base).corner_radii(geometry.radius));
@@ -728,7 +794,7 @@ impl GlassSurface {
             } else {
                 -optics.sheet_depth
             };
-            window.try_paint_glass_surface(
+            window.try_paint_glass_surface_in(
                 bounds,
                 gpui::GlassLens {
                     radius: geometry.radius,
@@ -750,6 +816,7 @@ impl GlassSurface {
                     finish: optics.finish,
                     group_edge: optics.group_edge,
                 },
+                dark,
             )
         };
         if !painted {
@@ -849,11 +916,7 @@ impl IntoElement for GlassSurface {
         canvas(
             |_, _, _| (),
             move |bounds, _, window, cx| {
-                self.paint_with_calibration(
-                    bounds,
-                    window,
-                    GlassCalibration::for_window(window, cx),
-                )
+                self.paint_with_calibration(bounds, window, self.profile(window, cx))
             },
         )
         .absolute()

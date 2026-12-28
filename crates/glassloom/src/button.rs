@@ -8,8 +8,7 @@ use crate::{
 };
 use gpui::{
     App, Context, ElementId, FocusHandle, KeyDownEvent, MouseButton, MouseDownEvent,
-    MouseMoveEvent, MouseUpEvent, SharedString, Window, WindowAppearance, canvas, div, prelude::*,
-    px, rgba,
+    MouseMoveEvent, MouseUpEvent, SharedString, Window, canvas, div, prelude::*, px, rgba,
 };
 use std::rc::Rc;
 
@@ -217,6 +216,7 @@ impl DirectAction {
 }
 
 struct ButtonState {
+    material: crate::GlassMaterialHistory,
     direct: DirectAction,
     feedback: Option<Box<crate::toolbar_highlight::Feedback>>,
     hold: touch_lift::Hold,
@@ -503,6 +503,7 @@ pub struct GlassButton {
     recover_after_activation: bool,
     opaque: bool,
     opaque_backdrop: Option<gpui::Rgba>,
+    adaptive_material: Option<bool>,
     strength: Option<f32>,
     circular: bool,
     tab_stop: bool,
@@ -629,6 +630,7 @@ impl GlassButton {
             recover_after_activation: false,
             opaque: false,
             opaque_backdrop: None,
+            adaptive_material: None,
             strength: None,
             shared_size: None,
             touch_size: None,
@@ -795,6 +797,14 @@ impl GlassButton {
     /// translucent host skips the adjustment.
     pub fn opaque_backdrop(mut self, color: gpui::Rgba) -> Self {
         self.opaque_backdrop = Some(color);
+        self
+    }
+
+    /// Override [`crate::GlassAdaptiveMaterial`] on a standalone glass text
+    /// button. Supply a known host with [`Self::opaque_backdrop`] each frame.
+    /// A selected toggle or a prominent action keeps the system accent.
+    pub fn adaptive_material(mut self, enabled: bool) -> Self {
+        self.adaptive_material = Some(enabled);
         self
     }
 
@@ -1068,6 +1078,7 @@ impl RenderOnce for GlassButton {
             })
             .detach();
             ButtonState {
+                material: Default::default(),
                 direct: DirectAction::new(self.toggle),
                 feedback: None,
                 hold: Default::default(),
@@ -1079,7 +1090,16 @@ impl RenderOnce for GlassButton {
         let disabled = self.disabled || self.presenting.is_some();
         // Like mouse presses, a press on this same button can finish after
         // a temporary disable. A sheet opener blocked by its sheet cannot.
-        state.update(cx, |s, cx| {
+        let adaptive = self.opaque_backdrop.is_some()
+            && crate::can_sample_material(self.opaque)
+            && self.style == GlassButtonStyle::Glass
+            && self.shared_size.is_none()
+            && self.content.is_none()
+            && !self.sheet_opener
+            && self.link.is_none()
+            && self.toggle != Some(CheckState::On)
+            && crate::GlassAdaptiveMaterial::enabled(self.adaptive_material, cx);
+        let material_dark = state.update(cx, |s, cx| {
             if s.direct.press_focus.update(s.focus.is_focused(window)) {
                 s.blur(window, cx);
             }
@@ -1094,6 +1114,8 @@ impl RenderOnce for GlassButton {
             {
                 s.hold.interrupt();
             }
+            s.material
+                .resolve(adaptive, self.opaque_backdrop.as_slice())
         });
         let handoff = !self.disabled
             && self
@@ -1129,10 +1151,7 @@ impl RenderOnce for GlassButton {
         let held = touch.is_some() || state.read(cx).hold.dragging;
         let pressed = held || matches!(tracking, Tracking::Pointer { inside: true, .. });
         let lift = touch_lift::frame(&state, lifts_on_touch, held, window, cx);
-        let dark = matches!(
-            window.appearance(),
-            WindowAppearance::Dark | WindowAppearance::VibrantDark
-        );
+        let dark = material_dark.unwrap_or_else(|| crate::GlassProfiles::dark(window.appearance()));
         if self.toolbar_highlight && !disabled && window.is_window_active() {
             let reduced = crate::pair_motion::reduced_motion(cx);
             let frame = state.update(cx, |s, _| {
@@ -1215,21 +1234,48 @@ impl RenderOnce for GlassButton {
             && !self.sheet_opener;
         // The smaller translucent Aqua face admits more of the backdrop than
         // Regular. An opaque button starts at the Regular neutral instead.
-        let face_material = GlassSurface::at_strength(
+        let adjust_inactive = !window.is_window_active()
+            && !self.opaque
+            && !disabled
+            && self.strength.is_none()
+            && self.content.is_none()
+            && self.shared_size.is_none()
+            && !self.sheet_opener
+            && standard_contrast(window);
+        let mut face_material = GlassSurface::at_strength(
             self.strength.unwrap_or_else(|| {
                 if paired {
                     0.5
                 } else if self.opaque {
                     GlassCalibration::default().button_strength(dark)
                 } else {
-                    GlassCalibration::for_window(window, cx).button_strength(dark)
+                    crate::GlassProfiles::current(cx)
+                        .for_dark(dark)
+                        .button_strength(dark)
                 }
             }),
             px(metrics.radius),
         )
         .opaque(self.opaque);
+        face_material.material_dark = material_dark;
         let (face_material, white_ink) = if paired {
             opaque_face(face_material, dark, pressed)
+        } else if material_dark.is_some() {
+            let (surface, ink) = face_material.pair_samples(
+                self.opaque_backdrop.as_slice(),
+                gpui::rgb(if dark { 0xffffff } else { 0 }),
+                // Reserve contrast for the press endpoint from the first
+                // frame. The backing should not flash on touch or drag-out.
+                Lens::Button {
+                    pressed: true,
+                    adjust_inactive,
+                    mac26_regular,
+                    exposure: None,
+                },
+                window,
+                cx,
+            );
+            (surface, ink.r == 1.)
         } else {
             (face_material, dark)
         };
@@ -1237,6 +1283,7 @@ impl RenderOnce for GlassButton {
             .opaque_backdrop
             .filter(|_| {
                 regular
+                    && material_dark.is_none()
                     && style == GlassButtonStyle::Glass
                     && !self.opaque
                     && !self.sheet_opener
@@ -1266,14 +1313,6 @@ impl RenderOnce for GlassButton {
         let circular = self.circular;
         let focused = (handoff || retained || (!disabled && focus.is_focused(window)))
             && window.is_window_active();
-        let adjust_inactive = !window.is_window_active()
-            && !self.opaque
-            && !disabled
-            && self.strength.is_none()
-            && self.content.is_none()
-            && shared_size.is_none()
-            && !self.sheet_opener
-            && standard_contrast(window);
         let label_for_width = (shared_size.is_none()
             && self.content.is_none()
             && !self.opaque
@@ -1377,7 +1416,7 @@ impl RenderOnce for GlassButton {
                                     .border_color(rim),
                             );
                         } else if style.is_glass() && accent.is_none_or(|color| color.a < 1.) {
-                            let calibration = GlassCalibration::for_window(window, cx);
+                            let calibration = face_material.profile(window, cx);
                             let lens = Lens::Button {
                                 pressed: pressed && !paired,
                                 adjust_inactive,

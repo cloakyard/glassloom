@@ -94,7 +94,7 @@ parameters! {
 
 use GlassParameter::*;
 
-fn solid_host(backdrop: Option<Rgba>) -> Option<Rgba> {
+pub(crate) fn solid_host(backdrop: Option<Rgba>) -> Option<Rgba> {
     backdrop.filter(|c| c.a == 1. && [c.r, c.g, c.b].into_iter().all(|v| (0. ..=1.).contains(&v)))
 }
 
@@ -105,7 +105,7 @@ fn quantize(color: Rgba) -> Rgba {
 
 // Relative luminance uses linear light. Keep it separate from the measured
 // tint response, which interpolates the encoded sRGB components directly.
-fn luminance(color: Rgba) -> f32 {
+pub(crate) fn luminance(color: Rgba) -> f32 {
     let [r, g, b] = [color.r, color.g, color.b].map(|v| {
         if v <= 0.04045 {
             v / 12.92
@@ -130,6 +130,14 @@ pub(crate) fn contrasting_ink(fill: Rgba, alpha: f32) -> Rgba {
     } else {
         solid
     }
+}
+
+#[derive(Clone, Copy)]
+pub(crate) struct SurfaceLight {
+    pub dark: bool,
+    pub active: bool,
+    pub contrast: bool,
+    pub adaptive: bool,
 }
 
 /// Validated, app-local glass settings. Start from the measured defaults,
@@ -176,13 +184,13 @@ impl GlassProfiles {
         )
     }
 
+    pub(crate) fn for_dark(&self, dark: bool) -> &GlassCalibration {
+        if dark { &self.dark } else { &self.light }
+    }
+
     /// Select a profile without changing the appearance of any window.
     pub fn for_appearance(&self, appearance: WindowAppearance) -> &GlassCalibration {
-        if Self::dark(appearance) {
-            &self.dark
-        } else {
-            &self.light
-        }
+        self.for_dark(Self::dark(appearance))
     }
 
     /// Resolve the `[face, rim]` sRGB pair for a solid menu. Pass the same
@@ -546,10 +554,27 @@ fn button_interior(channels: [f32; 3], y: f32, chroma: f32, dark: bool) -> [f32;
 }
 
 impl GlassCalibration {
-    // First try the requested transparency. On a mixed field, a single
-    // foreground may be unreadable at one end of the range. Only then
-    // raise the backing, leaving room for variation in the optical fit.
-    pub(crate) fn surface_pair(
+    // Match the brightness and finish that the actual control will submit.
+    // Size and edge refraction do not affect the flat interior response.
+    pub(crate) fn control_response(&self, strength: f32, lens: Lens, light: &SurfaceLight) -> Self {
+        let optics = self.resolve(
+            strength,
+            lens,
+            Environment {
+                dark: light.dark,
+                active: light.active,
+                refracts: false,
+                short_side: 0.,
+            },
+        );
+        let mut response = *self;
+        response.values[Brightness as usize] = 255. * optics.brightness;
+        response.values[Saturation as usize] = optics.finish.saturation;
+        response
+    }
+
+    #[cfg(test)]
+    fn surface_pair(
         &self,
         samples: &[Rgba],
         backing: Rgba,
@@ -558,6 +583,35 @@ impl GlassCalibration {
         active: bool,
         contrast: bool,
     ) -> Option<(Rgba, f32)> {
+        self.surface_pair_in(
+            samples,
+            backing,
+            strength,
+            SurfaceLight {
+                dark,
+                active,
+                contrast,
+                adaptive: false,
+            },
+        )
+    }
+
+    // First try the requested transparency. On a mixed field, a single
+    // foreground may be unreadable at one end of the range. Only then
+    // raise the backing, leaving room for variation in the optical fit.
+    pub(crate) fn surface_pair_in(
+        &self,
+        samples: &[Rgba],
+        backing: Rgba,
+        strength: f32,
+        light: SurfaceLight,
+    ) -> Option<(Rgba, f32)> {
+        let SurfaceLight {
+            dark,
+            active,
+            contrast,
+            adaptive,
+        } = light;
         let &first = samples.first()?;
         // Blurring saturated colors can make the mixture darker than
         // either end (e.g. red and green in encoded sRGB). Include the
@@ -586,7 +640,7 @@ impl GlassCalibration {
         } else {
             4.5
         };
-        let evaluate = |opacity| {
+        let evaluate = |opacity, paired| {
             let base = Rgba {
                 a: opacity,
                 ..backing
@@ -600,22 +654,35 @@ impl GlassCalibration {
             }
             let black = (low + 0.05) / 0.05;
             let white = 1.05 / (high + 0.05);
-            Some((
-                rgb(if black > white { 0 } else { 0xffffff }),
-                black.max(white),
-            ))
+            let white_ink = if paired { dark } else { white >= black };
+            Some(if white_ink {
+                (rgb(0xffffff), white)
+            } else {
+                (rgb(0), black)
+            })
         };
-        let (ink, ratio) = evaluate(backing.a)?;
+        let (ink, ratio) = evaluate(backing.a, adaptive)?;
         if ratio >= target {
             return Some((ink, backing.a));
         }
         // Keep full backing as the fallback if a custom profile cannot
         // reach the extra margin. Six divisions resolve opacity to 1/64.
         let (mut lo, mut hi) = (backing.a, 1.);
-        let mut best = evaluate(hi)?.0;
+        let (mut best, full_ratio) = evaluate(hi, adaptive)?;
+        // Increased contrast can force Clear dark even over white. If a
+        // complete backing cannot sustain the intended ink, prioritize
+        // legibility and retain the original least-backing search.
+        let paired = adaptive && full_ratio >= 4.5;
+        if adaptive && !paired {
+            let (ink, ratio) = evaluate(lo, false)?;
+            if ratio >= target {
+                return Some((ink, lo));
+            }
+            best = evaluate(hi, false)?.0;
+        }
         for _ in 0..6 {
             let mid = (lo + hi) * 0.5;
-            let (ink, ratio) = evaluate(mid)?;
+            let (ink, ratio) = evaluate(mid, paired)?;
             if ratio >= target {
                 hi = mid;
                 best = ink;
@@ -1118,6 +1185,134 @@ mod tests {
         dark: true,
         ..ACTIVE
     };
+    #[test]
+    fn adaptive_material_keeps_rendered_face_contrast_on_both_scroll_directions() {
+        let profile = GlassCalibration::default();
+        let mut history = crate::GlassMaterialHistory::default();
+        for active in [false, true] {
+            for contrast in [false, true] {
+                for strength in [0., 0.25, 0.5, 0.75, 1.] {
+                    for tone in (0..=255).chain((0..=255).rev()) {
+                        let host = rgb(tone * 0x010101);
+                        let dark = history.resolve(true, &[host]).unwrap();
+                        let mut base = Rgba {
+                            a: 0.,
+                            ..rgb(if dark { 0x19191c } else { 0xf8f8fa })
+                        };
+                        let env = SurfaceLight {
+                            dark,
+                            active,
+                            contrast,
+                            adaptive: true,
+                        };
+                        let (ink, opacity) = profile
+                            .surface_pair_in(&[host], base, strength, env)
+                            .unwrap();
+                        if !contrast {
+                            assert_eq!(ink, rgb(if dark { 0xffffff } else { 0 }));
+                        }
+                        base.a = opacity;
+                        let fill = profile
+                            .surface_luminance(host, base, strength, dark, active, contrast)
+                            .unwrap()
+                            + 0.05;
+                        let text = luminance(ink) + 0.05;
+                        assert!(
+                            fill.max(text) / fill.min(text) >= 4.5,
+                            "host={tone} strength={strength} active={active} contrast={contrast} ink={ink:?}"
+                        );
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn adaptive_material_keeps_the_requested_backing_and_handles_mixed_artwork() {
+        let profile = GlassCalibration::default();
+        for dark in [true, false] {
+            let mut base = Rgba {
+                a: 0.2,
+                ..rgb(if dark { 0x19191c } else { 0xf8f8fa })
+            };
+            let samples = [rgb(0), rgb(0xffffff), rgb(0x00ff00), rgb(0xff00ff)];
+            let env = SurfaceLight {
+                dark,
+                active: true,
+                contrast: false,
+                adaptive: true,
+            };
+            let (ink, opacity) = profile.surface_pair_in(&samples, base, 0., env).unwrap();
+            assert!(opacity > base.a && opacity < 1.);
+            assert_eq!(ink, rgb(if dark { 0xffffff } else { 0 }));
+            base.a = opacity;
+            for host in samples {
+                let fill = profile
+                    .surface_luminance(host, base, 0., dark, true, false)
+                    .unwrap()
+                    + 0.05;
+                let text = luminance(ink) + 0.05;
+                assert!(fill.max(text) / fill.min(text) >= 5.5);
+            }
+        }
+    }
+
+    #[test]
+    fn adaptive_material_reserves_contrast_for_button_press_and_menu_reveal() {
+        let profile = GlassCalibration::default();
+        let mut history = crate::GlassMaterialHistory::default();
+        let button = |pressed| Lens::Button {
+            pressed,
+            adjust_inactive: false,
+            mac26_regular: false,
+            exposure: None,
+        };
+        for tone in 0..=255 {
+            let host = rgb(tone * 0x010101);
+            let dark = history.resolve(true, &[host]).unwrap();
+            let light = SurfaceLight {
+                dark,
+                active: true,
+                contrast: false,
+                adaptive: true,
+            };
+            for lens in [button(true), MENU] {
+                for strength in [0., 0.2, 0.35, 0.5, 1.] {
+                    let mut base = Rgba {
+                        a: 0.,
+                        ..rgb(if dark { 0x19191c } else { 0xf8f8fa })
+                    };
+                    let profile = profile.control_response(strength, lens, &light);
+                    let (ink, opacity) = profile
+                        .surface_pair_in(&[host], base, strength, light)
+                        .unwrap();
+                    assert_eq!(ink, rgb(if dark { 0xffffff } else { 0 }));
+                    base.a = opacity;
+                    for at_rest in [false, true] {
+                        let frame = if at_rest && matches!(lens, Lens::Button { .. }) {
+                            GlassCalibration::default().control_response(
+                                strength,
+                                button(false),
+                                &light,
+                            )
+                        } else {
+                            profile
+                        };
+                        let fill = frame
+                            .surface_luminance(host, base, strength, dark, true, false)
+                            .unwrap()
+                            + 0.05;
+                        let text = luminance(ink) + 0.05;
+                        assert!(
+                            fill.max(text) / fill.min(text) >= 4.5,
+                            "host={tone} strength={strength}"
+                        );
+                    }
+                }
+            }
+        }
+    }
+
     #[test]
     fn foreground_tracks_the_rendered_face_instead_of_the_raw_backdrop() {
         // Center pixels of a 100x100 Glassloom WebGPU lens with radius 18

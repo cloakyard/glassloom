@@ -102,7 +102,8 @@ apply_patches() {
         "$PWD/patches/gpui-0.2.2-metal-backdrops.patch" \
         "$PWD/patches/gpui-0.2.2-metal-backdrop-scan.patch" \
         "$PWD/patches/gpui-0.2.2-metal-idle.patch" \
-        "$PWD/patches/gpui-0.2.2-metal-circle-reads.patch"
+        "$PWD/patches/gpui-0.2.2-metal-circle-reads.patch" \
+        "$PWD/patches/gpui-0.2.2-adaptive-material.patch"
     target="$tree/src/platform/mac/glass_pacing.rs"
     cmp -s patches/glass_pacing.rs "$target" || cp patches/glass_pacing.rs "$target"
     for file in glass_upload.rs glass_paths.rs; do

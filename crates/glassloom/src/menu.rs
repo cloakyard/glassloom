@@ -16,8 +16,8 @@ use gpui::Anchor;
 use gpui::Corner as Anchor;
 use gpui::{
     App, Context, ElementId, Entity, FocusHandle, Hsla, KeyDownEvent, MouseButton, PathBuilder,
-    ScrollHandle, SharedString, Window, WindowAppearance, anchored, canvas, deferred, div, point,
-    prelude::*, px, rgba,
+    ScrollHandle, SharedString, Window, anchored, canvas, deferred, div, point, prelude::*, px,
+    rgba,
 };
 pub use model::GlassMenuItems;
 use model::{Command, Tracking};
@@ -58,6 +58,7 @@ impl Opening {
 }
 
 struct State {
+    material: [crate::GlassMaterialHistory; 2],
     focus: FocusHandle,
     // A mouse-opened menu still accepts keys when macOS Keyboard Navigation
     // is off. Give the popup temporary focus without focusing its trigger.
@@ -98,6 +99,7 @@ impl State {
         })
         .detach();
         Self {
+            material: Default::default(),
             focus,
             return_focus,
             capture: None,
@@ -510,8 +512,15 @@ impl GlassMenu {
         self.surface = self.surface.opaque(value);
         self
     }
-    /// Supply the uniform sRGB background behind the trigger and panels. Only consulted
-    /// with Reduce Transparency or [opaque(true)](Self::opaque). Omitting the
+    /// Override [`crate::GlassAdaptiveMaterial`] for both the trigger and panels.
+    /// Use [`Self::opaque_trigger_backdrop`] when their hosts differ.
+    pub fn adaptive_material(mut self, enabled: bool) -> Self {
+        self.surface = self.surface.adaptive_material(enabled);
+        self
+    }
+
+    /// Supply the uniform sRGB background behind the trigger and panels. Consulted
+    /// with adaptive materials, Reduce Transparency or [opaque(true)](Self::opaque). Omitting the
     /// hint, passing a translucent color or an invalid channel gives neutral
     /// panels. This never enables sampling or forces opacity.
     pub fn opaque_backdrop(mut self, color: gpui::Rgba) -> Self {
@@ -519,7 +528,7 @@ impl GlassMenu {
         self
     }
 
-    /// Override just the host color of the solid trigger, for example when
+    /// Override just the host color of the trigger, for example when
     /// it sits in a toolbar above a panel with a different backdrop hint.
     /// This takes precedence over the shared hint regardless of builder order.
     pub fn opaque_trigger_backdrop(mut self, color: gpui::Rgba) -> Self {
@@ -679,10 +688,19 @@ impl RenderOnce for GlassMenu {
         let hit = move |bounds, w: &mut Window, _: &mut App| {
             preview.then(|| crate::touch::target(bounds, None, w))
         };
-        let dark = matches!(
-            window.appearance(),
-            WindowAppearance::Dark | WindowAppearance::VibrantDark
-        );
+        let mut surface = self.surface;
+        let trigger_host = self.trigger_backdrop.or(surface.backdrop);
+        let adaptive = trigger_host.is_some()
+            && crate::can_sample_material(opaque)
+            && crate::GlassAdaptiveMaterial::enabled(surface.adaptive_material, cx);
+        let mut history = state.read(cx).material;
+        let trigger_dark = history[0].resolve(adaptive, trigger_host.as_slice());
+        surface.material_dark = history[1].resolve(adaptive, surface.backdrop.as_slice());
+        if state.read(cx).material != history {
+            state.update(cx, |s, _| s.material = history);
+        }
+        let window_dark = crate::GlassProfiles::dark(window.appearance());
+        let dark = trigger_dark.unwrap_or(window_dark);
         let width = if position.is_some() {
             px(0.)
         } else if let Some(diameter) = diameter {
@@ -691,10 +709,19 @@ impl RenderOnce for GlassMenu {
             measure(window, &self.label) + px(48.)
         };
         let trigger_height = diameter.unwrap_or(px(if self.title { 32. } else { 24. }));
-        let (backplate, title_ink) =
-            crate::GlassSurface::at_strength(self.surface.strength, px(16.))
-                .opaque(opaque)
-                .with_adaptive_foreground(window);
+        let mut plate = crate::GlassSurface::at_strength(surface.strength, px(16.)).opaque(opaque);
+        plate.material_dark = trigger_dark;
+        let (backplate, title_ink) = if self.title && trigger_dark.is_some() {
+            plate.pair_samples(
+                trigger_host.as_slice(),
+                rgba(0),
+                crate::Lens::Surface,
+                window,
+                cx,
+            )
+        } else {
+            plate.with_adaptive_foreground(window)
+        };
         let [tint, foreground] = if self.title {
             [if pressed { rgba(0x88888833) } else { rgba(0) }, title_ink]
         } else if opaque {
@@ -710,7 +737,13 @@ impl RenderOnce for GlassMenu {
                 (false, true) => 0x0000002b,
                 (false, false) => 0x00000016,
             };
-            [rgba(tint), rgba(if dark { 0xffffffff } else { 0x000000ff })]
+            let tint = rgba(tint);
+            let ink = if let (Some(_), Some(host)) = (trigger_dark, trigger_host) {
+                crate::calibration::contrasting_ink(host.blend(tint), 1.)
+            } else {
+                rgba(if dark { 0xffffffff } else { 0x000000ff })
+            };
+            [tint, ink]
         };
         let direction = self.direction;
         let rtl = direction.is_rtl();
@@ -721,13 +754,26 @@ impl RenderOnce for GlassMenu {
         } else if let Some(trigger) = self.toolbar {
             let diameter = trigger.diameter;
             let radius = diameter * 0.5;
+            let mut face = trigger.material.face(diameter);
+            face.material_dark = trigger_dark;
             let ink = rgba(if dark { 0xffffffff } else { 0x000000ff });
+            let (face, ink) = if trigger_dark.is_some() {
+                face.pair_samples(
+                    trigger_host.as_slice(),
+                    ink,
+                    crate::Lens::Surface,
+                    window,
+                    cx,
+                )
+            } else {
+                (face, ink)
+            };
             div()
                 .id(self.id)
                 .relative()
                 .flex_none()
                 .size(diameter)
-                .child(trigger.material.face(diameter))
+                .child(face)
                 .child(
                     div()
                         .absolute()
@@ -910,6 +956,7 @@ impl RenderOnce for GlassMenu {
             return trigger;
         }
         if tracking.open {
+            let dark = surface.material_dark.unwrap_or(window_dark);
             let panels = panel::Panels {
                 #[cfg(any(target_os = "windows", gpui_accesskit))]
                 label: self.label,
@@ -919,7 +966,7 @@ impl RenderOnce for GlassMenu {
                 trigger_height,
                 position,
                 dark,
-                surface: self.surface,
+                surface,
                 opaque,
                 accent: self.accent.unwrap_or_else(|| {
                     rgba(match (opaque, dark) {

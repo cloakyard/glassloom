@@ -14,6 +14,24 @@ fn continuous_sliders_can_opt_in_to_touch_pickup_and_momentum() {
         .on_editing_change(|_, _, _| {});
 }
 
+#[allow(dead_code)]
+fn configure_adaptive_material(window: &mut Window, cx: &mut App) {
+    use glassloom::{GlassAdaptiveMaterial, GlassButton, GlassMaterialHistory, GlassMenu};
+    GlassAdaptiveMaterial::Enabled.apply(cx);
+    let mut history = GlassMaterialHistory::default();
+    let samples = [rgb(0x595959), rgb(0x72bab1)];
+    let (_, _) = GlassSurface::new(GlassMaterial::Regular, px(16.))
+        .adaptive_material(true)
+        .with_material_over_samples(&samples, &mut history, window, cx);
+    let _ = GlassButton::new("pin", "Pin", |_, _| {})
+        .opaque_backdrop(samples[0])
+        .adaptive_material(false);
+    let _ = GlassMenu::new("tools", "Tools")
+        .opaque_backdrop(samples[1])
+        .opaque_trigger_backdrop(samples[0])
+        .adaptive_material(true);
+}
+
 // Type-check both construction and changes to live entities without opening
 // a window. All color and entity types must come from the installed renderer.
 #[allow(dead_code)]
