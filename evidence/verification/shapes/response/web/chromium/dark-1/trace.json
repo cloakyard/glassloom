@@ -1,0 +1,35 @@
+{
+  "engine": "chromium",
+  "version": "161.0.8219.4",
+  "renderer": "WebGPU · Shared glass shader",
+  "theme": "dark",
+  "scale": 1,
+  "tab": "Tab",
+  "artwork": "",
+  "steps": [
+    {
+      "offset": -40,
+      "focus": "- slider \"Move color boundary\": \"-40\""
+    },
+    {
+      "offset": -20,
+      "focus": "- slider \"Move color boundary\": \"-20\""
+    },
+    {
+      "offset": 0,
+      "focus": "- slider \"Move color boundary\": \"0\""
+    },
+    {
+      "offset": 20,
+      "focus": "- slider \"Move color boundary\": \"20\""
+    },
+    {
+      "offset": 40,
+      "focus": "- slider \"Move color boundary\": \"40\""
+    },
+    {
+      "offset": -40,
+      "focus": "- slider \"Move color boundary\": \"-40\""
+    }
+  ]
+}

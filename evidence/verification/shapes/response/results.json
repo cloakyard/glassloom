@@ -1,0 +1,3596 @@
+{
+  "offsets_pt": [
+    -40,
+    -20,
+    0,
+    20,
+    40,
+    -40
+  ],
+  "original": {
+    "light": {
+      "metal-2": {
+        "gray": [
+          {
+            "gain": 0.694323,
+            "relative_rmse": 0.507746,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.071543,
+            "relative_rmse": 0.270844,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.11084,
+            "relative_rmse": 0.396362,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.584013,
+            "relative_rmse": 0.515973,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.037024,
+            "relative_rmse": 0.071298,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ],
+        "plum-amber": [
+          {
+            "gain": 0.590735,
+            "relative_rmse": 0.509602,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.998614,
+            "relative_rmse": 0.271694,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.007965,
+            "relative_rmse": 0.300483,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.602553,
+            "relative_rmse": 0.49511,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.941265,
+            "relative_rmse": 0.112366,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ],
+        "teal-cream": [
+          {
+            "gain": 0.733257,
+            "relative_rmse": 0.499445,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.077727,
+            "relative_rmse": 0.292567,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.111714,
+            "relative_rmse": 0.424192,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.570871,
+            "relative_rmse": 0.517091,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.05353,
+            "relative_rmse": 0.103778,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ]
+      },
+      "x11-1": {
+        "gray": [
+          {
+            "gain": 0.695556,
+            "relative_rmse": 0.497681,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.07117,
+            "relative_rmse": 0.269642,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.107039,
+            "relative_rmse": 0.396583,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.57955,
+            "relative_rmse": 0.513617,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.037034,
+            "relative_rmse": 0.071303,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ],
+        "plum-amber": [
+          {
+            "gain": 0.599221,
+            "relative_rmse": 0.498302,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.99915,
+            "relative_rmse": 0.27093,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.008335,
+            "relative_rmse": 0.301833,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.601633,
+            "relative_rmse": 0.491267,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.946034,
+            "relative_rmse": 0.108262,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ],
+        "teal-cream": [
+          {
+            "gain": 0.731482,
+            "relative_rmse": 0.493104,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.076749,
+            "relative_rmse": 0.291617,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.108849,
+            "relative_rmse": 0.422735,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.569624,
+            "relative_rmse": 0.512811,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.053792,
+            "relative_rmse": 0.103903,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ]
+      },
+      "x11-2": {
+        "gray": [
+          {
+            "gain": 0.696692,
+            "relative_rmse": 0.507037,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.072116,
+            "relative_rmse": 0.271607,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.109168,
+            "relative_rmse": 0.397601,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.581699,
+            "relative_rmse": 0.517864,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.037024,
+            "relative_rmse": 0.071298,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ],
+        "plum-amber": [
+          {
+            "gain": 0.600528,
+            "relative_rmse": 0.502332,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.000564,
+            "relative_rmse": 0.271486,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.009468,
+            "relative_rmse": 0.302252,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.602993,
+            "relative_rmse": 0.494577,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.946038,
+            "relative_rmse": 0.108229,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ],
+        "teal-cream": [
+          {
+            "gain": 0.734945,
+            "relative_rmse": 0.498737,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.078033,
+            "relative_rmse": 0.292611,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.110398,
+            "relative_rmse": 0.424028,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.569861,
+            "relative_rmse": 0.517122,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.0538,
+            "relative_rmse": 0.103906,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ]
+      },
+      "wayland-1": {
+        "gray": [
+          {
+            "gain": 0.695556,
+            "relative_rmse": 0.497681,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.07117,
+            "relative_rmse": 0.269642,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.107039,
+            "relative_rmse": 0.396583,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.57955,
+            "relative_rmse": 0.513617,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.037034,
+            "relative_rmse": 0.071303,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ],
+        "plum-amber": [
+          {
+            "gain": 0.599221,
+            "relative_rmse": 0.498302,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.99915,
+            "relative_rmse": 0.27093,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.008335,
+            "relative_rmse": 0.301833,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.601633,
+            "relative_rmse": 0.491267,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.946034,
+            "relative_rmse": 0.108262,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ],
+        "teal-cream": [
+          {
+            "gain": 0.731482,
+            "relative_rmse": 0.493104,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.076749,
+            "relative_rmse": 0.291617,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.108849,
+            "relative_rmse": 0.422735,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.569624,
+            "relative_rmse": 0.512811,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.053792,
+            "relative_rmse": 0.103903,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ]
+      },
+      "wayland-2": {
+        "gray": [
+          {
+            "gain": 0.696692,
+            "relative_rmse": 0.507037,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.072116,
+            "relative_rmse": 0.271607,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.109168,
+            "relative_rmse": 0.397601,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.581699,
+            "relative_rmse": 0.517864,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.037024,
+            "relative_rmse": 0.071298,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ],
+        "plum-amber": [
+          {
+            "gain": 0.600528,
+            "relative_rmse": 0.502332,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.000564,
+            "relative_rmse": 0.271486,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.009468,
+            "relative_rmse": 0.302252,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.602993,
+            "relative_rmse": 0.494577,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.946038,
+            "relative_rmse": 0.108229,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ],
+        "teal-cream": [
+          {
+            "gain": 0.734945,
+            "relative_rmse": 0.498737,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.078033,
+            "relative_rmse": 0.292611,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.110398,
+            "relative_rmse": 0.424028,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.569861,
+            "relative_rmse": 0.517122,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.0538,
+            "relative_rmse": 0.103906,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ]
+      }
+    },
+    "dark": {
+      "metal-2": {
+        "gray": [
+          {
+            "gain": 0.493859,
+            "relative_rmse": 0.544262,
+            "beats_frozen": true,
+            "closer_to_swiftui": false
+          },
+          {
+            "gain": 0.955255,
+            "relative_rmse": 0.367422,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.946202,
+            "relative_rmse": 0.300373,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.732313,
+            "relative_rmse": 0.481624,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.008065,
+            "relative_rmse": 0.042963,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ],
+        "plum-amber": [
+          {
+            "gain": 0.645675,
+            "relative_rmse": 0.44012,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.065654,
+            "relative_rmse": 0.337198,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.050716,
+            "relative_rmse": 0.293388,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.713261,
+            "relative_rmse": 0.436099,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.04059,
+            "relative_rmse": 0.098125,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ],
+        "teal-cream": [
+          {
+            "gain": 0.498814,
+            "relative_rmse": 0.559706,
+            "beats_frozen": true,
+            "closer_to_swiftui": false
+          },
+          {
+            "gain": 0.952268,
+            "relative_rmse": 0.357777,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.942806,
+            "relative_rmse": 0.296018,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.708649,
+            "relative_rmse": 0.4814,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.995431,
+            "relative_rmse": 0.052896,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ]
+      },
+      "x11-1": {
+        "gray": [
+          {
+            "gain": 0.495422,
+            "relative_rmse": 0.542344,
+            "beats_frozen": true,
+            "closer_to_swiftui": false
+          },
+          {
+            "gain": 0.955306,
+            "relative_rmse": 0.367399,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.9452,
+            "relative_rmse": 0.301064,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.728632,
+            "relative_rmse": 0.48146,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.008137,
+            "relative_rmse": 0.043053,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ],
+        "plum-amber": [
+          {
+            "gain": 0.662954,
+            "relative_rmse": 0.43065,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.070545,
+            "relative_rmse": 0.336153,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.053701,
+            "relative_rmse": 0.296516,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.710217,
+            "relative_rmse": 0.4336,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.049066,
+            "relative_rmse": 0.098835,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ],
+        "teal-cream": [
+          {
+            "gain": 0.49955,
+            "relative_rmse": 0.557002,
+            "beats_frozen": true,
+            "closer_to_swiftui": false
+          },
+          {
+            "gain": 0.950445,
+            "relative_rmse": 0.35653,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.939866,
+            "relative_rmse": 0.2958,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.70483,
+            "relative_rmse": 0.479755,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.993438,
+            "relative_rmse": 0.052564,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ]
+      },
+      "x11-2": {
+        "gray": [
+          {
+            "gain": 0.496231,
+            "relative_rmse": 0.542204,
+            "beats_frozen": true,
+            "closer_to_swiftui": false
+          },
+          {
+            "gain": 0.957195,
+            "relative_rmse": 0.365712,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.945807,
+            "relative_rmse": 0.29895,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.730048,
+            "relative_rmse": 0.481628,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.008065,
+            "relative_rmse": 0.042963,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ],
+        "plum-amber": [
+          {
+            "gain": 0.663824,
+            "relative_rmse": 0.430801,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.071209,
+            "relative_rmse": 0.335165,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.055444,
+            "relative_rmse": 0.295755,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.710922,
+            "relative_rmse": 0.43355,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.049135,
+            "relative_rmse": 0.098821,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ],
+        "teal-cream": [
+          {
+            "gain": 0.500446,
+            "relative_rmse": 0.557656,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.951619,
+            "relative_rmse": 0.355679,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.941088,
+            "relative_rmse": 0.295048,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.706191,
+            "relative_rmse": 0.481105,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.993436,
+            "relative_rmse": 0.05257,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ]
+      },
+      "wayland-1": {
+        "gray": [
+          {
+            "gain": 0.495422,
+            "relative_rmse": 0.542344,
+            "beats_frozen": true,
+            "closer_to_swiftui": false
+          },
+          {
+            "gain": 0.955306,
+            "relative_rmse": 0.367399,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.9452,
+            "relative_rmse": 0.301064,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.728632,
+            "relative_rmse": 0.48146,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.008137,
+            "relative_rmse": 0.043053,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ],
+        "plum-amber": [
+          {
+            "gain": 0.662954,
+            "relative_rmse": 0.43065,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.070545,
+            "relative_rmse": 0.336153,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.053701,
+            "relative_rmse": 0.296516,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.710217,
+            "relative_rmse": 0.4336,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.049066,
+            "relative_rmse": 0.098835,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ],
+        "teal-cream": [
+          {
+            "gain": 0.49955,
+            "relative_rmse": 0.557002,
+            "beats_frozen": true,
+            "closer_to_swiftui": false
+          },
+          {
+            "gain": 0.950445,
+            "relative_rmse": 0.35653,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.939866,
+            "relative_rmse": 0.2958,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.70483,
+            "relative_rmse": 0.479755,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.993438,
+            "relative_rmse": 0.052564,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ]
+      },
+      "wayland-2": {
+        "gray": [
+          {
+            "gain": 0.496231,
+            "relative_rmse": 0.542204,
+            "beats_frozen": true,
+            "closer_to_swiftui": false
+          },
+          {
+            "gain": 0.957195,
+            "relative_rmse": 0.365712,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.945807,
+            "relative_rmse": 0.29895,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.730048,
+            "relative_rmse": 0.481628,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.008065,
+            "relative_rmse": 0.042963,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ],
+        "plum-amber": [
+          {
+            "gain": 0.663824,
+            "relative_rmse": 0.430801,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.071209,
+            "relative_rmse": 0.335165,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.055444,
+            "relative_rmse": 0.295755,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.710922,
+            "relative_rmse": 0.43355,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.049135,
+            "relative_rmse": 0.098821,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ],
+        "teal-cream": [
+          {
+            "gain": 0.500446,
+            "relative_rmse": 0.557656,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.951619,
+            "relative_rmse": 0.355679,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.941088,
+            "relative_rmse": 0.295048,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.706191,
+            "relative_rmse": 0.481105,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.993436,
+            "relative_rmse": 0.05257,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ]
+      }
+    }
+  },
+  "comparison": {
+    "light": {
+      "metal-2": {
+        "gray": [
+          {
+            "gain": 0.9366,
+            "relative_rmse": 0.323776,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.051575,
+            "relative_rmse": 0.190984,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.101741,
+            "relative_rmse": 0.297323,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.767456,
+            "relative_rmse": 0.351836,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.037024,
+            "relative_rmse": 0.071298,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ],
+        "plum-amber": [
+          {
+            "gain": 0.780773,
+            "relative_rmse": 0.322588,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.983968,
+            "relative_rmse": 0.19109,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.994044,
+            "relative_rmse": 0.219683,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.785276,
+            "relative_rmse": 0.317799,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.941265,
+            "relative_rmse": 0.112366,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ],
+        "teal-cream": [
+          {
+            "gain": 0.962597,
+            "relative_rmse": 0.36778,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.053788,
+            "relative_rmse": 0.229841,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.103786,
+            "relative_rmse": 0.33238,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.742557,
+            "relative_rmse": 0.361011,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.05353,
+            "relative_rmse": 0.103778,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ]
+      },
+      "x11-1": {
+        "gray": [
+          {
+            "gain": 0.936348,
+            "relative_rmse": 0.311401,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.050829,
+            "relative_rmse": 0.190418,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.097703,
+            "relative_rmse": 0.298748,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.762076,
+            "relative_rmse": 0.350122,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.037034,
+            "relative_rmse": 0.071303,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ],
+        "plum-amber": [
+          {
+            "gain": 0.787357,
+            "relative_rmse": 0.312005,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.984431,
+            "relative_rmse": 0.191024,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.994476,
+            "relative_rmse": 0.221276,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.782736,
+            "relative_rmse": 0.31552,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.946034,
+            "relative_rmse": 0.108262,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ],
+        "teal-cream": [
+          {
+            "gain": 0.958368,
+            "relative_rmse": 0.362217,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.052625,
+            "relative_rmse": 0.229516,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.100437,
+            "relative_rmse": 0.331623,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.739871,
+            "relative_rmse": 0.357221,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.053792,
+            "relative_rmse": 0.103903,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ]
+      },
+      "x11-2": {
+        "gray": [
+          {
+            "gain": 0.939151,
+            "relative_rmse": 0.323369,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.05194,
+            "relative_rmse": 0.192252,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.100115,
+            "relative_rmse": 0.298674,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.765596,
+            "relative_rmse": 0.35342,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.037024,
+            "relative_rmse": 0.071298,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ],
+        "plum-amber": [
+          {
+            "gain": 0.789973,
+            "relative_rmse": 0.316247,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.985889,
+            "relative_rmse": 0.191042,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.995732,
+            "relative_rmse": 0.220911,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.78536,
+            "relative_rmse": 0.317848,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.946038,
+            "relative_rmse": 0.108229,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ],
+        "teal-cream": [
+          {
+            "gain": 0.963348,
+            "relative_rmse": 0.368916,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.053968,
+            "relative_rmse": 0.230458,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.102433,
+            "relative_rmse": 0.332551,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.740917,
+            "relative_rmse": 0.361044,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.0538,
+            "relative_rmse": 0.103906,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ]
+      },
+      "wayland-1": {
+        "gray": [
+          {
+            "gain": 0.936348,
+            "relative_rmse": 0.311401,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.050829,
+            "relative_rmse": 0.190418,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.097703,
+            "relative_rmse": 0.298748,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.762076,
+            "relative_rmse": 0.350122,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.037034,
+            "relative_rmse": 0.071303,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ],
+        "plum-amber": [
+          {
+            "gain": 0.787357,
+            "relative_rmse": 0.312005,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.984431,
+            "relative_rmse": 0.191024,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.994476,
+            "relative_rmse": 0.221276,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.782736,
+            "relative_rmse": 0.31552,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.946034,
+            "relative_rmse": 0.108262,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ],
+        "teal-cream": [
+          {
+            "gain": 0.958368,
+            "relative_rmse": 0.362217,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.052625,
+            "relative_rmse": 0.229516,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.100437,
+            "relative_rmse": 0.331623,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.739871,
+            "relative_rmse": 0.357221,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.053792,
+            "relative_rmse": 0.103903,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ]
+      },
+      "wayland-2": {
+        "gray": [
+          {
+            "gain": 0.939151,
+            "relative_rmse": 0.323369,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.05194,
+            "relative_rmse": 0.192252,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.100115,
+            "relative_rmse": 0.298674,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.765596,
+            "relative_rmse": 0.35342,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.037024,
+            "relative_rmse": 0.071298,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ],
+        "plum-amber": [
+          {
+            "gain": 0.789973,
+            "relative_rmse": 0.316247,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.985889,
+            "relative_rmse": 0.191042,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.995732,
+            "relative_rmse": 0.220911,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.78536,
+            "relative_rmse": 0.317848,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.946038,
+            "relative_rmse": 0.108229,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ],
+        "teal-cream": [
+          {
+            "gain": 0.963348,
+            "relative_rmse": 0.368916,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.053968,
+            "relative_rmse": 0.230458,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.102433,
+            "relative_rmse": 0.332551,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.740917,
+            "relative_rmse": 0.361044,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.0538,
+            "relative_rmse": 0.103906,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ]
+      },
+      "d3d11-1": {
+        "gray": [
+          {
+            "gain": 0.933052,
+            "relative_rmse": 0.312294,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.050498,
+            "relative_rmse": 0.190327,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.098022,
+            "relative_rmse": 0.297555,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.763981,
+            "relative_rmse": 0.348453,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.037034,
+            "relative_rmse": 0.071303,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ],
+        "plum-amber": [
+          {
+            "gain": 0.788133,
+            "relative_rmse": 0.311098,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.983979,
+            "relative_rmse": 0.190196,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.994907,
+            "relative_rmse": 0.220816,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.782785,
+            "relative_rmse": 0.315299,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.946034,
+            "relative_rmse": 0.108262,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ],
+        "teal-cream": [
+          {
+            "gain": 0.95662,
+            "relative_rmse": 0.362142,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.052359,
+            "relative_rmse": 0.228415,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.101515,
+            "relative_rmse": 0.330746,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.741431,
+            "relative_rmse": 0.356122,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.053792,
+            "relative_rmse": 0.103903,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ]
+      },
+      "chromium-1": {
+        "gray": [
+          {
+            "gain": 0.933186,
+            "relative_rmse": 0.312035,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.050491,
+            "relative_rmse": 0.190194,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.098083,
+            "relative_rmse": 0.29749,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.764171,
+            "relative_rmse": 0.348343,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.037034,
+            "relative_rmse": 0.071303,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ],
+        "plum-amber": [
+          {
+            "gain": 0.788054,
+            "relative_rmse": 0.311098,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.983956,
+            "relative_rmse": 0.190179,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.994969,
+            "relative_rmse": 0.22069,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.782847,
+            "relative_rmse": 0.315147,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.946034,
+            "relative_rmse": 0.108262,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ],
+        "teal-cream": [
+          {
+            "gain": 0.956363,
+            "relative_rmse": 0.362117,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.052361,
+            "relative_rmse": 0.228429,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.101547,
+            "relative_rmse": 0.330791,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.741364,
+            "relative_rmse": 0.356134,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.053792,
+            "relative_rmse": 0.103903,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ]
+      },
+      "chromium-2": {
+        "gray": [
+          {
+            "gain": 0.936664,
+            "relative_rmse": 0.323561,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.051557,
+            "relative_rmse": 0.191037,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.101569,
+            "relative_rmse": 0.297381,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.767432,
+            "relative_rmse": 0.351855,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.037024,
+            "relative_rmse": 0.071298,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ],
+        "plum-amber": [
+          {
+            "gain": 0.790664,
+            "relative_rmse": 0.315195,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.985059,
+            "relative_rmse": 0.189695,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.996712,
+            "relative_rmse": 0.220304,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.784975,
+            "relative_rmse": 0.31788,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.946038,
+            "relative_rmse": 0.108229,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ],
+        "teal-cream": [
+          {
+            "gain": 0.961627,
+            "relative_rmse": 0.368057,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.053752,
+            "relative_rmse": 0.229462,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.103419,
+            "relative_rmse": 0.331697,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.742341,
+            "relative_rmse": 0.359948,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.0538,
+            "relative_rmse": 0.103906,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ]
+      },
+      "firefox-1": {
+        "gray": [
+          {
+            "gain": 0.933052,
+            "relative_rmse": 0.312294,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.050498,
+            "relative_rmse": 0.19035,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.098007,
+            "relative_rmse": 0.297569,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.764031,
+            "relative_rmse": 0.348455,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.037034,
+            "relative_rmse": 0.071303,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ],
+        "plum-amber": [
+          {
+            "gain": 0.788161,
+            "relative_rmse": 0.311064,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.984948,
+            "relative_rmse": 0.189836,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.994071,
+            "relative_rmse": 0.220822,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.782795,
+            "relative_rmse": 0.315282,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.946034,
+            "relative_rmse": 0.108262,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ],
+        "teal-cream": [
+          {
+            "gain": 0.956618,
+            "relative_rmse": 0.362093,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.052371,
+            "relative_rmse": 0.228578,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.101372,
+            "relative_rmse": 0.330739,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.741447,
+            "relative_rmse": 0.356131,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.053792,
+            "relative_rmse": 0.103903,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ]
+      },
+      "firefox-2": {
+        "gray": [
+          {
+            "gain": 0.9366,
+            "relative_rmse": 0.323776,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.051575,
+            "relative_rmse": 0.190984,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.101741,
+            "relative_rmse": 0.297323,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.767456,
+            "relative_rmse": 0.351836,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.037024,
+            "relative_rmse": 0.071298,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ],
+        "plum-amber": [
+          {
+            "gain": 0.790738,
+            "relative_rmse": 0.315073,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.98606,
+            "relative_rmse": 0.189393,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.995787,
+            "relative_rmse": 0.220354,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.785037,
+            "relative_rmse": 0.317825,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.946038,
+            "relative_rmse": 0.108229,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ],
+        "teal-cream": [
+          {
+            "gain": 0.961645,
+            "relative_rmse": 0.368025,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.053628,
+            "relative_rmse": 0.229504,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.103331,
+            "relative_rmse": 0.331683,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.74242,
+            "relative_rmse": 0.359974,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.0538,
+            "relative_rmse": 0.103906,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ]
+      },
+      "webkit-1": {
+        "gray": [
+          {
+            "gain": 0.933052,
+            "relative_rmse": 0.312294,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.050498,
+            "relative_rmse": 0.19035,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.098007,
+            "relative_rmse": 0.297569,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.764031,
+            "relative_rmse": 0.348455,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.037034,
+            "relative_rmse": 0.071303,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ],
+        "plum-amber": [
+          {
+            "gain": 0.788161,
+            "relative_rmse": 0.311064,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.984948,
+            "relative_rmse": 0.189836,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.994071,
+            "relative_rmse": 0.220822,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.782795,
+            "relative_rmse": 0.315282,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.946034,
+            "relative_rmse": 0.108262,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ],
+        "teal-cream": [
+          {
+            "gain": 0.956618,
+            "relative_rmse": 0.362093,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.052371,
+            "relative_rmse": 0.228578,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.101372,
+            "relative_rmse": 0.330739,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.741447,
+            "relative_rmse": 0.356131,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.053792,
+            "relative_rmse": 0.103903,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ]
+      },
+      "webkit-2": {
+        "gray": [
+          {
+            "gain": 0.9366,
+            "relative_rmse": 0.323776,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.051575,
+            "relative_rmse": 0.190984,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.101741,
+            "relative_rmse": 0.297323,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.767456,
+            "relative_rmse": 0.351836,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.037024,
+            "relative_rmse": 0.071298,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ],
+        "plum-amber": [
+          {
+            "gain": 0.790738,
+            "relative_rmse": 0.315073,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.98606,
+            "relative_rmse": 0.189393,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.995787,
+            "relative_rmse": 0.220354,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.785037,
+            "relative_rmse": 0.317825,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.946038,
+            "relative_rmse": 0.108229,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ],
+        "teal-cream": [
+          {
+            "gain": 0.961645,
+            "relative_rmse": 0.368025,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.053628,
+            "relative_rmse": 0.229504,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.103331,
+            "relative_rmse": 0.331682,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.742421,
+            "relative_rmse": 0.359971,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.0538,
+            "relative_rmse": 0.103906,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ]
+      }
+    },
+    "dark": {
+      "metal-2": {
+        "gray": [
+          {
+            "gain": 0.638897,
+            "relative_rmse": 0.390016,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.951842,
+            "relative_rmse": 0.297972,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.92111,
+            "relative_rmse": 0.269451,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.893566,
+            "relative_rmse": 0.420462,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.008065,
+            "relative_rmse": 0.042963,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ],
+        "plum-amber": [
+          {
+            "gain": 0.804399,
+            "relative_rmse": 0.298608,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.050731,
+            "relative_rmse": 0.258439,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.030574,
+            "relative_rmse": 0.230734,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.891174,
+            "relative_rmse": 0.319679,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.04059,
+            "relative_rmse": 0.098125,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ],
+        "teal-cream": [
+          {
+            "gain": 0.655902,
+            "relative_rmse": 0.396945,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.948426,
+            "relative_rmse": 0.28504,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.919512,
+            "relative_rmse": 0.260332,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.879224,
+            "relative_rmse": 0.397501,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.995431,
+            "relative_rmse": 0.052896,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ]
+      },
+      "x11-1": {
+        "gray": [
+          {
+            "gain": 0.639345,
+            "relative_rmse": 0.390128,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.951717,
+            "relative_rmse": 0.298904,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.920173,
+            "relative_rmse": 0.27022,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.888953,
+            "relative_rmse": 0.419512,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.008137,
+            "relative_rmse": 0.043053,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ],
+        "plum-amber": [
+          {
+            "gain": 0.821848,
+            "relative_rmse": 0.295307,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.055175,
+            "relative_rmse": 0.257475,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.034045,
+            "relative_rmse": 0.232966,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.887523,
+            "relative_rmse": 0.314346,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.049066,
+            "relative_rmse": 0.098835,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ],
+        "teal-cream": [
+          {
+            "gain": 0.656018,
+            "relative_rmse": 0.395957,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.946112,
+            "relative_rmse": 0.284476,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.916529,
+            "relative_rmse": 0.260193,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.874265,
+            "relative_rmse": 0.393879,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.993438,
+            "relative_rmse": 0.052564,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ]
+      },
+      "x11-2": {
+        "gray": [
+          {
+            "gain": 0.641168,
+            "relative_rmse": 0.388109,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.953657,
+            "relative_rmse": 0.296096,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.920692,
+            "relative_rmse": 0.267695,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.89111,
+            "relative_rmse": 0.419514,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.008065,
+            "relative_rmse": 0.042963,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ],
+        "plum-amber": [
+          {
+            "gain": 0.823524,
+            "relative_rmse": 0.293892,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.056008,
+            "relative_rmse": 0.255532,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.035593,
+            "relative_rmse": 0.23138,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.889073,
+            "relative_rmse": 0.312979,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.049135,
+            "relative_rmse": 0.098821,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ],
+        "teal-cream": [
+          {
+            "gain": 0.657779,
+            "relative_rmse": 0.394558,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.94756,
+            "relative_rmse": 0.282579,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.917889,
+            "relative_rmse": 0.258983,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.876591,
+            "relative_rmse": 0.394631,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.993436,
+            "relative_rmse": 0.05257,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ]
+      },
+      "wayland-1": {
+        "gray": [
+          {
+            "gain": 0.639345,
+            "relative_rmse": 0.390128,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.951717,
+            "relative_rmse": 0.298904,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.920173,
+            "relative_rmse": 0.27022,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.888953,
+            "relative_rmse": 0.419512,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.008137,
+            "relative_rmse": 0.043053,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ],
+        "plum-amber": [
+          {
+            "gain": 0.821848,
+            "relative_rmse": 0.295307,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.055175,
+            "relative_rmse": 0.257475,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.034045,
+            "relative_rmse": 0.232966,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.887523,
+            "relative_rmse": 0.314346,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.049066,
+            "relative_rmse": 0.098835,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ],
+        "teal-cream": [
+          {
+            "gain": 0.656018,
+            "relative_rmse": 0.395957,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.946112,
+            "relative_rmse": 0.284476,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.916529,
+            "relative_rmse": 0.260193,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.874265,
+            "relative_rmse": 0.393879,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.993438,
+            "relative_rmse": 0.052564,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ]
+      },
+      "wayland-2": {
+        "gray": [
+          {
+            "gain": 0.641168,
+            "relative_rmse": 0.388109,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.953657,
+            "relative_rmse": 0.296096,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.920692,
+            "relative_rmse": 0.267695,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.89111,
+            "relative_rmse": 0.419514,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.008065,
+            "relative_rmse": 0.042963,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ],
+        "plum-amber": [
+          {
+            "gain": 0.823524,
+            "relative_rmse": 0.293892,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.056008,
+            "relative_rmse": 0.255532,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.035593,
+            "relative_rmse": 0.23138,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.889073,
+            "relative_rmse": 0.312979,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.049135,
+            "relative_rmse": 0.098821,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ],
+        "teal-cream": [
+          {
+            "gain": 0.657779,
+            "relative_rmse": 0.394558,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.94756,
+            "relative_rmse": 0.282579,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.917889,
+            "relative_rmse": 0.258983,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.876591,
+            "relative_rmse": 0.394631,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.993436,
+            "relative_rmse": 0.05257,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ]
+      },
+      "d3d11-1": {
+        "gray": [
+          {
+            "gain": 0.636642,
+            "relative_rmse": 0.3926,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.950937,
+            "relative_rmse": 0.300054,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.920581,
+            "relative_rmse": 0.270821,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.892257,
+            "relative_rmse": 0.419903,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.008137,
+            "relative_rmse": 0.043053,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ],
+        "plum-amber": [
+          {
+            "gain": 0.821549,
+            "relative_rmse": 0.296119,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.0546,
+            "relative_rmse": 0.258317,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.034857,
+            "relative_rmse": 0.233824,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.88771,
+            "relative_rmse": 0.315049,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.049066,
+            "relative_rmse": 0.098835,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ],
+        "teal-cream": [
+          {
+            "gain": 0.654234,
+            "relative_rmse": 0.39787,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.944945,
+            "relative_rmse": 0.286037,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.916454,
+            "relative_rmse": 0.261318,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.875655,
+            "relative_rmse": 0.394312,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.993438,
+            "relative_rmse": 0.052564,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ]
+      },
+      "chromium-1": {
+        "gray": [
+          {
+            "gain": 0.636557,
+            "relative_rmse": 0.392695,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.950846,
+            "relative_rmse": 0.300121,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.920499,
+            "relative_rmse": 0.270927,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.89209,
+            "relative_rmse": 0.42009,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.008137,
+            "relative_rmse": 0.043053,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ],
+        "plum-amber": [
+          {
+            "gain": 0.821637,
+            "relative_rmse": 0.296057,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.054534,
+            "relative_rmse": 0.258285,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.034823,
+            "relative_rmse": 0.233873,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.887656,
+            "relative_rmse": 0.315188,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.049066,
+            "relative_rmse": 0.098835,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ],
+        "teal-cream": [
+          {
+            "gain": 0.654012,
+            "relative_rmse": 0.398013,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.94495,
+            "relative_rmse": 0.286114,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.916506,
+            "relative_rmse": 0.261308,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.87584,
+            "relative_rmse": 0.39422,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.993438,
+            "relative_rmse": 0.052564,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ]
+      },
+      "chromium-2": {
+        "gray": [
+          {
+            "gain": 0.638773,
+            "relative_rmse": 0.390164,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.95225,
+            "relative_rmse": 0.297969,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.920751,
+            "relative_rmse": 0.26937,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.893606,
+            "relative_rmse": 0.42057,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.008065,
+            "relative_rmse": 0.042963,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ],
+        "plum-amber": [
+          {
+            "gain": 0.823484,
+            "relative_rmse": 0.294617,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.055178,
+            "relative_rmse": 0.256229,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.036695,
+            "relative_rmse": 0.232152,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.889061,
+            "relative_rmse": 0.313383,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.049135,
+            "relative_rmse": 0.098821,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ],
+        "teal-cream": [
+          {
+            "gain": 0.656254,
+            "relative_rmse": 0.396172,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.947139,
+            "relative_rmse": 0.283551,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.91715,
+            "relative_rmse": 0.259715,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.877778,
+            "relative_rmse": 0.395438,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.993436,
+            "relative_rmse": 0.05257,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ]
+      },
+      "firefox-1": {
+        "gray": [
+          {
+            "gain": 0.636642,
+            "relative_rmse": 0.3926,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.9509,
+            "relative_rmse": 0.300055,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.920582,
+            "relative_rmse": 0.270837,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.892257,
+            "relative_rmse": 0.419903,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.008137,
+            "relative_rmse": 0.043053,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ],
+        "plum-amber": [
+          {
+            "gain": 0.821564,
+            "relative_rmse": 0.296104,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.056009,
+            "relative_rmse": 0.258721,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.033687,
+            "relative_rmse": 0.233004,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.887641,
+            "relative_rmse": 0.315094,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.049066,
+            "relative_rmse": 0.098835,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ],
+        "teal-cream": [
+          {
+            "gain": 0.654244,
+            "relative_rmse": 0.397869,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.944635,
+            "relative_rmse": 0.286105,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.916943,
+            "relative_rmse": 0.261381,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.875675,
+            "relative_rmse": 0.39431,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.993438,
+            "relative_rmse": 0.052564,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ]
+      },
+      "firefox-2": {
+        "gray": [
+          {
+            "gain": 0.638897,
+            "relative_rmse": 0.390016,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.951842,
+            "relative_rmse": 0.297972,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.92111,
+            "relative_rmse": 0.269451,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.893566,
+            "relative_rmse": 0.420462,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.008065,
+            "relative_rmse": 0.042963,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ],
+        "plum-amber": [
+          {
+            "gain": 0.823417,
+            "relative_rmse": 0.294647,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.056699,
+            "relative_rmse": 0.25691,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.035357,
+            "relative_rmse": 0.23139,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.888961,
+            "relative_rmse": 0.313433,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.049135,
+            "relative_rmse": 0.098821,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ],
+        "teal-cream": [
+          {
+            "gain": 0.656318,
+            "relative_rmse": 0.396134,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.946724,
+            "relative_rmse": 0.283901,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.917805,
+            "relative_rmse": 0.259997,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.877833,
+            "relative_rmse": 0.395425,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.993436,
+            "relative_rmse": 0.05257,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ]
+      },
+      "webkit-1": {
+        "gray": [
+          {
+            "gain": 0.636642,
+            "relative_rmse": 0.3926,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.9509,
+            "relative_rmse": 0.300055,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.920582,
+            "relative_rmse": 0.270837,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.892257,
+            "relative_rmse": 0.419903,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.008137,
+            "relative_rmse": 0.043053,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ],
+        "plum-amber": [
+          {
+            "gain": 0.821564,
+            "relative_rmse": 0.296104,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.056009,
+            "relative_rmse": 0.258721,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.033687,
+            "relative_rmse": 0.233004,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.887641,
+            "relative_rmse": 0.315094,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.049066,
+            "relative_rmse": 0.098835,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ],
+        "teal-cream": [
+          {
+            "gain": 0.654244,
+            "relative_rmse": 0.397869,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.944635,
+            "relative_rmse": 0.286105,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.916943,
+            "relative_rmse": 0.261381,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.875675,
+            "relative_rmse": 0.39431,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.993438,
+            "relative_rmse": 0.052564,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ]
+      },
+      "webkit-2": {
+        "gray": [
+          {
+            "gain": 0.638897,
+            "relative_rmse": 0.390016,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.951842,
+            "relative_rmse": 0.297972,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.92111,
+            "relative_rmse": 0.269451,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.893566,
+            "relative_rmse": 0.420462,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.008065,
+            "relative_rmse": 0.042963,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ],
+        "plum-amber": [
+          {
+            "gain": 0.823417,
+            "relative_rmse": 0.294647,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.056699,
+            "relative_rmse": 0.25691,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.035357,
+            "relative_rmse": 0.23139,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.888961,
+            "relative_rmse": 0.313433,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 1.049135,
+            "relative_rmse": 0.098821,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ],
+        "teal-cream": [
+          {
+            "gain": 0.656318,
+            "relative_rmse": 0.396134,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.946724,
+            "relative_rmse": 0.283901,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.917805,
+            "relative_rmse": 0.259997,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.877833,
+            "relative_rmse": 0.395425,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          },
+          {
+            "gain": 0.993436,
+            "relative_rmse": 0.05257,
+            "beats_frozen": true,
+            "closer_to_swiftui": true
+          }
+        ]
+      }
+    }
+  },
+  "web_tiles": {
+    "chromium-light-1": {
+      "wide": {
+        "iou": 0.9929,
+        "interior": 4.921,
+        "rim": 12.214
+      },
+      "tall": {
+        "iou": 0.9874,
+        "interior": 5.0,
+        "rim": 11.625
+      },
+      "restored": {
+        "iou": 0.9929,
+        "interior": 4.921,
+        "rim": 12.214
+      },
+      "compact": {
+        "iou": 0.98747
+      }
+    },
+    "chromium-light-2": {
+      "wide": {
+        "iou": 0.99617,
+        "interior": 4.924,
+        "rim": 9.495
+      },
+      "tall": {
+        "iou": 0.98785,
+        "interior": 4.999,
+        "rim": 9.518
+      },
+      "restored": {
+        "iou": 0.99617,
+        "interior": 4.924,
+        "rim": 9.495
+      },
+      "compact": {
+        "iou": 0.9936
+      }
+    },
+    "firefox-light-1": {
+      "wide": {
+        "iou": 0.9929,
+        "interior": 4.921,
+        "rim": 12.214
+      },
+      "tall": {
+        "iou": 0.9874,
+        "interior": 5.0,
+        "rim": 11.625
+      },
+      "restored": {
+        "iou": 0.9929,
+        "interior": 4.921,
+        "rim": 12.214
+      },
+      "compact": {
+        "iou": 0.98747
+      }
+    },
+    "firefox-light-2": {
+      "wide": {
+        "iou": 0.99617,
+        "interior": 4.924,
+        "rim": 9.511
+      },
+      "tall": {
+        "iou": 0.98785,
+        "interior": 4.999,
+        "rim": 9.518
+      },
+      "restored": {
+        "iou": 0.99617,
+        "interior": 4.924,
+        "rim": 9.511
+      },
+      "compact": {
+        "iou": 0.9936
+      }
+    },
+    "webkit-light-1": {
+      "wide": {
+        "iou": 0.9929,
+        "interior": 4.921,
+        "rim": 12.214
+      },
+      "tall": {
+        "iou": 0.9874,
+        "interior": 5.0,
+        "rim": 11.625
+      },
+      "restored": {
+        "iou": 0.9929,
+        "interior": 4.921,
+        "rim": 12.214
+      },
+      "compact": {
+        "iou": 0.98747
+      }
+    },
+    "webkit-light-2": {
+      "wide": {
+        "iou": 0.99617,
+        "interior": 4.924,
+        "rim": 9.511
+      },
+      "tall": {
+        "iou": 0.98785,
+        "interior": 4.999,
+        "rim": 9.518
+      },
+      "restored": {
+        "iou": 0.99617,
+        "interior": 4.924,
+        "rim": 9.511
+      },
+      "compact": {
+        "iou": 0.9936
+      }
+    },
+    "chromium-dark-1": {
+      "wide": {
+        "iou": 0.98616,
+        "interior": 2.943,
+        "rim": 8.394
+      },
+      "tall": {
+        "iou": 0.9658,
+        "interior": 2.88,
+        "rim": 6.137
+      },
+      "restored": {
+        "iou": 0.98616,
+        "interior": 2.943,
+        "rim": 8.394
+      },
+      "compact": {
+        "iou": 0.97416
+      }
+    },
+    "chromium-dark-2": {
+      "wide": {
+        "iou": 0.99008,
+        "interior": 2.946,
+        "rim": 5.895
+      },
+      "tall": {
+        "iou": 0.97616,
+        "interior": 2.88,
+        "rim": 4.562
+      },
+      "restored": {
+        "iou": 0.99008,
+        "interior": 2.946,
+        "rim": 5.895
+      },
+      "compact": {
+        "iou": 0.97947
+      }
+    },
+    "firefox-dark-1": {
+      "wide": {
+        "iou": 0.98616,
+        "interior": 2.943,
+        "rim": 8.394
+      },
+      "tall": {
+        "iou": 0.9658,
+        "interior": 2.88,
+        "rim": 6.137
+      },
+      "restored": {
+        "iou": 0.98616,
+        "interior": 2.943,
+        "rim": 8.394
+      },
+      "compact": {
+        "iou": 0.97416
+      }
+    },
+    "firefox-dark-2": {
+      "wide": {
+        "iou": 0.99008,
+        "interior": 2.946,
+        "rim": 5.895
+      },
+      "tall": {
+        "iou": 0.97616,
+        "interior": 2.88,
+        "rim": 4.562
+      },
+      "restored": {
+        "iou": 0.99008,
+        "interior": 2.946,
+        "rim": 5.895
+      },
+      "compact": {
+        "iou": 0.97947
+      }
+    },
+    "webkit-dark-1": {
+      "wide": {
+        "iou": 0.98616,
+        "interior": 2.943,
+        "rim": 8.394
+      },
+      "tall": {
+        "iou": 0.9658,
+        "interior": 2.88,
+        "rim": 6.137
+      },
+      "restored": {
+        "iou": 0.98616,
+        "interior": 2.943,
+        "rim": 8.394
+      },
+      "compact": {
+        "iou": 0.97416
+      }
+    },
+    "webkit-dark-2": {
+      "wide": {
+        "iou": 0.99008,
+        "interior": 2.946,
+        "rim": 5.895
+      },
+      "tall": {
+        "iou": 0.97616,
+        "interior": 2.88,
+        "rim": 4.562
+      },
+      "restored": {
+        "iou": 0.99008,
+        "interior": 2.946,
+        "rim": 5.895
+      },
+      "compact": {
+        "iou": 0.97947
+      }
+    }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "engine": "firefox",
+  "version": "162.0.1",
+  "renderer": "WebGL 2 · Shared glass shader",
+  "theme": "light",
+  "scale": 1,
+  "tab": "Tab",
+  "artwork": "",
+  "steps": [
+    {
+      "offset": -40,
+      "focus": "- slider \"Move color boundary\": \"-40\""
+    },
+    {
+      "offset": -20,
+      "focus": "- slider \"Move color boundary\": \"-20\""
+    },
+    {
+      "offset": 0,
+      "focus": "- slider \"Move color boundary\": \"0\""
+    },
+    {
+      "offset": 20,
+      "focus": "- slider \"Move color boundary\": \"20\""
+    },
+    {
+      "offset": 40,
+      "focus": "- slider \"Move color boundary\": \"40\""
+    },
+    {
+      "offset": -40,
+      "focus": "- slider \"Move color boundary\": \"-40\""
+    }
+  ]
+}

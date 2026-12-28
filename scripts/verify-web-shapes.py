@@ -36,19 +36,9 @@ def lighting(board, reference, mask, scale):
     return scores
 
 
-def compare(path):
-    mode, theme, scale, _ = path.stem.split("-")
-    scale = int(scale)
+def isolated(path, theme, scale, mode, tile):
     reference = study["REFERENCE"]/theme/"swiftui"
-
-    def tile(state):
-        with Image.open(path.with_name(path.name.replace("wide", state))) as im:
-            assert im.size == (152*scale, 96*scale), (path, state, im.size)
-            data = np.asarray(im.convert("RGB"), dtype=np.int16)
-        return data if scale == 2 else data.repeat(2, axis=0).repeat(2, axis=1)
-
-    board_mask = read(reference/"mask.png", 2)[:, :, 0] > 127
-    mask = board_mask[compact]
+    mask = read(reference/"mask.png", 2)[compact][:, :, 0] > 127
     result = {}
     for state in ("wide", "tall", "restored", "compact"):
         if state == "compact":
@@ -73,9 +63,29 @@ def compare(path):
             assert sample["interior"] < 8 and sample["rim"] < 16, (path, state, sample)
         result[state] = sample
     assert np.array_equal(tile("wide"), tile("restored")), path
+    return result
+
+
+def read_tile(path, scale):
+    with Image.open(path) as im:
+        assert im.size == (152*scale, 96*scale), (path, im.size)
+        data = np.asarray(im.convert("RGB"), dtype=np.int16)
+    return data if scale == 2 else data.repeat(2, axis=0).repeat(2, axis=1)
+
+
+def compare(path):
+    mode, theme, scale, _ = path.stem.split("-")
+    scale = int(scale)
+    reference = study["REFERENCE"]/theme/"swiftui"
+
+    def tile(state):
+        return read_tile(path.with_name(path.name.replace("wide", state)), scale)
+
+    result = isolated(path, theme, scale, mode, tile)
     if mode == "opaque":
         return result
-
+    board_mask = read(reference/"mask.png", 2)[:, :, 0] > 127
+    mask = board_mask[compact]
     inside = erode(mask)
     board = path.with_name(path.stem.removesuffix("-wide"))
     # Reuse the desktop checks for backdrop registration, return to the
