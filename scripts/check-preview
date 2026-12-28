@@ -10,6 +10,8 @@ python=${PYTHON:-python3}
 "$python" scripts/test_webkit_touch_scale.py
 "$python" scripts/check-webkit-dock-scale --check-recorded
 "$python" -m unittest scripts.test_webkit_dock_scale
+"$python" scripts/check-webkit-picker-travel --check-recorded
+"$python" -m unittest scripts.test_webkit_picker_travel
 "$python" scripts/check-webkit-search-scale --check-recorded
 "$python" -m unittest scripts.test_webkit_search_scale
 "$python" scripts/check-webkit-search-frames --check-recorded
@@ -269,6 +271,7 @@ done
 "$python" scripts/verify-menu-desktop.py
 "$python" -m unittest scripts.test_menu_desktop
 "$python" scripts/verify-picker-parity.py
+"$python" scripts/verify-picker-parity.py --web evidence/verification/picker/travel/web
 "$python" -m unittest scripts.test_picker_parity
 "$python" scripts/verify-group-linux.py
 "$python" scripts/verify-group-windows.py

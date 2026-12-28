@@ -1,0 +1,402 @@
+{
+  "version": "glassloom-77803f1d6ba1a94d",
+  "browser": "27.2",
+  "runs": {
+    "iPhone/standard": {
+      "backend": "WebGL 2",
+      "frames": {
+        "rest": {
+          "ms": 0,
+          "contacts": 0,
+          "edits": [],
+          "selected": 0,
+          "pressed": -1,
+          "opacity": [
+            1,
+            1,
+            1
+          ],
+          "width": 79.984375,
+          "centerX": 75.9921875,
+          "lift": 0,
+          "ink": false
+        },
+        "held": {
+          "ms": 559.083,
+          "contacts": 1,
+          "edits": [],
+          "selected": 0,
+          "pressed": 0,
+          "opacity": [
+            0,
+            0,
+            0
+          ],
+          "width": 103.984375,
+          "centerX": 75.9921875,
+          "lift": 1,
+          "ink": true
+        },
+        "mid": {
+          "ms": 1108.738,
+          "contacts": 28,
+          "edits": [],
+          "selected": 0,
+          "pressed": 1,
+          "opacity": [
+            0,
+            0,
+            0
+          ],
+          "width": 106.359375,
+          "centerX": 147.1640625,
+          "lift": 1,
+          "ink": true
+        },
+        "dragged": {
+          "ms": 1975.879,
+          "contacts": 60,
+          "edits": [],
+          "selected": 0,
+          "pressed": 2,
+          "opacity": [
+            0,
+            0,
+            0
+          ],
+          "width": 103.984375,
+          "centerX": 243.9921875,
+          "lift": 1,
+          "ink": true
+        },
+        "released": {
+          "ms": 2593.333,
+          "contacts": 61,
+          "edits": [
+            2
+          ],
+          "selected": 2,
+          "pressed": -1,
+          "opacity": [
+            1,
+            1,
+            1
+          ],
+          "width": 79.984375,
+          "centerX": 243.9921875,
+          "lift": 0,
+          "ink": false
+        }
+      },
+      "far": {
+        "focus": 2,
+        "tree": "- radiogroup \"Range\":\n  - radio \"Near\"\n  - radio \"Mid\"\n  - radio \"Far\" [checked]"
+      },
+      "preview": {
+        "focus": 1,
+        "tree": "- radiogroup \"Range\":\n  - radio \"Near\"\n  - radio \"Mid\"\n  - radio \"Far\" [checked]"
+      },
+      "commit": {
+        "focus": 1,
+        "tree": "- radiogroup \"Range\":\n  - radio \"Near\"\n  - radio \"Mid\" [checked]\n  - radio \"Far\""
+      }
+    },
+    "iPhone/reduced": {
+      "backend": "WebGL 2",
+      "frames": {
+        "rest": {
+          "ms": 0,
+          "contacts": 0,
+          "edits": [],
+          "selected": 0,
+          "pressed": -1,
+          "opacity": [
+            1,
+            1,
+            1
+          ],
+          "width": 79.984375,
+          "centerX": 75.9921875,
+          "lift": 0,
+          "ink": false
+        },
+        "held": {
+          "ms": 666.667,
+          "contacts": 2,
+          "edits": [],
+          "selected": 0,
+          "pressed": 0,
+          "opacity": [
+            1,
+            1,
+            1
+          ],
+          "width": 79.984375,
+          "centerX": 75.9921875,
+          "lift": 0,
+          "ink": false
+        },
+        "mid": {
+          "ms": 1097.993,
+          "contacts": 27,
+          "edits": [],
+          "selected": 0,
+          "pressed": 1,
+          "opacity": [
+            1,
+            0.4,
+            1
+          ],
+          "width": 79.984375,
+          "centerX": 75.9921875,
+          "lift": 0,
+          "ink": false
+        },
+        "dragged": {
+          "ms": 1794.753,
+          "contacts": 57,
+          "edits": [],
+          "selected": 0,
+          "pressed": 2,
+          "opacity": [
+            1,
+            1,
+            0.4
+          ],
+          "width": 79.984375,
+          "centerX": 75.9921875,
+          "lift": 0,
+          "ink": false
+        },
+        "released": {
+          "ms": 2421.666,
+          "contacts": 58,
+          "edits": [
+            2
+          ],
+          "selected": 2,
+          "pressed": -1,
+          "opacity": [
+            1,
+            1,
+            1
+          ],
+          "width": 79.984375,
+          "centerX": 243.9921875,
+          "lift": 0,
+          "ink": false
+        }
+      },
+      "far": {
+        "focus": 2,
+        "tree": "- radiogroup \"Range\":\n  - radio \"Near\"\n  - radio \"Mid\"\n  - radio \"Far\" [checked]"
+      },
+      "preview": {
+        "focus": 1,
+        "tree": "- radiogroup \"Range\":\n  - radio \"Near\"\n  - radio \"Mid\"\n  - radio \"Far\" [checked]"
+      },
+      "commit": {
+        "focus": 1,
+        "tree": "- radiogroup \"Range\":\n  - radio \"Near\"\n  - radio \"Mid\" [checked]\n  - radio \"Far\""
+      }
+    },
+    "iPad/standard": {
+      "backend": "WebGL 2",
+      "frames": {
+        "rest": {
+          "ms": 0,
+          "contacts": 0,
+          "edits": [],
+          "selected": 0,
+          "pressed": -1,
+          "opacity": [
+            1,
+            1,
+            1
+          ],
+          "width": 79.984375,
+          "centerX": 75.9921875,
+          "lift": 0,
+          "ink": false
+        },
+        "held": {
+          "ms": 550.648,
+          "contacts": 1,
+          "edits": [],
+          "selected": 0,
+          "pressed": 0,
+          "opacity": [
+            0,
+            0,
+            0
+          ],
+          "width": 103.984375,
+          "centerX": 75.9921875,
+          "lift": 1,
+          "ink": true
+        },
+        "mid": {
+          "ms": 1097.94,
+          "contacts": 30,
+          "edits": [],
+          "selected": 0,
+          "pressed": 1,
+          "opacity": [
+            0,
+            0,
+            0
+          ],
+          "width": 106.234375,
+          "centerX": 144.9140625,
+          "lift": 1,
+          "ink": true
+        },
+        "dragged": {
+          "ms": 1977.23,
+          "contacts": 60,
+          "edits": [],
+          "selected": 0,
+          "pressed": 2,
+          "opacity": [
+            0,
+            0,
+            0
+          ],
+          "width": 103.984375,
+          "centerX": 243.9921875,
+          "lift": 1,
+          "ink": true
+        },
+        "released": {
+          "ms": 2593.333,
+          "contacts": 61,
+          "edits": [
+            2
+          ],
+          "selected": 2,
+          "pressed": -1,
+          "opacity": [
+            1,
+            1,
+            1
+          ],
+          "width": 79.984375,
+          "centerX": 243.9921875,
+          "lift": 0,
+          "ink": false
+        }
+      },
+      "far": {
+        "focus": 2,
+        "tree": "- radiogroup \"Range\":\n  - radio \"Near\"\n  - radio \"Mid\"\n  - radio \"Far\" [checked]"
+      },
+      "preview": {
+        "focus": 1,
+        "tree": "- radiogroup \"Range\":\n  - radio \"Near\"\n  - radio \"Mid\"\n  - radio \"Far\" [checked]"
+      },
+      "commit": {
+        "focus": 1,
+        "tree": "- radiogroup \"Range\":\n  - radio \"Near\"\n  - radio \"Mid\" [checked]\n  - radio \"Far\""
+      }
+    },
+    "iPad/reduced": {
+      "backend": "WebGL 2",
+      "frames": {
+        "rest": {
+          "ms": 0,
+          "contacts": 0,
+          "edits": [],
+          "selected": 0,
+          "pressed": -1,
+          "opacity": [
+            1,
+            1,
+            1
+          ],
+          "width": 79.984375,
+          "centerX": 75.9921875,
+          "lift": 0,
+          "ink": false
+        },
+        "held": {
+          "ms": 650,
+          "contacts": 2,
+          "edits": [],
+          "selected": 0,
+          "pressed": 0,
+          "opacity": [
+            1,
+            1,
+            1
+          ],
+          "width": 79.984375,
+          "centerX": 75.9921875,
+          "lift": 0,
+          "ink": false
+        },
+        "mid": {
+          "ms": 1101.259,
+          "contacts": 29,
+          "edits": [],
+          "selected": 0,
+          "pressed": 1,
+          "opacity": [
+            1,
+            0.4,
+            1
+          ],
+          "width": 79.984375,
+          "centerX": 75.9921875,
+          "lift": 0,
+          "ink": false
+        },
+        "dragged": {
+          "ms": 1779.805,
+          "contacts": 58,
+          "edits": [],
+          "selected": 0,
+          "pressed": 2,
+          "opacity": [
+            1,
+            1,
+            0.4
+          ],
+          "width": 79.984375,
+          "centerX": 75.9921875,
+          "lift": 0,
+          "ink": false
+        },
+        "released": {
+          "ms": 2415,
+          "contacts": 59,
+          "edits": [
+            2
+          ],
+          "selected": 2,
+          "pressed": -1,
+          "opacity": [
+            1,
+            1,
+            1
+          ],
+          "width": 79.984375,
+          "centerX": 243.9921875,
+          "lift": 0,
+          "ink": false
+        }
+      },
+      "far": {
+        "focus": 2,
+        "tree": "- radiogroup \"Range\":\n  - radio \"Near\"\n  - radio \"Mid\"\n  - radio \"Far\" [checked]"
+      },
+      "preview": {
+        "focus": 1,
+        "tree": "- radiogroup \"Range\":\n  - radio \"Near\"\n  - radio \"Mid\"\n  - radio \"Far\" [checked]"
+      },
+      "commit": {
+        "focus": 1,
+        "tree": "- radiogroup \"Range\":\n  - radio \"Near\"\n  - radio \"Mid\" [checked]\n  - radio \"Far\""
+      }
+    }
+  }
+}

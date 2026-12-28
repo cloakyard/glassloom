@@ -7,6 +7,7 @@ final class TouchApplication: UIApplication {
     private let marker = CALayer()
     private let probe = CALayer()
     private let sequence = CALayer()
+    private let picker = ProcessInfo.processInfo.environment["GLASS_TOUCH_PICKER"] == "1"
     private let tabPosition = ProcessInfo.processInfo.environment["GLASS_TOUCH_TABS"] == "1"
     private let handoff = ProcessInfo.processInfo.environment["GLASS_TOUCH_HANDOFF"] == "1"
     private let buttons = ProcessInfo.processInfo.environment["GLASS_TOUCH_BUTTONS"] == "1"
@@ -204,13 +205,20 @@ final class TouchApplication: UIApplication {
         // Keep each frame identifiable when the movie skips an entire
         // tap. The cyan index is zero-based. Only a tab drag needs a
         // separate x-coordinate above the phase marker.
-        if (tabPosition || contactProbe) && phase == "down" {
+        if (tabPosition || contactProbe || picker) && phase == "down" {
             sequence.frame = CGRect(x: 32 + 6 * CGFloat(gesture), y: marker.frame.minY - 24,
                                     width: 6, height: 6)
             sequence.backgroundColor = UIColor.cyan.cgColor
             if sequence.superlayer == nil { window.layer.addSublayer(sequence) }
         }
-        if tabPosition, let point = samples.last {
+        if picker {
+            // Index the last sample in each delivered packet, including
+            // coalesced moves. A repeated frame keeps the same stamp.
+            probe.frame = CGRect(x: 16 + 3 * CGFloat(samples.count - 1), y: marker.frame.minY - 12,
+                                 width: 3, height: 6)
+            probe.backgroundColor = UIColor.magenta.cgColor
+            if probe.superlayer == nil { window.layer.addSublayer(probe) }
+        } else if tabPosition, let point = samples.last {
             probe.frame = CGRect(x: point.x - 3, y: marker.frame.minY - 12, width: 6, height: 6)
             probe.backgroundColor = UIColor.magenta.cgColor
             if probe.superlayer == nil { window.layer.addSublayer(probe) }
@@ -506,6 +514,7 @@ final class InteractionScene: UIResponder, UIWindowSceneDelegate {
         let menu = ProcessInfo.processInfo.environment["GLASS_TOUCH_MENU"] == "1"
         let turns = ProcessInfo.processInfo.environment["GLASS_TOUCH_TAB_TURNS"] == "1"
         let tabs = ProcessInfo.processInfo.environment["GLASS_TOUCH_TABS"] == "1"
+        let picker = ProcessInfo.processInfo.environment["GLASS_TOUCH_PICKER"] == "1"
         let sliderRetaps = ProcessInfo.processInfo.environment["GLASS_TOUCH_SLIDER_RETAPS"] == "1"
         let sliders = ProcessInfo.processInfo.environment["GLASS_TOUCH_SLIDERS"] == "1"
         let presentations = ProcessInfo.processInfo.environment["GLASS_TOUCH_PRESENTATIONS"] == "1"
@@ -544,7 +553,7 @@ final class InteractionScene: UIResponder, UIWindowSceneDelegate {
                 (UIApplication.shared as? TouchApplication)?.sliderStudy = model
             }
             window.rootViewController = UIHostingController(rootView: InteractionControls(
-                model: model, studyScheme: scheme))
+                model: model, studyScheme: scheme, uniformBackdrop: picker))
         }
         self.window = window
         window.makeKeyAndVisible()
@@ -567,6 +576,12 @@ final class InteractionScene: UIResponder, UIWindowSceneDelegate {
             "reduceTransparency": UIAccessibility.isReduceTransparencyEnabled,
             "increaseContrast": window.traitCollection.accessibilityContrast == .high
         ]
+        if picker {
+            conditions["pickerSampleProbe"] = true
+            if ProcessInfo.processInfo.environment["GLASS_PICKER_VALIDATION"] == "1" {
+                conditions["pickerValidation"] = true
+            }
+        }
         if sliderRetaps { conditions["sliderRetaps"] = true }
         if turns { conditions["tabTurnProbe"] = true }
         if let holds {

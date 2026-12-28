@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Segmented picker travel</title>
+<link rel="stylesheet" href="./module/layout.css">
+<style>
+  body {margin:0; overflow:hidden; background:#388fa3; font:17px system-ui}
+  section {position:fixed; left:50%; top:50%; transform:translate(-50%,-50%); width:320px; height:78px}
+  canvas {position:absolute; inset:0; width:100%; height:100%}
+  .gl-segmented {top:17px; left:34px; width:252px}
+  p {position:fixed; top:70%; width:100%; text-align:center}
+</style>
+<section>
+  <canvas aria-hidden="true"></canvas><canvas aria-hidden="true" hidden></canvas>
+  <div class="gl-segmented" role="radiogroup" aria-label="Range">
+    <button role="radio">Near</button><button role="radio">Mid</button><button role="radio">Far</button>
+  </div>
+</section>
+<p id="status">Preparing</p>
+<script type="module">
+import {loadShader,mountPicker,mountSurface} from "./module/index.mjs";
+
+const [art,canvas]=document.querySelectorAll("canvas");
+const group=document.querySelector(".gl-segmented"), status=document.querySelector("#status");
+const buttons=[...group.children];
+const records={viewport:[innerWidth,innerHeight,devicePixelRatio],drags:[]};
+let current,surface;
+const picker=mountPicker(group,option=>{
+  current.changes.push(option);
+  picker.update(option);
+},{invalidate:()=>surface?.invalidate()});
+picker.update(0);
+const lens=picker.layers.at(-1);
+function read() {
+  const face=getComputedStyle(group,"::after");
+  const width=parseFloat(face.width);
+  return {width:width-4,center:parseFloat(face.left)+width/2,focus:buttons.indexOf(document.activeElement),
+    selected:buttons.findIndex(b=>b.getAttribute("aria-checked")==="true"),
+    ink:group.hasAttribute("data-gl-picker-ink"),lift:Number(group.style.getPropertyValue("--gl-lift")),
+    pending:lens.needsFrame(),active:lens.enabled(),changes:current.changes.length};
+}
+function sample() {
+  if(current.end) return;
+  const {width,center,selected,ink,lift,changes}=read();
+  current.frames.push([width,center,selected,ink,lift,changes]);
+  requestAnimationFrame(sample);
+}
+for(const event of ["pointerdown","pointermove","pointercancel","pointerup"]) {
+  group.addEventListener(event,e=>{
+    const x=e.clientX-group.getBoundingClientRect().left;
+    if(event==="pointerdown") {
+      current={changes:[],moves:0,start:x,pointer:e.pointerType,trusted:e.isTrusted,frames:[]};
+      records.drags.push(current);
+      current.rest=read();
+      requestAnimationFrame(sample);
+    } else if(current && !current.end) {
+      current.trusted &&= e.isTrusted;
+      if(event==="pointermove") current.moves++;
+      else {
+        current.end=x;
+        current.cancelled=event==="pointercancel";
+        // The held lens is still visible here. Document capture has
+        // handled the lift. frames.at(-1) records the pre-release state.
+        current.held=read();
+        setTimeout(async()=>{
+          current.settled=read();
+          const index=records.drags.length;
+          const result=await fetch("/trace",{method:"POST",body:JSON.stringify({index,records})});
+          if(result.ok) status.textContent="Settled "+index;
+        },800);
+      }
+    }
+  },true);
+}
+surface=mountSurface({art,canvas,shader:loadShader,layers:picker.layers,webgpu:false,pixelRatio:devicePixelRatio,
+  paintBackdrop(el) {
+    const ctx=el.getContext("2d");
+    ctx.fillStyle="#388fa3";
+    ctx.fillRect(0,0,el.width,el.height);
+  },
+  onState({backend}) {
+    if(backend && !records.backend) {
+      records.backend=backend;
+      status.textContent="Glass ready";
+    }
+  }
+});
+</script>
+</html>

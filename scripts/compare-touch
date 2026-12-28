@@ -7,9 +7,9 @@ root="$PWD"
 mkdir -p target
 run=$(mktemp -d "$PWD/target/touch-comparison.XXXXXX")
 case "${1:-}" in
-    --study|--stepper|--handoff|--buttons|--button-exits|--retaps|--dwell|--transitions|--menus|--tabs|--tab-turns|--sliders|--slider-retaps|--presentations) exploratory=yes ;;
+    --study|--picker|--picker-validation|--stepper|--handoff|--buttons|--button-exits|--retaps|--dwell|--transitions|--menus|--tabs|--tab-turns|--sliders|--slider-retaps|--presentations) exploratory=yes ;;
     "") exploratory=no ;;
-    *) echo "Usage: $0 [--study|--stepper|--handoff|--buttons|--button-exits|--retaps|--dwell|--transitions|--menus|--tabs|--tab-turns|--sliders|--slider-retaps|--presentations iPhone|iPad]" >&2; exit 2 ;;
+    *) echo "Usage: $0 [--study|--picker|--picker-validation|--stepper|--handoff|--buttons|--button-exits|--retaps|--dwell|--transitions|--menus|--tabs|--tab-turns|--sliders|--slider-retaps|--presentations iPhone|iPad]" >&2; exit 2 ;;
 esac
 if [ "$exploratory" = yes ]; then
     family=$2
@@ -73,6 +73,8 @@ for mode in $modes; do
             xcrun simctl spawn "$device" defaults write com.apple.Accessibility ReduceMotionEnabled -bool "$value"
             ;;
     esac
+    if [ "${1:-}" = --picker ]; then test_name=${test_name/Study/Picker}; fi
+    if [ "${1:-}" = --picker-validation ]; then test_name=${test_name/Study/PickerValidation}; fi
     if [ "${1:-}" = --stepper ]; then test_name=${test_name/Study/Stepper}; fi
     if [ "${1:-}" = --handoff ]; then test_name=${test_name/Study/Handoff}; fi
     if [ "${1:-}" = --dwell ]; then test_name=${test_name/Study/Dwell}; fi
@@ -114,9 +116,22 @@ from pathlib import Path
 folder = Path(sys.argv[1])
 conditions = json.loads((folder/"conditions.json").read_text())
 print(conditions)
-fixture = {"--stepper":"stepper", "--buttons":"buttons", "--button-exits":"buttons", "--retaps":"buttons", "--dwell":"dwell", "--transitions":"dwell", "--tabs":"tabs", "--tab-turns":"tabs", "--sliders":"sliders", "--slider-retaps":"controls", "--menus":"menu", "--presentations":"presentations"}[sys.argv[2]]
+fixture = {"--picker":"controls", "--picker-validation":"controls", "--stepper":"stepper", "--buttons":"buttons", "--button-exits":"buttons", "--retaps":"buttons", "--dwell":"dwell", "--transitions":"dwell", "--tabs":"tabs", "--tab-turns":"tabs", "--sliders":"sliders", "--slider-retaps":"controls", "--menus":"menu", "--presentations":"presentations"}[sys.argv[2]]
 assert conditions["backdrop"] == folder.name and conditions["fixture"] == fixture
 assert not conditions["reduceMotion"] and not conditions["reduceTransparency"]
+if sys.argv[2] in ("--picker", "--picker-validation"):
+    assert conditions.get("pickerValidation", False) == (sys.argv[2] == "--picker-validation")
+    assert conditions["pickerSampleProbe"] and conditions["releaseProbe"]
+    assert len(list(folder.glob("gesture-*.json"))) == 6
+    for index in range(1, 7):
+        samples = json.loads((folder / f"gesture-{index}.json").read_text())
+        start, end = samples[0], samples[-1]
+        assert start["phase"] == "down" and end["phase"] == "up"
+        assert 16 + 3*len(samples) <= conditions["width"]
+        assert start["bindings"]["selection"] == (0 if index % 2 else 2)
+        assert end["afterRelease"]["bindings"]["selection"] == (2 if index % 2 else 0)
+        print(index, len(samples), "points", start["x"], end["x"])
+    sys.exit(0)
 if sys.argv[2] == "--slider-retaps":
     assert conditions["sliderRetaps"] and conditions["releaseProbe"]
     assert len(list(folder.glob("gesture-*.json"))) == 12

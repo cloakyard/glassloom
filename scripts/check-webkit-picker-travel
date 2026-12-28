@@ -1,0 +1,85 @@
+#!/usr/bin/env python3
+"""Check real packaged segmented pickers with XCTest-routed WebKit drags."""
+import argparse
+import json
+from pathlib import Path
+import shutil
+import tempfile
+
+try:
+    from webkit_fixture import MODELS, RUNTIME, SOURCE, capture, host, stage_module
+except ModuleNotFoundError:
+    from scripts.webkit_fixture import MODELS, RUNTIME, SOURCE, capture, host, stage_module
+
+ARCHIVE = SOURCE.parents[1] / "evidence/verification/picker/travel/webkit"
+
+
+def verify(report, model):
+    assert report["model"] == model and report["runtime"] == RUNTIME
+    assert report["package"].startswith("glassloom-")
+    data = report["records"]
+    assert data["backend"] == "WebGL 2"
+    assert data["viewport"] == ([402, 874, 3] if model == MODELS[0] else [820, 1180, 2])
+    assert len(data["drags"]) == 6
+    for i, row in enumerate(data["drags"]):
+        start, end = (2, 0) if i%2 else (0, 2)
+        origin, destination = 42+84*start, 42+84*end
+        assert row["trusted"] and row["pointer"] == "touch" and not row["cancelled"]
+        assert abs(row["start"]-origin) < 2 and abs(row["end"]-destination) < 2
+        assert row["moves"] > 3 and row["changes"] == [end]
+        # The last RAF sample precedes lift. The group listener runs
+        # after bindContact's document-level pointerup capture, while
+        # the released lens still has its full held dimensions.
+        width, center, selected, ink, lift, changes = row["frames"][-1]
+        assert abs(width-104) < 1 and abs(center-destination) < 1
+        assert selected == start and ink and lift == 1 and changes == 0
+        for phase, center, selected in (("rest", origin, start), ("held", destination, end),
+                                        ("settled", destination, end)):
+            state = row[phase]
+            raised = phase == "held"
+            assert state["ink"] == state["active"] == raised, (model, i, phase, state)
+            assert state["selected"] == selected and state["changes"] == int(phase != "rest")
+            assert abs(state["center"]-center) < 1 and abs(state["width"]-(104 if raised else 80)) < 1
+            assert state["lift"] == int(raised)
+        assert row["settled"]["focus"] == end and not row["settled"]["pending"]
+        assert all(f[2] == start and f[5] == 0 for f in row["frames"])
+        raised = [f for f in row["frames"] if f[3] and f[4] == 1]
+        assert any(abs(f[1]-126) < 24 for f in raised)
+        peak = max(f[0] for f in raised)
+        assert 104.25 < peak <= 112.1, (model, i, peak)
+        print(model, i+1, row["moves"], "moves, peak width", peak)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check-recorded", action="store_true")
+    parser.add_argument("--model", choices=MODELS)
+    parser.add_argument("package", type=Path, nargs="?")
+    parser.add_argument("out", type=Path, nargs="?")
+    args = parser.parse_args()
+    models = [args.model] if args.model else MODELS
+    if args.check_recorded:
+        for model in models:
+            verify(json.loads((ARCHIVE/(model+".json")).read_text()), model)
+        return
+    if not args.package or not args.out:
+        parser.error("Pass a Web package and a new output directory")
+    out = args.out.resolve()
+    out.mkdir(parents=True)
+    with tempfile.TemporaryDirectory(dir=out) as tmp:
+        source = Path(tmp)
+        pages = source/"pages"
+        pages.mkdir()
+        package = stage_module(args.package, pages/"module")
+        shutil.copyfile(SOURCE/"PickerTravel.html", pages/"explore.html")
+        with host(source, "PickerTravelTests.swift") as traces:
+            for model in models:
+                records, _ = capture(model, source, out, traces, name="Picker travel")
+                report = dict(model=model, runtime=RUNTIME, package=package, records=records)
+                (out/(model+".json")).write_text(json.dumps(report, separators=(",", ":"))+"\n")
+    for model in models:
+        verify(json.loads((out/(model+".json")).read_text()), model)
+
+
+if __name__ == "__main__":
+    main()

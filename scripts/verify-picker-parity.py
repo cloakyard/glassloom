@@ -56,7 +56,7 @@ def semantic(run):
         assert run[step] == dict(focus=focus, tree="\n".join(lines)), step
 
 
-def compare(run, folder, device, mode):
+def compare(run, folder, device, mode, *, original=False):
     motion = load(APPLE / f"{device}-motion.json")[mode]
     prior = load(APPLE / f"{device}-results.json")[mode]["selection"]
     conditions = motion["conditions"]
@@ -82,7 +82,13 @@ def compare(run, folder, device, mode):
         assert state["edits"] == ([2] if released else []) and state["selected"] == (2 if released else 0)
         raised = pressed >= 0 and not reduced
         assert state["lift"] == int(raised) and state["ink"] == raised
-        assert abs(state["width"] - (104 if raised else 80)) < .1
+        moving = stage == "mid" and not reduced
+        if moving and not original:
+            # At this speed the measured 105 pt scan line corresponds to
+            # a capsule about 107 pt wide. A rigid held face fails here.
+            assert 106 <= state["width"] <= 108
+        else:
+            assert abs(state["width"] - (104 if raised else 80)) < .1
         if reduced:
             assert state["opacity"] == [.4 if pressed == i and i else 1 for i in range(3)]
         # The older reduced-motion sampler sought a travelling rim and
@@ -97,8 +103,8 @@ def compare(run, folder, device, mode):
         error = np.abs(trial - ref).mean()
         # One tenth of a segment in transit. Score held, reduced and
         # landed centers more tightly, within one logical point.
-        moving = stage == "mid" and not reduced
-        assert center <= (8.4 if moving else 1) and width <= (3 if moving else 2), (folder, stage, web)
+        center_limit, width_limit = (8.4, 3) if original else (5, 1)
+        assert center <= (center_limit if moving else 1) and width <= (width_limit if moving else 2), (folder, stage, web)
         assert error <= 10, (folder, stage, error)
         errors.append((center, width, error))
     return errors
@@ -112,7 +118,8 @@ def web(folder):
         cases = [f"{device}/{mode}" for device in ("iPhone", "iPad") for mode in ("standard", "reduced")]
         assert set(report["runs"]) == set(cases)
         for case in cases:
-            errors.extend(compare(report["runs"][case], folder / engine / case, *case.split("/")))
+            errors.extend(compare(report["runs"][case], folder / engine / case, *case.split("/"),
+                                  original=folder.resolve() == (PROOF / "web").resolve()))
     assert len(versions) == 1
     print(next(iter(versions)), len(errors), "WebGL frames. Max center, width and RGB mean errors",
           np.max(errors, axis=0).round(2).tolist())

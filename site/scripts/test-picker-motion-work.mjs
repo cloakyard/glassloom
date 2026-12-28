@@ -31,11 +31,11 @@ function probe({rtl,cancel,hz,reduce}) {
   window.cancelAnimationFrame=key=>frames.delete(key);
   Object.defineProperty(performance,"now",{configurable:true,value:()=>now});
 
-  const writes={index:0,lift:0,duplicates:0};
+  const writes={index:0,lift:0,stretch:0,duplicates:0};
   const original=group.style.setProperty;
   group.style.setProperty=function(name,value,...args) {
-    if(name==="--gl-index" || name==="--gl-lift") {
-      writes[name.slice(5)]++;
+    if(name==="--gl-index" || name==="--gl-lift" || name==="--gl-picker-stretch") {
+      writes[name==="--gl-picker-stretch"?"stretch":name.slice(5)]++;
       if(this.getPropertyValue(name)===String(value)) writes.duplicates++;
     }
     return original.call(this,name,value,...args);
@@ -64,7 +64,13 @@ function probe({rtl,cancel,hz,reduce}) {
     }
     const face=getComputedStyle(group,"::after");
     const active=lens.enabled();
-    if(active) lens.material(box);
+    if(active) {
+      lens.material(box);
+      const b=lens.paintBounds();
+      const center=box.left+parseFloat(face.left)+parseFloat(face.width)/2;
+      if(Math.abs(center-b.x-b.width/2)>.08 || Math.abs(parseFloat(face.width)-4-b.width)>.08)
+        throw Error("The face and the lens lost alignment");
+    }
     path.push([index(),lift(),face.left,face.width,face.height,face.backgroundColor,
       active && lens.paintBounds(),lens.needsFrame(),frames.size,wakes,edits.length,
       buttons.indexOf(document.activeElement),buttons.map(b=>[b.tabIndex,b.getAttribute("aria-checked"),
@@ -94,7 +100,7 @@ function probe({rtl,cancel,hz,reduce}) {
   if(index()!=="1" || lift()!=="0" || frames.size || lens.enabled()) throw Error("Stale binding");
   const host=Object.fromEntries(Object.entries(writes).map(([k,v])=>[k,v-drag[k]]));
   picker.destroy();
-  if(index() || lift()) throw Error("Leaked inline selection");
+  if(index() || lift() || group.style.getPropertyValue("--gl-picker-stretch")) throw Error("Leaked inline selection");
   group.remove();
   delete performance.now;
   window.requestAnimationFrame=request;
@@ -128,6 +134,8 @@ for(const engine of [chromium,webkit,firefox]) {
           }
         }
         assert.equal(after.host.lift,0);
+        assert.equal(after.host.stretch,0);
+        if(reduce) assert.equal(after.drag.stretch,0);
         const trace=createHash("sha256").update(JSON.stringify(path)).digest("hex");
         console.log(JSON.stringify({browser:engine.name(),version:browser.version(),...args,
           frames:path.length,before:prior?.work,after,trace}));

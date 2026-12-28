@@ -8,6 +8,7 @@
    below it too. Only the face moves, so hit testing never follows the lens. */
 .gl-segmented {
   --gl-lift: 0;
+  --gl-picker-stretch: 0px;
   position: relative; isolation: isolate; display: grid;
   grid-auto-flow: column; grid-auto-columns: minmax(44px,1fr);
   min-height: 44px; max-width: 100%; touch-action: pan-y pinch-zoom;
@@ -20,8 +21,8 @@
 .gl-segmented::after {
   --step: calc(100% / var(--gl-count,1));
   inset-block: calc(8px - 8px * var(--gl-lift));
-  inset-inline-start: calc(var(--gl-index,0) * var(--step) - 12px * var(--gl-lift));
-  width: calc(var(--step) + 24px * var(--gl-lift));
+  inset-inline-start: calc(var(--gl-index,0) * var(--step) - 12px * var(--gl-lift) - var(--gl-picker-stretch) / 2);
+  width: calc(var(--step) + 24px * var(--gl-lift) + var(--gl-picker-stretch));
   background-color: color-mix(in srgb,light-dark(white,#ffffff47),transparent calc(90% * var(--gl-lift)));
   box-sizing: border-box;
   border: 2px solid transparent; background-clip: padding-box;

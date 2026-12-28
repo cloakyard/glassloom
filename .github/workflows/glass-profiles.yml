@@ -95,6 +95,9 @@ on:
       - 'site/scripts/test-control-input.mjs'
       - 'site/scripts/test-picker-interruptions.mjs'
       - 'site/scripts/test-picker-motion-work.mjs'
+      - 'site/scripts/test-picker-travel.mjs'
+      - 'evidence/verification/picker/travel/*.json'
+      - 'evidence/verification/picker/travel/validation/*.json'
       - 'site/scripts/test-typography.mjs'
       - 'site/scripts/test-calendar-type.mjs'
       - 'site/scripts/test-calendar-work.mjs'
@@ -217,6 +220,11 @@ on:
       - 'reference/search-web/TouchScale.html'
       - 'reference/search-web/TouchScaleTests.swift'
       - 'evidence/verification/touch-scale/**'
+      - 'scripts/check-webkit-picker-travel'
+      - 'scripts/test_webkit_picker_travel.py'
+      - 'reference/search-web/PickerTravel.html'
+      - 'reference/search-web/PickerTravelTests.swift'
+      - 'evidence/verification/picker/travel/webkit/**'
       - 'scripts/check-webkit-dock-scale'
       - 'scripts/test_webkit_dock_scale.py'
       - 'reference/search-web/DockScale.html'
@@ -490,6 +498,8 @@ jobs:
             evidence/web/hardware/display
             evidence/verification/hardware
             evidence/verification/picker/package
+            evidence/verification/picker/travel/validation
+            evidence/verification/picker/travel/webkit
             evidence/verification/dock-feedback/package
             evidence/verification/dock-feedback/scale
             evidence/verification/dock-feedback/release/scale
@@ -592,6 +602,8 @@ jobs:
           /usr/bin/python3 scripts/test_webkit_touch_scale.py
           /usr/bin/python3 scripts/check-webkit-dock-scale --check-recorded
           /usr/bin/python3 -m unittest scripts.test_webkit_dock_scale
+          /usr/bin/python3 scripts/check-webkit-picker-travel --check-recorded
+          /usr/bin/python3 -m unittest scripts.test_webkit_picker_travel
           /usr/bin/python3 scripts/check-webkit-search-scale --check-recorded
           /usr/bin/python3 -m unittest scripts.test_webkit_search_scale
           /usr/bin/python3 scripts/check-webkit-search-frames --check-recorded
@@ -708,6 +720,8 @@ jobs:
           node site/scripts/test-table-type.mjs "${modules[0]}" > "$RUNNER_TEMP/table-type.json"
           node site/scripts/test-thumb-lift.mjs "${modules[0]}" > "$RUNNER_TEMP/thumb-lift.jsonl"
           node site/scripts/test-picker-motion-work.mjs "${modules[0]}" > "$RUNNER_TEMP/picker-motion.jsonl"
+          node site/scripts/test-picker-travel.mjs "${modules[0]}" > "$RUNNER_TEMP/picker-travel.jsonl"
+          node site/scripts/test-picker-travel.mjs "${modules[0]}" --validation > "$RUNNER_TEMP/picker-validation.jsonl"
           node site/scripts/test-stepper-work.mjs "${modules[0]}" > "$RUNNER_TEMP/stepper-work.jsonl"
           node site/scripts/test-dock-feedback.mjs "${modules[0]}"
           node site/scripts/test-dock-scale.mjs "${modules[0]}" > "$RUNNER_TEMP/dock-scale.json"

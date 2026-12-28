@@ -4,10 +4,11 @@ import SwiftUI
 struct InteractionControls: View {
     @ObservedObject var model: InteractionModel
     var studyScheme: ColorScheme? = nil
+    var uniformBackdrop = false
 
     var body: some View {
         ZStack {
-            if let scheme = studyScheme {
+            if let scheme = studyScheme, !uniformBackdrop {
                 // Vertical steps make it possible to distinguish a refracted
                 // edge from a moving translucent fill in the recording.
                 let base = scheme == .dark ? 0.16 : 0.83

@@ -21,6 +21,14 @@ class PickerParity(unittest.TestCase):
     def test_representative(self):
         self.compare()
 
+    def test_rigid_transit(self):
+        path = archive.parent / "picker/travel/web"
+        capture = read(path/"chromium.json")["runs"]["iPhone/standard"]
+        checks["compare"](capture, path/"chromium/iPhone/standard", "iPhone", "standard")
+        capture["frames"]["mid"]["width"] = 104
+        with self.assertRaises(AssertionError):
+            checks["compare"](capture, path/"chromium/iPhone/standard", "iPhone", "standard")
+
     def test_early_edit(self):
         self.frames["dragged"]["edits"] = [2]
         with self.assertRaises(AssertionError):

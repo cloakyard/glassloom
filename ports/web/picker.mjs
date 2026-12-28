@@ -22,7 +22,7 @@ function pickerLayers(group,choices,state,options,needsFrame) {
     const index = rtl ? choices.length-1-state.index : state.index;
     // Both the 252 and 300 pt SwiftUI controls gain 12 pt on each
     // side. A percentage would overinflate a wide two-way picker.
-    const width = step-4+24*state.lift, height = box.height-16+16*state.lift;
+    const width = step-4+24*state.lift+state.stretch, height = box.height-16+16*state.lift;
     bounds = {x:box.x+(index+.5)*step-width/2,y:box.y+(box.height-height)/2,width,height};
     return {rtl,step,index};
   }
@@ -123,15 +123,28 @@ export function mountPicker(group, onChange, optics = {}) {
   let selected = -1;
   let preview = null;
   let drag = null;
-  const state = {lift:0,index:0,signal:controller.signal};
-  let emphasized, painted = false;
-  const motion = segmented && selectionMotion(win,controller.signal,()=>selected,(index,lift)=>{
+  const state = {lift:0,index:0,stretch:0,signal:controller.signal};
+  let emphasized, painted = false, step = 0;
+  // A raised face tracks faster than it lifts or lands. Honor callers
+  // who already use a custom duration for both phases.
+  const spring = {...optics.spring};
+  spring.followDuration ??= spring.duration ?? 190;
+  const motion = segmented && selectionMotion(win,controller.signal,()=>selected,(index,lift,_,velocity=0)=>{
     const wasRaised = state.lift>0;
     // A hold can raise a stationary face, then drag it at constant lift.
     // Set both properties on mount, including an initial zero selection.
     // After that write only the part of the animation that changed.
     if (!painted || index!==state.index) group.style.setProperty("--gl-index",index);
     if (!painted || lift!==state.lift) group.style.setProperty("--gl-lift",lift);
+    // Both directions broaden the moving face. Use the spring's velocity
+    // in px/s so the lens relaxes even if the finger stops sending events.
+    // Quantize only the extra width, leaving the center free to travel.
+    const speed = velocity*step;
+    const stretch = Math.round(lift*Math.min(8,speed*speed/18000)*8)/8;
+    if (stretch!==state.stretch) {
+      group.style.setProperty("--gl-picker-stretch",stretch+"px");
+      state.stretch = stretch;
+    }
     painted = true;
     state.index = index;
     state.lift = lift;
@@ -147,7 +160,7 @@ export function mountPicker(group, onChange, optics = {}) {
     // The resting face travels in CSS. Clear the lens once on landing
     // and leave the surface asleep for keyboard and binding changes.
     if (layers && (wasRaised || lift)) optics.invalidate?.();
-  },optics.spring,undefined,()=>{ if (layers) optics.invalidate?.(); });
+  },spring,undefined,()=>{ if (layers) optics.invalidate?.(); });
   if (segmented) group.style.setProperty("--gl-count",choices.length);
   const available = i => !!choices[i] && group.contains(choices[i]) &&
     !choices[i].matches(':disabled,[aria-disabled="true" i],[hidden],[inert]');
@@ -247,6 +260,7 @@ export function mountPicker(group, onChange, optics = {}) {
         box:group.getBoundingClientRect(), direction:win.getComputedStyle(group).direction==="rtl" ? -1 : 1};
       lifetime.addEventListener("abort",drag.choices.disconnect,{once:true});
       if (motion && origin===selected) {
+        step = drag.box.width/choices.length;
         drag.from = motion.press(drag.touch ? e.timeStamp : undefined);
         // SwiftUI keeps the selected face in place for a touch that starts
         // in Reduce Motion. Only the label under the finger dims until lift.
@@ -358,6 +372,7 @@ export function mountPicker(group, onChange, optics = {}) {
         group.style.removeProperty("--gl-count");
         group.style.removeProperty("--gl-index");
         group.style.removeProperty("--gl-lift");
+        group.style.removeProperty("--gl-picker-stretch");
         if (layers) {
           layers[0].destroy?.();
           optics.invalidate?.();

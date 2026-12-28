@@ -16,6 +16,35 @@ final class TouchTests: XCTestCase {
     func testSliderRetapsLight() { sliderRetaps("light") }
     func testSliderRetapsDark() { sliderRetaps("dark") }
 
+    func testPickerLight() { picker("light") }
+    func testPickerDark() { picker("dark") }
+
+    func testPickerValidationLight() { picker("light", validation: true) }
+    func testPickerValidationDark() { picker("dark", validation: true) }
+
+    private func picker(_ appearance: String, validation: Bool = false) {
+        let app = XCUIApplication()
+        app.launchEnvironment["GLASS_TOUCH_APPEARANCE"] = appearance
+        app.launchEnvironment["GLASS_TOUCH_PICKER"] = "1"
+        if validation { app.launchEnvironment["GLASS_PICKER_VALIDATION"] = "1" }
+        XCUIDevice.shared.orientation = .portrait
+        app.launch()
+        let buttons = app.segmentedControls.buttons
+        let near = buttons["Near"].firstMatch, far = buttons["Far"].firstMatch
+        guard near.waitForExistence(timeout: 15) else { return XCTFail("No segmented picker") }
+        let center = CGVector(dx: 0.5, dy: 0.5)
+        let speeds: [XCUIGestureVelocity] = validation ? [140, 270, 420] : [180, 100, 360]
+        for speed in speeds {
+            for (start, end) in [(near, far), (far, near)] {
+                XCTAssertTrue(start.isSelected)
+                start.coordinate(withNormalizedOffset: center)
+                    .press(forDuration: 0.65, thenDragTo: end.coordinate(withNormalizedOffset: center),
+                           withVelocity: speed, thenHoldForDuration: 0.5)
+                XCTAssertTrue(end.isSelected)
+            }
+        }
+    }
+
     private func sliderRetaps(_ appearance: String) {
         let app = XCUIApplication()
         app.launchEnvironment["GLASS_TOUCH_APPEARANCE"] = appearance

@@ -107,7 +107,7 @@ export function selectionMotion(win,signal,goal,paint,spring,track,wake) {
     }
     displayed = position;
     opticalMotion = !!sample.lift || sample.moving;
-    const pending = paint(position,sample.lift,moving || grip != null);
+    const pending = paint(position,sample.lift,moving || grip != null,velocity);
     if (!signal.aborted && (moving || sample.moving || pending)) frame = win.requestAnimationFrame(draw);
   }
   function snap(now) {
