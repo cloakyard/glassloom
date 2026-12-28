@@ -30,6 +30,32 @@ class WebKitSearchStartupTests(unittest.TestCase):
         self.assertLess(self.trace["calls"]["linkPoll"]["busy"], result["lastLinkToFirstStatus"])
         self.assertEqual(result["drawCallbackGap"], 331)
 
+    def test_validation_waits_and_control_bounds(self):
+        for device in ("phone", "pad"):
+            original = json.loads((archive / f"{device}.json").read_bytes())
+            frames = json.loads((archive / f"draw/{device}-frames.json").read_bytes())
+            self.assertEqual(frames["frames"], original["frames"])
+            self.assertEqual(frames["submitted"], "Lake Cove")
+            report = json.loads((archive / f"draw/{device}.json").read_bytes())
+            with tempfile.TemporaryDirectory() as tmp:
+                for test in ("expansion", "submission"):
+                    trace = report[test]["trace"]
+                    intervals = report[test]["intervals"]
+                    self.assertAlmostEqual(intervals["setupCheck"] + intervals["frameCheck"],
+                                           trace["calls"]["getError"]["busy"])
+                    self.assertLessEqual(intervals["frameCheck"], intervals["firstDrawToLive"])
+                    (Path(tmp) / f"{test}-row.trace").write_text(json.dumps(trace))
+                self.assertEqual(check["startup_report"](Path(tmp), frames), report)
+
+    def test_reject_invalid_error_samples(self):
+        source = json.loads((archive / "draw/phone.json").read_bytes())["expansion"]["trace"]
+        a, b = source["calls"]["getError"]["samples"]
+        for replacement in ([], [a], [b, a], [a, [*b[:2], 1282]], [a, [b[0]-1, *b[1:]]],
+                            [[a[0], b[1], 0], b], [a, [b[0], float("nan"), 0]]):
+            with self.subTest(samples=replacement), self.assertRaises(ValueError):
+                source["calls"]["getError"]["samples"] = replacement
+                check["startup_metrics"](source)
+
     def test_link_poll_requires_extension(self):
         self.trace["parallel"] = False
         with self.assertRaisesRegex(ValueError, "without the extension"):

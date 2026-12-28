@@ -1,0 +1,396 @@
+{
+  "model": "iPad-A16",
+  "runtime": "27.3",
+  "package": "glassloom-64f49e0370e16530",
+  "sha256": {
+    "explore.html": "39a1eef4c39b6c1c3fb63bee6f59eee3189c5a5447abf2b6c850b0493d3f1b86",
+    "explore.mjs": "05423a59dcf995aaa40a7b2a0c7027747dbd31dac9303dd7980971f6304e217a"
+  },
+  "submitted": "Lake Cove",
+  "units": "page times in ms since navigation, durations in ms, origin in Unix ms",
+  "expansion": {
+    "trace": {
+      "origin": 1798429081203,
+      "marks": {
+        "script": 63,
+        "inertBar": 70,
+        "interactive": 261,
+        "firstState": 464,
+        "live": 2098,
+        "afterLive": 2128,
+        "afterLive2": 2138,
+        "pointerdown": 2839,
+        "pointerup": 2906,
+        "selected": 3018
+      },
+      "callbacks": [
+        120,
+        456,
+        555,
+        560,
+        571,
+        588,
+        605,
+        621,
+        638,
+        655,
+        671,
+        688,
+        705,
+        721,
+        738,
+        755,
+        773,
+        788,
+        805,
+        821,
+        838,
+        855,
+        871,
+        888,
+        905,
+        921,
+        938,
+        995,
+        1027,
+        1055,
+        1071,
+        1088,
+        1105,
+        1122,
+        1138,
+        1155,
+        1171,
+        1188,
+        1205,
+        1221,
+        1238,
+        1255,
+        1271,
+        1288,
+        1305,
+        1321,
+        1338,
+        1355,
+        1371,
+        1388,
+        1405,
+        1421,
+        1438,
+        1455,
+        1471,
+        1488,
+        1505,
+        1521,
+        1538,
+        1555,
+        1571,
+        1588,
+        1605,
+        1621,
+        1638,
+        1655,
+        1671,
+        1688,
+        1705,
+        1721,
+        1738,
+        1755,
+        1771,
+        1788,
+        1805,
+        1821,
+        1838,
+        1860,
+        1873,
+        1888,
+        1905,
+        1921,
+        1938,
+        1955,
+        1971,
+        1988,
+        2122
+      ],
+      "calls": {
+        "artContext": {
+          "first": 456,
+          "count": 1,
+          "busy": 0,
+          "last": 456
+        },
+        "webgl2": {
+          "first": 464,
+          "count": 1,
+          "busy": 10,
+          "last": 474
+        },
+        "getParameter": {
+          "first": 559,
+          "count": 4,
+          "busy": 0,
+          "last": 559
+        },
+        "getExtension": {
+          "first": 559,
+          "count": 1,
+          "busy": 0,
+          "last": 559
+        },
+        "compileShader": {
+          "first": 560,
+          "count": 4,
+          "busy": 0,
+          "last": 560
+        },
+        "linkProgram": {
+          "first": 560,
+          "count": 2,
+          "busy": 0,
+          "last": 560
+        },
+        "linkPoll": {
+          "first": 560,
+          "count": 84,
+          "busy": 0,
+          "last": 1971
+        },
+        "linkStatus": {
+          "first": 1972,
+          "count": 2,
+          "busy": 0,
+          "last": 1972
+        },
+        "getUniformLocation": {
+          "first": 1972,
+          "count": 3,
+          "busy": 0,
+          "last": 1972
+        },
+        "getActiveUniformBlockParameter": {
+          "first": 1972,
+          "count": 1,
+          "busy": 0,
+          "last": 1972
+        },
+        "getError": {
+          "first": 1972,
+          "count": 2,
+          "busy": 88,
+          "last": 2098,
+          "samples": [
+            [
+              1972,
+              1972,
+              0
+            ],
+            [
+              2010,
+              2098,
+              0
+            ]
+          ]
+        },
+        "texSubImage2D": {
+          "first": 1996,
+          "count": 1,
+          "busy": 14,
+          "last": 2010
+        },
+        "generateMipmap": {
+          "first": 2010,
+          "count": 1,
+          "busy": 0,
+          "last": 2010
+        },
+        "drawArrays": {
+          "first": 2010,
+          "count": 2,
+          "busy": 0,
+          "last": 2010
+        },
+        "fenceSync": {
+          "first": 2098,
+          "count": 1,
+          "busy": 0,
+          "last": 2098
+        }
+      },
+      "live": {
+        "renderer": "WebGL 2",
+        "targets": 7
+      },
+      "parallel": true,
+      "shader": [
+        509,
+        518
+      ]
+    },
+    "intervals": {
+      "inertToInteractive": 191,
+      "interactiveToLive": 1837,
+      "lastLinkToFirstStatus": 1412,
+      "callbacksDuringLink": 81,
+      "lastStatusToFirstDraw": 38,
+      "firstDrawToLive": 88,
+      "drawCallbackGap": 134,
+      "maxCallbackGap": 336,
+      "downMinusLive": 741,
+      "upToSelected": 112,
+      "setupCheck": 0,
+      "frameCheck": 88
+    }
+  },
+  "submission": {
+    "trace": {
+      "origin": 1798429105138,
+      "marks": {
+        "script": 7,
+        "inertBar": 11,
+        "interactive": 49,
+        "firstState": 124,
+        "live": 211,
+        "afterLive": 237,
+        "afterLive2": 254,
+        "pointerdown": 1347,
+        "pointerup": 1421,
+        "selected": 1522
+      },
+      "callbacks": [
+        23,
+        121,
+        141,
+        171,
+        187,
+        232
+      ],
+      "calls": {
+        "artContext": {
+          "first": 121,
+          "count": 1,
+          "busy": 0,
+          "last": 121
+        },
+        "webgl2": {
+          "first": 124,
+          "count": 1,
+          "busy": 4,
+          "last": 128
+        },
+        "getParameter": {
+          "first": 133,
+          "count": 4,
+          "busy": 0,
+          "last": 133
+        },
+        "getExtension": {
+          "first": 133,
+          "count": 1,
+          "busy": 0,
+          "last": 133
+        },
+        "compileShader": {
+          "first": 134,
+          "count": 4,
+          "busy": 0,
+          "last": 134
+        },
+        "linkProgram": {
+          "first": 134,
+          "count": 2,
+          "busy": 0,
+          "last": 134
+        },
+        "linkPoll": {
+          "first": 134,
+          "count": 5,
+          "busy": 0,
+          "last": 171
+        },
+        "linkStatus": {
+          "first": 171,
+          "count": 2,
+          "busy": 0,
+          "last": 171
+        },
+        "getUniformLocation": {
+          "first": 171,
+          "count": 3,
+          "busy": 0,
+          "last": 171
+        },
+        "getActiveUniformBlockParameter": {
+          "first": 171,
+          "count": 1,
+          "busy": 0,
+          "last": 171
+        },
+        "getError": {
+          "first": 171,
+          "count": 2,
+          "busy": 4,
+          "last": 211,
+          "samples": [
+            [
+              171,
+              171,
+              0
+            ],
+            [
+              207,
+              211,
+              0
+            ]
+          ]
+        },
+        "texSubImage2D": {
+          "first": 194,
+          "count": 1,
+          "busy": 13,
+          "last": 207
+        },
+        "generateMipmap": {
+          "first": 207,
+          "count": 1,
+          "busy": 0,
+          "last": 207
+        },
+        "drawArrays": {
+          "first": 207,
+          "count": 2,
+          "busy": 0,
+          "last": 207
+        },
+        "fenceSync": {
+          "first": 211,
+          "count": 1,
+          "busy": 0,
+          "last": 211
+        }
+      },
+      "live": {
+        "renderer": "WebGL 2",
+        "targets": 7
+      },
+      "parallel": true,
+      "shader": [
+        132,
+        132
+      ]
+    },
+    "intervals": {
+      "inertToInteractive": 38,
+      "interactiveToLive": 162,
+      "lastLinkToFirstStatus": 37,
+      "callbacksDuringLink": 1,
+      "lastStatusToFirstDraw": 36,
+      "firstDrawToLive": 4,
+      "drawCallbackGap": 45,
+      "maxCallbackGap": 98,
+      "downMinusLive": 1136,
+      "upToSelected": 101,
+      "setupCheck": 0,
+      "frameCheck": 4
+    }
+  }
+}

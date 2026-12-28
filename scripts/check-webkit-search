@@ -171,6 +171,20 @@ def startup_metrics(trace):
                      status["first"], status["last"], draw["first"], draw["last"], calls["getError"]["last"]])
             or status["count"] != links["count"]):
         raise ValueError("Expected the dock programs to link and be checked before the first draw")
+    checks = calls["getError"]
+    validation = {}
+    if "samples" in checks:
+        samples = checks["samples"]
+        if (not isinstance(samples, list) or len(samples) != 2 or checks["count"] != 2
+                or not all(isinstance(row, list) and len(row) == 3 and type(row[2]) is int
+                           and row[2] == 0 for row in samples)):
+            raise ValueError("Expected successful setup and first-frame error checks")
+        (a, b, _), (c, d, _) = samples
+        if (not ordered([status["last"], a, b, draw["first"], draw["last"], c, d, marks["live"]])
+                or a != checks["first"] or d != checks["last"]
+                or abs((b-a)+(d-c)-checks["busy"]) > 1e-6):
+            raise ValueError("WebGL validation timestamps disagree with draws or total wait")
+        validation = dict(setupCheck=b-a, frameCheck=d-c)
     if trace["parallel"]:
         poll = calls.get("linkPoll")
         if not poll or not ordered([links["last"], poll["first"], poll["last"], status["first"]]):
@@ -193,7 +207,7 @@ def startup_metrics(trace):
                 drawCallbackGap=callbacks[-1] - callbacks[-2],
                 maxCallbackGap=max(b - a for a, b in zip(callbacks, callbacks[1:])),
                 downMinusLive=marks["pointerdown"] - marks["live"],
-                upToSelected=marks["selected"] - marks["pointerup"])
+                upToSelected=marks["selected"] - marks["pointerup"], **validation)
 
 
 def startup_report(out, report):
@@ -268,6 +282,8 @@ def replay(package, kind, source, port, out, video, profile=False):
         compare_native(report)
         if profile:
             startup = startup_report(out, report)
+            if any("frameCheck" not in startup[name]["intervals"] for name in ("expansion", "submission")):
+                raise ValueError("Missing separate WebGL setup and first-frame checks")
             (out / "startup.json").write_text(json.dumps(startup, indent=2) + "\n")
             for test in ("expansion", "submission"):
                 print(test, "startup intervals (ms) and callback count", startup[test]["intervals"])

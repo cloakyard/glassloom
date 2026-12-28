@@ -66,6 +66,9 @@ private final class StartupTrace: NSObject, WKScriptMessageHandler {
             row.last = end;
             row.count++;
             row.busy += end-start;
+            // Keep the setup check separate from validation after drawing.
+            // Both calls can wait for earlier driver work.
+            if (op === "getError") (row.samples ??= []).push([start,end,result]);
             after?.(args, result);
             return result;
           };
