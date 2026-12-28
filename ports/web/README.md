@@ -23,6 +23,23 @@ To integrate Glassloom, copy the generated `glassloom-<hash>` folder beside your
 
 From a full development checkout, follow the [headless inspector setup](../../docs/agent-inspection.md#first-replay). Run `node site/scripts/inspect.mjs run material/strength --scenario drag-return --capture frames` from the repository root for the initial, held, overshoot, return and released states. For a moving glass thumb, run `node site/scripts/inspect.mjs run player/position --scenario stretch-return --hz 120 --capture frames`. The sampling rate controls the virtual gesture clock. Use `node site/scripts/inspect.mjs watch audio/volume` to replay a keyboard step on source changes. Only the fresh replay can pass. The inspector and Chromium are development tools and add no dependencies to the package.
 
+## Support larger text
+
+Set `lang` on the document and on any passage in another language. Include `<meta name="viewport" content="width=device-width, initial-scale=1">` and allow zoom. Keep the root at the browser default. Use flexible block sizes and let panels scroll when a narrow layout needs more lines. A fixed detent needs a scrollable content area below its grip.
+
+Load the CSS next to the versioned Web module for the controls you use. Scaling is built into these styles. Glassloom leaves the document root alone.
+
+| Stylesheet | What scales |
+| --- | --- |
+| `presentation.css` | Sheet and cover content, alert titles, messages and actions. Alert actions can move onto separate rows. |
+| `commands.css` and `layout.css` | Touch menu labels and shortcut hints. Long labels can wrap. Set `lang` to enable dictionary hyphenation where available. |
+| `documents.css` and `share.css` | File titles, body copy, editing text, share previews and actions. Keep the textarea and formatted overlay on the same font and line height. |
+| `editor.css` | Search text fits the morphing field at 16–34 CSS px. Compact touch tabs stay at 11–13 px to preserve the symbol and label. Keep names short. |
+
+iPhone and iPad WebKit use system text styles for the tested content and actions. Other browsers follow the root text size. At a 16 px root the sheet uses 17 CSS px. A 32 px root gives 34. The [measurements](../../evidence/verification/typography/README.md) distinguish browser root scaling from system Dynamic Type.
+
+For segmented pickers, use plain labels for optical magnification. Glassloom keeps multiline labels and nested markup in the DOM while the lens moves. Set `foreground: "dom"` explicitly for custom ink, icons or variable fonts. Check contrast over the lightest and darkest backdrops in both the resting and held state.
+
 ## Bring the editor controls into an app
 
 The [Web workflow](https://github.com/cloakyard/glassloom/actions/workflows/glass-profiles.yml?branch=dev) attaches a tested `Glassloom-Web-dev-<hash>.zip` to successful pushes. Extract it and serve the `glassloom-web` folder to try the editor without building from source.

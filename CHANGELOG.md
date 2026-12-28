@@ -6,6 +6,8 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 **0.3.0-dev.1** · [Try Glassloom 0.3 from source](docs/integration.md#try-glassloom-03) · [Open release checks](docs/roadmap.md#release-milestones)
 
+The new [desktop text styles](docs/integration.md#choose-a-text-style) share sizes, weights and line heights across labels and containers. Web sheets, alerts, menus and document controls respond to larger text, including Dynamic Type on iPhone and iPad. Wrapped picker labels stay readable during a press. The [typography audit](evidence/verification/typography/README.md) also covers sidebar contrast, Aperture settings and documentation search.
+
 The [Aperture browser app](docs/aperture.md) now uses the same glass capsule and drag motion for scenes, materials and shapes. Web apps can opt in with the [picker dock option](ports/web/README.md#match-a-value-picker-to-a-tab-bar). The shared renderer keeps strong refraction at the edge of large clear lenses and tapers it toward the center. See the [iPhone and iPad comparisons with SwiftUI](evidence/interaction/aperture/swiftui-27/README.md).
 
 ### Added

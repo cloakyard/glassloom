@@ -1,0 +1,64 @@
+# Typography audit for Glassloom 0.3
+
+The review uses Apple’s [Typography](https://developer.apple.com/design/human-interface-guidelines/typography) and [Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility) guidance, the [project design review](../../../site/design/contract.md) and measurements from SwiftUI and UIKit. The host was an Apple silicon Mac running macOS 27.3.1 (26C91). The simulator runtime was 27.3 (24C64). The baseline was `a88c6cb61`, with Web module `glassloom-eb2a93b570e4334a`. The updated Web module is `glassloom-fc995dbf3881682e`.
+
+## What changed
+
+| Surface | Measured result | Where to look |
+| --- | --- | --- |
+| Desktop | The 11 styles match the measured Mac point sizes and multiline advances. All 198 GPUI bounds fit within the rounding allowance at 1×, 1.25× and 2×. | [SwiftUI reference, GPUI measurements and contrast](native/README.md) |
+| Sidebar | Light and dark headings improved from 1.99∶1 and 2.63∶1 to 4.72∶1 and 5.32∶1 against the sidebar fills. These are calculated sRGB values. | [Color pairs](native/README.md#sidebar-contrast) |
+| iPhone and iPad WebKit | Fifteen control text samples follow five UIKit roles. Search follows Body from 16 to 34 CSS px. All 16 samples were fixed before. | [Simulator measurements](simulators.csv) |
+| Packaged Web controls | Horizontal overflow at 200% went from 18 of 18 layouts to zero. The Share action now clears the 44 px touch target. | [Browser measurements](web.csv) |
+| Held picker | Six out of six held cases kept wrapping visible, retained the moving lens and restored optical text when the label fit again. | [Artwork and interaction checks](picker.csv) |
+| Aperture | The scene counter’s minimum measured contrast rose from 2.12∶1 to 5.72∶1 across 12 scene and viewport combinations. | [Settings and tab captures](aperture/README.md) |
+| Coastline | Five of the 16 light and dark configurations had at least one visible line below 4.5∶1. With a local wash behind the story, all cleared that target. The lowest body text sample rose from 1.17∶1 to 5.46∶1. | [Backdrop samples](coast.csv) |
+| Guides and site | At 200% on a 320 px viewport, the populated search field recovered 191 px of typing space. At 820 px the reading column grew from 156 to 510 px. | [Browser runs](site/README.md) |
+
+### Reading an alert at 200%
+
+Chromium at 320 × 590 CSS px, light appearance. The alert uses German words that exceed the width of the action and title. Previously the title was cut off and the message stayed small. The revised alert grows vertically, balances lines and uses the language’s hyphenation dictionary where available.
+
+| Previous | Updated |
+| --- | --- |
+| ![Alert with the heading cropped](before-alert.png) | ![Full heading and message with two legible actions](final-alert.png) |
+
+### How the measurements work
+
+The [SwiftUI probe](native/Reference.swift) measures the increment from one line to two. For example, Title 2 fits one line in 21 pt but adds 22 pt for the second. The desktop API uses that 22 pt line height. Body uses 13/16 pt. [Set an app scale](../../../docs/integration.md#choose-a-text-style) for flexible content. The desktop host supplies the preference.
+
+The [WebKit probe](../../../reference/typography/TypeProbe.swift) loads the [control fixture](../../../reference/typography/index.html) inside WKWebView on simulated iPhone 17 and iPad (A16). Each run launches once per content size. The test reads the device category, compares computed CSS sizes to preferred UIFont point sizes in the same process and checks horizontal bounds, button and input targets, and agreement between formatted and editable text layers. The controls are arranged in document flow to isolate the text. These measurements cover five categories, including the smallest standard and largest accessibility sizes.
+
+| Role | Extra Small | Large | XXXL | Accessibility XL | Accessibility XXXL |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Body and Headline | 14 | 17 | 23 | 40 | 53 |
+| Subheadline | 12 | 15 | 21 | 36 | 49 |
+| Footnote | 12 | 13 | 19 | 33 | 44 |
+| Title 2 | 19 | 22 | 28 | 44 | 56 |
+| Search editing text | 16 | 17 | 23 | 34 | 34 |
+
+The [browser sweep](../../../site/scripts/test-typography.mjs) uses Chromium 161, Firefox 162 and WebKit 27.2 on Mac, with touch enabled. It runs at 320, 402 and 820 CSS px, left-to-right in light appearance and right-to-left in dark, at 16 and 32 px root sizes. All 16 sampled text sizes doubled in each 200% layout. The test includes Japanese, Arabic and long German words. Root size changes, browser page zoom and Dynamic Type are separate inputs.
+
+The [Coastline check](../../../site/scripts/test-coast-type.mjs) renders North Pier in Chromium with the app’s 2D landscape and opaque controls, hides the glyphs and samples the lightest pixel behind each visible text range. It compares the same scaled copy immediately before and after the background adjustment. The wash sits behind the text in the page. It never enters the texture sampled by the glass. At 320 × 568 and 200% text, the sun passed behind the words “along the”. The check covers both appearances, 16 and 32 px roots, and four viewports. Run `node site/scripts/test-coast-type.mjs target/type-review` after the build below.
+
+The picker check sends a synthetic touch press, changes tracking and italic styling, then replaces a short label with a long one at 200%. The DOM draws complex or multiline labels during the lift. Short text returns to the optical layer. An unchanged held frame must reuse the existing artwork. The Mac inspector separately passed 390 scenarios and 30,022 checks after the desktop changes.
+
+### Repeat the tests
+
+Install the [development dependencies](../../../docs/integration.md#try-glassloom-03) and the three Playwright browsers under `site`. Use a new output directory. On an Apple silicon Mac, install Xcode with the iOS 27.3 simulator runtime and stop any VMs before the last command. The tool creates one temporary simulator at a time and deletes only the ones it creates.
+
+```sh
+module=$(node ports/web/build.mjs target/type-review)
+node site/scripts/test-typography.mjs "target/type-review/$module"
+scripts/check-webkit-type "target/type-review/$module"
+```
+
+The final standalone app archive rebuilt twice with SHA-256 `573faaf12498deffe8f70f66c7720569b1c9b69725fe3cfe165780b1a5facd98`. All 84 checksums passed. The extracted controls reproduced the same type report, and delayed Coastline startup and touch passed on Chromium, Firefox and WebKit in both appearances and sizes. The [browser consumer](../../web/consumer.json) and Mac graphics runs checked the same control module. Each of Chromium and WebKit passed 1,000 graphics recovery operations without a timing claim. Only the example’s HTML and archive checksums changed after those graphics checks.
+
+The [desktop](native/README.md), [website](site/README.md) and [Aperture](aperture/README.md) studies have their own reproduction steps.
+
+### Boundaries of this audit
+
+- Use Small or larger for essential button labels. The opt-in desktop Mini size keeps a measured 9 pt label on a 13 pt face. Apple’s general desktop minimum is 10 pt.
+- Compact touch tab labels stay between 11 and 13 CSS px in the shared dock. Search caps its single line at 34 px in a 44 px field. Dense calendar cells, table rows and fixed-height controls need separate large-text and localization review.
+- The tests measure sizes, bounds and selected contrast pairs. They leave glyph fidelity, Bold Text, full screen reader behavior, continuous moving-background contrast and physical-device input open. Windows and Linux font fallback and display scaling need fresh checks. No new component comparison or release gate is closed by this audit.

@@ -1,4 +1,8 @@
 export const sources = [
+  { path: "evidence/verification/typography/README.md", file: "typography-audit", label: "Text sizes, wrapping and contrast" },
+  { path: "evidence/verification/typography/native/README.md", file: "typography-native", label: "SwiftUI and desktop text styles" },
+  { path: "evidence/verification/typography/site/README.md", file: "typography-site", label: "Reading and searching the guides at larger text sizes" },
+  { path: "evidence/verification/typography/aperture/README.md", file: "typography-aperture", label: "Aperture labels and settings contrast" },
   { path: "evidence/verification/tab-edges/README.md", file: "native-tab-edges", label: "Tab borders and rapid input on Mac" },
   { path: "evidence/verification/search-refocus/README.md", file: "search-refocus", label: "Reopening Search while the keyboard leaves" },
   { path: "evidence/verification/sheet-web/README.md", file: "web-sheet-interruptions", label: "Catching a moving sheet on the Web" },

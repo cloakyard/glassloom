@@ -210,6 +210,23 @@ glassloom = { path = "vendor/glassloom" }
 
 Use the types from `glassloom::gpui` in your views. Run `cargo check` and `cargo tree -p glassloom --depth 0`, then [add a glass slider](#add-a-glass-slider). Reinstall into a new path when you want to pick up changes from the checkout.
 
+### Choose a text style
+
+On the 0.3 branch, use `GlassTextStyle` for a shared size, weight and line height. Pick a role first. Use the same app text scale on related roles and leave room for a second line. The style keeps the host font family and language. GPUI already handles the display scale.
+
+```rust
+use glassloom::{GlassText, GlassTextStyle, gpui::div};
+
+let scale = 1.25;
+let article = GlassTextStyle::BODY.scaled(scale).apply(div());
+let title = GlassText::new("title", "North Pier")
+    .text_style(GlassTextStyle::TITLE_2.emphasized().scaled(scale));
+```
+
+`GlassLabel` also accepts `.text_style(...)`. A child with its own style needs the scale explicitly. The 11 roles use [macOS text metrics](../evidence/verification/typography/native/README.md). Body starts at 13 pt with a 16 pt line height. The app supplies the preferred scale on desktop. Use Small or larger for buttons with essential labels. The optional Mini face has a measured 9 pt label.
+
+For Web apps, keep the browser's default root size, declare the document language and load the [control styles](../ports/web/README.md#support-larger-text). Test both the reading view and a pressed control at larger sizes. The [typography audit](../evidence/verification/typography/README.md) lists supported Dynamic Type roles and compact exceptions.
+
 ### Get the development Web package
 
 For a download, open a successful [Glass profiles and browser optics run on dev](https://github.com/cloakyard/glassloom/actions/workflows/glass-profiles.yml?branch=dev). Sign in to GitHub and download `Glassloom-Web-dev-<hash>.zip` from **Artifacts**. Extract it and open the `glassloom-web` directory in a terminal.

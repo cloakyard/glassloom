@@ -120,6 +120,10 @@ When changing Linux snapshot bounds, tap positions, frost, refraction or mip fil
 
 Run `python3 scripts/verify-preferences.py evidence/macos/preferences --check-recorded` for an offline check. Keep app strength separate from the optional Regular tint curve. Fit the curve on the chart and reserve the steps for validation. Check reduced colors, the separate rim score and both idle transitions. Keep the original reduced Clear mismatch as the unpaired control. For the opt-in foreground pair, run `./scripts/compare-preferences --paired` without changing desktop settings. Check all opaque tones, label contrast, Clear restoration and the outer 2 pt rim separately. Regrade `python3 scripts/verify-paired-opaque.py evidence/macos/preferences/paired --check-recorded`. Only with explicit permission to change both desktop settings, run `./scripts/compare-preferences --change-system-settings` in the documented Mac session. Verify the before and after values in `settings.json` before reporting restoration.
 
+## Check typography
+
+Use [shared text styles](../../../docs/integration.md#choose-a-text-style) and exercise the app's text preference separately from display scaling. Run `npm --prefix site run test:typography` for the Web controls and `SITE_URL=http://127.0.0.1:4321 npm --prefix site run test:site-typography` against a local production build. The [typography audit](../../../evidence/verification/typography/README.md) gives the native SwiftUI and WebKit commands. Report root-size, simulator and desktop results separately. Check the same labels at rest and during a lift.
+
 ## Check control behavior
 
 For settings scenes, use `./scripts/compare-library --settings` and `./scripts/compare-linux --library --settings` in both appearances. The [Settings study](../../../docs/research.md#the-settings-window) distinguishes reopening a window from retaining app preferences. Test the first keystroke after close as well as the focused window.
