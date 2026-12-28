@@ -167,6 +167,40 @@ async function trusted(page,dir,pointer) {
   }
 }
 
+// A dismissed popover must also disappear from the accessible tree.
+// Drive actual keyboard events through the same menu as the hold cases.
+async function keyboardMenu(page,dir) {
+  await page.evaluate(dir=>{
+    const app=window.keys=window.trial(dir);
+    app.editor.focus();
+    app.button.focus();
+  },dir);
+  try {
+    const popup=page.getByRole("menu",{name:"Layers"});
+    const trigger=page.getByRole("button",{name:"Layers"});
+    assert.equal(await popup.count(),0);
+    await page.keyboard.press("ArrowDown");
+    assert.equal(await trigger.getAttribute("aria-expanded"),"true");
+    assert.equal(await popup.count(),1);
+    const tree=await popup.ariaSnapshot();
+    for (const name of ["Contours","Relief","Terrain","Satellite"])
+      assert.equal(await popup.getByRole("menuitem",{name,exact:true}).count(),1);
+    assert.equal(await popup.getByRole("menuitem",{disabled:true,name:"Satellite"}).count(),1);
+    const route=[];
+    for (const key of [null,"ArrowUp","ArrowDown","r","Escape"]) {
+      if (key) await page.keyboard.press(key);
+      route.push(await page.evaluate(()=>keys.state().focus));
+    }
+    assert.deepEqual(route,["Contours","Terrain","Contours","Relief","editor"]);
+    assert.equal(await popup.count(),0);
+    assert.equal(await trigger.getAttribute("aria-expanded"),"false");
+    assert.deepEqual(await page.evaluate(()=>keys.state().actions),[]);
+    return {tree,route};
+  } finally {
+    await page.evaluate(()=>keys.destroy());
+  }
+}
+
 const runs=[];
 for (const engine of [chromium,firefox,webkit]) {
   const browser=await engine.launch();
@@ -190,7 +224,8 @@ for (const engine of [chromium,firefox,webkit]) {
           const rows=await page.evaluate(replay,{dir,reduced});
           const touch=!reduced && engine===chromium ? await trusted(page,dir,"touch") : undefined;
           const mouse=!reduced ? await trusted(page,dir,"mouse") : undefined;
-          runs.push({engine:engine.name(),version:browser.version(),width,dir,reduced,rows,touch,mouse});
+          const keyboard=baseline ? undefined : await keyboardMenu(page,dir);
+          runs.push({engine:engine.name(),version:browser.version(),width,dir,reduced,rows,touch,mouse,keyboard});
         }
       }
       assert.deepEqual(await page.pageErrors(),[]);

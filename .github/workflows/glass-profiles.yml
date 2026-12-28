@@ -116,6 +116,7 @@ on:
       - 'site/scripts/test-menu-handoff.mjs'
       - 'site/scripts/replay-menu-input.mjs'
       - 'site/scripts/test-menu-interruptions.mjs'
+      - 'site/scripts/test-menu-ownership.mjs'
       - 'site/scripts/test-tab-search.mjs'
       - 'site/scripts/test-search-pressure.mjs'
       - 'site/scripts/test-search-modality.mjs'
@@ -582,6 +583,7 @@ jobs:
           node site/scripts/test-menu-handoff.mjs "$GLASSLOOM_WEB_PACKAGE"
           node site/scripts/test-menu-handoff.mjs "$GLASSLOOM_WEB_PACKAGE" --dark
           node site/scripts/test-menu-interruptions.mjs "$GLASSLOOM_WEB_PACKAGE"
+          node site/scripts/test-menu-ownership.mjs "$GLASSLOOM_WEB_PACKAGE" > "$RUNNER_TEMP/menu-ownership.json"
           node site/scripts/test-dock-startup.mjs
           node site/scripts/test-webgl-validation.mjs
           node site/scripts/test-tab-search.mjs

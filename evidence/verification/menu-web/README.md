@@ -24,6 +24,10 @@ The 348 cases use dispatched events or application clicks. At 130 ms the opening
 
 We also routed presses through each browser. All 12 mouse holds used to move focus to the rejected command. All four Chromium touch holds ran it. All 16 now keep the menu open with focus on the panel. A fresh press at the same point invoked the visible command exactly once in every trial.
 
+## Keyboard and accessible commands
+
+In 24 [packaged browser runs](after.json), Playwright found one named Layers menu with four menu items. Satellite exposed its disabled state and the opener exposed its expanded state in the accessibility tree. Arrow Up wrapped from Contours to Terrain, skipping Satellite. Arrow Down returned to Contours, typing R selected Relief and Escape restored the editor without invoking a command. All 24 menus disappeared from the accessible tree on dismissal. These checks cover accessible names, roles, states and keyboard focus. They do not measure screen reader speech.
+
 ## SwiftUI comparison and limitations
 
 The [gesture replay](gestures.txt) used the [SwiftUI Layers recordings](../../interaction/convergence/menu/README.md) on iPhone 17 and iPad A16 simulators running iOS and iPadOS 27.3 (24C64). Seven recorded drags in two appearances on each simulator matched the selected value, callback count and open state in all three engines, 84 comparisons. All 360 separate toolbar interruption cases passed. The host mutation and focus cases above test the Web contract independently.
