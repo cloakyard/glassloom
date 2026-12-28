@@ -19,6 +19,9 @@ mod slider;
 #[path = "stepper.rs"]
 mod stepper;
 
+#[path = "split.rs"]
+pub(super) mod split;
+
 #[path = "timeline.rs"]
 mod timeline;
 
@@ -38,6 +41,7 @@ enum Control {
     Check(bool),
     Range(usize),
     Copies(usize),
+    Split(u16),
     Views(usize),
     Flat(usize),
     Scroll(f32),
@@ -53,11 +57,12 @@ struct Viewer {
     press_handled: bool,
     cover_notes: bool,
     scroll: crate::scroll::Scroll,
+    split: split::Layout,
     timeline: timeline::Timeline,
 }
 
 impl Render for Viewer {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let view = cx.weak_entity();
         let change = move |value, cx: &mut App| {
             let _ = view.update(cx, |host, cx| {
@@ -75,6 +80,9 @@ impl Render for Viewer {
                 .bg(rgb(0x388fa3))
         };
         let host = match self.value {
+            Control::Split(value) => div()
+                .size_full()
+                .child(self.split.control(value, window, change)),
             Control::Studio(..) => unreachable!("Glass Studio owns its window"),
             Control::Timeline(value) => centered()
                 .track_focus(&self.root)
@@ -179,7 +187,7 @@ impl Render for Viewer {
         if let Some(pin) = self.pin.as_ref() {
             let view = cx.weak_entity();
             // Keep Pin clear of the dock and the destination title.
-            let top = if matches!(self.value, Control::Views(_)) {
+            let top = if matches!(self.value, Control::Views(_) | Control::Split(_)) {
                 24.
             } else {
                 162.
@@ -211,6 +219,7 @@ pub fn open(cx: &mut App, scene: &str, scenario: &str) -> gpui::AnyWindowHandle 
         "native/check" => Control::Check(false),
         "native/range" => Control::Range(0),
         "native/stepper" => Control::Copies(5),
+        "native/split" => Control::Split(split::Layout::for_scenario(scenario).size()),
         "native/strength" => Control::Strength(50.),
         "native/timeline" => Control::Timeline(0.5),
         "native/soundings" => Control::Soundings(matches!(
@@ -247,6 +256,7 @@ pub fn open(cx: &mut App, scene: &str, scenario: &str) -> gpui::AnyWindowHandle 
                 press_handled: false,
                 cover_notes: false,
                 scroll: Default::default(),
+                split: split::Layout::for_scenario(scenario),
                 timeline,
             })
         },
@@ -346,6 +356,9 @@ pub fn actions(scene: &str, scenario: &str) -> Vec<Action> {
     use Input::*;
     if scene == "native/stepper" {
         return stepper::actions(scenario);
+    }
+    if scene == "native/split" {
+        return split::actions(scenario);
     }
     if scene == "native/timeline" {
         return timeline::actions(scenario);

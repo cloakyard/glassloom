@@ -223,7 +223,11 @@ impl Frame {
             }
         }
         if scenario.contains("transfer") && matches!(stage, "activate" | "final") {
-            let y = if scene == "native/views" { 27 } else { 165 };
+            let y = if matches!(scene, "native/views" | "native/split") {
+                27
+            } else {
+                165
+            };
             region(self, "pin", [262, y, 273, y + 12], true);
         }
         match scene {
@@ -604,6 +608,8 @@ fn capture(
         if matches!(stage, "initial" | "final") || w.reduced_transparency() {
             frame.check("restingThumb", json!(0), json!(lenses.len()));
         }
+    } else if scene == "native/split" {
+        scenes::split::verify(&mut frame, scenario);
     } else if scene == "native/check" {
         frame.check("flatFace", json!(0), json!(lenses.len()));
     } else if scene != "native/tabs" {

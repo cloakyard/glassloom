@@ -20,6 +20,16 @@ CACHE = ROOT / "target/inspect-macos"
 CARGO = ROOT / "target/inspect-rust"
 NATIVE = "reference/inspection"
 CATALOG = {
+    "native/split": dict(name="Resizable panes", source=f"{NATIVE}/split.rs",
+                         implementation="crates/glassloom/src/split.rs",
+                         scenarios=["mouse-resize", "touch-resize", "touch-vertical-resize", "mouse-rtl-resize",
+                                    "mouse-drag-transfer", "mouse-drag-transfer-burst",
+                                    "touch-drag-transfer", "touch-drag-transfer-burst",
+                                    "mouse-drag-rtl-transfer-burst", "touch-drag-vertical-transfer-burst",
+                                    "touch-transfer", "touch-transfer-burst", "touch-claim-transfer-burst",
+                                    "mouse-hold-away", "mouse-hold-tap", "touch-drag-escape",
+                                    "touch-drag-key", "touch-cancel", "mouse-lost-release",
+                                    "touch-jitter", "touch-jitter-escape"]),
     "native/scroll": dict(name="Scroll behind glass", source=f"{NATIVE}/scroll.rs",
                           implementation="patches/touch_scroll.rs",
                           scenarios=["wheel-return", "touch-scroll", "touch-cancel", "touch-hold-scroll"]),
@@ -239,7 +249,7 @@ def prepare(files, log):
     sync(workspace / "crates", {
         **{k.removeprefix("crates/"): v for k, v in files.items() if k.startswith("crates/")},
         **{f"glassloom/examples/inspection/{name}": files[f"{NATIVE}/{name}"]
-           for name in ("main.rs", "library.rs", "scenes.rs", "scroll.rs", "stepper.rs", "timeline.rs", "studio.rs")},
+           for name in ("main.rs", "library.rs", "scenes.rs", "scroll.rs", "split.rs", "stepper.rs", "timeline.rs", "studio.rs")},
     })
     for name in ("Cargo.toml", "Cargo.lock"):
         write_changed(workspace / name, files[name])

@@ -127,6 +127,46 @@ class Inspection(unittest.TestCase):
                         self.assertEqual(new[release]["changes"], 0)
                     self.assertEqual((new["final"]["value"], new["final"]["changes"]), (1, 1))
 
+    def test_split_focus(self):
+        folder = mac.ROOT / "evidence/macos/inspection/split-focus"
+        report = json.loads((folder / "replays.json").read_bytes())
+        cases = report["cases"]
+        self.assertTrue(set(cases).issubset(mac.CATALOG["native/split"]["scenarios"]))
+        self.assertEqual(len(cases), 21)
+        self.assertEqual(sum(c["checked"] for c in cases.values()), 1191)
+        for version, passed in (("before", 8), ("after", 21)):
+            run = report["runs"][version]
+            self.assertEqual((run["passed"], run["checked"]), (passed, 1191))
+        for name, case in cases.items():
+            with self.subTest(scenario=name):
+                start = 100 if "-vertical-" in name else 180
+                old, new = case["before"], case["after"]
+                mixed = name.startswith("mouse-hold-")
+                jitter = name.startswith("touch-jitter")
+                self.assertEqual(bool(case["failuresBefore"]), mixed or jitter or "transfer" in name)
+                delta = 64 if mixed or name.endswith("-resize") else 8 if name == "touch-drag-key" else 0
+                self.assertEqual((new["final"]["value"], new["final"]["changes"]),
+                                 (start + delta, int(delta != 0)))
+                for stage, frame in new.items():
+                    expected = start + 48 if stage in ("cross", "intruder-up") else frame["value"]
+                    self.assertEqual(frame["dividerPt"], expected)
+                if "transfer" in name:
+                    self.assertTrue(new["transfer"]["pinFocused"])
+                    self.assertTrue(new["final"]["pinned"])
+                    self.assertTrue(all(f["changes"] == 0 for f in new.values()))
+                    self.assertTrue(old["transfer"]["dividerPt"] != start or not old["final"]["pinFocused"])
+                if mixed:
+                    self.assertEqual(old["final"]["changes"], 0)
+                    self.assertEqual(new["intruder-up"]["actions"], ["tap"])
+                if jitter:
+                    self.assertEqual(old["final"]["value"], 182)
+                    self.assertEqual(new["release"]["actions"], ["tap"])
+                if name in ("touch-drag-transfer", "touch-drag-vertical-transfer-burst", "mouse-hold-tap"):
+                    stage = "transfer" if name == "touch-drag-transfer" else "final"
+                    for version in ("before", "after"):
+                        digest = hashlib.sha256((folder / f"{name}-{version}.png").read_bytes()).hexdigest()
+                        self.assertEqual(case[version][stage]["png"], digest)
+
     def test_stepper_interruptions(self):
         folder = mac.ROOT / "evidence/macos/inspection/stepper"
         report = json.loads((folder / "replays.json").read_bytes())
@@ -865,11 +905,12 @@ class Inspection(unittest.TestCase):
                         self.assertEqual((event["changes"], event["value"]), (changes, frames[0]["value"]))
                     if scenario.startswith("touch-") and scenario.endswith("-burst"):
                         self.assertTrue(transfer["input"]["args"]["focusNext"])
+                        lift = ["drag-moved", "drag-ended"] if name == "native/split" else ["drag-ended"]
                         if moving:
                             expected = ["drag-moved"] if "-move-" in scenario else ["drag-started", "drag-moved"]
-                            self.assertEqual(stages["late-up"]["actions"], ["drag-ended"])
+                            self.assertEqual(stages["late-up"]["actions"], lift)
                         else:
-                            expected = ["drag-ended"] if "-drag-" in scenario else ["tap"]
+                            expected = lift if "-drag-" in scenario else ["tap"]
                         self.assertEqual(transfer["actions"], expected)
                     if name == "native/stepper":
                         self.assertEqual((frames[-1]["value"], frames[-1]["changes"]), (1, 1))
@@ -887,7 +928,8 @@ class Inspection(unittest.TestCase):
                     stages = {f["stage"]: f for f in frames}
                     late = stages["late-up"]
                     drag = scenario.startswith("touch-drag-")
-                    self.assertEqual(late["actions"], ["drag-ended"] if drag else ["tap"])
+                    lift = ["drag-moved", "drag-ended"] if name == "native/split" else ["drag-ended"]
+                    self.assertEqual(late["actions"], lift if drag else ["tap"])
                     before = stages["key" if scenario.endswith("-key") else "cancelled"]
                     self.assertEqual((late["value"], late["changes"]), (before["value"], before["changes"]))
                     if scenario.endswith("-deactivate"):
@@ -967,6 +1009,18 @@ class Inspection(unittest.TestCase):
                         self.assertEqual((p["value"], p["changes"]),
                                          (on if reverse else not on, int(not reverse)))
                     self.assertEqual(frames[-1]["differentFromInitial"], not reverse)
+                if name == "native/split":
+                    start = 100 if "-vertical-" in scenario else 180
+                    committing = scenario.endswith("-resize") or scenario.startswith("mouse-hold-")
+                    delta = 64 if committing else 8 if scenario == "touch-drag-key" else 0
+                    self.assertEqual((frames[-1]["value"], frames[-1]["changes"]),
+                                     (start + delta, int(delta != 0)))
+                    for frame in frames:
+                        if frame["stage"] in ("cross", "intruder", "intruder-up"):
+                            self.assertEqual((frame["value"], frame["changes"]), (start, 0))
+                            self.assertEqual(frame["dividerPt"], start + 48)
+                        else:
+                            self.assertEqual(frame["dividerPt"], frame["value"])
                 if name == "native/views":
                     self.assertIn("panel", frames[-1]["regions"])
                 if name in ("native/views", "native/tabs"):

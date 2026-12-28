@@ -1,0 +1,1201 @@
+{
+  "runs": {
+    "before": {
+      "input": "bf6bd7c3b29f907c18bc2273ad8c2b3f610c0f822ce2e6b4225942b9751192b1",
+      "build": "d76fb9ae6cddd3e6b22efa3f033faeecc5bd5a7de7a9c9afb60b59a42124569f",
+      "checked": 1191,
+      "passed": 8
+    },
+    "after": {
+      "input": "c97dc7a2230e4d3b779b0916ae8313ac1e260f2ed738bd645543bb7ebf28704b",
+      "build": "a4eb772a778dbd649a9acd1e390de559f5cd1b433cbc25a669b60a1e09346ae5",
+      "checked": 1191,
+      "passed": 21
+    }
+  },
+  "cases": {
+    "mouse-resize": {
+      "checked": 35,
+      "before": {
+        "cross": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 228.0
+        },
+        "release": {
+          "value": 244,
+          "changes": 1,
+          "dividerPt": 244.0
+        },
+        "final": {
+          "value": 244,
+          "changes": 1,
+          "dividerPt": 244.0
+        }
+      },
+      "failuresBefore": [],
+      "after": {
+        "cross": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 228.0
+        },
+        "release": {
+          "value": 244,
+          "changes": 1,
+          "dividerPt": 244.0
+        },
+        "final": {
+          "value": 244,
+          "changes": 1,
+          "dividerPt": 244.0
+        }
+      }
+    },
+    "touch-resize": {
+      "checked": 38,
+      "before": {
+        "cross": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 228.0,
+          "actions": [
+            "drag-started",
+            "drag-moved"
+          ]
+        },
+        "release": {
+          "value": 244,
+          "changes": 1,
+          "dividerPt": 244.0,
+          "actions": [
+            "drag-moved",
+            "drag-ended"
+          ]
+        },
+        "final": {
+          "value": 244,
+          "changes": 1,
+          "dividerPt": 244.0
+        }
+      },
+      "failuresBefore": [],
+      "after": {
+        "cross": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 228.0,
+          "actions": [
+            "drag-started",
+            "drag-moved"
+          ]
+        },
+        "release": {
+          "value": 244,
+          "changes": 1,
+          "dividerPt": 244.0,
+          "actions": [
+            "drag-moved",
+            "drag-ended"
+          ]
+        },
+        "final": {
+          "value": 244,
+          "changes": 1,
+          "dividerPt": 244.0
+        }
+      }
+    },
+    "touch-vertical-resize": {
+      "checked": 38,
+      "before": {
+        "cross": {
+          "value": 100,
+          "changes": 0,
+          "dividerPt": 148.0,
+          "actions": [
+            "drag-started",
+            "drag-moved"
+          ]
+        },
+        "release": {
+          "value": 164,
+          "changes": 1,
+          "dividerPt": 164.0,
+          "actions": [
+            "drag-moved",
+            "drag-ended"
+          ]
+        },
+        "final": {
+          "value": 164,
+          "changes": 1,
+          "dividerPt": 164.0
+        }
+      },
+      "failuresBefore": [],
+      "after": {
+        "cross": {
+          "value": 100,
+          "changes": 0,
+          "dividerPt": 148.0,
+          "actions": [
+            "drag-started",
+            "drag-moved"
+          ]
+        },
+        "release": {
+          "value": 164,
+          "changes": 1,
+          "dividerPt": 164.0,
+          "actions": [
+            "drag-moved",
+            "drag-ended"
+          ]
+        },
+        "final": {
+          "value": 164,
+          "changes": 1,
+          "dividerPt": 164.0
+        }
+      }
+    },
+    "mouse-rtl-resize": {
+      "checked": 35,
+      "before": {
+        "cross": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 228.0
+        },
+        "release": {
+          "value": 244,
+          "changes": 1,
+          "dividerPt": 244.0
+        },
+        "final": {
+          "value": 244,
+          "changes": 1,
+          "dividerPt": 244.0
+        }
+      },
+      "failuresBefore": [],
+      "after": {
+        "cross": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 228.0
+        },
+        "release": {
+          "value": 244,
+          "changes": 1,
+          "dividerPt": 244.0
+        },
+        "final": {
+          "value": 244,
+          "changes": 1,
+          "dividerPt": 244.0
+        }
+      }
+    },
+    "mouse-drag-transfer": {
+      "checked": 78,
+      "before": {
+        "cross": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 228.0,
+          "pinFocused": false,
+          "pinned": false
+        },
+        "transfer": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 228.0,
+          "pinFocused": true,
+          "pinned": false
+        },
+        "late-up": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 180.0,
+          "pinFocused": true,
+          "pinned": false
+        },
+        "final": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 180.0,
+          "pinFocused": true,
+          "pinned": true
+        }
+      },
+      "failuresBefore": [
+        "transfer.paneSize"
+      ],
+      "after": {
+        "cross": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 228.0,
+          "pinFocused": false,
+          "pinned": false
+        },
+        "transfer": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 180.0,
+          "pinFocused": true,
+          "pinned": false
+        },
+        "late-up": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 180.0,
+          "pinFocused": true,
+          "pinned": false
+        },
+        "final": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 180.0,
+          "pinFocused": true,
+          "pinned": true
+        }
+      }
+    },
+    "mouse-drag-transfer-burst": {
+      "checked": 68,
+      "before": {
+        "cross": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 228.0,
+          "pinFocused": false,
+          "pinned": false
+        },
+        "transfer": {
+          "value": 244,
+          "changes": 1,
+          "dividerPt": 244.0,
+          "pinFocused": true,
+          "pinned": false
+        },
+        "final": {
+          "value": 244,
+          "changes": 1,
+          "dividerPt": 244.0,
+          "pinFocused": true,
+          "pinned": true
+        }
+      },
+      "failuresBefore": [
+        "transfer.value",
+        "transfer.changes",
+        "activate.value",
+        "activate.changes",
+        "final.value",
+        "final.changes"
+      ],
+      "after": {
+        "cross": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 228.0,
+          "pinFocused": false,
+          "pinned": false
+        },
+        "transfer": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 180.0,
+          "pinFocused": true,
+          "pinned": false
+        },
+        "final": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 180.0,
+          "pinFocused": true,
+          "pinned": true
+        }
+      }
+    },
+    "touch-drag-transfer": {
+      "checked": 81,
+      "before": {
+        "cross": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 228.0,
+          "actions": [
+            "drag-started",
+            "drag-moved"
+          ],
+          "pinFocused": false,
+          "pinned": false
+        },
+        "transfer": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 228.0,
+          "pinFocused": true,
+          "pinned": false,
+          "png": "44bfd62f92326abb09a74d003eeba5211b6f51488d92c87a44534c038665f6b1"
+        },
+        "late-up": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 180.0,
+          "actions": [
+            "drag-moved",
+            "drag-ended"
+          ],
+          "pinFocused": true,
+          "pinned": false
+        },
+        "final": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 180.0,
+          "pinFocused": true,
+          "pinned": true
+        }
+      },
+      "failuresBefore": [
+        "transfer.paneSize"
+      ],
+      "after": {
+        "cross": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 228.0,
+          "actions": [
+            "drag-started",
+            "drag-moved"
+          ],
+          "pinFocused": false,
+          "pinned": false
+        },
+        "transfer": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 180.0,
+          "pinFocused": true,
+          "pinned": false,
+          "png": "8fa9fa017206a6c7eb69fe8df5fae3fb605fed565ec8233b87842ba330f0c3df"
+        },
+        "late-up": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 180.0,
+          "actions": [
+            "drag-moved",
+            "drag-ended"
+          ],
+          "pinFocused": true,
+          "pinned": false
+        },
+        "final": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 180.0,
+          "pinFocused": true,
+          "pinned": true
+        }
+      }
+    },
+    "touch-drag-transfer-burst": {
+      "checked": 71,
+      "before": {
+        "cross": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 228.0,
+          "actions": [
+            "drag-started",
+            "drag-moved"
+          ],
+          "pinFocused": false,
+          "pinned": false
+        },
+        "transfer": {
+          "value": 244,
+          "changes": 1,
+          "dividerPt": 244.0,
+          "actions": [
+            "drag-moved",
+            "drag-ended"
+          ],
+          "pinFocused": true,
+          "pinned": false
+        },
+        "final": {
+          "value": 244,
+          "changes": 1,
+          "dividerPt": 244.0,
+          "pinFocused": true,
+          "pinned": true
+        }
+      },
+      "failuresBefore": [
+        "transfer.value",
+        "transfer.changes",
+        "activate.value",
+        "activate.changes",
+        "final.value",
+        "final.changes"
+      ],
+      "after": {
+        "cross": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 228.0,
+          "actions": [
+            "drag-started",
+            "drag-moved"
+          ],
+          "pinFocused": false,
+          "pinned": false
+        },
+        "transfer": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 180.0,
+          "actions": [
+            "drag-moved",
+            "drag-ended"
+          ],
+          "pinFocused": true,
+          "pinned": false
+        },
+        "final": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 180.0,
+          "pinFocused": true,
+          "pinned": true
+        }
+      }
+    },
+    "mouse-drag-rtl-transfer-burst": {
+      "checked": 68,
+      "before": {
+        "cross": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 228.0,
+          "pinFocused": false,
+          "pinned": false
+        },
+        "transfer": {
+          "value": 244,
+          "changes": 1,
+          "dividerPt": 244.0,
+          "pinFocused": true,
+          "pinned": false
+        },
+        "final": {
+          "value": 244,
+          "changes": 1,
+          "dividerPt": 244.0,
+          "pinFocused": true,
+          "pinned": true
+        }
+      },
+      "failuresBefore": [
+        "transfer.value",
+        "transfer.changes",
+        "activate.value",
+        "activate.changes",
+        "final.value",
+        "final.changes"
+      ],
+      "after": {
+        "cross": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 228.0,
+          "pinFocused": false,
+          "pinned": false
+        },
+        "transfer": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 180.0,
+          "pinFocused": true,
+          "pinned": false
+        },
+        "final": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 180.0,
+          "pinFocused": true,
+          "pinned": true
+        }
+      }
+    },
+    "touch-drag-vertical-transfer-burst": {
+      "checked": 71,
+      "before": {
+        "cross": {
+          "value": 100,
+          "changes": 0,
+          "dividerPt": 148.0,
+          "actions": [
+            "drag-started",
+            "drag-moved"
+          ],
+          "pinFocused": false,
+          "pinned": false
+        },
+        "transfer": {
+          "value": 164,
+          "changes": 1,
+          "dividerPt": 164.0,
+          "actions": [
+            "drag-moved",
+            "drag-ended"
+          ],
+          "pinFocused": true,
+          "pinned": false
+        },
+        "final": {
+          "value": 164,
+          "changes": 1,
+          "dividerPt": 164.0,
+          "pinFocused": true,
+          "pinned": true,
+          "png": "2e32a5b2fa8a87d9903bea926f5ead402e5c3c8f45c69557e299dc3afe8ee180"
+        }
+      },
+      "failuresBefore": [
+        "transfer.value",
+        "transfer.changes",
+        "activate.value",
+        "activate.changes",
+        "final.value",
+        "final.changes"
+      ],
+      "after": {
+        "cross": {
+          "value": 100,
+          "changes": 0,
+          "dividerPt": 148.0,
+          "actions": [
+            "drag-started",
+            "drag-moved"
+          ],
+          "pinFocused": false,
+          "pinned": false
+        },
+        "transfer": {
+          "value": 100,
+          "changes": 0,
+          "dividerPt": 100.0,
+          "actions": [
+            "drag-moved",
+            "drag-ended"
+          ],
+          "pinFocused": true,
+          "pinned": false
+        },
+        "final": {
+          "value": 100,
+          "changes": 0,
+          "dividerPt": 100.0,
+          "pinFocused": true,
+          "pinned": true,
+          "png": "3ed6869e107316d212e3629564401a3ae8ce1a2bbe7a8a02b38e653269ac4e09"
+        }
+      }
+    },
+    "touch-transfer": {
+      "checked": 71,
+      "before": {
+        "transfer": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 180.0,
+          "pinFocused": true,
+          "pinned": false
+        },
+        "late-up": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 180.0,
+          "actions": [
+            "tap"
+          ],
+          "pinFocused": false,
+          "pinned": false
+        },
+        "final": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 180.0,
+          "pinFocused": false,
+          "pinned": false
+        }
+      },
+      "failuresBefore": [
+        "late-up.pinFocused",
+        "activate.pinFocused",
+        "activate.pinned",
+        "activate.pin",
+        "final.pinFocused",
+        "final.pinned",
+        "final.pin"
+      ],
+      "after": {
+        "transfer": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 180.0,
+          "pinFocused": true,
+          "pinned": false
+        },
+        "late-up": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 180.0,
+          "actions": [
+            "tap"
+          ],
+          "pinFocused": true,
+          "pinned": false
+        },
+        "final": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 180.0,
+          "pinFocused": true,
+          "pinned": true
+        }
+      }
+    },
+    "touch-transfer-burst": {
+      "checked": 61,
+      "before": {
+        "transfer": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 180.0,
+          "actions": [
+            "tap"
+          ],
+          "pinFocused": false,
+          "pinned": false
+        },
+        "final": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 180.0,
+          "pinFocused": false,
+          "pinned": false
+        }
+      },
+      "failuresBefore": [
+        "transfer.pinFocused",
+        "activate.pinFocused",
+        "activate.pinned",
+        "activate.pin",
+        "final.pinFocused",
+        "final.pinned",
+        "final.pin"
+      ],
+      "after": {
+        "transfer": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 180.0,
+          "actions": [
+            "tap"
+          ],
+          "pinFocused": true,
+          "pinned": false
+        },
+        "final": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 180.0,
+          "pinFocused": true,
+          "pinned": true
+        }
+      }
+    },
+    "touch-claim-transfer-burst": {
+      "checked": 71,
+      "before": {
+        "transfer": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 228.0,
+          "actions": [
+            "drag-started",
+            "drag-moved"
+          ],
+          "pinFocused": false,
+          "pinned": false
+        },
+        "late-up": {
+          "value": 244,
+          "changes": 1,
+          "dividerPt": 244.0,
+          "actions": [
+            "drag-moved",
+            "drag-ended"
+          ],
+          "pinFocused": false,
+          "pinned": false
+        },
+        "final": {
+          "value": 244,
+          "changes": 1,
+          "dividerPt": 244.0,
+          "pinFocused": false,
+          "pinned": false
+        }
+      },
+      "failuresBefore": [
+        "transfer.pinFocused",
+        "transfer.paneSize",
+        "late-up.value",
+        "late-up.changes",
+        "late-up.pinFocused",
+        "activate.value",
+        "activate.changes",
+        "activate.pinFocused",
+        "activate.pinned",
+        "activate.pin",
+        "final.value",
+        "final.changes",
+        "final.pinFocused",
+        "final.pinned",
+        "final.pin"
+      ],
+      "after": {
+        "transfer": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 180.0,
+          "actions": [
+            "drag-started",
+            "drag-moved"
+          ],
+          "pinFocused": true,
+          "pinned": false
+        },
+        "late-up": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 180.0,
+          "actions": [
+            "drag-moved",
+            "drag-ended"
+          ],
+          "pinFocused": true,
+          "pinned": false
+        },
+        "final": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 180.0,
+          "pinFocused": true,
+          "pinned": true
+        }
+      }
+    },
+    "mouse-hold-away": {
+      "checked": 60,
+      "before": {
+        "cross": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 228.0
+        },
+        "intruder-up": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 180.0,
+          "actions": [
+            "tap"
+          ]
+        },
+        "release": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 180.0
+        },
+        "final": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 180.0
+        }
+      },
+      "failuresBefore": [
+        "intruder-up.paneSize",
+        "release.value",
+        "release.changes",
+        "final.value",
+        "final.changes"
+      ],
+      "after": {
+        "cross": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 228.0
+        },
+        "intruder-up": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 228.0,
+          "actions": [
+            "tap"
+          ]
+        },
+        "release": {
+          "value": 244,
+          "changes": 1,
+          "dividerPt": 244.0
+        },
+        "final": {
+          "value": 244,
+          "changes": 1,
+          "dividerPt": 244.0
+        }
+      }
+    },
+    "mouse-hold-tap": {
+      "checked": 60,
+      "before": {
+        "cross": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 228.0
+        },
+        "intruder-up": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 180.0,
+          "actions": [
+            "tap"
+          ]
+        },
+        "release": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 180.0
+        },
+        "final": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 180.0,
+          "png": "0136ea405c99d359b43caadd31bd8f5355ff11620b758121976ddd6a44c3ffd3"
+        }
+      },
+      "failuresBefore": [
+        "intruder-up.paneSize",
+        "release.value",
+        "release.changes",
+        "final.value",
+        "final.changes"
+      ],
+      "after": {
+        "cross": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 228.0
+        },
+        "intruder-up": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 228.0,
+          "actions": [
+            "tap"
+          ]
+        },
+        "release": {
+          "value": 244,
+          "changes": 1,
+          "dividerPt": 244.0
+        },
+        "final": {
+          "value": 244,
+          "changes": 1,
+          "dividerPt": 244.0,
+          "png": "e0b0feb709f821dd361ef519ab4cca5fc5c3d1889541d5469d43da557a9199c7"
+        }
+      }
+    },
+    "touch-drag-escape": {
+      "checked": 54,
+      "before": {
+        "cross": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 228.0,
+          "actions": [
+            "drag-started",
+            "drag-moved"
+          ]
+        },
+        "late-up": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 180.0,
+          "actions": [
+            "drag-moved",
+            "drag-ended"
+          ]
+        },
+        "final": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 180.0
+        }
+      },
+      "failuresBefore": [],
+      "after": {
+        "cross": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 228.0,
+          "actions": [
+            "drag-started",
+            "drag-moved"
+          ]
+        },
+        "late-up": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 180.0,
+          "actions": [
+            "drag-moved",
+            "drag-ended"
+          ]
+        },
+        "final": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 180.0
+        }
+      }
+    },
+    "touch-drag-key": {
+      "checked": 55,
+      "before": {
+        "cross": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 228.0,
+          "actions": [
+            "drag-started",
+            "drag-moved"
+          ]
+        },
+        "late-up": {
+          "value": 188,
+          "changes": 1,
+          "dividerPt": 188.0,
+          "actions": [
+            "drag-moved",
+            "drag-ended"
+          ]
+        },
+        "final": {
+          "value": 188,
+          "changes": 1,
+          "dividerPt": 188.0
+        }
+      },
+      "failuresBefore": [],
+      "after": {
+        "cross": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 228.0,
+          "actions": [
+            "drag-started",
+            "drag-moved"
+          ]
+        },
+        "late-up": {
+          "value": 188,
+          "changes": 1,
+          "dividerPt": 188.0,
+          "actions": [
+            "drag-moved",
+            "drag-ended"
+          ]
+        },
+        "final": {
+          "value": 188,
+          "changes": 1,
+          "dividerPt": 188.0
+        }
+      }
+    },
+    "touch-cancel": {
+      "checked": 47,
+      "before": {
+        "cross": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 228.0,
+          "actions": [
+            "drag-started",
+            "drag-moved"
+          ]
+        },
+        "final": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 180.0
+        }
+      },
+      "failuresBefore": [],
+      "after": {
+        "cross": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 228.0,
+          "actions": [
+            "drag-started",
+            "drag-moved"
+          ]
+        },
+        "final": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 180.0
+        }
+      }
+    },
+    "mouse-lost-release": {
+      "checked": 44,
+      "before": {
+        "cross": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 228.0
+        },
+        "final": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 180.0
+        }
+      },
+      "failuresBefore": [],
+      "after": {
+        "cross": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 228.0
+        },
+        "final": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 180.0
+        }
+      }
+    },
+    "touch-jitter": {
+      "checked": 39,
+      "before": {
+        "release": {
+          "value": 182,
+          "changes": 1,
+          "dividerPt": 182.0,
+          "actions": [
+            "tap"
+          ]
+        },
+        "final": {
+          "value": 182,
+          "changes": 1,
+          "dividerPt": 182.0
+        }
+      },
+      "failuresBefore": [
+        "release.value",
+        "release.changes",
+        "final.value",
+        "final.changes"
+      ],
+      "after": {
+        "release": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 180.0,
+          "actions": [
+            "tap"
+          ]
+        },
+        "final": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 180.0
+        }
+      }
+    },
+    "touch-jitter-escape": {
+      "checked": 46,
+      "before": {
+        "release": {
+          "value": 182,
+          "changes": 1,
+          "dividerPt": 182.0,
+          "actions": [
+            "tap"
+          ]
+        },
+        "final": {
+          "value": 182,
+          "changes": 1,
+          "dividerPt": 182.0
+        }
+      },
+      "failuresBefore": [
+        "release.value",
+        "release.changes",
+        "final.value",
+        "final.changes"
+      ],
+      "after": {
+        "release": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 180.0,
+          "actions": [
+            "tap"
+          ]
+        },
+        "final": {
+          "value": 180,
+          "changes": 0,
+          "dividerPt": 180.0
+        }
+      }
+    }
+  },
+  "settings": {
+    "adapter": "Apple M2 Max",
+    "renderer": "metal",
+    "scale": 2.0,
+    "viewport": {
+      "width": 360,
+      "height": 200
+    },
+    "nativeWindow": "hidden",
+    "activation": "simulated",
+    "appearance": "Light",
+    "reducedMotion": false,
+    "reducedTransparency": false,
+    "increasedContrast": false,
+    "backend": "macos",
+    "os": "macOS 27.3.1",
+    "capture": "frames",
+    "watch": false
+  }
+}
