@@ -1,0 +1,1209 @@
+{
+  "module": "glassloom-df434f24b459bba6",
+  "platform": "26C91",
+  "browsers": {
+    "chromium": {
+      "version": "161.0.8219.4",
+      "light": {
+        "rects": [
+          {
+            "x": 56,
+            "y": 71,
+            "width": 304,
+            "height": 24
+          },
+          {
+            "x": 56,
+            "y": 133,
+            "width": 304,
+            "height": 24
+          }
+        ],
+        "states": {
+          "initial": [
+            0,
+            0,
+            "none",
+            0,
+            0,
+            0
+          ],
+          "name": [
+            0,
+            0,
+            "name",
+            0,
+            0,
+            0
+          ],
+          "fourth": [
+            4,
+            0,
+            "name",
+            4,
+            0,
+            0
+          ],
+          "left": [
+            4,
+            0,
+            "name",
+            3,
+            1,
+            0
+          ],
+          "pair": [
+            4,
+            0,
+            "name",
+            2,
+            2,
+            0
+          ],
+          "shorten": [
+            5,
+            0,
+            "name",
+            5,
+            0,
+            0
+          ],
+          "password": [
+            5,
+            0,
+            "password",
+            0,
+            0,
+            0
+          ],
+          "mask": [
+            5,
+            1,
+            "password",
+            1,
+            0,
+            0
+          ],
+          "more": [
+            5,
+            2,
+            "password",
+            2,
+            0,
+            0
+          ],
+          "three": [
+            5,
+            3,
+            "password",
+            3,
+            0,
+            0
+          ],
+          "select": [
+            5,
+            3,
+            "password",
+            0,
+            3,
+            0
+          ],
+          "blocked-cut": [
+            5,
+            3,
+            "password",
+            0,
+            3,
+            0
+          ],
+          "replace": [
+            5,
+            1,
+            "password",
+            1,
+            0,
+            0
+          ],
+          "append": [
+            5,
+            2,
+            "password",
+            2,
+            0,
+            0
+          ],
+          "erase": [
+            5,
+            1,
+            "password",
+            1,
+            0,
+            0
+          ],
+          "submit": [
+            5,
+            1,
+            "password",
+            0,
+            1,
+            1
+          ],
+          "previous": [
+            5,
+            1,
+            "name",
+            0,
+            5,
+            1
+          ]
+        },
+        "blocked": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "detached": [
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "sameMask": true,
+        "focus": [
+          [
+            1920,
+            0
+          ],
+          [
+            0,
+            1920
+          ]
+        ],
+        "mask": [
+          [
+            61.5,
+            64.5
+          ],
+          [
+            67.5,
+            70.5
+          ],
+          [
+            74,
+            76.5
+          ]
+        ],
+        "selection": [
+          [
+            70,
+            84
+          ]
+        ]
+      },
+      "dark": {
+        "rects": [
+          {
+            "x": 56,
+            "y": 71,
+            "width": 304,
+            "height": 24
+          },
+          {
+            "x": 56,
+            "y": 133,
+            "width": 304,
+            "height": 24
+          }
+        ],
+        "states": {
+          "initial": [
+            0,
+            0,
+            "none",
+            0,
+            0,
+            0
+          ],
+          "name": [
+            0,
+            0,
+            "name",
+            0,
+            0,
+            0
+          ],
+          "fourth": [
+            4,
+            0,
+            "name",
+            4,
+            0,
+            0
+          ],
+          "left": [
+            4,
+            0,
+            "name",
+            3,
+            1,
+            0
+          ],
+          "pair": [
+            4,
+            0,
+            "name",
+            2,
+            2,
+            0
+          ],
+          "shorten": [
+            5,
+            0,
+            "name",
+            5,
+            0,
+            0
+          ],
+          "password": [
+            5,
+            0,
+            "password",
+            0,
+            0,
+            0
+          ],
+          "mask": [
+            5,
+            1,
+            "password",
+            1,
+            0,
+            0
+          ],
+          "more": [
+            5,
+            2,
+            "password",
+            2,
+            0,
+            0
+          ],
+          "three": [
+            5,
+            3,
+            "password",
+            3,
+            0,
+            0
+          ],
+          "select": [
+            5,
+            3,
+            "password",
+            0,
+            3,
+            0
+          ],
+          "blocked-cut": [
+            5,
+            3,
+            "password",
+            0,
+            3,
+            0
+          ],
+          "replace": [
+            5,
+            1,
+            "password",
+            1,
+            0,
+            0
+          ],
+          "append": [
+            5,
+            2,
+            "password",
+            2,
+            0,
+            0
+          ],
+          "erase": [
+            5,
+            1,
+            "password",
+            1,
+            0,
+            0
+          ],
+          "submit": [
+            5,
+            1,
+            "password",
+            0,
+            1,
+            1
+          ],
+          "previous": [
+            5,
+            1,
+            "name",
+            0,
+            5,
+            1
+          ]
+        },
+        "blocked": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "detached": [
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "sameMask": true,
+        "focus": [
+          [
+            1920,
+            0
+          ],
+          [
+            0,
+            1920
+          ]
+        ],
+        "mask": [
+          [
+            61.5,
+            64.5
+          ],
+          [
+            67.5,
+            70.5
+          ],
+          [
+            73.5,
+            76.5
+          ]
+        ],
+        "selection": [
+          [
+            70,
+            84
+          ]
+        ]
+      }
+    },
+    "firefox": {
+      "version": "162.0.1",
+      "light": {
+        "rects": [
+          {
+            "x": 56,
+            "y": 71,
+            "width": 304,
+            "height": 24
+          },
+          {
+            "x": 56,
+            "y": 133,
+            "width": 304,
+            "height": 24
+          }
+        ],
+        "states": {
+          "initial": [
+            0,
+            0,
+            "none",
+            0,
+            0,
+            0
+          ],
+          "name": [
+            0,
+            0,
+            "name",
+            0,
+            0,
+            0
+          ],
+          "fourth": [
+            4,
+            0,
+            "name",
+            4,
+            0,
+            0
+          ],
+          "left": [
+            4,
+            0,
+            "name",
+            3,
+            1,
+            0
+          ],
+          "pair": [
+            4,
+            0,
+            "name",
+            2,
+            2,
+            0
+          ],
+          "shorten": [
+            5,
+            0,
+            "name",
+            5,
+            0,
+            0
+          ],
+          "password": [
+            5,
+            0,
+            "password",
+            0,
+            0,
+            0
+          ],
+          "mask": [
+            5,
+            1,
+            "password",
+            1,
+            0,
+            0
+          ],
+          "more": [
+            5,
+            2,
+            "password",
+            2,
+            0,
+            0
+          ],
+          "three": [
+            5,
+            3,
+            "password",
+            3,
+            0,
+            0
+          ],
+          "select": [
+            5,
+            3,
+            "password",
+            0,
+            3,
+            0
+          ],
+          "blocked-cut": [
+            5,
+            3,
+            "password",
+            0,
+            3,
+            0
+          ],
+          "replace": [
+            5,
+            1,
+            "password",
+            1,
+            0,
+            0
+          ],
+          "append": [
+            5,
+            2,
+            "password",
+            2,
+            0,
+            0
+          ],
+          "erase": [
+            5,
+            1,
+            "password",
+            1,
+            0,
+            0
+          ],
+          "submit": [
+            5,
+            1,
+            "password",
+            0,
+            1,
+            1
+          ],
+          "previous": [
+            5,
+            1,
+            "name",
+            0,
+            5,
+            1
+          ]
+        },
+        "blocked": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "detached": [
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "sameMask": true,
+        "focus": [
+          [
+            1920,
+            0
+          ],
+          [
+            0,
+            1920
+          ]
+        ],
+        "mask": [
+          [
+            61.5,
+            64.5
+          ],
+          [
+            67.5,
+            70.5
+          ],
+          [
+            74,
+            76.5
+          ]
+        ],
+        "selection": [
+          [
+            70,
+            84.5
+          ]
+        ]
+      },
+      "dark": {
+        "rects": [
+          {
+            "x": 56,
+            "y": 71,
+            "width": 304,
+            "height": 24
+          },
+          {
+            "x": 56,
+            "y": 133,
+            "width": 304,
+            "height": 24
+          }
+        ],
+        "states": {
+          "initial": [
+            0,
+            0,
+            "none",
+            0,
+            0,
+            0
+          ],
+          "name": [
+            0,
+            0,
+            "name",
+            0,
+            0,
+            0
+          ],
+          "fourth": [
+            4,
+            0,
+            "name",
+            4,
+            0,
+            0
+          ],
+          "left": [
+            4,
+            0,
+            "name",
+            3,
+            1,
+            0
+          ],
+          "pair": [
+            4,
+            0,
+            "name",
+            2,
+            2,
+            0
+          ],
+          "shorten": [
+            5,
+            0,
+            "name",
+            5,
+            0,
+            0
+          ],
+          "password": [
+            5,
+            0,
+            "password",
+            0,
+            0,
+            0
+          ],
+          "mask": [
+            5,
+            1,
+            "password",
+            1,
+            0,
+            0
+          ],
+          "more": [
+            5,
+            2,
+            "password",
+            2,
+            0,
+            0
+          ],
+          "three": [
+            5,
+            3,
+            "password",
+            3,
+            0,
+            0
+          ],
+          "select": [
+            5,
+            3,
+            "password",
+            0,
+            3,
+            0
+          ],
+          "blocked-cut": [
+            5,
+            3,
+            "password",
+            0,
+            3,
+            0
+          ],
+          "replace": [
+            5,
+            1,
+            "password",
+            1,
+            0,
+            0
+          ],
+          "append": [
+            5,
+            2,
+            "password",
+            2,
+            0,
+            0
+          ],
+          "erase": [
+            5,
+            1,
+            "password",
+            1,
+            0,
+            0
+          ],
+          "submit": [
+            5,
+            1,
+            "password",
+            0,
+            1,
+            1
+          ],
+          "previous": [
+            5,
+            1,
+            "name",
+            0,
+            5,
+            1
+          ]
+        },
+        "blocked": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "detached": [
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "sameMask": true,
+        "focus": [
+          [
+            2880,
+            0
+          ],
+          [
+            0,
+            2880
+          ]
+        ],
+        "mask": [
+          [
+            61.5,
+            64.5
+          ],
+          [
+            67.5,
+            70.5
+          ],
+          [
+            73.5,
+            76.5
+          ]
+        ],
+        "selection": [
+          [
+            70.5,
+            84
+          ]
+        ]
+      }
+    },
+    "webkit": {
+      "version": "27.2",
+      "light": {
+        "rects": [
+          {
+            "x": 56,
+            "y": 71,
+            "width": 304,
+            "height": 24
+          },
+          {
+            "x": 56,
+            "y": 133,
+            "width": 304,
+            "height": 24
+          }
+        ],
+        "states": {
+          "initial": [
+            0,
+            0,
+            "none",
+            0,
+            0,
+            0
+          ],
+          "name": [
+            0,
+            0,
+            "name",
+            0,
+            0,
+            0
+          ],
+          "fourth": [
+            4,
+            0,
+            "name",
+            4,
+            0,
+            0
+          ],
+          "left": [
+            4,
+            0,
+            "name",
+            3,
+            1,
+            0
+          ],
+          "pair": [
+            4,
+            0,
+            "name",
+            2,
+            2,
+            0
+          ],
+          "shorten": [
+            5,
+            0,
+            "name",
+            5,
+            0,
+            0
+          ],
+          "password": [
+            5,
+            0,
+            "password",
+            0,
+            0,
+            0
+          ],
+          "mask": [
+            5,
+            1,
+            "password",
+            1,
+            0,
+            0
+          ],
+          "more": [
+            5,
+            2,
+            "password",
+            2,
+            0,
+            0
+          ],
+          "three": [
+            5,
+            3,
+            "password",
+            3,
+            0,
+            0
+          ],
+          "select": [
+            5,
+            3,
+            "password",
+            0,
+            3,
+            0
+          ],
+          "blocked-cut": [
+            5,
+            3,
+            "password",
+            0,
+            3,
+            0
+          ],
+          "replace": [
+            5,
+            1,
+            "password",
+            1,
+            0,
+            0
+          ],
+          "append": [
+            5,
+            2,
+            "password",
+            2,
+            0,
+            0
+          ],
+          "erase": [
+            5,
+            1,
+            "password",
+            1,
+            0,
+            0
+          ],
+          "submit": [
+            5,
+            1,
+            "password",
+            0,
+            1,
+            1
+          ],
+          "previous": [
+            5,
+            1,
+            "name",
+            0,
+            5,
+            1
+          ]
+        },
+        "blocked": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "detached": [
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "sameMask": true,
+        "focus": [
+          [
+            3360,
+            0
+          ],
+          [
+            0,
+            3360
+          ]
+        ],
+        "mask": [
+          [
+            65,
+            71
+          ],
+          [
+            73,
+            79
+          ],
+          [
+            81,
+            87
+          ]
+        ],
+        "selection": [
+          [
+            74.5,
+            88.5
+          ]
+        ]
+      },
+      "dark": {
+        "rects": [
+          {
+            "x": 56,
+            "y": 71,
+            "width": 304,
+            "height": 24
+          },
+          {
+            "x": 56,
+            "y": 133,
+            "width": 304,
+            "height": 24
+          }
+        ],
+        "states": {
+          "initial": [
+            0,
+            0,
+            "none",
+            0,
+            0,
+            0
+          ],
+          "name": [
+            0,
+            0,
+            "name",
+            0,
+            0,
+            0
+          ],
+          "fourth": [
+            4,
+            0,
+            "name",
+            4,
+            0,
+            0
+          ],
+          "left": [
+            4,
+            0,
+            "name",
+            3,
+            1,
+            0
+          ],
+          "pair": [
+            4,
+            0,
+            "name",
+            2,
+            2,
+            0
+          ],
+          "shorten": [
+            5,
+            0,
+            "name",
+            5,
+            0,
+            0
+          ],
+          "password": [
+            5,
+            0,
+            "password",
+            0,
+            0,
+            0
+          ],
+          "mask": [
+            5,
+            1,
+            "password",
+            1,
+            0,
+            0
+          ],
+          "more": [
+            5,
+            2,
+            "password",
+            2,
+            0,
+            0
+          ],
+          "three": [
+            5,
+            3,
+            "password",
+            3,
+            0,
+            0
+          ],
+          "select": [
+            5,
+            3,
+            "password",
+            0,
+            3,
+            0
+          ],
+          "blocked-cut": [
+            5,
+            3,
+            "password",
+            0,
+            3,
+            0
+          ],
+          "replace": [
+            5,
+            1,
+            "password",
+            1,
+            0,
+            0
+          ],
+          "append": [
+            5,
+            2,
+            "password",
+            2,
+            0,
+            0
+          ],
+          "erase": [
+            5,
+            1,
+            "password",
+            1,
+            0,
+            0
+          ],
+          "submit": [
+            5,
+            1,
+            "password",
+            0,
+            1,
+            1
+          ],
+          "previous": [
+            5,
+            1,
+            "name",
+            0,
+            5,
+            1
+          ]
+        },
+        "blocked": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "detached": [
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "sameMask": true,
+        "focus": [
+          [
+            3360,
+            0
+          ],
+          [
+            0,
+            3360
+          ]
+        ],
+        "mask": [
+          [
+            65,
+            71
+          ],
+          [
+            73,
+            79
+          ],
+          [
+            81,
+            87
+          ]
+        ],
+        "selection": [
+          [
+            74.5,
+            88.5
+          ]
+        ]
+      }
+    }
+  }
+}
