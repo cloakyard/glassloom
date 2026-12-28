@@ -209,6 +209,9 @@ if (surf) {
   } else {
     surf.addEventListener("timeupdate", changed);
   }
+  // A paused seek can notify the frame callback before the decoder has
+  // current pixels. Refresh the backdrop when the requested frame is ready.
+  surf.addEventListener("seeked", changed);
   surf.addEventListener("error", changed);
   document.addEventListener("visibilitychange", syncSurf);
   reduced.addEventListener("change", () => { syncSurf(); changed(); });

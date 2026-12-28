@@ -2,6 +2,7 @@
   color-scheme: dark;
   font: 100%/1.25 system-ui,sans-serif;
   background:#07151c; color:white;
+  --label-wash:#02101d57;
   --selection:44px;
   --rail:calc(var(--selection) + 8px);
   --pad:clamp(24px,3.6vw,64px);
@@ -55,7 +56,7 @@ main[data-clean] #sample>* {visibility:hidden}
   border-radius:999px; background:#192832;box-shadow:0 5px 18px #00132026;
   display:flex; align-items:center; padding:5px;
 }
-.plate[data-gl-live] { background:#02101d48; text-shadow:0 1px 3px #04142350 }
+.plate[data-gl-live] { background:var(--label-wash); text-shadow:0 1px 3px #04142350 }
 header {
   position:absolute; top:var(--top); left:var(--left); right:var(--right); z-index:1;
   display:flex; justify-content:space-between; pointer-events:none;
@@ -74,7 +75,7 @@ header>*{pointer-events:auto}
    sampled by the movable lens. */
 #caption::before {
   content:""; position:absolute; z-index:-1; inset:-75% -40%;
-  background:radial-gradient(ellipse closest-side,#01091566 55%,transparent);
+  background:radial-gradient(ellipse closest-side,#0109157d 62%,transparent);
 }
 .count { display:flex; align-items:center; gap:12px; font-size:13px; font-weight:600; font-variant-numeric:tabular-nums; letter-spacing:.09em; margin-left:4px }
 .count b { width:46px; height:1px; background:#fff9 }
@@ -116,7 +117,10 @@ footer>* {pointer-events:auto}
 #materials button, #play {font-weight:600}
 #play {font-size:15px}
 #play>span {gap:8px; padding:0 21px; height:var(--rail)}
-#play>span[data-gl-live]:not([data-gl-tone=light]) {background-image:linear-gradient(#02101d26,#02101d26)}
+/* Leave the button's pressure-dependent background color intact. */
+#play>span[data-gl-live]:not([data-gl-tone=light]) {
+  background-image:linear-gradient(var(--label-wash),var(--label-wash));
+}
 #play svg {width:17px}
 #panel {
   border-radius:30px; width:min(max(336px,21rem),100% - var(--left) - var(--right));
@@ -295,6 +299,5 @@ h2 {font-size:1.25rem;line-height:1.25;margin:0;font-weight:600}
 main[aria-busy] #sample:not([data-gl-live]) {background:transparent;border:1px solid #fffa}
 @media(max-width:600px) and (min-height:501px) {
   #panel {padding:6px 20px 14px}
-  #panel .row.size {margin-top:2px}
   #panel .row:last-child {min-height:26px}
 }

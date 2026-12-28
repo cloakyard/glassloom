@@ -5,8 +5,10 @@ import {pathToFileURL} from "node:url";
 import {parseArgs} from "node:util";
 import {chromium, firefox, webkit} from "playwright";
 import sharp from "sharp";
+import {captionContrast,surfContrast} from "./test-aperture-contrast.mjs";
 
-const {values:options} = parseArgs({options:{surf:{type:"string"}, "chromium-only":{type:"boolean"}}});
+const {values:options} = parseArgs({options:{surf:{type:"string"}, contrast:{type:"boolean"}, "chromium-only":{type:"boolean"}}});
+assert(!options.contrast || options.surf,"Use --contrast with --surf path/to/Waves.html");
 const file = options.surf ? pathToFileURL(options.surf) : new URL("../../target/Aperture.html", import.meta.url);
 assert(existsSync(file), options.surf ? "Missing offline film build" : "Run npm --prefix site run build:aperture first");
 
@@ -158,52 +160,6 @@ async function typography(page) {
     assert.deepEqual(small,[]);
     await page.evaluate(() => document.documentElement.style.removeProperty("font-size"));
   }
-}
-
-// Sample the actual pixels behind DOM type. Hide only the glyphs and their
-// shadows, keeping the glass, photo, gradient and original text layout.
-async function captionContrast(page) {
-  await page.addStyleTag({content:`
-    :is(#brand,#caption,#play), :is(#brand,#caption,#play) * {
-      -webkit-text-fill-color:transparent!important; text-shadow:none!important;
-    }
-  `});
-  const linear = Array.from({length:256},(_,n) => {
-    const c = n/255;
-    return c <= .04045 ? c/12.92 : ((c+.055)/1.055)**2.4;
-  });
-  const minima = {};
-  for (const [width,height] of [[390,844],[844,390],[820,1180],[1180,820]]) {
-    await page.setViewportSize({width,height});
-    for (const scene of ["1","2","3"]) {
-      await page.keyboard.press(scene);
-      await frame(page);
-      const regions = await page.locator("#brand, .count:visible span, h1:visible, #play span span:visible")
-        .evaluateAll(nodes => nodes.map(node => {
-          const range = document.createRange();
-          range.selectNodeContents([...node.childNodes].find(n => n.nodeType === Node.TEXT_NODE));
-          const {left,top,right,bottom} = range.getBoundingClientRect();
-          const style = getComputedStyle(node);
-          const label = node.closest("#play") ? "play" : node.closest(".count") ? "count" : node.id || node.localName;
-          return {label,left,top,right,bottom,ink:style.color,opacity:style.opacity};
-        }));
-      const data = await sharp(await page.screenshot({scale:"css"})).removeAlpha().raw().toBuffer();
-      for (const {label,left,top,right,bottom,ink,opacity} of regions) {
-        assert.equal(ink,"rgb(255, 255, 255)");
-        assert.equal(opacity,"1");
-        let peak = 0;
-        for (let y=Math.floor(top);y<bottom;y++) for (let x=Math.floor(left);x<right;x++) {
-          const i = 3*(y*width+x);
-          peak = Math.max(peak,.2126*linear[data[i]]+.7152*linear[data[i+1]]+.0722*linear[data[i+2]]);
-        }
-        const ratio = 1.05/(peak+.05);
-        assert(ratio>=4.5, `${label} on scene ${scene} at ${width} reached only ${ratio.toFixed(2)}∶1`);
-        minima[label] = Math.min(minima[label] ?? Infinity,ratio);
-      }
-    }
-  }
-  assert.deepEqual(Object.keys(minima).sort(),["brand","count","h1","play"]);
-  console.log("Minimum text contrast",minima);
 }
 
 async function scene(page,name) {
@@ -625,6 +581,12 @@ for (const engine of engines) {
   }
   const browser = await engine.launch(options.surf && engine === chromium ? {channel:"chrome"} : {});
   try {
+    if (options.contrast) {
+      await render(browser,phone,surfContrast);
+      await render(browser,{...phone,viewport:{width:844,height:390}},surfContrast);
+      await render(browser,{viewport:{width:1180,height:820}},surfContrast);
+      continue;
+    }
     if (options.surf) {
       await render(browser,{...wide,reducedMotion:"reduce"},surf);
       continue;
