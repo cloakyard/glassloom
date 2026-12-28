@@ -60,6 +60,125 @@ test("fixture tree includes hidden descendants, native and ARIA states without h
   assert.doesNotMatch(JSON.stringify(tree),/private-|\.example|placeholder|value|innerHTML|style/);
 });
 
+// Full reports, probes and standalone trees must see the same current
+// modal even when its wrapper isn't included in the targeted lookup.
+async function modalReport(page,expected) {
+  const {tree,hits} = await verifyTargets(page,Object.keys(expected));
+  assert.deepEqual(tree,await inspectTree(page));
+  const nodes = new Map(tree.nodes.map(node=>[node.id,node]));
+  for (const hit of hits) {
+    const node = nodes.get(hit.target), reason = expected[hit.target];
+    assert.equal(hit.reason,reason,hit.target);
+    assert.deepEqual(await diagnoseHit(page,hit.target),hit);
+    assert.equal(hit.reachable,reason==="hit");
+    if (reason==="inert") {
+      assert(node.inert);
+      assert.deepEqual(node.actions,[]);
+    } else if (reason==="hit") {
+      assert(!node.inert && node.actions.includes("click"));
+    }
+  }
+  return {nodes,composition:tree.composition};
+}
+
+test("a native modal escapes the wrapper but keeps its own clipping, inertness and glass",async t=>{
+  const page = await fixture(t,`
+    <style>
+      main {width:390px;height:520px}
+      section {position:relative;width:40px;height:24px;overflow:hidden;opacity:.25}
+      dialog {width:200px;height:160px;opacity:.8;padding:0;border:0;overflow:hidden}
+      button {width:80px;height:44px}
+    </style>
+    <main data-gl-inspect="page" data-gl-live>
+      <button id="play">Open</button>
+      <section data-gl-inspect="wrapper" inert>
+        <dialog data-gl-inspect="sheet" data-gl-live aria-modal="true">
+          <button id="edit" data-gl-live>Apply</button><button id="undo" inert>Undo</button>
+          <div inert><button id="copy">Copy</button></div>
+          <button id="swap" style="position:absolute;top:180px">Outside</button>
+        </dialog>
+      </section>
+    </main>`);
+  const dialog = page.locator("dialog");
+  await page.focus("#play");
+  await dialog.evaluate(el=>el.showModal());
+  const {nodes,composition} = await modalReport(page,{
+    play:"inert",edit:"hit",undo:"inert",copy:"inert",swap:"clipped"
+  });
+  const sheet = nodes.get("sheet");
+  assert.equal(sheet.parent,"wrapper");
+  assert.equal(sheet.opacity,.8);
+  assert(sheet.visible && !sheet.clipped && nodes.get("edit").visible);
+  assert.deepEqual(sheet.rect,sheet.clipRect);
+  assert.deepEqual(composition.surfaces,["page","sheet","edit"]);
+  assert.deepEqual(composition.nested,[{outer:"sheet",inner:"edit"}]);
+  assert(nodes.get("swap").clipped && !nodes.get("swap").visible);
+  // Browsers can defer blurring the focused control until the next
+  // frame on becoming inert. Settle focus before comparing snapshots.
+  await dialog.evaluate(el=>{el.inert=true;document.activeElement.blur();});
+  await modalReport(page,{play:"inert",edit:"inert"});
+  await dialog.evaluate(el=>{el.inert=false;el.close();});
+  const closed = await modalReport(page,{play:"hit",edit:"hidden"});
+  assert(closed.nodes.get("play").focused);
+  assert.deepEqual(closed.composition.surfaces,["page"]);
+  // Neither [open] nor aria-modal promotes a non-modal dialog.
+  await dialog.evaluate(el=>el.show());
+  const ordinary = await modalReport(page,{play:"hit",edit:"inert"});
+  assert.equal(ordinary.nodes.get("sheet").opacity,.2);
+  assert(ordinary.nodes.get("sheet").clipped);
+});
+
+test("stacked modals follow browser order through focus loss and close",async t=>{
+  const page = await fixture(t,`
+    <style>button {width:80px;height:44px} dialog {opacity:.5}</style>
+    <button id="play">Open</button>
+    <dialog id="first"><button id="copy">Copy</button></dialog>
+    <dialog id="second"><button id="edit">Edit</button>
+      <dialog id="third"><button id="undo">Undo</button></dialog>
+    </dialog>`);
+  const show = id=>page.locator("#"+id).evaluate(el=>el.showModal());
+  const close = id=>page.locator("#"+id).evaluate(el=>el.close());
+  await page.focus("#play");
+  await show("second");
+  await show("third");
+  const nested = await modalReport(page,{play:"inert",edit:"inert",undo:"hit"});
+  assert.equal(nested.nodes.get("undo").opacity,.5);
+  await show("first");
+  await page.evaluate(()=>document.activeElement.blur());
+  await modalReport(page,{play:"inert",edit:"inert",undo:"inert",copy:"hit"});
+  await close("first");
+  await modalReport(page,{play:"inert",edit:"inert",undo:"hit"});
+  await close("third");
+  await modalReport(page,{play:"inert",edit:"hit",undo:"hidden"});
+  await close("second");
+  await modalReport(page,{play:"hit",edit:"hidden",undo:"hidden"});
+});
+
+test("stacked modal inspection does not invent a target without hit or focus evidence",async t=>{
+  const page = await fixture(t,`
+    <style>dialog,dialog::backdrop {pointer-events:none}</style>
+    <button id="play">Open</button>
+    <dialog><button id="edit">Edit</button></dialog>
+    <dialog><button id="copy">Copy</button></dialog>`);
+  await page.evaluate(()=>{
+    for (const dialog of document.querySelectorAll("dialog")) dialog.showModal();
+  });
+  // With no hit the focused control still identifies its own layer.
+  const focused = (await inspectTree(page)).nodes.find(node=>node.id==="copy");
+  assert(focused.focused && !focused.inert && focused.actions.includes("focus"));
+  await page.evaluate(()=>document.activeElement.blur());
+  await modalReport(page,{play:"inert",edit:"inert",copy:"inert"});
+});
+
+test("without modal selector support an open dialog keeps ordinary DOM estimates",async t=>{
+  const page = await fixture(t,`
+    <button id="play">Open</button>
+    <div style="opacity:.5" inert><dialog open><button id="edit">Edit</button></dialog></div>`);
+  await page.evaluate(()=>{ CSS.supports=()=>false; });
+  const {nodes} = await modalReport(page,{play:"hit",edit:"inert"});
+  assert.equal(nodes.get("edit").opacity,.5);
+});
+
 test("transparent interception matches actual pointer dispatch, then passes through to a descendant",async t=>{
   const page = await fixture(t,`
     <style>button,aside{position:absolute;left:32px;top:24px;width:160px;height:64px;padding:0;border:0}

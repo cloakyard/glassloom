@@ -127,9 +127,24 @@ function snapshot({mode,id,point,targets}) {
       });
     }
   }
+  // An open, non-modal dialog stays in its ordinary layout. showModal()
+  // promotes the dialog and blocks the rest of the document without
+  // writing [inert]. Multiple dialogs can match :modal at once. Consult
+  // the browser's frontmost hit (including a backdrop) and focus, never
+  // source order. If neither identifies a dialog, offer no actions.
+  const modal = "dialog:modal";
+  const dialogs = globalThis.CSS?.supports?.("selector(dialog:modal)")
+    ? document.querySelectorAll(modal) : [];
+  const active = dialogs.length>1
+    ? document.elementFromPoint(innerWidth/2,innerHeight/2)?.closest(modal) ??
+      document.activeElement?.closest(modal)
+    : dialogs[0];
   const parents = new Map();
   function describe(el) {
-    const ancestor = parents.get(el.parentElement);
+    // Keep the DOM parent ID but begin a new clip, opacity and glass
+    // context at every promoted dialog, including a covered one.
+    const promoted = dialogs.length && el.localName==="dialog" && el.matches(modal);
+    const ancestor = promoted ? undefined : parents.get(el.parentElement);
     const style = getComputedStyle(el);
     const {x,y,width,height} = el.getBoundingClientRect();
     const rect = {x,y,width,height};
@@ -174,7 +189,12 @@ function snapshot({mode,id,point,targets}) {
     const tag = tags.has(el.localName) ? el.localName : "other";
     const role = roleOf(el,tag);
     const disabled = el.matches(":disabled") || !!el.closest('[aria-disabled="true" i]');
-    const inert = !!el.closest("[inert]");
+    // Native modal content escapes an inert wrapper. Explicit inertness
+    // on the active dialog itself or within it still takes precedence.
+    const explicit = el.closest("[inert]");
+    const inert = dialogs.length
+      ? !active?.contains(el) || (explicit!==null && active.contains(explicit))
+      : explicit!==null;
     const readOnly = el.matches("input[readonly],textarea[readonly]") || state(el,"readonly")===true;
     const actions = [];
     if (!hidden && !disabled && !inert) {

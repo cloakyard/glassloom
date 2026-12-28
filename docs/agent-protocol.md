@@ -51,6 +51,14 @@ An agent can follow this instruction directly.
 
 Each record includes tag, inferred role, full `rect`, estimated `clipRect`, opacity, visibility, pointer events, stacking index and control states such as focus, selection, checked, pressed, expanded, disabled and read-only. Bounds and input coordinates use viewport CSS pixels. For a PNG multiply coordinates by the capture scale. The clipping estimate handles rectangular overflow. The real point test uses `document.elementsFromPoint`, so rounded corners, overlaps and transforms can affect the result. A descendant can receive the hit on behalf of a button. Native inputs with opacity zero can legitimately own the touch.
 
+### Inspect a native modal
+
+With `dialog:modal` support, opening a dialog with `showModal()` marks background nodes `inert`, clears their suggested actions and returns `reason: "inert"` for visible blocked targets. Inspect again after closing to see which controls can receive input. A dialog opened with `show()` or the `open` attribute keeps its ordinary layout and does not block the page. Setting `aria-modal` alone does not promote a control.
+
+Follow `parent` for DOM ownership. Each promoted dialog starts a new viewport clip, opacity calculation and glass group. It escapes an inert wrapper. Explicit `inert` on the dialog or descendants still blocks those controls.
+
+Several dialogs can match `:modal` simultaneously. The inspector checks the browser hit at the viewport center, including a dialog's backdrop, then checks focus if needed. If neither identifies a dialog, it conservatively treats all targets as inert until a fresh observation can identify the active layer. Browsers without selector support retain ordinary DOM estimates and point tests.
+
 ### Inspect how glass is grouped
 
 Run `node site/scripts/inspect.mjs tree app/aperture --renderer webgl --viewport 390x844` and inspect `tree.composition`. The field appears when at least one visible element owns a live Glassloom surface (`data-gl-live`) or declares a custom surface (`data-gl-inspect-surface`). An opaque fallback can have no live surfaces.
