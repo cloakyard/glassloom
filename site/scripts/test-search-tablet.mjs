@@ -92,11 +92,12 @@ function observeLenses({webgl,landing}) {
   // Follow it from the transformed 2D path through the cached texture
   // and its draw rectangle. A stationary frame retains the last draw.
   const views=new WeakMap(),images=new WeakMap(),ink=new WeakMap();
-  let plate,painted=false;
+  let plate,foreground,painted=false;
   function artwork(texture,u) {
     if (!ink.has(texture)) return;
     painted=true;
-    const path=ink.get(texture);
+    const {path,cols,rows,id}=ink.get(texture);
+    foreground={cols,rows,id,drawWidth:2*u[2],drawHeight:2*u[3]};
     const width=2*u[2]/u[5];
     plate=path && {x:u[0]/u[5]+(path.x-.5)*width,width:path.width*width,opacity:path.opacity};
   }
@@ -123,10 +124,13 @@ function observeLenses({webgl,landing}) {
       if (path && path.width>.08 && path.width<.6) fills.set(this.canvas,{...path,opacity:this.globalAlpha});
       return fill.apply(this,args);
     };
+    let serial=0;
     function capture(image,texture) {
       // 300 x 44 pt at 2x, with up to 10 pt of texture padding per side.
-      if (image instanceof HTMLCanvasElement && image.width>=600 && image.width<=640 && image.height===88)
-        ink.set(texture,fills.get(image) ?? null);
+      if (image instanceof HTMLCanvasElement && image.width>=600 && image.width<=640 && image.height===88) {
+        const id=ink.get(texture)?.id ?? ++serial;
+        ink.set(texture,{path:fills.get(image),cols:image.width,rows:image.height,id});
+      }
     }
     if (webgl) {
       const gl=WebGL2RenderingContext.prototype;
@@ -166,6 +170,11 @@ function observeLenses({webgl,landing}) {
       };
     }
     window.currentPlate=()=>plate;
+    window.takeForeground=()=>{
+      const current=foreground;
+      foreground=undefined;
+      return current;
+    };
   }
   const draws=[], submissions=[];
   function record(u) {
@@ -286,6 +295,7 @@ function install({lift,points,landing,moves,contacts:receipts}) {
         animation.dispatchEvent(new Event("finish"));
     }
     window.takeSubmissions?.();
+    window.takeForeground?.();
     const callbacks=[];
     for(const key of [...frames.keys()]) {
       const paint=frames.get(key);
@@ -297,7 +307,9 @@ function install({lift,points,landing,moves,contacts:receipts}) {
     const visible=face.checkVisibility({opacityProperty:true,visibilityProperty:true});
     const opacity=visible ? Number(getComputedStyle(marker).opacity) : 0;
     readings.push({time,x:left+width/2,y:top+height/2,width,height,opacity,
-      animation:!!animation,callbacks,plate:window.currentPlate?.(),submissions:window.takeSubmissions?.()});
+      animation:!!animation,callbacks,plate:window.currentPlate?.(),
+      ink:window.takeForeground?.(),returning:!!face.style.transform,
+      submissions:window.takeSubmissions?.()});
   }
   if (moves) {
     // Replay the XCTest waypoints over the equivalent Coastline slots.
@@ -504,6 +516,31 @@ function submitted({take,points,lift},{box,readings,adapter}) {
     widest:round(Math.max(...lenses.map(p=>p.width))),samples};
 }
 
+// Follow the actual foreground draw. A fully raised tab can reuse its
+// cached image without drawing new ink. On release the plate can be at
+// rest while the selection is still changing width inside that image.
+function checkTapInk({session,take,clock,lift},readings) {
+  const name=[backend,session,take,clock].join(" ");
+  const draws=readings.filter(p=>p.ink);
+  const rest=draws.at(-1)?.ink;
+  assert(rest?.cols===600 && rest.rows===88,name+" missing 300 × 44 pt resting ink at 2×");
+  let covered=false;
+  for(const {time,ink,plate,submissions,returning} of draws) {
+    if (time<=lift || submissions[0]?.length!==0 || plate?.opacity!==1 ||
+        ink.drawWidth!==rest.cols || ink.drawHeight!==rest.rows) continue;
+    assert(ink.cols===rest.cols && ink.rows===rest.rows,
+      name+" at +"+round(time-lift)+" ms after lift drew "+ink.cols+"×"+ink.rows+" ink into 600×88");
+    // The longer hold (take 3) can reach its final width before release
+    // motion ends. Both quick taps must exercise a moving selection.
+    covered ||= returning && (take===3 || Math.abs(plate.width-81)>.01);
+  }
+  assert(covered,name+" missing native-size ink before the rim settled");
+  // One uninterrupted touch needs at most one expanded and one resting
+  // texture. Count actual texture switches, including a return to a cache.
+  const swaps=draws.filter((p,i)=>i && p.ink.id!==draws[i-1].ink.id);
+  assert(swaps.length<=1,name+" changed ink textures "+swaps.length+" times");
+}
+
 function landingTrace(flight,frames) {
   const {take,points,lift}=flight, {adapter,readings}=frames;
   const end=Math.max(1200,lift+750,points.at(-1).time+17);
@@ -550,6 +587,7 @@ function landingTrace(flight,frames) {
   if (!reference && !drag && !tapClock) assert.equal(late.length,35);
   const result={take,lift,adapter,full:score(errors),landing:score(late),rest:[round(rest.x),round(rest.width)],samples};
   if (tapClock) {
+    if (hardware && !measureOnly) checkTapInk(flight,readings);
     const first=errors.filter(p=>p.fromReceipt<=100);
     assert(first.length>=4 && late.length>=25,"Too few paired iPad poses");
     return {...result,session:flight.session,clock:flight.clock,first100:score(first)};
@@ -625,6 +663,24 @@ if (reference && !measureOnly) throw new Error("--reference lens.csv requires a 
 if (option && ((!hardware && !measureOnly && option!=="--trajectory") || !output || (measureOnly && !supplied)))
   throw new Error("Use optional --landing, --tap-clock, --drag, --timed-drag or --dwell followed by --trajectory, --hardware or --webgl with an output path. For --measure-only, --measure-hardware or --measure-webgl also set GLASSLOOM_WEB_PACKAGE.");
 if (measureOnly) console.log("Measurement only. Calibrated error limits disabled.");
+// Check each gesture independently so averages cannot hide a regression.
+// One point is one pixel in the retained 1× SwiftUI contours. A smaller
+// error always passes. Keep measurement-only mode for new experiments.
+const tapBaseline=tapClock && !measureOnly ? JSON.parse(await readFile(new URL(
+  "../search-web/tablet/clock/new-"+(webgl?"webgl":hardware?"hardware":"trajectory")+".json",apple))) : null;
+function checkTapScores(engine,result) {
+  const {session,take,clock}=result;
+  const expected=tapBaseline.browsers.find(b=>b.engine===engine).runs.find(run=>
+    run.session===session && run.take===take && run.clock===clock);
+  assert(expected,"Missing reference for "+[engine,session,take,clock].join(" "));
+  for (const span of ["first100","landing"]) {
+    assert.equal(result[span].count,expected[span].count,"Different paired frames");
+    for (const axis of ["center","width"]) for (const stat of ["mae","max"]) {
+      const before=expected[span][axis][stat],after=result[span][axis][stat];
+      assert(after<=before+1,[engine,session,take,clock,span,axis,stat,before,"→",after].join(" "));
+    }
+  }
+}
 const scratch=supplied ? null : await mkdtemp(join(tmpdir(),"glassloom-tablet-"));
 try {
   const folder=supplied ? resolve(supplied) : join(scratch,"web");
@@ -646,6 +702,7 @@ try {
         if (landing) {
           const result=landingTrace(flight,frames);
           runs.push(result);
+          if (tapBaseline) checkTapScores(engine.name(),result);
           if (tapClock) console.log(engine.name(),result.session,result.take,result.clock,result.first100);
           else console.log(engine.name(),result.take,result.landing);
           continue;
