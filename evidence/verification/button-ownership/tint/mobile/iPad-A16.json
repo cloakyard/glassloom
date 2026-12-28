@@ -1,0 +1,891 @@
+{
+  "model": "iPad-A16",
+  "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-3",
+  "packages": {
+    "previous": {
+      "module": "glassloom-4b52b9662cfeab0b",
+      "button": "d40e23de4c888d5fe9b3a4ff9dec3ec25791511f92a28428488952b48db66f88"
+    },
+    "current": {
+      "module": "glassloom-138ed74c6b57c0bd",
+      "button": "89ce735e3be745c45fa1cbf00b73b8d1f9b95f2bcf4091b1acdc2db525d6690e"
+    }
+  },
+  "records": {
+    "Previous Standalone": [
+      {
+        "events": [
+          [
+            "pointerdown",
+            "touch",
+            true,
+            true,
+            1,
+            72
+          ],
+          [
+            "pointerup",
+            "touch",
+            true,
+            true,
+            77,
+            72
+          ],
+          [
+            "click",
+            "mouse",
+            true,
+            true,
+            232,
+            72
+          ]
+        ],
+        "height": 44,
+        "lift": [
+          144,
+          144.138,
+          1.001,
+          0.272,
+          0.272,
+          true
+        ],
+        "rest": [
+          144,
+          144,
+          1,
+          null,
+          null,
+          false
+        ]
+      },
+      {
+        "events": [
+          [
+            "pointerdown",
+            "touch",
+            true,
+            true,
+            0,
+            72
+          ],
+          [
+            "pointerup",
+            "touch",
+            true,
+            true,
+            913,
+            72
+          ]
+        ],
+        "height": 44,
+        "sampleTime": 551,
+        "held": [
+          144,
+          160,
+          1.111,
+          1,
+          1,
+          true
+        ],
+        "lift": [
+          144,
+          160,
+          1.111,
+          1,
+          1,
+          true
+        ],
+        "rest": [
+          144,
+          144,
+          1,
+          null,
+          null,
+          false
+        ]
+      },
+      {
+        "events": [
+          [
+            "pointerdown",
+            "touch",
+            true,
+            true,
+            0,
+            72
+          ],
+          [
+            "pointerup",
+            "touch",
+            true,
+            true,
+            1664,
+            232
+          ]
+        ],
+        "height": 44,
+        "lift": [
+          144,
+          144,
+          1,
+          null,
+          null,
+          false
+        ],
+        "rest": [
+          144,
+          144,
+          1,
+          null,
+          null,
+          false
+        ]
+      },
+      {
+        "events": [
+          [
+            "pointerdown",
+            "touch",
+            true,
+            true,
+            0,
+            72
+          ],
+          [
+            "pointerup",
+            "touch",
+            true,
+            true,
+            77,
+            72
+          ],
+          [
+            "click",
+            "mouse",
+            true,
+            true,
+            77,
+            72
+          ]
+        ],
+        "height": 44,
+        "lift": [
+          144,
+          144.08,
+          1.001,
+          0.237,
+          0.237,
+          true
+        ],
+        "rest": [
+          144,
+          144,
+          1,
+          null,
+          null,
+          false
+        ]
+      }
+    ],
+    "Previous Navigation": [
+      {
+        "events": [
+          [
+            "pointerdown",
+            "touch",
+            true,
+            true,
+            0,
+            72
+          ],
+          [
+            "pointerup",
+            "touch",
+            true,
+            true,
+            82,
+            72
+          ],
+          [
+            "click",
+            "mouse",
+            true,
+            true,
+            82,
+            72
+          ]
+        ],
+        "height": 44,
+        "lift": [
+          144,
+          154.206,
+          1.071,
+          0.272,
+          0.272,
+          true
+        ],
+        "rest": [
+          144,
+          144,
+          1,
+          null,
+          null,
+          false
+        ]
+      },
+      {
+        "events": [
+          [
+            "pointerdown",
+            "touch",
+            true,
+            true,
+            0,
+            72
+          ],
+          [
+            "pointerup",
+            "touch",
+            true,
+            true,
+            910,
+            72
+          ]
+        ],
+        "height": 44,
+        "sampleTime": 552,
+        "held": [
+          144,
+          160,
+          1.111,
+          1,
+          1,
+          true
+        ],
+        "lift": [
+          144,
+          160,
+          1.111,
+          1,
+          1,
+          true
+        ],
+        "rest": [
+          144,
+          144,
+          1,
+          null,
+          null,
+          false
+        ]
+      },
+      {
+        "events": [
+          [
+            "pointerdown",
+            "touch",
+            true,
+            true,
+            0,
+            72
+          ],
+          [
+            "pointerup",
+            "touch",
+            true,
+            true,
+            1652,
+            232
+          ]
+        ],
+        "height": 44,
+        "lift": [
+          144,
+          144,
+          1,
+          null,
+          null,
+          false
+        ],
+        "rest": [
+          144,
+          144,
+          1,
+          null,
+          null,
+          false
+        ]
+      },
+      {
+        "events": [
+          [
+            "pointerdown",
+            "touch",
+            true,
+            true,
+            0,
+            72
+          ],
+          [
+            "pointerup",
+            "touch",
+            true,
+            true,
+            82,
+            72
+          ],
+          [
+            "click",
+            "mouse",
+            true,
+            true,
+            82,
+            72
+          ]
+        ],
+        "height": 44,
+        "lift": [
+          144,
+          154.061,
+          1.07,
+          0.266,
+          0.266,
+          true
+        ],
+        "rest": [
+          144,
+          144,
+          1,
+          null,
+          null,
+          false
+        ]
+      }
+    ],
+    "Current Standalone": [
+      {
+        "events": [
+          [
+            "pointerdown",
+            "touch",
+            true,
+            true,
+            0,
+            72
+          ],
+          [
+            "pointerup",
+            "touch",
+            true,
+            true,
+            79,
+            72
+          ],
+          [
+            "click",
+            "mouse",
+            true,
+            true,
+            79,
+            72
+          ]
+        ],
+        "height": 44,
+        "lift": [
+          144,
+          144.096,
+          1.001,
+          0.248,
+          0.248,
+          true
+        ],
+        "rest": [
+          144,
+          144,
+          1,
+          null,
+          null,
+          false
+        ]
+      },
+      {
+        "events": [
+          [
+            "pointerdown",
+            "touch",
+            true,
+            true,
+            0,
+            72
+          ],
+          [
+            "pointerup",
+            "touch",
+            true,
+            true,
+            905,
+            72
+          ]
+        ],
+        "height": 44,
+        "sampleTime": 552,
+        "held": [
+          144,
+          160,
+          1.111,
+          1,
+          1,
+          false
+        ],
+        "lift": [
+          144,
+          160,
+          1.111,
+          1,
+          1,
+          true
+        ],
+        "rest": [
+          144,
+          144,
+          1,
+          null,
+          null,
+          false
+        ]
+      },
+      {
+        "events": [
+          [
+            "pointerdown",
+            "touch",
+            true,
+            true,
+            0,
+            72
+          ],
+          [
+            "pointerup",
+            "touch",
+            true,
+            true,
+            1666,
+            232
+          ]
+        ],
+        "height": 44,
+        "lift": [
+          144,
+          144,
+          1,
+          null,
+          null,
+          false
+        ],
+        "rest": [
+          144,
+          144,
+          1,
+          null,
+          null,
+          false
+        ]
+      },
+      {
+        "events": [
+          [
+            "pointerdown",
+            "touch",
+            true,
+            true,
+            0,
+            72
+          ],
+          [
+            "pointerup",
+            "touch",
+            true,
+            true,
+            82,
+            72
+          ],
+          [
+            "click",
+            "mouse",
+            true,
+            true,
+            83,
+            72
+          ]
+        ],
+        "height": 44,
+        "lift": [
+          144,
+          144.138,
+          1.001,
+          0.272,
+          0.272,
+          true
+        ],
+        "rest": [
+          144,
+          144,
+          1,
+          null,
+          null,
+          false
+        ]
+      }
+    ],
+    "Current Navigation": [
+      {
+        "events": [
+          [
+            "pointerdown",
+            "touch",
+            true,
+            true,
+            0,
+            72
+          ],
+          [
+            "pointerup",
+            "touch",
+            true,
+            true,
+            74,
+            72
+          ],
+          [
+            "click",
+            "mouse",
+            true,
+            true,
+            75,
+            72
+          ]
+        ],
+        "height": 44,
+        "lift": [
+          144,
+          153.018,
+          1.063,
+          0.225,
+          0.225,
+          true
+        ],
+        "rest": [
+          144,
+          144,
+          1,
+          null,
+          null,
+          false
+        ]
+      },
+      {
+        "events": [
+          [
+            "pointerdown",
+            "touch",
+            true,
+            true,
+            0,
+            72
+          ],
+          [
+            "pointerup",
+            "touch",
+            true,
+            true,
+            909,
+            72
+          ]
+        ],
+        "height": 44,
+        "sampleTime": 552,
+        "held": [
+          144,
+          160,
+          1.111,
+          1,
+          1,
+          false
+        ],
+        "lift": [
+          144,
+          160,
+          1.111,
+          1,
+          1,
+          true
+        ],
+        "rest": [
+          144,
+          144,
+          1,
+          null,
+          null,
+          false
+        ]
+      },
+      {
+        "events": [
+          [
+            "pointerdown",
+            "touch",
+            true,
+            true,
+            1,
+            72
+          ],
+          [
+            "pointerup",
+            "touch",
+            true,
+            true,
+            1660,
+            232
+          ]
+        ],
+        "height": 44,
+        "lift": [
+          144,
+          144,
+          1,
+          null,
+          null,
+          false
+        ],
+        "rest": [
+          144,
+          144,
+          1,
+          null,
+          null,
+          false
+        ]
+      },
+      {
+        "events": [
+          [
+            "pointerdown",
+            "touch",
+            true,
+            true,
+            0,
+            72
+          ],
+          [
+            "pointerup",
+            "touch",
+            true,
+            true,
+            73,
+            72
+          ],
+          [
+            "click",
+            "mouse",
+            true,
+            true,
+            73,
+            72
+          ]
+        ],
+        "height": 44,
+        "lift": [
+          144,
+          152.707,
+          1.06,
+          0.213,
+          0.213,
+          true
+        ],
+        "rest": [
+          144,
+          144,
+          1,
+          null,
+          null,
+          false
+        ]
+      }
+    ],
+    "Plain Button": [
+      {
+        "events": [
+          [
+            "pointerdown",
+            "touch",
+            true,
+            true,
+            0,
+            72
+          ],
+          [
+            "pointerup",
+            "touch",
+            true,
+            true,
+            74,
+            72
+          ],
+          [
+            "click",
+            "mouse",
+            true,
+            true,
+            75,
+            72
+          ]
+        ],
+        "height": 44,
+        "lift": [
+          144,
+          144,
+          1,
+          null,
+          null,
+          false
+        ],
+        "rest": [
+          144,
+          144,
+          1,
+          null,
+          null,
+          false
+        ]
+      },
+      {
+        "events": [
+          [
+            "pointerdown",
+            "touch",
+            true,
+            true,
+            0,
+            72
+          ],
+          [
+            "pointerup",
+            "touch",
+            true,
+            true,
+            902,
+            72
+          ]
+        ],
+        "height": 44,
+        "sampleTime": 552,
+        "held": [
+          144,
+          144,
+          1,
+          null,
+          null,
+          false
+        ],
+        "lift": [
+          144,
+          144,
+          1,
+          null,
+          null,
+          false
+        ],
+        "rest": [
+          144,
+          144,
+          1,
+          null,
+          null,
+          false
+        ]
+      },
+      {
+        "events": [
+          [
+            "pointerdown",
+            "touch",
+            true,
+            true,
+            0,
+            72
+          ],
+          [
+            "pointerup",
+            "touch",
+            true,
+            true,
+            1666,
+            232
+          ]
+        ],
+        "height": 44,
+        "lift": [
+          144,
+          144,
+          1,
+          null,
+          null,
+          false
+        ],
+        "rest": [
+          144,
+          144,
+          1,
+          null,
+          null,
+          false
+        ]
+      },
+      {
+        "events": [
+          [
+            "pointerdown",
+            "touch",
+            true,
+            true,
+            0,
+            72
+          ],
+          [
+            "pointerup",
+            "touch",
+            true,
+            true,
+            73,
+            72
+          ],
+          [
+            "click",
+            "mouse",
+            true,
+            true,
+            73,
+            72
+          ]
+        ],
+        "height": 44,
+        "lift": [
+          144,
+          144,
+          1,
+          null,
+          null,
+          false
+        ],
+        "rest": [
+          144,
+          144,
+          1,
+          null,
+          null,
+          false
+        ]
+      }
+    ]
+  }
+}

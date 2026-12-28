@@ -106,6 +106,7 @@ on:
       - 'site/scripts/test-control-rebinding.mjs'
       - 'site/scripts/test-slider-ownership.mjs'
       - 'site/scripts/test-button-ownership.mjs'
+      - 'site/scripts/test-button-tint.mjs'
       - 'site/scripts/test-row-action-parity.mjs'
       - 'evidence/verification/button-ownership/package/**'
       - 'evidence/verification/slider-web/package/**'
@@ -196,6 +197,11 @@ on:
       - 'scripts/test_inspect_macos.py'
       - 'scripts/check-webkit-menu-shadow'
       - 'scripts/webkit_fixture.py'
+      - 'scripts/check-webkit-button'
+      - 'scripts/test_webkit_button.py'
+      - 'reference/search-web/Button.html'
+      - 'reference/search-web/ButtonTests.swift'
+      - 'evidence/verification/button-ownership/tint/**'
       - 'scripts/check-webkit-stepper'
       - 'scripts/test_webkit_stepper.py'
       - 'reference/search-web/Stepper.html'
@@ -485,6 +491,7 @@ jobs:
             evidence/verification/luminance-split/photos
             evidence/verification/control-updates
             evidence/verification/button-ownership/package
+            evidence/verification/button-ownership/tint
             evidence/verification/slider-web/package
             reference/interaction
             site/src/components
@@ -568,6 +575,8 @@ jobs:
           /usr/bin/python3 scripts/check-tablet-repeats.py --compare transit --check
           /usr/bin/python3 -m unittest scripts.test_tablet_repeats scripts.test_search_drag_clock scripts.test_search_tap_clock scripts.test_search_pair
           /usr/bin/python3 scripts/check-webkit-menu-shadow --check-recorded
+          /usr/bin/python3 scripts/check-webkit-button --check-recorded
+          /usr/bin/python3 -m unittest scripts.test_webkit_button
           /usr/bin/python3 scripts/check-webkit-stepper --check-recorded
           /usr/bin/python3 -m unittest scripts.test_webkit_stepper
           /usr/bin/python3 scripts/check-webkit-touch-scale --check-recorded
@@ -698,6 +707,7 @@ jobs:
           node site/scripts/test-sheet-interruptions.mjs "${modules[0]}" > "$RUNNER_TEMP/sheet-interruptions.json"
           node site/scripts/test-sheet-edges.mjs "${modules[0]}" > "$RUNNER_TEMP/sheet-edges.json"
           node site/scripts/test-button-ownership.mjs "${modules[0]}" > "$RUNNER_TEMP/button-ownership.json"
+          node site/scripts/test-button-tint.mjs "${modules[0]}" > "$RUNNER_TEMP/button-tint.jsonl"
           node site/scripts/test-row-action-parity.mjs "${modules[0]}" > "$RUNNER_TEMP/row-actions.json"
           node site/scripts/test-control-rebinding.mjs "${modules[0]}" > "$RUNNER_TEMP/updated-controls.json"
           node site/scripts/test-slider-ownership.mjs "${modules[0]}" > "$RUNNER_TEMP/slider-ownership.json"

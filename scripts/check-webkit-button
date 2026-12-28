@@ -1,0 +1,123 @@
+#!/usr/bin/env python3
+"""Drive both versions of the Web button in an isolated iPhone and iPad WKWebView."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import shutil
+import tempfile
+
+try:
+    from webkit_fixture import MODELS, RUNTIME, SOURCE, capture, host, stage_module
+except ModuleNotFoundError:
+    from scripts.webkit_fixture import MODELS, RUNTIME, SOURCE, capture, host, stage_module
+
+SAVED = SOURCE.parents[1] / "evidence/verification/button-ownership/tint/mobile"
+# These archived traces refer to two specific extracted preview builds.
+PACKAGES = {
+    "previous": dict(module="glassloom-4b52b9662cfeab0b",
+                     button="d40e23de4c888d5fe9b3a4ff9dec3ec25791511f92a28428488952b48db66f88"),
+    "current": dict(module="glassloom-138ed74c6b57c0bd",
+                    button="89ce735e3be745c45fa1cbf00b73b8d1f9b95f2bcf4091b1acdc2db525d6690e"),
+}
+
+
+def stage(package, dest):
+    module = stage_module(package, dest)
+    return dict(module=module, button=hashlib.sha256((dest/"button.mjs").read_bytes()).hexdigest())
+
+
+def check(report, model, *, archived=False):
+    if report["model"] != model or report["runtime"] != RUNTIME:
+        raise ValueError("Mismatched simulator")
+    packages = report["packages"]
+    if archived and packages != PACKAGES:
+        raise ValueError(f"Archived package mismatch for {model}")
+    if packages["current"]["button"] == packages["previous"]["button"]:
+        raise ValueError("Expected two different implementations")
+    records = report["records"]
+    plain = "Plain Button"
+    names = [f"{b} {r}" for b in ("Previous", "Current") for r in ("Standalone", "Navigation")]
+    if set(records) != {plain, *names}:
+        raise ValueError("Missing control or plain comparison")
+    rest = [144, 144, 1, None, None, False]
+    full = [144, 160, 1.111, 1, 1]
+    if any(len(trials) != 4 for trials in records.values()):
+        raise ValueError("Expected a tap, hold, drag and retap per target")
+    # WebKit decides whether a long contact activates. Both versions must
+    # match an identically styled button with no Glassloom event listeners.
+    lift = ["pointerdown", "pointerup"]
+    tap = [*lift, "click"]
+    allowed = ((tap,), (tap, lift), (lift,), (tap,))
+    for name in [plain, *names]:
+        trials = records[name]
+        for i, trial in enumerate(trials):
+            if trial["height"] != 44 or trial["rest"] != rest:
+                raise ValueError(f"Changed target or stuck feedback for {name}")
+            events = trial["events"]
+            kinds = [e[0] for e in events]
+            if (kinds not in allowed[i]
+                    or kinds != [e[0] for e in records[plain][i]["events"]]):
+                raise ValueError(f"Activation differs from WebKit or duplicated for {name}")
+            if any(e[2] is not True or e[3] is not True for e in events) or any(
+                    e[1] != "touch" for e in events[:2]):
+                raise ValueError(f"Expected trusted primary touch for {name}")
+            times = [e[4] for e in events]
+            if times != sorted(times) or not 0 <= times[0] < times[1]:
+                raise ValueError("Invalid input order")
+            if events[0][5] != 72 or events[1][5] != (232 if i == 2 else 72):
+                raise ValueError(f"Unexpected release position for {name}")
+            released = trial["lift"]
+            if name == plain or i == 2:
+                if released != rest:
+                    raise ValueError(f"Unexpected feedback at release for {name}")
+            elif i == 1:
+                if released != [*full, True]:
+                    raise ValueError(f"Lost held geometry or release animation for {name}")
+            else:
+                width, face, scale, tint, touch, moving = released
+                if not (width == 144 and 144 <= face <= 160 and abs(scale * width - face) < .1
+                        and tint == touch and 0 < tint <= 1 and moving is True):
+                    raise ValueError(f"Invalid tap feedback for {name}")
+        hold = trials[1]
+        if not 540 <= hold["sampleTime"] < hold["events"][1][4] or hold["events"][1][4] < 850:
+            raise ValueError(f"Missing stable hold for {name}")
+        expected = rest if name == plain else [*full, name.startswith("Previous")]
+        if hold["held"] != expected:
+            raise ValueError(f"Unexpected held pressure, face or pending frame for {name}")
+    print(model, "20 gestures matched WebKit activation, pending frames on hold 2 → 0", flush=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--capture", nargs=3, type=Path, metavar=("PREVIOUS", "CURRENT", "OUT"))
+    parser.add_argument("--check-recorded", action="store_true")
+    args = parser.parse_args()
+    if args.check_recorded == bool(args.capture):
+        parser.error("Choose either --check-recorded or --capture")
+    if args.check_recorded:
+        for model in MODELS:
+            report = json.loads((SAVED / (model + ".json")).read_text())
+            check(report, model, archived=True)
+        return
+
+    previous, current, out = [p.resolve() for p in args.capture]
+    out.mkdir(parents=True)
+    with tempfile.TemporaryDirectory(dir=out) as tmp:
+        source = Path(tmp)
+        pages = source/"pages"
+        pages.mkdir()
+        shutil.copyfile(SOURCE/"Button.html", pages/"explore.html")
+        packages = dict(previous=stage(previous, pages/"previous"), current=stage(current, pages/"current"))
+        if (pages/"current/layout.css").read_bytes() != (pages/"previous/layout.css").read_bytes():
+            raise ValueError("Cannot compare packages with different control styles")
+        with host(source, "ButtonTests.swift") as traces:
+            for model in MODELS:
+                records, _ = capture(model, source, out, traces, name="Button")
+                report = dict(model=model, runtime=RUNTIME, packages=packages, records=records)
+                (out/(model+".json")).write_text(json.dumps(report,indent=2)+"\n")
+                check(report, model)
+
+
+if __name__ == "__main__":
+    main()

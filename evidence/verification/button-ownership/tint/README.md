@@ -23,6 +23,14 @@ The last three rows count six trials each with motion enabled. At 500 ms into th
 
 Rerunning the [ownership and native input checks](../README.md) reproduced the previous results for activation, single presses, repeated taps and dwell times, apart from the package name. The iOS and iPadOS 27.3 SwiftUI samples were recorded earlier. The existing gap in fast repeated taps remains. WebKit's mean width error for the third tap was 4.93 pt.
 
+## iPhone and iPad touch checks
+
+XCTest drove the same two extracted builds in WKWebView on [iPhone 17](mobile/iPhone-17.json) and [iPad A16](mobile/iPad-A16.json) simulators with iOS and iPadOS 27.3 (24C64), Xcode 27.3 and macOS 27.3.1 (26C91). Both used portrait orientation and standard motion. Each of the four mounted buttons and an identically styled HTML button without a Glassloom controller received a tap, 900 ms press, drag 160 CSS px to the right and fresh tap. All 40 sequences had trusted primary touch down and up events. Each target received a browser click for both taps. None received a click for the long press or the drag outside.
+
+At 550–552 ms into the press, both standalone and navigation faces measured 160 CSS px over unchanged 144 × 44 targets with both tint channels at full pressure. Across both devices the number of controllers requesting another frame at this sample fell from four to zero. All four restarted their animation on release. At the end of the outside drag and 750 ms after every release the size was back to 144 px, both tint overrides were cleared and no frame was pending.
+
+The [page](../../../../reference/search-web/Button.html) records target width, face width, scale, fallback pressure, live pressure and frame demand in that order. It exercises the packaged controls and styles without a GPU canvas. Frame demand is a controller signal. Physical touch, the moment the glass appeared on screen and GPU work are outside this comparison.
+
 ## Reproduce
 
 Build separate Web packages with `node ports/web/build.mjs "$output"` in the two checkouts. Set `current` and `previous` to their absolute package directories. The paired replay checks each sample and counts work. Omit the previous module to exercise the current package alone.
@@ -33,4 +41,12 @@ node site/scripts/test-button-ownership.mjs "$current"/glassloom-*
 node site/scripts/replay-button-input.mjs
 node site/scripts/replay-button-input.mjs --retaps
 node site/scripts/replay-button-input.mjs --dwell
+python3 scripts/check-webkit-button --check-recorded
+python3 -m unittest scripts.test_webkit_button
+```
+
+For live simulator tests use a Mac with Xcode 27.3, both simulator profiles and XcodeGen. The script creates and removes one simulator at a time.
+
+```sh
+scripts/check-webkit-button --capture "$previous" "$current" target/button-touch
 ```

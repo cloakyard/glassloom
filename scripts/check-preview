@@ -349,6 +349,8 @@ fi
 "$python" scripts/verify-tab-access.py
 "$python" scripts/verify-stepper-parity.py
 "$python" scripts/verify-web-stepper.py
+"$python" scripts/check-webkit-button --check-recorded
+"$python" -m unittest scripts.test_webkit_button
 "$python" scripts/check-webkit-stepper --check-recorded
 "$python" -m unittest scripts.test_webkit_stepper
 "$python" scripts/verify-orbit-replay.py

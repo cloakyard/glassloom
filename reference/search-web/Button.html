@@ -1,0 +1,65 @@
+<!doctype html>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8">
+<title>Button contact test</title>
+<link rel="stylesheet" href="/current/layout.css">
+<style>
+body { margin: 98px auto; text-align: center; font: 17px system-ui; }
+button.gl-button > span { width: 144px; }
+p { min-height: 24px; margin: 10px 0 22px; }
+</style>
+<body>
+<script type="module">
+const records = {};
+let index = 0;
+const round = n => Math.round(n * 1000) / 1000;
+for (const build of ["Previous", "Current", "Plain"]) {
+  const {mountGlassButton} = build==="Plain" ? {} : await import("/"+build.toLowerCase()+"/button.mjs");
+  for (const role of build==="Plain" ? ["Button"] : ["Standalone", "Navigation"]) {
+    const name = build+" "+role, trials = records[name] = [];
+    const button = document.createElement("button"), receipt = document.createElement("p");
+    button.setAttribute("aria-label",name);
+    const face = document.createElement("span");
+    face.textContent = role;
+    button.append(face);
+    document.body.append(button,receipt);
+    // Give the comparison target identical CSS and dimensions. Let WebKit
+    // handle all of its activation without installing any Glassloom listeners.
+    if (!mountGlassButton) button.classList.add("gl-button");
+    const control = mountGlassButton?.(button,{navigation:role==="Navigation"});
+    const state = () => [round(button.getBoundingClientRect().width),round(face.getBoundingClientRect().width),
+      round(control?.scale ?? 1),...["--gl-pressure","--gl-touch-pressure"].map(key => {
+        const value = face.style.getPropertyValue(key);
+        return value === "" ? null : round(Number(value));
+      }),control?.layer.needsFrame() ?? false];
+    let trial, start;
+    function log(event) {
+      trial.events.push([event.type,event.pointerType,event.isTrusted,event.isPrimary,
+        round(performance.now()-start),round(event.clientX-button.getBoundingClientRect().left)]);
+    }
+    button.addEventListener("pointerdown",event=>{
+      start = performance.now();
+      trial = {events:[],height:button.getBoundingClientRect().height};
+      trials.push(trial);
+      log(event);
+      if (trials.length===2) {
+        const held = trial;
+        setTimeout(()=>{
+          held.sampleTime = round(performance.now()-start);
+          held.held = state();
+        },550);
+      }
+    });
+    button.addEventListener("click",log);
+    for (const end of ["pointerup","pointercancel"]) button.addEventListener(end,event=>{
+      log(event);
+      trial.lift = state();
+      setTimeout(async ()=>{
+        trial.rest = state();
+        const response = await fetch("/trace",{method:"POST",body:JSON.stringify({index:++index,records})});
+        if (response.ok) receipt.textContent = name+" recorded "+trials.length;
+      },750);
+    });
+  }
+}
+</script>
