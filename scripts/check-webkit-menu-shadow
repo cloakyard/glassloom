@@ -1,0 +1,187 @@
+#!/usr/bin/env python3
+"""Exercise packaged command menus inside and outside a closed shadow root."""
+import argparse
+import functools
+import hashlib
+import http.server
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+import threading
+
+SOURCE = Path(__file__).resolve().parents[1] / "reference/search-web"
+EVIDENCE = SOURCE.parents[1] / "evidence/interaction/convergence/menu/shadow"
+RUNTIME = "com.apple.CoreSimulator.SimRuntime.iOS-27-3"
+MODELS = ("iPhone-17", "iPad-A16")
+
+
+def sim(*args):
+    return subprocess.check_output(["xcrun", "simctl", *args], text=True, timeout=180).strip()
+
+
+def stage(package, dest):
+    if (package / "SHA256SUMS").is_file():
+        subprocess.run(["shasum", "-a", "256", "-c", "SHA256SUMS"], cwd=package,
+                       check=True, stdout=subprocess.DEVNULL)
+    module, = (item for item in package.glob("glassloom-*") if item.is_dir())
+    shutil.copytree(module, dest)
+    return dict(module=module.name, commandsSha256=hashlib.sha256((dest / "commands.mjs").read_bytes()).hexdigest())
+
+
+def check(report):
+    expected = {"Document", "Closed"}
+    if "previous" in report["packages"]:
+        expected.add("Previous")
+    if set(report["rowsPt"]) != expected or set(report["events"]) != expected:
+        raise ValueError("Incomplete menu observations")
+    if report["rowsPt"]["Document"] != report["rowsPt"]["Closed"]:
+        raise ValueError(f"Menu row dimensions changed across roots: {report['rowsPt']}")
+    for name, row in report["rowsPt"].items():
+        events = report["events"][name]
+        if name == "Previous" and not row:
+            if (events["taps"] != ["trigger"] or events["changes"] != ["open", "close"]
+                    or events["commands"]):
+                raise ValueError(f"Missing earlier dismissal trace: {events}")
+            continue
+        count = report.get("documentRuns", 1) if name == "Document" else 1
+        if (events["taps"] != ["trigger", "Lake", "trigger", "outside"] * count
+                or events["changes"] != ["open", "close", "open", "close"] * count
+                or events["commands"] != ["Lake"] * count or not events["touchMenu"]
+                or events["rowHeight"] < 44 or abs(row["height"] - events["rowHeight"]) > 1):
+            raise ValueError(f"Invalid {name} selection or dismissal: {events}")
+
+
+def check_recorded():
+    """Keep the unresolved missed tap distinct from the completed replays."""
+    packages = json.loads((EVIDENCE / "iphone.json").read_text())["packages"]
+    if (packages["current"]["module"] != "glassloom-7e4ddfcf2a56e187"
+            or packages["previous"]["module"] != "glassloom-9e7db5cce352ba29"
+            or packages["current"]["commandsSha256"] == packages["previous"]["commandsSha256"]):
+        raise ValueError("Expected distinct archived builds")
+
+    def read(name, model):
+        report = json.loads((EVIDENCE / (name + ".json")).read_text())
+        if report["model"] != model or report["runtime"] != RUNTIME or report["packages"] != packages:
+            raise ValueError(f"Unexpected {name} runtime, model or packages")
+        return report
+
+    for name, model, count in [("iphone", MODELS[0], 1), ("ipad", MODELS[1], 1), ("ipad-repeat", MODELS[1], 6)]:
+        report = read(name, model)
+        check(report)
+        row = {"width": 230 if model == MODELS[0] else 212, "height": 44}
+        if (report.get("documentRuns", 1) != count
+                or report["rowsPt"] != {"Previous": {}, "Document": row, "Closed": row}):
+            raise ValueError(f"Unexpected {name} row measurements or trial count")
+        if model == MODELS[0]:
+            continue  # Detailed dispatch tracing started after the first iPad miss.
+        for branch, sample in report["events"].items():
+            targets = ["Previous"] if branch == "Previous" else [branch, "Lake", branch]
+            if branch == "Document":
+                targets *= count
+            for event in ("pointerdown", "pointerup", "touchend", "click"):
+                events = [entry for entry in sample["events"] if entry[0] == event]
+                if [entry[2:] for entry in events] != [[target] for target in targets]:
+                    raise ValueError(f"Missing or prevented {event} in {name} {branch}")
+            boxes = [entry[2:] for entry in sample["events"] if entry[0] == "bounds"]
+            if not boxes or any(box != boxes[0] for box in boxes):
+                raise ValueError(f"Trigger moved in {name} {branch}")
+    missed = read("ipad-missed", MODELS[1])
+    untouched = dict(taps=[], changes=[], commands=[])
+    partial = dict(taps=["trigger", "Lake", "trigger"], commands=["Lake"],
+                   changes=["open", "close"], rowHeight=44, touchMenu=True)
+    if (missed["events"] != dict(Document=partial, Closed=untouched, Previous=untouched)
+            or "XCTAssertTrue failed" not in missed["xctest"][-2]):
+        raise ValueError("Missing the original failed iPad reopen attempt")
+    print("Verified three completed simulator replays and one unresolved iPad reopen miss")
+
+
+def replay(model, source, out, packages, traces, repeat):
+    traces.clear()
+    device = sim("create", "Glassloom Menu", "com.apple.CoreSimulator.SimDeviceType." + model, RUNTIME)
+    try:
+        print("Checking", model, device, flush=True)
+        sim("bootstatus", device, "-b")
+        log = out / (model + ".log")
+        flags = ["SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) MENU_REPEAT"] if repeat else []
+        with log.open("w") as stream:
+            run = subprocess.run(["xcodebuild", "test", "-scheme", "SearchWeb", "-jobs", "2", *flags,
+                                  "-destination", f"id={device}", "-derivedDataPath", "build",
+                                  "-parallel-testing-enabled", "NO"], cwd=source, stdout=stream,
+                                 stderr=subprocess.STDOUT, timeout=300)
+        if traces:
+            records = max(traces, key=lambda trace: trace["index"])["records"]
+            (out / (model + "-events.json")).write_text(json.dumps(records, indent=2) + "\n")
+        if run.returncode or not traces:
+            raise SystemExit(f"Missing successful XCTest run or WebKit trace, see {log}")
+        rows, = (json.loads(line.removeprefix("Menu rows ")) for line in log.read_text().splitlines()
+                 if line.startswith("Menu rows "))
+        report = dict(model=model, runtime=RUNTIME, packages=packages, rowsPt=rows,
+                      events=records, documentRuns=6 if repeat else 1)
+        (out / (model + ".json")).write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
+        check(report)
+        print("Verified", model, rows, flush=True)
+    finally:
+        try:
+            sim("shutdown", device)
+        finally:
+            sim("delete", device)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("package", type=Path, nargs="?", help="extracted Web ZIP or ports/web/build.mjs output")
+    parser.add_argument("output", type=Path, nargs="?", help="new output directory")
+    parser.add_argument("--check-recorded", action="store_true", help="check archived evidence without Xcode")
+    parser.add_argument("--baseline", type=Path, help="compare a previous Web package on the same page")
+    parser.add_argument("--model", choices=MODELS, help="limit to one model")
+    parser.add_argument("--repeat", action="store_true", help="exercise six consecutive document menu cycles")
+    args = parser.parse_args()
+    if args.check_recorded:
+        if args.package or args.output or args.model or args.repeat or args.baseline:
+            parser.error("Use --check-recorded alone")
+        return check_recorded()
+    if not args.package or not args.output:
+        parser.error("Expected package and output directories")
+    out = args.output.resolve()
+    out.mkdir(parents=True)
+    traces = []
+
+    class Handler(http.server.SimpleHTTPRequestHandler):
+        def do_POST(self):
+            length = int(self.headers.get("Content-Length", 0))
+            if self.path != "/trace" or not 0 < length <= 65536:
+                self.send_error(400)
+                return
+            traces.append(json.loads(self.rfile.read(length)))
+            self.send_response(204)
+            self.end_headers()
+
+    with tempfile.TemporaryDirectory(dir=out) as tmp:
+        source = Path(tmp)
+        pages = source / "pages"
+        pages.mkdir()
+        packages = {"current": stage(args.package, pages / "current")}
+        html = (SOURCE / "MenuShadow.html").read_text()
+        if args.baseline:
+            packages["previous"] = stage(args.baseline, pages / "previous")
+            html = html.replace('data-baseline="off"', 'data-baseline="on"')
+        (pages / "explore.html").write_text(html)
+        handler = functools.partial(Handler, directory=pages)
+        with http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
+            shutil.copyfile(SOURCE / "project.yml", source / "project.yml")
+            host = (SOURCE / "SearchWeb.swift").read_text().replace(":PORT/", f":{server.server_port}/")
+            (source / "SearchWeb.swift").write_text(host)
+            shutil.copyfile(SOURCE / "MenuShadowTests.swift", source / "SearchWebTests.swift")
+            subprocess.run(["xcodegen", "generate"], cwd=source, check=True)
+            threading.Thread(target=server.serve_forever, daemon=True).start()
+            try:
+                for model in [args.model] if args.model else MODELS:
+                    replay(model, source, out, packages, traces, args.repeat)
+            finally:
+                server.shutdown()
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,42 @@
+{
+  "events": {
+    "Closed": {
+      "changes": [],
+      "commands": [],
+      "taps": []
+    },
+    "Document": {
+      "changes": ["open", "close"],
+      "commands": ["Lake"],
+      "rowHeight": 44,
+      "taps": ["trigger", "Lake", "trigger"],
+      "touchMenu": true
+    },
+    "Previous": {
+      "changes": [],
+      "commands": [],
+      "taps": []
+    }
+  },
+  "model": "iPad-A16",
+  "packages": {
+    "current": {
+      "commandsSha256": "21bcfbc89cc8142de8c0069eb1d02265f5fe743df59a0888d133a6228e40f2d8",
+      "module": "glassloom-7e4ddfcf2a56e187"
+    },
+    "previous": {
+      "commandsSha256": "dc579f8e8d165ad85d275ffec1f9421e3473575fdd2a7e782624ee8ba30ac75e",
+      "module": "glassloom-9e7db5cce352ba29"
+    }
+  },
+  "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-3",
+  "xctest": [
+    "t =     6.30s Tap \"Document\" Other[0.50, 0.50]",
+    "t =     8.84s Tap \"Lake\" Button",
+    "t =     9.24s Waiting 4.0s for \"Lake\" Button to not exist",
+    "t =    10.32s Tap \"Document\" Other[0.50, 0.50]",
+    "t =    10.86s Waiting 4.0s for \"Lake\" Button to exist",
+    "SearchWebTests.swift:36: error: -[SearchWebTests.MenuShadowTests testCommandSelection] : XCTAssertTrue failed",
+    "Test Case '-[SearchWebTests.MenuShadowTests testCommandSelection]' failed (15.786 seconds)."
+  ]
+}

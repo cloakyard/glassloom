@@ -1,0 +1,46 @@
+{
+  "events": {
+    "Closed": {
+      "changes": ["open", "close", "open", "close"],
+      "commands": ["Lake"],
+      "rowHeight": 44,
+      "taps": ["trigger", "Lake", "trigger", "outside"],
+      "touchMenu": true
+    },
+    "Document": {
+      "changes": ["open", "close", "open", "close"],
+      "commands": ["Lake"],
+      "rowHeight": 44,
+      "taps": ["trigger", "Lake", "trigger", "outside"],
+      "touchMenu": true
+    },
+    "Previous": {
+      "changes": ["open", "close"],
+      "commands": [],
+      "taps": ["trigger"]
+    }
+  },
+  "model": "iPhone-17",
+  "packages": {
+    "current": {
+      "commandsSha256": "21bcfbc89cc8142de8c0069eb1d02265f5fe743df59a0888d133a6228e40f2d8",
+      "module": "glassloom-7e4ddfcf2a56e187"
+    },
+    "previous": {
+      "commandsSha256": "dc579f8e8d165ad85d275ffec1f9421e3473575fdd2a7e782624ee8ba30ac75e",
+      "module": "glassloom-9e7db5cce352ba29"
+    }
+  },
+  "rowsPt": {
+    "Closed": {
+      "height": 44,
+      "width": 230
+    },
+    "Document": {
+      "height": 44,
+      "width": 230
+    },
+    "Previous": {}
+  },
+  "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-3"
+}

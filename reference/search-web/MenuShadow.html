@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en" data-baseline="off">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glassloom menu dismissal</title>
+<style>
+  html { background:linear-gradient(135deg,#d1e9ef,#5f90b7); min-height:100%; }
+  body { margin:90px 24px; display:grid; gap:120px; }
+</style>
+<body>
+<script type="module">
+  const records={};
+  const samples=[["Document",false],["Closed",true]];
+  if (document.documentElement.dataset.baseline==="on") samples.unshift(["Previous",true]);
+  let index=0;
+  function report() {
+    fetch("/trace",{method:"POST",body:JSON.stringify({index:++index,records})});
+  }
+  for (const [name,closed] of samples) {
+    const path=name==="Previous"?"previous":"current";
+    const {mountCommands}=await import("./"+path+"/commands.mjs");
+    const host=document.body.appendChild(document.createElement("article"));
+    const scope=closed?host.attachShadow({mode:"closed"}):host;
+    scope.innerHTML=`<link rel="stylesheet" href="./${path}/commands.css">
+      <style>nav>button { height:46px; min-width:120px; border-radius:24px; border:none;
+        background:#ffffffbd; color:#152b3d; font:600 17px system-ui; }</style>
+      <section><nav></nav></section>`;
+    const root=scope.querySelector("section"), bar=root.querySelector("nav");
+    const sample=records[name]={taps:[],changes:[],commands:[],events:[]};
+    const items=["Coast","Lake","River"].map(label=>({id:label,label,run:()=>{
+      sample.commands.push(label);
+      report();
+    }}));
+    const menu=mountCommands(root,{bar,menus:[{label:name,groups:[{id:"maps",items}]}]});
+    const panel=root.querySelector('[role="menu"]'), [button]=menu.triggers;
+    // Record the exact layout reads already requested by the menu.
+    // Extra geometry checks here could change the timing of a failed tap.
+    const bounds=button.getBoundingClientRect.bind(button);
+    button.getBoundingClientRect=()=>{
+      const box=bounds();
+      sample.events.push(["bounds",Math.round(performance.now()),box.x,box.y,box.width,box.height]);
+      return box;
+    };
+    for (const type of ["pointerdown","pointerup","pointercancel","touchstart","touchend","touchcancel",
+                        "mousedown","mouseup","click","focusin","focusout"]) {
+      root.addEventListener(type,e=>{
+        if (!e.isTrusted) return;
+        const target=e.target.closest("button")?.textContent || e.target.localName;
+        const event=[type,Math.round(e.timeStamp),target];
+        sample.events.push(event);
+        // Abort guards can prevent compatibility clicks later in dispatch.
+        setTimeout(()=>{
+          if (e.defaultPrevented) event.push("prevented");
+          if (["click","touchend","touchcancel"].includes(type)) report();
+        },0);
+      },{capture:true,passive:true});
+    }
+    const tracked=e=>e.isTrusted && e.isPrimary && e.pointerType==="touch";
+    root.addEventListener("pointerdown",e=>{
+      if (!tracked(e)) return;
+      const row=e.target.closest('[role="menuitem"]');
+      if (row) {
+        sample.taps.push(row.getAttribute("aria-label"));
+        sample.rowHeight=row.getBoundingClientRect().height;
+        sample.touchMenu=panel.hasAttribute("data-touch");
+      } else if (button.contains(e.target)) sample.taps.push("trigger");
+      report();
+    },true);
+    window.addEventListener("pointerdown",e=>{
+      if (tracked(e) && panel.matches(":popover-open") && !e.composedPath().includes(host))
+        sample.taps.push("outside");
+    },true);
+    // An opener can expand and collapse in a single event. Attribute
+    // history preserves both steps even when no row reaches the screen.
+    new MutationObserver(changes=>{
+      for (const change of changes) sample.changes.push(change.oldValue==="false"?"open":"close");
+      report();
+    }).observe(button,{attributeFilter:["aria-expanded"],attributeOldValue:true});
+  }
+</script>
+</body>
+</html>
