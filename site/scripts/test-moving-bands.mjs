@@ -1,0 +1,74 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import {overlayCopies,planSnapshot,prepareLayers,writeBounds} from "../../ports/web/glass.mjs";
+
+const source={width:600,height:768};
+const box=(x,y,width=128,height=64)=>({x,y,width,height});
+// Use exact read footprints to exercise the upload budget at single-pixel boundaries.
+function plan(parts,previous,art="coast",levels=4) {
+  const layers=parts.map(read=>({read,rect:read}));
+  return planSnapshot([{layers,bounds:writeBounds(layers),remainingDepth:3}],art,previous,source,levels);
+}
+const pair=(dx=0,dy=0)=>[box(80+dx,80+dy),box(288-dx,576-dy)];
+
+test("two moving bands upload only their advancing strips and remember the reverse margin",()=>{
+  const first=plan(pair());
+  const next=plan(pair(8),first);
+  assert.equal(next.reuse,true);
+  assert.deepEqual(next.patches,[box(208,80,24),box(264,576,24)]);
+  assert.deepEqual(next.parts,[box(80,80,152),box(264,576,152)]);
+  const back=plan(pair(),next);
+  assert.equal(back.reuse,true);
+  assert.equal(back.patches,undefined);
+  const reverse=plan(pair(-8),back);
+  assert.deepEqual(reverse.patches,[box(56,80,24),box(416,576,24)]);
+  assert.deepEqual(first.parts,pair());
+});
+
+test("vertical strips also work across horizontally separated bands",()=>{
+  const first=plan([box(20,80),box(450,80)]);
+  const next=plan([box(20,88),box(450,72)],first);
+  assert.deepEqual(next.patches,[box(20,144,128,16),box(450,64,128,16)]);
+});
+
+test("rebuild both fresh footprints if two calls or half the fresh area would be exceeded",()=>{
+  const first=plan(pair());
+  assert.deepEqual(plan(pair(48),first).patches,[box(208,80,64),box(224,576,64)]);
+  const diagonal=plan([box(81,81),pair()[1]],first);
+  assert.deepEqual(diagonal.patches,[box(80,144,145,9),box(208,80,17,64)]);
+  for(const parts of [pair(49),pair(140),pair(1,1),[box(81,81),box(287,576)]]) {
+    const next=plan(parts,first);
+    assert.equal(next.reuse,false);
+    assert.equal(next.patches,undefined);
+    assert.deepEqual(next.parts,parts);
+  }
+});
+
+test("a new source, allocation or reader in the gap invalidates the split",()=>{
+  const first=plan(pair());
+  for(const next of [plan(pair(8),first,"waves"),plan(pair(8),first,"coast",3),
+                     plan([...pair(),box(150,320)],first)]) {
+    assert.equal(next.reuse,false);
+    assert.equal(next.patches,undefined);
+  }
+});
+
+test("moving glass keeps each lower scissor separate until its artwork changes",()=>{
+  const ink={width:24,height:24};
+  function frame(dx,key,previous) {
+    const rails=pair().map(({x,y})=>({...box(x+48,y+16,24,24),radius:12,
+      foregroundOnly:true,foreground:ink,foregroundKey:key}));
+    const lenses=pair(dx).map(rect=>({...rect,radius:32}));
+    const {batches}=prepareLayers([...rails,...lenses],source.width,source.height,true);
+    return planSnapshot(batches,"coast",previous,source,4);
+  }
+  const first=frame(0,1);
+  const next=frame(8,1,first);
+  assert.equal(next.patches.length,2);
+  assert.equal(next.compose,false);
+  assert.deepEqual(overlayCopies(next),first.lower.map(layer=>layer.rect));
+  const changed=frame(16,2,next);
+  assert.equal(changed.reuse,false);
+  assert.equal(changed.compose,true);
+  assert.equal(changed.patches,undefined);
+});

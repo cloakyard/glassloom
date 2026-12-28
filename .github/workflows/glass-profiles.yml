@@ -64,6 +64,9 @@ on:
       - 'site/scripts/device-check.mjs'
       - 'site/scripts/test-offline.mjs'
       - 'site/scripts/check-backdrop-reuse.mjs'
+      - 'site/scripts/test-moving-bands.mjs'
+      - 'site/scripts/test-overlay-consumer.mjs'
+      - 'site/scripts/test-web-consumer.mjs'
       - 'site/scripts/check-surface-scale.mjs'
       - 'site/scripts/opaque-rendering.mjs'
       - 'site/scripts/inspect.mjs'
@@ -531,6 +534,8 @@ jobs:
         run: node site/scripts/test-inspection.mjs
       - name: Verify shared control motion at 60 and 120 Hz
         run: node site/scripts/test-control-cadence.mjs
+      - name: Check moving overlay strips and snapshot invalidation
+        run: node --test site/scripts/test-moving-bands.mjs
       - name: Check keyboard input, interruption and focus in navigation and pickers
         run: |
           node site/scripts/test-control-input.mjs

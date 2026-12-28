@@ -427,20 +427,35 @@ function splitFootprint(batches, bounds) {
   return split("y","height") ?? split("x","width");
 }
 
-// Keep a stationary band while a lens moves at the opposite edge. Only
-// the exposed strips may overwrite the cached composite. If both bands
-// move or meet, rebuild them rather than sampling an unpainted gap.
-function moveBand(previous, parts, width, height) {
-  const fixed = covers(previous[0],parts[0]) ? 0 : covers(previous[1],parts[1]) ? 1 : -1;
-  if (fixed < 0) return;
-  const moving = 1 - fixed;
-  const next = extendFilter(previous[moving],parts[moving],width,height,false);
-  if (intersects(previous[fixed],next)) return;
-  const patches = exposedStrips(previous[moving],next);
-  if (patches) {
-    parts[fixed] = previous[fixed];
-    parts[moving] = next;
+// A toolbar and a dock can move on the same frame. Keep each band's
+// overlap and its leading margin without treating the gap as valid art.
+// A fresh upload costs two calls. Spend at most that many on new strips.
+function moveBands(previous, parts, width, height) {
+  const next = [], patches = [];
+  for (let i = 0; i < 2; i++) {
+    const old = previous[i], part = parts[i];
+    if (covers(old, part)) {
+      next.push(old);
+      continue;
+    }
+    const expanded = extendFilter(old, part, width, height, false);
+    // A change of split axis can exchange bands. Never overwrite a
+    // cached lower control in the opposite band with unmodified art.
+    if (intersects(previous[1-i], expanded)) return;
+    const strips = exposedStrips(old, expanded);
+    if (!strips || patches.length + strips.length > 2) return;
+    next.push(expanded);
+    patches.push(...strips);
   }
+  if (intersects(next[0],next[1])) return;
+  // Compare simultaneous advances against the actual fresh rectangles,
+  // before adding either margin. Rebuild for long jumps.
+  if (next[0] !== previous[0] && next[1] !== previous[1]) {
+    const area = r => r.width * r.height;
+    if (2 * (area(patches[0]) + area(patches[1])) > area(parts[0]) + area(parts[1])) return;
+  }
+  parts[0] = next[0];
+  parts[1] = next[1];
   return patches;
 }
 
@@ -487,7 +502,7 @@ export function planSnapshot(batches, painting, previous, overlaySource, allocat
     let region = covered ? prior : parts ? bounds : extendFilter(prior, bounds, width, height, false);
     let patches;
     if (!covered && batches[0].remainingDepth < allocatedLevels) {
-      if (parts && priorParts) patches = moveBand(priorParts,parts,width,height);
+      if (parts && priorParts) patches = moveBands(priorParts,parts,width,height);
       if (!parts && prior) patches = exposedStrips(prior,region);
     }
     const reuse = covered || !!patches;

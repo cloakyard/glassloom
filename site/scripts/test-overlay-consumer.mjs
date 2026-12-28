@@ -693,6 +693,23 @@ export async function checkOverlay(page, src, backend) {
       if (!strip || strip >= separated/4 || calls !== 1) throw Error("Reuploaded a stationary toolbar");
       second.style.top = "670px";
       if (await compare()) throw Error("Lost the dock on a short reversal");
+
+      // Both controls leave their sampling bounds on the same frame. Pan
+      // towards the center, reverse, then change the underlying artwork.
+      revision++;
+      if (await compare() !== separated) throw Error("Stale separated artwork");
+      const pairedMotion = [];
+      for (const dy of [2,4,6,8,10,12,10,8,6,4,2,0]) {
+        first.style.top = 16+dy+"px";
+        second.style.top = 670-dy+"px";
+        const changed = await compare();
+        pairedMotion.push([calls, changed]);
+      }
+      const [[uploads, advanced], ...reversal] = pairedMotion;
+      if (uploads !== 2 || !advanced || advanced >= separated/4 ||
+          reversal.some(([n,area]) => n || area)) throw Error("Reuploaded both moving controls");
+      revision++;
+      if (await compare() !== separated || calls !== 2) throw Error("Missed moving backdrop change");
       extra = true;
       third.style.top = "358px";
       if (!await compare()) throw Error("Reused unpainted pixels between controls");
@@ -724,6 +741,21 @@ export async function checkOverlay(page, src, backend) {
       if (!sidebars || sidebars >= 741*389/2 || calls !== 2) throw Error("Merged opposite sidebars");
       upper.strength = finish.strength = .5;
       if (await compare() || copied !== sidebars) throw Error("Copied the gap when growing the blur");
+      // The same optimization applies on the other axis. Invalidate art
+      // first to discard the wider clear footprints. Restore with a fresh
+      // key so the next strength change exercises the original boundary.
+      revision++;
+      const narrow = await compare();
+      first.style.left = "18px";
+      second.style.left = "668px";
+      const sideStrips = await compare();
+      if (calls !== 2 || !sideStrips || sideStrips >= narrow/4)
+        throw Error("Reuploaded both moving sidebars");
+      first.style.left = "16px";
+      second.style.left = "670px";
+      if (await compare()) throw Error("Missed sidebar reversal");
+      revision++;
+      if (await compare() !== narrow || calls !== 2) throw Error("Stale sidebar sampling regions");
       // At full frost the two regions exceed half the viewport. Use a
       // single upload, then split again when fresh artwork needs less.
       upper.strength = finish.strength = 1;
@@ -950,7 +982,7 @@ export async function checkOverlay(page, src, backend) {
       candidate.surface.setBackdrop(null);
       if (candidate.art.width !== 1 || candidate.art.height !== 1) throw Error("Retained revoked art");
       return {frames,full,partial,regularCopy,deeperCopy,motionUploads,motionPixels,diagonalUploads,diagonalPixels,
-        overlapUpload,overlapCopy,repairedUpload,capsule,material,separated,strip,stationaryDraws};
+        overlapUpload,overlapCopy,repairedUpload,capsule,material,separated,strip,pairedMotion,narrow,sideStrips,stationaryDraws};
     } finally {
       reference.surface.destroy();
       candidate.surface.destroy();

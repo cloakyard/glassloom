@@ -256,7 +256,7 @@ Pass `overlay: true` to `mountSurface` when the source canvas always paints an *
 
 The renderer uploads the area sampled by the lenses, including space for refraction and blur. Keep `backdropKey` stable while the artwork stays the same. A moving lens can then upload one or two exposed strips and reuse pixels on a short reversal. A large jump or a new key can require the full sampling area again.
 
-For distant controls, the renderer can split the upload across a horizontal or vertical gap. It takes this path when the split saves at least half the pixels and at least 64 KiB of RGBA data. The two regions share one texture. Stronger blur or a new control in the gap can bring them back together.
+For distant controls, the renderer can split the upload across a horizontal or vertical gap. It takes this path when the split saves at least half the pixels and at least 64 KiB of RGBA data. The two regions share one texture. When both controls move, Glassloom can refresh [two narrow strips](../../evidence/performance/web-bands/README.md) if they cost at most half as many pixels as both complete regions. Stronger blur or a new control in the gap can bring them back together.
 
 WebGL 2 normally draws straight to the canvas. Before drawing an overlapping lens, it copies the lower glass into the sampling texture. Joined circles use a second full-size texture to preserve their contour. An empty overlay needs no upload.
 

@@ -1,5 +1,5 @@
 {
-  "version": "glassloom-e4cfb250c942756c",
+  "version": "glassloom-3cdaa689081ee937",
   "sha256": "1fe5e7301912163842bd1da1024c35feeaa4be0de627e62921f6d32fe00d570e",
   "reproducible": true,
   "browsers": {
@@ -596,7 +596,7 @@
       },
       "overlay": {
         "WebGPU": {
-          "frames": 171,
+          "frames": 189,
           "full": 82251,
           "partial": 28368,
           "regularCopy": 28368,
@@ -612,10 +612,62 @@
           "material": 15300,
           "separated": 67132,
           "strip": 4448,
+          "pairedMotion": [
+            [
+              2,
+              10298
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "narrow": 67312,
+          "sideStrips": 10283,
           "stationaryDraws": 0
         },
         "WebGL 2": {
-          "frames": 176,
+          "frames": 194,
           "full": 82251,
           "partial": 28368,
           "regularCopy": 28368,
@@ -631,6 +683,58 @@
           "material": 15300,
           "separated": 67132,
           "strip": 4448,
+          "pairedMotion": [
+            [
+              2,
+              10298
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "narrow": 67312,
+          "sideStrips": 10283,
           "stationaryDraws": 0
         }
       },
