@@ -17,6 +17,17 @@ export function spaciousDock(bar) {
   return bar.dataset.glSpace === "tablet" || bar.dataset.glSpace === "wide";
 }
 
+// The shipped dock is border-box. Read its fractional CSS size rather
+// than the integer offsetWidth, which can shift the rim on a split pane.
+// A positive scale on any ancestor affects both hit boxes and artwork.
+export function dockScale(box,style) {
+  function axis(visible,local) {
+    return local>0 && visible>0 && Math.abs(visible-local)>.001 ? visible/local : 1;
+  }
+  if (style.boxSizing!=="border-box") return {sx:1,sy:1};
+  return {sx:axis(box.width,parseFloat(style.width)),sy:axis(box.height,parseFloat(style.height))};
+}
+
 // Share the last painted magnification with the input controller only
 // for the lifetime of the compositor animation that produced it.
 export const tabGlideLift = new WeakMap();

@@ -38,3 +38,35 @@ On the same M2 Max, [Chromium](package/chromium-validation.json) and [WebKit](pa
 ```sh
 node site/scripts/check-apple-gpu.mjs evidence/verification/dock-feedback/package --validation-only
 ```
+
+## Scaled tabs and pickers
+
+A developer scaling an entire editor could see its selection fly beyond the dock. The controller measured buttons in the viewport and then applied the same distance inside the scaled container. On a 286.5 CSS px bar at twice its usual size, the right edge missed the last tab by 565 CSS px. The selected label also stayed at its original size in the glass texture.
+
+The shared controller keeps release tests in viewport coordinates and moves the marker, grip and spring in local CSS pixels. The artwork scales the text to the same coordinates as the symbols. The [replay](../../../site/scripts/test-dock-scale.mjs) compares the four edges of the marker with the intended button before input, on a pen drag to the last button, after reversing to the middle, after Escape and a late release, and after a fresh touch selection.
+
+| Ancestor scale and direction | Largest edge error [before](scale/before.json), CSS px | [After](scale/after.json), CSS px |
+| --- | ---: | ---: |
+| 1×, left to right | 0 | 0 |
+| 2×, left to right | 565 | 0 |
+| 1.375× horizontal and 1.25× vertical, right to left | 145.667 | 0 |
+| 0.875×, right to left | 30.904 | 0 |
+
+Each of the 96 sequences also changed the scale to 1.125× horizontally and 1.25× vertically during a second pen drag. The stale release never changed the selection. The sixth measurement in each row compares the restored marker with that selection. The largest miss fell from 39.717 CSS px to zero. All 576 edge comparisons matched to 0.001 CSS px. The selected lettering in the actual canvas texture was within two texture pixels of its expected scaled width and height.
+
+With motion enabled, the test also caught the moving selection 40 ms into a return. The old marker had no button under its center in 12 of 48 attempts. The largest jump among the other 36 was 117.5 CSS px. All 48 revised grips stopped the animation with at most 0.016 CSS px of displacement.
+
+We compared `76a9d463e` with the development Web package `glassloom-bf13aa11951f6755` on macOS 27.3.1 (26C91), M2 Max, using Chromium 161.0.8219.4, WebKit 27.2 and Firefox 162.0.1. Each browser exercised tabs and dock pickers at 688 and 834 CSS px wide, device scale 2, in light appearance with motion and dark appearance with Reduce Motion. Escape used the browser keyboard. Pen and touch events were synthetic. The smaller scale is a stress test. Hosts should keep touch targets at least 44 CSS px across.
+
+These measurements cover positive, axis-aligned scaling of the supplied border-box dock. They leave physical touch and pen, rotated ancestors, GPU refraction and comparison with an equally scaled SwiftUI control open. The [SwiftUI recordings](../../interaction/convergence/desktop/ordinary/) still show differences with the standard unscaled Web tap animation. The three browsers passed the existing landing replay with mean center errors of 1.20 CSS px on 243 original samples and 1.55 CSS px on 227 independent samples. A single independent sample missed the width by 55.5 CSS px.
+
+Run from the repository root with site dependencies and Playwright browsers installed. Use a fresh directory for the archived comparison.
+
+```sh
+before=$(mktemp -d)
+git archive 76a9d463e ports/web | tar -x -C "$before"
+node site/scripts/test-dock-scale.mjs "$before/ports/web" --baseline
+node site/scripts/test-dock-scale.mjs
+node site/scripts/test-dock-scale.mjs target/unpacked/glassloom-web/glassloom-*
+node site/scripts/test-tab-landing.mjs
+```

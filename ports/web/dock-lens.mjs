@@ -1,7 +1,7 @@
 import {editorLayer,usesArtwork} from "./surface.mjs";
 import {alternateInkWidth} from "./glass.mjs";
 import {GlassProfiles} from "./profiles.mjs";
-import {availableTab,spaciousDock,tabGlideLift,tabTransit} from "./editor-space.mjs";
+import {availableTab,dockScale,spaciousDock,tabGlideLift,tabTransit} from "./editor-space.mjs";
 
 // Keep text and the rail sharp. The raised lens samples a wider footprint
 // only at the bevel. Respect any custom profile, including its frost.
@@ -160,6 +160,9 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
     // Pickers bind by index. Their radio buttons don't need DOM IDs.
     const activeKey = picker ? tabs.indexOf(active) : active.id;
     const font = win.getComputedStyle(active), style = win.getComputedStyle(bar);
+    // The texture covers the transformed viewport rectangle. Keep local
+    // font metrics, gaps and spring offsets on the same grid as its icons.
+    const {sx:px,sy:py} = dockScale(box,style);
     const color = style.color, accent = font.color;
     const mouse = face.hasAttribute("data-gl-mouse");
     const touch = !mouse && (coarse.matches || face.hasAttribute("data-gl-direct"));
@@ -167,15 +170,15 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
     const top = touch && spaciousDock(bar);
     // The native 36 pt tab sits inside a 44 pt plate. Keep the Web hit
     // targets at least 44 px tall and trim just the optical bounds.
-    const trim = top ? Math.min(plateInset,Math.max(0,(box.height-44)/2)) : 0;
+    const trim = top ? Math.min(plateInset*py,Math.max(0,(box.height-44*py)/2)) : 0;
     // A compact plate can already be 44 px high. Its semantic targets
     // reach the edge, while the glass face keeps a concentric gutter.
     const faceInset = Math.max(0,Number(style.getPropertyValue("--gl-tab-face-inset")) || 0);
-    const gutter = height => Math.min(faceInset,height/4);
+    const gutter = height => Math.min(faceInset*py,height/4);
     // The phone's resting selection overlaps neighbouring slots. Keep a
     // four-point gutter on the outer tabs, even in a tightly fitted dock.
-    const shoulder = b => touch && !top ? Math.max(0,Math.min(selectionOutset,
-      b.left-box.left-4,box.right-b.right-4)) : 0;
+    const shoulder = b => touch && !top ? Math.max(0,Math.min(selectionOutset*px,
+      b.left-box.left-4*px,box.right-b.right-4*px)) : 0;
     if (touch && !wash && !options.finish) material.defaultProfiles = plateProfile ??= touchPlate();
     // In SwiftUI's touch bar the resting selection is lighter than
     // its dark plate and darker than its light plate. As it lifts,
@@ -188,7 +191,7 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
     // in both cached ink variants to avoid a flash as the lens arrives.
     const muted = tabs.map(tab=>!availableTab(tab));
     const type = labelFont(font);
-    const key = JSON.stringify([color,wash,fill,accent,dark,touch,trim,faceInset,!!slot,muted,type,
+    const key = JSON.stringify([color,wash,fill,accent,dark,touch,trim,faceInset,px,py,!!slot,muted,type,
       style.direction,bar.dataset.glSpace,tabs.map(t=>[t.id,t.textContent,t.offsetLeft,t.offsetWidth,t.offsetTop,t.offsetHeight])]);
     const pressed = bar.hasAttribute("data-gl-pressed");
     const animation = !reduced.matches && !pressed && marker.getAnimations()[0];
@@ -255,28 +258,33 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
           const pad = shoulder(b);
           // Keep the tablet hit region at 44 px as the ink narrows to
           // 36 px. Use the measured destination for RTL and split panes.
-          const insetY = Math.max(slot ? 4 : trim,gutter(b.height));
+          const insetY = Math.max(slot ? 4*py : trim,gutter(b.height));
           const end = transfer ? slot.button.getBoundingClientRect() : b;
           selection(ctx,(end.x-b.x)*transfer-pad,insetY,
             b.width+(end.width-b.width)*transfer+2*pad,b.height-2*insetY,1);
         }
         if (disabled) ctx.globalAlpha = .45;
         ctx.fillStyle = ctx.strokeStyle = selected ? accent : color;
-        const x = label.x-b.x+label.width/2;
+        if (px!==1 || py!==1) {
+          ctx.save();
+          ctx.scale(px,py);
+        }
+        const x = (label.x-b.x+label.width/2)/px;
         // Leave a little more room under a stacked symbol. Apply the
         // offset to both ink textures so crossing the rim keeps the
         // baseline steady, even with an app's own font size.
         const stacked = touch && !top && graphic?.height;
-        const y = top ? b.height/2+baseline : label.y-b.y+label.height/2+
+        const y = top ? b.height/(2*py)+baseline : (label.y-b.y+label.height/2)/py+
           (stacked ? .12*parseFloat(font.fontSize) : 0);
         const text = tab.textContent.trim();
         // Give the active title a little more weight without changing
         // advance widths at the handoff or emboldening an already bold face.
         if ((top || stacked) && selected && Number(font.fontWeight)<=500) {
           ctx.lineWidth = parseFloat(font.fontSize)*.019;
-          ctx.strokeText(text,x,y,b.width);
+          ctx.strokeText(text,x,y,b.width/px);
         }
-        ctx.fillText(text,x,y,b.width);
+        ctx.fillText(text,x,y,b.width/px);
+        if (px!==1 || py!==1) ctx.restore();
         if (paintIcon && graphic?.width) {
           ctx.translate(graphic.x-b.x,graphic.y-b.y);
           ctx.scale(graphic.width/24,graphic.height/24);
@@ -331,7 +339,7 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
     // whole margin on press used to lock both ends against the screen.
     // Allocate at the resulting full press width. The texture stays
     // fixed throughout the gesture and settled ink maps 1:1 to texels.
-    const reach = touch ? Math.min(plateTravel,margin,clearance/2) : 0;
+    const reach = touch ? Math.min(plateTravel*px,margin,clearance/2) : 0;
     const padding = Math.floor(Math.min(margin,clearance-reach)*scale)/scale;
     const spreadLift = contact ? dock.plateLift ?? dock.lift : lift;
     outset = spreadLift*padding;
@@ -343,7 +351,7 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
     // The plate rises by 1.5 px per side with a 4 px inset. Allocate
     // its largest texture once, including when motion reverses in flight.
     const cut = gutter(grip.height);
-    const rise = top ? .375*Math.max(trim,cut) : touch ? Math.min(1.5,padding) : 0;
+    const rise = top ? .375*Math.max(trim,cut) : touch ? Math.min(1.5*py,padding) : 0;
     inset = trim-rise*spreadLift+flex*.25;
     const height = box.height-2*inset;
     plateHeight = height;
@@ -362,7 +370,7 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
     // three-tab bar lifts to about 116 × 74 points across held drags.
     let extra = geometry.overhangX;
     if (autoWidth && geometry===direct) extra = Math.max(overhangX,Math.min(.26,.415*grip.height/grip.width));
-    if (autoWidth && geometry===tablet) extra = Math.min(.21,16/(grip.width+6));
+    if (autoWidth && geometry===tablet) extra = Math.min(.21,16/(grip.width/px+6));
     let sx = (1+extra*lift+2*shoulder(grip)*(1-lift)/grip.width)*(1+strain-squeeze*(1-.5*sweep));
     // While a switch is moving quickly, reserve more of the expansion
     // for arrival. Ease the resistance to zero with the slot velocity.
@@ -381,11 +389,11 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
       const projected = (1+margin*lift)*(1+stretch);
       // CSS scale multiplies the inner translateX as well. Keep its
       // center on the original path without a second layout read.
-      compensation = (sx-projected)*offset;
+      compensation = (sx-projected)*offset*px;
       sx = projected;
     }
     const overY = geometry===direct && options.overhangY===undefined
-      ? Math.min(overhangY,14/(grip.height+6)) : geometry.overhangY;
+      ? Math.min(overhangY,14/(grip.height/py+6)) : geometry.overhangY;
     // The free pulse trades width for height. The signed speed at
     // the stop adds compression on arrival and relieves it on return.
     // Scale only the visible pulse so a resting grip cannot jump.
@@ -399,7 +407,7 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
     face.style.scale = sx+" "+sy;
     // Follow the spread ink, leaving the hit targets and grip untouched.
     face.style.translate = touch && (outset || shift || compensation)
-      ? shift+compensation+(2*(center-box.x)/box.width-1)*outset+"px" : "";
+      ? (shift+compensation+(2*(center-box.x)/box.width-1)*outset)/px+"px" : "";
     const opacity = 1-lift*lift*(3-2*lift);
     // Fade into the same silhouette the shader is leaving. Keep the
     // fully raised tablet path free of a second layout read.

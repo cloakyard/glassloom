@@ -1,6 +1,6 @@
 import {bindContact,changedAttribute} from "./contact.mjs";
 import {createLift,createSpring,dragSpeed,motionClock} from "./spring.mjs";
-import {availableTab, editorBreakpoints, editorDefaults, spaciousDock, tabAccessory, tabGlideLift, tabTransit, watchEditorSpace} from "./editor-space.mjs";
+import {availableTab, dockScale, editorBreakpoints, editorDefaults, spaciousDock, tabAccessory, tabGlideLift, tabTransit, watchEditorSpace} from "./editor-space.mjs";
 
 const translate = (x,y) => "translate("+x+"px,"+y+"px)";
 const contains = (box,x,y) => x >= box.left && x < box.right && y >= box.top && y < box.bottom;
@@ -755,8 +755,16 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     return now.left === box.left && now.top === box.top && now.width === box.width && now.height === box.height;
   };
   function measureDock() {
-    const {left,top,width,height} = root.getBoundingClientRect();
-    return {left,top,width,height,originX:left+root.clientLeft,originY:top+root.clientTop};
+    const client = root.getBoundingClientRect();
+    const {sx,sy} = dockScale(client,win.getComputedStyle(root));
+    const left = client.left/sx, top = client.top/sy;
+    return {client,sx,sy,left,top,height:client.height/sy,originX:left+root.clientLeft,originY:top+root.clientTop};
+  }
+  // Keep hit testing and interruption checks in viewport coordinates.
+  // The spring, its grip and the compositor all use the dock's CSS pixels.
+  function local(box,{sx,sy}) {
+    return sx===1 && sy===1 ? box : {left:box.left/sx,right:box.right/sx,top:box.top/sy,
+      width:box.width/sx,height:box.height/sy};
   }
   function place(box,area,left = box.left,source,started) {
     const x = left-area.originX, y = box.top-area.originY;
@@ -770,7 +778,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     const animate = !marker.hidden && spring.duration > 0 && !reduced.matches && !tracking &&
       last.y === y && (last.x !== x || last.width !== box.width) && last.left === area.left && last.top === area.top;
     // Read the actual composited position only when interrupting a spring.
-    const visible = animate && motion ? marker.getBoundingClientRect() : null;
+    const visible = animate && motion ? local(marker.getBoundingClientRect(),area) : null;
     const from = visible ? visible.left-area.originX : last?.x;
     const width = visible?.width ?? last?.width;
     const speed = visible ? motion.speed() : landing?.speed ?? 0;
@@ -820,7 +828,10 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     // tab click has already restored the real selection at this point.
     const accessory = accessoryGrip && !drag && slot.current?.();
     const box = root.hidden ? null : (accessory || selected())?.getBoundingClientRect();
-    if (box?.width && box.height) place(box,measureDock());
+    if (box?.width && box.height) {
+      const area = measureDock();
+      place(local(box,area),area);
+    }
     else if (!marker.hidden) {
       stop();
       lens.reset();
@@ -862,7 +873,10 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     accessoryGrip = false;
     root.removeAttribute("data-gl-accessory-grip");
     const box = selected()?.getBoundingClientRect();
-    if (box?.width && box.height) place(box,measureDock(),box.left,"catch");
+    if (box?.width && box.height) {
+      const area = measureDock();
+      place(local(box,area),area,undefined,"catch");
+    }
   }
   reduced.addEventListener("change",() => {
     if (!reduced.matches) {
@@ -1133,14 +1147,18 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       const started = contactTime(e.pointerType==="touch",e.timeStamp);
       const idle = !lens.pending;
       const glideLift = motion && tabGlideLift.get(motion.animation);
-      const items = tabs.filter(usable).map(node => ({node,box:node.getBoundingClientRect()}));
+      const area = measureDock();
+      const items = tabs.filter(usable).map(node => {
+        const client = node.getBoundingClientRect();
+        return {node,client,box:local(client,area)};
+      });
       const start = items.find(item => item.node === tab);
       // Keep the profile through the entire landing, even when pressure
       // settles before the translation or a click bypasses the press.
       face.toggleAttribute("data-gl-mouse",e.pointerType==="mouse");
       face.toggleAttribute("data-gl-direct",e.pointerType==="touch" || e.pointerType==="pen");
-      drag = {area:measureDock(), items, start, rtl:root.matches(":dir(rtl)"),
-        time:e.timeStamp, origin:e.clientX, speed:0, offset:0,
+      drag = {area, items, start, rtl:root.matches(":dir(rtl)"),
+        time:e.timeStamp, origin:e.clientX/area.sx, speed:0, offset:0,
         left:Math.min(...items.map(item => item.box.left)), right:Math.max(...items.map(item => item.box.right))};
       if (e.pointerType === "touch" || e.pointerType === "pen") {
         drag.touch = e.pointerType==="touch";
@@ -1152,19 +1170,19 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
         // After a cancelled hold, a compatibility mousedown must not move
         // focus back from the Search field or its keyboard controls.
         if (accessory && drag.touch) e.preventDefault();
-        if (visible && contains(visible,e.clientX,e.clientY)) drag.grip = visible;
+        if (visible && contains(visible,e.clientX,e.clientY)) drag.grip = local(visible,area);
         if (!reduced.matches) lens.press(drag.grip ?? start.box,started,glideLift);
         if (accessory && !reduced.matches && !visible && spring.duration) {
           const origin = accessory.getBoundingClientRect();
           if (origin.width && origin.height) {
             accessoryGrip = true;
             root.toggleAttribute("data-gl-accessory-grip",true);
-            place(origin,drag.area,origin.left,"catch");
+            place(local(origin,area),area,undefined,"catch");
             if (signal.aborted) return false;
           }
         }
         if (drag.grip) {
-          place(visible,drag.area,visible.left,"catch");
+          place(drag.grip,area,undefined,"catch");
         } else if (accessoryGrip || tab !== selected()) {
           place(start.box,drag.area,start.box.left,drag.touch ? "touch" : undefined,started);
         }
@@ -1200,21 +1218,22 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       const time = doc.timeline.currentTime;
       const check = time == null || time !== drag.checked || e.type === "pointerup";
       if ((!preview && axis !== "x") || !usable(start.node) ||
-          (check && (drag.rtl !== root.matches(":dir(rtl)") || !matches(root,area)))) {
+          (check && (drag.rtl !== root.matches(":dir(rtl)") || !matches(root,area.client)))) {
         cancel(e.timeStamp);
         return;
       }
       drag.checked = time;
       // Follow the contact continuously. A gap, a disabled destination or
       // a release outside the tabs never changes the selected panel.
-      drag.target = preview ? start : items.find(({node,box}) => contains(box,e.clientX,e.clientY) && usable(node));
+      drag.target = preview ? start : items.find(({node,client}) => contains(client,e.clientX,e.clientY) && usable(node));
       const idle = !lens.pending;
       if (!root.hasAttribute("data-gl-tracking")) {
         // Catch a returning lens where the finger met it. A press outside
         // the moving lens still follows the tab under the pointer.
         if (drag.touch) catchGlide(clock.input(history?.[0]?.timeStamp ?? e.timeStamp));
-        const visible = motion && marker.getBoundingClientRect();
-        drag.grip ??= !drag.follow && visible && contains(visible,x,y) ? visible : start.box;
+        const client = motion && marker.getBoundingClientRect();
+        const visible = client && local(client,area);
+        drag.grip ??= !drag.follow && visible && contains(client,x,y) ? visible : start.box;
         drag.spacious = spaciousDock(root);
         const catchUp = visible && drag.follow && !reduced.matches && drag.grip===start.box;
         if (catchUp) {
@@ -1243,8 +1262,8 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       // the live lens needs the intermediate path through a reversal.
       drag.moved = false;
       if (history && !reduced.matches)
-        for (const point of history) travel(point.clientX-x,point.timeStamp,false);
-      travel(dx,e.timeStamp,up);
+        for (const point of history) travel((point.clientX-x)/area.sx,point.timeStamp,false);
+      travel(dx/area.sx,e.timeStamp,up);
       if (reduced.matches) {
         if (drag.target) place(drag.target.box,area);
         else position();
@@ -1267,9 +1286,9 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       // A synchronous relayout can beat both observers on the last sample.
       const target = tap ? drag.start : drag?.target;
       const next = target?.node;
-      const commit = next && usable(next) && matches(next,target.box) &&
-        (tap ? contains(target.box,event.clientX,event.clientY) && matches(root,drag.area)
-             : axis === "x" && matches(drag.start.node,drag.start.box));
+      const commit = next && usable(next) && matches(next,target.client) &&
+        (tap ? contains(target.client,event.clientX,event.clientY) && matches(root,drag.area.client)
+             : axis === "x" && matches(drag.start.node,drag.start.client));
       landing = {speed:commit ? drag.speed : 0,direct:direct && axis==="x"};
       release(!commit,event.timeStamp);
       try {
@@ -1315,7 +1334,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
   // Resize, mirroring and availability changes are layout corrections.
   // Only moving between destinations should animate across the dock.
   const sizes = new win.ResizeObserver(() => {
-    if (drag && matches(root,drag.area) && drag.items.every(({node,box}) => matches(node,box))) return;
+    if (drag && matches(root,drag.area.client) && drag.items.every(({node,client}) => matches(node,client))) return;
     sync();
     settle();
   });

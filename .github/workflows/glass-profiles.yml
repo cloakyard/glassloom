@@ -96,6 +96,7 @@ on:
       - 'site/scripts/test-table-type.mjs'
       - 'reference/typography/index.html'
       - 'site/scripts/test-dock-feedback.mjs'
+      - 'site/scripts/test-dock-scale.mjs'
       - 'site/scripts/test-sheet-interruptions.mjs'
       - 'site/scripts/test-sheet-edges.mjs'
       - 'site/scripts/test-collection-scroll.mjs'
@@ -640,6 +641,7 @@ jobs:
           node site/scripts/test-calendar-work.mjs "${modules[0]}" > "$RUNNER_TEMP/calendar-work.log"
           node site/scripts/test-table-type.mjs "${modules[0]}" > "$RUNNER_TEMP/table-type.json"
           node site/scripts/test-dock-feedback.mjs "${modules[0]}"
+          node site/scripts/test-dock-scale.mjs "${modules[0]}" > "$RUNNER_TEMP/dock-scale.json"
           node site/scripts/test-sheet-interruptions.mjs "${modules[0]}" > "$RUNNER_TEMP/sheet-interruptions.json"
           node site/scripts/test-sheet-edges.mjs "${modules[0]}" > "$RUNNER_TEMP/sheet-edges.json"
           node site/scripts/test-button-ownership.mjs "${modules[0]}" > "$RUNNER_TEMP/button-ownership.json"
