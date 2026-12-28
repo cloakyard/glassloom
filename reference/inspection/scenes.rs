@@ -206,6 +206,11 @@ impl Render for Viewer {
                 });
                 let mut group = GlassTabSection::new("Journal");
                 for (key, title) in ["Today", "Map", "Notes"].into_iter().enumerate() {
+                    let (key, title) = if self.replaced_choice == Some(key) {
+                        (3, "Draft")
+                    } else {
+                        (key, title)
+                    };
                     let item = GlassTab::new(key, title, move || {
                         div()
                             .size_full()
@@ -1635,6 +1640,112 @@ pub fn actions(scene: &str, scenario: &str) -> Vec<Action> {
             }
             steps
         }
+        ("native/views" | "native/tabs", name) if name.contains("-queued-") => {
+            // Map commits first. No inspector paint separates it from
+            // the second click or re-grip.
+            let flat = scene == "native/tabs";
+            const fn pair(y: u16, x: u16) -> [Input; 4] {
+                [Press(180, y), Release(180, y), Press(x, y), Release(x, y)]
+            }
+            let inputs: &'static [_] = match (flat, name) {
+                (true, "mouse-queued-repeat") => &const { pair(11, 180) },
+                (false, "mouse-queued-repeat") => &const { pair(178, 180) },
+                (true, "mouse-queued-return") => &const { pair(11, 109) },
+                (false, "mouse-queued-return") => &const { pair(178, 64) },
+                (true, "mouse-queued-next") => &[Press(180, 11), Release(180, 11), Press(251, 11)],
+                (false, "mouse-queued-next") => {
+                    &[Press(180, 178), Release(180, 178), Press(296, 178)]
+                }
+                _ => unreachable!(),
+            };
+            let (value, changes) = if name == "mouse-queued-return" {
+                (0, 2)
+            } else {
+                (1, 1)
+            };
+            let mut steps = vec![
+                tab("initial", Initial, 0, 0),
+                tab("queued", Burst(inputs), value, changes),
+            ];
+            if name == "mouse-queued-next" {
+                let release = if flat {
+                    Release(251, 11)
+                } else {
+                    Release(296, 178)
+                };
+                steps.extend([
+                    tab("regrip", WaitMs(410), 1, 1),
+                    tab("release", release, 2, 2),
+                    tab("final", WaitMs(720), 2, 2),
+                ]);
+            } else {
+                steps.push(tab("final", WaitMs(720), value, changes));
+            }
+            steps
+        }
+        ("native/views" | "native/tabs", name) if name.contains("-rim-") => {
+            let (first, last, y, rim) = if scene == "native/views" {
+                (64, 296, 178, 163)
+            } else {
+                (109, 251, 11, 1)
+            };
+            let mut steps = vec![tab("initial", Initial, 0, 0)];
+            if name == "mouse-rim-owner" {
+                steps.extend([
+                    tab("press", Press(first, y), 0, 0),
+                    tab("cross", Drag(last, y), 0, 0),
+                    tab("intruder", sample(1, Down, 180, rim, &["begin"]), 0, 0),
+                    tab(
+                        "intruder-up",
+                        sample(1, Up, 180, rim, &["drag-ended"]),
+                        0,
+                        0,
+                    ),
+                    tab("release", Release(last, y), 2, 1),
+                    tab("clear", Hover(330, 100), 2, 1),
+                    tab("final", WaitMs(720), 2, 1),
+                ]);
+            } else {
+                let start = if name == "touch-rim-release" { y } else { rim };
+                let end = if name == "touch-rim-cross" { y } else { rim };
+                steps.extend([
+                    tab("press", sample(1, Down, first, start, &["begin"]), 0, 0),
+                    tab("hold", WaitMs(170), 0, 0),
+                    tab("cross", sample(1, Move, last, end, &["drag-moved"]), 0, 0),
+                    tab("preview", WaitMs(220), 0, 0),
+                ]);
+                let (x, phase, action, value, changes): (_, _, &'static [_], _, _) = match name {
+                    "touch-rim-cancel" => (last, Cancel, &["drag-cancelled"], 0, 0),
+                    "touch-rim-replace" => {
+                        // Removing Notes and restoring the same key cannot
+                        // resurrect a contact on the former destination.
+                        steps.extend([
+                            tab("replace", ReplaceChoice(Some(2)), 0, 0),
+                            tab("restore", ReplaceChoice(None), 0, 0),
+                        ]);
+                        (last, Up, &["drag-ended"], 0, 0)
+                    }
+                    "touch-rim-reverse" => {
+                        steps.extend([
+                            tab(
+                                "reverse",
+                                sample(1, Move, first, end, &["drag-moved"]),
+                                0,
+                                0,
+                            ),
+                            tab("return", WaitMs(250), 0, 0),
+                        ]);
+                        (first, Up, &["drag-ended"], 0, 0)
+                    }
+                    _ => (last, Up, &["drag-ended"], 2, 1),
+                };
+                steps.extend([
+                    tab("release", sample(1, phase, x, end, action), value, changes),
+                    tab("final", WaitMs(720), value, changes),
+                ]);
+            }
+            steps
+        }
         ("native/views", "cancel-retry") => vec![
             tab("initial", Initial, 0, 0),
             tab("press", Press(180, 178), 0, 0),
@@ -2179,6 +2290,10 @@ impl Action {
         let entity = viewer(window);
         let host = entity.read(cx);
         let mut observed = json!({"input": self.input});
+        if matches!(host.value, Control::Views(_)) && host.pin.is_none() {
+            // This scene has one keyboard stop, on the selected tab.
+            observed["tabFocused"] = json!(window.focused(cx).is_some());
+        }
         let mut failures = vec![];
         let mut checked = 0;
         let mut check = |name: &str, expected: Value, actual: Value| {

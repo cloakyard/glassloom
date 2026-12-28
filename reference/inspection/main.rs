@@ -88,7 +88,7 @@ impl Frame {
             "return"
                 if matches!(
                     scenario,
-                    "drag-reverse" | "touch-reverse" | "touch-short-return"
+                    "drag-reverse" | "touch-reverse" | "touch-rim-reverse" | "touch-short-return"
                 ) =>
             {
                 Some("preview")
@@ -272,6 +272,23 @@ impl Frame {
                     json!(usize::from(scenario != "gap-click")),
                     json!(centers.len()),
                 );
+            }
+            if scenario.contains("-rim-") && matches!(stage, "hold" | "preview" | "return")
+                || scenario == "mouse-queued-next" && stage == "regrip"
+            {
+                self.check("selectionLenses", json!(1), json!(centers.len()));
+                if scene == "native/tabs" {
+                    let expected = if matches!(stage, "preview" | "regrip") {
+                        251.
+                    } else {
+                        109.
+                    };
+                    self.check(
+                        "selectionCenter",
+                        json!(true),
+                        json!(centers.first().is_some_and(|x| (x - expected).abs() <= 14.)),
+                    );
+                }
             }
             if matches!(stage, "rest" | "final") {
                 self.check("selectionLenses", json!(0), json!(centers.len()));
@@ -521,6 +538,17 @@ impl Frame {
                 }
             }
             "native/views" => {
+                if scenario.contains("-rim-") || scenario.contains("-queued-") {
+                    let focused = self.state["changes"] != 0
+                        || scenario == "mouse-rim-owner"
+                        || scenario == "touch-rim-reverse"
+                            && matches!(stage, "release" | "landing" | "final");
+                    self.check(
+                        "tabFocused",
+                        json!(focused),
+                        self.state["tabFocused"].clone(),
+                    );
+                }
                 // Leave Pin out of the destination comparison.
                 let right = if scenario.contains("transfer") {
                     240
@@ -542,8 +570,12 @@ impl Frame {
                         region(self, name, [x, 172, x + 7, 185], hovered || changed);
                     }
                 }
-                if standard && matches!(stage, "hold" | "preview" | "return") {
-                    let target = if stage == "preview" { 297. } else { 63. };
+                if standard && matches!(stage, "hold" | "preview" | "return" | "regrip") {
+                    let target = if matches!(stage, "preview" | "regrip") {
+                        297.
+                    } else {
+                        63.
+                    };
                     let center = centers.first().copied();
                     self.state["expectedCenter"] = json!(target);
                     self.check(

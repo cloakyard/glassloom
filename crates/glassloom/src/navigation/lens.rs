@@ -95,11 +95,12 @@ fn contains(b: Rect, at: Position) -> bool {
     b.contains(&at) && at.x < b.right() && at.y < b.bottom()
 }
 
-// A mouse can use the border. Direct contact lands inside the inset face.
-// Both need a live, unobscured hit at the actual press and lift positions.
-fn visible_target(at: Position, hits: &[Hitbox], inset: Pixels, window: &Window) -> Option<usize> {
+// Both devices own the whole tab, including its border. Leaving the
+// border to GPUI's tap fallback can turn a second device's lift into a
+// click while the first is dragging. Still require a visible hit.
+fn visible_target(at: Position, hits: &[Hitbox], window: &Window) -> Option<usize> {
     hits.iter()
-        .position(|hit| contains(hit.bounds.inset(inset), at) && hit.is_hovered_at(at, window))
+        .position(|hit| contains(hit.bounds, at) && hit.is_hovered_at(at, window))
 }
 
 // The floating lens is shared, but each layout has its own resting
@@ -453,6 +454,9 @@ impl RimShift {
 struct Motion {
     keys: Vec<ElementId>,
     boxes: Vec<Rect>,
+    // The optical faces stay inset. Reduced motion steps between the
+    // full targets. Custom rows already supply their full rectangles.
+    hit_border: Pixels,
     current: usize,
     grip: Option<Grip>,
     press_focus: crate::focus::PressFocus,
@@ -503,7 +507,9 @@ impl Motion {
     }
 
     fn target(&self, p: Position) -> Option<usize> {
-        self.boxes.iter().position(|b| contains(*b, p))
+        self.boxes
+            .iter()
+            .position(|b| contains(b.dilate(self.hit_border), p))
     }
 
     fn start(&mut self, now: Instant) {
@@ -1479,6 +1485,7 @@ impl BarLens {
                 let frame = state.update(cx, |s, _| {
                     let hits = hits.borrow();
                     s.layout(hits.iter().map(|h| h.bounds.inset(landing.border())));
+                    s.hit_border = landing.border();
                     s.sample(now, style)
                 });
                 let s = state.read(cx);
@@ -1514,14 +1521,8 @@ impl BarLens {
                                 Input::Move(at) => s.track(at, now),
                                 Input::End(at) => {
                                     let at = at.filter(|_| w.is_window_active());
-                                    let inset = if s.grip.is_some_and(|g| g.touch_input) {
-                                        landing.border()
-                                    } else {
-                                        px(0.)
-                                    };
-                                    let hit = at.and_then(|p| {
-                                        visible_target(p, &targets.borrow(), inset, w)
-                                    });
+                                    let hit =
+                                        at.and_then(|p| visible_target(p, &targets.borrow(), w));
                                     return s.finish_input(at, hit, now);
                                 }
                             }
@@ -1558,8 +1559,7 @@ impl BarLens {
                         return;
                     }
                     if phase.bubble()
-                        && let Some(index) =
-                            visible_target(e.position, &targets.borrow(), px(0.), w)
+                        && let Some(index) = visible_target(e.position, &targets.borrow(), w)
                     {
                         begin(&down, Input::Begin(index, e.position, false), w, cx);
                         crate::request_glass_frame(w);
@@ -1597,9 +1597,7 @@ impl BarLens {
                         if e.start_position != e.position {
                             return;
                         }
-                        let Some(index) =
-                            visible_target(e.position, &hits.borrow(), landing.border(), w)
-                        else {
+                        let Some(index) = visible_target(e.position, &hits.borrow(), w) else {
                             return;
                         };
                         w.prevent_default();
@@ -1834,7 +1832,7 @@ mod tests {
     }
 
     #[test]
-    fn mouse_border_belongs_to_the_tab_without_widening_the_lens_or_crossing_the_gap() {
+    fn the_border_belongs_to_both_devices_without_widening_the_lens_or_crossing_the_gap() {
         for landing in [
             Landing::Flat,
             Landing::Dock {
@@ -1851,10 +1849,26 @@ mod tests {
             assert!(!contains(full, edge - point(px(0.5), px(0.))));
             assert_eq!(full.inset(landing.border()), face);
             assert_eq!(s.target(edge), None);
+            s.hit_border = landing.border();
             let now = Instant::now();
-            s.begin(1, edge, false, now);
-            assert_eq!(s.grip.unwrap().origin, face);
-            assert_eq!(s.finish_target(Some(1), now), Some((1, true)));
+            let reduced = GlassTabLens {
+                duration: Duration::ZERO,
+                ..Default::default()
+            };
+            for touch in [true, false] {
+                assert_eq!(s.target(edge), Some(1));
+                assert_eq!(s.target(edge - point(px(0.5), px(0.))), None);
+                assert_eq!(s.target(point(full.right(), edge.y)), None);
+                s.sample(now, reduced);
+                s.begin(1, edge, touch, now);
+                assert_eq!(s.grip.unwrap().origin, face);
+                s.cancel(now);
+                s.begin(0, s.boxes[0].center(), touch, now);
+                s.track(edge, now);
+                assert_eq!(s.sample(now, reduced).rect, face);
+                assert_eq!(s.finish_action(Some(edge), now), Some((1, true)));
+                s.sync(s.keys.clone(), 0, now);
+            }
         }
     }
 

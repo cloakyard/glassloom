@@ -591,6 +591,55 @@ class Inspection(unittest.TestCase):
             digest = hashlib.sha256((folder / (version + ".png")).read_bytes()).hexdigest()
             self.assertEqual(frame["keyPng"], digest)
 
+    def test_tab_edges_and_rapid_clicks(self):
+        folder = mac.ROOT / "evidence/verification/tab-edges"
+        report = json.loads((folder / "replays.json").read_bytes())
+        self.assertEqual(set(report["scenes"]), {"native/tabs", "native/views"})
+        self.assertEqual(sum(scene["beforeChecked"] for scene in report["scenes"].values()), 3791)
+        self.assertEqual(sum(scene["checked"] for scene in report["scenes"].values()), 3793)
+        for name, scene in report["scenes"].items():
+            self.assertEqual(scene["after"] - scene["before"], 6)
+            expected = {s for s in mac.CATALOG[name]["scenarios"] if "-rim-" in s or "-queued-" in s}
+            self.assertEqual(set(scene["cases"]), expected)
+            for scenario, case in scene["cases"].items():
+                with self.subTest(scene=name, scenario=scenario):
+                    before, after = case["before"], case["after"]
+                    self.assertEqual(before["status"], "failed" if "-rim-" in scenario else "passed")
+                    self.assertEqual(after["status"], "passed")
+                    self.assertEqual(after["centers"]["final"], [])
+                    states = dict(zip(case["stages"], after["values"], strict=True))
+                    if "-queued-" in scenario:
+                        self.assertEqual(before["values"], after["values"])
+                        self.assertEqual(states["queued"], [0, 2] if scenario.endswith("-return") else [1, 1])
+                        self.assertEqual(states["final"], [2, 2] if "regrip" in states else states["queued"])
+                    else:
+                        release = case["stages"].index("release")
+                        self.assertTrue(all(v == [0, 0] for v in after["values"][:release]))
+                        commit = scenario.endswith(("-cross", "-release", "-owner"))
+                        self.assertEqual(states["final"], [2, 1] if commit else [0, 0])
+                        if scenario == "mouse-rim-owner":
+                            self.assertEqual(before["actions"]["intruder-up"], ["tap"])
+                            self.assertEqual(before["values"][-1], [1, 1])
+                            self.assertEqual(after["actions"]["intruder-up"], ["drag-ended"])
+                        else:
+                            self.assertEqual(after["actions"]["cross"], ["drag-moved"])
+                            phase = "drag-cancelled" if scenario.endswith("-cancel") else "drag-ended"
+                            self.assertEqual(after["actions"]["release"], [phase])
+                            if scenario.endswith("-replace"):
+                                self.assertEqual(after["centers"]["restore"], [])
+                    for stage, centers in after["centers"].items():
+                        if stage in ("hold", "preview", "return", "regrip"):
+                            near, far = (109, 251) if name == "native/tabs" else (63, 297)
+                            center, = centers
+                            self.assertAlmostEqual(center, near if stage in ("hold", "return") else far, delta=14)
+                    if name == "native/views":
+                        self.assertEqual("final" in after["focus"], not scenario.endswith(("-cancel", "-replace")))
+                    for run in (before, after):
+                        if "image" in run:
+                            image = run["image"]
+                            self.assertEqual(hashlib.sha256((folder / image["file"]).read_bytes()).hexdigest(),
+                                             image["sha256"])
+
     def test_picker_follow_up_before_paint(self):
         folder = mac.ROOT / "evidence/verification/picker-queued"
         report = json.loads((folder / "rapid.json").read_bytes())
