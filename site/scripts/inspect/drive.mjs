@@ -27,7 +27,7 @@ export async function drive(root,command,options,emit,signal) {
   const session = basename(directory);
   const browser = await launch(adapter);
   const backend = {webgpu:"WebGPU",webgl:"WebGL 2",opaque:"Solid"}[renderer];
-  const source = app ? "examples/inspect/"+app : catalog[scene].source;
+  const source = app==="aperture" ? "site/src/aperture" : app ? "examples/inspect/"+app : catalog[scene].source;
   let host, bundle, input, generation=0, capture=0, held=false, gpu;
   const close = async () => {
     const old = host;

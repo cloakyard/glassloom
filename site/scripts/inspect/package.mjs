@@ -19,6 +19,13 @@ const inputs = {
   "ports/web": /^[\w.-]+\.(?:mjs|mts|css)$/,
   "ports/web/example": /^[\w.-]+\.(?:html|mjs|css|tsx)$/,
 };
+// Only Aperture uses the built-in photographs. Include their bytes in the
+// generation ID, without exposing additional routes to inspected pages.
+const apertureInputs = {
+  "site/src/aperture": /^(app\.mjs|style\.css)$/,
+  "crates/glassloom/examples/fieldwork": /^(river|coast)\.jpg$/,
+  "crates/glassloom/examples/aperture": /^prism\.jpg$/,
+};
 export const sha256 = bytes => createHash("sha256").update(bytes).digest("hex");
 
 function fingerprint(files) {
@@ -45,6 +52,7 @@ async function snapshot(root, directories) {
 // App registrations are local pairs in the trusted workspace. Never follow
 // a path into another project or add user fixtures to the shipped Web ZIP.
 export async function sources(root, app) {
+  if (app==="aperture") return snapshot(root,{...inputs,...apertureInputs});
   const base = await snapshot(root,inputs);
   if (!app) return base;
   if (!/^[a-z][a-z0-9-]{0,47}$/.test(app)) throw Error("Invalid fixture name");
@@ -77,7 +85,9 @@ export function watchSources(root, changed, error) {
 export async function build(source, signal) {
   const cwd = await mkdtemp(join(tmpdir(),"glassloom-inspect-"));
   try {
-    for (const dir of Object.keys(inputs)) await mkdir(join(cwd,dir),{recursive:true});
+    const viewer = source.files.has("site/src/aperture/app.mjs");
+    for (const dir of Object.keys(viewer ? {...inputs,...apertureInputs} : inputs))
+      await mkdir(join(cwd,dir),{recursive:true});
     await Promise.all([...source.files].map(([path,bytes]) => writeFile(join(cwd,path),bytes)));
     const {stdout} = await run(process.execPath,["ports/web/build.mjs","web"],{cwd,signal,timeout:15000});
     const version = stdout.trim();
@@ -89,7 +99,12 @@ export async function build(source, signal) {
       const text = source.files.get(fixtures+"/"+name).toString();
       bundle.files.set(name,Buffer.from(text.replaceAll("./glassloom/","./"+version+"/")));
     }
-    if (source.files.has("inspect.html")) {
+    if (viewer) {
+      const {aperture} = await import("../build-aperture.mjs");
+      const {html,script} = await aperture(cwd);
+      bundle.files.set("inspect.html",Buffer.from(html));
+      bundle.files.set("inspect.mjs",Buffer.from(script));
+    } else if (source.files.has("inspect.html")) {
       for (const name of ["inspect.html","inspect.mjs"]) {
         const text = source.files.get(name).toString();
         bundle.files.set(name,Buffer.from(text.replaceAll("./glassloom/","./"+version+"/")));

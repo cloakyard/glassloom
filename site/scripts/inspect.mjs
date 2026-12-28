@@ -5,7 +5,7 @@ import {spawn} from "node:child_process";
 const usage = `node site/scripts/inspect.mjs list [--backend web|macos] [--json]
 node site/scripts/inspect.mjs tree|drive|verify SCENE [--target ID] [--at X,Y]
   Use drive for newline-delimited JSON on stdin. verify accepts one or more --target IDs.
-  Use a catalog scene or app/NAME from examples/inspect/NAME.
+  Use a catalog scene, app/aperture or app/NAME from examples/inspect/NAME.
 node site/scripts/inspect.mjs matrix player/position|player/repeat|player/play [--scenario NAME] [--hz 60|120]
 node site/scripts/inspect.mjs suite [SCENE] --backend macos [--jobs 1|2|3|4]
   [--starter-src DIR] [--capture always|frames|failure|never]

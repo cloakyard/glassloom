@@ -1,0 +1,221 @@
+// Exercise the file a user downloads. The test never starts a server.
+import assert from "node:assert/strict";
+import {existsSync} from "node:fs";
+import {chromium, webkit} from "playwright";
+import sharp from "sharp";
+
+const file = new URL("../../target/Aperture.html", import.meta.url);
+assert(existsSync(file), "Run npm --prefix site run build:aperture first");
+
+async function render(browser, options, test, renderer = "webgl") {
+  const page = await browser.newPage({...options, offline:true});
+  page.setDefaultTimeout(8000);
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  page.on("request", request => {
+    if (!request.url().startsWith("data:") && !(request.isNavigationRequest() && request.url().startsWith(file.href))) {
+      errors.push(request.url());
+    }
+  });
+  try {
+    await page.goto(file.href + "?renderer=" + renderer);
+    await page.locator("#aperture:not([aria-busy])").waitFor();
+    assert.deepEqual(errors, []);
+    assert.equal(await page.locator("#aperture").getAttribute("data-renderer"),
+      renderer === "webgl" ? "WebGL 2" : "Opaque");
+    assert.equal(await page.locator("#fallback").isVisible(), renderer === "opaque");
+    assert.equal(await page.locator("#film img").evaluateAll(images =>
+      images.filter(img => img.src.startsWith("data:") && img.naturalWidth > 0).length), 3);
+    await test(page);
+    assert.deepEqual(errors, []);
+    console.log(browser.browserType().name(), renderer, test.name, "passed offline");
+  } finally {
+    await page.close();
+  }
+}
+
+const frame = page => page.evaluate(() => new Promise(resolve =>
+  requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+
+async function face(page) {
+  const {x,y,width,height} = await page.locator("#sample").boundingBox();
+  return {x:x+width/2, y:y+height/2, width, height};
+}
+
+async function settled(page, expected) {
+  await page.waitForFunction(expected => {
+    const {x,y,width,height} = document.querySelector("#sample").getBoundingClientRect();
+    const rect = {x:x+width/2, y:y+height/2, width, height};
+    return Object.keys(expected).every(key => Math.abs(rect[key]-expected[key]) < .5);
+  }, expected);
+}
+
+async function layout(page) {
+  const invalid = await page.locator("header button:visible, footer button:visible").evaluateAll(buttons =>
+    buttons.filter(button => {
+      const b = button.getBoundingClientRect();
+      return b.width < 44 || b.height < 44 || b.left < 0 || b.top < 0 ||
+        b.right > innerWidth+.5 || b.bottom > innerHeight+.5 ||
+        !button.contains(document.elementFromPoint(b.x+b.width/2, b.y+b.height/2));
+    }).map(b => b.id));
+  assert.deepEqual(invalid, [], "Every toolbar control needs a visible, hittable 44 px target");
+}
+
+async function desktop(page) {
+  await layout(page);
+  const lens = page.locator("#sample");
+  await page.locator("#sample[data-gl-live]").waitFor();
+  const origin = await face(page);
+  const {mouse, keyboard} = page;
+
+  // Preserve a grip off centre, roll back on Escape and reject the late lift.
+  await mouse.move(origin.x+31, origin.y-14);
+  await mouse.down();
+  await page.locator("#sample[data-held]").waitFor();
+  await page.waitForFunction(width => document.querySelector("#sample").offsetWidth > width+8, origin.width);
+  await mouse.move(origin.x+151, origin.y+45, {steps:4});
+  await settled(page, {x:origin.x+120, y:origin.y+59});
+  await keyboard.press("Escape");
+  await mouse.up();
+  await settled(page, origin);
+  assert.equal(await lens.getAttribute("data-held"), null);
+
+  await mouse.move(origin.x, origin.y);
+  await mouse.down();
+  await mouse.move(origin.x-100, origin.y+50, {steps:3});
+  await mouse.up();
+  await settled(page, {...origin, x:origin.x-100, y:origin.y+50});
+  await keyboard.press("ArrowRight");
+  await settled(page, {x:origin.x-92});
+  await keyboard.press("Shift+ArrowLeft");
+  await settled(page, {x:origin.x-132});
+  await keyboard.press("r");
+  await settled(page, origin);
+
+  // Compare a crop inside the lens, away from the markers and control labels.
+  const crop = async () => {
+    await frame(page);
+    const clip = {x:Math.round(origin.x)-95, y:Math.round(origin.y)-35, width:75, height:70};
+    return sharp(await page.screenshot({clip})).removeAlpha().raw().toBuffer();
+  };
+  const clear = await crop();
+  await keyboard.press("m");
+  assert.equal(await lens.getAttribute("data-material"), "Regular");
+  await page.getByRole("radio", {name:"Frosted"}).click();
+  assert.equal(await lens.getAttribute("data-material"), "Frosted");
+  const frost = await crop();
+  const difference = clear.reduce((sum,c,i) => sum+Math.abs(c-frost[i]),0)/clear.length;
+  assert(difference > 2, "Material change left the painted lens unchanged");
+  await keyboard.press("s");
+  await page.waitForFunction(() => parseFloat(document.querySelector("#sample").style.borderRadius) < 75);
+  await page.getByRole("button", {name:"Capsule"}).click();
+  await settled(page, {width:origin.width*1.42,height:origin.height*.64});
+  await keyboard.press("3");
+  assert.equal(await page.locator("h1").innerText(), "Spectrum");
+
+  await keyboard.press("a");
+  await page.locator("#diameter").press("End");
+  assert.equal(await page.locator("#diameter").inputValue(), "380");
+  await keyboard.press("Escape");
+  assert.equal(await page.evaluate(() => document.activeElement.id), "adjust");
+  await page.locator("#reset").click();
+  await settled(page, origin);
+  await page.locator("#play").click();
+  await page.waitForFunction(x => Math.abs(document.querySelector("#sample").getBoundingClientRect().x-x)>12,
+    origin.x-origin.width/2);
+  await page.getByRole("button",{name:"Pause motion"}).click();
+  await frame(page);
+  const stopped = await face(page);
+  await frame(page);
+  assert.deepEqual(await face(page), stopped);
+}
+
+async function touch(page) {
+  const tap = id => page.locator("#"+id).tap();
+  await layout(page);
+  // Playwright taps work in both engines. Chromium's protocol also allows
+  // cancellation and another grip before the release spring has settled.
+  if (page.context().browser().browserType() === chromium) {
+    const cdp = await page.context().newCDPSession(page);
+    const send = (type, point) => cdp.send("Input.dispatchTouchEvent", {type,touchPoints:point ? [point] : []});
+    const origin = await face(page);
+    const start = {x:Math.round(origin.x)+12, y:Math.round(origin.y)};
+    try {
+      await send("touchStart",start);
+      await send("touchMove",{x:start.x-34, y:start.y+85});
+      await settled(page,{x:origin.x-34, y:origin.y+85});
+      await send("touchCancel");
+      await settled(page,{x:origin.x, y:origin.y});
+      await send("touchStart",start);
+      await send("touchMove",{x:start.x+30, y:start.y-62});
+      await send("touchEnd");
+      await settled(page,{...origin, x:origin.x+30, y:origin.y-62});
+    } finally {
+      await cdp.detach();
+    }
+  }
+  await tap("scene-2");
+  await tap("regular");
+  await tap("tile");
+  assert.equal(await page.locator("h1").innerText(), "Blue hour");
+  assert.equal(await page.locator("#regular").getAttribute("aria-checked"), "true");
+  assert.equal(await page.locator("#tile").getAttribute("aria-pressed"), "true");
+  await tap("adjust");
+  await tap("bend");
+  await tap("grid");
+  await tap("marks");
+  const switches = () => page.getByRole("switch").evaluateAll(nodes => nodes.map(n => n.checked));
+  assert.deepEqual(await switches(), [false,true,false]);
+  await tap("close");
+  await tap("reset");
+  assert.equal(await page.locator("h1").innerText(), "Whitewater");
+  assert.equal(await page.locator("#clear").getAttribute("aria-checked"), "true");
+  assert.equal(await page.locator("#circle").getAttribute("aria-pressed"), "true");
+  await tap("adjust");
+  assert.deepEqual(await switches(), [true,false,true]);
+  await tap("close");
+  for (const [width,height] of [[320,568],[390,520],[660,530],[844,390],[768,1024]]) {
+    await page.setViewportSize({width,height});
+    await frame(page);
+    await layout(page);
+    if (height >= 501 && height <= 730) {
+      await settled(page,{width:Math.min(width*.64,height*.41,270)});
+      const caption = await page.locator("#caption").boundingBox();
+      const lens = await face(page);
+      assert(caption.y > lens.y+lens.height/2, "Opening lens overlaps the title");
+    }
+  }
+}
+
+async function reducedMotion(page) {
+  const origin = await face(page);
+  await page.mouse.move(origin.x, origin.y);
+  await page.mouse.down();
+  await frame(page);
+  assert.equal(await page.locator("#sample").getAttribute("data-held"), "");
+  assert.deepEqual(await face(page), origin);
+  await page.mouse.up();
+  await page.locator("#capsule").click();
+  await frame(page);
+  assert(Math.abs((await face(page)).width-origin.width*1.42)<.5);
+}
+
+const wide = {viewport:{width:1120,height:740}};
+const phone = {viewport:{width:390,height:844},isMobile:true,hasTouch:true};
+for (const engine of [chromium,webkit]) {
+  if (engine === webkit && !existsSync(webkit.executablePath())) {
+    console.warn("Skipped WebKit touch replay. Install Playwright WebKit to include it.");
+    continue;
+  }
+  const browser = await engine.launch();
+  try {
+    if (engine === chromium) {
+      await render(browser,wide,desktop);
+      await render(browser,{...wide,reducedMotion:"reduce"},reducedMotion);
+      await render(browser,phone,touch,"opaque");
+    }
+    await render(browser,phone,touch);
+  } finally {
+    await browser.close();
+  }
+}

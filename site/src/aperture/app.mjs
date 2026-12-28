@@ -1,0 +1,359 @@
+import {editorLayer, mountSurface} from "../../../ports/web/surface.mjs";
+import {mountPicker} from "../../../ports/web/picker.mjs";
+import {mountMediaSlider} from "../../../ports/web/media-slider.mjs";
+import {mountSwitch} from "../../../ports/web/switch.mjs";
+import {createGlassMorph, createSpring} from "../../../ports/web/spring.mjs";
+import shader from "../../../shaders/glass.wgsl?raw";
+import coast from "../../../crates/glassloom/examples/fieldwork/coast.jpg?url";
+import river from "../../../crates/glassloom/examples/fieldwork/river.jpg?url";
+import prism from "../../../crates/glassloom/examples/aperture/prism.jpg?url";
+
+const scenes = [["Whitewater", coast], ["Blue hour", river], ["Spectrum", prism]];
+const materials = ["Clear", "Regular", "Frosted"];
+const shapes = ["Circle", "Tile", "Capsule"];
+const marks = {
+  Aperture: '<circle cx="12" cy="12" r="10"/>' + Array.from({length:6}, (_, i) =>
+    '<path transform="rotate('+i*60+' 12 12)" d="M3.34 7H14.9" />').join(""),
+  Circle: '<circle cx="12" cy="12" r="8.5"/>',
+  Tile: '<rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/>',
+  Capsule: '<rect x="1.5" y="6" width="21" height="12" rx="6"/>',
+  Reset: '<path d="M4 11a8.4 8.4 0 1 1 1.7 6.4M4 4.5V11h6.5"/>',
+  Adjust: '<path d="M2 6h4m4 0h12M2 12h12m4 0h4M2 18h6m4 0h10"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/>',
+  Expand: '<path d="M9 4H4v5M4 4l6 6m5 10h5v-5m0 5-6-6"/>',
+  Reduce: '<path d="M4 10h6V4M4 4l6 6m10 4h-6v6m0-6 6 6"/>',
+  Play: '<path d="M6 4q0-2 2-1l13 8q1.5 1 0 2L8 21q-2 1-2-1z" stroke="none" fill="currentColor"/>',
+  Pause: '<path d="M7.5 4v16M16.5 4v16" stroke-width="5"/>',
+  Center: '<path d="M12 4v16M4 12h16"/>',
+  Close: '<path d="M4 4l16 16M20 4 4 20"/>',
+};
+const icon = name => '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">'+marks[name]+'</svg>';
+const button = (id, label, mark, attrs = "") =>
+  '<button id="'+id+'" aria-label="'+label+'" title="'+label+'" '+attrs+'>'+icon(mark)+'</button>';
+const toggle = (id,label,checked) =>
+  '<label class="row">'+label+'<span><input id="'+id+'" type="checkbox" role="switch" '+(checked?"checked":"")+'></span></label>';
+const root = document.querySelector("#aperture");
+const get = id => document.getElementById(id);
+root.dataset.glInspect = "aperture";
+root.setAttribute("aria-busy","true");
+root.innerHTML = `
+  <canvas id="art" aria-hidden="true"></canvas>
+  <canvas id="lens" aria-hidden="true" hidden></canvas>
+  <header>
+    <div id="brand" class="plate">${icon("Aperture")}Aperture</div>
+    <div id="tools" class="plate" role="group" aria-label="View">
+      ${button("reset","Reset view","Reset")}
+      ${button("adjust","Lens settings","Adjust",'aria-controls="panel" aria-expanded="false"')}
+      ${button("expand","Full screen","Expand")}
+    </div>
+  </header>
+  <div id="sample" tabindex="0" role="group" aria-label="Movable glass lens" aria-describedby="describe">
+    <i></i><i></i><i></i><i></i>${icon("Center")}
+  </div>
+  <div id="describe">Drag or use the arrow keys to move the lens. Shift moves farther. Space starts or pauses motion.</div>
+  <div id="caption" aria-live="polite" aria-atomic="true">
+    <div id="count"><span id="number">01</span><b></b><span>03</span></div>
+    <h1 id="title">Whitewater</h1>
+  </div>
+  <footer>
+    <div class="plate" id="film" role="group" aria-label="Scenes">
+      ${scenes.map(([name, url],i) => `<button id="scene-${i+1}" title="${name}" aria-pressed="${!i}"><img alt="${name}" draggable="false" src="${url}"></button>`).join("")}
+    </div>
+    <div id="optics">
+      <div id="finish" class="plate">
+        <div id="materials" class="gl-segmented" role="radiogroup" aria-label="Material">
+          ${materials.map(name => '<button role="radio" id="'+name.toLowerCase()+'">'+name+'</button>').join("")}
+        </div>
+      </div>
+      <div id="shapes" class="plate" role="group" aria-label="Lens shape">
+        ${shapes.map((name,i) => button(name.toLowerCase(),name,name,'aria-pressed="'+!i+'"')).join("")}
+      </div>
+    </div>
+    <button id="play" class="plate" title="Play motion" aria-label="Play motion">${icon("Play")}<span>Play</span></button>
+  </footer>
+  <section id="panel" class="plate" role="dialog" aria-labelledby="heading" hidden>
+    <div class="row"><h2 id="heading">Lens settings</h2>${button("close","Close settings","Close")}</div>
+    <div class="row size"><label for="diameter">Lens size</label><output for="diameter" id="value"></output></div>
+    <div id="size"><input id="diameter" type="range" min="140" max="380" value="270" step="5"></div>
+    ${toggle("bend","Refraction",true)}
+    ${toggle("grid","Show grid",false)}
+    ${toggle("marks","Crosshair",true)}
+    <hr>
+    <p>Drag the lens or use the arrow keys. Press M for material, S for shape, or 1–3 to change scenes.</p>
+    <div class="row"><span id="engine">Glassloom 0.3</span><button id="retry" hidden>Retry</button></div>
+  </section>
+  <div role="status" id="fallback" hidden></div>
+`;
+for (const element of root.querySelectorAll("button, input, #sample, #panel, #caption, #materials, #film, #shapes, #tools")) {
+  element.dataset.glInspect = "aperture." + element.id;
+}
+const lens = get("sample"), panel = get("panel"), diameter = get("diameter");
+const pictures = Array.from(root.querySelectorAll("#film img"));
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+const morph = createGlassMorph(), pickup = createSpring({duration:340, bounce:.21});
+const clamp = (v, min, max) => Math.min(max, Math.max(min,v));
+let surface, scene = 0, material = 0, shape = 0, grip, playing, view, frame, lastFrame, shown;
+let lift = 0, velocity = 0, position = {x:.54,y:.42}, revision = 0;
+const invalidate = () => surface?.invalidate();
+const picker = mountPicker(get("materials"), setMaterial, {invalidate});
+const size = mountMediaSlider(diameter, {invalidate});
+const switches = ["bend","grid","marks"].map(id => mountSwitch(get(id),{invalidate}));
+const photos = pictures.map(img => img.decode().then(() => true, () => false));
+
+function setMaterial(i) {
+  material = i;
+  picker.update(i);
+  lens.dataset.material = materials[i];
+  invalidate();
+}
+function setShape(i) {
+  shape = i;
+  shapes.forEach((name,j) => get(name.toLowerCase()).setAttribute("aria-pressed", String(i===j)));
+  lens.dataset.shape = shapes[i];
+  schedule();
+}
+function selectScene(i) {
+  scene = i;
+  get("title").textContent = scenes[i][0];
+  get("number").textContent = "0"+(i+1);
+  pictures.forEach((img,j) => img.parentElement.setAttribute("aria-pressed", String(i===j)));
+  revision++;
+  invalidate();
+}
+
+// Only the shared image and optional lines are sampled. Labels and focus rings
+// stay on the DOM side of the surface, even when a lens crosses a control.
+function paintBackdrop(canvas) {
+  const ctx = canvas.getContext("2d"), {width:w,height:h} = canvas;
+  const photo = pictures[scene];
+  const scale = Math.max(w/photo.naturalWidth,h/photo.naturalHeight);
+  const sw = w/scale, sh = h/scale;
+  ctx.drawImage(photo,(photo.naturalWidth-sw)/2,(photo.naturalHeight-sh)/2,sw,sh,0,0,w,h);
+  const shade = ctx.createLinearGradient(0,0,0,h);
+  shade.addColorStop(0,"#00101e47");
+  shade.addColorStop(.24,"#00101e00");
+  shade.addColorStop(.54,"#00101e00");
+  shade.addColorStop(1,"#010915ae");
+  ctx.fillStyle = shade;
+  ctx.fillRect(0,0,w,h);
+  if (!get("grid").checked) return;
+  ctx.beginPath();
+  const step = 48*w/Math.max(view.w,1);
+  for (let x=w/2%step;x<w;x+=step) {ctx.moveTo(x,0);ctx.lineTo(x,h);}
+  for (let y=h/2%step;y<h;y+=step) {ctx.moveTo(0,y);ctx.lineTo(w,y);}
+  ctx.lineWidth = Math.max(1,w/view.w);ctx.strokeStyle = "#ffffff94";ctx.stroke();
+}
+
+function schedule() {
+  if (!frame && !document.hidden) frame = requestAnimationFrame(draw);
+}
+function target() {
+  const limit = Math.min(view.w*.64, view.h*.41);
+  const d = Math.min((diameter.valueAsNumber/270)*Math.min(limit,270),view.w/(shape===2?1.42:1)-36,view.h-56);
+  const width = Math.max(1,shape===2?d*1.42:d);
+  const height = Math.max(1,shape===2?d*.64:d);
+  return {width,height,radius:height*(shape===1?.25:.5)};
+}
+function fit(v, length, extent) {
+  const border = Math.min(length/2,extent/2+10);
+  return clamp(v, border,length-border);
+}
+function move(x,y) {
+  position = {x:fit(x,view.w,shown.width)/view.w, y:fit(y,view.h,shown.height)/view.h};
+  schedule();
+}
+function draw(time) {
+  frame = 0;
+  const dt = lastFrame === undefined ? 0 : clamp(time-lastFrame,0,64);
+  lastFrame = time;
+  const goal = grip && !reduced.matches ? 8 : 0;
+  const sample = pickup.sample(lift,goal,velocity,dt);
+  const rising = !reduced.matches && (Math.abs(sample.value-goal)>.01 || Math.abs(sample.velocity)>.1);
+  lift = rising ? sample.value : goal;
+  velocity = rising ? sample.velocity : 0;
+  const face = morph.sample(target(),time,reduced.matches);
+  if (playing) {
+    playing.elapsed += dt;
+    const t = playing.elapsed/1000, mix = Math.min(t/1.15,1);
+    const easing = mix*mix*(3-2*mix);
+    position.x = playing.x*(1-easing) + (.5+.29*Math.sin(.62*t))*easing;
+    position.y = playing.y*(1-easing) + (.44+.21*Math.sin(1.24*t))*easing;
+  }
+  const x = fit(view.w*position.x,view.w,face.width), y = fit(view.h*position.y,view.h,face.height);
+  shown = {...face,x,y};
+  Object.assign(lens.style,{
+    width:(face.width+2*lift)+"px",height:(face.height+2*lift)+"px",
+    left:(x-face.width/2-lift)+"px",top:(y-face.height/2-lift)+"px",
+    borderRadius:(face.radius+lift)+"px",
+  });
+  if (playing || rising || face.active) schedule();
+  else lastFrame = undefined;
+  surface?.invalidateLayout();
+}
+function layout() {
+  if (grip) release(false);
+  const w = root.clientWidth, h = root.clientHeight;
+  if (!w || !h) return;
+  view = {w,h};
+  schedule();
+}
+function glide(on) {
+  playing = on ? {x:position.x,y:position.y,elapsed:0} : null;
+  const play = get("play"), label = on ? "Pause" : "Play";
+  play.setAttribute("aria-label",play.title = label+" motion");
+  play.innerHTML = icon(label)+"<span>"+label+"</span>";
+  play.setAttribute("aria-pressed",String(on));
+  schedule();
+}
+function release(commit) {
+  if (!grip) return;
+  const before = grip;
+  grip = null;
+  if (!commit) position = before.position;
+  lens.removeAttribute("data-held");
+  if (lens.hasPointerCapture(before.id)) lens.releasePointerCapture(before.id);
+  schedule();
+}
+lens.onpointerdown = e => {
+  if (grip || !shown || e.button!==0 || !e.isPrimary) return;
+  e.preventDefault();
+  glide(false);
+  lens.focus({preventScroll:true});
+  lens.setPointerCapture(e.pointerId);
+  grip = {id:e.pointerId,dx:e.clientX-shown.x,dy:e.clientY-shown.y,position:{...position}};
+  lens.toggleAttribute("data-held",true);
+  schedule();
+};
+lens.onpointermove = e => {
+  if (grip?.id===e.pointerId) move(e.clientX-grip.dx,e.clientY-grip.dy);
+};
+lens.onpointerup = e => {
+  if (grip?.id!==e.pointerId) return;
+  lens.onpointermove(e);
+  release(true);
+};
+lens.onpointercancel = lens.onlostpointercapture = e => {
+  if (grip?.id===e.pointerId) release(false);
+};
+lens.onblur = () => release(false);
+window.addEventListener("blur", () => release(false));
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    release(false); cancelAnimationFrame(frame); frame = 0; lastFrame = undefined;
+  } else schedule();
+});
+window.addEventListener("resize",layout);
+reduced.addEventListener("change", () => { glide(false); schedule(); });
+
+function settings(open, focus = true) {
+  panel.hidden = !open;
+  get("adjust").setAttribute("aria-expanded",String(open));
+  if (focus) (open ? get("close") : get("adjust")).focus({preventScroll:true});
+  invalidate();
+}
+get("adjust").onclick = () => settings(panel.hidden);
+get("close").onclick = () => settings(false);
+document.addEventListener("pointerdown", e => {
+  if (!panel.hidden && !panel.contains(e.target) && !get("adjust").contains(e.target)) settings(false,false);
+},true);
+panel.addEventListener("focusout", e => {
+  if (e.relatedTarget && !panel.contains(e.relatedTarget) && e.relatedTarget!==get("adjust")) settings(false,false);
+});
+panel.addEventListener("scroll", () => surface?.invalidateLayout());
+diameter.oninput = () => { get("value").value = Math.round(diameter.valueAsNumber/270*100)+"%"; schedule(); };
+get("grid").onchange = () => {revision++; invalidate();};
+get("bend").onchange = invalidate;
+get("marks").onchange = () => root.toggleAttribute("data-clean",!get("marks").checked);
+get("play").onclick = () => glide(!playing);
+get("retry").onclick = () => surface?.retry();
+const full = get("expand");
+full.hidden = !document.fullscreenEnabled;
+full.onclick = async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await root.requestFullscreen();
+  } catch { full.hidden = true; }
+};
+document.addEventListener("fullscreenchange", () => {
+  const active = !!document.fullscreenElement;
+  full.innerHTML = icon(active?"Reduce":"Expand");
+  full.setAttribute("aria-label",full.title = active?"Exit full screen":"Full screen");
+});
+function reset() {
+  release(false); glide(false); settings(false,false);
+  position = {x:.54,y:.42};
+  size.setValue(270); diameter.oninput();
+  switches.forEach((control,i) => {
+    get(["bend","grid","marks"][i]).checked = i!==1;
+    control.refresh();
+  });
+  get("marks").onchange();
+  setMaterial(0);setShape(0);selectScene(0);
+}
+get("reset").onclick = reset;
+shapes.forEach((name,i) => get(name.toLowerCase()).onclick = () => setShape(i));
+pictures.forEach((img,i) => img.parentElement.onclick = () => selectScene(i));
+window.addEventListener("keydown", e => {
+  if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.isComposing) return;
+  const key = e.key.toLowerCase();
+  if (key==="escape") {
+    if (grip) release(false);
+    else if (!panel.hidden) settings(false);
+    else if (playing) glide(false);
+    return;
+  }
+  if (grip || !shown) return;
+  if (key.startsWith("arrow") && (e.target===lens || e.target===document.body)) {
+    const step = e.shiftKey ? 40 : 8;
+    glide(false);
+    move(shown.x+step*((key==="arrowright")-(key==="arrowleft")),shown.y+step*((key==="arrowdown")-(key==="arrowup")));
+  } else if (e.repeat) return;
+  else if (key==="m") setMaterial((material+1)%3);
+  else if (key==="s") setShape((shape+1)%3);
+  else if (key==="p" || (key===" " && !e.target.closest("button,input"))) glide(!playing);
+  else if (key==="r") reset();
+  else if (key==="a") settings(panel.hidden);
+  else if (key==="g") get("grid").click();
+  else if (/^[123]$/.test(key)) selectScene(Number(key)-1);
+  else return;
+  e.preventDefault();
+});
+layout();
+reset();
+Promise.all(photos).then(results => {
+  if (results.includes(false)) {
+    root.removeAttribute("aria-busy");
+    get("fallback").textContent = "A photograph could not load. Reopen Aperture to retry.";
+    get("fallback").hidden = false;
+    return;
+  }
+  const renderer = new URLSearchParams(location.search).get("renderer");
+  let lastReport;
+  surface = mountSurface({
+    art:get("art"),canvas:get("lens"),shader,preferStandalone:true,
+    appearance:()=>"dark",backdropKey:()=>revision,paintBackdrop,
+    webgpu: renderer!=="webgl" && renderer!=="opaque", webgl:renderer!=="opaque",
+    layers:[
+      editorLayer(lens, () => ({strength:material/2, refracts:get("bend").checked})),
+      ...["brand","tools","film","finish","shapes","play"].map(id=>editorLayer(get(id),()=>({strength:.48}))),
+      ...picker.layers,editorLayer(panel,()=>({strength:.8})),...size.layers,...switches.flatMap(toggle=>toggle.layers),
+    ],
+    onState({mode, canRetry, detail, backend}) {
+      // The renderer also reports successful frames during drag and playback.
+      // Avoid replacing the panel text and triggering layout on every frame.
+      if (lastReport && lastReport.mode===mode && lastReport.canRetry===canRetry &&
+          lastReport.detail===detail && lastReport.backend===backend) return;
+      lastReport = {mode,canRetry,detail,backend};
+      const status = mode.split(" · ")[0];
+      root.dataset.renderer = backend ?? status;
+      if (backend || status==="Opaque") {
+        root.removeAttribute("aria-busy");
+        document.body.dataset.glInspectReady = backend ?? "Solid";
+      }
+      get("engine").textContent = "Glassloom 0.3  ·  "+status;
+      get("engine").title = detail ?? "";
+      get("retry").hidden = !canRetry;
+      get("fallback").hidden = status!=="Opaque";
+      get("fallback").textContent = "Opaque fallback · Glass is unavailable";
+    },
+  });
+});
