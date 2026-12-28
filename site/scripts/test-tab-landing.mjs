@@ -64,11 +64,15 @@ async function replay([{targets,from,to,down,up,release},options]) {
   let now=1000,id=0,animation,start;
   const frames=new Map();
   Object.defineProperty(performance,"now",{value:()=>now});
-  Object.defineProperty(document.timeline,"currentTime",{get:()=>now});
+  // Keep the wrapper alive. If WebKit recreates it, the native clock
+  // can make contacts look older than the last simulated paint.
+  const timeline=document.timeline;
+  Object.defineProperty(timeline,"currentTime",{get:()=>now});
   window.requestAnimationFrame=f=>{frames.set(++id,f);return id;};
   window.cancelAnimationFrame=n=>frames.delete(n);
   function tick(time) {
     now=1000+time;
+    if (document.timeline!==timeline || timeline.currentTime!==now) throw Error("Lost tab timeline");
     const glide=marker.getAnimations()[0];
     if (glide) {
       if (glide!==animation) {
@@ -102,6 +106,7 @@ async function replay([{targets,from,to,down,up,release},options]) {
         throw Error("Bad slot "+tab.id+" "+JSON.stringify(r));
     }
     const at=up.delivered*1000;
+    if (options?.collect) await window.collectBeforeTouch();
     tick(down.delivered*1000);
     if (document.elementFromPoint(mapX(down.x),down.y)!==tabs[to]) throw Error("Missed target");
     if (options?.wake) {
@@ -239,6 +244,7 @@ async function check(engine,folder,module,baseline) {
       hasTouch:true,isMobile:engine!==firefox});
     const errors=[];
     page.on("pageerror",e=>errors.push(e.message));
+    await page.exposeFunction("collectBeforeTouch",()=>page.requestGC());
     await page.route("http://localhost/**",route=>{
       const path=new URL(route.request().url()).pathname;
       if (path==="/") return route.fulfill({contentType:"text/html",body:'<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/layout.css"><link rel="stylesheet" href="/editor.css"><nav></nav>'});
@@ -317,6 +323,15 @@ async function check(engine,folder,module,baseline) {
     result.cadence=cadence.map(({hz,samples,center,width})=>({hz,samples,center:round(center),width:round(width)}));
     console.log(engine.name(),JSON.stringify({original:result.groups.all,independent:result.independent.all,cadence:result.cadence}));
     if (!baseline) {
+      // The original WebKit variance reproduced when the document clock
+      // was collected before this tap. Keep the regular cadence runs
+      // independent of GC and compare all 23 release poses separately.
+      const tap=independent.find(t=>t.capture==="uea8Dr" && t.theme==="light" && t.gesture===5);
+      assert(tap);
+      const control=await run(tap,{hz:120});
+      const collected=await run(tap,{hz:120,collect:true});
+      for (const [i,pose] of control.samples.entries())
+        close(pose,collected.samples[i],"120 Hz after GC, sample "+i);
       // Use the same 49 → 81 pt transfer as the tablet Search return
       // on an ordinary four-tab bar. No Search handlers or GPU required.
       function press(slot,duration=.3) {

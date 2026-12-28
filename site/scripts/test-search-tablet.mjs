@@ -241,12 +241,16 @@ function install({lift,points,landing,moves,contacts:receipts}) {
   let now=performance.now()+1000,id=0;
   const origin=now;
   Object.defineProperty(performance,"now",{value:()=>now});
-  Object.defineProperty(document.timeline,"currentTime",{get:()=>now});
+  // Retain the wrapper between the trusted down and up events. WebKit
+  // can collect it along with its currentTime override.
+  const timeline=document.timeline;
+  Object.defineProperty(timeline,"currentTime",{get:()=>now});
   window.requestAnimationFrame=f=>{frames.set(++id,f);return id;};
   window.cancelAnimationFrame=n=>frames.delete(n);
   const end=Math.max(1200,lift+750,points.at(-1).time+17);
   function step(time) {
     now=origin+time;
+    if (document.timeline!==timeline || timeline.currentTime!==now) throw Error("Lost Search timeline");
     const animation=marker.getAnimations()[0];
     if (animation) {
       // Keep playState running so the dock continues following the

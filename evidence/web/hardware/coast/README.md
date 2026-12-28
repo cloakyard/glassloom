@@ -26,7 +26,13 @@ The tab bar used to wait for a placement update to wake its glass. When pressing
 
 In the [before and after replay](pickup.json), Chromium, Firefox and WebKit each received touch, pen and mouse events on a stationary tab. With a prescribed 16 ms step, the first callback to read positive pressure moved from 32 ms to 16 ms in all nine cases. Each cancellation after a settled hold also lowered pressure on the first tick. No work remained after the hold or return. This checks callback ordering. For visible response, use the [iPad simulator captures](../../../interaction/convergence/search-web/tablet/drag/presented/README.md#first-touch).
 
-The [landing test](../../../../site/scripts/test-tab-landing.mjs) also compares 24 SwiftUI taps with no intermediate paints and with 60 and 120 Hz steps. One WebKit run under concurrent load varied by 9.03 px in center and 2.68 px in width at 120 Hz. A complete repeat passed the unchanged 0.1 px limit on all three engines. Keep this variance open until its cause is isolated.
+## Replaying a tap after garbage collection
+
+One WebKit run at 120 Hz varied by 9.03 CSS px in center and 2.68 px in width. The [landing test](../../../../site/scripts/test-tab-landing.mjs) had set the frame time on a temporary `document.timeline` wrapper. When WebKit collected the wrapper, the dock read the real frame time alongside the simulated delivery time. Requesting garbage collection before [tap 5 in light mode from `uea8Dr`](../../../interaction/convergence/desktop/ordinary/independent.json) reproduced both differences in five out of five WebKit runs.
+
+The test now retains and checks the clock on every frame. On macOS 27.3.1 with `glassloom-84ed4bbe65a7583e`, Chromium 161, Firefox 162 and WebKit 27.2 each passed the separate 23-pose collection check. Across 24 synthetic touch replays, all three browsers stayed within the original 0.1 px limit for center and width at all 492 samples per schedule, with intermediate paints omitted or stepped at 60 or 120 Hz.
+
+These comparisons measure consistency across replay schedules. Against the [227 independent SwiftUI poses](../../../interaction/convergence/desktop/ordinary/README.md#web-replay), mean absolute errors were still 1.55 pt for center and 3.87 pt for width. Physical touch latency remains unmeasured.
 
 ```sh
 GLASSLOOM_WEB_PACKAGE=path/to/glassloom-web node site/scripts/test-tab-landing.mjs \

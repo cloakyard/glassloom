@@ -34,7 +34,8 @@ function sample(webgl) {
   const frames=new Map();
   let now=performance.now()+1000,id=0;
   Object.defineProperty(performance,"now",{value:()=>now});
-  Object.defineProperty(document.timeline,"currentTime",{get:()=>now});
+  const timeline=document.timeline;
+  Object.defineProperty(timeline,"currentTime",{get:()=>now});
   window.requestAnimationFrame=cb=>{frames.set(++id,cb);return id;};
   window.cancelAnimationFrame=n=>frames.delete(n);
   const merged=document.createElement("canvas");
@@ -51,6 +52,7 @@ function sample(webgl) {
   function tick(dt) {
     const before=draws;
     now+=dt;
+    if (document.timeline!==timeline || timeline.currentTime!==now) throw Error("Lost Coastline timeline");
     for (const key of [...frames.keys()]) {
       const cb=frames.get(key);
       frames.delete(key);
