@@ -68,6 +68,16 @@ impl GlassTabLens {
         }
     }
 
+    // SwiftUI's compact title bar keeps neutral type while the plate
+    // crosses the labels. Never change a configured lens or a touch drag.
+    fn for_landing(mut self, landing: Landing, compact: bool) -> Self {
+        if compact && matches!(landing, Landing::Flat) {
+            self.duration = self.duration.mul_f64(0.7);
+            self.magnification = 1.;
+        }
+        self
+    }
+
     fn resolved(self) -> Self {
         let defaults = Self::default();
         let limit = |n: f32, lo: f32, fallback: f32| {
@@ -1482,6 +1492,8 @@ impl BarLens {
                     return;
                 }
                 let now = Instant::now();
+                style =
+                    style.for_landing(landing, automatic && state.read(cx).pointer_lens.is_some());
                 let frame = state.update(cx, |s, _| {
                     let hits = hits.borrow();
                     s.layout(hits.iter().map(|h| h.bounds.inset(landing.border())));
@@ -1655,7 +1667,10 @@ fn draw<K>(
         .min(mask.right() - lens.size.width)
         .max(mask.left());
     let lift = amount.min(1.);
-    let radius = landing.radius(lens.size.height, lift);
+    // The compact pointer plate stays softly rectangular through lift.
+    // The same hit targets still support a fully rounded direct touch.
+    let compact = matches!(landing, Landing::Flat) && frame.pointer && !frame.custom_lens;
+    let radius = landing.radius(lens.size.height, if compact { 0. } else { lift });
     let night = dark(w);
     let opaque = matches!(landing, Landing::Dock { opaque: true, .. });
     if lift > 0. && !opaque && !crate::reduced_transparency(w) {
@@ -1688,7 +1703,11 @@ fn draw<K>(
     // The held lens loses the opaque selection fill. Keep a narrow
     // specular shoulder so the clear face reads over a flat backdrop.
     let edge = rgba(if night { 0xffffff40 } else { 0xffffffaf });
-    let [top, bottom, accent] = landing.tones(night, lift);
+    let [mut top, mut bottom, accent] = landing.tones(night, if compact { 0. } else { lift });
+    if compact {
+        top.a -= 0.28 * lift;
+        bottom.a -= 0.28 * lift;
+    }
     let face = if matches!(landing, Landing::Flat) {
         gpui::fill(
             lens,
@@ -1700,6 +1719,24 @@ fn draw<K>(
         )
     } else {
         gpui::fill(lens, top)
+    };
+    let face = if compact {
+        let shadow = gpui::BoxShadow {
+            color: gpui::Hsla::from(rgb(0)).opacity(0.14),
+            offset: point(px(0.), px(1.)),
+            blur_radius: px(3.),
+            spread_radius: px(0.),
+            #[cfg(gpui_accesskit)]
+            inset: false,
+        };
+        #[cfg(gpui_accesskit)]
+        w.paint_drop_shadows(lens, radius.into(), &[shadow]);
+        #[cfg(not(gpui_accesskit))]
+        w.paint_shadows(lens, radius.into(), &[shadow]);
+        face.border_widths(px(1.))
+            .border_color(rgba(if night { 0xffffff26 } else { 0x00000024 }))
+    } else {
+        face
     };
     w.paint_quad(face.corner_radii(radius));
     if amount > 0. {
@@ -2714,6 +2751,30 @@ mod tests {
             assert!(0. < tint && tint < 1.);
             assert_eq!(dock.tones(night, mid)[2], accent);
         }
+    }
+
+    #[test]
+    fn compact_pointer_keeps_flat_labels_still_without_retiming_the_dock() {
+        let lens = GlassTabLens::default();
+        let flat = lens.for_landing(Landing::Flat, true);
+        assert_eq!(flat.magnification, 1.);
+        assert_eq!(flat.duration, Duration::from_millis(245));
+        let dock = Landing::Dock {
+            radius: px(8.),
+            opaque: false,
+        };
+        for unchanged in [
+            lens.for_landing(dock, true),
+            lens.for_landing(Landing::Flat, false),
+        ] {
+            assert_eq!(unchanged.duration, lens.duration);
+            assert_eq!(unchanged.magnification, lens.magnification);
+        }
+        let disabled = GlassTabLens {
+            duration: Duration::ZERO,
+            ..lens
+        };
+        assert!(disabled.for_landing(Landing::Flat, true).duration.is_zero());
     }
 
     #[test]

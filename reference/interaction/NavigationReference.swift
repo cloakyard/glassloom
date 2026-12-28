@@ -122,6 +122,7 @@ private func inspectNavigation(_ tool: String, _ action: String, _ name: String,
                 let focusHelper = CommandLine.arguments.count == 5 ? CommandLine.arguments[4] : nil
                 var states = [String]()
                 let sampling = ProcessInfo.processInfo.environment["GLASS_NAVIGATION_MOTION"] == "1"
+                let tabs = ProcessInfo.processInfo.environment["GLASS_TAB_SAMPLING"] == "1"
                 var samples = [String]()
                 for line in steps.split(separator: "\n") {
                     let args = line.split(separator: " ")
@@ -147,7 +148,8 @@ private func inspectNavigation(_ tool: String, _ action: String, _ name: String,
                             recorder.mouse(.leftMouseUp, x, y)
                         }
                     }
-                    if sampling && ["album", "back", "collapsed", "expanded"].contains(args[0]) {
+                    if (sampling && ["album", "back", "collapsed", "expanded"].contains(args[0])) ||
+                        (tabs && ["folders", "reselect", "library", "retained"].contains(args[0])) {
                         let start = ProcessInfo.processInfo.systemUptime
                         for delay in [20, 100, 200, 350] {
                             let wait = Double(delay) / 1000 - (ProcessInfo.processInfo.systemUptime - start)
@@ -165,7 +167,7 @@ private func inspectNavigation(_ tool: String, _ action: String, _ name: String,
                     states.append(String(args[0]) + " " + model.status)
                     print(states.last!)
                 }
-                if sampling {
+                if sampling || tabs {
                     try (samples.joined(separator: "\n") + "\n").write(
                         to: out.appendingPathComponent("samples.txt"), atomically: true, encoding: .utf8)
                 }

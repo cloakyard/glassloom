@@ -23,6 +23,7 @@ pub fn run(dir: PathBuf, dark: bool) {
         cx.spawn(async move |cx| {
             let mut states = String::new();
             let sampling = std::env::var("GLASS_NAVIGATION_MOTION").as_deref() == Ok("1");
+            let tabs = std::env::var("GLASS_TAB_SAMPLING").as_deref() == Ok("1");
             let release = std::env::var("GLASS_NAVIGATION_RELEASE").as_deref() == Ok("1");
             let steps = if release {
                 // Press the already selected Library tab. Compare the
@@ -55,6 +56,14 @@ pub fn run(dir: PathBuf, dark: bool) {
                         let delays: &[u64] = match phase {
                             0 if release => &[400],
                             2 if release => &[80, 300, 500, 800],
+                            2 if tabs
+                                && matches!(
+                                    name,
+                                    "folders" | "reselect" | "library" | "retained"
+                                ) =>
+                            {
+                                &[20, 100, 200, 350]
+                            }
                             2 if sampling
                                 && matches!(name, "album" | "back" | "collapsed" | "expanded") =>
                             {
@@ -105,7 +114,7 @@ pub fn run(dir: PathBuf, dark: bool) {
                     .unwrap();
                 assert!(capture.await.unwrap());
             }
-            if sampling || release {
+            if sampling || tabs || release {
                 std::fs::write(dir.join("samples.txt"), samples).unwrap();
             }
             std::fs::write(dir.join("states.txt"), states).unwrap();
