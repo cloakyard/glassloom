@@ -158,7 +158,7 @@ async function initialize(gl, canvas, overlay, signal, standalone, {lowMemory = 
   const materials = [];
   const images = new Map();
   const releaseImage = entry => gl.deleteTexture(entry.handle);
-  let capacity = 0, bound = -1;
+  let capacity = 0, bound = -1, pass = 0;
   let glass, ink, copy, box, uniforms, frame, target, snapshot, artwork;
   let tile, copyOrigin;
   let glassHeight, inkHeight, lastHeight = 0, lastInkHeight = 0;
@@ -256,10 +256,10 @@ async function initialize(gl, canvas, overlay, signal, standalone, {lowMemory = 
   }
   // GL uploads and draws are ordered. A single scratch texture suffices
   // for live inputs, even across keyed symbols and multiple glass passes.
-  function bindArtwork(image, content, entry, liveImage) {
+  function bindArtwork(image, content, entry, liveImage, early = false) {
     entry ??= artwork ??= {};
-    entry.handle ??= texture(0);
-    gl.bindTexture(tex, entry.handle);
+    if (entry.handle) gl.bindTexture(tex, entry.handle);
+    else entry.handle = texture(0);
     if (content ? sameForeground(entry.content, content) : liveImage === image) return;
     // Canvas dimensions describe the actual pixel source. For other media,
     // the displayed dimensions can differ from the decoded frame.
@@ -275,7 +275,7 @@ async function initialize(gl, canvas, overlay, signal, standalone, {lowMemory = 
       }
       // The next batch may read the canvas back into the snapshot. Restore
       // both bindings after the browser's image transfer, before drawing ink.
-      gl.bindFramebuffer(gl.FRAMEBUFFER, frame ?? null);
+      if (!early) gl.bindFramebuffer(gl.FRAMEBUFFER, frame ?? null);
       entry.content = content;
     } finally {
       gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
@@ -531,8 +531,18 @@ async function initialize(gl, canvas, overlay, signal, standalone, {lowMemory = 
     const firstBatch = retained?.reuse && last ? batches.length - 1 : 0;
     let slot = firstBatch ? count - last.lensCount : 0;
     let write = slot;
+    pass++;
     for (let i = firstBatch; i < batches.length; i++) {
-      for (const {foregroundOnly, values} of batches[i].layers) {
+      for (const {foregroundOnly, values, artwork: entry, content} of batches[i].layers) {
+        // Upload each keyed image before opening the render pass. A
+        // canvas transfer between the plate and its ink can force the
+        // browser to interrupt drawing and restore the framebuffer.
+        // Live images share scratch storage and still upload in order.
+        if (entry && entry.pass !== pass && !verifyRecovery) {
+          entry.pass = pass;
+          if (!sameForeground(entry.content, content))
+            bindArtwork(content.image, content, entry, undefined, true);
+        }
         if (foregroundOnly) continue;
         const length = materialPrefix(materials[write], values);
         if (length) {

@@ -1,6 +1,7 @@
 // Compare the packaged Coastline composition with its full-frame control.
-// Count backdrop transfers only. Read back before the browser presents.
+// Count backdrop and WebGL ink transfers separately. Read back before presentation.
 import assert from "node:assert/strict";
+import {createHash} from "node:crypto";
 import {readFile} from "node:fs/promises";
 import {join,resolve} from "node:path";
 import {launch,installAdapterProbe,verifyAdapter} from "./inspect/adapter.mjs";
@@ -66,11 +67,21 @@ function sample(webgl) {
   const gl=webgl && canvas.getContext("webgl2");
   const device=gl ? gl.getParameter(gl.getExtension("WEBGL_debug_renderer_info").UNMASKED_RENDERER_WEBGL) : null;
   let copies=0,pixels=0,draws=0;
+  let atStart=0;
+  const ink=webgl ? {uploads:0,afterDraw:0} : undefined;
   function count(proto,name,measure) {
     const call=proto[name];
     proto[name]=function(...args) {measure(...args);return call.apply(this,args);};
   }
   if (webgl) {
+    for (const name of ["texImage2D","texSubImage2D"]) {
+      count(WebGL2RenderingContext.prototype,name,(...args)=>{
+        const image=args.at(-1);
+        if (image===art || !(image instanceof HTMLCanvasElement)) return;
+        ink.uploads++;
+        if (draws!==atStart) ink.afterDraw++;
+      });
+    }
     count(WebGL2RenderingContext.prototype,"texSubImage2D",(...args)=>{
       if (args.at(-1)!==art) return;
       copies++;
@@ -123,7 +134,7 @@ function sample(webgl) {
     }
   }
   function tick(dt,heldMs) {
-    const before=draws;
+    const before=atStart=draws;
     now+=dt;
     if (document.timeline!==timeline || timeline.currentTime!==now) throw Error("Lost Coastline timeline");
     for (const key of [...frames.keys()]) {
@@ -163,7 +174,7 @@ function sample(webgl) {
   click("[data-gl-search-back]");
   for (const t of [16,32,64,120,480]) tick(t);
   if (document.querySelector(".bar").dataset.glTabSearch!=="tabs") throw Error("Search did not close");
-  return Promise.all(hashes).then(hashes=>({hashes,device,copies,pixels,draws,width,height,rim}));
+  return Promise.all(hashes).then(hashes=>({hashes,device,copies,pixels,draws,width,height,rim,ink}));
 }
 
 const [path,option]=process.argv.slice(2);
@@ -221,7 +232,8 @@ try {
       assert(jump<=32,`${backend} ${colorScheme} ${ms} ms ${edge} inner rim jumped ${jump}/255`);
     }
     assert(overlay.pixels>0 && overlay.pixels<full.pixels/2);
-    report.runs.push({backend,width,height,colorScheme,frames:hashes.length,full,overlay});
+    const digest=createHash("sha256").update(hashes.join("")).digest("hex");
+    report.runs.push({backend,width,height,colorScheme,frames:hashes.length,digest,full,overlay});
   }
   console.log(JSON.stringify(report,null,2));
 } finally {await browser.close();}
