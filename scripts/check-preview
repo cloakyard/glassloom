@@ -604,6 +604,10 @@ for app in pulses fast-pulses; do
     "$python" scripts/verify-button-presentation.py "$confirmed/$app" --pulses --ordered --check-recorded
 done
 "$python" "$confirmed/review.py" | diff -u "$confirmed/comparison.json" -
+"$python" scripts/verify-button-presentation.py evidence/interaction/apple-27/button-motion --pulses --ordered --check-recorded
+"$python" scripts/verify-button-motion.py --check-recorded
+"$python" scripts/verify-button-motion.py "$confirmed/pulses" --output evidence/interaction/apple-27/button-motion/earlier.json --check-recorded
+"$python" -m unittest scripts.test_button_motion
 "$python" scripts/verify-stepper.py "$ordered_controls/controls/stepper" --check-recorded
 for controls in "$ordered_controls" "$ordered_controls/repeats"; do
     for app in button button-reverse; do
