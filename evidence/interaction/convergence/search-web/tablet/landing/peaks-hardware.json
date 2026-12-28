@@ -1,0 +1,243 @@
+{
+  "package": "glassloom-5c8637166b952d8e",
+  "columns": {
+    "time": "fromDownMs",
+    "face": [
+      "centerX",
+      "centerY",
+      "width",
+      "height"
+    ],
+    "lens": [
+      "centerX",
+      "centerY",
+      "width",
+      "height",
+      "opacity"
+    ]
+  },
+  "browsers": [
+    {
+      "engine": "chromium",
+      "version": "161.0.8219.4",
+      "runs": [
+        {
+          "take": 1,
+          "lift": 66.7,
+          "adapter": {
+            "vendor": "apple",
+            "architecture": "metal-3",
+            "isFallbackAdapter": false
+          },
+          "maxDelta": 0,
+          "nativeHalfway": 53.54,
+          "webHalfway": 49.27,
+          "center": {
+            "mae": 10.29,
+            "max": 25.77,
+            "peak": {
+              "frame": 440,
+              "fromDownMs": 50,
+              "fromLiftMs": -16.7,
+              "native": 441.5,
+              "web": 415.73,
+              "delta": -25.77
+            }
+          },
+          "width": {
+            "mae": 2.61,
+            "max": 5.4,
+            "peak": {
+              "frame": 442,
+              "fromDownMs": 66.7,
+              "fromLiftMs": 0,
+              "native": 72,
+              "web": 77.4,
+              "delta": 5.4
+            }
+          },
+          "widest": 104.77,
+          "samples": [
+            {
+              "time": 0,
+              "callbacks": "draw paint follow",
+              "face": [531.5,54,49,36],
+              "lens": null
+            },
+            {
+              "time": 18.4,
+              "callbacks": "draw paint follow",
+              "face": [510.85,54,51.1,36.91],
+              "lens": [510.85,54,51.1,36.91,0.1]
+            },
+            {
+              "time": 31.7,
+              "callbacks": "draw paint follow",
+              "face": [474.9,54,56.83,38.24],
+              "lens": [474.9,54,56.83,38.24,0.48]
+            },
+            {
+              "time": 36.7,
+              "callbacks": "draw paint follow",
+              "face": [457.09,54,60.16,38.81],
+              "lens": [457.09,54,60.16,38.81,0.66]
+            },
+            {
+              "time": 50,
+              "callbacks": "draw paint follow",
+              "face": [415.73,54,68.26,40.32],
+              "lens": [415.73,54,68.26,40.32,0.99]
+            },
+            {
+              "time": 56.7,
+              "callbacks": "draw paint follow",
+              "face": [397.84,54,72.07,41.06],
+              "lens": [397.84,54,72.07,41.06,1]
+            },
+            {
+              "time": 66.7,
+              "callbacks": "draw paint follow",
+              "face": [374.62,54,77.4,41.77],
+              "lens": [374.62,54,77.4,41.77,1]
+            },
+            {
+              "time": 76.7,
+              "callbacks": "draw paint follow",
+              "face": [357.44,54,83.82,43.9],
+              "lens": [357.44,54,83.82,43.9,1]
+            },
+            {
+              "time": 95,
+              "callbacks": "draw paint follow",
+              "face": [332.49,54,90.75,44.67],
+              "lens": [332.49,54,90.75,44.67,1]
+            },
+            {
+              "time": 106.7,
+              "callbacks": "draw paint follow",
+              "face": [321.48,54,94.58,45.02],
+              "lens": [321.48,54,94.58,45.02,1]
+            },
+            {
+              "time": 116.7,
+              "callbacks": "draw paint follow",
+              "face": [314.59,54,97.99,45.2],
+              "lens": [314.59,54,97.99,45.2,1]
+            },
+            {
+              "time": 133.4,
+              "callbacks": "draw paint follow",
+              "face": [307.23,54,104.77,45.5],
+              "lens": [307.23,54,104.77,45.5,1]
+            }
+          ]
+        },
+        {
+          "take": 2,
+          "lift": 63.3,
+          "adapter": {
+            "vendor": "apple",
+            "architecture": "metal-3",
+            "isFallbackAdapter": false
+          },
+          "maxDelta": 0,
+          "nativeHalfway": 34.41,
+          "webHalfway": 49.29,
+          "center": {
+            "mae": 15.98,
+            "max": 53.06,
+            "peak": {
+              "frame": 576,
+              "fromDownMs": 30,
+              "fromLiftMs": -33.3,
+              "native": 428,
+              "web": 481.06,
+              "delta": 53.06
+            }
+          },
+          "width": {
+            "mae": 3.52,
+            "max": 8.3,
+            "peak": {
+              "frame": 576,
+              "fromDownMs": 30,
+              "fromLiftMs": -33.3,
+              "native": 64,
+              "web": 55.7,
+              "delta": -8.3
+            }
+          },
+          "widest": 104.17,
+          "samples": [
+            {
+              "time": 0,
+              "callbacks": "draw paint follow",
+              "face": [531.5,54,49,36],
+              "lens": null
+            },
+            {
+              "time": 8.3,
+              "callbacks": "draw paint follow",
+              "face": [525.66,54,49.64,36.21],
+              "lens": [525.66,54,49.64,36.21,0.01]
+            },
+            {
+              "time": 23.3,
+              "callbacks": "draw paint follow",
+              "face": [500.46,54,52.49,37.36],
+              "lens": [500.46,54,52.49,37.36,0.21]
+            },
+            {
+              "time": 30,
+              "callbacks": "draw paint follow",
+              "face": [481.06,54,55.7,38.06],
+              "lens": [481.06,54,55.7,38.06,0.42]
+            },
+            {
+              "time": 48.3,
+              "callbacks": "draw paint follow",
+              "face": [420.56,54,67.27,40.13],
+              "lens": [420.56,54,67.27,40.13,0.97]
+            },
+            {
+              "time": 63.3,
+              "callbacks": "draw paint follow",
+              "face": [382.02,54,75.63,41.59],
+              "lens": [382.02,54,75.63,41.59,1]
+            },
+            {
+              "time": 75,
+              "callbacks": "draw paint follow",
+              "face": [360.51,54,82.98,43.95],
+              "lens": [360.51,54,82.98,43.95,1]
+            },
+            {
+              "time": 91.6,
+              "callbacks": "draw paint follow",
+              "face": [336.34,54,89.49,44.66],
+              "lens": [336.34,54,89.49,44.66,1]
+            },
+            {
+              "time": 100,
+              "callbacks": "draw paint follow",
+              "face": [327.33,54,92.38,44.93],
+              "lens": [327.33,54,92.38,44.93,1]
+            },
+            {
+              "time": 113.3,
+              "callbacks": "draw paint follow",
+              "face": [316.77,54,97.28,45.26],
+              "lens": [316.77,54,97.28,45.26,1]
+            },
+            {
+              "time": 130,
+              "callbacks": "draw paint follow",
+              "face": [308.6,54,104.17,45.5],
+              "lens": [308.6,54,104.17,45.5,1]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

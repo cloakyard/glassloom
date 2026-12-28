@@ -22,3 +22,23 @@ A separate Chromium WebGPU replay sampled the held touch every 2 ms. An extra sa
 In the movie the center moves from x 475.5 to 428 in 6.7 ms. Two later frames 15 ms apart both show x 386.5. Tap 1 repeats x 441.5 for 13.3 ms. A single timing correction cannot reconstruct motion between captures. The original check retains the 53.06 pt maximum. A synchronized input and presentation trace would help separate curve error from capture cadence before changing the spring.
 
 To repeat the checks on a fresh capture, compare the synthesized touch offsets in XCTest diagnostics with contact changes in BackBoard and the paired UIKit window dispatches for SearchTabs. For the bar bounds, average rows 24–35 of each 60-row [strip](../../../search-apple/back/pad/controls.png). In its first 350 columns take the outer span above 106 gray levels and add 230 pt. These numbers describe two synthetic taps and a controlled animation clock. They cannot establish physical touch latency.
+
+## Locate the largest difference in a replay
+
+On December 28, 2026, we replayed both taps with packaged Coastline `glassloom-5c8637166b952d8e` on an Apple M2 Max running macOS 27.3.1. The [tablet runner](../../../../../../site/scripts/test-search-tablet.mjs) now reports the source frame and signed difference for both the center and width. Positive center values place the Web lens to the right of SwiftUI. A negative width means the Web lens is narrower. Each CSS pixel corresponds to one point here.
+
+| Rendering path | Tap 1 center at frame 440, 50 ms from inferred down | Tap 2 center at frame 576, 30 ms from inferred down | Tap 2 largest width difference |
+| --- | ---: | ---: | ---: |
+| [WebGPU on Chromium 161](peaks-hardware.json) | −25.77 | +53.06 | −8.30 at frame 576 |
+| [WebGL 2 on Chromium 161](peaks-webgl.json) | −25.77 | +53.06 | −8.30 at frame 576 |
+| [Opaque in Chromium 161, Firefox 162 and WebKit 27.2](peaks-trajectory.json) | −27.13 to −27.12 | +51.35 to +51.37 | −18.61 to −18.58 at frame 582 |
+
+The first tap was ahead of the recorded lens and the second was behind it at their respective peaks. Both hardware paths submitted the same center and width at every sampled time. This points to the shared motion or the inferred contact time as the next place to look. A constant shift would move one of these peaks in the wrong direction. A display recording with contact times on the same clock is still needed.
+
+Set `GLASSLOOM_WEB_PACKAGE` to the extracted preview folder. To inspect a new run, read `browsers[].runs[].center.peak` and `width.peak`. Match `frame` to the [SwiftUI CSV](../../../search-apple/back/pad/lens.csv). Times are relative to the inferred press and lift. Missing visible samples leave the corresponding comparison unavailable.
+
+```sh
+node site/scripts/test-search-tablet.mjs --trajectory opaque.json
+node site/scripts/test-search-tablet.mjs --hardware webgpu.json
+node site/scripts/test-search-tablet.mjs --webgl webgl.json
+```

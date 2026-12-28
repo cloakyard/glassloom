@@ -33,7 +33,7 @@ async function trajectories(folder) {
     const origin=drag ? -moves.at(-1) : Number(samples[1][2]);
     const poses=drag ? samples.filter(r=>Number(r[2])>origin) : samples.slice(2);
     const points=poses.filter(r=>landing || (r[5] && Number(r[2])<=66.7))
-      .map(r=>({time:round(Number(r[2])-origin),x:r[5] ? Number(r[5]) : null,width:r[6] ? Number(r[6]) : null}));
+      .map(r=>({frame:Number(r[1]),time:round(Number(r[2])-origin),x:r[5] ? Number(r[5]) : null,width:r[6] ? Number(r[6]) : null}));
     assert.deepEqual(samples[0].slice(5),["531.5","49"]);
     if (reference || drag) {
       assert(origin<0 && points.at(-1).time+origin>=649.9);
@@ -412,19 +412,30 @@ function halfway(points) {
   return round(a.time+(b.time-a.time)*(a.x-418)/(a.x-b.x));
 }
 
+// Identify the actual SwiftUI frame behind a peak, including its sign.
+// Match by timestamp so a missing submission cannot shift every later pair.
+function firstLeg(points,lift,visible) {
+  const samples=new Map(visible.map(p=>[p.time,p]));
+  if (!points.every(p=>samples.has(p.time))) return {center:null,width:null};
+  function error(key) {
+    const deltas=points.map(p=>samples.get(p.time)[key]-p[key]);
+    const errors=deltas.map(Math.abs),max=Math.max(...errors);
+    const index=errors.indexOf(max),point=points[index];
+    const peak={frame:point.frame,fromDownMs:point.time,fromLiftMs:round(point.time-lift),
+      native:point[key],web:round(samples.get(point.time)[key]),delta:round(deltas[index])};
+    return {mae:round(errors.reduce((a,b)=>a+b)/points.length),max:round(max),peak};
+  }
+  return {center:error("x"),width:error("width")};
+}
+
 function compare({take,points,lift},{box,readings},measureOnly) {
   assert.equal(box.x+box.width/2,304.5);
   assert.equal(box.width,81);
   assert.deepEqual(readings.map(p=>p.time),[0,...points.map(p=>p.time)]);
   const visible=readings.filter(p=>p.opacity>=.99);
   const complete=visible.length===readings.length;
-  function error(key) {
-    if (!complete) return null;
-    const errors=points.map((p,i)=>Math.abs(p[key]-readings[i+1][key]));
-    return {mae:round(errors.reduce((a,b)=>a+b)/points.length),max:round(Math.max(...errors))};
-  }
   const result={take,lift,nativeHalfway:halfway(points),webHalfway:halfway(visible),
-    center:error("x"),width:error("width"),animated:readings.every(p=>p.animation),
+    ...firstLeg(points,lift,complete ? visible : []),animated:readings.every(p=>p.animation),
     samples:readings.map(p=>[p.time,round(p.x),round(p.width),round(p.opacity)])};
   if (measureOnly) return result;
   assert(complete,"Selection lens hidden on the return from Search");
@@ -467,6 +478,7 @@ function submitted({take,points,lift},{box,readings,adapter}) {
       "Missing tab bevel on an active pressure frame");
   }
   return {take,lift,adapter,maxDelta:round(maxDelta),nativeHalfway:halfway(points),webHalfway:halfway(lenses),
+    ...firstLeg(points,lift,lenses.filter(p=>p.opacity>0)),
     widest:round(Math.max(...lenses.map(p=>p.width))),samples};
 }
 
@@ -613,7 +625,7 @@ try {
         const result=hardware ? submitted(flight,frames) : compare(flight,frames,measureOnly);
         runs.push(result);
         console.log(engine.name(),flight.take,result.webHalfway,
-          ...(hardware ? [result.adapter,result.widest,result.maxDelta] : [result.center,result.width]));
+          ...(hardware ? [result.adapter,result.widest,result.maxDelta] : []),result.center,result.width);
       }
       report.browsers.push({engine:engine.name(),version:browser.version(),runs});
     } finally { await browser.close(); }
