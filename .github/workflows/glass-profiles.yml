@@ -93,6 +93,7 @@ on:
       - 'site/scripts/test-control-cadence.mjs'
       - 'site/scripts/test-control-input.mjs'
       - 'site/scripts/test-picker-interruptions.mjs'
+      - 'site/scripts/test-picker-motion-work.mjs'
       - 'site/scripts/test-typography.mjs'
       - 'site/scripts/test-calendar-type.mjs'
       - 'site/scripts/test-calendar-work.mjs'
@@ -703,6 +704,7 @@ jobs:
           node site/scripts/test-calendar-work.mjs "${modules[0]}" > "$RUNNER_TEMP/calendar-work.log"
           node site/scripts/test-table-type.mjs "${modules[0]}" > "$RUNNER_TEMP/table-type.json"
           node site/scripts/test-thumb-lift.mjs "${modules[0]}" > "$RUNNER_TEMP/thumb-lift.jsonl"
+          node site/scripts/test-picker-motion-work.mjs "${modules[0]}" > "$RUNNER_TEMP/picker-motion.jsonl"
           node site/scripts/test-stepper-work.mjs "${modules[0]}" > "$RUNNER_TEMP/stepper-work.jsonl"
           node site/scripts/test-dock-feedback.mjs "${modules[0]}"
           node site/scripts/test-dock-scale.mjs "${modules[0]}" > "$RUNNER_TEMP/dock-scale.json"

@@ -124,13 +124,17 @@ export function mountPicker(group, onChange, optics = {}) {
   let preview = null;
   let drag = null;
   const state = {lift:0,index:0,signal:controller.signal};
-  let emphasized;
+  let emphasized, painted = false;
   const motion = segmented && selectionMotion(win,controller.signal,()=>selected,(index,lift)=>{
     const wasRaised = state.lift>0;
+    // A hold can raise a stationary face, then drag it at constant lift.
+    // Set both properties on mount, including an initial zero selection.
+    // After that write only the part of the animation that changed.
+    if (!painted || index!==state.index) group.style.setProperty("--gl-index",index);
+    if (!painted || lift!==state.lift) group.style.setProperty("--gl-lift",lift);
+    painted = true;
     state.index = index;
     state.lift = lift;
-    group.style.setProperty("--gl-index",index);
-    group.style.setProperty("--gl-lift",lift);
     // Carry the heavier glyphs with the lens. Accessibility selection
     // and the bound value stay on the old segment until release.
     const nearest = Math.round(index);

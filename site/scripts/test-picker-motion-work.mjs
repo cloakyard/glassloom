@@ -1,0 +1,141 @@
+// Animate one segmented control with a virtual display clock. Optionally
+// compare with another built package at every frame, including reversals.
+import assert from "node:assert/strict";
+import {createHash} from "node:crypto";
+import {readFile} from "node:fs/promises";
+import {join,resolve} from "node:path";
+import {fileURLToPath} from "node:url";
+import {build} from "esbuild";
+import {chromium,firefox,webkit} from "playwright";
+
+async function bundle(dir) {
+  const root=resolve(dir);
+  const {outputFiles}=await build({entryPoints:[join(root,"picker.mjs")],
+    bundle:true,write:false,format:"iife",globalName:"controls",loader:{".wgsl":"text"}});
+  return {js:outputFiles[0].text,css:await readFile(join(root,"layout.css"),"utf8")};
+}
+const current=await bundle(process.argv[2] ?? fileURLToPath(new URL("../../ports/web/",import.meta.url)));
+const previous=process.argv[3] && await bundle(process.argv[3]);
+
+function probe({rtl,cancel,hz,reduce}) {
+  const group=document.body.appendChild(document.createElement("div"));
+  group.className="gl-segmented";
+  group.setAttribute("role","radiogroup");
+  group.dir=rtl?"rtl":"ltr";
+  group.style.width="300px";
+  group.innerHTML=["Day","Week","Month"].map(text=>'<button role="radio">'+text+'</button>').join("");
+  const buttons=[...group.children], frames=new Map(), path=[], edits=[];
+  let now=1000,id=0,wakes=0;
+  const {requestAnimationFrame:request,cancelAnimationFrame:stop}=window;
+  window.requestAnimationFrame=fn=>{frames.set(++id,fn);return id};
+  window.cancelAnimationFrame=key=>frames.delete(key);
+  Object.defineProperty(performance,"now",{configurable:true,value:()=>now});
+
+  const writes={index:0,lift:0,duplicates:0};
+  const original=group.style.setProperty;
+  group.style.setProperty=function(name,value,...args) {
+    if(name==="--gl-index" || name==="--gl-lift") {
+      writes[name.slice(5)]++;
+      if(this.getPropertyValue(name)===String(value)) writes.duplicates++;
+    }
+    return original.call(this,name,value,...args);
+  };
+  const picker=controls.mountPicker(group,i=>{edits.push(i);picker.update(i)},
+    {invalidate:()=>wakes++,foreground:"dom"});
+  const [lens]=picker.layers;
+  picker.update(0);
+  const index=()=>group.style.getPropertyValue("--gl-index");
+  const lift=()=>group.style.getPropertyValue("--gl-lift");
+  if(index()!=="0" || lift()!=="0") throw Error("Missing initial selection");
+  const box=group.getBoundingClientRect();
+  function send(type,step) {
+    const event=new PointerEvent("pointer"+type,{pointerId:7,pointerType:"touch",isPrimary:true,button:0,
+      buttons:type==="up" || type==="cancel"?0:1,bubbles:true,cancelable:true,
+      clientX:box.x+50+(rtl?200-step:step),clientY:box.y+22});
+    Object.defineProperty(event,"timeStamp",{value:now});
+    buttons[0].dispatchEvent(event);
+  }
+  function tick() {
+    now+=1000/hz;
+    for(const key of [...frames.keys()]) {
+      const draw=frames.get(key);
+      frames.delete(key);
+      draw?.(now);
+    }
+    const face=getComputedStyle(group,"::after");
+    const active=lens.enabled();
+    if(active) lens.material(box);
+    path.push([index(),lift(),face.left,face.width,face.height,face.backgroundColor,
+      active && lens.paintBounds(),lens.needsFrame(),frames.size,wakes,edits.length,
+      buttons.indexOf(document.activeElement),buttons.map(b=>[b.tabIndex,b.getAttribute("aria-checked"),
+        b.hasAttribute("data-pressed"),b.hasAttribute("data-gl-emphasis")])]);
+  }
+  send("down",0);
+  for(let i=0;i<hz/2;i++) tick();
+  if(index()!=="0" || lift()!==(reduce?"0":"1")) throw Error("Unexpected held position");
+  // Traverse twice with a reversal. The binding stays put through the drag.
+  const duration=hz/2;
+  for(let i=1;i<=3*duration;i++) {
+    send("move",(i<=duration?i:i<=2*duration?2*duration-i:i-2*duration)*200/duration);
+    tick();
+  }
+  if(edits.length || (!reduce && Number(index())<1.4)) throw Error("Unexpected preview");
+  send(cancel?"cancel":"up",200);
+  for(let i=0;i<hz;i++) tick();
+  if(edits.join()!==(cancel?"":"2") || index()!==(cancel?"0":"2") || lift()!=="0" ||
+      frames.size || lens.enabled()) throw Error("Unexpected release");
+  const drag={...writes};
+  // Reverse the host binding twice before a paint, then land at the center.
+  for(let i=0;i<hz;i++) {
+    if(i===0) picker.update(cancel?2:0);
+    if(i===6) {picker.update(cancel?0:2);picker.update(1);}
+    tick();
+  }
+  if(index()!=="1" || lift()!=="0" || frames.size || lens.enabled()) throw Error("Stale binding");
+  const host=Object.fromEntries(Object.entries(writes).map(([k,v])=>[k,v-drag[k]]));
+  picker.destroy();
+  if(index() || lift()) throw Error("Leaked inline selection");
+  group.remove();
+  delete performance.now;
+  window.requestAnimationFrame=request;
+  window.cancelAnimationFrame=stop;
+  return {path,work:{drag,host}};
+}
+
+for(const engine of [chromium,webkit,firefox]) {
+  const browser=await engine.launch();
+  try {
+    for(const reduce of [false,true]) {
+      async function open({css,js}) {
+        const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:2,
+          hasTouch:true,reducedMotion:reduce?"reduce":"no-preference"});
+        await page.setContent("<style>"+css+"</style>");
+        await page.addScriptTag({content:js});
+        return page;
+      }
+      const page=await open(current), baseline=previous && await open(previous);
+      for(const hz of [60,120]) for(const rtl of [false,true]) for(const cancel of [false,true]) {
+        const args={hz,rtl,cancel,reduce};
+        const {path,work:after}=await page.evaluate(probe,args);
+        const prior=baseline && await baseline.evaluate(probe,args);
+        assert.equal(path.length,hz*4);
+        if(prior) assert.deepEqual(path,prior.path);
+        for(const phase of ["drag","host"]) {
+          assert.equal(after[phase].duplicates,0);
+          if(prior) {
+            const old=prior.work[phase];
+            assert.equal(after[phase].index+after[phase].lift,old.index+old.lift-old.duplicates);
+          }
+        }
+        assert.equal(after.host.lift,0);
+        const trace=createHash("sha256").update(JSON.stringify(path)).digest("hex");
+        console.log(JSON.stringify({browser:engine.name(),version:browser.version(),...args,
+          frames:path.length,before:prior?.work,after,trace}));
+      }
+      for(const p of [page,baseline].filter(Boolean)) {
+        assert.deepEqual(await p.pageErrors(),[]);
+        await p.close();
+      }
+    }
+  } finally {await browser.close()}
+}
