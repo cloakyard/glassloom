@@ -189,6 +189,10 @@ class NativeQuery(unittest.TestCase):
         self.assertEqual(settings["observations"]["window"], "settings")
         self.assertEqual(settings["viewportPt"], result["viewportPt"])
         self.assertEqual(last["recordedArtifact"], case["artifacts"][0])
+        profile = self.query(case, "--profile")["profile"]
+        self.assertEqual([step["baseline"] for step in profile["steps"]], ["initial", "window", "window"])
+        self.assertEqual([step["window"] for step in profile["steps"]], ["library", "settings", "library"])
+        self.assertIsNone(profile["isolatedCenterTravelPt"])
         self.query(case, "--timeline", "--at", "680,190", error="invalid-point")
         self.query(case, "--stage", "opened", "--at", "540,190", error="invalid-point")
         case["artifacts"][0]["path"] = "../other.png"
@@ -207,6 +211,61 @@ class NativeQuery(unittest.TestCase):
         self.assertEqual([f["recordedArtifact"] for f in result["frames"]], case["artifacts"])
         case["artifacts"][1]["width"] = 721
         self.query(suite, "--timeline", error="invalid-report")
+        self.query(suite, "--profile", error="invalid-report")
+
+    def test_profile_compares_unordered_paint_bounds_with_duplicates(self):
+        case = self.receipt()
+        first, press, last = case["observations"]["checkpoints"]
+        lens = dict(x=10, y=20, width=10, height=10, strength=.5, flags=1)
+        fixed = dict(lens, x=100)
+        first["lenses"] = [lens, lens, fixed]
+        press["lenses"] = [fixed, lens, lens]
+        last["lenses"] = [lens, fixed, dict(lens, x=11, y=24, width=14)]
+        compact = self.query(case, "--profile")
+        self.assertNotIn("frames", compact)
+        profile = compact["profile"]
+        initial, reordered, moved = profile["steps"]
+        self.assertEqual(initial["lensCount"], 3)
+        self.assertEqual(initial["boundsPt"], [[10, 20, 20, 30], [10, 20, 20, 30], [100, 20, 110, 30]])
+        self.assertEqual(profile["costs"]["gpuDrawMs"], dict(samples=0, peakStage=None, peakMs=None))
+        self.assertNotIn("removedBoundsPt", reordered)
+        self.assertEqual(moved["removedBoundsPt"], [[10, 20, 20, 30]])
+        self.assertEqual(moved["addedBoundsPt"], [[11, 24, 25, 34]])
+        self.assertEqual(moved["centerDeltaPt"], [3, 4])
+        self.assertEqual(moved["sizeDeltaPt"], [4, 0])
+        self.assertEqual(profile["isolatedChanges"], 1)
+        self.assertEqual(profile["isolatedCenterTravelPt"], 5)
+        full = self.query(case, "--timeline", "--profile", "--at", "15,20")
+        self.assertEqual(full.pop("profile"), profile)
+        self.assertEqual(full, self.query(case, "--timeline", "--at", "15,20"))
+        last["lenses"][1] = dict(fixed, x=110)
+        ambiguous = self.query(case, "--profile")["profile"]
+        self.assertEqual(len(ambiguous["steps"][-1]["addedBoundsPt"]), 2)
+        self.assertNotIn("centerDeltaPt", ambiguous["steps"][-1])
+        self.assertIsNone(ambiguous["isolatedCenterTravelPt"])
+
+    def test_profile_resets_after_resize_and_keeps_renderer_costs_separate(self):
+        case = self.receipt()
+        case.update(scene="native/studio", scenario="resize-grip", status="failed",
+                    failures=[dict(check="final.value")])
+        first, compact, last = case["observations"]["checkpoints"]
+        first.update(viewport=dict(width=980, height=640), gpuDrawMs=0, drawAndReadbackMs=4)
+        compact.update(viewport=dict(width=830, height=590), stage="compact", gpuDrawMs=2,
+                       drawAndReadbackMs=3, atMs=4500, input=dict(kind="wait-ms", args=4000))
+        last.update(viewport=first["viewport"], gpuDrawMs=2)
+        result = self.query(case, "--profile")
+        self.assertEqual(result["caseStatus"], "failed")
+        self.assertEqual(result["failures"], case["failures"])
+        profile = result["profile"]
+        self.assertEqual([s["baseline"] for s in profile["steps"]], ["initial", "viewport", "viewport"])
+        self.assertEqual(profile["steps"][1]["viewportPt"], compact["viewport"])
+        self.assertIsNone(profile["steps"][0]["gpuDrawMs"])
+        self.assertIsNone(profile["steps"][-1]["drawAndReadbackMs"])
+        self.assertEqual(profile["costs"]["gpuDrawMs"], dict(samples=2, peakStage="compact", peakMs=2))
+        self.assertEqual(profile["costs"]["drawAndReadbackMs"], dict(samples=2, peakStage="initial", peakMs=4))
+        for field, invalid in (("gpuDrawMs", -1), ("drawAndReadbackMs", False), ("gpuDrawMs", "1")):
+            self.query(dict(case, observations=dict(checkpoints=[first, dict(compact, **{field: invalid}), last])),
+                       "--profile", error="invalid-report")
 
     def test_watch_does_not_reuse_stale_output(self):
         case = self.receipt()
@@ -230,6 +289,8 @@ class NativeQuery(unittest.TestCase):
         self.query(case, error="invalid-report")
         self.query("{}", error="invalid-report")
         for args in (["query"], ["query", "--report", "-", "--jobs", "1"], ["list", "--timeline"],
+                     ["list", "--profile"], ["query", "--report", "-", "--profile", "--at", "15,20"],
+                     ["query", "--report", "-", "--profile", "--stage", "press"],
                      ["query", "--report", "-", "--timeline", "--stage", "press"],
                      ["query", "--report", "-", "--capture", "always"], ["list", "--stage", "final"]):
             result = subprocess.run([sys.executable, mac.__file__, *args], input=b"", capture_output=True)

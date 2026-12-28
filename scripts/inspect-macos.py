@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Replay Glassloom controls on macOS or query a saved native report offline."""
 import argparse
+from collections import Counter
 import hashlib
 import json
 import math
@@ -730,6 +731,55 @@ def query_frame(report, case, frame, artifacts, position, sample_frames):
                 observations={k: v for k, v in frame.items() if k not in ("lenses", "regions")})
 
 
+def profile_frames(frames):
+    """Summarize sampled paint geometry and renderer costs, independent of replay waits."""
+    costs = {field: dict(samples=0, peakStage=None, peakMs=None)
+             for field in ("gpuDrawMs", "drawAndReadbackMs")}
+    steps, shifts = [], []
+    previous, previous_bounds = None, Counter()
+    for frame in frames:
+        state = frame["observations"]
+        stage = frame["stage"]
+        # Paint order can change halfway through a drag. Cancel unchanged
+        # rectangles with multiplicity, never pair lenses by their array index.
+        current = Counter(tuple(a["boundsPt"]) for a in frame["areas"] if a["kind"] == "lens")
+        step = dict(stage=stage, lensCount=sum(current.values()))
+        for field, cost in costs.items():
+            ms = state.get(field)
+            if field in state and (not number(ms) or ms < 0):
+                raise ValueError("invalid renderer timing")
+            if field == "gpuDrawMs" and ms == 0:  # Unavailable in the Metal capture.
+                ms = None
+            step[field] = ms
+            if ms is not None:
+                cost["samples"] += 1
+                if cost["peakMs"] is None or ms > cost["peakMs"]:
+                    cost.update(peakStage=stage, peakMs=ms)
+        if previous is None:
+            step["baseline"] = "initial"
+        elif previous["observations"].get("window") != state.get("window"):
+            step["baseline"] = "window"
+        elif previous["viewportPt"] != frame["viewportPt"]:
+            step["baseline"] = "viewport"
+        elif current != previous_bounds:
+            removed = list((previous_bounds - current).elements())
+            added = list((current - previous_bounds).elements())
+            step.update(removedBoundsPt=removed, addedBoundsPt=added)
+            if len(removed) == len(added) == 1:
+                left, top, right, bottom = (b - a for a, b in zip(removed[0], added[0]))
+                step["centerDeltaPt"] = [(left + right) / 2, (top + bottom) / 2]
+                step["sizeDeltaPt"] = [right - left, bottom - top]
+                shifts.append(math.hypot(*step["centerDeltaPt"]))
+        if "baseline" in step:
+            step.update(viewportPt=frame["viewportPt"], boundsPt=list(current.elements()))
+            if "window" in state:
+                step["window"] = state["window"]
+        steps.append(step)
+        previous, previous_bounds = frame, current
+    return dict(costs=costs, steps=steps, isolatedChanges=len(shifts),
+                isolatedCenterTravelPt=math.fsum(shifts) if shifts else None)
+
+
 def query_receipt(args):
     """Offline only. Never open a binary, source or image path from a receipt."""
     def reject(reason, **details):
@@ -793,13 +843,15 @@ def query_receipt(args):
             except ValueError:
                 return reject("invalid-point")
             position = (x, y)
-        if args.timeline:
+        if args.timeline or args.profile:
             # Each checkpoint contributes its own events once. Resizes or a
             # second window may put the point outside some of the viewports.
             timeline = [query_frame(report, case, f, artifacts, position, [f]) for f in frames]
             if position is not None and all(f["point"] is None for f in timeline):
                 return reject("invalid-point")
-            result = dict(frames=timeline, atPt=position)
+            result = dict(frames=timeline, atPt=position) if args.timeline else {}
+            if args.profile:
+                result["profile"] = profile_frames(timeline)
         else:
             result = query_frame(report, case, stages[stage], artifacts, position, frames)
             if position is not None and result["point"] is None:
@@ -827,6 +879,8 @@ def main():
     selection.add_argument("--stage", help="recorded checkpoint to query (default: final)")
     selection.add_argument("--timeline", action="store_true",
                            help="return all checkpoints in order, with point samples local to each frame")
+    parser.add_argument("--profile", action="store_true",
+                        help="summarize lens bounds changes and renderer costs, optionally alongside --timeline")
     parser.add_argument("--at", metavar="X,Y", help="window point to compare with paint, probes and recorded events")
     parser.add_argument("--starter-src", type=Path,
                         help="use a trusted Library or Glass Studio starter's src directory")
@@ -837,9 +891,11 @@ def main():
     if args.command == "query":
         if not args.report or args.starter_src is not None or args.jobs is not None or args.capture:
             parser.error("query requires --report and takes no build or capture options")
+        if args.profile and (args.stage is not None or args.at is not None and not args.timeline):
+            parser.error("--profile covers all stages. Use --timeline with --profile for point queries")
         return query_receipt(args)
-    if args.report is not None or args.stage is not None or args.timeline or args.at is not None:
-        parser.error("--report, --stage, --timeline and --at require query")
+    if args.report is not None or args.stage is not None or args.timeline or args.profile or args.at is not None:
+        parser.error("--report, --stage, --timeline, --profile and --at require query")
     overrides = None
     if args.starter_src is not None:
         if args.command == "list" or not CATALOG.get(args.scene, {}).get("starterFiles"):
