@@ -537,8 +537,8 @@ Choose the initial shader in `mountSurface` based on the materials you actually 
 
 | Compiler input | Default | `true` | `"controls"` |
 | --- | ---: | ---: | ---: |
-| WebGPU (WGSL) | 66,189 bytes | 42,607 bytes | 53,236 bytes |
-| WebGL 2 (GLSL fragment) | 97,881 bytes | 65,020 bytes | 79,476 bytes |
+| WebGPU (WGSL) | 66,630 bytes | 43,048 bytes | 53,677 bytes |
+| WebGL 2 (GLSL fragment) | 98,366 bytes | 65,491 bytes | 79,961 bytes |
 
 These are [source sizes sent to the driver](../../evidence/web/consumer.json). The variants derive from the same shader. If a later frame needs a group, an inactive appearance or a button finish missing from the selected path, the controls temporarily use their solid fills while the full shader compiles on the same device or WebGL context. This switch needs no extra download. The full path stays active across page restores. A failed switch follows the [normal recovery policy](#renderer-selection-and-recovery).
 
