@@ -12,6 +12,8 @@ struct OrbitWeb: App {
                 ControlChart().ignoresSafeArea()
             } else if ProcessInfo.processInfo.arguments.contains("-nativeOrbit") {
                 Orbit()
+            } else if ProcessInfo.processInfo.arguments.contains("-resizeLoss") {
+                RestorePlayer().ignoresSafeArea()
             } else {
                 WebPlayer().ignoresSafeArea()
             }
@@ -104,8 +106,21 @@ private struct ControlChart: View {
     }
 }
 
+// Reproduce the observed iPhone viewport transition without spoofing the
+// page's window dimensions, backing scale or resize events.
+private struct RestorePlayer: View {
+    @State private var expanded = false
+
+    var body: some View {
+        WebPlayer(expand: { expanded = true })
+            .frame(width: 402, height: expanded ? 874 : 778)
+    }
+}
+
 private struct WebPlayer: UIViewRepresentable {
+    var expand: (() -> Void)?
     final class Recorder: NSObject, WKScriptMessageHandler {
+        var expand: (() -> Void)?
         let readArtwork = !ProcessInfo.processInfo.arguments.contains("-skipArtworkReadback")
         let fault = ["Memory", "RejectedCopy", "LostContext"].first {
             ProcessInfo.processInfo.arguments.contains("-" + $0)
@@ -113,6 +128,10 @@ private struct WebPlayer: UIViewRepresentable {
         let singleScale = ProcessInfo.processInfo.arguments.contains("-singleScale")
 
         func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+            if (message.body as? [String: String])?["resize"] == "loss" {
+                expand?()
+                return
+            }
             if let phase = (message.body as? [String: String])?["menu"],
                phase == "portrait" || phase == "landscape" {
                 let name = CFNotificationName(rawValue: "org.cloakyard.glass.menu.\(phase)" as CFString)
@@ -135,7 +154,17 @@ private struct WebPlayer: UIViewRepresentable {
         let url = Bundle.main.url(forResource: "observe", withExtension: "js")!
         let script = try! String(contentsOf: url, encoding: .utf8)
         let recorder = Recorder()
+        recorder.expand = expand
         config.userContentController.add(recorder, name: "contact")
+        if recorder.fault == "LostContext" && expand != nil {
+            let url = Bundle.main.url(forResource: "restore", withExtension: "js")!
+            let probe = try! String(contentsOf: url, encoding: .utf8)
+            let trace = ProcessInfo.processInfo.arguments.contains("-traceRestore")
+            let manual = ProcessInfo.processInfo.arguments.contains("-manualRetry")
+            let start = "{ const trace = \(trace), manual = \(manual); \(probe)\n}"
+            config.userContentController.addUserScript(WKUserScript(source: start,
+                injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        }
         if let fault = recorder.fault {
             let url = Bundle.main.url(forResource: "memory", withExtension: "js")!
             let probe = try! String(contentsOf: url, encoding: .utf8)

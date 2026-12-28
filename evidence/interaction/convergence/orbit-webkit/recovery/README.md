@@ -31,6 +31,8 @@ The [test script](../../../../../reference/Orbit/WebKit/memory.js) runs only in 
 
 Each launch must recover at one backing pixel per CSS pixel. The panel and artwork must match the viewport in both orientations. The [replay](../../../../../reference/Orbit/WebKit/replay.py) checks live glass during the held seek and the drag from Playing toward Queue, return to Playing, light appearance, menu exposure in both orientations, Clear selection and Favorite. The same replay checks the original and new paths. The injected conditions do not reproduce physical memory pressure, the hosted 26.5 runner or hardware touch latency.
 
+The [follow-up iPhone experiment](transient.md) reproduced this error with a controlled native resize and verified automatic recovery in three candidate launches. It also records viewport timing misses and failed panel reads.
+
 ## Reproduce
 
 Use two clean copies of the [WebKit test project](../../../../../reference/Orbit/WebKit/). Use the same current test host, artwork and audio in both. Place the earlier offline player in the first copy and the candidate in the second as `Orbit.html`. The [receipt](recovery.json) identifies both HTML files and the probe by SHA-256. In each copy, prepare the simulator build.

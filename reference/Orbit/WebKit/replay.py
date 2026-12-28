@@ -8,6 +8,7 @@ import sys
 import tempfile
 
 
+REBUILD = "Glassloom rebuilding restored WebGL pipeline"
 PROBES = {"Memory": "MemoryRecovery", "RejectedCopy": "RejectedCopy", "LostContext": "LostContext"}
 STILLS = ("BeforePull", "AfterPull", "SwiftUIRegular", "SwiftUIMenu", "OrbitFrosted", "OrbitClear",
           "PanelFrosted", "PanelClear", "SingleFrosted", "SingleClear",
@@ -165,6 +166,18 @@ def verify_pair(out, *, single_scale=False):
         raise AssertionError("; ".join(failures))
 
 
+def verify_restored_events(events):
+    assert [e["message"] for e in events[:2]] == ["webglcontextlost", "webglcontextrestored"]
+    if events[2:]:
+        # The only permitted extra event is the single bounded setup
+        # rebuild, before allocating the recovery draw's backing store.
+        warning, = events[2:]
+        assert warning["message"] == REBUILD and warning["reason"] == "webgl-pipeline"
+        assert warning["detail"] == "WebGL pipeline setup failed (0x501)"
+        assert (warning["width"], warning["height"]) == (1, 1)
+        assert events[1]["time"] <= warning["time"]
+
+
 def verify_recovery(trace, fault, *, baseline=False):
     # Require real glass through both orientations, including an optical
     # change relative to the photo and a lifted lens between the tab slots.
@@ -189,7 +202,7 @@ def verify_recovery(trace, fault, *, baseline=False):
     events = trace["graphics"]
     assert (events[0]["width"], events[0]["height"]) == (first["width"], first["height"])
     if fault == "LostContext":
-        assert [e["message"] for e in events] == ["webglcontextlost", "webglcontextrestored"]
+        verify_restored_events(events)
     else:
         warning = events[0]
         assert warning["message"] == "Glassloom reducing WebGL resolution" and warning["reason"] == "webgl-memory"

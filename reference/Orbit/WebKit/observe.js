@@ -30,6 +30,7 @@
     const [message, reason, error] = args;
     if (message === "Glassloom switched to an opaque surface" ||
         message === "Glassloom reducing WebGL resolution" ||
+        message === "Glassloom rebuilding restored WebGL pipeline" ||
         message === "Glassloom retrying a full WebGL overlay") {
       log.graphics.push({time:performance.now(),message,reason,...buffers(),
         error:error?.name,detail:error?.message?.slice(0,160)});

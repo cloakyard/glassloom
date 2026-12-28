@@ -17,6 +17,8 @@ targets:
         buildPhase: resources
       - path: memory.js
         buildPhase: resources
+      - path: restore.js
+        buildPhase: resources
       - path: observe.js
         buildPhase: resources
     settings:

@@ -51,6 +51,7 @@
       this.canvas.addEventListener("webglcontextlost",()=>{
         setTimeout(()=>ext.restoreContext(),50);
       },{once:true});
+      window.orbitRestore?.(this, attempts[0]);
       ext.loseContext();
     }
     if (attempts[1]?.flipped!==undefined) {
