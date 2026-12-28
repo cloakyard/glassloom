@@ -737,9 +737,10 @@ PYTHON
         for state in "${states[@]}"; do
             if [[ $state != "${states[0]}" ]]; then key c; sleep .45; fi
             capture "$state"
-            if [[ ${GLASS_CLEAR_CHART:-0} == 1 ]]; then
-                # The first pipeline draw may arrive after the fixed sample on software Vulkan.
-                # Preserve stale samples, then wait for the input to appear without resending it.
+            if [[ ${GLASS_IMAGES:-0} == 1 ]]; then
+                # Both image sequences change on every C press. A cold pipeline
+                # can still show overflow on the first glass sample, or bare on
+                # the first Clear sample. Preserve it and never resend the key.
                 signature=$(identify -format '%#' "$out/$state.png")
                 retries=0
                 while [[ $signature == "${previous_signature:-}" && $retries -lt 20 ]]; do
@@ -751,7 +752,7 @@ PYTHON
                 done
                 printf '%s\t%s\n' "$state" "$retries" >> "$out/chart-settle.tsv"
                 if [[ $signature == "${previous_signature:-}" ]]; then
-                    echo "$backend $scale× did not present the $state chart" >&2
+                    echo "$backend $scale× did not present the $state image" >&2
                     exit 1
                 fi
                 previous_signature=$signature
