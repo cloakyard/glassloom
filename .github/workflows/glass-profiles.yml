@@ -60,7 +60,15 @@ on:
       - 'site/scripts/check-surface-scale.mjs'
       - 'site/scripts/opaque-rendering.mjs'
       - 'site/scripts/inspect.mjs'
+      - 'examples/inspect/**'
       - 'site/scripts/inspect/**'
+      - 'site/scripts/test-inspect-*.mjs'
+      - 'site/scripts/view-inspection.mjs'
+      - 'site/scripts/view-motion.mjs'
+      - 'site/scripts/test-view-motion.mjs'
+      - 'site/scripts/compare-motion.mjs'
+      - 'site/scripts/test-compare-motion.mjs'
+      - 'evidence/web/inspection/matrix/**'
       - 'site/scripts/test-inspection.mjs'
       - 'site/scripts/test-control-cadence.mjs'
       - 'site/scripts/measure-search-cadence.mjs'
@@ -68,6 +76,9 @@ on:
       - 'evidence/interaction/convergence/search-web/cadence/**'
       - 'site/scripts/test-foreground-history.mjs'
       - 'site/scripts/test-dock-startup.mjs'
+      - 'site/scripts/test-webgl-validation.mjs'
+      - 'site/scripts/test-standalone-consumer.mjs'
+      - 'site/scripts/test-contact-overlap.mjs'
       - 'site/scripts/test-slider-endpoints.mjs'
       - 'site/scripts/test-menu-handoff.mjs'
       - 'site/scripts/replay-menu-input.mjs'
@@ -115,6 +126,7 @@ on:
       - 'evidence/macos/inspection/tab-focus/**'
       - 'evidence/macos/inspection/split-focus/**'
       - 'evidence/macos/inspection/menu-reveal/**'
+      - 'evidence/macos/inspection/context-interruptions/**'
       - 'evidence/interaction/convergence/search-web/dark-contrast/**'
       - 'scripts/check-search-pair.py'
       - 'scripts/capture-search-pair'
@@ -252,6 +264,39 @@ jobs:
       - name: Compare ordered Linux glass batches at 1080p and 4K
         run: cargo run --locked --manifest-path ports/linux/Cargo.toml --example backdrop_regions -- --batches
 
+  inspection:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            crates/glassloom/src
+            examples/inspect
+            evidence/web/inspection/matrix
+            ports/web
+            shaders
+            site/scripts
+            .github/actions/web-toolchain
+      - uses: ./.github/actions/web-toolchain
+      - name: Install the headless browsers
+        run: |
+          npm ci --prefix site --ignore-scripts --no-audit --no-fund
+          site/node_modules/.bin/playwright install --with-deps --only-shell chromium firefox webkit
+          sudo apt-get install -y libvulkan1
+      - name: Inspect hierarchy, gestures, background changes and offline reports
+        run: |
+          node site/scripts/test-inspect-tree.mjs
+          node site/scripts/test-inspect-drive.mjs
+          node site/scripts/test-inspect-matrix.mjs
+          node site/scripts/test-view-motion.mjs
+          node site/scripts/test-compare-motion.mjs
+          folder=evidence/web/inspection/matrix
+          for gesture in stretch-return regrip drag-on drag-cancel press-exit; do
+            node site/scripts/compare-motion.mjs "$folder/$gesture-60.json" "$folder/$gesture-120.json"
+          done
+
   optics:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
@@ -270,6 +315,7 @@ jobs:
             evidence/macos/inspection/tab-focus
             evidence/macos/inspection/split-focus
             evidence/macos/inspection/menu-reveal
+            evidence/macos/inspection/context-interruptions
             evidence/interaction/convergence/search-web/dark-contrast
             reference/search-web
             reference/Orbit/WebKit
@@ -350,10 +396,22 @@ jobs:
           /usr/bin/python3 -m unittest scripts.test_inspect_macos.Inspection.test_tab_focus scripts.test_webkit_search
           /usr/bin/python3 -m unittest scripts.test_inspect_macos.Inspection.test_split_focus
           /usr/bin/python3 -m unittest scripts.test_inspect_macos.Inspection.test_menu_reveal
+          /usr/bin/python3 -m unittest scripts.test_inspect_macos.Inspection.test_context_interruptions scripts.test_inspect_macos.NativeQuery
           /usr/bin/python3 scripts/view-webkit-startup.py "$RUNNER_TEMP/webkit-startup.html"
           node site/scripts/test-webkit-startup.mjs "$RUNNER_TEMP/webkit-startup.html"
           /usr/bin/python3 scripts/view-webkit-startup.py "$RUNNER_TEMP/webkit-matched.html" --matched --report "$RUNNER_TEMP/matched.json"
           cmp "$RUNNER_TEMP/matched.json" evidence/interaction/convergence/search-mobile/compact/parallel/comparison.json
+          c=evidence/interaction/convergence/search-mobile/compact/controls
+          out=$(mktemp -d "$RUNNER_TEMP/controls.XXXXXX")
+          for side in before after; do
+            mkdir "$out/$side"
+            cp -R "$c/$side/iPhone-17" "$c/repeat/$side/iPad-A16" "$out/$side/"
+          done
+          /usr/bin/python3 scripts/view-webkit-startup.py "$out/pair.html" --matched --before "$c/before" --after "$c/after" --report "$out/pair.json"
+          /usr/bin/python3 scripts/view-webkit-startup.py "$out/repeat.html" --matched --before "$out/before" --after "$out/after" --report "$out/repeat.json"
+          cmp "$out/pair.json" "$c/comparison.json"
+          cmp "$out/repeat.json" "$c/repeat/comparison.json"
+          node site/scripts/check-apple-gpu.mjs "$c/validation" --validation-only
           node site/scripts/test-webkit-startup.mjs "$RUNNER_TEMP/webkit-matched.html" --matched
           /usr/bin/python3 scripts/view-search-pair.py "$RUNNER_TEMP/search-pair.html"
           /usr/bin/python3 scripts/view-search-pair.py "$RUNNER_TEMP/search-press.html" --press
@@ -438,6 +496,7 @@ jobs:
           node site/scripts/test-menu-handoff.mjs "$GLASSLOOM_WEB_PACKAGE" --dark
           node site/scripts/test-menu-interruptions.mjs "$GLASSLOOM_WEB_PACKAGE"
           node site/scripts/test-dock-startup.mjs
+          node site/scripts/test-webgl-validation.mjs
           node site/scripts/test-tab-search.mjs
           node site/scripts/test-search-pressure.mjs
           node site/scripts/measure-back-pressure.mjs
