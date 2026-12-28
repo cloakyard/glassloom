@@ -103,7 +103,9 @@ else {
     assert.equal(data.package,build==="before"?graded.package:"glassloom-ba14313eee37089b");
     assert.equal(data.browser,graded.browser);
   }
-  const integrated=await verify(join(root,"motion","integrated.json"),true);
-  assert.equal(integrated.package,"glassloom-3e1c07acfba1c294");
-  assert.equal(integrated.browser,graded.browser);
+  for(const [name,version] of [["integrated","glassloom-3e1c07acfba1c294"],["sibling","glassloom-8ea27363203d77e8"]]) {
+    const data=await verify(join(root,"motion",name+".json"),true);
+    assert.equal(data.package,version);
+    assert.equal(data.browser,graded.browser);
+  }
 }

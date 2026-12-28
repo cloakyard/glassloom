@@ -23,6 +23,8 @@ All 1,440 submitted label choices per run matched the [pixel-graded previews](..
 
 The [integrated run](integrated.json) also included the menu and dock changes at `3e675e95d` in `glassloom-3e1c07acfba1c294`. Its 318 completed reads gave zero backing gaps, zero reversals and 504 changes. The delayed capture matched all 1,176 label crops, all 192 settled screenshots and the original contrast report. Four preview images with ink hidden differed by one channel level outside the crops.
 
+A [second integrated run](sibling.json) included the adjacent menu fix at `f9799ef70` in `glassloom-8ea27363203d77e8`. The first attempt exceeded the 12-second fixture deadline at WebGPU pose 57 while the simulator and standalone browser tests ran concurrently. After the concurrent GPU workload subsided, all four 120-draw sweeps completed with the same deadline. There were 313 reads, 504 changes, zero gaps and zero reversals over 1,428 intervals. All 1,176 label crops matched again. Timing under contention remains open.
+
 The live replay observed JavaScript state during rendering. It cannot count displayed flashes or grade contrast between display refreshes. The [SwiftUI comparison](../../../../interaction/luminance/apple/README.md) covers stationary controls. SwiftUI timing, physical devices, continuous video playback and human perception remain unverified.
 
 ## Replay
