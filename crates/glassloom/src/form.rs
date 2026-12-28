@@ -1,5 +1,6 @@
 //! Settings layouts. The host supplies each control and owns its state.
 mod grouped;
+pub(crate) use grouped::scroll::measure_editor;
 pub use grouped::{GlassFormSection, GlassGroupedForm};
 
 use gpui::{

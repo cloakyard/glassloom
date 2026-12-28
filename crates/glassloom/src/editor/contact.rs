@@ -345,7 +345,12 @@ impl Selection {
         let selection = self.clone();
         let paint = Handle::pair(editor, layout, active && !T::MASKED && self.handles.get());
         canvas(
-            |bounds, w, _| w.insert_hitbox(bounds, HitboxBehavior::Normal),
+            move |bounds, w, cx| {
+                if active {
+                    crate::form::measure_editor(bounds, w, cx);
+                }
+                w.insert_hitbox(bounds, HitboxBehavior::Normal)
+            },
             move |bounds, hit, w, _| {
                 selection.schedule(&owner, bounds, w);
                 let handles = paint(bounds, w);

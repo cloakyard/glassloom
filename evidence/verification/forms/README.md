@@ -21,6 +21,19 @@ The separate [desktop replay](../../interaction/preferences-focus/README.md) mea
 
 The [browser replay](../../../site/scripts/test-form-parity.mjs) visited all six interactive controls and the radio group by accessible role and name. With WebGL 2, all 84 sampled focus and value states agreed. Tab crossed the switch, repeats, selected sound and slider. WebKit used Option-Tab. Right moved the keyboard cursor to Drop while Bell remained selected. Space committed the change. The slider kept focus as the viewport moved from 1210 to 390 CSS px and back. Shift-Tab returned through the selected sound and repeats to the switch.
 
+## Focus in a short pane
+
+On macOS 27.3.1 the [mounted regression example](../../../crates/glassloom/examples/form_focus.rs) placed two text fields in a stacked value inside an 88 pt viewport. Previously, both focus requests aligned the top of the value. The second field started 144 pt below the viewport origin, entirely out of view. The scroll container now uses the focused editor’s own bounds for an oversized value.
+
+| Hidden GPUI window | Focused field | Top in pt |
+| --- | --- | ---: |
+| Direct focus | First | 60 |
+| Next focus | Last | 60 |
+| Page Up | Last | 148 |
+| Previous focus | First | 4 |
+
+The 24 pt field and its 4 pt focus ring fit after each focus change. The deliberate Page Up movement persisted even though the field had scrolled away. Run `cargo run --locked -p glassloom --example form_focus` on Mac to repeat these programmatic focus changes and the dispatched Page Up. This extra check covers Glassloom editors on Mac. Custom descendants retain the whole-value fallback. Windows and Linux still need the short-pane test.
+
 ## Remaining differences
 
 The [older grouped geometry study](../../interaction/preferences/README.md) showed a 24 pt offset at 274 pt width where Glassloom preserves a long label by moving the value underneath. That compact grouped layout, dark Windows, physical input, VoiceOver, Narrator and display timing remain outside this pass. Orca announced the selection immediately on X11 and only on return on Wayland. The browser and desktop runs used different viewport widths for the edit test.

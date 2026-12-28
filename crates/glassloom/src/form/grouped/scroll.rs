@@ -10,6 +10,27 @@ struct Span {
     bottom: Pixels,
 }
 
+// A stacked value can hold several editors. The row sees only the outer
+// value box. Retain the focused editor's own bounds, without asking GPUI
+// to scroll any unrelated enclosing view.
+#[derive(Default)]
+struct EditorBounds(RefCell<Option<(WeakFocusHandle, Span)>>);
+impl gpui::Global for EditorBounds {}
+
+pub(crate) fn measure_editor(bounds: gpui::Bounds<Pixels>, w: &Window, cx: &App) {
+    if let Some(slot) = cx.try_global::<EditorBounds>()
+        && let Some(focus) = w.focused(cx)
+    {
+        slot.0.replace(Some((
+            focus.downgrade(),
+            Span {
+                top: bounds.top(),
+                bottom: bounds.bottom(),
+            },
+        )));
+    }
+}
+
 impl Span {
     fn reveal(whole: Span, control: Span, height: Pixels, origin: Pixels) -> Self {
         // Prefer the control if its wrapped label would push it out of view.
@@ -50,6 +71,7 @@ struct Target {
 struct State {
     rows: Vec<Row>,
     last: Option<Target>,
+    editor: Option<(WeakFocusHandle, Span)>,
 }
 
 impl State {
@@ -57,6 +79,16 @@ impl State {
         let focus = w.focused(cx)?;
         let row = self.rows.iter().find(|row| row.scope.contains(&focus, w))?;
         let (whole, control) = row.bounds?;
+        let control = if control.bottom - control.top > height {
+            self.editor
+                .as_ref()
+                .filter(|(owner, span)| {
+                    *owner == focus && span.top >= control.top && span.bottom <= control.bottom
+                })
+                .map_or(control, |(_, span)| *span)
+        } else {
+            control
+        };
         Some(Target {
             focus: focus.downgrade(),
             span: Span::reveal(whole, control, height, origin),
@@ -73,6 +105,9 @@ pub(super) struct Rows {
 
 impl Rows {
     pub(super) fn new(reader: GlassScrollReader, w: &mut Window, cx: &mut App) -> Self {
+        if !cx.has_global::<EditorBounds>() {
+            cx.set_global(EditorBounds::default());
+        }
         let state = w.use_keyed_state("form-rows", cx, |_, _| {
             Rc::new(RefCell::new(State::default()))
         });
@@ -138,6 +173,9 @@ impl Rows {
         .on_children_prepainted(move |_, w, cx| {
             // Capture content coordinates *during* layout. Input can change the
             // offset before the completed focus tree is available in defer().
+            // Snapshot during this window’s prepaint. Another window can
+            // render before the deferred focus tree lookup.
+            state.borrow_mut().editor = cx.global::<EditorBounds>().0.borrow().clone();
             let viewport = reader.viewport();
             let offset = reader.vertical_offset();
             let origin = viewport.top() - offset;

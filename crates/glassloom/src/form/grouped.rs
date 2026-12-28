@@ -1,6 +1,6 @@
 //! Grouped forms let GPUI decide line breaks at the actual container width.
 //! No extra layout pass or duplicate interactive elements are needed.
-mod scroll;
+pub(super) mod scroll;
 
 use super::{GlassForm, GlassLabeledContent};
 use crate::{GlassMaterialSurface, GlassScrollReader, GlassScrollView};
