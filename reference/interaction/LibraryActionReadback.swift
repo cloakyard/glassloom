@@ -21,9 +21,23 @@ for state in report["states"] as! [[String: Any]] {
   request.recognitionLanguages = ["en-US"]
   try VNImageRequestHandler(cgImage: image).perform([request])
   let lines = (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }
-  result[name] = [
+  // A sheet dims the underlying detail. Vision can merge its count
+  // with the sheet edge. Run a second, independent pass on the header
+  // without providing any expected strings or changing the full read.
+  var detail = [String]()
+  if CommandLine.arguments.contains("--detail") {
+    let scale = CGFloat(image.width) / 680
+    guard let header = image.cropping(to: CGRect(
+      x: 202 * scale, y: 75 * scale, width: 192 * scale, height: 43 * scale
+    )) else { fatalError("Missing detail header") }
+    try VNImageRequestHandler(cgImage: header).perform([request])
+    detail = (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }
+  }
+  var record: [String: Any] = [
     "lines": lines, "sha256": SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined(),
   ]
+  if !detail.isEmpty { record["detailLines"] = detail }
+  result[name] = record
 }
 try JSONSerialization.data(withJSONObject: result, options: [.prettyPrinted, .sortedKeys]).write(
   to: dir.appendingPathComponent(timing ? "settling-readback.json" : "readback.json"))

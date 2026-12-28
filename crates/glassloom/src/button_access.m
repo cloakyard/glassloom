@@ -171,3 +171,43 @@ void glass_label_drop(void *ptr) {
     GlassLabelPeer *peer = (__bridge_transfer GlassLabelPeer *)ptr;
     [peer removeFromSuperview];
 }
+
+// AppKit queries the GPUI view's focused peer while a dialog owns the
+// keyboard. Its actions remain separate button peers with their own focus.
+@interface GPGSheetPeer : GPGFocusPeer
+@property(nonatomic, copy) NSString *heading;
+@property(nonatomic, copy) NSString *message;
+@end
+
+@implementation GPGSheetPeer
+- (BOOL)isAccessibilityElement { return !self.hidden; }
+- (NSString *)accessibilityRole { return NSAccessibilitySheetRole; }
+- (BOOL)isAccessibilityModal { return YES; }
+- (NSString *)accessibilityTitle { return self.heading; }
+- (NSString *)accessibilityLabel { return self.message; }
+@end
+
+void *gpg_sheet_peer_new(void *host) {
+    GPGSheetPeer *peer = [[GPGSheetPeer alloc] initWithFrame:NSZeroRect];
+    peer.hidden = YES;
+    [(__bridge NSView *)host addSubview:peer];
+    return (__bridge_retained void *)peer;
+}
+void gpg_sheet_peer_update(void *ptr, const uint8_t *title, size_t titleLen,
+                           const uint8_t *message, size_t messageLen,
+                           const double *rect, bool focused) {
+    GPGSheetPeer *peer = (__bridge GPGSheetPeer *)ptr;
+    peer.heading = [[NSString alloc] initWithBytes:title length:titleLen encoding:NSUTF8StringEncoding];
+    peer.message = [[NSString alloc] initWithBytes:message length:messageLen encoding:NSUTF8StringEncoding];
+    NSView *host = peer.superview;
+    NSRect frame = NSMakeRect(rect[0], host.isFlipped ? rect[1] : NSHeight(host.bounds)-rect[1]-rect[3],
+                              MAX(0, rect[2]), MAX(0, rect[3]));
+    if (!NSEqualRects(frame, peer.frame)) peer.frame = frame;
+    peer.hidden = NSIsEmptyRect(frame);
+    [peer updateKeyboardFocus:focused && !peer.hidden];
+}
+void gpg_sheet_peer_drop(void *ptr) {
+    GPGSheetPeer *peer = (__bridge_transfer GPGSheetPeer *)ptr;
+    [peer updateKeyboardFocus:NO];
+    [peer removeFromSuperview];
+}

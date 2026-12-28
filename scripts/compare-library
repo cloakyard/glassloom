@@ -28,11 +28,17 @@ for theme in light dark; do
         if [ "$app" = gpui ]; then set -- "${CARGO_TARGET_DIR:-target}/debug/glassloom-probe" --library-window "$theme"; fi
         STUDY_THEME="$theme" "$@" >"$dir/app.log" 2>&1 &
         pid=$!
-        if [ "$study" != windows ]; then STUDY_THEME="$theme" "$run/replay" "$pid" "$dir" "--$study"; else "$run/replay" "$pid" "$dir"; fi
+        if [ "$study" = actions ] && [ "$app" = gpui ]; then
+            STUDY_THEME="$theme" GLASS_ACTION_PRESS=1 "$run/replay" "$pid" "$dir" --actions
+        elif [ "$study" != windows ]; then STUDY_THEME="$theme" "$run/replay" "$pid" "$dir" "--$study"; else "$run/replay" "$pid" "$dir"; fi
         kill "$pid"
         wait "$pid" || true
         pid=
-        if [ "$study" != settings-fast-close ]; then "$run/read-library-text" "$dir"; fi
+        if [ "$study" = actions ] && [ "$app" = gpui ] && [ "$theme" = light ]; then
+            "$run/read-library-text" "$dir" --detail
+        elif [ "$study" != settings-fast-close ]; then
+            "$run/read-library-text" "$dir"
+        fi
     done
 done
 if [ "$study" = settings-fast-close ]; then

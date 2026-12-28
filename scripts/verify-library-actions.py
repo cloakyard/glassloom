@@ -129,6 +129,12 @@ def grade(path, engine, theme, *, require_pixels=False):
                 "stale readback",
             )
             lines = {normalized(line) for line in ocr[name]["lines"]}
+            if "detailLines" in ocr[name]:
+                # Check the independently cropped count on each frame.
+                # A dimmed 4 can read as 1 in the full window.
+                detail = {normalized(line) for line in ocr[name]["detailLines"]}
+                assert count in detail, (path, name, "detail count", detail)
+                lines.update(detail)
             visible = expected - ({status} if panel in ("alert", "confirmation") else set())
             # Vision can join a sidebar label and a menu command on the same baseline.
             missing = {

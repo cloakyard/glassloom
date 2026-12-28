@@ -143,3 +143,57 @@ impl Drop for Peer {
         unsafe { gpg_button_peer_drop(self.view.as_ptr()) }
     }
 }
+
+unsafe extern "C" {
+    fn gpg_sheet_peer_new(host: *mut c_void) -> *mut c_void;
+    fn gpg_sheet_peer_update(
+        peer: *mut c_void,
+        title: *const u8,
+        title_len: usize,
+        message: *const u8,
+        message_len: usize,
+        rect: *const f64,
+        focused: bool,
+    );
+    fn gpg_sheet_peer_drop(peer: *mut c_void);
+}
+
+/// A read-only dialog target. Only the action buttons can invoke callbacks.
+pub(super) struct SheetPeer(NonNull<c_void>);
+
+impl SheetPeer {
+    pub fn new(window: &Window) -> Option<Self> {
+        let RawWindowHandle::AppKit(host) = HasWindowHandle::window_handle(window).ok()?.as_raw()
+        else {
+            return None;
+        };
+        NonNull::new(unsafe { gpg_sheet_peer_new(host.ns_view.as_ptr()) }).map(Self)
+    }
+
+    pub fn update(&self, title: &str, message: &str, bounds: Bounds<Pixels>, focused: bool) {
+        let rect = [
+            bounds.origin.x,
+            bounds.origin.y,
+            bounds.size.width,
+            bounds.size.height,
+        ]
+        .map(|v| f64::from(f32::from(v)));
+        unsafe {
+            gpg_sheet_peer_update(
+                self.0.as_ptr(),
+                title.as_ptr(),
+                title.len(),
+                message.as_ptr(),
+                message.len(),
+                rect.as_ptr(),
+                focused,
+            )
+        }
+    }
+}
+
+impl Drop for SheetPeer {
+    fn drop(&mut self) {
+        unsafe { gpg_sheet_peer_drop(self.0.as_ptr()) }
+    }
+}

@@ -574,6 +574,33 @@ impl RenderOnce for Confirmation {
                     .child(make_panel(parent, false))
             });
         let panel = make_panel(&copy, true);
+        // The opening alert owns focus before the first Tab. Never put a
+        // peer on the fading parent or claim focus from one of the actions.
+        #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+        let panel = panel.when(sheet.kind != PanelKind::Sheet && frame.face > 0., |panel| {
+            let scope = sheet.scope.clone();
+            panel.child(
+                gpui::canvas(
+                    |_, _, _| (),
+                    move |bounds, _, w, cx| {
+                        let peer = w.use_keyed_state("dialog-ax", cx, |w, _| {
+                            crate::button_access::SheetPeer::new(w)
+                        });
+                        if let Some(peer) = peer.read(cx) {
+                            peer.update(
+                                &copy.title,
+                                &copy.message,
+                                bounds.intersect(&w.content_mask().bounds),
+                                w.is_window_active() && scope.is_focused(w),
+                            );
+                        }
+                    },
+                )
+                .absolute()
+                .inset_0()
+                .size_full(),
+            )
+        });
         #[cfg(target_os = "windows")]
         let panel = {
             use crate::windows_access::*;

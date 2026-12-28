@@ -8,6 +8,8 @@ func replayLibraryActions(
   directory: URL
 ) async throws {
   let pid = running.processIdentifier
+  let pressRemoval = ProcessInfo.processInfo.environment["GLASS_ACTION_PRESS"] == "1"
+  var removalResult = "pending"
   let bounds = try frame(window)
   let row = CGPoint(x: bounds.minX + 60, y: bounds.minY + 202)
   let cursor = CGEvent(source: nil)?.location
@@ -102,6 +104,7 @@ func replayLibraryActions(
     ])
     let report: [String: Any] = [
       "states": states, "os": ProcessInfo.processInfo.operatingSystemVersionString,
+      "removalInput": pressRemoval ? "AXPress" : "pointer", "removalResult": removalResult,
       "keyboardUIMode": UserDefaults.standard.integer(forKey: "AppleKeyboardUIMode"),
     ]
     try JSONSerialization.data(withJSONObject: report, options: [.prettyPrinted, .sortedKeys])
@@ -173,9 +176,18 @@ func replayLibraryActions(
   else {
     throw Failure("No destructive action after reopening")
   }
-  let button = try frame(remove)
-  try await click(false, at: CGPoint(x: button.midX, y: button.midY))
+  if pressRemoval {
+    try press(remove)
+    removalResult = "success"
+  } else {
+    removalResult = "pointer"
+    let button = try frame(remove)
+    try await click(false, at: CGPoint(x: button.midX, y: button.midY))
+  }
   try await snap("removed")
+  guard nodes().contains(where: { names($0).contains("Reviews: 1 · Removed: 1") }) else {
+    throw Failure("Wrong removed count after " + removalResult)
+  }
   key(pid, 125)
   try await snap("navigate")
 }
