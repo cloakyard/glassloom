@@ -17,9 +17,9 @@ def source(rev, file):
         ["git", "show", f"{rev}:crates/glassloom/src/{file}.rs"], cwd=ROOT, text=True)
 
 
-def build(work, profile):
+def build(work, profile, revisions):
     # Compile the actual input and sampling methods, excluding window painting.
-    for name, rev in REVISIONS.items():
+    for name, rev in revisions.items():
         folder = work / name
         folder.mkdir()
         lens = source(rev, "navigation/lens")
@@ -33,10 +33,10 @@ def build(work, profile):
             + drag[drag.index("    /// Supply the full"):drag.index("#[cfg(test)]")]
             + '\ninclude!("../replay.rs");')
         (folder / "elasticity.rs").write_text(source(rev, "navigation/elasticity"))
-    focus = source(REVISIONS["before"], "focus")
+    focus = source(revisions["before"], "focus")
     (work / "focus.rs").write_text("use gpui::{FocusHandle, Window};\n" +
                                  focus[focus.index("/// GPUI notifies"):focus.index("// A click")])
-    springs = {source(rev, "spring") for rev in REVISIONS.values()}
+    springs = {source(rev, "spring") for rev in revisions.values()}
     if len(springs) != 1:
         raise ValueError("Expected the same spring in both builds")
     (work / "spring.rs").write_text(springs.pop())
@@ -66,16 +66,20 @@ def grade(label, rows):
           file=sys.stderr)
 
 
-if __name__ == "__main__":
+def compare(archive, revisions):
     if len(sys.argv) == 1:
         for label in ("first", "repeat"):
-            grade(label, (HERE / f"{label}.csv").read_text())
+            grade(label, (archive / f"{label}.csv").read_text())
     else:
         with tempfile.TemporaryDirectory() as folder:
             work = Path(folder)
-            build(work, Path(sys.argv[1]).resolve())
+            build(work, Path(sys.argv[1]).resolve(), revisions)
             tabs = ROOT / "evidence/interaction/apple-27/tabs"
             contacts = "".join((tabs / s / "gpui/contacts.txt").read_text() for s in STUDIES)
             result = subprocess.check_output([str(work / "bench")], input=contacts, text=True)
             grade("live", result)
             print(result, end="")
+
+
+if __name__ == "__main__":
+    compare(HERE, REVISIONS)

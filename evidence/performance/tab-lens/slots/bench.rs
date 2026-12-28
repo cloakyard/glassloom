@@ -9,6 +9,9 @@ use std::{
     hint::black_box,
     time::{Duration, Instant},
 };
+// Visible row state, full precision pressure and the backing rectangle.
+// Only the untimed comparison records these fields.
+type Snapshot = ([u32; 9], [u64; 2], [u32; 4]);
 struct Event<'a> {
     kind: &'a str,
     slots: [Bounds<Pixels>; 3],
@@ -54,7 +57,7 @@ fn main() {
     assert_eq!(outputs, original);
     eprintln!("{} frames agree", outputs.len());
     let pair = [
-        before::replay::<false> as fn(&[Event], &mut Vec<[u32; 9]>),
+        before::replay::<false> as fn(&[Event], &mut Vec<Snapshot>),
         after::replay::<false>,
     ];
     for round in 0..14 {
