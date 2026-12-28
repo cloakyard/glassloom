@@ -6,8 +6,42 @@ from pathlib import Path
 import subprocess
 import time
 
+from comtypes import COMError
 from desktop import desktop
 from field_provider import FieldProvider
+
+
+UIA_E_ELEMENTNOTAVAILABLE = 0x80040201
+
+
+def set_value(probe, hwnd, fields, value):
+    # Send the edit once. GPUI publishes its text document asynchronously,
+    # and a previously retained UIA element can expire during that update.
+    probe("read-controls.ps1", "value", "Edit", "Enter name", value)
+    deadline = time.monotonic() + 5
+    stale = None
+    while time.monotonic() < deadline:
+        try:
+            if fields is None:
+                fields = FieldProvider(hwnd)
+                if time.monotonic() >= deadline:
+                    break
+            current = fields.pattern().DocumentRange.GetText(-1)
+        except COMError as error:
+            if (error.hresult & 0xffffffff) != UIA_E_ELEMENTNOTAVAILABLE:
+                raise
+            stale = error
+            fields = None
+        else:
+            if current == value and time.monotonic() <= deadline:
+                if stale is not None:
+                    print("Reacquired the UIA fields after UIA_E_ELEMENTNOTAVAILABLE", flush=True)
+                return fields
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            break
+        time.sleep(min(.04, remaining))
+    raise RuntimeError("Timed out waiting for the UIA document to change") from stale
 
 
 def replay(executable, output):
@@ -34,19 +68,10 @@ def replay(executable, output):
 
         def focus(name):
             probe("read-controls.ps1", "focus", "Edit", name)
-        def set_value(value):
-            probe("read-controls.ps1", "value", "Edit", "Enter name", value)
-            # SetValue is delivered on the GPUI foreground executor. Wait until the new
-            # document is published before acquiring ranges with offsets into that text.
-            deadline = time.monotonic() + 5
-            while fields.pattern().DocumentRange.GetText(-1) != value:
-                if time.monotonic() >= deadline:
-                    raise RuntimeError("Timed out waiting for the UIA document to change")
-                time.sleep(.04)
 
         focus("Enter name")
         snap("name")
-        set_value("lake lake")
+        fields = set_value(probe, hwnd, fields, "lake lake")
         snap("two-words")
         fields.select(6, "lake")
         snap("second")
@@ -58,7 +83,7 @@ def replay(executable, output):
         snap("first")
         key(hwnd, ord("A"), ctrl=True)
         snap("whole")
-        set_value("a🌊e\u0301 lake")
+        fields = set_value(probe, hwnd, fields, "a🌊e\u0301 lake")
         fields.select(1, "🌊e\u0301", 2)
         snap("unicode-pair")
         key(hwnd, ord("P"))
