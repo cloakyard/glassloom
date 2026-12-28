@@ -3,7 +3,8 @@ import {readFile} from "node:fs/promises";
 import {pathToFileURL} from "node:url";
 import {chromium,firefox,webkit} from "playwright";
 
-assert.equal(process.argv.length,3,"Usage: node site/scripts/test-webkit-startup.mjs VIEWER.html");
+const matched=process.argv[3]==="--matched";
+assert.equal(process.argv.length,matched ? 4 : 3,"Usage: node site/scripts/test-webkit-startup.mjs VIEWER.html [--matched]");
 const file=pathToFileURL(process.argv[2]).href;
 const evidence=new URL("../../evidence/interaction/convergence/search-mobile/compact/delivery/",import.meta.url);
 const devices={phone:[1206,1440],pad:[1640,1152]};
@@ -12,7 +13,9 @@ const launches=["expansion","submission"];
 const states=["start","selected","editing","typed"];
 const reports={before:{},after:{}};
 for (const side of Object.keys(reports)) for (const device of Object.keys(devices)) {
-  reports[side][device]=JSON.parse(await readFile(new URL(side+"/"+device+".json",evidence),"utf8"));
+  const model=device==="phone" ? "iPhone-17" : "iPad-A16";
+  const path=matched ? "../parallel/"+side+"/"+model+"/startup.json" : side+"/"+device+".json";
+  reports[side][device]=JSON.parse(await readFile(new URL(path,evidence),"utf8"));
 }
 
 function expectedRows({trace,intervals:t}) {
@@ -21,7 +24,9 @@ function expectedRows({trace,intervals:t}) {
     "Renderer module":elapsed(trace.module),
     "Generated GLSL":elapsed(trace.glsl),
     "Shader source":elapsed(trace.shader),
-    "Downloads overlap":t.sourceOverlap+" ms",
+    "Renderer and WGSL overlap":t.sourceOverlap+" ms",
+    "All three overlap":Math.max(0,Math.min(trace.module[1],trace.shader[1],trace.glsl[1])-
+      Math.max(trace.module[0],trace.shader[0],trace.glsl[0]))+" ms",
     "Context to compile":t.contextToCompile+" ms",
     "Link to status":t.lastLinkToFirstStatus+" ms",
     "Frame validation":t.frameCheck+" ms",
@@ -72,7 +77,9 @@ async function exercise(page,engine,width) {
         const result=await inspect(page);
         assert.equal(result.width,width,key);
         assert.ok(result.overflow<=0,key+" overflows by "+result.overflow+"px");
-        assert.equal(result.difference,state==="typed" ? typedDifference[device] : "Identical pixels",key);
+        const expected=state==="typed" ? typedDifference[device] :
+          matched && device==="phone" && state==="editing" ? "6 × 63 px difference at (144, 123)" : "Identical pixels";
+        assert.equal(result.difference,expected,key);
         assert.deepEqual(result.controls,{
           device:{value:device,options:Object.keys(devices)},
           launch:{value:launch,options:launches},

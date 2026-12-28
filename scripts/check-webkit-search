@@ -178,8 +178,8 @@ def startup_metrics(trace):
         module, glsl = trace.get("module"), trace.get("glsl")
         compile_start = calls["compileShader"]["first"]
         if (not all(isinstance(pair, list) and len(pair) == 2 for pair in (module, glsl))
-                or not ordered([calls["webgl2"]["last"], *module, *glsl, compile_start])
-                or not ordered([calls["webgl2"]["last"], *shader, compile_start])):
+                or not all(ordered([calls["webgl2"]["last"], *pair, compile_start])
+                           for pair in (module, glsl, shader))):
             raise ValueError("Missing or out-of-order WebGL resources")
         validation.update(sourceOverlap=max(0, min(module[1], shader[1])-max(module[0], shader[0])),
                           contextToCompile=compile_start-calls["webgl2"]["last"])
@@ -304,6 +304,15 @@ def replay(package, kind, source, port, out, video, profile=False):
         command("xcrun", "simctl", "delete", device)
 
 
+def verify_cache(receipt):
+    """Require both visits together to have reached the server exactly once per asset."""
+    if (receipt.get("cache") != "fresh"
+            or receipt.get("responses") != {"module": [200], "glsl": [200], "shader": [200]}
+            or not all(type(receipt.get(key)) is int and 0 <= receipt[key] <= 3000
+                       for key in ("delayMs", "glslDelayMs"))):
+        raise ValueError(f"Expected one response per asset across two launches, got {receipt}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("package", type=Path, help="extracted Web ZIP or ports/web/build.mjs output directory")
@@ -314,9 +323,16 @@ def main():
                         help="trace the WebGL 2 dock in the disposable test host and save startup.json")
     parser.add_argument("--delay-assets-ms", type=int, default=0,
                         help="delay WebGL module and WGSL responses separately in the profiling server")
+    parser.add_argument("--delay-glsl-ms", type=int, default=0,
+                        help="delay the generated GLSL response separately from the original shader")
+    parser.add_argument("--cache-assets", action="store_true",
+                        help="keep versioned WebGL assets fresh for the second navigation and check server requests")
     args = parser.parse_args()
-    if not 0 <= args.delay_assets_ms <= 3000 or (args.delay_assets_ms and not args.profile_startup):
-        parser.error("--delay-assets-ms requires --profile-startup and a delay from 0 to 3000 ms")
+    if args.cache_assets and not args.profile_startup:
+        parser.error("--cache-assets requires --profile-startup")
+    for option, delay in (("--delay-assets-ms", args.delay_assets_ms), ("--delay-glsl-ms", args.delay_glsl_ms)):
+        if not 0 <= delay <= 3000 or (delay and not args.profile_startup):
+            parser.error(f"{option} requires --profile-startup and a delay from 0 to 3000 ms")
     package = args.package.resolve()
     if not (package / "explore.html").is_file():
         parser.error("Expected explore.html")
@@ -326,10 +342,23 @@ def main():
     out = args.output.resolve()
     out.mkdir(parents=True, exist_ok=False)
 
+    responses = {"module": [], "glsl": [], "shader": []}
+
     class AssetHandler(http.server.SimpleHTTPRequestHandler):
+        def send_response(self, code, message=None):
+            super().send_response(code, message)
+            for suffix, key in (("/webgl.mjs", "module"), ("/glass-glsl.mjs", "glsl"), (".wgsl", "shader")):
+                if self.path.endswith(suffix):
+                    responses[key].append(code)
+                    if args.cache_assets:
+                        self.send_header("Cache-Control", "public, max-age=86400, immutable")
+                    break
+
         def do_GET(self):
             if args.delay_assets_ms and self.path.endswith(("/webgl.mjs", ".wgsl")):
                 time.sleep(args.delay_assets_ms / 1000)
+            if args.delay_glsl_ms and self.path.endswith("/glass-glsl.mjs"):
+                time.sleep(args.delay_glsl_ms / 1000)
             super().do_GET()
 
     handler = functools.partial(AssetHandler, directory=package)
@@ -342,6 +371,13 @@ def main():
             replay(package, args.model, source, server.server_port, out, args.record_video, args.profile_startup)
         finally:
             server.shutdown()
+    if args.profile_startup:
+        receipt = dict(delayMs=args.delay_assets_ms, glslDelayMs=args.delay_glsl_ms,
+                       cache="fresh" if args.cache_assets else "default",
+                       responses=responses)
+        (out / "assets.json").write_text(json.dumps(receipt, indent=2) + "\n")
+        if args.cache_assets:
+            verify_cache(receipt)
 
 
 if __name__ == "__main__":

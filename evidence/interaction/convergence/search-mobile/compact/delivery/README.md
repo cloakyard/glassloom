@@ -1,10 +1,12 @@
 # Loading glass while Search is usable
 
-The renderer module and shader source now start loading together after a surface acquires its WebGL 2 context. The [WebGL startup test](../../../../../../site/scripts/test-dock-startup.mjs) holds both responses until both requests arrive. The previous build failed that test. The current build also verifies that a failed import releases the pending shader request, a rejected shader reports its own error, and an unavailable context starts neither download.
+The [next experiment](../parallel/README.md) also starts generated GLSL in parallel and controls cache reuse on both visits.
+
+In this earlier build the renderer module and shader source start loading together after a surface acquires its WebGL 2 context. The [WebGL startup test](../../../../../../site/scripts/test-dock-startup.mjs) holds both responses until both requests arrive. The previous build failed that test. The current build also verifies that a failed import releases the pending shader request, a rejected shader reports its own error, and an unavailable context starts neither download.
 
 ## First visit
 
-The loopback server delayed each response for `webgl.mjs` and the original WGSL by **800 ms**. The generated GLSL still depends on the renderer module. On the first visit all four runs fetched both delayed assets. Overlapping the two requests removed roughly one injected delay. A local or cached launch can gain much less.
+The loopback server delayed each response for `webgl.mjs` and the original WGSL by **800 ms**. This build still waits for the renderer module before fetching generated GLSL. On the first visit all four runs fetched both delayed assets. Overlapping the two requests removed roughly one injected delay. A local or cached launch can gain much less.
 
 | Simulator and trace | Overlap | Context to compile | Link to first status | Frame validation | Interactive to live | Lift to selected |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -19,7 +21,7 @@ Search received the first press 297 ms before live glass on the revised phone ru
 
 ## Repeat visit and visual checks
 
-On the second visit, both previous runs used cached responses. Both revised runs revalidated the assets with HTTP 304 responses and paid the injected delay once. Time to live glass from an interactive bar was 257 versus 969 ms on the phone and 160 versus 914 ms on the tablet. These visits had different cache conditions. Repeat with matched cache policies before comparing warm startup.
+On the second visit, both previous runs used cached responses. Both revised runs revalidated the assets with HTTP 304 responses and paid the injected delay once. Time to live glass from an interactive bar was 257 versus 969 ms on the phone and 160 versus 914 ms on the tablet. These visits had different cache conditions. The [repeat with matched cache policies](../parallel/README.md#returning-to-search) isolates the second navigation.
 
 The [phone](after/phone-frames.json) and [tablet](after/pad-frames.json) kept all 49 recorded accessibility rectangles. The [phone crops](after/phone.webp) and [tablet crops](after/pad.webp) matched [their earlier phone](before/phone.webp) and [tablet](before/pad.webp) rows exactly in nine of eleven states. The two typed rows differed within the insertion caret, a 2 × 21 pt rectangle on each screen. Crops show the first visit only. Both versions submitted Lake Cove with the system keyboard on the second visit.
 

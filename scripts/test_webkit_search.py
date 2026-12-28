@@ -76,12 +76,59 @@ class WebKitSearchStartupTests(unittest.TestCase):
         source = json.loads((archive / "delivery/after/phone.json").read_bytes())["expansion"]["trace"]
         for name, invalid in [
             ("module", None), ("glsl", []), ("module", [1, 2]),
-            ("module", source["module"][::-1]), ("glsl", source["module"]),
+            ("module", source["module"][::-1]), ("glsl", source["module"][::-1]),
             ("shader", [source["module"][0], source["marks"]["live"]]),
             ("glsl", [float("nan"), 100]),
         ]:
             with self.subTest(name=name, invalid=invalid), self.assertRaises(ValueError):
                 check["startup_metrics"]({**source, name: invalid})
+
+    def test_three_simultaneous_downloads(self):
+        trace = json.loads((archive / "delivery/after/phone.json").read_bytes())["expansion"]["trace"]
+        # A shared module can start before its importer finishes downloading.
+        concurrent = {**trace, "glsl": trace["module"]}
+        actual = check["startup_metrics"](concurrent)
+        self.assertEqual(actual["contextToCompile"], check["startup_metrics"](trace)["contextToCompile"])
+
+    def test_reject_changed_cache_conditions(self):
+        source = {"delayMs": 800, "glslDelayMs": 800, "cache": "fresh",
+                  "responses": {"module": [200], "glsl": [200], "shader": [200]}}
+        check["verify_cache"](source)
+        for invalid in [{"delayMs": -1}, {"glslDelayMs": True}, {"cache": "default"},
+                        {"responses": {}}, {"responses": {**source["responses"], "glsl": [200, 304]}},
+                        {"responses": {**source["responses"], "module": [200, 200]}}]:
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                check["verify_cache"]({**source, **invalid})
+
+    def test_matched_profiles(self):
+        folder = archive / "parallel"
+        summary = json.loads((folder / "comparison.json").read_bytes())
+        for device, model in (("phone", "iPhone-17"), ("pad", "iPad-A16")):
+            original = json.loads((archive / f"{device}.json").read_bytes())
+            for side in ("before", "after"):
+                source = folder / side / model
+                receipt = json.loads((source / "assets.json").read_bytes())
+                check["verify_cache"](receipt)
+                self.assertEqual(receipt, summary["assets"])
+                frames = json.loads((source / "frames.json").read_bytes())
+                self.assertEqual(frames["frames"], original["frames"])
+                report = json.loads((source / "startup.json").read_bytes())
+                with tempfile.TemporaryDirectory() as tmp:
+                    for visit in ("expansion", "submission"):
+                        trace = report[visit]["trace"]
+                        (Path(tmp) / f"{visit}-row.trace").write_text(json.dumps(trace))
+                    self.assertEqual(check["startup_report"](Path(tmp), frames), report)
+                first = report["expansion"]["trace"]
+                for asset in ("module", "glsl", "shader"):
+                    start, end = first[asset]
+                    self.assertGreaterEqual(end-start, 800)
+                if side == "before":
+                    self.assertLessEqual(first["module"][1], first["glsl"][0])
+                else:
+                    spans = [first[key] for key in ("module", "glsl", "shader")]
+                    overlap = min(b for _, b in spans) - max(a for a, _ in spans)
+                    self.assertGreater(overlap, 750)
+                    self.assertEqual(summary["devices"][device]["expansion"]["threeWayOverlapMs"], [0, overlap])
 
     def test_reject_invalid_error_samples(self):
         source = json.loads((archive / "draw/phone.json").read_bytes())["expansion"]["trace"]

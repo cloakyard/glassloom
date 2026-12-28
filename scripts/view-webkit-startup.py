@@ -11,11 +11,11 @@ from PIL import Image, ImageChops
 
 HERE = Path(__file__).resolve().parent
 ARCHIVE = HERE.parent / "evidence/interaction/convergence/search-mobile/compact/delivery"
-metrics = runpy.run_path(str(HERE / "check-webkit-search"))["startup_metrics"]
+check = runpy.run_path(str(HERE / "check-webkit-search"))
 DEVICES = {"phone": ("iPhone-17", 402, 3), "pad": ("iPad-A16", 820, 2)}
 
 
-def read(folder, device):
+def read(folder, device, *, matched=False):
     model, width, scale = DEVICES[device]
     # Accept the checked-in short names or a pair of fresh simulator runs.
     if (folder / model).is_dir():
@@ -24,6 +24,10 @@ def read(folder, device):
         report, frames, sheet = (folder / (device + ext) for ext in (".json", "-frames.json", ".webp"))
     data = json.loads(report.read_bytes())
     layout = json.loads(frames.read_bytes())
+    if matched:
+        receipt = json.loads(report.with_name("assets.json").read_bytes())
+        check["verify_cache"](receipt)
+        data["assets"] = receipt
     states = ["start", "selected", "editing", "typed"]
     if device == "pad":
         states.append("outside")
@@ -37,7 +41,7 @@ def read(folder, device):
         image.load()
     for name in ("expansion", "submission"):
         row = data[name]
-        measured = metrics(row["trace"])
+        measured = check["startup_metrics"](row["trace"])
         if measured != row["intervals"] or not {"sourceOverlap", "frameCheck"} <= measured.keys():
             raise ValueError(f"Missing or inconsistent WebGL timings in {report}")
     frames = {key: dict(sorted(row.items())) for key, row in layout["frames"].items()}
@@ -54,20 +58,63 @@ def differences(pair):
             for i, state in enumerate(pair[0]["frames"])}
 
 
+def compare(pair):
+    """Keep numeric timing and geometry changes available without opening the viewer."""
+    first, second = pair
+    result = {"packages": [run["package"] for run in pair],
+              "runtime": [run["runtime"] for run in pair],
+              "pixelBounds": differences(pair),
+              "rectangles": [sum(map(len, run["frames"].values())) for run in pair],
+              "changedControls": {}}
+    for state, before in first["frames"].items():
+        after = second["frames"][state]
+        changed = sorted(key for key in before.keys() | after.keys() if before.get(key) != after.get(key))
+        if changed:
+            result["changedControls"][state] = changed
+    for visit in ("expansion", "submission"):
+        left, right = (run[visit]["intervals"] for run in pair)
+        overlap = []
+        for run in pair:
+            trace = run[visit]["trace"]
+            times = [trace[key] for key in ("module", "glsl", "shader")]
+            overlap.append(max(0, min(b for _, b in times)-max(a for a, _ in times)))
+        result[visit] = {"threeWayOverlapMs": overlap,
+                         "changeMs": {k: right[k]-left[k] for k in left if k != "callbacksDuringLink"}}
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--report", type=Path, help="also write timing, geometry and pixel differences as JSON")
+    parser.add_argument("--matched", action="store_true",
+                        help="compare runs with identical response delays and confirmed warm cache reuse")
     for side in ("before", "after"):
-        parser.add_argument("--" + side, type=Path, default=ARCHIVE / side)
+        parser.add_argument("--" + side, type=Path)
     args = parser.parse_args()
-    pairs = {d: [read(args.before, d), read(args.after, d)] for d in DEVICES}
-    for pair in pairs.values():
-        pair[1]["pixels"] = differences(pair)
+    base = ARCHIVE.parent / "parallel" if args.matched else ARCHIVE
+    roots = [args.before or base / "before", args.after or base / "after"]
+    pairs = {d: [read(root, d, matched=args.matched) for root in roots] for d in DEVICES}
+    summary = {"timing": "after minus before, milliseconds", "pixels": "left, top, right, bottom in crop pixels",
+               "devices": {d: compare(pair) for d, pair in pairs.items()}}
+    for device, pair in pairs.items():
+        pair[1]["pixels"] = summary["devices"][device]["pixelBounds"]
     # Local profiles can contain arbitrary strings. Keep the JSON inert.
     payload = json.dumps(pairs, allow_nan=False, separators=(",", ":")).replace("<", r"\u003c")
     note = ("The simulator server delayed each WebGL module and shader source response by 800 ms. "
-            "A cached asset may skip this delay." if args.before == ARCHIVE / "before" and args.after == ARCHIVE / "after"
+            "A cached asset may skip this delay." if not args.before and not args.after
             else "Check response times on both visits. A cached asset can skip the server.")
+    if args.matched:
+        assets = pairs["phone"][0]["assets"]
+        if any(run["assets"] != assets for pair in pairs.values() for run in pair):
+            parser.error("Matched comparison requires the same delays and cache policy on both devices and builds")
+        summary["assets"] = assets
+        note = (f"The server delayed the renderer and WGSL responses by {assets['delayMs']} ms each "
+                f"and GLSL by {assets['glslDelayMs']} ms. All second visits reused all three cached files.")
+    if args.report:
+        if args.output.resolve() == args.report.resolve():
+            parser.error("Use separate paths for the HTML viewer and JSON report")
+        args.report.write_text(json.dumps(summary, indent=2, allow_nan=False) + "\n")
     args.output.write_text(PAGE.replace("/*SETUP*/", note).replace("/*PROFILES*/", payload), encoding="utf-8")
 
 
@@ -161,7 +208,9 @@ function paint(){
     range("Renderer module",trace.module);
     range("Generated GLSL",trace.glsl);
     range("Shader source",trace.shader,"var(--teal)");
-    row("Downloads overlap",t.sourceOverlap);
+    row("Renderer and WGSL overlap",t.sourceOverlap);
+    const assets=[trace.module,trace.shader,trace.glsl];
+    row("All three overlap",Math.max(0,Math.min(...assets.map(p=>p[1]))-Math.max(...assets.map(p=>p[0]))));
     row("Context to compile",t.contextToCompile);
     add(card,"h3","First glass frame");
     row("Link to status",t.lastLinkToFirstStatus);

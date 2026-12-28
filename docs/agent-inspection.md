@@ -81,16 +81,18 @@ node site/scripts/test-search-pair.mjs target/search-pair.html target/search-pre
 
 Open `target/search-repair.html` for the [latest WebGL and SwiftUI comparison](../evidence/interaction/convergence/search-web/tablet/drag/presented/repair/README.md). Use the two transfer reports to compare the area uploaded and the viewer to check visible timing. These are independent measures. For cold starts, the [optional simulator profiler](../evidence/interaction/convergence/search-mobile/compact/draw/README.md) separates the time to an interactive bar from the time to live glass. Its `intervals.setupCheck` and `intervals.frameCheck` measure the two existing WebGL calls.
 
-To compare the iPhone and iPad launches, build the [offline Search viewer](../evidence/interaction/convergence/search-mobile/compact/delivery/README.md) from the repository root with Python and Pillow.
+To compare the iPhone and iPad launches, build the [offline Search viewer](../evidence/interaction/convergence/search-mobile/compact/parallel/README.md) from the repository root with Python and Pillow.
 
 ```sh
 mkdir -p target
-python3 scripts/view-webkit-startup.py target/Startup.html
+python3 scripts/view-webkit-startup.py target/Startup.html --matched --report target/startup.json
 ```
 
 Open `target/Startup.html` and select a device, a visit and a screenshot. The first visit shows the transition from tabs to typing. The second visit times a system keyboard submission. The screenshots stay on the first visit so you can compare the same state. The viewer reports the smallest rectangle enclosing every changed pixel in that crop.
 
-For automated review, compare `expansion.intervals.contextToCompile` with `sourceOverlap` in the two `startup.json` files. If requests overlap but glass still appears late, check `lastLinkToFirstStatus` and `frameCheck`. A negative `downMinusLive` means Search accepted the press before the canvas appeared. Check resource durations on repeat visits to distinguish a cached file from a server round trip.
+For automated review, read `devices.phone` and `devices.pad` in [the JSON report](../evidence/interaction/convergence/search-mobile/compact/parallel/comparison.json). Check `changedControls` for moved or missing controls and `pixelBounds` for changes within each crop. An empty object and all null bounds mean identical geometry and pixels. The `--matched` option requires the same server delays and a single successful request per asset across both visits for each build and model.
+
+For each visit, `changeMs` reports the new interval minus the old one. Compare `threeWayOverlapMs` with `changeMs.contextToCompile`. If downloads overlap but glass still appears late, check `lastLinkToFirstStatus` and `frameCheck` in each original trace. A negative `downMinusLive` in a trace means Search accepted the press before the canvas appeared. Omit `--matched` to view the earlier two-file experiment.
 
 Open `target/search-pipeline.html` for the [touch and rendering timeline](../evidence/interaction/convergence/search-web/tablet/drag/presented/pipeline/README.md). Select **From press** or **From lift** below the crops. Both columns start at UIKit receipt. The image strip always follows the press. **Completion seen** includes the time JavaScript took to learn that the GPU had finished. **Visible** uses the first changed frame or the disappearance of Search on lift. For headless comparisons read `aligned.down`, `aligned.up`, `firstMs` and `capGoneMs` from each Web take in `results.json`. Check `aligned.uncertaintyMs` and `movieClock.p90Ms` before interpreting small differences. Repeat with `--bridge` in place of `--completion` to check how much the fence changes the result.
 

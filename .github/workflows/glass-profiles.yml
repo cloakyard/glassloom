@@ -114,6 +114,7 @@ on:
       - 'evidence/macos/inspection/slider-focus/**'
       - 'evidence/macos/inspection/tab-focus/**'
       - 'evidence/macos/inspection/split-focus/**'
+      - 'evidence/macos/inspection/menu-reveal/**'
       - 'evidence/interaction/convergence/search-web/dark-contrast/**'
       - 'scripts/check-search-pair.py'
       - 'scripts/capture-search-pair'
@@ -268,6 +269,7 @@ jobs:
             evidence/macos/inspection/slider-focus
             evidence/macos/inspection/tab-focus
             evidence/macos/inspection/split-focus
+            evidence/macos/inspection/menu-reveal
             evidence/interaction/convergence/search-web/dark-contrast
             reference/search-web
             reference/Orbit/WebKit
@@ -347,8 +349,12 @@ jobs:
           /usr/bin/python3 -m unittest scripts.test_inspect_macos.Inspection.test_slider_focus
           /usr/bin/python3 -m unittest scripts.test_inspect_macos.Inspection.test_tab_focus scripts.test_webkit_search
           /usr/bin/python3 -m unittest scripts.test_inspect_macos.Inspection.test_split_focus
+          /usr/bin/python3 -m unittest scripts.test_inspect_macos.Inspection.test_menu_reveal
           /usr/bin/python3 scripts/view-webkit-startup.py "$RUNNER_TEMP/webkit-startup.html"
           node site/scripts/test-webkit-startup.mjs "$RUNNER_TEMP/webkit-startup.html"
+          /usr/bin/python3 scripts/view-webkit-startup.py "$RUNNER_TEMP/webkit-matched.html" --matched --report "$RUNNER_TEMP/matched.json"
+          cmp "$RUNNER_TEMP/matched.json" evidence/interaction/convergence/search-mobile/compact/parallel/comparison.json
+          node site/scripts/test-webkit-startup.mjs "$RUNNER_TEMP/webkit-matched.html" --matched
           /usr/bin/python3 scripts/view-search-pair.py "$RUNNER_TEMP/search-pair.html"
           /usr/bin/python3 scripts/view-search-pair.py "$RUNNER_TEMP/search-press.html" --press
           /usr/bin/python3 scripts/view-search-pair.py "$RUNNER_TEMP/search-taps.html" --taps
@@ -403,6 +409,7 @@ jobs:
           node site/scripts/check-apple-gpu.mjs evidence/web/hardware/coast/raised --validation-only
           node site/scripts/check-apple-gpu.mjs evidence/interaction/convergence/search-web/tablet/drag/presented/repair/validation --validation-only
           node site/scripts/check-apple-gpu.mjs evidence/interaction/convergence/search-mobile/compact/delivery/validation --validation-only
+          node site/scripts/check-apple-gpu.mjs evidence/interaction/convergence/search-mobile/compact/parallel/validation --validation-only
           node site/scripts/build-device-replay.mjs "$RUNNER_TEMP/unpacked/glassloom-web" "$RUNNER_TEMP/Glassloom-Device.html"
           node site/scripts/test-device-replay.mjs "$RUNNER_TEMP/Glassloom-Device.html"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
