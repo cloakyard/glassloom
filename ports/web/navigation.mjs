@@ -1,4 +1,5 @@
 import {availableTab, bindEditorDock, dockOptions} from "./editor-dock.mjs";
+import {tabNavigation} from "./editor-space.mjs";
 import {bindDivider} from "./panes.mjs";
 import {disabledRegion, trackComposition} from "./contact.mjs";
 
@@ -22,6 +23,7 @@ export function mountTabs(group, onChange = () => {}) {
 function bindTabs(group, onChange, showTogether) {
   const events = new AbortController();
   const {signal} = events;
+  const composing = trackComposition(group, signal);
   const tabs = [...group.querySelectorAll('button[role="tab"]')];
   const panels = tabs.map(tab => group.getRootNode().getElementById(tab.getAttribute("aria-controls")));
   if (panels.some(el => !el) || new Set(panels).size !== tabs.length) {
@@ -74,7 +76,8 @@ function bindTabs(group, onChange, showTogether) {
     if (!signal.aborted && active===tab && scope.activeElement===focus) tab.focus();
   }, {signal});
   group.addEventListener("keydown", event => {
-    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.isComposing || disabledRegion(group)) return;
+    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
+        composing(event) || disabledRegion(group)) return;
     const choices = enabled(), i = choices.indexOf(event.target);
     if (i < 0) return;
     const vertical = group.getAttribute("aria-orientation") === "vertical";
@@ -88,6 +91,7 @@ function bindTabs(group, onChange, showTogether) {
     else if (event.key === "End") index = choices.length - 1;
     else return;
     event.preventDefault();
+    tabNavigation.set(event, group);
     const tab = choices[index];
     if (activate(tab)) onChange(tab.id);
   }, {signal});

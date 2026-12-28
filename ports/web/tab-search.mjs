@@ -1,6 +1,6 @@
 import {mountGlassButton} from "./button.mjs";
 import {disabledRegion,watchGesture} from "./contact.mjs";
-import {tabAccessory} from "./editor-space.mjs";
+import {tabAccessory,tabNavigation} from "./editor-space.mjs";
 import {tabDockLayers} from "./dock-lens.mjs";
 import {availableArea} from "./editing-viewport.mjs";
 import {createSpring,motionClock} from "./spring.mjs";
@@ -404,9 +404,7 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
       change("tabs",e.timeStamp,"tab");
   },{signal});
   bar.addEventListener("keydown",e=>{
-    if (wide && stage==="selected" && e.defaultPrevented &&
-        ["ArrowLeft","ArrowRight","Home","End"].includes(e.key) &&
-        e.target.matches('[role="tab"]')) change("tabs",e.timeStamp,"tab");
+    if (wide && stage==="selected" && tabNavigation.get(e)===bar) change("tabs",e.timeStamp,"tab");
   },{signal});
   const dismiss = stamp=>change("tabs",stamp);
   input.addEventListener("compositionstart",()=>{composing=true;},{signal});

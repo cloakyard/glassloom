@@ -90,7 +90,13 @@ export function mountCoast(root,shader) {
   const jump = index=>{
     selected = index;
     if (search.stage==="tabs") show();
-    else search.close();
+    else {
+      // Closing hides the results. Return keyboard focus before it falls
+      // back to the document, without moving focus out of another control.
+      const returning = results.contains(root.getRootNode().activeElement);
+      search.close();
+      if (returning) get("[data-gl-search-field] button").focus({preventScroll:true});
+    }
   };
   function filter() {
     results.replaceChildren();

@@ -102,6 +102,49 @@ async function interruptTablet(page,engine,search,check) {
   }
 }
 
+// A consumer can reserve arrows on a focused tab. Composition can also
+// own a key even when the event's isComposing flag is absent.
+async function keyboardReturn(page,phone,search,check) {
+  const route = page.locator("#route");
+  const choice = page.getByRole("button",{name:"Lake Cove",exact:true});
+  const press = key=>page.keyboard.press(key);
+  for (const reducedMotion of ["no-preference","reduce"]) {
+    await page.emulateMedia({reducedMotion});
+    await search.focus();
+    await press("Enter");
+    await check(["tabs"],"selected");
+    await choice.focus();
+    await press("Enter");
+    await check(["selected"]);
+    if (phone) continue;
+
+    await press("Enter");
+    await check(["tabs"],"selected");
+    await route.focus();
+    const untouched = async()=>{
+      await check([],"selected",null);
+      assert.equal(await page.evaluate(()=>document.activeElement.id),"route");
+    };
+    await route.evaluate(tab=>tab.addEventListener("keydown",e=>e.preventDefault(),{once:true}));
+    await press("ArrowRight");
+    await untouched();
+    await route.dispatchEvent("compositionstart");
+    await press("Home");
+    await untouched();
+    await route.dispatchEvent("compositionend");
+    await route.evaluate(tab=>tab.dispatchEvent(new KeyboardEvent("keydown",
+      {key:"End",keyCode:229,bubbles:true,cancelable:true})));
+    await untouched();
+    // A fresh key must still select a destination, dismiss Search and
+    // leave roving focus on the tab after a round trip.
+    await press("ArrowRight");
+    assert.equal(await page.evaluate(()=>document.activeElement.id),"saved");
+    await press("ArrowLeft");
+    await check(["selected"],"tabs",null);
+    assert.equal(await page.evaluate(()=>document.activeElement.id),"route");
+  }
+}
+
 async function exercise(engine,browser,folder,width) {
   const phone = width===402;
   const page = await browser.newPage({viewport:{width,height:phone?874:1180},hasTouch:true,
@@ -198,6 +241,7 @@ async function exercise(engine,browser,folder,width) {
     await press("Enter");
     await check(["selected"]);
     if (!phone) await interruptTablet(page,engine,search,check);
+    await keyboardReturn(page,phone,search,check);
     assert.deepEqual(await page.pageErrors(),[]);
     return {width,samples};
   } finally { await page.close(); }

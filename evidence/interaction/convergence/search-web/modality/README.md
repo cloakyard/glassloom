@@ -30,6 +30,18 @@ On `glassloom-ba4d20d544de8c85`, all 24 interruptions passed across the same thr
 
 Chromium’s DevTools Protocol supplied trusted touch events, including the browser’s own compatibility handling. Firefox and WebKit received scripted touch pointer events. All three used Playwright keyboard input. These checks establish focus, selection and the marker’s target. A physical tablet replay and the visible trajectory during interruption remain open.
 
+## Keyboard selection and input methods
+
+On December 28, 2026, we compared `glassloom-61dd266cb5feb6af` and `glassloom-9b09da47bfd03c5b` in the three browsers above on macOS 27.3.1. We used Playwright keyboard input and simulated input method events with normal and reduced motion. Rendering used the opaque fallback.
+
+| Action | Earlier build | Revised build |
+| --- | --- | --- |
+| Press Enter on a focused result at either width | Focus fell to the document body in 12/12 trials. | Search regained focus in 12/12. |
+| Prevent ArrowRight on a wide tab before the dock receives it | Search closed and the tab changed in 6/6. | Search and the destination stayed selected in 6/6. |
+| Deliver End with input method key code 229 on a wide tab | Search closed and the tab changed in 6/6. | Search and the destination stayed selected in 6/6. |
+
+The [regression test](../../../../../site/scripts/test-search-modality.mjs) also sends Home during composition, ends composition and checks a fresh right and left arrow sequence. All six wide runs preserved Route through composition, navigated to Saved and returned focus to Route. VoiceOver, physical keyboards and system input methods remain unverified.
+
 Run from the repository root after installing the site’s Playwright browsers. Omit the environment variable for a temporary build from source.
 
 ```sh
