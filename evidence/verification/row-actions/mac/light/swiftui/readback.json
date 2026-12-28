@@ -1,6 +1,6 @@
 {
-  "alert": {
-    "lines": [
+  "alert" : {
+    "lines" : [
       "Place Library",
       "New Window",
       "Find places",
@@ -16,10 +16,10 @@
       "Mark reviewed",
       "Cancel"
     ],
-    "sha256": "a6cee4d4c3cd4b43ed7b117e3b2761cf2140f3610bfd3e36e6d4fa86aac0a90a"
+    "sha256" : "a6cee4d4c3cd4b43ed7b117e3b2761cf2140f3610bfd3e36e6d4fa86aac0a90a"
   },
-  "alert-cancel": {
-    "lines": [
+  "alert-cancel" : {
+    "lines" : [
       "Place Library",
       "<",
       ">",
@@ -37,10 +37,10 @@
       "Open Settings",
       "Deciduous conifer"
     ],
-    "sha256": "5bb7c7b1b2ad8b2bd56fe59f4157af73f6afd01435e023c2be54fe8577b2af0c"
+    "sha256" : "5bb7c7b1b2ad8b2bd56fe59f4157af73f6afd01435e023c2be54fe8577b2af0c"
   },
-  "confirmation": {
-    "lines": [
+  "confirmation" : {
+    "lines" : [
       "Place Library",
       ">",
       "New Window",
@@ -59,10 +59,10 @@
       "Cancel",
       "Remove"
     ],
-    "sha256": "09bf11cd97fe08001e46b9cd7e09a1704fe7b63921dcdb57aaf9bb5d18fede91"
+    "sha256" : "09bf11cd97fe08001e46b9cd7e09a1704fe7b63921dcdb57aaf9bb5d18fede91"
   },
-  "confirmation-cancel": {
-    "lines": [
+  "confirmation-cancel" : {
+    "lines" : [
       "Place Library",
       "<",
       ">",
@@ -80,10 +80,10 @@
       "Open Settings",
       "Deciduous conifer"
     ],
-    "sha256": "5b357e2cf10ff1cb0911e3b510678f8f67e9903912451a2d584b534ef617cc3d"
+    "sha256" : "5b357e2cf10ff1cb0911e3b510678f8f67e9903912451a2d584b534ef617cc3d"
   },
-  "confirmation-return": {
-    "lines": [
+  "confirmation-return" : {
+    "lines" : [
       "Place Library",
       ">",
       "New Window",
@@ -102,10 +102,10 @@
       "Cancel",
       "Remove"
     ],
-    "sha256": "f12f5d7e0f6560dbe137c15cfef639ac4a641f490d705882cea511c7cb2fddad"
+    "sha256" : "09bf11cd97fe08001e46b9cd7e09a1704fe7b63921dcdb57aaf9bb5d18fede91"
   },
-  "keyboard-menu": {
-    "lines": [
+  "keyboard-menu" : {
+    "lines" : [
       "Place Library",
       "<",
       ">",
@@ -123,10 +123,10 @@
       "Open Settings",
       "Deciduous conifer"
     ],
-    "sha256": "5bb7c7b1b2ad8b2bd56fe59f4157af73f6afd01435e023c2be54fe8577b2af0c"
+    "sha256" : "5bb7c7b1b2ad8b2bd56fe59f4157af73f6afd01435e023c2be54fe8577b2af0c"
   },
-  "keyboard-result": {
-    "lines": [
+  "keyboard-result" : {
+    "lines" : [
       "Place Library",
       "<",
       ">",
@@ -144,10 +144,10 @@
       "Open Settings",
       "Deciduous conifer"
     ],
-    "sha256": "5bb7c7b1b2ad8b2bd56fe59f4157af73f6afd01435e023c2be54fe8577b2af0c"
+    "sha256" : "5bb7c7b1b2ad8b2bd56fe59f4157af73f6afd01435e023c2be54fe8577b2af0c"
   },
-  "menu": {
-    "lines": [
+  "menu" : {
+    "lines" : [
       "Place Library",
       "<",
       ">",
@@ -168,10 +168,10 @@
       "pen Settings",
       "duous conifer"
     ],
-    "sha256": "2888c89588980781fdfc4ce3619a7361c3dd87b3463f276d4c89a70d79778621"
+    "sha256" : "6c1dd4a4377759ea78ff9c7cdc96c160e6cb3d3d22aa81fd4825a9b1d8bda732"
   },
-  "menu-cancel": {
-    "lines": [
+  "menu-cancel" : {
+    "lines" : [
       "Place Library",
       "<",
       ">",
@@ -189,10 +189,10 @@
       "Open Settings",
       "Deciduous conifer"
     ],
-    "sha256": "5bb7c7b1b2ad8b2bd56fe59f4157af73f6afd01435e023c2be54fe8577b2af0c"
+    "sha256" : "5bb7c7b1b2ad8b2bd56fe59f4157af73f6afd01435e023c2be54fe8577b2af0c"
   },
-  "navigate": {
-    "lines": [
+  "navigate" : {
+    "lines" : [
       "Place Library",
       "<",
       ">",
@@ -209,10 +209,10 @@
       "Open Settings",
       "Still water"
     ],
-    "sha256": "61156b922cda7c72015a5b86a9ea0a9a79ae768f9787b6363d2b2ac8746eb5da"
+    "sha256" : "61156b922cda7c72015a5b86a9ea0a9a79ae768f9787b6363d2b2ac8746eb5da"
   },
-  "other-alert": {
-    "lines": [
+  "other-alert" : {
+    "lines" : [
       "Place Library",
       "New Window",
       "Find places",
@@ -228,10 +228,10 @@
       "Mark reviewed",
       "Cancel"
     ],
-    "sha256": "a833aeb7578d9996a4cc6ce068f5b6a7e7d3613cb436a7eae3b2038d6e2923a3"
+    "sha256" : "a833aeb7578d9996a4cc6ce068f5b6a7e7d3613cb436a7eae3b2038d6e2923a3"
   },
-  "other-cancel": {
-    "lines": [
+  "other-cancel" : {
+    "lines" : [
       "Place Library",
       "<",
       ">",
@@ -249,10 +249,10 @@
       "Open Settings",
       "Deciduous conifer"
     ],
-    "sha256": "5bb7c7b1b2ad8b2bd56fe59f4157af73f6afd01435e023c2be54fe8577b2af0c"
+    "sha256" : "5bb7c7b1b2ad8b2bd56fe59f4157af73f6afd01435e023c2be54fe8577b2af0c"
   },
-  "outside": {
-    "lines": [
+  "outside" : {
+    "lines" : [
       "Place Library",
       ">",
       "New Window",
@@ -271,10 +271,10 @@
       "Cancel",
       "Remove"
     ],
-    "sha256": "f12f5d7e0f6560dbe137c15cfef639ac4a641f490d705882cea511c7cb2fddad"
+    "sha256" : "09bf11cd97fe08001e46b9cd7e09a1704fe7b63921dcdb57aaf9bb5d18fede91"
   },
-  "removed": {
-    "lines": [
+  "removed" : {
+    "lines" : [
       "Place Library",
       "<",
       ">",
@@ -290,10 +290,10 @@
       "Home • Previews on • Medium • 50%",
       "Open Settings"
     ],
-    "sha256": "d8a1fb25f79d033990d81d0796cc7287dfeafcea757e2160b256e3ab0b6e184b"
+    "sha256" : "d8a1fb25f79d033990d81d0796cc7287dfeafcea757e2160b256e3ab0b6e184b"
   },
-  "reviewed": {
-    "lines": [
+  "reviewed" : {
+    "lines" : [
       "Place Library",
       "<",
       ">",
@@ -311,10 +311,10 @@
       "Open Settings",
       "Deciduous conifer"
     ],
-    "sha256": "5b357e2cf10ff1cb0911e3b510678f8f67e9903912451a2d584b534ef617cc3d"
+    "sha256" : "5b357e2cf10ff1cb0911e3b510678f8f67e9903912451a2d584b534ef617cc3d"
   },
-  "selected": {
-    "lines": [
+  "selected" : {
+    "lines" : [
       "Place Library",
       "<",
       ">",
@@ -332,6 +332,6 @@
       "Open Settings",
       "Deciduous conifer"
     ],
-    "sha256": "5bb7c7b1b2ad8b2bd56fe59f4157af73f6afd01435e023c2be54fe8577b2af0c"
+    "sha256" : "5bb7c7b1b2ad8b2bd56fe59f4157af73f6afd01435e023c2be54fe8577b2af0c"
   }
 }

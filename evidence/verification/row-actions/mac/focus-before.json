@@ -1,0 +1,170 @@
+{
+  "os": "Version 27.3.1 (Build 26C91)",
+  "keyboardUIMode": 0,
+  "menuTraversal": [
+    {
+      "focusedNames": [
+        "Place Library"
+      ],
+      "focusedRole": "AXWindow",
+      "items": [
+        {
+          "enabled": true,
+          "focused": false,
+          "name": "Mark for review…",
+          "parent": "AXWindow",
+          "parentNames": [
+            "Place Library"
+          ],
+          "selected": false
+        },
+        {
+          "enabled": true,
+          "focused": false,
+          "name": "Remove place…",
+          "parent": "AXWindow",
+          "parentNames": [
+            "Place Library"
+          ],
+          "selected": false
+        }
+      ],
+      "phase": "open"
+    },
+    {
+      "focusedNames": [
+        "Mark for review…"
+      ],
+      "focusedRole": "AXMenuItem",
+      "items": [
+        {
+          "enabled": true,
+          "focused": true,
+          "name": "Mark for review…",
+          "parent": "AXWindow",
+          "parentNames": [
+            "Place Library"
+          ],
+          "selected": false
+        },
+        {
+          "enabled": true,
+          "focused": false,
+          "name": "Remove place…",
+          "parent": "AXWindow",
+          "parentNames": [
+            "Place Library"
+          ],
+          "selected": false
+        }
+      ],
+      "phase": "first"
+    },
+    {
+      "focusedNames": [
+        "Remove place…"
+      ],
+      "focusedRole": "AXMenuItem",
+      "items": [
+        {
+          "enabled": true,
+          "focused": false,
+          "name": "Mark for review…",
+          "parent": "AXWindow",
+          "parentNames": [
+            "Place Library"
+          ],
+          "selected": false
+        },
+        {
+          "enabled": true,
+          "focused": true,
+          "name": "Remove place…",
+          "parent": "AXWindow",
+          "parentNames": [
+            "Place Library"
+          ],
+          "selected": false
+        }
+      ],
+      "phase": "second"
+    },
+    {
+      "focusedNames": [
+        "Mark for review…"
+      ],
+      "focusedRole": "AXMenuItem",
+      "items": [
+        {
+          "enabled": true,
+          "focused": true,
+          "name": "Mark for review…",
+          "parent": "AXWindow",
+          "parentNames": [
+            "Place Library"
+          ],
+          "selected": false
+        },
+        {
+          "enabled": true,
+          "focused": false,
+          "name": "Remove place…",
+          "parent": "AXWindow",
+          "parentNames": [
+            "Place Library"
+          ],
+          "selected": false
+        }
+      ],
+      "phase": "back"
+    },
+    {
+      "focusedNames": [
+        "Mark for review…"
+      ],
+      "focusedRole": "AXMenuItem",
+      "items": [
+        {
+          "enabled": true,
+          "focused": true,
+          "name": "Mark for review…",
+          "parent": "AXWindow",
+          "parentNames": [
+            "Place Library"
+          ],
+          "selected": false
+        },
+        {
+          "enabled": true,
+          "focused": false,
+          "name": "Remove place…",
+          "parent": "AXWindow",
+          "parentNames": [
+            "Place Library"
+          ],
+          "selected": false
+        }
+      ],
+      "phase": "request-second",
+      "result": 0
+    },
+    {
+      "focusedNames": [
+        "Larch"
+      ],
+      "focusedRole": "AXRow",
+      "items": [],
+      "phase": "cancel"
+    },
+    {
+      "focusedNames": [
+        "Larch"
+      ],
+      "focusedRole": "AXRow",
+      "items": [],
+      "phase": "stale-press",
+      "result": -25202
+    }
+  ],
+  "sourceCommit": "f5c04fff89ab98a36b4d33d526cea51d7945a49b"
+}

@@ -49,6 +49,52 @@ bool gpg_keyboard_navigation(void) {
 
 typedef void (*GlassAXAction)(void *, bool);
 
+// The menu owns focus while no command is highlighted. GPUI asks its direct
+// subviews for the focused peer, so forward that query to the active row.
+@interface GPGMenuPeer : GPGFocusPeer
+@property(nonatomic) BOOL commandsVisible;
+@property(nonatomic, copy) NSString *name;
+@end
+
+@implementation GPGMenuPeer
+- (BOOL)isAccessibilityElement { return !self.hidden; }
+- (NSString *)accessibilityRole { return NSAccessibilityMenuRole; }
+- (NSString *)accessibilityLabel { return self.name; }
+- (NSView *)glassloomFocusedElement {
+    if (self.hidden) return nil;
+    for (GPGFocusPeer *row in self.subviews) {
+        NSView *target = row.glassloomFocusedElement;
+        if (target) return target;
+    }
+    return [super glassloomFocusedElement];
+}
+@end
+
+void *gpg_menu_peer_new(void *host) {
+    GPGMenuPeer *peer = [[GPGMenuPeer alloc] initWithFrame:NSZeroRect];
+    peer.hidden = YES;
+    [(__bridge NSView *)host addSubview:peer];
+    return (__bridge_retained void *)peer;
+}
+void gpg_menu_peer_update(void *ptr, const uint8_t *label, size_t length,
+                          const double *rect, bool visible, bool focused) {
+    GPGMenuPeer *peer = (__bridge GPGMenuPeer *)ptr;
+    peer.name = [[NSString alloc] initWithBytes:label length:length encoding:NSUTF8StringEncoding];
+    NSView *host = peer.superview;
+    NSRect frame = NSMakeRect(rect[0], host.isFlipped ? rect[1] : NSHeight(host.bounds)-rect[1]-rect[3],
+                              MAX(0, rect[2]), MAX(0, rect[3]));
+    if (!NSEqualRects(frame, peer.frame)) peer.frame = frame;
+    peer.commandsVisible = visible;
+    peer.hidden = (!visible && !focused) || NSIsEmptyRect(frame);
+    [peer updateKeyboardFocus:focused && !peer.hidden];
+}
+void gpg_menu_peer_drop(void *ptr) {
+    GPGMenuPeer *peer = (__bridge_transfer GPGMenuPeer *)ptr;
+    [peer updateKeyboardFocus:NO];
+    peer.hidden = YES;
+    [peer removeFromSuperview];
+}
+
 // GPUI 0.2.2 paints the button and owns all mouse and keyboard input. This peer
 // exposes its visible bounds and action through AppKit's accessibility tree.
 @interface GPGGlassButtonPeer : GPGFocusPeer <NSAccessibilityButton>
@@ -75,6 +121,7 @@ typedef void (*GlassAXAction)(void *, bool);
 }
 - (NSURL *)accessibilityURL { return self.destination; }
 - (BOOL)isAccessibilityExpanded { return self.expanded; }
+- (BOOL)isAccessibilitySelected { return self.menuItem && self.isAccessibilityFocused; }
 - (NSString *)accessibilitySubrole { return self.toggle && !self.checkbox ? @"AXToggle" : nil; }
 - (id)accessibilityValue { return self.toggle ? @(self.checked) : nil; }
 - (NSString *)accessibilityLabel { return self.name; }
@@ -107,9 +154,11 @@ void gpg_button_peer_update(void *ptr, const uint8_t *label, size_t length,
     peer.checkbox = checkbox;
     peer.checked = checked;
     peer.available = enabled;
-    peer.hidden = w <= 0 || h <= 0;
-    NSView *host = peer.superview;
+    NSView *parent = peer.superview;
+    NSView *host = peer.menuItem ? parent.superview : parent;
+    peer.hidden = w <= 0 || h <= 0 || (peer.menuItem && !((GPGMenuPeer *)parent).commandsVisible);
     NSRect frame = NSMakeRect(x, host.isFlipped ? y : NSHeight(host.bounds)-y-h, MAX(w,0), MAX(h,0));
+    if (peer.menuItem) frame = [parent convertRect:frame fromView:host];
     if (!NSEqualRects(frame, peer.frame)) peer.frame = frame;
     [peer updateKeyboardFocus:enabled && focused];
     if (toggle && changed && !peer.hidden) NSAccessibilityPostNotification(peer, NSAccessibilityValueChangedNotification);
@@ -122,10 +171,12 @@ void gpg_button_peer_link(void *ptr, const uint8_t *url, size_t length) {
     peer.destination = value ? [NSURL URLWithString:value] : nil;
     NSAccessibilityPostNotification(peer, NSAccessibilityValueChangedNotification);
 }
-void gpg_button_peer_menu(void *ptr, bool item, bool expanded) {
+void gpg_button_peer_menu(void *ptr, void *owner, bool expanded) {
     GPGGlassButtonPeer *peer = (__bridge GPGGlassButtonPeer *)ptr;
-    peer.menuItem = item;
-    peer.menuButton = !item;
+    NSView *menu = (__bridge NSView *)owner;
+    if (menu && peer.superview != menu) [menu addSubview:peer];
+    peer.menuItem = menu != nil;
+    peer.menuButton = menu == nil;
     peer.expanded = expanded;
 }
 void gpg_button_peer_drop(void *ptr) {

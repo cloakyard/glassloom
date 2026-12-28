@@ -1,6 +1,7 @@
 import AppKit
 import ApplicationServices
 import ScreenCaptureKit
+import CryptoKit
 
 @MainActor
 func replayLibraryActions(
@@ -15,6 +16,7 @@ func replayLibraryActions(
   let cursor = CGEvent(source: nil)?.location
   defer { if let cursor { CGWarpMouseCursorPosition(cursor) } }
   var states = [[String: Any]]()
+  var menuTraversal = [[String: Any]]()
   func click(_ right: Bool, at position: CGPoint? = nil) async throws {
     let target = position ?? row
     var element: AXUIElement?
@@ -66,8 +68,7 @@ func replayLibraryActions(
     }
     return result
   }
-  func snap(_ name: String) async throws {
-    try await pause(420)
+  func capture(_ name: String) async throws -> (scale: CGFloat, data: Data) {
     guard running.isActive else { throw Failure("Library lost focus at " + name) }
     let content = try await SCShareableContent.excludingDesktopWindows(
       true, onScreenWindowsOnly: true)
@@ -85,8 +86,41 @@ func replayLibraryActions(
     config.showsCursor = false
     let image = try await SCScreenshotManager.captureImage(
       contentFilter: filter, configuration: config)
-    try NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])!.write(
-      to: directory.appendingPathComponent(name + ".png"))
+    let data = NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])!
+    try data.write(to: directory.appendingPathComponent(name + ".png"))
+    return (scale, data)
+  }
+  func menuFocus(_ phase: String, result: AXError? = nil) async throws {
+    try await pause(160)
+    guard running.isActive else { throw Failure("Library lost focus at " + phase) }
+    let focus = attribute(app, kAXFocusedUIElementAttribute).map { $0 as! AXUIElement }
+    let commands = ["Mark for review…", "Remove place…"]
+    let all = nodes()
+    let items: [[String: Any]] = commands.compactMap { label in
+      guard let item = all.first(where: { role($0) == "AXMenuItem" && names($0).contains(label) })
+      else { return nil }
+      let parent = attribute(item, kAXParentAttribute).map { $0 as! AXUIElement }
+      return [
+        "name": label, "parent": parent.map(role) ?? "", "parentNames": parent.map(names) ?? [],
+        "enabled": attribute(item, kAXEnabledAttribute) as? Bool ?? false,
+        "focused": attribute(item, kAXFocusedAttribute) as? Bool ?? false,
+        "selected": attribute(item, kAXSelectedAttribute) as? Bool ?? false,
+      ]
+    }
+    var record: [String: Any] = [
+      "phase": phase, "focusedRole": focus.map(role) ?? "", "focusedNames": focus.map(names) ?? [],
+      "items": items,
+    ]
+    if let result { record["result"] = result.rawValue }
+    if ["first", "second", "back", "request-second"].contains(phase) {
+      let data = try await capture("focus-" + phase).data
+      record["sha256"] = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+    }
+    menuTraversal.append(record)
+  }
+  func snap(_ name: String) async throws {
+    try await pause(420)
+    let scale = try await capture(name).scale
     let all = nodes()
     let roles = ["AXButton", "AXMenuItem", "AXStaticText", "AXSheet", "AXDialog", "AXMenu"]
     let records: [[String: Any]] = all.filter { roles.contains(role($0)) }.compactMap { n in
@@ -103,7 +137,7 @@ func replayLibraryActions(
       "focusedRole": focused.map(role) ?? "", "focusedNames": focused.map(names) ?? [],
     ])
     let report: [String: Any] = [
-      "states": states, "os": ProcessInfo.processInfo.operatingSystemVersionString,
+      "states": states, "menuTraversal": menuTraversal, "os": ProcessInfo.processInfo.operatingSystemVersionString,
       "removalInput": pressRemoval ? "AXPress" : "pointer", "removalResult": removalResult,
       "keyboardUIMode": UserDefaults.standard.integer(forKey: "AppleKeyboardUIMode"),
     ]
@@ -133,10 +167,46 @@ func replayLibraryActions(
   try await snap("other-cancel")
   try await click(true)
   try await snap("menu")
+  try await menuFocus("open")
+  // Some versions of macOS insert a system search field above the two
+  // commands. Record that additional stop before comparing command highlights.
+  key(pid, 125)
+  try await pause(160)
+  if let focus = attribute(app, kAXFocusedUIElementAttribute),
+    role(focus as! AXUIElement) == "AXTextField"
+  {
+    try await menuFocus("system-field")
+    key(pid, 125)
+  }
+  try await menuFocus("first")
+  for (phase, code) in [("second", 125), ("back", 126)] {
+    key(pid, CGKeyCode(code))
+    try await menuFocus(phase)
+  }
+  // Probe direct focus separately from invocation. Retain this exact peer to
+  // ensure an assistive client cannot activate a command after dismissal.
+  var retained: AXUIElement?
+  if pressRemoval {
+    guard let item = nodes().first(where: {
+      role($0) == "AXMenuItem" && names($0).contains("Remove place…")
+    }) else { throw Failure("Missing second command") }
+    retained = item
+    let result = AXUIElementSetAttributeValue(item, kAXFocusedAttribute as CFString, kCFBooleanTrue)
+    try await menuFocus("request-second", result: result)
+  }
   key(pid, 53)
+  try await menuFocus("cancel")
+  if let retained {
+    let result = AXUIElementPerformAction(retained, kAXPressAction as CFString)
+    try await menuFocus("stale-press", result: result)
+  }
   try await snap("menu-cancel")
   key(pid, 109, .maskShift)
   try await snap("keyboard-menu")
+  if let retained {
+    let result = AXUIElementPerformAction(retained, kAXPressAction as CFString)
+    try await menuFocus("stale-reopen", result: result)
+  }
   if nodes().contains(where: { role($0) == "AXMenuItem" && names($0).contains("Mark for review…") })
   {
     key(pid, 125)

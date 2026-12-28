@@ -1,16 +1,50 @@
 # Actions on a selected row
 
-The December 28, 2026 comparison covers a two-command context menu, a review alert and a destructive confirmation. **Review alerts and destructive confirmations passed on all four targets.** The context menu passed on Linux, Windows and Web. The Mac still reports the window as focused when the menu opens. The [grader](../../../scripts/verify-row-action-parity.py) rechecks the original desktop screenshots, text readbacks, accessibility observations and action counts, plus the new browser recordings.
+The December 28, 2026 comparison covers a two-command context menu, a review alert and a destructive confirmation. **The two row commands, review alert and destructive confirmation passed the representative workflow on all four targets.** The [grader](../../../scripts/verify-row-action-parity.py) rechecks the original desktop screenshots, text readbacks, accessibility observations and action counts, plus the new browser recordings.
 
 ## Focus on the Mac
 
 The original [Mac capture](../../interaction/library-actions/results.json) exposed the right buttons while reporting the library window as focused. Glassloom now exposes a named, read-only `AXSheet` for the active prompt. Its actions remain separate buttons. After cancellation, the selected row regains focus even when the action was opened on a different row.
 
-On macOS 27.3.1 (26C91), 2×, Keyboard Navigation off, the [fresh run](mac/results.json) recorded 16 steps per app and appearance. [All 12 Glassloom prompt states](mac/light/gpui/observations.json) across light and [dark](mac/dark/gpui/observations.json) focused the sheet and exposed its title and message. The panel bounds differed by at most 0.5 pt from SwiftUI. The list returned to Larch after cancellation, to the outline after removal and to Lake after Down Arrow. Menu focus remains `AXWindow` where the SwiftUI tracking menu reports `AXApplication`. VoiceOver speech is unverified.
+On macOS 27.3.1 (26C91), 2×, Keyboard Navigation off, the [fresh run](mac/results.json) recorded 16 steps per app and appearance. [All 12 Glassloom prompt states](mac/light/gpui/observations.json) across light and [dark](mac/dark/gpui/observations.json) focused the sheet and exposed its title and message. The panel bounds differed by at most 0.5 pt from SwiftUI. The list returned to Larch after cancellation, to the outline after removal and to Lake after Down Arrow. A first dark Glassloom run repeated the previous screenshot byte for byte at other-cancel. The grader rejected it. We repeated the full dark sequence and captured both appearances again on the final build.
 
 Both apps used keyboard navigation, secondary clicks and menu item accessibility actions. For final removal, a SwiftUI `AXPress` attempt returned error −25205. The paired run used the original pointer click at the SwiftUI button's reported center and direct `AXPress` on Glassloom. Both recorded one review and one removal. The extra Shift-F10 path opens a menu only in Glassloom. Its review sheet is compared to the normal review action.
 
 The [readback](mac/light/gpui/readback.json) retains the full-window Vision results. In three dimmed light frames, Vision read the numeral 4 as 1. A second pass over the same header pixels independently read “4 places”. The grader requires the cropped count in each of the 16 light Glassloom frames, checks the original image hashes and separately checks the accessibility tree. Run `scripts/compare-library --actions` from a logged-in Mac to repeat the comparison.
+
+### Mac menu commands
+
+In the [earlier replay](mac/focus-before.json) the commands belonged directly to the window. A request to focus Remove returned success but left Mark highlighted. Each visible panel now owns a named `AXMenu`. Its two `AXMenuItem` children report their own positions. Opening the menu with a secondary click or Shift-F10 focuses the menu for Larch. Setting `AXFocused` moves the highlight without activating the command. Escape returns to the selected row. In both appearances AppKit rejected the retained Remove action after dismissal and again after reopening with error −25202 (invalid element).
+
+The [SwiftUI run](mac/light/swiftui/observations.json) reports `AXApplication` during tracking. Its menu includes the macOS Ask Siri field above the two app commands. The driver records the extra Down Arrow stop in the field before comparing the commands. Glassloom supplies just the two application commands. Their reported width was 126 pt in Glassloom and 180 pt in SwiftUI, with a 24 pt height in both. VoiceOver announcements and arbitrary menu contents remain unverified.
+
+| Input after reaching the application commands | SwiftUI | Glassloom |
+| --- | --- | --- |
+| First command | [Mark](mac/light/swiftui/focus-first.png) | [Mark](mac/light/gpui/focus-first.png) |
+| Down | [Remove](mac/light/swiftui/focus-second.png) | [Remove](mac/light/gpui/focus-second.png) |
+| Up | [Mark](mac/dark/swiftui/focus-back.png) | [Mark](mac/dark/gpui/focus-back.png) |
+| Direct focus request on Remove | The Down highlight supplies the color reference | [Remove](mac/dark/gpui/focus-request-second.png) |
+
+Across 14 additional screenshots, the selected command's median interior color was RGB (52, 120, 246) in both apps. The grader checks the image hashes, highlight coverage, inactive command, selection flags and keyboard focus separately.
+
+### Nested focus during reveal
+
+A separate [observer](../../../reference/interaction/MenuFocus.swift) polled the Mac accessibility tree during the Layers fixture's local mouse clicks and keyboard events. In the [earlier version](mac/light/early-focus.txt) reopening Weight briefly returned focus to the window. The [light](mac/light/tree-focus.txt) and [dark](mac/dark/tree-focus.txt) runs now expose the Weight menu while the labels appear, followed by Fine. Down skips the disabled Medium item. Return selects Heavy once. The observer sleeps 30 ms between reads and collapses identical observations. An individual read can span two frames. The grader requires agreement between focus and selection at each command stop. This test does not establish presentation timing.
+
+To repeat in a logged-in Mac session with Keyboard Navigation off, build the probe and run each appearance separately.
+
+```sh
+./scripts/prepare
+cargo build --locked -p glassloom-probe
+out=$(mktemp -d "$PWD/target/menu-focus.XXXXXX")
+xcrun swiftc reference/interaction/MenuFocus.swift -o "$out/observe"
+for theme in light dark; do
+  GLASS_MENU_SUBMENUS=1 "${CARGO_TARGET_DIR:-target}/debug/glassloom-probe" --capture-menu "$out/$theme" "$theme" &
+  pid=$!
+  "$out/observe" "$pid" > "$out/$theme-focus.txt"
+  wait "$pid"
+done
+```
 
 ## What changed in the Web library
 

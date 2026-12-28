@@ -20,6 +20,42 @@ class RowActionChecks(unittest.TestCase):
                 with self.assertRaises(AssertionError):
                     grader["check_sheet_focus"](trial, reference)
 
+    def test_commands_keep_their_menu_parent_and_single_highlight(self):
+        folder = grader["PROOF"] / "mac/light/gpui"
+        faults = [
+            ("open", "focusedRole", "AXWindow"), ("first", "sha256", "bad"),
+            ("request-second", "focusedNames", ["Mark for review…"]),
+            ("stale-press", "result", 0), ("stale-reopen", "result", 0),
+            ("cancel", "focusedNames", ["Lagoon"]),
+        ]
+        for phase, key, value in faults:
+            with self.subTest(phase=phase):
+                trial = grader["read"](folder / "observations.json")
+                next(step for step in trial["menuTraversal"] if step["phase"] == phase)[key] = value
+                with self.assertRaises(AssertionError):
+                    grader["check_menu_focus"](folder, trial)
+        for key, value in [("selected", True), ("focused", True), ("parent", "AXWindow")]:
+            with self.subTest(key=key):
+                trial = grader["read"](folder / "observations.json")
+                first = next(step for step in trial["menuTraversal"] if step["phase"] == "first")
+                first["items"][1][key] = value
+                with self.assertRaises(AssertionError):
+                    grader["check_menu_focus"](folder, trial)
+
+    def test_reveal_must_keep_focus_in_the_nested_menu(self):
+        for theme in ("light", "dark"):
+            file = grader["PROOF"] / "mac" / theme / "early-focus.txt"
+            with self.assertRaises(AssertionError):
+                grader["check_menu_tree"](file.read_text().splitlines())
+
+    def test_command_color_follows_the_active_row(self):
+        folder = grader["PROOF"] / "mac/dark/gpui"
+        trial = grader["read"](folder / "observations.json")
+        first = next(step for step in trial["menuTraversal"] if step["phase"] == "first")
+        menu = next(row for row in trial["states"] if row["state"] == "menu")
+        with self.assertRaises(AssertionError):
+            grader["command_colors"](folder, first, menu, 1)
+
     def setUp(self):
         self.rows = grader["read"](grader["PROOF"] / "web.json")["chromium"]["light"]
 

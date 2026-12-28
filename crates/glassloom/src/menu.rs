@@ -546,12 +546,36 @@ impl GlassMenu {
     }
 }
 
+// A row shares its menu's keyboard handle. Focusing a command through
+// AppKit must also move the highlight without invoking the command.
+#[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+#[derive(Clone)]
+pub(super) struct CommandFocus {
+    menu: Entity<State>,
+    path: Rc<[usize]>,
+    index: usize,
+}
+
+#[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+impl CommandFocus {
+    pub(super) fn select(self, w: &mut Window, cx: &mut App) {
+        self.menu.update(cx, |s, cx| {
+            if s.owns_input(w) && s.tracking.open && s.tracking.path.starts_with(&self.path) {
+                let mut next = s.tracking.clone();
+                next.pressed = false;
+                next.point(self.path.len(), Some(self.index), false);
+                s.navigate(next, cx);
+            }
+        });
+    }
+}
+
 #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
 fn peer(
     label: SharedString,
     focus: FocusHandle,
     action: Option<PressAction>,
-    item: bool,
+    item: Option<(Entity<Option<crate::button_access::MenuPeer>>, CommandFocus)>,
     expanded: bool,
     focused: bool,
 ) -> impl IntoElement {
@@ -562,11 +586,20 @@ fn peer(
         move |_, visible, w, cx| {
             let enabled = action.is_some();
             let action = action.unwrap_or_else(|| Rc::new(|_, _| {}));
-            let node = w.use_keyed_state("menu-access", cx, |w, cx| {
+            // A reference to a command in a dismissed menu must never be
+            // rebound to a replacement popup rendered in the same frame.
+            let key = item.as_ref().map_or_else(
+                || ElementId::from("menu-access"),
+                |(panel, _)| ElementId::from(("menu-item", panel.entity_id())),
+            );
+            let node = w.use_keyed_state(key, cx, |w, cx| {
                 crate::button_access::Peer::new(w, cx, focus.clone(), action.clone())
             });
-            node.update(cx, |node, _| {
+            node.update(cx, |node, cx| {
                 if let Some(node) = node {
+                    let item = item.and_then(|(peer, select)| {
+                        peer.read(cx).as_ref().map(|menu| (menu, select))
+                    });
                     node.menu_role(item, expanded);
                     node.update(&label, visible, enabled, focused, None, action)
                 }
@@ -899,12 +932,12 @@ impl RenderOnce for GlassMenu {
         {
             if position.is_none() {
                 trigger = trigger.child(peer(
-                    self.label,
+                    self.label.clone(),
                     focus.clone(),
                     (!disabled).then(|| toggle.clone()),
-                    false,
+                    None,
                     tracking.open,
-                    focused && tracking.selected(tracking.focus_depth()).is_none(),
+                    focused && !tracking.open,
                 ));
             }
         }
@@ -958,7 +991,7 @@ impl RenderOnce for GlassMenu {
         if tracking.open {
             let dark = surface.material_dark.unwrap_or(window_dark);
             let panels = panel::Panels {
-                #[cfg(any(target_os = "windows", gpui_accesskit))]
+                #[cfg(any(target_os = "windows", target_os = "macos", gpui_accesskit))]
                 label: self.label,
                 direction,
                 state: state.clone(),

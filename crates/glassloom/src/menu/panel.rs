@@ -3,7 +3,7 @@ use super::{model::Item, *};
 use gpui::{Bounds, Pixels, Point};
 
 pub(super) struct Panels {
-    #[cfg(any(target_os = "windows", gpui_accesskit))]
+    #[cfg(any(target_os = "windows", target_os = "macos", gpui_accesskit))]
     pub label: SharedString,
     pub direction: GlassLayoutDirection,
     pub state: Entity<State>,
@@ -135,7 +135,7 @@ impl Panels {
         cx: &mut App,
     ) -> Vec<gpui::Div> {
         let mut panels = Vec::with_capacity(tracking.path.len() + 1);
-        #[cfg(any(target_os = "windows", gpui_accesskit))]
+        #[cfg(any(target_os = "windows", target_os = "macos", gpui_accesskit))]
         let mut label = &self.label;
         let state = &self.state;
         let (dark, opaque, accent) = (self.dark, self.opaque, self.accent);
@@ -296,6 +296,38 @@ impl Panels {
                     w.prevent_default();
                     cx.stop_propagation();
                 });
+            #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+            let (panel, menu_peer) = {
+                let peer = window.with_id(("menu-ax", state.entity_id()), |w| {
+                    w.use_keyed_state(("menu-panel", depth), cx, |w, _| {
+                        crate::button_access::MenuPeer::new(w)
+                    })
+                });
+                let owner = peer.clone();
+                let name = label.clone();
+                let handle = focus.clone();
+                // During the reveal the menu already owns arrow keys, but
+                // its commands cannot take focus until their labels appear.
+                let panel_focus = depth == tracking.focus_depth()
+                    && (!rows_visible || tracking.selected(depth).is_none());
+                let frame = canvas(
+                    |bounds, w, _| bounds.intersect(&w.content_mask().bounds),
+                    move |_, bounds, w, cx| {
+                        if let Some(menu) = owner.read(cx) {
+                            menu.update(
+                                &name,
+                                bounds,
+                                rows_visible,
+                                panel_focus && handle.is_focused(w) && w.is_window_active(),
+                            );
+                        }
+                    },
+                )
+                .absolute()
+                .inset_0()
+                .size_full();
+                (panel.child(frame), peer)
+            };
             #[cfg(target_os = "windows")]
             let menu_id = state.update(cx, |s, _| {
                 let ids = &mut s.menu_ids[depth];
@@ -606,11 +638,16 @@ impl Panels {
                 }
                 #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
                 {
+                    let command = CommandFocus {
+                        menu: state.clone(),
+                        path: path.clone(),
+                        index: i,
+                    };
                     row = row.child(peer(
                         item.label.clone(),
                         focus.clone(),
                         action,
-                        true,
+                        Some((menu_peer.clone(), command)),
                         expanded,
                         active,
                     ));
@@ -683,7 +720,7 @@ impl Panels {
             );
             if let Some(&index) = tracking.path.get(depth) {
                 let owner = &items[index];
-                #[cfg(any(target_os = "windows", gpui_accesskit))]
+                #[cfg(any(target_os = "windows", target_os = "macos", gpui_accesskit))]
                 {
                     label = &owner.label;
                 }

@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
 """Regrade row commands against SwiftUI, surviving focus and isolated modal choices."""
 import argparse
+from hashlib import sha256
 import json
 from pathlib import Path
 import runpy
+
+import numpy as np
+from PIL import Image
 
 HERE = Path(__file__).resolve().parent
 EVIDENCE = HERE.parent / "evidence"
@@ -75,6 +79,112 @@ def check_sheet_focus(states, reference):
                 assert (role, labels[0]) == expected, name
 
 
+def command_colors(path, step, menu, index):
+    # Use the original right-click command frames. The SwiftUI menu can
+    # contain an additional system control above the application commands.
+    file = path / f"focus-{step['phase']}.png"
+    assert sha256(file.read_bytes()).hexdigest() == step["sha256"], file
+    scale = menu["scale"]
+    with Image.open(file) as image:
+        assert image.size == tuple(value * scale for value in menu["size"])
+        pixels = np.asarray(image.convert("RGB"), dtype=np.int16)
+    for i, label in enumerate(ACTIONS["COMMANDS"]):
+        (x, y, w, h), = {tuple(node["rect"]) for node in menu["elements"]
+                         if node["role"] == "AXMenuItem" and label in node["names"]}
+        assert h == 24 and w > 44
+        a, b, c, d = [round(v * scale) for v in (x+8, y+2, x+w-8, y+h-2)]
+        patch = pixels[b:d, a:c]
+        # Sample the interior to avoid antialiasing at the rounded edge.
+        r, g, blue = patch.transpose(2, 0, 1)
+        ink = ((blue-r > 88) & (blue-g > 31) & (blue > 132)).mean()
+        if i == index:
+            assert ink > .65, (file, label, ink)
+            color = np.median(patch, axis=(0, 1))
+        else:
+            assert ink < .35, (file, label, ink)
+    return color
+
+
+def check_menu_focus(path, report, native=False):
+    states = {row["state"]: row for row in report["states"]}
+    steps = report["menuTraversal"]
+    phases = ["open", "first", "second", "back", "cancel"]
+    if native and any(row["phase"] == "system-field" for row in steps):
+        phases.insert(1, "system-field")
+    if not native:
+        phases.insert(4, "request-second")
+        phases.extend(["stale-press", "stale-reopen"])
+    assert [row["phase"] for row in steps] == phases
+    for state, row in states.items():
+        menus = {(tuple(node["names"]), tuple(node["rect"])) for node in row["elements"]
+                 if node["role"] == "AXMenu"}
+        if native:
+            if state == "menu-cancel":
+                assert row["focusedRole"] == "AXOutline" and not menus
+        elif state in ("menu", "keyboard-menu"):
+            assert (row["focusedRole"], row["focusedNames"]) == ("AXMenu", ["Larch"])
+            (name, (x, y, w, h)), = menus
+            assert name == ("Larch",) and h == 58
+            for i, label in enumerate(ACTIONS["COMMANDS"]):
+                matches = {tuple(node["rect"]) for node in row["elements"]
+                           if node["role"] == "AXMenuItem" and label in node["names"]}
+                assert matches == {(x+5, y+5+24*i, w-10, 24)}, (state, label)
+        else:
+            assert not menus, state
+    colors = {}
+    for row in steps:
+        phase, items = row["phase"], row["items"]
+        owner = (row["focusedRole"], row["focusedNames"])
+        if phase in ("stale-press", "stale-reopen"):
+            assert row["result"] == -25202  # kAXErrorInvalidUIElement
+        if phase in ("cancel", "stale-press"):
+            # AppKit can still be dismissing at 160 ms. Check the settled
+            # native outline at menu-cancel, and the earlier return on GPUI.
+            if not native:
+                assert not items and owner == ("AXRow", ["Larch"])
+            continue
+        assert [it["name"] for it in items] == list(ACTIONS["COMMANDS"])
+        assert all(it["enabled"] and it["parent"] == "AXMenu" for it in items)
+        if not native:
+            assert all(it["parentNames"] == ["Larch"] for it in items)
+        index = {"first": 0, "second": 1, "back": 0, "request-second": 1}.get(phase)
+        assert [it["selected"] for it in items] == [index == 0, index == 1], phase
+        if native:
+            assert owner[0] == ("AXTextField" if phase == "system-field" else "AXApplication")
+        else:
+            assert [it["focused"] for it in items] == [index == 0, index == 1], phase
+            expected = ("AXMenu", ["Larch"]) if index is None else ("AXMenuItem", [ACTIONS["COMMANDS"][index]])
+            assert owner == expected, phase
+        if phase == "request-second":
+            assert row["result"] == 0
+        if index is not None:
+            colors[phase] = command_colors(path, row, states["menu"], index)
+    return colors
+
+
+def check_menu_tree(lines):
+    sequence = []
+    for line in lines:
+        panels, focus, selected, disabled = line.split(" • ")
+        if not json.loads(panels):
+            continue
+        assert focus.startswith(("AXMenu ", "AXMenuItem ")), line
+        commands = json.loads(selected)
+        assert len(commands) <= 1 and not set(commands).intersection(json.loads(disabled)), line
+        # Multiple AX reads can span a transition. Require an agreement
+        # between the focus and selection observations for each checkpoint.
+        if focus.startswith("AXMenuItem ") and commands != [focus.removeprefix("AXMenuItem ")]:
+            continue
+        if not sequence or focus != sequence[-1]:
+            sequence.append(focus)
+    assert sequence == [
+        "AXMenu Layers", "AXMenuItem Depth contours", "AXMenuItem Style", "AXMenuItem Ink",
+        "AXMenuItem Weight", "AXMenuItem Fine", "AXMenuItem Weight", "AXMenu Weight",
+        "AXMenuItem Fine", "AXMenuItem Heavy", "AXMenu Layers", "AXMenuItem Style",
+        "AXMenuItem Soundings",
+    ], sequence
+
+
 def mac_dialogs():
     root = PROOF / "mac"
     ACTIONS["report"](root, None, True)
@@ -84,6 +194,16 @@ def mac_dialogs():
         assert swift["removalInput"] == swift["removalResult"] == "pointer"
         assert rust["removalInput"] == "AXPress" and rust["removalResult"] == "success"
         check_sheet_focus(rust["states"], {row["state"]: row for row in swift["states"]})
+        tree = read(root / theme / "events.json")
+        assert tree["os"] == swift["os"] and tree["dark"] == (theme == "dark")
+        assert tree["events"][-1]["actions"] == 1 and tree["events"][-1]["selection"] == 7
+        check_menu_tree((root / theme / "tree-focus.txt").read_text().splitlines())
+        native = check_menu_focus(root / theme / "swiftui", swift, native=True)
+        commands = check_menu_focus(root / theme / "gpui", rust)
+        for phase, color in commands.items():
+            delta = np.abs(color - native["second" if phase == "request-second" else phase])
+            assert delta.max() <= 2, (theme, phase, delta)
+    print("14 Mac command highlights, four focused menus and four rejected stale AXPress actions")
     print("64 fresh Mac frames, 12 focused sheets, named row restoration and two direct AXPress removals")
 
 

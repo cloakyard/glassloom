@@ -1,6 +1,6 @@
 {
-  "alert": {
-    "lines": [
+  "alert" : {
+    "lines" : [
       "Place Library",
       "New Window",
       "Find places",
@@ -17,10 +17,10 @@
       "Mark reviewed",
       "Cancel"
     ],
-    "sha256": "857fee975e469cfb71b89d779dcaf081d78d101d4a9610dfee67cd441d849f38"
+    "sha256" : "857fee975e469cfb71b89d779dcaf081d78d101d4a9610dfee67cd441d849f38"
   },
-  "alert-cancel": {
-    "lines": [
+  "alert-cancel" : {
+    "lines" : [
       "Place Library",
       "New Window",
       "Find places",
@@ -36,10 +36,10 @@
       "Open Settings",
       "Deciduous conifer"
     ],
-    "sha256": "e941c2661ecd4a4f53f99d96b1007c24e89f8c0cd686ca7eabf5d417df2724aa"
+    "sha256" : "e941c2661ecd4a4f53f99d96b1007c24e89f8c0cd686ca7eabf5d417df2724aa"
   },
-  "confirmation": {
-    "lines": [
+  "confirmation" : {
+    "lines" : [
       "Place Library",
       "New Window",
       "Find places",
@@ -57,10 +57,10 @@
       "Cancel",
       "Remove"
     ],
-    "sha256": "06e8baabbd257864126c41de136c7b7d6fd5ccd2b9a572648aa0fe198f5534bc"
+    "sha256" : "06e8baabbd257864126c41de136c7b7d6fd5ccd2b9a572648aa0fe198f5534bc"
   },
-  "confirmation-cancel": {
-    "lines": [
+  "confirmation-cancel" : {
+    "lines" : [
       "Place Library",
       "New Window",
       "Find places",
@@ -76,10 +76,10 @@
       "Open Settings",
       "Deciduous conifer"
     ],
-    "sha256": "13be3e8e4c3979cd88468bdde8f566508c4c14932bff241d92acdc8e4291a616"
+    "sha256" : "13be3e8e4c3979cd88468bdde8f566508c4c14932bff241d92acdc8e4291a616"
   },
-  "confirmation-return": {
-    "lines": [
+  "confirmation-return" : {
+    "lines" : [
       "Place Library",
       "New Window",
       "Find places",
@@ -97,10 +97,10 @@
       "Cancel",
       "Remove"
     ],
-    "sha256": "5581c51a02cc9a0f716b3078c60ceb1bdeb460e8d636995c9e44f138f11a9d4f"
+    "sha256" : "06e8baabbd257864126c41de136c7b7d6fd5ccd2b9a572648aa0fe198f5534bc"
   },
-  "keyboard-menu": {
-    "lines": [
+  "keyboard-menu" : {
+    "lines" : [
       "Place Library",
       "New Window",
       "Find places",
@@ -116,10 +116,10 @@
       "Open Settings",
       "Deciduous conifer"
     ],
-    "sha256": "e941c2661ecd4a4f53f99d96b1007c24e89f8c0cd686ca7eabf5d417df2724aa"
+    "sha256" : "e941c2661ecd4a4f53f99d96b1007c24e89f8c0cd686ca7eabf5d417df2724aa"
   },
-  "keyboard-result": {
-    "lines": [
+  "keyboard-result" : {
+    "lines" : [
       "Place Library",
       "New Window",
       "Find places",
@@ -135,10 +135,10 @@
       "Open Settings",
       "Deciduous conifer"
     ],
-    "sha256": "e941c2661ecd4a4f53f99d96b1007c24e89f8c0cd686ca7eabf5d417df2724aa"
+    "sha256" : "e941c2661ecd4a4f53f99d96b1007c24e89f8c0cd686ca7eabf5d417df2724aa"
   },
-  "menu": {
-    "lines": [
+  "menu" : {
+    "lines" : [
       "Place Library",
       "New Window",
       "Find places",
@@ -157,10 +157,10 @@
       "ven Settings",
       "duous conifer"
     ],
-    "sha256": "272aa13074ff4f342193be7a7272b2939fec05885e4d42249829f56797a9c325"
+    "sha256" : "5bc721dba184b608679a7d0b83d6310633d15be995f1f036afc74adeb2f0625d"
   },
-  "menu-cancel": {
-    "lines": [
+  "menu-cancel" : {
+    "lines" : [
       "Place Library",
       "New Window",
       "Find places",
@@ -176,10 +176,10 @@
       "Open Settings",
       "Deciduous conifer"
     ],
-    "sha256": "e941c2661ecd4a4f53f99d96b1007c24e89f8c0cd686ca7eabf5d417df2724aa"
+    "sha256" : "e941c2661ecd4a4f53f99d96b1007c24e89f8c0cd686ca7eabf5d417df2724aa"
   },
-  "navigate": {
-    "lines": [
+  "navigate" : {
+    "lines" : [
       "Place Library",
       "New Window",
       "Find places",
@@ -194,10 +194,10 @@
       "Open Settings",
       "Still water"
     ],
-    "sha256": "b4d13b1e82a3cdac3c1127fe697f828e1c10513b246c51e582ef6f8b21019a62"
+    "sha256" : "b4d13b1e82a3cdac3c1127fe697f828e1c10513b246c51e582ef6f8b21019a62"
   },
-  "other-alert": {
-    "lines": [
+  "other-alert" : {
+    "lines" : [
       "Place Library",
       "New Window",
       "Find places",
@@ -214,10 +214,10 @@
       "Mark reviewed",
       "Cancel"
     ],
-    "sha256": "f31ae1993eb2a31d7f1b65bf1564ec4d364dc80269c21cfa60091971a7057048"
+    "sha256" : "f31ae1993eb2a31d7f1b65bf1564ec4d364dc80269c21cfa60091971a7057048"
   },
-  "other-cancel": {
-    "lines": [
+  "other-cancel" : {
+    "lines" : [
       "Place Library",
       "New Window",
       "Find places",
@@ -233,10 +233,10 @@
       "Open Settings",
       "Deciduous conifer"
     ],
-    "sha256": "e941c2661ecd4a4f53f99d96b1007c24e89f8c0cd686ca7eabf5d417df2724aa"
+    "sha256" : "e941c2661ecd4a4f53f99d96b1007c24e89f8c0cd686ca7eabf5d417df2724aa"
   },
-  "outside": {
-    "lines": [
+  "outside" : {
+    "lines" : [
       "Place Library",
       "New Window",
       "Find places",
@@ -254,10 +254,10 @@
       "Cancel",
       "Remove"
     ],
-    "sha256": "5581c51a02cc9a0f716b3078c60ceb1bdeb460e8d636995c9e44f138f11a9d4f"
+    "sha256" : "06e8baabbd257864126c41de136c7b7d6fd5ccd2b9a572648aa0fe198f5534bc"
   },
-  "removed": {
-    "lines": [
+  "removed" : {
+    "lines" : [
       "Place Library",
       "New Window",
       "Find places",
@@ -271,10 +271,10 @@
       "Home • Previews on • Medium • 50%",
       "Open Settings"
     ],
-    "sha256": "62171d360d70c1c5dd8a2b242c8199e71435e5d82ef00bd792c778398cfc6d41"
+    "sha256" : "62171d360d70c1c5dd8a2b242c8199e71435e5d82ef00bd792c778398cfc6d41"
   },
-  "reviewed": {
-    "lines": [
+  "reviewed" : {
+    "lines" : [
       "Place Library",
       "New Window",
       "Find places",
@@ -290,10 +290,10 @@
       "Open Settings",
       "Deciduous conifer"
     ],
-    "sha256": "13be3e8e4c3979cd88468bdde8f566508c4c14932bff241d92acdc8e4291a616"
+    "sha256" : "13be3e8e4c3979cd88468bdde8f566508c4c14932bff241d92acdc8e4291a616"
   },
-  "selected": {
-    "lines": [
+  "selected" : {
+    "lines" : [
       "Place Library",
       "New Window",
       "Find places",
@@ -309,6 +309,6 @@
       "Open Settings",
       "Deciduous conifer"
     ],
-    "sha256": "e941c2661ecd4a4f53f99d96b1007c24e89f8c0cd686ca7eabf5d417df2724aa"
+    "sha256" : "e941c2661ecd4a4f53f99d96b1007c24e89f8c0cd686ca7eabf5d417df2724aa"
   }
 }

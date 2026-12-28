@@ -31,30 +31,45 @@ unsafe extern "C" {
     );
     fn gpg_button_peer_drop(peer: *mut c_void);
     fn gpg_button_peer_link(peer: *mut c_void, url: *const u8, len: usize);
-    fn gpg_button_peer_menu(peer: *mut c_void, item: bool, expanded: bool);
+    fn gpg_button_peer_menu(peer: *mut c_void, owner: *mut c_void, expanded: bool);
+    fn gpg_menu_peer_new(host: *mut c_void) -> *mut c_void;
+    fn gpg_menu_peer_update(
+        peer: *mut c_void,
+        label: *const u8,
+        len: usize,
+        rect: *const f64,
+        visible: bool,
+        focused: bool,
+    );
+    fn gpg_menu_peer_drop(peer: *mut c_void);
+}
+
+#[derive(Clone)]
+enum FocusTarget {
+    Handle(FocusHandle),
+    Command(super::menu::CommandFocus),
 }
 
 struct Action {
     window: AsyncWindowContext,
-    focus: FocusHandle,
+    focus: FocusTarget,
     press: super::button::PressAction,
 }
 
 extern "C" fn perform(context: *mut c_void, focus_only: bool) {
     // Clone before entering GPUI. The callback may remove its own button.
     let action = unsafe { &*(context.cast::<Action>()) };
-    let (mut window, focus, press) = (
-        action.window.clone(),
-        action.focus.clone(),
-        action.press.clone(),
-    );
-    let _ = window.update(|window, cx| {
-        if focus_only {
-            window.focus(&focus)
-        } else {
-            press(window, cx)
-        }
-    });
+    let mut window = action.window.clone();
+    if focus_only {
+        let target = action.focus.clone();
+        let _ = window.update(|window, cx| match target {
+            FocusTarget::Handle(focus) => window.focus(&focus),
+            FocusTarget::Command(command) => command.select(window, cx),
+        });
+    } else {
+        let press = action.press.clone();
+        let _ = window.update(|window, cx| press(window, cx));
+    }
 }
 
 pub(super) struct Peer {
@@ -75,7 +90,7 @@ impl Peer {
         };
         let mut action = Box::new(Action {
             window: window.to_async(cx),
-            focus,
+            focus: FocusTarget::Handle(focus),
             press,
         });
         let view = unsafe {
@@ -94,8 +109,16 @@ impl Peer {
         let url = url.unwrap_or_default();
         unsafe { gpg_button_peer_link(self.view.as_ptr(), url.as_ptr(), url.len()) }
     }
-    pub fn menu_role(&self, item: bool, expanded: bool) {
-        unsafe { gpg_button_peer_menu(self.view.as_ptr(), item, expanded) }
+    pub fn menu_role(
+        &mut self,
+        item: Option<(&MenuPeer, super::menu::CommandFocus)>,
+        expanded: bool,
+    ) {
+        let owner = item.map_or(std::ptr::null_mut(), |(peer, command)| {
+            self.action.focus = FocusTarget::Command(command);
+            peer.0.as_ptr()
+        });
+        unsafe { gpg_button_peer_menu(self.view.as_ptr(), owner, expanded) }
     }
     pub fn update(
         &mut self,
@@ -141,6 +164,44 @@ impl Peer {
 impl Drop for Peer {
     fn drop(&mut self) {
         unsafe { gpg_button_peer_drop(self.view.as_ptr()) }
+    }
+}
+
+pub(super) struct MenuPeer(NonNull<c_void>);
+
+impl MenuPeer {
+    pub fn new(window: &Window) -> Option<Self> {
+        let RawWindowHandle::AppKit(host) = HasWindowHandle::window_handle(window).ok()?.as_raw()
+        else {
+            return None;
+        };
+        NonNull::new(unsafe { gpg_menu_peer_new(host.ns_view.as_ptr()) }).map(Self)
+    }
+
+    pub fn update(&self, label: &str, bounds: Bounds<Pixels>, visible: bool, focused: bool) {
+        let rect = [
+            bounds.origin.x,
+            bounds.origin.y,
+            bounds.size.width,
+            bounds.size.height,
+        ]
+        .map(|v| f64::from(f32::from(v)));
+        unsafe {
+            gpg_menu_peer_update(
+                self.0.as_ptr(),
+                label.as_ptr(),
+                label.len(),
+                rect.as_ptr(),
+                visible,
+                focused,
+            )
+        }
+    }
+}
+
+impl Drop for MenuPeer {
+    fn drop(&mut self) {
+        unsafe { gpg_menu_peer_drop(self.0.as_ptr()) }
     }
 }
 
