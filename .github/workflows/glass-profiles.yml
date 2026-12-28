@@ -148,6 +148,10 @@ on:
       - 'scripts/check-search-hold-release.py'
       - 'scripts/check-search-drag.py'
       - 'scripts/check-search-drag-clock.py'
+      - 'scripts/check-aperture-pair.py'
+      - 'scripts/check-aperture-work.py'
+      - 'evidence/verification/scene-work/**'
+      - 'evidence/interaction/aperture/swiftui-27/turns/**'
       - 'scripts/check-search-tap-clock.py'
       - 'scripts/compare-search-tap-clock.py'
       - 'scripts/test_search_tap_clock.py'
@@ -367,6 +371,8 @@ jobs:
             evidence/macos/inspection/menu-reveal
             evidence/macos/inspection/context-interruptions
             evidence/interaction/convergence/search-web/dark-contrast
+            evidence/verification/scene-work
+            evidence/interaction/aperture/swiftui-27/turns
             reference/search-web
             reference/Orbit/WebKit
             evidence/interaction/convergence/orbit-webkit/readiness
@@ -447,6 +453,8 @@ jobs:
           /usr/bin/python3 scripts/check-search-hold-release.py
           /usr/bin/python3 scripts/check-search-drag.py
           /usr/bin/python3 scripts/check-search-drag-clock.py
+          /usr/bin/python3 scripts/check-aperture-pair.py
+          /usr/bin/python3 scripts/check-aperture-work.py
           /usr/bin/python3 scripts/check-search-tap-clock.py
           /usr/bin/python3 scripts/compare-search-tap-clock.py --viewer "$RUNNER_TEMP/tablet-clock.html"
           node site/scripts/test-tablet-clock.mjs "$RUNNER_TEMP/tablet-clock.html"

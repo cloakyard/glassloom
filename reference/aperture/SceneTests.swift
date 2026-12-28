@@ -7,11 +7,14 @@ final class SceneTests: XCTestCase {
     @MainActor func testNative() throws { try turn(web: false) }
     @MainActor func testWeb() throws { try turn(web: true) }
 
-    @MainActor private func turn(web: Bool) throws {
+    @MainActor func testPrevious() throws { try turn(web: true, previous: true) }
+
+    @MainActor private func turn(web: Bool, previous: Bool = false) throws {
         continueAfterFailure = false
         XCUIDevice.shared.orientation = .portrait
         let app = XCUIApplication()
         app.launchArguments = web ? ["-web"] : ["-rows"]
+        if previous { app.launchArguments.append("-previous") }
         app.launch()
         let tablet = app.frame.width == 820
         XCTAssertTrue(tablet || app.frame.width == 402)

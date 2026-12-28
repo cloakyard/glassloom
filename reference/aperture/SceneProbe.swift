@@ -11,6 +11,41 @@ final class SceneProbe: NSObject, WKScriptMessageHandler {
     static func attach(_ config: WKWebViewConfiguration) {
         let content = config.userContentController
         content.add(SceneProbe(), name:"scene")
+        if Bundle.main.url(forResource: "Previous", withExtension: "html") != nil {
+            // Count submissions on the page clock without reading pixels or
+            // scheduling a second animation loop. Enabled only for paired builds.
+            content.addUserScript(WKUserScript(source: """
+            (() => {
+              const frames = [];
+              const previous = location.pathname.endsWith("/Previous.html");
+              window.sceneWork = {previous, frames};
+              document.addEventListener("pointerdown", () => {
+                const gl = document.getElementById("lens").getContext("webgl2");
+                if (!gl) return;
+                const start = performance.now();
+                window.sceneWork.size = [gl.drawingBufferWidth,gl.drawingBufferHeight];
+                let frame;
+                function wrap(key,index) {
+                  const original = gl[key];
+                  gl[key] = function(...args) {
+                    if (!frame || frame[0] !== document.timeline.currentTime) {
+                      frame = [document.timeline.currentTime,0,0,0,0,0];
+                      frames.push(frame);
+                    }
+                    frame[index]++;
+                    if (index===2) frame[3] += args[6]*args[7];
+                    return original.apply(this,args);
+                  };
+                }
+                window.sceneWork.start = start;
+                wrap("drawArrays",1);
+                wrap("copyTexSubImage2D",2);
+                wrap("generateMipmap",4);
+                wrap("texSubImage2D",5);
+              }, {capture:true,once:true,passive:true});
+            })();
+            """, injectionTime:.atDocumentStart, forMainFrameOnly:true))
+        }
         content.addUserScript(WKUserScript(source: """
         (() => {
           // A visible button can precede the first refracted frame.
@@ -42,7 +77,7 @@ final class SceneProbe: NSObject, WKScriptMessageHandler {
               document.querySelectorAll("[data-gl-tab-ink][data-gl-live]").length]);
             if (e.type==="pointerup" || e.type==="pointercancel") setTimeout(()=>{
               window.webkit.messageHandlers.scene.postMessage(JSON.stringify({
-                before,after:groups(),events,viewport:[innerWidth,innerHeight,devicePixelRatio],
+                work:window.sceneWork, before,after:groups(),events,viewport:[innerWidth,innerHeight,devicePixelRatio],
                 backend:document.getElementById("aperture").dataset.renderer,
                 selected:document.querySelector('[role=tab][aria-selected=true]')?.id,
                 caption:document.querySelector("section:not([hidden]) h1")?.textContent,

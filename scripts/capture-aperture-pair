@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Record the iOS 27 system tab bar and the bundled Web app on a disposable simulator."""
 import argparse
+from contextlib import nullcontext
 import hashlib
+import json
 from pathlib import Path
 import runpy
 import shutil
@@ -12,13 +14,17 @@ host = runpy.run_path(str(ROOT / "scripts/check-webkit-search"))
 command = host["command"]
 
 
-def build(folder, html):
+def build(folder, html, previous=None):
     tabs = ROOT / "reference/search-tabs"
     reference = ROOT / "evidence/interaction/aperture/swiftui-27/Reference.swift"
     project = (tabs / "project.yml").read_text().replace("SearchTabs", "Scene").replace(
         "org.cloakyard.glass.searchtabs", "org.cloakyard.glass.scene").replace(
         "sources: [Scene.swift]", "sources: [Scene.swift, Aperture.html, coast.jpg, river.jpg, prism.jpg]").replace(
         "org.cloakyard.glass.scenetests", "org.cloakyard.glass.scenetests\n      SWIFT_OBJC_BRIDGING_HEADER: TouchPath.h")
+    if previous:
+        project = project.replace("Aperture.html,", "Aperture.html, Previous.html,")
+        shutil.copy(previous, folder / "Previous.html")
+        (folder / "previous.sha256").write_text(hashlib.sha256(previous.read_bytes()).hexdigest() + "\n")
     (folder / "project.yml").write_text(project)
     shutil.copy(tabs / "TouchPath.h", folder)
     shutil.copy(ROOT / "reference/aperture/SceneTests.swift", folder)
@@ -28,6 +34,8 @@ def build(folder, html):
         shutil.copy(ROOT / "crates/glassloom/examples" / name, folder)
     app = reference.read_text().replace(".statusBarHidden(true)", ".background(DragClock()).statusBarHidden(true)")
     app = app.replace("let config = WKWebViewConfiguration()", "let config = WKWebViewConfiguration()\n        SceneProbe.attach(config)")
+    if previous:
+        app = app.replace('forResource: "Aperture"', 'forResource: CommandLine.arguments.contains("-previous") ? "Previous" : "Aperture"')
     app += "\n" + (ROOT / "reference/aperture/SceneProbe.swift").read_text()
     clock = (tabs / "DragClock.swift").read_text().replace("abs(touch.location(in: view).x - 304) < 5, ", "")
     clock = clock.replace("x: 290 +", "x: 80 +")
@@ -35,9 +43,9 @@ def build(folder, html):
     subprocess.run(["xcodegen", "generate"], cwd=folder, check=True)
 
 
-def run(model, folder, html):
+def run(model, folder, html, previous=None):
     folder.mkdir(parents=True)
-    build(folder, html)
+    build(folder, html, previous)
     device = command("xcrun", "simctl", "create", "Glassloom Scene turn",
                      "com.apple.CoreSimulator.SimDeviceType." + model, host["RUNTIME"])
     args = ["-scheme", "Scene", "-destination", "id=" + device, "-derivedDataPath", "build"]
@@ -46,11 +54,13 @@ def run(model, folder, html):
         subprocess.run(["xcodebuild", "-quiet", "build-for-testing", *args], cwd=folder, check=True)
         command("xcrun", "simctl", "bootstatus", device, "-b")
         command("xcrun", "simctl", "ui", device, "appearance", "dark")
-        for name in ["Native", "Web"]:
-            out = folder / name
+        tests = ["Previous", "Web", "Web", "Previous"] if previous else ["Native", "Web"]
+        for i, name in enumerate(tests):
+            out = folder / (f"{i}-{name}" if previous else name)
             out.mkdir()
             print("Checking", name, flush=True)
-            with (out / "run.log").open("w") as log, host["record_video"](device, out):
+            recording = nullcontext() if previous else host["record_video"](device, out)
+            with (out / "run.log").open("w") as log, recording:
                 result = subprocess.run(["xcodebuild", "test-without-building", *args,
                     f"-only-testing:SceneTests/SceneTests/test{name}", "-parallel-testing-enabled", "NO",
                     "-resultBundlePath", out / "run.xcresult"], cwd=folder, stdout=log, stderr=subprocess.STDOUT)
@@ -58,9 +68,15 @@ def run(model, folder, html):
                                      "org.cloakyard.glass.scene", "data")) / "Documents"
             for path in documents.glob("*.json"):
                 shutil.move(path, out / "contact.json")
-            if name == "Web" and (documents / "scene.web").exists():
+            if name != "Native" and (documents / "scene.web").exists():
                 shutil.move(documents / "scene.web", out / "scene.web")
             result.check_returncode()
+            if previous:
+                report = json.loads((out / "scene.web").read_text())
+                work = report.get("work") or {}
+                if (report["backend"] != "WebGL 2" or work.get("previous") is not (name == "Previous")
+                        or not work.get("frames") or not (out / "contact.json").exists()):
+                    raise ValueError(f"Missing comparison data in {out}")
     finally:
         subprocess.run(["xcrun", "simctl", "shutdown", device])
         command("xcrun", "simctl", "delete", device)
@@ -71,5 +87,7 @@ if __name__ == "__main__":
     parser.add_argument("model", choices=["iPad-A16", "iPhone-17"])
     parser.add_argument("html", type=Path)
     parser.add_argument("folder", type=Path)
+    parser.add_argument("--compare-work", type=Path, metavar="PREVIOUS_HTML",
+                        help="Run four Web trials in ABBA order with submission counts and no video")
     args = parser.parse_args()
-    run(args.model, args.folder.resolve(), args.html.resolve())
+    run(args.model, args.folder.resolve(), args.html.resolve(), args.compare_work)
