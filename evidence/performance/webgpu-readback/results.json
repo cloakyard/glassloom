@@ -1,0 +1,22 @@
+{
+  "baseline": {
+    "frames": 36,
+    "pixelBytes": 6230016,
+    "sha256": "0ee592912201e6f03dd43399ffa8bc0cad051a517e6f20fff5d934ef6124bc94",
+    "buffers": 37,
+    "stagingBuffers": 36,
+    "stagingBytes": 6230016,
+    "encoders": 72,
+    "submissions": 72
+  },
+  "direct": {
+    "frames": 36,
+    "pixelBytes": 6230016,
+    "sha256": "0ee592912201e6f03dd43399ffa8bc0cad051a517e6f20fff5d934ef6124bc94",
+    "buffers": 3,
+    "stagingBuffers": 2,
+    "stagingBytes": 346112,
+    "encoders": 36,
+    "submissions": 36
+  }
+}

@@ -1204,7 +1204,9 @@ After tuning on 103 frames, the [vGPU comparison](../scripts/webgpu/compare.py) 
 
 Every rim improved. The check compares each frame separately, allows at most 0.001 pt of spacing change and requires identical output at least 5 pt inside the lens. Dawn on Mesa llvmpipe rendered approximate track colors without labels, outer shadows or browser composition. Moving controls, physical hardware and version 27 need separate checks.
 
-Use Node.js LTS with a WebGPU adapter. The first two commands run the regression checks without a simulator. For the comparison, install Pillow and NumPy and extract the held frame artifacts for each family and study into separate subdirectories of `captures/`. The repository retains the measurements after the workflow artifacts expire. Pass `--shader path/to/glass.wgsl` to test a saved revision against the same frames.
+The current offscreen checks use Dawn directly through the Node `webgpu` package. On M2 Max Metal, [36 frames](../evidence/performance/webgpu-readback/README.md) matched the earlier vGPU harness byte for byte. Drawing and copying each frame together halved submissions. One staging buffer grows when needed. These counts describe the test harness only.
+
+Use Node.js LTS with a WebGPU adapter. On Linux, install a Vulkan driver such as Mesa lavapipe or set `VK_DRIVER_FILES` to the SwiftShader ICD JSON. The harness no longer downloads a fallback driver. The first two commands run the regression checks without a simulator. For the comparison, install Pillow and NumPy and extract the held frame artifacts for each family and study into separate subdirectories of `captures/`. The repository retains the measurements after the workflow artifacts expire. Pass `--shader path/to/glass.wgsl` to test a saved revision against the same frames.
 
 ```sh
 npm ci --prefix scripts/webgpu --ignore-scripts

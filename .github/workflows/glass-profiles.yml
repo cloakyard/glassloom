@@ -577,7 +577,7 @@ jobs:
           /usr/bin/python3 scripts/check-catalog-slider.py
           /usr/bin/python3 scripts/check-catalog-slider.py --control-updates evidence/verification/control-updates
           node site/scripts/test-slider-endpoints.mjs
-      - name: Measure raised slider, switch and picker optics with vGPU
+      - name: Measure raised slider, switch and picker optics with Dawn
         working-directory: scripts/webgpu
         run: |
           npm ci --ignore-scripts --no-audit --no-fund

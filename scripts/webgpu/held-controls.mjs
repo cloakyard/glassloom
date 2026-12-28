@@ -1,6 +1,8 @@
 // Offscreen optical regression test. Use the shipping WGSL and uniform
 // resolver without a DOM, compositor, screenshot crop or browser flags.
 import assert from "node:assert/strict";
+import {mock} from "node:test";
+import {globals} from "webgpu";
 import {chart, heldLens, withRenderer} from "./offscreen.mjs";
 
 // See "Held touch controls" in docs/research.md. Preserve the native
@@ -114,9 +116,44 @@ async function checkDispersion(render, scale) {
   }
 }
 
-await withRenderer(async render => {
+async function checkReadback(render, device) {
+  // Distinct rows expose accidental copies of the 256-byte pitch padding.
+  // Grow the staging buffer once, then reuse it across a smaller draw.
+  const sizes = [[129,59], [129,59], [257,111], [67,35]];
+  const charts = sizes.map(([width, height], frame) => {
+    const pixels = chart(width, height, 1, false);
+    for (let y = 0; y < height; ++y) {
+      pixels[4 * y * width] = y;
+      pixels[4 * ((y + 1) * width - 1)] = frame;
+    }
+    return pixels;
+  });
+  const lens = {...heldLens("switch", 1, false, 70, midpoint), lensOpacity:0};
+  const submit = mock.method(device.queue, "submit");
+  const allocate = mock.method(device, "createBuffer");
+  try {
+    const frames = await Promise.all(sizes.map((size, i) => render(lens, size, charts[i])));
+    assert.deepEqual(frames, charts, "Readback must return independent, tightly packed RGBA frames");
+    assert.equal(submit.mock.callCount(), sizes.length, "Render and readback must share a submission");
+    const reads = allocate.mock.calls.filter(call => call.arguments[0].usage & globals.GPUBufferUsage.MAP_READ);
+    assert.equal(reads.length, 2, "Only grow the staging buffer when required");
+  } finally {
+    mock.restoreAll();
+  }
+}
+
+let probe, mapped;
+await withRenderer(async (render, device) => {
+  await checkReadback(render, device);
   for (const scale of [2, 3]) {
     for (const dark of [false, true]) await check(render, scale, dark);
     await checkDispersion(render, scale);
   }
+  // Leave this buffer mapped to verify the Node binding detaches outstanding
+  // views when the study's device is destroyed.
+  probe = device.createBuffer({size:256, usage:globals.GPUBufferUsage.COPY_SRC, mappedAtCreation:true});
+  mapped = probe.getMappedRange();
+  assert.equal(mapped.byteLength, 256);
 });
+assert.equal(probe.mapState, "unmapped");
+assert.equal(mapped.byteLength, 0);
