@@ -136,3 +136,11 @@ In an isolated copy of `3ebeda647` we changed the initial `fullOverlay` value to
 The pilot stays outside the shipped renderer. Repeat on mobile WebKit with a working flipped copy, a rejected copy and a lost context before considering that change. Check that an unsupported pass can still switch to the offscreen target without another visible failure. The player retains its automatic scale and existing fallback.
 
 To repeat the synthetic failure with the site's Playwright Chromium, run `node site/orbit/measure-allocation.mjs Orbit.html`. To compare the pilot, rebuild the offline file after the one-line change in a separate checkout and repeat with its HTML. Compare the last `retry` entry in each report, including the three screenshot hashes.
+
+### Hosted phone recovery and dock overlap
+
+The [hosted iPhone run](https://github.com/cloakyard/glassloom/actions/runs/52195829143/job/161406332041) finished five UI tests, then failed the live-glass check. Both artwork settings lost the original WebGL context and failed the 402 × 874 retry with 0x505. The fresh 1× test was added after that run.
+
+On the same revision, the [Ubuntu WebGPU test](https://github.com/cloakyard/glassloom/actions/runs/52195829143/job/161406332087) detected a difference between the player shown and hidden behind the dock. In the uploaded screenshots, 66 of 6,464 pixels changed by one level at most in any RGB channel. All differences fell within x 0–55 and y 2–30 around the left selection. This does not establish whether the cause was compositing or a real overlap.
+
+The [browser check](../../../../site/orbit/test.mjs) now waits for consecutive identical crops with and without the player. Both must still match exactly. Removing the clip must visibly change the same crop. Restoring it must give the original bytes without a new glass submission. The updated offline player (`glassloom-84ed4bbe65a7583e`) passed on macOS 27.3.1 in Chromium 161 with WebGPU and WebGL 2 using SwiftShader. The opaque WebKit and Firefox replays also passed. Repeat on the Ubuntu runner.

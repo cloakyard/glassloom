@@ -336,10 +336,23 @@ async function check(engine,backend) {
           }
           throw Error("Glass did not settle for paint comparison");
         });
-        const shown = await page.screenshot({clip,timeout:90000});
+        // The same submission can still reach two compositor frames.
+        // Require a stable crop on both sides of the visibility change.
+        // Keep byte equality, including the antialiased selection rim.
+        async function settledCrop() {
+          let previous;
+          for (let i=0;i<6;i++) {
+            const image = await page.screenshot({clip,timeout:90000});
+            if (previous?.equals(image)) return image;
+            previous = image;
+            await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+          }
+          throw Error("Unstable compositor crop for "+selector);
+        }
+        const shown = await settledCrop();
         await el(selector).evaluate(e=>e.style.visibility="hidden");
         let hidden;
-        try { hidden = await page.screenshot({clip,timeout:90000}); }
+        try { hidden = await settledCrop(); }
         finally { await el(selector).evaluate(e=>e.style.visibility=""); }
         const dir = process.env.ORBIT_PAINT_FAILURES;
         if (!shown.equals(hidden) && dir) {
@@ -350,6 +363,22 @@ async function check(engine,backend) {
         }
         assert.equal(await page.evaluate(()=>window.submits),submits,"Glass moved during "+selector+" paint check");
         assert(shown.equals(hidden),selector+" painted over the foreground glass");
+        if (selector==="#player") {
+          // A comparison entirely outside the overlap would pass even
+          // with a broken mask. Prove it catches the unmasked player.
+          const path = await el(selector).evaluate(e=>{
+            const path = e.style.clipPath;
+            e.style.clipPath = "none";
+            return path;
+          });
+          try {
+            assert(!shown.equals(await settledCrop()),"Unmasked player did not reach the dock");
+          } finally {
+            await el(selector).evaluate((e,path)=>e.style.clipPath=path,path);
+          }
+          assert(shown.equals(await settledCrop()),"Mask did not restore the dock");
+          assert.equal(await page.evaluate(()=>window.submits),submits,"Glass moved during mask check");
+        }
       };
       const tab = await point("#listen");
       const compact = await el("#dock").boundingBox();
