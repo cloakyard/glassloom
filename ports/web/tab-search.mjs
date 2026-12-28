@@ -134,8 +134,11 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
   }
   const feedback = {navigation:true,invalidate(){ queue(); invalidate(); }};
   const trigger = mountGlassButton(open,feedback);
-  const cancel = mountGlassButton(close,feedback);
-  const previous = mountGlassButton(back,feedback);
+  // A held Back or Close must relinquish its press and still let the
+  // dock dismiss Search on the same Escape. Its late lift does nothing.
+  const dismissButton = {...feedback,escapeOwner:root};
+  const cancel = mountGlassButton(close,dismissButton);
+  const previous = mountGlassButton(back,dismissButton);
   const buttons = [trigger,cancel,previous];
   // During travel the rail clips a fixed-size tab row. Drawing its
   // shrinking outline separately keeps hit testing and glyphs unscaled.
@@ -182,11 +185,9 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
     pull = tuck;
     root.style.setProperty(vars[3],String(pull));
     root.toggleAttribute("data-gl-search-travel",next>0 || recoil>0);
-    // The logical stage changes before a clipped returning tab can
-    // receive input. Keep invisible destinations out of the tab order.
-    if (stage==="tabs" && !wide && (value>=.5)!==(next>=.5)) bar.inert = next>=.5;
     value = next;
     focus = editing;
+    targets();
     root.style.setProperty(vars[0],String(value));
     root.style.setProperty(vars[1],String(focus));
     invalidate();
@@ -196,9 +197,19 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
     const now = clock.frame(time);
     draw(fold.sample(now,reduced.matches),edit.sample(now,reduced.matches));
   }
+  // Match the opacity thresholds in editor.css. A returning destination
+  // rejoins the tab order when its rail reappears. Back and Close receive
+  // keyboard focus immediately but only accept a new pointer when visible.
+  function targets() {
+    const hidden = stage==="editing" || (wide ? focus>=.5 : stage==="selected" || value>=.5);
+    if (bar.inert!==hidden) bar.inert = hidden;
+    const covered = wide ? value===0 || focus>=.5 : 3*value<=2+focus;
+    back.toggleAttribute("data-gl-search-covered",covered);
+    close.toggleAttribute("data-gl-search-covered",focus===0);
+  }
   function semantics() {
+    targets();
     open.inert = stage!=="tabs";
-    bar.inert = stage==="editing" || (!wide && (stage==="selected" || value>=.5));
     input.inert = stage==="tabs";
     back.inert = stage!=="selected";
     close.inert = stage!=="editing" || (wide && !wideClose);
@@ -459,6 +470,8 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
       else open.setAttribute("aria-expanded",expanded);
       for (const args of styles) root.style.setProperty(...args);
       close.removeAttribute("data-gl-search-hidden");
+      close.removeAttribute("data-gl-search-covered");
+      back.removeAttribute("data-gl-search-covered");
       delete root.dataset.glTabSearch;
       delete root.dataset.glSearchWide;
       delete root.dataset.glSearchTravel;

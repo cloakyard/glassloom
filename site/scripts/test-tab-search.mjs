@@ -520,7 +520,7 @@ async function exercise(page,width) {
     const saved=window.snapshot();
     const result={
       inert:saved.inert,expanded:saved.expanded,changes:changes.length-before,
-      buttonStyles:root.querySelectorAll(".gl-button").length,
+      buttonStyles:root.querySelectorAll(".gl-button, [data-gl-search-covered]").length,
       remaining:root.getAttributeNames().filter(a=>a.startsWith("data-gl-")),
       shift:[root.style.getPropertyValue("--gl-search-shift"),root.style.getPropertyPriority("--gl-search-shift")],
       active:view.layers.filter(layer=>layer.enabled()).length,
@@ -646,6 +646,133 @@ async function accessoryGrip(page) {
   }
 }
 
+// A second press can arrive before the first callback. Exercise the
+// browser's hit stack and its own trusted dispatch at the same geometry.
+async function routeDuringMotion(page,width,dir) {
+  await page.goto("http://localhost/");
+  await page.evaluate(mount);
+  await page.evaluate(dir=>{
+    document.documentElement.dir=dir;
+    const {view,root}=window.test;
+    const scheduled=new Map();
+    let id=0,time=performance.now()+10000;
+    Object.defineProperty(performance,"now",{configurable:true,value:()=>time});
+    window.requestAnimationFrame=callback=>{scheduled.set(++id,callback);return id;};
+    window.cancelAnimationFrame=key=>scheduled.delete(key);
+    const frame=ms=>{
+      time+=ms;
+      for (const [key,callback] of [...scheduled]) if (scheduled.delete(key)) callback(time);
+    };
+    const point=id=>{
+      const {x,y,width,height}=document.getElementById(id).getBoundingClientRect();
+      return [x+width/2,y+height/2];
+    };
+    const at=([x,y])=>document.elementFromPoint(x,y)?.closest("input,button")?.id;
+    window.probe=(kind,offset)=>{
+      view.close();
+      frame(1200);
+      if (window.test.dock.value!=="trips") window.test.dock.update({selection:"trips"});
+      view.select();
+      if (kind==="close") {
+        frame(1200);
+        view.focus();
+      }
+      if (kind==="restore" || kind==="rail") {
+        frame(1200);
+        view.focus();
+        frame(1200);
+        document.getElementById("outside").focus();
+        if (view.stage!=="selected") throw Error("Outside focus did not dismiss the tablet editor");
+      }
+      frame(offset);
+      const back=point("back"), field=point("term");
+      const target=kind==="rail"?"map":kind==="overlap"?"term":kind==="close"?"close":"back";
+      const coords=point(target);
+      const visible=+(kind==="rail" ? getComputedStyle(root.querySelector("[data-gl-tab-rail]")).opacity :
+        getComputedStyle(document.getElementById(kind==="close"?"close":"back")).opacity);
+      const hit=at(coords);
+      return {coords,hit,visible,overlaps:Math.abs(field[0]-back[0])<24.5};
+    };
+  },dir);
+  const report={};
+  const wide=width===820;
+  const checks=wide ? {overlap:[0,8,16,18],rail:[0,8,16,24,32,40],restore:[0,8,16,24,32,40]} :
+    {opening:[0,8,16,24,32,40],close:[0]};
+  for (const [kind,times] of Object.entries(checks)) {
+    const results=report[kind]={};
+    for (const ms of times) {
+      const {hit,visible,overlaps}=await page.evaluate(([kind,ms])=>window.probe(kind,ms),[kind,ms]);
+      if (kind==="overlap") assert(overlaps);
+      else assert.equal(visible,0);
+      results[ms]=hit??null;
+      if (routingOnly) continue;
+      // The edge of the retreating tablet editor crosses the original
+      // slot around 8 ms. It can still receive this press, never Back.
+      if (kind==="restore" && ms===8) assert(hit==null || hit==="term");
+      else assert.equal(hit,kind==="overlap" || kind==="close" || kind==="restore" && ms===0 ?
+        "term":undefined,kind+" "+dir+" "+ms+" ms");
+    }
+  }
+  report.actions={};
+  for (const method of ["mouse","touchscreen"]) {
+    const actions=report.actions[method]={};
+    const cases=wide ?
+      [["overlap",16,"editing"],["rail",16,"selected"],["restore",16,"selected"],["restore",40,"selected"],["restore",130,"tabs"]] :
+      [["opening",16,"selected"],["opening",120,"tabs"],["close",0,"editing"],["close",120,"tabs"]];
+    for (const [kind,ms,expected] of cases) {
+      const {coords,visible}=await page.evaluate(([kind,ms])=>window.probe(kind,ms),[kind,ms]);
+      if (expected==="tabs") assert(visible>0);
+      if (method==="mouse") await page.mouse.click(...coords);
+      else await page.touchscreen.tap(...coords);
+      const {state,selected}=await page.evaluate(()=>window.snapshot());
+      const key=kind+ms;
+      actions[key]=[state,selected];
+      // Touch adjustment can snap back to the nearby editor for another
+      // frame. Neither that input nor the bare plate may dismiss Search.
+      if (!routingOnly) {
+        assert.equal(selected,"trips");
+        if (key==="restore16" && method==="touchscreen") assert(["selected","editing"].includes(state));
+        else assert.equal(state,expected,key+" "+dir+" "+method);
+      }
+    }
+  }
+  // A plain Escape revokes the original hold and dismisses exactly
+  // once. It must not escape into a separate editor outside the dock.
+  report.escape={};
+  for (const mode of ["mouse","space","outside"]) {
+    for (const button of wide || mode==="outside" ? ["back"] : ["back","close"]) {
+      const {coords}=await page.evaluate(button=>{
+        const trial=window.probe(button==="back"?"opening":"close",900);
+        document.getElementById(button).focus();
+        window.test.changes.length=0;
+        return trial;
+      },button);
+      if (mode==="space") await page.keyboard.down("Space");
+      else {
+        await page.mouse.move(...coords);
+        await page.mouse.down();
+      }
+      // WebKit may not focus a mouse-pressed button on macOS.
+      await page.evaluate(id=>document.getElementById(id).focus(),mode==="outside"?"outside":button);
+      await page.keyboard.press("Escape");
+      const before=await page.evaluate(()=>window.snapshot().state);
+      if (mode==="space") await page.keyboard.up("Space");
+      else await page.mouse.up();
+      const {state,active,changes}=await page.evaluate(()=>window.snapshot());
+      const result=report.escape[button+"-"+mode]={before,state,active,changes};
+      if (!routingOnly) assert.deepEqual(result,mode==="outside" ?
+        {before:"selected",state:"selected",active:"outside",changes:[]} :
+        {before:"tabs",state:"tabs",active:"find",changes:["tabs"]});
+    }
+  }
+  // Keyboard activation follows logical focus, independently of the
+  // opacity gate used for the new pointer press.
+  await page.evaluate(()=>window.probe("opening",0));
+  await page.keyboard.press("Enter");
+  assert.equal((await page.evaluate(()=>window.snapshot())).state,"tabs");
+  return report;
+}
+
 async function run(engine,dir) {
   const browser=await engine.launch();
   const failures=[];
@@ -662,6 +789,11 @@ async function run(engine,dir) {
         return route.fulfill({path:join(dir,file)});
       });
       try {
+        if (!measureOnly) {
+          const routing=report[width]={};
+          for (const dir of ["ltr","rtl"]) routing[dir]=await routeDuringMotion(page,width,dir);
+          if (routingOnly) continue;
+        }
         const expansion=await exercise(page,width);
         if (expansion) {
           report.edges=compare(expansion,native);
@@ -706,10 +838,11 @@ async function run(engine,dir) {
 
 const [, ,option,output]=process.argv;
 const supplied=process.env.GLASSLOOM_WEB_PACKAGE;
+const routingOnly=option==="--measure-routing";
 const measureOnly=option==="--measure-opening";
-if (option && ((!measureOnly && option!=="--trajectory") || !output || (measureOnly && !supplied)))
-  throw new Error("Usage: node site/scripts/test-tab-search.mjs [--trajectory report.json] or set GLASSLOOM_WEB_PACKAGE and use --measure-opening baseline.json");
-if (measureOnly) console.log("Measuring a historical package only. No acceptance checks.");
+if (option && ((!measureOnly && !routingOnly && option!=="--trajectory") || !output || ((measureOnly || routingOnly) && !supplied)))
+  throw new Error("Usage: node site/scripts/test-tab-search.mjs [--trajectory report.json] or set GLASSLOOM_WEB_PACKAGE and use --measure-opening or --measure-routing baseline.json");
+if (measureOnly || routingOnly) console.log("Measuring a historical package only. No acceptance checks.");
 const scratch=supplied ? null : await mkdtemp(join(tmpdir(),"glassloom-tab-search-"));
 try {
   const folder=supplied ? resolve(supplied) : join(scratch,"web");
@@ -720,8 +853,10 @@ try {
   const runs=await Promise.allSettled([chromium,firefox,webkit].map(engine=>run(engine,join(folder,versions[0]))));
   const failures=runs.filter(result=>result.status==="rejected").map(result=>result.reason);
   if (failures.length) throw new AggregateError(failures,"Tab search checks failed");
-  if (output) await writeFile(output,JSON.stringify({package:versions[0],samples:captures.map(data=>data.length),
-    fromMs:timestamps[0],toMs:timestamps.at(-1),browsers:runs.map(result=>result.value)},null,2)+"\n");
+  if (output) {
+    const timing=routingOnly ? {} : {samples:captures.map(data=>data.length),fromMs:timestamps[0],toMs:timestamps.at(-1)};
+    await writeFile(output,JSON.stringify({package:versions[0],...timing,browsers:runs.map(result=>result.value)},null,2)+"\n");
+  }
 } finally {
   if (scratch) await rm(scratch,{recursive:true,force:true});
 }

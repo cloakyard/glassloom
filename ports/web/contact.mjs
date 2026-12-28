@@ -408,9 +408,19 @@ export function anyContactPoint(event,test) {
   return test(event);
 }
 
+// A composite control may own Escape for both its active button and its
+// surrounding presentation. Always revoke the press first. Leave the key
+// on its normal path only when the event actually reaches that owner.
+function cancelWithEscape(event,interrupt,owner) {
+  interrupt();
+  if (owner && event.composedPath().includes(owner)) return;
+  event.preventDefault();
+  event.stopPropagation();
+}
+
 // A checkbox or button activates on Space *release*. A panel can become
 // unavailable and return between the two keys, just as during a drag.
-export function bindActivation(element,signal,release,field=element,onSpace) {
+export function bindActivation(element,signal,release,field=element,onSpace,escapeOwner) {
   // undefined is idle. false waits for a revoked Space to lift, without
   // retaining a detached button, observer or path if that lift is lost.
   let space;
@@ -425,12 +435,7 @@ export function bindActivation(element,signal,release,field=element,onSpace) {
   signal.addEventListener("abort",interrupt,{once:true});
   element.addEventListener("keydown",event=>{
     if (event.defaultPrevented || event.isComposing || event.keyCode===229) return;
-    if (event.key==="Escape" && space) {
-      interrupt();
-      event.preventDefault();
-      event.stopPropagation();
-      return;
-    }
+    if (event.key==="Escape" && space) return cancelWithEscape(event,interrupt,escapeOwner);
     const key = event.key===" ";
     if (!key && !(event.key==="Enter" && event.target.localName==="button")) return;
     if (key && event.repeat) {
@@ -509,7 +514,8 @@ export function claimTouch(event,lifetime,signal) {
 
 // A second finger revokes ownership until both contacts lift. Native button
 // activation owns taps. Grids can use implicit capture on the original cell.
-export function bindContact(element, {signal, begin, move, end, cancel, capture = true, coalesced = false, retainPan, nativeClick = false}) {
+export function bindContact(element, {signal, begin, move, end, cancel, capture = true,
+  coalesced = false, retainPan, nativeClick = false, escapeOwner}) {
   const doc = element.ownerDocument;
   let contact, starting, interrupted, labelGuard, suppress = false;
   // A cancelled release can land on the wrapping label. WebKit then
@@ -662,9 +668,7 @@ export function bindContact(element, {signal, begin, move, end, cancel, capture 
           contact?.checkRemoval();
           return;
         }
-        e.preventDefault();
-        e.stopPropagation();
-        interrupt();
+        cancelWithEscape(e,interrupt,escapeOwner);
       },options);
       const touch = event.pointerType==="touch";
       const scroll = retainPan && touch ? scrollAxes(element) : null;

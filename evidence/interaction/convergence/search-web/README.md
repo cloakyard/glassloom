@@ -24,6 +24,8 @@ The first 40 ms of the default 400 ms launch now accelerate from rest. For norma
 
 ## Holding, reversing and changing input
 
+[Pointer routing during the first 40 ms](routing/README.md) now keeps the field above Back during the tablet handoff. An invisible destination can no longer dismiss Search. Across 72 early clicks and emulated taps, premature dismissals fell from 72 to zero. All 36 later Back and Close actions worked.
+
 The [pressure test](../../../../site/scripts/test-search-pressure.mjs) uses synthetic touch and a controlled clock on the packaged Coastline page with an opaque surface. The compact field inherits the rendered button scale while it replaces the button. The extra size fades out by halfway through the fold. At 8.33 ms the field was 77.52 px high. At 16.67 ms it was 73.39–73.40 px. A probe at x = 315 missed the input and one at x = 350 hit it on the first 1 ms sample. The test mirrors both probes in right-to-left layout and checks cancellation, retry and reduced motion.
 
 The [same ten inputs](../../../../crates/glassloom/tests/tab-search.json) interrupt selection, editing and return at phone and tablet widths. The [Rust replay](../../../../crates/glassloom/tests/tab_search.rs) and three browser engines check progress within 0.00001 and field edges within 0.05 logical pixels in both directions. The browser also checks focus, single change delivery, missing or stale animation frames, disabled controls and equal progress at shared 60 and 120 Hz timestamps. At 2,560 px wide, the trailing edge previously traveled 5.31 px offscreen. It now stays at least 4 px inside. The optional desktop Close stays 8 px from the field during direct expansion.

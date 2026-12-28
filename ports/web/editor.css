@@ -609,7 +609,7 @@
 }
 [data-gl-tab-search] > button.gl-button { display: grid; align-items: stretch; }
 [data-gl-tab-search] > button.gl-button > span { display: flex; }
-[data-gl-tab-search] > button[inert] { pointer-events: none; }
+[data-gl-tab-search] > button:is([inert],[data-gl-search-covered]) { pointer-events: none; }
 [data-gl-tab-search][data-gl-search-wide] {
   --rest: 44px;
   --outer: calc(50% - 150px);
@@ -654,6 +654,9 @@
   padding-inline-end: calc(14px * var(--edit));
   opacity: var(--edit);
 }
+/* The initial field overlaps Back in the tablet slot. Give the second
+   tap to the field wherever it still covers the returning symbol. */
+[data-gl-search-wide][data-gl-tab-search=selected] [data-gl-search-field] input { z-index: 1; }
 [data-gl-search-wide] > button.gl-button[data-gl-search-back] {
   inset-inline-start: calc(50% + 97px);
   width: 49px;

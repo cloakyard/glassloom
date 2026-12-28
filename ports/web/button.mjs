@@ -5,7 +5,7 @@ import {editorLayer} from "./surface.mjs";
 // The native button owns activation, focus, implicit capture and scrolling.
 // Only its inner face grows. A raised face cannot steal an adjacent tap.
 export function mountGlassButton(button,{invalidate = () => {},touchScale,
-  pointerScale = 1,spring,profiles,navigation = false} = {}) {
+  pointerScale = 1,spring,profiles,navigation = false,escapeOwner} = {}) {
   const face = button.firstElementChild;
   if (button.tagName !== "BUTTON" || button.childElementCount !== 1 || face.tagName !== "SPAN" ||
       button.classList.contains("gl-button"))
@@ -106,7 +106,7 @@ export function mountGlassButton(button,{invalidate = () => {},touchScale,
   // Keep the native hit area, implicit capture, click and form submission.
   // The shared contact guard filters only a release whose owner was revoked.
   const release = bindContact(button,{
-    signal,capture:false,nativeClick:true,
+    signal,capture:false,nativeClick:true,escapeOwner,
     begin(event) {
       if (disabled()) return false;
       if (tracking) finish();
@@ -133,7 +133,7 @@ export function mountGlassButton(button,{invalidate = () => {},touchScale,
   },button,(down,cancelled)=>{
     if (down) liftFace();
     else finish(cancelled);
-  });
+  },escapeOwner);
 
   // Return activates immediately. Only its visual feedback lasts until up.
   button.addEventListener("keydown",e=>{
