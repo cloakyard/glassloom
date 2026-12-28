@@ -1,0 +1,454 @@
+{
+  "wayland-1": {
+    "control": {
+      "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+      "appearance": "light",
+      "backend": "wayland",
+      "focused": true,
+      "limits": [
+        0.0,
+        20.0,
+        2.0
+      ],
+      "name": "Quantity",
+      "role": "spin button",
+      "scale": 1,
+      "states": {
+        "Down": 12.0,
+        "End": 20.0,
+        "Home": 0.0,
+        "Up": 14.0,
+        "accessible": 6.0,
+        "blocked-high": 20.0,
+        "blocked-low": 0.0,
+        "crossed-early": 12.0,
+        "crossed-limit": 0.0,
+        "down": 10.0,
+        "escape": 12.0,
+        "keyboard": 10.0,
+        "outside": 18.0,
+        "pressed": 12.0,
+        "released": 12.0,
+        "repeat-end": 20.0,
+        "rest": 10.0,
+        "restored": 10.0,
+        "snap": 12.0
+      }
+    },
+    "movement": {
+      "before": {
+        "backend": "wayland",
+        "scale": 1,
+        "original": [
+          170.0,
+          88.0,
+          20.0,
+          24.0
+        ],
+        "relocated": [
+          210.0,
+          88.0,
+          20.0,
+          24.0
+        ],
+        "initial": 12.0,
+        "pressed": 14.0,
+        "held": 14.0,
+        "holdMs": 754,
+        "released": 14.0,
+        "fresh": 12.0
+      },
+      "after": {
+        "backend": "wayland",
+        "scale": 1,
+        "original": [
+          170.0,
+          88.0,
+          20.0,
+          24.0
+        ],
+        "relocated": [
+          210.0,
+          88.0,
+          20.0,
+          24.0
+        ],
+        "initial": 12.0,
+        "pressed": 14.0,
+        "held": 14.0,
+        "holdMs": 756,
+        "released": 14.0,
+        "fresh": 12.0
+      }
+    },
+    "frames": {
+      "rest": {
+        "changedFacePixels": 0,
+        "changedWindowPixels": 0
+      },
+      "restored": {
+        "changedFacePixels": 0,
+        "changedWindowPixels": 0
+      },
+      "accessible": {
+        "changedFacePixels": 0,
+        "changedWindowPixels": 0
+      },
+      "keyboard": {
+        "changedFacePixels": 0,
+        "changedWindowPixels": 0
+      },
+      "escape": {
+        "changedFacePixels": 0,
+        "changedWindowPixels": 0
+      },
+      "crossed-early": {
+        "changedFacePixels": 0,
+        "changedWindowPixels": 0
+      },
+      "crossed-limit": {
+        "changedFacePixels": 0,
+        "changedWindowPixels": 0
+      }
+    }
+  },
+  "wayland-2": {
+    "control": {
+      "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+      "appearance": "light",
+      "backend": "wayland",
+      "focused": true,
+      "limits": [
+        0.0,
+        20.0,
+        2.0
+      ],
+      "name": "Quantity",
+      "role": "spin button",
+      "scale": 2,
+      "states": {
+        "Down": 12.0,
+        "End": 20.0,
+        "Home": 0.0,
+        "Up": 14.0,
+        "accessible": 6.0,
+        "blocked-high": 20.0,
+        "blocked-low": 0.0,
+        "crossed-early": 12.0,
+        "crossed-limit": 0.0,
+        "down": 10.0,
+        "escape": 12.0,
+        "keyboard": 10.0,
+        "outside": 18.0,
+        "pressed": 12.0,
+        "released": 12.0,
+        "repeat-end": 20.0,
+        "rest": 10.0,
+        "restored": 10.0,
+        "snap": 12.0
+      }
+    },
+    "movement": {
+      "before": {
+        "backend": "wayland",
+        "scale": 2,
+        "original": [
+          170.0,
+          88.0,
+          20.0,
+          24.0
+        ],
+        "relocated": [
+          210.0,
+          88.0,
+          20.0,
+          24.0
+        ],
+        "initial": 12.0,
+        "pressed": 14.0,
+        "held": 14.0,
+        "holdMs": 752,
+        "released": 14.0,
+        "fresh": 12.0
+      },
+      "after": {
+        "backend": "wayland",
+        "scale": 2,
+        "original": [
+          170.0,
+          88.0,
+          20.0,
+          24.0
+        ],
+        "relocated": [
+          210.0,
+          88.0,
+          20.0,
+          24.0
+        ],
+        "initial": 12.0,
+        "pressed": 14.0,
+        "held": 14.0,
+        "holdMs": 762,
+        "released": 14.0,
+        "fresh": 12.0
+      }
+    },
+    "frames": {
+      "rest": {
+        "changedFacePixels": 0,
+        "changedWindowPixels": 0
+      },
+      "restored": {
+        "changedFacePixels": 0,
+        "changedWindowPixels": 0
+      },
+      "accessible": {
+        "changedFacePixels": 0,
+        "changedWindowPixels": 0
+      },
+      "keyboard": {
+        "changedFacePixels": 0,
+        "changedWindowPixels": 0
+      },
+      "escape": {
+        "changedFacePixels": 0,
+        "changedWindowPixels": 0
+      },
+      "crossed-early": {
+        "changedFacePixels": 0,
+        "changedWindowPixels": 0
+      },
+      "crossed-limit": {
+        "changedFacePixels": 0,
+        "changedWindowPixels": 0
+      }
+    }
+  },
+  "x11-1": {
+    "control": {
+      "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+      "appearance": "light",
+      "backend": "x11",
+      "focused": true,
+      "limits": [
+        0.0,
+        20.0,
+        2.0
+      ],
+      "name": "Quantity",
+      "role": "spin button",
+      "scale": 1,
+      "states": {
+        "Down": 12.0,
+        "End": 20.0,
+        "Home": 0.0,
+        "Up": 14.0,
+        "accessible": 6.0,
+        "blocked-high": 20.0,
+        "blocked-low": 0.0,
+        "crossed-early": 12.0,
+        "crossed-limit": 0.0,
+        "down": 10.0,
+        "escape": 12.0,
+        "keyboard": 10.0,
+        "outside": 18.0,
+        "pressed": 12.0,
+        "released": 12.0,
+        "repeat-end": 20.0,
+        "rest": 10.0,
+        "restored": 10.0,
+        "snap": 12.0
+      }
+    },
+    "movement": {
+      "before": {
+        "backend": "x11",
+        "scale": 1,
+        "original": [
+          170.0,
+          88.0,
+          20.0,
+          24.0
+        ],
+        "relocated": [
+          210.0,
+          88.0,
+          20.0,
+          24.0
+        ],
+        "initial": 12.0,
+        "pressed": 14.0,
+        "held": 14.0,
+        "holdMs": 757,
+        "released": 14.0,
+        "fresh": 12.0
+      },
+      "after": {
+        "backend": "x11",
+        "scale": 1,
+        "original": [
+          170.0,
+          88.0,
+          20.0,
+          24.0
+        ],
+        "relocated": [
+          210.0,
+          88.0,
+          20.0,
+          24.0
+        ],
+        "initial": 12.0,
+        "pressed": 14.0,
+        "held": 14.0,
+        "holdMs": 752,
+        "released": 14.0,
+        "fresh": 12.0
+      }
+    },
+    "frames": {
+      "rest": {
+        "changedFacePixels": 0,
+        "changedWindowPixels": 0
+      },
+      "restored": {
+        "changedFacePixels": 0,
+        "changedWindowPixels": 0
+      },
+      "accessible": {
+        "changedFacePixels": 0,
+        "changedWindowPixels": 0
+      },
+      "keyboard": {
+        "changedFacePixels": 0,
+        "changedWindowPixels": 0
+      },
+      "escape": {
+        "changedFacePixels": 0,
+        "changedWindowPixels": 0
+      },
+      "crossed-early": {
+        "changedFacePixels": 0,
+        "changedWindowPixels": 0
+      },
+      "crossed-limit": {
+        "changedFacePixels": 0,
+        "changedWindowPixels": 0
+      }
+    }
+  },
+  "x11-2": {
+    "control": {
+      "adapter": "llvmpipe (LLVM 19.1.7, 128 bits)",
+      "appearance": "light",
+      "backend": "x11",
+      "focused": true,
+      "limits": [
+        0.0,
+        20.0,
+        2.0
+      ],
+      "name": "Quantity",
+      "role": "spin button",
+      "scale": 2,
+      "states": {
+        "Down": 12.0,
+        "End": 20.0,
+        "Home": 0.0,
+        "Up": 14.0,
+        "accessible": 6.0,
+        "blocked-high": 20.0,
+        "blocked-low": 0.0,
+        "crossed-early": 12.0,
+        "crossed-limit": 0.0,
+        "down": 10.0,
+        "escape": 12.0,
+        "keyboard": 10.0,
+        "outside": 18.0,
+        "pressed": 12.0,
+        "released": 12.0,
+        "repeat-end": 20.0,
+        "rest": 10.0,
+        "restored": 10.0,
+        "snap": 12.0
+      }
+    },
+    "movement": {
+      "before": {
+        "backend": "x11",
+        "scale": 2,
+        "original": [
+          170.0,
+          88.0,
+          20.0,
+          24.0
+        ],
+        "relocated": [
+          210.0,
+          88.0,
+          20.0,
+          24.0
+        ],
+        "initial": 12.0,
+        "pressed": 14.0,
+        "held": 14.0,
+        "holdMs": 754,
+        "released": 14.0,
+        "fresh": 12.0
+      },
+      "after": {
+        "backend": "x11",
+        "scale": 2,
+        "original": [
+          170.0,
+          88.0,
+          20.0,
+          24.0
+        ],
+        "relocated": [
+          210.0,
+          88.0,
+          20.0,
+          24.0
+        ],
+        "initial": 12.0,
+        "pressed": 14.0,
+        "held": 14.0,
+        "holdMs": 752,
+        "released": 14.0,
+        "fresh": 12.0
+      }
+    },
+    "frames": {
+      "rest": {
+        "changedFacePixels": 0,
+        "changedWindowPixels": 0
+      },
+      "restored": {
+        "changedFacePixels": 0,
+        "changedWindowPixels": 0
+      },
+      "accessible": {
+        "changedFacePixels": 0,
+        "changedWindowPixels": 0
+      },
+      "keyboard": {
+        "changedFacePixels": 0,
+        "changedWindowPixels": 0
+      },
+      "escape": {
+        "changedFacePixels": 0,
+        "changedWindowPixels": 0
+      },
+      "crossed-early": {
+        "changedFacePixels": 0,
+        "changedWindowPixels": 0
+      },
+      "crossed-limit": {
+        "changedFacePixels": 0,
+        "changedWindowPixels": 0
+      }
+    }
+  }
+}

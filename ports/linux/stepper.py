@@ -1,5 +1,6 @@
 """Test the public example through the compositor and AT-SPI."""
 import json
+from pathlib import Path
 import subprocess
 import sys
 import time
@@ -30,7 +31,30 @@ def key(name):
     subprocess.run(args, check=True)
 
 
-with fixture_pointer(backend, int(scale), geometry) as pointer:
+def bounds():
+    rect = node.get_component_iface().get_extents(Atspi.CoordType.WINDOW)
+    return [n / int(scale) for n in (rect.x, rect.y, rect.width, rect.height)]
+
+
+def resize(width):
+    if backend == "x11":
+        subprocess.run(["xdotool", "windowsize", "--sync", geometry,
+                        str(width * int(scale)), str(200 * int(scale))], check=True)
+        return geometry
+    subprocess.run(["swaymsg", '[title="^Glass stepper$"]', "resize", "set",
+                    "width", str(width), "px", "height", "200", "px"],
+                   stdout=subprocess.DEVNULL, check=True)
+
+    def resized():
+        tree = subprocess.check_output(["swaymsg", "-t", "get_tree"])
+        rect = subprocess.check_output(["jq", "-cer", '..|objects|select(.name?=="Glass stepper")|.rect'],
+                                       input=tree).decode()
+        return rect if json.loads(rect)["width"] == width else None
+
+    return eventually(resized, "Sway did not resize the stepper")
+
+
+with fixture_pointer(backend, int(scale), lambda: geometry) as pointer:
     pointer("move", 50, 50)
     check("rest", 10, True)
     pointer("move", 180, 94)
@@ -99,5 +123,37 @@ with fixture_pointer(backend, int(scale), geometry) as pointer:
         finally:
             pointer("release")
         check(name, expected)
+
+    # A physical down edits once immediately. Relayout moves the face 40 pt
+    # right. Hovering the new arrow with the same button held cannot rearm it.
+    before = bounds()
+    initial = value.get_current_value()
+    assert initial == 12, initial
+    pointer("move", 180, 94)
+    pointer("press")
+    try:
+        eventually(lambda: value.get_current_value() == 14, "Missing step before resize")
+        pressed = value.get_current_value()
+        geometry = resize(440)
+        eventually(lambda: abs(bounds()[0] - before[0] - 40) <= 1, "Stepper did not relocate")
+        after = bounds()
+        pointer("move", 220, 94)
+        start = time.monotonic()
+        time.sleep(.75)
+        held = value.get_current_value()
+        delay = round((time.monotonic() - start) * 1000)
+    finally:
+        pointer("release")
+    released = value.get_current_value()
+    pointer("move", 220, 106)
+    pointer("press")
+    pointer("release")
+    eventually(lambda: value.get_current_value() == released - 2, "Fresh down failed after resize")
+    result = dict(backend=backend, scale=int(scale), original=before, relocated=after,
+                  initial=initial, pressed=pressed, held=held, holdMs=delay, released=released,
+                  fresh=value.get_current_value())
+    Path(out, "relocation.json").write_text(json.dumps(result, indent=2) + "\n")
+    assert (pressed, held, released, result["fresh"]) == (14, 14, 14, 12), result
+    geometry = resize(360)
 print(json.dumps(dict(backend=backend, scale=int(scale), name=node.get_name(), role=node.get_role_name(),
                       focused=node.get_state_set().contains(Atspi.StateType.FOCUSED), limits=limits, states=states), indent=2))
