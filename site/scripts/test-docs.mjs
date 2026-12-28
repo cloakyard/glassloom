@@ -1,9 +1,48 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { chromium, firefox, webkit } from "playwright";
 import { groups } from "../src/docs/sidebar.mjs";
 
 const origin = process.env.SITE_URL || "http://127.0.0.1:4321";
 const topics = groups.flatMap(([, entries]) => entries.map(([slug]) => `/docs/${slug}/`));
+
+// Verify the actual resources readers open, including shared comparisons
+// whose URL can stay valid when an old report is accidentally published.
+const root = new URL("../../", import.meta.url);
+const catalog = JSON.parse(await readFile(new URL("docs/swiftui-components.json", root), "utf8"));
+const platforms = ["macOS", "Linux", "Windows", "Web"];
+const targets = catalog.filter(group => !group.reference).flatMap(group => group.items);
+const verified = targets.filter(item => platforms.every(p => item[p]?.status === "Verified"));
+
+async function checkComponentReports(page) {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/components/");
+  const filter = page.locator("#component-status");
+  const rows = page.locator(".component-row:visible");
+  await filter.selectOption("Verified");
+  const links = await rows.evaluateAll(items => items.map(row => ({
+    name: row.querySelector("dt a").textContent,
+    proofs: Array.from(row.querySelectorAll(".component-evidence a"), a => [a.pathname, a.textContent]),
+  })));
+  assert.deepEqual(links.map(row => row.name), verified.map(item => item.name));
+  const sources = new Map();
+  for (const [index, { name, proofs }] of links.entries()) {
+    assert.deepEqual(proofs.map(([, text]) => text), platforms.map(p => p + " · Verified"), name);
+    for (const [i, [url]] of proofs.entries()) {
+      assert(url.startsWith("/source/"), name);
+      if (!sources.has(url)) {
+        const response = await page.request.get(url);
+        assert.equal(response.status(), 200, url);
+        sources.set(url, await response.body());
+      }
+      const path = verified[index][platforms[i]].evidence;
+      assert(sources.get(url).equals(await readFile(new URL(path, root))), name + " " + path);
+    }
+  }
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+  await filter.selectOption("open");
+  assert.equal(await rows.count(), targets.length - verified.length);
+}
 
 for (const engine of [chromium, webkit, firefox]) {
   const browser = await engine.launch();
@@ -109,7 +148,8 @@ for (const engine of [chromium, webkit, firefox]) {
       assert.equal(await staticPage.locator("#" + anchor).count(), 1, anchor);
       await staticPage.goBack();
     }
-    console.log(`${engine.name()} passed docs search, navigation, mobile code and no-script checks.`);
+    await checkComponentReports(page);
+    console.log(`${engine.name()} passed docs search, navigation, mobile code, no-script and ${verified.length * platforms.length} component evidence links.`);
   } finally {
     await browser.close();
   }
