@@ -184,6 +184,7 @@ impl<K: Eq + Clone + Into<ElementId> + 'static> GlassTabView<K> {
 
     /// The bar has one keyboard stop. Left and Right move across visible
     /// sections and wrap. Home and End jump to the first and last tabs.
+    /// Traversal away, Escape or a navigation key cancels a held preview.
     pub fn track_focus(mut self, handle: &FocusHandle) -> Self {
         self.dock.get_or_insert_default().focus = Some(handle.clone());
         self
@@ -227,7 +228,7 @@ impl<K: Eq + Clone + Into<ElementId> + 'static> GlassTabView<K> {
             .iter()
             .position(|k| Some(k) == selected.as_ref())
             .unwrap_or_default();
-        let lens = lens::BarLens::new(&self, &keys, current, w, cx);
+        let lens = lens::BarLens::new(&self, &keys, current, Some(handle.clone()), w, cx);
         let landing = lens::Landing::Dock {
             radius: m.selection_radius,
             opaque: dock.opaque,
@@ -401,8 +402,8 @@ impl<K: Eq + Clone + Into<ElementId> + 'static> GlassTabView<K> {
         let plate = lens.backdrop(move |bounds, w, cx| {
             surface.paint_with_calibration(bounds, w, crate::GlassCalibration::for_window(w, cx));
         });
-        strip =
-            strip.child(lens.overlay(titles, self.select.clone(), Some(handle.clone()), landing));
+        let cancel_grip = lens.cancel_grip();
+        strip = strip.child(lens.overlay(titles, self.select.clone(), landing));
         let select = self.select;
         let mut panel = div()
             .relative()
@@ -438,12 +439,20 @@ impl<K: Eq + Clone + Into<ElementId> + 'static> GlassTabView<K> {
             if !handle.is_focused(w) || event.keystroke.modifiers != Default::default() {
                 return;
             }
-            if let Some(next) = advance(current, keys.len(), &event.keystroke.key) {
-                w.prevent_default();
-                cx.stop_propagation();
-                if next != current {
-                    select(keys[next].clone(), w, cx);
-                }
+            let key = event.keystroke.key.as_str();
+            let next = advance(current, keys.len(), key);
+            if next.is_none() && key != "escape" {
+                return;
+            }
+            // Home on the first tab still supersedes any pointer preview.
+            // Leave Escape to the host when no gesture owns it.
+            if !cancel_grip(cx) && next.is_none() {
+                return;
+            }
+            w.prevent_default();
+            cx.stop_propagation();
+            if let Some(next) = next.filter(|&i| i != current) {
+                select(keys[next].clone(), w, cx);
             }
         });
         // Only the page is clipped. The floating selection may extend

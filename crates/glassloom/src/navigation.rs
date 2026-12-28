@@ -247,7 +247,7 @@ impl<K: Eq + Clone + Into<ElementId> + 'static> RenderOnce for GlassTabView<K> {
         let lens = keys
             .iter()
             .position(|k| *k == self.selected)
-            .map(|current| lens::BarLens::new(&self, &keys, current, w, _cx));
+            .map(|current| lens::BarLens::new(&self, &keys, current, None, w, _cx));
         let moving = lens.as_ref().is_some_and(|lens| lens.moving);
         let has_lens = lens.is_some();
         let fill = rgb(if night { 0x393939 } else { 0xdedede });
@@ -327,7 +327,7 @@ impl<K: Eq + Clone + Into<ElementId> + 'static> RenderOnce for GlassTabView<K> {
             bar = bar.child(item.child(div().when(moving, |d| d.opacity(0.)).child(tab.title)));
         }
         if let Some(lens) = lens {
-            bar = bar.child(lens.overlay(titles, self.select, None, landing));
+            bar = bar.child(lens.overlay(titles, self.select, landing));
         }
         div()
             .id(self.id)

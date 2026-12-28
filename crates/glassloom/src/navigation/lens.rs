@@ -456,6 +456,7 @@ struct Motion {
     boxes: Vec<Rect>,
     current: usize,
     grip: Option<Grip>,
+    press_focus: crate::focus::PressFocus,
     motion: GlassTabMotion,
     elasticity: GlassTabElasticity,
     pull: Option<Response>,
@@ -671,6 +672,16 @@ impl Motion {
 
     fn cancel(&mut self, now: Instant) {
         self.land(now, true);
+    }
+
+    // A drag may start without keyboard focus. Only interrupt it when
+    // focus that belonged to this bar moves elsewhere during the grip.
+    fn observe_focus(&mut self, focused: bool, now: Instant) -> bool {
+        if self.press_focus.update(focused) && self.grip.is_some() {
+            self.cancel(now);
+            return true;
+        }
+        false
     }
 
     fn land(&mut self, now: Instant, cancelled: bool) {
@@ -1330,6 +1341,7 @@ impl Motion {
 
 pub(super) struct BarLens {
     state: Entity<Motion>,
+    focus: Option<FocusHandle>,
     hits: Rc<RefCell<Vec<Hitbox>>>,
     pub moving: bool,
     pub held: bool,
@@ -1342,6 +1354,7 @@ impl BarLens {
         view: &GlassTabView<K>,
         keys: &[K],
         current: usize,
+        focus: Option<FocusHandle>,
         w: &mut Window,
         cx: &mut App,
     ) -> Self {
@@ -1370,6 +1383,7 @@ impl BarLens {
             }
             let now = Instant::now();
             s.sync(keys.iter().cloned().map(Into::into), current, now);
+            s.observe_focus(focus.as_ref().is_some_and(|h| h.is_focused(w)), now);
             s.custom_lens = configured.is_some();
             s.grip.is_some() || (s.leg.is_some() && !s.resting_release(now))
         });
@@ -1380,10 +1394,25 @@ impl BarLens {
         Self {
             held: state.read(cx).grip.is_some(),
             state,
+            focus,
             hits: Rc::new(RefCell::new(Vec::with_capacity(keys.len()))),
             moving,
             style,
             automatic: configured.is_none(),
+        }
+    }
+
+    pub fn cancel_grip(&self) -> impl Fn(&mut App) -> bool + use<> {
+        let state = self.state.clone();
+        move |cx| {
+            if state.read(cx).grip.is_none() {
+                return false;
+            }
+            state.update(cx, |s, cx| {
+                s.cancel(Instant::now());
+                cx.notify();
+            });
+            true
         }
     }
 
@@ -1430,7 +1459,6 @@ impl BarLens {
         self,
         tabs: Vec<(K, SharedString)>,
         select: Select<K>,
-        focus: Option<FocusHandle>,
         landing: Landing,
     ) -> impl IntoElement + use<K> {
         canvas(
@@ -1438,6 +1466,7 @@ impl BarLens {
             move |_, _, w, cx| {
                 let Self {
                     state,
+                    focus,
                     hits,
                     moving,
                     mut style,
@@ -1463,7 +1492,55 @@ impl BarLens {
                     }
                     draw(frame, style, &hits.borrow(), &tabs, landing, w, cx);
                 }
+                // Blur notifications follow paint. Check both pointer paths
+                // immediately, including a move or lift in the same turn as
+                // keyboard traversal. Share one focus handle across hooks.
+                enum Input {
+                    Begin(usize, Position, bool),
+                    Move(Position),
+                    End(Option<Position>),
+                }
+                let targets = hits.clone();
+                let input = Rc::new(
+                    move |state: &Entity<Motion>, input: Input, w: &mut Window, cx: &mut App| {
+                        let next = state.update(cx, |s, cx| {
+                            let now = Instant::now();
+                            cx.notify();
+                            if s.observe_focus(focus.as_ref().is_some_and(|h| h.is_focused(w)), now)
+                            {
+                                return None;
+                            }
+                            match input {
+                                Input::Begin(index, at, touch) => s.begin(index, at, touch, now),
+                                Input::Move(at) => s.track(at, now),
+                                Input::End(at) => {
+                                    let at = at.filter(|_| w.is_window_active());
+                                    let inset = if s.grip.is_some_and(|g| g.touch_input) {
+                                        landing.border()
+                                    } else {
+                                        px(0.)
+                                    };
+                                    let hit = at.and_then(|p| {
+                                        visible_target(p, &targets.borrow(), inset, w)
+                                    });
+                                    return s.finish_input(at, hit, now);
+                                }
+                            }
+                            None
+                        });
+                        if let Some((i, changed)) = next {
+                            if let Some(handle) = &focus {
+                                crate::focus::focus(handle, w, cx);
+                            }
+                            if changed {
+                                select(tabs[i].0.clone(), w, cx);
+                            }
+                            cx.stop_propagation();
+                        }
+                    },
+                );
                 let down = state.clone();
+                let begin = input.clone();
                 let targets = hits.clone();
                 w.on_mouse_event(move |e: &MouseDownEvent, phase, w, cx| {
                     if e.button != MouseButton::Left || w.is_touch_tap() {
@@ -1485,66 +1562,32 @@ impl BarLens {
                         && let Some(index) =
                             visible_target(e.position, &targets.borrow(), px(0.), w)
                     {
-                        down.update(cx, |s, cx| {
-                            s.begin(index, e.position, false, Instant::now());
-                            cx.notify();
-                        });
+                        begin(&down, Input::Begin(index, e.position, false), w, cx);
                         crate::request_glass_frame(w);
                     }
                 });
                 let mouse = state.clone();
-                w.on_mouse_event(move |e: &MouseMoveEvent, phase, _, cx| {
+                let track = input.clone();
+                w.on_mouse_event(move |e: &MouseMoveEvent, phase, w, cx| {
                     if !phase.capture() || !mouse.read(cx).grip.is_some_and(|g| !g.touch_input) {
                         return;
                     }
-                    mouse.update(cx, |s, cx| {
-                        if e.pressed_button == Some(MouseButton::Left) {
-                            s.track(e.position, Instant::now());
-                        } else {
-                            s.cancel(Instant::now());
-                        }
-                        cx.notify();
-                    });
+                    let event = if e.pressed_button == Some(MouseButton::Left) {
+                        Input::Move(e.position)
+                    } else {
+                        Input::End(None)
+                    };
+                    track(&mouse, event, w, cx);
                 });
-                let targets = hits.clone();
-                let release = Rc::new(
-                    move |s: &Entity<Motion>,
-                          at: Option<Position>,
-                          w: &mut Window,
-                          cx: &mut App| {
-                        let at = at.filter(|_| w.is_window_active());
-                        let next = s.update(cx, |s, cx| {
-                            let inset = if s.grip.is_some_and(|g| g.touch_input) {
-                                landing.border()
-                            } else {
-                                px(0.)
-                            };
-                            let hit =
-                                at.and_then(|p| visible_target(p, &targets.borrow(), inset, w));
-                            let next = s.finish_input(at, hit, Instant::now());
-                            cx.notify();
-                            next
-                        });
-                        if let Some((i, changed)) = next {
-                            if let Some(handle) = &focus {
-                                crate::focus::focus(handle, w, cx);
-                            }
-                            if changed {
-                                select(tabs[i].0.clone(), w, cx);
-                            }
-                            cx.stop_propagation();
-                        }
-                    },
-                );
                 let mouse = state.clone();
-                let done = release.clone();
+                let done = input.clone();
                 w.on_mouse_event(move |e: &MouseUpEvent, phase, w, cx| {
                     if phase.capture()
                         && e.button == MouseButton::Left
                         && !w.is_touch_tap()
                         && mouse.read(cx).grip.is_some_and(|g| !g.touch_input)
                     {
-                        done(&mouse, Some(e.position), w, cx);
+                        done(&mouse, Input::End(Some(e.position)), w, cx);
                     }
                 });
                 w.on_mouse_event(move |e: &TouchDragEvent, phase, w, cx| {
@@ -1567,10 +1610,7 @@ impl BarLens {
                             cx.stop_propagation();
                             return;
                         }
-                        state.update(cx, |s, cx| {
-                            s.begin(index, e.position, true, Instant::now());
-                            cx.notify();
-                        });
+                        input(&state, Input::Begin(index, e.position, true), w, cx);
                         crate::request_glass_frame(w);
                     } else {
                         if !state
@@ -1581,17 +1621,10 @@ impl BarLens {
                             return;
                         }
                         if matches!(e.phase, TouchPhase::Moved) {
-                            state.update(cx, |s, cx| {
-                                s.track(e.position, Instant::now());
-                                cx.notify();
-                            });
+                            input(&state, Input::Move(e.position), w, cx);
                         } else {
-                            release(
-                                &state,
-                                matches!(e.phase, TouchPhase::Ended).then_some(e.position),
-                                w,
-                                cx,
-                            );
+                            let at = matches!(e.phase, TouchPhase::Ended).then_some(e.position);
+                            input(&state, Input::End(at), w, cx);
                         }
                     }
                     cx.stop_propagation();
@@ -1850,6 +1883,31 @@ mod tests {
                 Bounds::new(point(px(116.), px(4.)), size(px(120.), px(44.))),
             ],
             ..Motion::default()
+        }
+    }
+
+    #[test]
+    fn a_focus_transfer_lands_without_a_lift_and_allows_an_unfocused_regrip() {
+        let start = Instant::now();
+        let at = |ms| start + Duration::from_millis(ms);
+        for touch in [false, true] {
+            let mut s = two_tabs();
+            let style = s.style(None);
+            let origin = s.sample(start, style).rect.center();
+            let destination = s.boxes[1].center();
+            assert!(!s.observe_focus(true, start));
+            s.begin(0, origin, touch, start);
+            s.track(destination, at(60));
+            s.sample(at(240), style);
+            assert!(s.observe_focus(false, at(240)));
+            assert!(!s.observe_focus(false, at(241)));
+            assert!(s.grip.is_none() && s.pending_selection.is_none());
+            assert_eq!(s.sample(at(960), style).rect, s.boxes[0]);
+            assert_eq!(s.finish_action(Some(destination), at(961)), None);
+
+            s.begin(1, destination, touch, at(980));
+            assert!(!s.observe_focus(false, at(990)));
+            assert_eq!(s.finish_action(Some(destination), at(999)), Some((1, true)));
         }
     }
 
