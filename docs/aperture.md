@@ -136,7 +136,11 @@ For a material comparison, add `GLASSLOOM_SURF_MATERIALS=1` to the same launch c
 
 Grab the lens to give it keyboard focus. Space also toggles playback when the lens has focus. Focused controls keep their own keyboard actions.
 
-Scene, Material and Lens shape each have one Tab stop. Drag the selected capsule onto a neighbor and reverse direction. The glass follows the contact while the picture and lens keep their current values. Lift to commit or press Escape to cancel. With the keyboard, use Left and Right to preview a choice and Space to select it. The [Web pickers](../ports/web/README.md) preserve the original thumbnails and symbols during pickup. In [Rust](../crates/glassloom/examples/aperture.rs), use `GlassSegmentedPicker::on_shared_surface` to place a custom icon or thumbnail on an existing glass plate. Keep each option’s accessible name even when the plate only shows the image.
+Scene, Material and Lens shape each have one Tab stop. Drag the selected capsule onto a neighbor and reverse direction. The glass follows the contact while the picture and lens keep their current values. Lift to commit or press Escape to cancel.
+
+On the Web, look for scene tabs below the pickers on a phone and at the top center on a wide screen. Left and Right activate adjacent tabs. Home and End select the first and last scenes. In the material and shape pickers, Left and Right preview a choice and Space selects it. Turn on Reduce Motion to switch finishes immediately.
+
+The [Web app](../site/src/aperture/app.mjs) uses `mountTabDock` and `tabDockLayers` for the scene bar, `mountPicker` for the two values, `mountGlassButton` for actions and `mountPopover` for Lens settings. Toolbar buttons share a glass surface. Play has its own surface. In [Rust](../crates/glassloom/examples/aperture.rs), the scene selector uses `GlassSegmentedPicker::on_shared_surface` for photo thumbnails. Each option keeps its accessible name.
 
 1. Select **Blue hour**. Press near the edge of the circle and drag across the river. Reverse direction, then release and pick it up again during the spring return. Check that the point under your finger stays put at pickup.
 2. Start another drag. Press Escape before releasing. The lens should return to its previous position and stay there when you lift.
@@ -151,9 +155,11 @@ node site/scripts/inspect.mjs verify app/aperture --renderer webgl --viewport 39
   --target aperture.sample --target aperture.play
 ```
 
-For coding agents, read the `checked` state of the nine radios under `aperture.scenes`, `aperture.materials` and `aperture.forms`. Playback reports `pressed`. See [the recorded gesture](../evidence/interaction/aperture/gesture.jsonl) for a selection, drag reversal and settings inspection.
+For coding agents, read `selected` on the three scene tabs under `aperture.scenes` and `checked` on the six radios under `aperture.materials` and `aperture.forms`. Playback reports `pressed`. See [the recorded gesture](../evidence/interaction/aperture/gesture.jsonl) for a selection, drag reversal and settings inspection.
 
 ## Compare results
+
+Compare the [SwiftUI and Web screenshots](../evidence/interaction/aperture/swiftui-27/README.md) side by side. The study includes the SwiftUI reference, a measurement script and results for the lens interior and outer two points on each simulator.
 
 Use the [recorded runs and limitations](../evidence/interaction/aperture/README.md) and the [design review](../site/design/contract.md). SwiftUI Liquid Glass, iOS 27 and iPadOS 27 are the design references. Frosted is Glassloom’s own composition. The browser adapts its layout and lens size to the viewport and shows size as a percentage. The desktop app reports points. Match the visible lens size before comparing screenshots.
 
