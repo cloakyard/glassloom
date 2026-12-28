@@ -1,4 +1,8 @@
 export const sources = [
+  { path: "evidence/verification/scene-work/README.md", file: "scene-render-work", label: "Drawing overlapping glass in Aperture" },
+  { path: "evidence/verification/picker-queued/README.md", file: "queued-picker-clicks", label: "Rapid Mac picker clicks between frames" },
+  { path: "evidence/verification/adaptive-reuse/README.md", file: "adaptive-sampling", label: "Reusing background measurements" },
+  { path: "evidence/verification/dock-feedback/vertical/README.md", file: "tab-vertical-exit", label: "Leaving a held tab vertically" },
   { path: "evidence/interaction/aperture/swiftui-27/turns/README.md", file: "aperture-scene-turns", label: "Reversing a scene drag on iPhone and iPad" },
   { path: "evidence/verification/slider-web/README.md", file: "web-slider-handoffs", label: "Web sliders when a player changes tracks" },
   { path: "evidence/verification/picker-native/README.md", file: "native-picker-updates", label: "Updating a picker during a drag on Mac" },

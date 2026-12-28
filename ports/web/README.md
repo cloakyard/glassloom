@@ -284,6 +284,8 @@ After authorizing a new viewport-sized preview, pass `surface.setBackdrop({paint
 
 ### Adapt glass to the backdrop
 
+The [sampler](../../evidence/verification/adaptive-reuse/README.md) reuses measurements for fixed controls on the same keyed painting. Change the backdrop key whenever the artwork changes. Omit the key for an unkeyed live feed. Text elements covering the same pixels share the scan but keep their own contrast history.
+
 Use `setAdaptiveMaterial(true)` once at startup to let each glass control follow the artwork directly behind it. The default is off. A floating control over a bright page uses light glass with dark ink. The same control over a dark photo uses dark glass with light ink. Neighboring controls can make different choices. The page's own appearance and artwork stay unchanged.
 
 Load `layout.css` for inherited text and `currentColor` icons. Import the functions from the same build. The [scrolling example](../../site/src/luminance/app.mjs) uses real buttons, a switch and a picker. From the repository root, run `npm --prefix site run build:luminance` and open `target/Adaptive Glass.html`. Scroll in either direction or use the arrow. Turn the switch off to compare with fixed dark glass. Try the same movement in Clear, Regular and Frosted.
