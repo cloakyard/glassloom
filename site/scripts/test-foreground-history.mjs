@@ -212,3 +212,78 @@ test("the seventeenth key evicts the oldest choice",()=>{
   assert.equal(draw(1),undefined);
   assert(draw(0));
 });
+
+function motion() {
+  let queued = true, redraws = 0;
+  const tracker = trackForeground(()=>redraws++,()=>queued);
+  const el = label();
+  const dark = {preview:()=>({color:"white",face:"dark"})};
+  const light = {preview:()=>({color:"black",face:"light"})};
+  const area = {left:0,top:0,width:80,height:30};
+  const draw = (painting,tones=dark,remember=false)=>{
+    const inspect = tracker.inspect([el],area,painting,undefined,25,remember,tones);
+    return prepareLayers([{x:0,y:0,width:80,height:30,radius:3}],80,30,true,inspect).request;
+  };
+  const choice = ()=>[el.style.color,el.getAttribute(backing)];
+  return {el,draw,choice,clear:tracker.clear,dark,light,stop:()=>{queued=false},redraws:()=>redraws};
+}
+
+test("an existing next draw coalesces short-lived backing changes and the final read settles",()=>{
+  const {draw,choice,stop,redraws} = motion();
+  for (let i=0;i<12;i++) {
+    complete(draw(undefined),[0,255,"split"][i%3]);
+    assert.deepEqual(choice(),["white","dark"]);
+  }
+  stop();
+  complete(draw(undefined),255);
+  assert.deepEqual(choice(),["black",null]);
+  assert.equal(redraws(),0);
+});
+
+test("a queued geometry check uses the exact deferred color without another transfer",()=>{
+  const {draw,choice,light,redraws} = motion();
+  for (const [i,gray] of [255,0,"split"].entries()) {
+    const painting={key:i};
+    complete(draw(painting),gray);
+    assert.deepEqual(choice(),["white","dark"]);
+    assert.equal(draw(painting,light),undefined);
+    assert.deepEqual(choice(),[gray===0?"white":"black",gray==="split"?"light":null]);
+  }
+  assert.equal(redraws(),0);
+});
+
+test("unprotected previews get a needed backing immediately, even during animation",()=>{
+  const {draw,choice} = motion();
+  complete(draw(undefined,{preview:()=>({color:"white",face:null})}),"split");
+  assert.deepEqual(choice(),["black","light"]);
+});
+
+test("a new preview, a cache hit or opting out supersedes a deferred answer",()=>{
+  const {draw,choice,dark,light,clear} = motion();
+  complete(draw({key:1},dark,true),255);
+  const slow=draw({key:2},light,true);
+  assert.deepEqual(choice(),["black","light"]);
+  assert.equal(draw({key:1},dark,true),undefined);
+  assert.deepEqual(choice(),["black",null]);
+  complete(slow,"split");
+  complete(draw({key:3}),0);
+  assert.deepEqual(choice(),["white","dark"]);
+  const plain=draw({key:4},null);
+  assert.deepEqual(choice(),["white",null]);
+  complete(plain,255);
+  assert.deepEqual(choice(),["black",null]);
+  complete(draw({key:5}),255);
+  clear();
+  assert.deepEqual(choice(),["navy",null]);
+});
+
+test("a host color edit revokes provisional protection and is restored at teardown",()=>{
+  const {draw,el,choice,clear} = motion();
+  const request=draw({key:1});
+  el.style.setProperty("color","orange","");
+  complete(request,255);
+  assert.deepEqual(choice(),["black",null]);
+  clear();
+  assert.deepEqual(choice(),["orange",null]);
+  assert.equal(el.style.priority,"");
+});

@@ -598,7 +598,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
           void prepare(undefined, upgrade);
         } else if (visible) {
           const targets = labels === true ? boxes.keys() : labels;
-          if (targets) foreground ??= trackForeground(schedule);
+          if (targets) foreground ??= trackForeground(schedule, () => frame !== 0);
           const inspect = foreground?.inspect(targets, backdrop.frame, painting, boxes, foregroundTimeoutMs, foregroundHistory === true, tones);
           visible = renderer.draw(art, stack, painting, inspect, reuseOutput, () => current === revision) !== false;
           if (current !== revision) {

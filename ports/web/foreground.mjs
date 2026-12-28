@@ -117,9 +117,9 @@ function historyFor(prior, painting, layers, width, height, count) {
   return {layers, width, height, dark:painting.dark, entries:[]};
 }
 
-export function trackForeground(schedule) {
+export function trackForeground(schedule, frameQueued) {
   const managed = new Map();
-  let previous, pending, storage, timer, history;
+  let previous, pending, storage, timer, history, deferred;
 
   function setBacking(el, face) {
     if (face === null) el.removeAttribute(backing);
@@ -139,7 +139,7 @@ export function trackForeground(schedule) {
     style.setProperty("color", color, saved.priority);
     saved.ink = color;
   }
-  function applyChoice(el, choice) {
+  function applyChoice(el, choice, preview = false) {
     if (!choice) { restore(el); return; }
     const saved = managed.get(el);
     const state = saved ?? {original:el.getAttribute(backing), face:null};
@@ -147,6 +147,8 @@ export function trackForeground(schedule) {
     if (face !== state.face) setBacking(el, face ?? state.original);
     applyInk(el.style, state, either && saved?.ink ? saved.ink : color);
     state.face = face;
+    state.protectedPreview = preview && face !== null;
+    state.deferred = undefined;
     managed.set(el, state);
   }
   function restore(el) {
@@ -159,7 +161,7 @@ export function trackForeground(schedule) {
   }
   function clear() {
     const request = pending;
-    pending = previous = history = undefined;
+    pending = previous = history = deferred = undefined;
     clearTimeout(timer);
     request?.cancel?.();
     storage?.release();
@@ -212,7 +214,8 @@ export function trackForeground(schedule) {
         if (pixels === prior && !pending?.previews?.has(el) && !changes.some(rect => pixels.width
           ? intersects(rect,pixels) : pixels.some(([x,y]) => contains(rect,x,y)))) {
           const saved = managed.get(el);
-          if (saved) applyInk(el.style, saved, saved.ink);
+          if (saved?.deferred) applyChoice(el, saved.deferred);
+          else if (saved) applyInk(el.style, saved, saved.ink);
           continue;
         }
         sampled.push(el);
@@ -235,14 +238,18 @@ export function trackForeground(schedule) {
       // A hit above already has the exact answer. An older read must not
       // undo a newer preview, even on unkeyed video or a quick reversal.
       pending?.previews?.clear();
-      if (tones) for (const el of sampled) {
+      if (tones || deferred) for (const el of sampled) {
         const box = labels.get(el);
-        if (!box.width) continue;
-        const choice = tones.preview(el,box,width,height);
-        if (!choice) continue;
-        applyChoice(el,choice);
+        const choice = box.width && tones?.preview(el,box,width,height);
+        if (!choice) {
+          const saved = managed.get(el);
+          if (saved?.deferred) applyChoice(el, saved.deferred);
+          continue;
+        }
+        applyChoice(el,choice,true);
         if (pending) (pending.previews ??= new Set()).add(el);
       }
+      deferred = false;
       // One transfer per surface at a time. Coalesce motion, including a
       // final invalidation that arrives before the previous read completes.
       if (pending) {
@@ -309,6 +316,7 @@ export function trackForeground(schedule) {
         }
         if (request.dirty) schedule();
         if (request.obsolete) return;
+        const queued = tones && frameQueued?.();
         const choices = points && !request.dirty && entries === history?.entries ? [] : undefined;
         for (let i = 0; i < sampled.length; i++) {
           const el = sampled[i];
@@ -322,7 +330,15 @@ export function trackForeground(schedule) {
           const choice = sample.shared && Object.hasOwn(sample,"choice")
             ? sample.choice : ink(data, sample, bgra, packed);
           if (sample.shared) sample.choice = choice;
-          applyChoice(el,choice);
+          // Removing or inverting an opaque backing between motion
+          // frames can flash the label twice. Only a protected preview
+          // can wait for an already queued draw. An unchanged draw uses
+          // the exact result above. The last read at rest always applies.
+          const saved = queued && choice && managed.get(el);
+          if (saved?.protectedPreview && ownsInk(el.style,saved) && el.getAttribute(backing)===saved.face) {
+            saved.deferred = choice;
+            deferred = true;
+          } else applyChoice(el,choice);
           choices?.push(choice);
         }
         if (choices && choices.length === points.length) {
