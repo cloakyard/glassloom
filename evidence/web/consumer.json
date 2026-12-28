@@ -1,6 +1,6 @@
 {
-  "version": "glassloom-76dd8afc86cbb58e",
-  "sha256": "653823e2cf002e9ab8563d165499b6b4e122313e77d416ea4c5bff36273a7a4e",
+  "version": "glassloom-bf13aa11951f6755",
+  "sha256": "1fe5e7301912163842bd1da1024c35feeaa4be0de627e62921f6d32fe00d570e",
   "reproducible": true,
   "browsers": {
     "chromium": {
@@ -669,9 +669,9 @@
           false
         ],
         "moduleBytes": {
-          "full": 66630,
-          "standalone": 43048,
-          "controls": 53677
+          "full": 66801,
+          "standalone": 43219,
+          "controls": 53848
         }
       },
       "standaloneWebgl": {
