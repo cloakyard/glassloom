@@ -471,6 +471,8 @@ gesture=evidence/performance/metal/gesture-depth
 "$python" "$gesture/check.py" "$gesture/live" --check-recorded
 restart=evidence/performance/metal/restart
 "$python" "$restart/check.py" "$restart/live" --check-recorded
+stream=evidence/performance/metal/window-restart
+"$python" "$stream/check.py" "$stream/live" --check-recorded
 radial=evidence/performance/metal/radial
 "$python" "$radial/stages.py" --check-recorded
 "$python" scripts/transfer_report.py "$radial/offscreen" --check-recorded

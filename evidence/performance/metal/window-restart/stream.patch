@@ -1,0 +1,31 @@
+--- a/reference/FrameTrace.m
++++ b/reference/FrameTrace.m
+@@ -176,4 +176,6 @@
+ }
+
++#include "WindowStream.inc"
++
+ static NSDictionary *decision;
+
+@@ -230,4 +232,5 @@
+             NSMutableDictionary *input = [trace mutableCopy];
+             input[@"wheel_queued"] = wheels;
++            if (samples) input[@"window_samples"] = window_samples(epoch);
+             input[@"decision"] = decision;
+             input[@"final_limit"] = @(((CAMetalLayer *)view.layer).maximumDrawableCount);
+--- a/src/frame_study.rs
++++ b/src/frame_study.rs
+@@ -32,4 +32,5 @@
+         x: f32,
+     );
++    fn start_window_stream(host: *mut c_void);
+     fn probe_depth() -> bool;
+     fn probe_frame_finish(host: *mut c_void, path: *const c_char) -> bool;
+@@ -359,4 +360,7 @@
+                 }
+                 w.resize(bounds.size);
++                if option_env!("GLASS_OBSERVE").is_some() {
++                    unsafe { start_window_stream(crate::mac::host(w)) };
++                }
+                 crate::mac::set_capture_appearance(w, false)
+             })
