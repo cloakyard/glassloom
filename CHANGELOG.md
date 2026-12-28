@@ -6,6 +6,10 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 **0.3.0-dev.1** · [Try Glassloom 0.3 from source](docs/integration.md#try-glassloom-03) · [Open release checks](docs/roadmap.md#release-milestones)
 
+[Desktop tables](evidence/performance/table-order/README.md) now sort large lists and open folders faster. On Retina displays, [restoring a column](docs/integration.md#build-a-table) can split an odd point evenly across neighboring columns with `toggle_column_at_scale`.
+
+[Web toolbars and docks](evidence/performance/web-bands/README.md) can move together over the same artwork while refreshing only the exposed strips. [Web switches](evidence/verification/thumb-lift/rail/README.md) skip repeated rail updates. [Rust buttons](evidence/performance/button-lift/coefficients/README.md) reuse pressure calculations through a hold or rapid re-grip.
+
 [Mac sidebars](evidence/performance/sidebar-projection/README.md) now track the selected row while flattening the list. [Web buttons](evidence/verification/button-ownership/tint/README.md) stop requesting frames during a steady touch once the face settles. [Web steppers](evidence/verification/control-updates/README.md#space-after-a-stepper-touch) keep the first Space press after a cancelled touch in Chromium. Agents can [inspect each Metal submission](docs/agent-inspection.md#trace-a-metal-presentation) to distinguish skipped positions from late presentations.
 
 [Moving glass](evidence/performance/metal/plan/motion/README.md) on Metal reuses the transfer plan when fractional travel leaves the sampled pixels and dependencies unchanged. [Web steppers](evidence/verification/stepper/work/README.md) reuse native decimal calculations during a hold and handle all capitalizations of `step="any"` consistently.
