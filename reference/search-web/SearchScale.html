@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Scaled Search and software keyboard</title>
+<link rel="stylesheet" href="./BUILD/layout.css">
+<link rel="stylesheet" href="./BUILD/editor.css">
+<style>
+  body { margin:0; overflow:hidden; font:17px system-ui }
+  canvas { position:fixed; inset:0; width:100%; height:100%; z-index:-1 }
+  footer { position:fixed; left:50%; bottom:32px; width:304px;
+    transform-origin:bottom left; transform:scale(1.25) translateX(-50%) }
+  @media (min-width:700px) { footer { width:360px; transform:scale(2) translateX(-50%) } }
+  #next { position:fixed; top:12%; left:50%; transform:translateX(-50%); min-height:44px; font:inherit }
+</style>
+<body>
+<canvas aria-hidden="true"></canvas><canvas hidden aria-hidden="true"></canvas>
+<section id="map"></section><section id="trips"></section>
+<footer><main>
+  <div data-gl-tab-rail><nav class="gl-destinations"><div data-gl-section="places" role="tablist">
+    <button role="tab" id="one" aria-controls="map">Map</button>
+    <button role="tab" id="two" aria-controls="trips">Trips</button>
+  </div></nav></div>
+  <div data-gl-search-field><button id="find" aria-label="Search" aria-controls="term" type="button"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6 6"/></svg></span></button>
+    <input id="term" type="search" aria-label="Find places" placeholder="Find places" enterkeyhint="search"
+      autocapitalize="none" autocomplete="off" autocorrect="off" inert></div>
+  <button type="button" data-gl-search-back inert><span>Back</span></button>
+  <button type="button" data-gl-search-close inert><span>Close</span></button>
+</main></footer>
+<button id="next" hidden>Glass ready</button>
+<script type="module">
+import {loadShader,mountSurface,mountTabDock,mountTabSearch} from "./BUILD/index.mjs";
+
+const build="BUILD", records=JSON.parse(sessionStorage.getItem("search") || "{}");
+const trial=records[build]={viewport:[innerWidth,innerHeight,devicePixelRatio],changes:[],touches:[],inputs:[],geometry:[]};
+const main=document.querySelector("main"), field=document.querySelector("[data-gl-search-field]");
+const input=document.querySelector("input"), next=document.querySelector("#next");
+const [art,canvas]=document.querySelectorAll("canvas");
+const rect=node=>{const {x,y,width,height}=node.getBoundingClientRect();return [x,y,width,height]};
+let surface;
+const invalidate=()=>surface?.invalidate();
+const dock=mountTabDock(document.querySelector("nav"),{adaptive:{invalidate,container:main,breakpoints:{shortHeight:1}}});
+const bar=mountTabSearch(main,dock,{invalidate,onChange:stage=>trial.changes.push(stage)});
+function sample() {
+  return {field:rect(field),focus:document.activeElement.id,stage:bar.stage,live:field.hasAttribute("data-gl-live"),
+    shift:parseFloat(main.style.getPropertyValue("--gl-search-shift")) || 0,
+    view:[visualViewport.height,visualViewport.offsetTop,visualViewport.pageTop,visualViewport.scale,scrollY]};
+}
+document.addEventListener("pointerdown",e=>{
+  if(e.isTrusted && e.pointerType==="touch" && e.isPrimary)
+    trial.touches.push([e.target.closest("button,input")?.id,e.clientX,e.clientY]);
+},true);
+visualViewport.addEventListener("resize",()=>{
+  if(bar.stage==="editing") trial.geometry.push(sample());
+});
+input.addEventListener("input",e=>{
+  if(e.isTrusted) trial.inputs.push({value:input.value,...sample()});
+});
+input.addEventListener("keydown",e=>{
+  if(!e.isTrusted || e.key!=="Enter") return;
+  e.preventDefault();
+  trial.submit={value:input.value,...sample()};
+  bar.close();
+  setTimeout(async()=>{
+    trial.restored=sample();
+    sessionStorage.setItem("search",JSON.stringify(records));
+    const response=await fetch("/trace",{method:"POST",body:JSON.stringify({index:Object.keys(records).length,records})});
+    if(response.ok) next.textContent=build==="previous" ? "Next package" : "Finished";
+  },1200);
+});
+next.onclick=()=>{if(next.textContent==="Next package") location.href="current.html"};
+surface=mountSurface({art,canvas,shader:loadShader,webgpu:false,overlay:true,preferStandalone:"controls",
+  layers:bar.layers,paintBackdrop(el) {
+    const ctx=el.getContext("2d"), wash=ctx.createLinearGradient(0,0,el.width,el.height);
+    wash.addColorStop(0,"#b8dbc8");wash.addColorStop(1,"#6397c1");
+    ctx.fillStyle=wash;ctx.fillRect(0,0,el.width,el.height);
+  },onState({backend}) { if(backend) {trial.backend=backend; next.hidden=false;} }
+});
+</script>
+</body>
+</html>

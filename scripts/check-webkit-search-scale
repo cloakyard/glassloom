@@ -1,0 +1,120 @@
+#!/usr/bin/env python3
+"""Compare a scaled compact Search bar with the iOS and iPadOS software keyboard."""
+import argparse
+import json
+import math
+from pathlib import Path
+import tempfile
+
+try:
+    from webkit_fixture import MODELS, RUNTIME, SOURCE, capture, host, stage_module
+except ModuleNotFoundError:
+    from scripts.webkit_fixture import MODELS, RUNTIME, SOURCE, capture, host, stage_module
+
+ARCHIVE = SOURCE.parents[1] / "evidence/verification/search-parity/scale"
+
+
+def rect(box):
+    x, y, width, height = box
+    if not all(map(math.isfinite, box)) or width <= 0 or height <= 0:
+        raise ValueError(f"Invalid frame {box}")
+    return x, y, x + width, y + height
+
+
+def verify(report, model):
+    phone = model == MODELS[0]
+    viewport = [402, 874, 3] if phone else [820, 1180, 2]
+    scale = 1.25 if phone else 2
+    if report["model"] != model or report["runtime"] != RUNTIME:
+        raise ValueError("Unexpected simulator")
+    for name, frames in zip(("previous", "current"), report["frames"], strict=True):
+        trial = report["records"][name]
+        label = f"{model} {name}"
+        width, height, _ = viewport
+        if (trial["viewport"] != viewport or trial["backend"] != "WebGL 2" or
+                trial["changes"] != ["selected", "editing", "tabs"] or not trial["geometry"]):
+            raise ValueError(f"{label} missing WebGL, keyboard resize or state transition")
+        keyboard = rect(frames["keyboard"])
+        if keyboard[1] <= 0 or keyboard[3] > height or keyboard[3] - keyboard[1] < 100:
+            raise ValueError(f"{label} invalid software keyboard")
+        for frame in ("button", "selected"):
+            rect(frames[frame])
+        for touch, target, dx in zip(trial["touches"], ("find", "term"),
+                                     (100 if phone else 128, 30), strict=True):
+            key, x, y = touch
+            if (key != target or not math.isclose(x, width/2 + scale*dx, abs_tol=1) or
+                    not math.isclose(y, height - 32 - 31*scale, abs_tol=1)):
+                raise ValueError(f"{label} missed {target}")
+        if [item["value"] for item in trial["inputs"]] != ["l", "la", "lak", "lake"]:
+            raise ValueError(f"{label} missing trusted input")
+        if trial["submit"]["value"] != "lake":
+            raise ValueError(f"{label} incorrect submission")
+        gaps = []
+        for item in [*trial["inputs"], trial["submit"]]:
+            h, _, page, zoom, scroll = item["view"]
+            box = rect(item["field"])
+            if (item["stage"] != "editing" or item["focus"] != "term" or item["live"] is not True or
+                    not math.isclose(box[3] - box[1], 48*scale, abs_tol=.1) or
+                    zoom != 1 or not 0 < h < height or not 0 < h + page - scroll <= keyboard[1] + 1):
+                raise ValueError(f"{label} incorrect editor")
+            # WebKit can pan the page while showing a keyboard accessory.
+            # Use the client-space viewport edge, independently of XCTest.
+            gap = h + page - scroll - box[3]
+            if name == "current" and not math.isclose(gap, 8, abs_tol=.5):
+                raise ValueError(f"{label} editing clearance {gap}")
+            gaps.append(round(gap, 3))
+        for frame, item in (("focused", trial["inputs"][0]), ("typed", trial["submit"])):
+            # XCTest rounds out to whole points. Check the independent
+            # accessibility frame against the field sampled by the page.
+            if any(abs(a-b) > 1 for a, b in zip(rect(frames[frame]), rect(item["field"]), strict=True)):
+                raise ValueError(f"{label} mismatched {frame} frame")
+        restored = trial["restored"]
+        if (restored["stage"] != "tabs" or restored["focus"] != "find" or
+                restored["shift"] or restored["view"] != [height, 0, 0, 1, 0] or
+                not math.isclose(restored["field"][2], 62*scale, abs_tol=.1)):
+            raise ValueError(f"{label} keyboard or field left open")
+        print(label, "viewport gaps (pt)", gaps)
+
+
+def main():
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--model", choices=MODELS)
+    cli.add_argument("--check-recorded", action="store_true")
+    cli.add_argument("previous", type=Path, nargs="?")
+    cli.add_argument("current", type=Path, nargs="?")
+    cli.add_argument("output", type=Path, nargs="?")
+    args = cli.parse_args()
+    if args.check_recorded:
+        if args.previous or args.current or args.output or args.model:
+            cli.error("Use --check-recorded alone")
+        for model in MODELS:
+            report = json.loads((ARCHIVE / (model + ".json")).read_text())
+            if report["packages"] != {"previous": "glassloom-bf13aa11951f6755", "current": "glassloom-066328ab721bf001"}:
+                raise ValueError(f"{model} unexpected archived package")
+            verify(report, model)
+        return
+    if not args.previous or not args.current or not args.output:
+        cli.error("Supply previous and current packages and a new output directory")
+    out = args.output.resolve()
+    out.mkdir(parents=True)
+    with tempfile.TemporaryDirectory(dir=out) as tmp:
+        source = Path(tmp)
+        pages = source / "pages"
+        pages.mkdir()
+        packages = {}
+        html = (SOURCE / "SearchScale.html").read_text()
+        for name, package, page in (("previous", args.previous, "explore"), ("current", args.current, "current")):
+            packages[name] = stage_module(package, pages / name)
+            (pages / (page + ".html")).write_text(html.replace("BUILD", name))
+        with host(source, "SearchScaleTests.swift") as traces:
+            for model in [args.model] if args.model else MODELS:
+                records, log = capture(model, source, out, traces, name="Search scale")
+                line, = [s for s in log.read_text().splitlines() if "Search scale verified " in s]
+                frames = json.loads(line.split("Search scale verified ")[1])
+                report = dict(model=model, runtime=RUNTIME, records=records, packages=packages, frames=frames)
+                (out / (model + ".json")).write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
+                verify(report, model)
+
+
+if __name__ == "__main__":
+    main()

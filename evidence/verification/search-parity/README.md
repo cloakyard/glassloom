@@ -56,6 +56,34 @@ node site/scripts/test-search-scale.mjs
 node site/scripts/test-search-scale.mjs target/unpacked/glassloom-web/glassloom-*
 ```
 
+## Scaled Search with the software keyboard
+
+On December 29, 2026 an Apple M2 Max on macOS 27.3.1 (26C91) ran Xcode 27.3 with separate iOS and iPadOS 27.3 (24C64) simulators. The [fixture](../../../reference/search-web/SearchScale.html) keeps a compact bar in a narrow column on both devices. Its Search trigger uses the decorative SVG from Coastline. The [XCTest](../../../reference/search-web/SearchScaleTests.swift) waited for WebGL 2, tapped the round Search face and then tapped the expanded input. It required the system software keyboard, typed `lake` and tapped Search on that keyboard. The page accepted trusted primary touch events and trusted typing and submission events.
+
+The [grader](../../../scripts/check-webkit-search-scale) measures the distance from the lower field edge to the visible viewport bottom in client coordinates. WebKit can pan the page, so the bottom is `visualViewport.height + visualViewport.pageTop - scrollY`. The keyboard accessory occupies part of the gap above the system keyboard's accessibility frame. The viewport check includes that obstruction. Each cell below reports the four keystrokes and submission in one run.
+
+| Simulator and compact host | Previous, `glassloom-bf13aa11951f6755` | Revised, `glassloom-066328ab721bf001` |
+| --- | ---: | ---: |
+| [iPhone 17](scale/iPhone-17.json), 304 px at 1.25× | 9.27 pt | 8 pt |
+| [iPad A16](scale/iPad-A16.json), 360 px at 2× | −16 pt | 8 pt |
+
+On iPad the previous bar overlapped the keyboard accessory by 16 pt. Moving the field up 24 pt restored the intended gap. All four trials opened, edited, submitted once and returned to the same Search button. XCTest measured the focused and typed input frames independently. Their edges agreed with the DOM measurements within 1 pt.
+
+**Open accessibility issue.** The trigger's accessibility frame extended into neighboring tabs on both packages. Its width on iPhone was 247 pt for a 77.5 pt visible face. On iPad it was 290 pt for a 124 pt face. These are frames of a separate button, with the navigation group exposed alongside it. The excess is consistent with applying the host transform twice to nested content. The cause is still unverified. The test presses the center of the visible face using screen coordinates and checks the pointer target. Accessibility activation, VoiceOver, physical touch, device rotation and the regular wide iPad toolbar remain separate checks.
+
+To repeat with XcodeGen and both simulator runtimes installed, use the following commands. The live check starts and deletes one disposable device at a time.
+
+```sh
+work=$(mktemp -d)
+mkdir "$work/base"
+git archive cc5bda764 LICENSE ports/web shaders/glass.wgsl crates/glassloom/src/calibration.rs | tar -x -C "$work/base"
+node "$work/base/ports/web/build.mjs" "$work/previous"
+node ports/web/build.mjs "$work/current"
+python3 scripts/check-webkit-search-scale "$work/previous" "$work/current" "$work/traces"
+```
+
+For an offline replay, run `python3 scripts/check-webkit-search-scale --check-recorded` and `python3 -m unittest scripts.test_webkit_search_scale`.
+
 ## Repeat
 
 Use the Python measurement dependencies for the archive check.
