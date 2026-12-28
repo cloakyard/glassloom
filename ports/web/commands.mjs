@@ -140,7 +140,8 @@ export function mountCommands(root, {bar, menus, context = () => null,
     if (trigger === button) return close();
     if (trigger) close();
     target = context();
-    owner = target?.element ?? (root.contains(document.activeElement) ? document.activeElement : button);
+    const focused = root.getRootNode().activeElement;
+    owner = target?.element ?? (focused && root.contains(focused) ? focused : button);
     trigger = button;
     button.setAttribute("aria-expanded", "true");
     popup.setAttribute("aria-label", menu.label);
@@ -217,7 +218,7 @@ export function mountCommands(root, {bar, menus, context = () => null,
     }
     if (!trigger || event.ctrlKey || event.metaKey || event.altKey) return;
     const items = choices();
-    const i = items.indexOf(document.activeElement);
+    const i = items.indexOf(popup.getRootNode().activeElement);
     const step = event.key === "ArrowLeft" ? -1 : 1;
     const dir = getComputedStyle(bar).direction === "rtl" ? -step : step;
     let next;
@@ -243,11 +244,22 @@ export function mountCommands(root, {bar, menus, context = () => null,
     event.stopPropagation();
     next?.focus();
   }, true);
-  function outside(event) {
-    if (!popup.contains(event.target) && !bar.contains(event.target)) close(false);
+  // A document listener sees the shadow host when the popup takes
+  // focus. Check the local target inside its tree, and listen beyond
+  // each host for departures (including from closed shadow roots).
+  function dismissOutside(tree,host) {
+    // Components can mount before the outer host joins the document.
+    const scope = tree.host ? tree : root.ownerDocument;
+    function outside(event) {
+      if (!trigger) return;
+      const inside = host ? event.target===host : popup.contains(event.target) || bar.contains(event.target);
+      if (!inside) close(false);
+    }
+    listen(scope,"pointerdown",outside,true);
+    listen(scope,"focusin",outside,true);
+    if (tree.host) dismissOutside(tree.host.getRootNode(),tree.host);
   }
-  listen(document,"pointerdown",outside,true);
-  listen(document,"focusin",outside,true);
+  dismissOutside(root.getRootNode());
   listen(window,"resize",position);
   listen(window,"scroll",position,true);
   return {invoke, enabled, close, triggers:buttons, shortcut: id => bindings.get(id),

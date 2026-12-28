@@ -1,0 +1,118 @@
+// Run from the repository root, optionally pointing GLASSLOOM_WEB_PACKAGE at an extracted ZIP.
+import assert from "node:assert/strict";
+import {readdir} from "node:fs/promises";
+import {join,resolve} from "node:path";
+import {fileURLToPath} from "node:url";
+import {chromium,firefox,webkit} from "playwright";
+
+const baseline=process.argv.includes("--baseline");
+const path=process.env.GLASSLOOM_WEB_PACKAGE;
+let folder=path ? resolve(path) : fileURLToPath(new URL("../../ports/web/",import.meta.url));
+const files=await readdir(folder);
+if (!files.includes("commands.mjs")) {
+  const versions=files.filter(name=>/^glassloom-[a-f0-9]{16}$/.test(name));
+  assert.equal(versions.length,1,"Expected a single Web module");
+  folder=join(folder,versions[0]);
+}
+
+async function setup(mode) {
+  const {mountCommands}=await import("/commands.mjs");
+  const host=document.querySelector("article");
+  let scope=mode==="light" ? host : host.attachShadow({mode:mode==="nested"?"closed":mode});
+  let sibling;
+  if (mode==="nested") {
+    sibling=scope.appendChild(document.createElement("input"));
+    scope=scope.appendChild(document.createElement("div")).attachShadow({mode:"open"});
+  }
+  scope.innerHTML='<link rel="stylesheet" href="/commands.css"><section><nav></nav><input id="editor"></section>';
+  await new Promise(resolve=>scope.querySelector("link").onload=resolve);
+  const root=scope.querySelector("section"),bar=root.querySelector("nav"),editor=root.querySelector("#editor");
+  const commands=[];
+  const items=["Coast","Lake","River"].map(label=>({id:label,label,run:()=>commands.push(label)}));
+  // A custom element can mount its children before it joins the document.
+  if (mode==="nested") host.remove();
+  const menu=mountCommands(root,{bar,menus:[{label:"Places",groups:[{id:"maps",items}]}]});
+  if (mode==="nested") document.body.prepend(host);
+  const panel=root.querySelector('[role="menu"]'),[button]=menu.triggers;
+  button.style.cssText="height:48px;width:100px";
+  const center=node=>{
+    const {left,top,width,height}=node.getBoundingClientRect();
+    return [left+width/2,top+height/2];
+  };
+  window.test={
+    open:()=>panel.matches(":popover-open"),
+    state:()=>{
+      const focus=root.getRootNode().activeElement;
+      return {open:window.test.open(),commands,focus:focus===button?"trigger":focus===panel?"panel":focus?.id||focus?.textContent};
+    },
+    button:()=>center(button),row:()=>center(panel.children[1]),
+    focus:()=>button.focus(),other:()=>editor.focus(),
+    openFromEditor:()=>{editor.focus();button.click();},sibling:()=>sibling.focus(),
+    settled:()=>Promise.all(panel.getAnimations().map(a=>a.finished)),
+  };
+}
+
+async function run(engine,viewport) {
+  const browser=await engine.launch();
+  try {
+    const page=await browser.newPage({viewport,hasTouch:true,isMobile:engine!==firefox});
+    page.setDefaultTimeout(3000);
+    await page.route("http://localhost/**",route=>{
+      const path=new URL(route.request().url()).pathname;
+      if (path!=="/") return route.fulfill({path:join(folder,path)});
+      return route.fulfill({contentType:"text/html",
+        body:'<!doctype html><meta name="viewport" content="width=device-width">'+
+          '<article></article><button id="outside" style="position:fixed;top:720px;height:56px">Outside</button>'});
+    });
+    for (const reducedMotion of ["no-preference","reduce"]) for (const mode of ["light","open","closed","nested"]) {
+      await page.emulateMedia({reducedMotion});
+      await page.goto("http://localhost/");
+      await page.evaluate(setup,mode);
+      const read=()=>page.evaluate(()=>window.test.state());
+      const tap=async()=>page.touchscreen.tap(...await page.evaluate(()=>window.test.button()));
+      const key=name=>page.keyboard.press(name);
+      await tap();
+      const touch=(await read()).open;
+      if (touch) {
+        await page.evaluate(()=>window.test.settled());
+        await page.touchscreen.tap(...await page.evaluate(()=>window.test.row()));
+      }
+      const chosen=(await read()).commands.join();
+      // Select the same row by keyboard. ArrowDown from the trigger
+      // opens on Coast. The next press must advance to Lake.
+      await page.evaluate(()=>window.test.focus());
+      await key("ArrowDown");
+      const first=(await read()).focus;
+      await key("ArrowDown");
+      const second=(await read()).focus;
+      await key("Enter");
+      const result=await read();
+      console.log(JSON.stringify({engine:engine.name(),version:browser.version(),width:viewport.width,reducedMotion,
+        mode,touch,chosen,first,second,result}));
+      if (baseline) continue;
+      assert.deepEqual({touch,chosen,first,second},{touch:true,chosen:"Lake",first:"Coast",second:"Lake"});
+      assert.deepEqual(result,{open:false,commands:["Lake","Lake"],focus:"trigger"});
+      await page.evaluate(()=>window.test.openFromEditor());
+      assert((await read()).open);
+      await key("Escape");
+      assert.equal((await read()).focus,"editor");
+      await tap();
+      assert((await read()).open);
+      await page.evaluate(()=>window.test.other());
+      assert.equal((await read()).open,false);
+      await tap();
+      assert((await read()).open);
+      await page.locator("#outside").tap();
+      assert.equal((await read()).open,false);
+      if (mode==="nested") {
+        await tap();
+        assert((await read()).open);
+        await page.evaluate(()=>window.test.sibling());
+        assert.equal((await read()).open,false);
+      }
+      assert.deepEqual(await page.pageErrors(),[]);
+    }
+  } finally { await browser.close(); }
+}
+for (const viewport of [{width:402,height:874},{width:820,height:1180}])
+  await Promise.all([chromium,firefox,webkit].map(engine=>run(engine,viewport)));
