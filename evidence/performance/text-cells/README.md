@@ -32,3 +32,7 @@ cargo test --locked -p glassloom --lib editor::visual
 ```
 
 The [regression tests](../../../crates/glassloom/src/editor/visual.rs) check 384 permutations of visual order and edge direction, zero advances, repeated glyph indices, a missing glyph, tab substitution followed by a mark, joined emoji and ligatures. The Mac library suite passed 460 tests.
+
+## Native geometry checks
+
+In the [Mac replay](input.json), the caret stepped from offset 2 to 5 and back through a right-to-left run. Its x coordinates matched on the return path. The [direction test](../../../scripts/compare-edit-direction) also checked wrapping and ligature stops. In seven [AppKit text input queries](../../../reference/interaction/TextInput.m), the text input client and accessibility API returned identical rectangles for the first line fragment, a hard break and carets inside and at the end of fields. These checks use synthetic text in a live Mac window. Screen reader navigation and speech remain open. The Linux ARM64 library suite passed 464 tests in a container.
