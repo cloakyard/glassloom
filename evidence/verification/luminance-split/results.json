@@ -1,0 +1,40 @@
+{
+  "controls": {
+    "labels": 24,
+    "core_pixels": 26448,
+    "backed": 0,
+    "body_labels_below": 0,
+    "body_pixels_below": 0,
+    "body_min": 14.5482,
+    "combined_min": 14.5482
+  },
+  "split": {
+    "Clear": {
+      "labels": 24,
+      "core_pixels": 26448,
+      "backed": 24,
+      "body_labels_below": 24,
+      "body_pixels_below": 13224,
+      "body_min": 1.2889,
+      "combined_min": 21.0
+    },
+    "Regular": {
+      "labels": 24,
+      "core_pixels": 26448,
+      "backed": 24,
+      "body_labels_below": 24,
+      "body_pixels_below": 10020,
+      "body_min": 3.9405,
+      "combined_min": 21.0
+    },
+    "Frosted": {
+      "labels": 24,
+      "core_pixels": 26448,
+      "backed": 0,
+      "body_labels_below": 0,
+      "body_pixels_below": 0,
+      "body_min": 10.1282,
+      "combined_min": 10.1282
+    }
+  }
+}
