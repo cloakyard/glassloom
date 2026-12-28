@@ -27,6 +27,7 @@ button:hover { background-color:#ffffff19 }
 button:active { background-color:#ffffff30 }
 button:active svg { transform:scale(.84) }
 button:focus-visible, [tabindex]:focus-visible { outline:3px solid #9edfff;outline-offset:2px }
+#sample[data-gl-direct]:focus { outline:none }
 #sample {
   position:absolute; cursor:grab; touch-action:none; padding:0; margin:0;
   display:grid; place-items:center; color:#fff; border-radius:999px;

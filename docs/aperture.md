@@ -24,6 +24,18 @@ npm --prefix site run preview -- --host 127.0.0.1
 
 Open `/showcase/aperture/` at the address printed by Astro. **Lens settings** shows the active renderer. The Web app attempts WebGPU, then WebGL 2 and finally opaque controls. Append `?renderer=webgl` to the page URL to skip WebGPU or `?renderer=opaque` to test the solid fallback. When the browser offers **Retry**, use it to attempt recovery.
 
+### Play ocean footage in the browser
+
+Use a short H.264 MP4 that you have permission to include. Run the following command from the checkout root to embed the clip in a separate, self-contained file. The file grows by about 1.33 times the size of the clip. Strip audio before building if you want to omit it from the file.
+
+```sh
+node site/scripts/build-aperture.mjs --surf ocean.mp4 --output target/Waves.html
+```
+
+Open `target/Waves.html`. Whitewater plays the muted clip under the glass, even when the lens is still. **Play** moves the lens. Drag it to take over. Choose Clear, Regular and Frosted to compare the same waves through each material. The clip pauses when you leave Whitewater or hide the page. Reduce Motion restores the still photograph. The ordinary build works without a clip.
+
+With Chrome and Playwright WebKit installed on a Mac, run `node site/scripts/test-aperture.mjs --surf target/Waves.html` to check the painted canvas, scene changes and Reduce Motion offline.
+
 ## Run the native app
 
 Start in the root of a full `dev` checkout. Install stable Rust through rustup, Git, Python 3.11 or later, curl and tar. The first build downloads pinned dependencies. The executable embeds all three scenes.

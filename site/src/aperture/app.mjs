@@ -93,6 +93,10 @@ for (const element of root.querySelectorAll("button, input, #sample, #panel, #ca
 }
 const lens = get("sample"), panel = get("panel"), diameter = get("diameter");
 const pictures = Array.from(root.querySelectorAll("#film img"));
+// The optional film build embeds one local clip. Keep the normal offline
+// file, inspector and website free of video requests and decoding work.
+const surf = get("whitewater");
+const touch = matchMedia("(pointer:coarse)");
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const morph = createGlassMorph(), pickup = createSpring({duration:340, bounce:.21});
 const clamp = (v, min, max) => Math.min(max, Math.max(min,v));
@@ -121,6 +125,7 @@ function setShape(i) {
 }
 function selectScene(i) {
   scene = i;
+  syncSurf();
   get("title").textContent = scenes[i][0];
   get("number").textContent = "0"+(i+1);
   scenePicker.update(i);
@@ -128,14 +133,48 @@ function selectScene(i) {
   invalidate();
 }
 
+function syncSurf() {
+  if (!surf) return;
+  if (scene || document.hidden || reduced.matches) {
+    surf.pause();
+  } else if (surf.paused) {
+    // Autoplay policy and unsupported codecs leave the photograph available.
+    surf.play().catch(() => {});
+  }
+}
+
+if (surf) {
+  const changed = () => {
+    if (scene || document.hidden) return;
+    revision++;
+    invalidate();
+  };
+  if (surf.requestVideoFrameCallback) {
+    const decoded = () => {
+      changed();
+      surf.requestVideoFrameCallback(decoded);
+    };
+    surf.requestVideoFrameCallback(decoded);
+  } else {
+    surf.addEventListener("timeupdate", changed);
+  }
+  surf.addEventListener("error", changed);
+  document.addEventListener("visibilitychange", syncSurf);
+  reduced.addEventListener("change", () => { syncSurf(); changed(); });
+}
+
 // Only the shared image and optional lines are sampled. Labels and focus rings
 // stay on the DOM side of the surface, even when a lens crosses a control.
 function paintBackdrop(canvas) {
   const ctx = canvas.getContext("2d"), {width:w,height:h} = canvas;
-  const photo = pictures[scene];
-  const scale = Math.max(w/photo.naturalWidth,h/photo.naturalHeight);
+  const live = !scene && surf && !surf.error && !reduced.matches &&
+    surf.readyState >= 2 && surf.videoWidth && surf.videoHeight;
+  const photo = live ? surf : pictures[scene];
+  const width = live ? surf.videoWidth : photo.naturalWidth;
+  const height = live ? surf.videoHeight : photo.naturalHeight;
+  const scale = Math.max(w/width,h/height);
   const sw = w/scale, sh = h/scale;
-  ctx.drawImage(photo,(photo.naturalWidth-sw)/2,(photo.naturalHeight-sh)/2,sw,sh,0,0,w,h);
+  ctx.drawImage(photo,(width-sw)/2,(height-sh)/2,sw,sh,0,0,w,h);
   const shade = ctx.createLinearGradient(0,0,0,h);
   shade.addColorStop(0,"#00101e47");
   shade.addColorStop(.24,"#00101e00");
@@ -187,8 +226,14 @@ function draw(time) {
     playing.elapsed += dt;
     const t = playing.elapsed/1000, mix = Math.min(t/1.15,1);
     const easing = mix*mix*(3-2*mix);
-    position.x = playing.x*(1-easing) + (.5+.29*Math.sin(.62*t))*easing;
-    position.y = playing.y*(1-easing) + (.44+.21*Math.sin(1.24*t))*easing;
+    // Fit the orbit itself. Clamping each sample at the edge creates a
+    // flat spot in the motion, especially with a large lens on a phone.
+    const reach = clamp(.5-(face.width/2+12)/view.w,0,.29);
+    const top = Math.max(.23,(view.top+face.height/2)/view.h);
+    const bottom = Math.min(.65,(view.bottom-face.height/2)/view.h);
+    const center = (top+bottom)/2, swing = Math.max(0,(bottom-top)/2);
+    position.x = playing.x*(1-easing) + (.5+reach*Math.sin(.62*t))*easing;
+    position.y = playing.y*(1-easing) + (center+swing*Math.sin(1.24*t))*easing;
   }
   const x = fit(view.w*position.x,view.w,face.width), y = fit(view.h*position.y,view.h,face.height);
   shown = {...face,x,y};
@@ -204,7 +249,10 @@ function layout() {
   if (grip) release(false);
   const w = root.clientWidth, h = root.clientHeight;
   if (!w || !h) return;
-  view = {w,h};
+  const header = root.querySelector("header"), caption = get("caption");
+  const reserveCaption = h>500 && (w<=810 || touch.matches);
+  view = {w,h, top:reserveCaption ? header.offsetTop+header.offsetHeight+12 : 12,
+    bottom:reserveCaption && caption.offsetHeight>1 ? caption.offsetTop-12 : h-12};
   schedule();
 }
 function glide(on) {
@@ -229,6 +277,9 @@ lens.onpointerdown = e => {
   if (grip || !shown || e.button!==0 || !e.isPrimary) return;
   e.preventDefault();
   glide(false);
+  // Programmatic focus during pointer capture can inherit a keyboard ring.
+  // Keep focus for arrow keys and restore its indicator on keyboard input.
+  lens.toggleAttribute("data-gl-direct",true);
   lens.focus({preventScroll:true});
   lens.setPointerCapture(e.pointerId);
   grip = {id:e.pointerId,dx:e.clientX-shown.x,dy:e.clientY-shown.y,position:{...position}};
@@ -246,7 +297,11 @@ lens.onpointerup = e => {
 lens.onpointercancel = lens.onlostpointercapture = e => {
   if (grip?.id===e.pointerId) release(false);
 };
-lens.onblur = () => release(false);
+lens.onkeydown = () => lens.removeAttribute("data-gl-direct");
+lens.onblur = () => {
+  lens.removeAttribute("data-gl-direct");
+  release(false);
+};
 window.addEventListener("blur", () => release(false));
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) {
@@ -340,6 +395,9 @@ Promise.all(photos).then(results => {
   let lastReport;
   surface = mountSurface({
     art:get("art"),canvas:get("lens"),shader,preferStandalone:true,
+    // Keep the moving, full-screen video upload near one megapixel on
+    // touch devices. DOM labels and input stay at native resolution.
+    maxBackdropPixels:surf && touch.matches ? 1024*1024 : undefined,
     appearance:()=>"dark",backdropKey:()=>revision,paintBackdrop,
     webgpu: renderer!=="webgl" && renderer!=="opaque", webgl:renderer!=="opaque",
     layers:[

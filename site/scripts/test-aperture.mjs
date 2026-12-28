@@ -1,11 +1,14 @@
 // Exercise the file a user downloads. The test never starts a server.
 import assert from "node:assert/strict";
 import {existsSync} from "node:fs";
+import {pathToFileURL} from "node:url";
+import {parseArgs} from "node:util";
 import {chromium, firefox, webkit} from "playwright";
 import sharp from "sharp";
 
-const file = new URL("../../target/Aperture.html", import.meta.url);
-assert(existsSync(file), "Run npm --prefix site run build:aperture first");
+const {values:options} = parseArgs({options:{surf:{type:"string"}, "chromium-only":{type:"boolean"}}});
+const file = options.surf ? pathToFileURL(options.surf) : new URL("../../target/Aperture.html", import.meta.url);
+assert(existsSync(file), options.surf ? "Missing offline film build" : "Run npm --prefix site run build:aperture first");
 
 async function render(browser, options, test, renderer = "webgl") {
   const page = await browser.newPage({...options, offline:true});
@@ -116,6 +119,8 @@ async function desktop(page) {
   await mouse.move(origin.x+31, origin.y-14);
   await mouse.down();
   await page.locator("#sample[data-held]").waitFor();
+  const outline = () => lens.evaluate(el => getComputedStyle(el).outlineStyle);
+  assert.equal(await outline(), "none");
   await page.waitForFunction(width => document.querySelector("#sample").offsetWidth > width+8, origin.width);
   await mouse.move(origin.x+151, origin.y+45, {steps:4});
   await settled(page, {x:origin.x+120, y:origin.y+59});
@@ -129,7 +134,9 @@ async function desktop(page) {
   await mouse.move(origin.x-100, origin.y+50, {steps:3});
   await mouse.up();
   await settled(page, {...origin, x:origin.x-100, y:origin.y+50});
+  assert.equal(await outline(), "none");
   await keyboard.press("ArrowRight");
+  assert.equal(await outline(), "solid");
   await settled(page, {x:origin.x-92});
   await keyboard.press("Shift+ArrowLeft");
   await settled(page, {x:origin.x-132});
@@ -186,6 +193,7 @@ async function touch(page) {
     const start = {x:Math.round(origin.x)+12, y:Math.round(origin.y)};
     try {
       await send("touchStart",start);
+      assert.equal(await page.locator("#sample").evaluate(el => getComputedStyle(el).outlineStyle), "none");
       await send("touchMove",{x:start.x-34, y:start.y+85});
       await settled(page,{x:origin.x-34, y:origin.y+85});
       await send("touchCancel");
@@ -229,6 +237,26 @@ async function touch(page) {
       assert(caption.y > lens.y+lens.height/2, "Opening lens overlaps the title");
     }
   }
+  // At the lower turn the automatic orbit used to cover the title on
+  // landscape tablets. Manual drags can still reach the entire viewport.
+  await page.setViewportSize({width:1180,height:820});
+  await frame(page);
+  await tap("play");
+  const clearance = await page.evaluate(async () => {
+    const lens = document.querySelector("#sample"), caption = document.querySelector("#caption");
+    let gap = Infinity, left = Infinity, right = -Infinity;
+    const start = performance.now();
+    do {
+      await new Promise(resolve => requestAnimationFrame(resolve));
+      const rect = lens.getBoundingClientRect();
+      gap = Math.min(gap,caption.getBoundingClientRect().top-rect.bottom);
+      left = Math.min(left,rect.x);
+      right = Math.max(right,rect.x);
+    } while (performance.now()-start < 1600);
+    return {gap,travel:right-left};
+  });
+  await tap("play");
+  assert(clearance.travel>50 && clearance.gap>=10,JSON.stringify(clearance));
 }
 
 async function reducedMotion(page) {
@@ -277,16 +305,83 @@ async function reducedMotion(page) {
   assert(Math.abs((await face(page)).width-origin.width*1.42)<.5);
 }
 
+// Run separately with --surf path/to/Waves.html. Only the optional film
+// build needs an H.264 decoder and an installed copy of Chrome.
+async function surf(page) {
+  const movie = page.locator("#whitewater");
+  assert(await movie.evaluate(v => v.muted && v.loop && v.src.startsWith("data:video/mp4;base64,")));
+  const origin = await face(page);
+  const still = async () => {
+    await page.waitForFunction(() => document.querySelector("#whitewater").paused);
+    await frame(page);
+    return page.locator("#art").evaluate(art => {
+      const sample = document.createElement("canvas");
+      sample.width = 48; sample.height = 27;
+      sample.getContext("2d").drawImage(art,0,0,48,27);
+      return sample.toDataURL();
+    });
+  };
+  const waves = async () => {
+    await page.waitForFunction(() => {
+      const video = document.querySelector("#whitewater");
+      return !video.paused && video.readyState >= 2 && video.currentTime > 0;
+    });
+    // A running video can still leave stale pixels under a stationary lens.
+    // Compare the renderer's actual backdrop across several decoded frames.
+    const changed = await page.evaluate(async () => {
+      const art = document.querySelector("#art"), video = document.querySelector("#whitewater");
+      const sample = document.createElement("canvas");
+      sample.width = 48; sample.height = 27;
+      const ctx = sample.getContext("2d",{willReadFrequently:true});
+      const start = performance.now();
+      let previous, count = 0, time = -1;
+      while (performance.now()-start < 3000) {
+        await new Promise(resolve => requestAnimationFrame(resolve));
+        if (time === video.currentTime) continue;
+        time = video.currentTime;
+        ctx.drawImage(art,0,0,48,27);
+        const pixels = ctx.getImageData(0,0,48,27).data;
+        if (previous && pixels.some((v,i) => Math.abs(v-previous[i]) > 4)) count++;
+        if (count >= 3) return true;
+        previous = pixels;
+      }
+      return false;
+    });
+    assert(changed, "Playing Whitewater left the glass backdrop frozen");
+    assert.deepEqual(await face(page),origin);
+    assert.equal(await page.locator("#play").getAttribute("aria-pressed"),"false");
+  };
+  const coast = await still();
+  await page.emulateMedia({reducedMotion:"no-preference"});
+  await waves();
+  await page.locator("#scene-2").click();
+  assert.notEqual(await still(),coast);
+  await page.locator("#scene-1").click();
+  await waves();
+  for (const name of ["Regular","Frosted","Clear"]) {
+    const radio = page.getByRole("radio",{name,exact:true});
+    await radio.click();
+    assert(await radio.isChecked());
+    assert.equal(await page.locator("#sample").getAttribute("data-material"),name);
+  }
+  await page.emulateMedia({reducedMotion:"reduce"});
+  assert.equal(await still(),coast, "Reduce Motion must restore the original photograph");
+}
+
 const wide = {viewport:{width:1120,height:740}};
 const phone = {viewport:{width:390,height:844},isMobile:true,hasTouch:true};
-const engines = process.argv.includes("--chromium-only") ? [chromium] : [chromium,webkit,firefox];
+const engines = options["chromium-only"] ? [chromium] : options.surf ? [chromium,webkit] : [chromium,webkit,firefox];
 for (const engine of engines) {
-  if (engine !== chromium && !existsSync(engine.executablePath())) {
+  if (!options.surf && engine !== chromium && !existsSync(engine.executablePath())) {
     console.warn("Skipped missing Playwright engine",engine.name());
     continue;
   }
-  const browser = await engine.launch();
+  const browser = await engine.launch(options.surf && engine === chromium ? {channel:"chrome"} : {});
   try {
+    if (options.surf) {
+      await render(browser,{...wide,reducedMotion:"reduce"},surf);
+      continue;
+    }
     await render(browser,wide,selectors);
     if (engine === firefox) continue;
     if (engine === chromium) {
