@@ -190,14 +190,14 @@ impl DirectAction {
         if let Tracking::Pointer { toggle, .. } = tracking
             && *toggle == self.value.committed
             && *toggle != value
-            && self.value.for_touch() == value
+            && self.value.latest() == value
         {
             *toggle = value;
         }
     }
 
     fn record(&mut self) {
-        if let Some(value) = self.value.for_touch() {
+        if let Some(value) = self.value.latest() {
             self.value.request(Some(value.next_value().into()));
         }
     }
@@ -1883,7 +1883,7 @@ mod tests {
                 } else {
                     assert!(direct.accepts(false));
                 }
-                assert_eq!(direct.value.for_touch(), next);
+                assert_eq!(direct.value.latest(), next);
                 let mut held = Tracking::down(Some(start)).moved(true, false);
                 direct.acknowledge(&mut held, next);
                 direct.sync(next, false);
@@ -1907,11 +1907,11 @@ mod tests {
             assert!(direct.accepts(false));
             direct.command();
             let requested = Some(start.next_value().into());
-            assert_eq!(direct.value.for_touch(), requested);
+            assert_eq!(direct.value.latest(), requested);
             direct.sync(Some(start), false);
-            assert_eq!(direct.value.for_touch(), Some(start));
+            assert_eq!(direct.value.latest(), Some(start));
             assert!(direct.accepts(false));
-            assert_eq!(direct.value.for_touch(), requested);
+            assert_eq!(direct.value.latest(), requested);
         }
     }
 

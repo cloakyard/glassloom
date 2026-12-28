@@ -6,9 +6,9 @@ use std::{cell::Cell, rc::Rc, time::Duration};
 // Measured at the first decisive movement, not at the eventual lift.
 pub(crate) const SCROLL_HOLD: Duration = Duration::from_millis(150);
 
-/// Direct contacts can arrive in a burst before the host renders. As in the
-/// tab bar, let each release see the last request until that one render.
-/// Painting, keyboard input and accessibility still use the host's value.
+/// Mouse, touch, key and accessibility actions can arrive before the host
+/// renders. Base each new action on the latest request. The next render
+/// accepts or rejects the request and always paints the host's value.
 pub(crate) struct Selection<T> {
     pub(crate) committed: T,
     pending: Option<T>,
@@ -22,12 +22,12 @@ impl<T: Copy + Eq> Selection<T> {
         }
     }
 
-    pub(crate) fn for_touch(&self) -> T {
+    pub(crate) fn latest(&self) -> T {
         self.pending.unwrap_or(self.committed)
     }
 
     pub(crate) fn request(&mut self, value: T) -> bool {
-        if value == self.for_touch() {
+        if value == self.latest() {
             return false;
         }
         self.pending = Some(value);
@@ -35,12 +35,12 @@ impl<T: Copy + Eq> Selection<T> {
     }
 
     /// An unrelated change supersedes the gesture. Acknowledging the
-    /// previous touch must leave a later touch in control.
-    pub(crate) fn sync(&mut self, value: T, tracking_touch: bool) -> bool {
+    /// previous action must leave a later press in control.
+    pub(crate) fn sync(&mut self, value: T, tracking: bool) -> bool {
         let pending = self.pending.take();
         let changed = self.committed != value;
         self.committed = value;
-        changed && !(tracking_touch && pending == Some(value))
+        changed && !(tracking && pending == Some(value))
     }
 }
 
@@ -869,7 +869,7 @@ mod tests {
         assert!(selection.sync(0, true)); // Later host edits always win.
         assert!(selection.request(1));
         assert!(selection.sync(2, true)); // Different destination.
-        assert_eq!(selection.for_touch(), 2);
+        assert_eq!(selection.latest(), 2);
         assert!(selection.request(1));
         assert!(selection.sync(1, false)); // Desktop input still resets.
     }

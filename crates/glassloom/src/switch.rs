@@ -266,7 +266,7 @@ impl Gesture {
         checked: &mut crate::touch::Selection<bool>,
         right: bool,
     ) -> Option<bool> {
-        let value = self.release(checked.for_touch(), right)?;
+        let value = self.release(checked.latest(), right)?;
         checked.request(value).then_some(value)
     }
 }
@@ -274,7 +274,7 @@ impl Gesture {
 // Keyboard, assistive activation and expanded taps can arrive between a
 // release and its acknowledgement. Turn the latest request exactly once.
 fn request_toggle(checked: &mut crate::touch::Selection<bool>) -> bool {
-    let value = !checked.for_touch();
+    let value = !checked.latest();
     checked.request(value);
     value
 }
@@ -714,12 +714,12 @@ impl State {
     }
 
     fn touch_side(&self, x: Pixels, center: Pixels) -> bool {
-        touch_right(x, center, self.grip_offset.get(), self.checked.for_touch())
+        touch_right(x, center, self.grip_offset.get(), self.checked.latest())
     }
 
     fn track(&mut self, gesture: Gesture, cx: &mut Context<Self>) {
         self.pending.cancel();
-        let checked = self.checked.for_touch();
+        let checked = self.checked.latest();
         if self.input.track(gesture, checked, Instant::now()) {
             cx.notify();
         }
@@ -1033,7 +1033,7 @@ impl RenderOnce for GlassSwitch {
                         target.update(cx, |s, cx| {
                             s.press_focus.update(s.focus.is_focused(w));
                             if let Some(at) = down {
-                                s.input.begin_pending(s.checked.for_touch(), motion, at);
+                                s.input.begin_pending(s.checked.latest(), motion, at);
                             }
                             s.track(gesture, cx);
                         });
