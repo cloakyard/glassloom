@@ -195,6 +195,16 @@ export function watchGesture(element,signal,interrupt) {
   const slots = [];
   const input = element.localName==="input";
   const form = input && element.form;
+  // A modal makes the underlying page inert without setting [inert].
+  // Touch need not focus a switch, so there may be no blur to end it.
+  doc.addEventListener("focusin",event=>{
+    for (const node of event.composedPath()) {
+      if (node.localName==="dialog" && node.matches(":modal")) {
+        if (!path.has(node)) interrupt();
+        break;
+      }
+    }
+  },{capture:true,signal});
   function interrupted(records) {
     // Changing a form's ID can transfer a field without mutating it.
     if (input && element.form!==form) return interrupt();
@@ -206,6 +216,9 @@ export function watchGesture(element,signal,interrupt) {
         // Restoring a control before the next frame must not revive a
         // stale press. The final attribute alone misses that round trip.
         const {target,attributeName,oldValue} = record;
+        // Rewriting an already-present boolean attribute keeps the panel
+        // open. A close followed by a reopen also leaves a null oldValue.
+        if (attributeName==="open" && oldValue!==null && target.hasAttribute("open")) continue;
         if (attributeName==="form" && target.getAttribute(attributeName)===oldValue) continue;
         if ((attributeName==="slot" || attributeName==="name") &&
             (target.getAttribute(attributeName) ?? "") === (oldValue ?? "")) continue;
@@ -233,6 +246,13 @@ export function watchGesture(element,signal,interrupt) {
     const disabled = own || (node.tagName === "FIELDSET" &&
       !node.querySelector(":scope > legend")?.contains(element));
     let attributeFilter = own && input ? inputAttributes : disabled ? controlAttributes : panelAttributes;
+    // A panel can disappear and reopen with the same bounds before
+    // pointerup. The first summary stays interactive through a collapse.
+    if (node.localName==="dialog" || (node.localName==="details" &&
+        !path.has(node.querySelector(":scope > summary")))) attributeFilter = [...attributeFilter,"open"];
+    if (node.hasAttribute("popover")) node.addEventListener("beforetoggle",event=>{
+      if (event.newState==="closed") interrupt();
+    },{signal});
     const slot = node.assignedSlot;
     if (slot) {
       slots.push([node,slot]);

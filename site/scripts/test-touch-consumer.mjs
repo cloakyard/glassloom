@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import {checkFormReset} from "./test-form-reset.mjs";
 import {checkSliderReset} from "./test-slider-reset.mjs";
 import {checkContactOverlap} from "./test-contact-overlap.mjs";
+import {checkPanelClosure} from "./test-panel-consumer.mjs";
 
 // Native ranges can seek through Touch Events despite a rejected
 // pointerdown. Use the browsers' tap and mouse paths, including release.
@@ -74,6 +75,7 @@ async function checkRangeOwnership(page,src) {
 export async function checkSwitchAndPicker(page,src) {
   await checkFormReset(page,src);
   await checkContactOverlap(page,src);
+  await checkPanelClosure(page,src);
   await checkRangeOwnership(page,src);
   const result = await page.evaluate(async src => {
     const {mountSwitch,mountPicker,mountTouchSlider,lensParameters} = await import(src);

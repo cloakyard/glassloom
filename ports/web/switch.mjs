@@ -107,7 +107,10 @@ export function mountSwitch(field,{spring,profiles,zoom=1,dispersion=.32,tapTrav
       const direction = win.getComputedStyle(field).direction==="rtl" ? -1 : 1;
       const span = rail.offsetWidth-thumb.offsetWidth-4;
       if (span<=0) return false;
-      if (e.pointerType==="touch") e.preventDefault();
+      // A sheet may already have focused its first switch. WebKit can
+      // blur that field on mouse down, cancelling the grip it just took.
+      // Preserve existing focus and let the native click own a simple tap.
+      if (e.pointerType==="touch" || field.getRootNode().activeElement===field) e.preventDefault();
       focusSource(e.pointerType);
       const box = e.pointerType==="touch" && thumb.getBoundingClientRect();
       const exposed = box && (e.clientX<box.left || e.clientX>box.right);
