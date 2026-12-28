@@ -1,10 +1,13 @@
 //! Exercise the actual scroll geometry, modal capture and release over multiple frames.
 use super::Stream;
-use glassloom::{GlassButton, GlassMenu, gpui::*};
+use glassloom::{GlassButton, GlassMenu, GlassMenuSurface, gpui::*};
 use std::{
     cell::{Cell, RefCell},
     rc::Rc,
+    time::{Duration, Instant},
 };
+
+const REVEAL: Duration = Duration::from_millis(400);
 
 #[derive(Default)]
 struct Record {
@@ -24,6 +27,7 @@ impl Render for Scene {
         };
         let first = if self.0.replace.get() { "New" } else { "First" };
         let mut menu = GlassMenu::new("actions", "Actions")
+            .surface(GlassMenuSurface::default().reveal_duration(REVEAL))
             .opaque(true)
             .item(first, action(0))
             .disabled_item("Disabled")
@@ -62,7 +66,28 @@ impl Render for Scene {
 }
 
 fn replay(w: &mut Window, record: Rc<Record>, contacts: Stream, step: usize) {
-    // Allow layout to update before dispatching the next sample.
+    // A fast compositor can draw several frames before the newly opened
+    // root or submenu accepts contacts. Keep painting through its reveal.
+    if matches!(step, 1 | 12 | 13 | 15 | 20 | 23 | 28 | 29 | 31) {
+        wait_for_reveal(w, record, contacts, step, Instant::now() + REVEAL);
+    } else {
+        w.on_next_frame(move |w, cx| advance(w, cx, record, contacts, step));
+    }
+}
+
+fn wait_for_reveal(
+    w: &mut Window,
+    record: Rc<Record>,
+    contacts: Stream,
+    step: usize,
+    until: Instant,
+) {
+    w.refresh();
+    if Instant::now() < until {
+        w.on_next_frame(move |w, _| wait_for_reveal(w, record, contacts, step, until));
+        return;
+    }
+    // Give the settled panel a layout pass before dispatching input.
     w.on_next_frame(move |w, cx| advance(w, cx, record, contacts, step));
 }
 
