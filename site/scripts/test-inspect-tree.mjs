@@ -1,7 +1,12 @@
 import assert from "node:assert/strict";
+import {createHash} from "node:crypto";
+import {mkdir,mkdtemp,readFile,rm,symlink,writeFile} from "node:fs/promises";
+import {join,relative} from "node:path";
 import {after,before,test} from "node:test";
+import {fileURLToPath,pathToFileURL} from "node:url";
 import {chromium} from "playwright";
 import {diagnoseHit,inspectTree,targetHandle} from "./inspect/tree.mjs";
+import {renderInspection} from "./view-inspection.mjs";
 
 let browser;
 before(async ()=>{ browser = await chromium.launch(); });
@@ -145,4 +150,53 @@ test("only unique explicit aliases and trusted controls resolve, including after
   const hr = await targetHandle(page,anonymous.id);
   assert.equal(await hr.evaluate(el=>el.localName),"hr");
   await hr.dispose();
+});
+
+test("offline report verifies frame integrity and keeps the interactive tree local",async t=>{
+  const root = fileURLToPath(new URL("../../",import.meta.url));
+  const base = join(root,"target","inspect");
+  await mkdir(base,{recursive:true});
+  const dir = await mkdtemp(join(base,"test-view-"));
+  t.after(()=>rm(dir,{recursive:true,force:true}));
+  const page = await fixture(t,`
+    <button id="play" style="width:120px;height:44px">Play</button>
+    <aside data-gl-inspect="overlay" style="position:fixed;inset:0;z-index:40"></aside>`);
+  const input = join(dir,"report.json"), output = join(dir,"view.html"), frame = join(dir,"frame.png");
+  const png = await page.screenshot({path:frame});
+  const artifact = {stage:"frame",path:relative(root,frame),width:780,height:1040,
+    sha256:createHash("sha256").update(png).digest("hex")};
+  const scene = "</script><img src=x onerror=alert(1)>";
+  const report = {schema:1,status:"failed",scene,tree:await inspectTree(page),hits:[await diagnoseHit(page,"play")]};
+  async function render(patch={}) {
+    await writeFile(input,JSON.stringify({...report,artifacts:[{...artifact,...patch}]}));
+    await renderInspection(input,output);
+  }
+  await assert.rejects(render({sha256:"0".repeat(64)}));
+  await assert.rejects(render({height:50}));
+  await assert.rejects(render({path:"target/inspect/../../frame.png"}));
+  const alias = join(dir,"alias.png");
+  await symlink(frame,alias);
+  await assert.rejects(render({path:relative(root,alias)}));
+  await render();
+  await assert.rejects(render(),{code:"EEXIST"});
+  const content = await readFile(output,"utf8");
+  assert(!content.includes(scene) && !content.includes(artifact.path));
+  const view = await browser.newPage({offline:true,viewport:{width:1240,height:820}});
+  t.after(()=>view.close());
+  await view.goto(pathToFileURL(output).href);
+  assert.equal(await view.locator("#scene").innerText(),scene);
+  assert.equal(await view.locator("img").evaluate(el=>el.naturalWidth),780);
+  assert.equal(await view.locator("#result").innerText(),"Blocked by overlay");
+  assert.equal(await view.locator("#selected").innerText(),"play");
+  await view.locator("#stack button").first().click();
+  assert.equal(await view.locator("#selected").innerText(),"overlay");
+  assert.match(await view.locator("#properties").innerText(),/40/);
+  await view.locator("#filter").fill("play");
+  await view.locator("#tree button:visible").click();
+  assert.equal(await view.locator("#selected").innerText(),"play");
+  await view.locator("#bounds").uncheck();
+  assert(!await view.locator("#outline").isVisible());
+  await view.setViewportSize({width:390,height:730});
+  assert(await view.evaluate(()=>document.documentElement.scrollWidth===innerWidth));
+  assert.deepEqual(await view.pageErrors(),[]);
 });
