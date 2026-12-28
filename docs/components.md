@@ -2,16 +2,16 @@
 
 <!-- Generated from swiftui-components.json by scripts/progress.py --write. -->
 
-**50 of 134 verified on all 4 platforms. 84 partial and 0 planned.**
+**53 of 134 verified on all 4 platforms. 81 partial and 0 planned.**
 
-336 of 536 component–platform pairs still need verification (62.7% pending). 536 have evidence (100.0%), including 336 partial and 200 verified comparisons.
+324 of 536 component–platform pairs still need verification (60.4% pending). 536 have evidence (100.0%), including 324 partial and 212 verified comparisons.
 
 | Platform | Verified | Partial | Planned | Still to verify |
 | --- | ---: | ---: | ---: | ---: |
-| macOS | 50 | 84 | 0 | 84 |
-| Linux | 50 | 84 | 0 | 84 |
-| Windows | 50 | 84 | 0 | 84 |
-| Web | 50 | 84 | 0 | 84 |
+| macOS | 53 | 81 | 0 | 81 |
+| Linux | 53 | 81 | 0 | 81 |
+| Windows | 53 | 81 | 0 | 81 |
+| Web | 53 | 81 | 0 | 81 |
 
 Each target needs a separate check on each platform. Partial results stay open. These counts measure verification coverage. The time needed varies by control and platform.
 
@@ -30,8 +30,8 @@ Must have covers the workflows required for 1.0. Good to have can ship as compar
 | Priority | Components | Verified on all platforms | Pairs with evidence | Pairs still open |
 | --- | ---: | ---: | ---: | ---: |
 | Must have | 45 | 45 | 180/180 | 0 |
-| Good to have | 53 | 4 | 212/212 | 196 |
-| Post-1.0 | 36 | 1 | 144/144 | 140 |
+| Good to have | 53 | 6 | 212/212 | 188 |
+| Post-1.0 | 36 | 2 | 144/144 | 136 |
 
 ## Glass and grouping
 
@@ -195,9 +195,9 @@ Must have covers the workflows required for 1.0. Good to have can ship as compar
 | [`PhaseAnimator`](https://developer.apple.com/documentation/swiftui/animations) | Post-1.0 | `GlassPhaseAnimator` | [Partial](../evidence/interaction/daybreak/mac/results.json) | [Partial](../evidence/interaction/daybreak/linux/results.json) | [Partial](../evidence/interaction/daybreak/windows/results.json) | [Partial](../evidence/web/daybreak.json) | Share elapsed time between three phase labels and a moving background. Compare repeats, interruption and Reduce Motion. |
 | [`KeyframeAnimator`](https://developer.apple.com/documentation/swiftui/animations) | Post-1.0 | `GlassKeyframeAnimator` | [Partial](../evidence/interaction/daybreak/mac/results.json) | [Partial](../evidence/interaction/daybreak/linux/results.json) | [Partial](../evidence/interaction/daybreak/windows/results.json) | [Partial](../evidence/web/daybreak.json) | Retarget four synchronized values without a positional jump. Compare independent curves, velocity and interruptions. |
 | [`Color`](https://developer.apple.com/documentation/swiftui/drawing-and-graphics) | Must have | `GlassColor` | [Verified](../evidence/verification/shapes/README.md) | [Verified](../evidence/verification/shapes/README.md) | [Verified](../evidence/verification/shapes/README.md) | [Verified](../evidence/verification/shapes/README.md) | Adaptive sRGB swatches. Check wide gamut, additional system colors and translucent blending. |
-| [`LinearGradient`](https://developer.apple.com/documentation/swiftui/drawing-and-graphics) | Good to have | `GlassGradient::linear` | [Partial](../evidence/interaction/gradients/results.json) | [Partial](../evidence/interaction/gradients/linux/light/results.json) | [Partial](../evidence/interaction/gradients/windows/light/results.json) | [Partial](../evidence/web/drawing.json) | Check repeated stops, alternate interpolation spaces, dynamic updates and compositing over glass. |
-| [`RadialGradient`](https://developer.apple.com/documentation/swiftui/drawing-and-graphics) | Good to have | `GlassGradient::radial` | [Partial](../evidence/interaction/gradients/results.json) | [Partial](../evidence/interaction/gradients/linux/light/results.json) | [Partial](../evidence/interaction/gradients/windows/light/results.json) | [Partial](../evidence/web/drawing.json) | Compare animated centers, reversed radii and clipped or transformed gradients. |
-| [`AngularGradient`](https://developer.apple.com/documentation/swiftui/drawing-and-graphics) | Post-1.0 | `GlassGradient::angular` | [Partial](../evidence/interaction/gradients/results.json) | [Partial](../evidence/interaction/gradients/linux/light/results.json) | [Partial](../evidence/interaction/gradients/windows/light/results.json) | [Partial](../evidence/web/drawing.json) | Resolve single-pixel seam differences at 1× and compare multiple turns and animated angles. |
+| [`LinearGradient`](https://developer.apple.com/documentation/swiftui/drawing-and-graphics) | Good to have | `GlassGradient::linear` | [Verified](../evidence/verification/gradients/README.md) | [Verified](../evidence/verification/gradients/README.md) | [Verified](../evidence/verification/gradients/README.md) | [Verified](../evidence/verification/web-gradients/README.md) | Horizontal and diagonal sRGB fills, stop changes, direction reversal and restoration. Compare repeated stops against SwiftUI and test other interpolation spaces. |
+| [`RadialGradient`](https://developer.apple.com/documentation/swiftui/drawing-and-graphics) | Good to have | `GlassGradient::radial` | [Verified](../evidence/verification/gradients/README.md) | [Verified](../evidence/verification/gradients/README.md) | [Verified](../evidence/verification/gradients/README.md) | [Verified](../evidence/verification/web-gradients/README.md) | Solid centers, rings, shifted geometry, transparency and restoration. Compare reversed radii against SwiftUI, animated centers and clipping. |
+| [`AngularGradient`](https://developer.apple.com/documentation/swiftui/drawing-and-graphics) | Post-1.0 | `GlassGradient::angular` | [Verified](../evidence/verification/gradients/README.md) | [Verified](../evidence/verification/gradients/README.md) | [Verified](../evidence/verification/gradients/README.md) | [Verified](../evidence/verification/web-gradients/README.md) | Full and partial sweeps, shifted centers and restoration. At 1×, isolated errors remain near the seam and center. Compare animated angles and multiple turns against SwiftUI. |
 | [`MeshGradient`](https://developer.apple.com/documentation/swiftui/drawing-and-graphics) | Post-1.0 | `GlassMeshGradient` | [Partial](../evidence/interaction/daybreak/mac/results.json) | [Partial](../evidence/interaction/daybreak/linux/results.json) | [Partial](../evidence/interaction/daybreak/windows/results.json) | [Partial](../evidence/web/daybreak.json) | Move the interior of a convex mesh and check seams and edge colors. Compare native curved patches, transparency and dark appearance. |
 
 ## Shapes and masks

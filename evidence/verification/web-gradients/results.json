@@ -1,0 +1,892 @@
+{
+  "system": "27.3.1 26C91",
+  "package": "glassloom-77803f1d6ba1a94d",
+  "drawingSha256": "b9b5af22d2bb03325b1dd9dcbf0a76125e4e173a254c3d5b63e46ec5d8a37774",
+  "browsers": {
+    "chromium": {
+      "version": "161.0.8219.4",
+      "cases": [
+        {
+          "theme": "light",
+          "scale": 1,
+          "reducedMotion": "reduce",
+          "mode": "WebGPU · Shared glass shader",
+          "tab": "Tab",
+          "access": "- img \"Six gradient fills and three color swatches\"",
+          "ax": [
+            [
+              "image",
+              false
+            ]
+          ],
+          "stress": {
+            "linear": 33,
+            "radial": 33,
+            "angular": 33
+          },
+          "maxPackageError": 0,
+          "changed": {
+            "standard": [
+              756,
+              4852,
+              1573
+            ],
+            "shifted": [
+              834,
+              3170,
+              1569
+            ]
+          },
+          "files": {
+            "standard": "e72bcb75a4da1eb096936ea69f63b17de4df3663285f040b58bd9fa356ee3beb",
+            "shifted": "f367e730886d70c77992dd396e13bcfcd3c2f4e0e9af56546fa9b09f43ef6200",
+            "translucent": "1e96fa7b964e8d98e892f199a5e9b1dfaf2fd409613536ca8da21926701d11fd",
+            "restored": "e72bcb75a4da1eb096936ea69f63b17de4df3663285f040b58bd9fa356ee3beb",
+            "lens-standard": "4fafb6c40e68d59005958ba8ba54db301a97566eabc3bb1702dd521758c893b5",
+            "lens-shifted": "5d37b0f456d7e8c6a1700e4e461ed75c933c56f523364098003a3a16d2566442",
+            "clear": "f367e730886d70c77992dd396e13bcfcd3c2f4e0e9af56546fa9b09f43ef6200",
+            "remounted": "5d37b0f456d7e8c6a1700e4e461ed75c933c56f523364098003a3a16d2566442",
+            "preference": "5d37b0f456d7e8c6a1700e4e461ed75c933c56f523364098003a3a16d2566442"
+          },
+          "native": {
+            "appearance": "NSAppearanceNameAqua",
+            "increaseContrast": false,
+            "keyWindow": true,
+            "os": "Version 27.3.1 (Build 26C91)",
+            "reduceMotion": false,
+            "reduceTransparency": false,
+            "scale": 2
+          },
+          "tiles": {
+            "linear": {
+              "opaque": 0.994,
+              "alpha": 3.3,
+              "peak": 28,
+              "shifted_delta": 1.138,
+              "translucent_delta": 3.349
+            },
+            "radial": {
+              "opaque": 1.665,
+              "alpha": 2.58,
+              "peak": 38,
+              "shifted_delta": 1.664,
+              "translucent_delta": 2.545
+            },
+            "angular": {
+              "opaque": 0.998,
+              "alpha": 3.352,
+              "peak": 221,
+              "shifted_delta": 1.231,
+              "translucent_delta": 3.46,
+              "max_outliers_per_tile": 105,
+              "max_near_pole_per_tile": 3,
+              "max_seam_distance_pt": 0.717
+            }
+          }
+        },
+        {
+          "theme": "dark",
+          "scale": 1,
+          "reducedMotion": "reduce",
+          "mode": "WebGPU · Shared glass shader",
+          "tab": "Tab",
+          "access": "- img \"Six gradient fills and three color swatches\"",
+          "ax": [
+            [
+              "image",
+              false
+            ]
+          ],
+          "stress": {
+            "linear": 33,
+            "radial": 33,
+            "angular": 33
+          },
+          "maxPackageError": 0,
+          "changed": {
+            "standard": [
+              1467,
+              6638,
+              1497
+            ],
+            "shifted": [
+              1479,
+              4588,
+              1404
+            ]
+          },
+          "files": {
+            "standard": "3e43d579b57a1b043912d15f1105decd18dddc01510a9dc7f98727ef5a63f9c6",
+            "shifted": "fbae2ff5070f4e458c72b54de299b48b3cc1e370673a1c34c951bfd2e440bbe6",
+            "translucent": "081a2814f91c1e1e14589e4ec6493b85e3f64c0de81b7c744d2751e0b518c277",
+            "restored": "3e43d579b57a1b043912d15f1105decd18dddc01510a9dc7f98727ef5a63f9c6",
+            "lens-standard": "f7a0caee1ba45e97adc472728e208f72324172d6736c7e0258488c78a312d08f",
+            "lens-shifted": "3cb7ceed9aaef6eb339aa9b2ad4e1250a6ba7c9fbc3bb6d31c3817ec6aaf1120",
+            "clear": "fbae2ff5070f4e458c72b54de299b48b3cc1e370673a1c34c951bfd2e440bbe6",
+            "remounted": "3cb7ceed9aaef6eb339aa9b2ad4e1250a6ba7c9fbc3bb6d31c3817ec6aaf1120",
+            "preference": "3cb7ceed9aaef6eb339aa9b2ad4e1250a6ba7c9fbc3bb6d31c3817ec6aaf1120"
+          },
+          "native": {
+            "appearance": "NSAppearanceNameDarkAqua",
+            "increaseContrast": false,
+            "keyWindow": true,
+            "os": "Version 27.3.1 (Build 26C91)",
+            "reduceMotion": false,
+            "reduceTransparency": false,
+            "scale": 2
+          },
+          "tiles": {
+            "linear": {
+              "opaque": 1.035,
+              "alpha": 1.47,
+              "peak": 14,
+              "shifted_delta": 1.231,
+              "translucent_delta": 1.449
+            },
+            "radial": {
+              "opaque": 1.651,
+              "alpha": 1.885,
+              "peak": 23,
+              "shifted_delta": 1.658,
+              "translucent_delta": 1.721
+            },
+            "angular": {
+              "opaque": 1.04,
+              "alpha": 1.479,
+              "peak": 221,
+              "shifted_delta": 1.253,
+              "translucent_delta": 1.511,
+              "max_outliers_per_tile": 105,
+              "max_near_pole_per_tile": 3,
+              "max_seam_distance_pt": 0.717
+            }
+          }
+        },
+        {
+          "theme": "light",
+          "scale": 2,
+          "reducedMotion": "no-preference",
+          "mode": "WebGPU · Shared glass shader",
+          "tab": "Tab",
+          "access": "- img \"Six gradient fills and three color swatches\"",
+          "ax": [
+            [
+              "image",
+              false
+            ]
+          ],
+          "stress": {
+            "linear": 33,
+            "radial": 33,
+            "angular": 33
+          },
+          "maxPackageError": 0,
+          "changed": {
+            "standard": [
+              2900,
+              19056,
+              6253
+            ],
+            "shifted": [
+              3212,
+              12553,
+              6197
+            ]
+          },
+          "files": {
+            "standard": "c75769182db80d686381373edf856d62aa048e8fedc589175ee3ebb30af18d0f",
+            "shifted": "82f71d8781713b3ce42644e9769cf4e51d64e41114c9418adfce2b75177a3866",
+            "translucent": "3240da510d3c5b2cb609dd79cf51e15a4cc84cc273517bbedb358e59d00c05a9",
+            "restored": "c75769182db80d686381373edf856d62aa048e8fedc589175ee3ebb30af18d0f",
+            "lens-standard": "dfba355046bfffa68c09e0932aba49a49c085317c343ae931115cdaed72abb6e",
+            "lens-shifted": "cd6e975c90fb5e61e1a99a935863843639d7449057abb21f532c19dc3f0eb507",
+            "clear": "82f71d8781713b3ce42644e9769cf4e51d64e41114c9418adfce2b75177a3866",
+            "remounted": "cd6e975c90fb5e61e1a99a935863843639d7449057abb21f532c19dc3f0eb507",
+            "preference": "cd6e975c90fb5e61e1a99a935863843639d7449057abb21f532c19dc3f0eb507"
+          },
+          "native": {
+            "appearance": "NSAppearanceNameAqua",
+            "increaseContrast": false,
+            "keyWindow": true,
+            "os": "Version 27.3.1 (Build 26C91)",
+            "reduceMotion": false,
+            "reduceTransparency": false,
+            "scale": 2
+          },
+          "tiles": {
+            "linear": {
+              "opaque": 0.876,
+              "alpha": 3.269,
+              "peak": 28,
+              "shifted_delta": 1.05,
+              "translucent_delta": 3.318
+            },
+            "radial": {
+              "opaque": 1.362,
+              "alpha": 2.486,
+              "peak": 28,
+              "shifted_delta": 1.156,
+              "translucent_delta": 2.413
+            },
+            "angular": {
+              "opaque": 0.745,
+              "alpha": 3.313,
+              "peak": 28,
+              "shifted_delta": 0.847,
+              "translucent_delta": 3.383
+            }
+          }
+        },
+        {
+          "theme": "dark",
+          "scale": 2,
+          "reducedMotion": "no-preference",
+          "mode": "WebGPU · Shared glass shader",
+          "tab": "Tab",
+          "access": "- img \"Six gradient fills and three color swatches\"",
+          "ax": [
+            [
+              "image",
+              false
+            ]
+          ],
+          "stress": {
+            "linear": 33,
+            "radial": 33,
+            "angular": 33
+          },
+          "maxPackageError": 0,
+          "changed": {
+            "standard": [
+              5784,
+              26307,
+              5968
+            ],
+            "shifted": [
+              5835,
+              18255,
+              5574
+            ]
+          },
+          "files": {
+            "standard": "a3222b1b9f7347754bf846bdb0ae6e6fe7ef566aa5ba19cc7844668364b775ed",
+            "shifted": "c943694547ebf7182e8a9ed1141de103d3c95a978375a7af6837355a646519ed",
+            "translucent": "f56ccb653597a99dcb168876dcf9876c723edfed65cbe17198f41b11817bb927",
+            "restored": "a3222b1b9f7347754bf846bdb0ae6e6fe7ef566aa5ba19cc7844668364b775ed",
+            "lens-standard": "7786e682e3e04631e1c35964b978d70ce9287cfbae6967112092db235ec29131",
+            "lens-shifted": "44b60852f838c24447572f6ed9076cffe0533326d7bf67cd059955d47cd942c9",
+            "clear": "c943694547ebf7182e8a9ed1141de103d3c95a978375a7af6837355a646519ed",
+            "remounted": "44b60852f838c24447572f6ed9076cffe0533326d7bf67cd059955d47cd942c9",
+            "preference": "44b60852f838c24447572f6ed9076cffe0533326d7bf67cd059955d47cd942c9"
+          },
+          "native": {
+            "appearance": "NSAppearanceNameDarkAqua",
+            "increaseContrast": false,
+            "keyWindow": true,
+            "os": "Version 27.3.1 (Build 26C91)",
+            "reduceMotion": false,
+            "reduceTransparency": false,
+            "scale": 2
+          },
+          "tiles": {
+            "linear": {
+              "opaque": 0.922,
+              "alpha": 1.406,
+              "peak": 14,
+              "shifted_delta": 1.118,
+              "translucent_delta": 1.411
+            },
+            "radial": {
+              "opaque": 1.335,
+              "alpha": 1.643,
+              "peak": 15,
+              "shifted_delta": 1.139,
+              "translucent_delta": 1.58
+            },
+            "angular": {
+              "opaque": 0.773,
+              "alpha": 1.418,
+              "peak": 15,
+              "shifted_delta": 0.867,
+              "translucent_delta": 1.437
+            }
+          }
+        }
+      ]
+    },
+    "firefox": {
+      "version": "162.0.1",
+      "cases": [
+        {
+          "theme": "light",
+          "scale": 1,
+          "reducedMotion": "reduce",
+          "mode": "WebGL 2 · Shared glass shader",
+          "tab": "Tab",
+          "access": "- img \"Six gradient fills and three color swatches\"",
+          "stress": {
+            "linear": 33,
+            "radial": 33,
+            "angular": 33
+          },
+          "maxPackageError": 0,
+          "changed": {
+            "standard": [
+              754,
+              4852,
+              1575
+            ],
+            "shifted": [
+              834,
+              3170,
+              1570
+            ]
+          },
+          "files": {
+            "standard": "f9515449497af1d5198a0f6dc8d2ccc3f321951d94fbf2a777049986313dec12",
+            "shifted": "5f322b858f72f9e3119bb7cf8cc4c56379b4a0f008cba55ff63b9dae5222f0b3",
+            "translucent": "cb95de02d7ee9383b551d54511ff08f34f3bba9a9cfc267b7bb26e7df310bb77",
+            "restored": "f9515449497af1d5198a0f6dc8d2ccc3f321951d94fbf2a777049986313dec12",
+            "lens-standard": "4a5e73b802ce777d1837bb78d5ca1f7929d5e698bf0fced4bc5a88b19453254f",
+            "lens-shifted": "6bb749618e4b8c0bc7e5bca409e56b285ae54e07cf8df150c7f6db79135178b0",
+            "clear": "5f322b858f72f9e3119bb7cf8cc4c56379b4a0f008cba55ff63b9dae5222f0b3",
+            "remounted": "6bb749618e4b8c0bc7e5bca409e56b285ae54e07cf8df150c7f6db79135178b0",
+            "preference": "6bb749618e4b8c0bc7e5bca409e56b285ae54e07cf8df150c7f6db79135178b0"
+          },
+          "native": {
+            "appearance": "NSAppearanceNameAqua",
+            "increaseContrast": false,
+            "keyWindow": true,
+            "os": "Version 27.3.1 (Build 26C91)",
+            "reduceMotion": false,
+            "reduceTransparency": false,
+            "scale": 2
+          },
+          "tiles": {
+            "linear": {
+              "opaque": 0.994,
+              "alpha": 3.3,
+              "peak": 28,
+              "shifted_delta": 1.138,
+              "translucent_delta": 3.349
+            },
+            "radial": {
+              "opaque": 1.665,
+              "alpha": 2.58,
+              "peak": 38,
+              "shifted_delta": 1.664,
+              "translucent_delta": 2.545
+            },
+            "angular": {
+              "opaque": 0.998,
+              "alpha": 3.352,
+              "peak": 221,
+              "shifted_delta": 1.231,
+              "translucent_delta": 3.46,
+              "max_outliers_per_tile": 105,
+              "max_near_pole_per_tile": 3,
+              "max_seam_distance_pt": 0.717
+            }
+          }
+        },
+        {
+          "theme": "dark",
+          "scale": 1,
+          "reducedMotion": "reduce",
+          "mode": "WebGL 2 · Shared glass shader",
+          "tab": "Tab",
+          "access": "- img \"Six gradient fills and three color swatches\"",
+          "stress": {
+            "linear": 33,
+            "radial": 33,
+            "angular": 33
+          },
+          "maxPackageError": 0,
+          "changed": {
+            "standard": [
+              1473,
+              6646,
+              1499
+            ],
+            "shifted": [
+              1479,
+              4584,
+              1399
+            ]
+          },
+          "files": {
+            "standard": "9fa85bb1ec3f6cc8d1c1a3e1eb52b91d56b69ee90d1d9722b6490d020bb091fe",
+            "shifted": "431637b0d381215c4396ca7ec288c58a4403e92227c029daae0f8c5e4c2e0e84",
+            "translucent": "23f3f035fe16e41dcb9c36093216cdb85e153dbe67e107db3e2371a9ab21f88b",
+            "restored": "9fa85bb1ec3f6cc8d1c1a3e1eb52b91d56b69ee90d1d9722b6490d020bb091fe",
+            "lens-standard": "b964a3d02283755c6c70a64a621dc5dece39483f38adf41e7212701b7759f3f6",
+            "lens-shifted": "d69f1e8e7a2ae61f7c902927eab0ede165f0b4bb6888faa6356992f608307e5e",
+            "clear": "431637b0d381215c4396ca7ec288c58a4403e92227c029daae0f8c5e4c2e0e84",
+            "remounted": "d69f1e8e7a2ae61f7c902927eab0ede165f0b4bb6888faa6356992f608307e5e",
+            "preference": "d69f1e8e7a2ae61f7c902927eab0ede165f0b4bb6888faa6356992f608307e5e"
+          },
+          "native": {
+            "appearance": "NSAppearanceNameDarkAqua",
+            "increaseContrast": false,
+            "keyWindow": true,
+            "os": "Version 27.3.1 (Build 26C91)",
+            "reduceMotion": false,
+            "reduceTransparency": false,
+            "scale": 2
+          },
+          "tiles": {
+            "linear": {
+              "opaque": 1.035,
+              "alpha": 1.47,
+              "peak": 14,
+              "shifted_delta": 1.231,
+              "translucent_delta": 1.449
+            },
+            "radial": {
+              "opaque": 1.651,
+              "alpha": 1.885,
+              "peak": 23,
+              "shifted_delta": 1.658,
+              "translucent_delta": 1.721
+            },
+            "angular": {
+              "opaque": 1.04,
+              "alpha": 1.479,
+              "peak": 221,
+              "shifted_delta": 1.253,
+              "translucent_delta": 1.511,
+              "max_outliers_per_tile": 105,
+              "max_near_pole_per_tile": 3,
+              "max_seam_distance_pt": 0.717
+            }
+          }
+        },
+        {
+          "theme": "light",
+          "scale": 2,
+          "reducedMotion": "no-preference",
+          "mode": "WebGL 2 · Shared glass shader",
+          "tab": "Tab",
+          "access": "- img \"Six gradient fills and three color swatches\"",
+          "stress": {
+            "linear": 33,
+            "radial": 33,
+            "angular": 33
+          },
+          "maxPackageError": 0,
+          "changed": {
+            "standard": [
+              2896,
+              19054,
+              6256
+            ],
+            "shifted": [
+              3212,
+              12553,
+              6195
+            ]
+          },
+          "files": {
+            "standard": "8d6d60e52bd92b04f95330c373ca13710a8dae1e0203862e50b7ecadfbfed3a6",
+            "shifted": "dc0c330b492053300face0d939724dcc0f0b94861ab5ac622e50bff126c52149",
+            "translucent": "aa916e2f182e72b5985cb9c473f77c3ab6b29498d3b5e71597fce6e0c7cc21eb",
+            "restored": "8d6d60e52bd92b04f95330c373ca13710a8dae1e0203862e50b7ecadfbfed3a6",
+            "lens-standard": "e569f9cdd575699a19164fc12c76c0e7ca9903fb3db39c117fd64a613fc0ff65",
+            "lens-shifted": "bfc820cb9f2e21da0603f17fe85cbd5f566fc5be42784f553d53ff2b97eb9368",
+            "clear": "dc0c330b492053300face0d939724dcc0f0b94861ab5ac622e50bff126c52149",
+            "remounted": "bfc820cb9f2e21da0603f17fe85cbd5f566fc5be42784f553d53ff2b97eb9368",
+            "preference": "bfc820cb9f2e21da0603f17fe85cbd5f566fc5be42784f553d53ff2b97eb9368"
+          },
+          "native": {
+            "appearance": "NSAppearanceNameAqua",
+            "increaseContrast": false,
+            "keyWindow": true,
+            "os": "Version 27.3.1 (Build 26C91)",
+            "reduceMotion": false,
+            "reduceTransparency": false,
+            "scale": 2
+          },
+          "tiles": {
+            "linear": {
+              "opaque": 0.876,
+              "alpha": 3.269,
+              "peak": 28,
+              "shifted_delta": 1.05,
+              "translucent_delta": 3.318
+            },
+            "radial": {
+              "opaque": 1.362,
+              "alpha": 2.486,
+              "peak": 28,
+              "shifted_delta": 1.156,
+              "translucent_delta": 2.413
+            },
+            "angular": {
+              "opaque": 0.745,
+              "alpha": 3.313,
+              "peak": 28,
+              "shifted_delta": 0.847,
+              "translucent_delta": 3.383
+            }
+          }
+        },
+        {
+          "theme": "dark",
+          "scale": 2,
+          "reducedMotion": "no-preference",
+          "mode": "WebGL 2 · Shared glass shader",
+          "tab": "Tab",
+          "access": "- img \"Six gradient fills and three color swatches\"",
+          "stress": {
+            "linear": 33,
+            "radial": 33,
+            "angular": 33
+          },
+          "maxPackageError": 0,
+          "changed": {
+            "standard": [
+              5828,
+              26300,
+              5966
+            ],
+            "shifted": [
+              5833,
+              18253,
+              5562
+            ]
+          },
+          "files": {
+            "standard": "1fc9599d299f4a34721d18719fd0de7aedeefc1411cc75c53a902f4633c07f6e",
+            "shifted": "2ee77385f3aabe249d94ba1744df2a3efa4de5f88d9984ef83cd25f7484d5809",
+            "translucent": "05cf3d7f2c79dec387fad474379499235de3248668d1b66cd10e88cb801fdc0a",
+            "restored": "1fc9599d299f4a34721d18719fd0de7aedeefc1411cc75c53a902f4633c07f6e",
+            "lens-standard": "828ec4c4b073d00e57ca4fcbc6d2cfc0d4a25779ef8005d982b611d4c22d9d44",
+            "lens-shifted": "d3ab17eadac4f1426ffb357fe8e13a2e5e68e457c74af3979d23a2c195b7f795",
+            "clear": "2ee77385f3aabe249d94ba1744df2a3efa4de5f88d9984ef83cd25f7484d5809",
+            "remounted": "d3ab17eadac4f1426ffb357fe8e13a2e5e68e457c74af3979d23a2c195b7f795",
+            "preference": "d3ab17eadac4f1426ffb357fe8e13a2e5e68e457c74af3979d23a2c195b7f795"
+          },
+          "native": {
+            "appearance": "NSAppearanceNameDarkAqua",
+            "increaseContrast": false,
+            "keyWindow": true,
+            "os": "Version 27.3.1 (Build 26C91)",
+            "reduceMotion": false,
+            "reduceTransparency": false,
+            "scale": 2
+          },
+          "tiles": {
+            "linear": {
+              "opaque": 0.922,
+              "alpha": 1.406,
+              "peak": 14,
+              "shifted_delta": 1.118,
+              "translucent_delta": 1.411
+            },
+            "radial": {
+              "opaque": 1.335,
+              "alpha": 1.643,
+              "peak": 15,
+              "shifted_delta": 1.139,
+              "translucent_delta": 1.58
+            },
+            "angular": {
+              "opaque": 0.773,
+              "alpha": 1.418,
+              "peak": 15,
+              "shifted_delta": 0.867,
+              "translucent_delta": 1.437
+            }
+          }
+        }
+      ]
+    },
+    "webkit": {
+      "version": "27.2",
+      "cases": [
+        {
+          "theme": "light",
+          "scale": 1,
+          "reducedMotion": "reduce",
+          "mode": "WebGPU · Shared glass shader",
+          "tab": "Alt+Tab",
+          "access": "- img \"Six gradient fills and three color swatches\"",
+          "stress": {
+            "linear": 33,
+            "radial": 33,
+            "angular": 33
+          },
+          "maxPackageError": 0,
+          "changed": {
+            "standard": [
+              756,
+              4852,
+              1573
+            ],
+            "shifted": [
+              834,
+              3170,
+              1569
+            ]
+          },
+          "files": {
+            "standard": "d4310cc88ef468cf12cfdec0db27d0008be8eb82a2bcfcadc5e0031594987e74",
+            "shifted": "0931b86fbf45dca64f4cd67ca25377079e494a608e5affef060094fdebe288e5",
+            "translucent": "0d1d167b91f6da93226a9f4d283e9c097d431eb6b553c9a7ec3ac807b45e48b3",
+            "restored": "d4310cc88ef468cf12cfdec0db27d0008be8eb82a2bcfcadc5e0031594987e74",
+            "lens-standard": "cbb071030b0f32dc3781d0419e3117b3866e410521fca48cc91c62b3e4b42e32",
+            "lens-shifted": "aeaae25142fcf5e7b6d2021cce243511475aa25b055ce2cf671c578b990318e8",
+            "clear": "0931b86fbf45dca64f4cd67ca25377079e494a608e5affef060094fdebe288e5",
+            "remounted": "aeaae25142fcf5e7b6d2021cce243511475aa25b055ce2cf671c578b990318e8",
+            "preference": "aeaae25142fcf5e7b6d2021cce243511475aa25b055ce2cf671c578b990318e8"
+          },
+          "native": {
+            "appearance": "NSAppearanceNameAqua",
+            "increaseContrast": false,
+            "keyWindow": true,
+            "os": "Version 27.3.1 (Build 26C91)",
+            "reduceMotion": false,
+            "reduceTransparency": false,
+            "scale": 2
+          },
+          "tiles": {
+            "linear": {
+              "opaque": 0.994,
+              "alpha": 3.297,
+              "peak": 28,
+              "shifted_delta": 1.138,
+              "translucent_delta": 3.353
+            },
+            "radial": {
+              "opaque": 1.665,
+              "alpha": 2.578,
+              "peak": 38,
+              "shifted_delta": 1.664,
+              "translucent_delta": 2.546
+            },
+            "angular": {
+              "opaque": 0.998,
+              "alpha": 3.35,
+              "peak": 221,
+              "shifted_delta": 1.231,
+              "translucent_delta": 3.462,
+              "max_outliers_per_tile": 105,
+              "max_near_pole_per_tile": 3,
+              "max_seam_distance_pt": 0.717
+            }
+          }
+        },
+        {
+          "theme": "dark",
+          "scale": 1,
+          "reducedMotion": "reduce",
+          "mode": "WebGPU · Shared glass shader",
+          "tab": "Alt+Tab",
+          "access": "- img \"Six gradient fills and three color swatches\"",
+          "stress": {
+            "linear": 33,
+            "radial": 33,
+            "angular": 33
+          },
+          "maxPackageError": 0,
+          "changed": {
+            "standard": [
+              1473,
+              6648,
+              1499
+            ],
+            "shifted": [
+              1479,
+              4584,
+              1398
+            ]
+          },
+          "files": {
+            "standard": "57cf205ef9770cc85508345d8acc57045eb824f6ed78c0ca794b1db54234638a",
+            "shifted": "c641bfc293a8573d56d112a6ff0a5da8b8b1f170d8e7c24ba8d5a7566d568bd0",
+            "translucent": "fb5b14d46d9f7f2d0acf23c713206cd0d106517a0fb58f62911319ba3906f535",
+            "restored": "57cf205ef9770cc85508345d8acc57045eb824f6ed78c0ca794b1db54234638a",
+            "lens-standard": "d635d31f40c913cf97a6aa194b488f45058b8622d24b138470316946435908cd",
+            "lens-shifted": "83c33db8198f0fb0238964ed819308db8a7a773409fc4b7fbb6c3015bf5f7eb1",
+            "clear": "c641bfc293a8573d56d112a6ff0a5da8b8b1f170d8e7c24ba8d5a7566d568bd0",
+            "remounted": "83c33db8198f0fb0238964ed819308db8a7a773409fc4b7fbb6c3015bf5f7eb1",
+            "preference": "83c33db8198f0fb0238964ed819308db8a7a773409fc4b7fbb6c3015bf5f7eb1"
+          },
+          "native": {
+            "appearance": "NSAppearanceNameDarkAqua",
+            "increaseContrast": false,
+            "keyWindow": true,
+            "os": "Version 27.3.1 (Build 26C91)",
+            "reduceMotion": false,
+            "reduceTransparency": false,
+            "scale": 2
+          },
+          "tiles": {
+            "linear": {
+              "opaque": 1.035,
+              "alpha": 1.474,
+              "peak": 14,
+              "shifted_delta": 1.231,
+              "translucent_delta": 1.458
+            },
+            "radial": {
+              "opaque": 1.651,
+              "alpha": 1.889,
+              "peak": 23,
+              "shifted_delta": 1.658,
+              "translucent_delta": 1.725
+            },
+            "angular": {
+              "opaque": 1.04,
+              "alpha": 1.482,
+              "peak": 221,
+              "shifted_delta": 1.253,
+              "translucent_delta": 1.517,
+              "max_outliers_per_tile": 105,
+              "max_near_pole_per_tile": 3,
+              "max_seam_distance_pt": 0.717
+            }
+          }
+        },
+        {
+          "theme": "light",
+          "scale": 2,
+          "reducedMotion": "no-preference",
+          "mode": "WebGPU · Shared glass shader",
+          "tab": "Alt+Tab",
+          "access": "- img \"Six gradient fills and three color swatches\"",
+          "stress": {
+            "linear": 33,
+            "radial": 33,
+            "angular": 33
+          },
+          "maxPackageError": 0,
+          "changed": {
+            "standard": [
+              2900,
+              19056,
+              6253
+            ],
+            "shifted": [
+              3212,
+              12553,
+              6197
+            ]
+          },
+          "files": {
+            "standard": "6c4804b7954f9586852500d43b5a63c8b243a1267bd6490dc004b3313d5b6032",
+            "shifted": "feec9759d47e9780cd2cd05a827216fdf7e4331614c119641e4106ac3de152bc",
+            "translucent": "1c26b8e4a03b5fba670e8cc0e344d70ca6bb36e2370c56824f7f04e206c4946a",
+            "restored": "6c4804b7954f9586852500d43b5a63c8b243a1267bd6490dc004b3313d5b6032",
+            "lens-standard": "68eb36ce1eac3a43f14195263416429d256a8d5f9c09d4f804d057fe2f6ccd21",
+            "lens-shifted": "44ede868129dc53c52a2eaa7df7ecec5ec15106cb1506f352194b5f187ce0e81",
+            "clear": "feec9759d47e9780cd2cd05a827216fdf7e4331614c119641e4106ac3de152bc",
+            "remounted": "44ede868129dc53c52a2eaa7df7ecec5ec15106cb1506f352194b5f187ce0e81",
+            "preference": "44ede868129dc53c52a2eaa7df7ecec5ec15106cb1506f352194b5f187ce0e81"
+          },
+          "native": {
+            "appearance": "NSAppearanceNameAqua",
+            "increaseContrast": false,
+            "keyWindow": true,
+            "os": "Version 27.3.1 (Build 26C91)",
+            "reduceMotion": false,
+            "reduceTransparency": false,
+            "scale": 2
+          },
+          "tiles": {
+            "linear": {
+              "opaque": 0.876,
+              "alpha": 3.271,
+              "peak": 28,
+              "shifted_delta": 1.05,
+              "translucent_delta": 3.323
+            },
+            "radial": {
+              "opaque": 1.362,
+              "alpha": 2.485,
+              "peak": 28,
+              "shifted_delta": 1.156,
+              "translucent_delta": 2.413
+            },
+            "angular": {
+              "opaque": 0.745,
+              "alpha": 3.312,
+              "peak": 28,
+              "shifted_delta": 0.847,
+              "translucent_delta": 3.385
+            }
+          }
+        },
+        {
+          "theme": "dark",
+          "scale": 2,
+          "reducedMotion": "no-preference",
+          "mode": "WebGPU · Shared glass shader",
+          "tab": "Alt+Tab",
+          "access": "- img \"Six gradient fills and three color swatches\"",
+          "stress": {
+            "linear": 33,
+            "radial": 33,
+            "angular": 33
+          },
+          "maxPackageError": 0,
+          "changed": {
+            "standard": [
+              5831,
+              26308,
+              5967
+            ],
+            "shifted": [
+              5836,
+              18257,
+              5560
+            ]
+          },
+          "files": {
+            "standard": "63c3b4b9e7d27e96e0a4afb8625c2ff111a610baa9f119622f9815ddb54e9180",
+            "shifted": "c82842f77d59619afefd3ee6252deac1208563d50a5583554b72f521ff2d9503",
+            "translucent": "71037612c2aa1bed4eee11cb97195f3daa26d51d98b00c2307ec0f9fe48e381e",
+            "restored": "63c3b4b9e7d27e96e0a4afb8625c2ff111a610baa9f119622f9815ddb54e9180",
+            "lens-standard": "e557f973f518d5272d5ec3be93dd74a3aae98782d985f6c550f6dbc4628e1f94",
+            "lens-shifted": "eac3a784a250c2881bcff35f031a1728d016c6506a3b6ff1bed61d3b68763983",
+            "clear": "c82842f77d59619afefd3ee6252deac1208563d50a5583554b72f521ff2d9503",
+            "remounted": "eac3a784a250c2881bcff35f031a1728d016c6506a3b6ff1bed61d3b68763983",
+            "preference": "eac3a784a250c2881bcff35f031a1728d016c6506a3b6ff1bed61d3b68763983"
+          },
+          "native": {
+            "appearance": "NSAppearanceNameDarkAqua",
+            "increaseContrast": false,
+            "keyWindow": true,
+            "os": "Version 27.3.1 (Build 26C91)",
+            "reduceMotion": false,
+            "reduceTransparency": false,
+            "scale": 2
+          },
+          "tiles": {
+            "linear": {
+              "opaque": 0.922,
+              "alpha": 1.41,
+              "peak": 14,
+              "shifted_delta": 1.118,
+              "translucent_delta": 1.416
+            },
+            "radial": {
+              "opaque": 1.335,
+              "alpha": 1.646,
+              "peak": 15,
+              "shifted_delta": 1.139,
+              "translucent_delta": 1.584
+            },
+            "angular": {
+              "opaque": 0.773,
+              "alpha": 1.421,
+              "peak": 15,
+              "shifted_delta": 0.867,
+              "translucent_delta": 1.443
+            }
+          }
+        }
+      ]
+    }
+  }
+}
