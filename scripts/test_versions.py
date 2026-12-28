@@ -1,8 +1,9 @@
-"""Check the container audit offline with representative registry responses."""
+"""Check Cargo and container audits offline with representative registry responses."""
 import importlib.util
 import json
 from pathlib import Path
 import sys
+import tomllib
 import unittest
 from unittest.mock import patch
 
@@ -15,6 +16,23 @@ container_pins = versions.container_pins
 RUST = "ports/linux/Dockerfile"
 VULKAN = "scripts/vulkan.Dockerfile"
 DIGEST = "sha256:" + "1" * 64
+
+
+class CargoVersions(unittest.TestCase):
+    def test_standalone_probe_direct_pins_are_audited(self):
+        folder = HERE.parent / "ports/windows"
+        manifest = tomllib.loads((folder / "Cargo.toml").read_text())
+        lock = tomllib.loads((folder / "Cargo.lock").read_text())
+        registry = {pkg["name"]: pkg["version"] for pkg in lock["package"] if "source" in pkg}
+        expected = {name: registry[name] for name in manifest["dev-dependencies"]}
+        actual = {name: version for source, name, version, path in versions.check()
+                  if source == "crate" and path == "ports/windows/Cargo.lock"}
+        self.assertEqual(actual, expected)
+
+    def test_missing_probe_does_not_silently_disable_audit(self):
+        with patch.dict(versions.CARGO_ROOTS, {"ports/windows/Cargo.lock": {"renamed-probe"}}):
+            with self.assertRaisesRegex(ValueError, "renamed-probe"):
+                list(versions.direct_crates("ports/windows/Cargo.lock"))
 
 
 class ContainerVersions(unittest.TestCase):

@@ -1,6 +1,6 @@
 """Check direct development dependencies, including releases beyond semver ranges.
 
-Uses only the two live Cargo locks. Patched path dependencies have their own
+Uses only the development Cargo locks. Patched path dependencies have their own
 upstream GPUI replay. Compatible transitive updates are resolved by CI separately.
 """
 import concurrent.futures
@@ -14,6 +14,11 @@ from container_pins import DIGEST, DOCKERFILES, container_pins
 from shaders import NAGA_VERSION
 
 ROOT = Path(__file__).resolve().parents[1]
+CARGO_ROOTS = {
+    "Cargo.lock": {"glassloom", "glassloom-probe"},
+    "ports/linux/Cargo.lock": {"glassloom"},
+    "ports/windows/Cargo.lock": {"glassloom-d3d-probe"},
+}
 
 
 def fetch(url):
@@ -33,8 +38,12 @@ def direct_crates(lock):
     packages = tomllib.loads((ROOT / lock).read_text())["package"]
     registry = {p["name"]: p["version"] for p in packages
                 if p.get("source", "").startswith("registry+")}
+    roots = CARGO_ROOTS[lock]
+    missing = roots.difference(p["name"] for p in packages if "source" not in p)
+    if missing:
+        raise ValueError(f"{lock} missing local package {', '.join(sorted(missing))}")
     for package in packages:
-        if package["name"] in {"glassloom", "glassloom-probe"}:
+        if package["name"] in roots and "source" not in package:
             for dep in package["dependencies"]:
                 name, *version = dep.split()
                 if name in registry:
@@ -45,7 +54,7 @@ def direct_crates(lock):
 def check():
     for dockerfile in DOCKERFILES:
         yield from container_pins(dockerfile, (ROOT / dockerfile).read_text())
-    for lock in ("Cargo.lock", "ports/linux/Cargo.lock"):
+    for lock in CARGO_ROOTS:
         for name, version in direct_crates(lock):
             yield "crate", name, version, lock
     yield "crate", "naga-cli", NAGA_VERSION, "scripts/shaders.py"

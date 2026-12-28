@@ -488,7 +488,7 @@ python3 scripts/check-installed.py
 
 The offline check compares the active Rust compiler, Cargo, Node, npm, Naga, the three Python packages and both npm installations with the checkout. Absent optional packages are reported separately. For an older checkout, use the exact Python versions in [the Vulkan image](../scripts/vulkan.Dockerfile). On Windows in Git Bash, activate `target/validation/Scripts/activate` and add both `$tools` and `$tools/bin` to PATH.
 
-Run `python3 scripts/check-versions.py` online to compare pins with upstream stable releases and the multi-platform Docker image digests. Review differences before changing locks. The [dependency workflow](../.github/workflows/dependencies.yml) checks compatible updates in both Cargo workspaces and both npm locks. Patched GPUI has a [separate compatibility run](../.github/workflows/upstream-gpui.yml).
+Run `python3 scripts/check-versions.py` online to compare pins with upstream stable releases and the multi-platform Docker image digests. Review differences before changing locks. The [dependency workflow](../.github/workflows/dependencies.yml) checks compatible updates in the root, Linux and standalone Windows workspaces and both npm locks. Patched GPUI has a [separate compatibility run](../.github/workflows/upstream-gpui.yml).
 
 ### Check the development packages on Mac
 

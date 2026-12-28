@@ -26,6 +26,7 @@ on:
       - '**/Cargo.toml'
       - 'Cargo.lock'
       - 'ports/linux/Cargo.lock'
+      - 'ports/windows/Cargo.lock'
       - 'rust-toolchain.toml'
 
 permissions:
@@ -79,7 +80,7 @@ jobs:
           python -m pip install --only-binary=:all: --upgrade pip Pillow numpy
           python -m unittest discover -s scripts -p test_install.py
           python -m unittest discover -s scripts -p test_touch_motion.py
-      - name: Resolve compatible Rust releases in both workspaces
+      - name: Resolve compatible Rust releases in all three workspaces
         if: ${{ !cancelled() }}
         run: |
           rustup update stable --no-self-update
@@ -87,7 +88,8 @@ jobs:
           scripts/prepare-linux
           cargo update
           cargo update --manifest-path ports/linux/Cargo.toml
-          git diff --exit-code -- Cargo.lock ports/linux/Cargo.lock
+          cargo update --manifest-path ports/windows/Cargo.toml
+          git diff --exit-code -- Cargo.lock ports/linux/Cargo.lock ports/windows/Cargo.lock
       - name: Check locked JavaScript dependencies for updates and advisories
         if: ${{ !cancelled() }}
         run: |
