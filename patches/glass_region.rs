@@ -166,9 +166,15 @@ fn radial_read(lens: Lens, viewport: [u32; 2], footprint: &mut Footprint) -> boo
     // dispersion reweights the same 3x3 frost taps.
     let block = 1 << (footprint.mip_levels - 1);
     let span = 0.60 * radius + lens.frost;
-    // No keyline or shadow. The shader discards fragments whose center
-    // is at least half a pixel outside. Add half a pixel for the texel.
-    footprint.write = [x - 1., y - 1., x + width + 1., y + height + 1.];
+    // Match quad_vertex: without a keyline or shadow Metal rasterizes
+    // exactly the outward-rounded rectangle. An integral edge never
+    // writes into the next texel, even when the read touches that edge.
+    footprint.write = [
+        x.floor(),
+        y.floor(),
+        (x + width).ceil(),
+        (y + height).ceil(),
+    ];
     for i in 0..2 {
         let extent = viewport[i];
         if extent < 16 * block {
@@ -192,6 +198,22 @@ fn radial_read(lens: Lens, viewport: [u32; 2], footprint: &mut Footprint) -> boo
         footprint.read[i + 2] = footprint.read[i + 2].min(end);
     }
     true
+}
+
+// The dependency bound already includes dispersion, both bilinear taps
+// and the conservative filter halo on odd axes. Keep the original UVs
+// and mip grid. Only restrict the source texels copied into that grid.
+fn radial_blit(input: &Footprint) -> Rect {
+    let mut rect = input.blit;
+    for i in 0..2 {
+        let start = rect[i].max(input.read[i].floor() as u32);
+        let end = (rect[i] + rect[i + 2]).min(input.read[i + 2].ceil() as u32);
+        if start < end {
+            rect[i] = start;
+            rect[i + 2] = end - start;
+        }
+    }
+    rect
 }
 
 fn intersects(a: [f32; 4], b: [f32; 4]) -> bool {
@@ -252,10 +274,18 @@ pub fn plan_tagged(
 ) -> impl Iterator<Item = Pass> {
     let mut inputs = [Footprint::default(); WINDOW];
     let mut len = 0;
+    let mut transfers = [[0; 4]; WINDOW];
+    let mut radial = 0_u32;
     let mut can_merge = true;
     for (lens, circular) in lenses {
         inputs[len] = lens.footprint(viewport);
-        can_merge &= circular && radial_read(lens, viewport, &mut inputs[len]);
+        if circular && radial_read(lens, viewport, &mut inputs[len]) {
+            radial |= 1 << len;
+            transfers[len] = radial_blit(&inputs[len]);
+        } else {
+            can_merge = false;
+            transfers[len] = inputs[len].blit;
+        }
         len += 1;
     }
     let mut blocked = [0_u32; WINDOW];
@@ -323,6 +353,11 @@ pub fn plan_tagged(
                 pass.mask |= next.mask;
                 passes.next();
             }
+        }
+        // Preserve the strip merge decisions. Trimming a row before
+        // scheduling could split one snapshot into several mip chains.
+        if pass.mask & radial != 0 {
+            pass.blit = pass.indices().map(|i| transfers[i]).reduce(union).unwrap();
         }
         Some(pass)
     })
@@ -603,7 +638,7 @@ mod tests {
 
     #[test]
     fn moving_circle_strips_respect_the_direction_of_the_dependency() {
-        for (viewport, scale, pixels) in [([960, 540], 1., 138240), ([1920, 1080], 2., 552960)] {
+        for (viewport, scale, pixels) in [([960, 540], 1., 117376), ([1920, 1080], 2., 467712)] {
             let schedule = |dx: f32, reverse: bool| {
                 let grid = (0..24).map(|i| {
                     let i = if reverse { 23 - i } else { i };
@@ -629,6 +664,13 @@ mod tests {
                 assert_eq!(passes[0].mask, 0xffffff);
                 assert_eq!(area(passes[0].blit), pixels);
                 assert_eq!(passes[0].mip_levels, if scale == 1. { 4 } else { 5 });
+            }
+            // At this phase the last affected column stops exactly at
+            // the next read. A quarter device pixel restores the hazard.
+            for reverse in [false, true] {
+                let direction = if reverse { -1. } else { 1. };
+                assert_eq!(schedule(4., reverse).len(), 1);
+                assert_eq!(schedule(4. + direction * 0.25 / scale, reverse).len(), 8);
             }
             // Shift the 8 pt gaps across the coarsest mip grid. On one
             // side each circle needs the original background. On the
@@ -668,6 +710,35 @@ mod tests {
     }
 
     #[test]
+    fn radial_trim_preserves_other_profiles_and_clips_at_viewport_edges() {
+        for viewport in [[1920, 1080], [1918, 1078], [256, 256], [128, 128]] {
+            let left = circle(0., 0.);
+            let right = circle(viewport[0] as f32 - 96., viewport[1] as f32 - 96.);
+            for lens in [left, right] {
+                let input = lens.footprint(viewport);
+                let pass = plan_tagged(viewport, [(lens, true)].into_iter())
+                    .next()
+                    .unwrap();
+                assert_eq!(pass.copy, input.copy);
+                assert_eq!(union(input.blit, pass.blit), input.blit);
+                assert!(area(pass.blit) > 0);
+                if viewport[0] < 256 {
+                    assert_eq!(pass.blit, input.blit);
+                }
+                let regular = plan(viewport, [lens].into_iter()).next().unwrap();
+                assert_eq!(regular.blit, input.blit);
+            }
+            // A mixed pass must still include every non-radial read.
+            let raw = right.footprint(viewport);
+            for pass in plan_tagged(viewport, [(left, true), (right, false)].into_iter()) {
+                if pass.mask & 2 != 0 {
+                    assert_eq!(union(pass.blit, raw.blit), pass.blit);
+                }
+            }
+        }
+    }
+
+    #[test]
     fn independent_circle_rows_share_only_touching_strips() {
         let viewport = [3840, 2160];
         let grid = |step| {
@@ -703,6 +774,9 @@ mod tests {
                     let mut input = lens.footprint(viewport);
                     assert!(radial_read(lens, viewport, &mut input));
                     let [lo, _, hi, _] = input.read;
+                    let blit = radial_blit(&input);
+                    assert_eq!(union(input.blit, blit), input.blit);
+                    assert!(blit[0] as f32 <= lo && (blit[0] + blit[2]) as f32 >= hi);
                     let pitch = (1 << (input.mip_levels - 1)) as f32;
                     for depth in 0..=256 {
                         let d = depth as f32 / 256.;
