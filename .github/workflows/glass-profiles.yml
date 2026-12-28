@@ -111,10 +111,14 @@ on:
       - 'evidence/macos/inspection/stepper/**'
       - 'evidence/macos/inspection/focus-transfer/**'
       - 'evidence/macos/inspection/slider-focus/**'
+      - 'evidence/macos/inspection/tab-focus/**'
       - 'evidence/interaction/convergence/search-web/dark-contrast/**'
       - 'scripts/check-search-pair.py'
       - 'scripts/capture-search-pair'
       - 'scripts/check-webkit-search'
+      - 'scripts/test_webkit_search.py'
+      - 'reference/search-web/SearchWeb.swift'
+      - 'reference/search-web/SearchWebTests.swift'
       - 'scripts/search-pair.html'
       - 'scripts/view-search-pair.py'
       - 'reference/search-web/ObserveTurn.swift'
@@ -259,6 +263,7 @@ jobs:
             evidence/macos/inspection/stepper
             evidence/macos/inspection/focus-transfer
             evidence/macos/inspection/slider-focus
+            evidence/macos/inspection/tab-focus
             evidence/interaction/convergence/search-web/dark-contrast
             reference/search-web
             reference/Orbit/WebKit
@@ -336,6 +341,7 @@ jobs:
           /usr/bin/python3 -m unittest scripts.test_inspect_macos.Inspection.test_stepper_interruptions
           /usr/bin/python3 -m unittest scripts.test_inspect_macos.Inspection.test_focus_transfer
           /usr/bin/python3 -m unittest scripts.test_inspect_macos.Inspection.test_slider_focus
+          /usr/bin/python3 -m unittest scripts.test_inspect_macos.Inspection.test_tab_focus scripts.test_webkit_search
           /usr/bin/python3 scripts/view-search-pair.py "$RUNNER_TEMP/search-pair.html"
           /usr/bin/python3 scripts/view-search-pair.py "$RUNNER_TEMP/search-press.html" --press
           /usr/bin/python3 scripts/view-search-pair.py "$RUNNER_TEMP/search-taps.html" --taps
@@ -344,7 +350,9 @@ jobs:
           /usr/bin/python3 scripts/view-search-pair.py "$RUNNER_TEMP/search-recovery.html" --taps --before "$taps/ink" --after "$taps/recovery"
           /usr/bin/python3 scripts/view-search-pair.py "$RUNNER_TEMP/search-caps.html" --caps
           /usr/bin/python3 scripts/view-search-pair.py "$RUNNER_TEMP/search-pipeline.html" --pipeline
-          node site/scripts/test-search-pair.mjs "$RUNNER_TEMP/search-pair.html" "$RUNNER_TEMP/search-press.html" "$RUNNER_TEMP/search-taps.html" "$RUNNER_TEMP/search-rim.html" "$RUNNER_TEMP/search-recovery.html" "$RUNNER_TEMP/search-caps.html" "$RUNNER_TEMP/search-pipeline.html"
+          repair=evidence/interaction/convergence/search-web/tablet/drag/presented/repair
+          /usr/bin/python3 scripts/view-search-pair.py "$RUNNER_TEMP/search-repair.html" --pipeline --before "$repair/before" --after "$repair/after"
+          node site/scripts/test-search-pair.mjs "$RUNNER_TEMP/search-pair.html" "$RUNNER_TEMP/search-press.html" "$RUNNER_TEMP/search-taps.html" "$RUNNER_TEMP/search-rim.html" "$RUNNER_TEMP/search-recovery.html" "$RUNNER_TEMP/search-caps.html" "$RUNNER_TEMP/search-pipeline.html" "$RUNNER_TEMP/search-repair.html"
           captures=evidence/interaction/convergence/search-mobile/close
           /usr/bin/python3 scripts/check-webkit-close.py "$captures" --json | diff -u "$captures/timing.json" -
           /usr/bin/python3 scripts/check-search-startup.py evidence/interaction/convergence/search-mobile/compact

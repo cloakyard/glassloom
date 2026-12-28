@@ -1,0 +1,446 @@
+{
+  "chromium": "161.0.8219.4",
+  "module": "glassloom-64f49e0370e16530",
+  "runs": [
+    {
+      "backend": "WebGPU",
+      "width": 820,
+      "height": 1180,
+      "colorScheme": "light",
+      "frames": 25,
+      "digest": "96b77f62a729826ed39a05b1c6a9e06e1f1576211894a0540fcea0356d1cfe38",
+      "full": {
+        "device": {
+          "vendor": "apple",
+          "architecture": "metal-3",
+          "isFallbackAdapter": false
+        },
+        "copies": 12,
+        "pixels": 46444800,
+        "draws": 131,
+        "width": 1640,
+        "height": 2360,
+        "rim": [
+          {
+            "ms": 144,
+            "edge": "top",
+            "jump": 1.98
+          },
+          {
+            "ms": 144,
+            "edge": "bottom",
+            "jump": 1.44
+          },
+          {
+            "ms": 564,
+            "edge": "top",
+            "jump": 1.98
+          },
+          {
+            "ms": 564,
+            "edge": "bottom",
+            "jump": 1.44
+          }
+        ]
+      },
+      "overlay": {
+        "device": {
+          "vendor": "apple",
+          "architecture": "metal-3",
+          "isFallbackAdapter": false
+        },
+        "copies": 11,
+        "pixels": 998175,
+        "draws": 131,
+        "width": 1640,
+        "height": 2360,
+        "rim": [
+          {
+            "ms": 144,
+            "edge": "top",
+            "jump": 1.98
+          },
+          {
+            "ms": 144,
+            "edge": "bottom",
+            "jump": 1.44
+          },
+          {
+            "ms": 564,
+            "edge": "top",
+            "jump": 1.98
+          },
+          {
+            "ms": 564,
+            "edge": "bottom",
+            "jump": 1.44
+          }
+        ]
+      }
+    },
+    {
+      "backend": "WebGPU",
+      "width": 390,
+      "height": 844,
+      "colorScheme": "light",
+      "frames": 25,
+      "digest": "5073023959da491f469ecbf9a789dece32df348a4db8ce156d2a340b8b838723",
+      "full": {
+        "device": {
+          "vendor": "apple",
+          "architecture": "metal-3",
+          "isFallbackAdapter": false
+        },
+        "copies": 25,
+        "pixels": 32916000,
+        "draws": 268,
+        "width": 780,
+        "height": 1688,
+        "rim": []
+      },
+      "overlay": {
+        "device": {
+          "vendor": "apple",
+          "architecture": "metal-3",
+          "isFallbackAdapter": false
+        },
+        "copies": 25,
+        "pixels": 2135066,
+        "draws": 268,
+        "width": 780,
+        "height": 1688,
+        "rim": []
+      }
+    },
+    {
+      "backend": "WebGPU",
+      "width": 820,
+      "height": 1180,
+      "colorScheme": "dark",
+      "frames": 25,
+      "digest": "828f99e07614efdcf5074abd65d11736dfed83dc0d909193a27acab30f58a7a7",
+      "full": {
+        "device": {
+          "vendor": "apple",
+          "architecture": "metal-3",
+          "isFallbackAdapter": false
+        },
+        "copies": 12,
+        "pixels": 46444800,
+        "draws": 131,
+        "width": 1640,
+        "height": 2360,
+        "rim": [
+          {
+            "ms": 144,
+            "edge": "top",
+            "jump": 0.41
+          },
+          {
+            "ms": 144,
+            "edge": "bottom",
+            "jump": 0.29
+          },
+          {
+            "ms": 564,
+            "edge": "top",
+            "jump": 0.41
+          },
+          {
+            "ms": 564,
+            "edge": "bottom",
+            "jump": 0.29
+          }
+        ]
+      },
+      "overlay": {
+        "device": {
+          "vendor": "apple",
+          "architecture": "metal-3",
+          "isFallbackAdapter": false
+        },
+        "copies": 11,
+        "pixels": 998175,
+        "draws": 131,
+        "width": 1640,
+        "height": 2360,
+        "rim": [
+          {
+            "ms": 144,
+            "edge": "top",
+            "jump": 0.41
+          },
+          {
+            "ms": 144,
+            "edge": "bottom",
+            "jump": 0.29
+          },
+          {
+            "ms": 564,
+            "edge": "top",
+            "jump": 0.41
+          },
+          {
+            "ms": 564,
+            "edge": "bottom",
+            "jump": 0.29
+          }
+        ]
+      }
+    },
+    {
+      "backend": "WebGPU",
+      "width": 390,
+      "height": 844,
+      "colorScheme": "dark",
+      "frames": 25,
+      "digest": "3b481f4af0d87e5e5d992a03f5e772c1f2e215cf1c2dbbe71b96f42890919f55",
+      "full": {
+        "device": {
+          "vendor": "apple",
+          "architecture": "metal-3",
+          "isFallbackAdapter": false
+        },
+        "copies": 25,
+        "pixels": 32916000,
+        "draws": 268,
+        "width": 780,
+        "height": 1688,
+        "rim": []
+      },
+      "overlay": {
+        "device": {
+          "vendor": "apple",
+          "architecture": "metal-3",
+          "isFallbackAdapter": false
+        },
+        "copies": 25,
+        "pixels": 2144426,
+        "draws": 268,
+        "width": 780,
+        "height": 1688,
+        "rim": []
+      }
+    },
+    {
+      "backend": "WebGL 2",
+      "width": 820,
+      "height": 1180,
+      "colorScheme": "light",
+      "frames": 25,
+      "digest": "37063e0aef121e00b83735314e798b15cdb4729584d5926e4b35a394753d8d79",
+      "full": {
+        "device": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Max, Unspecified Version)",
+        "copies": 12,
+        "pixels": 46444800,
+        "draws": 141,
+        "width": 1640,
+        "height": 2360,
+        "rim": [
+          {
+            "ms": 144,
+            "edge": "top",
+            "jump": 1.98
+          },
+          {
+            "ms": 144,
+            "edge": "bottom",
+            "jump": 1.44
+          },
+          {
+            "ms": 564,
+            "edge": "top",
+            "jump": 1.98
+          },
+          {
+            "ms": 564,
+            "edge": "bottom",
+            "jump": 1.44
+          }
+        ],
+        "ink": {
+          "uploads": 24,
+          "afterDraw": 0
+        }
+      },
+      "overlay": {
+        "device": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Max, Unspecified Version)",
+        "copies": 11,
+        "pixels": 998175,
+        "draws": 71,
+        "width": 1640,
+        "height": 2360,
+        "rim": [
+          {
+            "ms": 144,
+            "edge": "top",
+            "jump": 1.98
+          },
+          {
+            "ms": 144,
+            "edge": "bottom",
+            "jump": 1.44
+          },
+          {
+            "ms": 564,
+            "edge": "top",
+            "jump": 1.98
+          },
+          {
+            "ms": 564,
+            "edge": "bottom",
+            "jump": 1.44
+          }
+        ],
+        "ink": {
+          "uploads": 24,
+          "afterDraw": 0
+        }
+      }
+    },
+    {
+      "backend": "WebGL 2",
+      "width": 390,
+      "height": 844,
+      "colorScheme": "light",
+      "frames": 25,
+      "digest": "e869426028571441a7dfe5e7fbe3a9c77f92faeb7798d245be86483545da3066",
+      "full": {
+        "device": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Max, Unspecified Version)",
+        "copies": 25,
+        "pixels": 32916000,
+        "draws": 219,
+        "width": 780,
+        "height": 1688,
+        "rim": [],
+        "ink": {
+          "uploads": 10,
+          "afterDraw": 0
+        }
+      },
+      "overlay": {
+        "device": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Max, Unspecified Version)",
+        "copies": 25,
+        "pixels": 2135066,
+        "draws": 68,
+        "width": 780,
+        "height": 1688,
+        "rim": [],
+        "ink": {
+          "uploads": 10,
+          "afterDraw": 0
+        }
+      }
+    },
+    {
+      "backend": "WebGL 2",
+      "width": 820,
+      "height": 1180,
+      "colorScheme": "dark",
+      "frames": 25,
+      "digest": "828f99e07614efdcf5074abd65d11736dfed83dc0d909193a27acab30f58a7a7",
+      "full": {
+        "device": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Max, Unspecified Version)",
+        "copies": 12,
+        "pixels": 46444800,
+        "draws": 141,
+        "width": 1640,
+        "height": 2360,
+        "rim": [
+          {
+            "ms": 144,
+            "edge": "top",
+            "jump": 0.41
+          },
+          {
+            "ms": 144,
+            "edge": "bottom",
+            "jump": 0.29
+          },
+          {
+            "ms": 564,
+            "edge": "top",
+            "jump": 0.41
+          },
+          {
+            "ms": 564,
+            "edge": "bottom",
+            "jump": 0.29
+          }
+        ],
+        "ink": {
+          "uploads": 24,
+          "afterDraw": 0
+        }
+      },
+      "overlay": {
+        "device": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Max, Unspecified Version)",
+        "copies": 11,
+        "pixels": 998175,
+        "draws": 71,
+        "width": 1640,
+        "height": 2360,
+        "rim": [
+          {
+            "ms": 144,
+            "edge": "top",
+            "jump": 0.41
+          },
+          {
+            "ms": 144,
+            "edge": "bottom",
+            "jump": 0.29
+          },
+          {
+            "ms": 564,
+            "edge": "top",
+            "jump": 0.41
+          },
+          {
+            "ms": 564,
+            "edge": "bottom",
+            "jump": 0.29
+          }
+        ],
+        "ink": {
+          "uploads": 24,
+          "afterDraw": 0
+        }
+      }
+    },
+    {
+      "backend": "WebGL 2",
+      "width": 390,
+      "height": 844,
+      "colorScheme": "dark",
+      "frames": 25,
+      "digest": "1121a6d101fcbc8016ee7d1b8a97699f2722d72d1c9d82b952d61f004e3b4492",
+      "full": {
+        "device": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Max, Unspecified Version)",
+        "copies": 25,
+        "pixels": 32916000,
+        "draws": 219,
+        "width": 780,
+        "height": 1688,
+        "rim": [],
+        "ink": {
+          "uploads": 10,
+          "afterDraw": 0
+        }
+      },
+      "overlay": {
+        "device": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Max, Unspecified Version)",
+        "copies": 25,
+        "pixels": 2144426,
+        "draws": 68,
+        "width": 780,
+        "height": 1688,
+        "rim": [],
+        "ink": {
+          "uploads": 10,
+          "afterDraw": 0
+        }
+      }
+    }
+  ]
+}

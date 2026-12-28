@@ -162,8 +162,9 @@ class SearchPairTests(unittest.TestCase):
                 measure(self.ms, marker, 100, broken)
 
     def test_pipeline_receipts(self):
-        for path in ("before/results.json", "after/results.json", "unfenced.json"):
-            report = json.loads((default / "pipeline" / path).read_bytes())
+        for path in ("pipeline/before/results.json", "pipeline/after/results.json", "pipeline/unfenced.json",
+                     "repair/before/results.json", "repair/after/results.json"):
+            report = json.loads((default / path).read_bytes())
             self.assertTrue(report["matched"])
             self.assertEqual(report["origin"], "press")
             for source in study["sessions"]:
@@ -177,7 +178,7 @@ class SearchPairTests(unittest.TestCase):
                     if source.startswith("Native"):
                         continue
                     page, native = take["page"], take["nativeEdges"]
-                    completion = path != "unfenced.json"
+                    completion = path != "pipeline/unfenced.json"
                     aligned = study["bridge_response"](page, native, completion=completion)
                     self.assertEqual(aligned, take["aligned"])
                     self.assertEqual("observedMs" in aligned["up"], completion)
@@ -187,7 +188,7 @@ class SearchPairTests(unittest.TestCase):
                     self.assertEqual(response["up"]["markerMs"], take["capGoneMs"])
                     for key in ("down", "up"):
                         self.assertEqual(response[key]["issueFrameDeltaMs"], 0)
-                        if path == "after/results.json":
+                        if path == "pipeline/after/results.json":
                             self.assertEqual(aligned[key]["firstDrawMs"], aligned[key]["issuedMs"])
                     lift = take["liftMs"]
                     ms = np.array([-1, response["down"]["markerMs"], lift+response["up"]["markerMs"]])
@@ -239,6 +240,33 @@ class SearchPairTests(unittest.TestCase):
                     for mode in ("full", "overlay"):
                         self.assertEqual(a[mode], dict(uploads=count, afterDraw=count))
                         self.assertEqual(b[mode], dict(uploads=count, afterDraw=0))
+
+    def test_lower_overlay_repair_matches_full_redraw(self):
+        phases = [default / "repair" / p for p in ("before", "after")]
+        versions = [json.loads((path / "results.json").read_bytes())["module"] for path in phases]
+        self.assertNotEqual(*versions)
+        for adapter in ("metal", "swiftshader"):
+            reports = [json.loads((p / f"{adapter}.json").read_bytes()) for p in phases]
+            self.assertEqual([r["module"] for r in reports], versions)
+            old, new = reports
+            self.assertEqual(old["chromium"], new["chromium"])
+            expected = {(backend, width, theme) for backend in ("WebGL 2", "WebGPU")
+                        for width in (390, 820) for theme in ("dark", "light")}
+            for a, b in zip(old["runs"], new["runs"], strict=True):
+                expected.remove((b["backend"], b["width"], b["colorScheme"]))
+                for key in ("backend", "colorScheme", "width", "height", "frames", "digest", "full"):
+                    self.assertEqual(a[key], b[key])
+                self.assertEqual(b["frames"], 25)
+                self.assertRegex(b["digest"], r"^[0-9a-f]{64}$")
+                before, after = a["overlay"], b["overlay"]
+                for key in ("device", "draws", "width", "height", "rim"):
+                    self.assertEqual(before[key], after[key])
+                self.assertTrue(0 < after["copies"] <= before["copies"])
+                self.assertTrue(0 < after["pixels"] < before["pixels"]/2)
+                if b["backend"] == "WebGL 2":
+                    self.assertEqual(before["ink"], after["ink"])
+                    self.assertEqual(after["ink"]["afterDraw"], 0)
+            self.assertFalse(expected)
 
     def test_matched_overhang_and_first_submission(self):
         # A 12 pt strip follows a fixed 20 pt arc over 32 rows. No

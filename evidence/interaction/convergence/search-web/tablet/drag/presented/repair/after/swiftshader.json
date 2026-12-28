@@ -1,0 +1,414 @@
+{
+  "chromium": "161.0.8219.4",
+  "module": "glassloom-64f49e0370e16530",
+  "runs": [
+    {
+      "backend": "WebGPU",
+      "width": 820,
+      "height": 1180,
+      "colorScheme": "light",
+      "frames": 25,
+      "digest": "c024412961bb69cbbdffc0782bbbffe876b4ee8dd9c1352011fcee9d3a402bde",
+      "full": {
+        "device": null,
+        "copies": 12,
+        "pixels": 46444800,
+        "draws": 131,
+        "width": 1640,
+        "height": 2360,
+        "rim": [
+          {
+            "ms": 144,
+            "edge": "top",
+            "jump": 1.98
+          },
+          {
+            "ms": 144,
+            "edge": "bottom",
+            "jump": 1.72
+          },
+          {
+            "ms": 564,
+            "edge": "top",
+            "jump": 1.98
+          },
+          {
+            "ms": 564,
+            "edge": "bottom",
+            "jump": 1.72
+          }
+        ]
+      },
+      "overlay": {
+        "device": null,
+        "copies": 11,
+        "pixels": 998175,
+        "draws": 131,
+        "width": 1640,
+        "height": 2360,
+        "rim": [
+          {
+            "ms": 144,
+            "edge": "top",
+            "jump": 1.98
+          },
+          {
+            "ms": 144,
+            "edge": "bottom",
+            "jump": 1.72
+          },
+          {
+            "ms": 564,
+            "edge": "top",
+            "jump": 1.98
+          },
+          {
+            "ms": 564,
+            "edge": "bottom",
+            "jump": 1.72
+          }
+        ]
+      }
+    },
+    {
+      "backend": "WebGPU",
+      "width": 390,
+      "height": 844,
+      "colorScheme": "light",
+      "frames": 25,
+      "digest": "67d88f2790dfb88cfd03a19d89fc2e5ef2ede9eca1ce0a569c5e112656b2752e",
+      "full": {
+        "device": null,
+        "copies": 25,
+        "pixels": 32916000,
+        "draws": 268,
+        "width": 780,
+        "height": 1688,
+        "rim": []
+      },
+      "overlay": {
+        "device": null,
+        "copies": 25,
+        "pixels": 2135066,
+        "draws": 268,
+        "width": 780,
+        "height": 1688,
+        "rim": []
+      }
+    },
+    {
+      "backend": "WebGPU",
+      "width": 820,
+      "height": 1180,
+      "colorScheme": "dark",
+      "frames": 25,
+      "digest": "df46764a92e08215e73758b3a7995da9656a8718a9e2bf690cb53fd876b074e2",
+      "full": {
+        "device": null,
+        "copies": 12,
+        "pixels": 46444800,
+        "draws": 131,
+        "width": 1640,
+        "height": 2360,
+        "rim": [
+          {
+            "ms": 144,
+            "edge": "top",
+            "jump": 0.3
+          },
+          {
+            "ms": 144,
+            "edge": "bottom",
+            "jump": 0.29
+          },
+          {
+            "ms": 564,
+            "edge": "top",
+            "jump": 0.3
+          },
+          {
+            "ms": 564,
+            "edge": "bottom",
+            "jump": 0.29
+          }
+        ]
+      },
+      "overlay": {
+        "device": null,
+        "copies": 11,
+        "pixels": 998175,
+        "draws": 131,
+        "width": 1640,
+        "height": 2360,
+        "rim": [
+          {
+            "ms": 144,
+            "edge": "top",
+            "jump": 0.3
+          },
+          {
+            "ms": 144,
+            "edge": "bottom",
+            "jump": 0.29
+          },
+          {
+            "ms": 564,
+            "edge": "top",
+            "jump": 0.3
+          },
+          {
+            "ms": 564,
+            "edge": "bottom",
+            "jump": 0.29
+          }
+        ]
+      }
+    },
+    {
+      "backend": "WebGPU",
+      "width": 390,
+      "height": 844,
+      "colorScheme": "dark",
+      "frames": 25,
+      "digest": "c9f32990bb86fd61271c8201ad8131d6437408665c5857aa56d62de20b86b59c",
+      "full": {
+        "device": null,
+        "copies": 25,
+        "pixels": 32916000,
+        "draws": 268,
+        "width": 780,
+        "height": 1688,
+        "rim": []
+      },
+      "overlay": {
+        "device": null,
+        "copies": 25,
+        "pixels": 2144426,
+        "draws": 268,
+        "width": 780,
+        "height": 1688,
+        "rim": []
+      }
+    },
+    {
+      "backend": "WebGL 2",
+      "width": 820,
+      "height": 1180,
+      "colorScheme": "light",
+      "frames": 25,
+      "digest": "5a44a65122880162992c1f5b5654a6306db42d1b4fcab23e7f36ebe49c4a7469",
+      "full": {
+        "device": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+        "copies": 12,
+        "pixels": 46444800,
+        "draws": 141,
+        "width": 1640,
+        "height": 2360,
+        "rim": [
+          {
+            "ms": 144,
+            "edge": "top",
+            "jump": 1.98
+          },
+          {
+            "ms": 144,
+            "edge": "bottom",
+            "jump": 1.74
+          },
+          {
+            "ms": 564,
+            "edge": "top",
+            "jump": 1.98
+          },
+          {
+            "ms": 564,
+            "edge": "bottom",
+            "jump": 1.74
+          }
+        ],
+        "ink": {
+          "uploads": 24,
+          "afterDraw": 0
+        }
+      },
+      "overlay": {
+        "device": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+        "copies": 11,
+        "pixels": 998175,
+        "draws": 71,
+        "width": 1640,
+        "height": 2360,
+        "rim": [
+          {
+            "ms": 144,
+            "edge": "top",
+            "jump": 1.98
+          },
+          {
+            "ms": 144,
+            "edge": "bottom",
+            "jump": 1.74
+          },
+          {
+            "ms": 564,
+            "edge": "top",
+            "jump": 1.98
+          },
+          {
+            "ms": 564,
+            "edge": "bottom",
+            "jump": 1.74
+          }
+        ],
+        "ink": {
+          "uploads": 24,
+          "afterDraw": 0
+        }
+      }
+    },
+    {
+      "backend": "WebGL 2",
+      "width": 390,
+      "height": 844,
+      "colorScheme": "light",
+      "frames": 25,
+      "digest": "5931366201e8a3d3c53e94467f8b76caee4bd5f198deeca831924e9062218b10",
+      "full": {
+        "device": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+        "copies": 25,
+        "pixels": 32916000,
+        "draws": 219,
+        "width": 780,
+        "height": 1688,
+        "rim": [],
+        "ink": {
+          "uploads": 10,
+          "afterDraw": 0
+        }
+      },
+      "overlay": {
+        "device": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+        "copies": 25,
+        "pixels": 2135066,
+        "draws": 68,
+        "width": 780,
+        "height": 1688,
+        "rim": [],
+        "ink": {
+          "uploads": 10,
+          "afterDraw": 0
+        }
+      }
+    },
+    {
+      "backend": "WebGL 2",
+      "width": 820,
+      "height": 1180,
+      "colorScheme": "dark",
+      "frames": 25,
+      "digest": "66a0c883812b7fd1ccae9294efe32ef075d048bfb0bc2c068a97648751834b93",
+      "full": {
+        "device": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+        "copies": 12,
+        "pixels": 46444800,
+        "draws": 141,
+        "width": 1640,
+        "height": 2360,
+        "rim": [
+          {
+            "ms": 144,
+            "edge": "top",
+            "jump": 0.3
+          },
+          {
+            "ms": 144,
+            "edge": "bottom",
+            "jump": 0.29
+          },
+          {
+            "ms": 564,
+            "edge": "top",
+            "jump": 0.3
+          },
+          {
+            "ms": 564,
+            "edge": "bottom",
+            "jump": 0.29
+          }
+        ],
+        "ink": {
+          "uploads": 24,
+          "afterDraw": 0
+        }
+      },
+      "overlay": {
+        "device": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+        "copies": 11,
+        "pixels": 998175,
+        "draws": 71,
+        "width": 1640,
+        "height": 2360,
+        "rim": [
+          {
+            "ms": 144,
+            "edge": "top",
+            "jump": 0.3
+          },
+          {
+            "ms": 144,
+            "edge": "bottom",
+            "jump": 0.29
+          },
+          {
+            "ms": 564,
+            "edge": "top",
+            "jump": 0.3
+          },
+          {
+            "ms": 564,
+            "edge": "bottom",
+            "jump": 0.29
+          }
+        ],
+        "ink": {
+          "uploads": 24,
+          "afterDraw": 0
+        }
+      }
+    },
+    {
+      "backend": "WebGL 2",
+      "width": 390,
+      "height": 844,
+      "colorScheme": "dark",
+      "frames": 25,
+      "digest": "b7f7801e18afdf15fd775139b33cadcb7d87c808f7c579ab8a44876117db07c7",
+      "full": {
+        "device": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+        "copies": 25,
+        "pixels": 32916000,
+        "draws": 219,
+        "width": 780,
+        "height": 1688,
+        "rim": [],
+        "ink": {
+          "uploads": 10,
+          "afterDraw": 0
+        }
+      },
+      "overlay": {
+        "device": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+        "copies": 25,
+        "pixels": 2144426,
+        "draws": 68,
+        "width": 780,
+        "height": 1688,
+        "rim": [],
+        "ink": {
+          "uploads": 10,
+          "afterDraw": 0
+        }
+      }
+    }
+  ]
+}

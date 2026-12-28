@@ -8,19 +8,19 @@ import {chromium,firefox,webkit} from "playwright";
 
 const root=new URL("../../evidence/interaction/convergence/search-web/tablet/drag/presented/",import.meta.url);
 const files=process.argv.slice(2);
-assert.ok([2,3,4,5,6,7].includes(files.length),"Use test-search-pair.mjs LIFT.html PRESS.html [TAPS.html [RIM.html [RECOVERY.html [CAPS.html [PIPELINE.html]]]]]");
+assert.ok([2,3,4,5,6,7,8].includes(files.length),"Use test-search-pair.mjs LIFT.html PRESS.html [TAPS.html [RIM.html [RECOVERY.html [CAPS.html [PIPELINE.html [REPAIR.html]]]]]]");
 for (const engine of [chromium,webkit,firefox]) {
   const browser=await engine.launch();
   try {
     for (const [mode,file] of files.entries()) {
-      const press=mode!==0,recovery=mode===4,taps=mode===2||recovery,rim=mode===3||mode>=5,pipeline=mode===6;
+      const press=mode!==0,recovery=mode===4,taps=mode===2||recovery,rim=mode===3||mode>=5,pipeline=mode>=6;
       const page=await browser.newPage({offline:true,viewport:{width:390,height:844}});
       const reference=[];
       for (const phase of ["before","after"]) {
         const before=phase==="before";
         const folders=[phase+"/","press/"+phase+"/",before?"../../clock/presented/":"../../clock/presented/after/",
           before?"glide/":"rim/",before?"../../clock/presented/ink/":"../../clock/presented/recovery/","caps/"+phase+"/",
-          "pipeline/"+phase+"/"];
+          "pipeline/"+phase+"/","repair/"+phase+"/"];
         const folder=new URL(folders[mode],root);
         const report=JSON.parse(await readFile(new URL("results.json",folder)));
         const sheets=[];
@@ -140,7 +140,7 @@ for (const engine of [chromium,webkit,firefox]) {
       },{reference,press,taps,rim,pipeline});
       assert.equal(count,taps ? 384 : press ? 480 : 320);
       assert.deepEqual(await page.pageErrors(),[]);
-      console.log(engine.name(),["lift","press","tap and hold","rim","label recovery","matched ends","pipeline"][mode],count,"crops and timestamps passed");
+      console.log(engine.name(),["lift","press","tap and hold","rim","label recovery","matched ends","pipeline","lower layer repair"][mode],count,"crops and timestamps passed");
       await page.close();
     }
   } finally {await browser.close();}
