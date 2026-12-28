@@ -5485,6 +5485,8 @@ Run `./scripts/prepare` and rebuild to pick up the current Metal scheduler. Stan
 
 An accepted [input hint](#choose-metal-buffering) can confirm the scene sooner. On a two-drawable window, a smooth slider and a host that both request a frame in the same input handler share one pending wake. The last request still selects the tracking behavior. The explicit `GlassFramePacing::Confirmed` option tracks every frame and disables input hints.
 
+If Metal reports a skipped ordered frame, Glassloom can [retry it one tick earlier](../evidence/performance/metal/input-retries/README.md). While that replacement is pending, the renderer can omit up to three speculative copies. A new edit still schedules a fresh draw. Let the scheduler handle retries so the application can stay idle when nothing changes.
+
 To [inspect the saved trials](../evidence/performance/metal/startup/README.md), run the following commands with Python 3 in a full checkout. Use `python` on Windows.
 
 ```sh
