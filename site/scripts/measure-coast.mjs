@@ -5,6 +5,60 @@ import {readFile} from "node:fs/promises";
 import {join,resolve} from "node:path";
 import {launch,installAdapterProbe,verifyAdapter} from "./inspect/adapter.mjs";
 
+// Change only the reported support. Keep the same calibration stripe
+// under each shoulder so a left/right swap cannot pass by symmetry.
+async function checkEnds(module) {
+  const {mountSurface,loadShader,GlassProfiles}=await import("/"+module+"/index.mjs");
+  const art=document.createElement("canvas"),canvas=document.createElement("canvas");
+  const face=document.createElement("div");
+  for (const el of [art,canvas,face]) {
+    el.style.cssText="position:fixed;top:0;left:0;width:160px;height:80px";
+    document.body.append(el);
+  }
+  Object.assign(face.style,{top:"20px",left:"30px",width:"100px",height:"40px"});
+  const profiles=new GlassProfiles();
+  profiles.set("frost.active.clear",0);
+  const shader=await loadShader();
+  const read=document.createElement("canvas").getContext("2d",{willReadFrequently:true});
+  read.canvas.width=320;
+  read.canvas.height=160;
+  let offset=0,resolve,reject;
+  const surface=mountSurface({art,canvas,shader,overlay:true,preferStandalone:true,pixelRatio:2,
+    backdropKey:()=>1,
+    layers:[{target:face,material:()=>({role:"switch",profiles,strength:0,radius:20,bend:-7,
+      controlBevel:"tab",plateHeight:44,plateWidth:100,plateOffsetX:offset})}],
+    paintBackdrop(el) {
+      const ctx=el.getContext("2d");
+      ctx.fillStyle="#222";
+      ctx.fillRect(0,0,320,160);
+      ctx.fillStyle="#ddd";
+      ctx.fillRect(72,0,176,160);
+    },
+    onState(state) {
+      if (!resolve) return;
+      if (state.reason) return reject(Error(state.reason));
+      if (!state.backend) return;
+      read.drawImage(art,0,0);
+      read.drawImage(canvas,0,0);
+      const pixel=(x,y)=>read.getImageData(x,y,1,1).data[1];
+      resolve([state.backend,pixel(74,80),pixel(245,80),pixel(160,43),pixel(160,80)]);
+      resolve=null;
+    }});
+  const rows=[];
+  try {
+    for (offset of [0,6,-6,0]) rows.push(await new Promise((ok,fail)=>{
+      const timeout=setTimeout(()=>fail(Error("Missing shoulder frame")),10000);
+      resolve=row=>{clearTimeout(timeout);ok(row);};
+      reject=fail;
+      surface.invalidateLayout();
+    }));
+    return rows;
+  } finally {
+    surface.destroy();
+    for (const el of [art,canvas,face]) el.remove();
+  }
+}
+
 function sample(webgl) {
   const [art,canvas]=document.querySelectorAll("#coast > canvas");
   const {width,height}=art;
@@ -140,6 +194,18 @@ try {
       await page.waitForSelector('#coast[data-renderer="'+backend+'"]');
       await page.evaluate(async()=>{for (let i=0;i<5;i++) await new Promise(requestAnimationFrame);});
       const info=webgl ? undefined : await verifyAdapter(page,adapter);
+      if (overlay && width===820) {
+        const [flat,left,right,again]=await page.evaluate(checkEnds,report.module);
+        // At 7 pt in from the rim the exposed ray reaches the dark
+        // stripe. The supported end, top lip and center stay bright.
+        assert.equal(flat[0],backend);
+        assert(flat.slice(1).every(value=>value>175));
+        assert(left[1]<65 && right[2]<65);
+        assert.deepEqual(left,[backend,right[2],...flat.slice(2)]);
+        assert.deepEqual(right,[backend,flat[1],left[1],...flat.slice(3)]);
+        assert.deepEqual(again,flat);
+        console.error(backend,colorScheme,"supported and exposed ends",flat[1],left[1]);
+      }
       const r=await page.evaluate(sample,webgl);
       if (webgl && adapter==="hardware") assert.match(r.device,/Metal Renderer: Apple M\d/);
       runs.push({...r,device:info ?? r.device});
