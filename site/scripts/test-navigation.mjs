@@ -203,15 +203,16 @@ async function historyAndCompact(page) {
   assert(await fits());
 }
 
-export async function checkNavigation(browser, gpu) {
-  const results = {version: browser.version(), surface: gpu ? "WebGPU" : "opaque"};
+export async function checkNavigation(browser, gpu, {webgl=false}={}) {
+  const results = {version: browser.version(), surface: webgl ? "WebGL 2" : gpu ? "WebGPU" : "opaque"};
   for (const colorScheme of ["light", "dark"]) {
     const page = await browser.newPage({viewport: wide, colorScheme, hasTouch: true});
     const errors = [];
     page.on("pageerror", err => errors.push(err.message));
     page.setDefaultTimeout(8000);
     try {
-      if (!gpu) await page.addInitScript(disableGlassAPIs);
+      if (webgl) await page.addInitScript(()=>Object.defineProperty(navigator,"gpu",{value:undefined}));
+      else if (!gpu) await page.addInitScript(disableGlassAPIs);
       await page.addInitScript(() => {
         window.changes = [];
         const push = history.pushState.bind(history);
@@ -224,7 +225,8 @@ export async function checkNavigation(browser, gpu) {
         };
       });
       await page.goto(url.href);
-      await page.waitForFunction(() => /^(WebGPU|Opaque)/.test(document.querySelector("[data-mode]").textContent));
+      await page.waitForFunction(webgl => (webgl ? /^WebGL 2/ : /^(WebGPU|Opaque)/)
+        .test(document.querySelector("[data-mode]").textContent),webgl);
       assert.equal(await page.locator("#lens").isVisible(), gpu);
       const trace = await pointer(page, colorScheme);
       if (gpu) {

@@ -1,0 +1,245 @@
+{
+  "os": "Debian GNU/Linux 13 (trixie)",
+  "backend": "x11",
+  "scale": 2,
+  "states": [
+    {
+      "step": "root",
+      "controls": [
+        {
+          "name": "Open album",
+          "role": "button",
+          "enabled": true,
+          "focused": false
+        },
+        {
+          "name": "Back",
+          "role": "button",
+          "enabled": false,
+          "focused": false
+        },
+        {
+          "name": "Home",
+          "role": "button",
+          "enabled": false,
+          "focused": false
+        },
+        {
+          "name": "Restore",
+          "role": "button",
+          "enabled": false,
+          "focused": false
+        }
+      ]
+    },
+    {
+      "step": "focus-open",
+      "controls": [
+        {
+          "name": "Open album",
+          "role": "button",
+          "enabled": true,
+          "focused": true
+        },
+        {
+          "name": "Back",
+          "role": "button",
+          "enabled": false,
+          "focused": false
+        },
+        {
+          "name": "Home",
+          "role": "button",
+          "enabled": false,
+          "focused": false
+        },
+        {
+          "name": "Restore",
+          "role": "button",
+          "enabled": false,
+          "focused": false
+        }
+      ]
+    },
+    {
+      "step": "opened",
+      "controls": [
+        {
+          "name": "View photo",
+          "role": "button",
+          "enabled": true,
+          "focused": true
+        },
+        {
+          "name": "Back",
+          "role": "button",
+          "enabled": true,
+          "focused": false
+        },
+        {
+          "name": "Home",
+          "role": "button",
+          "enabled": true,
+          "focused": false
+        },
+        {
+          "name": "Restore",
+          "role": "button",
+          "enabled": false,
+          "focused": false
+        }
+      ]
+    },
+    {
+      "step": "focus-photo",
+      "controls": [
+        {
+          "name": "View photo",
+          "role": "button",
+          "enabled": true,
+          "focused": true
+        },
+        {
+          "name": "Back",
+          "role": "button",
+          "enabled": true,
+          "focused": false
+        },
+        {
+          "name": "Home",
+          "role": "button",
+          "enabled": true,
+          "focused": false
+        },
+        {
+          "name": "Restore",
+          "role": "button",
+          "enabled": false,
+          "focused": false
+        }
+      ]
+    },
+    {
+      "step": "photo",
+      "controls": [
+        {
+          "name": "End of album",
+          "role": "button",
+          "enabled": false,
+          "focused": false
+        },
+        {
+          "name": "Back",
+          "role": "button",
+          "enabled": true,
+          "focused": true
+        },
+        {
+          "name": "Home",
+          "role": "button",
+          "enabled": true,
+          "focused": false
+        },
+        {
+          "name": "Restore",
+          "role": "button",
+          "enabled": false,
+          "focused": false
+        }
+      ]
+    },
+    {
+      "step": "focus-back",
+      "controls": [
+        {
+          "name": "End of album",
+          "role": "button",
+          "enabled": false,
+          "focused": false
+        },
+        {
+          "name": "Back",
+          "role": "button",
+          "enabled": true,
+          "focused": true
+        },
+        {
+          "name": "Home",
+          "role": "button",
+          "enabled": true,
+          "focused": false
+        },
+        {
+          "name": "Restore",
+          "role": "button",
+          "enabled": false,
+          "focused": false
+        }
+      ]
+    },
+    {
+      "step": "back",
+      "controls": [
+        {
+          "name": "View photo",
+          "role": "button",
+          "enabled": true,
+          "focused": false
+        },
+        {
+          "name": "Back",
+          "role": "button",
+          "enabled": true,
+          "focused": true
+        },
+        {
+          "name": "Home",
+          "role": "button",
+          "enabled": true,
+          "focused": false
+        },
+        {
+          "name": "Restore",
+          "role": "button",
+          "enabled": false,
+          "focused": false
+        }
+      ]
+    },
+    {
+      "step": "closed",
+      "controls": [
+        {
+          "name": "Open album",
+          "role": "button",
+          "enabled": true,
+          "focused": false
+        },
+        {
+          "name": "Back",
+          "role": "button",
+          "enabled": false,
+          "focused": true
+        },
+        {
+          "name": "Home",
+          "role": "button",
+          "enabled": false,
+          "focused": false
+        },
+        {
+          "name": "Restore",
+          "role": "button",
+          "enabled": false,
+          "focused": false
+        }
+      ]
+    }
+  ],
+  "events": [
+    "tab=0 path=1 folder=0 split=all",
+    "tab=0 path=1/2 folder=0 split=all",
+    "tab=0 path=1 folder=0 split=all",
+    "tab=0 path= folder=0 split=all"
+  ]
+}

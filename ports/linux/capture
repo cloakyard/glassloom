@@ -660,7 +660,11 @@ PYTHON
         exit 0
     elif [[ ${GLASS_NAVIGATION:-0} == 1 ]]; then
         if [[ $backend == wayland ]]; then swaymsg seat seat0 hide_cursor 100 >/dev/null; sleep .2; fi
-        python3 /study/ports/linux/navigation.py "$backend" "$scale" "$geometry" "$out"
+        if [[ ${GLASS_NAVIGATION_FOCUS:-0} == 1 ]]; then
+            python3 /study/ports/linux/navigation_focus.py "$app_pid" "$backend" "$scale" "$geometry" "$out"
+        else
+            python3 /study/ports/linux/navigation.py "$backend" "$scale" "$geometry" "$out"
+        fi
         vulkaninfo --summary >"$out/vulkan.txt" 2>/dev/null
         exit 0
     elif [[ ${GLASS_FORMS:-0} == 1 ]]; then

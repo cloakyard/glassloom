@@ -1,6 +1,6 @@
 ---
 import Frame from "../../layouts/Frame.astro";
-import Icon from "../../components/Icon.astro";
+import "../../../../ports/web/layout.css";
 const routes = [
   {key: "root", title: "Library", link: "Open album", to: "album"},
   {key: "album", title: "Landscapes", link: "View photo", to: "photo"},
@@ -29,7 +29,7 @@ const folders = [
         <div class="caption" data-route={key} tabindex="-1" hidden={key !== "root"}>
           <h2>{title}</h2>
           <button class="open" data-destination={to} disabled={!to}>
-            {link}{to && <Icon name="arrow" size={17} />}
+            <span>{link}</span>
           </button>
         </div>)}
       <div class="glass" role="group" aria-label="Path controls">
@@ -64,6 +64,7 @@ const folders = [
 </Frame>
 <script>
   import {mountNavigationStack, mountSplitView, mountTabs} from "../../../../ports/web/navigation.mjs";
+  import {mountGlassButton} from "../../../../ports/web/button.mjs";
   import {mountSurface, shapeLayer} from "../../../../ports/web/surface.mjs";
   import shader from "../../../../shaders/glass.wgsl?raw";
   import {landscape} from "../../places";
@@ -76,9 +77,14 @@ const folders = [
   const mode = document.querySelector<HTMLElement>("[data-mode]")!;
   const location = document.querySelector<HTMLElement>("[data-location]")!;
   const thumbnails = root.querySelectorAll<HTMLCanvasElement>("[data-folder] canvas");
+  const links = [...root.querySelectorAll<HTMLButtonElement>(".open")].map(button =>
+    mountGlassButton(button, {navigation:true, invalidate:() => surface.invalidate()}));
   const surface = mountSurface({
     art: root.querySelector("#art"), canvas: root.querySelector("#lens"), shader,
-    layers: [...root.querySelectorAll(".glass")].map(target => shapeLayer(target, () => ({strength: .7}))),
+    layers: [
+      ...[...root.querySelectorAll(".glass")].map(target => shapeLayer(target, () => ({strength: .7}))),
+      ...links.map(link => link.layer),
+    ],
     paintBackdrop(canvas: HTMLCanvasElement, dark: boolean) {
       const index = tabs.value === "library" ? [3, 2, 0][stack.value.path.length] ?? 3
         : split.value.folder === "landscapes" ? 2 : 0;
@@ -121,7 +127,7 @@ const folders = [
   }
   .browser > canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: -1; }
   .browser button { font: inherit; font-size: var(--site-text-body); font-weight: 550; color: inherit; border: 0; background: transparent; border-radius: 22px; padding: 8px clamp(12px, 2vw, 24px); min-height: 44px; max-width: 100%; cursor: pointer; }
-  .browser button:enabled:hover { background: var(--site-surface-hover); }
+  .browser button:not(.open):enabled:hover { background: var(--site-surface-hover); }
   .browser button:focus-visible { outline: 3px solid var(--site-accent); outline-offset: -3px; }
   .browser .glass:not([hidden]) {
     display: flex; flex-wrap: wrap; justify-content: center; max-width: 100%; gap: 2px;
@@ -137,9 +143,21 @@ const folders = [
   #stack, .detail { flex-direction: column; justify-content: flex-end; }
   .caption { text-align: center; padding-top: 140px; }
   .caption h2 { margin: 0; color: white; font-size: clamp(2rem, 5vw, 4rem); text-shadow: 0 2px 12px #05162c69; font-weight: 500; letter-spacing: -.04em; line-height: 1.1; }
-  .browser .open { display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: var(--site-surface); margin-top: 20px; }
-  .open:disabled { cursor: default; }
-  .open:focus-visible { box-shadow: 0 0 0 2px var(--site-surface); }
+  /* The inner face follows the navigation spring. Keep its tap target stable. */
+  .browser button.open {
+    display: inline-flex; align-items: center; justify-content: center;
+    background: transparent; margin-top: 10px; padding: 0; min-height: 44px;
+    border-radius: 6px; color: light-dark(black, white); font: 400 var(--site-text-label)/1.25 var(--site-font);
+  }
+  .browser button.open > span { min-height: 24px; padding: 0 12px; }
+  .browser button.open > span[data-gl-live] { box-shadow: none; }
+  .browser button.open:disabled { cursor: default; }
+  .browser button.open:focus-visible { outline: none; }
+  .browser button.open:focus-visible > span { outline: 3px solid var(--site-accent); outline-offset: 1px; }
+  @media (pointer: coarse) {
+    .browser button.open { border-radius: 999px; font-size: 1rem; margin-top: 20px; }
+    .browser button.open > span { min-height: 44px; padding-inline: 20px; }
+  }
   #split:not([hidden]) { align-items: stretch; gap: 16px; padding-top: 18px; }
   #split[data-compact] { flex-direction: column; }
   #sidebar:not([hidden]) { align-self: center; flex-direction: column; gap: 6px; flex: none; width: 160px; padding: 6px; border-radius: var(--site-radius-panel); }
@@ -158,7 +176,8 @@ const folders = [
   .guide h2 { font-size: 1.4rem; font-weight: 500; }
   .guide p { color: var(--site-ink-secondary); }
   @media (forced-colors: active) {
-    .browser button { border: 1px solid ButtonText; }
+    .browser button:not(.open) { border: 1px solid ButtonText; }
+    .browser button.open:focus-visible > span { outline-color: Highlight; }
     .browser [aria-selected=true], #sidebar button:disabled { border: 3px solid Highlight; }
   }
 </style>

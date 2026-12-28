@@ -1,0 +1,35 @@
+#!/bin/bash
+# Request focus and invoke the navigation example through its public AX nodes.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+if (($# > 1)); then echo "Usage: scripts/check-navigation-access [navigation-example]" >&2; exit 2; fi
+if (($# == 0)); then
+    scripts/prepare
+    cargo build --locked -p glassloom --example navigation
+    set -- "${CARGO_TARGET_DIR:-target}/debug/examples/navigation"
+fi
+mkdir -p target
+out=$(mktemp -d "$PWD/target/navigation-access.XXXXXX")
+echo "Navigation observations: $out"
+client="$out/nav-ax"
+xcrun swiftc reference/interaction/NavigationAX.swift -o "$client"
+"$1" > "$out/events.txt" 2>&1 &
+nav=$!
+trap 'kill "$nav" 2>/dev/null || true' EXIT
+readback() {
+    sleep 0.4
+    "$client" "$nav" read none "$out/$1.json"
+}
+step() {
+    "$client" "$nav" "$2" "$3" /dev/null
+    readback "$1"
+}
+sleep 1
+readback root
+step focus-open focus 'Open album'
+step opened select 'Open album'
+step focus-photo focus 'View photo'
+step photo select 'View photo'
+step focus-back focus Back
+step back select Back
+step closed select Back

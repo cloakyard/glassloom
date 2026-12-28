@@ -1,0 +1,44 @@
+{
+  "controls" : [
+    {
+      "enabled" : true,
+      "name" : "Back",
+      "role" : "AXButton"
+    },
+    {
+      "enabled" : true,
+      "name" : "Home",
+      "role" : "AXButton"
+    },
+    {
+      "enabled" : false,
+      "name" : "Restore",
+      "role" : "AXButton"
+    },
+    {
+      "enabled" : true,
+      "name" : "View photo",
+      "role" : "AXButton"
+    },
+    {
+      "enabled" : true,
+      "name" : "",
+      "role" : "AXButton"
+    },
+    {
+      "enabled" : true,
+      "name" : "",
+      "role" : "AXButton"
+    },
+    {
+      "enabled" : true,
+      "name" : "",
+      "role" : "AXButton"
+    }
+  ],
+  "focused" : {
+    "enabled" : true,
+    "name" : "View photo",
+    "role" : "AXButton"
+  }
+}
