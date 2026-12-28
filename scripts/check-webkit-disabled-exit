@@ -5,6 +5,8 @@ import functools
 import hashlib
 import http.server
 import json
+from itertools import product
+import math
 from pathlib import Path
 import shutil
 import subprocess
@@ -39,11 +41,51 @@ def verify(trace):
             raise ValueError(f"Unexpected {name} state: {sample}")
 
 
+def verify_report(report):
+    verify(report)
+    widths = report["fieldWidthsPt"]
+    if (report["model"] != MODEL or report["runtime"] != RUNTIME
+            or not all(type(widths[k]) in (int, float) and math.isfinite(widths[k]) and widths[k] > 0
+                       for k in ("editing", "selected", "returned"))
+            or widths["editing"] <= widths["selected"]
+            or abs(widths["returned"] - widths["selected"]) > 1):
+        raise ValueError("Unexpected device or Search did not recover its compact width")
+
+
+def check_recorded():
+    folder = SOURCE.parents[1] / "evidence/interaction/convergence/search-web/disabled-exit"
+    report = json.loads((folder / "ipad-after.json").read_text())
+    verify_report(report)
+    # Regrade the archived build even after the current Web module changes.
+    if (report["package"] != "glassloom-9e7db5cce352ba29"
+            or report["tabSearchSha256"] != "00ff5f749358db390b8d7145e321a9cb3ddf80d9b141d16741fc4db52055f60b"
+            or report["fieldWidthsPt"] != {"selected": 44, "editing": 280, "returned": 44}
+            or any(report[k]["renderer"] != "WebGL 2" for k in ("editing", "restored", "routed"))):
+        raise ValueError("Archived simulator build, renderer or field dimensions changed")
+    trials = list(product(("chromium", "firefox", "webkit"), ("reduce", "no-preference"), ("touch", "keyboard")))
+    for name, stage, inert in (("before", "editing", True), ("after", "selected", False)):
+        lines = (folder / f"{name}.jsonl").read_text().splitlines()
+        for line, expected in zip(lines, trials, strict=True):
+            row = json.loads(line)
+            if ((row["engine"], row["reducedMotion"], row["mode"]) != expected
+                    or row["stage"] != stage or row["inert"] is not inert
+                    or (row["mode"] == "keyboard" and row["focus"] != "outside")):
+                raise ValueError(f"Unexpected {name} trial for {expected}")
+    print("Verified iPadOS Search dismissal and 12 paired desktop browser exits")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("package", type=Path, help="extracted Web ZIP or ports/web/build.mjs output")
-    parser.add_argument("output", type=Path, help="new output directory")
+    parser.add_argument("--check-recorded", action="store_true")
+    parser.add_argument("package", nargs="?", type=Path, help="extracted Web ZIP or ports/web/build.mjs output")
+    parser.add_argument("output", nargs="?", type=Path, help="new output directory")
     args = parser.parse_args()
+    if args.check_recorded:
+        if args.package or args.output:
+            parser.error("--check-recorded uses the saved traces and takes no paths")
+        return check_recorded()
+    if not args.package or not args.output:
+        parser.error("provide a Web package and output directory, or use --check-recorded")
     package = args.package.resolve()
     if not (package / "explore.html").is_file():
         parser.error("Expected the packaged Coastline demo")
@@ -83,7 +125,7 @@ def main():
             report = dict(model=MODEL, runtime=RUNTIME, package=module.name, tabSearchSha256=digest,
                           fieldWidthsPt=widths, **trace)
             (out / "exit.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
-            verify(trace)
+            verify_report(report)
             print("Verified", MODEL, widths)
         finally:
             server.shutdown()
