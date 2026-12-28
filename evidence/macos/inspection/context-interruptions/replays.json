@@ -1,0 +1,5366 @@
+{
+  "runs": {
+    "before": {
+      "input": "f322cc21fdfa8f6d8620211b39e06b9b43ebc09875fa18efe399b22352a6f114",
+      "build": "92858e329f574c3b056976a5b7998d27714cd864bb6dd2249506d6856f8889e4",
+      "checked": 1710,
+      "passed": 13
+    },
+    "after": {
+      "input": "283edb4b07f4389d0d40ff2a62048f331cb9a19153055b71dbb2e5b9f49b5a89",
+      "build": "6f57b4b4714e1f71df5cb3c55c176bb87abef53a299a5245252bd2344ea6a380",
+      "checked": 1710,
+      "passed": 22
+    }
+  },
+  "cases": {
+    "mouse-select": {
+      "checked": 58,
+      "before": {
+        "initial": {
+          "input": {
+            "kind": "initial"
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0
+        },
+        "opening": {
+          "input": {
+            "kind": "right-click",
+            "args": [
+              27,
+              43
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1
+        },
+        "revealed": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 420
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "row-press": {
+          "input": {
+            "kind": "press",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "choose": {
+          "input": {
+            "kind": "release",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 2,
+          "changes": 1,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        },
+        "final": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 34
+          },
+          "value": 2,
+          "changes": 1,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        }
+      },
+      "failuresBefore": [],
+      "after": {
+        "initial": {
+          "input": {
+            "kind": "initial"
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0
+        },
+        "opening": {
+          "input": {
+            "kind": "right-click",
+            "args": [
+              27,
+              43
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1
+        },
+        "revealed": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 420
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "row-press": {
+          "input": {
+            "kind": "press",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "choose": {
+          "input": {
+            "kind": "release",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 2,
+          "changes": 1,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        },
+        "final": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 34
+          },
+          "value": 2,
+          "changes": 1,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        }
+      }
+    },
+    "touch-select": {
+      "checked": 60,
+      "before": {
+        "initial": {
+          "input": {
+            "kind": "initial"
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0
+        },
+        "opening": {
+          "input": {
+            "kind": "right-click",
+            "args": [
+              27,
+              43
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1
+        },
+        "revealed": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 420
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "row-press": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 1,
+              "phase": "down",
+              "x": 61,
+              "y": 84
+            }
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "actions": [
+            "begin"
+          ],
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "choose": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 1,
+              "phase": "up",
+              "x": 61,
+              "y": 84
+            }
+          },
+          "value": 2,
+          "changes": 1,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "actions": [
+            "drag-ended"
+          ],
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        },
+        "final": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 34
+          },
+          "value": 2,
+          "changes": 1,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        }
+      },
+      "failuresBefore": [],
+      "after": {
+        "initial": {
+          "input": {
+            "kind": "initial"
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0
+        },
+        "opening": {
+          "input": {
+            "kind": "right-click",
+            "args": [
+              27,
+              43
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1
+        },
+        "revealed": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 420
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "row-press": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 1,
+              "phase": "down",
+              "x": 61,
+              "y": 84
+            }
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "actions": [
+            "begin"
+          ],
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "choose": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 1,
+              "phase": "up",
+              "x": 61,
+              "y": 84
+            }
+          },
+          "value": 2,
+          "changes": 1,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "actions": [
+            "drag-ended"
+          ],
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        },
+        "final": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 34
+          },
+          "value": 2,
+          "changes": 1,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        }
+      }
+    },
+    "mouse-drag-select": {
+      "checked": 68,
+      "before": {
+        "initial": {
+          "input": {
+            "kind": "initial"
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0
+        },
+        "opening": {
+          "input": {
+            "kind": "right-click",
+            "args": [
+              27,
+              43
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1
+        },
+        "revealed": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 420
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "row-press": {
+          "input": {
+            "kind": "press",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "over-map": {
+          "input": {
+            "kind": "drag",
+            "args": [
+              61,
+              60
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "choose": {
+          "input": {
+            "kind": "release",
+            "args": [
+              61,
+              60
+            ]
+          },
+          "value": 1,
+          "changes": 1,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        },
+        "final": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 34
+          },
+          "value": 1,
+          "changes": 1,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        }
+      },
+      "failuresBefore": [],
+      "after": {
+        "initial": {
+          "input": {
+            "kind": "initial"
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0
+        },
+        "opening": {
+          "input": {
+            "kind": "right-click",
+            "args": [
+              27,
+              43
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1
+        },
+        "revealed": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 420
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "row-press": {
+          "input": {
+            "kind": "press",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "over-map": {
+          "input": {
+            "kind": "drag",
+            "args": [
+              61,
+              60
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "choose": {
+          "input": {
+            "kind": "release",
+            "args": [
+              61,
+              60
+            ]
+          },
+          "value": 1,
+          "changes": 1,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        },
+        "final": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 34
+          },
+          "value": 1,
+          "changes": 1,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        }
+      }
+    },
+    "mouse-transfer": {
+      "checked": 98,
+      "before": {
+        "initial": {
+          "input": {
+            "kind": "initial"
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "pinFocused": false,
+          "pinned": false,
+          "simulatedActive": true,
+          "menuLenses": 0
+        },
+        "opening": {
+          "input": {
+            "kind": "right-click",
+            "args": [
+              27,
+              43
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "pinFocused": false,
+          "pinned": false,
+          "simulatedActive": true,
+          "menuLenses": 1
+        },
+        "revealed": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 420
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "pinFocused": false,
+          "pinned": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "row-press": {
+          "input": {
+            "kind": "press",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "pinFocused": false,
+          "pinned": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "transfer": {
+          "input": {
+            "kind": "focus-next"
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": false,
+          "pinFocused": true,
+          "pinned": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true,
+          "png": "4a2bb4faa107f3eec226afe6919be2785bd5d2df56532a934df64e5a66e5eebe"
+        },
+        "late-up": {
+          "input": {
+            "kind": "release",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": false,
+          "pinFocused": true,
+          "pinned": false,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        },
+        "activate": {
+          "input": {
+            "kind": "space"
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": false,
+          "pinFocused": true,
+          "pinned": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        },
+        "final": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 34
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": false,
+          "pinFocused": true,
+          "pinned": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        }
+      },
+      "failuresBefore": [
+        "transfer.menuLenses",
+        "transfer.panel"
+      ],
+      "after": {
+        "initial": {
+          "input": {
+            "kind": "initial"
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "pinFocused": false,
+          "pinned": false,
+          "simulatedActive": true,
+          "menuLenses": 0
+        },
+        "opening": {
+          "input": {
+            "kind": "right-click",
+            "args": [
+              27,
+              43
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "pinFocused": false,
+          "pinned": false,
+          "simulatedActive": true,
+          "menuLenses": 1
+        },
+        "revealed": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 420
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "pinFocused": false,
+          "pinned": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "row-press": {
+          "input": {
+            "kind": "press",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "pinFocused": false,
+          "pinned": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "transfer": {
+          "input": {
+            "kind": "focus-next"
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": false,
+          "pinFocused": true,
+          "pinned": false,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false,
+          "png": "1092708d998bdb93858fd83cf23a856049e7b405dcf090ec1d14df912f811cc3"
+        },
+        "late-up": {
+          "input": {
+            "kind": "release",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": false,
+          "pinFocused": true,
+          "pinned": false,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        },
+        "activate": {
+          "input": {
+            "kind": "space"
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": false,
+          "pinFocused": true,
+          "pinned": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        },
+        "final": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 34
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": false,
+          "pinFocused": true,
+          "pinned": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        }
+      }
+    },
+    "touch-transfer": {
+      "checked": 100,
+      "before": {
+        "initial": {
+          "input": {
+            "kind": "initial"
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "pinFocused": false,
+          "pinned": false,
+          "simulatedActive": true,
+          "menuLenses": 0
+        },
+        "opening": {
+          "input": {
+            "kind": "right-click",
+            "args": [
+              27,
+              43
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "pinFocused": false,
+          "pinned": false,
+          "simulatedActive": true,
+          "menuLenses": 1
+        },
+        "revealed": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 420
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "pinFocused": false,
+          "pinned": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "row-press": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 1,
+              "phase": "down",
+              "x": 61,
+              "y": 84
+            }
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "actions": [
+            "begin"
+          ],
+          "pinFocused": false,
+          "pinned": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "transfer": {
+          "input": {
+            "kind": "focus-next"
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": false,
+          "pinFocused": true,
+          "pinned": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "late-up": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 1,
+              "phase": "up",
+              "x": 61,
+              "y": 84
+            }
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": false,
+          "actions": [
+            "drag-ended"
+          ],
+          "pinFocused": true,
+          "pinned": false,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        },
+        "activate": {
+          "input": {
+            "kind": "space"
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": false,
+          "pinFocused": true,
+          "pinned": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        },
+        "final": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 34
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": false,
+          "pinFocused": true,
+          "pinned": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        }
+      },
+      "failuresBefore": [
+        "transfer.menuLenses",
+        "transfer.panel"
+      ],
+      "after": {
+        "initial": {
+          "input": {
+            "kind": "initial"
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "pinFocused": false,
+          "pinned": false,
+          "simulatedActive": true,
+          "menuLenses": 0
+        },
+        "opening": {
+          "input": {
+            "kind": "right-click",
+            "args": [
+              27,
+              43
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "pinFocused": false,
+          "pinned": false,
+          "simulatedActive": true,
+          "menuLenses": 1
+        },
+        "revealed": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 420
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "pinFocused": false,
+          "pinned": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "row-press": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 1,
+              "phase": "down",
+              "x": 61,
+              "y": 84
+            }
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "actions": [
+            "begin"
+          ],
+          "pinFocused": false,
+          "pinned": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "transfer": {
+          "input": {
+            "kind": "focus-next"
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": false,
+          "pinFocused": true,
+          "pinned": false,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        },
+        "late-up": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 1,
+              "phase": "up",
+              "x": 61,
+              "y": 84
+            }
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": false,
+          "actions": [
+            "drag-ended"
+          ],
+          "pinFocused": true,
+          "pinned": false,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        },
+        "activate": {
+          "input": {
+            "kind": "space"
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": false,
+          "pinFocused": true,
+          "pinned": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        },
+        "final": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 34
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": false,
+          "pinFocused": true,
+          "pinned": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        }
+      }
+    },
+    "mouse-transfer-burst": {
+      "checked": 85,
+      "before": {
+        "initial": {
+          "input": {
+            "kind": "initial"
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "pinFocused": false,
+          "pinned": false,
+          "simulatedActive": true,
+          "menuLenses": 0
+        },
+        "opening": {
+          "input": {
+            "kind": "right-click",
+            "args": [
+              27,
+              43
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "pinFocused": false,
+          "pinned": false,
+          "simulatedActive": true,
+          "menuLenses": 1
+        },
+        "revealed": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 420
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "pinFocused": false,
+          "pinned": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "row-press": {
+          "input": {
+            "kind": "press",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "pinFocused": false,
+          "pinned": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "transfer": {
+          "input": {
+            "kind": "burst",
+            "args": [
+              {
+                "kind": "focus-next"
+              },
+              {
+                "kind": "release",
+                "args": [
+                  61,
+                  84
+                ]
+              }
+            ]
+          },
+          "value": 2,
+          "changes": 1,
+          "popupOpen": false,
+          "sourceFocused": false,
+          "pinFocused": true,
+          "pinned": false,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        },
+        "activate": {
+          "input": {
+            "kind": "space"
+          },
+          "value": 2,
+          "changes": 1,
+          "popupOpen": false,
+          "sourceFocused": false,
+          "pinFocused": true,
+          "pinned": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        },
+        "final": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 34
+          },
+          "value": 2,
+          "changes": 1,
+          "popupOpen": false,
+          "sourceFocused": false,
+          "pinFocused": true,
+          "pinned": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        }
+      },
+      "failuresBefore": [
+        "transfer.value",
+        "transfer.changes",
+        "activate.value",
+        "activate.changes",
+        "final.value",
+        "final.changes"
+      ],
+      "after": {
+        "initial": {
+          "input": {
+            "kind": "initial"
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "pinFocused": false,
+          "pinned": false,
+          "simulatedActive": true,
+          "menuLenses": 0
+        },
+        "opening": {
+          "input": {
+            "kind": "right-click",
+            "args": [
+              27,
+              43
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "pinFocused": false,
+          "pinned": false,
+          "simulatedActive": true,
+          "menuLenses": 1
+        },
+        "revealed": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 420
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "pinFocused": false,
+          "pinned": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "row-press": {
+          "input": {
+            "kind": "press",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "pinFocused": false,
+          "pinned": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "transfer": {
+          "input": {
+            "kind": "burst",
+            "args": [
+              {
+                "kind": "focus-next"
+              },
+              {
+                "kind": "release",
+                "args": [
+                  61,
+                  84
+                ]
+              }
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": false,
+          "pinFocused": true,
+          "pinned": false,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        },
+        "activate": {
+          "input": {
+            "kind": "space"
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": false,
+          "pinFocused": true,
+          "pinned": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        },
+        "final": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 34
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": false,
+          "pinFocused": true,
+          "pinned": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        }
+      }
+    },
+    "touch-drag-transfer-burst": {
+      "checked": 87,
+      "before": {
+        "initial": {
+          "input": {
+            "kind": "initial"
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "pinFocused": false,
+          "pinned": false,
+          "simulatedActive": true,
+          "menuLenses": 0
+        },
+        "opening": {
+          "input": {
+            "kind": "right-click",
+            "args": [
+              27,
+              43
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "pinFocused": false,
+          "pinned": false,
+          "simulatedActive": true,
+          "menuLenses": 1
+        },
+        "revealed": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 420
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "pinFocused": false,
+          "pinned": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "row-press": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 1,
+              "phase": "down",
+              "x": 61,
+              "y": 84
+            }
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "actions": [
+            "begin"
+          ],
+          "pinFocused": false,
+          "pinned": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "transfer": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 1,
+              "phase": "up",
+              "x": 61,
+              "y": 84,
+              "focusNext": true
+            }
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": false,
+          "actions": [
+            "drag-ended"
+          ],
+          "pinFocused": true,
+          "pinned": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "activate": {
+          "input": {
+            "kind": "space"
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": false,
+          "pinFocused": true,
+          "pinned": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        },
+        "final": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 34
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": false,
+          "pinFocused": true,
+          "pinned": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        }
+      },
+      "failuresBefore": [
+        "transfer.menuLenses",
+        "transfer.panel"
+      ],
+      "after": {
+        "initial": {
+          "input": {
+            "kind": "initial"
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "pinFocused": false,
+          "pinned": false,
+          "simulatedActive": true,
+          "menuLenses": 0
+        },
+        "opening": {
+          "input": {
+            "kind": "right-click",
+            "args": [
+              27,
+              43
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "pinFocused": false,
+          "pinned": false,
+          "simulatedActive": true,
+          "menuLenses": 1
+        },
+        "revealed": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 420
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "pinFocused": false,
+          "pinned": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "row-press": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 1,
+              "phase": "down",
+              "x": 61,
+              "y": 84
+            }
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "actions": [
+            "begin"
+          ],
+          "pinFocused": false,
+          "pinned": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "transfer": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 1,
+              "phase": "up",
+              "x": 61,
+              "y": 84,
+              "focusNext": true
+            }
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": false,
+          "actions": [
+            "drag-ended"
+          ],
+          "pinFocused": true,
+          "pinned": false,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        },
+        "activate": {
+          "input": {
+            "kind": "space"
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": false,
+          "pinFocused": true,
+          "pinned": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        },
+        "final": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 34
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": false,
+          "pinFocused": true,
+          "pinned": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        }
+      }
+    },
+    "mouse-key-takeover": {
+      "checked": 78,
+      "before": {
+        "initial": {
+          "input": {
+            "kind": "initial"
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0
+        },
+        "opening": {
+          "input": {
+            "kind": "right-click",
+            "args": [
+              27,
+              43
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1
+        },
+        "revealed": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 420
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "row-press": {
+          "input": {
+            "kind": "press",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "keyboard": {
+          "input": {
+            "kind": "home"
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "late-up": {
+          "input": {
+            "kind": "release",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 2,
+          "changes": 1,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        },
+        "choose": {
+          "input": {
+            "kind": "burst",
+            "args": [
+              {
+                "kind": "space"
+              }
+            ]
+          },
+          "value": 2,
+          "changes": 1,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        },
+        "final": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 34
+          },
+          "value": 2,
+          "changes": 1,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        }
+      },
+      "failuresBefore": [
+        "late-up.value",
+        "late-up.changes",
+        "late-up.popupOpen",
+        "late-up.sourceFocused",
+        "late-up.menuLenses",
+        "choose.value",
+        "final.value"
+      ],
+      "after": {
+        "initial": {
+          "input": {
+            "kind": "initial"
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0
+        },
+        "opening": {
+          "input": {
+            "kind": "right-click",
+            "args": [
+              27,
+              43
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1
+        },
+        "revealed": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 420
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "row-press": {
+          "input": {
+            "kind": "press",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "keyboard": {
+          "input": {
+            "kind": "home"
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "late-up": {
+          "input": {
+            "kind": "release",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "choose": {
+          "input": {
+            "kind": "burst",
+            "args": [
+              {
+                "kind": "space"
+              }
+            ]
+          },
+          "value": 1,
+          "changes": 1,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        },
+        "final": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 34
+          },
+          "value": 1,
+          "changes": 1,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        }
+      }
+    },
+    "mouse-key-before-paint": {
+      "checked": 68,
+      "before": {
+        "initial": {
+          "input": {
+            "kind": "initial"
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0
+        },
+        "opening": {
+          "input": {
+            "kind": "right-click",
+            "args": [
+              27,
+              43
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1
+        },
+        "revealed": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 420
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "row-press": {
+          "input": {
+            "kind": "press",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "late-up": {
+          "input": {
+            "kind": "burst",
+            "args": [
+              {
+                "kind": "home"
+              },
+              {
+                "kind": "release",
+                "args": [
+                  61,
+                  84
+                ]
+              }
+            ]
+          },
+          "value": 2,
+          "changes": 1,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false,
+          "png": "f681b903bf2b374eb85c7f9e453686a3fd49e88ee064e1af7e5e35a2d835d071"
+        },
+        "choose": {
+          "input": {
+            "kind": "burst",
+            "args": [
+              {
+                "kind": "space"
+              }
+            ]
+          },
+          "value": 2,
+          "changes": 1,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        },
+        "final": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 34
+          },
+          "value": 2,
+          "changes": 1,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        }
+      },
+      "failuresBefore": [
+        "late-up.value",
+        "late-up.changes",
+        "late-up.popupOpen",
+        "late-up.sourceFocused",
+        "late-up.menuLenses",
+        "choose.value",
+        "final.value"
+      ],
+      "after": {
+        "initial": {
+          "input": {
+            "kind": "initial"
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0
+        },
+        "opening": {
+          "input": {
+            "kind": "right-click",
+            "args": [
+              27,
+              43
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1
+        },
+        "revealed": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 420
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "row-press": {
+          "input": {
+            "kind": "press",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "late-up": {
+          "input": {
+            "kind": "burst",
+            "args": [
+              {
+                "kind": "home"
+              },
+              {
+                "kind": "release",
+                "args": [
+                  61,
+                  84
+                ]
+              }
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true,
+          "png": "64f5b86f7141220b6153ff33da19b8650ebbdb0f76580ad71b850a5d48715249"
+        },
+        "choose": {
+          "input": {
+            "kind": "burst",
+            "args": [
+              {
+                "kind": "space"
+              }
+            ]
+          },
+          "value": 1,
+          "changes": 1,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        },
+        "final": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 34
+          },
+          "value": 1,
+          "changes": 1,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        }
+      }
+    },
+    "touch-key-takeover": {
+      "checked": 80,
+      "before": {
+        "initial": {
+          "input": {
+            "kind": "initial"
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0
+        },
+        "opening": {
+          "input": {
+            "kind": "right-click",
+            "args": [
+              27,
+              43
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1
+        },
+        "revealed": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 420
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "row-press": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 1,
+              "phase": "down",
+              "x": 61,
+              "y": 84
+            }
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "actions": [
+            "begin"
+          ],
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "keyboard": {
+          "input": {
+            "kind": "home"
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "late-up": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 1,
+              "phase": "up",
+              "x": 61,
+              "y": 84
+            }
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "actions": [
+            "drag-ended"
+          ],
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "choose": {
+          "input": {
+            "kind": "burst",
+            "args": [
+              {
+                "kind": "space"
+              }
+            ]
+          },
+          "value": 1,
+          "changes": 1,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        },
+        "final": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 34
+          },
+          "value": 1,
+          "changes": 1,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        }
+      },
+      "failuresBefore": [],
+      "after": {
+        "initial": {
+          "input": {
+            "kind": "initial"
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0
+        },
+        "opening": {
+          "input": {
+            "kind": "right-click",
+            "args": [
+              27,
+              43
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1
+        },
+        "revealed": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 420
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "row-press": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 1,
+              "phase": "down",
+              "x": 61,
+              "y": 84
+            }
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "actions": [
+            "begin"
+          ],
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "keyboard": {
+          "input": {
+            "kind": "home"
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "late-up": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 1,
+              "phase": "up",
+              "x": 61,
+              "y": 84
+            }
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "actions": [
+            "drag-ended"
+          ],
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "choose": {
+          "input": {
+            "kind": "burst",
+            "args": [
+              {
+                "kind": "space"
+              }
+            ]
+          },
+          "value": 1,
+          "changes": 1,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        },
+        "final": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 34
+          },
+          "value": 1,
+          "changes": 1,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        }
+      }
+    },
+    "mouse-lost-row": {
+      "checked": 88,
+      "before": {
+        "initial": {
+          "input": {
+            "kind": "initial"
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0
+        },
+        "opening": {
+          "input": {
+            "kind": "right-click",
+            "args": [
+              27,
+              43
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1
+        },
+        "revealed": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 420
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "row-press": {
+          "input": {
+            "kind": "press",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "lost": {
+          "input": {
+            "kind": "hover",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "late-up": {
+          "input": {
+            "kind": "release",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 2,
+          "changes": 1,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        },
+        "retry": {
+          "input": {
+            "kind": "press",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 2,
+          "changes": 1,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        },
+        "choose": {
+          "input": {
+            "kind": "release",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 2,
+          "changes": 1,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        },
+        "final": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 34
+          },
+          "value": 2,
+          "changes": 1,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        }
+      },
+      "failuresBefore": [
+        "late-up.value",
+        "late-up.changes",
+        "late-up.popupOpen",
+        "late-up.sourceFocused",
+        "late-up.menuLenses",
+        "retry.value",
+        "retry.changes",
+        "retry.popupOpen",
+        "retry.sourceFocused",
+        "retry.menuLenses"
+      ],
+      "after": {
+        "initial": {
+          "input": {
+            "kind": "initial"
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0
+        },
+        "opening": {
+          "input": {
+            "kind": "right-click",
+            "args": [
+              27,
+              43
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1
+        },
+        "revealed": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 420
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "row-press": {
+          "input": {
+            "kind": "press",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "lost": {
+          "input": {
+            "kind": "hover",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "late-up": {
+          "input": {
+            "kind": "release",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "retry": {
+          "input": {
+            "kind": "press",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "choose": {
+          "input": {
+            "kind": "release",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 2,
+          "changes": 1,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        },
+        "final": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 34
+          },
+          "value": 2,
+          "changes": 1,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        }
+      }
+    },
+    "mouse-lost-outside": {
+      "checked": 88,
+      "before": {
+        "initial": {
+          "input": {
+            "kind": "initial"
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0
+        },
+        "opening": {
+          "input": {
+            "kind": "right-click",
+            "args": [
+              27,
+              43
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1
+        },
+        "revealed": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 420
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "row-press": {
+          "input": {
+            "kind": "press",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "lost": {
+          "input": {
+            "kind": "hover",
+            "args": [
+              200,
+              100
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "late-up": {
+          "input": {
+            "kind": "release",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 2,
+          "changes": 1,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false,
+          "png": "f681b903bf2b374eb85c7f9e453686a3fd49e88ee064e1af7e5e35a2d835d071"
+        },
+        "retry": {
+          "input": {
+            "kind": "press",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 2,
+          "changes": 1,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        },
+        "choose": {
+          "input": {
+            "kind": "release",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 2,
+          "changes": 1,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        },
+        "final": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 34
+          },
+          "value": 2,
+          "changes": 1,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        }
+      },
+      "failuresBefore": [
+        "late-up.value",
+        "late-up.changes",
+        "late-up.popupOpen",
+        "late-up.sourceFocused",
+        "late-up.menuLenses",
+        "retry.value",
+        "retry.changes",
+        "retry.popupOpen",
+        "retry.sourceFocused",
+        "retry.menuLenses"
+      ],
+      "after": {
+        "initial": {
+          "input": {
+            "kind": "initial"
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0
+        },
+        "opening": {
+          "input": {
+            "kind": "right-click",
+            "args": [
+              27,
+              43
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1
+        },
+        "revealed": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 420
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "row-press": {
+          "input": {
+            "kind": "press",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "lost": {
+          "input": {
+            "kind": "hover",
+            "args": [
+              200,
+              100
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "late-up": {
+          "input": {
+            "kind": "release",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true,
+          "png": "9c9a0d60c520b73d7eedb3e21744e5418a97e9edf181963192b23f3e6fffb9f3"
+        },
+        "retry": {
+          "input": {
+            "kind": "press",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "choose": {
+          "input": {
+            "kind": "release",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 2,
+          "changes": 1,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        },
+        "final": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 34
+          },
+          "value": 2,
+          "changes": 1,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        }
+      }
+    },
+    "mouse-gap-restart": {
+      "checked": 88,
+      "before": {
+        "initial": {
+          "input": {
+            "kind": "initial"
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0
+        },
+        "opening": {
+          "input": {
+            "kind": "right-click",
+            "args": [
+              27,
+              43
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1
+        },
+        "revealed": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 420
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "row-press": {
+          "input": {
+            "kind": "press",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "lost": {
+          "input": {
+            "kind": "press",
+            "args": [
+              30,
+              75
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "late-up": {
+          "input": {
+            "kind": "release",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 2,
+          "changes": 1,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        },
+        "retry": {
+          "input": {
+            "kind": "press",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 2,
+          "changes": 1,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        },
+        "choose": {
+          "input": {
+            "kind": "release",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 2,
+          "changes": 1,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        },
+        "final": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 34
+          },
+          "value": 2,
+          "changes": 1,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        }
+      },
+      "failuresBefore": [
+        "late-up.value",
+        "late-up.changes",
+        "late-up.popupOpen",
+        "late-up.sourceFocused",
+        "late-up.menuLenses",
+        "retry.value",
+        "retry.changes",
+        "retry.popupOpen",
+        "retry.sourceFocused",
+        "retry.menuLenses"
+      ],
+      "after": {
+        "initial": {
+          "input": {
+            "kind": "initial"
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0
+        },
+        "opening": {
+          "input": {
+            "kind": "right-click",
+            "args": [
+              27,
+              43
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1
+        },
+        "revealed": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 420
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "row-press": {
+          "input": {
+            "kind": "press",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "lost": {
+          "input": {
+            "kind": "press",
+            "args": [
+              30,
+              75
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "late-up": {
+          "input": {
+            "kind": "release",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "retry": {
+          "input": {
+            "kind": "press",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "choose": {
+          "input": {
+            "kind": "release",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 2,
+          "changes": 1,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        },
+        "final": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 34
+          },
+          "value": 2,
+          "changes": 1,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        }
+      }
+    },
+    "touch-cancel-row": {
+      "checked": 82,
+      "before": {
+        "initial": {
+          "input": {
+            "kind": "initial"
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0
+        },
+        "opening": {
+          "input": {
+            "kind": "right-click",
+            "args": [
+              27,
+              43
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1
+        },
+        "revealed": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 420
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "row-press": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 1,
+              "phase": "down",
+              "x": 61,
+              "y": 84
+            }
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "actions": [
+            "begin"
+          ],
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "cancel": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 1,
+              "phase": "cancel",
+              "x": 61,
+              "y": 84
+            }
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "actions": [
+            "drag-cancelled"
+          ],
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "retry": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 2,
+              "phase": "down",
+              "x": 61,
+              "y": 84
+            }
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "actions": [
+            "begin"
+          ],
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "choose": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 2,
+              "phase": "up",
+              "x": 61,
+              "y": 84
+            }
+          },
+          "value": 2,
+          "changes": 1,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "actions": [
+            "drag-ended"
+          ],
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        },
+        "final": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 34
+          },
+          "value": 2,
+          "changes": 1,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        }
+      },
+      "failuresBefore": [],
+      "after": {
+        "initial": {
+          "input": {
+            "kind": "initial"
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0
+        },
+        "opening": {
+          "input": {
+            "kind": "right-click",
+            "args": [
+              27,
+              43
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1
+        },
+        "revealed": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 420
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "row-press": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 1,
+              "phase": "down",
+              "x": 61,
+              "y": 84
+            }
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "actions": [
+            "begin"
+          ],
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "cancel": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 1,
+              "phase": "cancel",
+              "x": 61,
+              "y": 84
+            }
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "actions": [
+            "drag-cancelled"
+          ],
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "retry": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 2,
+              "phase": "down",
+              "x": 61,
+              "y": 84
+            }
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "actions": [
+            "begin"
+          ],
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "choose": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 2,
+              "phase": "up",
+              "x": 61,
+              "y": 84
+            }
+          },
+          "value": 2,
+          "changes": 1,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "actions": [
+            "drag-ended"
+          ],
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        },
+        "final": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 34
+          },
+          "value": 2,
+          "changes": 1,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        }
+      }
+    },
+    "mouse-drag-return": {
+      "checked": 78,
+      "before": {
+        "initial": {
+          "input": {
+            "kind": "initial"
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0
+        },
+        "opening": {
+          "input": {
+            "kind": "right-click",
+            "args": [
+              27,
+              43
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1
+        },
+        "revealed": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 420
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "row-press": {
+          "input": {
+            "kind": "press",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "outside": {
+          "input": {
+            "kind": "drag",
+            "args": [
+              200,
+              100
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "reenter": {
+          "input": {
+            "kind": "drag",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "choose": {
+          "input": {
+            "kind": "release",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 2,
+          "changes": 1,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        },
+        "final": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 34
+          },
+          "value": 2,
+          "changes": 1,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        }
+      },
+      "failuresBefore": [],
+      "after": {
+        "initial": {
+          "input": {
+            "kind": "initial"
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0
+        },
+        "opening": {
+          "input": {
+            "kind": "right-click",
+            "args": [
+              27,
+              43
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1
+        },
+        "revealed": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 420
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "row-press": {
+          "input": {
+            "kind": "press",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "outside": {
+          "input": {
+            "kind": "drag",
+            "args": [
+              200,
+              100
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "reenter": {
+          "input": {
+            "kind": "drag",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "choose": {
+          "input": {
+            "kind": "release",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 2,
+          "changes": 1,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        },
+        "final": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 34
+          },
+          "value": 2,
+          "changes": 1,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        }
+      }
+    },
+    "mouse-held-release": {
+      "checked": 68,
+      "before": {
+        "initial": {
+          "input": {
+            "kind": "initial"
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0
+        },
+        "opening": {
+          "input": {
+            "kind": "right-click",
+            "args": [
+              27,
+              43
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1
+        },
+        "revealed": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 420
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "row-press": {
+          "input": {
+            "kind": "press",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "holding": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 280
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "choose": {
+          "input": {
+            "kind": "release",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 2,
+          "changes": 1,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        },
+        "final": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 34
+          },
+          "value": 2,
+          "changes": 1,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        }
+      },
+      "failuresBefore": [],
+      "after": {
+        "initial": {
+          "input": {
+            "kind": "initial"
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0
+        },
+        "opening": {
+          "input": {
+            "kind": "right-click",
+            "args": [
+              27,
+              43
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1
+        },
+        "revealed": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 420
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "row-press": {
+          "input": {
+            "kind": "press",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "holding": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 280
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "choose": {
+          "input": {
+            "kind": "release",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 2,
+          "changes": 1,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        },
+        "final": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 34
+          },
+          "value": 2,
+          "changes": 1,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        }
+      }
+    },
+    "mouse-hidden": {
+      "checked": 76,
+      "before": {
+        "initial": {
+          "input": {
+            "kind": "initial"
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0
+        },
+        "opening": {
+          "input": {
+            "kind": "right-click",
+            "args": [
+              27,
+              43
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1
+        },
+        "hidden-press": {
+          "input": {
+            "kind": "press",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1
+        },
+        "hidden-release": {
+          "input": {
+            "kind": "release",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1
+        },
+        "revealed": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 420
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "row-press": {
+          "input": {
+            "kind": "press",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "choose": {
+          "input": {
+            "kind": "release",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 2,
+          "changes": 1,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        },
+        "final": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 34
+          },
+          "value": 2,
+          "changes": 1,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        }
+      },
+      "failuresBefore": [],
+      "after": {
+        "initial": {
+          "input": {
+            "kind": "initial"
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0
+        },
+        "opening": {
+          "input": {
+            "kind": "right-click",
+            "args": [
+              27,
+              43
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1
+        },
+        "hidden-press": {
+          "input": {
+            "kind": "press",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1
+        },
+        "hidden-release": {
+          "input": {
+            "kind": "release",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1
+        },
+        "revealed": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 420
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "row-press": {
+          "input": {
+            "kind": "press",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "choose": {
+          "input": {
+            "kind": "release",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 2,
+          "changes": 1,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        },
+        "final": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 34
+          },
+          "value": 2,
+          "changes": 1,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        }
+      }
+    },
+    "touch-hidden": {
+      "checked": 80,
+      "before": {
+        "initial": {
+          "input": {
+            "kind": "initial"
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0
+        },
+        "opening": {
+          "input": {
+            "kind": "right-click",
+            "args": [
+              27,
+              43
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1
+        },
+        "hidden-press": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 2,
+              "phase": "down",
+              "x": 61,
+              "y": 84
+            }
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "actions": [
+            "begin"
+          ],
+          "simulatedActive": true,
+          "menuLenses": 1
+        },
+        "hidden-release": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 2,
+              "phase": "up",
+              "x": 61,
+              "y": 84
+            }
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "actions": [
+            "drag-ended"
+          ],
+          "simulatedActive": true,
+          "menuLenses": 1
+        },
+        "revealed": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 420
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "row-press": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 1,
+              "phase": "down",
+              "x": 61,
+              "y": 84
+            }
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "actions": [
+            "begin"
+          ],
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "choose": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 1,
+              "phase": "up",
+              "x": 61,
+              "y": 84
+            }
+          },
+          "value": 2,
+          "changes": 1,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "actions": [
+            "drag-ended"
+          ],
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        },
+        "final": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 34
+          },
+          "value": 2,
+          "changes": 1,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        }
+      },
+      "failuresBefore": [],
+      "after": {
+        "initial": {
+          "input": {
+            "kind": "initial"
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0
+        },
+        "opening": {
+          "input": {
+            "kind": "right-click",
+            "args": [
+              27,
+              43
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1
+        },
+        "hidden-press": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 2,
+              "phase": "down",
+              "x": 61,
+              "y": 84
+            }
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "actions": [
+            "begin"
+          ],
+          "simulatedActive": true,
+          "menuLenses": 1
+        },
+        "hidden-release": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 2,
+              "phase": "up",
+              "x": 61,
+              "y": 84
+            }
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "actions": [
+            "drag-ended"
+          ],
+          "simulatedActive": true,
+          "menuLenses": 1
+        },
+        "revealed": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 420
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "row-press": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 1,
+              "phase": "down",
+              "x": 61,
+              "y": 84
+            }
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "actions": [
+            "begin"
+          ],
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "choose": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 1,
+              "phase": "up",
+              "x": 61,
+              "y": 84
+            }
+          },
+          "value": 2,
+          "changes": 1,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "actions": [
+            "drag-ended"
+          ],
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        },
+        "final": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 34
+          },
+          "value": 2,
+          "changes": 1,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        }
+      }
+    },
+    "mouse-escape-row": {
+      "checked": 68,
+      "before": {
+        "initial": {
+          "input": {
+            "kind": "initial"
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0
+        },
+        "opening": {
+          "input": {
+            "kind": "right-click",
+            "args": [
+              27,
+              43
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1
+        },
+        "revealed": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 420
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "row-press": {
+          "input": {
+            "kind": "press",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "dismiss": {
+          "input": {
+            "kind": "escape"
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        },
+        "late-up": {
+          "input": {
+            "kind": "release",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        },
+        "final": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 34
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        }
+      },
+      "failuresBefore": [],
+      "after": {
+        "initial": {
+          "input": {
+            "kind": "initial"
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0
+        },
+        "opening": {
+          "input": {
+            "kind": "right-click",
+            "args": [
+              27,
+              43
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1
+        },
+        "revealed": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 420
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "row-press": {
+          "input": {
+            "kind": "press",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "dismiss": {
+          "input": {
+            "kind": "escape"
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        },
+        "late-up": {
+          "input": {
+            "kind": "release",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        },
+        "final": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 34
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        }
+      }
+    },
+    "touch-escape-row": {
+      "checked": 70,
+      "before": {
+        "initial": {
+          "input": {
+            "kind": "initial"
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0
+        },
+        "opening": {
+          "input": {
+            "kind": "right-click",
+            "args": [
+              27,
+              43
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1
+        },
+        "revealed": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 420
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "row-press": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 1,
+              "phase": "down",
+              "x": 61,
+              "y": 84
+            }
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "actions": [
+            "begin"
+          ],
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "dismiss": {
+          "input": {
+            "kind": "escape"
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        },
+        "late-up": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 1,
+              "phase": "up",
+              "x": 61,
+              "y": 84
+            }
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "actions": [
+            "drag-ended"
+          ],
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        },
+        "final": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 34
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        }
+      },
+      "failuresBefore": [],
+      "after": {
+        "initial": {
+          "input": {
+            "kind": "initial"
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0
+        },
+        "opening": {
+          "input": {
+            "kind": "right-click",
+            "args": [
+              27,
+              43
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1
+        },
+        "revealed": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 420
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "row-press": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 1,
+              "phase": "down",
+              "x": 61,
+              "y": 84
+            }
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "actions": [
+            "begin"
+          ],
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "dismiss": {
+          "input": {
+            "kind": "escape"
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        },
+        "late-up": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 1,
+              "phase": "up",
+              "x": 61,
+              "y": 84
+            }
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "actions": [
+            "drag-ended"
+          ],
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        },
+        "final": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 34
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        }
+      }
+    },
+    "mouse-deactivate-row": {
+      "checked": 70,
+      "before": {
+        "initial": {
+          "input": {
+            "kind": "initial"
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0
+        },
+        "opening": {
+          "input": {
+            "kind": "right-click",
+            "args": [
+              27,
+              43
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1
+        },
+        "revealed": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 420
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "row-press": {
+          "input": {
+            "kind": "press",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "deactivate": {
+          "input": {
+            "kind": "deactivate"
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": false,
+          "simulatedActive": false,
+          "menuLenses": 0,
+          "panelChanged": false
+        },
+        "reactivate": {
+          "input": {
+            "kind": "reactivate"
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        },
+        "late-up": {
+          "input": {
+            "kind": "release",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        },
+        "final": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 34
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        }
+      },
+      "failuresBefore": [],
+      "after": {
+        "initial": {
+          "input": {
+            "kind": "initial"
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0
+        },
+        "opening": {
+          "input": {
+            "kind": "right-click",
+            "args": [
+              27,
+              43
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1
+        },
+        "revealed": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 420
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "row-press": {
+          "input": {
+            "kind": "press",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "deactivate": {
+          "input": {
+            "kind": "deactivate"
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": false,
+          "simulatedActive": false,
+          "menuLenses": 0,
+          "panelChanged": false
+        },
+        "reactivate": {
+          "input": {
+            "kind": "reactivate"
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        },
+        "late-up": {
+          "input": {
+            "kind": "release",
+            "args": [
+              61,
+              84
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        },
+        "final": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 34
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        }
+      }
+    },
+    "touch-deactivate-row": {
+      "checked": 72,
+      "before": {
+        "initial": {
+          "input": {
+            "kind": "initial"
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0
+        },
+        "opening": {
+          "input": {
+            "kind": "right-click",
+            "args": [
+              27,
+              43
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1
+        },
+        "revealed": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 420
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "row-press": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 1,
+              "phase": "down",
+              "x": 61,
+              "y": 84
+            }
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "actions": [
+            "begin"
+          ],
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "deactivate": {
+          "input": {
+            "kind": "deactivate"
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": false,
+          "simulatedActive": false,
+          "menuLenses": 0,
+          "panelChanged": false
+        },
+        "reactivate": {
+          "input": {
+            "kind": "reactivate"
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        },
+        "late-up": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 1,
+              "phase": "up",
+              "x": 61,
+              "y": 84
+            }
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": false,
+          "actions": [
+            "drag-ended"
+          ],
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        },
+        "final": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 34
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        }
+      },
+      "failuresBefore": [],
+      "after": {
+        "initial": {
+          "input": {
+            "kind": "initial"
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": true,
+          "simulatedActive": true,
+          "menuLenses": 0
+        },
+        "opening": {
+          "input": {
+            "kind": "right-click",
+            "args": [
+              27,
+              43
+            ]
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1
+        },
+        "revealed": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 420
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "row-press": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 1,
+              "phase": "down",
+              "x": 61,
+              "y": 84
+            }
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": true,
+          "sourceFocused": false,
+          "actions": [
+            "begin"
+          ],
+          "simulatedActive": true,
+          "menuLenses": 1,
+          "panelChanged": true
+        },
+        "deactivate": {
+          "input": {
+            "kind": "deactivate"
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": false,
+          "simulatedActive": false,
+          "menuLenses": 0,
+          "panelChanged": false
+        },
+        "reactivate": {
+          "input": {
+            "kind": "reactivate"
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        },
+        "late-up": {
+          "input": {
+            "kind": "contact",
+            "args": {
+              "id": 1,
+              "phase": "up",
+              "x": 61,
+              "y": 84
+            }
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": false,
+          "actions": [
+            "drag-ended"
+          ],
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        },
+        "final": {
+          "input": {
+            "kind": "wait-ms",
+            "args": 34
+          },
+          "value": 0,
+          "changes": 0,
+          "popupOpen": false,
+          "sourceFocused": false,
+          "simulatedActive": true,
+          "menuLenses": 0,
+          "panelChanged": false
+        }
+      }
+    }
+  },
+  "settings": {
+    "adapter": "Apple M2 Max",
+    "renderer": "metal",
+    "scale": 2.0,
+    "viewport": {
+      "width": 360,
+      "height": 200
+    },
+    "nativeWindow": "hidden",
+    "activation": "simulated",
+    "appearance": "Light",
+    "reducedMotion": false,
+    "reducedTransparency": false,
+    "increasedContrast": false,
+    "backend": "macos",
+    "os": "macOS 27.3.1",
+    "capture": "frames",
+    "watch": false
+  }
+}

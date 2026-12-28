@@ -127,6 +127,56 @@ class Inspection(unittest.TestCase):
                         self.assertEqual(new[release]["changes"], 0)
                     self.assertEqual((new["final"]["value"], new["final"]["changes"]), (1, 1))
 
+    def test_context_interruptions(self):
+        folder = mac.ROOT / "evidence/macos/inspection/context-interruptions"
+        report = json.loads((folder / "replays.json").read_bytes())
+        cases = report["cases"]
+        self.assertTrue(set(cases).issubset(mac.CATALOG["native/context"]["scenarios"]))
+        self.assertEqual(len(cases), 22)
+        self.assertEqual(sum(c["checked"] for c in cases.values()), 1710)
+        self.assertEqual(sum(len(c["after"]) for c in cases.values()), 168)
+        for version, passed in (("before", 13), ("after", 22)):
+            run = report["runs"][version]
+            self.assertEqual((run["passed"], run["checked"]), (passed, 1710))
+        stale_frames = {"mouse-transfer", "touch-transfer", "touch-drag-transfer-burst"}
+        stale_commands = {"mouse-transfer-burst", "mouse-key-takeover", "mouse-key-before-paint",
+                          "mouse-lost-row", "mouse-lost-outside", "mouse-gap-restart"}
+        for name, case in cases.items():
+            with self.subTest(scenario=name):
+                old, new = case["before"], case["after"]
+                self.assertEqual({k: f["input"] for k, f in old.items()},
+                                 {k: f["input"] for k, f in new.items()})
+                self.assertEqual(bool(case["failuresBefore"]), name in stale_frames | stale_commands)
+                if name in stale_frames:
+                    self.assertFalse(old["transfer"]["popupOpen"])
+                    self.assertTrue(old["transfer"]["panelChanged"])
+                if name in stale_commands:
+                    stage = "transfer" if "transfer" in name else "late-up"
+                    self.assertEqual(old[stage]["changes"], 1)
+                    self.assertEqual(new[stage]["changes"], 0)
+                self.assertEqual(new["opening"]["input"]["kind"], "right-click")
+                self.assertTrue(new["row-press"]["panelChanged"])
+                for frame in new.values():
+                    if "panelChanged" in frame:
+                        self.assertEqual(frame["panelChanged"], frame["popupOpen"])
+                    self.assertEqual(frame["menuLenses"], int(frame["popupOpen"]))
+                if "transfer" in name:
+                    self.assertTrue(new["transfer"]["pinFocused"])
+                    self.assertFalse(new["transfer"]["popupOpen"])
+                    self.assertTrue(new["final"]["pinned"])
+                if "choose" in new:
+                    expected = 1 if "-key-" in name or name == "mouse-drag-select" else 2
+                    self.assertEqual((new["choose"]["value"], new["choose"]["changes"]), (expected, 1))
+                    self.assertTrue(new["choose"]["sourceFocused"])
+                else:
+                    self.assertEqual(new["final"]["changes"], 0)
+        for name, stage in (("mouse-transfer", "transfer"), ("mouse-key-before-paint", "late-up"),
+                            ("mouse-lost-outside", "late-up")):
+            for version in ("before", "after"):
+                path = folder / f"{name}-{stage}-{version}.png"
+                digest = hashlib.sha256(path.read_bytes()).hexdigest()
+                self.assertEqual(cases[name][version][stage]["png"], digest)
+
     def test_menu_reveal(self):
         folder = mac.ROOT / "evidence/macos/inspection/menu-reveal"
         report = json.loads((folder / "replays.json").read_bytes())
@@ -1006,6 +1056,23 @@ class Inspection(unittest.TestCase):
                     self.assertGreaterEqual(len(contacts), 2)
                     self.assertEqual(contacts[0]["actions"], ["begin"])
                     self.assertTrue(all("actions" in f for f in contacts))
+                if name == "native/context":
+                    stages = {f["stage"]: f for f in frames}
+                    self.assertEqual(stages["opening"]["input"]["kind"], "right-click")
+                    self.assertTrue(stages["initial"]["sourceFocused"])
+                    self.assertTrue(stages["row-press"]["popupOpen"])
+                    self.assertFalse(stages["final"]["popupOpen"])
+                    for point in frames:
+                        if "panel" in point.get("regions", {}):
+                            self.assertEqual(point["regions"]["panel"]["changed"], point["popupOpen"])
+                    if "late-up" in stages:
+                        self.assertEqual(stages["late-up"]["changes"], 0)
+                    if "choose" in stages:
+                        self.assertTrue(stages["choose"]["sourceFocused"])
+                        self.assertEqual(stages["final"]["changes"], 1)
+                    if "-key-" in scenario:
+                        self.assertTrue(stages["late-up"]["popupOpen"])
+                        self.assertEqual(stages["choose"]["value"], 1)
                 if name == "native/menu":
                     stages = {f["stage"]: f for f in frames}
                     self.assertEqual((frames[-1]["value"], frames[-1]["changes"]), (2, 1))
