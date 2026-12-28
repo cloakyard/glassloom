@@ -1,0 +1,11 @@
+model,system,width,category,height,contentHeight,uiBody,body,uiFootnote,hint,engine,uiTitle3,heading,uiSubheadline,value,overflow,short
+iPad-A16,27.3,820,UICTContentSizeCategoryXS,390.78125,391,14,14,12,12,12,17,17,12,12,,
+iPad-A16,27.3,820,UICTContentSizeCategoryL,397.46875,397,17,17,13,13,13,20,20,15,15,,
+iPad-A16,27.3,820,UICTContentSizeCategoryXXXL,429.671875,430,23,23,19,19,19,26,26,21,21,,
+iPad-A16,27.3,820,UICTContentSizeCategoryAccessibilityXL,552.3125,552,40,40,33,33,33,43,43,36,36,,
+iPad-A16,27.3,820,UICTContentSizeCategoryAccessibilityXXXL,759.578125,760,53,53,44,44,44,55,55,49,49,,
+iPhone-17,27.3,402,UICTContentSizeCategoryXS,382.78125,383,14,14,12,12,12,17,17,12,12,,
+iPhone-17,27.3,402,UICTContentSizeCategoryL,389.46875,389,17,17,13,13,13,20,20,15,15,,
+iPhone-17,27.3,402,UICTContentSizeCategoryXXXL,441.265625,441,23,23,19,19,19,26,26,21,21,,
+iPhone-17,27.3,402,UICTContentSizeCategoryAccessibilityXL,675.875,676,40,40,33,33,33,43,43,36,36,,
+iPhone-17,27.3,402,UICTContentSizeCategoryAccessibilityXXXL,762,1141,53,53,44,44,44,55,55,49,49,,

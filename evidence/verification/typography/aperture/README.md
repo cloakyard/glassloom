@@ -27,4 +27,8 @@ The [offline tests](../../../../site/scripts/test-aperture.mjs) ran on macOS 27.
 
 To repeat from the repository root, run `node site/scripts/build-aperture.mjs` and `node site/scripts/test-aperture.mjs`. The recorded run used a separate output path for the same offline HTML.
 
-Native Dynamic Type, platform accessibility zoom, VoiceOver, live video frames, WebGPU, physical input and a new matched SwiftUI capture remain unverified in this pass. The Rust desktop starter uses a separate layout.
+## System text preferences in the built app
+
+The [WebKit test](../../../../reference/typography/aperture.js) opens Lens settings using the app action in the offline HTML. On iOS and iPadOS 27.3 (24C64) it checked five content size categories each on iPhone 17 and iPad (A16). The [recorded sizes](simulators.csv) for the label, heading, percentage, help and engine text matched the corresponding UIKit Body, Title 3, Subheadline and Footnote sizes. The label grew from 14 to 53 CSS px. The final iPhone panel scrolled through 1,141 px in 762 px of visible height and reached its last line. The close target extends into the panel padding by 8 px and stays inside the panel.
+
+Run `scripts/check-webkit-type --aperture target/Aperture.html` after building the offline app on an Apple silicon Mac. This probe uses a programmatic click and scrolling. Platform accessibility zoom, VoiceOver, live video frames, WebGPU, physical input and a new matched SwiftUI capture remain unverified in this pass. The Rust desktop starter uses a separate layout.

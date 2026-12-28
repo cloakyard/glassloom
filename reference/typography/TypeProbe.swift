@@ -29,7 +29,7 @@ struct Probe: UIViewRepresentable {
                 }
                 let roles: [String: UIFont.TextStyle] = [
                     "body": .body, "headline": .headline, "subheadline": .subheadline,
-                    "footnote": .footnote, "title": .title2,
+                    "footnote": .footnote, "title": .title2, "title3": .title3,
                 ]
                 metrics["points"] = roles.mapValues { UIFont.preferredFont(forTextStyle: $0).pointSize }
                 metrics["category"] = view.traitCollection.preferredContentSizeCategory.rawValue
