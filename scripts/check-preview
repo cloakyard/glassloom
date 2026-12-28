@@ -185,6 +185,15 @@ done
 "$python" scripts/verify-bitmap-refraction.py --check-recorded
 "$python" scripts/verify-clear-capsules.py --check-recorded
 "$python" scripts/verify-clear-timing.py --check-recorded
+reveal=evidence/performance/reveal
+for theme in light dark; do
+    "$python" scripts/verify-clear-timing.py "$reveal/$theme/prepared" --linux "$theme" --prepared
+    "$python" scripts/verify-clear-timing.py "$reveal/early/before/$theme" --linux "$theme" --interrupt-baseline
+    "$python" scripts/verify-clear-timing.py "$reveal/early/after/$theme" --linux "$theme" --interrupt
+    "$python" scripts/verify-clear-timing.py "$reveal/early/dismiss/$theme" --linux "$theme" --dismiss
+    "$python" scripts/verify-glass-preparation.py "$reveal/controls/mixed/$theme" "$theme" --check-recorded
+    "$python" scripts/verify-glass-preparation.py "$reveal/controls/late/$theme" "$theme" --late --check-recorded
+done
 "$python" scripts/verify-windows.py evidence/windows/offscreen --check-recorded
 "$python" scripts/verify-windows.py evidence/windows/warp --warp --contrast --check-recorded
 "$python" scripts/verify-windows-snapshots.py
@@ -393,6 +402,7 @@ done
 "$python" scripts/verify-slider.py evidence/installation/0.1/registry-shared/preview-slider --check-recorded
 recovery=evidence/renderer/recovery
 "$python" scripts/verify-recovery.py "$recovery/metal" --check-recorded
+"$python" -m unittest scripts.test_recovery.MetalBackground
 for theme in light dark; do
     "$python" scripts/verify-recovery.py "$recovery/linux/$theme" --linux "$theme" --check-recorded
 done
