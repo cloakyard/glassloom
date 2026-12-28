@@ -1,7 +1,7 @@
 #!/bin/bash
 # Run only on a disposable device, with the system keyboard and portrait layout.
 set -eu
-usage() { echo "Usage: $0 iPhone-17|iPad-A16 NEW_OUTPUT_FOLDER [RRGGBB|back|back-timed|drag|drag-timed|drag-dwell]" >&2; exit 2; }
+usage() { echo "Usage: $0 iPhone-17|iPad-A16 NEW_OUTPUT_FOLDER [RRGGBB|back|back-timed|back-clock|drag|drag-timed|drag-dwell]" >&2; exit 2; }
 [[ $# == 2 || $# == 3 ]] || usage
 case "${1:-}" in
   iPhone-17|iPad-A16) ;;
@@ -10,7 +10,7 @@ esac
 if [[ $# == 3 ]]; then
     case "$3" in
         back) ;;
-        back-timed|drag|drag-timed|drag-dwell) [[ $1 == iPad-A16 ]] || usage ;;
+        back-timed|back-clock|drag|drag-timed|drag-dwell) [[ $1 == iPad-A16 ]] || usage ;;
         *) [[ $3 =~ ^[[:xdigit:]]{6}$ ]] || usage ;;
     esac
 fi
@@ -19,7 +19,7 @@ mkdir -p "$(dirname "$2")"
 mkdir "$2"
 cd "$2"
 cp "$root"/reference/search-tabs/{SearchTabs.swift,SearchTabsTests.swift,project.yml} .
-if [[ ${3:-} == back || ${3:-} == back-timed ]]; then
+if [[ ${3:-} == back* ]]; then
     cp "$root/reference/search-tabs/SearchBackTests.swift" SearchTabsTests.swift
     if [[ ${3:-} == back-timed ]]; then
         # Instrument only this disposable copy of the iPad fixture.
@@ -29,12 +29,6 @@ if [[ ${3:-} == back || ${3:-} == back-timed ]]; then
         cat "$root/evidence/interaction/convergence/search-web/tablet/repeats/TimingProbe.swift" >>SearchTabs.swift
     fi
 elif [[ ${3:-} == drag* ]]; then
-    if [[ $3 != drag ]]; then
-        sed -i '' '/.tabViewSearchActivation/a\
-            .background(DragClock())
-' SearchTabs.swift
-        cat "$root/reference/search-tabs/DragClock.swift" >>SearchTabs.swift
-    fi
     # XCUICoordinate supports one destination per gesture. Use Xcode
     # 27.3's test-runner path API only in this disposable UI test.
     cp "$root/reference/search-tabs/SearchDragTests.swift" SearchTabsTests.swift
@@ -62,6 +56,12 @@ r, g, b = bytes.fromhex(sys.argv[1])
 path.write_text(source.replace(old, f"Color(red: {r}/255.0, green: {g}/255.0, blue: {b}/255.0)"))
 PY
 fi
+if [[ ${3:-} == back-clock || ${3:-} == drag-* ]]; then
+    sed -i '' '/.tabViewSearchActivation/a\
+            .background(DragClock())
+' SearchTabs.swift
+    cat "$root/reference/search-tabs/DragClock.swift" >>SearchTabs.swift
+fi
 xcodegen generate
 device=$(xcrun simctl create "Glassloom Search Tabs" "com.apple.CoreSimulator.SimDeviceType.$1" com.apple.CoreSimulator.SimRuntime.iOS-27-3)
 rec=
@@ -88,7 +88,7 @@ if [ -n "$rec" ]; then
     wait "$rec"
     rec=
 fi
-if [[ ${3:-} == drag-* ]]; then
+if [[ ${3:-} == back-clock || ${3:-} == drag-* ]]; then
     container=$(xcrun simctl get_app_container "$device" org.cloakyard.glass.searchtabs data)
     mkdir receipts
     cp "$container"/Documents/*.json receipts/

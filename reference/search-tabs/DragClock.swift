@@ -1,6 +1,6 @@
 
 // Diagnostic only. The capture script adds this to a disposable copy of
-// SearchTabs.swift for a drag with a visible event and display clock.
+// SearchTabs.swift for a tap or drag with a visible event and display clock.
 import UIKit
 
 struct DragClock: UIViewRepresentable {
@@ -78,6 +78,11 @@ final class DragObserver: UIGestureRecognizer {
         if elapsed > 2 {
             display.invalidate()
             link = nil
+            // A single Search return fixture has two taps and a hold.
+            // Restore the idle strip before arming the next touch.
+            cells.forEach { $0.removeFromSuperlayer() }
+            cells.removeAll()
+            receipts.removeAll()
         } else {
             paint(Int((elapsed * 1000).rounded()), target: Int(((display.targetTimestamp - start) * 1000).rounded()))
         }
