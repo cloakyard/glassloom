@@ -4,6 +4,8 @@ On December 28, 2026, headless Chromium 161.0.8219.4 ran the [motion fixtures](.
 
 The captures loaded source modules directly. The original six modules and WGSL shader matched the [ZIP study](../README.md) build `glassloom-10ab0f2a849e792b`. After [reducing renderer state changes](../render-state/README.md), a repeat with `glassloom-a1dffd8a5087349b` changed only the two renderer source hashes in the report. All 20 RGB hashes and the SwiftUI scores stayed identical. Recovery and timing in the ZIP study describe the earlier build.
 
+On December 29 we repeated both hardware paths on the same Mac with the current Web renderers and the markers for [Linux shader generation](../../../../scripts/ordinary_shader.py). Only four source hashes changed relative to the archived report. All 20 RGB hashes, motion measurements and layer scores matched exactly. The markers leave the Web touch and magnification branches intact.
+
 ## Scroll and return
 
 The browser moved a raster page and a photograph in 1 pt steps behind two glass buttons at 2×. Each of the four sequences included the starting pose, 64 steps out and 64 steps back. Every reverse frame matched its outward counterpart before compression. The [SwiftUI recording](../../../../docs/research.md#scrolling-text-photographs-and-separate-groups) on macOS 27.2.1 supplied 506 matched steps and 500 adjacent pairs per backend. A gap in the recording contributes no frame-to-frame score.

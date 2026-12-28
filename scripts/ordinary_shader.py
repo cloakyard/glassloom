@@ -7,20 +7,26 @@ def ordinary_shader(source):
     # Keep the portable shader valid WGSL. The CPU pipeline still enables
     # ordinary_surface, but Naga needn't parse the largest unreachable blocks.
     output = []
-    skipping = False
+    # Native layout_flags only carries vertical/button bits. The standalone
+    # predicate also excludes lenses with a positive reading zoom. Web ports
+    # can request both effects and keep these blocks in their own variants.
+    stops = {"// @general-only": "// @end-general", "// @button-only": "// @end-general",
+             "// @skip-native-single": "// @end-skip"}
+    skipping = None
     for number, line in enumerate(source.splitlines(keepends=True), 1):
-        if line.strip() in ("// @general-only", "// @button-only"):
+        marker = line.strip()
+        if marker in stops:
             if skipping:
-                raise ValueError(f"nested general-only block at line {number}")
-            skipping = True
-        elif line.strip() == "// @end-general":
-            if not skipping:
-                raise ValueError(f"unmatched end-general at line {number}")
-            skipping = False
+                raise ValueError(f"nested shader block at line {number}")
+            skipping = stops[marker]
+        elif marker in stops.values():
+            if skipping != marker:
+                raise ValueError(f"unmatched {marker} at line {number}")
+            skipping = None
         elif not skipping:
             output.append(line)
     if skipping:
-        raise ValueError("unclosed general-only block")
+        raise ValueError("unclosed shader block")
     return "".join(output)
 
 

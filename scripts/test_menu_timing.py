@@ -24,8 +24,20 @@ class ShaderTests(unittest.TestCase):
                 "// @general-only\njoined\n// @end-general\nrim\n")
         self.assertEqual(ordinary_shader(text), "lens\nrim\n")
 
+    def test_native_variant_keeps_sheets_and_lifted_lenses(self):
+        source = (ROOT / "shaders/glass.wgsl").read_text()
+        native = ordinary_shader(source)
+        for required in ("fn lifted_edge(", "fn bevel_bias(", "material.diameters.z < 0.0",
+                         "fn material_row(", "fn continuous_member("):
+            self.assertIn(required, native)
+        for excluded in ("touch_control(", "let reading =", "dot(sweep, sweep)"):
+            self.assertIn(excluded, source)
+            self.assertNotIn(excluded, native)
+
     def test_invalid_markers(self):
-        for text in ("// @end-general", "// @general-only\nx", "// @general-only\n// @general-only"):
+        for text in ("// @end-general", "// @general-only\nx", "// @general-only\n// @general-only",
+                     "// @skip-native-single\n// @end-general", "// @button-only\n// @end-skip",
+                     "// @end-skip", "// @skip-native-single\n// @general-only"):
             with self.subTest(text=text), self.assertRaises(ValueError):
                 ordinary_shader(text)
 

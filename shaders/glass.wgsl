@@ -182,6 +182,7 @@ fn disperse(mean: vec3f, moment: vec2f, bias: f32) -> vec3f {
     return mean + vec3f(-delta.x, 0.0, delta.y);
 }
 
+// @skip-native-single
 // Raised controls narrow the rail vertically. Along the rail the slider
 // preserves spacing while a switch or selection compresses it slightly.
 // At the bevel the ray turns back into the rail, including at the two
@@ -320,7 +321,7 @@ fn touch_control(pixel: vec2f, texture_size: vec2f, normal: vec2f, distance: f32
     color *= 1.0 - edge * (0.24 * shoulder_weight + 0.42 * exposed);
     return mix(color, vec3f(1), reflection) + tint * (select(0.14, 0.52, dark) * saturate(crest));
 }
-
+// @end-skip
 // Linux CPU adapters use the ordinary path only for active standalone lenses.
 // scripts/ordinary_shader.py strips marked blocks before module creation.
 // Keep shared calibration outside those blocks (including lifted lenses).
@@ -437,10 +438,12 @@ override ordinary_surface: bool = false;
         under = mix(original, vec4f(0, 0, 0, 1), shadow);
     }
     if distance > 0.5 { return under; }
+    // @skip-native-single
     if (flags & 28u) != 0u {
         let face = touch_control(position.xy, uv_scale, normal, distance, flags & 28u);
         return mix(original, vec4f(saturate(glass_saturation(face) + material.brightness), 1.0), lens_coverage(coverage));
     }
+    // @end-skip
     // Pull sheets transmit the face intact. The backdrop folds over a
     // quadratic edge even on the straight run. Only the outer quarter
     // separates colours, with the red ray farther inside on every side.
@@ -551,6 +554,7 @@ override ordinary_surface: bool = false;
     let minify = material.bend < 0.0;
     let ray = select(normal * reach, screen / max(material.half_size, vec2f(1.0)), minify);
     var sample_at = position.xy - ray * material.bend;
+    // @skip-native-single
     // A reading lens enlarges the track or glyph under its center. Ease
     // back into the edge ray across the bevel. A single screen pixel can
     // sweep several source texels there, especially between two labels.
@@ -564,6 +568,7 @@ override ordinary_surface: bool = false;
         sweep = (sample_at - center_ray) * (6.0 * t * (1.0 - t) / bevel);
         sample_at = mix(sample_at, center_ray, t * t * (3.0 - 2.0 * t));
     }
+    // @end-skip
     // On a horizontal capsule the crest turns inward before the normal
     // leaves the straight edge. Fade this displacement out toward a circle.
     var straight = 0.0;
@@ -602,6 +607,7 @@ override ordinary_surface: bool = false;
     // @general-only
     var chroma_luma = vec3f(0.0);
     // @end-general
+    // @skip-native-single
     if reading && frost == 0.0 {
         // The zero-spread kernel repeats one sample. Keep that single
         // sample on the face. Integrate along the bent ray at the rim
@@ -631,7 +637,9 @@ override ordinary_surface: bool = false;
             // stroke. Ease in the filter instead of switching on four taps.
             color = mix(color, refracted, smoothstep(0.25, 1.0, span2));
         }
-    } else {
+    } else
+    // @end-skip
+    {
         let bias = bevel_bias(normal, distance, radius, spread);
         var moment = vec2f(0);
         for (var y = -1; y <= 1; y++) {
