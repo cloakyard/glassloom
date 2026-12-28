@@ -1,0 +1,185 @@
+{
+  "previousWebGL": {
+    "module": "glassloom-3e5736054b5f46ed",
+    "grid": [
+      {
+        "hz": 60,
+        "lift": 67,
+        "phase": 0,
+        "afterLiftMs": 549.67,
+        "drawWidthPx": 600
+      },
+      {
+        "hz": 120,
+        "lift": 67,
+        "phase": 0,
+        "afterLiftMs": 541.33,
+        "drawWidthPx": 600
+      },
+      {
+        "hz": 60,
+        "lift": 67,
+        "phase": 5,
+        "afterLiftMs": 554.67,
+        "drawWidthPx": 600
+      },
+      {
+        "hz": 120,
+        "lift": 67,
+        "phase": 5,
+        "afterLiftMs": 546.33,
+        "drawWidthPx": 600
+      },
+      {
+        "hz": 60,
+        "lift": 79.911,
+        "phase": 0,
+        "afterLiftMs": 553.42,
+        "drawWidthPx": 600
+      },
+      {
+        "hz": 120,
+        "lift": 79.911,
+        "phase": 0,
+        "afterLiftMs": 545.09,
+        "drawWidthPx": 600
+      },
+      {
+        "hz": 60,
+        "lift": 69.421,
+        "phase": 0,
+        "afterLiftMs": 547.25,
+        "drawWidthPx": 600
+      },
+      {
+        "hz": 120,
+        "lift": 69.421,
+        "phase": 0,
+        "afterLiftMs": 538.91,
+        "drawWidthPx": 600
+      }
+    ]
+  },
+  "webgpu": {
+    "module": "glassloom-61dd266cb5feb6af",
+    "grid": [
+      {
+        "hz": 60,
+        "lift": 67,
+        "phase": 0,
+        "afterLiftMs": 499.67,
+        "drawWidthPx": 599.6492919921875
+      },
+      {
+        "hz": 120,
+        "lift": 67,
+        "phase": 0,
+        "afterLiftMs": 491.33,
+        "drawWidthPx": 599.5408935546875
+      },
+      {
+        "hz": 60,
+        "lift": 67,
+        "phase": 5,
+        "afterLiftMs": 504.67,
+        "drawWidthPx": 599.70849609375
+      },
+      {
+        "hz": 120,
+        "lift": 67,
+        "phase": 5,
+        "afterLiftMs": 496.33,
+        "drawWidthPx": 599.6073608398438
+      },
+      {
+        "hz": 60,
+        "lift": 79.911,
+        "phase": 0,
+        "afterLiftMs": 503.42,
+        "drawWidthPx": 599.6986083984375
+      },
+      {
+        "hz": 120,
+        "lift": 79.911,
+        "phase": 0,
+        "afterLiftMs": 495.09,
+        "drawWidthPx": 599.5964965820312
+      },
+      {
+        "hz": 60,
+        "lift": 69.421,
+        "phase": 0,
+        "afterLiftMs": 497.25,
+        "drawWidthPx": 599.619384765625
+      },
+      {
+        "hz": 120,
+        "lift": 69.421,
+        "phase": 0,
+        "afterLiftMs": 488.91,
+        "drawWidthPx": 599.507568359375
+      }
+    ]
+  },
+  "webgl": {
+    "module": "glassloom-61dd266cb5feb6af",
+    "grid": [
+      {
+        "hz": 60,
+        "lift": 67,
+        "phase": 0,
+        "afterLiftMs": 499.67,
+        "drawWidthPx": 599.6492919921875
+      },
+      {
+        "hz": 120,
+        "lift": 67,
+        "phase": 0,
+        "afterLiftMs": 491.33,
+        "drawWidthPx": 599.5408935546875
+      },
+      {
+        "hz": 60,
+        "lift": 67,
+        "phase": 5,
+        "afterLiftMs": 504.67,
+        "drawWidthPx": 599.70849609375
+      },
+      {
+        "hz": 120,
+        "lift": 67,
+        "phase": 5,
+        "afterLiftMs": 496.33,
+        "drawWidthPx": 599.6073608398438
+      },
+      {
+        "hz": 60,
+        "lift": 79.911,
+        "phase": 0,
+        "afterLiftMs": 503.42,
+        "drawWidthPx": 599.6986083984375
+      },
+      {
+        "hz": 120,
+        "lift": 79.911,
+        "phase": 0,
+        "afterLiftMs": 495.09,
+        "drawWidthPx": 599.5964965820312
+      },
+      {
+        "hz": 60,
+        "lift": 69.421,
+        "phase": 0,
+        "afterLiftMs": 497.25,
+        "drawWidthPx": 599.619384765625
+      },
+      {
+        "hz": 120,
+        "lift": 69.421,
+        "phase": 0,
+        "afterLiftMs": 488.91,
+        "drawWidthPx": 599.507568359375
+      }
+    ]
+  }
+}

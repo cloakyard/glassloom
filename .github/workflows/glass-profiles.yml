@@ -316,7 +316,9 @@ jobs:
           /usr/bin/python3 scripts/view-search-pair.py "$RUNNER_TEMP/search-press.html" --press
           /usr/bin/python3 scripts/view-search-pair.py "$RUNNER_TEMP/search-taps.html" --taps
           /usr/bin/python3 scripts/view-search-pair.py "$RUNNER_TEMP/search-rim.html" --rim
-          node site/scripts/test-search-pair.mjs "$RUNNER_TEMP/search-pair.html" "$RUNNER_TEMP/search-press.html" "$RUNNER_TEMP/search-taps.html" "$RUNNER_TEMP/search-rim.html"
+          taps=evidence/interaction/convergence/search-web/tablet/clock/presented
+          /usr/bin/python3 scripts/view-search-pair.py "$RUNNER_TEMP/search-recovery.html" --taps --before "$taps/ink" --after "$taps/recovery"
+          node site/scripts/test-search-pair.mjs "$RUNNER_TEMP/search-pair.html" "$RUNNER_TEMP/search-press.html" "$RUNNER_TEMP/search-taps.html" "$RUNNER_TEMP/search-rim.html" "$RUNNER_TEMP/search-recovery.html"
           captures=evidence/interaction/convergence/search-mobile/close
           /usr/bin/python3 scripts/check-webkit-close.py "$captures" --json | diff -u "$captures/timing.json" -
       - name: Check stepped slider endpoints on SwiftUI captures and the packaged Web control

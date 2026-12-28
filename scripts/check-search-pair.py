@@ -119,6 +119,15 @@ def score(ms, frames, lift, *, record_late=False):
                   crossingFrames=int((changed >= 100).sum()), peakGapPixels=int(max(changed)))
     if record_late:
         result["lateFrames"] = late
+        # Distinguish an on-time handoff from a gap in presentation.
+        # Retain the actual observations either side of the deadline,
+        # including samples below the failure threshold.
+        result["settling"] = []
+        for i in np.flatnonzero((ms >= lift+450) & (ms <= lift+700)):
+            changed = abs(rail[i]-rail[-1]) > 15
+            result["settling"].append(dict(
+                afterLiftMs=round(float(ms[i]-lift), 3), pixels=int(changed.sum()),
+                outsideGuide=int(changed[:, 124:].sum())))
         # A single missed frame can fall between the 450 and 580 ms
         # previews. Localize the real sample against its own settled rail.
         result["lateChanges"] = []

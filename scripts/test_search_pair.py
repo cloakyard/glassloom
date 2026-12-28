@@ -282,6 +282,37 @@ class StationarySearchTests(unittest.TestCase):
                     self.assertGreater(len(x), 105)
                     self.assertEqual(sample["outsideGuide"], (102, 104)[index])
 
+    def test_early_recovery_in_both_launch_orders(self):
+        folder = default.parents[1] / "clock/presented"
+        before, after = [json.loads((folder / name / "results.json").read_bytes())
+                         for name in ("ink", "recovery")]
+        grid = json.loads((folder / "recovery/grid.json").read_bytes())
+        self.assertEqual(grid["previousWebGL"]["module"], before["module"])
+        self.assertEqual(grid["webgl"]["module"], after["module"])
+        self.assertEqual(grid["webgpu"], grid["webgl"])
+        self.assertEqual(len(grid["webgl"]["grid"]), 8)
+        for old, new in zip(grid["previousWebGL"]["grid"], grid["webgl"]["grid"], strict=True):
+            for key in ("hz", "lift", "phase"):
+                self.assertEqual(old[key], new[key])
+            self.assertEqual(old["drawWidthPx"], 600)
+            self.assertLess(new["drawWidthPx"], 600)
+            self.assertEqual(round(new["drawWidthPx"]), 600)
+            self.assertAlmostEqual(old["afterLiftMs"]-new["afterLiftMs"], 50)
+        for name in study["tap_sessions"]:
+            for take in after[name]["takes"]:
+                self.assertEqual(take["lateFrames"], 0)
+                self.assertEqual(take["lateChanges"], [])
+                self.assertEqual(take["crossingFrames"], 0)
+                tail = take["settling"]
+                self.assertLess(tail[0]["afterLiftMs"], 500)
+                self.assertGreater(tail[-1]["afterLiftMs"], 650)
+                self.assertTrue(all(t["pixels"] <= 105 for t in tail if t["afterLiftMs"] > 550))
+            if name.startswith("Web"):
+                old, new = [r[name]["takes"][0]["settling"] for r in (before, after)]
+                self.assertGreater(min(t["afterLiftMs"] for t in old if not t["outsideGuide"]), 565)
+                self.assertLess(min(t["afterLiftMs"] for t in new if not t["outsideGuide"]), 521)
+                self.assertTrue(all(not t["outsideGuide"] for t in new if t["afterLiftMs"] > 521))
+
     def test_returning_plate_stops_resampling_neighbouring_labels(self):
         folder = default.parents[1] / "clock/presented"
         # Compare the two last visible samples, nominally 580 and 700 ms

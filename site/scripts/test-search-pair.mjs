@@ -8,18 +8,19 @@ import {chromium,firefox,webkit} from "playwright";
 
 const root=new URL("../../evidence/interaction/convergence/search-web/tablet/drag/presented/",import.meta.url);
 const files=process.argv.slice(2);
-assert.ok([2,3,4].includes(files.length),"Use test-search-pair.mjs LIFT.html PRESS.html [TAPS.html [RIM.html]]");
+assert.ok([2,3,4,5].includes(files.length),"Use test-search-pair.mjs LIFT.html PRESS.html [TAPS.html [RIM.html [RECOVERY.html]]]");
 for (const engine of [chromium,webkit,firefox]) {
   const browser=await engine.launch();
   try {
     for (const [mode,file] of files.entries()) {
-      const press=mode!==0,taps=mode===2,rim=mode===3;
+      const press=mode!==0,recovery=mode===4,taps=mode===2||recovery,rim=mode===3;
       const page=await browser.newPage({offline:true,viewport:{width:390,height:844}});
       const reference=[];
       for (const phase of ["before","after"]) {
-        const folder=new URL(rim ? (phase==="before"?"glide/":"rim/")
-                                  : taps ? "../../clock/presented/"+(phase==="before"?"":"after/")
-                                  : (press?"press/":"")+phase+"/",root);
+        const before=phase==="before";
+        const folders=[phase+"/","press/"+phase+"/",before?"../../clock/presented/":"../../clock/presented/after/",
+          before?"glide/":"rim/",before?"../../clock/presented/ink/":"../../clock/presented/recovery/"];
+        const folder=new URL(folders[mode],root);
         const report=JSON.parse(await readFile(new URL("results.json",folder)));
         const sheets=[];
         for (const name of taps ? ["taps","repeat"] : ["turns","turnsDwell"]) {
@@ -109,7 +110,7 @@ for (const engine of [chromium,webkit,firefox]) {
       },{reference,press,taps,rim});
       assert.equal(count,taps ? 384 : press ? 480 : 320);
       assert.deepEqual(await page.pageErrors(),[]);
-      console.log(engine.name(),rim?"rim":taps?"tap and hold":press?"press":"lift",count,"crops and timestamps passed");
+      console.log(engine.name(),["lift","press","tap and hold","rim","label recovery"][mode],count,"crops and timestamps passed");
       await page.close();
     }
   } finally {await browser.close();}
