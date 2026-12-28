@@ -151,7 +151,14 @@ async function routed(page,touch) {
       const result=await page.evaluate(()=>({value:study.field.valueAsNumber,actions:study.actions,
         focused:document.activeElement===study.field,keyboard:study.field.dataset.glFocus==="keyboard",
         ring:getComputedStyle(study.field.parentElement).outlineStyle!=="none"}));
-      samples[mode]={preview,...result};
+      const level=page.getByRole("slider",{name:"Level",exact:true});
+      assert.equal(await level.count(),1);
+      assert.equal(await page.getByRole("slider").count(),1);
+      const active=await level.ariaSnapshot();
+      await level.evaluate(field=>field.disabled=true);
+      const disabled=await level.ariaSnapshot();
+      assert.equal(await page.getByRole("slider",{name:"Level",disabled:true}).count(),1);
+      samples[mode]={preview,...result,active,disabled};
     }
     if (touch) await withTouch(page,drag);
     else await drag({async start(x,y){await page.mouse.move(x,y);await page.mouse.down()},
@@ -179,6 +186,8 @@ function grade({replay,mouse,touch,playback}) {
       assert(r.focused && r.keyboard && r.ring);
       assert.equal(r.value,mode==="same"?100:r.preview);
       assert.deepEqual(r.actions,mode==="same"?["end",100]:["end"]);
+      assert.equal(r.active,'- slider "Level": "'+r.value+'"');
+      assert.equal(r.disabled,'- slider "Level" [disabled]: "'+r.value+'"');
     }
   }
 }

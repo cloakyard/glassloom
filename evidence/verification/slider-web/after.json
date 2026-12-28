@@ -286,7 +286,9 @@
           ],
           "focused": true,
           "keyboard": true,
-          "ring": true
+          "ring": true,
+          "active": "- slider \"Level\": \"85\"",
+          "disabled": "- slider \"Level\" [disabled]: \"85\""
         },
         "same": {
           "preview": 85,
@@ -297,7 +299,9 @@
           ],
           "focused": true,
           "keyboard": true,
-          "ring": true
+          "ring": true,
+          "active": "- slider \"Level\": \"100\"",
+          "disabled": "- slider \"Level\" [disabled]: \"100\""
         }
       },
       "touch": {
@@ -309,7 +313,9 @@
           ],
           "focused": true,
           "keyboard": true,
-          "ring": true
+          "ring": true,
+          "active": "- slider \"Level\": \"85\"",
+          "disabled": "- slider \"Level\" [disabled]: \"85\""
         },
         "same": {
           "preview": 85,
@@ -320,7 +326,9 @@
           ],
           "focused": true,
           "keyboard": true,
-          "ring": true
+          "ring": true,
+          "active": "- slider \"Level\": \"100\"",
+          "disabled": "- slider \"Level\" [disabled]: \"100\""
         }
       }
     },
@@ -609,7 +617,9 @@
           ],
           "focused": true,
           "keyboard": true,
-          "ring": true
+          "ring": true,
+          "active": "- slider \"Level\": \"85\"",
+          "disabled": "- slider \"Level\" [disabled]: \"85\""
         },
         "same": {
           "preview": 85,
@@ -620,7 +630,9 @@
           ],
           "focused": true,
           "keyboard": true,
-          "ring": true
+          "ring": true,
+          "active": "- slider \"Level\": \"100\"",
+          "disabled": "- slider \"Level\" [disabled]: \"100\""
         }
       },
       "touch": {
@@ -632,7 +644,9 @@
           ],
           "focused": true,
           "keyboard": true,
-          "ring": true
+          "ring": true,
+          "active": "- slider \"Level\": \"85\"",
+          "disabled": "- slider \"Level\" [disabled]: \"85\""
         },
         "same": {
           "preview": 85,
@@ -643,7 +657,9 @@
           ],
           "focused": true,
           "keyboard": true,
-          "ring": true
+          "ring": true,
+          "active": "- slider \"Level\": \"100\"",
+          "disabled": "- slider \"Level\" [disabled]: \"100\""
         }
       }
     }
@@ -935,7 +951,9 @@
           ],
           "focused": true,
           "keyboard": true,
-          "ring": true
+          "ring": true,
+          "active": "- slider \"Level\": \"85\"",
+          "disabled": "- slider \"Level\" [disabled]: \"85\""
         },
         "same": {
           "preview": 85,
@@ -946,7 +964,9 @@
           ],
           "focused": true,
           "keyboard": true,
-          "ring": true
+          "ring": true,
+          "active": "- slider \"Level\": \"100\"",
+          "disabled": "- slider \"Level\" [disabled]: \"100\""
         }
       }
     },
@@ -1235,7 +1255,9 @@
           ],
           "focused": true,
           "keyboard": true,
-          "ring": true
+          "ring": true,
+          "active": "- slider \"Level\": \"85\"",
+          "disabled": "- slider \"Level\" [disabled]: \"85\""
         },
         "same": {
           "preview": 85,
@@ -1246,7 +1268,9 @@
           ],
           "focused": true,
           "keyboard": true,
-          "ring": true
+          "ring": true,
+          "active": "- slider \"Level\": \"100\"",
+          "disabled": "- slider \"Level\" [disabled]: \"100\""
         }
       }
     }
@@ -1538,7 +1562,9 @@
           ],
           "focused": true,
           "keyboard": true,
-          "ring": true
+          "ring": true,
+          "active": "- slider \"Level\": \"85\"",
+          "disabled": "- slider \"Level\" [disabled]: \"85\""
         },
         "same": {
           "preview": 85,
@@ -1549,7 +1575,9 @@
           ],
           "focused": true,
           "keyboard": true,
-          "ring": true
+          "ring": true,
+          "active": "- slider \"Level\": \"100\"",
+          "disabled": "- slider \"Level\" [disabled]: \"100\""
         }
       }
     },
@@ -1838,7 +1866,9 @@
           ],
           "focused": true,
           "keyboard": true,
-          "ring": true
+          "ring": true,
+          "active": "- slider \"Level\": \"85\"",
+          "disabled": "- slider \"Level\" [disabled]: \"85\""
         },
         "same": {
           "preview": 85,
@@ -1849,7 +1879,9 @@
           ],
           "focused": true,
           "keyboard": true,
-          "ring": true
+          "ring": true,
+          "active": "- slider \"Level\": \"100\"",
+          "disabled": "- slider \"Level\" [disabled]: \"100\""
         }
       }
     }

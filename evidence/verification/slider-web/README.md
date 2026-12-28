@@ -8,6 +8,8 @@ The [range controller](../../../ports/web/slider.mjs) now checks for changes whi
 
 On December 28, 2026, Chromium 161.0.8219.4, WebKit 27.2 and Firefox 162.0.1 ran on macOS 27.3.1 (26C91), Apple M2 Max. Each engine used a 390 × 844 viewport at 2×, light left-to-right with standard motion and dark right-to-left with reduced motion. The first test used browser-routed mouse and keyboard input in all three engines, plus emulated touch and keyboard in Chromium.
 
+After each of those 16 routes, Playwright found exactly one slider named Level. Each accessible snapshot reported the same value as the field. Disabling it preserved that value and exposed the disabled state. This checks browser semantics and leaves screen reader announcements unverified.
+
 The [replay](../../../site/scripts/test-slider-ownership.mjs) also delivers synthetic touch to both a plain range and a media slider. It changes the host on release, cancellation and keyboard takeover, and before the delayed change event that can follow a key at the end stop. Five kinds of interruption cover a new maximum, a temporary maximum, a temporary disabled field, a temporary unavailable panel and a removed and reinserted control.
 
 | Check | Previous | Revised |
@@ -22,6 +24,8 @@ The [media slider](../../../ports/web/media-slider.mjs) also skips redundant pro
 
 The [SwiftUI reference](../control-updates/README.md#swiftui-reference-and-settled-endpoints) covers the settled slider on iOS and iPadOS 27.3 with XCTest in both appearances. A fresh Chromium run reproduced [all 24 archived endpoint observations](../control-updates/web.json), including both directions and the return to zero. The callback and keyboard tests exercise the Glassloom Web API. SwiftUI behavior during a track replacement, physical touch, assistive input and mobile presentation timing remain unverified.
 
+We also replayed the [two SwiftUI sets of 28 contacts](../../interaction/apple-27/slider-returns-0.3/web/README.md) and [24 immediate re-grips](../../interaction/apple-27/slider-retaps/README.md#web-replay) in all three engines. Each report matched the linked archive apart from the module identifier. The largest settled difference was 0.111 pt along the 252 pt rail. The raised thumb survived each re-grip across four phases of both the 60 and 120 Hz virtual clocks. These tests use synthetic events with the original delivery times.
+
 ## Repeat
 
 Run in the checkout with the [browser dependencies](../../../docs/agent-inspection.md#first-replay) installed.
@@ -30,6 +34,9 @@ Run in the checkout with the [browser dependencies](../../../docs/agent-inspecti
 node site/scripts/test-slider-ownership.mjs
 node site/scripts/test-control-rebinding.mjs
 node site/scripts/test-slider-endpoints.mjs
+node site/scripts/replay-slider-returns.mjs
+node site/scripts/replay-slider-returns.mjs --repeat
+node site/scripts/replay-slider-returns.mjs --retaps
 python3 scripts/check-catalog-slider.py --control-updates evidence/verification/control-updates
 ```
 
