@@ -36,7 +36,9 @@ import {places} from "../../places";
         <canvas id="lens" aria-hidden="true" hidden></canvas>
         <div class="capsule" role="group" aria-label="Place navigation">
           <button aria-label="Previous" data-previous><span><Icon name="chevron" size={20} /></span></button>
+          <span aria-hidden="true"></span>
           <button aria-label="Next" data-next><span><Icon name="chevron" size={20} /></span></button>
+          <span aria-hidden="true"></span>
           <!-- WebKitGTK with Orca can crash while focusing a menu button containing an inline SVG. -->
           <button aria-label="Place actions" aria-haspopup="menu" aria-expanded="false" aria-controls="row-actions" data-actions><span>⋯</span></button>
         </div>
@@ -161,13 +163,21 @@ import {places} from "../../places";
   .summary, .strip, .choices { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
   .summary { padding: 0 6px; margin-top: auto; }
   .strip { margin: 14px 4px; color: var(--site-ink-secondary); font-variant-numeric: tabular-nums; }
-  .detail { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; min-height: clamp(320px, 39vw, 520px); padding: clamp(18px, 3vw, 40px); gap: 64px; background: #16466e; }
+  .detail { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; min-height: clamp(320px, 39vw, 520px); --inset: clamp(18px, 3vw, 40px); padding: var(--inset); gap: 64px; background: #16466e; }
   .detail canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
   .caption { align-self: flex-start; color: white; text-shadow: 0 1px 6px #00103155; }
   .caption h2 { color: inherit; margin: 0; font-size: clamp(2rem, 4.5vw, 4rem); font-weight: 500; letter-spacing: -.035em; line-height: 1.1; }
   .caption p { margin: 6px 0 0; color: inherit; font-size: 1.1rem; }
   .concealed { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; white-space: nowrap; overflow: hidden; }
-  .capsule { display: flex; gap: 5px; padding: 4px; border-radius: 26px; background: var(--site-surface); box-shadow: 0 5px 18px #0e224330, inset 0 0 0 1px #ffffff4d; }
+  /* Put the middle of each 5px join on a whole CSS pixel even after reflow.
+     The face can lift over its neighbors without extending the click region. */
+  @supports (width: round(up, 1px, 2px)) {
+    :global(main.site-width):has(> .library) { width: calc(100% - round(up, var(--site-gutters), 2px)); }
+    .detail { padding-inline-end: calc(round(nearest, var(--inset), 1px) + .5px); }
+  }
+  /* An explicit, clipped hit region keeps edge clicks off the adjacent buttons. */
+  .capsule > span { flex: 0 0 5px; clip-path: inset(0); z-index: 1; }
+  .capsule { display: flex; padding: 4px; border-radius: 26px; background: var(--site-surface); box-shadow: 0 5px 18px #0e224330, inset 0 0 0 1px #ffffff4d; }
   #lens:not([hidden]) + .capsule { background: light-dark(#ffffff50, #0b182f70); }
   button:not(.site-button) { font: inherit; color: inherit; cursor: pointer; }
   .capsule button { background: transparent; border: none; border-radius: 50%; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; }

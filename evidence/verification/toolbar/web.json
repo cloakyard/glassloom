@@ -33,7 +33,7 @@
         "No action",
         "No action",
         "No action",
-        "Next",
+        "No action",
         "Next",
         "Next",
         "Next",
@@ -41,6 +41,128 @@
         "Next",
         "Next"
       ],
+      "joins": {
+        "320": [
+          "Previous",
+          "No action",
+          "No action",
+          "Next",
+          "Next",
+          "No action",
+          "No action",
+          "Place actions"
+        ],
+        "375": [
+          "Previous",
+          "No action",
+          "No action",
+          "Next",
+          "Next",
+          "No action",
+          "No action",
+          "Place actions"
+        ],
+        "390": [
+          "Previous",
+          "No action",
+          "No action",
+          "Next",
+          "Next",
+          "No action",
+          "No action",
+          "Place actions"
+        ],
+        "610": [
+          "Previous",
+          "No action",
+          "No action",
+          "Next",
+          "Next",
+          "No action",
+          "No action",
+          "Place actions"
+        ],
+        "704": [
+          "Previous",
+          "No action",
+          "No action",
+          "Next",
+          "Next",
+          "No action",
+          "No action",
+          "Place actions"
+        ],
+        "705": [
+          "Previous",
+          "No action",
+          "No action",
+          "Next",
+          "Next",
+          "No action",
+          "No action",
+          "Place actions"
+        ],
+        "780": [
+          "Previous",
+          "No action",
+          "No action",
+          "Next",
+          "Next",
+          "No action",
+          "No action",
+          "Place actions"
+        ],
+        "800": [
+          "Previous",
+          "No action",
+          "No action",
+          "Next",
+          "Next",
+          "No action",
+          "No action",
+          "Place actions"
+        ],
+        "820": [
+          "Previous",
+          "No action",
+          "No action",
+          "Next",
+          "Next",
+          "No action",
+          "No action",
+          "Place actions"
+        ],
+        "1024": [
+          "Previous",
+          "No action",
+          "No action",
+          "Next",
+          "Next",
+          "No action",
+          "No action",
+          "Place actions"
+        ],
+        "1281": [
+          "Previous",
+          "No action",
+          "No action",
+          "Next",
+          "Next",
+          "No action",
+          "No action",
+          "Place actions"
+        ],
+        "1440": [
+          "Previous",
+          "No action",
+          "No action",
+          "Next",
+          "Next",
+          "No action",
+          "No action",
+          "Place actions"
+        ]
+      },
       "drag": {
         "rest": {
           "width": 44,
@@ -169,7 +291,7 @@
         "No action",
         "No action",
         "No action",
-        "Next",
+        "No action",
         "Next",
         "Next",
         "Next",
@@ -177,6 +299,128 @@
         "Next",
         "Next"
       ],
+      "joins": {
+        "320": [
+          "Previous",
+          "No action",
+          "No action",
+          "Next",
+          "Next",
+          "No action",
+          "No action",
+          "Place actions"
+        ],
+        "375": [
+          "Previous",
+          "No action",
+          "No action",
+          "Next",
+          "Next",
+          "No action",
+          "No action",
+          "Place actions"
+        ],
+        "390": [
+          "Previous",
+          "No action",
+          "No action",
+          "Next",
+          "Next",
+          "No action",
+          "No action",
+          "Place actions"
+        ],
+        "610": [
+          "Previous",
+          "No action",
+          "No action",
+          "Next",
+          "Next",
+          "No action",
+          "No action",
+          "Place actions"
+        ],
+        "704": [
+          "Previous",
+          "No action",
+          "No action",
+          "Next",
+          "Next",
+          "No action",
+          "No action",
+          "Place actions"
+        ],
+        "705": [
+          "Previous",
+          "No action",
+          "No action",
+          "Next",
+          "Next",
+          "No action",
+          "No action",
+          "Place actions"
+        ],
+        "780": [
+          "Previous",
+          "No action",
+          "No action",
+          "Next",
+          "Next",
+          "No action",
+          "No action",
+          "Place actions"
+        ],
+        "800": [
+          "Previous",
+          "No action",
+          "No action",
+          "Next",
+          "Next",
+          "No action",
+          "No action",
+          "Place actions"
+        ],
+        "820": [
+          "Previous",
+          "No action",
+          "No action",
+          "Next",
+          "Next",
+          "No action",
+          "No action",
+          "Place actions"
+        ],
+        "1024": [
+          "Previous",
+          "No action",
+          "No action",
+          "Next",
+          "Next",
+          "No action",
+          "No action",
+          "Place actions"
+        ],
+        "1281": [
+          "Previous",
+          "No action",
+          "No action",
+          "Next",
+          "Next",
+          "No action",
+          "No action",
+          "Place actions"
+        ],
+        "1440": [
+          "Previous",
+          "No action",
+          "No action",
+          "Next",
+          "Next",
+          "No action",
+          "No action",
+          "Place actions"
+        ]
+      },
       "drag": {
         "rest": {
           "width": 44,
@@ -308,7 +552,7 @@
         "No action",
         "No action",
         "No action",
-        "Next",
+        "No action",
         "Next",
         "Next",
         "Next",
@@ -316,6 +560,128 @@
         "Next",
         "Next"
       ],
+      "joins": {
+        "320": [
+          "Previous",
+          "No action",
+          "No action",
+          "Next",
+          "Next",
+          "No action",
+          "No action",
+          "Place actions"
+        ],
+        "375": [
+          "Previous",
+          "No action",
+          "No action",
+          "Next",
+          "Next",
+          "No action",
+          "No action",
+          "Place actions"
+        ],
+        "390": [
+          "Previous",
+          "No action",
+          "No action",
+          "Next",
+          "Next",
+          "No action",
+          "No action",
+          "Place actions"
+        ],
+        "610": [
+          "Previous",
+          "No action",
+          "No action",
+          "Next",
+          "Next",
+          "No action",
+          "No action",
+          "Place actions"
+        ],
+        "704": [
+          "Previous",
+          "No action",
+          "No action",
+          "Next",
+          "Next",
+          "No action",
+          "No action",
+          "Place actions"
+        ],
+        "705": [
+          "Previous",
+          "No action",
+          "No action",
+          "Next",
+          "Next",
+          "No action",
+          "No action",
+          "Place actions"
+        ],
+        "780": [
+          "Previous",
+          "No action",
+          "No action",
+          "Next",
+          "Next",
+          "No action",
+          "No action",
+          "Place actions"
+        ],
+        "800": [
+          "Previous",
+          "No action",
+          "No action",
+          "Next",
+          "Next",
+          "No action",
+          "No action",
+          "Place actions"
+        ],
+        "820": [
+          "Previous",
+          "No action",
+          "No action",
+          "Next",
+          "Next",
+          "No action",
+          "No action",
+          "Place actions"
+        ],
+        "1024": [
+          "Previous",
+          "No action",
+          "No action",
+          "Next",
+          "Next",
+          "No action",
+          "No action",
+          "Place actions"
+        ],
+        "1281": [
+          "Previous",
+          "No action",
+          "No action",
+          "Next",
+          "Next",
+          "No action",
+          "No action",
+          "Place actions"
+        ],
+        "1440": [
+          "Previous",
+          "No action",
+          "No action",
+          "Next",
+          "Next",
+          "No action",
+          "No action",
+          "Place actions"
+        ]
+      },
       "drag": {
         "rest": {
           "width": 44,
@@ -424,7 +790,7 @@
         "No action",
         "No action",
         "No action",
-        "Next",
+        "No action",
         "Next",
         "Next",
         "Next",
@@ -432,6 +798,128 @@
         "Next",
         "Next"
       ],
+      "joins": {
+        "320": [
+          "Previous",
+          "No action",
+          "No action",
+          "Next",
+          "Next",
+          "No action",
+          "No action",
+          "Place actions"
+        ],
+        "375": [
+          "Previous",
+          "No action",
+          "No action",
+          "Next",
+          "Next",
+          "No action",
+          "No action",
+          "Place actions"
+        ],
+        "390": [
+          "Previous",
+          "No action",
+          "No action",
+          "Next",
+          "Next",
+          "No action",
+          "No action",
+          "Place actions"
+        ],
+        "610": [
+          "Previous",
+          "No action",
+          "No action",
+          "Next",
+          "Next",
+          "No action",
+          "No action",
+          "Place actions"
+        ],
+        "704": [
+          "Previous",
+          "No action",
+          "No action",
+          "Next",
+          "Next",
+          "No action",
+          "No action",
+          "Place actions"
+        ],
+        "705": [
+          "Previous",
+          "No action",
+          "No action",
+          "Next",
+          "Next",
+          "No action",
+          "No action",
+          "Place actions"
+        ],
+        "780": [
+          "Previous",
+          "No action",
+          "No action",
+          "Next",
+          "Next",
+          "No action",
+          "No action",
+          "Place actions"
+        ],
+        "800": [
+          "Previous",
+          "No action",
+          "No action",
+          "Next",
+          "Next",
+          "No action",
+          "No action",
+          "Place actions"
+        ],
+        "820": [
+          "Previous",
+          "No action",
+          "No action",
+          "Next",
+          "Next",
+          "No action",
+          "No action",
+          "Place actions"
+        ],
+        "1024": [
+          "Previous",
+          "No action",
+          "No action",
+          "Next",
+          "Next",
+          "No action",
+          "No action",
+          "Place actions"
+        ],
+        "1281": [
+          "Previous",
+          "No action",
+          "No action",
+          "Next",
+          "Next",
+          "No action",
+          "No action",
+          "Place actions"
+        ],
+        "1440": [
+          "Previous",
+          "No action",
+          "No action",
+          "Next",
+          "Next",
+          "No action",
+          "No action",
+          "Place actions"
+        ]
+      },
       "drag": {
         "rest": {
           "width": 44,
@@ -551,6 +1039,128 @@
         "Next",
         "Next"
       ],
+      "joins": {
+        "320": [
+          "Previous",
+          "No action",
+          "No action",
+          "Next",
+          "Next",
+          "No action",
+          "No action",
+          "Place actions"
+        ],
+        "375": [
+          "Previous",
+          "No action",
+          "No action",
+          "Next",
+          "Next",
+          "No action",
+          "No action",
+          "Place actions"
+        ],
+        "390": [
+          "Previous",
+          "No action",
+          "No action",
+          "Next",
+          "Next",
+          "No action",
+          "No action",
+          "Place actions"
+        ],
+        "610": [
+          "Previous",
+          "No action",
+          "No action",
+          "Next",
+          "Next",
+          "No action",
+          "No action",
+          "Place actions"
+        ],
+        "704": [
+          "Previous",
+          "No action",
+          "No action",
+          "Next",
+          "Next",
+          "No action",
+          "No action",
+          "Place actions"
+        ],
+        "705": [
+          "Previous",
+          "No action",
+          "No action",
+          "Next",
+          "Next",
+          "No action",
+          "No action",
+          "Place actions"
+        ],
+        "780": [
+          "Previous",
+          "No action",
+          "No action",
+          "Next",
+          "Next",
+          "No action",
+          "No action",
+          "Place actions"
+        ],
+        "800": [
+          "Previous",
+          "No action",
+          "No action",
+          "Next",
+          "Next",
+          "No action",
+          "No action",
+          "Place actions"
+        ],
+        "820": [
+          "Previous",
+          "No action",
+          "No action",
+          "Next",
+          "Next",
+          "No action",
+          "No action",
+          "Place actions"
+        ],
+        "1024": [
+          "Previous",
+          "No action",
+          "No action",
+          "Next",
+          "Next",
+          "No action",
+          "No action",
+          "Place actions"
+        ],
+        "1281": [
+          "Previous",
+          "No action",
+          "No action",
+          "Next",
+          "Next",
+          "No action",
+          "No action",
+          "Place actions"
+        ],
+        "1440": [
+          "Previous",
+          "No action",
+          "No action",
+          "Next",
+          "Next",
+          "No action",
+          "No action",
+          "Place actions"
+        ]
+      },
       "drag": {
         "rest": {
           "width": 44,
@@ -667,6 +1277,128 @@
         "Next",
         "Next"
       ],
+      "joins": {
+        "320": [
+          "Previous",
+          "No action",
+          "No action",
+          "Next",
+          "Next",
+          "No action",
+          "No action",
+          "Place actions"
+        ],
+        "375": [
+          "Previous",
+          "No action",
+          "No action",
+          "Next",
+          "Next",
+          "No action",
+          "No action",
+          "Place actions"
+        ],
+        "390": [
+          "Previous",
+          "No action",
+          "No action",
+          "Next",
+          "Next",
+          "No action",
+          "No action",
+          "Place actions"
+        ],
+        "610": [
+          "Previous",
+          "No action",
+          "No action",
+          "Next",
+          "Next",
+          "No action",
+          "No action",
+          "Place actions"
+        ],
+        "704": [
+          "Previous",
+          "No action",
+          "No action",
+          "Next",
+          "Next",
+          "No action",
+          "No action",
+          "Place actions"
+        ],
+        "705": [
+          "Previous",
+          "No action",
+          "No action",
+          "Next",
+          "Next",
+          "No action",
+          "No action",
+          "Place actions"
+        ],
+        "780": [
+          "Previous",
+          "No action",
+          "No action",
+          "Next",
+          "Next",
+          "No action",
+          "No action",
+          "Place actions"
+        ],
+        "800": [
+          "Previous",
+          "No action",
+          "No action",
+          "Next",
+          "Next",
+          "No action",
+          "No action",
+          "Place actions"
+        ],
+        "820": [
+          "Previous",
+          "No action",
+          "No action",
+          "Next",
+          "Next",
+          "No action",
+          "No action",
+          "Place actions"
+        ],
+        "1024": [
+          "Previous",
+          "No action",
+          "No action",
+          "Next",
+          "Next",
+          "No action",
+          "No action",
+          "Place actions"
+        ],
+        "1281": [
+          "Previous",
+          "No action",
+          "No action",
+          "Next",
+          "Next",
+          "No action",
+          "No action",
+          "Place actions"
+        ],
+        "1440": [
+          "Previous",
+          "No action",
+          "No action",
+          "Next",
+          "Next",
+          "No action",
+          "No action",
+          "Place actions"
+        ]
+      },
       "drag": {
         "rest": {
           "width": 44,

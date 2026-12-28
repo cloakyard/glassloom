@@ -100,12 +100,11 @@ def check_face(row, width, pressure):
 
 def check_run(run, reference):
     assert run["hits"] == reference
-    assert len(run["fractional"]) == 17
-    misses = []
-    for offset, actual, expected in zip(range(-8, 9), run["fractional"], reference, strict=True):
-        if actual != expected:
-            assert abs(offset) == 2 and actual == ("Previous" if offset < 0 else "Next"), (offset, actual)
-            misses.append(offset)
+    assert run["fractional"] == reference
+    widths = (320, 375, 390, 610, 704, 705, 780, 800, 820, 1024, 1281, 1440)
+    expected = ["Previous", "No action", "No action", "Next",
+                "Next", "No action", "No action", "Place actions"]
+    assert run["joins"] == {str(width): expected for width in widths}
     drag = run["drag"]
     assert drag["cancelled"] == "Lake" and drag["committed"] == "Lagoon"
     for phase in ("rest", "outside", "release"):
@@ -116,7 +115,7 @@ def check_run(run, reference):
     for width in ("390", "820"):
         phone = run["touch"][width]
         assert phone["targets"] == [[44, 44]] * 3 and phone["tap"] == "Lagoon"
-    return len(misses)
+    return sum(map(len, run["joins"].values()))
 
 
 def browser(result):
@@ -126,20 +125,21 @@ def browser(result):
     assert native["offsets_from_midpoint_pt"] == list(range(-8, 9))
     navigation = read(WEB / "library.json")
     adaptive = read(WEB / "toolbar.json")
-    previous = shifted = 0
+    previous = shifted = edges = 0
     for theme in THEMES:
         swift = read(INTERACTION / f"library/{theme}/swiftui/observations.json")["states"]
         reference = native["themes"][theme]["swiftui"]
         assert reference == ["Previous"] * 6 + ["No action"] * 5 + ["Next"] * 6
         for engine in ENGINES:
             run = result[engine][theme]
-            shifted += check_run(run, reference)
+            edges += check_run(run, reference)
             if engine == "chromium":
                 for size, face in (("390", 44), ("820", 60)):
                     check_face(run["touch"][size]["hold"], face, 1)
                     check_face(run["touch"][size]["cancel"], 44, 0)
             old = before[engine][theme]
             previous += sum(a != b for a, b in zip(old["hits"], reference, strict=True))
+            shifted += sum(a != b for a, b in zip(old["fractional"], reference, strict=True))
             assert old["drag"]["press"]["width"] == 44
             for state in swift:
                 web = navigation[engine]["navigation"][state["state"]]
@@ -158,7 +158,8 @@ def browser(result):
             for step, label in labels.items():
                 sample = records[engine]["steps"][step]
                 assert sample["target"] == label and label in " ".join(sample["utterances"])
-    print(f"Web join matches {102-previous}/102 to 102/102 at 1200 px, {102-shifted}/102 at 1180 px")
+    print(f"Web join matches {102-previous}/102 to 102/102 at 1200 px, {102-shifted}/102 to 102/102 at 1180 px")
+    print(f"{edges} clicks at both joins passed across 12 widths in both appearances")
     print("Web press, return, focus, reduced motion, 78 library states and 4,872 reflow samples passed")
 
 

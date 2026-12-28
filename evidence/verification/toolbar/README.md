@@ -13,17 +13,21 @@ The [library showcase](../../../site/src/pages/showcase/library.astro) now uses 
 | Light | ![Light navigation at rest](light-idle.png) | ![Light navigation with Next lifted](light-held.png) |
 | Dark | ![Dark navigation at rest](dark-idle.png) | ![Dark navigation with Next lifted](dark-held.png) |
 
-On December 28, 2026, Chromium 161.0.8219.4, WebKit 27.2 and Firefox 162.0.1 ran both appearances on macOS 27.3.1 (26C91) at 2×. WebKit used WebGPU. Chromium and Firefox used WebGL 2. Playwright drove mouse, keyboard and emulated taps. The [baseline](before.json) used the build before the library change. The [current report](web.json) includes two independently aligned pointer sweeps against the [SwiftUI hit map](../../interaction/library-toolbar-capsule/hit/results.json).
+On December 28, 2026, Chromium 161.0.8219.4, WebKit 27.2 and Firefox 162.0.1 ran both appearances on macOS 27.3.1 (26C91) at 2×. WebKit used WebGPU. Chromium and Firefox used WebGL 2. Playwright drove mouse, keyboard and emulated taps. The [baseline](before.json) used the build before the library change. The [current report](web.json) includes two pointer sweeps at different viewport widths against the [SwiftUI hit map](../../interaction/library-toolbar-capsule/hit/results.json).
 
 | Check | Before | Current |
 | --- | ---: | ---: |
-| 1200 × 960, integer CSS pixels across the join | 78/102 | 102/102 |
-| 1180 × 960, fractional center across the join | 74/102 | 98/102 |
+| 1200 × 960, click from the center pixel | 78/102 | 102/102 |
+| 1180 × 960, click from the measured midpoint | 74/102 | 102/102 |
 | Held mouse or Space, face width | 44 px | 47 px |
 | Chromium touch hold at 820 × 1180 | 44 px | 60 px |
 | Chromium touch hold with reduced motion at 390 × 844 | 44 px | 44 px with pressure tint |
 
-Each sweep clicks offsets −8 through +8 from the midpoint of Previous and Next, starting from Lagoon. SwiftUI leaves offsets −2 through +2 inactive. At the integer placement the replay takes the center pixel of the five-pixel gap. It also tests a fractional midpoint without rounding. There Chromium and WebKit still choose Next at +2 in both appearances. The four boundary misses remain visible in the report. All six drag cancellations, re-entries and keyboard activations passed. All twelve compact and tablet taps selected Lagoon. The Chromium hold and cancel used the browser touch protocol. Physical touch and frame presentation remain open.
+Each sweep clicks offsets −8 through +8 from the midpoint of Previous and Next, starting from Lagoon. SwiftUI leaves offsets −2 through +2 inactive. At 1200 px the replay uses the center pixel. At 1180 px it uses the measured midpoint without rounding. A five-pixel CSS gap alone still let Chromium and WebKit activate Next at +2 in both appearances. A noninteractive spacer now receives those clicks. Aligning the midpoint to a whole CSS pixel keeps the inactive area centered as the page changes width.
+
+The additional replay clicked both sides of each boundary at offsets −3, −2, +2 and +3. It covered Previous, Next and Place actions at 12 viewport widths from 320 through 1440 px, including 704 and 705 px on either side of the layout change. All 576 clicks produced the expected selection or menu state. The Next to Place actions boundary uses the same rule as the SwiftUI navigation pair. That second boundary is a Glassloom consistency check. Fractional browser zoom and mixed display scales still need testing.
+
+All six drag cancellations, re-entries and keyboard activations passed. All twelve compact and tablet taps selected Lagoon. The Chromium hold and cancel used the browser touch protocol. Physical touch and frame presentation remain open.
 
 The [earlier Web navigation replay](../../web/library.json) also matches all 13 selections and button availability states against SwiftUI in each browser. The [adaptive replay](../../web/toolbar.json) checks 4,872 focus samples across the three browsers and two directions. The [Orca toolbar transcript](../../web/toolbar-access.json) includes Pin, More and skipping disabled Copy to reach Share. [Library speech](../../web/access.json) includes Find places, Places and Pine. These speech records used opaque controls on Linux. The Web library places New tab outside the group and Place actions inside. The native standalone command is New Window.
 

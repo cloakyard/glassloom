@@ -21,15 +21,23 @@ class ToolbarParityTests(unittest.TestCase):
         with self.assertRaises(AssertionError):
             grade["check_run"](self.run, self.reference)
 
-    def test_fractional_miss_only_at_matching_outer_edge(self):
+    def test_both_edges_match_at_fractional_placement(self):
         check = grade["check_run"]
         grade["check_run"](self.run, self.reference)
-        for index, action in ((10, "Previous"), (8, "Next"), (5, "No action")):
+        for index, action in ((10, "Next"), (6, "Previous"), (8, "Next"), (5, "No action")):
             with self.subTest(index=index):
                 changed = deepcopy(self.run)
                 changed["fractional"][index] = action
                 with self.assertRaises(AssertionError):
                     check(changed, self.reference)
+
+    def test_reflow_must_preserve_both_inactive_regions(self):
+        for index in (1, 2, 5, 6):
+            with self.subTest(index=index):
+                changed = deepcopy(self.run)
+                changed["joins"]["705"][index] = "Next"
+                with self.assertRaises(AssertionError):
+                    grade["check_run"](changed, self.reference)
 
     def test_painted_width_and_click_target_are_independent(self):
         self.run["drag"]["press"]["hit"] = 47

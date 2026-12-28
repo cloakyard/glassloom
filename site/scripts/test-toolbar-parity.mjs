@@ -114,17 +114,46 @@ async function replay(browser, colorScheme) {
       for(const row of [drag.rest,drag.outside,drag.release])
         assert.deepEqual(row,{width:44,hit:44,pressure:0});
     }
-    // Retain a second, subpixel-aligned run. Engines may quantize the
-    // outer half-pixel at either end of the inactive region differently.
+    // Use the measured midpoint, including fractional button placement.
+    // The 1180px layout used to send +2 to Next in Chromium and WebKit.
     await page.setViewportSize({width:1180,height:960});
     await choose("Lagoon");
     const shifted = await geometry();
     const fractional = await cross(shifted,(shifted[0][3]+44+shifted[1][3])/2);
-    if (!baseline) fractional.forEach((action,i)=>{
-      const offset = reference.offsets_from_midpoint_pt[i];
-      if (Math.abs(offset)!==2) assert.equal(action,reference.themes[colorScheme].swiftui[i]);
-      else assert(action==="No action" || action===(offset<0?"Previous":"Next"));
-    });
+    const joins = {};
+    if (!baseline) {
+      assert.deepEqual(fractional,reference.themes[colorScheme].swiftui);
+      const more = group.getByRole("button",{name:"Place actions"});
+      // Probe the last inactive and first active pixel at both joins. Include
+      // the split view breakpoint, fractional gutters and the page width cap.
+      for (const width of [320,375,390,610,704,705,780,800,820,1024,1281,1440]) {
+        await page.setViewportSize({width,height:1180});
+        await choose("Lagoon");
+        const items = await geometry();
+        const outcomes = [];
+        for (const index of [0,1]) {
+          const [,w,h,left,top] = items[index];
+          const right = items[index+1][3];
+          assert.equal(right-left-w,5);
+          const center = (left+w+right)/2;
+          for (const offset of [-3,-2,2,3]) {
+            await page.mouse.click(center+offset,top+h/2);
+            const menu = await more.getAttribute("aria-expanded")==="true";
+            const selection = await title();
+            const action = menu ? "Place actions" : {Lake:"Previous",Lagoon:"No action",Larch:"Next"}[selection];
+            if (menu) {
+              assert.equal(selection,"Lagoon");
+              await page.keyboard.press("Escape");
+            }
+            const expected = Math.abs(offset)===2 ? "No action" : items[index+Number(offset>0)][0];
+            assert.equal(action,expected,JSON.stringify({width,index,offset,center,action,expected}));
+            outcomes.push(action);
+            if (selection!=="Lagoon") await choose("Lagoon");
+          }
+        }
+        joins[width] = outcomes;
+      }
+    }
     const touch = {};
     for(const width of [820,390]) {
       const reduced = width===390;
@@ -153,7 +182,7 @@ async function replay(browser, colorScheme) {
       await sample(false);
     }
     assert.deepEqual(errors,[]);
-    return {mode,hits,fractional,drag,keyboard,touch};
+    return {mode,hits,fractional,joins,drag,keyboard,touch};
   } finally {await page.close()}
 }
 
