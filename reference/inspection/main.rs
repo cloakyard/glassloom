@@ -218,12 +218,13 @@ impl Frame {
                     json!(centers.len()),
                 );
             }
-            if stage == "final" {
+            if matches!(stage, "rest" | "final") {
                 self.check("selectionLenses", json!(0), json!(centers.len()));
             }
         }
         if scenario.contains("transfer") && matches!(stage, "activate" | "final") {
-            region(self, "pin", [262, 165, 273, 177], true);
+            let y = if scene == "native/views" { 27 } else { 165 };
+            region(self, "pin", [262, y, 273, y + 12], true);
         }
         match scene {
             "native/timeline" if stage == "final" => {
@@ -422,8 +423,14 @@ impl Frame {
                 }
             }
             "native/views" => {
-                region(self, "panel", [24, 16, 336, 114], value != 0);
-                if stage == "final" {
+                // Leave Pin out of the destination comparison.
+                let right = if scenario.contains("transfer") {
+                    240
+                } else {
+                    336
+                };
+                region(self, "panel", [24, 16, right, 114], value != 0);
+                if matches!(stage, "rest" | "final") {
                     // Sample inside each face, clear of the text and focus ring.
                     for (index, (name, x)) in [("today", 30), ("map", 144), ("notes", 269)]
                         .into_iter()
@@ -431,7 +438,8 @@ impl Frame {
                     {
                         // Losing the button leaves the pointer hovering Map.
                         // Its hover fill returns when the floating lens retires.
-                        let hovered = scenario == "lost-button" && index == 1;
+                        let hovered = scenario == "lost-button" && index == 1
+                            || stage == "rest" && scenario == "mouse-drag-transfer" && index == 2;
                         let changed = value != 0 && (index == 0 || index == value as usize);
                         region(self, name, [x, 172, x + 7, 185], hovered || changed);
                     }

@@ -178,8 +178,14 @@ impl Render for Viewer {
         };
         if let Some(pin) = self.pin.as_ref() {
             let view = cx.weak_entity();
+            // Keep Pin clear of the dock and the destination title.
+            let top = if matches!(self.value, Control::Views(_)) {
+                24.
+            } else {
+                162.
+            };
             host.relative().child(
-                div().absolute().left(px(260.)).top(px(162.)).child(
+                div().absolute().left(px(260.)).top(px(top)).child(
                     GlassCheckbox::new("pin", "Pin", self.pinned, move |pinned, _, cx| {
                         let _ = view.update(cx, |host, cx| {
                             host.pinned = pinned;
@@ -277,6 +283,7 @@ enum Input {
     },
     ArrowRight,
     ArrowDown,
+    Home,
     Space,
     Escape,
     Hover(u16, u16),
@@ -1105,6 +1112,86 @@ pub fn actions(scene: &str, scenario: &str) -> Vec<Action> {
             steps.push(tab("final", WaitMs(720), 2, 1));
             steps
         }
+        (
+            "native/views",
+            "mouse-drag-transfer"
+            | "mouse-drag-transfer-burst"
+            | "touch-drag-transfer"
+            | "touch-drag-transfer-burst"
+            | "mouse-drag-escape"
+            | "touch-drag-escape"
+            | "mouse-arrow-burst"
+            | "mouse-home-burst",
+        ) => {
+            let touch = scenario.starts_with("touch-");
+            let [down, drag, up] = if touch {
+                [
+                    sample(1, Down, 64, 178, &["begin"]),
+                    sample(1, Move, 296, 178, &["drag-moved"]),
+                    sample(1, Up, 296, 178, &["drag-ended"]),
+                ]
+            } else {
+                [Press(64, 178), Drag(296, 178), Release(296, 178)]
+            };
+            let mut steps = vec![
+                tab("initial", Initial, 0, 0),
+                tab("focus", FocusNext, 0, 0),
+                tab("press", down, 0, 0),
+                tab("hold", WaitMs(170), 0, 0),
+                tab("cross", drag, 0, 0),
+                tab("preview", WaitMs(220), 0, 0),
+            ];
+            if scenario.contains("transfer") {
+                if scenario.ends_with("-burst") {
+                    let input = if touch {
+                        transfer_lift(296, 178, true)
+                    } else {
+                        Burst(&[FocusNext, Release(296, 178)])
+                    };
+                    steps.push(tab("transfer", input, 0, 0));
+                } else {
+                    // Keep the contact down until the lens has had time
+                    // to settle. A late-up guard alone cannot clear it.
+                    steps.extend([
+                        tab("transfer", FocusNext, 0, 0),
+                        tab("returning", WaitMs(720), 0, 0),
+                        tab("rest", WaitMs(16), 0, 0),
+                        tab("late-up", up, 0, 0),
+                    ]);
+                }
+                steps.extend([
+                    tab("clear", Hover(330, 100), 0, 0),
+                    tab("activate", Space, 0, 0),
+                    tab("final", WaitMs(720), 0, 0),
+                ]);
+            } else {
+                if scenario.ends_with("-escape") {
+                    steps.extend([
+                        tab("cancelled", Escape, 0, 0),
+                        tab("late-up", up, 0, 0),
+                        tab("advance", ArrowRight, 1, 1),
+                    ]);
+                } else if scenario == "mouse-home-burst" {
+                    // Home stays on Today. No model update retires the drag.
+                    steps.extend([
+                        tab("cancelled", Burst(&[Home, Release(296, 178)]), 0, 0),
+                        tab("advance", ArrowRight, 1, 1),
+                    ]);
+                } else {
+                    steps.push(tab(
+                        "advance",
+                        Burst(&[ArrowRight, Release(296, 178)]),
+                        1,
+                        1,
+                    ));
+                }
+                steps.extend([
+                    tab("clear", Hover(330, 100), 1, 1),
+                    tab("final", WaitMs(720), 1, 1),
+                ]);
+            }
+            steps
+        }
         ("native/views", "cancel-retry") => vec![
             tab("initial", Initial, 0, 0),
             tab("press", Press(180, 178), 0, 0),
@@ -1511,10 +1598,11 @@ impl Input {
                 }
                 return routes;
             }
-            ArrowRight | ArrowDown | Space | Escape => {
+            ArrowRight | ArrowDown | Home | Space | Escape => {
                 let key = match self {
                     ArrowRight => "right",
                     ArrowDown => "down",
+                    Home => "home",
                     Space => "space",
                     _ => "escape",
                 };
@@ -1662,7 +1750,17 @@ impl Action {
             _ => {}
         }
         if let Some(pin) = host.pin.as_ref() {
-            let transferred = matches!(self.stage, "transfer" | "late-up" | "activate" | "final");
+            let transferred = matches!(
+                self.stage,
+                "transfer"
+                    | "returning"
+                    | "rest"
+                    | "late-up"
+                    | "clear"
+                    | "activate"
+                    | "landing"
+                    | "final"
+            );
             check(
                 "pinFocused",
                 json!(transferred),
@@ -1670,7 +1768,7 @@ impl Action {
             );
             check(
                 "pinned",
-                json!(matches!(self.stage, "activate" | "final")),
+                json!(matches!(self.stage, "activate" | "landing" | "final")),
                 json!(host.pinned),
             );
         }

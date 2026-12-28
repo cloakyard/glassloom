@@ -89,6 +89,44 @@ class Inspection(unittest.TestCase):
                         digest = hashlib.sha256((folder / f"{name}-{version}.png").read_bytes()).hexdigest()
                         self.assertEqual(case[version]["png"], digest)
 
+    def test_tab_focus(self):
+        folder = mac.ROOT / "evidence/macos/inspection/tab-focus"
+        report = json.loads((folder / "replays.json").read_bytes())
+        cases, checks = report["cases"], report["checks"]
+        self.assertTrue(set(checks).issubset(mac.CATALOG["native/views"]["scenarios"]))
+        self.assertEqual((len(checks), len(cases)), (23, 8))
+        self.assertEqual(sum(checks[name] for name in cases), 974)
+        for version, passed in (("before", 16), ("after", 23)):
+            run = report["runs"][version]
+            self.assertEqual((run["passed"], run["checked"]), (passed, 2012))
+            self.assertEqual(run["checked"], sum(checks.values()))
+        for name, case in cases.items():
+            with self.subTest(scenario=name):
+                old, new = case["before"], case["after"]
+                self.assertEqual(bool(case["failuresBefore"]), name != "mouse-arrow-burst")
+                for frames in (old, new):
+                    center, = frames["preview"]["centers"]
+                    self.assertAlmostEqual(center, 297, delta=14)
+                if "transfer" in name:
+                    self.assertEqual(old["final"]["value"], 2)
+                    self.assertFalse(old["final"]["pinFocused"])
+                    self.assertTrue(new["final"]["pinFocused"] and new["final"]["pinned"])
+                    self.assertTrue(all((f["value"], f["changes"]) == (0, 0) for f in new.values()))
+                    if not name.endswith("-burst"):
+                        self.assertEqual(len(old["rest"]["centers"]), 1)
+                        self.assertEqual(new["rest"]["centers"], [])
+                    if name.startswith("touch"):
+                        stage = "final" if name.endswith("-burst") else "rest"
+                        for version in ("before", "after"):
+                            digest = hashlib.sha256((folder / f"{name}-{version}.png").read_bytes()).hexdigest()
+                            self.assertEqual(case[version][stage]["png"], digest)
+                else:
+                    if name != "mouse-arrow-burst":
+                        release = "late-up" if name.endswith("escape") else "cancelled"
+                        self.assertEqual(old[release]["value"], 2)
+                        self.assertEqual(new[release]["changes"], 0)
+                    self.assertEqual((new["final"]["value"], new["final"]["changes"]), (1, 1))
+
     def test_stepper_interruptions(self):
         folder = mac.ROOT / "evidence/macos/inspection/stepper"
         report = json.loads((folder / "replays.json").read_bytes())
