@@ -3,7 +3,13 @@
 // Anonymous IDs describe DOM order in this snapshot. Query again after edits.
 function snapshot({mode,id,point,targets}) {
   const body = document.body;
-  const elements = body ? [body,...body.querySelectorAll("*")] : [];
+  // A named target only needs the alias candidates. Anonymous IDs and
+  // full snapshots still use body order. Never carry IDs across edits.
+  const partial = mode==="handle" || mode==="handles" || mode==="hit";
+  let order;
+  const ordered = ()=>order ??= body?.querySelectorAll("*") ?? [];
+  const selector = "[data-gl-inspect],[id],button[data-gl-search-back],button[data-gl-search-close],[data-gl-search-field] button";
+  const elements = body ? [body,...(partial ? body.querySelectorAll(selector) : ordered())] : [];
   const names = new Set(("art lens volume name stops contrast auto swap diagnostic retry " +
     "track play position loop repeat water moving fixed dock edit preview panel page title note type " +
     "solid photo background remove notice undo copy coast coast-guide coast-saved coast-route coast-query guide route saved").split(" "));
@@ -18,8 +24,30 @@ function snapshot({mode,id,point,targets}) {
     if (alias) counts.set(alias,(counts.get(alias) ?? 0)+1);
     return alias;
   });
-  const ids = new Map(elements.map((el,i)=>[el,counts.get(aliases[i])===1 ? aliases[i] : "n"+i]));
-  const byId = new Map(elements.map(el=>[ids.get(el),el]));
+  const ids = new Map(), byId = new Map();
+  elements.forEach((el,i)=>{
+    const alias = aliases[i];
+    if (counts.get(alias)===1) {
+      ids.set(el,alias);
+      byId.set(alias,el);
+    } else if (!partial) {
+      const key = "n"+i;
+      ids.set(el,key);
+      byId.set(key,el);
+    }
+  });
+  // Resolve only the anonymous positions requested. A uniquely named
+  // element cannot be addressed by its position in a full snapshot.
+  if (partial) {
+    for (const key of targets ?? [id]) if (/^n(?:0|[1-9]\d*)$/.test(key)) {
+      const index = Number(key.slice(1));
+      const el = index===0 ? body : ordered()[index-1];
+      if (el && !ids.has(el)) {
+        ids.set(el,key);
+        byId.set(key,el);
+      }
+    }
+  }
   if (mode==="handles") return targets.map(name=>byId.get(name) ?? null);
   if (mode==="handle") return byId.get(id) ?? null;
 
@@ -126,12 +154,24 @@ function snapshot({mode,id,point,targets}) {
     let node = lookup.get(id);
     if (!node) {
       const path = [];
-      for (let el=target;ids.has(el);el=el.parentElement) path.push(el);
+      for (let el=target;body.contains(el);el=el.parentElement) path.push(el);
       node = path.reverse().map(describe).at(-1);
     }
     const {rect,clipRect} = node;
     const p = point ?? {x:rect.x+rect.width/2,y:rect.y+rect.height/2};
     const hits = inside(p,screen) ? document.elementsFromPoint(p.x,p.y) : [];
+    // The browser can return anonymous descendants, ancestors and
+    // interceptors. Number just those nodes, in the same order as tree().
+    if (partial) {
+      const missing = new Set(hits.filter(el=>!ids.has(el) && body.contains(el)));
+      if (missing.delete(body)) ids.set(body,"n0");
+      if (missing.size) {
+        const all = ordered();
+        for (let i=0;i<all.length && missing.size;i++) {
+          if (missing.delete(all[i])) ids.set(all[i],"n"+(i+1));
+        }
+      }
+    }
     const stack = [...new Set(hits.filter(el=>ids.has(el)).map(el=>ids.get(el)))];
     const actual = stack[0] ?? null;
     const own = target.contains(hits[0] ?? null);

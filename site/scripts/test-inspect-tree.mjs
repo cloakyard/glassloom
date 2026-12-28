@@ -5,7 +5,7 @@ import {basename,join,relative} from "node:path";
 import {after,before,test} from "node:test";
 import {fileURLToPath,pathToFileURL} from "node:url";
 import {chromium} from "playwright";
-import {diagnoseHit,inspectTree,targetHandle,traceBounds} from "./inspect/tree.mjs";
+import {diagnoseHit,inspectTree,targetHandle,traceBounds,verifyTargets} from "./inspect/tree.mjs";
 import {renderInspection} from "./view-inspection.mjs";
 
 let browser;
@@ -129,7 +129,7 @@ test("only unique explicit aliases and trusted controls resolve, including after
   const tree = await inspectTree(page);
   assert.equal(new Set(tree.nodes.map(n=>n.id)).size,tree.nodes.length);
   for (const id of ["repeat","bad token","private-id","n991","button:first-child","a"+"b".repeat(64)]) {
-    assert.equal(await targetHandle(page,id),null);
+    assert(await targetHandle(page,id)===null,id);
     const hit = await diagnoseHit(page,id);
     assert(!hit.reachable && hit.reason==="unknown-target" && hit.target===null);
   }
@@ -150,6 +150,38 @@ test("only unique explicit aliases and trusted controls resolve, including after
   const hr = await targetHandle(page,anonymous.id);
   assert.equal(await hr.evaluate(el=>el.localName),"hr");
   await hr.dispose();
+});
+
+test("targeted probes retain tree IDs across anonymous overlays, duplicate names and edits",async t=>{
+  const page = await fixture(t,`
+    <style>section,aside{position:absolute;left:4px;top:4px;width:136px;height:64px}
+      button,span{display:block;width:100%;height:100%}</style>
+    <section><button data-gl-inspect="buy"><span></span></button></section>
+    <aside></aside><b data-gl-inspect="edit"></b><em id="edit"></em>
+    <button data-gl-inspect="n05"></button><hr id="Infinity">`);
+  await page.evaluate(()=>document.body.dataset.glInspect="root");
+  for (const id of ["n0","n3","n05","edit","n"+"9".repeat(512)]) {
+    assert(await targetHandle(page,id)===null,id);
+    assert.equal((await diagnoseHit(page,id)).reason,"unknown-target");
+  }
+  for (const reason of ["intercepted","hit"]) {
+    const {tree,hits} = await verifyTargets(page,["buy","root"]);
+    assert.equal(hits[0].reason,reason);
+    assert.deepEqual(await diagnoseHit(page,"buy"),hits[0]);
+    assert.deepEqual(await diagnoseHit(page,"root"),hits[1]);
+    for (const [index,node] of tree.nodes.entries()) {
+      const handle = await targetHandle(page,node.id);
+      assert(await handle.evaluate((el,i)=>el===[document.body,...document.body.querySelectorAll("*")][i],index));
+      await handle.dispose();
+      const check = await verifyTargets(page,[node.id]);
+      assert.deepEqual(await diagnoseHit(page,node.id),check.hits[0]);
+    }
+    await page.evaluate(()=>{
+      document.querySelector("aside")?.remove();
+      document.querySelector("b")?.remove();
+      document.body.prepend(document.createElement("div"));
+    });
+  }
 });
 
 test("offline report verifies frame integrity and keeps the interactive tree local",async t=>{
