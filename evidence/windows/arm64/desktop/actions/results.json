@@ -1,0 +1,285 @@
+{
+  "states": 16,
+  "outcomes": {
+    "selected": {
+      "selection": "Larch",
+      "places": 4,
+      "panel": "list",
+      "command_target": null,
+      "receipts": [
+        0,
+        0
+      ]
+    },
+    "other-alert": {
+      "selection": "Larch",
+      "places": 4,
+      "panel": "alert",
+      "command_target": "Lagoon",
+      "receipts": null
+    },
+    "other-cancel": {
+      "selection": "Larch",
+      "places": 4,
+      "panel": "list",
+      "command_target": null,
+      "receipts": [
+        0,
+        0
+      ]
+    },
+    "menu": {
+      "selection": "Larch",
+      "places": 4,
+      "panel": "menu",
+      "command_target": null,
+      "receipts": [
+        0,
+        0
+      ]
+    },
+    "menu-cancel": {
+      "selection": "Larch",
+      "places": 4,
+      "panel": "list",
+      "command_target": null,
+      "receipts": [
+        0,
+        0
+      ]
+    },
+    "keyboard-menu": {
+      "selection": "Larch",
+      "places": 4,
+      "panel": "menu",
+      "command_target": null,
+      "receipts": [
+        0,
+        0
+      ]
+    },
+    "keyboard-result": {
+      "selection": "Larch",
+      "places": 4,
+      "panel": "alert",
+      "command_target": "Larch",
+      "receipts": null
+    },
+    "alert": {
+      "selection": "Larch",
+      "places": 4,
+      "panel": "alert",
+      "command_target": "Larch",
+      "receipts": null
+    },
+    "alert-cancel": {
+      "selection": "Larch",
+      "places": 4,
+      "panel": "list",
+      "command_target": null,
+      "receipts": [
+        0,
+        0
+      ]
+    },
+    "reviewed": {
+      "selection": "Larch",
+      "places": 4,
+      "panel": "list",
+      "command_target": null,
+      "receipts": [
+        1,
+        0
+      ]
+    },
+    "confirmation": {
+      "selection": "Larch",
+      "places": 4,
+      "panel": "confirmation",
+      "command_target": "Larch",
+      "receipts": [
+        1,
+        0
+      ]
+    },
+    "outside": {
+      "selection": "Larch",
+      "places": 4,
+      "panel": "confirmation",
+      "command_target": "Larch",
+      "receipts": [
+        1,
+        0
+      ]
+    },
+    "confirmation-cancel": {
+      "selection": "Larch",
+      "places": 4,
+      "panel": "list",
+      "command_target": null,
+      "receipts": [
+        1,
+        0
+      ]
+    },
+    "confirmation-return": {
+      "selection": "Larch",
+      "places": 4,
+      "panel": "confirmation",
+      "command_target": "Larch",
+      "receipts": [
+        1,
+        0
+      ]
+    },
+    "removed": {
+      "selection": "No selection",
+      "places": 3,
+      "panel": "list",
+      "command_target": null,
+      "receipts": [
+        1,
+        1
+      ]
+    },
+    "navigate": {
+      "selection": "Lake",
+      "places": 3,
+      "panel": "list",
+      "command_target": null,
+      "receipts": [
+        1,
+        1
+      ]
+    }
+  },
+  "windows_shadow": [
+    27.0,
+    24.0,
+    19.0,
+    14.0,
+    7.0
+  ],
+  "swiftui_shadow": [
+    24.5,
+    21.5,
+    16.0,
+    10.0,
+    3.0
+  ],
+  "shadow_mae": 3.2,
+  "automation": {
+    "focus_by_state": {
+      "initial": [
+        "Edit",
+        "Find places"
+      ],
+      "selected": [
+        "Tree",
+        "Places"
+      ],
+      "other-alert": [
+        "Text",
+        "Review Lagoon?"
+      ],
+      "other-cancel": [
+        "Tree",
+        "Places"
+      ],
+      "menu": [
+        "Menu",
+        "Larch"
+      ],
+      "menu-cancel": [
+        "Tree",
+        "Places"
+      ],
+      "keyboard-menu": [
+        "Menu",
+        "Larch"
+      ],
+      "keyboard-result": [
+        "Text",
+        "Review Larch?"
+      ],
+      "alert": [
+        "Text",
+        "Review Larch?"
+      ],
+      "alert-cancel": [
+        "Tree",
+        "Places"
+      ],
+      "reviewed": [
+        "Tree",
+        "Places"
+      ],
+      "confirmation": [
+        "Pane",
+        "Remove Larch?"
+      ],
+      "outside": [
+        "Pane",
+        "Remove Larch?"
+      ],
+      "confirmation-cancel": [
+        "Tree",
+        "Places"
+      ],
+      "confirmation-return": [
+        "Pane",
+        "Remove Larch?"
+      ],
+      "removed": [
+        "Tree",
+        "Places"
+      ],
+      "navigate": [
+        "Tree",
+        "Places"
+      ]
+    },
+    "descendant_roles": [
+      "Button",
+      "Edit",
+      "Menu",
+      "MenuItem",
+      "Pane",
+      "Text",
+      "Tree",
+      "TreeItem"
+    ],
+    "named_descendants": [
+      "3 places",
+      "4 places",
+      "Cancel",
+      "Deciduous conifer",
+      "Find places",
+      "Home · Previews on · Medium · 50%",
+      "Lagoon",
+      "Lake",
+      "Larch",
+      "Mark for review…",
+      "Mark reviewed",
+      "New Window",
+      "Next",
+      "Open Settings",
+      "Pine",
+      "Place Library",
+      "Places",
+      "Previous",
+      "Remove",
+      "Remove Larch?",
+      "Remove place…",
+      "Review Lagoon?",
+      "Review Larch?",
+      "Reviews: 0 · Removed: 0",
+      "Reviews: 1 · Removed: 0",
+      "Reviews: 1 · Removed: 1",
+      "Selected: Lake",
+      "Selected: Larch",
+      "Selected: No selection",
+      "Still water"
+    ]
+  }
+}

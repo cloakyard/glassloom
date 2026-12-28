@@ -1,0 +1,273 @@
+{
+  "advanced" : {
+    "lines" : [
+      "Place Library",
+      "Find places",
+      "Places",
+      "Lake",
+      "Lagoon",
+      "Larch",
+      "Pine",
+      "<",
+      "New Window",
+      "Selected: Pine",
+      "4 places",
+      "Reviews: 0 • Removed: 0",
+      "Home • Previews on • Medium • 50%",
+      "Open Settings",
+      "Evergreen conifer"
+    ],
+    "sha256" : "c796297637629e00a1fcd2e8cb5d41fb46577511054c41b1abf8961c5a2efe25"
+  },
+  "after-up" : {
+    "lines" : [
+      "Place Library",
+      "Find places",
+      "Places",
+      "Lake",
+      "Lagoon",
+      "Larch",
+      "Pine",
+      "^",
+      "New Window",
+      "Selected: Larch",
+      "4 places",
+      "Reviews: 0 • Removed: 0",
+      "Home • Previews on • Medium • 50%",
+      "Open Settings",
+      "Deciduous conifer"
+    ],
+    "sha256" : "f926c833a7567cb0d42b116765577e410399ed45e8b0b95f4bfc655d4f3107d4"
+  },
+  "cancelled" : {
+    "lines" : [
+      "Place Library",
+      "Find places",
+      "Places",
+      "Lake",
+      "Lagoon",
+      "Larch",
+      "Pine",
+      "New Window",
+      "Selected: Pine",
+      "4 places",
+      "Reviews: 0 • Removed: 0",
+      "Home • Previews on • Medium • 50%",
+      "Open Settings",
+      "Evergreen conifer"
+    ],
+    "sha256" : "9a68fa64a7978be0ca9855ba98ba3949b901e4ebedd285303d7b101a392f29b6"
+  },
+  "confirmation" : {
+    "lines" : [
+      "Place Library",
+      "Find places",
+      "Places",
+      "Lake",
+      "Lagoon",
+      "Larch",
+      "Pine",
+      "New Window",
+      "Selected: Pine",
+      "4 places",
+      "Reviews: 0 • Removed: 0",
+      "Remove Larch?",
+      "Remove this place from this",
+      "window.",
+      "Cancel",
+      "Remove"
+    ],
+    "sha256" : "3eea96b691397386a679f5ccc5d0c5dd3755dde352d0c2335b33374a66f38f65"
+  },
+  "filtered" : {
+    "lines" : [
+      "Place Library",
+      "New Window",
+      "Places",
+      "Pine",
+      "Selected: No selection",
+      "1 place",
+      "Reviews: 0 • Removed: 0",
+      "Home • Previews on • Medium • 50%",
+      "Open Settings"
+    ],
+    "sha256" : "06c649ecf6ac72613c3d1c919727ad1473a19115469c26213701dba864b8c02b"
+  },
+  "list-focus" : {
+    "lines" : [
+      "Place Library",
+      "New Window",
+      "Places",
+      "Pine",
+      "Selected: No selection",
+      "1 place",
+      "Reviews: 0 • Removed: 0",
+      "Home • Previews on • Medium • 50%",
+      "Open Settings"
+    ],
+    "sha256" : "a1a3cae34690fe3a56e869047acf79de6bbe90b6535e7bdf065b7dedacc8d1a0"
+  },
+  "menu" : {
+    "lines" : [
+      "Place Library",
+      "New Window",
+      "Find places",
+      "Places",
+      "Lake",
+      "Lagoon",
+      "Larch",
+      "Pine",
+      "Selected: Pine",
+      "4 places",
+      "Reviews: 0 • Removed: 0",
+      "Home • Previews on • Medium • 50%",
+      "Open Settings",
+      "Evergreen conifer",
+      "Mark for review...",
+      "Remove place..."
+    ],
+    "sha256" : "60ed8fd49ee497567140b8733d6638d6e626712eee586723f08aa7a7b0f1ddd2"
+  },
+  "navigated" : {
+    "lines" : [
+      "Place Library",
+      "Find places",
+      "Places",
+      "Lake",
+      "Lagoon",
+      "Pine",
+      "New Window",
+      "Selected: Lake",
+      "3 places",
+      "Reviews: 1 • Removed: 1",
+      "Home • Previews on • Medium • 50%",
+      "Open Settings",
+      "Still water"
+    ],
+    "sha256" : "4fbe173e8deb8fae25d51bd1238b8665d70bf4f253a7ec72e283b276965404a5"
+  },
+  "opened" : {
+    "lines" : [
+      "Place Library",
+      "Find places",
+      "Places",
+      "Lake",
+      "Lagoon",
+      "Larch",
+      "Pine",
+      "New Window",
+      "Selected: Lake",
+      "4 places",
+      "Reviews: 0 • Removed: 0",
+      "Home • Previews on • Medium • 50%",
+      "Open Settings",
+      "Still water"
+    ],
+    "sha256" : "163bd35afb958d72458a58a82956ab58b93070dd4ef2ef61a7012336c9762b4d"
+  },
+  "redo-edit" : {
+    "lines" : [
+      "Place Library",
+      "New Window",
+      "Places",
+      "Pine",
+      "Selected: No selection",
+      "1 place",
+      "Reviews: 0 • Removed: 0",
+      "Home • Previews on • Medium • 50%",
+      "Open Settings"
+    ],
+    "sha256" : "06c649ecf6ac72613c3d1c919727ad1473a19115469c26213701dba864b8c02b"
+  },
+  "removed" : {
+    "lines" : [
+      "Place Library",
+      "Find places",
+      "Places",
+      "Lake",
+      "Lagoon",
+      "Pine",
+      "New Window",
+      "Selected: No selection",
+      "3 places",
+      "Reviews: 1 • Removed: 1",
+      "Home • Previews on • Medium • 50%",
+      "Open Settings"
+    ],
+    "sha256" : "4a5a0e6c0ff2fd19bca0803ec787c8295e92d860b7a5a5ec3f57b992510d2750"
+  },
+  "reviewed" : {
+    "lines" : [
+      "Place Library",
+      "Find places",
+      "Places",
+      "Lake",
+      "Lagoon",
+      "Larch",
+      "Pine",
+      "^",
+      "New Window",
+      "Selected: Larch",
+      "4 places",
+      "Reviews: 1 • Removed: 0",
+      "Home • Previews on • Medium • 50%",
+      "Open Settings",
+      "Deciduous conifer"
+    ],
+    "sha256" : "a48034cea2ab368317b5565dd64adce72d30e1f7a8325c60cadd4fd0cef7fa84"
+  },
+  "selected" : {
+    "lines" : [
+      "Place Library",
+      "New Window",
+      "Places",
+      "Pine",
+      "Selected: Pine",
+      "1 place",
+      "Reviews: 0 • Removed: 0",
+      "Home • Previews on • Medium • 50%",
+      "Open Settings",
+      "Evergreen conifer"
+    ],
+    "sha256" : "4f5210297bbecb9693cf8f0fa941ccc3294f8c199763c25572a137b9a4666678"
+  },
+  "undo-edit" : {
+    "lines" : [
+      "Place Library",
+      "Find places",
+      "Places",
+      "Lake",
+      "Lagoon",
+      "Larch",
+      "Pine",
+      "New Window",
+      "Selected: Lake",
+      "4 places",
+      "Reviews: 0 • Removed: 0",
+      "Home • Previews on • Medium • 50%",
+      "Open Settings",
+      "Still water"
+    ],
+    "sha256" : "163bd35afb958d72458a58a82956ab58b93070dd4ef2ef61a7012336c9762b4d"
+  },
+  "unfiltered" : {
+    "lines" : [
+      "Place Library",
+      "Find places",
+      "Places",
+      "Lake",
+      "Lagoon",
+      "Larch",
+      "Pine",
+      "^",
+      "New Window",
+      "Selected: Larch",
+      "4 places",
+      "Reviews: 0 • Removed: 0",
+      "Home • Previews on • Medium • 50%",
+      "Open Settings",
+      "Deciduous conifer"
+    ],
+    "sha256" : "f926c833a7567cb0d42b116765577e410399ed45e8b0b95f4bfc655d4f3107d4"
+  }
+}

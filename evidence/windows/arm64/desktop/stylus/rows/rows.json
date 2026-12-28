@@ -1,0 +1,216 @@
+{
+  "initial": {
+    "Stations": {
+      "visible": [
+        "Station 01",
+        "Station 03",
+        "Station 04",
+        "Station 05",
+        "Station 06"
+      ],
+      "selected": [],
+      "height": 44
+    },
+    "Clips": {
+      "visible": [
+        "Clip 01",
+        "Clip 03",
+        "Clip 04",
+        "Clip 05",
+        "Clip 06"
+      ],
+      "selected": [],
+      "height": 44,
+      "width": 201
+    }
+  },
+  "expanded": {
+    "Stations": {
+      "visible": [
+        "Station 01",
+        "Station 03",
+        "Station 04",
+        "Station 05",
+        "Station 06"
+      ],
+      "selected": [],
+      "height": 44
+    },
+    "Clips": {
+      "visible": [
+        "Clip 01",
+        "Clip 02",
+        "Clip 03",
+        "Clip 04",
+        "Clip 05"
+      ],
+      "selected": [],
+      "height": 44,
+      "width": 201
+    }
+  },
+  "child": {
+    "Stations": {
+      "visible": [
+        "Station 01",
+        "Station 03",
+        "Station 04",
+        "Station 05",
+        "Station 06"
+      ],
+      "selected": [],
+      "height": 44
+    },
+    "Clips": {
+      "visible": [
+        "Clip 01",
+        "Clip 02",
+        "Clip 03",
+        "Clip 04",
+        "Clip 05"
+      ],
+      "selected": [
+        "Clip 02"
+      ],
+      "height": 44,
+      "width": 201
+    }
+  },
+  "cancelled": {
+    "Stations": {
+      "visible": [
+        "Station 01",
+        "Station 03",
+        "Station 04",
+        "Station 05",
+        "Station 06"
+      ],
+      "selected": [],
+      "height": 44
+    },
+    "Clips": {
+      "visible": [
+        "Clip 01",
+        "Clip 02",
+        "Clip 03",
+        "Clip 04",
+        "Clip 05"
+      ],
+      "selected": [
+        "Clip 02"
+      ],
+      "height": 44,
+      "width": 201
+    }
+  },
+  "moved": {
+    "Stations": {
+      "visible": [
+        "Station 01",
+        "Station 03",
+        "Station 04",
+        "Station 05",
+        "Station 06"
+      ],
+      "selected": [],
+      "height": 44
+    },
+    "Clips": {
+      "visible": [
+        "Clip 03",
+        "Clip 01",
+        "Clip 02",
+        "Clip 04",
+        "Clip 05"
+      ],
+      "selected": [
+        "Clip 02"
+      ],
+      "height": 44,
+      "width": 201
+    }
+  },
+  "width-restored": {
+    "Stations": {
+      "visible": [
+        "Station 01",
+        "Station 03",
+        "Station 04",
+        "Station 05",
+        "Station 06"
+      ],
+      "selected": [],
+      "height": 44
+    },
+    "Clips": {
+      "visible": [
+        "Clip 03",
+        "Clip 01",
+        "Clip 02",
+        "Clip 04",
+        "Clip 05"
+      ],
+      "selected": [
+        "Clip 02"
+      ],
+      "height": 44,
+      "width": 201
+    }
+  },
+  "width": {
+    "Stations": {
+      "visible": [
+        "Station 01",
+        "Station 03",
+        "Station 04",
+        "Station 05",
+        "Station 06"
+      ],
+      "selected": [],
+      "height": 44
+    },
+    "Clips": {
+      "visible": [
+        "Clip 03",
+        "Clip 01",
+        "Clip 02",
+        "Clip 04",
+        "Clip 05"
+      ],
+      "selected": [
+        "Clip 02"
+      ],
+      "height": 44,
+      "width": 225
+    }
+  },
+  "station": {
+    "Stations": {
+      "visible": [
+        "Station 01",
+        "Station 03",
+        "Station 04",
+        "Station 05",
+        "Station 06"
+      ],
+      "selected": [
+        "Station 03"
+      ],
+      "height": 44
+    },
+    "Clips": {
+      "visible": [
+        "Clip 03",
+        "Clip 01",
+        "Clip 02",
+        "Clip 04",
+        "Clip 05"
+      ],
+      "selected": [
+        "Clip 02"
+      ],
+      "height": 44,
+      "width": 225
+    }
+  }
+}

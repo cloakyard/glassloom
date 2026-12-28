@@ -1,0 +1,28 @@
+{
+  "states": 13,
+  "body_rgb": [
+    255,
+    255,
+    255
+  ],
+  "second_link_action": "pointer click",
+  "repeated_shortcut_reused_window": true,
+  "reopen_retained_window_id": false,
+  "second_library_received_edits": true,
+  "strength_percent": [
+    50,
+    75,
+    100
+  ],
+  "places_after_close_typing_and_find": [
+    4,
+    4,
+    1
+  ],
+  "focus_roles": null,
+  "screenshots_with_confirmed_text": 13,
+  "client_size_dip": [
+    440.0,
+    218.0
+  ]
+}
