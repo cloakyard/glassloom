@@ -1,0 +1,190 @@
+{
+  "chromium": "161.0.8219.4",
+  "module": "glassloom-84ed4bbe65a7583e",
+  "runs": [
+    {
+      "backend": "WebGPU",
+      "width": 820,
+      "height": 1180,
+      "colorScheme": "light",
+      "frames": 25,
+      "full": {
+        "device": null,
+        "copies": 12,
+        "pixels": 46444800,
+        "draws": 131,
+        "width": 1640,
+        "height": 2360
+      },
+      "overlay": {
+        "device": null,
+        "copies": 13,
+        "pixels": 2063199,
+        "draws": 131,
+        "width": 1640,
+        "height": 2360
+      }
+    },
+    {
+      "backend": "WebGPU",
+      "width": 390,
+      "height": 844,
+      "colorScheme": "light",
+      "frames": 25,
+      "full": {
+        "device": null,
+        "copies": 25,
+        "pixels": 32916000,
+        "draws": 268,
+        "width": 780,
+        "height": 1688
+      },
+      "overlay": {
+        "device": null,
+        "copies": 25,
+        "pixels": 5210403,
+        "draws": 268,
+        "width": 780,
+        "height": 1688
+      }
+    },
+    {
+      "backend": "WebGPU",
+      "width": 820,
+      "height": 1180,
+      "colorScheme": "dark",
+      "frames": 25,
+      "full": {
+        "device": null,
+        "copies": 12,
+        "pixels": 46444800,
+        "draws": 131,
+        "width": 1640,
+        "height": 2360
+      },
+      "overlay": {
+        "device": null,
+        "copies": 13,
+        "pixels": 2063199,
+        "draws": 131,
+        "width": 1640,
+        "height": 2360
+      }
+    },
+    {
+      "backend": "WebGPU",
+      "width": 390,
+      "height": 844,
+      "colorScheme": "dark",
+      "frames": 25,
+      "full": {
+        "device": null,
+        "copies": 25,
+        "pixels": 32916000,
+        "draws": 268,
+        "width": 780,
+        "height": 1688
+      },
+      "overlay": {
+        "device": null,
+        "copies": 25,
+        "pixels": 5224443,
+        "draws": 268,
+        "width": 780,
+        "height": 1688
+      }
+    },
+    {
+      "backend": "WebGL 2",
+      "width": 820,
+      "height": 1180,
+      "colorScheme": "light",
+      "frames": 25,
+      "full": {
+        "device": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+        "copies": 12,
+        "pixels": 46444800,
+        "draws": 141,
+        "width": 1640,
+        "height": 2360
+      },
+      "overlay": {
+        "device": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+        "copies": 13,
+        "pixels": 2063199,
+        "draws": 71,
+        "width": 1640,
+        "height": 2360
+      }
+    },
+    {
+      "backend": "WebGL 2",
+      "width": 390,
+      "height": 844,
+      "colorScheme": "light",
+      "frames": 25,
+      "full": {
+        "device": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+        "copies": 25,
+        "pixels": 32916000,
+        "draws": 219,
+        "width": 780,
+        "height": 1688
+      },
+      "overlay": {
+        "device": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+        "copies": 25,
+        "pixels": 5210403,
+        "draws": 68,
+        "width": 780,
+        "height": 1688
+      }
+    },
+    {
+      "backend": "WebGL 2",
+      "width": 820,
+      "height": 1180,
+      "colorScheme": "dark",
+      "frames": 25,
+      "full": {
+        "device": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+        "copies": 12,
+        "pixels": 46444800,
+        "draws": 141,
+        "width": 1640,
+        "height": 2360
+      },
+      "overlay": {
+        "device": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+        "copies": 13,
+        "pixels": 2063199,
+        "draws": 71,
+        "width": 1640,
+        "height": 2360
+      }
+    },
+    {
+      "backend": "WebGL 2",
+      "width": 390,
+      "height": 844,
+      "colorScheme": "dark",
+      "frames": 25,
+      "full": {
+        "device": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+        "copies": 25,
+        "pixels": 32916000,
+        "draws": 219,
+        "width": 780,
+        "height": 1688
+      },
+      "overlay": {
+        "device": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+        "copies": 25,
+        "pixels": 5224443,
+        "draws": 68,
+        "width": 780,
+        "height": 1688
+      }
+    }
+  ]
+}
