@@ -38,6 +38,23 @@ impl Presentation {
     fn pending(&self) -> bool {
         self.0.load(Ordering::Relaxed) == Self::PENDING
     }
+
+    fn skipped(&self) -> bool {
+        self.0.load(Ordering::Relaxed) == Self::SKIPPED
+    }
+
+    // A repeat can replace a skipped drawable for the same scene. Keep
+    // the receipt so a late success still counts, and never erase one.
+    fn begin_retry(&self) -> bool {
+        self.0
+            .compare_exchange(
+                Self::SKIPPED,
+                Self::PENDING,
+                Ordering::Relaxed,
+                Ordering::Relaxed,
+            )
+            .is_ok()
+    }
 }
 
 #[derive(Default)]
@@ -64,6 +81,7 @@ pub(crate) struct Pacing {
     tracking: Tracking,
     defer_repeats: u8,
     idle_grace: u8,
+    retrying: bool,
     clear_attempts: u8,
 }
 
@@ -98,6 +116,7 @@ impl Pacing {
         self.scene = None;
         self.idle_refresh = None;
         self.idle_grace = 0;
+        self.retrying = false;
         self.defer_repeats = 0;
         // A dirty redraw supersedes any receipt from the previous scene.
         if matches!(self.tracking, Tracking::Submitted { .. }) {
@@ -120,26 +139,30 @@ impl Pacing {
         self.repeat_at(idle, Instant::now)
     }
 
-    fn repeat_at(&mut self, idle: bool, now: impl FnOnce() -> Instant) -> bool {
+    fn repeat_at(&mut self, idle: bool, now: impl Fn() -> Instant) -> bool {
         if idle
             && matches!(self.tracking, Tracking::Idle)
             && let Some(due) = self.idle_refresh
+            && now() >= due
         {
-            if now() >= due {
-                // Keep one opportunity near the end of GPUI's existing
-                // one-second boost. Otherwise a long pause can cost the
-                // first few positions on return. Never start a timer or
-                // extend that boost, even on a skipped presentation.
-                self.idle_refresh = None;
-                return true;
-            }
-            // A skipped drawable retries immediately. If the callback never
-            // arrives, allow another attempt after three idle opportunities.
-            if self.idle_grace > 0 && self.scene.as_ref().is_some_and(Presentation::pending) {
-                self.idle_grace -= 1;
-                return false;
-            }
-            return self.should_repeat();
+            // Keep one opportunity near the end of GPUI's existing
+            // one-second boost. Otherwise a long pause can cost the
+            // first few positions on return. Never start a timer or
+            // extend that boost, even on a skipped presentation.
+            self.idle_refresh = None;
+            return true;
+        }
+        // A replacement can straddle the 50 ms boundary between active
+        // and idle. Wait for it on either side, even if another display
+        // tick arrives before Metal reports the result. A second skip
+        // releases the guard immediately. Missing callbacks cost at most
+        // three speculative refreshes per attempt.
+        if self.idle_grace > 0
+            && (idle || self.retrying)
+            && self.scene.as_ref().is_some_and(Presentation::pending)
+        {
+            self.idle_grace -= 1;
+            return false;
         }
         if !self.should_repeat() {
             return false;
@@ -160,7 +183,11 @@ impl Pacing {
         }
         if self.defer_repeats > 0 {
             self.defer_repeats -= 1;
-            return false;
+            // Keep the full guard for an outstanding submission. A
+            // confirmed skip can use the last opportunity for recovery.
+            if self.defer_repeats > 0 || !self.scene.as_ref().is_some_and(Presentation::skipped) {
+                return false;
+            }
         }
         !self
             .current
@@ -182,9 +209,11 @@ impl Pacing {
                 2
             }
             _ => {
-                // Arm only after a successful encode. This guard applies to
-                // speculative idle copies, never input or animation callbacks.
-                if self.scene.is_some() && self.idle_refresh.is_some() {
+                // An acquisition failure has no drawable to wait for.
+                if let Some(scene) = &self.scene
+                    && self.idle_refresh.is_some()
+                {
+                    self.retrying = scene.begin_retry();
                     self.idle_grace = 3;
                 }
                 return self.current.as_ref().or(self.scene.as_ref()).cloned();
@@ -229,6 +258,7 @@ impl Pacing {
         self.scene = None;
         self.idle_refresh = None;
         self.idle_grace = 0;
+        self.retrying = false;
         self.defer_repeats = 0;
         let wake = !matches!(self.tracking, Tracking::Ordered);
         self.tracking = Tracking::Requested;
@@ -269,6 +299,7 @@ impl Pacing {
         self.scene = None;
         self.idle_refresh = None;
         self.idle_grace = 0;
+        self.retrying = false;
         self.defer_repeats = 0;
         self.tracking = Tracking::Idle;
     }
@@ -607,7 +638,8 @@ mod tests {
             for _ in 0..2 {
                 assert!(p.advanced_tick());
             }
-            for _ in 0..2 {
+            assert!(!p.should_repeat());
+            if time.is_none() {
                 assert!(!p.should_repeat());
             }
             assert!(p.should_repeat());
@@ -623,6 +655,76 @@ mod tests {
             assert!(p.should_repeat());
             assert!(p.receipt().is_none());
         }
+    }
+
+    fn skipped_input() -> (Pacing, Presentation) {
+        let mut p = Pacing::default();
+        assert!(p.request_ordered());
+        assert!(!p.advanced_tick());
+        p.invalidate();
+        let initial = p.receipt().unwrap();
+        initial.presented(0.);
+        assert!(p.advanced_tick());
+        assert!(p.advanced_tick());
+        assert!(!p.advanced_tick());
+        assert!(!p.repeat_allowed(false));
+        assert!(p.repeat_allowed(false));
+        (p, initial)
+    }
+
+    #[test]
+    fn a_pending_retry_spans_the_active_idle_boundary() {
+        for active in 0..=3 {
+            let (mut p, initial) = skipped_input();
+            let replacement = p.receipt().unwrap();
+            assert!(initial.pending() && replacement.pending());
+            for tick in 0..3 {
+                assert!(!p.repeat_allowed(tick >= active));
+            }
+            assert!(p.repeat_allowed(true)); // Lost callback.
+            let next = p.receipt().unwrap();
+            replacement.presented(1.);
+            next.presented(0.);
+            assert!(initial.confirmed());
+            assert!(!p.repeat_allowed(false));
+            assert!(!p.repeat_allowed(true));
+        }
+    }
+
+    #[test]
+    fn failures_and_skips_keep_the_next_attempt_available() {
+        let (mut p, initial) = skipped_input();
+        p.submission_failed();
+        assert!(initial.skipped());
+        assert!(p.repeat_allowed(false));
+        let replacement = p.receipt().unwrap();
+        assert!(!p.repeat_allowed(false));
+        replacement.presented(0.);
+        assert!(p.repeat_allowed(false));
+        let next = p.receipt().unwrap();
+        assert!(!p.repeat_allowed(true));
+        next.presented(0.);
+        assert!(p.repeat_allowed(true));
+        // A success between deciding to retry and encoding cannot be lost.
+        replacement.presented(2.);
+        assert!(p.receipt().unwrap().confirmed());
+        assert!(!p.repeat_allowed(true));
+    }
+
+    #[test]
+    fn recovery_never_blocks_animation_or_replacement_input() {
+        let (mut p, _) = skipped_input();
+        let replacement = p.receipt().unwrap();
+        assert!(!p.advanced_tick());
+        assert!(!p.repeat_allowed(false));
+        assert!(p.request_ordered());
+        assert!(!p.advanced_tick());
+        p.invalidate();
+        let newer = p.receipt().unwrap();
+        replacement.presented(1.);
+        assert!(newer.pending());
+        p.invalidate();
+        assert!(p.repeat_allowed(false));
     }
 
     #[test]
@@ -661,7 +763,7 @@ mod tests {
             assert!(!p.advanced_tick());
             assert!(!p.advanced_tick());
             assert!(!p.should_repeat());
-            assert!(!p.should_repeat());
+            assert_eq!(p.should_repeat(), delay == 2);
             assert_eq!(p.should_repeat(), delay == 2);
         }
     }

@@ -24,6 +24,7 @@ on:
       - 'examples/focus_cost.rs'
       - 'crates/glassloom/tests/tab_release.rs'
       - 'crates/glassloom/src/navigation/lens.rs'
+      - 'crates/glassloom/src/navigation/lens/drag.rs'
       - 'scripts/verify-focus-cost.py'
       - 'scripts/verify-focus-metal.py'
       - 'scripts/buffering.py'
@@ -125,6 +126,7 @@ jobs:
         run: |
           cargo run --locked --features presentation-trace --example focus_cost
           cargo test --locked -p glassloom --features gpui/glass-presentation-trace --test tab_release
+          cargo test --locked -p glassloom --features gpui/glass-presentation-trace --lib navigation::lens::drag::tests
           python3 -m unittest scripts.test_focus_cost
           python3 scripts/verify-focus-cost.py --check-recorded
           python3 scripts/verify-focus-metal.py evidence/performance/focus/metal --check-recorded
