@@ -86,6 +86,7 @@ on:
       - 'site/scripts/test-picker-interruptions.mjs'
       - 'site/scripts/test-dock-feedback.mjs'
       - 'site/scripts/test-control-rebinding.mjs'
+      - 'site/scripts/test-slider-ownership.mjs'
       - 'site/scripts/test-button-ownership.mjs'
       - 'site/scripts/test-row-action-parity.mjs'
       - 'evidence/verification/button-ownership/package/**'
@@ -554,6 +555,7 @@ jobs:
           node site/scripts/test-button-ownership.mjs "${modules[0]}" > "$RUNNER_TEMP/button-ownership.json"
           node site/scripts/test-row-action-parity.mjs "${modules[0]}" > "$RUNNER_TEMP/row-actions.json"
           node site/scripts/test-control-rebinding.mjs "${modules[0]}" > "$RUNNER_TEMP/updated-controls.json"
+          node site/scripts/test-slider-ownership.mjs "${modules[0]}" > "$RUNNER_TEMP/slider-ownership.json"
           node site/scripts/test-collection-parity.mjs "${modules[0]}" > "$RUNNER_TEMP/collections.json"
           node site/scripts/test-tab-parity.mjs "${modules[0]}" > "$RUNNER_TEMP/tab-states.json"
           node site/scripts/test-indicator-parity.mjs "$RUNNER_TEMP/indicators" "${modules[0]}"
