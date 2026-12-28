@@ -2,7 +2,7 @@
 
 The [interaction audit](../../../../scripts/audit_interactions.py) lists 12 of 134 API entries without a directed iPhone or iPad test. The [catalog plan](../../../../scripts/compare-catalog) excludes 11 because the APIs are unavailable in the iOS SDK. The remaining entry, `PasteButton`, appears on the Actions page. [Pasteboard isolation was unverified](../../../../reference/catalog/README.md), so the tests left the clipboard untouched.
 
-Four entries have a corresponding SwiftUI Mac replay. The other eight have earlier Glassloom desktop examples. These checks describe the scope of the archived input and leave platform status unchanged.
+Six entries have a SwiftUI Mac behavior replay. A seventh exposed disabled visibility commands. Five have earlier Glassloom desktop examples only. These checks describe the scope of the archived input and leave platform status unchanged.
 
 ## SwiftUI and GPUI on Mac
 
@@ -19,9 +19,19 @@ Both studies used 2× light and dark windows with standard motion, transparency 
 
 [LibraryReference.swift](../../../../reference/interaction/LibraryReference.swift) and [its replay](../../../../reference/interaction/LibrarySettingsReplay.swift) used keyboard, pointer and Accessibility input. [compare-library](../../../../scripts/compare-library) has separate `--settings` and `--settings-return` runs. The [27.3.1 study](../settings/README.md) retains compact reports and selected images. The complete [27.2.1 Settings](../../library-settings/results.json) and [return](../../library-settings-return/results.json) archives support offline regrading. [compare-settings-access](../../../../scripts/compare-settings-access) also recorded a [light SwiftUI accessibility sequence](../../library-settings-access/light/swiftui/observations.json) used by the Windows comparison.
 
+## Window scenes on Mac
+
+The [SwiftUI window replay](windows/README.md) recorded 13 states in each appearance on macOS 27.3.1 at 2×. The earlier Glassloom run used macOS 26.7.3 at 1×.
+
+| API | Recorded behavior | Still open |
+| --- | --- | --- |
+| Window | [Writing Desk](../../studio/mac/windows.tsv) and SwiftUI kept one window across repeated activation. SwiftUI restored the minimized desk and returned keyboard focus after a title bar close and reopen. | Compare GPUI minimization, standard close and focus on the same OS. |
+| UtilityWindow | [Desk Tools](../../studio/mac/results.json) and SwiftUI preserved maximum strength on reopen. The SwiftUI panel floated above the desk while the desk remained key. | Compare GPUI floating order, deactivation and focus. |
+| WindowVisibilityToggle | [Glassloom](../../studio/mac/windows.tsv) hid and reopened its panel. The [SwiftUI controls](windows/light.json) stayed disabled across all states in both appearances. | Establish enabled commands and check labels and activation through minimize and close. |
+
 ## Earlier desktop examples
 
-The [desktop workflow](../../../../.github/workflows/studio-runtime.yml) used GPUI pointer and keyboard dispatch on macOS 26.7.3 at 1× in Aqua with Reduce Motion and Reduce Transparency. No matching macOS SwiftUI fixture was found for these eight APIs.
+The [desktop workflow](../../../../.github/workflows/studio-runtime.yml) used GPUI pointer and keyboard dispatch on macOS 26.7.3 at 1× in Aqua with Reduce Motion and Reduce Transparency. No matching macOS SwiftUI fixture was found for these five APIs.
 
 | API | Recorded behavior | Still open |
 | --- | --- | --- |
@@ -29,9 +39,6 @@ The [desktop workflow](../../../../.github/workflows/studio-runtime.yml) used GP
 | PasteButton | [Folio](../../folio/mac/results.json) pasted session-local text and exported the expected bytes. The [27.3 Actions captures](repeatability.json) used page launch only. | System paste, permission denial, types and multiple items. |
 | ImportFromDevicesCommands | [Lightbox](../../lightbox/mac/results.json) exercised simulated scanner, tablet, camera and offline choices. | Real devices, transfers, permissions and cancellation. |
 | MenuBarExtra | [Lightbox](../../lightbox/mac/results.json) registered the status item and exercised its controller via the app and a shortcut. | Clicking the actual menu bar item and dismissing across apps. |
-| Window | [Writing Desk](../../studio/mac/windows.tsv) kept one window ID across repeated activation. | Title-bar close, minimization and restoration. |
-| UtilityWindow | [Desk Tools](../../studio/mac/results.json) retained the 100% value after hide and reopen. | Floating order and deactivation across apps. |
-| WindowVisibilityToggle | [The Tools toggle](../../studio/mac/windows.tsv) hid and reopened the panel. | Minimized or externally closed windows and menu state. |
 | AlertScene | [Writing Desk](../../studio/mac/windows.tsv) cancelled, confirmed and blocked destructive Return. | Explicit destructive activation, native modality and speech. |
 
 ## Recheck the archives
