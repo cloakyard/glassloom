@@ -111,6 +111,7 @@ on:
       - 'evidence/interaction/convergence/search-web/dark-contrast/**'
       - 'scripts/check-search-pair.py'
       - 'scripts/capture-search-pair'
+      - 'scripts/check-webkit-search'
       - 'scripts/search-pair.html'
       - 'scripts/view-search-pair.py'
       - 'reference/search-web/ObserveTurn.swift'
@@ -252,6 +253,7 @@ jobs:
             evidence/macos/inspection/stepper
             evidence/macos/inspection/focus-transfer
             evidence/interaction/convergence/search-web/dark-contrast
+            reference/search-web
             evidence/macos/contrast/increased/light
             evidence/macos/contrast/increased/dark
             evidence/macos/contrast/metal
@@ -367,6 +369,7 @@ jobs:
       - name: Check recorded display changes and build the portable device test
         run: |
           node site/scripts/test-fader-display.mjs
+          PYTHON=/usr/bin/python3 node site/scripts/test-search-submission.mjs "$RUNNER_TEMP/unpacked/glassloom-web" --software
           node site/scripts/check-apple-gpu.mjs evidence/web/hardware/display --display
           node site/scripts/check-apple-gpu.mjs evidence/web/hardware/coast/raised --validation-only
           node site/scripts/build-device-replay.mjs "$RUNNER_TEMP/unpacked/glassloom-web" "$RUNNER_TEMP/Glassloom-Device.html"

@@ -53,3 +53,9 @@ node site/scripts/measure-coast.mjs "$GLASSLOOM_WEB_PACKAGE" --apple-gpu
 ```
 
 The packaged browser replay matched all 200 full-frame and overlay images on Apple M2 Max and again with SwiftShader, across WebGPU and WebGL 2, dark and light, phone and tablet. The mirrored stripe test passed on both renderers. The matched simulator strips cover one flat background at one width. Moving edges, other artwork, RGB fidelity and physical touch remain open.
+
+## Recheck command recording on a CPU
+
+Run `node site/scripts/test-search-submission.mjs "$GLASSLOOM_WEB_PACKAGE" --software` with Playwright Chromium. This checks the same observer on SwiftShader at 1× using WebGPU in light and WebGL 2 in dark. CI uses the extracted preview. The default run keeps the 2× hardware and WebKit checks.
+
+Three local software runs at 1× recorded separate down and up commands in both renderers. One earlier 2× SwiftShader trial recorded only a single WebGL draw on release, below this fixture’s two-draw expectation. The 2× hardware run passed. Investigate the software draw count separately. Software timings cannot predict iPad display latency.
