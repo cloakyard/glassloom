@@ -1351,6 +1351,7 @@ impl RenderOnce for GlassButton {
                     let s = state.read(cx);
                     let relocated = s.direct.bounds.relocated(
                         bounds,
+                        window.scale_factor(),
                         &s.direct.pending,
                         s.tracking != Tracking::Idle || s.hold.dragging,
                     );

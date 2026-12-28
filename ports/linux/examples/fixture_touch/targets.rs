@@ -25,6 +25,17 @@ impl Replay {
         }
     }
 
+    fn wait_for_scale(self, until: Instant, w: &mut Window) {
+        assert!(Instant::now() < until, "missing Wayland scale transition");
+        w.refresh();
+        if w.scale_factor() == 2. {
+            // Let the rescaled layout paint before delivering the lift.
+            w.on_next_frame(move |w, _| w.on_next_frame(move |w, cx| self.advance(w, cx)));
+        } else {
+            w.on_next_frame(move |w, _| self.wait_for_scale(until, w));
+        }
+    }
+
     fn advance(mut self, w: &mut Window, cx: &mut App) {
         let step = self.trace.len();
         let expected = if step < self.sequence.len() {
@@ -114,6 +125,20 @@ impl Replay {
             self.sequence.get(step)
         );
         self.trace.push(actual);
+        if step == 1
+            && let Some(socket) = std::env::var_os("GLASS_TARGET_RESCALE")
+        {
+            assert_eq!(self.sequence[step][0][0], "down");
+            assert_eq!(w.scale_factor(), 1.);
+            let status = std::process::Command::new("swaymsg")
+                .arg("-s")
+                .arg(socket)
+                .args(["-q", "output", "*", "scale", "2"])
+                .status()
+                .unwrap();
+            assert!(status.success());
+            return self.wait_for_scale(Instant::now() + Duration::from_secs(5), w);
+        }
         w.refresh();
         if self
             .sequence
@@ -136,7 +161,9 @@ pub fn open(cx: &mut App, steps: &str) {
             sequence,
             trace: Vec::new(),
         };
-        super::start(w, move |w, _| w.on_next_frame(move |w, cx| replay.advance(w, cx)));
+        super::start(w, move |w, _| {
+            w.on_next_frame(move |w, cx| replay.advance(w, cx))
+        });
         view
     })
     .detach_and_log_err(cx);

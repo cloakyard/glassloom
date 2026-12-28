@@ -4,6 +4,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 example=fixture_touch
+scales=(1 2)
+unset GLASS_TARGET_RESCALE
 if [[ ${1:-} == --direction ]]; then
     example=touch_edit
     shift
@@ -25,6 +27,7 @@ elif [[ ${1:-} == --edit ]]; then
     export GLASS_REPLAY_TIMEOUT=180s
     shift
 elif [[ ${1:-} == --targets ]]; then
+    scales+=(2-from-1)
     GLASS_TOUCH_TARGETS=$(python3 -B scripts/targets_touch.py)
     export GLASS_TOUCH_TARGETS
     shift
@@ -59,11 +62,13 @@ run=$(mktemp -d)
 trap 'rm -rf "$run"' EXIT
 unset DISPLAY WAYLAND_DISPLAY SWAYSOCK
 export WLR_BACKENDS=headless WLR_RENDERER=pixman WLR_LIBINPUT_NO_DEVICES=1 XDG_SESSION_TYPE=wayland
-for scale in 1 2; do
-    dir="$run/$scale"
+for study in "${scales[@]}"; do
+    scale=${study%%-*}
+    initial=${study##*-}
+    dir="$run/$study"
     mkdir -m700 "$dir"
     cat >"$dir/sway.conf" <<SWAY
-output * resolution $((800*scale))x$((600*scale)) scale $scale
+output * resolution $((800*scale))x$((600*scale)) scale $initial
 xwayland disable
 seat seat0 fallback true
 default_border none
@@ -84,8 +89,13 @@ SWAY
         coproc KEYS { exec "$2"; }
         read -r -t 8 ready <&"${KEYS[0]}"
         [[ "$ready" == ready ]]
+        if [[ $3 == 2-from-1 ]]; then
+            sockets=("$XDG_RUNTIME_DIR"/sway-ipc.*.sock)
+            [[ ${#sockets[@]} == 1 && -S ${sockets[0]} ]]
+            export GLASS_TARGET_RESCALE="${sockets[0]}"
+        fi
         timeout "${GLASS_REPLAY_TIMEOUT:-30s}" "$1"
-    ' replay "$binary" "$keyboard" > "$dir/report.json" 2>"$dir/events.log" || {
+    ' replay "$binary" "$keyboard" "$study" > "$dir/report.json" 2>"$dir/events.log" || {
         tail -n 25 "$dir/events.log" "$dir/sway.log" >&2
         exit 1
     }
@@ -103,6 +113,11 @@ for scale in (1, 2):
     assert report["scale"] == scale, report
     results[str(scale)] = report
 assert results["2"] == dict(results["1"], scale=2), results
+changed = Path(sys.argv[1]) / "2-from-1" / "report.json"
+if changed.exists():
+    shifted = json.loads(changed.read_text())
+    assert shifted == results["2"], shifted
+    print("Wayland 1x to 2x during the first checkbox press matched the fixed 2x replay", file=sys.stderr)
 print(json.dumps({"input": "Simulated surface contacts, mouse and keyboard through GPUI on headless Wayland",
                   "scales": results}, indent=2))
 PY

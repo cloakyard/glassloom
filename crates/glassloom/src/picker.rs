@@ -683,6 +683,7 @@ impl RenderOnce for GlassSegmentedPicker {
                 let s = tracking_state.read(cx);
                 let relocated = s.bounds.relocated(
                     bounds,
+                    w.scale_factor(),
                     &s.pending,
                     s.interaction.origin.is_some() || s.interaction.contact.is_some(),
                 );

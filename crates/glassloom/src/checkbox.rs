@@ -321,10 +321,12 @@ impl RenderOnce for GlassCheckbox {
             move |bounds, w, _| crate::touch::target(bounds, self.touch_size, w),
             move |row: Bounds<Pixels>, hit, w, _cx| {
                 let s = tracking.read(_cx);
-                let relocated =
-                    s.direct
-                        .bounds
-                        .relocated(row, &s.direct.pending, s.tracking != Tracking::Idle);
+                let relocated = s.direct.bounds.relocated(
+                    row,
+                    w.scale_factor(),
+                    &s.direct.pending,
+                    s.tracking != Tracking::Idle,
+                );
                 if relocated {
                     tracking.update(_cx, |s, cx| s.track(Tracking::Idle, cx));
                 }

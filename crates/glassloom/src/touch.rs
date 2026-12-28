@@ -44,28 +44,69 @@ impl<T: Copy + Eq> Selection<T> {
     }
 }
 
-/// A press belongs to the layout box offered on down. Record the unscaled
-/// face at paint time, before applying optical lift or drag feedback. A
-/// later layout that returns to this box cannot re-arm an old release.
+#[derive(Clone, Copy, Default, PartialEq)]
+struct PressBox {
+    bounds: gpui::Bounds<Pixels>,
+    scale: f32,
+}
+
+// GPUI snaps all four edges independently. An edge read back at a
+// particular display scale is accurate to half a device pixel.
+type EdgeRanges = [(Pixels, Pixels); 4];
+
+impl PressBox {
+    fn ranges(self) -> EdgeRanges {
+        let b = self.bounds;
+        let half = gpui::px(0.5 / self.scale);
+        [b.left(), b.top(), b.right(), b.bottom()].map(|p| (p - half, p + half))
+    }
+}
+
+/// Record the face before optical lift. Wayland can supply a new output
+/// scale after the first touch. Only allow rounding on a scale transition
+/// and retain the intersection across all scales seen by this press.
 #[derive(Default)]
-pub(crate) struct PressBounds(Cell<gpui::Bounds<Pixels>>);
+pub(crate) struct PressBounds {
+    painted: Cell<PressBox>,
+    ranges: Cell<Option<EdgeRanges>>,
+}
 
 impl PressBounds {
     pub(crate) fn relocated(
         &self,
         bounds: gpui::Bounds<Pixels>,
+        scale: f32,
         pending: &PendingPress,
         tracking: bool,
     ) -> bool {
-        if self.0.get() == bounds {
+        let next = PressBox { bounds, scale };
+        let previous = self.painted.replace(next);
+        // A release and the next down can both arrive between paints.
+        // The second press must start from the most recent scale.
+        if pending.new_origin.take() {
+            self.ranges.set(None);
+        }
+        if !tracking && pending.part().is_none() {
+            self.ranges.set(None);
             return false;
         }
-        self.0.set(bounds);
-        if tracking || pending.part().is_some() {
-            pending.cancel();
-            return true;
+        if previous == next {
+            return false;
         }
-        false
+        if previous.scale != scale && previous.scale > 0. && scale > 0. {
+            let mut ranges = self.ranges.take().unwrap_or_else(|| previous.ranges());
+            for ((lo, hi), (start, end)) in ranges.iter_mut().zip(next.ranges()) {
+                *lo = (*lo).max(start);
+                *hi = (*hi).min(end);
+            }
+            if ranges.iter().all(|(lo, hi)| lo < hi) {
+                self.ranges.set(Some(ranges));
+                return false;
+            }
+        }
+        self.ranges.set(None);
+        pending.cancel();
+        true
     }
 }
 
@@ -82,36 +123,45 @@ enum Press {
 }
 
 #[derive(Default)]
-pub(crate) struct PendingPress(Cell<Press>);
+pub(crate) struct PendingPress {
+    state: Cell<Press>,
+    new_origin: Cell<bool>,
+}
 
 impl PendingPress {
     /// Retire the control's copy of the down on interruption. GPUI clears
     /// the visible preview on key down, but may still promote the late lift
     /// to a click. A key can arrive before the next render or value change.
     pub(crate) fn cancel(&self) {
-        self.0.set(Press::Idle);
+        self.state.set(Press::Idle);
     }
 
     pub(crate) fn part(&self) -> Option<usize> {
-        match self.0.get() {
+        match self.state.get() {
             Press::Preview(part) => Some(part),
             _ => None,
         }
     }
 
     fn remember(&self, part: Option<usize>) {
-        self.0.set(part.map_or(Press::Idle, Press::Preview));
+        if part.is_some() {
+            self.new_origin.set(true);
+        }
+        self.state.set(part.map_or(Press::Idle, Press::Preview));
     }
 
     /// A promoted pair is dispatched as two separate mouse events. A tap
     /// outside a held control still reaches its global and outside-up hooks.
     /// Only accept that up if this control accepted its matching down.
     pub(crate) fn arm_mouse(&self, tap: bool) {
-        self.0.set(if tap { Press::Tap } else { Press::Idle });
+        if !tap {
+            self.new_origin.set(true);
+        }
+        self.state.set(if tap { Press::Tap } else { Press::Idle });
     }
 
     pub(crate) fn owns_up(&self, tap: bool) -> bool {
-        matches!(self.0.get(), Press::Tap) == tap
+        matches!(self.state.get(), Press::Tap) == tap
     }
 
     /// Consume a second contact on this control before it can become a
@@ -155,7 +205,7 @@ impl PendingPress {
     }
 
     pub(crate) fn accepts(&self, tap: bool, part: Option<usize>) -> bool {
-        match self.0.take() {
+        match self.state.take() {
             Press::Preview(p) => !tap || part.is_none_or(|i| i == p),
             Press::Tap => !tap || part.is_none(),
             Press::Idle => !tap,
@@ -588,19 +638,93 @@ mod tests {
         moved.origin.y += px(32.);
         let area = PressBounds::default();
         let pending = PendingPress::default();
-        assert!(!area.relocated(original, &pending, false));
+        assert!(!area.relocated(original, 2., &pending, false));
         pending.remember(Some(2));
-        assert!(!area.relocated(original, &pending, false));
+        assert!(!area.relocated(original, 2., &pending, false));
         assert_eq!(pending.part(), Some(2));
-        assert!(area.relocated(moved, &pending, false));
-        assert!(!area.relocated(original, &pending, false));
+        assert!(area.relocated(moved, 2., &pending, false));
+        assert!(!area.relocated(original, 2., &pending, false));
         assert!(!pending.accepts(true, Some(2)));
         pending.remember(Some(2));
         assert!(pending.accepts(true, Some(2)));
         // Mouse tracking and claimed drags no longer have a pending tap.
         let resized = Bounds::new(original.origin, size(px(70.), px(28.)));
-        assert!(area.relocated(resized, &pending, true));
-        assert!(!area.relocated(resized, &pending, true));
+        assert!(area.relocated(resized, 2., &pending, true));
+        assert!(!area.relocated(resized, 2., &pending, true));
+    }
+
+    #[test]
+    fn a_late_wayland_scale_keeps_the_original_target() {
+        use gpui::{Bounds, point, px, size};
+        // Normalize audio at 1× and 2× on Sway. The 170 × 44 pt
+        // enclosing target stays put while the check row snaps by 0.5 pt.
+        let row = |y| Bounds::new(point(px(53.), px(y)), size(px(128.), px(21.)));
+        let area = PressBounds::default();
+        let pending = PendingPress::default();
+        for (a, b, first, second) in [(75., 75.5, 1., 2.), (75.5, 75., 2., 1.)] {
+            assert!(!area.relocated(row(a), first, &pending, false));
+            pending.remember(Some(0));
+            assert!(!area.relocated(row(b), second, &pending, false));
+            assert!(pending.accepts(true, Some(0)));
+        }
+        assert!(!area.relocated(row(75.), 1., &pending, false));
+        pending.remember(Some(0));
+        assert!(!area.relocated(row(75.5), 2., &pending, false));
+        assert!(area.relocated(row(76.), 1., &pending, false));
+        assert!(!pending.accepts(true, Some(0)));
+        assert!(area.relocated(row(75.), 2., &pending, true));
+        assert!(area.relocated(row(75.5), 2., &pending, true));
+
+        // A second press without an intervening paint can legitimately
+        // negotiate a different 1x box from the last 2x frame.
+        assert!(!area.relocated(row(75.), 1., &pending, false));
+        pending.remember(Some(0));
+        assert!(!area.relocated(row(75.5), 2., &pending, false));
+        assert!(pending.accepts(true, Some(0)));
+        pending.remember(Some(0));
+        assert!(!area.relocated(row(76.), 1., &pending, false));
+        assert!(pending.accepts(true, Some(0)));
+    }
+
+    #[test]
+    fn repeated_scale_changes_cannot_walk_the_pressed_face() {
+        use gpui::{Bounds, point, px, size};
+        let row = |y| Bounds::new(point(px(53.), px(y)), size(px(128.), px(21.)));
+        let area = PressBounds::default();
+        let pending = PendingPress::default();
+        assert!(!area.relocated(row(75.), 1., &pending, false));
+        pending.remember(Some(0));
+        assert!(!area.relocated(row(75.5), 2., &pending, false));
+        assert!(!area.relocated(row(75.), 1., &pending, false));
+        assert!(area.relocated(row(74.5), 2., &pending, false));
+        assert!(!pending.accepts(true, Some(0)));
+    }
+
+    #[test]
+    fn rescaling_does_not_mask_a_moving_edge() {
+        use gpui::{Bounds, point, px, size};
+        let original = Bounds::new(point(px(20.), px(40.)), size(px(80.), px(28.)));
+        let area = PressBounds::default();
+        let pending = PendingPress::default();
+        for edge in [0, 1, 2, 3] {
+            let mut moved = original;
+            match edge {
+                0 => {
+                    moved.origin.x += px(1.);
+                    moved.size.width -= px(1.);
+                }
+                1 => {
+                    moved.origin.y += px(1.);
+                    moved.size.height -= px(1.);
+                }
+                2 => moved.size.width += px(1.),
+                _ => moved.size.height += px(1.),
+            }
+            assert!(!area.relocated(original, 1., &pending, false));
+            pending.remember(Some(1));
+            assert!(area.relocated(moved, 2., &pending, false));
+            assert!(!pending.accepts(true, Some(1)));
+        }
     }
 
     #[test]
@@ -700,7 +824,8 @@ mod tests {
 
     #[test]
     fn interrupted_preview_cannot_turn_into_a_tap_on_a_replacement() {
-        let original = PendingPress(Cell::new(Press::Preview(1)));
+        let original = PendingPress::default();
+        original.remember(Some(1));
         original.cancel();
         assert!(!original.accepts(true, Some(1)));
         assert!(!PendingPress::default().accepts(true, None));
@@ -716,7 +841,8 @@ mod tests {
 
         // The rail and the thumb are both valid origins for the same control.
         for part in [0, usize::MAX] {
-            let held = PendingPress(Cell::new(Press::Preview(part)));
+            let held = PendingPress::default();
+            held.remember(Some(part));
             assert!(held.accepts(true, None));
             assert!(held.part().is_none());
         }
