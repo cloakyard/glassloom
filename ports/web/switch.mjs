@@ -105,7 +105,12 @@ export function mountSwitch(field,{spring,profiles,zoom=1,dispersion=.32,tapTrav
     begin(e,lifetime) {
       if (field.matches(":disabled") || motion.contrast) return false;
       const direction = win.getComputedStyle(field).direction==="rtl" ? -1 : 1;
-      const span = rail.offsetWidth-thumb.offsetWidth-4;
+      // Pointer samples are in viewport pixels. Map the unlifted thumb's
+      // travel there once, including an ancestor's scale. Measuring the
+      // painted thumb instead would shorten travel on a mid-flight catch.
+      const bounds = field.getBoundingClientRect(), width = rail.offsetWidth;
+      if (!width || !bounds.width) return false;
+      const span = (width-thumb.offsetWidth-4)*(bounds.width/width);
       if (span<=0) return false;
       // A sheet may already have focused its first switch. WebKit can
       // blur that field on mouse down, cancelling the grip it just took.
@@ -116,7 +121,7 @@ export function mountSwitch(field,{spring,profiles,zoom=1,dispersion=.32,tapTrav
       const box = e.pointerType==="touch" && thumb.getBoundingClientRect();
       const exposed = box && (e.clientX<box.left || e.clientX>box.right);
       const position = motion.press(e.pointerType==="touch" ? e.timeStamp : undefined);
-      drag = {exposed,checked:field.checked,box:field.getBoundingClientRect(),position,from:position,direction,
+      drag = {exposed,checked:field.checked,box:bounds,position,from:position,direction,
         factor:direction/span,touch:e.pointerType==="touch"};
     },
     move(contact,e,history) {

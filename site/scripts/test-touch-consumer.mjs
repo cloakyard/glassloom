@@ -338,6 +338,36 @@ export async function checkSwitchAndPicker(page,src) {
           +group.style.getPropertyValue("--gl-index")===0,"Re-gripped a cancelled selection");
         send(el,"cancel",start);
       }
+      // Direct tracking uses the visible rail, including any parent scale.
+      // Cross its midpoint, reverse, then lift on the original side. A
+      // layout-pixel comparison would commit the wrong value at 2×.
+      reduce(true);
+      const count = changes.length;
+      for (const dir of ["ltr","rtl"]) {
+        form.dir = dir;
+        const sign = dir==="ltr" ? -1 : 1;
+        for (const scale of [.75,1,1.5,2]) {
+          form.style.transform = "scale("+scale+")";
+          const left = ()=>rail.thumb.getBoundingClientRect().left;
+          const from = left(), start = .5-sign*11/63;
+          const at = dx=>start+sign*dx/63;
+          send(field,"down",start);
+          for (const dx of [17,8]) {
+            send(field,"move",at(dx));
+            await frame();
+            expect(Math.abs(left()-from-dx*sign*scale)<.1 && !rail.layers[1].enabled() &&
+              !rail.rail.hasAttribute("data-gl-mixing") && field.checked && changes.length===count,
+              "Solid switch lost direct tracking at "+dir+" "+scale+"×");
+          }
+          send(field,"up",at(8));
+          await frame();
+          expect(field.checked && changes.length===count && left()===from,
+            "Scaled reversal committed or retained a preview");
+        }
+      }
+      form.style.removeProperty("transform");
+      form.dir = "ltr";
+      reduce(false);
       // The same throw during a hold, after release and on a new grip.
       // The held edit stays precise, the launched edit settles once,
       // and only the fresh grip can launch another animation.
