@@ -625,18 +625,26 @@ function glideTrack(response,launch,span,frame) {
   const interval = 250/response.omega;
   const sample = ms => response.sample(0,1,launch,ms);
   const keys = [];
-  let previous;
+  let previous, nextKey = 0;
   for (let i=0;i<=64;i++) {
     const state = sample(i*interval);
-    const done = (1-state.value)*span < .02 || i === 64;
+    const remaining = (1-state.value)*span;
+    const done = remaining < .02 || i === 64;
+    // Keep the original quarter-step endpoint and analytical velocities.
+    if (!done && i < nextKey) continue;
     const progress = done ? 1 : state.value;
     if (previous) {
-      const factor = interval/(3000*(progress-previous.value));
+      const last = keys.at(-1);
+      const factor = (i*interval-last.offset)/(3000*(progress-previous.value));
       const a = previous.velocity*factor, b = done ? 1 : 1-state.velocity*factor;
-      keys.at(-1).easing = "cubic-bezier("+1/3+","+a+","+2/3+","+b+")";
+      last.easing = "cubic-bezier("+1/3+","+a+","+2/3+","+b+")";
     }
     keys.push({...frame(progress),offset:i*interval});
     if (done) break;
+    // In units of 1/omega, |f''''| for this critical spring is at
+    // most three times the remaining distance. Widen the slow tail
+    // where the Hermite error bound remaining*h^4/128 is <= 1/64 px.
+    nextKey = i + (remaining > 32 ? 1 : remaining > 2 ? 2 : 4);
     previous = state;
   }
   const duration = keys.at(-1).offset;
