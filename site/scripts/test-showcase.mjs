@@ -1904,19 +1904,22 @@ async function checkNotebook(page, appearance) {
   const report = await (await page.request.get(await tuning.locator("a").getAttribute("href"))).json();
   const run = report["wayland/" + appearance + "/1"];
   assert(run.clearRestoredExactly && run.changedAreaPt2["clear-frosted"].menu > 500);
-  const links = await active.locator("a").evaluateAll(nodes => nodes.map(a => a.href));
-  const tree = await (await page.request.get(links[0])).json();
+  // The live Field Notes demo and the reports share the same caption.
+  // Follow each labeled link so adding a demo cannot shift the report index.
+  const href = name => active.getByRole("link", {name, exact:true}).getAttribute("href");
+  assert.equal(await href("Try Field Notes"), "/showcase/notebook/");
+  const tree = await (await page.request.get(await href("Linux focus and selections"))).json();
   const focused = step => tree.find(row => row.step === step).controls.find(c => c.focused);
   assert.equal(focused("inspect").name, "Glass strength");
   assert.deepEqual(focused("revert").selection, [0, 5]);
   assert.equal(focused("paste").value, "North");
-  const mac = await (await page.request.get(links[4])).json();
+  const mac = await (await page.request.get(await href("AppKit command availability"))).json();
   assert(!mac[appearance].nativeAvailable["native-disabled"].includes("Archive Copy"));
   assert(mac[appearance].nativeAvailable["native-archive"].includes("Archive Copy"));
-  const windows = await (await page.request.get(links[1])).json();
+  const windows = await (await page.request.get(await href("Windows results"))).json();
   assert(windows[appearance].changedAreaPt2.paste >= 12);
-  assert((await (await page.request.get(links[2])).text()).includes("GlassCommandPlacement"));
-  assert((await (await page.request.get(links[3])).text()).includes('id="route-application-commands"'));
+  assert((await (await page.request.get(await href("Field Notes source"))).text()).includes("GlassCommandPlacement"));
+  assert((await (await page.request.get(await href("Use commands"))).text()).includes('id="route-application-commands"'));
 }
 
 async function checkPalette(page, appearance) {
