@@ -232,6 +232,7 @@ impl EditObserver {
 struct State {
     follow: Option<Follow>,
     focus: FocusHandle,
+    press_focus: focus::PressFocus,
     pointer_focus: bool,
     thumb: GlassSliderThumb,
     bounds: Bounds<Pixels>,
@@ -310,7 +311,19 @@ impl State {
         Some(value)
     }
 
+    fn transferred(&self, w: &Window) -> bool {
+        self.press_focus.transferred(&self.focus, w)
+    }
+
+    fn keep_mouse_on_blur(&self, w: &Window) -> bool {
+        // A tap elsewhere can move focus without releasing a physical
+        // mouse. Its own up, deactivation or a lost button still ends it.
+        w.last_input_was_touch() && mouse_edit(&self.thumb, self.touch.as_ref())
+    }
+
     fn begin_edit(&mut self, w: &mut Window, cx: &mut Context<Self>) {
+        // A press can take focus and lose it again before the first paint.
+        self.press_focus.update(self.focus.is_focused(w));
         self.stop_coast(w, cx);
         self.pending.cancel();
         self.follow = None;
@@ -515,10 +528,7 @@ impl RenderOnce for GlassSlider {
                 .tab_stop(true);
             cx.on_blur(&focus, w, |s: &mut State, w, cx| {
                 s.pointer_focus = false;
-                // A tap elsewhere can move focus without releasing the
-                // physical mouse. Its own up, deactivation or a lost
-                // button still ends the edit.
-                if !w.last_input_was_touch() || !mouse_edit(&s.thumb, s.touch.as_ref()) {
+                if !s.keep_mouse_on_blur(w) {
                     s.end(w, cx);
                 }
             })
@@ -532,6 +542,7 @@ impl RenderOnce for GlassSlider {
             State {
                 follow: None,
                 focus,
+                press_focus: Default::default(),
                 pointer_focus: false,
                 thumb: Default::default(),
                 bounds: Default::default(),
@@ -555,12 +566,16 @@ impl RenderOnce for GlassSlider {
         let preview = window
             .touch_preview_started_at(state.entity_id())
             .filter(|_| !disabled);
-        let (thumb, follow) = state.update(cx, |s, cx| {
+        let focused = !disabled && focus.is_focused(window) && window.is_window_active();
+        let (thumb, follow, interrupted) = state.update(cx, |s, cx| {
+            // GPUI delivers blur after paint. Retire the contact tint and
+            // pending grip now, but let blur publish any rollback outside paint.
+            let interrupted = s.press_focus.update(focused) && !s.keep_mouse_on_blur(window);
             // A new range or a different stop supersedes a pointer edit.
             // Continuous mouse tracking allows a host to round each request.
             let replaced = s.scale != scale
                 || (s.value != value && (s.touch.is_some() || scale.step_size().is_some()));
-            if disabled || replaced || s.value != value {
+            if disabled || replaced || interrupted || s.value != value {
                 s.pending.cancel();
             }
             if !momentum && let Some(scrub) = s.touch.as_mut().and_then(|t| t.scrub.as_mut()) {
@@ -595,16 +610,15 @@ impl RenderOnce for GlassSlider {
                     window.defer(cx, move |w, cx| edit(false, w, cx));
                 }
             }
-            (s.thumb, s.follow)
+            (s.thumb, s.follow, interrupted)
         });
-        let focused = !disabled && focus.is_focused(window) && window.is_window_active();
         let show_ring = focused && !state.read(cx).pointer_focus;
         let dark = matches!(
             window.appearance(),
             WindowAppearance::Dark | WindowAppearance::VibrantDark
         );
         let mac26 = crate::control_style::macos_26() && crate::button::standard_contrast(window);
-        let contact = !disabled && (thumb.is_pressed() || thumb.previewing_touch());
+        let contact = !disabled && !interrupted && (thumb.is_pressed() || thumb.previewing_touch());
         let muted = mac26 && disabled && self.accent.is_none() && self.track.is_none();
         let opacity = if disabled && !muted { 0.42 } else { 1. };
         let track = self.track.unwrap_or_else(|| {
@@ -824,6 +838,11 @@ impl RenderOnce for GlassSlider {
                                 }
                             },
                             move |pressed, drag, time, w, cx| match drag {
+                                // Do not re-focus on a late claim, publish another
+                                // drag sample or start momentum after a transfer.
+                                _ if pressed.read(cx).transferred(w) => {
+                                    pressed.update(cx, |s, cx| s.end(w, cx));
+                                }
                                 Drag::Start { origin, at: x } => {
                                     let now = Instant::now();
                                     let down = w
@@ -948,7 +967,7 @@ impl RenderOnce for GlassSlider {
                         if !mouse_edit(&s.thumb, s.touch.as_ref()) {
                             return;
                         }
-                        if e.pressed_button != Some(MouseButton::Left) {
+                        if e.pressed_button != Some(MouseButton::Left) || s.transferred(w) {
                             tracking.update(cx, |s, cx| s.end(w, cx));
                             return;
                         }
@@ -1033,14 +1052,19 @@ impl RenderOnce for GlassSlider {
                 if !mouse_edit(&s.thumb, s.touch.as_ref()) || !s.pending.owns_up(w.is_touch_tap()) {
                     return;
                 }
-                up(Input::Pointer(scale.at(s.bounds, e.position.x)), w, cx);
+                if !s.transferred(w) {
+                    up(Input::Pointer(scale.at(s.bounds, e.position.x)), w, cx);
+                }
                 released.update(cx, |s, cx| s.end(w, cx));
             };
             el.track_focus(&focus)
                 .tab_stop(true)
                 .cursor_pointer()
                 .on_mouse_down(MouseButton::Left, move |e, w, cx| {
-                    if !pressed.read(cx).pending.accepts(w.is_touch_tap(), None) {
+                    let s = pressed.read(cx);
+                    if !s.pending.accepts(w.is_touch_tap(), None)
+                        || (w.is_touch_tap() && s.transferred(w))
+                    {
                         w.prevent_default();
                         return;
                     }
