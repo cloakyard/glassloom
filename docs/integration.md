@@ -234,6 +234,7 @@ python3 scripts/inspect-macos.py list
 python3 scripts/inspect-macos.py suite --jobs 4 --capture failure
 python3 scripts/inspect-macos.py run native/strength --scenario drag-return --capture frames
 python3 scripts/inspect-macos.py run native/range --scenario touch-key --capture frames
+python3 scripts/inspect-macos.py suite native/menu --capture frames
 python3 scripts/inspect-macos.py suite native/timeline --capture frames
 python3 scripts/inspect-macos.py suite native/studio --capture frames
 python3 scripts/inspect-macos.py suite native/library --capture frames
@@ -243,7 +244,7 @@ python3 scripts/inspect-macos.py run native/scroll --scenario touch-cancel --cap
 python3 scripts/inspect-macos.py watch native/soundings --scenario drag-reverse --jsonl
 ```
 
-The suite builds once for all 254 scenarios. The macOS 27.3.1 run passed 20,135 checks with simulated input. Check the top-level `status` and examine each case in `results`. A source edit during a run makes the whole suite stale. Repeat after saving or use `watch` to follow a single interaction.
+The suite builds once for all 267 scenarios. The macOS 27.3.1 run passed 20,911 checks with simulated input. Check the top-level `status` and examine each case in `results`. A source edit during a run makes the whole suite stale. Repeat after saving or use `watch` to follow a single interaction.
 
 For a single replay, open the images listed in `artifacts` and read `observations.checkpoints`. The slider should reach 100 and return to 50. When the switch reverses, its lens should move both ways with no change to the host value. The tab preview should return to Today without changing the panel. In the scroll scene, the content moves 48 pt behind a fixed glass panel. After cancellation, the next tap should fire exactly once.
 
@@ -251,7 +252,7 @@ For [keyboard and window interruptions](agent-inspection.md#inspect-keyboard-and
 
 In [Place Library](agent-inspection.md#inspect-place-library), compare the profile at `edited` and `returned`. The new text should survive even when the panel closes in the same update. Use each checkpoint’s `viewport` to size the image for the active window.
 
-The [thirteen scenes](../docs/agent-inspection.md#inspect-native-controls-on-macos) render into a private texture with simulated activation. Direct contacts exercise GPUI’s recognizer with synthetic samples. Use a visible window to test real focus, accessibility and presentation. Stop the watcher with Ctrl+C. Use `cargo clean --target-dir target/inspect-rust` to remove its isolated build.
+The [fourteen scenes](../docs/agent-inspection.md#inspect-native-controls-on-macos) render into a private texture with simulated activation. Direct contacts exercise GPUI’s recognizer with synthetic samples. Use a visible window to test real focus, accessibility and presentation. Stop the watcher with Ctrl+C. Use `cargo clean --target-dir target/inspect-rust` to remove its isolated build.
 
 ### Inspect a Web control without opening a window
 
@@ -3762,6 +3763,8 @@ div().size_full().bg(background).child(
 ```
 
 In [0.3 from source](#try-glassloom-03), mouse and keyboard triggers present the full command list immediately. A touch menu expands from its trigger, a context menu from the contact point and a branch from its parent row. These reveals take 400 ms including settling. Command labels fade in as the expanding panel makes room for them. Keyboard focus and scroll bounds are available immediately. To set one opening time for all inputs, pass `GlassMenuSurface::default().reveal_duration(duration)` to `.surface(...)`. Use `Duration::ZERO` to skip the reveal. Reduce Motion takes priority. Closing removes the commands immediately.
+
+If you press where a command will appear, holding until it appears does not select it. Press again once the label begins to show. A mouse drag that starts on the visible trigger can release on a visible command during settling. [Replay the menu reveal](agent-inspection.md#inspect-a-menu-during-reveal) to check both cases.
 
 Use `GlassMenuSurface` when a custom popover or material preview needs to share the menu’s glass, corners and shadow. Its `element` returns a GPUI div. Size it or supply children. The element draws the material only. Use `GlassMenu` for commands, submenus, keyboard tracking and accessibility.
 
