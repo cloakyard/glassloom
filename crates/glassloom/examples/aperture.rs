@@ -2,8 +2,8 @@
 #[path = "aperture/symbols.rs"]
 mod symbols;
 use glassloom::{
-    GlassButton, GlassImage, GlassMaterial, GlassMorph, GlassPairMotion, GlassPopover, GlassShape,
-    GlassSlider, GlassSurface, GlassSwitch,
+    GlassButton, GlassImage, GlassMaterial, GlassMorph, GlassPairMotion, GlassPopover,
+    GlassSegmentedPicker, GlassShape, GlassSlider, GlassSurface, GlassSwitch,
     gpui::{
         self, App, Application, Bounds, Context, CursorStyle, Div, Entity, FocusHandle, FontWeight,
         HitboxBehavior, KeyDownEvent, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent,
@@ -139,8 +139,6 @@ struct Aperture {
     lift: GlassPairMotion,
     morph: GlassMorph,
     strength: GlassPairMotion,
-    material_selection: GlassPairMotion,
-    shape_selection: GlassPairMotion,
     heading_family: Option<SharedString>,
 }
 
@@ -510,86 +508,68 @@ impl Aperture {
         })
         .on_shared_circle(px(44.))
         .content(icon(symbol, 23., ink));
-        bar.px(px(8.))
+        let selected = self.settings.photo;
+        let previews = self.photos.each_ref().map(|p| p.thumbnail.clone());
+        let scenes = GlassSegmentedPicker::new(
+            "scene",
+            "Scene",
+            TITLES,
+            selected,
+            bind(cx.weak_entity(), |s, value| s.photo = value),
+        )
+        .on_shared_surface(size(px(48.), px(48.)), ink, move |index, _| {
+            div()
+                .size(px(44.))
+                .rounded_full()
+                .p(px(4.))
+                .when(index == selected, |el| el.bg(rgb(0xffffff)))
+                .child(previews[index].clone().scaled_to_fit())
+        });
+        bar.pl(px(8.))
+            .pr(px(6.))
             .gap(px(4.))
             .child(play)
-            .child(div().h(px(26.)).w(px(1.)).mr(px(5.)).bg(ink).opacity(0.22))
-            .children(self.photos.iter().enumerate().map(|(i, photo)| {
-                let set = bind(cx.weak_entity(), |s, value| s.photo = value);
-                GlassButton::new(("scene", i), TITLES[i], move |w, cx| set(i, w, cx))
-                    .on_shared_circle(px(44.))
-                    .content(
-                        div()
-                            .size(px(44.))
-                            .rounded_full()
-                            .p(px(4.))
-                            .when(i == self.settings.photo, |el| {
-                                el.bg(rgb(0xffffff)).shadow_sm()
-                            })
-                            .child(photo.thumbnail.clone().scaled_to_fit()),
-                    )
-            }))
+            .child(div().h(px(26.)).w(px(1.)).mr(px(3.)).bg(ink).opacity(0.22))
+            .child(scenes)
     }
 
-    fn choices(&mut self, material: bool, w: &Window, cx: &Context<Self>) -> Div {
-        let (plate, ink) = plate(60., w);
-        let (id, motion, selected, width) = if material {
-            (
-                "material",
-                &mut self.material_selection,
-                self.settings.material,
-                85.,
-            )
-        } else {
-            ("shape", &mut self.shape_selection, self.settings.shape, 48.)
-        };
-        motion.set_target(px(selected as f32 * width));
-        let offset = motion.gap(w, cx);
-        let fill = if ink.r > 0.5 {
-            rgba(0xffffff47)
-        } else {
-            rgba(0xffffffca)
-        };
-        plate
-            .px(px(6.))
-            .child(
-                div()
-                    .absolute()
-                    .left(px(6.) + offset)
-                    .top(px(6.))
-                    .w(px(width))
-                    .h(px(48.))
-                    .rounded_full()
-                    .bg(fill)
-                    .shadow_sm(),
-            )
-            .children((0..3).map(|i| {
-                let set = bind(cx.weak_entity(), move |s, value| {
-                    if material {
-                        s.material = value
-                    } else {
-                        s.shape = value
-                    }
-                });
-                let label = if material { MATERIALS[i] } else { SHAPES[i].0 };
-                let action = GlassButton::new((id, i), label, move |w, cx| set(i, w, cx))
-                    .on_shared_surface(size(px(width), px(48.)));
-                if material {
-                    action.content(
-                        div()
-                            .text_color(ink)
-                            .text_size(px(15.))
-                            .font_weight(if i == selected {
-                                FontWeight::SEMIBOLD
-                            } else {
-                                FontWeight::MEDIUM
-                            })
-                            .child(label),
-                    )
+    fn materials(&self, w: &Window, cx: &Context<Self>) -> Div {
+        let (bar, ink) = plate(60., w);
+        let selected = self.settings.material;
+        let picker = GlassSegmentedPicker::new(
+            "material",
+            "Material",
+            MATERIALS,
+            selected,
+            bind(cx.weak_entity(), |s, value| s.material = value),
+        )
+        .on_shared_surface(size(px(85.), px(48.)), ink, move |index, color| {
+            div()
+                .text_color(color)
+                .text_size(px(15.))
+                .font_weight(if index == selected {
+                    FontWeight::SEMIBOLD
                 } else {
-                    action.content(icon(SHAPES[i].1, 22., ink))
-                }
-            }))
+                    FontWeight::MEDIUM
+                })
+                .child(MATERIALS[index])
+        });
+        bar.px(px(6.)).child(picker)
+    }
+
+    fn shapes(&self, w: &Window, cx: &Context<Self>) -> Div {
+        let (bar, ink) = plate(60., w);
+        let picker = GlassSegmentedPicker::new(
+            "shape",
+            "Lens shape",
+            SHAPES.map(|(label, _)| label),
+            self.settings.shape,
+            bind(cx.weak_entity(), |s, value| s.shape = value),
+        )
+        .on_shared_surface(size(px(48.), px(48.)), ink, |index, color| {
+            icon(SHAPES[index].1, 22., color)
+        });
+        bar.px(px(6.)).child(picker)
     }
 
     fn lens(&mut self, w: &Window, cx: &Context<Self>) -> impl IntoElement {
@@ -699,8 +679,8 @@ impl Render for Aperture {
             .items_center()
             .gap(px(12.))
             .child(self.film(w, cx))
-            .child(self.choices(true, w, cx))
-            .child(self.choices(false, w, cx));
+            .child(self.materials(w, cx))
+            .child(self.shapes(w, cx));
         div()
             .relative()
             .size_full()
@@ -850,8 +830,6 @@ fn open(w: &mut Window, cx: &mut App) -> Entity<Aperture> {
             lift: GlassPairMotion::new(px(0.)),
             morph: GlassMorph::default(),
             strength: GlassPairMotion::new(px(0.)),
-            material_selection: GlassPairMotion::new(px(0.)),
-            shape_selection: GlassPairMotion::new(px(0.)),
         }
     })
 }

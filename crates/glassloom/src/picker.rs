@@ -55,6 +55,22 @@ struct Interaction {
     contact: Option<Contact>,
     pressed: Option<usize>,
     keyboard: Option<usize>,
+    // Relative motion keeps the pickup point stable for a shared capsule.
+    // The standard desktop picker only changes when the hit option changes.
+    slide: Option<Slide>,
+}
+
+#[derive(PartialEq, Copy, Clone)]
+struct Slide {
+    start: Pixels,
+    current: Pixels,
+}
+
+impl Slide {
+    fn offset(self, origin: usize, width: Pixels, count: usize) -> Pixels {
+        (width * origin as f32 + (self.current - self.start))
+            .clamp(px(0.), width * count.saturating_sub(1) as f32)
+    }
 }
 
 impl Interaction {
@@ -64,6 +80,7 @@ impl Interaction {
         &self,
         button: Option<MouseButton>,
         active: bool,
+        x: Pixels,
         hit: impl FnOnce() -> Option<usize>,
     ) -> Option<Self> {
         self.origin?;
@@ -71,7 +88,25 @@ impl Interaction {
             return Some(Self::default());
         }
         let pressed = hit();
-        (pressed != self.pressed).then_some(Self { pressed, ..*self })
+        let mut slide = self.slide;
+        if pressed.is_some()
+            && let Some(scrub) = &mut slide
+        {
+            scrub.current = x;
+        }
+        let next = Self {
+            pressed,
+            slide,
+            ..*self
+        };
+        (next != *self).then_some(next)
+    }
+
+    fn preview(self, width: Pixels, count: usize) -> Option<Pixels> {
+        self.pressed?;
+        let origin = self.origin.or_else(|| self.contact.map(|c| c.origin))?;
+        let slide = self.slide?;
+        (slide.start != slide.current).then(|| slide.offset(origin, width, count))
     }
 
     fn cursor(self, selected: usize, enabled: &[bool]) -> Option<usize> {
@@ -120,10 +155,43 @@ struct PickerState {
     interaction: Interaction,
     selected: crate::touch::Selection<usize>,
     pending: crate::touch::PendingPress,
+    motion: Option<crate::GlassPairMotion>,
+    escape: Option<gpui::Subscription>,
 }
 
 impl PickerState {
+    // macOS can leave keyboard focus on an editor during a pointer press.
+    // Listen only for the life of this gesture and only in its own window.
+    fn arm_escape(&mut self, window: &Window, cx: &mut Context<Self>) {
+        if self.escape.is_some() {
+            return;
+        }
+        let owner = cx.weak_entity();
+        let id = window.window_handle().window_id();
+        self.escape = Some(cx.intercept_keystrokes(move |event, w, cx| {
+            if event.keystroke.key != "escape"
+                || event.keystroke.modifiers != Default::default()
+                || w.window_handle().window_id() != id
+            {
+                return;
+            }
+            let _ = owner.update(cx, |s, cx| {
+                if s.interaction.origin.is_some()
+                    || s.interaction.contact.is_some()
+                    || s.pending.part().is_some()
+                {
+                    s.pending.cancel();
+                    s.set(Interaction::default(), cx);
+                    cx.stop_propagation();
+                }
+            });
+        }));
+    }
+
     fn set(&mut self, next: Interaction, cx: &mut Context<Self>) {
+        if next.origin.is_none() && next.contact.is_none() && self.pending.part().is_none() {
+            self.escape = None;
+        }
         if self.interaction != next {
             self.interaction = next;
             cx.notify();
@@ -156,6 +224,7 @@ fn track_contact(
     state: gpui::Entity<PickerState>,
     enabled: Rc<[bool]>,
     select: SelectAction,
+    shared: bool,
 ) {
     use gpui::{Axis, TouchDragEvent, TouchPhase};
     window.on_mouse_event(move |event: &TouchDragEvent, phase, w, cx| {
@@ -189,7 +258,12 @@ fn track_contact(
                 }
                 if event.position == event.start_position {
                     crate::touch::preview_press(w, state.entity_id(), index, cx);
-                    state.read(cx).pending.offer(event, state.entity_id(), w);
+                    state.update(cx, |s, cx| {
+                        s.pending.offer(event, state.entity_id(), w);
+                        if s.pending.part().is_some() {
+                            s.arm_escape(w, cx);
+                        }
+                    });
                     return;
                 }
                 if state.read(cx).pending.part() != Some(index) {
@@ -229,6 +303,10 @@ fn track_contact(
             Interaction {
                 contact: Some(contact),
                 pressed,
+                slide: shared.then_some(Slide {
+                    start: event.start_position.x,
+                    current: event.position.x,
+                }),
                 ..Interaction::default()
             }
         };
@@ -244,6 +322,12 @@ fn track_contact(
             state.update(cx, |s, cx| s.set(next, cx));
         }
     });
+}
+
+struct SharedFace {
+    size: gpui::Size<Pixels>,
+    ink: Hsla,
+    content: Box<dyn FnMut(usize, Hsla) -> gpui::AnyElement>,
 }
 
 /// A controlled picker. Render it with the updated selected index after an action.
@@ -262,6 +346,7 @@ pub struct GlassSegmentedPicker {
     accent: Option<Hsla>,
     focus: Option<FocusHandle>,
     touch_size: Option<gpui::Size<Pixels>>,
+    shared: Option<SharedFace>,
 }
 
 impl GlassSegmentedPicker {
@@ -291,6 +376,7 @@ impl GlassSegmentedPicker {
             accent: None,
             focus: None,
             touch_size: None,
+            shared: None,
         }
     }
 
@@ -300,6 +386,27 @@ impl GlassSegmentedPicker {
     /// Dragging previews an enabled option and commits only on lift.
     pub fn touch_targets(mut self, minimum: gpui::Size<Pixels>) -> Self {
         self.touch_size = Some(minimum);
+        self
+    }
+
+    /// Place equal-size segments on an existing glass plate. Supply the size of
+    /// one segment and the plate's adaptive foreground. The builder receives
+    /// each index and its current ink for drawing an icon, thumbnail or text.
+    /// Keep the original option labels descriptive for accessibility.
+    ///
+    /// This replaces the desktop track and its strength setting. The moving
+    /// capsule previews a drag without committing a value until release.
+    pub fn on_shared_surface<E: IntoElement>(
+        mut self,
+        segment: gpui::Size<Pixels>,
+        ink: impl Into<Hsla>,
+        mut content: impl FnMut(usize, Hsla) -> E + 'static,
+    ) -> Self {
+        self.shared = Some(SharedFace {
+            size: gpui::size(segment.width.max(px(1.)), segment.height.max(px(1.))),
+            ink: ink.into(),
+            content: Box::new(move |index, ink| content(index, ink).into_any_element()),
+        });
         self
     }
 
@@ -365,6 +472,8 @@ impl RenderOnce for GlassSegmentedPicker {
                 interaction: Interaction::default(),
                 selected: crate::touch::Selection::new(self.selected),
                 pending: Default::default(),
+                motion: None,
+                escape: None,
             }
         });
         let count = self.labels.len();
@@ -409,32 +518,50 @@ impl RenderOnce for GlassSegmentedPicker {
             window.appearance(),
             WindowAppearance::Dark | WindowAppearance::VibrantDark
         );
-        let text_style = window.text_style();
-        let width = self
-            .labels
-            .iter()
-            .flat_map(|label| label.lines())
-            .map(|line| {
-                window
-                    .text_system()
-                    .shape_line(
-                        line.to_owned().into(),
-                        px(13.),
-                        &[text_style.to_run(line.len())],
-                        None,
-                    )
-                    .width
-                    .ceil()
-            })
-            .max()
-            .unwrap_or_default()
-            + px(if mac26 { 20. } else { 24. });
+        let shared = self.shared.is_some();
+        let height = self
+            .shared
+            .as_ref()
+            .map_or(px(24.), |face| face.size.height);
+        let radius = if shared { height / 2. } else { px(6.) };
+        let width = if let Some(face) = &self.shared {
+            // Icons and thumbnails have a fixed face. Their accessible
+            // labels need no shaping or measurement during a drag.
+            face.size.width
+        } else {
+            let text_style = window.text_style();
+            self.labels
+                .iter()
+                .flat_map(|label| label.lines())
+                .map(|line| {
+                    window
+                        .text_system()
+                        .shape_line(
+                            line.to_owned().into(),
+                            px(13.),
+                            &[text_style.to_run(line.len())],
+                            None,
+                        )
+                        .width
+                        .ceil()
+                })
+                .max()
+                .unwrap_or_default()
+                + px(if mac26 { 20. } else { 24. })
+        };
         let width = self
             .touch_size
             .map_or(width, |minimum| width.max(minimum.width));
-        let accent = self
-            .accent
-            .unwrap_or_else(|| crate::control_style::selection(dark));
+        let inset = self
+            .shared
+            .as_ref()
+            .map(|face| crate::control_style::inset_selection(face.ink.l > 0.5));
+        let accent = self.accent.unwrap_or_else(|| {
+            inset.map_or_else(
+                || crate::control_style::selection(dark),
+                |(_, color)| color.into(),
+            )
+        });
         let standard = !self.opaque && crate::button::standard_contrast(window);
         let dim = interaction
             .contact
@@ -466,10 +593,10 @@ impl RenderOnce for GlassSegmentedPicker {
             .relative()
             .flex_none()
             .flex()
-            .h(px(24.))
+            .h(height)
             .w(width * count as f32)
             .text_size(px(13.))
-            .line_height(px(24.));
+            .line_height(height);
         #[cfg(gpui_accesskit)]
         {
             group = group
@@ -491,7 +618,7 @@ impl RenderOnce for GlassSegmentedPicker {
 
         let tracking_state = state.clone();
         let pointer_enabled = enabled.clone();
-        let strength = self.strength;
+        let strength = self.strength.filter(|_| !shared);
         let opaque = self.opaque;
         #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
         let peer_spec = (
@@ -503,7 +630,7 @@ impl RenderOnce for GlassSegmentedPicker {
         );
         let target_height = self
             .touch_size
-            .map_or(px(24.), |size| size.height.max(px(24.)));
+            .map_or(height, |size| size.height.max(height));
         let drag = (!disabled).then(|| (state.clone(), enabled.clone(), self.select.clone()));
         let track_face = canvas(
             move |mut bounds, w, _| {
@@ -521,9 +648,11 @@ impl RenderOnce for GlassSegmentedPicker {
                             crate::GlassCalibration::for_window(w, cx),
                         );
                 }
-                w.paint_quad(gpui::fill(bounds, track).corner_radii(px(6.)));
+                if !shared {
+                    w.paint_quad(gpui::fill(bounds, track).corner_radii(radius));
+                }
                 if let Some((target, options, select)) = drag {
-                    track_contact(w, hitbox.clone(), width, target, options, select);
+                    track_contact(w, hitbox.clone(), width, target, options, select, shared);
                 }
                 // A new press or a lost button may precede the first pressed frame.
                 if !disabled {
@@ -549,9 +678,12 @@ impl RenderOnce for GlassSegmentedPicker {
                                 .filter(|&i| pointer_enabled.get(i) == Some(&true))
                         };
                         let input = &tracking_state.read(cx).interaction;
-                        if let Some(next) =
-                            input.mouse_move(event.pressed_button, w.is_window_active(), hit)
-                        {
+                        if let Some(next) = input.mouse_move(
+                            event.pressed_button,
+                            w.is_window_active(),
+                            event.position.x,
+                            hit,
+                        ) {
                             tracking_state.update(cx, |s, cx| s.set(next, cx));
                         }
                     });
@@ -587,17 +719,56 @@ impl RenderOnce for GlassSegmentedPicker {
         .inset_0()
         .size_full();
         group = group.child(track_face);
+        if let Some((face, _)) = inset
+            && selected < count
+        {
+            let offset = state.update(cx, |s, cx| {
+                let home = width * selected as f32;
+                let motion = s
+                    .motion
+                    .get_or_insert_with(|| crate::GlassPairMotion::new(home));
+                if let Some(x) = interaction.preview(width, count) {
+                    // The contact owns the capsule until lift. Retarget from
+                    // the last painted contact on commit or cancellation.
+                    motion.set_target(x);
+                    motion.finish();
+                } else {
+                    motion.set_target(home);
+                }
+                motion
+                    .gap(window, cx)
+                    .clamp(px(0.), width * (count - 1) as f32)
+            });
+            group = group.child(
+                div()
+                    .absolute()
+                    .left(offset)
+                    .top_0()
+                    .w(width)
+                    .h(height)
+                    .rounded(radius)
+                    .bg(face)
+                    .shadow_sm()
+                    .when(!enabled[selected], |el| el.opacity(0.5)),
+            );
+        } else if state.read(cx).motion.is_some() {
+            state.update(cx, |s, _| s.motion = None);
+        }
 
         for (index, label) in self.labels.into_iter().enumerate() {
             let disabled = !enabled[index];
             let checked = index == selected;
             let pressed = highlighted == Some(index);
             let dimmed = dim.filter(|_| pressed);
-            let ink: Hsla = match (checked, disabled) {
-                (true, false) => rgba(0xffffffff).into(),
-                (true, true) => rgba(0xffffff88).into(),
-                (false, false) => unselected,
-                (false, true) => unavailable,
+            let ink: Hsla = if let Some(face) = &self.shared {
+                if checked { accent } else { face.ink }
+            } else {
+                match (checked, disabled) {
+                    (true, false) => rgba(0xffffffff).into(),
+                    (true, true) => rgba(0xffffff88).into(),
+                    (false, false) => unselected,
+                    (false, true) => unavailable,
+                }
             };
             let mut item = div()
                 .id(index)
@@ -611,9 +782,9 @@ impl RenderOnce for GlassSegmentedPicker {
                 .flex_col()
                 .justify_center()
                 .text_center()
-                .rounded(px(6.))
+                .rounded(radius)
                 .text_color(ink.opacity(dimmed.unwrap_or(1.)));
-            if checked {
+            if checked && !shared {
                 let tint = if !disabled {
                     1.
                 } else if mac26_standard {
@@ -623,7 +794,7 @@ impl RenderOnce for GlassSegmentedPicker {
                 };
                 item = item.bg(accent.opacity(tint));
             }
-            if pressed && dimmed.is_none() {
+            if pressed && dimmed.is_none() && !shared {
                 // The selected face responds like the filled slider rail.
                 // Dragging over an unselected option shades only the track.
                 let amount = match (dark, checked) {
@@ -638,11 +809,12 @@ impl RenderOnce for GlassSegmentedPicker {
                     div()
                         .absolute()
                         .inset_0()
-                        .rounded(px(6.))
+                        .rounded(radius)
                         .bg(normal.opacity(amount)),
                 );
             }
-            if index > 0
+            if !shared
+                && index > 0
                 && !checked
                 && index - 1 != selected
                 && !pressed
@@ -723,7 +895,7 @@ impl RenderOnce for GlassSegmentedPicker {
                 let up = state.clone();
                 let action = self.select.clone();
                 item = item
-                    .on_mouse_down(MouseButton::Left, move |_, window, cx| {
+                    .on_mouse_down(MouseButton::Left, move |event, window, cx| {
                         let input = down.read(cx);
                         if input.interaction.contact.is_some()
                             || !input.pending.accepts(window.is_touch_tap(), Some(index))
@@ -737,10 +909,15 @@ impl RenderOnce for GlassSegmentedPicker {
                         }
                         down.update(cx, |s, cx| {
                             s.pending.arm_mouse(window.is_touch_tap());
+                            s.arm_escape(window, cx);
                             s.set(
                                 Interaction {
                                     origin: Some(index),
                                     pressed: Some(index),
+                                    slide: shared.then_some(Slide {
+                                        start: event.position.x,
+                                        current: event.position.x,
+                                    }),
                                     ..Interaction::default()
                                 },
                                 cx,
@@ -780,7 +957,16 @@ impl RenderOnce for GlassSegmentedPicker {
                         }
                     });
             }
-            group = group.child(item.child(label));
+            if let Some(face) = &mut self.shared {
+                item = item
+                    .items_center()
+                    .when(disabled, |el| el.opacity(0.45))
+                    .when(pressed, |el| el.opacity(dimmed.unwrap_or(0.72)))
+                    .child((face.content)(index, ink));
+            } else {
+                item = item.child(label);
+            }
+            group = group.child(item);
         }
         if !disabled
             && focus.is_focused(window)
@@ -798,14 +984,14 @@ impl RenderOnce for GlassSegmentedPicker {
                     .left(width * index as f32 - px(3.))
                     .top(px(-3.))
                     .w(width + px(6.))
-                    .h(px(30.))
-                    .rounded(px(9.))
+                    .h(height + px(6.))
+                    .rounded(radius + px(3.))
                     .border(px(3.))
                     .border_color(rgba(ring)),
             );
         }
         let tap = self.touch_size.filter(|_| count != 0).map(|minimum| {
-            let size = gpui::size(width * count as f32, minimum.height.max(px(24.)));
+            let size = gpui::size(width * count as f32, minimum.height.max(height));
             (size, enabled.clone(), self.select.clone(), state.clone())
         });
         let group = group.when(!disabled, |el| {
@@ -890,8 +1076,77 @@ impl RenderOnce for GlassSegmentedPicker {
 
 #[cfg(test)]
 mod tests {
-    use super::{Contact, Interaction, adjacent};
-    use gpui::MouseButton;
+    use super::{Contact, Interaction, Slide, adjacent};
+    use gpui::{MouseButton, px};
+
+    #[test]
+    fn shared_capsule_tracks_inside_one_choice_and_reverses_without_changing_selection() {
+        let down = Interaction {
+            origin: Some(1),
+            pressed: Some(1),
+            slide: Some(Slide {
+                start: px(191.),
+                current: px(191.),
+            }),
+            ..Default::default()
+        };
+        let left = Some(MouseButton::Left);
+        assert_eq!(down.preview(px(85.), 3), None);
+        let mut drag = down;
+        for (x, hit, expected) in [
+            (200., 1, 94.),
+            (235., 2, 129.),
+            (302., 2, 170.),
+            (162., 1, 56.),
+            (84., 0, 0.),
+        ] {
+            drag = drag.mouse_move(left, true, px(x), || Some(hit)).unwrap();
+            assert_eq!(drag.preview(px(85.), 3), Some(px(expected)));
+            assert_eq!(drag.cursor(1, &[true; 3]), Some(1));
+            assert!(drag.mouse_move(left, true, px(x), || Some(hit)).is_none());
+            let touch = Interaction {
+                origin: None,
+                contact: Some(Contact {
+                    origin: 1,
+                    scroll: false,
+                }),
+                ..drag
+            };
+            assert_eq!(touch.preview(px(85.), 3), drag.preview(px(85.), 3));
+        }
+    }
+
+    #[test]
+    fn shared_capsule_stops_when_obscured_interrupted_or_disabled() {
+        let drag = Interaction {
+            origin: Some(0),
+            pressed: Some(1),
+            slide: Some(Slide {
+                start: px(17.),
+                current: px(67.),
+            }),
+            ..Default::default()
+        };
+        let left = Some(MouseButton::Left);
+        let outside = drag.mouse_move(left, true, px(200.), || None).unwrap();
+        assert_eq!(outside.preview(px(48.), 3), None);
+        assert!(outside.mouse_move(left, true, px(210.), || None).is_none());
+        let back = outside.mouse_move(left, true, px(51.), || Some(1)).unwrap();
+        assert_eq!(back.preview(px(48.), 3), Some(px(34.)));
+        for cancelled in [
+            back.mouse_move(left, false, px(51.), || unreachable!())
+                .unwrap(),
+            back.reconcile(&[true, false, true]),
+            back.reconcile(&[]),
+        ] {
+            assert_eq!(cancelled.preview(px(48.), 3), None);
+            assert!(
+                cancelled
+                    .mouse_move(left, true, px(67.), || Some(1))
+                    .is_none()
+            );
+        }
+    }
 
     #[test]
     fn a_lost_button_or_inactive_window_ends_the_drag_before_repaint() {
@@ -906,12 +1161,18 @@ mod tests {
             (Some(MouseButton::Right), true),
             (left, false),
         ] {
-            let cancelled = near.mouse_move(button, active, || unreachable!()).unwrap();
+            let cancelled = near
+                .mouse_move(button, active, px(0.), || unreachable!())
+                .unwrap();
             assert_eq!(cancelled.origin, None);
             assert_eq!(cancelled.pressed, None);
             // The old listener is still installed. Moving to Far with Left
             // down again cannot rearm its release without a new press.
-            assert!(cancelled.mouse_move(left, true, || Some(2)).is_none());
+            assert!(
+                cancelled
+                    .mouse_move(left, true, px(0.), || Some(2))
+                    .is_none()
+            );
         }
     }
 
@@ -923,10 +1184,10 @@ mod tests {
             ..Default::default()
         };
         let left = Some(MouseButton::Left);
-        assert!(near.mouse_move(left, true, || Some(0)).is_none());
-        let outside = near.mouse_move(left, true, || None).unwrap();
+        assert!(near.mouse_move(left, true, px(0.), || Some(0)).is_none());
+        let outside = near.mouse_move(left, true, px(0.), || None).unwrap();
         assert_eq!(outside.pressed, None);
-        let far = outside.mouse_move(left, true, || Some(2)).unwrap();
+        let far = outside.mouse_move(left, true, px(0.), || Some(2)).unwrap();
         assert_eq!(far.origin, Some(0));
         assert_eq!(far.pressed, Some(2));
     }
@@ -947,7 +1208,11 @@ mod tests {
         };
         for owner in [keyboard, direct] {
             for button in [None, Some(MouseButton::Left)] {
-                assert!(owner.mouse_move(button, true, || unreachable!()).is_none());
+                assert!(
+                    owner
+                        .mouse_move(button, true, px(0.), || unreachable!())
+                        .is_none()
+                );
             }
         }
     }

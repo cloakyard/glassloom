@@ -2,6 +2,14 @@
 //! accessibility rules. A flat track never reads the backdrop.
 use gpui::{Hsla, Window, rgb};
 
+// A neutral inset face and tinted foreground for a shared glass plate.
+// A picker and a destination bar differ in semantics, not in resting ink.
+pub(crate) fn inset_selection(night: bool) -> (gpui::Rgba, gpui::Rgba) {
+    let face = gpui::rgba(if night { 0x00000070 } else { 0xffffff88 });
+    let accent = rgb(if night { 0x72caff } else { 0x0050b4 });
+    (face, accent)
+}
+
 pub(crate) fn solid_track(window: &Window, opaque: bool, has_glass: bool) -> bool {
     opaque
         || (crate::reduced_transparency(window)

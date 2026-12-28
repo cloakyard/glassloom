@@ -132,8 +132,7 @@ impl Landing {
     }
 
     pub fn tones(self, night: bool, lift: f32) -> [gpui::Rgba; 3] {
-        let accent = rgb(if night { 0x72caff } else { 0x0050b4 });
-        let mut face = rgba(if night { 0x00000070 } else { 0xffffff88 });
+        let (mut face, accent) = crate::control_style::inset_selection(night);
         face.a *= 1. - 0.76 * lift;
         if matches!(self, Self::Dock { .. }) {
             return [face, face, accent];
