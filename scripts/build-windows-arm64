@@ -1,0 +1,99 @@
+#!/usr/bin/env python3
+"""Cross-build GPUI examples for a Windows ARM64 desktop from a Unix host."""
+import argparse
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import subprocess
+from tempfile import TemporaryDirectory
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+
+ROOT = Path(__file__).resolve().parents[1]
+TARGET = "aarch64-pc-windows-gnullvm"
+PREFIX = "aarch64-w64-mingw32-"
+DEFAULTS = ["surface", "opaque", "library", "slider", "switch", "ranges"]
+
+
+def toolchain(stage):
+    # GPUI embeds its DPI manifest automatically only on a Windows build host.
+    # rustc recognizes the -clang suffix and uses the compiler driver protocol.
+    subprocess.run([PREFIX + "windres", "-i", "resources/windows/gpui.rc",
+                    "-O", "coff", "-o", stage / "manifest.o"],
+                   cwd=ROOT / ".deps/gpui", check=True)
+    # A random absolute linker path would invalidate every cached dependency.
+    # Keep the name stable until the resource changes and resolve it via PATH.
+    digest = sha256((stage / "manifest.o").read_bytes()).hexdigest()[:16]
+    linker = stage / f"gpui-{digest}-clang"
+    linker.write_text('#!/bin/sh\nexec aarch64-w64-mingw32-clang "$@" "$(dirname "$0")/manifest.o"\n')
+    linker.chmod(0o755)
+    env = os.environ.copy()
+    env.setdefault("CARGO_TARGET_DIR", str(ROOT / "target/windows-arm64"))
+    env.update(PATH=str(stage) + os.pathsep + env["PATH"],
+               CARGO_TARGET_AARCH64_PC_WINDOWS_GNULLVM_LINKER=linker.name,
+               CC_aarch64_pc_windows_gnullvm=PREFIX + "clang",
+               CXX_aarch64_pc_windows_gnullvm=PREFIX + "clang++",
+               AR_aarch64_pc_windows_gnullvm="llvm-ar", CARGO_INCREMENTAL="0",
+               CARGO_PROFILE_DEV_DEBUG="0", CARGO_PROFILE_DEV_DEBUG_ASSERTIONS="true")
+    return env
+
+
+def build(names, env, *, glass):
+    command = ["cargo", "build", "--locked", "-p", "glassloom", "--target", TARGET,
+               "--message-format=json-render-diagnostics"]
+    if glass:
+        command.extend(["--features", "windows-glass"])
+    for name in names:
+        command.extend(["--example", name])
+    log = subprocess.check_output(command, cwd=ROOT, env=env)
+    examples = {msg["target"]["name"]: Path(msg["executable"])
+                for msg in map(json.loads, log.splitlines())
+                if msg.get("executable") and "example" in msg["target"]["kind"]}
+    for name in names:
+        yield name if glass else "opaque", examples[name]
+
+
+def package(names, output):
+    subprocess.run([ROOT / "scripts/prepare"], cwd=ROOT, check=True)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=output.parent) as temp:
+        stage = Path(temp)
+        env = toolchain(stage)
+        payload = stage / "apps.zip"
+        with ZipFile(payload, "w") as archive:
+            # Both variants produce surface.exe. Save the glass build first.
+            for glass, batch in [(True, [n for n in names if n != "opaque"]),
+                                 (False, ["surface"] if "opaque" in names else [])]:
+                if not batch:
+                    continue
+                for name, binary in build(batch, env, glass=glass):
+                    dest = stage / "stripped.exe"
+                    subprocess.run(["llvm-strip", "-o", dest, binary], check=True)
+                    info = subprocess.check_output(["llvm-readobj", "--coff-resources", dest])
+                    if b"COFF-ARM64" not in info or b"MANIFEST (ID 24)" not in info:
+                        raise ValueError(f"{name}: expected an ARM64 executable with a manifest")
+                    archive.writestr(ZipInfo(f"{name}.exe"), dest.read_bytes(), ZIP_DEFLATED)
+        digest = sha256()
+        with payload.open("rb") as source, output.open("xb") as sink:
+            while chunk := source.read(1024 * 1024):
+                digest.update(chunk)
+                sink.write(chunk)
+        print(f"{digest.hexdigest()}  {output}")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("-o", "--output", type=Path, default=ROOT / "target/Glassloom-Windows-ARM64.zip",
+                        help="new ZIP file, existing files are preserved")
+    parser.add_argument("examples", nargs="*", default=DEFAULTS,
+                        help="replace the default set of " + ", ".join(DEFAULTS))
+    args = parser.parse_args()
+    known = {f.stem for f in (ROOT / "crates/glassloom/examples").glob("*.rs")} | {"opaque"}
+    if unknown := set(args.examples) - known:
+        parser.error("unknown examples: " + ", ".join(sorted(unknown)))
+    if args.output.exists():
+        parser.error(f"{args.output} already exists, choose another output")
+    try:
+        package(list(dict.fromkeys(args.examples)), args.output.absolute())
+    except (OSError, ValueError, subprocess.CalledProcessError) as error:
+        parser.error(str(error))
