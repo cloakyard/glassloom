@@ -18,9 +18,9 @@ def capture_run(path, binary, width, mode, hz, *, ordered=False):
     capture_case(path, binary, width, 24, mode, hz, wheel=True, layer="ordered" if ordered else "0")
 
 
-def resume_summary(trace, queued, starts, first, submitted, missing):
+def resume_summary(trace, queued, starts, first, submitted, missing, *, pauses=PAUSES):
     """Measure five holds, including the hold of the last warm-up scene."""
-    held = {step: [] for step in PAUSES}
+    held = {step: [] for step in pauses}
     unknown = set()
     for row in trace["drawables"]:
         i = int(-row["x"] / trace["scale"])
@@ -34,10 +34,10 @@ def resume_summary(trace, queued, starts, first, submitted, missing):
     summaries = []
     for step in range(1, 144):
         gap = queued[step+1] - starts[step]
-        if step not in PAUSES:
-            assert gap < min(PAUSES.values())-2, f"Unexpected pause after step {step}"
+        if step not in pauses:
+            assert gap < min(pauses.values())-2, f"Unexpected pause after step {step}"
             continue
-        target = PAUSES[step]
+        target = pauses[step]
         assert target-2 <= gap <= target+90, f"Wrong pause after step {step}"
         burst = range(step+1, step+25)
         visible = next((i for i in burst if i in first), None)

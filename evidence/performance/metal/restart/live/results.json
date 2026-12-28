@@ -1,0 +1,3016 @@
+{
+  "conditions": {
+    "gpu": "Apple M2 Max",
+    "driver": "com.apple.AGXMetalG14X",
+    "driver_build": "363.5.5",
+    "os": "Version 27.3.1 (Build 26C91)",
+    "scale": 2,
+    "appearance": "NSAppearanceNameAqua",
+    "screen_width": 3456,
+    "screen_height": 2234,
+    "max_hz": 120,
+    "reduce_transparency": false,
+    "increase_contrast": false
+  },
+  "probes": {
+    "before": "43c9894d2b323eff28c7d77b3bd25bf5c87f39e4723a151655c1e73df8e9c81d",
+    "after": "9499225980df3bf4b35453ad0e2181495017079eed21af237be7dad7c1f5a296"
+  },
+  "summary": [
+    {
+      "hz": 120,
+      "build": "before",
+      "windows": 8,
+      "idle": 0,
+      "repeats": 24,
+      "gpu_ms": 1266.582,
+      "presented": 960,
+      "enqueue": 38.706,
+      "pauses": [
+        {
+          "ms": 180,
+          "trials": 8,
+          "visible": 8,
+          "first": 8,
+          "median_ms": 24.626
+        },
+        {
+          "ms": 420,
+          "trials": 16,
+          "visible": 16,
+          "first": 16,
+          "median_ms": 24.888
+        },
+        {
+          "ms": 750,
+          "trials": 8,
+          "visible": 8,
+          "first": 8,
+          "median_ms": 24.871
+        },
+        {
+          "ms": 1500,
+          "trials": 8,
+          "visible": 8,
+          "first": 8,
+          "median_ms": 22.737
+        }
+      ]
+    },
+    {
+      "hz": 120,
+      "build": "after",
+      "windows": 8,
+      "idle": 0,
+      "repeats": 61,
+      "gpu_ms": 1280.224,
+      "presented": 960,
+      "enqueue": 36.6735,
+      "pauses": [
+        {
+          "ms": 180,
+          "trials": 8,
+          "visible": 8,
+          "first": 8,
+          "median_ms": 24.574
+        },
+        {
+          "ms": 420,
+          "trials": 16,
+          "visible": 16,
+          "first": 16,
+          "median_ms": 23.954
+        },
+        {
+          "ms": 750,
+          "trials": 8,
+          "visible": 8,
+          "first": 8,
+          "median_ms": 25.797
+        },
+        {
+          "ms": 1500,
+          "trials": 8,
+          "visible": 8,
+          "first": 8,
+          "median_ms": 27.716
+        }
+      ]
+    },
+    {
+      "hz": 60,
+      "build": "before",
+      "windows": 4,
+      "idle": 0,
+      "repeats": 31,
+      "gpu_ms": 604.207,
+      "presented": 480,
+      "enqueue": 29.075,
+      "pauses": [
+        {
+          "ms": 180,
+          "trials": 4,
+          "visible": 4,
+          "first": 4,
+          "median_ms": 24.398
+        },
+        {
+          "ms": 420,
+          "trials": 8,
+          "visible": 8,
+          "first": 8,
+          "median_ms": 24.398
+        },
+        {
+          "ms": 750,
+          "trials": 4,
+          "visible": 4,
+          "first": 4,
+          "median_ms": 24.844
+        },
+        {
+          "ms": 1500,
+          "trials": 4,
+          "visible": 4,
+          "first": 4,
+          "median_ms": 28.136
+        }
+      ]
+    },
+    {
+      "hz": 60,
+      "build": "after",
+      "windows": 4,
+      "idle": 0,
+      "repeats": 51,
+      "gpu_ms": 601.947,
+      "presented": 480,
+      "enqueue": 29.0565,
+      "pauses": [
+        {
+          "ms": 180,
+          "trials": 4,
+          "visible": 4,
+          "first": 4,
+          "median_ms": 24.364
+        },
+        {
+          "ms": 420,
+          "trials": 8,
+          "visible": 8,
+          "first": 8,
+          "median_ms": 26.892
+        },
+        {
+          "ms": 750,
+          "trials": 4,
+          "visible": 4,
+          "first": 4,
+          "median_ms": 24.476
+        },
+        {
+          "ms": 1500,
+          "trials": 4,
+          "visible": 4,
+          "first": 4,
+          "median_ms": 28.984
+        }
+      ]
+    }
+  ],
+  "runs": [
+    {
+      "order": "forward",
+      "build": "before",
+      "width": 1920,
+      "mode": "independent",
+      "hz": 120,
+      "warmup_missing": [],
+      "missing": [],
+      "presented": 120,
+      "idle": 0,
+      "late": 120,
+      "skipped": [],
+      "unsubmitted": 0,
+      "ties": [],
+      "regressions": [],
+      "repeats": [
+        [
+          72,
+          37.727,
+          0.5203
+        ],
+        [
+          96,
+          38.049,
+          0.473
+        ],
+        [
+          120,
+          906.844,
+          0.5032
+        ],
+        [
+          144,
+          901.692,
+          0.5129
+        ]
+      ],
+      "gpu_ms": 115.181,
+      "holds": [
+        {
+          "held_step": 24,
+          "requested_ms": 180,
+          "actual_ms": 187.035,
+          "first_visible_step": 25,
+          "first_visible_ms": 23.733,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 0,
+          "held_repeat_gpu_ms": 0
+        },
+        {
+          "held_step": 48,
+          "requested_ms": 420,
+          "actual_ms": 440.003,
+          "first_visible_step": 49,
+          "first_visible_ms": 20.721,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 0,
+          "held_repeat_gpu_ms": 0
+        },
+        {
+          "held_step": 72,
+          "requested_ms": 420,
+          "actual_ms": 440.265,
+          "first_visible_step": 73,
+          "first_visible_ms": 24.841,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 1,
+          "held_repeat_gpu_ms": 0.52
+        },
+        {
+          "held_step": 96,
+          "requested_ms": 750,
+          "actual_ms": 753.131,
+          "first_visible_step": 97,
+          "first_visible_ms": 28.946,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 1,
+          "held_repeat_gpu_ms": 0.473
+        },
+        {
+          "held_step": 120,
+          "requested_ms": 1500,
+          "actual_ms": 1573.349,
+          "first_visible_step": 121,
+          "first_visible_ms": 20.737,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 1,
+          "held_repeat_gpu_ms": 0.503
+        }
+      ],
+      "enqueue": 44.149,
+      "update": 44.126
+    },
+    {
+      "order": "forward",
+      "build": "after",
+      "width": 1920,
+      "mode": "independent",
+      "hz": 120,
+      "warmup_missing": [],
+      "missing": [],
+      "presented": 120,
+      "idle": 0,
+      "late": 120,
+      "skipped": [],
+      "unsubmitted": 0,
+      "ties": [],
+      "regressions": [],
+      "repeats": [
+        [
+          48,
+          283.433,
+          0.4821
+        ],
+        [
+          72,
+          283.848,
+          0.7323
+        ],
+        [
+          96,
+          283.727,
+          0.4806
+        ],
+        [
+          120,
+          292.489,
+          0.4962
+        ],
+        [
+          120,
+          908.87,
+          0.5259
+        ],
+        [
+          144,
+          36.904,
+          0.5017
+        ],
+        [
+          144,
+          46.401,
+          0.4844
+        ],
+        [
+          144,
+          296.382,
+          0.2931
+        ],
+        [
+          144,
+          913.134,
+          0.4884
+        ]
+      ],
+      "gpu_ms": 120.918,
+      "holds": [
+        {
+          "held_step": 24,
+          "requested_ms": 180,
+          "actual_ms": 186.024,
+          "first_visible_step": 25,
+          "first_visible_ms": 24.754,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 0,
+          "held_repeat_gpu_ms": 0
+        },
+        {
+          "held_step": 48,
+          "requested_ms": 420,
+          "actual_ms": 440.026,
+          "first_visible_step": 49,
+          "first_visible_ms": 20.725,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 1,
+          "held_repeat_gpu_ms": 0.482
+        },
+        {
+          "held_step": 72,
+          "requested_ms": 420,
+          "actual_ms": 440.026,
+          "first_visible_step": 73,
+          "first_visible_ms": 20.768,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 1,
+          "held_repeat_gpu_ms": 0.732
+        },
+        {
+          "held_step": 96,
+          "requested_ms": 750,
+          "actual_ms": 784.04,
+          "first_visible_step": 97,
+          "first_visible_ms": 26.74,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 1,
+          "held_repeat_gpu_ms": 0.481
+        },
+        {
+          "held_step": 120,
+          "requested_ms": 1500,
+          "actual_ms": 1573.37,
+          "first_visible_step": 121,
+          "first_visible_ms": 20.724,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 2,
+          "held_repeat_gpu_ms": 1.022
+        }
+      ],
+      "enqueue": 45.787,
+      "update": 45.748
+    },
+    {
+      "order": "forward",
+      "build": "before",
+      "width": 1920,
+      "mode": "shared",
+      "hz": 120,
+      "warmup_missing": [
+        1
+      ],
+      "missing": [],
+      "presented": 120,
+      "idle": 0,
+      "late": 120,
+      "skipped": [
+        1
+      ],
+      "unsubmitted": 0,
+      "ties": [],
+      "regressions": [],
+      "repeats": [
+        [
+          96,
+          42.601,
+          0.9882
+        ],
+        [
+          120,
+          38.42,
+          1.5703
+        ],
+        [
+          120,
+          913.045,
+          1.015
+        ],
+        [
+          144,
+          908.599,
+          1.0188
+        ]
+      ],
+      "gpu_ms": 147.453,
+      "holds": [
+        {
+          "held_step": 24,
+          "requested_ms": 180,
+          "actual_ms": 185.897,
+          "first_visible_step": 25,
+          "first_visible_ms": 24.922,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 0,
+          "held_repeat_gpu_ms": 0
+        },
+        {
+          "held_step": 48,
+          "requested_ms": 420,
+          "actual_ms": 440.159,
+          "first_visible_step": 49,
+          "first_visible_ms": 28.982,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 0,
+          "held_repeat_gpu_ms": 0
+        },
+        {
+          "held_step": 72,
+          "requested_ms": 420,
+          "actual_ms": 438.089,
+          "first_visible_step": 73,
+          "first_visible_ms": 24.342,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 0,
+          "held_repeat_gpu_ms": 0
+        },
+        {
+          "held_step": 96,
+          "requested_ms": 750,
+          "actual_ms": 786.458,
+          "first_visible_step": 97,
+          "first_visible_ms": 24.318,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 1,
+          "held_repeat_gpu_ms": 0.988
+        },
+        {
+          "held_step": 120,
+          "requested_ms": 1500,
+          "actual_ms": 1573.66,
+          "first_visible_step": 121,
+          "first_visible_ms": 24.695,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 2,
+          "held_repeat_gpu_ms": 2.585
+        }
+      ],
+      "enqueue": 40.058,
+      "update": 40.026
+    },
+    {
+      "order": "forward",
+      "build": "after",
+      "width": 1920,
+      "mode": "shared",
+      "hz": 120,
+      "warmup_missing": [],
+      "missing": [],
+      "presented": 120,
+      "idle": 0,
+      "late": 120,
+      "skipped": [],
+      "unsubmitted": 0,
+      "ties": [],
+      "regressions": [],
+      "repeats": [
+        [
+          24,
+          38.527,
+          1.0068
+        ],
+        [
+          48,
+          292.412,
+          0.4969
+        ],
+        [
+          72,
+          284.141,
+          0.9946
+        ],
+        [
+          96,
+          284.353,
+          0.875
+        ],
+        [
+          120,
+          283.713,
+          0.568
+        ],
+        [
+          120,
+          908.38,
+          0.9743
+        ],
+        [
+          144,
+          294.107,
+          0.6421
+        ],
+        [
+          144,
+          911.247,
+          0.7721
+        ]
+      ],
+      "gpu_ms": 152.44,
+      "holds": [
+        {
+          "held_step": 24,
+          "requested_ms": 180,
+          "actual_ms": 186.295,
+          "first_visible_step": 25,
+          "first_visible_ms": 28.906,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 1,
+          "held_repeat_gpu_ms": 1.007
+        },
+        {
+          "held_step": 48,
+          "requested_ms": 420,
+          "actual_ms": 440.0,
+          "first_visible_step": 49,
+          "first_visible_ms": 20.752,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 1,
+          "held_repeat_gpu_ms": 0.497
+        },
+        {
+          "held_step": 72,
+          "requested_ms": 420,
+          "actual_ms": 440.027,
+          "first_visible_step": 73,
+          "first_visible_ms": 20.744,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 1,
+          "held_repeat_gpu_ms": 0.995
+        },
+        {
+          "held_step": 96,
+          "requested_ms": 750,
+          "actual_ms": 785.899,
+          "first_visible_step": 97,
+          "first_visible_ms": 24.855,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 1,
+          "held_repeat_gpu_ms": 0.875
+        },
+        {
+          "held_step": 120,
+          "requested_ms": 1500,
+          "actual_ms": 1573.233,
+          "first_visible_step": 121,
+          "first_visible_ms": 20.677,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 2,
+          "held_repeat_gpu_ms": 1.542
+        }
+      ],
+      "enqueue": 45.768,
+      "update": 45.612
+    },
+    {
+      "order": "forward",
+      "build": "before",
+      "width": 3840,
+      "mode": "independent",
+      "hz": 120,
+      "warmup_missing": [],
+      "missing": [],
+      "presented": 120,
+      "idle": 0,
+      "late": 120,
+      "skipped": [],
+      "unsubmitted": 0,
+      "ties": [],
+      "regressions": [],
+      "repeats": [
+        [
+          120,
+          908.388,
+          0.7356
+        ],
+        [
+          144,
+          908.694,
+          0.7971
+        ]
+      ],
+      "gpu_ms": 157.282,
+      "holds": [
+        {
+          "held_step": 24,
+          "requested_ms": 180,
+          "actual_ms": 188.345,
+          "first_visible_step": 25,
+          "first_visible_ms": 22.397,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 0,
+          "held_repeat_gpu_ms": 0
+        },
+        {
+          "held_step": 48,
+          "requested_ms": 420,
+          "actual_ms": 440.084,
+          "first_visible_step": 49,
+          "first_visible_ms": 29.011,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 0,
+          "held_repeat_gpu_ms": 0
+        },
+        {
+          "held_step": 72,
+          "requested_ms": 420,
+          "actual_ms": 440.097,
+          "first_visible_step": 73,
+          "first_visible_ms": 29.022,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 0,
+          "held_repeat_gpu_ms": 0
+        },
+        {
+          "held_step": 96,
+          "requested_ms": 750,
+          "actual_ms": 786.27,
+          "first_visible_step": 97,
+          "first_visible_ms": 24.352,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 0,
+          "held_repeat_gpu_ms": 0
+        },
+        {
+          "held_step": 120,
+          "requested_ms": 1500,
+          "actual_ms": 1573.414,
+          "first_visible_step": 121,
+          "first_visible_ms": 29.008,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 1,
+          "held_repeat_gpu_ms": 0.736
+        }
+      ],
+      "enqueue": 37.354,
+      "update": 37.143
+    },
+    {
+      "order": "forward",
+      "build": "after",
+      "width": 3840,
+      "mode": "independent",
+      "hz": 120,
+      "warmup_missing": [],
+      "missing": [],
+      "presented": 120,
+      "idle": 0,
+      "late": 120,
+      "skipped": [],
+      "unsubmitted": 0,
+      "ties": [],
+      "regressions": [],
+      "repeats": [
+        [
+          48,
+          293.578,
+          0.381
+        ],
+        [
+          72,
+          291.821,
+          0.4384
+        ],
+        [
+          96,
+          290.514,
+          0.8135
+        ],
+        [
+          120,
+          283.923,
+          0.7605
+        ],
+        [
+          120,
+          909.386,
+          0.7852
+        ],
+        [
+          144,
+          284.064,
+          0.8079
+        ],
+        [
+          144,
+          908.527,
+          0.802
+        ]
+      ],
+      "gpu_ms": 170.715,
+      "holds": [
+        {
+          "held_step": 24,
+          "requested_ms": 180,
+          "actual_ms": 188.071,
+          "first_visible_step": 25,
+          "first_visible_ms": 24.378,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 0,
+          "held_repeat_gpu_ms": 0
+        },
+        {
+          "held_step": 48,
+          "requested_ms": 420,
+          "actual_ms": 438.914,
+          "first_visible_step": 49,
+          "first_visible_ms": 23.505,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 1,
+          "held_repeat_gpu_ms": 0.381
+        },
+        {
+          "held_step": 72,
+          "requested_ms": 420,
+          "actual_ms": 440.089,
+          "first_visible_step": 73,
+          "first_visible_ms": 28.999,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 1,
+          "held_repeat_gpu_ms": 0.438
+        },
+        {
+          "held_step": 96,
+          "requested_ms": 750,
+          "actual_ms": 750.229,
+          "first_visible_step": 97,
+          "first_visible_ms": 26.928,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 1,
+          "held_repeat_gpu_ms": 0.814
+        },
+        {
+          "held_step": 120,
+          "requested_ms": 1500,
+          "actual_ms": 1573.893,
+          "first_visible_step": 121,
+          "first_visible_ms": 28.995,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 2,
+          "held_repeat_gpu_ms": 1.546
+        }
+      ],
+      "enqueue": 37.456,
+      "update": 37.42
+    },
+    {
+      "order": "forward",
+      "build": "before",
+      "width": 3840,
+      "mode": "shared",
+      "hz": 120,
+      "warmup_missing": [],
+      "missing": [],
+      "presented": 120,
+      "idle": 0,
+      "late": 120,
+      "skipped": [],
+      "unsubmitted": 0,
+      "ties": [],
+      "regressions": [],
+      "repeats": [
+        [
+          120,
+          909.038,
+          1.2984
+        ],
+        [
+          144,
+          908.735,
+          1.3265
+        ]
+      ],
+      "gpu_ms": 199.708,
+      "holds": [
+        {
+          "held_step": 24,
+          "requested_ms": 180,
+          "actual_ms": 188.829,
+          "first_visible_step": 25,
+          "first_visible_ms": 23.586,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 0,
+          "held_repeat_gpu_ms": 0
+        },
+        {
+          "held_step": 48,
+          "requested_ms": 420,
+          "actual_ms": 440.065,
+          "first_visible_step": 49,
+          "first_visible_ms": 29.012,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 0,
+          "held_repeat_gpu_ms": 0
+        },
+        {
+          "held_step": 72,
+          "requested_ms": 420,
+          "actual_ms": 440.046,
+          "first_visible_step": 73,
+          "first_visible_ms": 20.724,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 0,
+          "held_repeat_gpu_ms": 0
+        },
+        {
+          "held_step": 96,
+          "requested_ms": 750,
+          "actual_ms": 786.385,
+          "first_visible_step": 97,
+          "first_visible_ms": 24.386,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 0,
+          "held_repeat_gpu_ms": 0
+        },
+        {
+          "held_step": 120,
+          "requested_ms": 1500,
+          "actual_ms": 1573.391,
+          "first_visible_step": 121,
+          "first_visible_ms": 29.042,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 1,
+          "held_repeat_gpu_ms": 1.298
+        }
+      ],
+      "enqueue": 35.815,
+      "update": 35.792
+    },
+    {
+      "order": "forward",
+      "build": "after",
+      "width": 3840,
+      "mode": "shared",
+      "hz": 120,
+      "warmup_missing": [],
+      "missing": [],
+      "presented": 120,
+      "idle": 0,
+      "late": 120,
+      "skipped": [],
+      "unsubmitted": 0,
+      "ties": [],
+      "regressions": [],
+      "repeats": [
+        [
+          48,
+          292.414,
+          1.3199
+        ],
+        [
+          72,
+          285.161,
+          1.433
+        ],
+        [
+          96,
+          284.397,
+          1.3401
+        ],
+        [
+          120,
+          283.554,
+          1.2746
+        ],
+        [
+          120,
+          908.524,
+          1.4766
+        ],
+        [
+          144,
+          283.444,
+          1.2382
+        ],
+        [
+          144,
+          907.778,
+          1.3281
+        ]
+      ],
+      "gpu_ms": 188.838,
+      "holds": [
+        {
+          "held_step": 24,
+          "requested_ms": 180,
+          "actual_ms": 188.044,
+          "first_visible_step": 25,
+          "first_visible_ms": 24.394,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 0,
+          "held_repeat_gpu_ms": 0
+        },
+        {
+          "held_step": 48,
+          "requested_ms": 420,
+          "actual_ms": 440.168,
+          "first_visible_step": 49,
+          "first_visible_ms": 29.005,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 1,
+          "held_repeat_gpu_ms": 1.32
+        },
+        {
+          "held_step": 72,
+          "requested_ms": 420,
+          "actual_ms": 437.55,
+          "first_visible_step": 73,
+          "first_visible_ms": 24.861,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 1,
+          "held_repeat_gpu_ms": 1.433
+        },
+        {
+          "held_step": 96,
+          "requested_ms": 750,
+          "actual_ms": 783.387,
+          "first_visible_step": 97,
+          "first_visible_ms": 20.662,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 1,
+          "held_repeat_gpu_ms": 1.34
+        },
+        {
+          "held_step": 120,
+          "requested_ms": 1500,
+          "actual_ms": 1574.606,
+          "first_visible_step": 121,
+          "first_visible_ms": 27.806,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 2,
+          "held_repeat_gpu_ms": 2.751
+        }
+      ],
+      "enqueue": 35.896,
+      "update": 35.862
+    },
+    {
+      "order": "forward",
+      "build": "before",
+      "width": 1920,
+      "mode": "independent",
+      "hz": 60,
+      "warmup_missing": [],
+      "missing": [],
+      "presented": 120,
+      "idle": 0,
+      "late": 120,
+      "skipped": [],
+      "unsubmitted": 0,
+      "ties": [],
+      "regressions": [],
+      "repeats": [
+        [
+          1,
+          20.512,
+          0.5218
+        ],
+        [
+          25,
+          22.74,
+          1.4547
+        ],
+        [
+          49,
+          20.383,
+          0.3595
+        ],
+        [
+          73,
+          22.722,
+          1.0013
+        ],
+        [
+          97,
+          22.946,
+          0.4819
+        ],
+        [
+          120,
+          910.529,
+          0.303
+        ],
+        [
+          121,
+          18.598,
+          2.2099
+        ],
+        [
+          144,
+          908.717,
+          0.4955
+        ]
+      ],
+      "gpu_ms": 123.47,
+      "holds": [
+        {
+          "held_step": 24,
+          "requested_ms": 180,
+          "actual_ms": 186.509,
+          "first_visible_step": 25,
+          "first_visible_ms": 24.094,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 0,
+          "held_repeat_gpu_ms": 0
+        },
+        {
+          "held_step": 48,
+          "requested_ms": 420,
+          "actual_ms": 437.908,
+          "first_visible_step": 49,
+          "first_visible_ms": 24.385,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 0,
+          "held_repeat_gpu_ms": 0
+        },
+        {
+          "held_step": 72,
+          "requested_ms": 420,
+          "actual_ms": 437.819,
+          "first_visible_step": 73,
+          "first_visible_ms": 24.37,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 0,
+          "held_repeat_gpu_ms": 0
+        },
+        {
+          "held_step": 96,
+          "requested_ms": 750,
+          "actual_ms": 785.941,
+          "first_visible_step": 97,
+          "first_visible_ms": 24.787,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 0,
+          "held_repeat_gpu_ms": 0
+        },
+        {
+          "held_step": 120,
+          "requested_ms": 1500,
+          "actual_ms": 1575.024,
+          "first_visible_step": 121,
+          "first_visible_ms": 20.716,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 1,
+          "held_repeat_gpu_ms": 0.303
+        }
+      ],
+      "enqueue": 29.128,
+      "update": 29.077
+    },
+    {
+      "order": "forward",
+      "build": "after",
+      "width": 1920,
+      "mode": "independent",
+      "hz": 60,
+      "warmup_missing": [],
+      "missing": [],
+      "presented": 120,
+      "idle": 0,
+      "late": 120,
+      "skipped": [],
+      "unsubmitted": 0,
+      "ties": [],
+      "regressions": [],
+      "repeats": [
+        [
+          1,
+          22.178,
+          0.5179
+        ],
+        [
+          25,
+          22.303,
+          1.5361
+        ],
+        [
+          48,
+          283.247,
+          0.3533
+        ],
+        [
+          49,
+          19.017,
+          0.499
+        ],
+        [
+          72,
+          284.833,
+          0.5529
+        ],
+        [
+          73,
+          23.659,
+          1.0968
+        ],
+        [
+          96,
+          285.271,
+          0.5063
+        ],
+        [
+          97,
+          21.412,
+          0.5109
+        ],
+        [
+          120,
+          284.178,
+          0.5113
+        ],
+        [
+          120,
+          908.573,
+          0.5365
+        ],
+        [
+          144,
+          292.288,
+          0.2985
+        ],
+        [
+          144,
+          907.958,
+          0.3728
+        ]
+      ],
+      "gpu_ms": 112.193,
+      "holds": [
+        {
+          "held_step": 24,
+          "requested_ms": 180,
+          "actual_ms": 186.39,
+          "first_visible_step": 25,
+          "first_visible_ms": 24.391,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 0,
+          "held_repeat_gpu_ms": 0
+        },
+        {
+          "held_step": 48,
+          "requested_ms": 420,
+          "actual_ms": 439.941,
+          "first_visible_step": 49,
+          "first_visible_ms": 20.692,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 1,
+          "held_repeat_gpu_ms": 0.353
+        },
+        {
+          "held_step": 72,
+          "requested_ms": 420,
+          "actual_ms": 437.255,
+          "first_visible_step": 73,
+          "first_visible_ms": 24.869,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 1,
+          "held_repeat_gpu_ms": 0.553
+        },
+        {
+          "held_step": 96,
+          "requested_ms": 750,
+          "actual_ms": 787.573,
+          "first_visible_step": 97,
+          "first_visible_ms": 24.848,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 1,
+          "held_repeat_gpu_ms": 0.506
+        },
+        {
+          "held_step": 120,
+          "requested_ms": 1500,
+          "actual_ms": 1574.919,
+          "first_visible_step": 121,
+          "first_visible_ms": 27.471,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 2,
+          "held_repeat_gpu_ms": 1.048
+        }
+      ],
+      "enqueue": 29.045,
+      "update": 28.903
+    },
+    {
+      "order": "forward",
+      "build": "before",
+      "width": 3840,
+      "mode": "shared",
+      "hz": 60,
+      "warmup_missing": [],
+      "missing": [],
+      "presented": 120,
+      "idle": 0,
+      "late": 120,
+      "skipped": [],
+      "unsubmitted": 0,
+      "ties": [],
+      "regressions": [],
+      "repeats": [
+        [
+          1,
+          21.975,
+          0.6992
+        ],
+        [
+          25,
+          20.745,
+          1.3946
+        ],
+        [
+          49,
+          22.681,
+          0.9144
+        ],
+        [
+          73,
+          18.414,
+          1.2756
+        ],
+        [
+          97,
+          22.902,
+          0.6188
+        ],
+        [
+          120,
+          908.803,
+          1.2687
+        ],
+        [
+          121,
+          18.286,
+          1.3048
+        ],
+        [
+          144,
+          908.569,
+          0.9869
+        ]
+      ],
+      "gpu_ms": 178.156,
+      "holds": [
+        {
+          "held_step": 24,
+          "requested_ms": 180,
+          "actual_ms": 188.972,
+          "first_visible_step": 25,
+          "first_visible_ms": 23.028,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 0,
+          "held_repeat_gpu_ms": 0
+        },
+        {
+          "held_step": 48,
+          "requested_ms": 420,
+          "actual_ms": 437.831,
+          "first_visible_step": 49,
+          "first_visible_ms": 24.412,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 0,
+          "held_repeat_gpu_ms": 0
+        },
+        {
+          "held_step": 72,
+          "requested_ms": 420,
+          "actual_ms": 439.883,
+          "first_visible_step": 73,
+          "first_visible_ms": 20.711,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 0,
+          "held_repeat_gpu_ms": 0
+        },
+        {
+          "held_step": 96,
+          "requested_ms": 750,
+          "actual_ms": 786.391,
+          "first_visible_step": 97,
+          "first_visible_ms": 24.837,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 0,
+          "held_repeat_gpu_ms": 0
+        },
+        {
+          "held_step": 120,
+          "requested_ms": 1500,
+          "actual_ms": 1574.523,
+          "first_visible_step": 121,
+          "first_visible_ms": 28.998,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 1,
+          "held_repeat_gpu_ms": 1.269
+        }
+      ],
+      "enqueue": 29.061,
+      "update": 28.91
+    },
+    {
+      "order": "forward",
+      "build": "after",
+      "width": 3840,
+      "mode": "shared",
+      "hz": 60,
+      "warmup_missing": [],
+      "missing": [],
+      "presented": 120,
+      "idle": 0,
+      "late": 120,
+      "skipped": [],
+      "unsubmitted": 0,
+      "ties": [],
+      "regressions": [],
+      "repeats": [
+        [
+          1,
+          22.327,
+          1.285
+        ],
+        [
+          25,
+          22.28,
+          1.295
+        ],
+        [
+          48,
+          291.755,
+          1.3049
+        ],
+        [
+          49,
+          18.966,
+          1.1435
+        ],
+        [
+          72,
+          292.584,
+          1.2912
+        ],
+        [
+          73,
+          18.466,
+          1.3102
+        ],
+        [
+          96,
+          283.248,
+          0.647
+        ],
+        [
+          97,
+          21.046,
+          1.2973
+        ],
+        [
+          120,
+          282.47,
+          0.9035
+        ],
+        [
+          120,
+          907.531,
+          1.2649
+        ],
+        [
+          121,
+          16.642,
+          1.4247
+        ],
+        [
+          144,
+          284.059,
+          1.1251
+        ],
+        [
+          144,
+          909.092,
+          1.1942
+        ]
+      ],
+      "gpu_ms": 177.695,
+      "holds": [
+        {
+          "held_step": 24,
+          "requested_ms": 180,
+          "actual_ms": 186.491,
+          "first_visible_step": 25,
+          "first_visible_ms": 24.277,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 0,
+          "held_repeat_gpu_ms": 0
+        },
+        {
+          "held_step": 48,
+          "requested_ms": 420,
+          "actual_ms": 439.899,
+          "first_visible_step": 49,
+          "first_visible_ms": 20.724,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 1,
+          "held_repeat_gpu_ms": 1.305
+        },
+        {
+          "held_step": 72,
+          "requested_ms": 420,
+          "actual_ms": 440.071,
+          "first_visible_step": 73,
+          "first_visible_ms": 28.914,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 1,
+          "held_repeat_gpu_ms": 1.291
+        },
+        {
+          "held_step": 96,
+          "requested_ms": 750,
+          "actual_ms": 786.207,
+          "first_visible_step": 97,
+          "first_visible_ms": 24.577,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 1,
+          "held_repeat_gpu_ms": 0.647
+        },
+        {
+          "held_step": 120,
+          "requested_ms": 1500,
+          "actual_ms": 1573.473,
+          "first_visible_step": 121,
+          "first_visible_ms": 28.975,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 2,
+          "held_repeat_gpu_ms": 2.168
+        }
+      ],
+      "enqueue": 29.057,
+      "update": 28.887
+    },
+    {
+      "order": "reverse",
+      "build": "after",
+      "width": 3840,
+      "mode": "shared",
+      "hz": 60,
+      "warmup_missing": [],
+      "missing": [],
+      "presented": 120,
+      "idle": 0,
+      "late": 120,
+      "skipped": [],
+      "unsubmitted": 0,
+      "ties": [],
+      "regressions": [],
+      "repeats": [
+        [
+          1,
+          22.39,
+          1.4215
+        ],
+        [
+          25,
+          21.963,
+          1.5232
+        ],
+        [
+          48,
+          283.436,
+          1.3011
+        ],
+        [
+          49,
+          18.921,
+          0.717
+        ],
+        [
+          72,
+          292.39,
+          0.8251
+        ],
+        [
+          73,
+          18.96,
+          0.9616
+        ],
+        [
+          96,
+          282.736,
+          1.2423
+        ],
+        [
+          97,
+          21.134,
+          1.2862
+        ],
+        [
+          120,
+          292.496,
+          1.0568
+        ],
+        [
+          120,
+          907.789,
+          1.3253
+        ],
+        [
+          121,
+          18.877,
+          0.6342
+        ],
+        [
+          144,
+          283.98,
+          1.2776
+        ],
+        [
+          144,
+          909.224,
+          1.1389
+        ]
+      ],
+      "gpu_ms": 188.503,
+      "holds": [
+        {
+          "held_step": 24,
+          "requested_ms": 180,
+          "actual_ms": 185.893,
+          "first_visible_step": 25,
+          "first_visible_ms": 24.87,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 0,
+          "held_repeat_gpu_ms": 0
+        },
+        {
+          "held_step": 48,
+          "requested_ms": 420,
+          "actual_ms": 439.863,
+          "first_visible_step": 49,
+          "first_visible_ms": 29.066,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 1,
+          "held_repeat_gpu_ms": 1.301
+        },
+        {
+          "held_step": 72,
+          "requested_ms": 420,
+          "actual_ms": 439.893,
+          "first_visible_step": 73,
+          "first_visible_ms": 29.019,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 1,
+          "held_repeat_gpu_ms": 0.825
+        },
+        {
+          "held_step": 96,
+          "requested_ms": 750,
+          "actual_ms": 787.27,
+          "first_visible_step": 97,
+          "first_visible_ms": 23.454,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 1,
+          "held_repeat_gpu_ms": 1.242
+        },
+        {
+          "held_step": 120,
+          "requested_ms": 1500,
+          "actual_ms": 1573.213,
+          "first_visible_step": 121,
+          "first_visible_ms": 29.035,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 2,
+          "held_repeat_gpu_ms": 2.382
+        }
+      ],
+      "enqueue": 29.084,
+      "update": 28.976
+    },
+    {
+      "order": "reverse",
+      "build": "before",
+      "width": 3840,
+      "mode": "shared",
+      "hz": 60,
+      "warmup_missing": [],
+      "missing": [],
+      "presented": 120,
+      "idle": 0,
+      "late": 120,
+      "skipped": [],
+      "unsubmitted": 0,
+      "ties": [],
+      "regressions": [],
+      "repeats": [
+        [
+          1,
+          22.186,
+          1.0836
+        ],
+        [
+          25,
+          22.909,
+          1.2562
+        ],
+        [
+          49,
+          22.507,
+          1.2398
+        ],
+        [
+          61,
+          22.753,
+          1.603
+        ],
+        [
+          97,
+          22.567,
+          1.9182
+        ],
+        [
+          120,
+          908.349,
+          1.2625
+        ],
+        [
+          144,
+          908.264,
+          1.5009
+        ]
+      ],
+      "gpu_ms": 179.22,
+      "holds": [
+        {
+          "held_step": 24,
+          "requested_ms": 180,
+          "actual_ms": 185.995,
+          "first_visible_step": 25,
+          "first_visible_ms": 24.727,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 0,
+          "held_repeat_gpu_ms": 0
+        },
+        {
+          "held_step": 48,
+          "requested_ms": 420,
+          "actual_ms": 437.215,
+          "first_visible_step": 49,
+          "first_visible_ms": 24.883,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 0,
+          "held_repeat_gpu_ms": 0
+        },
+        {
+          "held_step": 72,
+          "requested_ms": 420,
+          "actual_ms": 439.875,
+          "first_visible_step": 73,
+          "first_visible_ms": 29.02,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 0,
+          "held_repeat_gpu_ms": 0
+        },
+        {
+          "held_step": 96,
+          "requested_ms": 750,
+          "actual_ms": 785.843,
+          "first_visible_step": 97,
+          "first_visible_ms": 24.897,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 0,
+          "held_repeat_gpu_ms": 0
+        },
+        {
+          "held_step": 120,
+          "requested_ms": 1500,
+          "actual_ms": 1575.049,
+          "first_visible_step": 121,
+          "first_visible_ms": 27.274,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 1,
+          "held_repeat_gpu_ms": 1.263
+        }
+      ],
+      "enqueue": 29.04,
+      "update": 28.892
+    },
+    {
+      "order": "reverse",
+      "build": "after",
+      "width": 1920,
+      "mode": "independent",
+      "hz": 60,
+      "warmup_missing": [],
+      "missing": [],
+      "presented": 120,
+      "idle": 0,
+      "late": 120,
+      "skipped": [],
+      "unsubmitted": 0,
+      "ties": [],
+      "regressions": [],
+      "repeats": [
+        [
+          1,
+          21.978,
+          0.3638
+        ],
+        [
+          25,
+          22.129,
+          1.7062
+        ],
+        [
+          48,
+          283.573,
+          0.5275
+        ],
+        [
+          49,
+          16.674,
+          0.4899
+        ],
+        [
+          72,
+          284.463,
+          0.2571
+        ],
+        [
+          73,
+          18.38,
+          0.7724
+        ],
+        [
+          96,
+          284.58,
+          0.6414
+        ],
+        [
+          97,
+          22.033,
+          0.4975
+        ],
+        [
+          120,
+          290.877,
+          0.3671
+        ],
+        [
+          120,
+          908.944,
+          0.504
+        ],
+        [
+          121,
+          17.283,
+          1.6186
+        ],
+        [
+          144,
+          283.947,
+          0.2672
+        ],
+        [
+          144,
+          908.333,
+          0.4648
+        ]
+      ],
+      "gpu_ms": 123.556,
+      "holds": [
+        {
+          "held_step": 24,
+          "requested_ms": 180,
+          "actual_ms": 186.21,
+          "first_visible_step": 25,
+          "first_visible_ms": 24.337,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 0,
+          "held_repeat_gpu_ms": 0
+        },
+        {
+          "held_step": 48,
+          "requested_ms": 420,
+          "actual_ms": 440.184,
+          "first_visible_step": 49,
+          "first_visible_ms": 20.731,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 1,
+          "held_repeat_gpu_ms": 0.528
+        },
+        {
+          "held_step": 72,
+          "requested_ms": 420,
+          "actual_ms": 440.119,
+          "first_visible_step": 73,
+          "first_visible_ms": 28.972,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 1,
+          "held_repeat_gpu_ms": 0.257
+        },
+        {
+          "held_step": 96,
+          "requested_ms": 750,
+          "actual_ms": 787.334,
+          "first_visible_step": 97,
+          "first_visible_ms": 24.374,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 1,
+          "held_repeat_gpu_ms": 0.641
+        },
+        {
+          "held_step": 120,
+          "requested_ms": 1500,
+          "actual_ms": 1573.302,
+          "first_visible_step": 121,
+          "first_visible_ms": 28.993,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 2,
+          "held_repeat_gpu_ms": 0.871
+        }
+      ],
+      "enqueue": 29.056,
+      "update": 28.928
+    },
+    {
+      "order": "reverse",
+      "build": "before",
+      "width": 1920,
+      "mode": "independent",
+      "hz": 60,
+      "warmup_missing": [],
+      "missing": [],
+      "presented": 120,
+      "idle": 0,
+      "late": 120,
+      "skipped": [
+        121
+      ],
+      "unsubmitted": 0,
+      "ties": [],
+      "regressions": [],
+      "repeats": [
+        [
+          1,
+          22.282,
+          0.2804
+        ],
+        [
+          25,
+          23.449,
+          1.5987
+        ],
+        [
+          49,
+          18.538,
+          0.5298
+        ],
+        [
+          73,
+          18.593,
+          1.0524
+        ],
+        [
+          97,
+          20.845,
+          0.5087
+        ],
+        [
+          120,
+          907.435,
+          0.5095
+        ],
+        [
+          121,
+          18.988,
+          1.9452
+        ],
+        [
+          144,
+          907.052,
+          0.2672
+        ]
+      ],
+      "gpu_ms": 123.361,
+      "holds": [
+        {
+          "held_step": 24,
+          "requested_ms": 180,
+          "actual_ms": 186.077,
+          "first_visible_step": 25,
+          "first_visible_ms": 24.701,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 0,
+          "held_repeat_gpu_ms": 0
+        },
+        {
+          "held_step": 48,
+          "requested_ms": 420,
+          "actual_ms": 440.005,
+          "first_visible_step": 49,
+          "first_visible_ms": 28.95,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 0,
+          "held_repeat_gpu_ms": 0
+        },
+        {
+          "held_step": 72,
+          "requested_ms": 420,
+          "actual_ms": 439.708,
+          "first_visible_step": 73,
+          "first_visible_ms": 20.705,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 0,
+          "held_repeat_gpu_ms": 0
+        },
+        {
+          "held_step": 96,
+          "requested_ms": 750,
+          "actual_ms": 785.518,
+          "first_visible_step": 97,
+          "first_visible_ms": 24.851,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 0,
+          "held_repeat_gpu_ms": 0
+        },
+        {
+          "held_step": 120,
+          "requested_ms": 1500,
+          "actual_ms": 1573.325,
+          "first_visible_step": 121,
+          "first_visible_ms": 45.676,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 1,
+          "held_repeat_gpu_ms": 0.51
+        }
+      ],
+      "enqueue": 29.089,
+      "update": 28.986
+    },
+    {
+      "order": "reverse",
+      "build": "after",
+      "width": 3840,
+      "mode": "shared",
+      "hz": 120,
+      "warmup_missing": [],
+      "missing": [],
+      "presented": 120,
+      "idle": 0,
+      "late": 120,
+      "skipped": [],
+      "unsubmitted": 0,
+      "ties": [],
+      "regressions": [],
+      "repeats": [
+        [
+          48,
+          283.663,
+          1.2666
+        ],
+        [
+          72,
+          282.703,
+          1.343
+        ],
+        [
+          96,
+          291.728,
+          1.3569
+        ],
+        [
+          120,
+          283.71,
+          1.0575
+        ],
+        [
+          120,
+          909.435,
+          0.7817
+        ],
+        [
+          144,
+          284.39,
+          1.0014
+        ],
+        [
+          144,
+          907.434,
+          1.2887
+        ]
+      ],
+      "gpu_ms": 193.69,
+      "holds": [
+        {
+          "held_step": 24,
+          "requested_ms": 180,
+          "actual_ms": 187.529,
+          "first_visible_step": 25,
+          "first_visible_ms": 24.894,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 0,
+          "held_repeat_gpu_ms": 0
+        },
+        {
+          "held_step": 48,
+          "requested_ms": 420,
+          "actual_ms": 437.698,
+          "first_visible_step": 49,
+          "first_visible_ms": 24.73,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 1,
+          "held_repeat_gpu_ms": 1.267
+        },
+        {
+          "held_step": 72,
+          "requested_ms": 420,
+          "actual_ms": 440.094,
+          "first_visible_step": 73,
+          "first_visible_ms": 29.007,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 1,
+          "held_repeat_gpu_ms": 1.343
+        },
+        {
+          "held_step": 96,
+          "requested_ms": 750,
+          "actual_ms": 786.231,
+          "first_visible_step": 97,
+          "first_visible_ms": 24.4,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 1,
+          "held_repeat_gpu_ms": 1.357
+        },
+        {
+          "held_step": 120,
+          "requested_ms": 1500,
+          "actual_ms": 1573.395,
+          "first_visible_step": 121,
+          "first_visible_ms": 20.707,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 2,
+          "held_repeat_gpu_ms": 1.839
+        }
+      ],
+      "enqueue": 29.137,
+      "update": 29.107
+    },
+    {
+      "order": "reverse",
+      "build": "before",
+      "width": 3840,
+      "mode": "shared",
+      "hz": 120,
+      "warmup_missing": [],
+      "missing": [],
+      "presented": 120,
+      "idle": 0,
+      "late": 120,
+      "skipped": [],
+      "unsubmitted": 0,
+      "ties": [],
+      "regressions": [],
+      "repeats": [
+        [
+          120,
+          907.146,
+          0.8874
+        ],
+        [
+          144,
+          910.352,
+          1.6447
+        ]
+      ],
+      "gpu_ms": 195.092,
+      "holds": [
+        {
+          "held_step": 24,
+          "requested_ms": 180,
+          "actual_ms": 188.035,
+          "first_visible_step": 25,
+          "first_visible_ms": 24.39,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 0,
+          "held_repeat_gpu_ms": 0
+        },
+        {
+          "held_step": 48,
+          "requested_ms": 420,
+          "actual_ms": 439.906,
+          "first_visible_step": 49,
+          "first_visible_ms": 29.0,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 0,
+          "held_repeat_gpu_ms": 0
+        },
+        {
+          "held_step": 72,
+          "requested_ms": 420,
+          "actual_ms": 440.051,
+          "first_visible_step": 73,
+          "first_visible_ms": 20.74,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 0,
+          "held_repeat_gpu_ms": 0
+        },
+        {
+          "held_step": 96,
+          "requested_ms": 750,
+          "actual_ms": 785.924,
+          "first_visible_step": 97,
+          "first_visible_ms": 24.883,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 0,
+          "held_repeat_gpu_ms": 0
+        },
+        {
+          "held_step": 120,
+          "requested_ms": 1500,
+          "actual_ms": 1573.208,
+          "first_visible_step": 121,
+          "first_visible_ms": 20.701,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 1,
+          "held_repeat_gpu_ms": 0.887
+        }
+      ],
+      "enqueue": 36.75,
+      "update": 36.716
+    },
+    {
+      "order": "reverse",
+      "build": "after",
+      "width": 3840,
+      "mode": "independent",
+      "hz": 120,
+      "warmup_missing": [],
+      "missing": [],
+      "presented": 120,
+      "idle": 0,
+      "late": 120,
+      "skipped": [],
+      "unsubmitted": 0,
+      "ties": [],
+      "regressions": [],
+      "repeats": [
+        [
+          48,
+          281.923,
+          0.7966
+        ],
+        [
+          72,
+          283.491,
+          0.8048
+        ],
+        [
+          96,
+          282.309,
+          0.7945
+        ],
+        [
+          120,
+          283.501,
+          0.8256
+        ],
+        [
+          120,
+          908.468,
+          0.8004
+        ],
+        [
+          144,
+          283.878,
+          0.571
+        ],
+        [
+          144,
+          908.903,
+          0.8013
+        ]
+      ],
+      "gpu_ms": 169.9,
+      "holds": [
+        {
+          "held_step": 24,
+          "requested_ms": 180,
+          "actual_ms": 187.465,
+          "first_visible_step": 25,
+          "first_visible_ms": 23.319,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 0,
+          "held_repeat_gpu_ms": 0
+        },
+        {
+          "held_step": 48,
+          "requested_ms": 420,
+          "actual_ms": 440.069,
+          "first_visible_step": 49,
+          "first_visible_ms": 20.721,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 1,
+          "held_repeat_gpu_ms": 0.797
+        },
+        {
+          "held_step": 72,
+          "requested_ms": 420,
+          "actual_ms": 440.076,
+          "first_visible_step": 73,
+          "first_visible_ms": 29.043,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 1,
+          "held_repeat_gpu_ms": 0.805
+        },
+        {
+          "held_step": 96,
+          "requested_ms": 750,
+          "actual_ms": 750.705,
+          "first_visible_step": 97,
+          "first_visible_ms": 26.745,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 1,
+          "held_repeat_gpu_ms": 0.794
+        },
+        {
+          "held_step": 120,
+          "requested_ms": 1500,
+          "actual_ms": 1574.813,
+          "first_visible_step": 121,
+          "first_visible_ms": 27.627,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 2,
+          "held_repeat_gpu_ms": 1.626
+        }
+      ],
+      "enqueue": 29.122,
+      "update": 29.095
+    },
+    {
+      "order": "reverse",
+      "build": "before",
+      "width": 3840,
+      "mode": "independent",
+      "hz": 120,
+      "warmup_missing": [],
+      "missing": [],
+      "presented": 120,
+      "idle": 0,
+      "late": 120,
+      "skipped": [],
+      "unsubmitted": 0,
+      "ties": [],
+      "regressions": [],
+      "repeats": [
+        [
+          120,
+          910.578,
+          0.6504
+        ],
+        [
+          144,
+          910.128,
+          0.811
+        ]
+      ],
+      "gpu_ms": 175.552,
+      "holds": [
+        {
+          "held_step": 24,
+          "requested_ms": 180,
+          "actual_ms": 186.143,
+          "first_visible_step": 25,
+          "first_visible_ms": 24.861,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 0,
+          "held_repeat_gpu_ms": 0
+        },
+        {
+          "held_step": 48,
+          "requested_ms": 420,
+          "actual_ms": 437.593,
+          "first_visible_step": 49,
+          "first_visible_ms": 24.775,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 0,
+          "held_repeat_gpu_ms": 0
+        },
+        {
+          "held_step": 72,
+          "requested_ms": 420,
+          "actual_ms": 439.718,
+          "first_visible_step": 73,
+          "first_visible_ms": 29.036,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 0,
+          "held_repeat_gpu_ms": 0
+        },
+        {
+          "held_step": 96,
+          "requested_ms": 750,
+          "actual_ms": 751.094,
+          "first_visible_step": 97,
+          "first_visible_ms": 27.27,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 0,
+          "held_repeat_gpu_ms": 0
+        },
+        {
+          "held_step": 120,
+          "requested_ms": 1500,
+          "actual_ms": 1575.044,
+          "first_visible_step": 121,
+          "first_visible_ms": 29.03,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 1,
+          "held_repeat_gpu_ms": 0.65
+        }
+      ],
+      "enqueue": 35.89,
+      "update": 35.861
+    },
+    {
+      "order": "reverse",
+      "build": "after",
+      "width": 1920,
+      "mode": "shared",
+      "hz": 120,
+      "warmup_missing": [],
+      "missing": [],
+      "presented": 120,
+      "idle": 0,
+      "late": 120,
+      "skipped": [],
+      "unsubmitted": 0,
+      "ties": [],
+      "regressions": [],
+      "repeats": [
+        [
+          24,
+          36.717,
+          0.9737
+        ],
+        [
+          48,
+          291.307,
+          1.0333
+        ],
+        [
+          72,
+          293.461,
+          0.9604
+        ],
+        [
+          96,
+          282.727,
+          1.0022
+        ],
+        [
+          120,
+          283.729,
+          1.0079
+        ],
+        [
+          120,
+          907.501,
+          0.6032
+        ],
+        [
+          144,
+          290.239,
+          1.0854
+        ],
+        [
+          144,
+          908.891,
+          0.8074
+        ]
+      ],
+      "gpu_ms": 156.282,
+      "holds": [
+        {
+          "held_step": 24,
+          "requested_ms": 180,
+          "actual_ms": 188.757,
+          "first_visible_step": 25,
+          "first_visible_ms": 26.842,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 1,
+          "held_repeat_gpu_ms": 0.974
+        },
+        {
+          "held_step": 48,
+          "requested_ms": 420,
+          "actual_ms": 439.447,
+          "first_visible_step": 49,
+          "first_visible_ms": 20.726,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 1,
+          "held_repeat_gpu_ms": 1.033
+        },
+        {
+          "held_step": 72,
+          "requested_ms": 420,
+          "actual_ms": 437.979,
+          "first_visible_step": 73,
+          "first_visible_ms": 24.451,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 1,
+          "held_repeat_gpu_ms": 0.96
+        },
+        {
+          "held_step": 96,
+          "requested_ms": 750,
+          "actual_ms": 785.985,
+          "first_visible_step": 97,
+          "first_visible_ms": 24.817,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 1,
+          "held_repeat_gpu_ms": 1.002
+        },
+        {
+          "held_step": 120,
+          "requested_ms": 1500,
+          "actual_ms": 1573.417,
+          "first_visible_step": 121,
+          "first_visible_ms": 28.913,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 2,
+          "held_repeat_gpu_ms": 1.611
+        }
+      ],
+      "enqueue": 35.814,
+      "update": 35.782
+    },
+    {
+      "order": "reverse",
+      "build": "before",
+      "width": 1920,
+      "mode": "shared",
+      "hz": 120,
+      "warmup_missing": [],
+      "missing": [],
+      "presented": 120,
+      "idle": 0,
+      "late": 120,
+      "skipped": [],
+      "unsubmitted": 0,
+      "ties": [],
+      "regressions": [],
+      "repeats": [
+        [
+          24,
+          37.984,
+          1.1674
+        ],
+        [
+          72,
+          45.066,
+          1.0035
+        ],
+        [
+          120,
+          909.113,
+          0.8305
+        ],
+        [
+          144,
+          909.115,
+          1.0301
+        ]
+      ],
+      "gpu_ms": 151.279,
+      "holds": [
+        {
+          "held_step": 24,
+          "requested_ms": 180,
+          "actual_ms": 188.632,
+          "first_visible_step": 25,
+          "first_visible_ms": 26.619,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 1,
+          "held_repeat_gpu_ms": 1.167
+        },
+        {
+          "held_step": 48,
+          "requested_ms": 420,
+          "actual_ms": 439.892,
+          "first_visible_step": 49,
+          "first_visible_ms": 20.707,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 0,
+          "held_repeat_gpu_ms": 0
+        },
+        {
+          "held_step": 72,
+          "requested_ms": 420,
+          "actual_ms": 440.898,
+          "first_visible_step": 73,
+          "first_visible_ms": 23.258,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 1,
+          "held_repeat_gpu_ms": 1.003
+        },
+        {
+          "held_step": 96,
+          "requested_ms": 750,
+          "actual_ms": 787.485,
+          "first_visible_step": 97,
+          "first_visible_ms": 24.896,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 0,
+          "held_repeat_gpu_ms": 0
+        },
+        {
+          "held_step": 120,
+          "requested_ms": 1500,
+          "actual_ms": 1573.13,
+          "first_visible_step": 121,
+          "first_visible_ms": 20.779,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 1,
+          "held_repeat_gpu_ms": 0.83
+        }
+      ],
+      "enqueue": 47.595,
+      "update": 47.568
+    },
+    {
+      "order": "reverse",
+      "build": "after",
+      "width": 1920,
+      "mode": "independent",
+      "hz": 120,
+      "warmup_missing": [],
+      "missing": [],
+      "presented": 120,
+      "idle": 0,
+      "late": 120,
+      "skipped": [],
+      "unsubmitted": 0,
+      "ties": [],
+      "regressions": [],
+      "repeats": [
+        [
+          48,
+          291.302,
+          0.4668
+        ],
+        [
+          72,
+          293.502,
+          0.4369
+        ],
+        [
+          96,
+          282.631,
+          0.484
+        ],
+        [
+          120,
+          282.696,
+          0.5186
+        ],
+        [
+          120,
+          907.397,
+          0.5042
+        ],
+        [
+          144,
+          41.966,
+          0.4883
+        ],
+        [
+          144,
+          292.783,
+          0.4824
+        ],
+        [
+          144,
+          907.801,
+          0.487
+        ]
+      ],
+      "gpu_ms": 127.441,
+      "holds": [
+        {
+          "held_step": 24,
+          "requested_ms": 180,
+          "actual_ms": 188.083,
+          "first_visible_step": 25,
+          "first_visible_ms": 24.344,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 0,
+          "held_repeat_gpu_ms": 0
+        },
+        {
+          "held_step": 48,
+          "requested_ms": 420,
+          "actual_ms": 440.002,
+          "first_visible_step": 49,
+          "first_visible_ms": 20.727,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 1,
+          "held_repeat_gpu_ms": 0.467
+        },
+        {
+          "held_step": 72,
+          "requested_ms": 420,
+          "actual_ms": 437.997,
+          "first_visible_step": 73,
+          "first_visible_ms": 24.403,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 1,
+          "held_repeat_gpu_ms": 0.437
+        },
+        {
+          "held_step": 96,
+          "requested_ms": 750,
+          "actual_ms": 783.551,
+          "first_visible_step": 97,
+          "first_visible_ms": 27.059,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 1,
+          "held_repeat_gpu_ms": 0.484
+        },
+        {
+          "held_step": 120,
+          "requested_ms": 1500,
+          "actual_ms": 1573.4,
+          "first_visible_step": 121,
+          "first_visible_ms": 29.016,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 2,
+          "held_repeat_gpu_ms": 1.023
+        }
+      ],
+      "enqueue": 37.451,
+      "update": 37.417
+    },
+    {
+      "order": "reverse",
+      "build": "before",
+      "width": 1920,
+      "mode": "independent",
+      "hz": 120,
+      "warmup_missing": [],
+      "missing": [],
+      "presented": 120,
+      "idle": 0,
+      "late": 120,
+      "skipped": [],
+      "unsubmitted": 0,
+      "ties": [],
+      "regressions": [],
+      "repeats": [
+        [
+          48,
+          38.786,
+          0.475
+        ],
+        [
+          120,
+          909.063,
+          0.5093
+        ],
+        [
+          144,
+          42.244,
+          0.3064
+        ],
+        [
+          144,
+          908.364,
+          0.4862
+        ]
+      ],
+      "gpu_ms": 125.035,
+      "holds": [
+        {
+          "held_step": 24,
+          "requested_ms": 180,
+          "actual_ms": 188.138,
+          "first_visible_step": 25,
+          "first_visible_ms": 30.984,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 0,
+          "held_repeat_gpu_ms": 0
+        },
+        {
+          "held_step": 48,
+          "requested_ms": 420,
+          "actual_ms": 440.672,
+          "first_visible_step": 49,
+          "first_visible_ms": 24.935,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 1,
+          "held_repeat_gpu_ms": 0.475
+        },
+        {
+          "held_step": 72,
+          "requested_ms": 420,
+          "actual_ms": 440.049,
+          "first_visible_step": 73,
+          "first_visible_ms": 29.086,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 0,
+          "held_repeat_gpu_ms": 0
+        },
+        {
+          "held_step": 96,
+          "requested_ms": 750,
+          "actual_ms": 785.911,
+          "first_visible_step": 97,
+          "first_visible_ms": 24.859,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 0,
+          "held_repeat_gpu_ms": 0
+        },
+        {
+          "held_step": 120,
+          "requested_ms": 1500,
+          "actual_ms": 1573.175,
+          "first_visible_step": 121,
+          "first_visible_ms": 20.703,
+          "unsubmitted_steps": [],
+          "skipped_steps": [],
+          "unknown_steps": [],
+          "held_repeats": 1,
+          "held_repeat_gpu_ms": 0.509
+        }
+      ],
+      "enqueue": 48.265,
+      "update": 48.226
+    }
+  ]
+}
