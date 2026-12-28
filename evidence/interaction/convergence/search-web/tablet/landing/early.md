@@ -29,9 +29,9 @@ On December 28, 2026, we replayed both taps with packaged Coastline `glassloom-5
 
 | Rendering path | Tap 1 center at frame 440, 50 ms from inferred down | Tap 2 center at frame 576, 30 ms from inferred down | Tap 2 largest width difference |
 | --- | ---: | ---: | ---: |
-| [WebGPU on Chromium 161](peaks-hardware.json) | −25.77 | +53.06 | −8.30 at frame 576 |
-| [WebGL 2 on Chromium 161](peaks-webgl.json) | −25.77 | +53.06 | −8.30 at frame 576 |
-| [Opaque in Chromium 161, Firefox 162 and WebKit 27.2](peaks-trajectory.json) | −27.13 to −27.12 | +51.35 to +51.37 | −18.61 to −18.58 at frame 582 |
+| [WebGPU on Chromium 161](peaks/hardware.json) | −25.77 | +53.06 | −8.30 at frame 576 |
+| [WebGL 2 on Chromium 161](peaks/webgl.json) | −25.77 | +53.06 | −8.30 at frame 576 |
+| [Opaque in Chromium 161, Firefox 162 and WebKit 27.2](peaks/trajectory.json) | −27.13 to −27.12 | +51.35 to +51.37 | −18.61 to −18.58 at frame 582 |
 
 The first tap was ahead of the recorded lens and the second was behind it at their respective peaks. Both hardware paths submitted the same center and width at every sampled time. This points to the shared motion or the inferred contact time as the next place to look. A constant shift would move one of these peaks in the wrong direction. A display recording with contact times on the same clock is still needed.
 

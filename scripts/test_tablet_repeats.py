@@ -18,6 +18,43 @@ root = check["DEFAULT"]
 
 
 class TabletLandingTests(unittest.TestCase):
+    def test_first_leg_peaks_match_the_original_frames_and_submissions(self):
+        # These reports cover only the opening leg. Their timestamps
+        # start at the inferred press, not the detached button's exit.
+        with (check["back"].DEFAULT / "pad/lens.csv").open() as file:
+            rows = list(csv.DictReader(file))
+        packages = set()
+        for mode in ("trajectory", "hardware", "webgl"):
+            report = json.loads((root.parent / f"landing/peaks/{mode}.json").read_text())
+            packages.add(report["package"])
+            opaque = mode == "trajectory"
+            engines = ["chromium", "firefox", "webkit"] if opaque else ["chromium"]
+            self.assertEqual([b["engine"] for b in report["browsers"]], engines)
+            for browser in report["browsers"]:
+                self.assertEqual([r["take"] for r in browser["runs"]], [1, 2])
+                for run in browser["runs"]:
+                    take = [r for r in rows if int(r["take"]) == run["take"]]
+                    self.assertEqual(run["lift"], -float(take[1]["ms"]))
+                    poses = [r for r in take[2:] if r["center"] and float(r["ms"]) <= 66.7]
+                    samples = run["samples"][1:]
+                    if not opaque:
+                        samples = [[p["time"], p["lens"][0], p["lens"][2]] for p in samples]
+                    self.assertEqual([p[0] for p in samples],
+                                     [round(float(p["ms"])+run["lift"], 2) for p in poses])
+                    for i, key in enumerate(("center", "width"), 1):
+                        errors = [s[i]-float(p[key]) for s, p in zip(samples, poses, strict=True)]
+                        j = int(np.argmax(np.abs(errors)))
+                        peak = run[key]["peak"]
+                        self.assertEqual(peak["frame"], int(poses[j]["frame"]))
+                        self.assertEqual(peak["native"], float(poses[j][key]))
+                        self.assertEqual(peak["web"], samples[j][i])
+                        self.assertEqual(peak["fromDownMs"], samples[j][0])
+                        self.assertEqual(peak["fromLiftMs"], float(poses[j]["ms"]))
+                        self.assertAlmostEqual(peak["delta"], errors[j])
+                        self.assertAlmostEqual(run[key]["max"], abs(errors[j]))
+                        self.assertAlmostEqual(run[key]["mae"], np.mean(np.abs(errors)), delta=.011)
+        self.assertEqual(len(packages), 1)
+
     def check_report(self, path, mode, takes):
         report = json.loads(path.read_text())
         opaque = mode == "opaque"
