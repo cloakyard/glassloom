@@ -8,6 +8,42 @@ A stationary touch over the future Contours row could select it in the first 40 
 
 The [interruption replay](../../../../site/scripts/test-menu-interruptions.mjs) checked Chromium 161, Firefox 162 and WebKit 27.2 on macOS 27.3.1. All 360 interruption cases and 84 command outcomes from the SwiftUI study passed. The browser-routed touch test ran in Chromium at 402 and 820 CSS px with regular and reduced motion. The [native Mac comparison](../../../macos/inspection/menu-reveal/README.md) shows the corresponding press and hold on Metal, including submenus. Physical touch and keyboard handoff remain open.
 
+## Short taps and title menu placement
+
+A stationary tap used to shrink the raised button by as much as 15.47 CSS px on release. A second issue affected a title menu opened by sliding. The dialog followed the changing scale of the button even though its layout position stayed fixed. That moved the whole panel by up to 7.73 CSS px.
+
+The [menu motion code](../../../../ports/web/menu-motion.mjs) now starts the same 40 ms contraction on a short tap as on a slide. The browser click still decides whether to open the menu. A delayed click lets the contraction continue from its current position. A second press before the click picks up the visible scale. Each placement reads the launcher with just that temporary scale removed. Moving the parent by −5 px horizontally and +7 px vertically still moved the title menu by those amounts during contraction.
+
+The [tap test](../../../../site/scripts/test-menu-tap.mjs) ran on macOS 27.3.1 (26C91) with Chromium 161.0.8219.4, WebKit 27.2 and Firefox 162.0.1. The 402 × 874 at 3× and 820 × 1180 at 2× viewports follow the [iOS and iPadOS 27.3 SwiftUI study](study/). Each browser used command and title menus at both sizes. These are maximum differences in CSS pixels between DOM rectangles.
+
+| Measurement | [Before](tap-before.jsonl) | [After](tap-after.jsonl) |
+| --- | ---: | ---: |
+| Change in trigger size on release, 240 taps | 15.470 | <0.001 |
+| Change in trigger size at click | 0 | 0 |
+| Change in panel position at click versus a resting launch | 0 | 0 |
+| Title menu drift during slide, six launches | 7.734 | 0 |
+| Presses still contracting at a click inside the first 40 ms | 0/192 | 192/192 |
+
+Synthetic touch presses lasted 45, 93, 158 or 198 ms on a paused animation clock. The click followed release by 0, 8.5, 17, 33.5 or 56 ms on that clock. All late clicks kept the resting size. The extra 240 Reduce Motion cases skipped both animations. In twelve separate browser-routed taps, the test sought the pressure effect to 158 ms at the start of pointer release. With motion enabled the button stayed 134.47 px wide through release in all six runs, up from 119 px on the previous build. The other six stayed at 119 px with Reduce Motion. All twelve opened the menu without invoking a command.
+
+On the revised build, all 84 [SwiftUI command paths](study/) matched the recorded actions, open states and callback counts. All 360 [submenu interruptions](#submenu-interruptions) passed. Both appearances passed the existing reveal and return checks, including 48 timed holds.
+
+The test checks continuity and placement. The existing SwiftUI measurements guide the size and duration of the lift. They do not establish the exact native shape on a stationary release. Composited edges, time to first presentation, physical touch and Pencil remain unverified.
+
+To reproduce the pair, use the two revisions with the same runner and dependencies. The earlier package is `glassloom-066328ab721bf001`. Applying the four menu module changes produced `glassloom-de1b895dd0240b8f`.
+
+```sh
+work=$(mktemp -d)
+for rev in 728c1cd46 ae9c52696; do
+  mkdir "$work/$rev"
+  git archive "$rev" LICENSE ports/web shaders/glass.wgsl crates/glassloom/src/calibration.rs |
+    tar -x -C "$work/$rev"
+  node "$work/$rev/ports/web/build.mjs" "$work/pkg-$rev"
+done
+node site/scripts/test-menu-tap.mjs "$work/pkg-728c1cd46" --baseline
+node site/scripts/test-menu-tap.mjs "$work/pkg-ae9c52696"
+```
+
 ## Held trigger and slide
 
 **A slide could shrink the button by 16.67 CSS px in a single frame.** The press previously ended just before the panel was positioned. The opener now carries its visible scale into the first 40 ms of the reveal. It still anchors the panel at its resting bounds. A stationary hold starts the reveal after 200 ms, down from 260 ms.

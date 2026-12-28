@@ -1,0 +1,208 @@
+// Exercise stationary releases before the hold timer, compatibility
+// clicks on later frames, and placement while the opener is still raised.
+import assert from "node:assert/strict";
+import {readdir} from "node:fs/promises";
+import {join} from "node:path";
+import {chromium,firefox,webkit} from "playwright";
+
+const folder = process.argv[2];
+const [version] = (await readdir(folder)).filter(n=>/^glassloom-[a-f0-9]{16}$/.test(n));
+assert(version,"Pass one packaged Web build");
+const baseline = process.argv.includes("--baseline");
+
+async function replay() {
+  const {mountCommands,mountToolbarTitleMenu} = await import("/index.mjs");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const report = {};
+  const bounds = el=>el.getBoundingClientRect();
+  const sample = (el,t)=>{
+    for (const anim of el.getAnimations()) {
+      anim.pause();
+      anim.currentTime=t;
+    }
+    return bounds(el);
+  };
+  const springs = el=>el.getAnimations().filter(a=>a.effect.getKeyframes().some(f=>f.scale));
+  const check = (ok,why)=>{ if (!ok) throw Error(why); };
+  const change = (a,b)=>Math.max(Math.abs(a.width-b.width),Math.abs(a.height-b.height));
+  const moved = (a,b)=>Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y));
+  for (const kind of ["commands","title"]) {
+    const root = document.createElement("nav");
+    root.style.cssText = "position:fixed;top:220px;right:30px";
+    document.body.append(root);
+    let commands=0;
+    const chosen = ()=>{ commands++; };
+    const items = ["Contours","Relief","Terrain"].map(label=>({id:label,label,run:chosen}));
+    if (kind==="title") root.append(document.createElement("button"));
+    const menu = kind==="commands" ?
+      mountCommands(document.body,{bar:root,menus:[{label:"Layers",groups:[{id:"view",items}]}]}) :
+      mountToolbarTitleMenu(root.firstChild,{items,value:"Contours",label:"Layers",onChange:chosen});
+    const opener = root.querySelector("button");
+    opener.style.cssText="box-sizing:border-box;width:119px;height:51.5px";
+    const panel = document.querySelector(kind==="commands" ? "[role=menu]" : "dialog");
+    const opened = ()=>opener.getAttribute("aria-expanded")==="true";
+    const rest = bounds(opener);
+    const contact = (phase,dy=0)=>opener.dispatchEvent(new PointerEvent("pointer"+phase,{
+      pointerType:"touch",pointerId:20,isPrimary:true,button:0,bubbles:true,cancelable:true,
+      buttons:phase==="up" || phase==="cancel" ? 0 : 1,
+      clientX:rest.left+30,clientY:rest.top+20+dy}));
+    const activate = ()=>opener.dispatchEvent(new MouseEvent("click",{bubbles:true,detail:1,cancelable:true}));
+    function reset() {
+      sample(panel,0);
+      if(kind==="commands") menu.close();
+      else menu.dismiss();
+      check(!opened() && !commands && !opener.getAnimations().length,"Menu state leaked on dismissal");
+    }
+    const row=report[kind]={taps:0,releaseJump:0,clickJump:0,placement:0,settling:0,slideDrift:0};
+    const nextFrame = ()=>new Promise(resolve=>requestAnimationFrame(resolve));
+    try {
+      contact("down");
+      contact("up");
+      activate();
+      const target=bounds(panel);
+      reset();
+      for(const held of [45,93,158,198]) for(const wait of [0,8.5,17,33.5,56]) {
+        contact("down");
+        const before=sample(opener,held);
+        contact("up");
+        check(!opened() && !opener.hasAttribute("data-gl-menu-pressed"),"Pointer lift activated the command");
+        const atLift=sample(opener,0);
+        const delayed=sample(opener,wait);
+        row.releaseJump=Math.max(row.releaseJump,change(before,atLift));
+        activate();
+        check(opened(),"No native click path");
+        const atClick=bounds(opener);
+        row.clickJump=Math.max(row.clickJump,change(delayed,atClick));
+        row.placement=Math.max(row.placement,moved(target,bounds(panel)));
+        if(reduced) check(!panel.getAnimations().length && !opener.getAnimations().length,"Animated reduced motion");
+        else if(wait<40 && change(atClick,rest)>.05) row.settling++;
+        if(wait>=40) check(change(atClick,rest)<.01,"A late click replayed the lift");
+        check(change(sample(opener,40),rest)<.01,"Lift outlasted the pinch");
+        row.taps++;
+        reset();
+      }
+      // The modal title menu follows its launcher each animation frame.
+      contact("down");
+      sample(opener,175);
+      contact("move",-35);
+      check(opened(),"Slide did not open");
+      for(const ms of [0,12,24,40]) {
+        sample(opener,ms);
+        await nextFrame();
+        row.slideDrift=Math.max(row.slideDrift,moved(target,bounds(panel)));
+      }
+      contact("up",-35);
+      reset();
+      if(kind==="title") {
+        // Only the press scale is decorative. An ancestor transform
+        // must still move the panel, even inside the contraction.
+        contact("down");
+        sample(opener,175);
+        contact("move",-35);
+        sample(opener,12);
+        await nextFrame();
+        const before=bounds(panel);
+        root.style.transform="translate(-5px,7px)";
+        await nextFrame();
+        const after=bounds(panel);
+        row.translation=[after.x-before.x,after.y-before.y];
+        check(Math.abs(row.translation[0]+5)<.1 && Math.abs(row.translation[1]-7)<.1,
+          "Popup lost its moving owner");
+        root.style.transform="";
+        sample(panel,0);
+        contact("cancel");
+        reset();
+      }
+      // A missing click can leave a second press inside the contraction.
+      contact("down");
+      sample(opener,158);
+      contact("up");
+      const mid=sample(opener,17);
+      contact("down");
+      row.repress=change(mid,sample(opener,0));
+      check(springs(opener).length===(reduced?0:1),"Press compounded a previous lift");
+      contact("cancel");
+      check(!opened() && !springs(opener).length,"Cancel left a pressed trigger");
+      contact("down");
+      sample(opener,158);
+      contact("up");
+      sample(opener,17);
+    } finally {
+      menu.destroy();
+      check(!opener.getAnimations().length && commands===0,"Teardown leaked a lift or command");
+      root.remove();
+    }
+  }
+  return report;
+}
+
+// Route a tap through the browser's actual pointerup and compatibility
+// click listeners. Seek only the pressure clock, keeping event order native.
+async function routedTap(page,reduced) {
+  await page.evaluate(async()=>{
+    const {mountCommands}=await import("/index.mjs");
+    const bar=document.body.appendChild(document.createElement("nav"));
+    bar.style.cssText="position:fixed;top:90px;left:70px";
+    const actions=[];
+    const items=["Contours","Relief"].map(label=>({label,id:label,run:()=>actions.push(label)}));
+    const menu=mountCommands(document.body,{bar,menus:[{label:"Layers",groups:[{id:"map",items}]}]});
+    const [button]=menu.triggers;
+    button.style.cssText="box-sizing:border-box;width:119px;height:51.5px";
+    const width=()=>button.getBoundingClientRect().width;
+    const trace={};
+    document.addEventListener("pointerup",e=>{
+      for(const a of button.getAnimations()) {
+        a.pause();
+        a.currentTime=158;
+      }
+      trace.lift=e.isTrusted && e.pointerType==="touch" && width();
+    },{capture:true,once:true});
+    button.addEventListener("pointerup",()=>trace.up=width(),{once:true});
+    button.addEventListener("click",e=>{
+      trace.open=e.isTrusted && button.getAttribute("aria-expanded")==="true" && width();
+    },{once:true});
+    window.trial={trace,actions,menu,bar};
+  });
+  await page.getByRole("button",{name:"Layers"}).tap();
+  const trace=await page.evaluate(()=>{
+    const {trace,menu,actions,bar}=window.trial;
+    menu.destroy();
+    bar.remove();
+    delete window.trial;
+    return {...trace,actions};
+  });
+  assert.deepEqual(trace.actions,[]);
+  assert(Math.abs(trace.lift-(reduced?119:134.47))<.1 && trace.open && trace.up);
+  if(!baseline) assert(Math.abs(trace.up-trace.lift)<.1,"Routed touch jumped before click");
+  return trace;
+}
+
+for(const engine of [chromium,firefox,webkit]) {
+  const browser=await engine.launch();
+  try {
+    for(const width of [402,820]) for(const reduced of [false,true]) {
+      const page=await browser.newPage({viewport:{width,height:width===402?874:1180},
+        deviceScaleFactor:width===402?3:2,hasTouch:true,isMobile:engine!==firefox,
+        reducedMotion:reduced?"reduce":"no-preference"});
+      await page.route("http://localhost/**",route=>{
+        const path=new URL(route.request().url()).pathname;
+        if(path==="/") return route.fulfill({contentType:"text/html",body:'<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="layout.css"><link rel="stylesheet" href="editor.css"><link rel="stylesheet" href="commands.css"><body></body>'});
+        return route.fulfill({path:join(folder,version,path)});
+      });
+      await page.goto("http://localhost/");
+      const result=await page.evaluate(replay);
+      const routed=await routedTap(page,reduced);
+      assert.deepEqual(await page.pageErrors(),[]);
+      console.log(JSON.stringify({version,engine:engine.name(),browser:browser.version(),width,reduced,routed,...result}));
+      for(const row of Object.values(result)) {
+        assert.equal(row.taps,20);
+        if(!baseline) {
+          for(const key of ["releaseJump","clickJump","placement","repress","slideDrift"])
+            assert(row[key]<.1,key+" changed the visible geometry");
+          assert.equal(row.settling,reduced?0:16);
+        }
+      }
+      await page.close();
+    }
+  } finally { await browser.close(); }
+}
