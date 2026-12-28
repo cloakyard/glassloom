@@ -17,7 +17,17 @@ body { margin:0; overflow:hidden; }
   position:fixed; inset:0; isolation:isolate; overflow:hidden; width:100%; height:100dvh;
   background:#183f58; font: 500 16px/1.25 system-ui,sans-serif;
 }
-@media(prefers-color-scheme:dark){#coast { --gl-tab-wash:#0e213c70; }}
+@media(prefers-color-scheme:dark) {
+  #coast { --gl-tab-wash:#0e213c70; }
+  /* The wide rail sits higher in the dark appearance. Keep the
+     artwork's hue through both the bar and the detached field. */
+  #coast [data-gl-search-wide] {
+    --gl-tab-wash:#454545ad;
+    --gl-tab-selection:#ffffff12;
+    --gl-editor-tint:#e5fdff;
+    --gl-editor-live-face:var(--gl-tab-wash);
+  }
+}
 /* Give the separate caps the same resting wash as the rail and field.
    The Back cap already has the rail behind it. Preserve the touch tint. */
 @media(prefers-color-scheme:light) {
