@@ -8,6 +8,9 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Added
 
+- The [iPhone and iPad replay](evidence/interaction/refresh/mobile.md) tests Aperture, WebGL recovery and opaque input with XCTest. It saves portrait and landscape frames on request.
+- Rust pickers can place custom content on an existing plate with `GlassSegmentedPicker::on_shared_surface`. Web pickers accept `foreground: "dom"` to keep photos and icons visible during a drag.
+
 - [Aperture](docs/aperture.md) lets you drag a glass lens over three scenes, interrupt its motion and switch shapes or materials on macOS, Windows, Linux and the Web. Compare refraction against a grid or [replay the same gesture headlessly](evidence/interaction/aperture/README.md#web-and-mobile). The Web app also runs from a single offline HTML file.
 
 - [Windows ARM64 desktop builds](ports/windows/arm64.md) include the GPUI shaders and per-monitor DPI manifest. The [live D3D11 probe](ports/windows/live-window.md) compares rendered and presented pixels across resizes, clipping, overlapping lenses and device recreation. The [Edge harness](ports/windows/edge/README.md) can replay touch, cancellation and drag reversal at four scales.
@@ -81,6 +84,9 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 - The Web sidebar can disable tools while search is open. Precision fields support arrow keys and optional deferred commits on blur.
 
 ### Fixed
+
+- [Aperture](evidence/interaction/refresh/README.md) now keeps the glass and lens position on the same Web animation callback. Each picker has one Tab stop and cancels a pending selection on Escape.
+- Web Search and tab controls respect canceled input and unavailable choices. The mobile site menu opens without pushing the page down.
 
 - [Context menu](evidence/macos/inspection/context-interruptions/README.md) commands now disarm on interrupted pointer input, and focus transfer closes the menu on the same frame. Web touch releases no longer trigger an exposed control when a switch, segmented picker or slider removes itself.
 

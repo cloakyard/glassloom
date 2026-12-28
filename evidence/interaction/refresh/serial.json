@@ -1,0 +1,386 @@
+[
+  {
+    "renderer": "WebGPU",
+    "adapterRequest": "hardware",
+    "module": "glassloom-5357a2689140a37d",
+    "browser": "161.0.8219.4",
+    "build": "740fd3a927b54847033893f781785e79e62f5e63defa48db8d66d0f90cf3a5e3",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "scale": 1,
+    "nodes": 106,
+    "selected": [
+      "aperture.scene-3",
+      "aperture.clear",
+      "aperture.tile"
+    ],
+    "checks": [
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "passed"
+    ],
+    "traces": [
+      {
+        "id": 3,
+        "op": "down",
+        "targets": [
+          "aperture.sample"
+        ],
+        "actionMs": 73.3,
+        "frames": 25,
+        "truncated": false,
+        "p50Ms": 16.6,
+        "p95Ms": 17.8,
+        "summary": [
+          {
+            "target": "aperture.sample",
+            "detachedAtMs": null,
+            "stretchPx": 16.281,
+            "compressionPx": 0,
+            "maxTravelPx": 0.016
+          }
+        ]
+      },
+      {
+        "id": 6,
+        "op": "up",
+        "targets": [
+          "aperture.sample"
+        ],
+        "actionMs": 37.9,
+        "frames": 33,
+        "truncated": false,
+        "p50Ms": 16.7,
+        "p95Ms": 17.9,
+        "summary": [
+          {
+            "target": "aperture.sample",
+            "detachedAtMs": null,
+            "stretchPx": 0,
+            "compressionPx": 16.281,
+            "maxTravelPx": 0.016
+          }
+        ]
+      },
+      {
+        "id": 7,
+        "op": "tap",
+        "targets": [
+          "aperture.sample"
+        ],
+        "actionMs": 66,
+        "frames": 29,
+        "truncated": false,
+        "p50Ms": 16.6,
+        "p95Ms": 18.4,
+        "summary": [
+          {
+            "target": "aperture.sample",
+            "detachedAtMs": null,
+            "stretchPx": 0,
+            "compressionPx": 0,
+            "maxTravelPx": 0
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "renderer": "WebGPU",
+    "adapterRequest": "software",
+    "module": "glassloom-5357a2689140a37d",
+    "browser": "161.0.8219.4",
+    "build": "740fd3a927b54847033893f781785e79e62f5e63defa48db8d66d0f90cf3a5e3",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "scale": 1,
+    "nodes": 106,
+    "selected": [
+      "aperture.scene-3",
+      "aperture.clear",
+      "aperture.tile"
+    ],
+    "checks": [
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "passed"
+    ],
+    "traces": [
+      {
+        "id": 3,
+        "op": "down",
+        "targets": [
+          "aperture.sample"
+        ],
+        "actionMs": 57,
+        "frames": 20,
+        "truncated": false,
+        "p50Ms": 16.6,
+        "p95Ms": 58.9,
+        "summary": [
+          {
+            "target": "aperture.sample",
+            "detachedAtMs": null,
+            "stretchPx": 16.265,
+            "compressionPx": 0,
+            "maxTravelPx": 0.016
+          }
+        ]
+      },
+      {
+        "id": 6,
+        "op": "up",
+        "targets": [
+          "aperture.sample"
+        ],
+        "actionMs": 40,
+        "frames": 27,
+        "truncated": false,
+        "p50Ms": 20.2,
+        "p95Ms": 21.6,
+        "summary": [
+          {
+            "target": "aperture.sample",
+            "detachedAtMs": null,
+            "stretchPx": 0,
+            "compressionPx": 16.281,
+            "maxTravelPx": 0.016
+          }
+        ]
+      },
+      {
+        "id": 7,
+        "op": "tap",
+        "targets": [
+          "aperture.sample"
+        ],
+        "actionMs": 62.1,
+        "frames": 12,
+        "truncated": false,
+        "p50Ms": 16.7,
+        "p95Ms": 212,
+        "summary": [
+          {
+            "target": "aperture.sample",
+            "detachedAtMs": null,
+            "stretchPx": 0,
+            "compressionPx": 0,
+            "maxTravelPx": 0
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "renderer": "WebGL 2",
+    "adapterRequest": "software",
+    "module": "glassloom-5357a2689140a37d",
+    "browser": "161.0.8219.4",
+    "build": "740fd3a927b54847033893f781785e79e62f5e63defa48db8d66d0f90cf3a5e3",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "scale": 1,
+    "nodes": 106,
+    "selected": [
+      "aperture.scene-3",
+      "aperture.clear",
+      "aperture.tile"
+    ],
+    "checks": [
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "passed"
+    ],
+    "traces": [
+      {
+        "id": 3,
+        "op": "down",
+        "targets": [
+          "aperture.sample"
+        ],
+        "actionMs": 64.7,
+        "frames": 18,
+        "truncated": false,
+        "p50Ms": 18.9,
+        "p95Ms": 55.3,
+        "summary": [
+          {
+            "target": "aperture.sample",
+            "detachedAtMs": null,
+            "stretchPx": 16.281,
+            "compressionPx": 0,
+            "maxTravelPx": 0.016
+          }
+        ]
+      },
+      {
+        "id": 6,
+        "op": "up",
+        "targets": [
+          "aperture.sample"
+        ],
+        "actionMs": 142.5,
+        "frames": 29,
+        "truncated": false,
+        "p50Ms": 20.9,
+        "p95Ms": 32.4,
+        "summary": [
+          {
+            "target": "aperture.sample",
+            "detachedAtMs": null,
+            "stretchPx": 0,
+            "compressionPx": 16.266,
+            "maxTravelPx": 0.011
+          }
+        ]
+      },
+      {
+        "id": 7,
+        "op": "tap",
+        "targets": [
+          "aperture.sample"
+        ],
+        "actionMs": 192.3,
+        "frames": 17,
+        "truncated": false,
+        "p50Ms": 21.2,
+        "p95Ms": 122.2,
+        "summary": [
+          {
+            "target": "aperture.sample",
+            "detachedAtMs": null,
+            "stretchPx": 0,
+            "compressionPx": 0,
+            "maxTravelPx": 0
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "renderer": "Solid",
+    "adapterRequest": null,
+    "module": "glassloom-5357a2689140a37d",
+    "browser": "161.0.8219.4",
+    "build": "740fd3a927b54847033893f781785e79e62f5e63defa48db8d66d0f90cf3a5e3",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "scale": 1,
+    "nodes": 106,
+    "selected": [
+      "aperture.scene-3",
+      "aperture.clear",
+      "aperture.tile"
+    ],
+    "checks": [
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "passed"
+    ],
+    "traces": [
+      {
+        "id": 3,
+        "op": "down",
+        "targets": [
+          "aperture.sample"
+        ],
+        "actionMs": 76.7,
+        "frames": 25,
+        "truncated": false,
+        "p50Ms": 16.6,
+        "p95Ms": 17.6,
+        "summary": [
+          {
+            "target": "aperture.sample",
+            "detachedAtMs": null,
+            "stretchPx": 16.281,
+            "compressionPx": 0,
+            "maxTravelPx": 0.016
+          }
+        ]
+      },
+      {
+        "id": 6,
+        "op": "up",
+        "targets": [
+          "aperture.sample"
+        ],
+        "actionMs": 24.7,
+        "frames": 30,
+        "truncated": false,
+        "p50Ms": 16.7,
+        "p95Ms": 18.6,
+        "summary": [
+          {
+            "target": "aperture.sample",
+            "detachedAtMs": null,
+            "stretchPx": 0,
+            "compressionPx": 16.281,
+            "maxTravelPx": 0.016
+          }
+        ]
+      },
+      {
+        "id": 7,
+        "op": "tap",
+        "targets": [
+          "aperture.sample"
+        ],
+        "actionMs": 66,
+        "frames": 17,
+        "truncated": false,
+        "p50Ms": 16.8,
+        "p95Ms": 121.5,
+        "summary": [
+          {
+            "target": "aperture.sample",
+            "detachedAtMs": null,
+            "stretchPx": 0,
+            "compressionPx": 0,
+            "maxTravelPx": 0
+          }
+        ]
+      }
+    ]
+  }
+]

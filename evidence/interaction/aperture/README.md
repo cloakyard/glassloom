@@ -1,5 +1,7 @@
 # Aperture on Glassloom 0.3
 
+The [shared selector audit](../refresh/README.md) and [simulator replay](../refresh/mobile.md) cover the newer build. The desktop guest runs and browser captures below predate that change.
+
 [Run Aperture](../../../docs/aperture.md) and start on Whitewater with Clear and Circle selected. The previews below are reduced WebP copies for visual review. The measurements use the original captures or live bounds.
 
 ![Aperture on macOS with the clear lens across the surf](mac.webp)
