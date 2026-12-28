@@ -500,6 +500,10 @@ export function claimTouch(event,lifetime,signal) {
     if (down.changedTouches.length!==1) return;
     const id = down.changedTouches[0].identifier;
     function end(up) {
+      // WKWebView can still deliver a release through the combined
+      // listener after a tap disarmed its guard. Check the owners here.
+      // The pointer lifetime itself ends before a valid drag release.
+      if (guard.signal.aborted || signal?.aborted) return;
       if (![...up.changedTouches].some(point=>point.identifier===id)) return;
       guard.abort();
       if (up.type==="touchend" && up.cancelable) up.preventDefault();
