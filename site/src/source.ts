@@ -1,4 +1,9 @@
 export const sources = [
+  { path: "evidence/verification/menu-desktop/README.md", file: "desktop-menu-tracking", label: "Menu tracking on Linux and Windows" },
+  { path: "evidence/verification/slider-desktop/README.md", file: "desktop-slider-control", label: "Desktop slider position, focus and disabled appearance" },
+  { path: "evidence/verification/picker-parity/README.md", file: "picker-parity", label: "Segmented pickers across platforms" },
+  { path: "evidence/verification/group/linux/README.md", file: "group-linux", label: "Grouped controls on Linux" },
+  { path: "evidence/verification/group/windows/README.md", file: "group-windows", label: "Grouped controls in Windows 11" },
   { path: "evidence/verification/fields/README.md", file: "field-parity", label: "Single-line editing and protected fields" },
   { path: "evidence/verification/stepper-disable/README.md", file: "stepper-disable", label: "Disabling a Mac stepper during a hold" },
   { path: "evidence/verification/stepper-relocation/README.md", file: "stepper-relocation", label: "Moving a stepper during a press" },
@@ -43,7 +48,7 @@ export const sources = [
   { path: "evidence/interaction/convergence/search-web/dismissal/README.md", file: "tablet-search-dismissal", label: "Tapping during Search dismissal on iPad" },
   { path: "evidence/verification/menu-native/README.md", file: "menu-native-commands", label: "Mac menu commands under a held pointer" },
   { path: "evidence/verification/menu-web/README.md", file: "menu-web-commands", label: "Web menu presses and keyboard focus" },
-  { path: "evidence/verification/group/README.md", file: "group-verification", label: "Restoring grouped controls on Mac" },
+  { path: "evidence/verification/group/README.md", file: "group-verification", label: "Restoring grouped controls on desktop" },
   { path: "evidence/verification/settings/README.md", file: "settings-verification", label: "Settings and independent Library windows" },
   { path: "evidence/interaction/convergence/search-web/routing/README.md", file: "search-during-motion", label: "Presses during Search expansion and return" },
   { path: "evidence/performance/button-lift/README.md", file: "button-lift-cpu", label: "CPU work during a button press" },

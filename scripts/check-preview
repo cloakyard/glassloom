@@ -231,6 +231,14 @@ for page in vertical horizontal; do
     done
 done
 "$python" scripts/verify-capsule-rim.py "$capsules" --check-recorded
+"$python" scripts/verify-slider-desktop.py --check-recorded
+"$python" scripts/verify-menu-desktop.py
+"$python" -m unittest scripts.test_menu_desktop
+"$python" scripts/verify-picker-parity.py
+"$python" -m unittest scripts.test_picker_parity
+"$python" scripts/verify-group-linux.py
+"$python" scripts/verify-group-windows.py
+"$python" -m unittest scripts.test_group_linux
 "$python" scripts/verify-field-parity.py
 "$python" -m unittest scripts.test_field_parity
 editing=evidence/interaction/fields/editing
