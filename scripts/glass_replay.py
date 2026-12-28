@@ -1,5 +1,6 @@
 """Shared inputs for the portable and native GPU replays."""
 from functools import partial
+from hashlib import sha256
 from pathlib import Path
 import json
 import runpy
@@ -11,7 +12,7 @@ from PIL import Image
 ART = Path(__file__).resolve().parents[1] / "reference/groups"
 
 
-def check_web_capsules(render=None, *, readback=None):
+def check_web_capsules(render=None, *, readback=None, capture=None):
     """Grade the same desktop draw against SwiftUI and the reviewed WebGPU crop."""
     if (render is None) == (readback is None):
         raise ValueError("Supply either a live renderer or a crop reader")
@@ -27,7 +28,7 @@ def check_web_capsules(render=None, *, readback=None):
                     folder = refs / "contrast/increased" / theme
                 draw = partial(render, dark=theme == "dark") if render is not None else None
                 native[name][theme] = check_capsule(folder, draw, style, theme, contrast=contrast,
-                                                    web=web, readback=readback)
+                                                    web=web, readback=readback, capture=capture)
     assert len(web) == 24
     maxima = {region: max(row.get(region, 0) for row in web.values())
               for region in ("interior", "rim", "shoulders")}
@@ -36,7 +37,19 @@ def check_web_capsules(render=None, *, readback=None):
     return native, web
 
 
-def check_capsule(directory, render, style, theme, *, contrast=False, web=None, readback=None):
+def record_capsules(render, directory, host):
+    """Retain lossless pixels only after the normal live comparison passes."""
+    frames = {}
+    check_web_capsules(render, capture=frames)
+    assert len(frames) == 24
+    strip = np.vstack(list(frames.values()))
+    directory.mkdir(parents=True, exist_ok=True)
+    Image.fromarray(strip).save(directory / "capsules.png")
+    record = dict(host=host, order=list(frames), rgb=sha256(strip.tobytes()).hexdigest())
+    (directory / "manifest.json").write_text(json.dumps(record, indent=2)+"\n")
+
+
+def check_capsule(directory, render, style, theme, *, contrast=False, web=None, readback=None, capture=None):
     """Grade the 2× charts and, for Regular, a shorter capsule at both scales."""
     from fixture import (capsule_masks, center_y, check_contrast_capsule,
                          check_regular_capsule, read_rgb, transect_offset)
@@ -65,6 +78,10 @@ def check_capsule(directory, render, style, theme, *, contrast=False, web=None, 
         _, masks = capsule_masks(bare[area], cy-y, scale=2, shoulders=contrast or style == "regular")
         if web is not None:
             key = f"{theme}-{'increased' if contrast else 'standard'}-{chart}-{style}"
+            if capture is not None:
+                pixels = actual.astype(np.uint8)
+                assert np.array_equal(pixels, actual), (key, "expected 8-bit RGB")
+                capture[key] = pixels
             browser = read_rgb(Path(__file__).resolve().parents[1] / "evidence/web/glass", key)
             assert browser.shape == (192, 544, 3) and np.array_equal(browser[:2], bare[area][:2, :, :3]), key
             delta = np.abs(actual.astype(float) - browser)

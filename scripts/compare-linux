@@ -60,6 +60,9 @@ preferences=0
 if [ "${1:-}" = --preferences ]; then
     preferences=1
     shift
+elif [ "${1:-}" = --glass-effect-windows ]; then
+    preferences=dark-regular
+    shift
 elif [ "${1:-}" = --calibration ]; then
     calibration=$(cat < "${2:?expected a calibration file}")
     test -n "$calibration" || { echo "Empty calibration" >&2; exit 2; }
@@ -329,7 +332,7 @@ image=glassloom-linux-window
 docker build -t "$image" ports/linux
 binary="/build/debug/examples/$example"
 set -- --example "$example"
-if [ "$example" = field_cards ]; then set -- "$@" --example fixture_pointer; fi
+if [ "$example" = field_cards ] || [ "$preferences" = dark-regular ]; then set -- "$@" --example fixture_pointer; fi
 if [ "$preferences" = 1 ]; then set -- "$@" --example switch --example slider_trace --example fixture_pointer; fi
 if [ "$presentation" = 1 ]; then set -- "$@" --features presentation-probe; fi
 if [ "${fixed_keymap:-0}" = 1 ]; then set -- "$@" --example fixture_keyboard; fi
@@ -373,6 +376,15 @@ run_window() {
             exit "$status"
         ' capture "$backend" "$binary"
 }
+if [ "$preferences" = dark-regular ]; then
+    scale=2
+    appearance=dark
+    for backend in x11 wayland; do
+        dir="$out/$backend-$scale"
+        run_window -e GLASS_PREFERENCES=material
+    done
+    exit 0
+fi
 if [ "$preferences" = 1 ]; then
     docker run --rm -v "$PWD:/study:ro" -v "$cache-target":/build:ro "$image" \
         runuser -u runner -- dbus-run-session -- xvfb-run -a python3 \

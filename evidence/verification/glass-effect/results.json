@@ -1,0 +1,215 @@
+{
+  "optics": {
+    "metal": {
+      "clear": {
+        "interior": 3.798,
+        "median_offset_pt": 0.037,
+        "rim": 6.298
+      },
+      "regular": {
+        "interior": 5.409,
+        "rim": 8.615,
+        "shoulders": 11.594
+      },
+      "contrast-clear": {
+        "interior": 1.645,
+        "median_offset_pt": 0.229,
+        "rim": 3.161,
+        "shoulders": 7.169
+      },
+      "contrast-regular": {
+        "interior": 2.97,
+        "rim": 6.024,
+        "shoulders": 7.771
+      },
+      "webgpuPeakInterior": 0.142
+    },
+    "wgsl": {
+      "clear": {
+        "interior": 3.783,
+        "median_offset_pt": 0.05,
+        "rim": 6.276
+      },
+      "regular": {
+        "interior": 5.553,
+        "rim": 8.639,
+        "shoulders": 11.731
+      },
+      "contrast-clear": {
+        "interior": 1.626,
+        "median_offset_pt": 0.229,
+        "rim": 3.154,
+        "shoulders": 7.145
+      },
+      "contrast-regular": {
+        "interior": 3.015,
+        "rim": 5.932,
+        "shoulders": 7.6
+      },
+      "webgpuPeakInterior": 1.949
+    },
+    "ordinary": {
+      "clear": {
+        "interior": 3.783,
+        "median_offset_pt": 0.05,
+        "rim": 6.276
+      },
+      "regular": {
+        "interior": 5.553,
+        "rim": 8.639,
+        "shoulders": 11.731
+      },
+      "contrast-clear": {
+        "interior": 1.626,
+        "median_offset_pt": 0.229,
+        "rim": 3.154,
+        "shoulders": 7.145
+      },
+      "contrast-regular": {
+        "interior": 3.015,
+        "rim": 5.932,
+        "shoulders": 7.6
+      },
+      "webgpuPeakInterior": 1.949
+    },
+    "virtio": {
+      "clear": {
+        "interior": 3.798,
+        "median_offset_pt": 0.037,
+        "rim": 6.297
+      },
+      "regular": {
+        "interior": 5.408,
+        "rim": 8.615,
+        "shoulders": 11.593
+      },
+      "contrast-clear": {
+        "interior": 1.645,
+        "median_offset_pt": 0.229,
+        "rim": 3.16,
+        "shoulders": 7.169
+      },
+      "contrast-regular": {
+        "interior": 2.97,
+        "rim": 6.024,
+        "shoulders": 7.77
+      },
+      "webgpuPeakInterior": 0.143
+    },
+    "warp": {
+      "clear": {
+        "interior": 3.798,
+        "median_offset_pt": 0.037,
+        "rim": 6.298
+      },
+      "regular": {
+        "interior": 5.482,
+        "rim": 8.556,
+        "shoulders": 11.259
+      },
+      "contrast-clear": {
+        "interior": 1.645,
+        "median_offset_pt": 0.229,
+        "rim": 3.161,
+        "shoulders": 7.169
+      },
+      "contrast-regular": {
+        "interior": 2.922,
+        "rim": 5.985,
+        "shoulders": 7.765
+      },
+      "webgpuPeakInterior": 1.875
+    },
+    "webgpu": {
+      "clear": {
+        "interior": 3.797,
+        "median_offset_pt": 0.037,
+        "rim": 6.298
+      },
+      "regular": {
+        "interior": 5.402,
+        "rim": 8.633,
+        "shoulders": 11.619
+      },
+      "contrast-clear": {
+        "interior": 1.645,
+        "median_offset_pt": 0.229,
+        "rim": 3.16,
+        "shoulders": 7.17
+      },
+      "contrast-regular": {
+        "interior": 2.968,
+        "rim": 5.999,
+        "shoulders": 7.757
+      },
+      "webgpuPeakInterior": 0.0
+    },
+    "webgl": {
+      "clear": {
+        "interior": 3.797,
+        "median_offset_pt": 0.037,
+        "rim": 6.298
+      },
+      "regular": {
+        "interior": 5.398,
+        "rim": 8.632,
+        "shoulders": 11.616
+      },
+      "contrast-clear": {
+        "interior": 1.645,
+        "median_offset_pt": 0.229,
+        "rim": 3.16,
+        "shoulders": 7.17
+      },
+      "contrast-regular": {
+        "interior": 2.966,
+        "rim": 6.001,
+        "shoulders": 7.762
+      },
+      "webgpuPeakInterior": 0.07
+    }
+  },
+  "linuxDarkWindow": {
+    "regular": {
+      "earlier": {
+        "interior": 4.369438654495795,
+        "rim": 7.657591472198214,
+        "shoulders": 9.239583333333334
+      },
+      "current": {
+        "interior": 4.292466278540454,
+        "rim": 7.598674733506194,
+        "shoulders": 8.98397435897436
+      }
+    },
+    "historicalIdentity": {
+      "frosted": {
+        "exact": false,
+        "channels": 2702,
+        "peak": 1
+      },
+      "standard": {
+        "exact": false,
+        "channels": 29914,
+        "peak": 2
+      },
+      "edited": {
+        "exact": false,
+        "channels": 28764,
+        "peak": 1
+      }
+    }
+  },
+  "webGesture": {
+    "switch stops": [
+      3.333,
+      1.333,
+      7.48
+    ],
+    "reduced transit": [
+      15.5,
+      0.5,
+      32.224
+    ]
+  }
+}

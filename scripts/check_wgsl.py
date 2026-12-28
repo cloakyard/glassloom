@@ -33,6 +33,7 @@ capsules.add_argument("--web-capsules", action="store_true",
 for style in ("clear", "regular"):
     capsules.add_argument(f"--{style}-capsules", action="store_const", const=style, dest="capsule",
                           help=f"grade {style.title()} against SwiftUI at the recorded contrast")
+parser.add_argument("--save-capsules", type=Path, help="retain both WGSL draws from --web-capsules")
 parser.add_argument("--export-steps", type=Path, help="save three tonal-step crops and their SwiftUI references")
 parser.add_argument("--group-diffusion", type=Path, metavar="REPORT",
                     help="compare diffuse and default group edges on moving content and write JSON")
@@ -41,6 +42,8 @@ parser.add_argument("--group-refraction-scale", type=float,
 parser.add_argument("--group-edge", nargs=2, type=float, metavar=("FALLOFF", "FILTER"),
                     help="compare two 0–1 group edge blends with the original SwiftUI texture study")
 args = parser.parse_args()
+if args.save_capsules and (not args.web_capsules or args.hlsl):
+    parser.error("--save-capsules requires WGSL and --web-capsules")
 if args.web_capsules and args.directory != root / "evidence/macos":
     parser.error("--web-capsules selects the four recorded appearances automatically")
 if args.group_edge is not None:
@@ -151,7 +154,18 @@ if args.capsule or args.web_capsules:
     def check_lenses(label, draw):
         if args.web_capsules:
             print(label, flush=True)
-            check_web_capsules(draw)
+            if args.save_capsules:
+                from glass_replay import record_capsules
+                from hashlib import sha256
+                import platform
+                shared = draw is render
+                code = shader if shared else ordinary_shader(shader)
+                host = dict(system=platform.freedesktop_os_release()["PRETTY_NAME"],
+                            architecture=platform.machine(), adapter=dict(adapter.info),
+                            wgpu=wgpu.__version__, shader=sha256(code.encode()).hexdigest())
+                record_capsules(draw, args.save_capsules / ("wgsl" if shared else "ordinary"), host)
+            else:
+                check_web_capsules(draw)
             return
         theme = "dark" if dark else "light"
         print(label, check_capsule(directory, draw, args.capsule, theme, contrast=increased_contrast))
