@@ -1,0 +1,46 @@
+{
+  "editing": {
+    "disabled": true,
+    "focused": true,
+    "inert": true,
+    "live": 6,
+    "query": "77",
+    "renderer": "WebGL 2",
+    "selected": "guide",
+    "stage": "editing"
+  },
+  "fieldWidthsPt": {
+    "editing": 280,
+    "returned": 44,
+    "selected": 44
+  },
+  "model": "iPad-A16",
+  "package": "glassloom-9e7db5cce352ba29",
+  "restored": {
+    "disabled": true,
+    "focused": false,
+    "inert": false,
+    "live": 7,
+    "query": "77",
+    "renderer": "WebGL 2",
+    "selected": "guide",
+    "stage": "selected"
+  },
+  "routed": {
+    "disabled": true,
+    "focused": false,
+    "inert": false,
+    "live": 7,
+    "query": "77",
+    "renderer": "WebGL 2",
+    "selected": "route",
+    "stage": "tabs"
+  },
+  "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-3",
+  "tabSearchSha256": "00ff5f749358db390b8d7145e321a9cb3ddf80d9b141d16741fc4db52055f60b",
+  "taps": [
+    "search",
+    "outside",
+    "route"
+  ]
+}

@@ -1,0 +1,9 @@
+t =     8.63s Tap "Search" Button
+t =    11.50s Tap "Find places" SearchField
+t =    16.03s Type '77' into "Find places" SearchField
+t =    17.60s Tap WebView (First Match)[0.50, 0.50]
+t =    18.40s Waiting 5.0s for Keyboard (First Match) to not exist
+t =    19.50s Waiting 5.0s for Any (First Match) to exist
+SearchWebTests.swift:39: error: -[SearchWebTests.DisabledExitTests testDisabledWhileEditing] : XCTAssertTrue failed
+SearchField, {{530.0, 32.0}, {280.0, 44.0}}, label: 'Find places', placeholderValue: 'Find places', value: 77, Focused, Disabled
+Test Case '-[SearchWebTests.DisabledExitTests testDisabledWhileEditing]' failed (25.974 seconds).

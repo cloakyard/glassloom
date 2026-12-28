@@ -1,0 +1,9 @@
+t =    10.04s Tap "Search" Button
+t =    12.74s Tap "Find places" SearchField
+t =    18.23s Type '77' into "Find places" SearchField
+t =    20.01s Tap WebView (First Match)[0.50, 0.50]
+t =    20.64s Waiting 5.0s for Keyboard (First Match) to not exist
+t =    21.74s Waiting 5.0s for Any (First Match) to exist
+t =    23.75s Tap "Route" Button
+Disabled exit verified {"editing":280,"returned":44,"selected":44}
+Test Case '-[SearchWebTests.DisabledExitTests testDisabledWhileEditing]' passed (25.592 seconds).

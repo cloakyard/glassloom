@@ -1,0 +1,97 @@
+#!/usr/bin/env python3
+"""Test disabled Search dismissal with real simulator taps in iPadOS WKWebView."""
+import argparse
+import functools
+import hashlib
+import http.server
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+import threading
+
+SOURCE = Path(__file__).resolve().parents[1] / "reference/search-web"
+RUNTIME = "com.apple.CoreSimulator.SimRuntime.iOS-27-3"
+MODEL = "iPad-A16"
+
+
+def sim(*args):
+    return subprocess.check_output(["xcrun", "simctl", *args], text=True, timeout=180).strip()
+
+
+def verify(trace):
+    # WKWebView can focus the native search field without reporting a
+    # pointerdown targeted at the input. XCTest requires the field tap
+    # and keyboard, and only a trusted input event records "editing".
+    if trace["taps"] not in (["search", "field", "outside", "route"], ["search", "outside", "route"]):
+        raise ValueError(f"Missing trusted primary touch: {trace}")
+    for name, stage, editing, tab in [
+        ("editing", "editing", True, "guide"),
+        ("restored", "selected", False, "guide"),
+        ("routed", "tabs", False, "route"),
+    ]:
+        sample = trace[name]
+        if (sample["stage"] != stage or sample["selected"] != tab or sample["query"] != "77"
+                or sample["disabled"] is not True or sample["focused"] is not editing
+                or sample["inert"] is not editing or sample["live"] < 1
+                or sample["renderer"] not in ("WebGL 2", "WebGPU")):
+            raise ValueError(f"Unexpected {name} state: {sample}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("package", type=Path, help="extracted Web ZIP or ports/web/build.mjs output")
+    parser.add_argument("output", type=Path, help="new output directory")
+    args = parser.parse_args()
+    package = args.package.resolve()
+    if not (package / "explore.html").is_file():
+        parser.error("Expected the packaged Coastline demo")
+    module, = (path for path in package.glob("glassloom-*") if path.is_dir())
+    digest = hashlib.sha256((module / "tab-search.mjs").read_bytes()).hexdigest()
+    if (package / "SHA256SUMS").is_file():
+        subprocess.run(["shasum", "-a", "256", "-c", "SHA256SUMS"], cwd=package,
+                       check=True, stdout=subprocess.DEVNULL)
+    out = args.output.resolve()
+    out.mkdir(parents=True)
+    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=package)
+    with tempfile.TemporaryDirectory(dir=out) as tmp, \
+            http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
+        source = Path(tmp)
+        shutil.copyfile(SOURCE / "project.yml", source / "project.yml")
+        host = (SOURCE / "DisabledExit.swift").read_text().replace(":PORT/", f":{server.server_port}/")
+        (source / "SearchWeb.swift").write_text(host)
+        shutil.copyfile(SOURCE / "DisabledExitTests.swift", source / "SearchWebTests.swift")
+        subprocess.run(["xcodegen", "generate"], cwd=source, check=True)
+        device = sim("create", "Glassloom Search Exit", "com.apple.CoreSimulator.SimDeviceType." + MODEL, RUNTIME)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        try:
+            print("Checking", device, module.name, flush=True)
+            sim("bootstatus", device, "-b")
+            with (out / "run.log").open("w") as log:
+                run = subprocess.run(["xcodebuild", "test", "-scheme", "SearchWeb", "-jobs", "2",
+                                      "-destination", f"id={device}", "-derivedDataPath", "build",
+                                      "-parallel-testing-enabled", "NO"],
+                                     cwd=source, stdout=log, stderr=subprocess.STDOUT, timeout=300)
+            if run.returncode:
+                raise SystemExit(f"XCTest failed, see {out / 'run.log'}")
+            prefix = "Disabled exit verified "
+            widths, = (json.loads(line[len(prefix):]) for line in (out / "run.log").read_text().splitlines()
+                       if line.startswith(prefix))
+            data = Path(sim("get_app_container", device, "org.cloakyard.glass.searchweb", "data"))
+            trace = json.loads((data / "Documents/exit.json").read_bytes())
+            report = dict(model=MODEL, runtime=RUNTIME, package=module.name, tabSearchSha256=digest,
+                          fieldWidthsPt=widths, **trace)
+            (out / "exit.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
+            verify(trace)
+            print("Verified", MODEL, widths)
+        finally:
+            server.shutdown()
+            try:
+                sim("shutdown", device)
+            finally:
+                sim("delete", device)
+
+
+if __name__ == "__main__":
+    main()
