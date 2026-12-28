@@ -125,10 +125,22 @@ function observeLenses({webgl,landing}) {
       return fill.apply(this,args);
     };
     let serial=0;
+    // Count distinct ink textures through their first upload and actual
+    // retirement. A return to a previously drawn width can reuse its ID.
+    const live=new Set();
+    const proto=webgl ? WebGL2RenderingContext.prototype : GPUTexture.prototype;
+    const method=webgl ? "deleteTexture" : "destroy";
+    const release=proto[method];
+    proto[method]=function(texture) {
+      live.delete(ink.get(webgl ? texture : this)?.id);
+      return release.apply(this,arguments);
+    };
+    window.inkStorage=()=>({created:serial,live:[...live]});
     function capture(image,texture) {
       // 300 x 44 pt at 2x, with up to 10 pt of texture padding per side.
       if (image instanceof HTMLCanvasElement && image.width>=600 && image.width<=640 && image.height===88) {
         const id=ink.get(texture)?.id ?? ++serial;
+        live.add(id);
         ink.set(texture,{path:fills.get(image),cols:image.width,rows:image.height,id});
       }
     }
@@ -262,7 +274,7 @@ function observeLenses({webgl,landing}) {
 // Playwright delivers both trusted events to the packaged example.
 // Seek the browser's real Web Animation and step its pressure callbacks
 // together. Each replay uses a disposable page and a fresh clock.
-function install({lift,points,landing,moves,contacts:receipts}) {
+function install({lift,points,landing,moves,contacts:receipts,regripMs}) {
   const marker=document.querySelector(".gl-selection");
   const face=marker.querySelector(".gl-selection-face");
   const frames=new Map(), readings=[];
@@ -383,20 +395,41 @@ function install({lift,points,landing,moves,contacts:receipts}) {
   // Prevent a slow automation host from advancing the compositor
   // between the down and up events.
   window.addEventListener("pointerdown",()=>marker.getAnimations()[0]?.pause(),{once:true});
+  const before=regripMs && window.inkStorage();
   window.report=()=>{
-    for(const p of points) if(p.time>lift) step(p.time);
+    // Keep the recorded down/up pair intact. A second contact and cancel
+    // exercise the return before, during and after the last rim motion.
+    if (regripMs) {
+      const tab=document.getElementById("guide");
+      for (let ms=5;ms<end-lift;ms+=5) {
+        if (ms===regripMs || ms===regripMs+60) {
+          now=origin+lift+ms;
+          const down=ms===regripMs;
+          const e=new PointerEvent(down ? "pointerdown" : "pointercancel",{
+            bubbles:true,cancelable:true,pointerType:"touch",pointerId:7,isPrimary:true,
+            button:0,buttons:+down,clientX:304.5,clientY:54});
+          Object.defineProperty(e,"timeStamp",{value:now});
+          tab.dispatchEvent(e);
+          if (marker.parentElement.hasAttribute("data-gl-pressed")!==down) throw Error("Missed "+e.type);
+        }
+        step(lift+ms);
+      }
+    } else {
+      for(const p of points) if(p.time>lift) step(p.time);
+    }
     if (landing) {
       step(end);
       step(end+17);
       step(end+34);
     }
-    return {events,readings,stage:document.querySelector(".bar").dataset.glTabSearch};
+    return {events,readings,stage:document.querySelector(".bar").dataset.glTabSearch,
+      storage:regripMs && {before,after:window.inkStorage()}};
   };
 }
 
 async function replay(browser,engine,flight,folder) {
   const page=await browser.newPage({viewport:{width:820,height:1180},deviceScaleFactor:2,
-    hasTouch:true,isMobile:engine!==firefox});
+    colorScheme:flight.colorScheme,hasTouch:true,isMobile:engine!==firefox});
   try {
     page.setDefaultTimeout(10000);
     if (hardware && !webgl) await installAdapterProbe(page,"hardware");
@@ -409,7 +442,7 @@ async function replay(browser,engine,flight,folder) {
     const box=await page.locator("#guide").boundingBox();
     await page.evaluate(install,flight);
     if (!drag) await page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);
-    const {events,stage,readings,selected,active}=await page.evaluate(()=>window.report());
+    const {events,stage,readings,selected,active,storage}=await page.evaluate(()=>window.report());
     assert.deepEqual(await page.pageErrors(),[]);
     if (drag) {
       assert.equal(selected,"route");
@@ -417,6 +450,7 @@ async function replay(browser,engine,flight,folder) {
       assert.deepEqual(events,["route"]);
     } else assert.deepEqual(events,[["touch",true,"guide"],["touch",true,"guide"]]);
     assert.equal(stage,"tabs");
+    if (storage) checkRegrip(flight,readings,storage);
     if (webgl) {
       const renderer=await page.evaluate(()=>{
         const gl=document.querySelector("#coast canvas+canvas").getContext("webgl2");
@@ -539,6 +573,25 @@ function checkTapInk({session,take,clock,lift},readings) {
   // texture. Count actual texture switches, including a return to a cache.
   const swaps=draws.filter((p,i)=>i && p.ink.id!==draws[i-1].ink.id);
   assert(swaps.length<=1,name+" changed ink textures "+swaps.length+" times");
+}
+
+function checkRegrip({regripMs,colorScheme},readings,{before,after}) {
+  const name=[backend,colorScheme,"second contact at +"+regripMs+" ms"].join(" ");
+  const draws=readings.filter(p=>p.ink).map(p=>p.ink);
+  const changes=draws.filter((p,i)=>!i || p.id!==draws[i-1].id);
+  assert.deepEqual(changes.map(p=>p.cols),regripMs===310 ? [634,600] : [634,600,634,600],name);
+  assert(draws.every(p=>p.rows===88),name);
+  assert.equal(before.live.length,1,name);
+  assert.deepEqual(after.live,before.live,name+" failed to return to the original texture");
+  assert.equal(changes.at(-1).id,before.live[0],name);
+  // By 700 ms the first gesture has settled and its spare must be gone.
+  const added=after.created-before.created;
+  assert.equal(added,regripMs===700 ? 2 : 1,name+" unexpected texture allocations");
+  const rest=readings.at(-1);
+  assert(!rest.returning && !rest.callbacks.length && !rest.submissions.length,name+" still moving");
+  assert(rest.plate?.opacity===1 && Math.abs(rest.plate.x-304.5)<.1 && Math.abs(rest.plate.width-81)<.1,
+    name+" missed the first slot after cancellation");
+  console.log(name,"new textures",added,"idle",after.live.length);
 }
 
 function landingTrace(flight,frames) {
@@ -711,6 +764,11 @@ try {
         runs.push(result);
         console.log(engine.name(),flight.take,result.webHalfway,
           ...(hardware ? [result.adapter,result.widest,result.maxDelta] : []),result.center,result.width);
+      }
+      if (tapClock && hardware && !measureOnly) {
+        const tap=flights.find(p=>p.session==="one" && p.take===1 && p.clock==="receipt");
+        for(const colorScheme of ["light","dark"]) for(const regripMs of [310,555,700])
+          await replay(browser,engine,{...tap,colorScheme,regripMs},folder);
       }
       report.browsers.push({engine:engine.name(),version:browser.version(),runs});
     } finally { await browser.close(); }
