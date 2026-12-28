@@ -128,6 +128,10 @@ on:
       - 'evidence/interaction/convergence/search-web/cadence/**'
       - 'site/scripts/test-foreground-history.mjs'
       - 'site/scripts/test-adaptive-material.mjs'
+      - 'site/scripts/test-luminance-preview.mjs'
+      - 'site/scripts/test-luminance-photos.mjs'
+      - 'scripts/verify-luminance-photos.py'
+      - 'evidence/verification/luminance-split/photos/**'
       - 'site/scripts/test-dock-startup.mjs'
       - 'site/scripts/test-webgl-validation.mjs'
       - 'site/scripts/test-webgl-tiles.mjs'
@@ -144,6 +148,7 @@ on:
       - 'site/scripts/test-tab-search.mjs'
       - 'site/scripts/test-search-pressure.mjs'
       - 'site/scripts/test-search-modality.mjs'
+      - 'site/scripts/test-search-scale.mjs'
       - 'site/scripts/test-search-disabled-exit.mjs'
       - 'site/scripts/test-search-tablet.mjs'
       - 'site/scripts/test-search-hold.mjs'
@@ -453,6 +458,7 @@ jobs:
             evidence/verification/picker/package
             evidence/verification/dock-feedback/package
             evidence/verification/dock-feedback/scale
+            evidence/verification/luminance-split/photos
             evidence/verification/control-updates
             evidence/verification/button-ownership/package
             evidence/verification/slider-web/package
@@ -505,7 +511,10 @@ jobs:
             node site/scripts/measure-search-cadence.mjs --summarize "$report" | diff -u "$report" -
           done
       - name: Verify automatic material and ink on mixed backdrops
-        run: node site/scripts/test-adaptive-material.mjs
+        run: |
+          node site/scripts/test-adaptive-material.mjs
+          node --test site/scripts/test-luminance-preview.mjs
+          /usr/bin/python3 scripts/verify-luminance-photos.py --check-recorded
       - name: Verify foreground history and readback cancellation
         run: node site/scripts/test-foreground-history.mjs
       - name: Verify tab layouts, openings, Back and Close recordings
@@ -650,6 +659,7 @@ jobs:
           node site/scripts/test-table-type.mjs "${modules[0]}" > "$RUNNER_TEMP/table-type.json"
           node site/scripts/test-dock-feedback.mjs "${modules[0]}"
           node site/scripts/test-dock-scale.mjs "${modules[0]}" > "$RUNNER_TEMP/dock-scale.json"
+          node site/scripts/test-search-scale.mjs "${modules[0]}" > "$RUNNER_TEMP/search-scale.json"
           node site/scripts/test-sheet-interruptions.mjs "${modules[0]}" > "$RUNNER_TEMP/sheet-interruptions.json"
           node site/scripts/test-sheet-edges.mjs "${modules[0]}" > "$RUNNER_TEMP/sheet-edges.json"
           node site/scripts/test-button-ownership.mjs "${modules[0]}" > "$RUNNER_TEMP/button-ownership.json"

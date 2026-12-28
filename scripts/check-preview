@@ -275,6 +275,7 @@ done
 "$python" -m unittest scripts.test_glass_effect
 "$python" scripts/verify-container-parity.py
 "$python" scripts/verify-luminance-split.py --check-recorded
+"$python" scripts/verify-luminance-photos.py --check-recorded
 "$python" -m unittest scripts.test_press_parity scripts.test_text_parity scripts.test_scroll_parity scripts.test_container_parity
 "$python" scripts/verify-field-parity.py
 "$python" -m unittest scripts.test_field_parity
