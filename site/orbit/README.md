@@ -4,7 +4,7 @@ Try the music player from the [Glassloom film](../../artwork/film/README.md) in 
 
 ## Run the player
 
-From a full checkout, use Node.js LTS, npm and FFmpeg with WebP and MP3 encoding. Choose a new output name.
+From a full checkout, use Node.js LTS, npm and FFmpeg with MP3 encoding. If your FFmpeg lacks the `libwebp` encoder, install the standalone `cwebp` command (on macOS, `brew install webp`). Both the browser and SwiftUI builds use the same encoder selection. Choose a new output name.
 
 ```sh
 npm ci --prefix site
@@ -63,15 +63,15 @@ The second check injects a memory error after real WebGL draws, then rejects the
 
 The test runs with networking disabled. Chromium checks WebGPU and WebGL 2 separately, including a simulated missing adapter, touch cancellation, catching the sleeve mid-return, changed panel pixels and idle GPU submissions during playback. Firefox and WebKit check solid controls, keyboard selection and small layouts.
 
-The [mobile WebKit replay](../../reference/Orbit/WebKit) loads the offline file on the newest available 27 or 26 **iPhone** and **iPad** simulators. Check `device.json` for the runtime and `contact.json` for accessibility settings, renderer and `graphics` events before reviewing `replay.mp4`.
+The [mobile WebKit replay](../../reference/Orbit/WebKit) loads the offline file on the newest available 27 or 26 **iPhone** and **iPad** simulators. Check `device.json` for the runtime and `contact.json` for accessibility settings, renderer and `graphics` events before reviewing the stills. The hosted job uses `python3 replay.py --no-movie iPhone` or `iPad` to leave video encoding off. Omit `--no-movie` locally to save `replay.mp4` as well. The [recovery report](../../evidence/verification/orbit/README.md) explains the hosted and local results.
 
-With standard settings, the replay requires live Frosted glass in portrait, Clear in landscape and a live renderer after rotation. It checks for an active glass layer as the seek thumb lifts and the tab lens moves between destinations before selection changes. Reduce Motion skips travel checks. Increased Contrast and Reduce Transparency allow solid controls. These traces record control state. Inspect the movie for visual defects.
+With standard settings, the replay requires live Frosted glass in portrait, Clear in landscape and a live renderer after rotation. It checks for an active glass layer as the seek thumb lifts and the tab lens moves between destinations before selection changes. Reduce Motion skips travel checks. Increased Contrast and Reduce Transparency allow solid controls. These traces record control state. Use the PNGs to inspect settled states and an optional movie to review intermediate frames.
 
 The simulator launches the native player separately. Compare `SwiftUIDarkClear.png` with `SwiftUILightClear.png` and `SwiftUIMenu.png` with `SwiftUILightMenu.png`. The native player uses the current checkout with audio and artwork from the selected build. Check the Web renderer independently.
 
 For smaller controls, compare `ControlsLight.png` with `ControlsChanged.png` for the segmented picker, volume slider and switch. `ControlsDark.png` keeps the changed values while switching appearance. `ControlsReset.png` follows a held press on Reset. Above the controls, each row pairs a 144 pt capsule with a circle. The first two rows show Clear and Regular at 44 pt, followed by the same finishes at 32 pt.
 
-In the movie, follow the selected segment from Playing to Favorites and back. Check that the lens crosses the lettering and the strip stays fixed. The dark switch follows the reset. Watch its rail through the lifted thumb in both directions. `PickerForward`, `PickerReturn`, `RepeatForward` and `RepeatReturn` show the release states. XCTest verifies each destination separately.
+When recording a movie, follow the selected segment from Playing to Favorites and back. Check that the lens crosses the lettering and the strip stays fixed. The dark switch follows the reset. Watch its rail through the lifted thumb in both directions. `PickerForward`, `PickerReturn`, `RepeatForward` and `RepeatReturn` show the release states. XCTest verifies each destination separately.
 
 WebKit launches the same offline file in three fresh app processes. Check `pixels` for the first panel sample and `graphics` for context loss and memory warnings. The first 32 batches of canvas size changes appear in `sizes`. The `previous` entries preserve each canvas ID, attribute and old value, including allocations that shrink again before WebKit delivers the observer callback.
 

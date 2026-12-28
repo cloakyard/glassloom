@@ -1,4 +1,5 @@
 export const sources = [
+  { path: "evidence/verification/orbit/README.md", file: "orbit-verification", label: "Orbit WebGL recovery, gestures and simulator limits" },
   { path: "evidence/verification/forms/README.md", file: "form-verification", label: "Form layout, traversal and edits on four platforms" },
   { path: "evidence/verification/navigation/README.md", file: "navigation-verification", label: "Navigation links, paths and columns on four platforms" },
   { path: "evidence/verification/stepper/README.md", file: "stepper-verification", label: "Stepper appearance, limits and repeat on four platforms" },

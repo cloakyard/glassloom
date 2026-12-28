@@ -172,6 +172,8 @@ Compare the [submitted lens](../evidence/interaction/convergence/search-web/tabl
 
 ### Recheck Orbit gestures without Xcode
 
+Run `python3 scripts/verify-orbit-replay.py` to check [the WebGL recovery requests and the simulator gestures](../evidence/verification/orbit/README.md). It compares the complete texture lists regardless of upload order, checks the held and settled image hashes, then replays the recorded iPhone and iPad traces without booting a simulator. These captures ran with video encoding off.
+
 The [saved iPhone and iPad traces](../evidence/interaction/convergence/orbit-webkit/readiness/README.md) include the lifted slider, tab travel and rotation into Clear glass. Use Python 3 from the repository root. The first command checks the recordings in Git. The second accepts a folder from an extracted Orbit mobile WebKit artifact.
 
 ```sh

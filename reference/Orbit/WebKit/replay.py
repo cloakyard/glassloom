@@ -242,7 +242,7 @@ def export_stills(result_bundle, out, stills=STILLS):
                             (out / f"{name}.png").write_bytes(png)
 
 
-def replay(out, family, runtime, kind, *, faults=(), baseline=False):
+def replay(out, family, runtime, kind, *, faults=(), baseline=False, record_movie=True):
     stills = [f + name for f in faults for name in ("Frosted", "Clear")] if faults else STILLS
     traces = [f.lower() + ".json" for f in faults] if faults else ["contact.json", "panel.json", "single.json"]
 
@@ -254,7 +254,7 @@ def replay(out, family, runtime, kind, *, faults=(), baseline=False):
 
     out.mkdir()
     print(f"{family}: {runtime} / {kind}", flush=True)
-    (out / "device.json").write_text(json.dumps(dict(runtime=runtime, type=kind)))
+    (out / "device.json").write_text(json.dumps(dict(runtime=runtime, type=kind, recordMovie=record_movie)))
     device = sim("create", "Orbit " + family, kind, runtime)
     try:
         sim("bootstatus", device, "-b", timeout=420)
@@ -268,19 +268,22 @@ def replay(out, family, runtime, kind, *, faults=(), baseline=False):
         for fault in faults or PROBES:
             runner.append(mode + ":OrbitWebTests/Gestures/testOrbit" + PROBES[fault])
         movie = out / "replay.mp4"
-        process = subprocess.Popen(["xcrun", "simctl", "io", device, "recordVideo", "--codec=h264", movie])
+        process = None
+        if record_movie:
+            process = subprocess.Popen(["xcrun", "simctl", "io", device, "recordVideo", "--codec=h264", movie])
         try:
             # The hosted iPad took 558 s for six passing tests, plus
             # startup and enough result export time to exceed 720 s.
             # Allow Xcode to close the bundle before reading attachments.
             result = subprocess.run(runner, timeout=960)
         finally:
-            process.send_signal(signal.SIGINT)
-            try:
-                process.wait(timeout=30)
-            except subprocess.TimeoutExpired:
-                process.kill()
-                process.wait()
+            if process is not None:
+                process.send_signal(signal.SIGINT)
+                try:
+                    process.wait(timeout=30)
+                except subprocess.TimeoutExpired:
+                    process.kill()
+                    process.wait()
             # Keep the last recorded interaction even on an XCTest timeout.
             try:
                 data = sim("get_app_container", device, "org.cloakyard.glass.orbitweb", "data")
@@ -302,7 +305,8 @@ def replay(out, family, runtime, kind, *, faults=(), baseline=False):
             except AssertionError as error:
                 print(f"{family} WebKit verification failed: {error!r}", file=sys.stderr)
             result.check_returncode()
-        assert process.returncode == 0 and movie.stat().st_size > 0
+        if record_movie:
+            assert process.returncode == 0 and movie.stat().st_size > 0
         check()
         missing = [name for name in stills if not (out / f"{name}.png").is_file()]
         assert not missing, f"Missing stills {missing}"
@@ -321,6 +325,8 @@ if __name__ == "__main__":
                         help="also reject the flipped copy during 1× recovery")
     parser.add_argument("--loss", action="append_const", dest="faults", const="LostContext",
                         help="lose and restore the context before frame confirmation")
+    parser.add_argument("--no-movie", action="store_true",
+                        help="omit concurrent video encoding and keep every trace, still and optical check")
     parser.add_argument("families", nargs="*")
     args = parser.parse_args()
     if args.baseline and args.faults != ["Memory"]:
@@ -334,7 +340,8 @@ if __name__ == "__main__":
         if family not in ("iPhone", "iPad"):
             sys.exit("Expected iPhone or iPad")
         try:
-            replay(output / family, family, *select(devices, family), faults=args.faults, baseline=args.baseline)
+            replay(output / family, family, *select(devices, family), faults=args.faults,
+                   baseline=args.baseline, record_movie=not args.no_movie)
         except Exception as error:
             print(f"{family} failed: {error!r}", file=sys.stderr)
             failed.append(family)

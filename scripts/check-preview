@@ -245,6 +245,8 @@ links=evidence/interaction/links
 "$python" scripts/verify-navigation-parity.py
 "$python" scripts/verify-stepper-parity.py
 "$python" scripts/verify-web-stepper.py
+"$python" scripts/verify-orbit-replay.py
+"$python" -m unittest discover -s scripts -p test_orbit_replay.py
 "$python" scripts/verify-link-parity.py
 "$python" scripts/verify-layout-parity.py
 "$python" scripts/verify-split-parity.py

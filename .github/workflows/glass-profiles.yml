@@ -160,6 +160,9 @@ on:
       - 'reference/search-web/ObserveSubmission.js'
       - 'reference/search-web/ObserveCompletion.js'
       - 'reference/Orbit/WebKit/replay.py'
+      - 'scripts/verify-orbit-replay.py'
+      - 'scripts/test_orbit_replay.py'
+      - 'evidence/verification/orbit/**'
       - 'evidence/interaction/convergence/orbit-webkit/readiness/**'
       - 'site/scripts/measure-search-contrast.mjs'
       - 'site/scripts/test-search-submission.mjs'
@@ -348,6 +351,7 @@ jobs:
             reference/search-web
             reference/Orbit/WebKit
             evidence/interaction/convergence/orbit-webkit/readiness
+            evidence/verification/orbit
             evidence/macos/contrast/increased/light
             evidence/macos/contrast/increased/dark
             evidence/macos/contrast/metal
@@ -410,6 +414,8 @@ jobs:
         run: |
           /usr/bin/python3 scripts/check-search-tabs.py
           /usr/bin/python3 evidence/interaction/convergence/orbit-webkit/readiness/check.py
+          /usr/bin/python3 scripts/verify-orbit-replay.py
+          /usr/bin/python3 -m unittest discover -s scripts -p test_orbit_replay.py
           /usr/bin/python3 scripts/check-search-repeats.py
           /usr/bin/python3 scripts/check-search-close.py
           /usr/bin/python3 scripts/check-search-back.py

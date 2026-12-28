@@ -210,7 +210,8 @@ jobs:
           xcodegen generate
           xcodebuild -quiet build-for-testing -scheme OrbitWeb \
             -destination 'generic/platform=iOS Simulator' -derivedDataPath build
-          python3 replay.py "${{ matrix.family }}"
+          # Keep the optical and input checks isolated from concurrent video encoding.
+          python3 replay.py --no-movie "${{ matrix.family }}"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
