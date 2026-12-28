@@ -11,17 +11,51 @@ const REST: GlassSpringSample = GlassSpringSample {
 pub(super) struct Lift {
     start: Instant,
     from: GlassSpringSample,
-    release: Option<SpringRelease>,
+    response: Response,
+}
+
+// The press coefficients and the release spring are never active together.
+enum Response {
+    Press(Load),
+    Release(SpringRelease),
+}
+
+#[derive(Clone, Copy)]
+struct Load {
+    factor: f64,
+    grip: f64,
+}
+
+impl Load {
+    fn new(from: GlassSpringSample) -> Self {
+        if from == REST {
+            return Self {
+                factor: 1.,
+                grip: 0.,
+            };
+        }
+        // A quick re-grip can find pressure left in the plate. Discount
+        // 20 ms of travel in either direction so a fast return can still
+        // compress. Both coefficients stay fixed until the next contact.
+        Self {
+            factor: 1. + Lift::gain(from.value),
+            grip: Lift::gain(from.value - from.velocity.abs() / 50.).min(1.),
+        }
+    }
 }
 
 impl Lift {
     // Match the direct-contact curves in ports/web/spring.mjs. Sampling
     // never advances the spring, including when the display skips a turn.
     pub(super) fn press(previous: Option<&Self>, start: Instant) -> Self {
+        Self::from_sample(previous.map_or(REST, |lift| lift.sample(start)), start)
+    }
+
+    fn from_sample(from: GlassSpringSample, start: Instant) -> Self {
         Self {
             start,
-            from: previous.map_or(REST, |lift| lift.sample(start)),
-            release: None,
+            from,
+            response: Response::Press(Load::new(from)),
         }
     }
 
@@ -49,29 +83,31 @@ impl Lift {
     }
 
     pub(super) fn release(&mut self, now: Instant, tapped: bool) {
-        if self.release.is_some() {
+        if matches!(self.response, Response::Release(_)) {
             return;
         }
         // A very short tap can activate with almost no change of width.
         // Never keep growing after lift just to produce a visible pulse.
         let from = self.sample(now);
         let curve = Self::return_curve(from);
-        self.release = Some(SpringRelease::new(now, from, curve, tapped));
+        self.response = Response::Release(SpringRelease::new(now, from, curve, tapped));
     }
 
     pub(super) fn sample(&self, now: Instant) -> GlassSpringSample {
-        if let Some(sample) = self.release.as_ref().and_then(|r| r.sample(now)) {
+        if let Response::Release(ref release) = self.response
+            && let Some(sample) = release.sample(now)
+        {
             return sample;
         }
-        self.loading(now).0
+        self.loading::<false>(now).0
     }
 
     #[inline]
-    fn load(t: f64, value: f64) -> f64 {
-        (t * (1. + Self::gain(value)) / 0.150).powi(6)
+    fn load(t: f64, factor: f64) -> f64 {
+        (t * factor / 0.150).powi(6)
     }
 
-    fn loading(&self, now: Instant) -> (GlassSpringSample, bool) {
+    fn loading<const PAINT_ONLY: bool>(&self, now: Instant) -> (GlassSpringSample, bool) {
         // Same continuous load as buttonLift in ports/web/spring.mjs.
         // A raised face responds sooner to a second grip. Decay its
         // inherited velocity separately so both position and speed agree
@@ -82,22 +118,31 @@ impl Lift {
         if t == 0. || stationary {
             return (self.from, !stationary);
         }
-        let load = Self::load(t, value);
-        let remaining = (-load).exp();
-        // A quick re-grip can find pressure left in the plate. Discount
-        // 20 ms of travel in either direction so a fast return can still
-        // compress. The extra response starts at zero with zero slope and
-        // acts only on the fraction the ordinary press has yet to raise.
-        let gain = Self::gain(value - velocity.abs() / 50.).min(1.);
-        let (catch, catch_speed) = if gain == 0. {
-            (0., 0.)
-        } else {
-            let u = t / 0.0125;
-            let decay = (-u).exp();
-            (gain * (1. - (1. + u) * decay), gain * u * decay / 0.0125)
+        let Load { factor, grip } = match self.response {
+            Response::Press(load) => load,
+            // A historical sample before the release still belongs to the press.
+            Response::Release(_) => Load::new(self.from),
         };
-        let rise = -(-load).exp_m1() + remaining * catch;
-        let speed = remaining * (6. * load / t * (1. - catch) + catch_speed);
+        let load = Self::load(t, factor);
+        let remaining = (-load).exp();
+        // At load 40 the residual is below 2^-57. Both the base rise
+        // and the rise with a bounded catch round to 1 in f64. Paint
+        // still needs the carry and settling envelope. Only an event
+        // needs the derivative, so it always takes the full path.
+        let (rise, speed) = if PAINT_ONLY && load >= 40. {
+            (1., 0.)
+        } else {
+            let (catch, catch_speed) = if grip == 0. {
+                (0., 0.)
+            } else {
+                let u = t / 0.0125;
+                let decay = (-u).exp();
+                (grip * (1. - (1. + u) * decay), grip * u * decay / 0.0125)
+            };
+            let rise = -(-load).exp_m1() + remaining * catch;
+            let speed = remaining * (6. * load / t * (1. - catch) + catch_speed);
+            (rise, speed)
+        };
         let age = t / 0.025;
         let tail = if velocity == 0. { 0. } else { (-age).exp() };
         let carry = velocity * t * tail;
@@ -118,7 +163,7 @@ impl Lift {
         if !held {
             self.release(now, false);
         }
-        if self.release.is_some() {
+        if matches!(self.response, Response::Release(_)) {
             let p = self.sample(now);
             (p.value as f32, p != REST)
         } else if self.from == REST {
@@ -126,10 +171,10 @@ impl Lift {
             // monotonically. Only the drawn f32 matters until another input
             // samples the exact f64 position and velocity at the turn.
             let t = now.saturating_duration_since(self.start).as_secs_f64();
-            let visible = -(-Self::load(t, 0.)).exp_m1() as f32;
+            let visible = -(-Self::load(t, 1.)).exp_m1() as f32;
             (visible, visible < 1.)
         } else {
-            let (p, moving) = self.loading(now);
+            let (p, moving) = self.loading::<true>(now);
             (p.value as f32, moving)
         }
     }
@@ -146,7 +191,7 @@ mod tests {
         let mut sleeping = false;
         for tick in 0..=5000 {
             let now = start + Duration::from_micros(tick * 100);
-            let (expected, active) = plate.loading(now);
+            let (expected, active) = plate.loading::<false>(now);
             let (visible, moving) = plate.frame(now, true);
             assert_eq!(visible.to_bits(), (expected.value as f32).to_bits());
             assert_eq!(moving, active);
@@ -185,13 +230,15 @@ mod tests {
     #[test]
     fn a_regrip_passing_through_full_height_still_needs_frames() {
         let start = Instant::now();
-        let mut plate = Lift::press(None, start);
         // The first millisecond still rounds to 1 but the velocity
         // contribution continues to grow until 25 ms.
-        plate.from = GlassSpringSample {
-            value: 1.,
-            velocity: -4e-6,
-        };
+        let mut plate = Lift::from_sample(
+            GlassSpringSample {
+                value: 1.,
+                velocity: -4e-6,
+            },
+            start,
+        );
         assert_eq!(
             plate.frame(start + Duration::from_millis(1), true),
             (1., true)
@@ -201,6 +248,35 @@ mod tests {
             plate.frame(start + Duration::from_secs(1), true),
             (1., false)
         );
+    }
+
+    #[test]
+    fn a_regrip_keeps_its_turn_and_earlier_samples_after_full_rise() {
+        let start = Instant::now();
+        for velocity in [0., -2., 1.] {
+            let mut plate = Lift::from_sample(
+                GlassSpringSample {
+                    value: 0.25,
+                    velocity,
+                },
+                start,
+            );
+            let early = start + Duration::from_millis(32);
+            let before = plate.sample(early);
+            // The rise crosses load 40 around 139 ms. The carry can
+            // still move the plate beyond that point.
+            for tenth in 1300..=1600 {
+                let now = start + Duration::from_micros(tenth * 100);
+                let (expected, active) = plate.loading::<false>(now);
+                assert_eq!(plate.frame(now, true), (expected.value as f32, active));
+            }
+            let lift = start + Duration::from_millis(160);
+            let turn = plate.sample(lift);
+            assert_ne!(turn.velocity, 0.);
+            plate.release(lift, true);
+            assert_eq!(plate.sample(lift), turn);
+            assert_eq!(plate.sample(early), before);
+        }
     }
 
     #[test]

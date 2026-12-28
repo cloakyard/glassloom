@@ -20,6 +20,7 @@ search=evidence/verification/touch-scale
 "$python" scripts/compare-webkit-search-startup.py "$search/profile-phone" "$search/profile-pad" >/dev/null
 "$python" scripts/compare-webkit-search-startup.py --delayed "$search/delayed-phone" "$search/delayed-pad" >/dev/null
 "$python" evidence/performance/pair-motion/run.py
+"$python" evidence/performance/button-lift/coefficients/check.py
 "$python" scripts/compare-touch-appkit --check-recorded
 for mode in --stepper --scroll-stepper --scroll-controls --scroll-origins; do
     "$python" scripts/compare-touch-appkit --check-recorded "$mode"
