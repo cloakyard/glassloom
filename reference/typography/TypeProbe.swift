@@ -23,9 +23,13 @@ struct Probe: UIViewRepresentable {
 
     final class Coordinator: NSObject, WKNavigationDelegate {
         func webView(_ view: WKWebView, didFinish navigation: WKNavigation!) {
-            view.evaluateJavaScript("measure()") { result, error in
-                guard var metrics = result as? [String: Any] else {
-                    fatalError("Type probe failed \(String(describing: error))")
+            // Allow ResizeObserver and any following virtual row layout to settle.
+            view.callAsyncJavaScript("""
+                await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+                return measure()
+                """, arguments: [:], in: nil, in: .page) { result in
+                guard case let .success(value) = result, var metrics = value as? [String: Any] else {
+                    fatalError("Type probe failed \(result)")
                 }
                 let roles: [String: UIFont.TextStyle] = [
                     "body": .body, "headline": .headline, "subheadline": .subheadline,
