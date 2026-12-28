@@ -984,6 +984,8 @@ When a media slider changes tracks in `onEnd`, call `slider.setValue(next)` to i
 
 In the development Web package, load `layout.css` and call `setAdaptiveMaterial(true)` from the package entry point to enable automatic glass for the document. One surface can override it with `adaptiveMaterial: false`. A layer can opt in independently with `adaptiveMaterial: true`. React accepts the same setting on `useEditorGlass`. The existing `adaptiveForeground` option works independently on specific labels. See [the Web API and scrolling example](../ports/web/README.md#adapt-glass-to-the-backdrop) and [the Rust setup](#choose-label-contrast-on-desktop).
 
+**A word crossing light and dark artwork needs its own contrast check.** In the [split-background test](../evidence/verification/luminance-split/README.md), every Clear and Regular label lost contrast somewhere with the global setting alone. Enabling `adaptiveForeground` on `gl-legible` spans kept every measured core pixel above 4.5∶1. The renderer can add a local solid backing. It keeps the material elsewhere transparent.
+
 ### Try automatic label contrast
 
 Serve the [development Web package](#get-the-development-web-package), open [Glass strength](http://127.0.0.1:8080/?glass) and choose **Automatic text contrast**. Move to **Clear**, choose **Switch background**, then try **Frosted**. With WebGPU or WebGL 2 active, the labels can switch between black and white independently.
