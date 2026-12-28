@@ -374,7 +374,12 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
     // moves the optical boundary over this ink without another upload.
     if (top) {
       const frame = opacity ? [lift,...resting,outset,inset].join("/") : "held";
-      return {...material,...ink(plateBox,scale,key+active.id+"/"+frame,(ctx,w,h)=>{
+      // The rim can keep contracting long after the plate stops. Return
+      // the labels to their native texel grid once pressure is gone so
+      // every title stays sharp through the last change in selection width.
+      const bounds = !pressed && !lift && !outset && !shift && inset===trim
+        ? {width:box.width,height} : plateBox;
+      return {...material,...ink(bounds,scale,key+active.id+"/"+frame,(ctx,w,h)=>{
         plate(ctx,w,h);
         if (opacity>0) {
           ctx.save();
