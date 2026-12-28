@@ -1,0 +1,59 @@
+{
+  "version": "glassloom-29f29d2cd2b30d44",
+  "browser": "27.2",
+  "renderer": "Apple GPU",
+  "gaps": [
+    32,
+    20,
+    16,
+    12,
+    8,
+    4,
+    0,
+    4,
+    8,
+    12,
+    8,
+    16,
+    20,
+    32
+  ],
+  "clicks": [
+    [
+      1,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      1,
+      1
+    ]
+  ],
+  "traversal": "focus",
+  "focus": [
+    [
+      "Decrease",
+      1,
+      1
+    ],
+    [
+      "Decrease",
+      2,
+      1
+    ],
+    [
+      "Increase",
+      2,
+      1
+    ],
+    [
+      "Increase",
+      2,
+      2
+    ]
+  ],
+  "tree": "- button \"Decrease\"\n- button \"Increase\""
+}
