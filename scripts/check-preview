@@ -13,6 +13,7 @@ for study in forms sidebar sidebar-scroll sidebar-scroll-215; do
     "$python" scripts/verify-windows-layouts.py "$study" --check-recorded
 done
 "$python" scripts/verify-windows-switch-gesture.py --check-recorded
+"$python" -m unittest discover -s scripts -p test_windows_drawing.py
 "$python" scripts/verify-bitmap-alignment.py --check-recorded
 "$python" scripts/verify-timer-wake.py --check-recorded
 for theme in light dark; do

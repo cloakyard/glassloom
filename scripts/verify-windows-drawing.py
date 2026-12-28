@@ -5,17 +5,39 @@ import json
 from pathlib import Path
 import runpy
 
+from PIL import Image, ImageChops
+
 SCRIPTS = Path(__file__).resolve().parent
 ROOT = SCRIPTS.parent / "evidence/interaction"
 
 
-def check_window(study, folder, states, size):
+def check_window(study, folder, states, size, *, require_access=False):
     observations = json.loads((folder / "observations.json").read_text())["states"]
-    assert [r["state"] for r in observations] == list(states), folder
+    expected = list(states)
+    # Old archives contain neither the Tab frame nor automation records.
+    # Never treat an incomplete new capture as a legacy one.
+    access = require_access or any("automation" in r or r["state"] == "tab" for r in observations)
+    if access:
+        expected.insert(1, "tab")
+    assert [r["state"] for r in observations] == expected, folder
     assert len({r["window"] for r in observations}) == 1
     for row in observations:
         assert row["windows"] == 1 and row["title"] == "Glass " + study and row["dpi"] == 96, row
         assert row["size"] == size and row["translation_px"] == [0, 0], row
+        if access:
+            tree = row.get("automation")
+            assert tree and tree["controls"] == [], (row["state"], tree)
+            root = tree["root"]
+            assert root["role"] == "Window" and root["name"] == row["title"] and root["enabled"], row
+            assert tree["focused"] == root, row
+            assert root["invoke"] is False and root["expandCollapse"] is False, row
+            assert not {"range", "value", "toggle", "selected"}.intersection(root), row
+    if access:
+        with Image.open(folder / (expected[0] + ".png")) as first, Image.open(folder / "tab.png") as tab:
+            assert first.size == tab.size == tuple(size), folder
+            assert ImageChops.difference(first.convert("RGB"), tab.convert("RGB")).getbbox() is None, folder
+        return dict(states=len(observations), window_focus=True, tab_pixels_unchanged=True,
+                    child_controls=0)
 
 
 def verify(study, folder, theme, *, fresh=False):
@@ -30,7 +52,7 @@ def verify(study, folder, theme, *, fresh=False):
     if shape:
         states = (*states[:3], "curves", "circular", *suite["SHIFTS"], "restored")
     size = [520, 352] if shape else [560, 360]
-    check_window(study, folder, states, size)
+    access = check_window(study, folder, states, size, require_access=fresh)
     if shape:
         hits = [line.removeprefix("shape hit ") for line in (folder / "app.log").read_text().splitlines()
                 if line.startswith("shape hit ")]
@@ -55,6 +77,8 @@ def verify(study, folder, theme, *, fresh=False):
     else:
         inspect = suite["inspect"]
         comparison = suite["compare"](inspect(reference, 2, theme), inspect(folder, 1, theme), 1)
+    if access:
+        comparison["automation"] = access
     return dict(swiftui_os=native["os"], windows_dpi=96, **comparison)
 
 

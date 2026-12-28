@@ -36,7 +36,7 @@ def witnesses(example, stage, dark):
 
 
 def replay(example, executable, folder, theme, clipped=False):
-    from desktop import desktop
+    from desktop import control_reader, desktop
 
     title = "Glass " + example
     args = ["--study"] if example == "gradients" else []
@@ -44,7 +44,14 @@ def replay(example, executable, folder, theme, clipped=False):
     if clipped:
         args = ["--motion"]
         stages = [f"step-{i}" for i in range(6)]
-    with desktop(executable, folder, arguments=args) as (capture, key, click, _, _):
+    # Request pattern availability as well as role and focus. desktop() reads
+    # the tree from the HWND of the frame it just captured, before the next key.
+    def inspect(hwnd, origin):
+        return reader(hwnd, origin, True, None)
+
+    with (nullcontext() if clipped else control_reader()) as reader, desktop(
+        executable, folder, arguments=args, inspect_controls=False if clipped else inspect
+    ) as (capture, key, click, _, _):
         hwnd = None
         for stage in stages:
             if hwnd is not None:
@@ -52,6 +59,10 @@ def replay(example, executable, folder, theme, clipped=False):
             current = capture(stage, title, 1, witness_pixels=witnesses(example, stage, theme == "dark"))
             assert hwnd is None or hwnd == current
             hwnd = current
+            if not clipped and stage == stages[0]:
+                key(hwnd, 0x09)  # VK_TAB must skip the decorative content.
+                tab = capture("tab", title, 1, witness_pixels=witnesses(example, stage, theme == "dark"))
+                assert tab == hwnd
             if example == "shapes" and stage == "wide":
                 for line in POINTS.read_text().splitlines():
                     click(hwnd, *map(int, line.split()))
