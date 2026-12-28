@@ -7,6 +7,7 @@ reverse=no
 paired=no
 queued=no
 ordered=no
+baseline=
 unset GLASS_BUTTON_LEGACY_LAYER GLASS_BUTTON_INACTIVE GLASS_BUTTON_INTERRUPTS GLASS_BUTTON_QUEUED GLASS_BUTTON_MATERIAL GLASS_BUTTON_OPAQUE_PERCENT
 defer=no
 sustained=no
@@ -67,6 +68,14 @@ elif [ "${1:-}" = --presentation ] || [ "${1:-}" = --sustained ] || [ "${1:-}" =
                     ordered=yes
                     defer=no
                     shift
+                    if [ "${1:-}" = --against ]; then
+                        baseline=${2:?Pass a baseline probe for --against}
+                        if [ ! -f "$baseline" ] || [ ! -x "$baseline" ]; then
+                            echo "Expected an executable baseline probe" >&2
+                            exit 2
+                        fi
+                        shift 2
+                    fi
                 fi
                 ;;
         esac
@@ -142,7 +151,7 @@ elif [ "${1:-}" = --sizes ]; then
 fi
 if [ "${1:-}" = --keyboard-navigation ] && [ -z "${GLASS_BUTTON_TONES:-}${GLASS_BUTTON_DETAIL:-}" ]; then toggle=yes; shift; fi
 if [ "$#" -gt 1 ] || [[ ${1:-} == --* ]]; then
-    echo "Usage: scripts/compare-button --scroll-contrast|--input|--stripes [--display]|--sustained|--isolated [--restart [--queued]|--pulses [--ordered]|--display|--adaptive|--spacing [--display]]|--presentation [--legacy-layer|--defer-repeats|--display|--queued] [--reverse] [built-probe] or scripts/compare-button --tones|--detail|--settle|--scroll|--scroll-validation [built-probe] or scripts/compare-button --links|--variants [--keyboard-navigation] [built-probe] or scripts/compare-button --prominent [--tones|--sizes] [--keyboard-navigation] [built-probe] or scripts/compare-button [--inactive|--interrupts|--traversal|--recovery|--focus|--edges|--sizes] [--keyboard-navigation] [built-probe]" >&2
+    echo "Usage: scripts/compare-button --scroll-contrast|--input|--stripes [--display]|--sustained|--isolated [--restart [--queued]|--pulses [--ordered [--against baseline-probe]]|--display|--adaptive|--spacing [--display]]|--presentation [--legacy-layer|--defer-repeats|--display|--queued] [--reverse] [built-probe] or scripts/compare-button --tones|--detail|--settle|--scroll|--scroll-validation [built-probe] or scripts/compare-button --links|--variants [--keyboard-navigation] [built-probe] or scripts/compare-button --prominent [--tones|--sizes] [--keyboard-navigation] [built-probe] or scripts/compare-button [--inactive|--interrupts|--traversal|--recovery|--focus|--edges|--sizes] [--keyboard-navigation] [built-probe]" >&2
     exit 2
 fi
 if [ "$#" -eq 1 ]; then probe=$1; else
@@ -222,6 +231,20 @@ fi
 for theme in light dark; do
     for rate in "${rates[@]}"; do
         capture swiftui "$rate"
+        if [ -n "$baseline" ]; then
+            # One native capture for each matched pair. Balance launch
+            # order within both appearances and requested refresh rates.
+            mkdir -p "$run/baseline/$theme/swiftui"
+            cp -R "$run/$theme/swiftui/$rate" "$run/baseline/$theme/swiftui/"
+            if [[ $theme-$rate == light-60 || $theme-$rate == dark-120 ]]; then
+                (run="$run/baseline"; probe="$baseline"; capture layer "$rate")
+                capture layer "$rate"
+            else
+                capture layer "$rate"
+                (run="$run/baseline"; probe="$baseline"; capture layer "$rate")
+            fi
+            continue
+        fi
         for ((i=0; i<${#schedules[@]}; i++)); do
             index=$i
             if [ "$reverse" = yes ]; then index=$((${#schedules[@]}-1-i)); fi
@@ -258,5 +281,9 @@ if [ "${GLASS_BUTTON_PROMINENT:-}" = 1 ]; then
     elif [ "$toggle" = yes ]; then set -- --require-navigation; fi
 fi
 if { [ "$verifier" = verify-button-variants.py ] || [ "$verifier" = verify-links.py ]; } && [ "$toggle" = yes ]; then set -- --require-navigation; fi
+if [ -n "$baseline" ]; then
+    cp "$run/reversed.txt" "$run/baseline/"
+    "${PYTHON:-python3}" "scripts/$verifier" "$run/baseline" "$@"
+fi
 "${PYTHON:-python3}" "scripts/$verifier" "$run" "$@"
 echo "SwiftUI and Glassloom buttons: $run"
