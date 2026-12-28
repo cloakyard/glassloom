@@ -2,7 +2,7 @@
 // Texture allocation, mip alignment and draw order belong to the renderer.
 pub const MAX_MIP: u32 = 4;
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, PartialEq)]
 pub struct Lens {
     pub bounds: [f32; 4],
     pub scale: f32,

@@ -13,6 +13,12 @@ pub extern "C" fn plan_region(w: u32, h: u32, p: &[f32; 28], result: &mut [u32; 
     };
 }
 
+// The replay uses one renderer on the calling thread. Preserve its last
+// plan across images so poisoned-background tests also exercise cache hits.
+thread_local! {
+    static PLANS: std::cell::RefCell<glass_region::PlanCache> = Default::default();
+}
+
 /// # Safety
 /// Supply count packed lens records and space for count output records.
 /// Each record gives the lens index, pass size, texture, blit and level count.
@@ -26,32 +32,34 @@ pub unsafe extern "C" fn plan_passes(
 ) {
     let lenses = unsafe { std::slice::from_raw_parts(input, count) };
     let mut records = unsafe { std::slice::from_raw_parts_mut(output, count) }.iter_mut();
-    for (window, chunk) in lenses.chunks(glass_region::WINDOW).enumerate() {
-        let lenses = chunk.iter().map(|p| {
-            let circular = p[19] == 0. && p[14] >= 0. && p[17] == 0. && p[18] == 0.;
-            (glass_region::Lens::from(p), circular)
-        });
-        for pass in glass_region::plan_tagged([w, h], lenses) {
-            let [x, y, width, height] = pass.copy;
-            let [left, top, cols, rows] = pass.blit;
-            for i in pass.indices() {
-                let index = (window * glass_region::WINDOW + i) as u32;
-                *records.next().unwrap() = [
-                    index,
-                    pass.mask.count_ones(),
-                    x,
-                    y,
-                    width,
-                    height,
-                    left,
-                    top,
-                    cols,
-                    rows,
-                    pass.mip_levels,
-                ];
+    PLANS.with_borrow_mut(|plans| {
+        for (window, chunk) in lenses.chunks(glass_region::WINDOW).enumerate() {
+            let lenses = chunk.iter().map(|p| {
+                let circular = p[19] == 0. && p[14] >= 0. && p[17] == 0. && p[18] == 0.;
+                (glass_region::Lens::from(p), circular)
+            });
+            for pass in plans.prepare([w, h], lenses) {
+                let [x, y, width, height] = pass.copy;
+                let [left, top, cols, rows] = pass.blit;
+                for i in pass.indices() {
+                    let index = (window * glass_region::WINDOW + i) as u32;
+                    *records.next().unwrap() = [
+                        index,
+                        pass.mask.count_ones(),
+                        x,
+                        y,
+                        width,
+                        height,
+                        left,
+                        top,
+                        cols,
+                        rows,
+                        pass.mip_levels,
+                    ];
+                }
             }
         }
-    }
+    });
 }
 
 #[path = "../../.deps/gpui/src/platform/mac/glass_upload.rs"]

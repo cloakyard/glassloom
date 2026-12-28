@@ -235,6 +235,7 @@ fn area(rect: Rect) -> u64 {
     u64::from(rect[2]) * u64::from(rect[3])
 }
 
+#[derive(Debug, Default, PartialEq)]
 pub struct Pass {
     /// Texture rectangle. Its origin and size determine the normalized UVs.
     pub copy: Rect,
@@ -246,6 +247,12 @@ pub struct Pass {
 }
 
 impl Pass {
+    fn fit_mips(&mut self) {
+        // Tiny drawables may not have enough texels for the requested chain.
+        let [_, _, w, h] = self.copy;
+        self.mip_levels = self.mip_levels.min(w.max(h).max(1).ilog2() + 1);
+    }
+
     pub fn indices(&self) -> impl Iterator<Item = usize> {
         let mut mask = self.mask;
         std::iter::from_fn(move || {
@@ -256,6 +263,89 @@ impl Pass {
             mask &= mask - 1;
             Some(i as usize)
         })
+    }
+}
+
+#[derive(Clone, Copy)]
+struct Resolved {
+    footprint: Footprint,
+    radial: bool,
+}
+
+fn resolve(viewport: [u32; 2], (lens, circular): (Lens, bool)) -> Resolved {
+    let mut footprint = lens.footprint(viewport);
+    let radial = circular && radial_read(lens, viewport, &mut footprint);
+    Resolved { footprint, radial }
+}
+
+// A moving background often leaves the same group of controls on screen.
+// Remember only the last group's copy geometry. Each pass still snapshots
+// the current drawable at its original position in paint order.
+#[derive(Default)]
+pub struct PlanCache {
+    viewport: [u32; 2],
+    inputs: Vec<(Lens, bool)>,
+    resolved: Vec<Resolved>,
+    passes: Vec<Pass>,
+    single: Pass,
+}
+
+impl PlanCache {
+    pub fn prepare(
+        &mut self,
+        viewport: [u32; 2],
+        mut profiles: impl ExactSizeIterator<Item = (Lens, bool)>,
+    ) -> &[Pass] {
+        // Ordinary individual buttons and moving thumbs need no dependency
+        // graph, heap allocation or eviction of the last group.
+        if profiles.len() == 1 {
+            let Resolved {
+                footprint: input,
+                radial,
+            } = resolve(viewport, profiles.next().unwrap());
+            let blit = if radial {
+                radial_blit(&input)
+            } else {
+                input.blit
+            };
+            self.single = Pass {
+                copy: input.copy,
+                blit,
+                mask: 1,
+                mip_levels: input.mip_levels,
+            };
+            self.single.fit_mips();
+            return std::slice::from_ref(&self.single);
+        }
+
+        assert!(profiles.len() <= WINDOW);
+        if self.viewport != viewport || self.inputs.len() != profiles.len() {
+            self.viewport = viewport;
+            self.inputs.clear();
+            self.inputs.extend(profiles);
+            self.resolved.clear();
+            self.resolved
+                .extend(self.inputs.iter().map(|&p| resolve(viewport, p)));
+        } else {
+            let mut changed = false;
+            for ((old, bounds), next) in
+                self.inputs.iter_mut().zip(&mut self.resolved).zip(profiles)
+            {
+                if *old != next {
+                    *old = next;
+                    *bounds = resolve(viewport, next);
+                    changed = true;
+                }
+            }
+            if !changed {
+                return &self.passes;
+            }
+        }
+        // Any changed lens may affect paint dependencies in both directions.
+        self.passes.clear();
+        self.passes
+            .extend(plan_resolved(self.resolved.iter().copied()));
+        &self.passes
     }
 }
 
@@ -272,14 +362,18 @@ pub fn plan_tagged(
     viewport: [u32; 2],
     lenses: impl Iterator<Item = (Lens, bool)>,
 ) -> impl Iterator<Item = Pass> {
+    plan_resolved(lenses.map(move |p| resolve(viewport, p)))
+}
+
+fn plan_resolved(lenses: impl Iterator<Item = Resolved>) -> impl Iterator<Item = Pass> {
     let mut inputs = [Footprint::default(); WINDOW];
     let mut len = 0;
     let mut transfers = [[0; 4]; WINDOW];
     let mut radial = 0_u32;
     let mut can_merge = true;
-    for (lens, circular) in lenses {
-        inputs[len] = lens.footprint(viewport);
-        if circular && radial_read(lens, viewport, &mut inputs[len]) {
+    for input in lenses {
+        inputs[len] = input.footprint;
+        if input.radial {
             radial |= 1 << len;
             transfers[len] = radial_blit(&inputs[len]);
         } else {
@@ -323,9 +417,7 @@ pub fn plan_tagged(
                 pass.mip_levels = pass.mip_levels.max(input.mip_levels);
             }
         }
-        // Tiny drawables may not have enough texels for the requested chain.
-        let [_, _, w, h] = pass.copy;
-        pass.mip_levels = pass.mip_levels.min(w.max(h).max(1).ilog2() + 1);
+        pass.fit_mips();
         pending &= !pass.mask;
         Some(pass)
     })
@@ -406,6 +498,85 @@ mod tests {
             inactive: false,
             contrast: false,
             shadow: false,
+        }
+    }
+
+    #[test]
+    fn cached_passes_follow_geometry_optics_and_paint_order() {
+        let mut cache = PlanCache::default();
+        let mut check = |viewport, profiles: &[(Lens, bool)]| {
+            let expected: Vec<_> = plan_tagged(viewport, profiles.iter().copied()).collect();
+            for _ in 0..2 {
+                assert_eq!(cache.prepare(viewport, profiles.iter().copied()), expected);
+            }
+        };
+        let grid: Vec<_> = (0..WINDOW)
+            .map(|i| {
+                (
+                    circle(42.25 + 112. * (i % 8) as f32, 50. + 128. * (i / 8) as f32),
+                    true,
+                )
+            })
+            .collect();
+        for viewport in [[1920, 1080], [1919, 1079], [3840, 2160], [3, 1], [1, 1]] {
+            for count in 0..=WINDOW {
+                let mut profiles = grid[..count].to_vec();
+                check(viewport, &profiles);
+                if count == 0 {
+                    continue;
+                }
+                let i = count - 1;
+                profiles[i].1 = false;
+                check(viewport, &profiles);
+                profiles[i].0.bounds[0] += 0.125;
+                check(viewport, &profiles);
+                profiles[i].0.frost = 0.;
+                profiles[i].0.strength = 0.;
+                check(viewport, &profiles);
+                profiles[i].0.shadow = true;
+                profiles[i].0.flags = 3;
+                check(viewport, &profiles);
+                profiles.reverse();
+                check(viewport, &profiles);
+            }
+        }
+    }
+
+    #[test]
+    fn single_lenses_leave_the_group_intact_and_need_no_heap() {
+        let mut cache = PlanCache::default();
+        let a = circle(48., 48.);
+        let b = circle(160., 48.);
+        let viewport = [1920, 1080];
+        cache.prepare(viewport, [(a, true)].into_iter());
+        assert_eq!(
+            (
+                cache.inputs.capacity(),
+                cache.resolved.capacity(),
+                cache.passes.capacity()
+            ),
+            (0, 0, 0)
+        );
+        cache.prepare(viewport, [(a, true), (b, true)].into_iter());
+        cache.prepare(viewport, [(b, false)].into_iter());
+        assert!(cache.inputs == [(a, true), (b, true)]);
+        assert_eq!(cache.resolved.len(), 2);
+        assert_eq!(cache.passes.len(), 1);
+    }
+
+    #[test]
+    fn changing_only_viewport_recomputes_every_sampling_region() {
+        let mut cache = PlanCache::default();
+        let row = [(circle(48., 48.), true), (circle(160., 48.), true)];
+        for size in [
+            [1920, 1080],
+            [1919, 1079],
+            [3, 1],
+            [3840, 2160],
+            [1920, 1080],
+        ] {
+            let expected = plan_tagged(size, row.into_iter()).collect::<Vec<_>>();
+            assert_eq!(cache.prepare(size, row.into_iter()), expected);
         }
     }
 
