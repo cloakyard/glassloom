@@ -40,6 +40,70 @@ function observe() {
   }));
 }
 
+// Playwright can split an actual single-finger tap into press and lift
+// through Chromium's input channel. The original target may be inert by
+// release, or it may already have returned to the same position.
+async function interruptSearch(page,phone,search,check) {
+  const cdp = await page.context().newCDPSession(page);
+  const press = key=>page.keyboard.press(key);
+  const modes = ["replace","restore","disable","back"];
+  if (phone) modes.push("close");
+  modes.push("opening");
+  for (const mode of modes) {
+    await page.emulateMedia({reducedMotion:mode==="opening"?"no-preference":"reduce"});
+    let button = search;
+    if (mode==="back") {
+      await search.tap();
+      await check(["tabs"],"selected");
+      button = page.locator("[data-gl-search-back]");
+    } else if (mode==="close") {
+      await search.tap();
+      await page.locator("#coast-query").tap();
+      await check(["tabs","selected"],"editing","Find places");
+      button = page.locator("[data-gl-search-close]");
+    }
+    await button.focus();
+    const box = await button.boundingBox();
+    await page.evaluate(()=>{
+      window.release = null;
+      window.addEventListener("touchend",e=>{window.release = [e.isTrusted,e.defaultPrevented];},{once:true});
+    });
+    await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",
+      touchPoints:[{x:box.x+box.width/2,y:box.y+box.height/2}]});
+    if (mode==="disable") {
+      await button.evaluate(el=>{
+        el.setAttribute("aria-disabled","true");
+        el.removeAttribute("aria-disabled");
+      });
+      await check([]);
+    } else if (mode==="back") {
+      await press("Escape");
+      await press("Enter");
+      await check(["selected","tabs"],"selected");
+    } else if (mode==="close") {
+      await press("Escape");
+      await check(["editing"]);
+    } else {
+      await press("Enter");
+      await check(["tabs"],"selected");
+      if (mode==="restore") {
+        await press("Escape");
+        await check(["selected"]);
+      }
+    }
+    await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+    const selected = mode==="replace" || mode==="back" || mode==="opening";
+    const {clicks} = await check([],selected?"selected":"tabs");
+    assert.deepEqual(clicks,[],mode+" generated a late compatibility click");
+    assert.deepEqual(await page.evaluate(()=>window.release),[true,true]);
+    if (selected) {
+      await press("Escape");
+      await check(["selected"]);
+    }
+  }
+  await cdp.detach();
+}
+
 // A tab press starts inside the dock while keyboard focus is on its
 // sibling Back button. A later lift must respect the keyboard decision.
 async function interruptTablet(page,engine,search,check) {
@@ -164,7 +228,6 @@ async function exercise(engine,browser,folder,width) {
     await search.tap();
     await input.tap();
     await page.keyboard.type("Lake Cove");
-    await press("Enter");
     await page.evaluate(observe);
     async function check(from,stage="tabs",focus=stage==="tabs"?"Search":"Back to tabs") {
       const {space,clicks,...state} = await read();
@@ -172,7 +235,19 @@ async function exercise(engine,browser,folder,width) {
         JSON.stringify({width,space,clicks,state}));
       return {space,clicks};
     }
-    await check([]);
+    // Return is still down when submission restores focus. Repeated
+    // keydowns must not trigger Search, Back, or another result.
+    for (const [from,to] of [["editing","tabs"],["tabs","selected"],["selected","tabs"]]) {
+      await page.keyboard.down("Enter");
+      await check([from],to);
+      for (let i=0;i<2;i++) {
+        await page.keyboard.down("Enter");
+        const {clicks}=await check([],to);
+        assert.deepEqual(clicks,[]);
+      }
+      await page.keyboard.up("Enter");
+      await check([],to);
+    }
     const samples = [];
     // Use real browser time. The touch highlight expires independently
     // of the JS clock. No layout checks between the tap and the hold.
@@ -240,6 +315,17 @@ async function exercise(engine,browser,folder,width) {
     await check(["tabs"],"selected");
     await press("Enter");
     await check(["selected"]);
+    if (phone) {
+      // A composition can end via blur without a compositionend. The
+      // editor must not keep Escape from the newly focused Close button.
+      await search.tap();
+      await input.tap();
+      await input.dispatchEvent("compositionstart");
+      await page.locator("[data-gl-search-close]").focus();
+      await press("Escape");
+      await check(["tabs","selected","editing"]);
+    }
+    if (engine===chromium) await interruptSearch(page,phone,search,check);
     if (!phone) await interruptTablet(page,engine,search,check);
     await keyboardReturn(page,phone,search,check);
     assert.deepEqual(await page.pageErrors(),[]);

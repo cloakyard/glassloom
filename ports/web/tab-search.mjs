@@ -1,5 +1,5 @@
 import {mountGlassButton} from "./button.mjs";
-import {disabledRegion,watchGesture} from "./contact.mjs";
+import {disabledRegion,trackComposition,watchGesture} from "./contact.mjs";
 import {tabAccessory,tabNavigation} from "./editor-space.mjs";
 import {tabDockLayers} from "./dock-lens.mjs";
 import {availableArea} from "./editing-viewport.mjs";
@@ -98,11 +98,12 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
   const fold = searchTransition(spring), edit = searchTransition(spring), clock = motionClock(win);
   const reduced = win.matchMedia("(prefers-reduced-motion: reduce)");
   const events = new AbortController(), {signal} = events;
+  const composing = trackComposition(root,signal);
   const original = [bar,input,open,back,close].map(el=>[el,el.inert]);
   const expanded = open.getAttribute("aria-expanded");
   const vars = ["--gl-search-fold","--gl-search-edit","--gl-search-shift","--gl-search-pull","--gl-search-grip","--gl-search-back-lift","--gl-search-recoil"];
   const styles = vars.map(name=>[name,root.style.getPropertyValue(name),root.style.getPropertyPriority(name)]);
-  let resizing = 0, wide = false, frame = 0, value = 0, focus = 0, pull = 0, grip = 0, stage = "tabs", composing = false, shift = 0;
+  let resizing = 0, wide = false, frame = 0, value = 0, focus = 0, pull = 0, grip = 0, stage = "tabs", shift = 0;
   let releaseShift = 0, releaseFrom = 0, backLift = 0, recoil = 0;
   const live = () => !signal.aborted;
   const traveling = () => value>0 || recoil>0;
@@ -256,7 +257,6 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
     const wasEditing = stage==="editing";
     stage = next;
     slot?.cancel(stamp);
-    composing = false;
     semantics();
     const now = clock.input(stamp);
     const b = edit.to(+(stage==="editing"),now,reduced.matches);
@@ -317,7 +317,29 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
   size.observe(root);
   const select = stamp=>change(activation==="select" ? "selected" : "editing",stamp);
   const actions = [open,back,close];
-  let tap, space;
+  let tap, space, touch;
+  // A keyboard action can replace a Search button with the input under a
+  // resting finger. Stop only that revoked touch's compatibility sequence,
+  // before a retargeted mousedown can focus the input or reopen Search.
+  signal.addEventListener("abort",()=>touch?.abort(),{once:true});
+  root.addEventListener("touchstart",down=>{
+    if (down.touches.length!==1) return;
+    touch?.abort();
+    const button = down.target.closest("button");
+    if (!actions.includes(button)) return;
+    const id = down.touches[0].identifier;
+    const pending = touch = new AbortController();
+    let revoked = disabledRegion(button) || button.matches(":disabled");
+    const check = watchGesture(button,pending.signal,()=>{ revoked = true; });
+    function end(up) {
+      if (![...up.changedTouches].some(point=>point.identifier===id)) return;
+      check();
+      pending.abort();
+      if (revoked && up.type==="touchend" && up.cancelable) up.preventDefault();
+    }
+    for (const type of ["touchend","touchcancel"])
+      root.addEventListener(type,end,{signal:pending.signal,capture:true,passive:false});
+  },{signal,capture:true,passive:true});
   root.addEventListener("pointerdown",e=>{
     if (!e.isPrimary) return;
     tap = undefined;
@@ -349,7 +371,7 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
   const cancelSpace = ()=>{ space?.abort(); space = undefined; };
   signal.addEventListener("abort",cancelSpace,{once:true});
   const plainSpace = e=>e.isTrusted && e.key===" " && !e.defaultPrevented &&
-    !composing && !e.isComposing && e.keyCode!==229 && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey;
+    !composing(e) && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey;
   root.addEventListener("keydown",down=>{
     if (down.repeat || !down.isTrusted) return;
     cancelSpace();
@@ -407,12 +429,13 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
     if (wide && stage==="selected" && tabNavigation.get(e)===bar) change("tabs",e.timeStamp,"tab");
   },{signal});
   const dismiss = stamp=>change("tabs",stamp);
-  input.addEventListener("compositionstart",()=>{composing=true;},{signal});
-  input.addEventListener("compositionend",()=>{composing=false;},{signal});
   root.addEventListener("keydown",e=>{
     if (e.key==="Tab" || e.key==="Escape") root.removeAttribute("data-gl-search-touch");
-    if (stage==="tabs" || e.defaultPrevented || composing || e.isComposing || e.keyCode===229 ||
-        e.key!=="Escape" || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (e.defaultPrevented || composing(e) || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    // Submit can move focus from the field to Search before Return lifts.
+    // A held key must not alternate native clicks on Search and Back.
+    if (e.key==="Enter" && e.repeat && actions.includes(e.target)) e.preventDefault();
+    if (stage==="tabs" || e.key!=="Escape") return;
     e.preventDefault();
     e.stopPropagation();
     if (!e.repeat) dismiss(e.timeStamp);
