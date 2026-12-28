@@ -1,4 +1,8 @@
 export const sources = [
+  { path: "evidence/verification/collections/README.md", file: "collection-verification", label: "List selection, keyed rows and group focus" },
+  { path: "evidence/verification/shapes/README.md", file: "drawing-verification", label: "Shapes, adaptive color and decorative images" },
+  { path: "evidence/verification/control-updates/README.md", file: "control-updates", label: "Web field updates and SwiftUI slider limits" },
+  { path: "evidence/verification/range-feedback/README.md", file: "range-feedback", label: "Mac slider and switch feedback during host changes" },
   { path: "evidence/verification/tabs/README.md", file: "tab-verification", label: "Tab selection, keyboard focus and motion on four platforms" },
   { path: "evidence/verification/dock-feedback/README.md", file: "dock-feedback", label: "Web tab feedback during a host update" },
   { path: "evidence/verification/indicators/README.md", file: "indicator-verification", label: "Progress and capacity on four platforms" },

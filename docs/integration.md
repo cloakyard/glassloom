@@ -231,6 +231,15 @@ Both paths give you `explore.html`, `editor.html`, `create-react.mjs` and a vers
 
 For a temporarily unavailable editor panel, set `inert` on its container. The development package also checks `aria-disabled="true"` on ancestors of switches, steppers, tab docks and split handles. Turning the panel back on during a press leaves the old gesture canceled. A held stepper stops repeating when it loses focus. If a tab selection callback moves focus into an editor, the dock leaves it there. See the [contact tests](../site/scripts/test-contact-consumer.mjs) and [pane tests](../site/scripts/test-pane-consumer.mjs).
 
+### Update a control while someone is using it
+
+Keep the same input and controller when a view rerenders. Repeating a slider maximum, stepper label or unchanged bounds preserves the current gesture. Changing a limit or step during a press cancels the old contact, even when the original attribute is restored before release. [Replay these cases](../evidence/verification/control-updates/README.md) before wiring a live data source.
+
+- With `mountMediaSlider`, use `controller.setValue(value)` to set the current position. Changing `min`, `max`, `step` or the default `value` attribute redraws the thumb at the browser's resulting value. A default can differ from a value the user has edited.
+- With `mountSwitch`, use `input.checked = enabled` and then `controller.refresh()` to apply application state. The `checked` attribute controls the default. A change to the default redraws the track when the browser also changes the current checked state.
+- With `mountTree`, keep row identifiers stable. When an edit moves or replaces the focused row, the tree [scrolls that row into view](../evidence/verification/collections/README.md). An unrelated refresh leaves the user's scroll position alone.
+- In Rust, moving a slider or switch during a press clears the old feedback. A switch normally cancels when disabled. Use `finish_drag_when_disabled(true)` only when a drag already in progress should finish. [Review the native replays](../evidence/verification/range-feedback/README.md) for the mouse and touch callback sequences.
+
 ### Inspect a native control on Mac
 
 Use a full 0.3 checkout with the [macOS setup](#macos-setup), Python 3.11 or newer and a logged-in Metal session. The [inspection guide](../docs/agent-inspection.md) covers sparse checkouts and the Node entry point. The Python command works without a browser.
@@ -251,7 +260,7 @@ python3 scripts/inspect-macos.py run native/scroll --scenario touch-cancel --cap
 python3 scripts/inspect-macos.py watch native/soundings --scenario drag-reverse --jsonl
 ```
 
-The suite builds once for all 291 scenarios. The macOS 27.3.1 run passed 22,777 checks with simulated input. Check the top-level `status` and examine each case in `results`. A source edit during a run makes the whole suite stale. Repeat after saving or use `watch` to follow a single interaction.
+The suite builds once for all 309 scenarios. The macOS 27.3.1 run passed 24,341 checks with simulated input. Check the top-level `status` and examine each case in `results`. A source edit during a run makes the whole suite stale. Repeat after saving or use `watch` to follow a single interaction.
 
 For a single replay, open the images listed in `artifacts` and read `observations.checkpoints`. The slider should reach 100 and return to 50. When the switch reverses, its lens should move both ways with no change to the host value. The tab preview should return to Today without changing the panel. In the scroll scene, the content moves 48 pt behind a fixed glass panel. After cancellation, the next tap should fire exactly once.
 
