@@ -482,6 +482,8 @@ export function mountTree(root, {sections, selection, expanded = [], branchLabel
     touch?.cancel();
     menu?.close();
     const focused = root.contains(root.getRootNode().activeElement);
+    const previous = cursor?.node;
+    const previousTop = focused && previous?.offsetTop;
     rows = new Map();
     visible = [];
     function visit(items, parent, result, shown, level) {
@@ -511,7 +513,14 @@ export function mountTree(root, {sections, selection, expanded = [], branchLabel
     // one tab stop and move real focus, including after a filter or removal.
     root.tabIndex = cursor ? -1 : 0;
     groups.update(views);
-    if (focused) focusCursor();
+    if (root.hasAttribute("data-gl-tree-inset")) checkInset();
+    if (focused) {
+      focusCursor();
+      // Focus deliberately avoids scrolling the document. Keep a replacement
+      // or moved row in view inside the tree, but respect a manual scroll on
+      // a data refresh that leaves the focused row in place.
+      if (previous !== cursor?.node || previousTop !== cursor?.node?.offsetTop) reveal();
+    }
   }
   function focusCursor() {
     (cursor?.node ?? root).focus({preventScroll: true});
@@ -540,11 +549,33 @@ export function mountTree(root, {sections, selection, expanded = [], branchLabel
     open = new Set([...(state.expanded ?? open)].filter(id => branches.has(id)));
     render();
   }
+  // Like GlassList, leave 10 points below the final row on an end reveal.
+  // Only add scrollable space for an overflowing tree. A shorter filter or
+  // larger viewport must not leave an unnecessary scrollbar behind.
+  let resize;
+  function checkInset() {
+    const last = visible.at(-1)?.node;
+    if (!last || last.getBoundingClientRect().bottom + root.scrollTop <=
+        root.getBoundingClientRect().top + root.clientTop + root.clientHeight + .5) {
+      root.removeAttribute("data-gl-tree-inset");
+      resize?.disconnect();
+    }
+  }
   function reveal() {
     if (!cursor) return;
     const box = cursor.node.getBoundingClientRect(), area = root.getBoundingClientRect();
-    if (box.top < area.top) root.scrollTop += box.top - area.top;
-    else if (box.bottom > area.bottom) root.scrollTop += box.bottom - area.bottom;
+    const top = area.top + root.clientTop, bottom = top + root.clientHeight;
+    if (box.top < top) root.scrollTop += box.top - top;
+    else if (box.bottom > bottom && root.scrollHeight > root.clientHeight) {
+      const last = cursor === visible.at(-1);
+      const inset = last ? Math.min(10, Math.max(0, root.clientHeight - box.height)) : 0;
+      if (last && !root.hasAttribute("data-gl-tree-inset")) {
+        root.setAttribute("data-gl-tree-inset", "");
+        resize ??= new ResizeObserver(checkInset);
+        resize.observe(root);
+      }
+      root.scrollTop += box.bottom - bottom + inset;
+    }
   }
   function choose(row) {
     if (!row) return;
@@ -634,6 +665,8 @@ export function mountTree(root, {sections, selection, expanded = [], branchLabel
       if (events.signal.aborted) return;
       events.abort();
       menu?.destroy();
+      resize?.disconnect();
+      root.removeAttribute("data-gl-tree-inset");
       groups.destroy();
       data = visible = [];
       rows.clear();

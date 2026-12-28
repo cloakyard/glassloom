@@ -320,6 +320,7 @@
   --gl-row-height: max(32px, 2em);
   --gl-accent: light-dark(#165aca, #2363bf);
 }
+.gl-tree[data-gl-tree-inset]::after { display: block; content: ""; block-size: 10px; }
 .gl-tree .gl-section-title, .gl-tree .gl-item:where(:not([hidden])) {
   box-sizing: border-box;
   min-block-size: var(--gl-row-height);
