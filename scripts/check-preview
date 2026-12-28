@@ -266,6 +266,9 @@ links=evidence/interaction/links
 "$python" scripts/check-aperture-work.py
 "$python" scripts/check-adaptive-motion.py
 "$python" scripts/check-slider-ownership.py
+if [ "$(uname -s)" = Darwin ]; then
+    "$python" -m unittest scripts.test_compact_inspection
+fi
 "$python" -m unittest scripts.test_inspect_macos.NativeQuery \
     scripts.test_inspect_macos.Inspection.test_queued_toggles \
     scripts.test_inspect_macos.Inspection.test_stepper_relocation \

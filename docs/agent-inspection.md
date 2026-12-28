@@ -203,7 +203,7 @@ python3 scripts/inspect-macos.py run native/strength --scenario touch-retry --ca
 python3 scripts/inspect-macos.py watch native/views --scenario lost-button --capture failure --jsonl
 ```
 
-**Sixteen scenes cover 442 scenarios.** The first scenario listed for each scene is its default for `run` and `watch`. Fourteen [fixtures](../reference/inspection/scenes.rs) mount Glassloom controls in a 360 × 200 pt host. Glass Studio opens the actual example at 980 × 640 pt. Place Library opens a 680 × 400 pt window and a 440 × 218 pt Settings panel. The [scroll fixture](../reference/inspection/scroll.rs) adds a moving button and a fixed glass panel.
+**Sixteen scenes cover 447 scenarios.** The first scenario listed for each scene is its default for `run` and `watch`. Fourteen [fixtures](../reference/inspection/scenes.rs) mount Glassloom controls in a 360 × 200 pt host. Glass Studio opens the actual example at 980 × 640 pt. Place Library opens a 680 × 400 pt window and a 440 × 218 pt Settings panel. The [scroll fixture](../reference/inspection/scroll.rs) adds a moving button and a fixed glass panel.
 
 | Scene | Scenarios | What to inspect |
 | --- | --- | --- |
@@ -221,6 +221,7 @@ python3 scripts/inspect-macos.py watch native/views --scenario lost-button --cap
 | `native/stepper` | `touch-drag-escape`, `touch-drag-key`, `touch-drag-deactivate`, `touch-drag-blur`, `touch-reverse`, `touch-drag-cancel`, `touch-drag-stray-up` | Drag to the other arrow, then change focus, cancel or release an unrelated mouse button. |
 | `native/stepper` | `mouse-away`, `mouse-owner`, `mouse-takeover`, `mouse-blur`, `mouse-key`, `mouse-escape`, `lost-button`, `restart-outside` | Check the highlighted arrow after a competing press, lost button or focus change. |
 | `native/stepper` | `touch-repeat-key`, `touch-repeat-escape`, `touch-repeat-deactivate`, `touch-repeat-blur`, `touch-repeat-cancel` | Interrupt the live repeat timer. Check the value before and after the delayed lift. |
+| `native/stepper` | `mouse-relocate`, `mouse-down-relocate`, `touch-relocate`, `touch-drag-relocate`, `touch-repeat-relocate` | Move the control back under a held pointer. Check the first moved frame, wait past the repeat deadline, lift and retry. |
 | `native/stepper` | `touch-blur-burst`, `touch-drag-blur-burst` | Move focus to Reset and release without an intervening paint. |
 | `native/range` | `drag-far`, `escape-burst`, `lost-button`, `key-commit`, `touch-far`, `touch-reverse`, `touch-cancel`, `cancel-retry`, `restart-outside`, `touch-tap`, `mouse-owner`, `mouse-away`, `mouse-takeover`, `touch-escape`, `touch-deactivate`, `touch-key`, `touch-drag-escape`, `touch-drag-deactivate`, `touch-drag-key` | The segmented picker previews Near, Mid and Far. Check each segment separately and count commits after cancellation or retry. |
 | `native/range` | `mouse-space-burst`, `touch-drag-space` | [Press Space during a pointer preview](../evidence/verification/picker-mac/keyboard/README.md). Lifting must keep Near selected. Right then Space commits Mid once. |
@@ -414,7 +415,7 @@ python3 scripts/compare-slider-scrubbing.py --check --traces evidence/macos/insp
 
 ### Run a native suite
 
-Use a scene name to run all its scenarios. Omit the name to run all 442. The first command saves every slider checkpoint. The second saves frames only for failed assertions.
+Use a scene name to run all its scenarios. Omit the name to run all 447. The first command saves every slider checkpoint. The second saves frames only for failed assertions.
 
 ```sh
 python3 scripts/inspect-macos.py suite native/strength --jobs 3 --capture frames
@@ -425,7 +426,7 @@ The runner builds once and pins the verified executable for the suite. Each scen
 
 Read the top-level `phase` and `status` first. Require `suite` and `passed`. The report counts successful scenarios in `passed` and individual checks in `checked`. Each entry in `results` has its own scene, scenario and status, in catalog order. Inspect its checkpoints, failures, artifacts or diagnostics just as for a single replay. If display or accessibility settings differ, or the viewport changes within a host, the suite fails with `reason` set to `settings-changed`. Restore consistent settings and rerun the suite.
 
-The macOS 27.3.1 run passed all 442 scenarios and 32,146 checks on an M2 Max at 2× in Dark appearance. The [102 switch, toggle button and checkbox scenarios](../evidence/verification/queued-toggles/README.md) covered 5,428 checks. The [72 picker scenarios](../evidence/verification/picker-native/README.md#catching-a-moving-capsule) covered 5,050 checks, including [queued changes](../evidence/verification/picker-queued/README.md). The [22 context menu scenarios](../evidence/macos/inspection/context-interruptions/README.md) covered 1,710 checks. The [34 menu scenarios](../evidence/verification/menu-native/README.md) covered 2,428 checks. The [21 split view scenarios](../evidence/macos/inspection/split-focus/README.md) accounted for 1,191 checks. The [two tab layouts](../evidence/verification/tab-edges/README.md) accounted for 3,793 checks and [sliders](../evidence/macos/inspection/slider-focus/README.md) for 3,391. Input and activation were simulated. The number of checks can vary with display and accessibility settings.
+The macOS 27.3.1 run passed all 447 scenarios and 32,605 checks on an M2 Max at 2× in Dark appearance. Across 3,426 checkpoints, the [31 stepper scenarios](../evidence/verification/stepper-relocation/README.md) accounted for 2,230 checks. The [102 switch, toggle button and checkbox scenarios](../evidence/verification/queued-toggles/README.md) covered 5,428 checks. The [72 picker scenarios](../evidence/verification/picker-native/README.md#catching-a-moving-capsule) covered 5,050 checks, including [queued changes](../evidence/verification/picker-queued/README.md). The [22 context menu scenarios](../evidence/macos/inspection/context-interruptions/README.md) covered 1,710 checks. The [34 menu scenarios](../evidence/verification/menu-native/README.md) covered 2,428 checks. The [21 split view scenarios](../evidence/macos/inspection/split-focus/README.md) accounted for 1,191 checks. The [two tab layouts](../evidence/verification/tab-edges/README.md) accounted for 3,793 checks and [sliders](../evidence/macos/inspection/slider-focus/README.md) for 3,391. Input and activation were simulated. The number of checks can vary with display and accessibility settings.
 
 ### Inspect focus transfer before paint
 
@@ -468,6 +469,15 @@ Copy the JSON to a machine with this checkout and Python 3.11 or newer. The foll
 python3 scripts/inspect-macos.py query --report target/context.json --stage row-press --at 61,84
 python3 scripts/inspect-macos.py query --report target/context.json --stage transfer --at 61,84
 ```
+
+Use `--profile` to find a large movement or an expensive frame before requesting the full timeline. The profile includes each lens rectangle at the start and after every change of window or viewport. Between those baselines, read the removed and added bounds in points. A single replaced rectangle yields center and size deltas even when the drawing order changes.
+
+```sh
+python3 scripts/inspect-macos.py query --report target/context.json --profile
+python3 scripts/inspect-macos.py query --report target/context.json --profile --timeline --at 61,84
+```
+
+Check `profile.costs` for the peak stage and sample count of each renderer measurement. GPU and readback intervals overlap. A zero GPU timestamp appears as `null`. The [Studio drag example](../evidence/performance/macos-inspection/offline-profile.md) shows 16 pt of expansion on hold followed by contraction on release. These samples cannot establish a refresh rate, persistent component identity or actual hit targets.
 
 Use `--timeline` instead of `--stage` to read the entire interaction in one pass. For example, capture a click on a toggle button followed by a tap in its expanded touch area.
 
@@ -514,6 +524,10 @@ node site/scripts/inspect.mjs suite native/soundings --backend macos --capture f
 python3 -m unittest scripts.test_inspect_macos
 cargo clean --target-dir target/inspect-rust
 ```
+
+To reduce disk use on macOS with APFS, first run `python3 scripts/compact-inspection.py` from this checkout. The [helper](../scripts/compact-inspection.py) scans completed native PNG captures under `target/inspect/session-*`. It skips recent directories and files, active or retained diagnostic logs, symbolic links, hard links and files with custom metadata. The reported `candidateBytes` counts logical duplicates. Physical space recovered depends on existing block sharing and snapshots.
+
+Run `python3 scripts/compact-inspection.py --apply` to replace exact duplicates with independent copy-on-write clones. Each original path stays valid and editing one file leaves the others unchanged. The helper checks the bytes and modification time before replacement. File identity and metadata change time can change. The command leaves evidence in the repository and saved JSON reports untouched. A local run shared 33,844 duplicates. A manifest of 91,596 PNGs matched before and after, including paths, contents, sizes, permissions and modification times.
 
 For measured performance, see the [native inspection study](../evidence/performance/macos-inspection/README.md). Use `python3 scripts/check-inspect-captures.py` to check the archived PNGs and recorded regressions without a Mac.
 
