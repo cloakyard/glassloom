@@ -92,6 +92,11 @@ function paintAngular(image, pixels, colors, center, start, sweep, scale) {
   const du = radius / w, dv = radius / h;
   const extent = Math.abs(ny) * du + Math.abs(nx) * dv;
   const slope = Math.tan(blend * Math.PI / 360);
+  // The gap opposite a partial sweep holds the two endpoint colors.
+  // Test its inner wedge by projection, leaving a blend-width margin
+  // at both ends. Keep the original wrap for large starting angles.
+  const plateau = Math.abs(start) <= 360 && sweep < 360
+    ? Math.tan((Math.min(180, 360 - sweep) - blend) * Math.PI / 360) : 0;
   const taps = new Uint8ClampedArray(16);
   const packed = new Uint32Array(taps.buffer);
 
@@ -104,24 +109,34 @@ function paintAngular(image, pixels, colors, center, start, sweep, scale) {
     const delta = angle - seam + 540;
     const distance = (delta >= 360 ? delta - 360 : delta) - 180;
     if (Math.abs(distance) >= blend / 2) {
-      return pixels[angle >= seam ? 0 : Math.round(Math.min(1, angle / sweep) * steps)];
+      if (angle >= seam) return pixels[0];
+      if (angle >= sweep) return pixels[steps];
+      return pixels[Math.round(angle / sweep * steps)];
     }
     packed[i] = 0;
     mix(taps, 4*i, colors[colors.length-1], colors[0], .5 + distance / blend);
     return packed[i];
   }
 
+  // Reuse the horizontal projection without changing rounding at the seam.
+  const columns = new Float64Array(w);
+  for (let x = 0; x < w; x++) columns[x] = (x + .5) / w - center[0];
   for (let y = 0, i = 0; y < h; y++) {
     const v = (y + .5) / h - center[1];
     for (let x = 0; x < w; x++, i++) {
-      const u = (x + .5) / w - center[0];
+      const u = columns[x];
       // Project onto the seam ray and its normal. Include the blend wedge,
       // the tap offsets and the singularity at the gradient center.
       const along = nx*u + ny*v;
-      const nearSeam = along >= 0 && Math.abs(nx*v - ny*u) <= extent + (along + du + dv) * slope;
+      const across = nx*v - ny*u;
+      const nearSeam = along >= 0 && Math.abs(across) <= extent + (along + du + dv) * slope;
       const nearCenter = Math.abs(u) <= 4*du && Math.abs(v) <= 4*dv;
       if (!radius || !(nearSeam || nearCenter)) {
-        output[i] = sampleAt(u, v, 0);
+        if (plateau > 0 && !nearSeam && along > 0 && Math.abs(across) < along * plateau) {
+          output[i] = across < 0 ? pixels[steps] : pixels[0];
+        } else {
+          output[i] = sampleAt(u, v, 0);
+        }
         continue;
       }
       packed[0] = sampleAt(u-du, v-dv, 0);
