@@ -117,6 +117,10 @@ private final class StudyWindow: NSWindow {
         window.center()
         window.makeKeyAndOrderFront(nil)
         app.activate(ignoringOtherApps: true)
+        if CommandLine.arguments.contains("--inspect-accessibility") {
+            app.run()
+            return
+        }
         Task { @MainActor in
             do {
                 let out = URL(fileURLWithPath: CommandLine.arguments[1])

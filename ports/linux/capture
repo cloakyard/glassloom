@@ -583,6 +583,12 @@ from pointer_fixture import visible_snapshot
 visible_snapshot("x11", sys.argv[1], Path(sys.argv[2]) / "ready.png")
 PYTHON
     fi
+    if [[ ${GLASS_CANVAS_ACCESS:-0} == 1 ]]; then
+        if [[ $backend == wayland ]]; then swaymsg seat seat0 hide_cursor 100 >/dev/null; sleep .2; fi
+        "${ATSPI_PYTHON:-python3}" "$(dirname "$0")/canvas_access.py" "$app_pid" "$backend" "$geometry" "$out" "${binary##*/}"
+        vulkaninfo --summary >"$out/vulkan.txt" 2>/dev/null
+        exit 0
+    fi
     if [[ ${GLASS_SCROLL_GLASS:-0} == 1 ]]; then
         if [[ $backend == wayland ]]; then swaymsg seat seat0 hide_cursor 100 >/dev/null; fi
         script=scroll_glass

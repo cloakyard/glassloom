@@ -1,0 +1,76 @@
+{
+  "backend": "wayland",
+  "example": "shapes",
+  "appearance": "light",
+  "scale": 1,
+  "os": "Debian GNU/Linux 13 (trixie)",
+  "architecture": "aarch64",
+  "states": [
+    {
+      "step": "initial",
+      "tree": {
+        "role": "application",
+        "name": "shapes",
+        "focusable": false,
+        "focused": false,
+        "active": false,
+        "actions": [],
+        "children": [
+          {
+            "role": "frame",
+            "name": "Glass shapes",
+            "focusable": true,
+            "focused": true,
+            "active": true,
+            "actions": [],
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "step": "tab",
+      "tree": {
+        "role": "application",
+        "name": "shapes",
+        "focusable": false,
+        "focused": false,
+        "active": false,
+        "actions": [],
+        "children": [
+          {
+            "role": "frame",
+            "name": "Glass shapes",
+            "focusable": true,
+            "focused": true,
+            "active": true,
+            "actions": [],
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "step": "changed",
+      "tree": {
+        "role": "application",
+        "name": "shapes",
+        "focusable": false,
+        "focused": false,
+        "active": false,
+        "actions": [],
+        "children": [
+          {
+            "role": "frame",
+            "name": "Glass shapes",
+            "focusable": true,
+            "focused": true,
+            "active": true,
+            "actions": [],
+            "children": []
+          }
+        ]
+      }
+    }
+  ]
+}

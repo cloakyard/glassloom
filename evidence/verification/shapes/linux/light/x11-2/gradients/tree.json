@@ -1,0 +1,76 @@
+{
+  "backend": "x11",
+  "example": "gradients",
+  "appearance": "light",
+  "scale": 2,
+  "os": "Debian GNU/Linux 13 (trixie)",
+  "architecture": "aarch64",
+  "states": [
+    {
+      "step": "initial",
+      "tree": {
+        "role": "application",
+        "name": "gradients",
+        "focusable": false,
+        "focused": false,
+        "active": false,
+        "actions": [],
+        "children": [
+          {
+            "role": "frame",
+            "name": "Glass gradients",
+            "focusable": true,
+            "focused": true,
+            "active": true,
+            "actions": [],
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "step": "tab",
+      "tree": {
+        "role": "application",
+        "name": "gradients",
+        "focusable": false,
+        "focused": false,
+        "active": false,
+        "actions": [],
+        "children": [
+          {
+            "role": "frame",
+            "name": "Glass gradients",
+            "focusable": true,
+            "focused": true,
+            "active": true,
+            "actions": [],
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "step": "changed",
+      "tree": {
+        "role": "application",
+        "name": "gradients",
+        "focusable": false,
+        "focused": false,
+        "active": false,
+        "actions": [],
+        "children": [
+          {
+            "role": "frame",
+            "name": "Glass gradients",
+            "focusable": true,
+            "focused": true,
+            "active": true,
+            "actions": [],
+            "children": []
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "focusOnWindow" : true,
+  "os" : "Version 27.3.1 (Build 26C91)",
+  "tree" : {
+    "actions" : [
+      "AXRaise"
+    ],
+    "children" : [
+      {
+        "actions" : [
+
+        ],
+        "children" : [
+
+        ],
+        "focused" : false,
+        "role" : "AXGroup",
+        "subrole" : "AXHostingView"
+      }
+    ],
+    "focused" : true,
+    "role" : "AXWindow",
+    "subrole" : "AXUnknown"
+  },
+  "windowPt" : [
+    520,
+    352
+  ]
+}

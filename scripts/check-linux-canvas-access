@@ -1,0 +1,36 @@
+#!/bin/sh
+# Run the prebuilt examples on a private X11 or Wayland desktop.
+set -eu
+cd "$(dirname "$0")/.."
+cache=${GLASSLOOM_LINUX_CACHE:-glassloom-linux}
+mkdir -p target
+out=$(mktemp -d "$PWD/target/linux-canvas.XXXXXX")
+echo "Linux canvas observations: $out"
+capture() {
+    backend=$1
+    scale=$2
+    theme=$3
+    for example in shapes images gradients; do
+        echo "$backend $scale $theme $example"
+        dest="$out/$theme/$backend-$scale/$example"
+        mkdir -p "$dest"
+        flag=$(printf '%s' "$example" | tr '[:lower:]' '[:upper:]')
+        docker run --rm -v "$PWD:/study:ro" -v "$dest:/out" -v "$cache-target":/build:ro \
+            -e GLASS_CANVAS_ACCESS=1 -e "GLASS_$flag=1" -e GLASS_SCALE="$scale" -e GLASS_APPEARANCE="$theme" \
+            glassloom-linux-window sh -eu -c '
+                status=0
+                runuser -u runner -- dbus-run-session -- /study/ports/linux/capture "$1" /tmp/captured "/build/debug/examples/$2" || status=$?
+                find /tmp/captured -maxdepth 1 -type f -exec install -m 644 \
+                    -o "$(stat -c %u /out)" -g "$(stat -c %g /out)" -t /out {} +
+                exit "$status"
+            ' capture "$backend" "$example"
+    done
+}
+for theme in light dark; do
+    for scale in 1 2; do
+        for backend in x11 wayland; do
+            capture "$backend" "$scale" "$theme"
+        done
+    done
+done
+"${PYTHON:-python3}" scripts/verify-shape-parity.py --linux-only --linux-dir "$out"

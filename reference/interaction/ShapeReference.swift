@@ -146,6 +146,10 @@ private final class StudyWindow: NSWindow {
         window.center()
         window.makeKeyAndOrderFront(nil)
         app.activate(ignoringOtherApps: true)
+        if CommandLine.arguments.contains("--inspect-accessibility") {
+            app.run()
+            return
+        }
         if CommandLine.arguments[3] == "--motion" {
             view.rootView = Shapes(state: "shift-0", motion: true, hit: hit)
             let monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in

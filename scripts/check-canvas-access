@@ -1,0 +1,40 @@
+#!/bin/bash
+# Capture the unmodified initial scene while the typed reference waits for the AX reader.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+bin=${1:-${CARGO_TARGET_DIR:-target}/debug/examples}
+for name in shapes images gradients; do
+    [[ -x "$bin/$name" ]] || { echo "Build $bin/$name before capturing." >&2; exit 2; }
+done
+mkdir -p target
+out=$(mktemp -d "$PWD/target/canvas-access.XXXXXX")
+echo "Canvas observations: $out"
+ref=reference/interaction
+xcrun swiftc "$ref/CanvasAX.swift" -o "$out/reader"
+trap 'if [[ -n ${pid:-} ]]; then kill "$pid" 2>/dev/null || true; fi' EXIT
+capture() {
+    local file=$1
+    shift
+    "$@" >"$out/$file.log" 2>&1 &
+    pid=$!
+    sleep 1
+    "$out/reader" "$pid" "$out/$file.json"
+    kill "$pid"
+    wait "$pid" 2>/dev/null || true
+    unset pid
+}
+pair() {
+    local name=$1 reference=$2
+    shift 2
+    local sources=("$ref/ControlRecording.swift" "$ref/${reference}Reference.swift")
+    local args=()
+    if [[ $name == shapes ]]; then sources+=("$ref/ShapeMotion.swift"); fi
+    if [[ $name == images ]]; then sources+=("$ref/ClearTiming.swift"); fi
+    if [[ $name == gradients ]]; then args+=(--study); fi
+    xcrun swiftc "${sources[@]}" -target "$(uname -m)-apple-macos26.0" -o "$out/native"
+    capture "$name-swiftui" "$out/native" "$out" light "$@" --inspect-accessibility
+    capture "$name-gpui" "$bin/$name" "${args[@]+"${args[@]}"}"
+}
+pair shapes Shape "$ref/shapes.points"
+pair images Bitmap crates/glassloom/examples/images/coast.rgba
+pair gradients Gradient

@@ -1,0 +1,288 @@
+{
+  "system": "27.3.1 26C91",
+  "version": "27.2",
+  "tab": "Alt+Tab",
+  "geometry": {
+    "mode": "WebGPU · Shared glass shader",
+    "groups": {
+      "wide": [
+        [
+          "rectangle",
+          36,
+          32,
+          128,
+          64,
+          "ltr"
+        ],
+        [
+          "rounded",
+          196,
+          32,
+          128,
+          64,
+          "ltr"
+        ],
+        [
+          "uneven",
+          356,
+          32,
+          128,
+          64,
+          "ltr"
+        ],
+        [
+          "circle",
+          68,
+          132,
+          64,
+          64,
+          "ltr"
+        ],
+        [
+          "ellipse",
+          196,
+          132,
+          128,
+          64,
+          "ltr"
+        ],
+        [
+          "capsule",
+          356,
+          132,
+          128,
+          64,
+          "ltr"
+        ]
+      ],
+      "tall": [
+        [
+          "rectangle",
+          68,
+          20,
+          64,
+          88,
+          "rtl"
+        ],
+        [
+          "rounded",
+          228,
+          20,
+          64,
+          88,
+          "rtl"
+        ],
+        [
+          "uneven",
+          388,
+          20,
+          64,
+          88,
+          "rtl"
+        ],
+        [
+          "circle",
+          68,
+          132,
+          64,
+          64,
+          "rtl"
+        ],
+        [
+          "ellipse",
+          228,
+          120,
+          64,
+          88,
+          "rtl"
+        ],
+        [
+          "capsule",
+          388,
+          120,
+          64,
+          88,
+          "rtl"
+        ]
+      ],
+      "border": [
+        [
+          "rectangle",
+          36,
+          32,
+          128,
+          64,
+          "ltr"
+        ],
+        [
+          "rounded",
+          196,
+          32,
+          128,
+          64,
+          "ltr"
+        ],
+        [
+          "uneven",
+          356,
+          32,
+          128,
+          64,
+          "ltr"
+        ],
+        [
+          "circle",
+          68,
+          132,
+          64,
+          64,
+          "ltr"
+        ],
+        [
+          "ellipse",
+          196,
+          132,
+          128,
+          64,
+          "ltr"
+        ],
+        [
+          "capsule",
+          356,
+          132,
+          128,
+          64,
+          "ltr"
+        ]
+      ],
+      "restored": [
+        [
+          "rectangle",
+          36,
+          32,
+          128,
+          64,
+          "ltr"
+        ],
+        [
+          "rounded",
+          196,
+          32,
+          128,
+          64,
+          "ltr"
+        ],
+        [
+          "uneven",
+          356,
+          32,
+          128,
+          64,
+          "ltr"
+        ],
+        [
+          "circle",
+          68,
+          132,
+          64,
+          64,
+          "ltr"
+        ],
+        [
+          "ellipse",
+          196,
+          132,
+          128,
+          64,
+          "ltr"
+        ],
+        [
+          "capsule",
+          356,
+          132,
+          128,
+          64,
+          "ltr"
+        ]
+      ]
+    },
+    "hits": [
+      "rectangle",
+      "rectangle",
+      "background",
+      "rounded",
+      "background",
+      "rounded",
+      "uneven",
+      "background",
+      "uneven",
+      "uneven",
+      "background",
+      "circle",
+      "background",
+      "background",
+      "ellipse",
+      "ellipse",
+      "background",
+      "capsule",
+      "capsule",
+      "capsule",
+      "background"
+    ],
+    "taps": [
+      "Rectangle pressed",
+      "Rounded rectangle pressed",
+      "Uneven corners pressed",
+      "Circle pressed",
+      "Ellipse pressed",
+      "Capsule pressed"
+    ],
+    "keyboard": [
+      [
+        "Rectangle",
+        "Space",
+        "Rectangle pressed"
+      ],
+      [
+        "Rounded rectangle",
+        "Enter",
+        "Rounded rectangle pressed"
+      ],
+      [
+        "Uneven corners",
+        "Space",
+        "Uneven corners pressed"
+      ],
+      [
+        "Circle",
+        "Enter",
+        "Circle pressed"
+      ],
+      [
+        "Ellipse",
+        "Space",
+        "Ellipse pressed"
+      ],
+      [
+        "Capsule",
+        "Enter",
+        "Capsule pressed"
+      ]
+    ],
+    "tree": "- button \"Rectangle\"\n- button \"Rounded rectangle\"\n- button \"Uneven corners\"\n- button \"Circle\"\n- button \"Ellipse\"\n- button \"Capsule\"",
+    "backward": "Ellipse"
+  },
+  "artwork": {
+    "mode": "WebGPU · Shared glass shader",
+    "trees": {
+      "gradients": "- img \"Six gradient fills and three color swatches\"",
+      "images": "- img \"Coastal image crops and tints\""
+    },
+    "focus": [
+      "stops",
+      "alignment"
+    ],
+    "ax": {},
+    "reset": true
+  }
+}
