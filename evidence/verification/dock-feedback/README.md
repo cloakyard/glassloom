@@ -39,6 +39,10 @@ On the same M2 Max, [Chromium](package/chromium-validation.json) and [WebKit](pa
 node site/scripts/check-apple-gpu.mjs evidence/verification/dock-feedback/package --validation-only
 ```
 
+## Drawing the plate
+
+The [slot measurement replay](measure/README.md) cut the number of button geometry reads during 1,920 draws from 25,056 to 5,760. The same change kept lettering aligned during a 0.375 CSS px shift inside the dock without repainting a translated bar.
+
 ## Release timing
 
 In the [tap and hold comparison](release/README.md), extending a stationary press by 1 ms changed the returning tablet lens width by as much as 13.435 CSS px. Tabs and dock pickers now ease into a held return. All 240 pairs kept center, width and height differences below 0.5 CSS px. The separate SwiftUI quick-tap replay retained its previous errors.
