@@ -5,8 +5,9 @@ use crate::{
 };
 use gpui::{
     App, Bounds, Context, Corners, ElementId, FocusHandle, Hsla, KeyDownEvent, MouseButton,
-    MouseMoveEvent, MouseUpEvent, PathBuilder, Pixels, Point, SharedString, TouchPhase, Window,
-    WindowAppearance, canvas, div, fill, point, prelude::*, px, rgb, rgba, size,
+    MouseDownEvent, MouseMoveEvent, MouseUpEvent, PathBuilder, Pixels, Point, SharedString,
+    TouchPhase, Window, WindowAppearance, canvas, div, fill, point, prelude::*, px, rgb, rgba,
+    size,
 };
 use std::{
     rc::Rc,
@@ -563,6 +564,10 @@ impl RenderOnce for GlassStepper {
                         &paint_state,
                         |s| &s.pending,
                         move |at, w, cx| {
+                            if down.read(cx).hold.is_some() {
+                                crate::touch::PendingPress::protect_mouse(w, cx);
+                                return;
+                            }
                             let half = if at.y < mid { Half::Up } else { Half::Down };
                             // A prior tap can have left an endpoint before paint.
                             // Arm repeat from the same value the next tick uses.
@@ -663,6 +668,19 @@ impl RenderOnce for GlassStepper {
                     );
                 }
                 if !disabled {
+                    // A new physical press replaces a lost release, even if
+                    // the new press misses the stepper. A promoted tap does
+                    // not take ownership of a held mouse button.
+                    let prior = paint_state.clone();
+                    w.on_mouse_event(move |e: &MouseDownEvent, phase, w, cx| {
+                        if phase.capture()
+                            && !w.is_touch_tap()
+                            && e.button == MouseButton::Left
+                            && prior.read(cx).hold.is_some()
+                        {
+                            prior.update(cx, |s, cx| s.stop(cx));
+                        }
+                    });
                     // Register before mouse-down so a quick exit before the
                     // first pressed repaint cannot leave auto-repeat armed.
                     let tracking = paint_state.clone();
@@ -770,9 +788,11 @@ impl RenderOnce for GlassStepper {
         let control = control.when(!disabled, |el| {
             let up = state.clone();
             let release = move |_: &MouseUpEvent, w: &mut Window, cx: &mut App| {
-                // Outside the face, capture runs before the padded target
-                // resolves its tap. That pair never began a mouse hold.
-                if !w.is_touch_tap() || up.read(cx).hold.is_some() {
+                // A padded tap can reach outside-up before its own handler.
+                // Only a matching pair may end a mouse hold. Claimed touch
+                // releases are handled by direct_repeat.
+                let s = up.read(cx);
+                if s.hold.is_some() && !s.repeating_touch() && s.pending.owns_up(w.is_touch_tap()) {
                     up.update(cx, |s, cx| s.stop(cx));
                 }
             };
@@ -796,6 +816,8 @@ impl RenderOnce for GlassStepper {
                         return;
                     };
                     state.update(cx, |s, cx| {
+                        s.pending_touch = None;
+                        s.pending.arm_mouse(w.is_touch_tap());
                         s.hold = Some(Hold::begin(half, Instant::now()));
                         s.schedule(w, cx);
                         cx.notify();
@@ -810,6 +832,11 @@ impl RenderOnce for GlassStepper {
                 .on_mouse_up(MouseButton::Left, release.clone())
                 .on_mouse_up_out(MouseButton::Left, release)
                 .on_key_down(move |e: &KeyDownEvent, w, cx| {
+                    // GPUI clears the preview on key down, but may still
+                    // promote the lift. Retire the pending repeat too.
+                    if keys.read(cx).pending.part().is_some() {
+                        keys.update(cx, |s, cx| s.stop(cx));
+                    }
                     if e.keystroke.modifiers != Default::default() {
                         return;
                     }
