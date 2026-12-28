@@ -1,4 +1,8 @@
 export const sources = [
+  { path: "evidence/verification/typography/desktop/README.md", file: "typography-desktop", label: "Desktop line spacing and font fallback" },
+  { path: "evidence/verification/typography/calendar/README.md", file: "typography-calendar", label: "Calendar typography in 20 locales" },
+  { path: "evidence/verification/typography/table/README.md", file: "typography-table", label: "Virtual table rows and text size" },
+  { path: "evidence/verification/typography/aperture/motion/README.md", file: "typography-waves", label: "Aperture contrast over moving water" },
   { path: "evidence/verification/typography/README.md", file: "typography-audit", label: "Text sizes, wrapping and contrast" },
   { path: "evidence/verification/typography/native/README.md", file: "typography-native", label: "SwiftUI and desktop text styles" },
   { path: "evidence/verification/typography/site/README.md", file: "typography-site", label: "Reading and searching the guides at larger text sizes" },

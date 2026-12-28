@@ -1,12 +1,16 @@
 # Typography audit for Glassloom 0.3
 
-The review uses Apple’s [Typography](https://developer.apple.com/design/human-interface-guidelines/typography) and [Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility) guidance, the [project design review](../../../site/design/contract.md) and measurements from SwiftUI and UIKit. The host was an Apple silicon Mac running macOS 27.3.1 (26C91). The simulator runtime was 27.3 (24C64). The baseline was `a88c6cb61`, with Web module `glassloom-eb2a93b570e4334a`. The updated Web module is `glassloom-fc995dbf3881682e`.
+The review uses Apple’s [Typography](https://developer.apple.com/design/human-interface-guidelines/typography) and [Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility) guidance, the [project design review](../../../site/design/contract.md) and measurements from SwiftUI and UIKit. The host was an Apple silicon Mac running macOS 27.3.1 (26C91). The simulator runtime was 27.3 (24C64). The baseline was `a88c6cb61`, with Web module `glassloom-eb2a93b570e4334a`. The first Web pass used `glassloom-fc995dbf3881682e`. The calendar, table and final package checks below used `glassloom-3e454388f47861bd`.
 
 ## What changed
 
 | Surface | Measured result | Where to look |
 | --- | --- | --- |
 | Desktop | The 11 styles match the measured Mac point sizes and multiline advances. All 198 GPUI bounds fit within the rounding allowance at 1×, 1.25× and 2×. | [SwiftUI reference, GPUI measurements and contrast](native/README.md) |
+| Cross-platform desktop | Mac, Windows 11 ARM64 and Ubuntu ARM64 on Wayland and X11 each passed 198 bounds and 66 shaping checks. Rounding each line on Linux had shortened a five-line block by 2.5 px. | [Desktop comparison and limits](desktop/README.md) |
+| Calendars | Across 960 browser layouts in 20 locales, localized numbers fit and the large touch grid kept 44 px targets. The Today action stays inside a floating RTL host. | [Calendar test](calendar/README.md) |
+| Virtual tables | At up to 300% text, the last visible editor kept focus, the draft and its selection. The selected row’s calculated contrast improved from 4.02∶1 to 4.53∶1. | [Table measurements](table/README.md) |
+| Moving water | The minimum sampled contrast across 216 samples was 4.94∶1. The scene counter improved from 3.42∶1 to 5.09∶1. | [Frames, settings and limitations](aperture/motion/README.md) |
 | Sidebar | Light and dark headings improved from 1.99∶1 and 2.63∶1 to 4.72∶1 and 5.32∶1 against the sidebar fills. These are calculated sRGB values. | [Color pairs](native/README.md#sidebar-contrast) |
 | iPhone and iPad WebKit | Fifteen control text samples follow five UIKit roles. Search follows Body from 16 to 34 CSS px. All 16 samples were fixed before. | [Simulator measurements](simulators.csv) |
 | Packaged Web controls | Horizontal overflow at 200% went from 18 of 18 layouts to zero. The Share action now clears the 44 px touch target. | [Browser measurements](web.csv) |
@@ -37,6 +41,8 @@ The [WebKit probe](../../../reference/typography/TypeProbe.swift) loads the [con
 | Title 2 | 19 | 22 | 28 | 44 | 56 |
 | Search editing text | 16 | 17 | 23 | 34 | 34 |
 
+The [additional simulator pass](dense.csv) mounted the [real controls](../../../reference/typography/dense.js) in WKWebView. Both devices passed five sizes each for a French date picker, an Arabic right-to-left multiple-date picker and two 1,000-row tables. Body grew from 14 to 53 pt and Footnote from 12 to 44 pt. Comfortable row height grew from 44 to 77 CSS px and compact rows from 24 to 64. The month heading follows Headline. Large calendar numbers stop at 27.72 CSS px in this 308 px inner grid so two digits still fit. The compact grid is intended for pointer use. None of the measured labels overflowed, and all tested large calendar buttons retained 44 px in each dimension.
+
 The [browser sweep](../../../site/scripts/test-typography.mjs) uses Chromium 161, Firefox 162 and WebKit 27.2 on Mac, with touch enabled. It runs at 320, 402 and 820 CSS px, left-to-right in light appearance and right-to-left in dark, at 16 and 32 px root sizes. All 16 sampled text sizes doubled in each 200% layout. The test includes Japanese, Arabic and long German words. Root size changes, browser page zoom and Dynamic Type are separate inputs.
 
 The [Coastline check](../../../site/scripts/test-coast-type.mjs) renders North Pier in Chromium with the app’s 2D landscape and opaque controls, hides the glyphs and samples the lightest pixel behind each visible text range. It compares the same scaled copy immediately before and after the background adjustment. The wash sits behind the text in the page. It never enters the texture sampled by the glass. At 320 × 568 and 200% text, the sun passed behind the words “along the”. The check covers both appearances, 16 and 32 px roots, and four viewports. Run `node site/scripts/test-coast-type.mjs target/type-review` after the build below.
@@ -50,15 +56,18 @@ Install the [development dependencies](../../../docs/integration.md#try-glassloo
 ```sh
 module=$(node ports/web/build.mjs target/type-review)
 node site/scripts/test-typography.mjs "target/type-review/$module"
+node site/scripts/test-calendar-type.mjs "target/type-review/$module"
+node site/scripts/test-table-type.mjs "target/type-review/$module"
 scripts/check-webkit-type "target/type-review/$module"
+scripts/check-webkit-type --dense "target/type-review/$module"
 ```
 
-The final standalone app archive rebuilt twice with SHA-256 `573faaf12498deffe8f70f66c7720569b1c9b69725fe3cfe165780b1a5facd98`. All 84 checksums passed. The extracted controls reproduced the same type report, and delayed Coastline startup and touch passed on Chromium, Firefox and WebKit in both appearances and sizes. The [browser consumer](../../web/consumer.json) and Mac graphics runs checked the same control module. Each of Chromium and WebKit passed 1,000 graphics recovery operations without a timing claim. Only the example’s HTML and archive checksums changed after those graphics checks.
+The latest preview archive rebuilt twice with SHA-256 `091151e18e9d38cd259b41504026e0b3997c004a324d231d3e4ff0357e4c9493`. All 84 checksums passed. The extracted module passed the original type checks, 960 calendar layouts and 12 table configurations across Chromium, Firefox and WebKit. The [standalone consumer](../../web/consumer.json) passed in each engine. Chromium and WebKit each passed 1,000 graphics recovery operations without a timing claim. The adaptive material sweep recorded 105,192 samples with zero failures and no label below its threshold in 144 checks.
 
 The [desktop](native/README.md), [website](site/README.md) and [Aperture](aperture/README.md) studies have their own reproduction steps.
 
 ### Boundaries of this audit
 
 - Use Small or larger for essential button labels. The opt-in desktop Mini size keeps a measured 9 pt label on a 13 pt face. Apple’s general desktop minimum is 10 pt.
-- Compact touch tab labels stay between 11 and 13 CSS px in the shared dock. Search caps its single line at 34 px in a 44 px field. Dense calendar cells, table rows and fixed-height controls need separate large-text and localization review.
-- The tests measure sizes, bounds and selected contrast pairs. They leave glyph fidelity, Bold Text, full screen reader behavior, continuous moving-background contrast and physical-device input open. Windows and Linux font fallback and display scaling need fresh checks. No new component comparison or release gate is closed by this audit.
+- Compact touch tab labels stay between 11 and 13 CSS px in the shared dock. Search caps its single line at 34 px in a 44 px field. The seven calendar tracks bound numeral growth, and fixed-width table columns can still truncate long labels. Test narrow hosts and custom cell content with the intended locales.
+- The tests measure sizes, bounds and selected contrast pairs. They leave glyph fidelity, Bold Text, full screen reader behavior, continuous moving-background contrast and physical-device input open. The desktop shaping checks use the installed fonts and a single display scale per host. Other font sets, emphasis weight and display scales still need review. No new component comparison or release gate is closed by this audit.

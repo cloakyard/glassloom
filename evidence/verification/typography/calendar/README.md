@@ -25,4 +25,4 @@ version=$(node ports/web/build.mjs target/calendar-type)
 node site/scripts/test-calendar-type.mjs "target/calendar-type/$version"
 ```
 
-Omit the module directory to check the working source. These browser measurements cover opaque layouts and input. Actual iOS Dynamic Type, physical touch, live glass contrast, screen reader pronunciation and a new native visual comparison require separate evidence. The compact desktop style is for pointer input. Use the large style with at least 308 CSS px of interior grid space for seven 44 px touch targets.
+Omit the module directory to check the working source. These browser measurements cover opaque layouts and input. The [iPhone and iPad simulator sweep](../dense.csv) checks Dynamic Type separately. Physical touch, live glass contrast, screen reader pronunciation and a new native visual comparison require separate evidence. The compact desktop style is for pointer input. Use the large style with at least 308 CSS px of interior grid space for seven 44 px touch targets.

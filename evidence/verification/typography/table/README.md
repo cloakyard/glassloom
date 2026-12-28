@@ -30,4 +30,4 @@ node site/scripts/test-table-type.mjs "target/table-type/$module"
 
 Pass `--baseline` after a previous module directory to collect its measurements without applying the new assertions. Empty cells in the CSV are checks made at another size. Two runs of the updated package and one against source returned identical results.
 
-Columns still truncate long single lines. Applications control column widths and custom editor styles. Browser root scaling is separate from Apple Dynamic Type. This test leaves physical touch, screen readers, localized column sizing and native visual comparison open.
+Columns still truncate long single lines. Applications control column widths and custom editor styles. The [iPhone and iPad simulator sweep](../dense.csv) checks Apple Dynamic Type separately. The extracted combined package `glassloom-3e454388f47861bd` passed all 12 browser configurations again. This test leaves physical touch, screen readers, localized column sizing and native visual comparison open.

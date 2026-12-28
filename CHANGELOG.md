@@ -8,6 +8,8 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 The new [desktop text styles](docs/integration.md#choose-a-text-style) share sizes, weights and line heights across labels and containers. Web sheets, alerts, menus and document controls respond to larger text, including Dynamic Type on iPhone and iPad. Wrapped picker labels stay readable during a press. The [typography audit](evidence/verification/typography/README.md) also covers sidebar contrast, Aperture settings and documentation search.
 
+Linux keeps fractional line heights when wrapping scaled text. Web [calendars](evidence/verification/typography/calendar/README.md) fit localized dates and [tables](evidence/verification/typography/table/README.md) keep the active editor in view when text grows. Aperture labels stay readable over more of the [sampled wave footage](evidence/verification/typography/aperture/motion/README.md).
+
 The [Aperture browser app](docs/aperture.md) now uses the same glass capsule and drag motion for scenes, materials and shapes. Web apps can opt in with the [picker dock option](ports/web/README.md#match-a-value-picker-to-a-tab-bar). The shared renderer keeps strong refraction at the edge of large clear lenses and tapers it toward the center. See the [iPhone and iPad comparisons with SwiftUI](evidence/interaction/aperture/swiftui-27/README.md).
 
 ### Added
