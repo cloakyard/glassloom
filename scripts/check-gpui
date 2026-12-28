@@ -22,7 +22,7 @@ SHARED = (
     "button-accessibility", "glass-next", "disabled-ranges", "resize-source",
     "axis-drag", "direct-touch", "tap-origin", "tap-hit-test", "touch-hold",
     "touch-momentum", "touch-route", "touch-clock", "touch-preview", "glass-thumb",
-    "glyph-definition", "glass-button-tones", "wayland-hidden-cursor",
+    "glyph-definition", "text-advance", "glass-button-tones", "wayland-hidden-cursor",
     "appearance-startup", "system-motion", "system-contrast", "parallel-preferences",
     "live-preferences",
     "wayland-touch", "wayland-keyboard", "wayland-anchor", "x11-touch", "touch-sample",
