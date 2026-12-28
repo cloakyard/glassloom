@@ -1,0 +1,45 @@
+--- a/reference/FrameTrace.m
++++ b/reference/FrameTrace.m
+@@ -106,4 +106,6 @@
+ static _Thread_local bool confirmedRedraws;
+
++double probe_last_wait(void) { return drawableWait; }
++
+ void probe_frame_wait(double milliseconds, bool confirmed) {
+     drawableWait = milliseconds;
+--- a/src/frame_study.rs
++++ b/src/frame_study.rs
+@@ -24,4 +24,5 @@
+     fn probe_frame_wheel_queued(frame: u32);
+     fn probe_frame_start(frame: u32, active: bool) -> f64;
++    fn probe_last_wait() -> f64;
+     fn probe_frame_wait(milliseconds: f64, confirmed: bool);
+     fn probe_frame_backdrops(lenses: u32, copies: u32, pixels: u64);
+@@ -52,4 +53,5 @@
+     last: Option<f64>,
+     streak: u8,
++    blocked: u8,
+     short: bool,
+ }
+@@ -60,10 +62,19 @@
+         let delta = ms - last;
+         let supports_switch = if self.short { delta > 14. } else { delta > 0. && delta < 12. };
++        // Require two consecutive slow acquisitions while input is fast.
++        // Only use the last completed acquisition on this window thread.
++        if !self.short && supports_switch && unsafe { probe_last_wait() } > 1000. / 480. {
++            self.blocked = self.blocked.saturating_add(1);
++        } else {
++            self.blocked = 0;
++        }
+         if !supports_switch {
+             self.streak = 0;
+             return;
+         }
+-        self.streak += 1;
+-        if self.streak >= if self.short { 4 } else { 6 } {
++        self.streak = self.streak.saturating_add(1);
++        if (self.short && self.streak >= 4)
++            || (!self.short && self.streak >= 6 && self.blocked >= 2)
++        {
+             self.short = !self.short;
+             self.streak = 0;
