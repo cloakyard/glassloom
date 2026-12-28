@@ -100,7 +100,7 @@ async function edits(page) {
   await tree.evaluate(node => node.dir = "ltr");
 }
 
-async function forms(page, theme) {
+export async function forms(page, theme) {
   const folder = await mkdtemp(join(tmpdir(), "glassloom-forms-"));
   const marker = page.locator("#markers");
   const layout = page.locator("#arrangement");

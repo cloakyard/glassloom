@@ -1,0 +1,201 @@
+{
+  "os" : "Version 27.3.1 (Build 26C91)",
+  "states" : [
+    {
+      "names" : [
+        "Show notification previews on the lock screen",
+        "Repeat alerts",
+        "Notification sound",
+        "Bell",
+        "Drop",
+        "Ping",
+        "Alert volume"
+      ],
+      "roles" : [
+        "AXCheckBox",
+        "AXIncrementor",
+        "AXRadioButton",
+        "AXRadioButton",
+        "AXRadioButton",
+        "AXSlider"
+      ],
+      "step" : "wide",
+      "values" : [
+        1,
+        1,
+        1,
+        0,
+        0,
+        0.5
+      ]
+    },
+    {
+      "names" : [
+        "Show notification previews on the lock screen",
+        "Repeat alerts",
+        "Notification sound",
+        "Bell",
+        "Drop",
+        "Ping",
+        "Alert volume"
+      ],
+      "roles" : [
+        "AXCheckBox",
+        "AXIncrementor",
+        "AXRadioButton",
+        "AXRadioButton",
+        "AXRadioButton",
+        "AXSlider"
+      ],
+      "step" : "off",
+      "values" : [
+        0,
+        1,
+        1,
+        0,
+        0,
+        0.5
+      ]
+    },
+    {
+      "names" : [
+        "Show notification previews on the lock screen",
+        "Repeat alerts",
+        "Notification sound",
+        "Bell",
+        "Drop",
+        "Ping",
+        "Alert volume"
+      ],
+      "roles" : [
+        "AXCheckBox",
+        "AXIncrementor",
+        "AXRadioButton",
+        "AXRadioButton",
+        "AXRadioButton",
+        "AXSlider"
+      ],
+      "step" : "twice",
+      "values" : [
+        0,
+        2,
+        1,
+        0,
+        0,
+        0.5
+      ]
+    },
+    {
+      "names" : [
+        "Show notification previews on the lock screen",
+        "Repeat alerts",
+        "Notification sound",
+        "Bell",
+        "Drop",
+        "Ping",
+        "Alert volume"
+      ],
+      "roles" : [
+        "AXCheckBox",
+        "AXIncrementor",
+        "AXRadioButton",
+        "AXRadioButton",
+        "AXRadioButton",
+        "AXSlider"
+      ],
+      "step" : "drop",
+      "values" : [
+        0,
+        2,
+        0,
+        1,
+        0,
+        0.5
+      ]
+    },
+    {
+      "names" : [
+        "Show notification previews on the lock screen",
+        "Repeat alerts",
+        "Notification sound",
+        "Bell",
+        "Drop",
+        "Ping",
+        "Alert volume"
+      ],
+      "roles" : [
+        "AXCheckBox",
+        "AXIncrementor",
+        "AXRadioButton",
+        "AXRadioButton",
+        "AXRadioButton",
+        "AXSlider"
+      ],
+      "step" : "louder",
+      "values" : [
+        0,
+        2,
+        0,
+        1,
+        0,
+        0.60000000000000009
+      ]
+    },
+    {
+      "names" : [
+        "Show notification previews on the lock screen",
+        "Repeat alerts",
+        "Notification sound",
+        "Bell",
+        "Drop",
+        "Ping",
+        "Alert volume"
+      ],
+      "roles" : [
+        "AXCheckBox",
+        "AXIncrementor",
+        "AXRadioButton",
+        "AXRadioButton",
+        "AXRadioButton",
+        "AXSlider"
+      ],
+      "step" : "compact",
+      "values" : [
+        0,
+        2,
+        0,
+        1,
+        0,
+        0.60000000000000009
+      ]
+    },
+    {
+      "names" : [
+        "Show notification previews on the lock screen",
+        "Repeat alerts",
+        "Notification sound",
+        "Bell",
+        "Drop",
+        "Ping",
+        "Alert volume"
+      ],
+      "roles" : [
+        "AXCheckBox",
+        "AXIncrementor",
+        "AXRadioButton",
+        "AXRadioButton",
+        "AXRadioButton",
+        "AXSlider"
+      ],
+      "step" : "restored",
+      "values" : [
+        0,
+        2,
+        0,
+        1,
+        0,
+        0.60000000000000009
+      ]
+    }
+  ]
+}
