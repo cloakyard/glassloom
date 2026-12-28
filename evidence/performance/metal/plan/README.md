@@ -4,7 +4,7 @@ Metal can reuse the geometry of a glass group while the pixels behind it change.
 
 ## Which work is reused
 
-[The planner](../../../../patches/glass_region.rs) keeps the last group of up to 32 lenses in each renderer. The key includes drawable size, input order, all optical and geometric fields used by the planner and the eligibility bit for circular corners. A hit reuses the copy rectangles, levels and draw order. If one lens changes, the planner recomputes its sampling and write bounds and rebuilds dependencies across the whole group. A different viewport or group length invalidates every footprint.
+[The planner](../../../../patches/glass_region.rs) keeps the last group of up to 32 lenses in each renderer. The key includes drawable size, input order, all optical and geometric fields used by the planner and the eligibility bit for circular corners. A hit reuses the copy rectangles, levels and draw order. In this first version, changing one lens caused the planner to recompute its sampling and write bounds and rebuild dependencies across the whole group. The [subsequent motion study](motion/README.md) checks when the group can reuse the graph after a fractional movement. A different viewport or group length invalidates every footprint.
 
 Individual buttons and thumbs take a direct path. They need neither the dependency graph nor a heap allocation. They also leave the previous group intact. An intervening label or paint still ends the run. Alternating groups can evict one another. No texture or drawable is retained by this cache.
 
