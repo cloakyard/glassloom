@@ -60,6 +60,9 @@ END
 "$python" scripts/verify-outlines.py --check-recorded
 "$python" scripts/verify-outline-navigation.py --check-recorded
 "$python" scripts/verify-outline-client.py --check-recorded
+table_peer=evidence/performance/table-snapshots/appkit
+"$python" scripts/verify-outline-client.py "$table_peer/client" --check-recorded
+"$python" scripts/verify-outline-navigation.py --retina "$table_peer/navigation" --check-recorded
 "$python" scripts/verify-sidebar-speech.py --check-recorded
 "$python" scripts/verify-ranges.py --check-recorded
 "$python" scripts/verify-library-accessibility.py --check-recorded
@@ -454,6 +457,15 @@ for study in circles travel; do
     "$python" "$series/check.py" "$series" --check-recorded
     "$python" scripts/transfer_report.py "$series/offscreen" --check-recorded
 done
+depth=evidence/performance/metal/variable-depth
+"$python" "$depth/check.py" "$depth/live" --check-recorded
+"$python" "$depth/pressure.py" "$depth/guard" --check-recorded
+radial=evidence/performance/metal/radial
+"$python" "$radial/stages.py" --check-recorded
+"$python" scripts/transfer_report.py "$radial/offscreen" --check-recorded
+"$python" evidence/performance/aperture/check.py
+"$python" evidence/performance/text-cells/run.py --recorded
+"$python" evidence/performance/table-snapshots/run.py --recorded
 "$python" scripts/metal-window.py evidence/performance/metal/circles/offscreen
 "$python" scripts/transfer_report.py evidence/performance/metal/transfers --check-recorded
 "$python" scripts/transfer_report.py evidence/performance/metal/transfers/repeat --check-recorded
