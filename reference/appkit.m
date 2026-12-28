@@ -214,6 +214,7 @@ bool probe_replace_surface(void *view) {
     [host setNeedsDisplay:YES];
     if (host.layer != fresh || old.superlayer || fresh.device != old.device ||
         fresh.contentsScale != old.contentsScale || fresh.framebufferOnly ||
+        fresh.opaque != old.opaque ||
         fresh.maximumDrawableCount != old.maximumDrawableCount ||
         !CGSizeEqualToSize(fresh.drawableSize, old.drawableSize)) return false;
     ++surfaceGeneration;

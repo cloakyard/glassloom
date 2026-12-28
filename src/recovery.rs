@@ -1,7 +1,7 @@
 //! Rebuild the actual Metal backing layer without reopening the window.
 use crate::{Mode, Probe, mac};
-use glassloom::GlassBuffering;
-use gpui::{AsyncApp, WindowHandle, px, size};
+use glassloom::{GlassBuffering, use_system_window_background};
+use gpui::{AsyncApp, WindowBackgroundAppearance, WindowHandle, px, size};
 use std::{path::Path, time::Duration};
 
 pub async fn capture(handle: WindowHandle<Probe>, cx: &mut AsyncApp, dir: &Path) {
@@ -12,6 +12,18 @@ pub async fn capture(handle: WindowHandle<Probe>, cx: &mut AsyncApp, dir: &Path)
     ] {
         handle
             .update(cx, |_, window, _| {
+                // Test the default before setting any appearance. The resized
+                // window takes the same transparent path as Library Settings.
+                if phase == "resized" {
+                    window.set_background_appearance(WindowBackgroundAppearance::Transparent);
+                } else if phase == "restored" {
+                    window.set_background_appearance(WindowBackgroundAppearance::Opaque);
+                }
+                assert_eq!(
+                    use_system_window_background(window),
+                    phase == "resized",
+                    "unexpected Metal background at {phase}"
+                );
                 window.resize(size(px(width), px(height)));
             })
             .unwrap();
