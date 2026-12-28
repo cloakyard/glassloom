@@ -6,7 +6,7 @@ On December 28, 2026 we compared the large glass button and switch against Swift
 
 The [SwiftUI fixture](../../../reference/interaction/Controls.swift) ran on iPhone 17 and iPad A16 simulators with iOS and iPadOS 27.3 (24C64) under Xcode 27.3. Each device supplied three XCTest gestures per motion setting. We retained the original contacts and 320 × 78 pt crops for Soundings, Depth alerts on and Depth alerts off from the [six-gesture recordings](../../interaction/apple-27/README.md).
 
-[Chromium](web/chromium.json), [Firefox](web/firefox.json) and [WebKit](web/webkit.json) ran the extracted `glassloom-29f29d2cd2b30d44` on macOS 27.3.1 (26C91). Each sent 168 synthetic touch pointer samples across 12 paths. The [shared replay clock](../../../site/scripts/replay-control-frames.mjs) aligns movie markers with recorded contact timestamps at the original viewport and scale. It advances animation callbacks at 60 Hz and frame checkpoints. The browser rendered actual WebGL 2 layers in Light appearance over the same uniform backdrop. We sized the large button to the native 122 × 50 pt layout, with 17 px system type. The switch used the public defaults.
+[Chromium](web/chromium.json), [Firefox](web/firefox.json) and [WebKit](web/webkit.json) ran the assembled `glassloom-cfdbd87030267e15` on macOS 27.3.1 (26C91). The module directory matched the extracted release candidate byte for byte. Each engine replayed 168 synthetic touch pointer samples across 12 native paths. The [shared replay clock](../../../site/scripts/replay-control-frames.mjs) aligns movie markers with recorded contact timestamps at the original viewport and scale. It advances animation callbacks at 60 Hz and frame checkpoints. The browser rendered actual WebGL 2 layers in Light appearance over the same uniform backdrop. We sized the large button to the native 122 × 50 pt layout, with 17 px system type. The switch used the public defaults.
 
 | Comparison | Observed result | Remaining difference |
 | --- | --- | --- |
@@ -15,7 +15,24 @@ The [SwiftUI fixture](../../../reference/interaction/Controls.swift) ran on iPho
 | Standard switch, 12 mid-drag pairs | The track and moving face stayed visible. Peak mean RGB error was 8.47/255. | At crossing the track and lens edges can merge. We checked the instrumented center and the crop instead of reporting a pixel rim width. |
 | [Native](iPhone/reduced/switch-off/mid.png) and [Web](web/webkit/iPhone/reduced/switch-off/mid.png) reduced-motion switch, 12 mid-drag pairs | Both kept a solid cap, within 0.5 pt in width. Both changed the value just once, at release. | **Open motion difference.** Web followed the finger directly. The SwiftUI cap trailed it by as much as 15.5 pt. Peak mean RGB error reached 32.22/255. |
 
-The grader reports the tint and timing differences separately. It rejects missing labels, early edits, wrong landings, incorrect lift and missing accessibility state. Playwright read each named switch or button, moved focus, sent Space, checked exactly one new action, disabled it and verified another Space had no effect. Synthetic pointer events alone cannot produce a trusted button click. The [separate browser input suite](../button-ownership/README.md) reproduced all 98 blocked stale releases and 42 accepted submissions on this ZIP. The clock does not measure display latency or physical finger timing.
+The grader reports the tint and timing differences separately. It rejects missing labels, early edits, wrong landings, incorrect lift and missing accessibility state. Playwright read each named switch or button, moved focus, sent Space, checked exactly one new action, disabled it and verified another Space had no effect. Synthetic pointer events alone cannot produce a trusted button click. The [separate browser input suite](../button-ownership/README.md) reproduced all 98 blocked stale releases and 42 accepted submissions on this build. The clock does not measure display latency or physical finger timing.
+
+## Reduced-motion switch travel
+
+Roughly 99 ms after the first move, the SwiftUI cap had travelled 4.17–5.83 pt. The Web thumb had moved the full distance to the current contact. The following displacements start at each control's own held center. That removes the small difference in resting position from the comparison. The raw center difference above still includes it.
+
+| Simulator and gesture | Last sampled touch | SwiftUI cap | Web cap |
+| --- | ---: | ---: | ---: |
+| iPhone, off → on | +18.33 pt | +5.83 pt | +18.33 pt |
+| iPhone, on → off | −18.33 pt | −4.17 pt | −18.33 to −18.34 pt |
+| iPad, off → on | +18.00 pt | +5.00 pt | +18.00 pt |
+| iPad, on → off | −18.00 pt | −5.00 pt | −18.00 pt |
+
+The phone and tablet traces each have a single moving checkpoint per direction at one requested speed. Event delivery matters here. On the replay clock, the last sampled move in both off gestures has a later dispatch timestamp than the nominal checkpoint. The previous delivered displacements were −14.67 and −14.50 pt respectively. The movie markers cannot locate dispatch within a frame. These samples leave the amount and duration of native filtering unresolved. Web keeps the solid cap under the finger and stops when movement stops. Comparing reversal and pause traces at additional speeds remains open.
+
+The [scale regression](../../../site/scripts/test-touch-consumer.mjs) exercises left-to-right and right-to-left panels at 0.75×, 1×, 1.5× and 2× in three engines. On the earlier build a 16 px drag at 2× in Chromium moved the cap 32 px and incorrectly toggled the switch. Travel now uses the visible width at pickup. The touch threshold stays in viewport pixels.
+
+After each reduced-motion switch replay, the [browser probe](../../../site/scripts/test-press-parity.mjs) also checks a 2× parent on the browser's own frame clock. The finger travels 34 px, reverses to 16 px, pauses for a second frame and lifts. Across 12 paths the cap travelled 34, 16, 16 and 0 px. The track changed sides twice without mixing. No lift, extra checkbox changes or drift during the pause occurred. These checks cover positive uniform scaling and synthetic touch on the assembled Web package. They do not establish behavior on physical screens or rotated panels.
 
 ## Desktop and VM archives
 

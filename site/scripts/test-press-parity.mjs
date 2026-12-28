@@ -24,6 +24,40 @@ async function mount(key) {
 async function keyboard(page,key) {
   const button=key==="button";
   const field=page.getByRole(button?"button":"switch",{name:button?"Soundings":"Depth alerts"});
+  // After the native trace, let the browser resume its own clock. Test
+  // that a scaled panel still tracks the finger exactly, can pause at a
+  // fractional position and returns without an extra activation.
+  const scaled=!button && await field.evaluate(async el=>{
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) return null;
+    const host=el.parentElement, rail=el.previousElementSibling;
+    host.style.transform="scale(2)";
+    const {read}=window.control;
+    const box=el.getBoundingClientRect(), origin=read().center;
+    const y=box.top+box.height/2;
+    const sign=el.checked?-1:1;
+    function send(phase,dx) {
+      el.dispatchEvent(new PointerEvent("pointer"+phase,{pointerType:"touch",pointerId:19,
+        bubbles:true,cancelable:true,isPrimary:true,buttons:phase==="up"?0:1,
+        clientX:innerWidth/2+origin+dx*sign,clientY:y}));
+    }
+    const samples=[];
+    async function sample() {
+      await new Promise(requestAnimationFrame);
+      const {center,pressure,checked,edits}=read();
+      samples.push({travel:(center-origin)*sign,pressure,checked,edits,
+        on:rail.hasAttribute("data-gl-on"),mixing:rail.hasAttribute("data-gl-mixing")});
+    }
+    send("down",0);
+    send("move",34);
+    await sample();
+    send("move",16);
+    await sample();
+    await sample();
+    send("up",16);
+    await sample();
+    host.style.removeProperty("transform");
+    return samples;
+  });
   const read=async ()=>({
     tree:await field.ariaSnapshot(),
     ...await field.evaluate(el=>({focus:el===document.activeElement,edits:window.control.edits}))
@@ -39,7 +73,7 @@ async function keyboard(page,key) {
   const disabled=await read();
   assert.deepEqual(disabled.edits,commit.edits);
   assert.equal(commit.edits.length,start.edits.length+1);
-  return {start,commit,disabled};
+  return {start,commit,disabled,...scaled && {scaled}};
 }
 
 await capture(["button","switch-on","switch-off"].map(key=>({

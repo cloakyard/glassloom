@@ -45,6 +45,19 @@ class PressParity(unittest.TestCase):
         with self.assertRaises(AssertionError):
             self.grade("iPhone/reduced/switch-off")
 
+    def test_drift_during_reduced_hold(self):
+        key = "iPhone/reduced/switch-on"
+        self.grade(key)
+        self.runs[key]["scaled"][2]["travel"] += 2
+        with self.assertRaises(AssertionError):
+            self.grade(key)
+
+    def test_stale_scaled_tint(self):
+        key = "iPad/reduced/switch-off"
+        self.runs[key]["scaled"][1]["on"] = True
+        with self.assertRaises(AssertionError):
+            self.grade(key)
+
     def test_solid_instead_of_lens(self):
         with self.assertRaises(AssertionError):
             checks["pixels"](archive/"webkit/iPad/reduced/switch-off/held.png", 2, "switch-off", "held", False)

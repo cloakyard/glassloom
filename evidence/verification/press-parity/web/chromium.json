@@ -1,5 +1,5 @@
 {
-  "version": "glassloom-29f29d2cd2b30d44",
+  "version": "glassloom-cfdbd87030267e15",
   "browser": "161.0.8219.4",
   "runs": {
     "iPhone/standard/button": {
@@ -60,7 +60,7 @@
       },
       "disabled": {
         "tree": "- button \"Soundings\" [disabled]",
-        "focus": true,
+        "focus": false,
         "edits": [
           "action"
         ]
@@ -209,7 +209,7 @@
       },
       "disabled": {
         "tree": "- switch \"Depth alerts\" [checked] [disabled]",
-        "focus": false,
+        "focus": true,
         "edits": [
           false,
           true
@@ -353,7 +353,49 @@
           true,
           false
         ]
-      }
+      },
+      "scaled": [
+        {
+          "travel": 34,
+          "pressure": 0,
+          "checked": true,
+          "edits": [
+            true
+          ],
+          "on": false,
+          "mixing": false
+        },
+        {
+          "travel": 16,
+          "pressure": 0,
+          "checked": true,
+          "edits": [
+            true
+          ],
+          "on": true,
+          "mixing": false
+        },
+        {
+          "travel": 16,
+          "pressure": 0,
+          "checked": true,
+          "edits": [
+            true
+          ],
+          "on": true,
+          "mixing": false
+        },
+        {
+          "travel": 0,
+          "pressure": 0,
+          "checked": true,
+          "edits": [
+            true
+          ],
+          "on": true,
+          "mixing": false
+        }
+      ]
     },
     "iPhone/reduced/switch-off": {
       "backend": "WebGL 2",
@@ -428,7 +470,49 @@
           false,
           true
         ]
-      }
+      },
+      "scaled": [
+        {
+          "travel": 34,
+          "pressure": 0,
+          "checked": false,
+          "edits": [
+            false
+          ],
+          "on": true,
+          "mixing": false
+        },
+        {
+          "travel": 16,
+          "pressure": 0,
+          "checked": false,
+          "edits": [
+            false
+          ],
+          "on": false,
+          "mixing": false
+        },
+        {
+          "travel": 16,
+          "pressure": 0,
+          "checked": false,
+          "edits": [
+            false
+          ],
+          "on": false,
+          "mixing": false
+        },
+        {
+          "travel": 0,
+          "pressure": 0,
+          "checked": false,
+          "edits": [
+            false
+          ],
+          "on": false,
+          "mixing": false
+        }
+      ]
     },
     "iPad/standard/button": {
       "backend": "WebGL 2",
@@ -637,7 +721,7 @@
       },
       "disabled": {
         "tree": "- switch \"Depth alerts\" [checked] [disabled]",
-        "focus": true,
+        "focus": false,
         "edits": [
           false,
           true
@@ -776,12 +860,54 @@
       },
       "disabled": {
         "tree": "- switch \"Depth alerts\" [disabled]",
-        "focus": false,
+        "focus": true,
         "edits": [
           true,
           false
         ]
-      }
+      },
+      "scaled": [
+        {
+          "travel": 34,
+          "pressure": 0,
+          "checked": true,
+          "edits": [
+            true
+          ],
+          "on": false,
+          "mixing": false
+        },
+        {
+          "travel": 16,
+          "pressure": 0,
+          "checked": true,
+          "edits": [
+            true
+          ],
+          "on": true,
+          "mixing": false
+        },
+        {
+          "travel": 16,
+          "pressure": 0,
+          "checked": true,
+          "edits": [
+            true
+          ],
+          "on": true,
+          "mixing": false
+        },
+        {
+          "travel": 0,
+          "pressure": 0,
+          "checked": true,
+          "edits": [
+            true
+          ],
+          "on": true,
+          "mixing": false
+        }
+      ]
     },
     "iPad/reduced/switch-off": {
       "backend": "WebGL 2",
@@ -851,12 +977,54 @@
       },
       "disabled": {
         "tree": "- switch \"Depth alerts\" [checked] [disabled]",
-        "focus": false,
+        "focus": true,
         "edits": [
           false,
           true
         ]
-      }
+      },
+      "scaled": [
+        {
+          "travel": 34,
+          "pressure": 0,
+          "checked": false,
+          "edits": [
+            false
+          ],
+          "on": true,
+          "mixing": false
+        },
+        {
+          "travel": 16,
+          "pressure": 0,
+          "checked": false,
+          "edits": [
+            false
+          ],
+          "on": false,
+          "mixing": false
+        },
+        {
+          "travel": 16,
+          "pressure": 0,
+          "checked": false,
+          "edits": [
+            false
+          ],
+          "on": false,
+          "mixing": false
+        },
+        {
+          "travel": 0,
+          "pressure": 0,
+          "checked": false,
+          "edits": [
+            false
+          ],
+          "on": false,
+          "mixing": false
+        }
+      ]
     }
   }
 }

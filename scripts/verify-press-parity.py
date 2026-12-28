@@ -202,6 +202,16 @@ def compare(run, folder, device, mode, key):
     assert all(abs(p["y"]-c["height"]/2-(-80 if button else 195)) < 1 for p in points)
     assert run["backend"] == "WebGL 2" and tuple(run["frames"]) == STAGES
     keyboard(run, key)
+    if reduced and not button:
+        # The extra reversal uses viewport pixels on a 2× parent. Inspect
+        # both the uncommitted rail tint and the binding across a quiet frame.
+        on = key == "switch-on"
+        assert len(run["scaled"]) == 4
+        for sample, travel in zip(run["scaled"], (34, 16, 16, 0)):
+            assert abs(sample["travel"]-travel) < .1, (folder, sample)
+            assert sample["pressure"] == 0 and not sample["mixing"]
+            assert sample["on"] == (not on if travel > 22 else on)
+            assert sample["checked"] == on and sample["edits"] == [on]
     errors = []
     for stage, state in run["frames"].items():
         count = 0 if stage == "rest" else sum(p["seconds"]*1000 <= state["ms"]+.001 for p in points)
