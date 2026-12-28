@@ -26,6 +26,37 @@ def fixture_report(images, failures=()):
 
 
 class Inspection(unittest.TestCase):
+    def test_focus_transfer(self):
+        folder = mac.ROOT / "evidence/macos/inspection/focus-transfer"
+        report = json.loads((folder / "replays.json").read_bytes())
+        checks = failures = total = 0
+        for scene, cases in report["cases"].items():
+            self.assertTrue(set(cases).issubset(mac.CATALOG[scene]["scenarios"]))
+            for name, case in cases.items():
+                with self.subTest(scene=scene, scenario=name):
+                    total += 1
+                    failures += bool(case["failuresBefore"])
+                    checks += case["checked"]
+                    old, new = case["before"], case["after"]
+                    if name.endswith("-burst") or scene == "native/check":
+                        self.assertEqual(old["changes"], 1)
+                    self.assertEqual(new["changes"], 0)
+                    self.assertFalse(new.get("changedAtTransfer"))
+                    if scene == "native/stepper":
+                        self.assertEqual((new["value"], new["finalChanges"]), (5, 1))
+                    else:
+                        self.assertTrue(new["pinFocused"] and new["pinned"])
+                        self.assertEqual(new["finalChanges"], 0)
+                    if (scene, name) in (("native/check", "touch-transfer"),
+                                         ("native/range", "touch-drag-transfer-burst")):
+                        for version in ("before", "after"):
+                            digest = hashlib.sha256((folder / f"{name}-{version}.png").read_bytes()).hexdigest()
+                            self.assertEqual(case[version]["png"], digest)
+        self.assertEqual((total, failures, checks), (24, 19, 2078))
+        for version, passed in (("before", 5), ("after", 24)):
+            run = report["runs"][version]
+            self.assertEqual((run["passed"], run["checked"]), (passed, checks))
+
     def test_stepper_interruptions(self):
         folder = mac.ROOT / "evidence/macos/inspection/stepper"
         report = json.loads((folder / "replays.json").read_bytes())
@@ -747,6 +778,22 @@ class Inspection(unittest.TestCase):
                         self.assertEqual(stages["lost"]["value"], stages["release"]["value"])
                         for step in ("lost", "early-loss", "moving-loss"):
                             self.assertFalse(stages[step]["held"])
+                if "transfer" in scenario or scenario.endswith("-blur-burst"):
+                    stages = {f["stage"]: f for f in frames}
+                    transfer = stages["transfer"]
+                    self.assertEqual(("late-up" in stages), not scenario.endswith("-burst"))
+                    for event in (transfer, stages.get("late-up", transfer)):
+                        self.assertEqual((event["changes"], event["value"]), (0, frames[0]["value"]))
+                    if scenario.startswith("touch-") and scenario.endswith("-burst"):
+                        self.assertTrue(transfer["input"]["args"]["focusNext"])
+                        self.assertEqual(transfer["actions"], ["drag-ended"] if "-drag-" in scenario else ["tap"])
+                    if name == "native/stepper":
+                        self.assertEqual((frames[-1]["value"], frames[-1]["changes"]), (1, 1))
+                    else:
+                        self.assertTrue(transfer["pinFocused"])
+                        self.assertFalse(transfer["pinned"])
+                        self.assertTrue(frames[-1]["pinned"])
+                        self.assertEqual(frames[-1]["changes"], 0)
                 if scenario == "mouse-key-burst":
                     self.assertEqual([f["changes"] for f in frames], [0, 0, 1, 1])
                     self.assertEqual([e["kind"] for e in frames[2]["input"]["args"]],
@@ -852,8 +899,13 @@ class Inspection(unittest.TestCase):
                 if name == "native/tabs":
                     self.assertIn("firstShadow", frames[-1]["regions"])
                 if name == "native/check":
-                    self.assertEqual(set(frames[-1]["regions"]), {"label", "box", "counter"})
-                    self.assertEqual(frames[-1]["changes"], 2 if scenario == "key-toggle" else 1)
+                    areas = {"label", "box", "counter"}
+                    expected = 2 if scenario == "key-toggle" else 1
+                    if "transfer" in scenario:
+                        areas.add("pin")
+                        expected = 0
+                    self.assertEqual(set(frames[-1]["regions"]), areas)
+                    self.assertEqual(frames[-1]["changes"], expected)
                 if name == "native/timeline":
                     stages = {f["stage"]: f for f in frames}
                     self.assertEqual(stages["press"]["edits"], [])

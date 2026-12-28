@@ -109,6 +109,12 @@ pub(super) fn actions(scenario: &str) -> Vec<Action> {
             ));
         }
         match scenario {
+            "touch-blur-burst" | "touch-drag-blur-burst" => {
+                let lift = super::transfer_lift(180, if drag { 124 } else { 76 }, drag);
+                steps.push(step("transfer", lift, 5, 0));
+                steps.push(step("final", Space, 1, 1));
+                return steps;
+            }
             "touch-reverse" => {
                 steps.push(step("reverse", contact(Move, 76, &["drag-moved"]), 5, 0));
                 steps.push(step("final", contact(Up, 76, &["drag-ended"]), 6, 1));

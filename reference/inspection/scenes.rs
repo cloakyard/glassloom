@@ -46,6 +46,8 @@ enum Control {
 
 struct Viewer {
     root: FocusHandle,
+    pin: Option<FocusHandle>,
+    pinned: bool,
     value: Control,
     changes: usize,
     press_handled: bool,
@@ -72,7 +74,7 @@ impl Render for Viewer {
                 .justify_center()
                 .bg(rgb(0x388fa3))
         };
-        match self.value {
+        let host = match self.value {
             Control::Studio(..) => unreachable!("Glass Studio owns its window"),
             Control::Timeline(value) => centered()
                 .track_focus(&self.root)
@@ -173,6 +175,22 @@ impl Render for Viewer {
                 checked,
                 move |v, _, cx| change(Control::Soundings(v), cx),
             )),
+        };
+        if let Some(pin) = self.pin.as_ref() {
+            let view = cx.weak_entity();
+            host.relative().child(
+                div().absolute().left(px(260.)).top(px(162.)).child(
+                    GlassCheckbox::new("pin", "Pin", self.pinned, move |pinned, _, cx| {
+                        let _ = view.update(cx, |host, cx| {
+                            host.pinned = pinned;
+                            cx.notify();
+                        });
+                    })
+                    .track_focus(pin),
+                ),
+            )
+        } else {
+            host
         }
     }
 }
@@ -196,6 +214,7 @@ pub fn open(cx: &mut App, scene: &str, scenario: &str) -> gpui::AnyWindowHandle 
         _ => panic!("unknown native scene {scene}"),
     };
     let timeline = timeline::Timeline::new(scenario);
+    let transfer = scenario.contains("transfer");
     let bounds = Bounds::new(point(px(128.), px(128.)), size(px(360.), px(200.)));
     cx.open_window(
         WindowOptions {
@@ -213,8 +232,10 @@ pub fn open(cx: &mut App, scene: &str, scenario: &str) -> gpui::AnyWindowHandle 
             ) {
                 window.focus(&root);
             }
-            cx.new(|_| Viewer {
+            cx.new(|cx| Viewer {
                 root,
+                pin: transfer.then(|| cx.focus_handle()),
+                pinned: false,
                 value,
                 changes: 0,
                 press_handled: false,
@@ -249,6 +270,8 @@ enum Input {
         y: u16,
         #[serde(rename = "timestampMs", skip_serializing_if = "Option::is_none")]
         timestamp_ms: Option<u64>,
+        #[serde(rename = "focusNext", skip_serializing_if = "std::ops::Not::not")]
+        focus_next: bool,
         #[serde(skip)]
         expect: &'static [&'static str],
     },
@@ -286,7 +309,22 @@ fn sample(id: u32, phase: Contact, x: u16, y: u16, expect: &'static [&'static st
         x,
         y,
         timestamp_ms: None,
+        focus_next: false,
         expect,
+    }
+}
+
+// Transfer focus and release through the contact recognizer before
+// another paint can deliver blur notifications.
+fn transfer_lift(x: u16, y: u16, drag: bool) -> Input {
+    Input::Contact {
+        id: 1,
+        phase: Contact::Up,
+        x,
+        y,
+        timestamp_ms: None,
+        focus_next: true,
+        expect: if drag { &["drag-ended"] } else { &["tap"] },
     }
 }
 
@@ -585,6 +623,68 @@ pub fn actions(scene: &str, scenario: &str) -> Vec<Action> {
                     command("final", WaitMs(420), 0),
                 ]);
             }
+            events
+        }
+        (
+            "native/check" | "native/command" | "native/soundings" | "native/range",
+            "mouse-transfer"
+            | "mouse-transfer-burst"
+            | "touch-transfer"
+            | "touch-drag-transfer"
+            | "touch-transfer-burst"
+            | "touch-drag-transfer-burst",
+        ) => {
+            // Exercise focus traversal both with and without a paint between
+            // moving to Pin and releasing the original control.
+            let (x, y, start, end, burst) = match scene {
+                "native/check" => (128, 100, 128, 128, Burst(&[FocusNext, Release(128, 100)])),
+                "native/command" => (180, 82, 180, 198, Burst(&[FocusNext, Release(180, 82)])),
+                "native/soundings" => (171, 100, 171, 196, Burst(&[FocusNext, Release(171, 100)])),
+                _ => (244, 100, 116, 244, Burst(&[FocusNext, Release(244, 100)])),
+            };
+            let touch = scenario.starts_with("touch-");
+            let drag = scenario.starts_with("touch-drag-");
+            let down = if touch {
+                sample(1, Down, if drag { start } else { x }, y, &["begin"])
+            } else {
+                Press(x, y)
+            };
+            let mut events = vec![
+                step("initial", Initial, 0),
+                step("focus", FocusNext, 0),
+                step("press", down, 0),
+                step("hold", WaitMs(200), 0),
+            ];
+            if drag {
+                events.push(step(
+                    if scene == "native/command" {
+                        "slide"
+                    } else {
+                        "cross"
+                    },
+                    sample(1, Move, end, y, claim),
+                    0,
+                ));
+            }
+            if scenario == "mouse-transfer-burst" {
+                events.push(step("transfer", burst, 0));
+            } else if scenario.ends_with("-burst") {
+                events.push(step(
+                    "transfer",
+                    transfer_lift(if drag { end } else { x }, y, drag),
+                    0,
+                ));
+            } else {
+                let release = if drag {
+                    sample(1, Up, end, y, &["drag-ended"])
+                } else if touch {
+                    sample(1, Up, x, y, &["tap"])
+                } else {
+                    Release(x, y)
+                };
+                events.extend([step("transfer", FocusNext, 0), step("late-up", release, 0)]);
+            }
+            events.extend([step("activate", Space, 0), step("final", WaitMs(520), 0)]);
             events
         }
         ("native/check" | "native/command", "mouse-key-burst") => {
@@ -1315,8 +1415,12 @@ impl Input {
                 x,
                 y,
                 timestamp_ms,
+                focus_next,
                 ..
             } => {
+                if focus_next {
+                    window.focus_next();
+                }
                 let timestamp = timestamp_ms.map(Duration::from_millis).unwrap_or(timestamp);
                 let phase = match phase {
                     self::Contact::Down => gpui::TouchPhase::Started,
@@ -1477,7 +1581,9 @@ impl Action {
         }
         match self.input {
             Input::Contact { expect, .. } => check("actions", json!(expect), json!(actions)),
-            Input::Burst(inputs) if matches!(host.value, Control::Check(_)) => {
+            Input::Burst(inputs)
+                if matches!(host.value, Control::Check(_)) && host.pin.is_none() =>
+            {
                 let expected = if matches!(inputs[1], Input::Press(..)) {
                     json!(["handled", "background"])
                 } else {
@@ -1502,6 +1608,19 @@ impl Action {
                 check("focused", json!(true), json!(focused));
             }
             _ => {}
+        }
+        if let Some(pin) = host.pin.as_ref() {
+            let transferred = matches!(self.stage, "transfer" | "late-up" | "activate" | "final");
+            check(
+                "pinFocused",
+                json!(transferred),
+                json!(pin.is_focused(window)),
+            );
+            check(
+                "pinned",
+                json!(matches!(self.stage, "activate" | "final")),
+                json!(host.pinned),
+            );
         }
         observed["checked"] = json!(checked);
         (observed, failures)

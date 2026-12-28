@@ -125,6 +125,11 @@ impl Frame {
                     | "mouse-away"
                     | "mouse-takeover"
             );
+            let changed = if scenario.contains("transfer") {
+                self.changed_in(&prior[0], [130, 72, 230, 128])
+            } else {
+                changed
+            };
             self.check("finalPixelsChanged", json!(commits), json!(changed));
         }
     }
@@ -216,6 +221,9 @@ impl Frame {
             if stage == "final" {
                 self.check("selectionLenses", json!(0), json!(centers.len()));
             }
+        }
+        if scenario.contains("transfer") && matches!(stage, "activate" | "final") {
+            region(self, "pin", [262, 165, 273, 177], true);
         }
         match scene {
             "native/timeline" if stage == "final" => {
@@ -329,7 +337,9 @@ impl Frame {
                         stage,
                         "press" | "hold" | "return" | "intruder" | "intruder-up" | "maintain"
                     );
-                if stage == "final" && matches!(scenario, "mouse-key-burst" | "touch-drag-key") {
+                if stage == "transfer" && scenario.starts_with("mouse-")
+                    || stage == "final" && matches!(scenario, "mouse-key-burst" | "touch-drag-key")
+                {
                     // A keyboard ring may remain around the released face.
                     region(self, "face", [144, 73, 216, 89], false);
                 } else if scenario != "key-press"
@@ -442,6 +452,8 @@ impl Frame {
             }
             "native/range" => {
                 let pressed = match stage {
+                    "press" | "hold" if scenario.starts_with("touch-drag-transfer") => Some(0),
+                    "press" | "hold" if scenario.starts_with("touch-transfer") => Some(2),
                     "press" if matches!(scenario, "lost-button" | "escape-burst") => Some(0),
                     "press" if scenario == "restart-outside" => Some(2),
                     "press" | "hold" | "intruder" | "intruder-up" | "maintain"
@@ -459,6 +471,7 @@ impl Frame {
                     _ => None,
                 };
                 if pressed.is_some()
+                    || scenario.contains("transfer") && matches!(stage, "transfer" | "late-up")
                     || stage == "final"
                     || stage == "lost" && scenario == "restart-outside"
                 {

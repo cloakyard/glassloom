@@ -72,6 +72,7 @@ fn contact(id: u32, phase: Contact, x: u16, ms: u64, expect: &'static [&'static 
         x,
         y: 100,
         timestamp_ms: Some(1000 + ms),
+        focus_next: false,
         expect,
     }
 }
