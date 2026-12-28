@@ -18,9 +18,13 @@ The [portable profile](../../../crates/glassloom/src/stepper.rs) retains SwiftUI
 
 The Mac AX client operated Quantity and its two arrow children, confirming names, roles, limits, hit frames and value changes. In the [hidden Metal window](../../macos/inspection/stepper/README.md), all four focus transfers cleared the pressed state. Five live repeat traces covered Down Arrow, Escape, blur, deactivation and cancellation. The repeat stopped on interruption. The inspector used injected events and simulated activation.
 
+[Moving the arrows](../stepper-relocation/README.md) during a press cancelled the highlight and any repeat on Mac. The [Linux resize test](../stepper-linux-move/README.md) also stopped repeat when the control moved. Reusing arrow geometry preserved all 238 Mac and 28 Linux frame pairs.
+
+[Disabling an active hold](../stepper-disable/README.md) on macOS 27.3.1 produced a difference. Both implementations exposed a disabled value of 12 to the external client before repeat. SwiftUI then continued to 20. Glassloom stopped at 12. The window kept accessibility focus throughout. Re-enabling accepted a new decrement once in both appearances.
+
 Linux exposed a focused spin button and Windows an editable vertical spinner. Both tested snapping, Up, Down, Home and End. [Linked controls](../../interaction/ranges/) additionally checked focus moving to the slider when the stepper became disabled, rejection of blocked edits and keyboard recovery. These cover 72 X11 observations at four scales and 66 Windows observations across two appearances. A [Windows 11 ARM64 UTM replay](../../windows/arm64/README.md#native-controls) adds 33 UI Automation observations, 17 injected touch states and 13 pen states across the linked controls. Windows scale messages simulate changes on a 96 DPI desktop.
 
-The standalone Windows captures do not identify the OS build. The standalone Linux logs identify Mesa and the compositor protocol. Neither standalone portable archive measures precise repeat intervals. Native Mac focus during a disabled hold, spoken feedback and physical high-DPI timing remain open.
+The standalone Windows captures do not identify the OS build. The standalone Linux logs identify Mesa and the compositor protocol. Neither standalone portable archive measures precise repeat intervals. Repeat with keyboard focus already on the Mac stepper. Spoken feedback and physical high-DPI timing remain open.
 
 ## Web
 

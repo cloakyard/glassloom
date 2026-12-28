@@ -1,4 +1,10 @@
 export const sources = [
+  { path: "evidence/verification/stepper-disable/README.md", file: "stepper-disable", label: "Disabling a Mac stepper during a hold" },
+  { path: "evidence/verification/stepper-relocation/README.md", file: "stepper-relocation", label: "Moving a stepper during a press" },
+  { path: "evidence/verification/stepper-linux-move/README.md", file: "stepper-linux-move", label: "Resizing a Linux window during repeat" },
+  { path: "evidence/performance/stepper-arrows/README.md", file: "stepper-arrows", label: "Reusing stepper arrows" },
+  { path: "evidence/performance/macos-inspection/offline-profile.md", file: "native-profile", label: "Native lens geometry and renderer costs" },
+  { path: "evidence/performance/metal/window-restart/README.md", file: "window-restart", label: "The first position after a pause" },
   { path: "evidence/verification/queued-toggles/README.md", file: "queued-toggles", label: "Rapid switch and toggle input" },
   { path: "evidence/interaction/convergence/menu/shadow/README.md", file: "menu-shadow", label: "Command menus in shadow roots" },
   { path: "evidence/performance/macos-inspection/offline-timeline.md", file: "native-timeline", label: "Inspect a complete Mac interaction" },
