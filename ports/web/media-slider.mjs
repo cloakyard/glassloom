@@ -1,5 +1,5 @@
 import {mountTouchSlider} from "./slider.mjs";
-import {controlFocus,watchFormReset,afterFormReset} from "./contact.mjs";
+import {controlFocus,watchFormReset,afterFormReset,paintThumbLift} from "./contact.mjs";
 import {artwork,capsule,controlProfile} from "./dock-lens.mjs";
 import {controlLift,createSpring,dragSpeed,motionClock} from "./spring.mjs";
 import {GlassProfiles} from "./profiles.mjs";
@@ -30,7 +30,6 @@ function thumbMotion({win,signal,rail,thumb:el,width,restHeight,touch,pointer,sp
     const {lift:pressure,moving} = native.matches || reduced.matches ? {lift:0}
       : instant ? {lift:Number(held)} : spring.sample(now);
     const lift = Math.max(0,pressure);
-    const live = el.dataset.lift!==undefined;
     // The 252 pt SwiftUI rail moved about 5 pt at the held end and
     // 2 pt at the far end. Unwind with the same spring as the lens.
     let next = still ? 0 : pull*Math.min(1,lift);
@@ -60,8 +59,7 @@ function thumbMotion({win,signal,rail,thumb:el,width,restHeight,touch,pointer,sp
     // momentum, relaxing when the finger stops, even before it lifts.
     const velocity = still || !speed ? 0 : Math.abs(residualSpeed(now))/520;
     const stretch = velocity>.01 ? size.stretch*velocity : 0;
-    if (lift) el.dataset.lift = String(Math.min(1,lift));
-    else if (live) delete el.dataset.lift;
+    const redraw = paintThumbLift(el,Math.min(1,lift));
     if (lift) {
       const w = width+(size.width-width+stretch)*lift;
       const h = height+(size.height-height-.4*stretch)*lift;
@@ -78,7 +76,7 @@ function thumbMotion({win,signal,rail,thumb:el,width,restHeight,touch,pointer,sp
     // Clear both optical layers once. The solid tail only transforms
     // the CSS cap and never redraws the surface or stretches the rail.
     if (moving || returning || (lift && stretch)) schedule(false);
-    if (live || lift) invalidate();
+    if (redraw) invalidate();
   }
   function reset() {
     win.cancelAnimationFrame(frame);

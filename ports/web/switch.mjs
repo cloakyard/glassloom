@@ -1,4 +1,4 @@
-import {bindActivation,bindContact,claimTouch,controlFocus,heldVertical,sameBox,watchFormReset} from "./contact.mjs";
+import {bindActivation,bindContact,claimTouch,controlFocus,heldVertical,paintThumbLift,sameBox,watchFormReset} from "./contact.mjs";
 import {selectionMotion} from "./selection-motion.mjs";
 import {createSpring} from "./spring.mjs";
 import {artwork,capsule,controlProfile} from "./dock-lens.mjs";
@@ -68,17 +68,10 @@ export function mountSwitch(field,{spring,profiles,zoom=1,dispersion=.32,tapTrav
     rail.toggleAttribute("data-gl-mixing",mixing);
     if (mixing) rail.style.setProperty("--gl-tint",Math.min(100,Math.max(0,100*tint))+"%");
     else rail.style.removeProperty("--gl-tint");
-    const raised = thumb.hasAttribute("data-lift");
-    if (lift) {
-      thumb.dataset.lift = String(lift);
-      thumb.style.setProperty("--gl-lift",lift);
-    } else {
-      delete thumb.dataset.lift;
-      thumb.style.removeProperty("--gl-lift");
-    }
+    const redraw = paintThumbLift(thumb,lift,true);
     // After landing the DOM owns the entire rail. A fading tint alone
     // should not wake the compositor or upload a fresh track texture.
-    if (layers && (raised || lift)) invalidate();
+    if (layers && redraw) invalidate();
     return mixing;
   },spring,track,()=>{ if (layers) invalidate(); });
   field.before(rail);

@@ -4,6 +4,24 @@ export function sameBox(a,b) {
   return a.left === b.left && a.top === b.top && a.width === b.width && a.height === b.height;
 }
 
+// A raised thumb keeps moving after its lift has settled. Rewriting the
+// same attribute still queues mutations for every frame of that drag.
+// Keep drawing through the last landing frame to clear both optical layers.
+export function paintThumbLift(thumb,lift,scaleInCSS = false) {
+  const previous = thumb.getAttribute("data-lift");
+  if (lift) {
+    const value = String(lift);
+    if (value !== previous) {
+      thumb.setAttribute("data-lift",value);
+      if (scaleInCSS) thumb.style.setProperty("--gl-lift",value);
+    }
+  } else if (previous !== null) {
+    thumb.removeAttribute("data-lift");
+    if (scaleInCSS) thumb.style.removeProperty("--gl-lift");
+  }
+  return previous !== null || !!lift;
+}
+
 // Shortcuts on a container must leave the marked range to its editor.
 // Some intermediate events omit isComposing. At a composition boundary
 // the only signal can be the IME process key (229).
