@@ -134,7 +134,7 @@ jobs:
         run: |
           cp -R .deps/gpui "$RUNNER_TEMP/inspector-gpui"
           python3 scripts/renderer-patches.py --pristine "$RUNNER_TEMP/inspector-gpui" \
-            reference/inspection/window.patch reference/inspection/metal.patch reference/inspection/contact.patch
+            reference/inspection/window.patch reference/inspection/metal.patch reference/inspection/contact.patch reference/inspection/tree.patch
       - name: Check the copies made by live GPUI windows
         run: python3 scripts/metal-window.py target/metal-motion --capture target/debug/glassloom-probe
       - name: Check final focus releases and two-window focus recovery

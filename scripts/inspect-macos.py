@@ -316,7 +316,8 @@ def prepare(files, log):
                 GLASS_PYTHON=sys.executable)
             gpui = stage / ".deps/gpui"
             run([sys.executable, "scripts/renderer-patches.py", "--pristine", gpui,
-                 f"{NATIVE}/window.patch", f"{NATIVE}/metal.patch", f"{NATIVE}/contact.patch"], stage, log, 30)
+                 f"{NATIVE}/window.patch", f"{NATIVE}/metal.patch", f"{NATIVE}/contact.patch",
+                 f"{NATIVE}/tree.patch"], stage, log, 30)
             patched = tree(gpui)
             sync(renderer, patched)
             stamp.write_text(f"{key} {fingerprint(patched)}\n")
@@ -412,6 +413,14 @@ def validate_report(data, capture):
         expected = stages
     if data["images"] != expected:
         raise ValueError("incomplete capture")
+    recorded = settings.get("componentTree", False)
+    if type(recorded) is not bool:
+        raise ValueError("invalid tree setting")
+    for frame in frames:
+        if ("componentTree" in frame) != recorded:
+            raise ValueError("incomplete component tree")
+        if recorded:
+            validate_tree(frame["componentTree"])
 
 
 def frame_viewport(scene, settings, point, scenario=None):
@@ -432,16 +441,21 @@ def frame_viewport(scene, settings, point, scenario=None):
     return viewport
 
 
-def run_case(binary, case, capture, watch, output, log):
+def run_case(binary, case, capture, watch, output, log, *, tree=False):
     step = "metal-replay"
     try:
         before = time.monotonic()
         with tempfile.TemporaryDirectory(dir=output) as tmp:
             scratch = Path(tmp)
-            run([binary, case["scene"], case["scenario"], capture], scratch, log, 20)
+            command = [binary, case["scene"], case["scenario"], capture]
+            if tree:
+                command.append("--tree")
+            run(command, scratch, log, 20)
             case["replayMs"] = elapsed(before)
             step = "report"
             data = json.loads((scratch / "report.json").read_bytes())
+            if tree:
+                data["settings"]["componentTree"] = True
             validate_report(data, capture)
             data["settings"].update(backend="macos", os="macOS " + platform.mac_ver()[0],
                                     capture=capture, watch=watch)
@@ -496,7 +510,7 @@ def run_suite(binary, args, output):
             folder.mkdir(parents=True)
             path = folder / "diagnostics.log"
             with path.open("wb") as log:
-                run_case(binary, case, args.capture, False, folder, log)
+                run_case(binary, case, args.capture, False, folder, log, tree=getattr(args, "tree", False))
             diagnostics(case, path)
         except OSError:
             case.update(status="failed", reason="case-output")
@@ -581,7 +595,8 @@ def replay(args, directory, generation):
                         step = "suite"
                         result.update(run_suite(snapshot, args, output))
                 else:
-                    run_case(binary, result, args.capture, args.command == "watch", output, log)
+                    run_case(binary, result, args.capture, args.command == "watch", output, log,
+                             tree=getattr(args, "tree", False))
     except subprocess.TimeoutExpired:
         result.update(status="timeout", reason=step)
     except (OSError, ValueError, KeyError, subprocess.CalledProcessError, struct.error) as error:
@@ -627,6 +642,75 @@ def read_receipt(path):
 
 def number(value):
     return type(value) in (int, float) and math.isfinite(value)
+
+
+def validate_tree(tree):
+    def validate_rectangles(entry):
+        for key in ("boundsPt", "clipPt"):
+            rect = entry[key]
+            # Empty elements and disjoint clips may have no visible area.
+            if not isinstance(rect, list) or len(rect) != 4 or not all(map(number, rect)):
+                raise ValueError("invalid element rectangle")
+
+    nodes, boxes = tree["nodes"], tree["hitboxes"]
+    if not isinstance(nodes, list) or not nodes or not isinstance(boxes, list):
+        raise ValueError("invalid tree")
+    for index, node in enumerate(nodes):
+        parent = node["parent"]
+        if (parent is not None and (type(parent) is not int or not 0 <= parent < index)
+                or not isinstance(node["type"], str) or not node["type"]
+                or any(type(node[k]) is not bool for k in ("focused", "tracksFocus", "reused"))
+                or node["focused"] and not node["tracksFocus"]):
+            raise ValueError("invalid element")
+        validate_rectangles(node)
+    if sum(node["focused"] for node in nodes) > 1:
+        raise ValueError("ambiguous focus")
+    for box in boxes:
+        owner = box["node"]
+        if (owner is not None and (type(owner) is not int or not 0 <= owner < len(nodes))
+                or box["behavior"] not in ("Normal", "BlockMouse", "BlockMouseExceptScroll")):
+            raise ValueError("invalid hitbox")
+        validate_rectangles(box)
+    probe = tree["probe"]
+    xy = probe["positionPt"]
+    if not isinstance(xy, list) or len(xy) != 2 or not all(map(number, xy)):
+        raise ValueError("invalid native hit test position")
+    for key, stack in hit_stacks(tree, xy).items():
+        if stack != probe[key] or not all(type(i) is int for i in probe[key]):
+            raise ValueError("recorded native hit test disagrees with tree")
+
+
+def hit_stacks(tree, position):
+    # Replay Frame::hit_test, including GPUI's closed rectangle edges and
+    # independent scroll cutoff. Neither stack guarantees a click listener.
+    def px(value):
+        # GPUI Pixels are f32. Both the query point and the far edge of
+        # the clipped rectangle are rounded before Bounds::contains.
+        return struct.unpack("f", struct.pack("f", value))[0]
+
+    def within(value, left, right, clip_left, clip_right):
+        start = max(left, clip_left)
+        end = min(right, clip_right)
+        return start <= value <= px(start + px(end - start))
+
+    x, y = map(px, position)
+    mouse, scroll = [], []
+    blocked = False
+    boxes = tree["hitboxes"]
+    for i in reversed(range(len(boxes))):
+        box = boxes[i]
+        l, t, r, b = box["boundsPt"]
+        cl, ct, cr, cb = box["clipPt"]
+        if not (within(x, l, r, cl, cr) and within(y, t, b, ct, cb)):
+            continue
+        scroll.append(i)
+        if not blocked:
+            mouse.append(i)
+        if box["behavior"] == "BlockMouse":
+            break
+        if box["behavior"] == "BlockMouseExceptScroll":
+            blocked = True
+    return dict(mouseHitboxes=mouse, scrollHitboxes=scroll)
 
 
 def frame_areas(frame):
@@ -729,8 +813,11 @@ def query_frame(report, case, frame, artifacts, position, sample_frames):
     point = None
     if position is not None and 0 <= position[0] < viewport["width"] and 0 <= position[1] < viewport["height"]:
         point = recorded_point(position, sample_frames, frame, viewport, scale, areas)
+        if "componentTree" in frame:
+            point.update(hit_stacks(frame["componentTree"], position))
     return dict(stage=stage, viewportPt=viewport, areas=areas, point=point, recordedArtifact=artifact,
-                observations={k: v for k, v in frame.items() if k not in ("lenses", "regions")})
+                componentTree=frame.get("componentTree"),
+                observations={k: v for k, v in frame.items() if k not in ("lenses", "regions", "componentTree")})
 
 
 def profile_frames(frames):
@@ -746,6 +833,9 @@ def profile_frames(frames):
         # rectangles with multiplicity, never pair lenses by their array index.
         current = Counter(tuple(a["boundsPt"]) for a in frame["areas"] if a["kind"] == "lens")
         step = dict(stage=stage, lensCount=sum(current.values()))
+        if tree := frame.get("componentTree"):
+            step.update(nodeCount=len(tree["nodes"]), hitboxCount=len(tree["hitboxes"]),
+                        focusedNodes=[i for i, node in enumerate(tree["nodes"]) if node["focused"]])
         for field, cost in costs.items():
             ms = state.get(field)
             if field in state and (not number(ms) or ms < 0):
@@ -858,11 +948,12 @@ def query_receipt(args):
             result = query_frame(report, case, stages[stage], artifacts, position, frames)
             if position is not None and result["point"] is None:
                 return reject("invalid-point", viewportPt=result["viewportPt"])
+        result.setdefault("componentTree", None)
         emit(backend="macos", phase="query", status="ok", reportStatus=report["status"],
              session=report["session"], generation=report["generation"], build=report["build"],
              scene=scene, scenario=scenario, source=case["source"], implementation=case["implementation"],
              caseStatus=case["status"], failures=case["failures"], stages=list(stages),
-             scale=scale, settings=settings, componentTree=None, **result)
+             scale=scale, settings=settings, **result)
         return 0
     except OSError:
         return reject("report-unreadable")
@@ -881,6 +972,8 @@ def main():
     selection.add_argument("--stage", help="recorded checkpoint to query (default: final)")
     selection.add_argument("--timeline", action="store_true",
                            help="return all checkpoints in order, with point samples local to each frame")
+    parser.add_argument("--tree", action="store_true",
+                        help="record the GPUI element hierarchy, focus and hitboxes at each checkpoint")
     parser.add_argument("--profile", action="store_true",
                         help="summarize lens bounds changes and renderer costs, optionally alongside --timeline")
     parser.add_argument("--at", metavar="X,Y", help="window point to compare with paint, probes and recorded events")
@@ -890,6 +983,8 @@ def main():
     parser.add_argument("--capture", choices=["always", "frames", "failure", "never"])
     parser.add_argument("--json", "--jsonl", action="store_true")
     args = parser.parse_args()
+    if args.tree and args.command not in ("run", "watch", "suite"):
+        parser.error("--tree requires run, watch or suite")
     if args.command == "query":
         if not args.report or args.starter_src is not None or args.jobs is not None or args.capture:
             parser.error("query requires --report and takes no build or capture options")

@@ -1,0 +1,135 @@
+--- a/src/key_dispatch.rs
++++ b/src/key_dispatch.rs
+@@ -83,2 +83,3 @@
+ pub(crate) struct DispatchNode {
++    inspection: Option<Box<InspectionNode>>,
+     pub key_listeners: Vec<KeyListener>,
+@@ -90,2 +91,104 @@
+     parent: Option<DispatchNodeId>,
++}
++
++// Attach inspection metadata to the dispatch node itself. Deferred draws
++// retain their actual parent and a prepaint retry discards abandoned nodes.
++struct InspectionNode {
++    kind: &'static str,
++    bounds: crate::Bounds<crate::Pixels>,
++    clip: crate::Bounds<crate::Pixels>,
++    hitboxes: Vec<crate::HitboxId>,
++    reused: bool,
++}
++
++static RECORD_TREE: std::sync::OnceLock<()> = std::sync::OnceLock::new();
++
++impl DispatchTree {
++    pub(crate) fn record_element<E>(
++        &mut self, bounds: crate::Bounds<crate::Pixels>, clip: crate::Bounds<crate::Pixels>,
++    ) {
++        self.active_node().inspection = Some(Box::new(InspectionNode {
++            kind: std::any::type_name::<E>(),
++            bounds,
++            clip,
++            hitboxes: Vec::new(),
++            reused: false,
++        }));
++    }
++
++    pub(crate) fn record_hitbox(&mut self, id: crate::HitboxId) {
++        if let Some(active) = self.active_node_id()
++            && let Some(node) = self.nodes[active.0].inspection.as_mut()
++        {
++            node.hitboxes.push(id);
++        }
++    }
++}
++
++impl crate::Window {
++    /// Opt in before creating any windows in the isolated inspector process.
++    pub fn enable_inspection_tree() {
++        let _ = RECORD_TREE.set(());
++    }
++
++    pub(crate) fn recording_tree() -> bool {
++        RECORD_TREE.get().is_some()
++    }
++
++    /// GPUI dispatch hierarchy and registered rectangles in this frame only.
++    /// Do not serialize application element IDs, text, or listener contents.
++    pub fn inspect_component_tree(&self) -> Option<serde_json::Value> {
++        use serde_json::json;
++        RECORD_TREE.get()?;
++        let rect = |b: crate::Bounds<crate::Pixels>| [
++            f32::from(b.left()), f32::from(b.top()),
++            f32::from(b.right()), f32::from(b.bottom()),
++        ];
++        let frame = &self.rendered_frame;
++        let focused = frame.focus.and_then(|id| frame.dispatch_tree.focusable_node_id(id));
++        let mut owners = FxHashMap::default();
++        let nodes: Vec<_> = frame.dispatch_tree.nodes.iter().enumerate().map(|(index, node)| {
++            let meta = node.inspection.as_ref().expect("missing inspected element");
++            for id in &meta.hitboxes {
++                owners.insert(*id, index);
++            }
++            json!({
++                "parent": node.parent.map(|p| p.0),
++                "type": meta.kind,
++                "boundsPt": rect(meta.bounds),
++                "clipPt": rect(meta.clip),
++                "tracksFocus": node.focus_id.is_some(),
++                "focused": focused == Some(DispatchNodeId(index)),
++                "reused": meta.reused,
++            })
++        }).collect();
++        // Preserve final registration order. A hitbox outside an element has
++        // no owner. A discarded prepaint attempt leaves no hitboxes here.
++        let hitboxes: Vec<_> = frame.hitboxes.iter().map(|h| json!({
++            "node": owners.get(&h.id),
++            "boundsPt": rect(h.bounds),
++            "clipPt": rect(h.content_mask.bounds),
++            "behavior": format!("{:?}", h.behavior),
++        })).collect();
++        // Sample the native algorithm as an independent check on offline
++        // queries. One center per frame avoids a quadratic scan of all boxes.
++        let point = frame.hitboxes.iter().rev()
++            .map(|h| h.bounds.intersect(&h.content_mask.bounds))
++            .find(|bounds| !bounds.is_empty())
++            .map(|bounds| bounds.center())
++            .unwrap_or_default();
++        let hit = frame.hit_test(point);
++        let indices: FxHashMap<_,_> = frame.hitboxes.iter().enumerate()
++            .map(|(i, h)| (h.id, i)).collect();
++        let scroll: Vec<_> = hit.ids.iter().map(|id| indices[id]).collect();
++        Some(json!({
++            "nodes": nodes,
++            "hitboxes": hitboxes,
++            "probe": {
++                "positionPt": [f32::from(point.x), f32::from(point.y)],
++                "mouseHitboxes": &scroll[..hit.hover_hitbox_count],
++                "scrollHitboxes": scroll,
++            },
++        }))
++    }
+ }
+@@ -257,2 +360,6 @@
+         let target = self.active_node();
++        target.inspection = source.inspection.take();
++        if let Some(node) = &mut target.inspection {
++            node.reused = true;
++        }
+         target.key_listeners = mem::take(&mut source.key_listeners);
+--- a/src/element.rs
++++ b/src/element.rs
+@@ -419,2 +419,6 @@
+                 let node_id = window.next_frame.dispatch_tree.push_node();
++                if Window::recording_tree() {
++                    let clip = window.content_mask().bounds;
++                    window.next_frame.dispatch_tree.record_element::<E>(bounds, clip);
++                }
+                 let prepaint = self.element.prepaint(
+--- a/src/window.rs
++++ b/src/window.rs
+@@ -3981,2 +3981,5 @@
+         };
++        if Self::recording_tree() {
++            self.next_frame.dispatch_tree.record_hitbox(id);
++        }
+         self.next_frame.hitboxes.push(hitbox.clone());

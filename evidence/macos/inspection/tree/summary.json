@@ -1,0 +1,202 @@
+{
+  "build": "caa1ff8d06eebbb207f3bbb8fba0f2d1c383decf40d643e436e9b4d9e46429d2",
+  "input": "2442d23f9a433c94b5fbaf652edb1d5bfe952e1be98d54bd5b2a3dfd8272d556",
+  "scenes": {
+    "native/check": {
+      "Normal": 588,
+      "cases": 31,
+      "checkpoints": 176,
+      "checks": 1848,
+      "focused": 176,
+      "hitboxes": 588,
+      "nodes": 2164,
+      "reused": 0,
+      "unowned": 0
+    },
+    "native/command": {
+      "Normal": 668,
+      "cases": 35,
+      "checkpoints": 287,
+      "checks": 3004,
+      "focused": 79,
+      "hitboxes": 668,
+      "nodes": 2653,
+      "reused": 0,
+      "unowned": 0
+    },
+    "native/context": {
+      "BlockMouse": 90,
+      "Normal": 588,
+      "cases": 22,
+      "checkpoints": 168,
+      "checks": 1710,
+      "focused": 160,
+      "hitboxes": 678,
+      "nodes": 2858,
+      "reused": 0,
+      "unowned": 0
+    },
+    "native/library": {
+      "Normal": 478,
+      "cases": 3,
+      "checkpoints": 31,
+      "checks": 338,
+      "focused": 31,
+      "hitboxes": 478,
+      "nodes": 2507,
+      "reused": 0,
+      "unowned": 0
+    },
+    "native/menu": {
+      "BlockMouse": 194,
+      "Normal": 1014,
+      "cases": 34,
+      "checkpoints": 319,
+      "checks": 2428,
+      "focused": 178,
+      "hitboxes": 1208,
+      "nodes": 6357,
+      "reused": 0,
+      "unowned": 0
+    },
+    "native/range": {
+      "BlockMouse": 128,
+      "Normal": 3164,
+      "cases": 72,
+      "checkpoints": 533,
+      "checks": 5050,
+      "focused": 139,
+      "hitboxes": 3292,
+      "nodes": 8281,
+      "reused": 0,
+      "unowned": 0
+    },
+    "native/scroll": {
+      "Normal": 111,
+      "cases": 4,
+      "checkpoints": 37,
+      "checks": 383,
+      "focused": 0,
+      "hitboxes": 111,
+      "nodes": 888,
+      "reused": 0,
+      "unowned": 0
+    },
+    "native/soundings": {
+      "Normal": 932,
+      "cases": 55,
+      "checkpoints": 402,
+      "checks": 3110,
+      "focused": 167,
+      "hitboxes": 932,
+      "nodes": 2498,
+      "reused": 0,
+      "unowned": 0
+    },
+    "native/split": {
+      "BlockMouseExceptScroll": 137,
+      "Normal": 402,
+      "cases": 21,
+      "checkpoints": 137,
+      "checks": 1191,
+      "focused": 114,
+      "hitboxes": 539,
+      "nodes": 2777,
+      "reused": 0,
+      "unowned": 0
+    },
+    "native/stepper": {
+      "Normal": 1190,
+      "cases": 31,
+      "checkpoints": 238,
+      "checks": 2230,
+      "focused": 207,
+      "hitboxes": 1190,
+      "nodes": 3857,
+      "reused": 0,
+      "unowned": 0
+    },
+    "native/strength": {
+      "Normal": 942,
+      "cases": 31,
+      "checkpoints": 266,
+      "checks": 3391,
+      "focused": 266,
+      "hitboxes": 942,
+      "nodes": 3470,
+      "reused": 0,
+      "unowned": 0
+    },
+    "native/studio": {
+      "BlockMouse": 375,
+      "Normal": 3434,
+      "cases": 12,
+      "checkpoints": 125,
+      "checks": 1583,
+      "focused": 111,
+      "hitboxes": 3809,
+      "nodes": 12184,
+      "reused": 0,
+      "unowned": 0
+    },
+    "native/tabs": {
+      "BlockMouse": 4,
+      "Normal": 680,
+      "cases": 18,
+      "checkpoints": 136,
+      "checks": 1099,
+      "focused": 0,
+      "hitboxes": 684,
+      "nodes": 3948,
+      "reused": 0,
+      "unowned": 0
+    },
+    "native/timeline": {
+      "Normal": 699,
+      "cases": 30,
+      "checkpoints": 233,
+      "checks": 2076,
+      "focused": 226,
+      "hitboxes": 699,
+      "nodes": 1398,
+      "reused": 0,
+      "unowned": 0
+    },
+    "native/toggle": {
+      "Normal": 236,
+      "cases": 16,
+      "checkpoints": 59,
+      "checks": 470,
+      "focused": 59,
+      "hitboxes": 236,
+      "nodes": 531,
+      "reused": 0,
+      "unowned": 0
+    },
+    "native/views": {
+      "BlockMouse": 4,
+      "Normal": 1774,
+      "cases": 32,
+      "checkpoints": 279,
+      "checks": 2694,
+      "focused": 171,
+      "hitboxes": 1778,
+      "nodes": 8445,
+      "reused": 0,
+      "unowned": 0
+    }
+  },
+  "totals": {
+    "BlockMouse": 795,
+    "BlockMouseExceptScroll": 137,
+    "Normal": 16900,
+    "cases": 447,
+    "checkpoints": 3426,
+    "checks": 32605,
+    "focused": 2084,
+    "hitboxes": 17832,
+    "nodes": 64816,
+    "reused": 0,
+    "unowned": 0
+  }
+}

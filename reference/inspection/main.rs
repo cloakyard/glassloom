@@ -916,6 +916,9 @@ fn read_frame(
     });
     let (mut state, failures) = observe(w, cx);
     let lenses = w.inspect_lenses();
+    if let Some(tree) = w.inspect_component_tree() {
+        state["componentTree"] = tree;
+    }
     state["stage"] = json!(stage);
     state["simulatedActive"] = json!(w.is_window_active());
     state["lenses"] = lenses.iter().map(|&[x,y,width,height,strength,flags]|
@@ -988,6 +991,9 @@ fn main() {
     let scene = args.next().unwrap();
     let scenario = args.next().unwrap();
     let mode = args.next().unwrap();
+    if args.next().as_deref() == Some("--tree") {
+        Window::enable_inspection_tree();
+    }
     Application::new().run(move |cx: &mut App| {
         if scene == "native/library" {
             return scenes::library::run(cx, scenario, mode, started);

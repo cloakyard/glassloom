@@ -82,6 +82,95 @@ class NativeQuery(unittest.TestCase):
         self.assertEqual(result["point"]["areaIndices"], [])
         self.assertEqual(self.query(case)["stage"], "final")
 
+    def tree_case(self):
+        case = self.receipt()
+        case["settings"]["componentTree"] = True
+        for frame in case["observations"]["checkpoints"]:
+            rect = dict(boundsPt=[10, 5, 60, 35], clipPt=[0, 0, 55, 200])
+            nodes = [dict(rect, parent=None, type="Root", tracksFocus=False, focused=False, reused=False),
+                     dict(rect, parent=0, type="Button", tracksFocus=True, focused=True, reused=True)]
+            boxes = [dict(rect, node=0, behavior="Normal"),
+                     dict(rect, node=0, behavior="BlockMouse"),
+                     dict(rect, node=1, behavior="BlockMouseExceptScroll"),
+                     dict(rect, node=None, behavior="Normal")]
+            boxes[-1]["clipPt"] = [20, 10, 24, 24]
+            frame["componentTree"] = dict(nodes=nodes, hitboxes=boxes, probe=dict(
+                positionPt=[20, 20], mouseHitboxes=[3, 2], scrollHitboxes=[3, 2, 1]))
+        return case
+
+    def test_hitboxes_respect_order_clip_and_separate_scroll_routing(self):
+        case = self.tree_case()
+        answer = self.query(case, "--stage", "press", "--at", "24,24")
+        self.assertEqual(answer["componentTree"]["nodes"][1]["parent"], 0)
+        self.assertNotIn("componentTree", answer["observations"])
+        point = answer["point"]
+        self.assertEqual(point["mouseHitboxes"], [3, 2])
+        self.assertEqual(point["scrollHitboxes"], [3, 2, 1])
+        self.assertIsNone(point["hitTarget"])
+        self.assertIsNone(point["clickable"])
+        # GPUI includes the far edge of a hitbox even though paint probes
+        # are half open. An absent click handler cannot be inferred here.
+        point = self.query(case, "--at", "55,35")["point"]
+        self.assertEqual(point["mouseHitboxes"], [2])
+        self.assertEqual(point["scrollHitboxes"], [2, 1])
+        self.assertEqual(self.query(case, "--at", "55.000001,35")["point"]["mouseHitboxes"], [2])
+        point = self.query(case, "--at", "55.25,35")["point"]
+        self.assertEqual(point["scrollHitboxes"], [])
+        self.assertEqual(point["mouseHitboxes"], [])
+
+    def test_recorded_slider_tree(self):
+        saved = mac.ROOT / "evidence/macos/inspection/tree/slider.json"
+        result = self.query(saved.read_text(), "--stage", "press", "--at", "180,100")
+        tree, point = result["componentTree"], result["point"]
+        self.assertEqual(point["mouseHitboxes"], [2, 1, 0])
+        self.assertEqual(point["scrollHitboxes"], [2, 1, 0])
+        self.assertIsNone(point["clickable"])
+        self.assertIsNone(point["hitTarget"])
+        index = tree["hitboxes"][point["mouseHitboxes"][0]]["node"]
+        path = []
+        while index is not None:
+            node = tree["nodes"][index]
+            path.append(node["type"])
+            index = node["parent"]
+        self.assertTrue(any("GlassSlider" in kind for kind in path), path)
+
+    def test_tree_is_local_to_each_frame_and_profile_is_compact(self):
+        case = self.tree_case()
+        first = case["observations"]["checkpoints"][0]["componentTree"]
+        first["hitboxes"].clear()
+        first["probe"].update(mouseHitboxes=[], scrollHitboxes=[])
+        first["nodes"][1]["focused"] = False
+        result = self.query(case, "--timeline", "--profile", "--at", "21,21")
+        frames, steps = result["frames"], result["profile"]["steps"]
+        self.assertIsNone(result["componentTree"])
+        self.assertEqual(frames[0]["componentTree"], first)
+        self.assertEqual([s["focusedNodes"] for s in steps], [[], [1], [1]])
+        self.assertEqual([s["hitboxCount"] for s in steps], [0, 4, 4])
+        self.assertEqual([s["nodeCount"] for s in steps], [2, 2, 2])
+        self.assertEqual(frames[0]["point"]["mouseHitboxes"], [])
+        self.assertEqual(frames[-1]["point"]["mouseHitboxes"], [3, 2])
+        self.assertNotIn("frames", self.query(case, "--profile"))
+
+    def test_invalid_hierarchy_rejected_even_when_querying_another_stage(self):
+        for mutate in (
+            lambda t: t["nodes"][0].update(parent=1),
+            lambda t: t["nodes"][1].update(parent=1),
+            lambda t: t["nodes"][1].update(parent=False),
+            lambda t: t["nodes"][0].update(focused=True),
+            lambda t: t["nodes"][0].update(focused=True, tracksFocus=True),
+            lambda t: t["probe"].update(mouseHitboxes=[3]),
+            lambda t: t["probe"].update(scrollHitboxes=[3, 2, True]),
+            lambda t: t["hitboxes"][2].update(node=2),
+            lambda t: t["hitboxes"][0].update(clipPt=[1, 2, 3, "4"]),
+            lambda t: t["hitboxes"][0].update(behavior="unknown"),
+        ):
+            case = self.tree_case()
+            mutate(case["observations"]["checkpoints"][0]["componentTree"])
+            self.query(case, error="invalid-report")
+        case = self.tree_case()
+        del case["observations"]["checkpoints"][1]["componentTree"]
+        self.query(case, error="invalid-report")
+
     def test_suite_resolves_one_case_and_preserves_failures(self):
         a, b = self.receipt(), self.receipt()
         b.update(scenario="touch-transfer", status="failed", failures=[dict(check="press.value")])

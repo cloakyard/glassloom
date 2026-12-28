@@ -8,9 +8,11 @@ node site/scripts/inspect.mjs tree|drive|verify SCENE [--target ID] [--at X,Y | 
   Add --edges to check the center and four edge midpoints of each target.
   Use a catalog scene, app/aperture or app/NAME from examples/inspect/NAME.
 node site/scripts/inspect.mjs matrix player/position|player/repeat|player/play [--scenario NAME] [--hz 60|120]
-node site/scripts/inspect.mjs suite [SCENE] --backend macos [--jobs 1|2|3|4]
+node site/scripts/inspect.mjs query [SCENE] --backend macos --report FILE [--scenario NAME]
+  [--stage NAME|--timeline] [--at X,Y] [--profile]
+node site/scripts/inspect.mjs suite [SCENE] --backend macos [--jobs 1|2|3|4] [--tree]
   [--starter-src DIR] [--capture always|frames|failure|never]
-node site/scripts/inspect.mjs run|watch SCENE --backend macos [--scenario NAME]
+node site/scripts/inspect.mjs run|watch SCENE --backend macos [--scenario NAME] [--tree]
   [--starter-src DIR] [--capture always|frames|failure|never] [--jsonl]
 node site/scripts/inspect.mjs run|watch SCENE [--scenario NAME] [--backend web]
   [--renderer webgpu|webgl|opaque] [--adapter software|hardware]

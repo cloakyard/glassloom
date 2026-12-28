@@ -279,6 +279,7 @@ on:
       - 'evidence/performance/metal/gesture-depth/**'
       - 'evidence/performance/metal/window-restart/**'
       - 'evidence/macos/inspection/control-interruptions/**'
+      - 'evidence/macos/inspection/tree/**'
       - 'evidence/macos/inspection/stepper/**'
       - 'evidence/macos/inspection/focus-transfer/**'
       - 'evidence/macos/inspection/slider-focus/**'
@@ -492,6 +493,7 @@ jobs:
             crates/glassloom/tests
             evidence/macos/dark
             evidence/macos/inspection/control-interruptions
+            evidence/macos/inspection/tree
             evidence/macos/inspection/stepper
             evidence/macos/inspection/focus-transfer
             evidence/macos/inspection/slider-focus

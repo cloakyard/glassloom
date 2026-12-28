@@ -501,7 +501,20 @@ At `row-press` the coordinate falls inside the menu’s glass rectangle and the 
 | `reportStatus`, `caseStatus`, `failures` | Check the recorded outcome separately. A query can succeed on a failed replay. |
 | `source`, `implementation`, `recordedArtifact` | Find the scenario, implementation and recorded PNG metadata. The query does not open these paths or verify that the PNG is still present. |
 
-**Native reports do not record a component tree or hit-test map.** `componentTree`, `point.hitTarget` and `point.clickable` are null. A rectangle may include transparent corners or be covered. Use actual inputs, callbacks and focus changes to check behavior. An empty sample list means the replay recorded no pointer event at that exact coordinate in that window and viewport.
+### Inspect native elements and hitboxes
+
+Add `--tree` to a macOS `run`, `suite` or `watch`. The inspector records the GPUI dispatch tree during prepaint at every checkpoint. To [try the saved slider](../evidence/macos/inspection/tree/README.md) on another platform, skip the recording and use `--report evidence/macos/inspection/tree/slider.json` in the queries.
+
+```sh
+python3 scripts/inspect-macos.py run native/strength --scenario touch-retry --tree --capture never > target/slider-tree.json
+python3 scripts/inspect-macos.py query --report target/slider-tree.json --stage press --at 180,100
+node site/scripts/inspect.mjs query --backend macos --report target/slider-tree.json --profile
+```
+
+1. Start with `--profile` for `nodeCount`, `hitboxCount` and `focusedNodes`. Choose a stage or request `--timeline` for every frame’s `componentTree`. Without `--tree` the query returns a null tree.
+2. Read `componentTree.nodes` in parent order. Each `parent` is an earlier zero-based index or null at the root. Inspect the Rust element type, `boundsPt`, `clipPt`, `tracksFocus` and `focused`. Both rectangles use left, top, right and bottom in window points. Element and hitbox indices apply only to this frame. Generic wrappers can hide a component's name. This tree omits text contents, application IDs, individual drawing operations and the OS accessibility hierarchy.
+3. Use `--at` to get `point.mouseHitboxes` and `point.scrollHitboxes` in front-to-back order. Look each index up in `componentTree.hitboxes` and follow its `node` back to the owning element if present. GPUI includes the far edge of a clipped hitbox. `BlockMouse` stops both stacks and `BlockMouseExceptScroll` lets scrolling continue. Each tree includes a `probe` with one native hit test for checking the offline results.
+4. Check input samples, callbacks and focus changes to confirm behavior. The stacks describe geometry and blocking. Listeners can still ignore an event, so `point.hitTarget` and `point.clickable` remain null. An empty sample list means the replay recorded no input at that exact coordinate in the selected window and viewport.
 
 For a suite, select a single case with the scene and `--scenario`. Omit `--stage` to read `final` and list available `stages`. Omit `--at` to return all areas without a point query. Use `--report -` to read standard input until EOF. With JSONL the query reads the last generation and rejects stale or incomplete output. Ambiguous cases, missing stages and points outside the viewport return exit code 2.
 
