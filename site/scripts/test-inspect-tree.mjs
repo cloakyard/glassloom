@@ -1,0 +1,148 @@
+import assert from "node:assert/strict";
+import {after,before,test} from "node:test";
+import {chromium} from "playwright";
+import {diagnoseHit,inspectTree,targetHandle} from "./inspect/tree.mjs";
+
+let browser;
+before(async ()=>{ browser = await chromium.launch(); });
+after(async ()=>{ await browser?.close(); });
+
+async function fixture(t,body) {
+  const page = await browser.newPage({viewport:{width:390,height:520},deviceScaleFactor:2});
+  t.after(()=>page.close());
+  await page.setContent('<!doctype html><style>body{margin:0}</style><body>'+body);
+  return page;
+}
+
+test("fixture tree includes hidden descendants, native and ARIA states without host content",async t=>{
+  const page = await fixture(t,`
+    <main aria-label="private-title">
+      <section id="private-panel" class="private-class">
+        <input type="search" id="coast-query" value="private-value" placeholder="private-placeholder">
+        <input type="range" id="volume" value="74">
+        <input type="checkbox" role="switch" checked id="repeat" style="opacity:0">
+        <button id="edit" role="tab" aria-selected="true" aria-expanded="false">private-label</button>
+        <fieldset disabled><button id="undo">private-disabled</button></fieldset>
+        <div aria-disabled="true"><button id="swap"></button></div>
+        <div inert><button id="copy"></button></div>
+        <div hidden><input type="checkbox" id="solid"></div>
+        <button id="retry" style="visibility:hidden"></button>
+        <private-tag role="private-role" style="--secret:private-css">private-body</private-tag>
+        <a href="https://private-domain.example/">private-link</a>
+      </section>
+    </main>`);
+  await page.focus("#coast-query");
+  const tree = await inspectTree(page);
+  assert.deepEqual(tree,await inspectTree(page));
+  assert.deepEqual(tree.viewport,{width:390,height:520});
+  assert.equal(tree.nodes.length,1+await page.locator("body *").count());
+  const byId = new Map(tree.nodes.map(node=>[node.id,node]));
+  assert.equal(byId.size,tree.nodes.length);
+  assert.equal(byId.get("n0").parent,null);
+  assert.equal(byId.get(byId.get("repeat").parent).tag,"section");
+  assert.equal(byId.get("coast-query").role,"searchbox");
+  assert(byId.get("coast-query").focused && byId.get("coast-query").actions.includes("fill"));
+  assert.equal(byId.get("volume").role,"slider");
+  assert(byId.get("volume").actions.includes("drag"));
+  assert(byId.get("edit").selected && byId.get("edit").expanded===false);
+  assert(byId.get("repeat").checked && !byId.get("repeat").visible);
+  assert.equal((await diagnoseHit(page,"repeat")).reason,"hit","Invisible native switches can receive taps");
+  for (const [id,reason] of [["undo","disabled"],["swap","disabled"],["copy","inert"],["solid","hidden"],["retry","hidden"]]) {
+    assert(byId.get(id)[reason]);
+    assert.deepEqual(byId.get(id).actions,[]);
+    assert.equal((await diagnoseHit(page,id)).reason,reason);
+  }
+  assert.doesNotMatch(JSON.stringify(tree),/private-|\.example|placeholder|value|innerHTML|style/);
+});
+
+test("transparent interception matches actual pointer dispatch, then passes through to a descendant",async t=>{
+  const page = await fixture(t,`
+    <style>button,aside{position:absolute;left:32px;top:24px;width:160px;height:64px;padding:0;border:0}
+      span{display:block;width:100%;height:100%} aside{background:transparent;z-index:40}</style>
+    <button data-gl-inspect="checkout.submit"><span>Send</span></button>
+    <aside data-gl-inspect="sheet" aria-hidden="true"></aside>`);
+  await page.evaluate(()=>{
+    window.received = [];
+    for (const el of document.querySelectorAll("[data-gl-inspect]"))
+      el.addEventListener("click",()=>window.received.push(el.dataset.glInspect));
+  });
+  const {nodes} = await inspectTree(page);
+  const sheet = nodes.find(n=>n.id==="sheet"), child = nodes.find(n=>n.tag==="span");
+  assert.equal(sheet.zIndex,40);
+  assert(sheet.ariaHidden && sheet.transparentBackground);
+  assert.deepEqual(sheet.rect,{x:32,y:24,width:160,height:64});
+  const blocked = await diagnoseHit(page,"checkout.submit");
+  assert.deepEqual(blocked.point,{x:112,y:56});
+  assert.equal(blocked.reason,"intercepted");
+  assert(!blocked.reachable);
+  assert.equal(blocked.interceptedBy,"sheet");
+  assert.equal(blocked.actual,"sheet");
+  assert.deepEqual(blocked.stack.slice(0,3),["sheet",child.id,"checkout.submit"]);
+  await page.mouse.click(blocked.point.x,blocked.point.y);
+  await page.locator("aside").evaluate(el=>el.style.opacity="0");
+  assert.equal((await diagnoseHit(page,"checkout.submit")).interceptedBy,"sheet");
+  await page.locator("aside").evaluate(el=>el.style.pointerEvents="none");
+  const fixed = await diagnoseHit(page,"checkout.submit");
+  assert.equal(fixed.reason,"hit");
+  assert(fixed.reachable && fixed.interceptedBy===null && !fixed.stack.includes("sheet"));
+  assert.equal(fixed.actual,child.id);
+  assert.equal((await diagnoseHit(page,"sheet")).reason,"pointer-events-none");
+  await page.mouse.click(fixed.point.x,fixed.point.y);
+  assert.deepEqual(await page.evaluate(()=>window.received),["sheet","checkout.submit"]);
+});
+
+test("point diagnosis respects ancestor clipping, viewport bounds and the original control center",async t=>{
+  const page = await fixture(t,`
+    <div style="margin:12px;overflow:hidden;width:36px;height:60px;border:2px solid">
+      <button id="play" style="display:block;width:130px;height:48px"></button>
+    </div><div id="panel" style="position:absolute;top:600px;width:60px;height:45px"></div>`);
+  const {nodes} = await inspectTree(page);
+  const play = nodes.find(n=>n.id==="play");
+  assert(play.clipped && play.visible);
+  assert.deepEqual(play.clipRect,{x:14,y:14,width:36,height:48});
+  const clipped = await diagnoseHit(page,"play");
+  assert.equal(clipped.reason,"clipped");
+  assert.equal(clipped.interceptedBy,null);
+  assert.equal(clipped.point.x,79);
+  assert.equal((await diagnoseHit(page,"play",{x:20,y:24})).reason,"hit");
+  assert.equal((await diagnoseHit(page,"play",{x:150,y:24})).reason,"outside-target");
+  assert.equal((await diagnoseHit(page,"panel")).reason,"outside-viewport");
+  assert.equal((await diagnoseHit(page,"play",{x:390,y:24})).reason,"outside-viewport");
+  assert.equal(await page.evaluate(()=>scrollY),0);
+  await assert.rejects(diagnoseHit(page,"play",{x:Infinity,y:0}),TypeError);
+  await assert.rejects(diagnoseHit(page,"play",{x:2}),TypeError);
+});
+
+test("only unique explicit aliases and trusted controls resolve, including after a rerender",async t=>{
+  const page = await fixture(t,`
+    <button data-gl-inspect="checkout.submit">First</button>
+    <button data-gl-inspect="repeat"></button><input id="repeat">
+    <span data-gl-inspect="bad token"></span><button data-gl-inspect="n991"></button>
+    <div data-gl-search-field><button id="private-id"></button></div>
+    <button data-gl-search-back></button><button data-gl-search-close></button>
+    <button data-gl-inspect="a${"b".repeat(64)}"></button>`);
+  const tree = await inspectTree(page);
+  assert.equal(new Set(tree.nodes.map(n=>n.id)).size,tree.nodes.length);
+  for (const id of ["repeat","bad token","private-id","n991","button:first-child","a"+"b".repeat(64)]) {
+    assert.equal(await targetHandle(page,id),null);
+    const hit = await diagnoseHit(page,id);
+    assert(!hit.reachable && hit.reason==="unknown-target" && hit.target===null);
+  }
+  for (const id of ["search-open","search-back","search-close","checkout.submit"]) {
+    const handle = await targetHandle(page,id);
+    assert.equal(await handle.evaluate(el=>el.localName),"button");
+    await handle.dispose();
+  }
+  await page.evaluate(()=>{
+    const button = document.querySelector("button");
+    button.replaceWith(button.cloneNode());
+    document.body.prepend(document.createElement("hr"));
+  });
+  const fresh = await targetHandle(page,"checkout.submit");
+  assert(await fresh.evaluate(el=>el.isConnected && !el.hasChildNodes()));
+  await fresh.dispose();
+  const anonymous = (await inspectTree(page)).nodes.find(n=>n.tag==="hr");
+  const hr = await targetHandle(page,anonymous.id);
+  assert.equal(await hr.evaluate(el=>el.localName),"hr");
+  await hr.dispose();
+});

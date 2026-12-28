@@ -1,0 +1,156 @@
+// One browser task takes the geometry and hit stack from the same layout.
+// Only fixture names, opted-in handles, enums, numbers and flags cross the page boundary.
+// Anonymous IDs describe DOM order in this snapshot. Query again after edits.
+function snapshot({mode,id,point}) {
+  const body = document.body;
+  const elements = body ? [body,...body.querySelectorAll("*")] : [];
+  const names = new Set(("art lens volume name stops contrast auto swap diagnostic retry " +
+    "track play position loop repeat water moving fixed dock edit preview panel page title note type " +
+    "solid photo background remove notice undo copy coast coast-guide coast-saved coast-route coast-query guide route saved").split(" "));
+  const counts = new Map();
+  const aliases = elements.map(el=>{
+    const chosen = el.getAttribute("data-gl-inspect");
+    const alias = chosen!==null ? (/^[A-Za-z][\w.-]{0,63}$/.test(chosen) && !/^n\d+$/.test(chosen) ? chosen : null) :
+      names.has(el.id) ? el.id :
+      el.matches("button[data-gl-search-back]") ? "search-back" :
+      el.matches("button[data-gl-search-close]") ? "search-close" :
+      el.matches("[data-gl-search-field] button") ? "search-open" : null;
+    if (alias) counts.set(alias,(counts.get(alias) ?? 0)+1);
+    return alias;
+  });
+  const ids = new Map(elements.map((el,i)=>[el,counts.get(aliases[i])===1 ? aliases[i] : "n"+i]));
+  const target = mode!=="tree" && elements.find(el=>ids.get(el)===id);
+  if (mode==="handle") return target ?? null;
+  if (mode==="hit" && !target) return {target:null,point:null,actual:null,stack:[],
+    reachable:false,reason:"unknown-target",interceptedBy:null};
+
+  const tags = new Set(("body header footer main nav aside section article h1 h2 h3 h4 h5 h6 p div span small " +
+    "details summary dialog form fieldset legend label button input select option textarea output progress meter " +
+    "strong em b i code pre a img figure figcaption canvas picture video audio br hr " +
+    "ol ul li dl dt dd menu table thead tbody tfoot tr th td svg g path line polygon polyline rect circle ellipse use " +
+    "script style noscript template").split(" "));
+  const roles = new Set(("none presentation generic main banner complementary navigation region article document " +
+    "group form heading link img button switch slider checkbox radio radiogroup spinbutton searchbox textbox search " +
+    "combobox option listbox list listitem tab tablist tabpanel toolbar separator dialog alertdialog menu menubar " +
+    "menuitem menuitemcheckbox menuitemradio status alert progressbar meter table row rowgroup columnheader rowheader " +
+    "cell grid gridcell tooltip tree treeitem application").split(" "));
+  const implicit = new Map(Object.entries({button:"button",summary:"button",main:"main",article:"article",
+    nav:"navigation",aside:"complementary",fieldset:"group",textarea:"textbox",option:"option",output:"status",
+    progress:"progressbar",meter:"meter",dialog:"dialog",ol:"list",ul:"list",li:"listitem",img:"img",
+    table:"table",tr:"row",td:"cell",hr:"separator"}));
+  function roleOf(el,tag) {
+    const explicit = el.getAttribute("role")?.toLowerCase().split(/\s+/).find(value=>roles.has(value));
+    if (explicit) return explicit;
+    if (tag==="input") {
+      if (["checkbox","radio"].includes(el.type)) return el.type;
+      if (["submit","reset","button","image"].includes(el.type)) return "button";
+      if (el.type==="range") return "slider";
+      if (el.type==="number") return "spinbutton";
+      if (el.type==="search") return "searchbox";
+      if (["text","tel","url","email"].includes(el.type)) return "textbox";
+    }
+    if (tag==="select") return el.multiple || el.size>1 ? "listbox" : "combobox";
+    if (tag==="a" && el.hasAttribute("href")) return "link";
+    if (tag==="section" && el.matches("[aria-label],[aria-labelledby]")) return "region";
+    if (/^h[1-6]$/.test(tag)) return "heading";
+    return implicit.get(tag) ?? "generic";
+  }
+
+  const viewport = {width:innerWidth,height:innerHeight};
+  const screen = {x:0,y:0,...viewport};
+  function intersect(a,b,horizontal=true,vertical=true) {
+    const x = horizontal ? Math.max(a.x,b.x) : a.x;
+    const y = vertical ? Math.max(a.y,b.y) : a.y;
+    return {x,y,width:horizontal ? Math.max(0,Math.min(a.x+a.width,b.x+b.width)-x) : a.width,
+      height:vertical ? Math.max(0,Math.min(a.y+a.height,b.y+b.height)-y) : a.height};
+  }
+  const inside = (p,r)=>p.x>=r.x && p.y>=r.y && p.x<r.x+r.width && p.y<r.y+r.height;
+  const state = (el,key)=>{
+    const value = el.getAttribute("aria-"+key)?.toLowerCase();
+    return value==="true" ? true : value==="false" ? false : value==="mixed" ? "mixed" : null;
+  };
+  const parents = new Map();
+  function describe(el) {
+    const ancestor = parents.get(el.parentElement);
+    const style = getComputedStyle(el);
+    const {x,y,width,height} = el.getBoundingClientRect();
+    const rect = {x,y,width,height};
+    const opacity = Number(style.opacity)*(ancestor?.opacity ?? 1);
+    const clip = ancestor?.clip ?? screen;
+    const clipRect = intersect(rect,clip);
+    const clipped = clipRect.width<width || clipRect.height<height;
+    // Estimate rectangular overflow in CSS pixels. The browser's hit test
+    // remains authoritative for shapes and positioned descendants.
+    let next = clip;
+    if (style.overflowX!=="visible" || style.overflowY!=="visible") {
+      const sx = el.offsetWidth ? width/el.offsetWidth : 1, sy = el.offsetHeight ? height/el.offsetHeight : 1;
+      const area = {x:x+el.clientLeft*sx,y:y+el.clientTop*sy,width:el.clientWidth*sx,height:el.clientHeight*sy};
+      next = intersect(clip,area,style.overflowX!=="visible",style.overflowY!=="visible");
+    }
+    parents.set(el,{clip:next,opacity});
+    const hidden = !width || !height || !el.checkVisibility({visibilityProperty:true,contentVisibilityAuto:true});
+    const visible = !hidden && opacity>0 && clipRect.width>0 && clipRect.height>0;
+    const tag = tags.has(el.localName) ? el.localName : "other";
+    const role = roleOf(el,tag);
+    const disabled = el.matches(":disabled") || !!el.closest('[aria-disabled="true" i]');
+    const inert = !!el.closest("[inert]");
+    const readOnly = el.matches("input[readonly],textarea[readonly]") || state(el,"readonly")===true;
+    const actions = [];
+    if (!hidden && !disabled && !inert) {
+      if (el.tabIndex>=0 || el.hasAttribute("tabindex") || el.isContentEditable) actions.push("focus");
+      if (el.matches("button,input:not([type=file]),a[href],label,summary,select,textarea") ||
+          ["button","switch","checkbox","tab","radio","option","menuitem","link"].includes(role)) actions.push("click");
+      if (!readOnly && (el.isContentEditable || ["textbox","searchbox","spinbutton"].includes(role))) actions.push("fill");
+      if (!readOnly && role==="slider") actions.push("drag");
+    }
+    return {id:ids.get(el),parent:ids.get(el.parentElement) ?? null,tag,role,rect,clipRect,clipped,
+      hidden,visible,opacity,pointerEvents:style.pointerEvents==="none" ? "none" : "auto",
+      zIndex:style.zIndex==="auto" ? null : Number(style.zIndex),
+      transparentBackground:style.backgroundColor==="rgba(0, 0, 0, 0)" && style.backgroundImage==="none",
+      ariaHidden:!!el.closest('[aria-hidden="true" i]'),inert,disabled,readOnly,focused:document.activeElement===el,
+      checked:el.matches("input[type=checkbox],input[type=radio]") ? (el.indeterminate ? "mixed" : el.checked) : state(el,"checked"),
+      selected:tag==="option" ? el.selected : state(el,"selected"),pressed:state(el,"pressed"),expanded:state(el,"expanded"),actions};
+  }
+  if (mode==="tree") return {viewport,nodes:elements.map(describe)};
+  const path = [];
+  for (let el=target;ids.has(el);el=el.parentElement) path.push(el);
+  const node = path.reverse().map(describe).at(-1);
+  const {rect,clipRect} = node;
+  const p = point ?? {x:rect.x+rect.width/2,y:rect.y+rect.height/2};
+  const hits = inside(p,screen) ? document.elementsFromPoint(p.x,p.y) : [];
+  const stack = [...new Set(hits.filter(el=>ids.has(el)).map(el=>ids.get(el)))];
+  const actual = stack[0] ?? null;
+  const own = target.contains(hits[0] ?? null);
+  let reason;
+  if (node.hidden) reason = "hidden";
+  else if (node.inert) reason = "inert";
+  else if (node.disabled) reason = "disabled";
+  else if (!inside(p,screen)) reason = "outside-viewport";
+  else if (!inside(p,rect)) reason = "outside-target";
+  else if (own) reason = "hit";
+  else if (node.pointerEvents==="none") reason = "pointer-events-none";
+  else if (!inside(p,clipRect) && !stack.includes(id)) reason = "clipped";
+  else if (!stack.includes(id)) reason = "no-hit";
+  else reason = "intercepted";
+  return {target:id,point:p,actual,stack,reachable:reason==="hit",reason,
+    interceptedBy:reason==="intercepted" ? actual : null};
+}
+
+export async function inspectTree(page) {
+  return page.evaluate(snapshot,{mode:"tree"});
+}
+
+export async function diagnoseHit(page,id,point) {
+  if (typeof id!=="string") throw new TypeError("Expected a node ID");
+  if (point!==undefined && (!Number.isFinite(point?.x) || !Number.isFinite(point?.y)))
+    throw new TypeError("Expected a finite viewport point");
+  return page.evaluate(snapshot,{mode:"hit",id,point:point && {x:point.x,y:point.y}});
+}
+
+export async function targetHandle(page,id) {
+  if (typeof id!=="string") throw new TypeError("Expected a node ID");
+  const handle = await page.evaluateHandle(snapshot,{mode:"handle",id});
+  const element = handle.asElement();
+  if (!element) await handle.dispose();
+  return element;
+}
