@@ -10,6 +10,10 @@ python=${PYTHON:-python3}
 "$python" scripts/test_webkit_touch_scale.py
 "$python" scripts/check-webkit-dock-scale --check-recorded
 "$python" -m unittest scripts.test_webkit_dock_scale
+"$python" scripts/check-webkit-search-scale --check-recorded
+"$python" -m unittest scripts.test_webkit_search_scale
+"$python" scripts/check-webkit-search-frames --check-recorded
+"$python" -m unittest scripts.test_webkit_search_frames
 "$python" -m unittest scripts.test_webkit_search.SearchRestingPixels
 "$python" -m unittest scripts.test_webkit_search_startup
 search=evidence/verification/touch-scale
@@ -279,6 +283,10 @@ done
 "$python" -m unittest scripts.test_press_parity scripts.test_text_parity scripts.test_scroll_parity scripts.test_container_parity
 "$python" scripts/verify-field-parity.py
 "$python" -m unittest scripts.test_field_parity
+"$python" -m unittest scripts.test_focus_cost
+"$python" scripts/verify-focus-cost.py --check-recorded
+"$python" scripts/verify-focus-metal.py evidence/performance/focus/metal --check-recorded
+"$python" scripts/verify-focus-metal.py evidence/performance/focus/repeat --check-recorded
 "$python" -m unittest scripts.test_field_cards
 "$python" scripts/verify-field-cards.py evidence/verification/fields/cards --check-recorded
 editing=evidence/interaction/fields/editing

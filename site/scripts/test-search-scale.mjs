@@ -16,17 +16,18 @@ const {outputFiles}=await build({stdin:{resolveDir:root,contents:`
   bundle:true,write:false,format:"iife",globalName:"controls",loader:{".wgsl":"text"}});
 const css=await Promise.all(["layout","editor"].map(file=>readFile(join(root,file+".css"),"utf8")));
 
-async function exercise(page,{x,y,dir}) {
+async function exercise(page,{x,y,dir,zoom}) {
+  const sizing=zoom ? `zoom:${y}` : `transform:scale(${x},${y})`;
   await page.setContent(`<style>${css.join("\n")}
     body {margin:0;height:150vh}
-    footer,aside {position:fixed;left:0;transform:scale(${x},${y})}
+    footer,aside {position:fixed;left:0;${sizing}}
     footer {bottom:18px;transform-origin:bottom left;width:402px}
     aside {top:20px;transform-origin:top left}
     #rail {position:absolute;top:0;left:300px;height:220px}
     #matches {width:200px;height:94px;border:3px solid;overflow:auto}
     #matches div {height:44px}
     #panel {position:fixed;top:0;left:0;width:240px;height:400px;overflow:auto;transform-origin:0 0;
-      transform:scale(${x},${y})}
+      ${sizing}}
     #panel div {height:500px}
     #panel input {display:block;margin-top:286px;height:36px}
   </style>
@@ -47,7 +48,7 @@ async function exercise(page,{x,y,dir}) {
     <button type="button" data-gl-search-close inert><span>Close</span></button>
   </main></footer>`);
   await page.addScriptTag({content:outputFiles[0].text});
-  return page.evaluate(async ({x,y})=>{
+  return page.evaluate(async ({x,y,zoom})=>{
     const get=s=>document.querySelector(s);
     const frame=()=>new Promise(requestAnimationFrame);
     const original=Object.getOwnPropertyDescriptor(navigator,"virtualKeyboard");
@@ -122,7 +123,10 @@ async function exercise(page,{x,y,dir}) {
     input.setSelectionRange(1,6);
     for(const [width,scale,top] of [[402,y,490],[820,y,420],[402,1,450],[402,y,490]]) {
       host.style.width=width+"px";
-      host.parentElement.style.transform="scale("+x+","+scale+")";
+      if(zoom) host.parentElement.style.zoom=String(scale);
+      else host.parentElement.style.transform="scale("+x+","+scale+")";
+      if(Math.abs(host.getBoundingClientRect().width-width*(zoom?scale:x))>.1)
+        throw Error("Expected a resized host at the requested scale");
       keys.boundingRect=new DOMRect(0,top,innerWidth,innerHeight-top);
       window.dispatchEvent(new Event("resize"));
       step(20);
@@ -157,22 +161,31 @@ async function exercise(page,{x,y,dir}) {
     if(original) Object.defineProperty(navigator,"virtualKeyboard",original);
     else delete navigator.virtualKeyboard;
     return {gaps,options,tools,clearance,reentry};
-  },{x,y});
+  },{x,y,zoom});
 }
 const report={};
 for(const engine of [chromium,webkit,firefox]) {
   const browser=await engine.launch();
   try {
     const rows=[];
+    const sizes=[[1,1],[.8,.75],[1.125,1.375],[1.25,2],[1.25,1.25,true],[2,2,true]];
     const page=await browser.newPage({viewport:{width:1050,height:844},deviceScaleFactor:2});
     for(const reducedMotion of ["reduce","no-preference"]) {
       await page.emulateMedia({reducedMotion});
-      for(const dir of ["ltr","rtl"]) for(const [x,y] of [[1,1],[.8,.75],[1.125,1.375],[1.25,2]]) {
-        const row={x,y,dir,reducedMotion,...await exercise(page,{x,y,dir})};
+      for(const dir of ["ltr","rtl"]) for(const [x,y,zoom=false] of sizes) {
+        const row={x,y,zoom,dir,reducedMotion,...await exercise(page,{x,y,dir,zoom})};
         if(!baseline) {
           assert.ok([...row.gaps,row.reentry].every(g=>Math.abs(g-8)<.1),JSON.stringify(row));
-          assert.ok(row.options<.1 && row.tools<.1,JSON.stringify(row));
-          assert.ok(row.clearance>=5.95 && row.clearance<=8,JSON.stringify(row));
+          // Fractional CSS zoom rounds scroll offsets and the integer
+          // clientTop/clientHeight independently of visible rects. Report
+          // the raw error and bound it separately from transformed hosts.
+          if(zoom && !Number.isInteger(y)) {
+            assert.ok(row.options<=1 && row.tools<=1,JSON.stringify(row));
+            assert.ok(row.clearance>=5 && row.clearance<=8,JSON.stringify(row));
+          } else {
+            assert.ok(row.options<.1 && row.tools<.1,JSON.stringify(row));
+            assert.ok(row.clearance>=5.95 && row.clearance<=8,JSON.stringify(row));
+          }
         }
         rows.push(row);
       }

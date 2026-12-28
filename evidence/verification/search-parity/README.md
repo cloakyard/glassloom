@@ -42,6 +42,10 @@ The [browser test](../../../site/scripts/test-search-scale.mjs) ran on macOS 27.
 | Largest distance a selected suggestion extended past its list | 82 | 0.009 or less |
 | Largest distance a selected tool extended past its rail | 242 | 0 |
 
+We repeated the four transform settings against `glassloom-066328ab721bf001`. All 48 results matched the revised readings above. Then we used CSS `zoom` at 1.25× and 2× with the same browsers, directions and motion settings. The [earlier package](zoom-before.jsonl) held the gap in 108 of 384 updates and no reentries. [The current package](zoom-after.jsonl) held it in 384 of 384 updates and 24 of 24 reentries. Both runs reproduced the same readings on repeat.
+
+Zoomed panels left 5.5 to 6.5 CSS px below the editor. At 1.25×, scroll offsets and integer client measurements can disagree with fractional rectangles. Suggestions extended up to 1 CSS px and tools up to 0.75 CSS px past the measured edge. At 2× both errors were zero. The test bounds the fractional case separately and retains the tighter limit on transformed hosts and integer zoom.
+
 Each trace moves between 402, 820 and 402 px layouts and resets the scale before restoring it. Four repeated geometry events follow each resize. The test selects part of “Lake Cove”, closes Search, reopens after 60 ms and sends Escape. All 48 revised sequences kept the draft and selected range through reentry, restored focus to Search and left the original tab selected. The result list used synthetic Arrow Down and Arrow Up events. The tool rail used programmatic selection.
 
 The browser measured real DOM rectangles with a controlled spring clock and simulated keyboard geometry. This checks layout, focus and cancellation. Physical keyboard timing, device rotation, perspective transforms, rendered glass and the earlier iPhone accessory-height difference remain unverified here.

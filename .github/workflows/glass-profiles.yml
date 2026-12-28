@@ -200,6 +200,16 @@ on:
       - 'reference/search-web/DockScale.html'
       - 'reference/search-web/DockScaleTests.swift'
       - 'evidence/verification/dock-feedback/scale/**'
+      - 'reference/search-web/SearchScale.html'
+      - 'reference/search-web/SearchScaleTests.swift'
+      - 'scripts/check-webkit-search-scale'
+      - 'scripts/test_webkit_search_scale.py'
+      - 'evidence/verification/search-parity/scale/**'
+      - 'reference/search-web/SearchFrame.mjs'
+      - 'reference/search-web/SearchFrameTests.swift'
+      - 'scripts/check-webkit-search-frames'
+      - 'scripts/test_webkit_search_frames.py'
+      - 'evidence/verification/search-parity/frames/**'
       - 'evidence/verification/sheet-parity/results.json'
       - 'reference/search-web/MenuShadow.html'
       - 'reference/search-web/MenuShadowTests.swift'
@@ -458,6 +468,8 @@ jobs:
             evidence/verification/picker/package
             evidence/verification/dock-feedback/package
             evidence/verification/dock-feedback/scale
+            evidence/verification/search-parity/scale
+            evidence/verification/search-parity/frames
             evidence/verification/luminance-split/photos
             evidence/verification/control-updates
             evidence/verification/button-ownership/package
@@ -547,6 +559,10 @@ jobs:
           /usr/bin/python3 scripts/test_webkit_touch_scale.py
           /usr/bin/python3 scripts/check-webkit-dock-scale --check-recorded
           /usr/bin/python3 -m unittest scripts.test_webkit_dock_scale
+          /usr/bin/python3 scripts/check-webkit-search-scale --check-recorded
+          /usr/bin/python3 -m unittest scripts.test_webkit_search_scale
+          /usr/bin/python3 scripts/check-webkit-search-frames --check-recorded
+          /usr/bin/python3 -m unittest scripts.test_webkit_search_frames
           /usr/bin/python3 -m unittest scripts.test_inspect_macos.Inspection.test_queued_toggles
           /usr/bin/python3 -m unittest scripts.test_inspect_macos.Inspection.test_stepper_relocation
           /usr/bin/python3 scripts/verify-stepper.py evidence/verification/stepper-disable --check-recorded
