@@ -6,6 +6,8 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 **0.3.0-dev.1** · [Try Glassloom 0.3 from source](docs/integration.md#try-glassloom-03) · [Open release checks](docs/roadmap.md#release-milestones)
 
+[Mac sidebars](evidence/performance/sidebar-projection/README.md) now track the selected row while flattening the list. [Web buttons](evidence/verification/button-ownership/tint/README.md) stop requesting frames during a steady touch once the face settles. [Web steppers](evidence/verification/control-updates/README.md#space-after-a-stepper-touch) keep the first Space press after a cancelled touch in Chromium. Agents can [inspect each Metal submission](docs/agent-inspection.md#trace-a-metal-presentation) to distinguish skipped positions from late presentations.
+
 [Moving glass](evidence/performance/metal/plan/motion/README.md) on Metal reuses the transfer plan when fractional travel leaves the sampled pixels and dependencies unchanged. [Web steppers](evidence/verification/stepper/work/README.md) reuse native decimal calculations during a hold and handle all capitalizations of `step="any"` consistently.
 
 [Metal glass](evidence/performance/metal/plan/README.md) reuses sampling bounds while the background moves and still reads fresh pixels on each draw. [Desktop tabs](evidence/performance/tab-lens/pressure/README.md) share spring coefficients across their layers. [Web switches and media sliders](evidence/verification/thumb-lift/README.md) skip repeated lift updates while a raised thumb moves.
