@@ -22,18 +22,30 @@ async function check(browser,scale,complete,readArtwork) {
     ctx.fillStyle = "red";
     ctx.fillRect(0,0,art.width,art.height);
     if (!complete) ctx.clearRect(180*scale,180*scale,scale*3,scale*3);
-    // Only the exact 16 px crop is visible. A shifted read must fail.
-    const panel = document.querySelector("#glass").getContext("2d");
-    panel.fillStyle = "blue";
-    panel.fillRect(172,172,16,16);
+    window.orbitDisplayScale = 2;
     window.webkit = {messageHandlers:{contact:{postMessage:value=>window.receipt = JSON.parse(value)}}};
   },{scale,complete,readArtwork});
   await page.addScriptTag({content:code});
-  const {graphics,pixels} = await page.evaluate(async()=>{
-    document.querySelector("#glass").hidden = false;
+  const {graphics,pixels,displayScale,sizes} = await page.evaluate(async()=>{
+    // Simulate a backing allocation released before the first observer
+    // callback. Reporting only the final 360 × 360 would miss the peak.
+    const glass = document.querySelector("#glass");
+    glass.width = glass.height = 720;
+    glass.width = glass.height = 360;
+    // Only the exact 16 px crop is visible. A shifted read must fail.
+    const panel = glass.getContext("2d");
+    panel.fillStyle = "blue";
+    panel.fillRect(172,172,16,16);
+    glass.hidden = false;
     await Promise.resolve();
     return window.receipt;
   });
+  assert.equal(displayScale,2);
+  assert.equal(sizes.length,1);
+  assert.deepEqual(sizes[0].previous,[["glass","height","360"],["glass","width","360"],
+    ["glass","height","720"],["glass","width","720"]]);
+  assert.deepEqual(sizes[0].viewport,[360,360]);
+  assert.deepEqual([sizes[0].artWidth,sizes[0].artHeight],[360*scale,360*scale]);
   if (!complete && readArtwork) {
     assert.equal(graphics.length,1);
     assert.equal(graphics[0].stage,"artwork");
@@ -42,6 +54,7 @@ async function check(browser,scale,complete,readArtwork) {
   } else {
     assert.deepEqual(graphics,[]);
     assert.equal(pixels.length,1);
+    assert.deepEqual(pixels[0].viewport,[360,360]);
     assert.equal(pixels[0].visible,256);
     assert.equal(pixels[0].changed,readArtwork ? 256 : undefined);
   }

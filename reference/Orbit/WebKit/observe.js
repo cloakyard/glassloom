@@ -2,6 +2,7 @@
 // DOM samples include layout and recorder overhead. They are not presentation timestamps.
 (() => {
   const log = {agent:navigator.userAgent, scale:devicePixelRatio, readArtwork,
+    displayScale:window.orbitDisplayScale ?? devicePixelRatio, sizes:[],
     reducedMotion:matchMedia("(prefers-reduced-motion: reduce)").matches,
     contrast:matchMedia("(prefers-contrast: more)").matches,
     reducedTransparency:matchMedia("(prefers-reduced-transparency: reduce)").matches,
@@ -12,6 +13,15 @@
   // 1 × 1, so record the actual backing sizes on each failed attempt.
   const buffers = () => ({width:canvas.width,height:canvas.height,
     artWidth:art.width,artHeight:art.height});
+  // A failed draw may release the canvas in the same task that grew it.
+  // Retain the old attribute values as well as the final backing size.
+  const dimensions = new MutationObserver(records=>{
+    if (log.sizes.length>=32) return;
+    log.sizes.push({time:performance.now(),viewport:[innerWidth,innerHeight],...buffers(),
+      previous:records.map(r=>[r.target.id,r.attributeName,r.oldValue])});
+  });
+  for (const target of [art,canvas]) dimensions.observe(target,
+    {attributeOldValue:true,attributeFilter:["width","height"]});
   // Capture the existing failure signal in the disposable host only.
   // Calling getError here would consume the renderer’s own error.
   const warn = console.warn;
@@ -80,7 +90,7 @@
     if (canvas.hidden || !get("player").hasAttribute("data-gl-live")) return;
     const rect = get("player").getBoundingClientRect();
     if (!rect.width || !rect.height) return;
-    const extent = buffers();
+    const extent = {viewport:[innerWidth,innerHeight],...buffers()};
     const {width,height,artWidth,artHeight} = extent;
     let stage = "artwork";
     try {

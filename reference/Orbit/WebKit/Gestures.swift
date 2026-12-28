@@ -156,10 +156,18 @@ final class Gestures: XCTestCase {
         orbit(readArtwork: false)
     }
 
-    private func orbit(readArtwork: Bool) {
+    // Isolate a small initial allocation from retrying after WebGL has
+    // already lost a larger frame. Keep both readbacks and every gesture.
+    func testOrbitSingleScale() {
+        orbit(readArtwork: true, singleScale: true)
+    }
+
+    private func orbit(readArtwork: Bool, singleScale: Bool = false) {
         continueAfterFailure = false
         let app = XCUIApplication()
         if !readArtwork { app.launchArguments.append("-skipArtworkReadback") }
+        if singleScale { app.launchArguments.append("-singleScale") }
+        let prefix = singleScale ? "Single" : (readArtwork ? "Orbit" : "Panel")
         XCUIDevice.shared.orientation = .portrait
         defer { XCUIDevice.shared.orientation = .portrait }
         app.launch()
@@ -202,7 +210,7 @@ final class Gestures: XCTestCase {
             center(finish).tap()
         }
         choose("Frosted", in: "portrait")
-        record(readArtwork ? "OrbitFrosted" : "PanelFrosted")
+        record(prefix + "Frosted")
         let range = control("Playback position")
         drag(range.coordinate(withNormalizedOffset: CGVector(dx: 0.04, dy: 0.5)),
              range.coordinate(withNormalizedOffset: CGVector(dx: 0.68, dy: 0.5)))
@@ -211,7 +219,7 @@ final class Gestures: XCTestCase {
         center("Use light appearance").tap()
         XCUIDevice.shared.orientation = .landscapeLeft
         choose("Clear", in: "landscape")
-        record(readArtwork ? "OrbitClear" : "PanelClear")
+        record(prefix + "Clear")
         center("Favorite").tap()
         // This toggle keeps its accessible name. replay.py verifies the
         // pressed state after WebKit has saved the final settling frames.

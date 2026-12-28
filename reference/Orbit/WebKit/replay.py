@@ -8,7 +8,7 @@ import tempfile
 
 
 STILLS = ("BeforePull", "AfterPull", "SwiftUIRegular", "SwiftUIMenu", "OrbitFrosted", "OrbitClear",
-          "PanelFrosted", "PanelClear",
+          "PanelFrosted", "PanelClear", "SingleFrosted", "SingleClear",
           "SwiftUISeek", "SwiftUIFavorite", "SwiftUIQueue", "SwiftUILightSaved",
           "SwiftUILightQueue", "SwiftUILightMenu", "SwiftUILightClear", "SwiftUIDarkClear",
           "PickerForward", "PickerReturn", "PickerTapped", "RepeatEnabled", "RepeatForward", "RepeatReturn",
@@ -121,22 +121,42 @@ def verify(trace, *, read_artwork=True):
         print("Reduce Motion enabled, skipped lift and travel checks")
 
 
-def verify_pair(out):
-    # Always diagnose both launches. A successful control cannot rescue
+def verify_pair(out, *, single_scale=False):
+    # Always diagnose all launches. A successful control cannot rescue
     # the optical comparison, even if it renders every gesture correctly.
     failures = []
     settings = None
-    for name in ("contact.json", "panel.json"):
+    files = ["contact.json", "panel.json"]
+    if single_scale:
+        files.append("single.json")
+    for name in files:
         print("Checking", name, flush=True)
         try:
             trace = json.loads((out / name).read_bytes())
             assert "readArtwork" in trace, "Missing artwork readback mode"
-            current = tuple(trace[key] for key in ("agent", "scale", "reducedMotion",
-                                                   "reducedTransparency", "contrast"))
+            display = trace.get("displayScale", trace["scale"])
+            current = (display, trace["agent"], trace["reducedMotion"],
+                       trace["reducedTransparency"], trace["contrast"])
             if settings is None:
                 settings = current
             assert current == settings, "WebKit or accessibility settings changed between launches"
-            verify(trace, read_artwork=name == "contact.json")
+            if single_scale:
+                print("Display and requested scale", display, trace["scale"],
+                      "Initial canvas changes", trace["sizes"][:4])
+                assert display > 1, "Expected a high-density simulator"
+            assert trace["scale"] == (1 if name == "single.json" else display), "Unexpected requested scale"
+            verify(trace, read_artwork=name != "panel.json")
+            if name == "single.json" and not (trace["reducedTransparency"] or trace["contrast"]):
+                first = trace["pixels"][0]
+                assert not any(e["time"] <= first["time"] for e in trace["graphics"]), \
+                    "The 1× startup probe recovered after an error"
+                # Reject a 1× panel reached only after a larger allocation.
+                initial = trace["sizes"][0]
+                assert [initial["artWidth"], initial["artHeight"]] == initial["viewport"], \
+                    "Initial artwork allocation exceeded or missed the 1× viewport"
+                expected = first["viewport"]
+                assert [first["width"], first["height"]] == [first["artWidth"], first["artHeight"]] == expected, \
+                    "First panel and artwork must both use one pixel per CSS pixel"
         except (OSError, AssertionError, KeyError, ValueError, IndexError) as error:
             failures.append(f"{name}: {error!r}")
     if failures:
@@ -190,7 +210,7 @@ def replay(out, family, runtime, kind):
             # Keep the last recorded interaction even on an XCTest timeout.
             try:
                 data = sim("get_app_container", device, "org.cloakyard.glass.orbitweb", "data")
-                for name in ("contact.json", "panel.json"):
+                for name in ("contact.json", "panel.json", "single.json"):
                     path = Path(data) / "Documents" / name
                     if path.is_file():
                         (out / name).write_bytes(path.read_bytes())
@@ -204,12 +224,12 @@ def replay(out, family, runtime, kind):
             # A failed native control should not hide the independent WebKit
             # renderer diagnosis in the same simulator session.
             try:
-                verify_pair(out)
+                verify_pair(out, single_scale=True)
             except AssertionError as error:
                 print(f"{family} WebKit verification failed: {error!r}", file=sys.stderr)
             result.check_returncode()
         assert process.returncode == 0 and movie.stat().st_size > 0
-        verify_pair(out)
+        verify_pair(out, single_scale=True)
         missing = [name for name in STILLS if not (out / f"{name}.png").is_file()]
         assert not missing, f"Missing stills {missing}"
     finally:

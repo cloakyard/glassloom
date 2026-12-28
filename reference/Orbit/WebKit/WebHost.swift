@@ -107,6 +107,7 @@ private struct ControlChart: View {
 private struct WebPlayer: UIViewRepresentable {
     final class Recorder: NSObject, WKScriptMessageHandler {
         let readArtwork = !ProcessInfo.processInfo.arguments.contains("-skipArtworkReadback")
+        let singleScale = ProcessInfo.processInfo.arguments.contains("-singleScale")
 
         func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
             if let phase = (message.body as? [String: String])?["menu"],
@@ -118,7 +119,8 @@ private struct WebPlayer: UIViewRepresentable {
             }
             guard let trace = message.body as? String else { return }
             do {
-                let url = URL.documentsDirectory.appendingPathComponent(readArtwork ? "contact.json" : "panel.json")
+                let name = singleScale ? "single.json" : (readArtwork ? "contact.json" : "panel.json")
+                let url = URL.documentsDirectory.appendingPathComponent(name)
                 try trace.write(to: url, atomically: true, encoding: .utf8)
             } catch { fatalError("Could not save WebKit trace: \(error)") }
         }
@@ -130,6 +132,16 @@ private struct WebPlayer: UIViewRepresentable {
         let script = try! String(contentsOf: url, encoding: .utf8)
         let recorder = Recorder()
         config.userContentController.add(recorder, name: "contact")
+        if recorder.singleScale {
+            // Only the test page sees a lower requested backing scale.
+            // Keep the same file, viewport, CSS layout and screen density.
+            let start = """
+            window.orbitDisplayScale = window.devicePixelRatio;
+            Object.defineProperty(window, "devicePixelRatio", {value: 1});
+            """
+            config.userContentController.addUserScript(WKUserScript(source: start,
+                injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        }
         let source = "{ const readArtwork = \(recorder.readArtwork); \(script)\n}"
         config.userContentController.addUserScript(WKUserScript(source: source,
             injectionTime: .atDocumentEnd, forMainFrameOnly: true))
