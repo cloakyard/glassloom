@@ -316,6 +316,7 @@ enum Input {
     Enable,
     Relocate(bool),
     CoverNotes(bool),
+    SwapCommand(bool),
     ReduceMotion,
     Contact {
         id: u32,
@@ -1735,6 +1736,10 @@ impl Input {
             }
             Resize(rail_pt) => viewer(window).update(cx, |host, cx| {
                 host.timeline.rail_pt = rail_pt;
+                cx.notify();
+            }),
+            SwapCommand(alternate) => viewer(window).update(cx, |host, cx| {
+                host.menu.alternate = alternate;
                 cx.notify();
             }),
             CoverNotes(covered) => viewer(window).update(cx, |host, cx| {

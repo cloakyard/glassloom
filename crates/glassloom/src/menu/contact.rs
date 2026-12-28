@@ -12,6 +12,11 @@ struct Row {
     bounds: Bounds<Pixels>,
 }
 
+pub(super) struct MousePress {
+    pub(super) depth: usize,
+    row: Row,
+}
+
 #[derive(PartialEq)]
 enum Motion {
     Pending,
@@ -38,15 +43,39 @@ impl Contact {
 }
 
 impl State {
+    pub(super) fn release_mouse(&mut self) -> bool {
+        self.mouse = None;
+        std::mem::take(&mut self.tracking.pressed)
+    }
+
     pub(super) fn revalidate_command(&mut self, items: &[Item]) {
+        if let Some(press) = &self.mouse
+            && self
+                .row_at(
+                    press.depth,
+                    press.row.bounds.center(),
+                    items,
+                    Some(press.row.index),
+                )
+                .as_ref()
+                != Some(&press.row)
+        {
+            if self.tracking.path.len() == press.depth
+                && self.tracking.active == Some(press.row.index)
+            {
+                self.tracking.active = None;
+            }
+            self.release_mouse();
+        }
+
         let Some(mut touch) = self.contact.take() else {
             return;
         };
         if touch.motion == Motion::Pending
-            && touch.row.is_some()
+            && let Some(row) = &touch.row
             && let Some(depth) = touch.depth
         {
-            let current = self.row_at(depth, touch.start, items);
+            let current = self.row_at(depth, touch.start, items, Some(row.index));
             touch.retain_row(current.as_ref());
         }
         self.contact = Some(touch);
@@ -72,7 +101,13 @@ impl State {
 
     // ScrollHandle measures the wrapper, including any preceding separator.
     // Use the actual button rectangle and respect clipping at both edges.
-    fn row_at(&self, depth: usize, at: Point<Pixels>, items: &[Item]) -> Option<Row> {
+    fn row_at(
+        &self,
+        depth: usize,
+        at: Point<Pixels>,
+        items: &[Item],
+        held: Option<usize>,
+    ) -> Option<Row> {
         // Still claim the contact and allow scrolling, but never promote a
         // press on an unpainted command into a tap when the label appears.
         if !self.reveals.get(depth)?.rows_visible {
@@ -81,10 +116,11 @@ impl State {
         let list = &self.scrolls[depth];
         let height = self.row_height();
         let mut items = items;
-        for &i in &self.tracking.path[..depth] {
+        for &i in self.tracking.path.get(..depth)? {
             items = items.get(i)?.children()?;
         }
-        items.iter().enumerate().find_map(|(index, item)| {
+        let hit = |index: usize| {
+            let item = items.get(index)?;
             let mut bounds = list.bounds_for_item(index)?;
             bounds.origin.y = bounds.bottom() + list.offset().y - height;
             bounds.size.height = height;
@@ -95,19 +131,24 @@ impl State {
                 branch: item.children().is_some(),
                 bounds,
             })
-        })
+        };
+        // During a hold only the original slot is eligible. Avoid a scan
+        // through the entire menu on each repaint.
+        match held {
+            Some(index) => hit(index),
+            None => (0..items.len()).find_map(hit),
+        }
     }
 
     fn begin_contact(&mut self, start: Point<Pixels>, items: &[Item], cx: &mut Context<Self>) {
         self.pending = None;
         self.aim = None;
         self.typeahead = Default::default();
-        self.tracking.pressed = false;
         let depth = self.panel_at(start);
         self.contact = Some(Contact {
             start,
             depth,
-            row: depth.and_then(|d| self.row_at(d, start, items)),
+            row: depth.and_then(|d| self.row_at(d, start, items, None)),
             offset: depth.map_or(px(0.), |d| self.scrolls[d].offset().y),
             motion: Motion::Pending,
         });
@@ -169,7 +210,7 @@ fn finish(
         return close(state, w, cx);
     };
     let Some(row) = touch.row else { return };
-    if s.row_at(depth, at, items).as_ref() != Some(&row) {
+    if s.row_at(depth, at, items, Some(row.index)).as_ref() != Some(&row) {
         return;
     }
     let mut next = s.tracking.clone();
@@ -194,13 +235,22 @@ pub(super) fn listen(state: Entity<State>, items: Rc<Vec<Item>>, w: &mut Window)
             && e.pressed_button != Some(MouseButton::Left)
             && pressed.read(cx).tracking.pressed
         {
-            pressed.update(cx, |s, _| s.tracking.pressed = false);
+            pressed.update(cx, |s, _| s.release_mouse());
         }
     });
     let previous = state.clone();
+    let commands = items.clone();
     w.on_mouse_event(move |e: &gpui::MouseDownEvent, phase, _, cx| {
-        if phase.capture() && e.button == MouseButton::Left && previous.read(cx).tracking.pressed {
-            previous.update(cx, |s, _| s.tracking.pressed = false);
+        if phase.capture() && e.button == MouseButton::Left {
+            previous.update(cx, |s, _| {
+                s.release_mouse();
+                // Snapshot just the row under the original down. A drag
+                // may still release on another row in an unchanged menu.
+                s.mouse = s.panel_at(e.position).and_then(|depth| {
+                    let row = s.row_at(depth, e.position, &commands, None)?;
+                    Some(MousePress { depth, row })
+                });
+            });
         }
     });
     w.on_mouse_event(move |e: &TouchDragEvent, phase, w, cx| {
@@ -214,6 +264,9 @@ pub(super) fn listen(state: Entity<State>, items: Rc<Vec<Item>>, w: &mut Window)
             // began before this popup existed. Only accept a fresh down.
             if at != e.start_position || !s.owns_input(w) {
                 return;
+            }
+            if s.tracking.pressed {
+                return PendingPress::protect_mouse(w, cx);
             }
             w.prevent_default();
             state.update(cx, |s, cx| s.begin_contact(at, &items, cx));

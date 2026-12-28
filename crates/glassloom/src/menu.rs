@@ -66,6 +66,7 @@ struct State {
     tracking: Tracking,
     touch_rows: bool,
     trigger_press: PendingPress,
+    mouse: Option<contact::MousePress>,
     contact: Option<contact::Contact>,
     typeahead: model::Typeahead,
     aim: Option<aim::Aim>,
@@ -106,6 +107,7 @@ impl State {
             tracking: Tracking::default(),
             touch_rows: false,
             trigger_press: PendingPress::default(),
+            mouse: None,
             contact: None,
             typeahead: Default::default(),
             aim: None,
@@ -178,6 +180,16 @@ impl State {
 
     fn set(&mut self, tracking: Tracking, cx: &mut Context<Self>) {
         self.trigger_press.cancel();
+        if !tracking.pressed
+            || self
+                .mouse
+                .as_ref()
+                .is_some_and(|p| self.tracking.path.get(..p.depth) != tracking.path.get(..p.depth))
+        {
+            // A drag can cross into a sibling panel. The old command no
+            // longer exists on this path, but the drag itself stays live.
+            self.mouse = None;
+        }
         if self.contact.take().is_some() {
             cx.notify();
         }
@@ -693,14 +705,17 @@ impl RenderOnce for GlassMenu {
             }
             trigger.diameter
         });
+        // Disarm an invalidated press before checking keyboard selection.
+        // A disabled row beneath a held pointer need not dismiss the menu.
+        if state.read(cx).contact.is_some() || state.read(cx).mouse.is_some() {
+            state.update(cx, |s, _| s.revalidate_command(&items));
+        }
         let current = state.read(cx);
         if disabled
             || !current.tracking.valid(&items)
             || (current.tracking.open && !current.owns_input(window))
         {
             dismiss(&state, cx);
-        } else if current.contact.is_some() {
-            state.update(cx, |s, _| s.revalidate_command(&items));
         }
         let focus = state.read(cx).focus.clone();
         let input = state.read(cx).input().clone();
@@ -714,10 +729,13 @@ impl RenderOnce for GlassMenu {
         // focus from an editor before the recognizer awards the tap.
         let ring = focused && !window.last_input_was_touch();
         let preview = !disabled && !tracking.open && position.is_none();
-        let pressed = tracking.open
-            || (preview
-                && state.read(cx).trigger_press.part().is_some()
-                && window.touch_preview(state.entity_id()).is_some());
+        let pending = &state.read(cx).trigger_press;
+        // GPUI clears the preview on a key down, even if keyboard focus
+        // stayed on an editor. A late synthetic tap must not open the menu.
+        if pending.part().is_some() && window.touch_preview(state.entity_id()).is_none() {
+            pending.cancel();
+        }
+        let pressed = tracking.open || (preview && pending.part().is_some());
         let hit = move |bounds, w: &mut Window, _: &mut App| {
             preview.then(|| crate::touch::target(bounds, None, w))
         };
@@ -1041,7 +1059,9 @@ impl RenderOnce for GlassMenu {
                     cx.stop_propagation();
                 })
                 .on_mouse_up(MouseButton::Left, move |_, _, cx| {
-                    up.update(cx, |s, _| s.tracking.pressed = false)
+                    up.update(cx, |s, _| {
+                        s.release_mouse();
+                    })
                 })
             })
             .on_key_down(move |event: &KeyDownEvent, w, cx| {

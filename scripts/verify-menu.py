@@ -103,10 +103,11 @@ def sheet(path, pair):
     image.save(path.with_suffix(".png"))
 
 
-def compare(path):
+def compare(path, *, save_sheet=True):
     (os, native), (other, gpui) = [recording(path/app, path.name) for app in ("swiftui", "gpui")]
     assert os == other
-    sheet(path, (native, gpui))
+    if save_sheet:
+        sheet(path, (native, gpui))
     error = {name: abs(gpui[name]-native[name]) for name in STOPS}
     panel = {n: round(float(error[n][210:444, 262:514].mean()), 3) for n in STOPS if n in OPEN}
     trigger = float(error["rest"][146:210, 256:464].mean())
@@ -120,8 +121,14 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("--linux", choices=("light", "dark"))
+    parser.add_argument("--check-recorded", action="store_true",
+                        help="compare with results.json without overwriting the report or images")
     args = parser.parse_args()
     result = linux(args.root, args.linux) if args.linux else {
-        t: compare(args.root/t) for t in ("light", "dark")}
-    (args.root/"results.json").write_text(json.dumps(result, indent=2)+"\n")
+        t: compare(args.root/t, save_sheet=not args.check_recorded) for t in ("light", "dark")}
+    report = args.root/"results.json"
+    if args.check_recorded:
+        assert result == read(report), f"stale menu comparison: {report}"
+    else:
+        report.write_text(json.dumps(result, indent=2)+"\n")
     print("Menu checks passed", args.root)

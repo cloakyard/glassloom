@@ -401,6 +401,51 @@ class Inspection(unittest.TestCase):
                 digest = hashlib.sha256(path.read_bytes()).hexdigest()
                 self.assertEqual(cases[name][version][stage]["png"], digest)
 
+    def test_menu_command_ownership(self):
+        folder = mac.ROOT / "evidence/verification/menu-native"
+        report = json.loads((folder / "replays.json").read_bytes())
+        cases = report["cases"]
+        self.assertTrue(set(cases).issubset(mac.CATALOG["native/menu"]["scenarios"]))
+        self.assertEqual(len(cases), 34)
+        self.assertEqual(sum(c["checked"] for c in cases.values()), 2428)
+        self.assertEqual(sum(len(c["steps"]) for c in cases.values()), 319)
+        for version, passed in (("before", 26), ("after", 34)):
+            run = report["runs"][version]
+            self.assertEqual((run["passed"], run["checked"], run["frames"]), (passed, 2428, 319))
+        wrong = {"mouse-row-disabled": 2, "mouse-row-replace": 3, "mouse-row-restore": 2}
+        failed = set(wrong) | {"mouse-row-reenable", "mouse-incidental-tap", "mouse-incidental-outside",
+                               "touch-trigger-key", "touch-trigger-escape"}
+        self.assertEqual({n for n, c in cases.items() if c["firstFailureBefore"]}, failed)
+        for name, case in cases.items():
+            with self.subTest(scenario=name):
+                old = {s["stage"]: s.get("before", s["after"]) for s in case["steps"]}
+                new = {s["stage"]: s["after"] for s in case["steps"]}
+                self.assertEqual((new["final"]["value"], new["final"]["changes"], new["final"]["panels"]),
+                                 (2, 1, 0))
+                for stage in ("held", "replace", "restore", "late-up", "finger-up", "takeover", "drag"):
+                    if stage in new:
+                        self.assertEqual((new[stage]["changes"], new[stage]["panels"]), (0, 1))
+                if name in wrong:
+                    self.assertEqual((old["late-up"]["value"], old["late-up"]["changes"]), (wrong[name], 1))
+                if name == "mouse-row-reenable":
+                    self.assertEqual(old["replace"]["panels"], 0)
+                if name.startswith("mouse-incidental-"):
+                    self.assertEqual(old["finger-up"]["panels"], 0)
+                    self.assertEqual(old["finger-up"]["changes"], int(name.endswith("-tap")))
+                if "interrupted" in new:
+                    self.assertFalse(new["interrupted"]["notesVisible"])
+                    self.assertEqual(old["interrupted"]["notesVisible"], name in failed)
+                    self.assertTrue(new["revealed"]["notesVisible"])
+                if name.endswith("-reverse-branch"):
+                    self.assertEqual([new[stage]["panels"] for stage in ("branch-open", "back", "again")],
+                                     [2, 1, 2])
+        for name, stage in (("mouse-row-replace", "late-up"), ("mouse-row-reenable", "replace"),
+                            ("mouse-incidental-tap", "finger-up"), ("touch-trigger-escape", "interrupted")):
+            step = next(s for s in cases[name]["steps"] if s["stage"] == stage)
+            for version in ("before", "after"):
+                image = folder / f"{name}-{stage}-{version}.png"
+                self.assertEqual(hashlib.sha256(image.read_bytes()).hexdigest(), step[version]["sha256"])
+
     def test_split_focus(self):
         folder = mac.ROOT / "evidence/macos/inspection/split-focus"
         report = json.loads((folder / "replays.json").read_bytes())
@@ -1221,11 +1266,12 @@ class Inspection(unittest.TestCase):
                 if scenario in ("touch-escape", "touch-key", "touch-deactivate",
                                 "touch-drag-escape", "touch-drag-key", "touch-drag-deactivate"):
                     stages = {f["stage"]: f for f in frames}
-                    late = stages["late-up"]
+                    late = stages["stale-trigger" if name == "native/menu" else "late-up"]
                     drag = scenario.startswith("touch-drag-")
                     lift = ["drag-moved", "drag-ended"] if name == "native/split" else ["drag-ended"]
                     self.assertEqual(late["actions"], lift if drag else ["tap"])
-                    before = stages["key" if scenario.endswith("-key") else "cancelled"]
+                    before = (stages["reactivate"] if name == "native/menu"
+                              else stages["key" if scenario.endswith("-key") else "cancelled"])
                     self.assertEqual((late["value"], late["changes"]), (before["value"], before["changes"]))
                     if scenario.endswith("-deactivate"):
                         self.assertEqual([f["stage"] for f in frames if not f["simulatedActive"]], ["deactivate"])
@@ -1284,6 +1330,10 @@ class Inspection(unittest.TestCase):
                 if name == "native/menu":
                     stages = {f["stage"]: f for f in frames}
                     self.assertEqual((frames[-1]["value"], frames[-1]["changes"]), (2, 1))
+                    if "interrupted" in stages:
+                        self.assertFalse(stages["interrupted"]["notesVisible"])
+                    if "late-up" in stages:
+                        self.assertEqual(stages["late-up"]["changes"], 0)
                     if "early-release" in stages:
                         self.assertFalse(stages["early-press"]["notesVisible"])
                         self.assertEqual(stages["early-release"]["changes"], 0)

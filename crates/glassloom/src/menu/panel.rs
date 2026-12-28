@@ -276,12 +276,12 @@ impl Panels {
                         // All panels participate in a single drag, even when a
                         // child opens outside the root's hitbox.
                         if !drop_outside.read(cx).inside(&event.position) {
-                            drop_outside.update(cx, |s, _| s.tracking.pressed = false);
+                            drop_outside.update(cx, |s, _| s.release_mouse());
                         }
                     })
                 })
                 .on_mouse_up(MouseButton::Left, move |_, _, cx| {
-                    release.update(cx, |s, _| s.tracking.pressed = false);
+                    release.update(cx, |s, _| s.release_mouse());
                 })
                 .when(depth == 0, |el| {
                     el.on_mouse_down_out(move |event, w, cx| {
@@ -569,12 +569,12 @@ impl Panels {
                         cx.stop_propagation();
                         on_down.update(cx, |s, cx| {
                             if !rows_visible || !s.owns_input(w) {
-                                s.tracking.pressed = false;
+                                s.release_mouse();
                                 return;
                             }
                             let mut next = s.tracking.clone();
                             next.point(depth, enabled.then_some(i), branch);
-                            next.pressed = true;
+                            next.pressed = enabled;
                             s.set(next, cx);
                             if branch {
                                 s.aim = Some(aim::Aim::new(depth, event.position));
@@ -582,9 +582,7 @@ impl Panels {
                         });
                     })
                     .on_mouse_up(MouseButton::Left, move |_, w, cx| {
-                        let pressed = on_up.update(cx, |s, _| {
-                            std::mem::take(&mut s.tracking.pressed) && s.owns_input(w)
-                        });
+                        let pressed = on_up.update(cx, |s, _| s.release_mouse() && s.owns_input(w));
                         if rows_visible
                             && pressed
                             && let Some(action) = &choose

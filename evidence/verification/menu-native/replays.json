@@ -1,0 +1,563 @@
+{
+  "settings": {
+    "adapter": "Apple M2 Max",
+    "renderer": "metal",
+    "scale": 2.0,
+    "viewport": {
+      "width": 360,
+      "height": 200
+    },
+    "nativeWindow": "hidden",
+    "activation": "simulated",
+    "appearance": "Light",
+    "reducedMotion": false,
+    "reducedTransparency": false,
+    "increasedContrast": false,
+    "backend": "macos",
+    "os": "macOS 27.3.1",
+    "capture": "frames",
+    "watch": false
+  },
+  "runs": {
+    "before": {
+      "input": "91ae3ae45fd840f3265493ad69cd3cc2d0aaff653d93d6e2cdcb3bbd6d25560b",
+      "build": "244031f0fae1b65c5595bae530c909a4cd493a579418bc8c0568a12d2f4a020c",
+      "checked": 2428,
+      "passed": 26,
+      "frames": 319
+    },
+    "after": {
+      "input": "f1350b0af5d5920a8ab111347ada6ad5c136365c0dea158323407465d7426472",
+      "build": "5fb12a3ab87d00755724678f4fe5f245f90321a642adfcc108ca6bb8ca30b299",
+      "checked": 2428,
+      "passed": 34,
+      "frames": 319
+    }
+  },
+  "shared": "An omitted before result equals the after result. Each step has the same input in both runs.",
+  "cases": {
+    "touch-reveal": {
+      "checked": 73,
+      "firstFailureBefore": null,
+      "steps": [
+        {"stage": "initial", "input": {"kind": "initial"}, "after": {"value": 0, "changes": 0, "panels": 0}},
+        {"stage": "trigger", "input": {"kind": "contact", "args": {"id": 1, "phase": "down", "x": 61, "y": 27}}, "after": {"value": 0, "changes": 0, "actions": ["begin"], "panels": 0}},
+        {"stage": "opening", "input": {"kind": "contact", "args": {"id": 1, "phase": "up", "x": 61, "y": 27}}, "after": {"value": 0, "changes": 0, "actions": ["tap"], "panels": 1}},
+        {"stage": "early-press", "input": {"kind": "contact", "args": {"id": 3, "phase": "down", "x": 61, "y": 114}}, "after": {"value": 0, "changes": 0, "notesVisible": false, "actions": ["begin"], "panels": 1}},
+        {"stage": "early-release", "input": {"kind": "contact", "args": {"id": 3, "phase": "up", "x": 61, "y": 114}}, "after": {"value": 0, "changes": 0, "actions": ["drag-ended"], "panels": 1}},
+        {"stage": "revealed", "input": {"kind": "wait-ms", "args": 420}, "after": {"value": 0, "changes": 0, "notesVisible": true, "panels": 1}},
+        {"stage": "row-press", "input": {"kind": "contact", "args": {"id": 4, "phase": "down", "x": 61, "y": 114}}, "after": {"value": 0, "changes": 0, "notesVisible": true, "actions": ["begin"], "panels": 1}},
+        {"stage": "row-release", "input": {"kind": "contact", "args": {"id": 4, "phase": "up", "x": 61, "y": 114}}, "after": {"value": 2, "changes": 1, "actions": ["drag-ended"], "panels": 0}},
+        {"stage": "final", "input": {"kind": "wait-ms", "args": 34}, "after": {"value": 2, "changes": 1, "notesVisible": false, "panels": 0}}
+      ]
+    },
+    "touch-reveal-hold": {
+      "checked": 73,
+      "firstFailureBefore": null,
+      "steps": [
+        {"stage": "initial", "input": {"kind": "initial"}, "after": {"value": 0, "changes": 0, "panels": 0}},
+        {"stage": "trigger", "input": {"kind": "contact", "args": {"id": 1, "phase": "down", "x": 61, "y": 27}}, "after": {"value": 0, "changes": 0, "actions": ["begin"], "panels": 0}},
+        {"stage": "opening", "input": {"kind": "contact", "args": {"id": 1, "phase": "up", "x": 61, "y": 27}}, "after": {"value": 0, "changes": 0, "actions": ["tap"], "panels": 1}},
+        {"stage": "early-press", "input": {"kind": "contact", "args": {"id": 3, "phase": "down", "x": 61, "y": 114}}, "after": {"value": 0, "changes": 0, "notesVisible": false, "actions": ["begin"], "panels": 1}},
+        {"stage": "revealed", "input": {"kind": "wait-ms", "args": 420}, "after": {"value": 0, "changes": 0, "notesVisible": true, "panels": 1}},
+        {"stage": "early-release", "input": {"kind": "contact", "args": {"id": 3, "phase": "up", "x": 61, "y": 114}}, "after": {"value": 0, "changes": 0, "actions": ["drag-ended"], "panels": 1}},
+        {"stage": "row-press", "input": {"kind": "contact", "args": {"id": 4, "phase": "down", "x": 61, "y": 114}}, "after": {"value": 0, "changes": 0, "notesVisible": true, "actions": ["begin"], "panels": 1}},
+        {"stage": "row-release", "input": {"kind": "contact", "args": {"id": 4, "phase": "up", "x": 61, "y": 114}}, "after": {"value": 2, "changes": 1, "actions": ["drag-ended"], "panels": 0}},
+        {"stage": "final", "input": {"kind": "wait-ms", "args": 34}, "after": {"value": 2, "changes": 1, "notesVisible": false, "panels": 0}}
+      ]
+    },
+    "touch-during-reveal": {
+      "checked": 56,
+      "firstFailureBefore": null,
+      "steps": [
+        {"stage": "initial", "input": {"kind": "initial"}, "after": {"value": 0, "changes": 0, "panels": 0}},
+        {"stage": "trigger", "input": {"kind": "contact", "args": {"id": 1, "phase": "down", "x": 61, "y": 27}}, "after": {"value": 0, "changes": 0, "actions": ["begin"], "panels": 0}},
+        {"stage": "opening", "input": {"kind": "contact", "args": {"id": 1, "phase": "up", "x": 61, "y": 27}}, "after": {"value": 0, "changes": 0, "actions": ["tap"], "panels": 1}},
+        {"stage": "revealed", "input": {"kind": "wait-ms", "args": 240}, "after": {"value": 0, "changes": 0, "notesVisible": true, "panels": 1}},
+        {"stage": "row-press", "input": {"kind": "contact", "args": {"id": 2, "phase": "down", "x": 61, "y": 114}}, "after": {"value": 0, "changes": 0, "notesVisible": true, "actions": ["begin"], "panels": 1}},
+        {"stage": "row-release", "input": {"kind": "contact", "args": {"id": 2, "phase": "up", "x": 61, "y": 114}}, "after": {"value": 2, "changes": 1, "actions": ["drag-ended"], "panels": 0}},
+        {"stage": "final", "input": {"kind": "wait-ms", "args": 34}, "after": {"value": 2, "changes": 1, "notesVisible": false, "panels": 0}}
+      ]
+    },
+    "touch-instant": {
+      "checked": 48,
+      "firstFailureBefore": null,
+      "steps": [
+        {"stage": "initial", "input": {"kind": "initial"}, "after": {"value": 0, "changes": 0, "panels": 0}},
+        {"stage": "trigger", "input": {"kind": "contact", "args": {"id": 1, "phase": "down", "x": 61, "y": 27}}, "after": {"value": 0, "changes": 0, "actions": ["begin"], "panels": 0}},
+        {"stage": "opening", "input": {"kind": "contact", "args": {"id": 1, "phase": "up", "x": 61, "y": 27}}, "after": {"value": 0, "changes": 0, "actions": ["tap"], "panels": 1}},
+        {"stage": "row-press", "input": {"kind": "contact", "args": {"id": 4, "phase": "down", "x": 61, "y": 114}}, "after": {"value": 0, "changes": 0, "notesVisible": true, "actions": ["begin"], "panels": 1}},
+        {"stage": "row-release", "input": {"kind": "contact", "args": {"id": 4, "phase": "up", "x": 61, "y": 114}}, "after": {"value": 2, "changes": 1, "actions": ["drag-ended"], "panels": 0}},
+        {"stage": "final", "input": {"kind": "wait-ms", "args": 34}, "after": {"value": 2, "changes": 1, "notesVisible": false, "panels": 0}}
+      ]
+    },
+    "touch-branch": {
+      "checked": 96,
+      "firstFailureBefore": null,
+      "steps": [
+        {"stage": "initial", "input": {"kind": "initial"}, "after": {"value": 0, "changes": 0, "panels": 0}},
+        {"stage": "trigger", "input": {"kind": "contact", "args": {"id": 1, "phase": "down", "x": 61, "y": 27}}, "after": {"value": 0, "changes": 0, "actions": ["begin"], "panels": 0}},
+        {"stage": "opening", "input": {"kind": "contact", "args": {"id": 1, "phase": "up", "x": 61, "y": 27}}, "after": {"value": 0, "changes": 0, "actions": ["tap"], "panels": 1}},
+        {"stage": "parent", "input": {"kind": "wait-ms", "args": 420}, "after": {"value": 0, "changes": 0, "panels": 1}},
+        {"stage": "branch-press", "input": {"kind": "contact", "args": {"id": 2, "phase": "down", "x": 61, "y": 70}}, "after": {"value": 0, "changes": 0, "actions": ["begin"], "panels": 1}},
+        {"stage": "branch-open", "input": {"kind": "contact", "args": {"id": 2, "phase": "up", "x": 61, "y": 70}}, "after": {"value": 0, "changes": 0, "actions": ["drag-ended"], "panels": 2}},
+        {"stage": "early-press", "input": {"kind": "contact", "args": {"id": 3, "phase": "down", "x": 143, "y": 114}}, "after": {"value": 0, "changes": 0, "notesVisible": false, "actions": ["begin"], "panels": 2}},
+        {"stage": "early-release", "input": {"kind": "contact", "args": {"id": 3, "phase": "up", "x": 143, "y": 114}}, "after": {"value": 0, "changes": 0, "actions": ["drag-ended"], "panels": 2}},
+        {"stage": "revealed", "input": {"kind": "wait-ms", "args": 420}, "after": {"value": 0, "changes": 0, "notesVisible": true, "panels": 2}},
+        {"stage": "row-press", "input": {"kind": "contact", "args": {"id": 4, "phase": "down", "x": 143, "y": 114}}, "after": {"value": 0, "changes": 0, "notesVisible": true, "actions": ["begin"], "panels": 2}},
+        {"stage": "row-release", "input": {"kind": "contact", "args": {"id": 4, "phase": "up", "x": 143, "y": 114}}, "after": {"value": 2, "changes": 1, "actions": ["drag-ended"], "panels": 0}},
+        {"stage": "final", "input": {"kind": "wait-ms", "args": 34}, "after": {"value": 2, "changes": 1, "notesVisible": false, "panels": 0}}
+      ]
+    },
+    "mouse-reveal": {
+      "checked": 67,
+      "firstFailureBefore": null,
+      "steps": [
+        {"stage": "initial", "input": {"kind": "initial"}, "after": {"value": 0, "changes": 0, "panels": 0}},
+        {"stage": "trigger", "input": {"kind": "press", "args": [61, 27]}, "after": {"value": 0, "changes": 0, "panels": 1}},
+        {"stage": "opening", "input": {"kind": "release", "args": [61, 27]}, "after": {"value": 0, "changes": 0, "panels": 1}},
+        {"stage": "early-press", "input": {"kind": "press", "args": [61, 84]}, "after": {"value": 0, "changes": 0, "notesVisible": false, "panels": 1}},
+        {"stage": "early-release", "input": {"kind": "release", "args": [61, 84]}, "after": {"value": 0, "changes": 0, "panels": 1}},
+        {"stage": "revealed", "input": {"kind": "wait-ms", "args": 420}, "after": {"value": 0, "changes": 0, "notesVisible": true, "panels": 1}},
+        {"stage": "row-press", "input": {"kind": "press", "args": [61, 84]}, "after": {"value": 0, "changes": 0, "notesVisible": true, "panels": 1}},
+        {"stage": "row-release", "input": {"kind": "release", "args": [61, 84]}, "after": {"value": 2, "changes": 1, "panels": 0}},
+        {"stage": "final", "input": {"kind": "wait-ms", "args": 34}, "after": {"value": 2, "changes": 1, "notesVisible": false, "panels": 0}}
+      ]
+    },
+    "mouse-reveal-hold": {
+      "checked": 67,
+      "firstFailureBefore": null,
+      "steps": [
+        {"stage": "initial", "input": {"kind": "initial"}, "after": {"value": 0, "changes": 0, "panels": 0}},
+        {"stage": "trigger", "input": {"kind": "press", "args": [61, 27]}, "after": {"value": 0, "changes": 0, "panels": 1}},
+        {"stage": "opening", "input": {"kind": "release", "args": [61, 27]}, "after": {"value": 0, "changes": 0, "panels": 1}},
+        {"stage": "early-press", "input": {"kind": "press", "args": [61, 84]}, "after": {"value": 0, "changes": 0, "notesVisible": false, "panels": 1}},
+        {"stage": "revealed", "input": {"kind": "wait-ms", "args": 420}, "after": {"value": 0, "changes": 0, "notesVisible": true, "panels": 1}},
+        {"stage": "early-release", "input": {"kind": "release", "args": [61, 84]}, "after": {"value": 0, "changes": 0, "panels": 1}},
+        {"stage": "row-press", "input": {"kind": "press", "args": [61, 84]}, "after": {"value": 0, "changes": 0, "notesVisible": true, "panels": 1}},
+        {"stage": "row-release", "input": {"kind": "release", "args": [61, 84]}, "after": {"value": 2, "changes": 1, "panels": 0}},
+        {"stage": "final", "input": {"kind": "wait-ms", "args": 34}, "after": {"value": 2, "changes": 1, "notesVisible": false, "panels": 0}}
+      ]
+    },
+    "mouse-instant": {
+      "checked": 44,
+      "firstFailureBefore": null,
+      "steps": [
+        {"stage": "initial", "input": {"kind": "initial"}, "after": {"value": 0, "changes": 0, "panels": 0}},
+        {"stage": "trigger", "input": {"kind": "press", "args": [61, 27]}, "after": {"value": 0, "changes": 0, "panels": 1}},
+        {"stage": "opening", "input": {"kind": "release", "args": [61, 27]}, "after": {"value": 0, "changes": 0, "panels": 1}},
+        {"stage": "row-press", "input": {"kind": "press", "args": [61, 84]}, "after": {"value": 0, "changes": 0, "notesVisible": true, "panels": 1}},
+        {"stage": "row-release", "input": {"kind": "release", "args": [61, 84]}, "after": {"value": 2, "changes": 1, "panels": 0}},
+        {"stage": "final", "input": {"kind": "wait-ms", "args": 34}, "after": {"value": 2, "changes": 1, "notesVisible": false, "panels": 0}}
+      ]
+    },
+    "mouse-branch": {
+      "checked": 74,
+      "firstFailureBefore": null,
+      "steps": [
+        {"stage": "initial", "input": {"kind": "initial"}, "after": {"value": 0, "changes": 0, "panels": 0}},
+        {"stage": "trigger", "input": {"kind": "press", "args": [61, 27]}, "after": {"value": 0, "changes": 0, "panels": 1}},
+        {"stage": "opening", "input": {"kind": "release", "args": [61, 27]}, "after": {"value": 0, "changes": 0, "panels": 1}},
+        {"stage": "branch-open", "input": {"kind": "burst", "args": [{"kind": "arrow-down"}, {"kind": "arrow-right"}]}, "after": {"value": 0, "changes": 0, "panels": 2}},
+        {"stage": "early-press", "input": {"kind": "press", "args": [143, 84]}, "after": {"value": 0, "changes": 0, "notesVisible": false, "panels": 2}},
+        {"stage": "early-release", "input": {"kind": "release", "args": [143, 84]}, "after": {"value": 0, "changes": 0, "panels": 2}},
+        {"stage": "revealed", "input": {"kind": "wait-ms", "args": 420}, "after": {"value": 0, "changes": 0, "notesVisible": true, "panels": 2}},
+        {"stage": "row-press", "input": {"kind": "press", "args": [143, 84]}, "after": {"value": 0, "changes": 0, "notesVisible": true, "panels": 2}},
+        {"stage": "row-release", "input": {"kind": "release", "args": [143, 84]}, "after": {"value": 2, "changes": 1, "panels": 0}},
+        {"stage": "final", "input": {"kind": "wait-ms", "args": 34}, "after": {"value": 2, "changes": 1, "notesVisible": false, "panels": 0}}
+      ]
+    },
+    "mouse-drag": {
+      "checked": 37,
+      "firstFailureBefore": null,
+      "steps": [
+        {"stage": "initial", "input": {"kind": "initial"}, "after": {"value": 0, "changes": 0, "panels": 0}},
+        {"stage": "trigger", "input": {"kind": "press", "args": [61, 27]}, "after": {"value": 0, "changes": 0, "panels": 1}},
+        {"stage": "over-row", "input": {"kind": "drag", "args": [61, 84]}, "after": {"value": 0, "changes": 0, "notesVisible": true, "panels": 1}},
+        {"stage": "row-release", "input": {"kind": "release", "args": [61, 84]}, "after": {"value": 2, "changes": 1, "panels": 0}},
+        {"stage": "final", "input": {"kind": "wait-ms", "args": 34}, "after": {"value": 2, "changes": 1, "notesVisible": false, "panels": 0}}
+      ]
+    },
+    "mouse-drag-hidden": {
+      "checked": 60,
+      "firstFailureBefore": null,
+      "steps": [
+        {"stage": "initial", "input": {"kind": "initial"}, "after": {"value": 0, "changes": 0, "panels": 0}},
+        {"stage": "trigger", "input": {"kind": "press", "args": [61, 27]}, "after": {"value": 0, "changes": 0, "panels": 1}},
+        {"stage": "early-press", "input": {"kind": "drag", "args": [61, 84]}, "after": {"value": 0, "changes": 0, "notesVisible": false, "panels": 1}},
+        {"stage": "early-release", "input": {"kind": "release", "args": [61, 84]}, "after": {"value": 0, "changes": 0, "panels": 1}},
+        {"stage": "revealed", "input": {"kind": "wait-ms", "args": 420}, "after": {"value": 0, "changes": 0, "notesVisible": true, "panels": 1}},
+        {"stage": "row-press", "input": {"kind": "press", "args": [61, 84]}, "after": {"value": 0, "changes": 0, "notesVisible": true, "panels": 1}},
+        {"stage": "row-release", "input": {"kind": "release", "args": [61, 84]}, "after": {"value": 2, "changes": 1, "panels": 0}},
+        {"stage": "final", "input": {"kind": "wait-ms", "args": 34}, "after": {"value": 2, "changes": 1, "notesVisible": false, "panels": 0}}
+      ]
+    },
+    "mouse-drag-shown": {
+      "checked": 45,
+      "firstFailureBefore": null,
+      "steps": [
+        {"stage": "initial", "input": {"kind": "initial"}, "after": {"value": 0, "changes": 0, "panels": 0}},
+        {"stage": "trigger", "input": {"kind": "press", "args": [61, 27]}, "after": {"value": 0, "changes": 0, "panels": 1}},
+        {"stage": "early-press", "input": {"kind": "drag", "args": [61, 84]}, "after": {"value": 0, "changes": 0, "notesVisible": false, "panels": 1}},
+        {"stage": "revealed", "input": {"kind": "wait-ms", "args": 420}, "after": {"value": 0, "changes": 0, "notesVisible": true, "panels": 1}},
+        {"stage": "row-release", "input": {"kind": "release", "args": [61, 84]}, "after": {"value": 2, "changes": 1, "panels": 0}},
+        {"stage": "final", "input": {"kind": "wait-ms", "args": 34}, "after": {"value": 2, "changes": 1, "notesVisible": false, "panels": 0}}
+      ]
+    },
+    "keyboard": {
+      "checked": 36,
+      "firstFailureBefore": null,
+      "steps": [
+        {"stage": "initial", "input": {"kind": "initial"}, "after": {"value": 0, "changes": 0, "panels": 0}},
+        {"stage": "trigger", "input": {"kind": "press", "args": [61, 27]}, "after": {"value": 0, "changes": 0, "panels": 1}},
+        {"stage": "opening", "input": {"kind": "release", "args": [61, 27]}, "after": {"value": 0, "changes": 0, "panels": 1}},
+        {"stage": "choose", "input": {"kind": "burst", "args": [{"kind": "arrow-down"}, {"kind": "arrow-down"}, {"kind": "space"}]}, "after": {"value": 2, "changes": 1, "panels": 0}},
+        {"stage": "final", "input": {"kind": "wait-ms", "args": 34}, "after": {"value": 2, "changes": 1, "notesVisible": false, "panels": 0}}
+      ]
+    },
+    "mouse-row-disabled": {
+      "checked": 72,
+      "firstFailureBefore": {"check": "late-up.value", "expected": 0, "actual": 2},
+      "steps": [
+        {"stage": "initial", "input": {"kind": "initial"}, "after": {"value": 0, "changes": 0, "panels": 0}},
+        {"stage": "trigger", "input": {"kind": "press", "args": [61, 27]}, "after": {"value": 0, "changes": 0, "panels": 1}},
+        {"stage": "opening", "input": {"kind": "release", "args": [61, 27]}, "after": {"value": 0, "changes": 0, "panels": 1}},
+        {"stage": "revealed", "input": {"kind": "wait-ms", "args": 420}, "after": {"value": 0, "changes": 0, "panels": 1}},
+        {"stage": "held", "input": {"kind": "press", "args": [61, 84]}, "after": {"value": 0, "changes": 0, "panels": 1}},
+        {"stage": "restore", "input": {"kind": "swap-command", "args": false}, "after": {"value": 0, "changes": 0, "panels": 1}},
+        {"stage": "late-up", "input": {"kind": "release", "args": [61, 84]}, "before": {"value": 2, "changes": 1, "panels": 0}, "after": {"value": 0, "changes": 0, "panels": 1}},
+        {"stage": "row-press", "input": {"kind": "press", "args": [61, 84]}, "before": {"value": 2, "changes": 1, "notesVisible": false, "panels": 0}, "after": {"value": 0, "changes": 0, "notesVisible": true, "panels": 1}},
+        {"stage": "row-release", "input": {"kind": "release", "args": [61, 84]}, "after": {"value": 2, "changes": 1, "panels": 0}},
+        {"stage": "final", "input": {"kind": "wait-ms", "args": 34}, "after": {"value": 2, "changes": 1, "notesVisible": false, "panels": 0}}
+      ]
+    },
+    "touch-row-disabled": {
+      "checked": 78,
+      "firstFailureBefore": null,
+      "steps": [
+        {"stage": "initial", "input": {"kind": "initial"}, "after": {"value": 0, "changes": 0, "panels": 0}},
+        {"stage": "trigger", "input": {"kind": "contact", "args": {"id": 1, "phase": "down", "x": 61, "y": 27}}, "after": {"value": 0, "changes": 0, "actions": ["begin"], "panels": 0}},
+        {"stage": "opening", "input": {"kind": "contact", "args": {"id": 1, "phase": "up", "x": 61, "y": 27}}, "after": {"value": 0, "changes": 0, "actions": ["tap"], "panels": 1}},
+        {"stage": "revealed", "input": {"kind": "wait-ms", "args": 420}, "after": {"value": 0, "changes": 0, "panels": 1}},
+        {"stage": "held", "input": {"kind": "contact", "args": {"id": 2, "phase": "down", "x": 61, "y": 114}}, "after": {"value": 0, "changes": 0, "actions": ["begin"], "panels": 1}},
+        {"stage": "restore", "input": {"kind": "swap-command", "args": false}, "after": {"value": 0, "changes": 0, "panels": 1}},
+        {"stage": "late-up", "input": {"kind": "contact", "args": {"id": 2, "phase": "up", "x": 61, "y": 114}}, "after": {"value": 0, "changes": 0, "actions": ["drag-ended"], "panels": 1}},
+        {"stage": "row-press", "input": {"kind": "contact", "args": {"id": 4, "phase": "down", "x": 61, "y": 114}}, "after": {"value": 0, "changes": 0, "notesVisible": true, "actions": ["begin"], "panels": 1}},
+        {"stage": "row-release", "input": {"kind": "contact", "args": {"id": 4, "phase": "up", "x": 61, "y": 114}}, "after": {"value": 2, "changes": 1, "actions": ["drag-ended"], "panels": 0}},
+        {"stage": "final", "input": {"kind": "wait-ms", "args": 34}, "after": {"value": 2, "changes": 1, "notesVisible": false, "panels": 0}}
+      ]
+    },
+    "mouse-row-replace": {
+      "checked": 80,
+      "firstFailureBefore": {"check": "late-up.value", "expected": 0, "actual": 3},
+      "steps": [
+        {"stage": "initial", "input": {"kind": "initial"}, "after": {"value": 0, "changes": 0, "panels": 0}},
+        {"stage": "trigger", "input": {"kind": "press", "args": [61, 27]}, "after": {"value": 0, "changes": 0, "panels": 1}},
+        {"stage": "opening", "input": {"kind": "release", "args": [61, 27]}, "after": {"value": 0, "changes": 0, "panels": 1}},
+        {"stage": "revealed", "input": {"kind": "wait-ms", "args": 420}, "after": {"value": 0, "changes": 0, "notesVisible": true, "panels": 1}},
+        {"stage": "held", "input": {"kind": "press", "args": [61, 84]}, "after": {"value": 0, "changes": 0, "panels": 1}},
+        {"stage": "replace", "input": {"kind": "swap-command", "args": true}, "after": {"value": 0, "changes": 0, "panels": 1}},
+        {"stage": "late-up", "input": {"kind": "release", "args": [61, 84]}, "before": {"value": 3, "changes": 1, "panels": 0, "sha256": "3e1ba0bcc5f30aba3bde455c81e9d6821019dbb89071d00b3bc593701cbf4583"}, "after": {"value": 0, "changes": 0, "panels": 1, "sha256": "f0e3d106f56e1f0fe098c6e871c55bc0d929384fff68474d28ec87767d0dd9d0"}},
+        {"stage": "restore", "input": {"kind": "swap-command", "args": false}, "before": {"value": 3, "changes": 1, "panels": 0}, "after": {"value": 0, "changes": 0, "panels": 1}},
+        {"stage": "row-press", "input": {"kind": "press", "args": [61, 84]}, "before": {"value": 3, "changes": 1, "notesVisible": false, "panels": 0}, "after": {"value": 0, "changes": 0, "notesVisible": true, "panels": 1}},
+        {"stage": "row-release", "input": {"kind": "release", "args": [61, 84]}, "before": {"value": 3, "changes": 1, "panels": 0}, "after": {"value": 2, "changes": 1, "panels": 0}},
+        {"stage": "final", "input": {"kind": "wait-ms", "args": 34}, "before": {"value": 3, "changes": 1, "notesVisible": false, "panels": 0}, "after": {"value": 2, "changes": 1, "notesVisible": false, "panels": 0}}
+      ]
+    },
+    "touch-row-replace": {
+      "checked": 86,
+      "firstFailureBefore": null,
+      "steps": [
+        {"stage": "initial", "input": {"kind": "initial"}, "after": {"value": 0, "changes": 0, "panels": 0}},
+        {"stage": "trigger", "input": {"kind": "contact", "args": {"id": 1, "phase": "down", "x": 61, "y": 27}}, "after": {"value": 0, "changes": 0, "actions": ["begin"], "panels": 0}},
+        {"stage": "opening", "input": {"kind": "contact", "args": {"id": 1, "phase": "up", "x": 61, "y": 27}}, "after": {"value": 0, "changes": 0, "actions": ["tap"], "panels": 1}},
+        {"stage": "revealed", "input": {"kind": "wait-ms", "args": 420}, "after": {"value": 0, "changes": 0, "notesVisible": true, "panels": 1}},
+        {"stage": "held", "input": {"kind": "contact", "args": {"id": 2, "phase": "down", "x": 61, "y": 114}}, "after": {"value": 0, "changes": 0, "actions": ["begin"], "panels": 1}},
+        {"stage": "replace", "input": {"kind": "swap-command", "args": true}, "after": {"value": 0, "changes": 0, "panels": 1}},
+        {"stage": "late-up", "input": {"kind": "contact", "args": {"id": 2, "phase": "up", "x": 61, "y": 114}}, "after": {"value": 0, "changes": 0, "actions": ["drag-ended"], "panels": 1}},
+        {"stage": "restore", "input": {"kind": "swap-command", "args": false}, "after": {"value": 0, "changes": 0, "panels": 1}},
+        {"stage": "row-press", "input": {"kind": "contact", "args": {"id": 4, "phase": "down", "x": 61, "y": 114}}, "after": {"value": 0, "changes": 0, "notesVisible": true, "actions": ["begin"], "panels": 1}},
+        {"stage": "row-release", "input": {"kind": "contact", "args": {"id": 4, "phase": "up", "x": 61, "y": 114}}, "after": {"value": 2, "changes": 1, "actions": ["drag-ended"], "panels": 0}},
+        {"stage": "final", "input": {"kind": "wait-ms", "args": 34}, "after": {"value": 2, "changes": 1, "notesVisible": false, "panels": 0}}
+      ]
+    },
+    "mouse-row-restore": {
+      "checked": 80,
+      "firstFailureBefore": {"check": "late-up.value", "expected": 0, "actual": 2},
+      "steps": [
+        {"stage": "initial", "input": {"kind": "initial"}, "after": {"value": 0, "changes": 0, "panels": 0}},
+        {"stage": "trigger", "input": {"kind": "press", "args": [61, 27]}, "after": {"value": 0, "changes": 0, "panels": 1}},
+        {"stage": "opening", "input": {"kind": "release", "args": [61, 27]}, "after": {"value": 0, "changes": 0, "panels": 1}},
+        {"stage": "revealed", "input": {"kind": "wait-ms", "args": 420}, "after": {"value": 0, "changes": 0, "notesVisible": true, "panels": 1}},
+        {"stage": "held", "input": {"kind": "press", "args": [61, 84]}, "after": {"value": 0, "changes": 0, "panels": 1}},
+        {"stage": "replace", "input": {"kind": "swap-command", "args": true}, "after": {"value": 0, "changes": 0, "panels": 1}},
+        {"stage": "restore", "input": {"kind": "swap-command", "args": false}, "after": {"value": 0, "changes": 0, "panels": 1}},
+        {"stage": "late-up", "input": {"kind": "release", "args": [61, 84]}, "before": {"value": 2, "changes": 1, "panels": 0}, "after": {"value": 0, "changes": 0, "panels": 1}},
+        {"stage": "row-press", "input": {"kind": "press", "args": [61, 84]}, "before": {"value": 2, "changes": 1, "notesVisible": false, "panels": 0}, "after": {"value": 0, "changes": 0, "notesVisible": true, "panels": 1}},
+        {"stage": "row-release", "input": {"kind": "release", "args": [61, 84]}, "after": {"value": 2, "changes": 1, "panels": 0}},
+        {"stage": "final", "input": {"kind": "wait-ms", "args": 34}, "after": {"value": 2, "changes": 1, "notesVisible": false, "panels": 0}}
+      ]
+    },
+    "touch-row-restore": {
+      "checked": 86,
+      "firstFailureBefore": null,
+      "steps": [
+        {"stage": "initial", "input": {"kind": "initial"}, "after": {"value": 0, "changes": 0, "panels": 0}},
+        {"stage": "trigger", "input": {"kind": "contact", "args": {"id": 1, "phase": "down", "x": 61, "y": 27}}, "after": {"value": 0, "changes": 0, "actions": ["begin"], "panels": 0}},
+        {"stage": "opening", "input": {"kind": "contact", "args": {"id": 1, "phase": "up", "x": 61, "y": 27}}, "after": {"value": 0, "changes": 0, "actions": ["tap"], "panels": 1}},
+        {"stage": "revealed", "input": {"kind": "wait-ms", "args": 420}, "after": {"value": 0, "changes": 0, "notesVisible": true, "panels": 1}},
+        {"stage": "held", "input": {"kind": "contact", "args": {"id": 2, "phase": "down", "x": 61, "y": 114}}, "after": {"value": 0, "changes": 0, "actions": ["begin"], "panels": 1}},
+        {"stage": "replace", "input": {"kind": "swap-command", "args": true}, "after": {"value": 0, "changes": 0, "panels": 1}},
+        {"stage": "restore", "input": {"kind": "swap-command", "args": false}, "after": {"value": 0, "changes": 0, "panels": 1}},
+        {"stage": "late-up", "input": {"kind": "contact", "args": {"id": 2, "phase": "up", "x": 61, "y": 114}}, "after": {"value": 0, "changes": 0, "actions": ["drag-ended"], "panels": 1}},
+        {"stage": "row-press", "input": {"kind": "contact", "args": {"id": 4, "phase": "down", "x": 61, "y": 114}}, "after": {"value": 0, "changes": 0, "notesVisible": true, "actions": ["begin"], "panels": 1}},
+        {"stage": "row-release", "input": {"kind": "contact", "args": {"id": 4, "phase": "up", "x": 61, "y": 114}}, "after": {"value": 2, "changes": 1, "actions": ["drag-ended"], "panels": 0}},
+        {"stage": "final", "input": {"kind": "wait-ms", "args": 34}, "after": {"value": 2, "changes": 1, "notesVisible": false, "panels": 0}}
+      ]
+    },
+    "mouse-incidental-tap": {
+      "checked": 67,
+      "firstFailureBefore": {"check": "finger-up.value", "expected": 0, "actual": 1},
+      "steps": [
+        {"stage": "initial", "input": {"kind": "initial"}, "after": {"value": 0, "changes": 0, "panels": 0}},
+        {"stage": "trigger", "input": {"kind": "press", "args": [61, 27]}, "after": {"value": 0, "changes": 0, "panels": 1}},
+        {"stage": "opening", "input": {"kind": "release", "args": [61, 27]}, "after": {"value": 0, "changes": 0, "panels": 1}},
+        {"stage": "revealed", "input": {"kind": "wait-ms", "args": 420}, "after": {"value": 0, "changes": 0, "notesVisible": true, "panels": 1}},
+        {"stage": "held", "input": {"kind": "press", "args": [61, 84]}, "after": {"value": 0, "changes": 0, "panels": 1}},
+        {"stage": "finger", "input": {"kind": "contact", "args": {"id": 3, "phase": "down", "x": 61, "y": 60}}, "after": {"value": 0, "changes": 0, "actions": ["begin"], "panels": 1}},
+        {"stage": "finger-up", "input": {"kind": "contact", "args": {"id": 3, "phase": "up", "x": 61, "y": 60}}, "before": {"value": 1, "changes": 1, "actions": ["drag-ended"], "panels": 0, "sha256": "3e1ba0bcc5f30aba3bde455c81e9d6821019dbb89071d00b3bc593701cbf4583"}, "after": {"value": 0, "changes": 0, "actions": ["drag-ended"], "panels": 1, "sha256": "78e1654485ec6f91e51a3d9048f017acf14a139ced649c2647ada1b898dabcb1"}},
+        {"stage": "release", "input": {"kind": "release", "args": [61, 84]}, "before": {"value": 1, "changes": 1, "panels": 0}, "after": {"value": 2, "changes": 1, "panels": 0}},
+        {"stage": "final", "input": {"kind": "wait-ms", "args": 34}, "before": {"value": 1, "changes": 1, "notesVisible": false, "panels": 0}, "after": {"value": 2, "changes": 1, "notesVisible": false, "panels": 0}}
+      ]
+    },
+    "mouse-incidental-outside": {
+      "checked": 67,
+      "firstFailureBefore": {"check": "finger-up.menuLenses", "expected": 1, "actual": 0},
+      "steps": [
+        {"stage": "initial", "input": {"kind": "initial"}, "after": {"value": 0, "changes": 0, "panels": 0}},
+        {"stage": "trigger", "input": {"kind": "press", "args": [61, 27]}, "after": {"value": 0, "changes": 0, "panels": 1}},
+        {"stage": "opening", "input": {"kind": "release", "args": [61, 27]}, "after": {"value": 0, "changes": 0, "panels": 1}},
+        {"stage": "revealed", "input": {"kind": "wait-ms", "args": 420}, "after": {"value": 0, "changes": 0, "notesVisible": true, "panels": 1}},
+        {"stage": "held", "input": {"kind": "press", "args": [61, 84]}, "after": {"value": 0, "changes": 0, "panels": 1}},
+        {"stage": "finger", "input": {"kind": "contact", "args": {"id": 3, "phase": "down", "x": 300, "y": 60}}, "after": {"value": 0, "changes": 0, "actions": ["begin"], "panels": 1}},
+        {"stage": "finger-up", "input": {"kind": "contact", "args": {"id": 3, "phase": "up", "x": 300, "y": 60}}, "before": {"value": 0, "changes": 0, "actions": ["drag-ended"], "panels": 0}, "after": {"value": 0, "changes": 0, "actions": ["drag-ended"], "panels": 1}},
+        {"stage": "release", "input": {"kind": "release", "args": [61, 84]}, "before": {"value": 0, "changes": 0, "panels": 0}, "after": {"value": 2, "changes": 1, "panels": 0}},
+        {"stage": "final", "input": {"kind": "wait-ms", "args": 34}, "before": {"value": 0, "changes": 0, "notesVisible": false, "panels": 0}, "after": {"value": 2, "changes": 1, "notesVisible": false, "panels": 0}}
+      ]
+    },
+    "touch-trigger-escape": {
+      "checked": 87,
+      "firstFailureBefore": {"check": "stale-trigger.menuLenses", "expected": 0, "actual": 1},
+      "steps": [
+        {"stage": "initial", "input": {"kind": "initial"}, "after": {"value": 0, "changes": 0, "panels": 0}},
+        {"stage": "trigger", "input": {"kind": "contact", "args": {"id": 1, "phase": "down", "x": 61, "y": 27}}, "after": {"value": 0, "changes": 0, "actions": ["begin"], "panels": 0}},
+        {"stage": "interrupt", "input": {"kind": "escape"}, "after": {"value": 0, "changes": 0, "panels": 0}},
+        {"stage": "stale-trigger", "input": {"kind": "contact", "args": {"id": 1, "phase": "up", "x": 61, "y": 27}}, "before": {"value": 0, "changes": 0, "actions": ["tap"], "panels": 1}, "after": {"value": 0, "changes": 0, "actions": ["tap"], "panels": 0}},
+        {"stage": "interrupted", "input": {"kind": "wait-ms", "args": 420}, "before": {"value": 0, "changes": 0, "notesVisible": true, "panels": 1, "sha256": "54b9a8564550e162e6138c53c5e3bb65ae63a7c1f38fc446c36e8ff357e912b8"}, "after": {"value": 0, "changes": 0, "notesVisible": false, "panels": 0, "sha256": "3e1ba0bcc5f30aba3bde455c81e9d6821019dbb89071d00b3bc593701cbf4583"}},
+        {"stage": "retry", "input": {"kind": "contact", "args": {"id": 1, "phase": "down", "x": 61, "y": 27}}, "before": {"value": 0, "changes": 0, "actions": ["begin"], "panels": 1}, "after": {"value": 0, "changes": 0, "actions": ["begin"], "panels": 0}},
+        {"stage": "reopen", "input": {"kind": "contact", "args": {"id": 1, "phase": "up", "x": 61, "y": 27}}, "before": {"value": 0, "changes": 0, "actions": ["drag-ended"], "panels": 0}, "after": {"value": 0, "changes": 0, "actions": ["tap"], "panels": 1}},
+        {"stage": "revealed", "input": {"kind": "wait-ms", "args": 420}, "before": {"value": 0, "changes": 0, "notesVisible": false, "panels": 0}, "after": {"value": 0, "changes": 0, "notesVisible": true, "panels": 1}},
+        {"stage": "row-press", "input": {"kind": "contact", "args": {"id": 4, "phase": "down", "x": 61, "y": 114}}, "before": {"value": 0, "changes": 0, "notesVisible": false, "actions": ["begin"], "panels": 0}, "after": {"value": 0, "changes": 0, "notesVisible": true, "actions": ["begin"], "panels": 1}},
+        {"stage": "row-release", "input": {"kind": "contact", "args": {"id": 4, "phase": "up", "x": 61, "y": 114}}, "before": {"value": 0, "changes": 0, "actions": ["tap"], "panels": 0}, "after": {"value": 2, "changes": 1, "actions": ["drag-ended"], "panels": 0}},
+        {"stage": "final", "input": {"kind": "wait-ms", "args": 34}, "before": {"value": 0, "changes": 0, "notesVisible": false, "panels": 0}, "after": {"value": 2, "changes": 1, "notesVisible": false, "panels": 0}}
+      ]
+    },
+    "touch-trigger-key": {
+      "checked": 87,
+      "firstFailureBefore": {"check": "stale-trigger.menuLenses", "expected": 0, "actual": 1},
+      "steps": [
+        {"stage": "initial", "input": {"kind": "initial"}, "after": {"value": 0, "changes": 0, "panels": 0}},
+        {"stage": "trigger", "input": {"kind": "contact", "args": {"id": 1, "phase": "down", "x": 61, "y": 27}}, "after": {"value": 0, "changes": 0, "actions": ["begin"], "panels": 0}},
+        {"stage": "interrupt", "input": {"kind": "home"}, "after": {"value": 0, "changes": 0, "panels": 0}},
+        {"stage": "stale-trigger", "input": {"kind": "contact", "args": {"id": 1, "phase": "up", "x": 61, "y": 27}}, "before": {"value": 0, "changes": 0, "actions": ["tap"], "panels": 1}, "after": {"value": 0, "changes": 0, "actions": ["tap"], "panels": 0}},
+        {"stage": "interrupted", "input": {"kind": "wait-ms", "args": 420}, "before": {"value": 0, "changes": 0, "notesVisible": true, "panels": 1}, "after": {"value": 0, "changes": 0, "notesVisible": false, "panels": 0}},
+        {"stage": "retry", "input": {"kind": "contact", "args": {"id": 1, "phase": "down", "x": 61, "y": 27}}, "before": {"value": 0, "changes": 0, "actions": ["begin"], "panels": 1}, "after": {"value": 0, "changes": 0, "actions": ["begin"], "panels": 0}},
+        {"stage": "reopen", "input": {"kind": "contact", "args": {"id": 1, "phase": "up", "x": 61, "y": 27}}, "before": {"value": 0, "changes": 0, "actions": ["drag-ended"], "panels": 0}, "after": {"value": 0, "changes": 0, "actions": ["tap"], "panels": 1}},
+        {"stage": "revealed", "input": {"kind": "wait-ms", "args": 420}, "before": {"value": 0, "changes": 0, "notesVisible": false, "panels": 0}, "after": {"value": 0, "changes": 0, "notesVisible": true, "panels": 1}},
+        {"stage": "row-press", "input": {"kind": "contact", "args": {"id": 4, "phase": "down", "x": 61, "y": 114}}, "before": {"value": 0, "changes": 0, "notesVisible": false, "actions": ["begin"], "panels": 0}, "after": {"value": 0, "changes": 0, "notesVisible": true, "actions": ["begin"], "panels": 1}},
+        {"stage": "row-release", "input": {"kind": "contact", "args": {"id": 4, "phase": "up", "x": 61, "y": 114}}, "before": {"value": 0, "changes": 0, "actions": ["tap"], "panels": 0}, "after": {"value": 2, "changes": 1, "actions": ["drag-ended"], "panels": 0}},
+        {"stage": "final", "input": {"kind": "wait-ms", "args": 34}, "before": {"value": 0, "changes": 0, "notesVisible": false, "panels": 0}, "after": {"value": 2, "changes": 1, "notesVisible": false, "panels": 0}}
+      ]
+    },
+    "touch-deactivate": {
+      "checked": 94,
+      "firstFailureBefore": null,
+      "steps": [
+        {"stage": "initial", "input": {"kind": "initial"}, "after": {"value": 0, "changes": 0, "panels": 0}},
+        {"stage": "trigger", "input": {"kind": "contact", "args": {"id": 1, "phase": "down", "x": 61, "y": 27}}, "after": {"value": 0, "changes": 0, "actions": ["begin"], "panels": 0}},
+        {"stage": "deactivate", "input": {"kind": "deactivate"}, "after": {"value": 0, "changes": 0, "panels": 0}},
+        {"stage": "reactivate", "input": {"kind": "reactivate"}, "after": {"value": 0, "changes": 0, "panels": 0}},
+        {"stage": "stale-trigger", "input": {"kind": "contact", "args": {"id": 1, "phase": "up", "x": 61, "y": 27}}, "after": {"value": 0, "changes": 0, "actions": ["tap"], "panels": 0}},
+        {"stage": "interrupted", "input": {"kind": "wait-ms", "args": 420}, "after": {"value": 0, "changes": 0, "notesVisible": false, "panels": 0}},
+        {"stage": "retry", "input": {"kind": "contact", "args": {"id": 1, "phase": "down", "x": 61, "y": 27}}, "after": {"value": 0, "changes": 0, "actions": ["begin"], "panels": 0}},
+        {"stage": "reopen", "input": {"kind": "contact", "args": {"id": 1, "phase": "up", "x": 61, "y": 27}}, "after": {"value": 0, "changes": 0, "actions": ["tap"], "panels": 1}},
+        {"stage": "revealed", "input": {"kind": "wait-ms", "args": 420}, "after": {"value": 0, "changes": 0, "notesVisible": true, "panels": 1}},
+        {"stage": "row-press", "input": {"kind": "contact", "args": {"id": 4, "phase": "down", "x": 61, "y": 114}}, "after": {"value": 0, "changes": 0, "notesVisible": true, "actions": ["begin"], "panels": 1}},
+        {"stage": "row-release", "input": {"kind": "contact", "args": {"id": 4, "phase": "up", "x": 61, "y": 114}}, "after": {"value": 2, "changes": 1, "actions": ["drag-ended"], "panels": 0}},
+        {"stage": "final", "input": {"kind": "wait-ms", "args": 34}, "after": {"value": 2, "changes": 1, "notesVisible": false, "panels": 0}}
+      ]
+    },
+    "touch-trigger-relocate": {
+      "checked": 94,
+      "firstFailureBefore": null,
+      "steps": [
+        {"stage": "initial", "input": {"kind": "initial"}, "after": {"value": 0, "changes": 0, "panels": 0}},
+        {"stage": "trigger", "input": {"kind": "contact", "args": {"id": 1, "phase": "down", "x": 61, "y": 27}}, "after": {"value": 0, "changes": 0, "actions": ["begin"], "panels": 0}},
+        {"stage": "move", "input": {"kind": "relocate", "args": true}, "after": {"value": 0, "changes": 0, "panels": 0}},
+        {"stage": "return", "input": {"kind": "relocate", "args": false}, "after": {"value": 0, "changes": 0, "panels": 0}},
+        {"stage": "stale-trigger", "input": {"kind": "contact", "args": {"id": 1, "phase": "up", "x": 61, "y": 27}}, "after": {"value": 0, "changes": 0, "actions": ["tap"], "panels": 0}},
+        {"stage": "interrupted", "input": {"kind": "wait-ms", "args": 420}, "after": {"value": 0, "changes": 0, "notesVisible": false, "panels": 0}},
+        {"stage": "retry", "input": {"kind": "contact", "args": {"id": 1, "phase": "down", "x": 61, "y": 27}}, "after": {"value": 0, "changes": 0, "actions": ["begin"], "panels": 0}},
+        {"stage": "reopen", "input": {"kind": "contact", "args": {"id": 1, "phase": "up", "x": 61, "y": 27}}, "after": {"value": 0, "changes": 0, "actions": ["tap"], "panels": 1}},
+        {"stage": "revealed", "input": {"kind": "wait-ms", "args": 420}, "after": {"value": 0, "changes": 0, "notesVisible": true, "panels": 1}},
+        {"stage": "row-press", "input": {"kind": "contact", "args": {"id": 4, "phase": "down", "x": 61, "y": 114}}, "after": {"value": 0, "changes": 0, "notesVisible": true, "actions": ["begin"], "panels": 1}},
+        {"stage": "row-release", "input": {"kind": "contact", "args": {"id": 4, "phase": "up", "x": 61, "y": 114}}, "after": {"value": 2, "changes": 1, "actions": ["drag-ended"], "panels": 0}},
+        {"stage": "final", "input": {"kind": "wait-ms", "args": 34}, "after": {"value": 2, "changes": 1, "notesVisible": false, "panels": 0}}
+      ]
+    },
+    "touch-opening-escape": {
+      "checked": 87,
+      "firstFailureBefore": null,
+      "steps": [
+        {"stage": "initial", "input": {"kind": "initial"}, "after": {"value": 0, "changes": 0, "panels": 0}},
+        {"stage": "trigger", "input": {"kind": "contact", "args": {"id": 1, "phase": "down", "x": 61, "y": 27}}, "after": {"value": 0, "changes": 0, "actions": ["begin"], "panels": 0}},
+        {"stage": "opening", "input": {"kind": "contact", "args": {"id": 1, "phase": "up", "x": 61, "y": 27}}, "after": {"value": 0, "changes": 0, "actions": ["tap"], "panels": 1}},
+        {"stage": "dismiss", "input": {"kind": "escape"}, "after": {"value": 0, "changes": 0, "panels": 0}},
+        {"stage": "interrupted", "input": {"kind": "wait-ms", "args": 420}, "after": {"value": 0, "changes": 0, "notesVisible": false, "panels": 0}},
+        {"stage": "retry", "input": {"kind": "contact", "args": {"id": 1, "phase": "down", "x": 61, "y": 27}}, "after": {"value": 0, "changes": 0, "actions": ["begin"], "panels": 0}},
+        {"stage": "reopen", "input": {"kind": "contact", "args": {"id": 1, "phase": "up", "x": 61, "y": 27}}, "after": {"value": 0, "changes": 0, "actions": ["tap"], "panels": 1}},
+        {"stage": "revealed", "input": {"kind": "wait-ms", "args": 420}, "after": {"value": 0, "changes": 0, "notesVisible": true, "panels": 1}},
+        {"stage": "row-press", "input": {"kind": "contact", "args": {"id": 4, "phase": "down", "x": 61, "y": 114}}, "after": {"value": 0, "changes": 0, "notesVisible": true, "actions": ["begin"], "panels": 1}},
+        {"stage": "row-release", "input": {"kind": "contact", "args": {"id": 4, "phase": "up", "x": 61, "y": 114}}, "after": {"value": 2, "changes": 1, "actions": ["drag-ended"], "panels": 0}},
+        {"stage": "final", "input": {"kind": "wait-ms", "args": 34}, "after": {"value": 2, "changes": 1, "notesVisible": false, "panels": 0}}
+      ]
+    },
+    "mouse-opening-escape": {
+      "checked": 81,
+      "firstFailureBefore": null,
+      "steps": [
+        {"stage": "initial", "input": {"kind": "initial"}, "after": {"value": 0, "changes": 0, "panels": 0}},
+        {"stage": "trigger", "input": {"kind": "press", "args": [61, 27]}, "after": {"value": 0, "changes": 0, "panels": 1}},
+        {"stage": "opening", "input": {"kind": "release", "args": [61, 27]}, "after": {"value": 0, "changes": 0, "panels": 1}},
+        {"stage": "dismiss", "input": {"kind": "escape"}, "after": {"value": 0, "changes": 0, "panels": 0}},
+        {"stage": "interrupted", "input": {"kind": "wait-ms", "args": 420}, "after": {"value": 0, "changes": 0, "notesVisible": false, "panels": 0}},
+        {"stage": "retry", "input": {"kind": "press", "args": [61, 27]}, "after": {"value": 0, "changes": 0, "panels": 1}},
+        {"stage": "reopen", "input": {"kind": "release", "args": [61, 27]}, "after": {"value": 0, "changes": 0, "panels": 1}},
+        {"stage": "revealed", "input": {"kind": "wait-ms", "args": 420}, "after": {"value": 0, "changes": 0, "notesVisible": true, "panels": 1}},
+        {"stage": "row-press", "input": {"kind": "press", "args": [61, 84]}, "after": {"value": 0, "changes": 0, "notesVisible": true, "panels": 1}},
+        {"stage": "row-release", "input": {"kind": "release", "args": [61, 84]}, "after": {"value": 2, "changes": 1, "panels": 0}},
+        {"stage": "final", "input": {"kind": "wait-ms", "args": 34}, "after": {"value": 2, "changes": 1, "notesVisible": false, "panels": 0}}
+      ]
+    },
+    "mouse-reverse-branch": {
+      "checked": 73,
+      "firstFailureBefore": null,
+      "steps": [
+        {"stage": "initial", "input": {"kind": "initial"}, "after": {"value": 0, "changes": 0, "panels": 0}},
+        {"stage": "trigger", "input": {"kind": "press", "args": [61, 27]}, "after": {"value": 0, "changes": 0, "panels": 1}},
+        {"stage": "opening", "input": {"kind": "release", "args": [61, 27]}, "after": {"value": 0, "changes": 0, "panels": 1}},
+        {"stage": "parent", "input": {"kind": "wait-ms", "args": 420}, "after": {"value": 0, "changes": 0, "panels": 1}},
+        {"stage": "branch-open", "input": {"kind": "burst", "args": [{"kind": "arrow-down"}, {"kind": "arrow-right"}]}, "after": {"value": 0, "changes": 0, "panels": 2}},
+        {"stage": "back", "input": {"kind": "escape"}, "after": {"value": 0, "changes": 0, "panels": 1}},
+        {"stage": "again", "input": {"kind": "arrow-right"}, "after": {"value": 0, "changes": 0, "panels": 2}},
+        {"stage": "revealed", "input": {"kind": "wait-ms", "args": 420}, "after": {"value": 0, "changes": 0, "notesVisible": true, "panels": 2}},
+        {"stage": "choose", "input": {"kind": "burst", "args": [{"kind": "arrow-down"}, {"kind": "space"}]}, "after": {"value": 2, "changes": 1, "panels": 0}},
+        {"stage": "final", "input": {"kind": "wait-ms", "args": 34}, "after": {"value": 2, "changes": 1, "notesVisible": false, "panels": 0}}
+      ]
+    },
+    "touch-reverse-branch": {
+      "checked": 75,
+      "firstFailureBefore": null,
+      "steps": [
+        {"stage": "initial", "input": {"kind": "initial"}, "after": {"value": 0, "changes": 0, "panels": 0}},
+        {"stage": "trigger", "input": {"kind": "contact", "args": {"id": 1, "phase": "down", "x": 61, "y": 27}}, "after": {"value": 0, "changes": 0, "actions": ["begin"], "panels": 0}},
+        {"stage": "opening", "input": {"kind": "contact", "args": {"id": 1, "phase": "up", "x": 61, "y": 27}}, "after": {"value": 0, "changes": 0, "actions": ["tap"], "panels": 1}},
+        {"stage": "parent", "input": {"kind": "wait-ms", "args": 420}, "after": {"value": 0, "changes": 0, "panels": 1}},
+        {"stage": "branch-open", "input": {"kind": "burst", "args": [{"kind": "arrow-down"}, {"kind": "arrow-right"}]}, "after": {"value": 0, "changes": 0, "panels": 2}},
+        {"stage": "back", "input": {"kind": "escape"}, "after": {"value": 0, "changes": 0, "panels": 1}},
+        {"stage": "again", "input": {"kind": "arrow-right"}, "after": {"value": 0, "changes": 0, "panels": 2}},
+        {"stage": "revealed", "input": {"kind": "wait-ms", "args": 420}, "after": {"value": 0, "changes": 0, "notesVisible": true, "panels": 2}},
+        {"stage": "choose", "input": {"kind": "burst", "args": [{"kind": "arrow-down"}, {"kind": "space"}]}, "after": {"value": 2, "changes": 1, "panels": 0}},
+        {"stage": "final", "input": {"kind": "wait-ms", "args": 34}, "after": {"value": 2, "changes": 1, "notesVisible": false, "panels": 0}}
+      ]
+    },
+    "mouse-row-reenable": {
+      "checked": 80,
+      "firstFailureBefore": {"check": "replace.menuLenses", "expected": 1, "actual": 0},
+      "steps": [
+        {"stage": "initial", "input": {"kind": "initial"}, "after": {"value": 0, "changes": 0, "panels": 0}},
+        {"stage": "trigger", "input": {"kind": "press", "args": [61, 27]}, "after": {"value": 0, "changes": 0, "panels": 1}},
+        {"stage": "opening", "input": {"kind": "release", "args": [61, 27]}, "after": {"value": 0, "changes": 0, "panels": 1}},
+        {"stage": "revealed", "input": {"kind": "wait-ms", "args": 420}, "after": {"value": 0, "changes": 0, "notesVisible": true, "panels": 1}},
+        {"stage": "held", "input": {"kind": "press", "args": [61, 84]}, "after": {"value": 0, "changes": 0, "panels": 1}},
+        {"stage": "replace", "input": {"kind": "swap-command", "args": true}, "before": {"value": 0, "changes": 0, "panels": 0, "sha256": "3e1ba0bcc5f30aba3bde455c81e9d6821019dbb89071d00b3bc593701cbf4583"}, "after": {"value": 0, "changes": 0, "panels": 1, "sha256": "d52e1ffefdfc682911666de4f12491c222060e8acb9876026b25dcb28595aadc"}},
+        {"stage": "restore", "input": {"kind": "swap-command", "args": false}, "before": {"value": 0, "changes": 0, "panels": 0}, "after": {"value": 0, "changes": 0, "panels": 1}},
+        {"stage": "late-up", "input": {"kind": "release", "args": [61, 84]}, "before": {"value": 0, "changes": 0, "panels": 0}, "after": {"value": 0, "changes": 0, "panels": 1}},
+        {"stage": "row-press", "input": {"kind": "press", "args": [61, 84]}, "before": {"value": 0, "changes": 0, "notesVisible": false, "panels": 0}, "after": {"value": 0, "changes": 0, "notesVisible": true, "panels": 1}},
+        {"stage": "row-release", "input": {"kind": "release", "args": [61, 84]}, "before": {"value": 0, "changes": 0, "panels": 0}, "after": {"value": 2, "changes": 1, "panels": 0}},
+        {"stage": "final", "input": {"kind": "wait-ms", "args": 34}, "before": {"value": 0, "changes": 0, "notesVisible": false, "panels": 0}, "after": {"value": 2, "changes": 1, "notesVisible": false, "panels": 0}}
+      ]
+    },
+    "touch-row-reenable": {
+      "checked": 86,
+      "firstFailureBefore": null,
+      "steps": [
+        {"stage": "initial", "input": {"kind": "initial"}, "after": {"value": 0, "changes": 0, "panels": 0}},
+        {"stage": "trigger", "input": {"kind": "contact", "args": {"id": 1, "phase": "down", "x": 61, "y": 27}}, "after": {"value": 0, "changes": 0, "actions": ["begin"], "panels": 0}},
+        {"stage": "opening", "input": {"kind": "contact", "args": {"id": 1, "phase": "up", "x": 61, "y": 27}}, "after": {"value": 0, "changes": 0, "actions": ["tap"], "panels": 1}},
+        {"stage": "revealed", "input": {"kind": "wait-ms", "args": 420}, "after": {"value": 0, "changes": 0, "notesVisible": true, "panels": 1}},
+        {"stage": "held", "input": {"kind": "contact", "args": {"id": 2, "phase": "down", "x": 61, "y": 114}}, "after": {"value": 0, "changes": 0, "actions": ["begin"], "panels": 1}},
+        {"stage": "replace", "input": {"kind": "swap-command", "args": true}, "after": {"value": 0, "changes": 0, "panels": 1}},
+        {"stage": "restore", "input": {"kind": "swap-command", "args": false}, "after": {"value": 0, "changes": 0, "panels": 1}},
+        {"stage": "late-up", "input": {"kind": "contact", "args": {"id": 2, "phase": "up", "x": 61, "y": 114}}, "after": {"value": 0, "changes": 0, "actions": ["drag-ended"], "panels": 1}},
+        {"stage": "row-press", "input": {"kind": "contact", "args": {"id": 4, "phase": "down", "x": 61, "y": 114}}, "after": {"value": 0, "changes": 0, "notesVisible": true, "actions": ["begin"], "panels": 1}},
+        {"stage": "row-release", "input": {"kind": "contact", "args": {"id": 4, "phase": "up", "x": 61, "y": 114}}, "after": {"value": 2, "changes": 1, "actions": ["drag-ended"], "panels": 0}},
+        {"stage": "final", "input": {"kind": "wait-ms", "args": 34}, "after": {"value": 2, "changes": 1, "notesVisible": false, "panels": 0}}
+      ]
+    },
+    "mouse-row-navigate": {
+      "checked": 65,
+      "firstFailureBefore": null,
+      "steps": [
+        {"stage": "initial", "input": {"kind": "initial"}, "after": {"value": 0, "changes": 0, "panels": 0}},
+        {"stage": "trigger", "input": {"kind": "press", "args": [61, 27]}, "after": {"value": 0, "changes": 0, "panels": 1}},
+        {"stage": "opening", "input": {"kind": "release", "args": [61, 27]}, "after": {"value": 0, "changes": 0, "panels": 1}},
+        {"stage": "revealed", "input": {"kind": "wait-ms", "args": 420}, "after": {"value": 0, "changes": 0, "notesVisible": true, "panels": 1}},
+        {"stage": "held", "input": {"kind": "press", "args": [61, 84]}, "after": {"value": 0, "changes": 0, "panels": 1}},
+        {"stage": "takeover", "input": {"kind": "home"}, "after": {"value": 0, "changes": 0, "panels": 1}},
+        {"stage": "late-up", "input": {"kind": "release", "args": [61, 84]}, "after": {"value": 0, "changes": 0, "panels": 1}},
+        {"stage": "choose", "input": {"kind": "burst", "args": [{"kind": "arrow-down"}, {"kind": "space"}]}, "after": {"value": 2, "changes": 1, "panels": 0}},
+        {"stage": "final", "input": {"kind": "wait-ms", "args": 34}, "after": {"value": 2, "changes": 1, "notesVisible": false, "panels": 0}}
+      ]
+    },
+    "touch-row-navigate": {
+      "checked": 69,
+      "firstFailureBefore": null,
+      "steps": [
+        {"stage": "initial", "input": {"kind": "initial"}, "after": {"value": 0, "changes": 0, "panels": 0}},
+        {"stage": "trigger", "input": {"kind": "contact", "args": {"id": 1, "phase": "down", "x": 61, "y": 27}}, "after": {"value": 0, "changes": 0, "actions": ["begin"], "panels": 0}},
+        {"stage": "opening", "input": {"kind": "contact", "args": {"id": 1, "phase": "up", "x": 61, "y": 27}}, "after": {"value": 0, "changes": 0, "actions": ["tap"], "panels": 1}},
+        {"stage": "revealed", "input": {"kind": "wait-ms", "args": 420}, "after": {"value": 0, "changes": 0, "notesVisible": true, "panels": 1}},
+        {"stage": "held", "input": {"kind": "contact", "args": {"id": 2, "phase": "down", "x": 61, "y": 114}}, "after": {"value": 0, "changes": 0, "actions": ["begin"], "panels": 1}},
+        {"stage": "takeover", "input": {"kind": "home"}, "after": {"value": 0, "changes": 0, "panels": 1}},
+        {"stage": "late-up", "input": {"kind": "contact", "args": {"id": 2, "phase": "up", "x": 61, "y": 114}}, "after": {"value": 0, "changes": 0, "actions": ["drag-ended"], "panels": 1}},
+        {"stage": "choose", "input": {"kind": "burst", "args": [{"kind": "arrow-down"}, {"kind": "space"}]}, "after": {"value": 2, "changes": 1, "panels": 0}},
+        {"stage": "final", "input": {"kind": "wait-ms", "args": 34}, "after": {"value": 2, "changes": 1, "notesVisible": false, "panels": 0}}
+      ]
+    },
+    "mouse-row-cross": {
+      "checked": 58,
+      "firstFailureBefore": null,
+      "steps": [
+        {"stage": "initial", "input": {"kind": "initial"}, "after": {"value": 0, "changes": 0, "panels": 0}},
+        {"stage": "trigger", "input": {"kind": "press", "args": [61, 27]}, "after": {"value": 0, "changes": 0, "panels": 1}},
+        {"stage": "opening", "input": {"kind": "release", "args": [61, 27]}, "after": {"value": 0, "changes": 0, "panels": 1}},
+        {"stage": "revealed", "input": {"kind": "wait-ms", "args": 420}, "after": {"value": 0, "changes": 0, "notesVisible": true, "panels": 1}},
+        {"stage": "held", "input": {"kind": "press", "args": [61, 60]}, "after": {"value": 0, "changes": 0, "panels": 1}},
+        {"stage": "drag", "input": {"kind": "drag", "args": [61, 84]}, "after": {"value": 0, "changes": 0, "panels": 1}},
+        {"stage": "release", "input": {"kind": "release", "args": [61, 84]}, "after": {"value": 2, "changes": 1, "panels": 0}},
+        {"stage": "final", "input": {"kind": "wait-ms", "args": 34}, "after": {"value": 2, "changes": 1, "notesVisible": false, "panels": 0}}
+      ]
+    }
+  }
+}
