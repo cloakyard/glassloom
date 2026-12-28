@@ -25,6 +25,12 @@ The [comparison](../../../site/scripts/test-webgl-tiles.mjs) renders the same la
 
 The earlier tile requested 48 KiB for RGB8 or 64 KiB for RGBA8. A large panel can now use up to 768 KiB or 1 MiB respectively, excluding driver padding. The tile grows only for sufficiently large updates, stays within one eighth of the backing area above the minimum size and returns to 128 px on a low-memory retry. Loss of overlap and suspension release the texture.
 
+## Packaged preview
+
+The [consumer checks](../../web/consumer.json) passed in Chromium, Firefox and WebKit. Two ZIP builds of `glassloom-44e96e80d175ef83` had SHA-256 digest `f766d2618b05dfad67417b7b1ae2223724ba4571445a5f44df2e931d3947256c`. All 84 checksums matched after extraction. The extracted modules matched the ones used in the pixel comparisons.
+
+[Chromium](package/chromium-validation.json) and [WebKit](package/webkit-validation.json) each passed 1,000 WebGPU and WebGL 2 recovery checks on the M2 Max. The extracted build reproduced the [vertical exits](../dock-feedback/vertical/after.json) and [sampling counts](../adaptive-reuse/after.json) byte for byte. The [mixed photo results](../slider-web/package/adaptive-motion.json) matched apart from the module identifier. All 144 labels passed 4.5∶1, with zero misses on 120 rapid Clear changes.
+
 ## Repeat
 
 Build the baseline from `49150adb6` in a separate checkout and copy its `target/Aperture.html` to `target/Previous.html` here. Use the [simulator prerequisites](../../interaction/aperture/swiftui-27/turns/README.md#reproduce). Stop virtual machines before booting either simulator. Use fresh output directories.

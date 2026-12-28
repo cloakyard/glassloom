@@ -547,6 +547,7 @@ jobs:
           node site/scripts/check-apple-gpu.mjs evidence/verification/control-updates/package --validation-only
           node site/scripts/check-apple-gpu.mjs evidence/verification/button-ownership/package --validation-only
           node site/scripts/check-apple-gpu.mjs evidence/verification/slider-web/package --validation-only
+          node site/scripts/check-apple-gpu.mjs evidence/verification/scene-work/package --validation-only
           node site/scripts/check-apple-gpu.mjs evidence/verification/stepper/package --validation-only
           node site/scripts/check-apple-gpu.mjs evidence/web/hardware/coast/raised --validation-only
           node site/scripts/check-apple-gpu.mjs evidence/interaction/convergence/search-web/tablet/drag/presented/repair/validation --validation-only
