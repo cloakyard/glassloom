@@ -163,7 +163,7 @@ def check_web(row, step):
     return row["focus"]
 
 
-def replay(folder, host, scale, *, opaque=False):
+def replay(folder, host, scale, *, opaque=False, titlebar=32):
     mac = host == "mac"
     if host != "web":
         print(host, scale, flush=True)
@@ -189,7 +189,7 @@ def replay(folder, host, scale, *, opaque=False):
             assert row["dpi"] == 96 and row["size"] == [688, 484]
         else:
             focus[step] = check_web(row, step) if host == "web" else check_tree(row, step)
-        frame = rgb(folder/(step+".png"))[32 if mac else 0:]
+        frame = rgb(folder/(step+".png"))[titlebar * scale if mac else 0:]
         assert frame.shape == (484*scale, 688*scale, 3)
         frames[step] = frame
         found = []
