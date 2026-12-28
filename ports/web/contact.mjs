@@ -35,7 +35,7 @@ export function preventReturnRepeat(event) {
 // A direct press can retain the previous ring. Firefox can also keep
 // :focus-visible off after returning from a touch menu. Only override
 // the input modality while this field has native focus.
-export function controlFocus(field,signal) {
+export function controlFocus(field,signal,{mouse = false} = {}) {
   const clear = ()=>field.removeAttribute("data-gl-focus");
   field.addEventListener("keydown",event=>{
     if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.key==="Shift") return;
@@ -44,7 +44,7 @@ export function controlFocus(field,signal) {
   field.addEventListener("blur",clear,{signal});
   signal.addEventListener("abort",clear,{once:true});
   return type=>{
-    if ((type==="touch" || type==="pen") && field.getRootNode().activeElement===field)
+    if ((type==="touch" || type==="pen" || (mouse && type==="mouse")) && field.getRootNode().activeElement===field)
       field.dataset.glFocus = "direct";
     else clear();
   };

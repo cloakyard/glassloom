@@ -1,0 +1,275 @@
+{
+  "version": "161.0.8219.4",
+  "tab": "Tab",
+  "boxes": [
+    {
+      "x": 100,
+      "y": 120,
+      "width": 47,
+      "height": 44
+    },
+    {
+      "x": 147,
+      "y": 120,
+      "width": 47,
+      "height": 44
+    }
+  ],
+  "states": {
+    "rest": {
+      "value": 10,
+      "focus": "",
+      "disabled": [
+        false,
+        false
+      ],
+      "held": "",
+      "events": []
+    },
+    "increment": {
+      "value": 12,
+      "focus": "plus",
+      "disabled": [
+        false,
+        false
+      ],
+      "held": "",
+      "events": [
+        [
+          "input",
+          12
+        ],
+        [
+          "change",
+          12
+        ]
+      ]
+    },
+    "decrement": {
+      "value": 10,
+      "focus": "minus",
+      "disabled": [
+        false,
+        false
+      ],
+      "held": "",
+      "events": [
+        [
+          "input",
+          10
+        ],
+        [
+          "change",
+          10
+        ]
+      ]
+    },
+    "focus": {
+      "value": 10,
+      "focus": "minus",
+      "disabled": [
+        false,
+        false
+      ],
+      "held": "",
+      "events": []
+    },
+    "space": {
+      "value": 8,
+      "focus": "minus",
+      "disabled": [
+        false,
+        false
+      ],
+      "held": "",
+      "events": [
+        [
+          "input",
+          8
+        ],
+        [
+          "change",
+          8
+        ]
+      ]
+    },
+    "enter": {
+      "value": 10,
+      "focus": "plus",
+      "disabled": [
+        false,
+        false
+      ],
+      "held": "",
+      "events": [
+        [
+          "input",
+          10
+        ],
+        [
+          "change",
+          10
+        ]
+      ]
+    },
+    "down": {
+      "value": 12,
+      "focus": "plus",
+      "disabled": [
+        false,
+        false
+      ],
+      "held": "plus",
+      "events": [
+        [
+          "input",
+          12
+        ],
+        [
+          "change",
+          12
+        ]
+      ]
+    },
+    "limit": {
+      "value": 20,
+      "focus": "plus",
+      "disabled": [
+        false,
+        true
+      ],
+      "held": "",
+      "events": [
+        [
+          "input",
+          14
+        ],
+        [
+          "change",
+          14
+        ],
+        [
+          "input",
+          16
+        ],
+        [
+          "change",
+          16
+        ],
+        [
+          "input",
+          18
+        ],
+        [
+          "change",
+          18
+        ],
+        [
+          "input",
+          20
+        ],
+        [
+          "change",
+          20
+        ]
+      ]
+    },
+    "release": {
+      "value": 20,
+      "focus": "plus",
+      "disabled": [
+        false,
+        true
+      ],
+      "held": "",
+      "events": []
+    },
+    "blocked-high": {
+      "value": 20,
+      "focus": "plus",
+      "disabled": [
+        false,
+        true
+      ],
+      "held": "",
+      "events": []
+    },
+    "touch": {
+      "value": 18,
+      "focus": "minus",
+      "disabled": [
+        false,
+        false
+      ],
+      "held": "",
+      "events": [
+        [
+          "input",
+          18
+        ],
+        [
+          "change",
+          18
+        ]
+      ]
+    },
+    "blocked-low": {
+      "value": 0,
+      "focus": "minus",
+      "disabled": [
+        true,
+        false
+      ],
+      "held": "",
+      "events": []
+    },
+    "before-disable": {
+      "value": 12,
+      "focus": "plus",
+      "disabled": [
+        false,
+        false
+      ],
+      "held": "plus",
+      "events": [
+        [
+          "input",
+          12
+        ],
+        [
+          "change",
+          12
+        ]
+      ]
+    },
+    "disabled": {
+      "value": 12,
+      "focus": "plus",
+      "disabled": [
+        true,
+        true
+      ],
+      "held": "",
+      "events": []
+    },
+    "recovery": {
+      "value": 12,
+      "focus": "plus",
+      "disabled": [
+        false,
+        false
+      ],
+      "held": "",
+      "events": [
+        [
+          "input",
+          12
+        ],
+        [
+          "change",
+          12
+        ]
+      ]
+    }
+  }
+}

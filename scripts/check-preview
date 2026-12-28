@@ -239,6 +239,12 @@ activity=evidence/interaction/activity
 indicators=evidence/interaction/indicators
 "$python" scripts/verify-indicators.py "$indicators" --check-recorded
 links=evidence/interaction/links
+"$python" scripts/verify-picker-interruptions.py
+"$python" scripts/verify-form-parity.py
+"$python" -m unittest discover -s scripts -p test_form_parity.py
+"$python" scripts/verify-navigation-parity.py
+"$python" scripts/verify-stepper-parity.py
+"$python" scripts/verify-web-stepper.py
 "$python" scripts/verify-link-parity.py
 "$python" scripts/verify-layout-parity.py
 "$python" scripts/verify-split-parity.py

@@ -1,4 +1,4 @@
-import {bindActivation,bindContact,disabledRegion,sameBox,scrollHoldMs,watchGesture,watchFormReset,afterFormReset} from "./contact.mjs";
+import {bindActivation,bindContact,controlFocus,disabledRegion,sameBox,scrollHoldMs,watchGesture,watchFormReset,afterFormReset} from "./contact.mjs";
 import {motionClock} from "./spring.mjs";
 
 // One number field owns the value, form reset, bounds and decimal lattice.
@@ -19,6 +19,7 @@ export function mountStepper(field,{decrement,increment,repeatDelay = 500,repeat
   if (typeof touchRepeat!=="boolean") throw new TypeError("Expected a boolean touchRepeat");
   const win = field.ownerDocument.defaultView;
   const events = new AbortController(), {signal} = events;
+  const focusSource = buttons.map(b => controlFocus(b,signal,{mouse:true}));
   const previous = buttons.map(b => b.getAttribute("aria-disabled"));
   const probe = field.cloneNode();
   let hold, timer, notification;
@@ -136,8 +137,9 @@ export function mountStepper(field,{decrement,increment,repeatDelay = 500,repeat
         // Focus belongs to the pressed half unless the host redirects
         // it. Do not let a later default mousedown undo that handoff.
         event.preventDefault();
-        buttons[i].focus({preventScroll:true});
+        buttons[i].focus({preventScroll:true,focusVisible:false});
       }
+      if (!signal.aborted) focusSource[i](event.pointerType);
       checkField();
       if (session.aborted || signal.aborted || !canStep(i) ||
           (mouse && group.getRootNode().activeElement!==buttons[i])) return cancel();

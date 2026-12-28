@@ -1233,7 +1233,7 @@ button.gl-button:is(:disabled,[aria-disabled=true]) { cursor: default; opacity: 
   button.gl-button > span { border: 1px solid ButtonText; }
 }
 
-/* One continuous 94 × 32 face, two independently focusable 47 × 44 targets. */
+/* A continuous 93 × 32 face covers two independently focusable 47 × 44 targets. */
 .gl-stepper {
   position: relative; display: inline-grid; grid-template-columns: repeat(2,minmax(47px,1fr));
   vertical-align: middle; user-select: none; -webkit-user-select: none; touch-action: manipulation;
@@ -1242,19 +1242,27 @@ button.gl-button:is(:disabled,[aria-disabled=true]) { cursor: default; opacity: 
   content: ""; position: absolute; pointer-events: none;
 }
 .gl-stepper::before {
-  inset: 6px 0; border-radius: 999px; background: var(--gl-stepper-track,light-dark(#0000000e,#ffffff16));
+  inset: 6px .5px; border-radius: 999px;
+  background: var(--gl-stepper-track,light-dark(#00000f11,#f2f2ff13));
 }
 .gl-stepper::after {
-  width: 1px; height: 14px; left: 50%; top: calc(50% - 7px);
-  background: currentColor; opacity: .22;
+  width: 1px; height: 24px; left: calc(50% - .5px); top: calc(50% - 12px);
+  background: light-dark(#00000f39,#fbfbff47); border-radius: 1px;
 }
 .gl-stepper > button {
-  position: relative; appearance: none; min-height: 44px; padding: 6px 0;
+  position: relative; appearance: none; min-height: 44px; padding: 4px 0 8px;
   background: transparent; color: inherit; outline-offset: -3px; border: none;
-  border-radius: 999px; font: 500 20px/1 system-ui,sans-serif; cursor: pointer;
+  border-radius: 999px; font: 400 26px/1 system-ui,sans-serif; cursor: pointer;
   touch-action: manipulation; -webkit-tap-highlight-color: transparent;
 }
-.gl-stepper > button:is([aria-disabled=true],:disabled) { opacity: .4; cursor: default; }
+.gl-stepper > button[data-gl-focus=direct]:focus { outline: none; }
+.gl-stepper > button:is(:focus-visible,[data-gl-focus=keyboard]:focus):not([data-gl-focus=direct]) {
+  outline: 2px solid var(--gl-focus,light-dark(#0064d1,#65baff));
+}
+/* A limit can be focused. Dim just the glyph so its ring stays legible. */
+.gl-stepper > button:is([aria-disabled=true],:disabled) {
+  color: color-mix(in srgb,currentColor 40%,transparent); cursor: default;
+}
 .gl-stepper > button[data-gl-stepping]::before {
   content: ""; position: absolute; inset: 6px 0; border-radius: inherit;
   background: currentColor; opacity: .12; pointer-events: none;
@@ -1280,6 +1288,8 @@ button.gl-button:is(:disabled,[aria-disabled=true]) { cursor: default; opacity: 
 }
 @media (forced-colors: active) {
   .gl-stepper::before { border: 1px solid ButtonText; }
+  .gl-stepper { --gl-focus: Highlight; }
+  .gl-stepper > button:is([aria-disabled=true],:disabled) { color: GrayText; }
 }
 
 /* Match inherited labels and currentColor symbols to the live material.

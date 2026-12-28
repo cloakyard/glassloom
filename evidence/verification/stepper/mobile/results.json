@@ -1,0 +1,226 @@
+{
+  "iPhone": {
+    "light": {
+      "afterDecrement": "10",
+      "afterIncrement": "12",
+      "appearance": "light",
+      "crop": [
+        142,
+        423,
+        118,
+        56
+      ],
+      "decrement": {
+        "bounds": [
+          154.66666666666666,
+          435,
+          46.5,
+          32
+        ],
+        "enabled": true,
+        "hittable": true,
+        "label": "Quantity, Decrement",
+        "value": "10"
+      },
+      "increment": {
+        "bounds": [
+          201.16666666666666,
+          435,
+          46.5,
+          32
+        ],
+        "enabled": true,
+        "hittable": true,
+        "label": "Quantity, Increment",
+        "value": "10"
+      },
+      "os": "Version 27.3 (Build 24C64)",
+      "reduceMotion": false,
+      "reduceTransparency": false,
+      "scale": 3,
+      "screenPixels": [
+        1206,
+        2622
+      ],
+      "stepper": {
+        "bounds": [
+          154.66666666666666,
+          435,
+          93,
+          32
+        ],
+        "enabled": true,
+        "hittable": true,
+        "label": "Quantity",
+        "value": "10"
+      }
+    },
+    "dark": {
+      "afterDecrement": "10",
+      "afterIncrement": "12",
+      "appearance": "dark",
+      "crop": [
+        142,
+        423,
+        118,
+        56
+      ],
+      "decrement": {
+        "bounds": [
+          154.66666666666666,
+          435,
+          46.5,
+          32
+        ],
+        "enabled": true,
+        "hittable": true,
+        "label": "Quantity, Decrement",
+        "value": "10"
+      },
+      "increment": {
+        "bounds": [
+          201.16666666666666,
+          435,
+          46.5,
+          32
+        ],
+        "enabled": true,
+        "hittable": true,
+        "label": "Quantity, Increment",
+        "value": "10"
+      },
+      "os": "Version 27.3 (Build 24C64)",
+      "reduceMotion": false,
+      "reduceTransparency": false,
+      "scale": 3,
+      "screenPixels": [
+        1206,
+        2622
+      ],
+      "stepper": {
+        "bounds": [
+          154.66666666666666,
+          435,
+          93,
+          32
+        ],
+        "enabled": true,
+        "hittable": true,
+        "label": "Quantity",
+        "value": "10"
+      }
+    }
+  },
+  "iPad": {
+    "light": {
+      "afterDecrement": "10",
+      "afterIncrement": "12",
+      "appearance": "light",
+      "crop": [
+        351,
+        568,
+        118,
+        56
+      ],
+      "decrement": {
+        "bounds": [
+          363.5,
+          580,
+          46.5,
+          32
+        ],
+        "enabled": true,
+        "hittable": true,
+        "label": "Quantity, Decrement",
+        "value": "10"
+      },
+      "increment": {
+        "bounds": [
+          410,
+          580,
+          46.5,
+          32
+        ],
+        "enabled": true,
+        "hittable": true,
+        "label": "Quantity, Increment",
+        "value": "10"
+      },
+      "os": "Version 27.3 (Build 24C64)",
+      "reduceMotion": false,
+      "reduceTransparency": false,
+      "scale": 2,
+      "screenPixels": [
+        1640,
+        2360
+      ],
+      "stepper": {
+        "bounds": [
+          363.5,
+          580,
+          93,
+          32
+        ],
+        "enabled": true,
+        "hittable": true,
+        "label": "Quantity",
+        "value": "10"
+      }
+    },
+    "dark": {
+      "afterDecrement": "10",
+      "afterIncrement": "12",
+      "appearance": "dark",
+      "crop": [
+        351,
+        568,
+        118,
+        56
+      ],
+      "decrement": {
+        "bounds": [
+          363.5,
+          580,
+          46.5,
+          32
+        ],
+        "enabled": true,
+        "hittable": true,
+        "label": "Quantity, Decrement",
+        "value": "10"
+      },
+      "increment": {
+        "bounds": [
+          410,
+          580,
+          46.5,
+          32
+        ],
+        "enabled": true,
+        "hittable": true,
+        "label": "Quantity, Increment",
+        "value": "10"
+      },
+      "os": "Version 27.3 (Build 24C64)",
+      "reduceMotion": false,
+      "reduceTransparency": false,
+      "scale": 2,
+      "screenPixels": [
+        1640,
+        2360
+      ],
+      "stepper": {
+        "bounds": [
+          363.5,
+          580,
+          93,
+          32
+        ],
+        "enabled": true,
+        "hittable": true,
+        "label": "Quantity",
+        "value": "10"
+      }
+    }
+  }
+}
