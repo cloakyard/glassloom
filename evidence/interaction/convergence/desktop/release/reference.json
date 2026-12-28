@@ -1,0 +1,152 @@
+{
+  "before": "728c1cd46c2fd930df5e0bd080ee7149bda748bc",
+  "after": "5004d333db7fbc18d73c42bcc5bc217406f05ea1",
+  "matched": {
+    "return": {
+      "gestures": 56,
+      "samples": 504,
+      "input_sha256": "a621025b11873a1dddce8f130bbe754bfebf86182cd82ce317aa3ebc84414b5c",
+      "bounds_sha256": "26b7dd7d7edd9091e8d9c96bcbf9639fd8273bad8d1b348d4a79630869a57039"
+    },
+    "flick": {
+      "gestures": 24,
+      "samples": 216,
+      "input_sha256": "08563ef0e4cd88e5de608181f09a9b8f5823642eedd2d49c42e7220adb3a191b",
+      "bounds_sha256": "95513cf910856ab00d315413a19cfd667824100120d305b8e80d4aa05357e97a"
+    },
+    "span": {
+      "gestures": 56,
+      "samples": 504,
+      "input_sha256": "37cb9bb84337964e5a432cd545b7aad8b103c29a778ab7b5e10f1a5f56556710",
+      "bounds_sha256": "9b6e87961326d6fc76331e33661ab712db4ab5d6cd989957ff5e3161b65fc2d4"
+    },
+    "clearance": {
+      "gestures": 24,
+      "samples": 216,
+      "input_sha256": "45d0fb19f4d253fcb553d8c5191fd6dfdf8d7a2cd4cd5661d83944123e4a36f2",
+      "bounds_sha256": "eaf0aeb33c86f3467f227db4dfc622193129cb27395b400cf73c6fbd11ec3134"
+    },
+    "trajectory": {
+      "gestures": 56,
+      "samples": 504,
+      "input_sha256": "3d92bbc66cab6083c9596b5e7d82cd59bcce349c5c2dad5889d6081df0bc0208",
+      "bounds_sha256": "e40701f5fb736c37941217a196a701ace84d0c851366fa16fd25a8adf3aedb95"
+    }
+  },
+  "turns": {
+    "before": {
+      "press": {
+        "n": 138,
+        "center": 8.017,
+        "width": 2.999
+      },
+      "iPad/press": {
+        "n": 66,
+        "center": 9.887,
+        "width": 3.363
+      },
+      "drag": {
+        "n": 443,
+        "center": 5.443,
+        "width": 6.441
+      },
+      "iPad/turn": {
+        "n": 183,
+        "center": 4.734,
+        "width": 6.398
+      },
+      "release": {
+        "n": 186,
+        "center": 1.865,
+        "width": 3.962
+      },
+      "iPad/release": {
+        "n": 82,
+        "center": 1.454,
+        "width": 4.012
+      },
+      "iPad/continue": {
+        "n": 39,
+        "center": 6.305,
+        "width": 11.264
+      },
+      "iPhone/press": {
+        "n": 72,
+        "center": 6.303,
+        "width": 2.664
+      },
+      "iPhone/turn": {
+        "n": 184,
+        "center": 6.137,
+        "width": 5.88
+      },
+      "iPhone/release": {
+        "n": 104,
+        "center": 2.19,
+        "width": 3.922
+      },
+      "iPhone/continue": {
+        "n": 37,
+        "center": 4.585,
+        "width": 4.358
+      }
+    },
+    "after": {
+      "press": {
+        "n": 138,
+        "center": 8.017,
+        "width": 2.999
+      },
+      "iPad/press": {
+        "n": 66,
+        "center": 9.887,
+        "width": 3.363
+      },
+      "drag": {
+        "n": 443,
+        "center": 5.443,
+        "width": 6.441
+      },
+      "iPad/turn": {
+        "n": 183,
+        "center": 4.734,
+        "width": 6.398
+      },
+      "release": {
+        "n": 186,
+        "center": 1.865,
+        "width": 3.962
+      },
+      "iPad/release": {
+        "n": 82,
+        "center": 1.454,
+        "width": 4.012
+      },
+      "iPad/continue": {
+        "n": 39,
+        "center": 6.305,
+        "width": 11.264
+      },
+      "iPhone/press": {
+        "n": 72,
+        "center": 6.303,
+        "width": 2.664
+      },
+      "iPhone/turn": {
+        "n": 184,
+        "center": 6.137,
+        "width": 5.88
+      },
+      "iPhone/release": {
+        "n": 104,
+        "center": 2.19,
+        "width": 3.922
+      },
+      "iPhone/continue": {
+        "n": 37,
+        "center": 4.585,
+        "width": 4.358
+      }
+    }
+  }
+}

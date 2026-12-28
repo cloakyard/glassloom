@@ -22,6 +22,8 @@ on:
       - 'scripts/verify-field-cards.py'
       - 'scripts/test_field_cards.py'
       - 'examples/focus_cost.rs'
+      - 'crates/glassloom/tests/tab_release.rs'
+      - 'crates/glassloom/src/navigation/lens.rs'
       - 'scripts/verify-focus-cost.py'
       - 'scripts/verify-focus-metal.py'
       - 'scripts/buffering.py'
@@ -122,6 +124,7 @@ jobs:
       - name: Check final focus releases and two-window focus recovery
         run: |
           cargo run --locked --features presentation-trace --example focus_cost
+          cargo test --locked -p glassloom --features gpui/glass-presentation-trace --test tab_release
           python3 -m unittest scripts.test_focus_cost
           python3 scripts/verify-focus-cost.py --check-recorded
           python3 scripts/verify-focus-metal.py evidence/performance/focus/metal --check-recorded
