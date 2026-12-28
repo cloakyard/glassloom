@@ -10,6 +10,7 @@ import subprocess
 import tomllib
 from pathlib import Path
 
+from container_pins import DIGEST, DOCKERFILES, container_pins
 from shaders import NAGA_VERSION
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -42,6 +43,8 @@ def direct_crates(lock):
 
 
 def check():
+    for dockerfile in DOCKERFILES:
+        yield from container_pins(dockerfile, (ROOT / dockerfile).read_text())
     for lock in ("Cargo.lock", "ports/linux/Cargo.lock"):
         for name, version in direct_crates(lock):
             yield "crate", name, version, lock
@@ -70,6 +73,17 @@ def check():
 
 def latest(key):
     source, name = key
+    if source == "rust":
+        manifest = fetch("https://static.rust-lang.org/dist/channel-rust-stable.toml")
+        return tomllib.loads(manifest.decode())["pkg"]["rust"]["version"].split()[0]
+    if source == "image":
+        repo, tag = name.split(":")
+        url = f"https://hub.docker.com/v2/namespaces/library/repositories/{repo}/tags/{tag}"
+        # Compare the multi-platform index digest, not one host's manifest.
+        digest = json.loads(fetch(url))["digest"]
+        if not re.fullmatch(DIGEST, digest):
+            raise ValueError(f"Invalid Docker Hub digest for {name}")
+        return digest
     if source == "crate":
         return stable_crate(name)
     if source == "npm":

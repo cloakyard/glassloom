@@ -33,6 +33,7 @@ iOS and iPadOS provide [native SwiftUI references](../reference/catalog/README.m
 | An existing Rust app | [Install the 0.3 library](#integrate-03-into-a-rust-app) and check its dependency path |
 | State and PNGs for a coding agent | [Inspect the Web examples](#inspect-a-web-control-without-opening-a-window) or [replay native controls on Mac](#inspect-a-native-control-on-mac) |
 | A SwiftUI comparison on Mac | [Compare tab motion](#compare-tab-motion-on-mac) or [check the packaged desktop app](#check-the-development-packages-on-mac) |
+| A development environment matching the release checks | [Check the contributor toolchain](#check-the-contributor-toolchain) |
 
 ### Run the development slider
 
@@ -464,6 +465,30 @@ node site/scripts/test-tab-heights.mjs target/span.html
 ```
 
 Compare only lenses visible in both builds. A missing frame contributes no error measurement. Reserve `--held-out` for independent recordings that did not inform the change.
+
+### Check the contributor toolchain
+
+Use this for a full `dev` checkout when working on the renderer, its test harnesses and the website together. App developers can use the [desktop starter](#run-the-development-slider) or [Web package](#get-the-development-web-package) directly.
+
+Select stable Rust through rustup, Python 3.11 or newer and the Node LTS version in `site/.node-version`. Run the following from the repository root in a POSIX shell. The npm CLI and Naga installations stay inside the checkout.
+
+```sh
+rustup update stable
+python3 -m venv target/validation
+. target/validation/bin/activate
+python3 -m pip install --only-binary=:all: wgpu numpy Pillow
+tools="$PWD/target/dev-tools"
+npm install --global --prefix "$tools" --ignore-scripts "$(node -p "require('./site/package.json').packageManager")"
+cargo install --root "$tools" --locked naga-cli --version "$(python3 scripts/shaders.py --naga-version)"
+export PATH="$tools/bin:$PATH"
+npm --prefix site ci --ignore-scripts
+npm --prefix scripts/webgpu ci --ignore-scripts
+python3 scripts/check-installed.py
+```
+
+The offline check compares the active Rust compiler, Cargo, Node, npm, Naga, the three Python packages and both npm installations with the checkout. Absent optional packages are reported separately. For an older checkout, use the exact Python versions in [the Vulkan image](../scripts/vulkan.Dockerfile). On Windows in Git Bash, activate `target/validation/Scripts/activate` and add both `$tools` and `$tools/bin` to PATH.
+
+Run `python3 scripts/check-versions.py` online to compare pins with upstream stable releases and the multi-platform Docker image digests. Review differences before changing locks. The [dependency workflow](../.github/workflows/dependencies.yml) checks compatible updates in both Cargo workspaces and both npm locks. Patched GPUI has a [separate compatibility run](../.github/workflows/upstream-gpui.yml).
 
 ### Check the development packages on Mac
 

@@ -9,6 +9,12 @@ on:
       - '.github/workflows/dependencies.yml'
       - '.github/actions/web-toolchain/**'
       - 'scripts/check-versions.py'
+      - 'scripts/check-installed.py'
+      - 'scripts/test_check_installed.py'
+      - 'scripts/container_pins.py'
+      - 'scripts/test_versions.py'
+      - 'scripts/vulkan.Dockerfile'
+      - 'ports/linux/Dockerfile'
       - 'scripts/shaders.py'
       - 'site/.node-version'
       - 'site/package*.json'
@@ -52,7 +58,9 @@ jobs:
           check-latest: true
       - uses: ./.github/actions/web-toolchain
       - name: Check direct releases beyond the locked ranges
-        run: python3 scripts/check-versions.py
+        run: |
+          python3 -m unittest scripts.test_versions scripts.test_check_installed
+          python3 scripts/check-versions.py
       - name: Install and build the React starter outside the checkout
         if: ${{ !cancelled() }}
         run: |
