@@ -128,6 +128,20 @@ function mountCalendar(host, options, multiple) {
   const selected = iso => multiple ? state.value.has(iso) : state.value === iso;
   const value = () => multiple ? [...state.value].sort() : state.value;
   const blocked = () => state.disabled || !range.allowed(cursor);
+  function syncPressed(iso, button = buttons.get(iso)) {
+    if (!button) return; // A single selection can be on another page.
+    const pressed = String(selected(iso));
+    if (button.getAttribute("aria-pressed") !== pressed) button.setAttribute("aria-pressed", pressed);
+  }
+  function target(button, date) {
+    if (button.disabled !== !date) button.disabled = !date;
+    const next = date || "";
+    if (button.dataset.target !== next) button.dataset.target = next;
+  }
+  function syncPages(disabled) {
+    target(back, !disabled && range.page(cursor, preferred, -1));
+    target(forward, !disabled && range.page(cursor, preferred, 1));
+  }
   function paint(focus = false) {
     const month = monthOf(cursor), first = dayIn(month, 1);
     const desktop = state.size === "desktop", rtl = state.dir === "rtl";
@@ -140,16 +154,16 @@ function mountCalendar(host, options, multiple) {
     element.setAttribute("aria-label", state.label);
     element.setAttribute("aria-disabled", String(disabled));
     heading.textContent = format[state.size].format(asDate(first));
-    function navigation(button, label, text, target) {
+    function navigation(button, label, text) {
       button.setAttribute("aria-label", label);
       button.textContent = text;
-      button.disabled = !target;
-      button.dataset.target = target ?? "";
     }
-    navigation(back, labels.previous ?? "Previous month", rtl ? "›" : "‹", !disabled && range.page(cursor, preferred, -1));
-    navigation(forward, labels.next ?? "Next month", rtl ? "‹" : "›", !disabled && range.page(cursor, preferred, 1));
+    navigation(back, labels.previous ?? "Previous month", rtl ? "›" : "‹");
+    navigation(forward, labels.next ?? "Next month", rtl ? "‹" : "›");
+    syncPages(disabled);
     today.hidden = !desktop || !state.today;
-    navigation(today, labels.today ?? "Go to today", "•", !disabled && range.allowed(state.today) && state.today);
+    navigation(today, labels.today ?? "Go to today", "•");
+    target(today, !disabled && range.allowed(state.today) && state.today);
 
     // Keep real day buttons stable while moving or toggling within a page.
     const week = [state.locale, state.firstWeekday].join("/");
@@ -184,8 +198,7 @@ function mountCalendar(host, options, multiple) {
     for (const [iso, button] of buttons) {
       button.disabled = disabled || !range.allowed(iso);
       button.tabIndex = !button.disabled && iso === cursor ? 0 : -1;
-      const pressed = String(selected(iso));
-      if (button.getAttribute("aria-pressed") !== pressed) button.setAttribute("aria-pressed", pressed);
+      syncPressed(iso, button);
       if (iso === state.today) button.setAttribute("aria-current", "date");
       else button.removeAttribute("aria-current");
     }
@@ -221,17 +234,34 @@ function mountCalendar(host, options, multiple) {
   }
   function navigate(iso, paging = false) {
     if (signal.aborted || blocked() || !range.allowed(iso)) return false;
+    const previous = cursor, oldPreferred = preferred;
     if (!paging) preferred = dayOf(iso);
     cursor = iso;
-    paint(true);
+    const button = buttons.get(iso);
+    if (!button) paint(true);
+    else {
+      // Host updates and month changes still repaint. Within the same
+      // month, only the tab stop and preferred paging day can move.
+      if (previous !== iso) {
+        buttons.get(previous).tabIndex = -1;
+        button.tabIndex = 0;
+      }
+      if (oldPreferred !== preferred) syncPages(false);
+      button.focus({preventScroll: true});
+    }
     return true;
   }
   function choose(iso) {
     if (blocked() || !range.allowed(iso)) return;
-    const changed = multiple || state.value !== iso;
+    const previous = state.value;
+    const changed = multiple || previous !== iso;
     if (multiple) {
       if (!state.value.delete(iso)) state.value.add(iso);
-    } else state.value = iso;
+    } else if (changed) {
+      state.value = iso;
+      syncPressed(previous);
+    }
+    if (changed) syncPressed(iso);
     navigate(iso);
     if (changed) state.onChange?.(value());
   }
