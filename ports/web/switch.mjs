@@ -1,4 +1,4 @@
-import {bindActivation,bindContact,controlFocus,heldVertical,sameBox,watchFormReset} from "./contact.mjs";
+import {bindActivation,bindContact,claimTouch,controlFocus,heldVertical,sameBox,watchFormReset} from "./contact.mjs";
 import {selectionMotion} from "./selection-motion.mjs";
 import {createSpring} from "./spring.mjs";
 import {artwork,capsule,controlProfile} from "./dock-lens.mjs";
@@ -102,7 +102,7 @@ export function mountSwitch(field,{spring,profiles,zoom=1,dispersion=.32,tapTrav
   }
   const releaseContact = bindContact(field,{
     signal,coalesced:true,retainPan:heldVertical,
-    begin(e) {
+    begin(e,lifetime) {
       if (field.matches(":disabled") || motion.contrast) return false;
       const direction = win.getComputedStyle(field).direction==="rtl" ? -1 : 1;
       const span = rail.offsetWidth-thumb.offsetWidth-4;
@@ -111,6 +111,7 @@ export function mountSwitch(field,{spring,profiles,zoom=1,dispersion=.32,tapTrav
       // blur that field on mouse down, cancelling the grip it just took.
       // Preserve existing focus and let the native click own a simple tap.
       if (e.pointerType==="touch" || field.getRootNode().activeElement===field) e.preventDefault();
+      claimTouch(e,lifetime);
       focusSource(e.pointerType);
       const box = e.pointerType==="touch" && thumb.getBoundingClientRect();
       const exposed = box && (e.clientX<box.left || e.clientX>box.right);

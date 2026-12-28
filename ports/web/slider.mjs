@@ -676,6 +676,17 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
   return {cancel,setValue,get takingFocus() { return takingFocus; },destroy() {
     if (signal.aborted) return;
     owner++;
+    // Destroying the slider inside change drops its native event filter.
+    // Chromium can emit that same change again on blur during removal,
+    // or on touchend. Keep only this value guarded for the current task.
+    if (touching) {
+      const value = field.value;
+      function duplicate(event) {
+        if (event.isTrusted && field.value===value) event.stopImmediatePropagation();
+      }
+      field.addEventListener("change",duplicate,true);
+      win.setTimeout(()=>field.removeEventListener("change",duplicate,true),0);
+    }
     reset();
     events.abort();
     restore();

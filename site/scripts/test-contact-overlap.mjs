@@ -1,8 +1,89 @@
 import assert from "node:assert/strict";
 
+// A binding can close a settings row synchronously. A compatibility click
+// must not hit the action it exposed, or commit a range a second time.
+async function checkReplacement(page,src) {
+  const cases = [["switch"],["picker"],["slider"],["retained-slider"]];
+  if (page.context().browser().browserType().name()==="chromium")
+    cases.push(["switch",true],["picker",true]);
+  for (const [kind,handoff] of cases) {
+    const fixture = await page.evaluateHandle(async ({src,kind})=>{
+      const {mountSwitch,mountPicker,mountTouchSlider} = await import(src);
+      const host = document.body.appendChild(document.createElement("div"));
+      host.style.cssText = "position:fixed;top:40px;left:40px;width:260px;height:60px;z-index:99999";
+      host.innerHTML = '<button style="position:absolute;inset:0">Next</button><div style="position:relative"></div>';
+      const [next,row] = host.children, edits = [];
+      next.onclick = ()=>edits.push("next");
+      let control;
+      const close = value=>{
+        edits.push(value);
+        if (edits.length!==1) return;
+        control.destroy();
+        if (kind!=="retained-slider") row.remove();
+      };
+      if (kind==="picker") {
+        row.innerHTML = '<div class="gl-segmented" role="radiogroup">'+
+          '<button role="radio">First</button><button role="radio">Second</button></div>';
+        control = mountPicker(row.firstChild,close);
+        control.update(0);
+      } else if (kind==="switch") {
+        row.innerHTML = '<span><input type="checkbox" role="switch"></span>';
+        const field = row.querySelector("input");
+        control = mountSwitch(field);
+        field.onchange = ()=>close(field.checked);
+      } else {
+        row.innerHTML = '<input type="range" value="10" style="width:240px;height:44px">';
+        const field = row.firstChild;
+        control = mountTouchSlider(field);
+        field.onchange = ()=>close(field.valueAsNumber);
+      }
+      const field = row.querySelector("input") ?? row.firstChild;
+      const b = field.getBoundingClientRect();
+      return {host,next,field,edits,point:[b.left+b.width*.75,b.top+b.height/2]};
+    },{src,kind});
+    try {
+      const point = await fixture.evaluate(f=>f.point);
+      if (handoff) {
+        // Cancel the press, then select with the keyboard before lifting.
+        const session = await page.context().newCDPSession(page);
+        try {
+          const [x,y] = point;
+          await session.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x,y}]});
+          await page.keyboard.press("Escape");
+          if (kind==="picker") await page.keyboard.press("ArrowRight");
+          else await fixture.evaluate(f=>f.field.focus());
+          await page.keyboard.press("Space");
+          assert.equal(await fixture.evaluate(f=>f.edits.length),1,"Keyboard selection waits for a stale finger");
+          await session.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+        } finally { await session.detach(); }
+      } else await page.touchscreen.tap(...point);
+      const read = ()=>fixture.evaluate(f=>f.edits.splice(0));
+      const edits = await read();
+      assert.equal(edits.length,1,kind+(handoff ? " handoff" : " tap")+" must commit once");
+      if (kind==="switch") assert.equal(edits[0],true);
+      else if (kind==="picker") assert.equal(edits[0],1);
+      else assert(edits[0]>70 && edits[0]<85);
+      if (kind==="retained-slider") {
+        await fixture.evaluate(f=>f.field.focus());
+        await page.keyboard.press("ArrowRight");
+        assert.deepEqual(await read(),[edits[0]+1],"Native keyboard edit lost after teardown");
+      } else {
+        await page.touchscreen.tap(...point);
+        await fixture.evaluate(f=>f.next.focus());
+        await page.keyboard.press("Space");
+        assert.deepEqual(await read(),["next","next"],kind+" blocked a fresh tap or key");
+      }
+    } finally {
+      await fixture.evaluate(f=>f.host.remove());
+      await fixture.dispose();
+    }
+  }
+}
+
 // A new primary pointer can arrive before the previous one has lifted.
 // The switch uses the native mouse click. The stepper advances on down.
 export async function checkContactOverlap(page,src) {
+  await checkReplacement(page,src);
   const fixture = await page.evaluateHandle(async src=>{
     const {mountSwitch,mountStepper} = await import(src);
     const host = document.body.appendChild(document.createElement("div"));

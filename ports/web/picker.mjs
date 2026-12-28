@@ -1,4 +1,4 @@
-import {bindContact,disabledRegion,heldVertical,sameBox,watchChoices} from "./contact.mjs";
+import {bindContact,claimTouch,disabledRegion,heldVertical,sameBox,watchChoices} from "./contact.mjs";
 import {selectionMotion} from "./selection-motion.mjs";
 import {artwork,capsule,controlProfile} from "./dock-lens.mjs";
 import {usesArtwork} from "./surface.mjs";
@@ -179,6 +179,7 @@ export function mountPicker(group, onChange, optics = {}) {
       e.preventDefault();
       const origin = hit(e);
       if (origin < 0) return false;
+      claimTouch(e,lifetime);
       // Some browsers keep :focus-visible on a programmatic focus transfer
       // after touch. Preserve actual focus for keyboard handoff.
       if (segmented) group.toggleAttribute("data-gl-direct",e.pointerType!=="mouse");

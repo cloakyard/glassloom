@@ -453,6 +453,30 @@ export function bindActivation(element,signal,release,field=element) {
   return cancel;
 }
 
+// A compatibility click can target a newly exposed control after the
+// original target disappears. Block only the owning finger's release,
+// leaving scroll and pinch moves alone. Omit signal when selection can
+// unmount the control before touchend. The touch target then retains
+// the guard until that same finger lifts or the browser cancels.
+export function claimTouch(event,lifetime,signal) {
+  if (event.pointerType!=="touch") return;
+  const target = event.target, guard = new AbortController();
+  target.addEventListener("touchstart",down=>{
+    if (down.changedTouches.length!==1) return;
+    const id = down.changedTouches[0].identifier;
+    function end(up) {
+      if (![...up.changedTouches].some(point=>point.identifier===id)) return;
+      guard.abort();
+      if (up.type==="touchend" && up.cancelable) up.preventDefault();
+    }
+    const until = signal ? AbortSignal.any([signal,guard.signal]) : guard.signal;
+    const options = {signal:until,capture:true,passive:false};
+    target.addEventListener("touchend",end,options);
+    target.addEventListener("touchcancel",end,options);
+  },{signal:lifetime,once:true,passive:true});
+  return guard;
+}
+
 // A second finger revokes ownership until both contacts lift. Native button
 // activation owns taps. Grids can use implicit capture on the original cell.
 export function bindContact(element, {signal, begin, move, end, cancel, capture = true, coalesced = false, retainPan}) {

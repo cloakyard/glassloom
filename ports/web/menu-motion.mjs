@@ -1,5 +1,5 @@
 import {createSpring} from "./spring.mjs";
-import {bindContact,sameBox,watchChoices} from "./contact.mjs";
+import {bindContact,claimTouch,sameBox,watchChoices} from "./contact.mjs";
 
 const period = 320;
 
@@ -201,28 +201,6 @@ function rowMotion(panel,reduced) {
     panel.setAttribute("data-gl-glide","");
     paint();
   };
-}
-
-// After a hold, a browser can dispatch the compatibility mousedown and
-// click to a newly exposed command instead of the original pointer target.
-// Retain the touch target through release, even if keyboard navigation
-// cancels the pointer first. Leave ordinary taps and native scrolling alone.
-function claimTouch(event,lifetime,signal) {
-  if (event.pointerType!=="touch") return;
-  const target = event.target, guard = new AbortController();
-  target.addEventListener("touchstart",down=>{
-    if (down.changedTouches.length!==1) return;
-    const id = down.changedTouches[0].identifier;
-    function end(up) {
-      if (![...up.changedTouches].some(point=>point.identifier===id)) return;
-      guard.abort();
-      if (up.type==="touchend" && up.cancelable) up.preventDefault();
-    }
-    const options = {signal:AbortSignal.any([signal,guard.signal]),capture:true,passive:false};
-    target.addEventListener("touchend",end,options);
-    target.addEventListener("touchcancel",end,options);
-  },{signal:lifetime,once:true,passive:true});
-  return guard;
 }
 
 // A command can return focus to its opener before Return has lifted.
