@@ -5,6 +5,9 @@ mod glass_region;
 #[path = "../../renderer/glass_shader.rs"]
 mod glass_shader;
 
+#[path = "stress.rs"]
+mod stress;
+
 use anyhow::{Context, Result, ensure};
 use glass_d3d11::{Draw, GlassPass, Target};
 use serde_json::{Value, json};
@@ -258,23 +261,30 @@ struct Renderer {
     adapter: String,
 }
 
+fn new_device(driver: D3D_DRIVER_TYPE) -> Result<(ID3D11Device, ID3D11DeviceContext)> {
+    let (mut device, mut context) = (None, None);
+    unsafe {
+        D3D11CreateDevice(
+            None,
+            driver,
+            HMODULE::default(),
+            D3D11_CREATE_DEVICE_BGRA_SUPPORT,
+            Some(&[D3D_FEATURE_LEVEL_10_1]),
+            D3D11_SDK_VERSION,
+            Some(&mut device),
+            None,
+            Some(&mut context),
+        )?;
+        let device = device.context("D3D11 device")?;
+        let context = context.context("D3D11 context")?;
+        Ok((device, context))
+    }
+}
+
 impl Renderer {
     fn new(window: &Window, driver: D3D_DRIVER_TYPE) -> Result<Self> {
-        let (mut device, mut context) = (None, None);
+        let (device, context) = new_device(driver)?;
         unsafe {
-            D3D11CreateDevice(
-                None,
-                driver,
-                HMODULE::default(),
-                D3D11_CREATE_DEVICE_BGRA_SUPPORT,
-                Some(&[D3D_FEATURE_LEVEL_10_1]),
-                D3D11_SDK_VERSION,
-                Some(&mut device),
-                None,
-                Some(&mut context),
-            )?;
-            let device = device.context("D3D11 device")?;
-            let context = context.context("D3D11 context")?;
             let gpu = device.cast::<IDXGIDevice>()?.GetAdapter()?;
             let desc = gpu.GetDesc()?;
             let adapter =
@@ -490,16 +500,8 @@ fn capture(path: &Path, pixels: &[u8], [w, h]: [u32; 2]) -> Result<()> {
     Ok(())
 }
 
-fn exercise(
-    frame: &Frame<'_>,
-    scale: f32,
-    window: &Window,
-    dir: &Path,
-    name: &str,
-    reference: &mut Option<Vec<u8>>,
-) -> Result<Value> {
+fn lenses(frame: &Frame<'_>, scale: f32) -> [Draw; 3] {
     let [w, h] = frame.size;
-    let input = stripes(frame.size, 0);
     let lens = |strength: f32, dx: f32| {
         let mut params = [0.; 28];
         params[..9].copy_from_slice(&[
@@ -538,6 +540,20 @@ fn exercise(
     let mut a = lens(0.5, -21.);
     a.viewport.Width = a.viewport.Width.min((w / 2) as f32 - a.viewport.TopLeftX);
     let b = lens(1., 21.);
+    [a, b, lens(0., 0.)]
+}
+
+fn exercise(
+    frame: &Frame<'_>,
+    scale: f32,
+    window: &Window,
+    dir: &Path,
+    name: &str,
+    reference: &mut Option<Vec<u8>>,
+) -> Result<Value> {
+    let [w, h] = frame.size;
+    let input = stripes(frame.size, 0);
+    let [a, b, clear] = lenses(frame, scale);
     // Start with a complete frame so the first paint after resizing or
     // restarting is directly comparable to the original.
     let combined = frame.present("combined", &input, &[a, b])?;
@@ -577,7 +593,6 @@ fn exercise(
         prior > 100 && order > 100 && movement > 100,
         "Unexpected overlap counts {prior} {order} {movement}"
     );
-    let clear = lens(0., 0.);
     let last = frame.present("last", &input, &[clear])?;
     ensure!(
         changed(&last, &input, frame.size) > 100,
@@ -651,9 +666,11 @@ fn run(driver: D3D_DRIVER_TYPE, dir: &Path) -> Result<Value> {
 
 pub(super) fn main() -> Result<()> {
     let args: Vec<_> = std::env::args_os().collect();
+    let stress = args.len() == 4 && args[3] == "--stress";
+    let device_only = args.len() == 4 && args[3] == "--device-only";
     ensure!(
-        args.len() == 3,
-        "Usage: live_window.exe adapter|warp NEW_OUTPUT_DIRECTORY"
+        args.len() == 3 || stress || device_only,
+        "Usage: live_window.exe adapter|warp NEW_OUTPUT_DIRECTORY [--stress|--device-only]"
     );
     let driver = match args[1].to_str() {
         Some("adapter") => D3D_DRIVER_TYPE_HARDWARE,
@@ -662,7 +679,13 @@ pub(super) fn main() -> Result<()> {
     };
     let dir = Path::new(&args[2]);
     fs::create_dir(dir)?;
-    let result = run(driver, dir);
+    let result = if device_only {
+        stress::device_only(driver)
+    } else if stress {
+        stress::run(driver)
+    } else {
+        run(driver, dir)
+    };
     eprintln!("Writing report");
     let report = match &result {
         Ok(report) => report.clone(),
@@ -674,7 +697,7 @@ pub(super) fn main() -> Result<()> {
     )?;
     result?;
     ensure!(
-        report["desktopVerified"] == true,
+        stress || device_only || report["desktopVerified"] == true,
         "Desktop samples incomplete or mismatched. Inspect report.json."
     );
     Ok(())

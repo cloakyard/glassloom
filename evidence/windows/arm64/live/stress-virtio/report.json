@@ -1,0 +1,1723 @@
+{
+  "adapter": "Red Hat VirtIO GPU 3D controller",
+  "architecture": "aarch64",
+  "cycles": [
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 1,
+      "idleUs": 20626,
+      "phase": 7,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 195,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 29077504,
+        "user": 19,
+        "workingSetBytes": 30277632
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 2,
+      "idleUs": 20465,
+      "phase": 14,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 197,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 29024256,
+        "user": 17,
+        "workingSetBytes": 31301632
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 3,
+      "idleUs": 21494,
+      "phase": 21,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 199,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 26804224,
+        "user": 17,
+        "workingSetBytes": 30162944
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 4,
+      "idleUs": 21325,
+      "phase": 28,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 201,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 26824704,
+        "user": 17,
+        "workingSetBytes": 30240768
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 5,
+      "idleUs": 20933,
+      "phase": 35,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 203,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 26832896,
+        "user": 17,
+        "workingSetBytes": 30248960
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 6,
+      "idleUs": 21285,
+      "phase": 6,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 205,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 26841088,
+        "user": 17,
+        "workingSetBytes": 30257152
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 7,
+      "idleUs": 21280,
+      "phase": 13,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 207,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 26841088,
+        "user": 17,
+        "workingSetBytes": 30244864
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 8,
+      "idleUs": 20244,
+      "phase": 20,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 209,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 26849280,
+        "user": 17,
+        "workingSetBytes": 30253056
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 9,
+      "idleUs": 20284,
+      "phase": 27,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 211,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 26865664,
+        "user": 17,
+        "workingSetBytes": 30269440
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 10,
+      "idleUs": 21777,
+      "phase": 34,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 213,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 26877952,
+        "user": 17,
+        "workingSetBytes": 30281728
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 11,
+      "idleUs": 21025,
+      "phase": 5,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 215,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 26869760,
+        "user": 17,
+        "workingSetBytes": 30273536
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 12,
+      "idleUs": 20164,
+      "phase": 12,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 217,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 26877952,
+        "user": 17,
+        "workingSetBytes": 30281728
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 13,
+      "idleUs": 20091,
+      "phase": 19,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 219,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 26882048,
+        "user": 17,
+        "workingSetBytes": 30285824
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 14,
+      "idleUs": 22631,
+      "phase": 26,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 221,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 26890240,
+        "user": 17,
+        "workingSetBytes": 30294016
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 15,
+      "idleUs": 20165,
+      "phase": 33,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 223,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 26873856,
+        "user": 17,
+        "workingSetBytes": 30277632
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 16,
+      "idleUs": 21446,
+      "phase": 4,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 225,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 26898432,
+        "user": 17,
+        "workingSetBytes": 30302208
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 17,
+      "idleUs": 20363,
+      "phase": 11,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 227,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 26902528,
+        "user": 17,
+        "workingSetBytes": 30306304
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 18,
+      "idleUs": 22145,
+      "phase": 18,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 229,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 26906624,
+        "user": 17,
+        "workingSetBytes": 30310400
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 19,
+      "idleUs": 21300,
+      "phase": 25,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 231,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 26886144,
+        "user": 17,
+        "workingSetBytes": 30289920
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 20,
+      "idleUs": 20964,
+      "phase": 32,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 233,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 26898432,
+        "user": 17,
+        "workingSetBytes": 30302208
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 21,
+      "idleUs": 20225,
+      "phase": 3,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 235,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 26902528,
+        "user": 17,
+        "workingSetBytes": 30306304
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 22,
+      "idleUs": 20712,
+      "phase": 10,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 237,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 26910720,
+        "user": 17,
+        "workingSetBytes": 30314496
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 23,
+      "idleUs": 21224,
+      "phase": 17,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 239,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 26886144,
+        "user": 17,
+        "workingSetBytes": 30294016
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 24,
+      "idleUs": 20144,
+      "phase": 24,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 241,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 26894336,
+        "user": 17,
+        "workingSetBytes": 30306304
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 25,
+      "idleUs": 21336,
+      "phase": 31,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 243,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 26902528,
+        "user": 17,
+        "workingSetBytes": 30310400
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 26,
+      "idleUs": 20470,
+      "phase": 2,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 245,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 26910720,
+        "user": 17,
+        "workingSetBytes": 30318592
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 27,
+      "idleUs": 21307,
+      "phase": 9,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 247,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 26898432,
+        "user": 17,
+        "workingSetBytes": 30306304
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 28,
+      "idleUs": 21562,
+      "phase": 16,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 249,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 26914816,
+        "user": 17,
+        "workingSetBytes": 30322688
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 29,
+      "idleUs": 21568,
+      "phase": 23,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 251,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 26927104,
+        "user": 17,
+        "workingSetBytes": 30334976
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 30,
+      "idleUs": 20533,
+      "phase": 30,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 253,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 26931200,
+        "user": 17,
+        "workingSetBytes": 30339072
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 31,
+      "idleUs": 20749,
+      "phase": 1,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 255,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 26910720,
+        "user": 17,
+        "workingSetBytes": 30318592
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 32,
+      "idleUs": 23035,
+      "phase": 8,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 257,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 26923008,
+        "user": 17,
+        "workingSetBytes": 30330880
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 33,
+      "idleUs": 21022,
+      "phase": 15,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 259,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 26927104,
+        "user": 17,
+        "workingSetBytes": 30334976
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 34,
+      "idleUs": 21037,
+      "phase": 22,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 261,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 26927104,
+        "user": 17,
+        "workingSetBytes": 30339072
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 35,
+      "idleUs": 20957,
+      "phase": 29,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 263,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 26902528,
+        "user": 17,
+        "workingSetBytes": 30310400
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 36,
+      "idleUs": 22326,
+      "phase": 0,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 265,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 26923008,
+        "user": 17,
+        "workingSetBytes": 30330880
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 37,
+      "idleUs": 21271,
+      "phase": 7,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 267,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 26927104,
+        "user": 17,
+        "workingSetBytes": 30334976
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 38,
+      "idleUs": 21139,
+      "phase": 14,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 269,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 26931200,
+        "user": 17,
+        "workingSetBytes": 30339072
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 39,
+      "idleUs": 21140,
+      "phase": 21,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 271,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 26910720,
+        "user": 17,
+        "workingSetBytes": 30318592
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 40,
+      "idleUs": 21231,
+      "phase": 28,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 273,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 26939392,
+        "user": 17,
+        "workingSetBytes": 30347264
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 41,
+      "idleUs": 22233,
+      "phase": 35,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 275,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 26943488,
+        "user": 17,
+        "workingSetBytes": 30351360
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 42,
+      "idleUs": 21589,
+      "phase": 6,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 277,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 26943488,
+        "user": 17,
+        "workingSetBytes": 30351360
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 43,
+      "idleUs": 21523,
+      "phase": 13,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 279,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 26918912,
+        "user": 17,
+        "workingSetBytes": 30326784
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 44,
+      "idleUs": 21246,
+      "phase": 20,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 281,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 26947584,
+        "user": 17,
+        "workingSetBytes": 30355456
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 45,
+      "idleUs": 20642,
+      "phase": 27,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 283,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 26947584,
+        "user": 17,
+        "workingSetBytes": 30355456
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 46,
+      "idleUs": 21241,
+      "phase": 34,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 285,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 26947584,
+        "user": 17,
+        "workingSetBytes": 30355456
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 47,
+      "idleUs": 20174,
+      "phase": 5,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 287,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 26931200,
+        "user": 17,
+        "workingSetBytes": 30343168
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 48,
+      "idleUs": 21955,
+      "phase": 12,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 289,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 26943488,
+        "user": 17,
+        "workingSetBytes": 30355456
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 49,
+      "idleUs": 20576,
+      "phase": 19,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 291,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 26943488,
+        "user": 17,
+        "workingSetBytes": 30355456
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 50,
+      "idleUs": 20995,
+      "phase": 26,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 293,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 26951680,
+        "user": 17,
+        "workingSetBytes": 30363648
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 51,
+      "idleUs": 20829,
+      "phase": 33,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 295,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 26935296,
+        "user": 17,
+        "workingSetBytes": 30347264
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 52,
+      "idleUs": 21456,
+      "phase": 4,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 297,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 26955776,
+        "user": 17,
+        "workingSetBytes": 30367744
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 53,
+      "idleUs": 20533,
+      "phase": 11,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 299,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 26959872,
+        "user": 17,
+        "workingSetBytes": 30371840
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 54,
+      "idleUs": 21240,
+      "phase": 18,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 301,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 26959872,
+        "user": 17,
+        "workingSetBytes": 30371840
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 55,
+      "idleUs": 20380,
+      "phase": 25,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 303,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 26947584,
+        "user": 17,
+        "workingSetBytes": 30363648
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 56,
+      "idleUs": 21169,
+      "phase": 32,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 305,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 26968064,
+        "user": 17,
+        "workingSetBytes": 30380032
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 57,
+      "idleUs": 20905,
+      "phase": 3,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 307,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 26968064,
+        "user": 17,
+        "workingSetBytes": 30380032
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 58,
+      "idleUs": 20400,
+      "phase": 10,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 309,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 26968064,
+        "user": 17,
+        "workingSetBytes": 30375936
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 59,
+      "idleUs": 20818,
+      "phase": 17,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 311,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 26955776,
+        "user": 17,
+        "workingSetBytes": 30367744
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 60,
+      "idleUs": 23606,
+      "phase": 24,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 313,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 26968064,
+        "user": 17,
+        "workingSetBytes": 30380032
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 61,
+      "idleUs": 21124,
+      "phase": 31,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 315,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 26968064,
+        "user": 17,
+        "workingSetBytes": 30380032
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 62,
+      "idleUs": 21721,
+      "phase": 2,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 317,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 26968064,
+        "user": 17,
+        "workingSetBytes": 30380032
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 63,
+      "idleUs": 20178,
+      "phase": 9,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 319,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 26951680,
+        "user": 17,
+        "workingSetBytes": 30363648
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 64,
+      "idleUs": 21587,
+      "phase": 16,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 319,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 26959872,
+        "user": 16,
+        "workingSetBytes": 30371840
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 65,
+      "idleUs": 20387,
+      "phase": 23,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 323,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 26976256,
+        "user": 17,
+        "workingSetBytes": 30392320
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 66,
+      "idleUs": 21186,
+      "phase": 30,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 325,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 26984448,
+        "user": 17,
+        "workingSetBytes": 30396416
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 67,
+      "idleUs": 20132,
+      "phase": 1,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 325,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 26959872,
+        "user": 16,
+        "workingSetBytes": 30371840
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 68,
+      "idleUs": 23024,
+      "phase": 8,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 329,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 26976256,
+        "user": 17,
+        "workingSetBytes": 30388224
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 69,
+      "idleUs": 20369,
+      "phase": 15,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 331,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 26980352,
+        "user": 17,
+        "workingSetBytes": 30392320
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 70,
+      "idleUs": 21297,
+      "phase": 22,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 333,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 26984448,
+        "user": 17,
+        "workingSetBytes": 30396416
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 71,
+      "idleUs": 21327,
+      "phase": 29,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 335,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 26976256,
+        "user": 17,
+        "workingSetBytes": 30388224
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 72,
+      "idleUs": 20273,
+      "phase": 0,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 337,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 26988544,
+        "user": 17,
+        "workingSetBytes": 30400512
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 73,
+      "idleUs": 20443,
+      "phase": 7,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 339,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 26988544,
+        "user": 17,
+        "workingSetBytes": 30400512
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 74,
+      "idleUs": 20939,
+      "phase": 14,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 341,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 26988544,
+        "user": 17,
+        "workingSetBytes": 30396416
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 75,
+      "idleUs": 20816,
+      "phase": 21,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 343,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 26972160,
+        "user": 17,
+        "workingSetBytes": 30384128
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 76,
+      "idleUs": 21821,
+      "phase": 28,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 345,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 27025408,
+        "user": 17,
+        "workingSetBytes": 30437376
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 77,
+      "idleUs": 20704,
+      "phase": 35,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 347,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 27033600,
+        "user": 17,
+        "workingSetBytes": 30445568
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 78,
+      "idleUs": 20509,
+      "phase": 6,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 349,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 27041792,
+        "user": 17,
+        "workingSetBytes": 30453760
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 79,
+      "idleUs": 21749,
+      "phase": 13,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 351,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 27140096,
+        "user": 17,
+        "workingSetBytes": 30539776
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 80,
+      "idleUs": 23105,
+      "phase": 20,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 353,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 27148288,
+        "user": 17,
+        "workingSetBytes": 30547968
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 81,
+      "idleUs": 21486,
+      "phase": 27,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 355,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 27156480,
+        "user": 17,
+        "workingSetBytes": 30556160
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 82,
+      "idleUs": 20726,
+      "phase": 34,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 357,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 27156480,
+        "user": 17,
+        "workingSetBytes": 30556160
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 83,
+      "idleUs": 20500,
+      "phase": 5,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 359,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 27144192,
+        "user": 17,
+        "workingSetBytes": 30543872
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 84,
+      "idleUs": 20157,
+      "phase": 12,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 361,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 27156480,
+        "user": 17,
+        "workingSetBytes": 30556160
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 85,
+      "idleUs": 21834,
+      "phase": 19,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 363,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 27164672,
+        "user": 17,
+        "workingSetBytes": 30560256
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 86,
+      "idleUs": 20643,
+      "phase": 26,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 365,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 27164672,
+        "user": 17,
+        "workingSetBytes": 30564352
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 87,
+      "idleUs": 22581,
+      "phase": 33,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 367,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 27148288,
+        "user": 17,
+        "workingSetBytes": 30547968
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 88,
+      "idleUs": 20566,
+      "phase": 4,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 369,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 27160576,
+        "user": 17,
+        "workingSetBytes": 30560256
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 89,
+      "idleUs": 20213,
+      "phase": 11,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 371,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 27164672,
+        "user": 17,
+        "workingSetBytes": 30564352
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 90,
+      "idleUs": 20596,
+      "phase": 18,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 373,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 27172864,
+        "user": 17,
+        "workingSetBytes": 30572544
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 91,
+      "idleUs": 23187,
+      "phase": 25,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 375,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 27160576,
+        "user": 17,
+        "workingSetBytes": 30560256
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 92,
+      "idleUs": 20490,
+      "phase": 32,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 375,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 27176960,
+        "user": 16,
+        "workingSetBytes": 30576640
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 93,
+      "idleUs": 21634,
+      "phase": 3,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 379,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 27181056,
+        "user": 17,
+        "workingSetBytes": 30584832
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 94,
+      "idleUs": 20138,
+      "phase": 10,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 381,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 27181056,
+        "user": 17,
+        "workingSetBytes": 30584832
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 95,
+      "idleUs": 20489,
+      "phase": 17,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 383,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 27172864,
+        "user": 17,
+        "workingSetBytes": 30572544
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 96,
+      "idleUs": 21638,
+      "phase": 24,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 385,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 27185152,
+        "user": 17,
+        "workingSetBytes": 30584832
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 97,
+      "idleUs": 21909,
+      "phase": 31,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 387,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 27185152,
+        "user": 17,
+        "workingSetBytes": 30584832
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 98,
+      "idleUs": 20455,
+      "phase": 2,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 389,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 27185152,
+        "user": 17,
+        "workingSetBytes": 30584832
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 99,
+      "idleUs": 23783,
+      "phase": 9,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 391,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 27168768,
+        "user": 17,
+        "workingSetBytes": 30568448
+      }
+    },
+    {
+      "after": 1,
+      "before": 1,
+      "cycle": 100,
+      "idleUs": 20601,
+      "phase": 16,
+      "resources": {
+        "dxgiLocalBytes": 0,
+        "dxgiNonLocalBytes": 0,
+        "gdi": 9,
+        "handles": 393,
+        "peakWorkingSetBytes": 56504320,
+        "privateBytes": 27181056,
+        "user": 17,
+        "workingSetBytes": 30584832
+      }
+    }
+  ],
+  "elapsedMs": 27538,
+  "idleMs": 20,
+  "idlePresents": 0,
+  "landscape": [
+    336,
+    240
+  ],
+  "mode": "stress",
+  "portrait": [
+    240,
+    336
+  ],
+  "presented": 300,
+  "requested": "adapter",
+  "restoredFramesIdentical": 100,
+  "schema": 1,
+  "windowDpi": 96
+}

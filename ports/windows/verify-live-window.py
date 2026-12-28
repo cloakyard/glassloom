@@ -126,9 +126,51 @@ def compare(adapter, warp):
     return comparison
 
 
+def verify_stress(directory, driver):
+    report = json.loads((directory / "report.json").read_text(encoding="utf-8"))
+    require(report.get("mode") == "stress" and report["schema"] == 1
+            and report["requested"] == driver, f"{directory}: expected a stress report for {driver}")
+    require(report["portrait"] == [240, 336] and report["landscape"] == [336, 240]
+            and report["windowDpi"] > 0, f"{directory}: dimensions or DPI")
+    rows = report["cycles"]
+    require(len(rows) == report["restoredFramesIdentical"] == 100 and report["presented"] == 300
+            and report["idleMs"] == 20 and report["idlePresents"] == 0, f"{directory}: incomplete")
+    for i, row in enumerate(rows, 1):
+        require(row["cycle"] == i and row["phase"] == (i * 7) % 36, f"{directory}: cycle {i}")
+        require(row["idleUs"] > 0 and row["before"] == row["after"]
+                and row["before"] > 0, f"{directory}: invalid idle counter at cycle {i}")
+    summary = {
+        "idleUs": sum(row["idleUs"] for row in rows),
+        "elapsedMs": report["elapsedMs"],
+    }
+    for key in ("handles", "gdi", "user", "workingSetBytes", "peakWorkingSetBytes",
+                "privateBytes", "dxgiLocalBytes", "dxgiNonLocalBytes"):
+        values = [row["resources"][key] for row in rows]
+        known = [v for v in values if v is not None]
+        require((len(known) == len(rows) or key.startswith("dxgi"))
+                and all(isinstance(v, int) and v >= 0 for v in known), f"{directory}: {key}")
+        summary[key] = {
+            "first": values[0], "last": values[-1],
+            "min": min(known, default=None), "max": max(known, default=None),
+            "samples": len(known),
+        }
+    return report, summary
+
+
+def stress_pair(adapter, warp):
+    left, gpu = verify_stress(adapter, "adapter")
+    right, cpu = verify_stress(warp, "warp")
+    require(left["adapter"] != right["adapter"], "Same adapter used twice")
+    require(left["architecture"] == right["architecture"]
+            and left["windowDpi"] == right["windowDpi"], "Different executables or DPI")
+    return {"adapter": gpu, "warp": cpu}
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("adapter", type=Path)
     parser.add_argument("warp", type=Path)
+    parser.add_argument("--stress", action="store_true", help="Check 100 recovery cycles per driver")
     args = parser.parse_args()
-    print(json.dumps(compare(args.adapter, args.warp), indent=2))
+    check = stress_pair if args.stress else compare
+    print(json.dumps(check(args.adapter, args.warp), indent=2))

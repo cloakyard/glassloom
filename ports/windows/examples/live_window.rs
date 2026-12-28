@@ -1,5 +1,5 @@
 //! Present the production glass pass to an HWND in the interactive session.
-//! live_window.exe adapter|warp NEW_OUTPUT_DIRECTORY
+//! live_window.exe adapter|warp NEW_OUTPUT_DIRECTORY [--stress]
 #[cfg(windows)]
 #[path = "live_window/probe.rs"]
 mod probe;

@@ -53,3 +53,41 @@ The checker verifies both runs separately and prints the mean absolute and maxim
 - **Scale.** The reported `renderScale` changes lens geometry and shader inputs at 1×, 1.25×, 1.5× and 2×. There is also an odd 491 × 287 target. `windowDpi` records the OS setting separately. Changing this test scale does not simulate a monitor transition.
 - **Recovery.** The first layered frame after returning to the initial size and after rebuilding the device, context and swap chain must equal the original byte for byte. This is planned resource replacement. Driver removal and GPU resets remain untested.
 - **Limits.** This probe uses synthetic draw commands. It cannot establish physical touch behavior, accessibility, full GPUI integration, frame pacing or optical parity with SwiftUI.
+
+## Repeat 100 recovery cycles
+
+Use `--stress` with new output directories to run the [recovery replay](examples/live_window/stress.rs). The ordinary capture command above is unchanged. Test each driver in its own run.
+
+```powershell
+.\live_window.exe adapter stress-adapter --stress
+if ($LASTEXITCODE) { throw "Inspect stress-adapter/report.json" }
+.\live_window.exe warp stress-warp --stress
+if ($LASTEXITCODE) { throw "Inspect stress-warp/report.json" }
+```
+
+The replay changes only the probe window. It disables that window's transitions, switches its client size between portrait (240 × 336 pixels) and landscape (336 × 240), minimizes and restores it, and checks the reported window state. Each cycle advances a deterministic stripe pattern behind overlapping clipped Regular and Frosted lenses. It presents the portrait, the first restored landscape frame and a fresh landscape paint after replacing the device and swap chain. The last two backbuffers must match byte for byte, with no retry. Stress mode writes just `report.json`.
+
+After the fresh paint the probe reads DXGI's last present count, requests a 20 ms pause, pumps messages and checks the count again. The report includes actual idle intervals and process statistics for each cycle. Run the paired verification on the two output directories.
+
+```sh
+python3 ports/windows/verify-live-window.py stress-adapter stress-warp --stress
+```
+
+The summaries show the first, last, minimum and maximum readings for process handles, GDI and USER objects, working set, private bytes and DXGI memory segments. A missing segment counter appears as `null`. Values are observations at cycle boundaries. They cannot establish peak GPU residency or the number of live D3D resources. Process memory includes the running report and driver allocations.
+
+Stress mode checks the probe's backbuffer and present counter. Use the ordinary run above to compare desktop pixels. The test leaves system power and display orientation unchanged. Physical rotation, suspend and resume, keyed artwork replacement, driver failure during startup or drawing, and idle behavior in a full GPUI app remain open.
+
+## Isolate handle growth
+
+Run this control if process handles rise during the recovery replay. Use the same executable, interactive session and adapter choices. Request fresh output directories.
+
+```powershell
+.\live_window.exe adapter device-adapter --device-only
+if ($LASTEXITCODE) { throw "Inspect device-adapter/report.json" }
+.\live_window.exe warp device-warp --device-only
+if ($LASTEXITCODE) { throw "Inspect device-warp/report.json" }
+```
+
+Each process creates and drops 100 bare D3D11 devices and immediate contexts with the same feature level, flags, state clearing and flush as the recovery replay. It skips window creation, swap chains, presentation, glass, shaders and GPU memory queries. Only the first cycle reads the adapter name.
+
+Each row in `report.json` records the process handle count before creation, while the device is active, immediately after release and after a 20 ms wait. The probe waits another second after the last cycle for deferred cleanup. `growthAfterWarmup` measures the final count relative to the first settled count. Exit success means the diagnostic completed. Growth here establishes that repeated device initialization and teardown alone can reproduce a rise. It cannot identify the owner of individual handles or rule out additional resource growth in a live renderer.
