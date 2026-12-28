@@ -1,5 +1,7 @@
 import {rowTouch} from "./row-input.mjs";
-import {trackComposition} from "./contact.mjs";
+import {preventReturnRepeat,touchActivation,trackComposition} from "./contact.mjs";
+import {menuMotion} from "./menu-motion.mjs";
+import {presentationMotion} from "./presentation.mjs";
 
 // A selected row and the target of an open context menu may be different.
 // Keep both as element references so filtering never retargets a pending action.
@@ -17,6 +19,8 @@ export function mountLibrary(root, onSelection = () => {}) {
   const commands = Array.from(menu.querySelectorAll('[role="menuitem"]'));
   const confirmation = get("template[data-confirmation]");
   const events = new AbortController();
+  const motion = menuMotion(menu,events.signal);
+  const styledMenu = menu.classList.contains("gl-row-menu");
   function listen(node, type, callback, capture = false) {
     node.addEventListener(type, callback, {capture, signal: events.signal});
   }
@@ -90,7 +94,10 @@ export function mountLibrary(root, onSelection = () => {}) {
   listen(search, "input", event => { if (!composing(event)) filter(); });
   listen(search, "compositionend", filter);
 
-  function dismiss(restore = true) {
+  function dismiss(restore = true, reason) {
+    motion.stop(reason);
+    if (!styledMenu) menu.classList.remove("gl-row-menu");
+    menu.removeAttribute("data-touch");
     menu.hidden = true;
     more.setAttribute("aria-expanded", "false");
     anchor = null;
@@ -107,7 +114,7 @@ export function mountLibrary(root, onSelection = () => {}) {
     if (box.bottom <= top || box.top >= top + height || box.right <= left ||
         box.left >= left + width || !box.width) {
       const trigger = anchor.trigger === more ? more : list;
-      dismiss(false);
+      dismiss(false,"anchorHidden");
       trigger.focus({preventScroll: true});
       return;
     }
@@ -118,24 +125,30 @@ export function mountLibrary(root, onSelection = () => {}) {
     menu.style.left = Math.max(left + 8, Math.min(x, left + width - menu.offsetWidth - 8)) + "px";
     menu.style.top = Math.max(top + 8, Math.min(y, top + height - menu.offsetHeight - 8)) + "px";
   }
-  function open(row, trigger, dx, dy) {
+  function open(row, trigger, dx, dy, direct = false) {
     if (!matches.includes(row) || pending) return;
     anchor = {row, trigger, dx, dy};
+    if (direct) menu.classList.add("gl-row-menu");
+    menu.toggleAttribute("data-touch",direct);
     menu.setAttribute("aria-label", name(row));
     menu.hidden = false;
     more.setAttribute("aria-expanded", String(trigger === more));
     position();
+    if (!anchor) return;
     menu.scrollTop = 0;
+    const box = trigger.getBoundingClientRect();
+    if (trigger===more) motion.open(box,more);
+    else motion.open({left:box.left+dx,top:box.top+(dy ?? box.height)});
     commands[0].focus({preventScroll: true});
   }
-  function openAt(row, x, y) {
+  function openAt(row, x, y, direct = false) {
     if (anchor) return true;
     const box = row.getBoundingClientRect();
-    open(row, row, x - box.left, y - box.top);
+    open(row, row, x - box.left, y - box.top, direct);
     return !!anchor;
   }
   const touch = rowTouch(list, id => matches.find(row => row.id === id),
-    null, openAt, events.signal, row => row.id);
+    null, (row,x,y) => openAt(row,x,y,true) && (motion.hold() ?? true), events.signal, row => row.id);
   listen(list, "pointerdown", event => {
     if (event.pointerType !== "touch" || !event.isPrimary || event.button) return;
     const row = event.target.closest('[role="option"]');
@@ -143,7 +156,7 @@ export function mountLibrary(root, onSelection = () => {}) {
   });
   listen(list, "contextmenu", event => {
     const row = event.target.closest('[role="option"]');
-    if (row && openAt(row, event.clientX, event.clientY)) event.preventDefault();
+    if (row && openAt(row, event.clientX, event.clientY, directContact(event))) event.preventDefault();
   });
   listen(list, "keydown", event => {
     if (event.ctrlKey || event.altKey || event.metaKey || event.isComposing) return;
@@ -159,9 +172,21 @@ export function mountLibrary(root, onSelection = () => {}) {
     else return;
     event.preventDefault();
   });
-  listen(more, "click", () => {
+  function directContact(event) {
+    return event.pointerType==="touch" || event.pointerType==="pen" || !!event.sourceCapabilities?.firesTouchEvents;
+  }
+  // WebKit reports the click following touchend as a mouse click. A hold
+  // already used the contact, so consume its hint even without a click.
+  const touched = touchActivation(more,events.signal);
+  motion.attach(more,() => {
+    touched();
+    open(visible(),more,0,undefined,true);
+  },() => dismiss());
+  listen(more, "click", event => {
+    const fromTouch = touched(event);
+    const direct = event.detail>0 && ((event.isTrusted && fromTouch) || directContact(event));
     if (!menu.hidden) return dismiss();
-    open(visible(), more, 0);
+    open(visible(), more, 0, undefined, direct);
   });
   // Firefox on Linux delivers a second contextmenu to the newly focused
   // command after Shift+F10. Its native menu would consume the next Enter.
@@ -200,7 +225,12 @@ export function mountLibrary(root, onSelection = () => {}) {
     const dialog = document.importNode(confirmation.content.querySelector("dialog"), true);
     const heading = dialog.querySelector("h2");
     const accept = dialog.querySelector("[data-accept]");
-    pending = {row, remove, dialog};
+    // Each presentation owns its listeners. A late click on an earlier
+    // alert must never approve a different row's removal.
+    const lifetime = new AbortController();
+    const {signal} = lifetime;
+    const entrance = presentationMotion(dialog,signal);
+    pending = {row, remove, dialog, lifetime};
     heading.textContent = (remove ? "Remove " : "Review ") + name(row) + "?";
     dialog.querySelector("[data-prompt]").textContent = remove ? "Remove this place from this tab." : "Mark this place for review.";
     accept.textContent = remove ? "Remove" : "Mark reviewed";
@@ -210,19 +240,23 @@ export function mountLibrary(root, onSelection = () => {}) {
     const initial = remove ? heading : accept;
     heading.autofocus = remove;
     accept.autofocus = !remove;
-    dialog.addEventListener("cancel", event => { event.preventDefault(); finish(false); });
-    dialog.querySelector("[data-cancel]").addEventListener("click", () => finish(false));
-    accept.addEventListener("click", () => finish(true));
+    dialog.addEventListener("keydown",preventReturnRepeat,{signal});
+    dialog.addEventListener("cancel", event => { event.preventDefault(); finish(false); },{signal});
+    dialog.addEventListener("close", () => finish(false),{signal});
+    dialog.querySelector("[data-cancel]").addEventListener("click", () => finish(false),{signal});
+    accept.addEventListener("click", () => finish(dialog.open),{signal});
     root.append(dialog);
     dialog.showModal();
     initial.focus();
+    entrance.enter();
   }
   listen(get("[data-review]"), "click", () => ask(false));
   listen(get("[data-remove]"), "click", () => ask(true));
   function finish(commit) {
     if (!pending) return;
-    const {row, remove, dialog} = pending;
+    const {row, remove, dialog, lifetime} = pending;
     pending = null;
+    lifetime.abort();
     if (commit) {
       if (remove) {
         removed.add(row);

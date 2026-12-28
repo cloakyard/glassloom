@@ -382,6 +382,14 @@ export async function sharedSettings(page) {
   } finally { await peer.close(); }
 }
 
+// A new tap on an invisible row is deliberately ignored during the reveal.
+// Wait on the actual effect so reduced motion and keyboard handoff stay immediate.
+async function tapCommand(page,name) {
+  const item = page.getByRole("menuitem",{name});
+  await item.evaluate(el=>Promise.allSettled(el.closest('[role="menu"]').getAnimations().map(a=>a.finished)));
+  await item.tap();
+}
+
 async function mobileControls(page) {
   const title = () => page.locator("[data-title]").innerText();
   await button(page, "Next").tap();
@@ -412,7 +420,7 @@ async function mobileControls(page) {
     await pine.dispatchEvent("click");
   }
   assert.equal(await title(), "Lagoon");
-  await menu.getByRole("menuitem", {name: "Remove place…"}).tap();
+  await tapCommand(page,"Remove place…");
   assert(await page.getByRole("dialog", {name: "Remove Pine?"}).isVisible());
   await button(page, "Cancel").tap();
   assert(await focused(list(page)));
@@ -461,7 +469,7 @@ async function mobile(page) {
   await page.setViewportSize({width: 375, height: 812});
   const controls = await mobileControls(page);
   await button(page, "Place actions").tap();
-  await page.getByRole("menuitem", {name: "Remove place…"}).tap();
+  await tapCommand(page,"Remove place…");
   await button(page, "Cancel").tap();
   assert(await focused(list(page)));
   assert.equal(await page.locator("[data-title]").innerText(), "Lagoon");
@@ -490,14 +498,14 @@ async function mobile(page) {
   });
   const bounds = await menu.boundingBox();
   assert(bounds && bounds.x >= 0 && bounds.x + bounds.width <= 320 && bounds.y >= 0 && bounds.y + bounds.height <= 740);
-  await page.getByRole("menuitem", {name: "Mark for review…"}).tap();
+  await tapCommand(page,"Mark for review…");
   await button(page, "Mark reviewed").tap();
   assert.equal(await page.locator("[data-totals]").innerText(), "Reviews: 1 · Removed: 0");
   assert(await focused(list(page)));
   await page.keyboard.press(await tabKey(page));
   assert(await focused(page.getByRole("link", {name: "New library tab"})));
   await button(page, "Place actions").tap();
-  await page.getByRole("menuitem", {name: "Remove place…"}).tap();
+  await tapCommand(page,"Remove place…");
   const removal = page.getByRole("dialog", {name: "Remove Lagoon?"});
   await removal.getByRole("button", {name: "Remove", exact: true}).tap();
   assert(await focused(list(page)));
