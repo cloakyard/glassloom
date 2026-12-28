@@ -92,6 +92,7 @@ on:
       - 'site/scripts/test-picker-interruptions.mjs'
       - 'site/scripts/test-typography.mjs'
       - 'site/scripts/test-calendar-type.mjs'
+      - 'site/scripts/test-calendar-work.mjs'
       - 'site/scripts/test-table-type.mjs'
       - 'reference/typography/index.html'
       - 'site/scripts/test-dock-feedback.mjs'
@@ -591,6 +592,7 @@ jobs:
           node site/scripts/test-coast-type.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/coast-type.json"
           node site/scripts/test-typography.mjs "${modules[0]}" > "$RUNNER_TEMP/typography.json"
           node site/scripts/test-calendar-type.mjs "${modules[0]}" > "$RUNNER_TEMP/calendar-type.log"
+          node site/scripts/test-calendar-work.mjs "${modules[0]}" > "$RUNNER_TEMP/calendar-work.log"
           node site/scripts/test-table-type.mjs "${modules[0]}" > "$RUNNER_TEMP/table-type.json"
           node site/scripts/test-dock-feedback.mjs "${modules[0]}"
           node site/scripts/test-sheet-interruptions.mjs "${modules[0]}" > "$RUNNER_TEMP/sheet-interruptions.json"
