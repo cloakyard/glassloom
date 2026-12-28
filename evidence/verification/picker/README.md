@@ -24,6 +24,10 @@ All 24 revised traces kept the committed value during an arrow preview, skipped 
 
 The [SwiftUI comparison](../../../docs/research.md#desktop-segmented-picker) establishes the separation between focus, pointer tracking and committed selection. The [additional Mac replay](../../../reference/interaction/PickerReplay.swift) disables Mid through the public segmented control mounted by SwiftUI. On macOS 27.3.1, the late release after a posted Escape changed the native selection. Web keeps its documented explicit cancellation behavior. The direct focus, blur redirect and changing availability tests exercise Web host integration. Physical touch, spoken announcements, other picker styles and matching native animation timing remain open.
 
+## Packaged replay
+
+Two builds of the [tested module](../../web/consumer.json) produced the same ZIP with SHA-256 `ee3022799631fa7cca7323e29b3c169d6068b4b38d085e5002323c2913d7cd61`. All 84 manifest entries passed. The extracted picker produced the same 24 traces as the source. On the M2 Max, [Chromium](package/chromium-validation.json) and [WebKit](package/webkit-validation.json) passed 2,000 WebGPU and WebGL 2 recovery checks. Regrade them with `node site/scripts/check-apple-gpu.mjs evidence/verification/picker/package --validation-only`. These observations concern recovery. The [timing measurements](../hardware/README.md) refer to an earlier ZIP.
+
 ## Repeat
 
 Run from the repository root after installing the site’s dependencies and Playwright browsers. The optional argument is the versioned module directory of an unpacked Web build.

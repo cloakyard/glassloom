@@ -50,6 +50,7 @@ on:
       - 'site/public/brand/glassloom-108.png'
       - 'evidence/web/hardware/display/**'
       - 'evidence/verification/hardware/**'
+      - 'evidence/verification/picker/package/**'
       - 'evidence/web/hardware/coast/raised/**'
       - 'site/scripts/measure-render-state.mjs'
       - 'site/scripts/measure-coast.mjs'
@@ -349,6 +350,7 @@ jobs:
             evidence/web/glass
             evidence/web/hardware/display
             evidence/verification/hardware
+            evidence/verification/picker/package
             evidence/web/hardware/coast/raised
             site/public/brand
             evidence/interaction/convergence/menu
@@ -496,6 +498,7 @@ jobs:
           PYTHON=/usr/bin/python3 node site/scripts/test-search-submission.mjs "$RUNNER_TEMP/unpacked/glassloom-web" --software
           node site/scripts/check-apple-gpu.mjs evidence/web/hardware/display --display
           node site/scripts/check-apple-gpu.mjs evidence/verification/hardware
+          node site/scripts/check-apple-gpu.mjs evidence/verification/picker/package --validation-only
           node site/scripts/check-apple-gpu.mjs evidence/web/hardware/coast/raised --validation-only
           node site/scripts/check-apple-gpu.mjs evidence/interaction/convergence/search-web/tablet/drag/presented/repair/validation --validation-only
           node site/scripts/check-apple-gpu.mjs evidence/interaction/convergence/search-mobile/compact/delivery/validation --validation-only
