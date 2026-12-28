@@ -28,7 +28,7 @@ export function mountGlassButton(button,{invalidate = () => {},touchScale,
   const clock = motionClock(win);
   const reduced = win.matchMedia("(prefers-reduced-motion: reduce)");
   const events = new AbortController(), {signal} = events;
-  let tracking, direct, frame, held = false, lift = 0, scale = 1, pressed = false;
+  let tracking, direct, frame, held = false, tint, touchTint, scale = 1, pressed = false;
   button.classList.add("gl-button");
   const layer = editorLayer(face,() => ({role:"button",pressed,
     ...(profiles && {profiles})}));
@@ -41,26 +41,31 @@ export function mountGlassButton(button,{invalidate = () => {},touchScale,
     frame = undefined;
     now = clock.frame(now);
     const still = reduced.matches || !timing.duration;
-    // Tint saturates at full pressure. Only a scaling face can show
-    // overshoot, so a stationary pointer can sleep through a hidden arc.
-    const p = still ? {lift:Number(held)} : response.sample(now,factor===1);
+    // The default touch shape has its own curve. Its tint can sleep
+    // through a saturated arc even while the face continues to scale.
+    const p = still ? {lift:Number(held)} : response.sample(now,factor===1 || !!geometry);
     const shape = !still && geometry ? geometry.sample(now) : p;
     const nextScale = still ? 1 : Math.max(.01,1+(factor-1)*shape.lift);
     const nextPressed = !direct && p.lift>.01;
     const redraw = nextScale!==scale || nextPressed!==pressed;
+    // Keep a zero override distinct from an absent property. Switching
+    // input can change the live glass tint without changing the fallback.
     if (p.lift) {
-      const tint = Math.max(0,Math.min(1,p.lift));
-      face.style.setProperty("--gl-pressure",tint);
-      face.style.setProperty("--gl-touch-pressure",direct ? tint : 0);
-    } else if (lift) {
+      const next = Math.max(0,Math.min(1,p.lift));
+      const touch = direct ? next : 0;
+      if (next!==tint) face.style.setProperty("--gl-pressure",next);
+      if (touch!==touchTint) face.style.setProperty("--gl-touch-pressure",touch);
+      tint = next;
+      touchTint = touch;
+    } else if (tint!==undefined) {
       face.style.removeProperty("--gl-pressure");
       face.style.removeProperty("--gl-touch-pressure");
+      tint = touchTint = undefined;
     }
     if (nextScale!==scale) {
       if (nextScale===1) face.style.removeProperty("--gl-scale");
       else face.style.setProperty("--gl-scale",nextScale);
     }
-    lift = p.lift;
     scale = nextScale;
     pressed = nextPressed;
     if (p.moving || shape.moving) frame = win.requestAnimationFrame(paint);
