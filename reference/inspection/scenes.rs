@@ -16,6 +16,9 @@ use std::time::Duration;
 #[path = "../slider.rs"]
 mod slider;
 
+#[path = "stepper.rs"]
+mod stepper;
+
 #[path = "timeline.rs"]
 mod timeline;
 
@@ -34,6 +37,7 @@ enum Control {
     Command(usize),
     Check(bool),
     Range(usize),
+    Copies(usize),
     Views(usize),
     Flat(usize),
     Scroll(f32),
@@ -99,6 +103,9 @@ impl Render for Viewer {
                     change(Control::Command(count + 1), cx)
                 }))
                 .child(format!("Actions {count}")),
+            Control::Copies(value) => centered()
+                .relative()
+                .child(stepper::controls(value, change)),
             Control::Range(value) => centered().child(
                 GlassSegmentedPicker::new(
                     "range",
@@ -179,6 +186,7 @@ pub fn open(cx: &mut App, scene: &str, scenario: &str) -> gpui::AnyWindowHandle 
         "native/command" => Control::Command(0),
         "native/check" => Control::Check(false),
         "native/range" => Control::Range(0),
+        "native/stepper" => Control::Copies(5),
         "native/strength" => Control::Strength(50.),
         "native/timeline" => Control::Timeline(0.5),
         "native/soundings" => Control::Soundings(matches!(
@@ -245,6 +253,7 @@ enum Input {
         expect: &'static [&'static str],
     },
     ArrowRight,
+    ArrowDown,
     Space,
     Escape,
     Hover(u16, u16),
@@ -256,6 +265,9 @@ enum Input {
     Drag(u16, u16),
     Release(u16, u16),
     WaitMs(u64),
+    // Yield to the native event loop so platform long-press and control
+    // timers run between input samples. WaitMs only advances wall time.
+    RunLoopMs(u64),
 }
 
 #[derive(Clone, Copy, Serialize)]
@@ -287,6 +299,9 @@ pub struct Action {
 
 pub fn actions(scene: &str, scenario: &str) -> Vec<Action> {
     use Input::*;
+    if scene == "native/stepper" {
+        return stepper::actions(scenario);
+    }
     if scene == "native/timeline" {
         return timeline::actions(scenario);
     }
@@ -1340,9 +1355,10 @@ impl Input {
                 }
                 return routes;
             }
-            ArrowRight | Space | Escape => {
+            ArrowRight | ArrowDown | Space | Escape => {
                 let key = match self {
                     ArrowRight => "right",
+                    ArrowDown => "down",
                     Space => "space",
                     _ => "escape",
                 };
@@ -1393,12 +1409,20 @@ impl Input {
                     cx,
                 );
             }
+            RunLoopMs(_) => {}
             WaitMs(ms) => std::thread::sleep(Duration::from_millis(ms)),
         }
         Vec::new()
     }
 }
 impl Action {
+    pub fn run_loop_delay(&self) -> Option<Duration> {
+        match self.input {
+            Input::RunLoopMs(ms) => Some(Duration::from_millis(ms)),
+            _ => None,
+        }
+    }
+
     pub fn apply(
         &self,
         window: &mut Window,

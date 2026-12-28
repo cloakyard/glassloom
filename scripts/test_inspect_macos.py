@@ -26,6 +26,60 @@ def fixture_report(images, failures=()):
 
 
 class Inspection(unittest.TestCase):
+    def test_stepper_interruptions(self):
+        folder = mac.ROOT / "evidence/macos/inspection/stepper"
+        report = json.loads((folder / "replays.json").read_bytes())
+        self.assertTrue(set(report["checks"]).issubset(mac.CATALOG["native/stepper"]["scenarios"]))
+        self.assertEqual(len(report["checks"]), 24)
+        self.assertEqual(set(report["regressions"]), {
+            "touch-escape", "touch-drag-stray-up", "mouse-owner", "mouse-away",
+            "mouse-takeover", "restart-outside", "touch-blur", "touch-drag-blur",
+            "touch-repeat-blur", "mouse-blur",
+        })
+        for version, passed in (("before", 14), ("after", 24)):
+            run = report["runs"][version]
+            self.assertEqual(run["passed"], passed)
+            self.assertEqual(run["checked"], sum(report["checks"].values()))
+            for case, sample in report["regressions"].items():
+                point = sample[version]
+                if case == "touch-escape":
+                    self.assertEqual((point["value"], point["changes"]),
+                                     (6, 1) if version == "before" else (5, 0))
+                elif case == "touch-drag-stray-up":
+                    self.assertEqual((point["value"], point["changes"]),
+                                     (5, 0) if version == "before" else (4, 1))
+                elif case.endswith("-blur"):
+                    self.assertEqual(sample["stage"], "transfer")
+                    self.assertEqual(point["upper"] or point["lower"], version == "before")
+                else:
+                    # The old press should be gone only after a replacement down.
+                    highlighted = "before" if case == "restart-outside" else "after"
+                    self.assertEqual(point["lower"], version == highlighted)
+                if case in ("touch-escape", "mouse-owner", "touch-repeat-blur"):
+                    digest = hashlib.sha256((folder / f"{case}-{version}.png").read_bytes()).hexdigest()
+                    self.assertEqual(digest, point["png"])
+        self.assertEqual(set(report["repeats"]), {n for n in report["checks"] if n.startswith("touch-repeat-")})
+        for scenario, frames in report["repeats"].items():
+            self.check_stepper_repeat(scenario, frames)
+
+    def check_stepper_repeat(self, scenario, frames):
+        stages = {f["stage"]: f for f in frames}
+        repeat = stages["repeat"]
+        self.assertEqual((repeat["value"], repeat["changes"]), (6, 1))
+        self.assertEqual(repeat["input"]["kind"], "run-loop-ms")
+        self.assertGreaterEqual(repeat["atMs"] - stages["press"]["atMs"], 500)
+        cancel = scenario == "touch-repeat-cancel"
+        lift = stages["cancel" if cancel else "late-up"]
+        self.assertEqual(lift["actions"], ["hold-cancelled" if cancel else "hold-ended"])
+        guard = stages["final" if cancel else "cancelled"]
+        interrupted = frames[frames.index(guard) - 1]
+        self.assertEqual(guard["input"]["kind"], "run-loop-ms")
+        self.assertGreaterEqual(guard["atMs"] - interrupted["atMs"], 502)
+        for f in (lift, guard):
+            self.assertEqual((f["value"], f["changes"]), (5, 2) if scenario.endswith("-key") else (6, 1))
+        if scenario.endswith("-blur"):
+            self.assertEqual((stages["final"]["value"], stages["final"]["changes"]), (1, 2))
+
     def test_control_interruptions(self):
         folder = mac.ROOT / "evidence/macos/inspection/control-interruptions"
         report = json.loads((folder / "replays.json").read_bytes())
@@ -708,7 +762,8 @@ class Inspection(unittest.TestCase):
                     if scenario.endswith("-deactivate"):
                         self.assertEqual([f["stage"] for f in frames if not f["simulatedActive"]], ["deactivate"])
                     if "retry" in stages:
-                        self.assertEqual(late["value"], frames[0]["value"])
+                        expected = 4 if name == "native/stepper" and scenario.endswith("-key") else frames[0]["value"]
+                        self.assertEqual(late["value"], expected)
                         self.assertEqual(stages["retry"]["changes"], late["changes"])
                         self.assertEqual(stages["final"]["changes"], late["changes"] + 1)
                     if name == "native/strength" and drag:
@@ -720,9 +775,15 @@ class Inspection(unittest.TestCase):
                     stages = {f["stage"]: f for f in frames}
                     self.assertEqual(stages["intruder-up"]["actions"],
                                      ["drag-ended"] if scenario == "mouse-owner" else ["tap"])
-                    for step in ("hold", "intruder-up", "maintain"):
-                        self.assertEqual(stages[step]["changes"], 0)
-                        self.assertEqual(stages[step]["value"], frames[0]["value"])
+                    if name == "native/stepper":
+                        for stage in ("hold", "intruder-up", "retarget"):
+                            self.assertEqual((stages[stage]["value"], stages[stage]["changes"]), (6, 1))
+                            self.assertEqual(stages[stage]["regions"]["lower"]["changed"], stage == "retarget")
+                            self.assertEqual(stages[stage]["regions"]["upper"]["changed"], stage != "retarget")
+                    else:
+                        for step in ("hold", "intruder-up", "maintain"):
+                            self.assertEqual(stages[step]["changes"], 0)
+                            self.assertEqual(stages[step]["value"], frames[0]["value"])
                     self.assertEqual(stages["final"]["changes"], 1)
                     if name == "native/strength":
                         self.assertEqual(stages["mid"]["value"], 75)
@@ -737,6 +798,15 @@ class Inspection(unittest.TestCase):
                     self.assertTrue(all("actions" in f for f in contacts))
                 if name == "native/scroll" and scenario == "touch-hold-scroll":
                     self.check_held_scroll(frames)
+                if name == "native/stepper":
+                    if scenario.startswith("touch-repeat-"):
+                        self.check_stepper_repeat(scenario, frames)
+                    if scenario.endswith("-blur"):
+                        transfer = next(f for f in frames if f["stage"] == "transfer")
+                        for region in ("upper", "lower"):
+                            self.assertFalse(transfer["regions"][region]["changed"])
+                        self.assertEqual(frames[-1]["input"]["kind"], "space")
+                        self.assertEqual(frames[-1]["value"], 1)
                 if name == "native/command":
                     if scenario.startswith("touch-slide"):
                         self.check_command_slide(scenario, settings, frames)
@@ -853,10 +923,10 @@ class Inspection(unittest.TestCase):
                                                    -20 if scenario == "fast-left" else 20, places=4)
                 if scenario in ("lost-burst", "restart-outside") and name != "native/strength":
                     lost = next(f for f in frames if f["stage"] == "lost")
-                    self.assertEqual(lost["changes"], 0)
+                    self.assertEqual(lost["changes"], int(name == "native/stepper"))
                     self.assertEqual(frames[-1]["changes"], 1)
                 if scenario == "lost-button" and name != "native/studio":
-                    self.assertEqual(frames[-1]["changes"], 0)
+                    self.assertEqual(frames[-1]["changes"], int(name == "native/stepper"))
                 if scenario == "cancel-retry":
                     self.assertEqual(frames[-1]["changes"], 1)
                 for frame, item in zip(frames, record["artifacts"], strict=True):

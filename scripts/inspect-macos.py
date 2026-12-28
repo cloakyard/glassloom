@@ -23,6 +23,15 @@ CATALOG = {
     "native/scroll": dict(name="Scroll behind glass", source=f"{NATIVE}/scroll.rs",
                           implementation="patches/touch_scroll.rs",
                           scenarios=["wheel-return", "touch-scroll", "touch-cancel", "touch-hold-scroll"]),
+    "native/stepper": dict(name="Copies", source=f"{NATIVE}/stepper.rs",
+                           implementation="crates/glassloom/src/stepper.rs",
+                           scenarios=["touch-escape", "touch-key", "touch-deactivate", "touch-blur",
+                                      "touch-drag-escape", "touch-drag-key", "touch-drag-deactivate",
+                                      "touch-drag-blur", "touch-reverse", "touch-drag-cancel", "touch-drag-stray-up",
+                                      "mouse-away", "mouse-owner", "mouse-takeover", "mouse-blur",
+                                      "mouse-key", "mouse-escape", "lost-button", "restart-outside",
+                                      "touch-repeat-key", "touch-repeat-escape", "touch-repeat-deactivate",
+                                      "touch-repeat-blur", "touch-repeat-cancel"]),
     "native/range": dict(name="Range", source=f"{NATIVE}/scenes.rs",
                          implementation="crates/glassloom/src/picker.rs",
                          scenarios=["drag-far", "escape-burst", "lost-button", "key-commit",
@@ -215,7 +224,7 @@ def prepare(files, log):
     sync(workspace / "crates", {
         **{k.removeprefix("crates/"): v for k, v in files.items() if k.startswith("crates/")},
         **{f"glassloom/examples/inspection/{name}": files[f"{NATIVE}/{name}"]
-           for name in ("main.rs", "library.rs", "scenes.rs", "scroll.rs", "timeline.rs", "studio.rs")},
+           for name in ("main.rs", "library.rs", "scenes.rs", "scroll.rs", "stepper.rs", "timeline.rs", "studio.rs")},
     })
     for name in ("Cargo.toml", "Cargo.lock"):
         write_changed(workspace / name, files[name])

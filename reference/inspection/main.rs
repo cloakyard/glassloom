@@ -427,6 +427,19 @@ impl Frame {
                     );
                 }
             }
+            // An inactive window tints both arrows. Compare only active
+            // frames, including the first paint after a focus transfer.
+            "native/stepper" if stage != "deactivate" => {
+                // Measure the two faces independently, inside the keyboard ring
+                // and away from the central divider and value readout.
+                let upper = matches!(
+                    stage,
+                    "press" | "hold" | "intruder" | "intruder-up" | "repeat" | "reverse" | "retry"
+                );
+                let lower = matches!(stage, "pending" | "cross" | "retarget");
+                region(self, "upper", [173, 91, 187, 98], upper);
+                region(self, "lower", [173, 102, 187, 109], lower);
+            }
             "native/range" => {
                 let pressed = match stage {
                     "press" if matches!(scenario, "lost-button" | "escape-burst") => Some(0),
@@ -658,42 +671,48 @@ fn main() {
             return scenes::library::run(cx, scenario, mode, started);
         }
         let handle = scenes::open(cx, &scene, &scenario);
-        let contacts = gpui::InspectContacts::default();
-        let mut frames = Vec::new();
-        for mut action in scenes::actions(&scene, &scenario) {
-            if scene == "native/timeline" {
-                action.follow_glide(&scenario, &frames);
-            }
-            let mut frame = handle
-                .update(cx, |_, w, cx| {
-                    capture(&scene, &scenario, &contacts, started, &action, w, cx)
-                })
-                .unwrap();
-            if scene == "native/timeline" {
-                // Host corrections and regrips retire the old observer after paint.
-                handle
+        cx.spawn(async move |cx| {
+            let contacts = gpui::InspectContacts::default();
+            let mut frames = Vec::new();
+            for mut action in scenes::actions(&scene, &scenario) {
+                if let Some(delay) = action.run_loop_delay() {
+                    cx.background_executor().timer(delay).await;
+                }
+                if scene == "native/timeline" {
+                    action.follow_glide(&scenario, &frames);
+                }
+                let mut frame = handle
                     .update(cx, |_, w, cx| {
-                        action.check_timeline(w, cx, &scenario, &mut frame)
+                        capture(&scene, &scenario, &contacts, started, &action, w, cx)
                     })
                     .unwrap();
+                if scene == "native/timeline" {
+                    // Host corrections and regrips retire the old observer after paint.
+                    handle
+                        .update(cx, |_, w, cx| {
+                            action.check_timeline(w, cx, &scenario, &mut frame)
+                        })
+                        .unwrap();
+                }
+                let active = !(matches!(
+                    scenario.as_str(),
+                    "touch-deactivate" | "touch-drag-deactivate" | "touch-repeat-deactivate"
+                ) && frame.stage == "deactivate"
+                    || scenario == "deactivate" && matches!(frame.stage, "deactivate" | "release")
+                    || scenario == "glide-deactivate"
+                        && matches!(frame.stage, "deactivate" | "handoff"));
+                frame.check(
+                    "simulatedActive",
+                    json!(active),
+                    frame.state["simulatedActive"].clone(),
+                );
+                frame.compare(&frames, &scene, &scenario);
+                frame.state["atMs"] = json!(millis(started));
+                frames.push(frame);
             }
-            let active = !(matches!(
-                scenario.as_str(),
-                "touch-deactivate" | "touch-drag-deactivate"
-            ) && frame.stage == "deactivate"
-                || scenario == "deactivate" && matches!(frame.stage, "deactivate" | "release")
-                || scenario == "glide-deactivate"
-                    && matches!(frame.stage, "deactivate" | "handoff"));
-            frame.check(
-                "simulatedActive",
-                json!(active),
-                frame.state["simulatedActive"].clone(),
-            );
-            frame.compare(&frames, &scene, &scenario);
-            frame.state["atMs"] = json!(millis(started));
-            frames.push(frame);
-        }
-        report(frames, &mode);
-        cx.quit();
+            report(frames, &mode);
+            cx.update(|cx| cx.quit()).unwrap();
+        })
+        .detach();
     });
 }
