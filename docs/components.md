@@ -2,16 +2,16 @@
 
 <!-- Generated from swiftui-components.json by scripts/progress.py --write. -->
 
-**34 of 134 verified on all 4 platforms. 100 partial and 0 planned.**
+**36 of 134 verified on all 4 platforms. 98 partial and 0 planned.**
 
-394 of 536 component–platform pairs still need verification (73.5% pending). 536 have evidence (100.0%), including 394 partial and 142 verified comparisons.
+386 of 536 component–platform pairs still need verification (72.0% pending). 536 have evidence (100.0%), including 386 partial and 150 verified comparisons.
 
 | Platform | Verified | Partial | Planned | Still to verify |
 | --- | ---: | ---: | ---: | ---: |
-| macOS | 36 | 98 | 0 | 98 |
-| Linux | 34 | 100 | 0 | 100 |
-| Windows | 34 | 100 | 0 | 100 |
-| Web | 38 | 96 | 0 | 96 |
+| macOS | 38 | 96 | 0 | 96 |
+| Linux | 36 | 98 | 0 | 98 |
+| Windows | 36 | 98 | 0 | 98 |
+| Web | 40 | 94 | 0 | 94 |
 
 Each target needs a separate check on each platform. Partial results stay open. These counts measure verification coverage. The time needed varies by control and platform.
 
@@ -29,7 +29,7 @@ Must have covers the workflows required for 1.0. Good to have can ship as compar
 
 | Priority | Components | Verified on all platforms | Pairs with evidence | Pairs still open |
 | --- | ---: | ---: | ---: | ---: |
-| Must have | 45 | 30 | 180/180 | 54 |
+| Must have | 45 | 32 | 180/180 | 46 |
 | Good to have | 53 | 3 | 212/212 | 200 |
 | Post-1.0 | 36 | 1 | 144/144 | 140 |
 
@@ -77,8 +77,8 @@ Must have covers the workflows required for 1.0. Good to have can ship as compar
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [`Text`](https://developer.apple.com/documentation/swiftui/text-input-and-output) | Must have | `GlassText` | [Partial](../evidence/interaction/library/results.json) | [Partial](../evidence/interaction/library/linux/light/results.json) | [Partial](../evidence/interaction/library/windows/light/results.json) | [Partial](../evidence/web/layout.json) | Compare wrapping, truncation, attributed text, selection, dynamic sizing and contrast. Recheck the measured Linux text widths. |
 | [`Label`](https://developer.apple.com/documentation/swiftui/text-input-and-output) | Must have | `GlassLabel` | [Verified](../evidence/verification/links/README.md) | [Verified](../evidence/verification/links/README.md) | [Verified](../evidence/verification/links/README.md) | [Verified](../evidence/verification/links/README.md) | Check multiline text, dynamic type and custom icons beyond the three measured presentations. |
-| [`TextField`](https://developer.apple.com/documentation/swiftui/text-input-and-output) | Must have | `GlassTextField` | [Partial](../evidence/interaction/fields/results.json) | [Partial](../evidence/interaction/ubuntu-arm/README.md) | [Partial](../evidence/interaction/fields/ranges/windows/light/results.json) | [Partial](../evidence/web/library.json) | Check key echo with a compositor that supports screen readers on native Wayland. Compare drag scrolling, validation, undo across focus changes, composition, assistive editing and clipboard commands. |
-| [`SecureField`](https://developer.apple.com/documentation/swiftui/text-input-and-output) | Must have | `GlassSecureField` | [Partial](../evidence/interaction/fields/results.json) | [Partial](../evidence/interaction/fields/linux/light/results.json) | [Partial](../evidence/interaction/fields/ranges/windows/light/results.json) | [Partial](../evidence/web/folders.json) | Verify secure keyboard entry, disclosure through accessibility, autofill and composition. |
+| [`TextField`](https://developer.apple.com/documentation/swiftui/text-input-and-output) | Must have | `GlassTextField` | [Verified](../evidence/verification/fields/README.md) | [Verified](../evidence/verification/fields/README.md) | [Verified](../evidence/verification/fields/README.md) | [Verified](../evidence/verification/fields/README.md) | Plain input, selection feedback, focus and assistive ranges passed. Compare undo after focus changes, validation, mobile composition and native Wayland key echo. |
+| [`SecureField`](https://developer.apple.com/documentation/swiftui/text-input-and-output) | Must have | `GlassSecureField` | [Verified](../evidence/verification/fields/README.md) | [Verified](../evidence/verification/fields/README.md) | [Verified](../evidence/verification/fields/README.md) | [Verified](../evidence/verification/fields/README.md) | Protected entry, masking, focus and blocked exports passed. Check autofill, system secure keyboard entry, mobile speech, composition and password manager interactions. |
 | [`TextInputBorderShape`](https://developer.apple.com/documentation/swiftui/shapes) | Post-1.0 | `GlassTextInputBorderShape` | [Partial](../evidence/interaction/quill/mac/results.json) | [Partial](../evidence/interaction/quill/linux/results.json) | [Partial](../evidence/interaction/quill/windows/results.json) | [Partial](../evidence/web/quill.json) | Compare square, rounded and capsule field outlines, corner adaptation and focus rings with native controls at more sizes and contrast settings. |
 | [`TextEditor`](https://developer.apple.com/documentation/swiftui/text-input-and-output) | Good to have | `GlassTextEditor` | [Partial](../evidence/interaction/quill/mac/results.json) | [Partial](../evidence/interaction/ubuntu-arm/README.md) | [Partial](../evidence/interaction/quill/windows/results.json) | [Partial](../evidence/web/quill.json) | Compare wrapped movement, selection, replacement and grouped undo with live composition, mixed-direction text and assistive range geometry. |
 | [`ProgressView`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | Must have | `GlassProgressView` | [Verified](../evidence/verification/indicators/README.md) | [Verified](../evidence/verification/indicators/README.md) | [Verified](../evidence/verification/indicators/README.md) | [Verified](../evidence/verification/indicators/README.md) | Read-only progress, changes of direction, unknown totals and recovery passed. Check spoken updates, physical scaling and system Reduce Motion. |

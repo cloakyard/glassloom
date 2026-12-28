@@ -1,4 +1,5 @@
 export const sources = [
+  { path: "evidence/verification/fields/README.md", file: "field-parity", label: "Single-line editing and protected fields" },
   { path: "evidence/verification/stepper-disable/README.md", file: "stepper-disable", label: "Disabling a Mac stepper during a hold" },
   { path: "evidence/verification/stepper-relocation/README.md", file: "stepper-relocation", label: "Moving a stepper during a press" },
   { path: "evidence/verification/stepper-linux-move/README.md", file: "stepper-linux-move", label: "Resizing a Linux window during repeat" },

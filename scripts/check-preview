@@ -231,6 +231,8 @@ for page in vertical horizontal; do
     done
 done
 "$python" scripts/verify-capsule-rim.py "$capsules" --check-recorded
+"$python" scripts/verify-field-parity.py
+"$python" -m unittest scripts.test_field_parity
 editing=evidence/interaction/fields/editing
 "$python" scripts/verify-fields.py "$editing" --editing --check-recorded
 for theme in light dark; do
