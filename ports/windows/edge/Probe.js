@@ -34,6 +34,17 @@
       pointerDown:!!events?.pointerdown,mouseDown:!!events?.mousedown,clicked:!!events?.click,
       receivedFocus:!!events?.focus,blurred:!!events?.blur};
   }
+  // The binding changes at the start of the animation. A screenshot of
+  // the destination also requires the moving lens to have landed.
+  function routeState() {
+    const bar=get(".bar"), tab=get("#route"), marker=get(".tabs > .gl-selection");
+    const center=el=>{const r=el.getBoundingClientRect(); return r.x+r.width/2;};
+    const target=center(tab), face=center(marker.firstElementChild);
+    const atRest=bar.dataset.glTabSearch==="tabs" &&
+      ["fold","edit","pull"].every(key=>Number(bar.style.getPropertyValue("--gl-search-"+key))===0) &&
+      !marker.hidden && Math.abs(face-target)<.5 && !marker.getAnimations({subtree:true}).some(a=>a.playState==="running");
+    return {atRest,target,face};
+  }
   const renderer=()=>{
     const canvas=coast() ? get("#coast > canvas + canvas") : get("#lens");
     const visible=!!canvas && !canvas.hidden && canvas.getBoundingClientRect().width>0;
@@ -71,8 +82,8 @@
       await wait(()=>coast() && !get(".bar").inert && ready() && !dark());
       return {...renderer(),selected:get('[role=tab][aria-selected=true]').id};
     case "route":
-      await wait(()=>get("#route").getAttribute("aria-selected")==="true" && !get("#coast-route").hidden);
-      return get(".story p").textContent;
+      await wait(()=>get("#route").getAttribute("aria-selected")==="true" && !get("#coast-route").hidden && routeState().atRest);
+      return {...routeState(),selected:"route",distance:get(".story p").textContent};
     case "searchFacts":
       return searchFacts();
     case "editing":
@@ -88,9 +99,8 @@
       return {...renderer(),results:document.querySelectorAll(".results button").length};
     case "returned":
       await wait(()=>get("h1").textContent==="Sunset Bay" && get(".results").hidden &&
-        !get(".story").hidden && get("#route").getAttribute("aria-selected")==="true");
-      await new Promise(done=>setTimeout(done,400));
-      return {...renderer(),selected:get('[role=tab][aria-selected=true]').id,heading:get("h1").textContent};
+        !get(".story").hidden && get("#route").getAttribute("aria-selected")==="true" && routeState().atRest);
+      return {...renderer(),...routeState(),selected:get('[role=tab][aria-selected=true]').id,heading:get("h1").textContent};
     default:
       const query={auto:"#auto",swap:"#swap",chooseRoute:"#route",query:"#coast-query",search:"[data-gl-search-field] button"}[command];
       if (!query) throw Error("No such action");

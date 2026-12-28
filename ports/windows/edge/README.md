@@ -17,7 +17,7 @@ To request a separate SwiftShader comparison, repeat the command with `-Software
 
 The harness verifies a private copy of the ZIP, starts a loopback-only server and opens Edge with a temporary profile. It needs no downloads. It exercises the light and dark fader, keyboard adjustment from 50% to 51%, automatic text contrast, a background reversal, Route selection and a two-step Search for “Bay”. Enter must open Sunset Bay and preserve Route.
 
-Each run creates a `results-*` directory beside the script. Inspect `result.json` for the Windows build, Edge version, module, package digest, backend and interaction results. A completed run also saves five PNGs. A failed Search step can include `searchFailure` flags for focus, hit testing and input delivery.
+Each run creates a `results-*` directory beside the script. Inspect `result.json` for the Windows build, Edge version, module, package digest, backend and interaction results. A completed run also saves seven PNGs including both reversed backgrounds. Route and return captures wait for the selection face to land within half a CSS pixel of the Route target. A failed Search step can include `searchFailure` flags for focus, hit testing and input delivery.
 
 | Exit code | Meaning |
 | --- | --- |

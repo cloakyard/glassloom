@@ -157,6 +157,7 @@ try {
         Send-ControlClick 'swap'
         $swap = Test-State $theme 'reversed'
         if (($auto.pixel -join ',') -eq ($swap.pixel -join ',')) { throw 'Backdrop stayed unchanged' }
+        Save-View ('reversed-' + $theme)
     }
     Open-Example '/explore.html' 'light'
     $null = Test-State 'coast' 'coast'
