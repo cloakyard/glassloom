@@ -288,6 +288,8 @@ pub struct PlanCache {
     resolved: Vec<Resolved>,
     passes: Vec<Pass>,
     single: Pass,
+    #[cfg(test)]
+    rebuilds: usize,
 }
 
 impl PlanCache {
@@ -351,6 +353,10 @@ impl PlanCache {
             }
         }
         // Any changed lens may affect paint dependencies in both directions.
+        #[cfg(test)]
+        {
+            self.rebuilds += 1;
+        }
         self.passes.clear();
         self.passes
             .extend(plan_resolved(&self.resolved, self.resolved.len()));
@@ -578,10 +584,13 @@ mod tests {
                         .zip(&cache.resolved)
                         .all(|(&p, old)| resolve(size, p) == *old);
                 let expected = plan_tagged(size, row.iter().copied()).collect::<Vec<_>>();
+                let moved = cache.inputs != row;
+                let rebuilds = cache.rebuilds;
                 assert_eq!(cache.prepare(size, row.iter().copied()), expected);
+                assert_eq!(cache.rebuilds - rebuilds, usize::from(!same));
                 assert!(cache.inputs == row);
                 if same {
-                    stable += 1;
+                    stable += usize::from(moved);
                 } else {
                     dirty += 1;
                 }
