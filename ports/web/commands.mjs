@@ -1,5 +1,5 @@
 import {disabledRegion,touchActivation} from "./contact.mjs";
-import {menuMotion,touchMenuPosition} from "./menu-motion.mjs";
+import {menuAnchor,menuMotion,touchMenuPosition} from "./menu-motion.mjs";
 
 // Compose menus without mutating the host's original groups.
 export function placeCommandGroup(groups, anchor, position, group) {
@@ -120,7 +120,7 @@ export function mountCommands(root, {bar, menus, context = () => null,
   }
   function position() {
     if (!trigger) return;
-    const box = trigger.getBoundingClientRect();
+    const box = menuAnchor(trigger);
     if (popup.hasAttribute("data-touch")) {
       const panel = touchMenuPosition(box,popup.offsetWidth,popup.offsetHeight,
         {left:6,top:6,right:innerWidth-6,bottom:innerHeight-6});
@@ -174,7 +174,7 @@ export function mountCommands(root, {bar, menus, context = () => null,
     popup.toggleAttribute("data-touch",touch);
     popup.showPopover();
     position();
-    motion.open(button.getBoundingClientRect(),button);
+    motion.open(menuAnchor(button),button);
     popup.focus({preventScroll:true});
   }
   // Delegate to the active presentation. A detached command, even if

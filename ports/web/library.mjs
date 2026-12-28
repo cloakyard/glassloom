@@ -1,6 +1,6 @@
 import {rowTouch} from "./row-input.mjs";
 import {preventReturnRepeat,touchActivation,trackComposition} from "./contact.mjs";
-import {menuMotion} from "./menu-motion.mjs";
+import {menuAnchor,menuMotion} from "./menu-motion.mjs";
 import {presentationMotion} from "./presentation.mjs";
 
 // A selected row and the target of an open context menu may be different.
@@ -107,7 +107,7 @@ export function mountLibrary(root, onSelection = () => {}) {
   // Anchor to live geometry, including when zoom or scrolling moves the trigger.
   function position() {
     if (!anchor) return;
-    const box = anchor.trigger.getBoundingClientRect();
+    const box = menuAnchor(anchor.trigger);
     const view = window.visualViewport;
     const left = view?.offsetLeft ?? 0, top = view?.offsetTop ?? 0;
     const width = view?.width ?? innerWidth, height = view?.height ?? innerHeight;
@@ -136,7 +136,7 @@ export function mountLibrary(root, onSelection = () => {}) {
     position();
     if (!anchor) return;
     menu.scrollTop = 0;
-    const box = trigger.getBoundingClientRect();
+    const box = menuAnchor(trigger);
     if (trigger===more) motion.open(box,more);
     else motion.open({left:box.left+dx,top:box.top+(dy ?? box.height)});
     commands[0].focus({preventScroll: true});

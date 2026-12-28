@@ -3,6 +3,18 @@ import {bindContact,claimTouch,disabledRegion,preventReturnRepeat,sameBox,watchC
 
 const period = 320;
 
+// A menu follows its resting launcher, never the temporary press scale.
+// A popover can reposition on every frame, including the first 40 ms.
+// Detach only this effect so ancestor translation and zoom still apply.
+const lifts = new WeakMap();
+export function menuAnchor(opener) {
+  const lift = lifts.get(opener);
+  if (!lift || lift.playState==="finished") return opener.getBoundingClientRect();
+  lift.effect.target = null;
+  try { return opener.getBoundingClientRect(); }
+  finally { lift.effect.target = opener; }
+}
+
 // Include the settling tail. The spring period and the length of a CSS
 // animation differ.
 export function menuTiming({duration = period, bounce = .16} = {}) {
@@ -311,12 +323,28 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
     onResize();
   };
   const size = new win.ResizeObserver(measure);
-  function settleLift() {
-    handoff?.cancel();
+  function settleLift(keep) {
+    if (!handoff || handoff.effect.target===keep) return;
+    lifts.delete(handoff.effect.target);
+    handoff.cancel();
     handoff = undefined;
+    reduced.removeEventListener("change",settleLift);
   }
-  function interrupt() {
+  function contract(opener,lift) {
+    if (!(lift>1) || reduced.matches) return;
     settleLift();
+    // A short tap starts contracting on release. Its native click can
+    // arrive a frame later or never. Keep this clock through the reveal.
+    const animation = handoff = opener.animate([{scale:String(lift)},{scale:"1"}],
+      {duration:40,easing:"ease-in",composite:"add"});
+    lifts.set(opener,animation);
+    reduced.addEventListener("change",settleLift);
+    animation.onfinish = animation.oncancel = () => {
+      if (handoff===animation) settleLift();
+    };
+  }
+  function interrupt(keep) {
+    settleLift(keep);
     if (!owner && !start) return;
     // A keyboard handoff or a new branch owns the menu now. Disarm the
     // previous opener before cancelling its contact so its cancellation
@@ -364,31 +392,25 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
   // A single contact can reveal a menu, browse and invoke a command.
   // Bind to the opener since a finger retains capture through the reveal.
   function attach(opener,open,close) {
-    let shown, timer, anchor, anchorDirection, pressure, peak, tapGuard;
+    let shown, timer, anchor, anchorDirection, pressure, peak, tapGuard, release;
     const expanded = () => opener.getAttribute("aria-expanded")==="true";
     function anchored() {
-      // Validate the resting bounds without cancelling a visible lift.
-      // Detach just our effect for the layout read, preserving any
-      // transforms the host applied to the opener or its ancestors.
-      const lift = handoff?.effect.target===opener && handoff.playState!=="finished" && handoff.effect;
-      if (lift) lift.target = null;
-      const box = opener.getBoundingClientRect();
-      if (lift) lift.target = opener;
-      return sameBox(anchor,box) && anchorDirection===win.getComputedStyle(opener).direction;
+      return sameBox(anchor,menuAnchor(opener)) && anchorDirection===win.getComputedStyle(opener).direction;
     }
     function settle() {
       pressure?.cancel();
       pressure = undefined;
     }
-    function show() {
-      win.clearTimeout(timer);
-      // Take the visible lift into the fade, but measure and place the
-      // menu with the button at rest. A moved parent still cancels.
+    function raised() {
       // A delayed hold timer can find WebKit measuring an already
       // finished, filled animation near its first scale. Its last
       // keyframe is known. Only sample the box during a partial lift.
-      const lift = pressure?.playState==="finished" ? peak :
+      return pressure?.playState==="finished" ? peak :
         pressure && anchor.width>0 ? opener.getBoundingClientRect().width/anchor.width : 1;
+    }
+    function show() {
+      win.clearTimeout(timer);
+      const lift = raised();
       settle();
       if (shown || expanded() || opener.matches(':disabled,[aria-disabled="true"]') || !anchored()) return;
       // Opening resets the previous menu. Preserve this same gesture
@@ -400,14 +422,7 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
       owner = grip;
       choices = watchChoices(panel,cancelOpener);
       measurePress();
-      if (lift>1 && !reduced.matches) {
-        // The shoulder narrows in the first 40 ms of the reveal. A
-        // quick slide may hand off only part of the lift to this pinch.
-        // The menu owns the remaining lift. Releasing the finger before
-        // the panel covers the button must not snap it back to rest.
-        handoff = opener.animate([{scale:String(lift)},{scale:"1"}],
-          {duration:40,easing:"ease-in",composite:"add"});
-      }
+      contract(opener,lift);
     }
     opener.setAttribute("data-gl-menu-trigger","");
     opener.addEventListener("keydown",preventReturnRepeat,{signal});
@@ -421,6 +436,9 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
         if (!(event.buttons&1) || !["touch","pen"].includes(event.pointerType) || expanded()) return false;
         tapGuard = claimTouch(event,lifetime,signal);
         owner = grip;
+        const width = handoff?.effect.target===opener ? opener.getBoundingClientRect().width : 0;
+        settleLift();
+        release = 1;
         anchor = opener.getBoundingClientRect();
         anchorDirection = win.getComputedStyle(opener).direction;
         shown = false;
@@ -431,7 +449,7 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
         if (!reduced.matches && opener.animate) {
           peak = 1+Math.min(.13,17/Math.max(1,anchor.width,anchor.height));
           pressure = opener.animate([
-            {scale:"1",easing:"cubic-bezier(.5,0,.5,1)"},
+            {scale:String(anchor.width ? Math.max(1,width/anchor.width) : 1),easing:"cubic-bezier(.5,0,.5,1)"},
             {scale:String(peak),offset:.75},
             {scale:String(peak)},
           ],{duration:hold,fill:"forwards",composite:"add"});
@@ -445,6 +463,8 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
         },{once:true});
       },
       move({axis},event) {
+        // bindContact releases the pressure animation before end().
+        if (!axis && !shown && event.type==="pointerup") release = raised();
         if (!axis) return;
         if (!shown) {
           win.clearTimeout(timer);
@@ -460,7 +480,10 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
         owner = undefined;
         if (!shown) {
           const tap = !axis && !expanded() && anchored();
-          if (tap) tapGuard?.abort();
+          if (tap) {
+            tapGuard?.abort();
+            contract(opener,release);
+          }
           return tap;
         }
         const valid = expanded() && !choices.changed() && !opener.matches(':disabled,[aria-disabled="true"]') &&
@@ -484,8 +507,8 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
   }
   signal.addEventListener("abort",stop,{once:true});
   panel.addEventListener("keydown",preventReturnRepeat,{signal});
-  return {stop,attach,hold,interrupt,settleLift,watch() {
-    interrupt();
+  return {stop,attach,hold,interrupt,settleLift,watch(keep) {
+    interrupt(keep);
     measure();
     size.observe(panel);
   }};
@@ -507,9 +530,9 @@ export function menuMotion(panel,signal,keys=panel) {
       origin.path = reveal(panel,box,origin.source);
     }
   },() => running?.effect?.target===panel && running.playState!=="finished" ? running : undefined);
-  function stop() {
+  function stop(keep) {
     reduced.removeEventListener("change",stop);
-    rows.settleLift();
+    rows.settleLift(keep);
     running?.cancel();
     running = undefined;
     returning?.fade?.cancel();
@@ -627,8 +650,8 @@ export function menuMotion(panel,signal,keys=panel) {
       // command list is always rebuilt, even when the outline still fits.
       const previous = returning;
       const progress = previous && running?.effect.getComputedTiming().progress;
-      stop();
-      rows.watch();
+      stop(button);
+      rows.watch(button);
       // The first visible frame of a SwiftUI Menu on macOS already has
       // its full command list. Point anchors also come from Shift+F10
       // and right clicks. Decide from the opener, not the anchor shape.

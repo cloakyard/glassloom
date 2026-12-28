@@ -1,6 +1,6 @@
 import {availableArea, intersect} from "./editing-viewport.mjs";
 import {bindBackdropTap,dialogNavigation,disabledRegion,preventReturnRepeat,touchActivation} from "./contact.mjs";
-import {touchMenuPosition} from "./menu-motion.mjs";
+import {menuAnchor,touchMenuPosition} from "./menu-motion.mjs";
 import {mountTouchSlider} from "./slider.mjs";
 
 // Match GlassPopover's logical edges, gap and fallback order. Use viewport
@@ -137,7 +137,7 @@ export function mountPopover({opener, dialog, boundary, initial, fallbackFocus, 
     }
     movement?.disconnect();
     movement = undefined;
-    const rect = centered ? null : opener.getBoundingClientRect();
+    const rect = centered ? null : menuAnchor(opener);
     if (rect && tracking) watchPosition(rect);
     let anchor = rect && intersect(area, rect);
     if (anchor && (anchor.left >= anchor.right || anchor.top >= anchor.bottom)) {
@@ -196,7 +196,7 @@ export function mountPopover({opener, dialog, boundary, initial, fallbackFocus, 
     opener.setAttribute("aria-expanded", "true");
     visibility.observe(opener);
     position();
-    if (active) onShow?.(opener.getBoundingClientRect(),opener);
+    if (active) onShow?.(menuAnchor(opener),opener);
     if (active) initial?.focus({preventScroll: true});
   }
   // Link the opener before exposing the popup. WebKitGTK with Orca can
