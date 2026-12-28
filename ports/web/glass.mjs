@@ -458,7 +458,8 @@ export function planSnapshot(batches, painting, previous, overlaySource, allocat
       lower.push(layer);
     }
   }
-  const same = painting !== undefined && previous?.painting === painting && lower.length === previous.lower.length &&
+  const sameArt = painting !== undefined && previous?.painting === painting;
+  const same = sameArt && lower.length === previous.lower.length &&
     lower.every((layer, i) => sameLayer(previous.lower[i], layer));
   // A scroll or resize can leave every lens fixed. The composed snapshot
   // already accounts for the lower layers. Keep the final batch as well
@@ -483,13 +484,34 @@ export function planSnapshot(batches, painting, previous, overlaySource, allocat
     const covered = !!prior && covers(prior, bounds);
     const parts = covered ? undefined : splitFootprint(batches, bounds);
     const {width,height} = overlaySource;
-    const region = covered ? prior : parts ? bounds : extendFilter(prior, bounds, width, height, false);
+    let region = covered ? prior : parts ? bounds : extendFilter(prior, bounds, width, height, false);
     let patches;
     if (!covered && batches[0].remainingDepth < allocatedLevels) {
       if (parts && priorParts) patches = moveBand(priorParts,parts,width,height);
       if (!parts && prior) patches = exposedStrips(prior,region);
     }
     const reuse = covered || !!patches;
+    // A changing lower layer invalidates its old writes, but the rest
+    // of the uploaded art is still clean. Rebuild every layer in order,
+    // replacing just the old scissors, even if that layer disappeared.
+    // A new allocation or a gap between bands cannot provide this base.
+    if (!same && sameArt && !parts && !previous.parts && batches[0].remainingDepth < allocatedLevels) {
+      const old = previous.restore;
+      if (covers(previous.region, bounds)) {
+        region = extendFilter(previous.region, bounds, width, height, false);
+        patches = [];
+        if (old && intersects(old, region)) {
+          const x = Math.max(old.x, region.x), y = Math.max(old.y, region.y);
+          patches.push({x,y,width:Math.min(old.x+old.width,region.x+region.width)-x,
+            height:Math.min(old.y+old.height,region.y+region.height)-y});
+        }
+      } else if (old && lower.length && intersects(previous.region, bounds)) {
+        // Give an expanding plate the same leading margin as a moving
+        // lens. Limit extra work to an eighth of the current footprint.
+        const ahead = extendFilter(previous.region, bounds, width, height, false);
+        if (ahead.width * ahead.height <= 1.125 * bounds.width * bounds.height) region = ahead;
+      }
+    }
     const restore = same ? previous.restore : lower.length ? writeBounds(lower) : undefined;
     // Copy only painted lower glass. The space between bands may still
     // contain pixels from an earlier document revision.
@@ -885,7 +907,7 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
         }
       }
       if (!retained?.reuse || retained.patches) {
-        if (!retained?.patches) filtered = undefined;
+        if (!retained?.reuse || !retained.patches) filtered = undefined;
         if (retained?.region) {
           for (const {x, y, width, height} of retained.patches ?? retained.parts ?? [retained.region]) {
             device.queue.copyExternalImageToTexture({source, origin:{x,y}}, {texture:backdrop, origin:{x,y}}, {width,height});

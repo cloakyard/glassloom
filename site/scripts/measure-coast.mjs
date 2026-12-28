@@ -232,6 +232,12 @@ try {
       assert(jump<=32,`${backend} ${colorScheme} ${ms} ms ${edge} inner rim jumped ${jump}/255`);
     }
     assert(overlay.pixels>0 && overlay.pixels<full.pixels/2);
+    // Bound transfers in units of one backing image across all 25 poses.
+    // The phone also moves the entire lower rail away to reveal Search.
+    const limit=width===820 ? .45 : 2.8;
+    assert(overlay.pixels<=limit*overlay.width*overlay.height,
+      backend+" "+width+" "+colorScheme+" reuploaded "+overlay.pixels+" backdrop pixels");
+    if (webgl) assert.equal(overlay.ink.afterDraw,0,"Uploaded artwork after drawing began");
     const digest=createHash("sha256").update(hashes.join("")).digest("hex");
     report.runs.push({backend,width,height,colorScheme,frames:hashes.length,digest,full,overlay});
   }

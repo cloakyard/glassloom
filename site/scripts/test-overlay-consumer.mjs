@@ -585,12 +585,33 @@ export async function checkOverlay(page, src, backend) {
       symbol.fillRect(20,30,140,70);
       finish = undefined;
       clip = foreground = undefined;
+      // Removing the artwork invalidates the lower glass. Only its old
+      // scissor needs the original photograph again. Compare that upload
+      // with a cold draw of the same lenses over the next photo.
+      const repairedUpload = await compare();
+      if (calls !== 1) throw Error("Expected one lower layer repair");
+      revision++;
       const overlapUpload = await compare();
       if (!overlapUpload || overlapUpload >= full || copied+blitPixels >= full)
         throw Error("Full-frame work for a small overlapping pair");
       if (await compare()) throw Error("Repeated overlap setup");
       const overlapCopy = copied+blitPixels;
       if (!overlapCopy || overlapCopy >= full/8) throw Error("Excess lower glass copy "+overlapCopy);
+      if (repairedUpload !== overlapCopy || repairedUpload >= overlapUpload)
+        throw Error("Lower repair, scissor, cold upload: "+[repairedUpload,overlapCopy,overlapUpload]);
+      // Shrinking the lower clip must erase its entire previous write.
+      // Expanding back out repairs only the smaller clipped area. The
+      // reference redraws the full scene, including every filtered level.
+      clip = {x:112,y:156,width:56,height:14};
+      if (await compare("layout") !== overlapCopy) throw Error("Kept pixels outside a shrinking clip");
+      clip = undefined;
+      if (await compare() !== 56*14) throw Error("Missed the previous clip during expansion");
+      // With a single batch the snapshot returns to pure artwork.
+      pair = false;
+      if (await compare() !== overlapCopy) throw Error("Did not clear the removed lower composite");
+      pair = true;
+      await compare();
+      if (await compare()) throw Error("Reintroduced lens did not settle");
       // Both lenses are fixed while the document scrolls. A forced
       // capture in the same tick must still have a freshly drawn canvas.
       draws = 0;
@@ -929,7 +950,7 @@ export async function checkOverlay(page, src, backend) {
       candidate.surface.setBackdrop(null);
       if (candidate.art.width !== 1 || candidate.art.height !== 1) throw Error("Retained revoked art");
       return {frames,full,partial,regularCopy,deeperCopy,motionUploads,motionPixels,diagonalUploads,diagonalPixels,
-        overlapUpload,overlapCopy,capsule,material,separated,strip,stationaryDraws};
+        overlapUpload,overlapCopy,repairedUpload,capsule,material,separated,strip,stationaryDraws};
     } finally {
       reference.surface.destroy();
       candidate.surface.destroy();
