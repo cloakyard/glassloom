@@ -9,6 +9,44 @@ import {checkStepperClock} from "./test-stepper-clock.mjs";
 const root=resolve(process.argv[2] ?? fileURLToPath(new URL("../../ports/web/",import.meta.url)));
 const previous=process.argv[3] && resolve(process.argv[3]);
 
+async function checkAnyStep() {
+  const {mountStepper}=await import("/stepper.mjs");
+  const host=document.body.appendChild(document.createElement("div"));
+  host.innerHTML='<input type="number" value="1"><div><button type="button">−</button><button type="button">+</button></div>';
+  const [field,group]=host.children,[decrement,increment]=group.children;
+  const mount=()=>mountStepper(field,{decrement,increment});
+  const variants=["any","Any","aNy","anY","ANy","AnY","aNY","ANY"];
+  for(const step of variants) {
+    field.step=step;
+    let rejected=false;
+    try { mount().destroy() }
+    catch(error) { if(!(error instanceof TypeError)) throw error; rejected=true; }
+    if(!rejected || group.classList.contains("gl-stepper")) throw Error("Mounted step="+step);
+  }
+  field.step=".25";
+  const control=mount();
+  try {
+    for(const step of variants) {
+      field.step=step;
+      await Promise.resolve(); // Let the attribute observer update both halves.
+      for(const button of [decrement,increment]) {
+        if(button.getAttribute("aria-disabled")!=="true") throw Error("Enabled step="+step);
+        button.click();
+        if(field.value!=="1") throw Error("Edited step="+step);
+      }
+      field.step=".25";
+      // A fresh edit can precede delivery of the attribute observer.
+      increment.click();
+      if(field.value!=="1.25") throw Error("Lost first increment after step="+step);
+      decrement.click();
+      if(field.value!=="1") throw Error("Lost decrement after step="+step);
+    }
+  } finally {
+    control.destroy();
+    host.remove();
+  }
+}
+
 async function probe(rtl) {
   const {mountStepper}=await import("/stepper.mjs");
   const host=document.createElement("div");
@@ -109,6 +147,7 @@ for(const engine of [chromium,webkit,firefox]) {
       return page;
     }
     const page=await open(root), baseline=previous && await open(previous);
+    await page.evaluate(checkAnyStep);
     for(const rtl of [false,true]) {
       const {init,repeat,refresh,inputs,changes,cases}=await page.evaluate(probe,rtl);
       let before;

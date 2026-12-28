@@ -1,6 +1,9 @@
 import {bindActivation,bindContact,changedAttribute,controlFocus,disabledRegion,sameBox,scrollHoldMs,watchGesture,watchFormReset,afterFormReset} from "./contact.mjs";
 import {motionClock} from "./spring.mjs";
 
+// HTML accepts any casing of "any". Numeric steps need no case conversion.
+const anyStep = step => (step[0]==="a" || step[0]==="A") && step.toLowerCase()==="any";
+
 // One number field owns the value, form reset, bounds and decimal lattice.
 // A mouse advances on press. A direct tap defaults to release in the
 // original half. Opting into touch repeat also enables sliding between halves.
@@ -8,7 +11,7 @@ export function mountStepper(field,{decrement,increment,repeatDelay = 500,repeat
   touchRepeat = false}) {
   const group = decrement?.parentElement;
   const buttons = [decrement,increment];
-  if (field.tagName!=="INPUT" || field.type!=="number" || field.step==="any" ||
+  if (field.tagName!=="INPUT" || field.type!=="number" || anyStep(field.step) ||
       !group || group!==increment?.parentElement || group.childElementCount!==2 ||
       decrement===increment || group.ownerDocument!==field.ownerDocument ||
       buttons.some(button => button.tagName!=="BUTTON" || button.type!=="button") ||
@@ -41,7 +44,7 @@ export function mountStepper(field,{decrement,increment,repeatDelay = 500,repeat
   let sampled;
   const neighbours = [];
   function canStep(i) {
-    if (signal.aborted || field.type!=="number" || field.step==="any" ||
+    if (signal.aborted || field.type!=="number" || anyStep(field.step) ||
         field.matches(":disabled") || field.readOnly || buttons[i].matches(":disabled,[hidden],[inert]")) return false;
     const value = field.value;
     if (sampled!==value) {
