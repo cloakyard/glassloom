@@ -1,4 +1,8 @@
 export const sources = [
+  { path: "evidence/verification/picker/travel/README.md", file: "picker-travel", label: "Segmented picker travel in SwiftUI and WebKit" },
+  { path: "evidence/verification/tab-focus/README.md", file: "web-tab-focus", label: "Web tab selection and editor focus" },
+  { path: "evidence/verification/gradients/README.md", file: "desktop-gradient-verification", label: "Linear, radial and angular gradients on desktop" },
+  { path: "evidence/verification/web-gradients/README.md", file: "web-gradient-verification", label: "Linear, radial and angular gradients on the Web" },
   { path: "evidence/verification/touch-scale/README.md", file: "touch-scale", label: "Switch travel and sheet focus in WKWebView" },
   { path: "evidence/verification/date-picker/README.md", file: "graphical-date-picker", label: "Graphical date selection and range changes" },
   { path: "evidence/verification/menu-desktop/README.md", file: "desktop-menu-tracking", label: "Menu tracking on Linux and Windows" },
