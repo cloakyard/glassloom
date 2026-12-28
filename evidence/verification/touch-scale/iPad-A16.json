@@ -1,0 +1,369 @@
+{
+  "model": "iPad-A16",
+  "packages": {
+    "current": {
+      "module": "glassloom-892cd4966abbb091",
+      "sha256": {
+        "layout.css": "36719873ccc3f89ddbdd28298e19a0ab58a5a6278a44ded74371852470a77075",
+        "presentation.css": "afaf5788f74dc6aa0e7100283469de0efae3602aa313ec3e2a50306cd6364311",
+        "presentation.mjs": "ecbf0b66a4f263bd6a554a7adce49e5fcaf4e12e109e3f3a209396ebe932c64d",
+        "switch.mjs": "2925b06f95aebbf4589d081a582aa61c17710de5e681ca7a408e993f28982a53"
+      }
+    },
+    "previous": {
+      "module": "glassloom-29f29d2cd2b30d44",
+      "sha256": {
+        "layout.css": "36719873ccc3f89ddbdd28298e19a0ab58a5a6278a44ded74371852470a77075",
+        "presentation.css": "23ce2cacfa82a6739a0e9aac909d26486152743060371153cb28176b42dd03d4",
+        "presentation.mjs": "9f0dd3a75cbe169869e23b1ac28ded8c342e045ab2a8ad2c6f810883fcc3aac3",
+        "switch.mjs": "083cd6bf2bc4c77c80a742135dccd87a3aa36cadb378605b8dd35ead81569de5"
+      }
+    }
+  },
+  "records": {
+    "current": {
+      "changes": [
+        1128
+      ],
+      "drags": [
+        {
+          "changes": [],
+          "checked": false,
+          "dx": 16,
+          "hit": [
+            347,
+            190.390625,
+            126,
+            88
+          ],
+          "travel": 16
+        },
+        {
+          "changes": [
+            true
+          ],
+          "checked": true,
+          "dx": 32,
+          "hit": [
+            347,
+            284.390625,
+            126,
+            88
+          ],
+          "travel": 32
+        }
+      ],
+      "expanded": {
+        "box": [
+          120,
+          32,
+          580,
+          1128
+        ],
+        "focus": "grip",
+        "handle": [
+          120,
+          32,
+          580,
+          44
+        ],
+        "padding": 0,
+        "value": 1128
+      },
+      "focus": [
+        [
+          "focusin",
+          "grip",
+          "grip"
+        ],
+        [
+          "pointerdown",
+          "grip",
+          "grip"
+        ],
+        [
+          "pointerup",
+          "grip",
+          "grip"
+        ],
+        [
+          "pointerdown",
+          "grip",
+          "grip"
+        ],
+        [
+          "pointerup",
+          "grip",
+          "grip"
+        ],
+        [
+          "pointerdown",
+          "close",
+          "grip"
+        ],
+        [
+          "pointerup",
+          "close",
+          "grip"
+        ],
+        [
+          "focusout",
+          "grip",
+          "body"
+        ],
+        [
+          "focusin",
+          "dialog",
+          "dialog"
+        ],
+        [
+          "click",
+          "close",
+          "dialog"
+        ],
+        [
+          "focusout",
+          "dialog",
+          "body"
+        ],
+        [
+          "focusin",
+          "show",
+          "show"
+        ]
+      ],
+      "restored": "show",
+      "sheets": [
+        {
+          "box": [
+            120,
+            880,
+            580,
+            280
+          ],
+          "end": 944,
+          "focus": "grip",
+          "handle": [
+            120,
+            880,
+            580,
+            44
+          ],
+          "padding": 0,
+          "start": 902,
+          "value": 280
+        },
+        {
+          "box": [
+            120,
+            880,
+            580,
+            280
+          ],
+          "end": 253,
+          "focus": "grip",
+          "handle": [
+            120,
+            880,
+            580,
+            44
+          ],
+          "padding": 0,
+          "start": 902,
+          "value": 280
+        }
+      ],
+      "viewport": [
+        820,
+        1180,
+        2
+      ]
+    },
+    "previous": {
+      "changes": [
+        1128
+      ],
+      "drags": [
+        {
+          "changes": [
+            true
+          ],
+          "checked": true,
+          "dx": 16,
+          "hit": [
+            347,
+            190.390625,
+            126,
+            88
+          ],
+          "travel": 32
+        },
+        {
+          "changes": [
+            true
+          ],
+          "checked": true,
+          "dx": 32,
+          "hit": [
+            347,
+            284.390625,
+            126,
+            88
+          ],
+          "travel": 49.21875
+        }
+      ],
+      "expanded": {
+        "box": [
+          120,
+          32,
+          580,
+          1128
+        ],
+        "focus": "grip",
+        "handle": [
+          120,
+          32,
+          580,
+          44
+        ],
+        "padding": 0,
+        "value": 1128
+      },
+      "focus": [
+        [
+          "focusin",
+          "grip",
+          "grip"
+        ],
+        [
+          "pointerdown",
+          "grip",
+          "grip"
+        ],
+        [
+          "pointerup",
+          "grip",
+          "grip"
+        ],
+        [
+          "focusout",
+          "grip",
+          "body"
+        ],
+        [
+          "focusin",
+          "dialog",
+          "dialog"
+        ],
+        [
+          "click",
+          "dialog",
+          "dialog"
+        ],
+        [
+          "pointerdown",
+          "grip",
+          "dialog"
+        ],
+        [
+          "focusout",
+          "dialog",
+          "body"
+        ],
+        [
+          "focusin",
+          "grip",
+          "grip"
+        ],
+        [
+          "pointerup",
+          "grip",
+          "grip"
+        ],
+        [
+          "pointerdown",
+          "close",
+          "grip"
+        ],
+        [
+          "pointerup",
+          "close",
+          "grip"
+        ],
+        [
+          "focusout",
+          "grip",
+          "body"
+        ],
+        [
+          "focusin",
+          "dialog",
+          "dialog"
+        ],
+        [
+          "click",
+          "close",
+          "dialog"
+        ],
+        [
+          "focusout",
+          "dialog",
+          "body"
+        ],
+        [
+          "focusin",
+          "show",
+          "show"
+        ]
+      ],
+      "restored": "show",
+      "sheets": [
+        {
+          "box": [
+            120,
+            880,
+            580,
+            280
+          ],
+          "end": 944,
+          "focus": "grip",
+          "handle": [
+            120,
+            880,
+            580,
+            44
+          ],
+          "padding": 0,
+          "start": 902,
+          "value": 280
+        },
+        {
+          "box": [
+            120,
+            880,
+            580,
+            280
+          ],
+          "end": 253,
+          "focus": "dialog",
+          "handle": [
+            120,
+            880,
+            580,
+            44
+          ],
+          "padding": 0,
+          "start": 902,
+          "value": 280
+        }
+      ],
+      "viewport": [
+        820,
+        1180,
+        2
+      ]
+    }
+  },
+  "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-3"
+}

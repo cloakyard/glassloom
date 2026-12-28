@@ -97,6 +97,7 @@ on:
       - 'reference/typography/index.html'
       - 'site/scripts/test-dock-feedback.mjs'
       - 'site/scripts/test-sheet-interruptions.mjs'
+      - 'site/scripts/test-sheet-edges.mjs'
       - 'site/scripts/test-collection-scroll.mjs'
       - 'site/scripts/test-control-rebinding.mjs'
       - 'site/scripts/test-slider-ownership.mjs'
@@ -182,6 +183,13 @@ on:
       - 'scripts/inspect-macos.py'
       - 'scripts/test_inspect_macos.py'
       - 'scripts/check-webkit-menu-shadow'
+      - 'scripts/webkit_fixture.py'
+      - 'scripts/check-webkit-touch-scale'
+      - 'scripts/test_webkit_touch_scale.py'
+      - 'reference/search-web/TouchScale.html'
+      - 'reference/search-web/TouchScaleTests.swift'
+      - 'evidence/verification/touch-scale/**'
+      - 'evidence/verification/sheet-parity/results.json'
       - 'reference/search-web/MenuShadow.html'
       - 'reference/search-web/MenuShadowTests.swift'
       - 'reference/search-web/MenuRapidTests.swift'
@@ -412,6 +420,8 @@ jobs:
             evidence/macos/inspection/menu-reveal
             evidence/macos/inspection/context-interruptions
             evidence/interaction/convergence/menu/shadow
+            evidence/verification/touch-scale
+            evidence/verification/sheet-parity
             evidence/verification/queued-toggles
             evidence/verification/stepper-relocation
             evidence/verification/stepper-disable
@@ -515,6 +525,8 @@ jobs:
           /usr/bin/python3 scripts/check-tablet-repeats.py --compare transit --check
           /usr/bin/python3 -m unittest scripts.test_tablet_repeats scripts.test_search_drag_clock scripts.test_search_tap_clock scripts.test_search_pair
           /usr/bin/python3 scripts/check-webkit-menu-shadow --check-recorded
+          /usr/bin/python3 scripts/check-webkit-touch-scale --check-recorded
+          /usr/bin/python3 scripts/test_webkit_touch_scale.py
           /usr/bin/python3 -m unittest scripts.test_inspect_macos.Inspection.test_queued_toggles
           /usr/bin/python3 -m unittest scripts.test_inspect_macos.Inspection.test_stepper_relocation
           /usr/bin/python3 scripts/verify-stepper.py evidence/verification/stepper-disable --check-recorded
@@ -627,6 +639,7 @@ jobs:
           node site/scripts/test-table-type.mjs "${modules[0]}" > "$RUNNER_TEMP/table-type.json"
           node site/scripts/test-dock-feedback.mjs "${modules[0]}"
           node site/scripts/test-sheet-interruptions.mjs "${modules[0]}" > "$RUNNER_TEMP/sheet-interruptions.json"
+          node site/scripts/test-sheet-edges.mjs "${modules[0]}" > "$RUNNER_TEMP/sheet-edges.json"
           node site/scripts/test-button-ownership.mjs "${modules[0]}" > "$RUNNER_TEMP/button-ownership.json"
           node site/scripts/test-row-action-parity.mjs "${modules[0]}" > "$RUNNER_TEMP/row-actions.json"
           node site/scripts/test-control-rebinding.mjs "${modules[0]}" > "$RUNNER_TEMP/updated-controls.json"

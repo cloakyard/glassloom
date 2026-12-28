@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Scale and sheet touch checks</title>
+<link rel="stylesheet" href="./BUILD/layout.css">
+<link rel="stylesheet" href="./BUILD/presentation.css">
+<style>
+  body { display:grid; justify-items:center; gap:50px; margin:18vh auto 0;
+         background:linear-gradient(120deg,#b8dbc8,#6397c1); font:17px system-ui }
+  body > span { transform:scale(2) }
+  button, a { min-height:44px; font:inherit; touch-action:manipulation }
+  #close { display:block; margin:60px auto }
+</style>
+<body>
+<span><input type="checkbox" aria-label="Short drag"></span>
+<span><input type="checkbox" aria-label="Long drag"></span>
+<button id="show" disabled>Show sheet</button>
+<dialog aria-label="Details" class="gl-sheet gl-translucent">
+  <div id="grip" aria-label="Sheet height"></div>
+  <button id="close">Close sheet</button>
+</dialog>
+<a href="current.html" hidden>Next package</a>
+<script type="module">
+import {mountSwitch} from "./BUILD/switch.mjs";
+import {mountPresentation} from "./BUILD/presentation.mjs";
+
+const name = "BUILD";
+const sheet=document.querySelector("dialog"), grip=document.querySelector("#grip");
+const source=document.querySelector("#show"), close=document.querySelector("#close");
+const link=document.querySelector("a");
+const records=JSON.parse(sessionStorage.getItem("touch") || "{}");
+const trial=records[name]={viewport:[innerWidth,innerHeight,devicePixelRatio],drags:[],sheets:[],changes:[],focus:[]};
+const rect=node=>{
+  const {x,y,width,height}=node.getBoundingClientRect();
+  return [x,y,width,height];
+};
+const identify=node=>node?.id || node?.localName || null;
+for (const type of ["focusin","focusout","pointerdown","pointerup","click","pointercancel"]) {
+  document.addEventListener(type,event=>{
+    if (!sheet.open && !trial.sheets.length) return;
+    trial.focus.push([type,identify(event.target),identify(document.activeElement)]);
+  },true);
+}
+const snapshot=()=>({
+  box:rect(sheet), handle:rect(grip), value:Number(grip.getAttribute("aria-valuenow")),
+  focus:identify(document.activeElement), padding:parseFloat(getComputedStyle(sheet).paddingBottom)
+});
+const touch=e=>e.isTrusted && e.pointerType==="touch" && e.isPrimary;
+for (const field of document.querySelectorAll("input")) {
+  mountSwitch(field);
+  const thumb=field.parentElement.querySelector(".gl-switch-thumb");
+  const center=()=>{const [x,,w]=rect(thumb); return x+w/2};
+  const drag={changes:[]};
+  trial.drags.push(drag);
+  let down, origin;
+  field.addEventListener("change",()=>drag.changes.push(field.checked));
+  field.addEventListener("pointerdown",e=>{
+    if (!touch(e)) return;
+    down=e.clientX;
+    origin=center();
+    drag.hit=rect(field);
+  },true);
+  field.addEventListener("pointerup",e=>{
+    if (!touch(e)) return;
+    drag.dx=e.clientX-down;
+    drag.travel=center()-origin;
+  },true);
+}
+const controller=mountPresentation(sheet,{
+  detents:innerWidth<700 ? [302,812] : [280,1128], expandToEdges:true,
+  initial:grip,grip,closeButton:close,onChange:value=>trial.changes.push(value)
+});
+source.disabled=false;
+source.onclick=()=>{
+  trial.drags.forEach((drag,i)=>drag.checked=document.querySelectorAll("input")[i].checked);
+  controller.open(source);
+};
+grip.addEventListener("pointerdown",e=>{
+  if (touch(e)) trial.sheets.push({...snapshot(),start:e.clientY});
+},true);
+grip.addEventListener("pointerup",e=>{
+  if (touch(e)) trial.sheets.at(-1).end=e.clientY;
+},true);
+close.addEventListener("pointerdown",e=>{
+  if (touch(e)) trial.expanded=snapshot();
+},true);
+sheet.addEventListener("close",async()=>{
+  trial.restored=document.activeElement.id;
+  sessionStorage.setItem("touch",JSON.stringify(records));
+  const response=await fetch("/trace",{method:"POST",body:JSON.stringify({index:Object.keys(records).length,records})});
+  if (response.ok) {
+    link.textContent=name==="current" ? "Finished" : "Next package";
+    link.hidden=false;
+  }
+});
+</script>
+</body>
+</html>

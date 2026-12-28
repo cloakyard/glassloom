@@ -6,6 +6,8 @@ python=${PYTHON:-python3}
 "$python" scripts/progress.py
 "$python" scripts/check-webkit-disabled-exit --check-recorded
 "$python" scripts/check-webkit-menu-shadow --check-recorded
+"$python" scripts/check-webkit-touch-scale --check-recorded
+"$python" scripts/test_webkit_touch_scale.py
 "$python" evidence/performance/pair-motion/run.py
 "$python" scripts/compare-touch-appkit --check-recorded
 for mode in --stepper --scroll-stepper --scroll-controls --scroll-origins; do

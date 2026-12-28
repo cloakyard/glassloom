@@ -1,0 +1,121 @@
+#!/usr/bin/env python3
+"""Compare trusted switch and sheet drags with the earlier package on iOS and iPadOS."""
+import argparse
+import hashlib
+import json
+import math
+from pathlib import Path
+import tempfile
+
+try:
+    from webkit_fixture import MODELS, RUNTIME, SOURCE, capture, host, stage_module
+except ModuleNotFoundError:  # unittest discovery from the repository root
+    from scripts.webkit_fixture import MODELS, RUNTIME, SOURCE, capture, host, stage_module
+
+EVIDENCE = SOURCE.parents[1] / "evidence/verification"
+ARCHIVE = EVIDENCE / "touch-scale"
+
+
+def verify(report, model):
+    phone = model == MODELS[0]
+    device = "iPhone" if phone else "iPad"
+    native = json.loads((EVIDENCE / "sheet-parity/results.json").read_text())["native"][device]
+    viewport = [402, 874, 3] if phone else [820, 1180, 2]
+    small, large = [302, 812] if phone else [280, 1128]
+    if report["model"] != model or report["runtime"] != RUNTIME:
+        raise ValueError("Unexpected simulator")
+    for name in ("previous", "current"):
+        old = name == "previous"
+        trial = report["records"][name]
+        if trial["viewport"] != viewport or trial["changes"] != [large] or trial["restored"] != "show":
+            raise ValueError(f"{model} {name}: viewport, focus or commit mismatch: {trial}")
+        for drag, distance in zip(trial["drags"], (16, 32), strict=True):
+            checked = old or distance == 32
+            if (drag["hit"][2:] != [126, 88] or not math.isclose(drag["dx"], distance, abs_tol=1)
+                    or drag["checked"] is not checked or drag["changes"] != ([True] if checked else [])):
+                raise ValueError(f"{model} {name}: unexpected switch release: {drag}")
+            if not old and not math.isclose(drag["travel"], drag["dx"], abs_tol=1):
+                raise ValueError(f"{model}: thumb did not track the finger: {drag}")
+            if old and distance == 16 and not math.isclose(drag["travel"], 2*drag["dx"], abs_tol=2):
+                raise ValueError(f"{model}: missing initial scaling error: {drag}")
+        for sample, dy in zip(trial["sheets"], (42, -.55 * viewport[1]), strict=True):
+            if not math.isclose(sample["end"]-sample["start"], dy, abs_tol=2):
+                raise ValueError(f"{model} {name}: grip did not receive drag: {sample}")
+        # The old touch release clicks the dialog after the first pointerup.
+        # Compare focus at pickup *before* the controller can restore it.
+        focus = trial["focus"]
+        taps = [row for row in focus if row[0] in ("pointerdown", "pointerup", "pointercancel")]
+        wanted = "dialog" if old else "grip"
+        if (focus[0] != ["focusin", "grip", "grip"]
+                or taps != [["pointerdown", "grip", "grip"], ["pointerup", "grip", "grip"],
+                     ["pointerdown", "grip", wanted], ["pointerup", "grip", "grip"],
+                     ["pointerdown", "close", "grip"], ["pointerup", "close", "grip"]]
+                or [row[1] for row in focus if row[0] == "click"] != (["dialog", "close"] if old else ["close"])
+                or (not old and any(row[0] == "focusout" for row in focus[:5]))
+                or focus[-1] != ["focusin", "show", "show"]):
+            raise ValueError(f"{model} {name}: unexpected touch or focus sequence: {focus}")
+        samples = [*trial["sheets"], trial["expanded"]]
+        for sample, height, active in zip(samples, (small, small, large), ("grip", wanted, "grip"), strict=True):
+            x, y, width, h = sample["box"]
+            inset = (8 if old or height == small else 0) if phone else 120
+            shift = 8 if old and phone and height == large else 0
+            if (sample["value"] != height or h != height or x != inset or width != viewport[0]-2*inset
+                    or sample["handle"][:3] != [x, y, width] or not sample["handle"][3] >= 44
+                    or sample["focus"] != active or sample["padding"] != (34-inset if phone else 0)):
+                raise ValueError(f"{model} {name}: unexpected sheet bounds or focus: {sample}")
+            for theme in ("light", "dark"):
+                ref = native[theme]["large" if height == large else "small"]
+                if not math.isclose(y + shift, ref["top"], abs_tol=1) or y + h + shift != ref["bottom"]:
+                    raise ValueError(f"{model} {name}: sheet differs from SwiftUI bounds: {sample}")
+    print("Verified", model, "scaled switch travel and two sheet detents", flush=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check-recorded", action="store_true")
+    parser.add_argument("--model", choices=MODELS)
+    parser.add_argument("previous", nargs="?", type=Path)
+    parser.add_argument("current", nargs="?", type=Path)
+    parser.add_argument("output", nargs="?", type=Path)
+    args = parser.parse_args()
+    if args.check_recorded:
+        if args.previous or args.current or args.output or args.model:
+            parser.error("Use --check-recorded alone")
+        manifests = []
+        for model in MODELS:
+            report = json.loads((ARCHIVE / (model + ".json")).read_text())
+            for name, module in (("previous", "glassloom-29f29d2cd2b30d44"), ("current", "glassloom-892cd4966abbb091")):
+                if report["packages"][name]["module"] != module:
+                    raise ValueError(f"{model} {name}: wrong archived package")
+            manifests.append(report["packages"])
+            verify(report, model)
+        if manifests[0] != manifests[1]:
+            raise ValueError("Simulator runs used different builds")
+        return
+    if not args.previous or not args.current or not args.output:
+        parser.error("Supply the previous and current extracted Web packages and a new output directory")
+    out = args.output.resolve()
+    out.mkdir(parents=True)
+    with tempfile.TemporaryDirectory(dir=out) as tmp:
+        source = Path(tmp)
+        pages = source / "pages"
+        pages.mkdir()
+        packages = {}
+        html = (SOURCE / "TouchScale.html").read_text()
+        for name, package, page in (("previous", args.previous, "explore"), ("current", args.current, "current")):
+            dest = pages / name
+            module = stage_module(package, dest)
+            files = ("layout.css", "switch.mjs", "presentation.css", "presentation.mjs")
+            packages[name] = dict(module=module, sha256={f: hashlib.sha256((dest / f).read_bytes()).hexdigest()
+                                                        for f in files})
+            (pages / (page + ".html")).write_text(html.replace("BUILD", name))
+        with host(source, "TouchScaleTests.swift") as traces:
+            for model in [args.model] if args.model else MODELS:
+                records, _ = capture(model, source, out, traces, name="Touch")
+                report = dict(model=model, runtime=RUNTIME, records=records, packages=packages)
+                (out / (model + ".json")).write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
+                verify(report, model)
+
+
+if __name__ == "__main__":
+    main()
