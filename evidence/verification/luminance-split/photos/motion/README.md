@@ -21,6 +21,8 @@ Completion timing varied with browser load. A pending transfer can span multiple
 
 All 1,440 submitted label choices per run matched the [pixel-graded previews](../results.json), including the reverse path. Every last read matched the graded resting result and remained stable during five more animation callbacks. Two separate delayed-read captures of the revised build each matched 1,176 of 1,176 archived label crops pixel for pixel, including the masks. This preserves the measured 4.5∶1 minimum requirement across 184,896 fully covered icon and text pixels. In each pass two of the 392 full screenshots differed by one channel level outside the crops, including one settled image without ink. The strict historical full-frame comparison therefore did not pass. The crop test excludes the surroundings.
 
+The [integrated run](integrated.json) also included the menu and dock changes at `3e675e95d` in `glassloom-3e1c07acfba1c294`. Its 318 completed reads gave zero backing gaps, zero reversals and 504 changes. The delayed capture matched all 1,176 label crops, all 192 settled screenshots and the original contrast report. Four preview images with ink hidden differed by one channel level outside the crops.
+
 The live replay observed JavaScript state during rendering. It cannot count displayed flashes or grade contrast between display refreshes. The [SwiftUI comparison](../../../../interaction/luminance/apple/README.md) covers stationary controls. SwiftUI timing, physical devices, continuous video playback and human perception remain unverified.
 
 ## Replay
@@ -52,3 +54,5 @@ node site/scripts/test-foreground-motion.mjs --live "$work/repeat-after"
 GLASSLOOM_WEB_PACKAGE="$work/after" node site/scripts/test-luminance-photos.mjs "$work/pixels"
 node site/scripts/test-foreground-motion.mjs --pixels "$work/pixels"
 ```
+
+For the combined build, repeat the capture with the complete Web source from `3e675e95d` instead of overlaying two files on `728c1cd46`.
