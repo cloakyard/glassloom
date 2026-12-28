@@ -42,7 +42,7 @@ pub const WINDOW: usize = u32::BITS as usize;
 
 type Rect = [u32; 4];
 
-#[derive(Clone, Copy, Default)]
+#[derive(Clone, Copy, Default, PartialEq)]
 struct Footprint {
     copy: Rect,
     blit: Rect,
@@ -266,7 +266,7 @@ impl Pass {
     }
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Default, PartialEq)]
 struct Resolved {
     footprint: Footprint,
     radial: bool,
@@ -327,13 +327,22 @@ impl PlanCache {
             self.resolved
                 .extend(self.inputs.iter().map(|&p| resolve(viewport, p)));
         } else {
+            let dirty = self
+                .inputs
+                .iter_mut()
+                .zip(profiles)
+                .enumerate()
+                .filter(|(_, (old, next))| **old != *next);
             let mut changed = false;
-            for ((old, bounds), next) in
-                self.inputs.iter_mut().zip(&mut self.resolved).zip(profiles)
-            {
-                if *old != next {
-                    *old = next;
-                    *bounds = resolve(viewport, next);
+            for (index, (old, next)) in dirty {
+                let bounds = &mut self.resolved[index];
+                *old = next;
+                // Subpixel movement can leave every sampling bound and
+                // covered pixel unchanged. Compare until the first changed
+                // footprint, then refresh all remaining dirty entries.
+                let updated = resolve(viewport, next);
+                if changed || *bounds != updated {
+                    *bounds = updated;
                     changed = true;
                 }
             }
@@ -344,7 +353,7 @@ impl PlanCache {
         // Any changed lens may affect paint dependencies in both directions.
         self.passes.clear();
         self.passes
-            .extend(plan_resolved(self.resolved.iter().copied()));
+            .extend(plan_resolved(&self.resolved, self.resolved.len()));
         &self.passes
     }
 }
@@ -362,30 +371,35 @@ pub fn plan_tagged(
     viewport: [u32; 2],
     lenses: impl Iterator<Item = (Lens, bool)>,
 ) -> impl Iterator<Item = Pass> {
-    plan_resolved(lenses.map(move |p| resolve(viewport, p)))
+    let mut inputs = [Resolved::default(); WINDOW];
+    let mut len = 0;
+    for lens in lenses {
+        inputs[len] = resolve(viewport, lens);
+        len += 1;
+    }
+    plan_resolved(inputs, len)
 }
 
-fn plan_resolved(lenses: impl Iterator<Item = Resolved>) -> impl Iterator<Item = Pass> {
-    let mut inputs = [Footprint::default(); WINDOW];
-    let mut len = 0;
+// Borrow cached footprints in place. A standalone plan owns its short input
+// array because the returned iterator outlives the call to plan_tagged.
+fn plan_resolved(storage: impl AsRef<[Resolved]>, len: usize) -> impl Iterator<Item = Pass> {
+    let inputs = &storage.as_ref()[..len];
     let mut transfers = [[0; 4]; WINDOW];
     let mut radial = 0_u32;
     let mut can_merge = true;
-    for input in lenses {
-        inputs[len] = input.footprint;
+    let mut blocked = [0_u32; WINDOW];
+    for (i, input) in inputs.iter().enumerate() {
+        let next = input.footprint;
         if input.radial {
-            radial |= 1 << len;
-            transfers[len] = radial_blit(&inputs[len]);
+            radial |= 1 << i;
+            transfers[i] = radial_blit(&next);
         } else {
             can_merge = false;
-            transfers[len] = inputs[len].blit;
+            transfers[i] = next.blit;
         }
-        len += 1;
-    }
-    let mut blocked = [0_u32; WINDOW];
-    for (i, next) in inputs[..len].iter().enumerate() {
-        can_merge &= next.mip_levels == inputs[0].mip_levels;
+        can_merge &= next.mip_levels == inputs[0].footprint.mip_levels;
         for (j, prev) in inputs[..i].iter().enumerate() {
+            let prev = prev.footprint;
             let barrier = intersects(next.read, prev.write) || intersects(next.write, prev.write);
             can_merge &= !barrier;
             if barrier || intersects(prev.read, next.write) {
@@ -398,17 +412,19 @@ fn plan_resolved(lenses: impl Iterator<Item = Resolved>) -> impl Iterator<Item =
         if pending == 0 {
             return None;
         }
+        let inputs = &storage.as_ref()[..len];
         let first = pending.trailing_zeros() as usize;
         let mut pass = Pass {
-            copy: inputs[first].copy,
-            blit: inputs[first].blit,
+            copy: inputs[first].footprint.copy,
+            blit: inputs[first].footprint.blit,
             mask: 1 << first,
-            mip_levels: inputs[first].mip_levels,
+            mip_levels: inputs[first].footprint.mip_levels,
         };
-        for (i, input) in inputs[..len].iter().enumerate().skip(first + 1) {
+        for (i, input) in inputs.iter().enumerate().skip(first + 1) {
             if pending & (1 << i) == 0 || blocked[i] & pending != 0 {
                 continue;
             }
+            let input = input.footprint;
             let combined = union(pass.copy, input.copy);
             if area(combined) <= area(pass.copy) + area(input.copy) {
                 pass.copy = combined;
@@ -538,6 +554,76 @@ mod tests {
                 check(viewport, &profiles);
                 profiles.reverse();
                 check(viewport, &profiles);
+            }
+        }
+    }
+
+    #[test]
+    fn fractional_travel_tracks_pixel_boundaries_in_both_directions() {
+        let mut cache = PlanCache::default();
+        for size in [[1920, 1080], [1918, 1078], [3840, 2160]] {
+            let mut stable = 0;
+            let mut dirty = 0;
+            for step in (0..128).chain((0..128).rev()) {
+                let row = (0..WINDOW)
+                    .map(|i| {
+                        let x = 520. + 112. * (i % 8) as f32 + step as f32 * 0.25;
+                        let y = 324. + 168. * (i / 8) as f32;
+                        (circle(x, y), true)
+                    })
+                    .collect::<Vec<_>>();
+                let same = cache.viewport == size
+                    && row
+                        .iter()
+                        .zip(&cache.resolved)
+                        .all(|(&p, old)| resolve(size, p) == *old);
+                let expected = plan_tagged(size, row.iter().copied()).collect::<Vec<_>>();
+                assert_eq!(cache.prepare(size, row.iter().copied()), expected);
+                assert!(cache.inputs == row);
+                if same {
+                    stable += 1;
+                } else {
+                    dirty += 1;
+                }
+            }
+            assert!(dirty > 1);
+            if size[0] % ALIGN == 0 {
+                assert!(stable > 1);
+            }
+        }
+    }
+
+    #[test]
+    fn movement_in_two_lenses_and_alternating_groups_preserves_dependencies() {
+        let mut cache = PlanCache::default();
+        let size = [1920, 1080];
+        for count in [32, 8, 32, 8, 8, 8, 8, 8] {
+            for i in 0..64 {
+                let mut group: Vec<_> = (0..count)
+                    .map(|k| {
+                        (
+                            circle(64. + 112. * (k % 8) as f32, 40. + 168. * (k / 8) as f32),
+                            true,
+                        )
+                    })
+                    .collect();
+                // First move one lens inside the same pixel. Later lenses
+                // cross one another, switch depth and occasionally lose the
+                // circular eligibility bit during the same update.
+                group[0].0.bounds[0] += if i % 2 == 0 { 0.25 } else { 0.5 };
+                group[1].0.bounds[0] += i as f32 * 3.;
+                group[2].0.frost = if i % 4 == 0 { 4. } else { 16. };
+                group[3].1 = i % 3 != 0;
+                group[count - 1].0.bounds[0] -= i as f32 * 4.;
+                let expected = plan_tagged(size, group.iter().copied()).collect::<Vec<_>>();
+                assert_eq!(cache.prepare(size, group.iter().copied()), expected);
+                assert!(
+                    cache
+                        .resolved
+                        .iter()
+                        .zip(group)
+                        .all(|(prev, next)| *prev == resolve(size, next))
+                );
             }
         }
     }
