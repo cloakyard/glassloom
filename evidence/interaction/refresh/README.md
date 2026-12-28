@@ -12,13 +12,13 @@ The [iPhone and iPad tests](mobile.md) cover the updated Web controls in WKWebVi
 | Escape could leave a Mac selection armed when the canvas still had focus. | Listen within the window for the lifetime of the gesture. A delayed lift after cancellation has no effect. | Hidden Metal replay with GPUI mouse, touch and keyboard input. |
 | Search refreshed two suggestions with seven mutations. Unrelated keys rescanned the tab list. | Replace the list in one operation. Ignore unrelated shortcuts, canceled events, unavailable scopes and marked text. | [Control tests](../../../site/scripts/test-control-input.mjs) observed one replacement, zero tab scans on 100 unrelated keys and zero mutations on 100 identical picker updates. |
 | The mobile site menu pushed content down 238 CSS px. Shared action links on 19 of 25 sampled pages measured less than 44 px high. | Anchor the panel below its trigger. Keep focus on the same destination through a layout change. Use the shared opening curve and retain the native disclosure when scripts are off. Enlarge shared action targets. | The menu opened with no page shift. The compact shell passed on 38 routes at 320 px with doubled text in Chromium, Firefox and WebKit. Chromium also passed at 390 px. |
-| A Linux row replay tapped an open menu before it accepted input. | Use the existing menu fixture’s reveal and layout wait. Leave the production guard intact. | The same 157 states matched each of six saved X11 and Wayland scale runs. This is a trace check. A live run must confirm the timing fix. |
+| A Linux row replay tapped an open menu before it accepted input. | Use the existing menu fixture’s reveal and layout wait. Leave the production guard intact. | The 157 states matched each of six saved X11 and Wayland scale runs. The [Linux CI rerun](https://github.com/cloakyard/glassloom/actions/runs/52244728338/job/161562065868) passed after the fix. |
 
 Play, Reset and Close remain actions. Switches represent independent settings, and a range adjusts lens size. Native input semantics and opaque fallbacks are intentional. Frosted remains a Glassloom composition. The shell audit excludes the geometry of dedicated measurement fixtures.
 
 ## Browser and agent replay
 
-The host was macOS 27.3.1 on Apple M2 Max. The three Playwright engines were Chromium 161, Firefox 162 and WebKit 27.2. We tested the [offline build](../../../docs/aperture.md) with WebGL 2 in all three engines, Chromium opaque controls, Chromium reduced motion, and Chromium and WebKit emulated touch. The production site built 109 pages. Video seeking timed out on a Python static server. All three engines passed the film, chapter, caption and material replay against Astro preview. The full site suite did not finish on that static server.
+The host was macOS 27.3.1 on Apple M2 Max. The three Playwright engines were Chromium 161, Firefox 162 and WebKit 27.2. We tested the [offline build](../../../docs/aperture.md) with WebGL 2 in all three engines, Chromium opaque controls, Chromium reduced motion, and Chromium and WebKit emulated touch. The production site built 109 pages. Video seeking timed out on a Python static server. All three engines passed the film, chapter, caption and material replay against Astro preview. A separate capture check tried to read the live Field Notes page as JSON. Named links now identify the reports. The notebook replay passed in both appearances in all three engines.
 
 A reduced-motion Chromium trial alternated 20 isolated eight-pixel arrow moves. A wrapper counted WebGL 2 draw calls on the lens canvas after the first animation callback. Previously the DOM moved on all 20 callbacks while the glass submitted on none. Booking layout before invalidation brought the glass into all 20 callbacks. The [draw counts](submission.json) stayed at 440 total and zero in the six idle callbacks. This checks command submission. A display recording is required to measure visible latency.
 
@@ -35,6 +35,14 @@ node site/scripts/inspect.mjs drive app/aperture --renderer webgpu --adapter har
 ```
 
 For the software paths repeat with `--renderer webgpu`, `--renderer webgl` or `--renderer opaque` and omit `--adapter hardware`.
+
+## Linux ARM64 on X11 and Wayland
+
+The revised Linux package ran on ARM64 Debian in a container with Mesa software Vulkan. [30 checkpoints per backend](linux-arm64.json) covered [the initial view](linux-start.webp), lens pickup, reversal and release, both material changes, scene and shape selection, the grid, settings, motion, pause, resizing, keyboard shortcuts and Escape. X11 and Sway each passed 23 visual transitions. The [input sequence](linux-input.json) used a 1120 × 740 window, temporarily resized to 760 × 520. A mismatched Wayland pointer fixture initially mapped 1024 × 720 onto 1360 × 900. The recorded run used the matching output size.
+
+During [a held scene drag](linux-scenePreview.webp), the selection marker moved while the photo stayed on Blue hour. Escape restored every RGB pixel of the previous selection. Two settled paused frames also matched exactly. The keyboard and pointer comparison excluded the compositor cursor on Wayland. Keyboard focus remained visible on the selected option.
+
+The archive has SHA-256 `17dd34c0275fbf08716f4df0eabee8772d2a311dff9c17785aa71b353e2b7fd1`. The ELF binary requires glibc 2.39. These checks exercise software rendering and input, separate from the earlier UTM guest run.
 
 ## Remaining comparisons
 

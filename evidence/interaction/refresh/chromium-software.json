@@ -1,0 +1,172 @@
+{
+  "version": "glassloom-5357a2689140a37d",
+  "checksumListSha256": "b812f600b5c47e8b4e4ce99e0249e9adf03c03bad8a18a1ec3d285e9381f78cd",
+  "secure": true,
+  "viewport": [
+    390,
+    700,
+    2.625
+  ],
+  "opaque": {
+    "inputChanged": true,
+    "canvasHidden": true
+  },
+  "WebGPU": {
+    "devicePixelRatio": 2.625,
+    "cases": [
+      {
+        "ratio": "auto",
+        "width": 441,
+        "height": 252,
+        "changed": 16866
+      },
+      {
+        "ratio": 1,
+        "width": 168,
+        "height": 96,
+        "changed": 2507
+      },
+      {
+        "ratio": 1.25,
+        "width": 210,
+        "height": 120,
+        "changed": 3907
+      },
+      {
+        "ratio": 1.5,
+        "width": 252,
+        "height": 144,
+        "changed": 5342
+      },
+      {
+        "ratio": 2,
+        "width": 336,
+        "height": 192,
+        "changed": 9542
+      },
+      {
+        "ratio": "auto",
+        "width": 441,
+        "height": 252,
+        "changed": 16866
+      }
+    ],
+    "adapter": {
+      "vendor": "google",
+      "architecture": "swiftshader",
+      "isFallbackAdapter": true
+    },
+    "resume": true,
+    "loss": "Restored",
+    "readbackMs": [
+      30.1,
+      8.3,
+      7.8,
+      12.4,
+      16.7,
+      15.8,
+      17.9,
+      15.6,
+      17.4,
+      16.1,
+      17.3,
+      16.4,
+      16.9,
+      16.6,
+      17.2,
+      16.7,
+      16.1,
+      15.9,
+      21.1,
+      12.1,
+      17.7,
+      15.9,
+      17.5,
+      16.2,
+      16.9,
+      15.4,
+      18.1,
+      16.6,
+      16.6,
+      16.5
+    ],
+    "idleDraws": 0
+  },
+  "WebGL 2": {
+    "devicePixelRatio": 2.625,
+    "cases": [
+      {
+        "ratio": "auto",
+        "width": 441,
+        "height": 252,
+        "changed": 16864
+      },
+      {
+        "ratio": 1,
+        "width": 168,
+        "height": 96,
+        "changed": 2483
+      },
+      {
+        "ratio": 1.25,
+        "width": 210,
+        "height": 120,
+        "changed": 3948
+      },
+      {
+        "ratio": 1.5,
+        "width": 252,
+        "height": 144,
+        "changed": 5367
+      },
+      {
+        "ratio": 2,
+        "width": 336,
+        "height": 192,
+        "changed": 9554
+      },
+      {
+        "ratio": "auto",
+        "width": 441,
+        "height": 252,
+        "changed": 16864
+      }
+    ],
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+    "resume": true,
+    "loss": "Restored",
+    "readbackMs": [
+      26.8,
+      11.5,
+      15.7,
+      7.2,
+      15.8,
+      16.6,
+      16.8,
+      16.6,
+      16.6,
+      16.8,
+      16.5,
+      17.1,
+      16.2,
+      17.3,
+      16.6,
+      15.7,
+      16.2,
+      17.4,
+      17.1,
+      16.1,
+      17.1,
+      16.6,
+      16.4,
+      17.2,
+      16.1,
+      18.2,
+      16.3,
+      63.3,
+      7.8,
+      11.8
+    ],
+    "idleDraws": 0
+  }
+}

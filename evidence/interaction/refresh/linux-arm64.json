@@ -1,0 +1,435 @@
+{
+  "archiveSha256": "17dd34c0275fbf08716f4df0eabee8772d2a311dff9c17785aa71b353e2b7fd1",
+  "backends": {
+    "x11": {
+      "binarySha256": "0583b1aa14de5f57a529180d903be828f54335b5dcb63387794e96ea03681732",
+      "frames": {
+        "start": {
+          "size": [
+            1120,
+            740
+          ],
+          "rgbSha256": "7fc7dd80e393146e8c69bdeac0b5e6400a2eeb83f9830e61d4c4f6cc663f36dd"
+        },
+        "held": {
+          "size": [
+            1120,
+            740
+          ],
+          "rgbSha256": "36a78901d3b9a47143129c981029bf22e1ebb4ba628f1fe3472da890d5ded19d"
+        },
+        "west": {
+          "size": [
+            1120,
+            740
+          ],
+          "rgbSha256": "146f18432c0a838846336bf7af5af41d19c8672020900500c6f94f378e66f5e3"
+        },
+        "east": {
+          "size": [
+            1120,
+            740
+          ],
+          "rgbSha256": "eddf4785a1f57e1b29eec10cca60ea63719ccb0ce2c877f0788ecd97530ebace"
+        },
+        "landed": {
+          "size": [
+            1120,
+            740
+          ],
+          "rgbSha256": "2b5ab5481eb9ef4576ead60e0ad03fb7d38933b5945f825cbc5634fc14bcc604"
+        },
+        "tile": {
+          "size": [
+            1120,
+            740
+          ],
+          "rgbSha256": "e89b0516a1621bf3975bb99c6d4de12d15ff5e15d36a2b181d2720efe209ecd2"
+        },
+        "regular": {
+          "size": [
+            1120,
+            740
+          ],
+          "rgbSha256": "f2f2ea1496ba17940ad0e24b140363f337cc7514e767392c53972800be2908c2"
+        },
+        "second": {
+          "size": [
+            1120,
+            740
+          ],
+          "rgbSha256": "81aed35c327241a9518e6a87c6cb5a832f7a6d9410eefdd08847ec7d077572e2"
+        },
+        "capsule": {
+          "size": [
+            1120,
+            740
+          ],
+          "rgbSha256": "4f66c907af6b0a059280f5cd68498e6d2b7713e5ad771c44c87fdd4161a3bce6"
+        },
+        "frosted": {
+          "size": [
+            1120,
+            740
+          ],
+          "rgbSha256": "470b5d71f3947c27e1a50983a1bde16a3ffced3fb9e57e801f14bc5ff8cd58a8"
+        },
+        "third": {
+          "size": [
+            1120,
+            740
+          ],
+          "rgbSha256": "4bf2005f05e1d3120b5cb11f55a47396e71962e95ce9cdf420137ed9e615d38d"
+        },
+        "grid": {
+          "size": [
+            1120,
+            740
+          ],
+          "rgbSha256": "c8e246c546787531eef41e856d0be64383c8d96e3ef7955c6f865da6f9c0e9dc"
+        },
+        "settings": {
+          "size": [
+            1120,
+            740
+          ],
+          "rgbSha256": "79d88b021f61a223eb6fcf9e5cf446e089afddde19a97ce54f73b9a2b493d64c"
+        },
+        "reset": {
+          "size": [
+            1120,
+            740
+          ],
+          "rgbSha256": "744fa77dbaeb405107d889a4ea081683583f5aae8dd8fbbd6182bc28573c32fe"
+        },
+        "play": {
+          "size": [
+            1120,
+            740
+          ],
+          "rgbSha256": "2591ff53c26d74cff168a7bc13090a53b9d2f496a26863b49df2c68fc5a8e6f0"
+        },
+        "paused": {
+          "size": [
+            1120,
+            740
+          ],
+          "rgbSha256": "9effae3930b748e39ab51008c0d79cd058af5a94f9178a488414c48aa8cb4c7e"
+        },
+        "steady": {
+          "size": [
+            1120,
+            740
+          ],
+          "rgbSha256": "9effae3930b748e39ab51008c0d79cd058af5a94f9178a488414c48aa8cb4c7e"
+        },
+        "small": {
+          "size": [
+            760,
+            520
+          ],
+          "rgbSha256": "a1174ce5039fab6c3b49df691548337671a7994b7648797869889866ae8bea1e"
+        },
+        "restored": {
+          "size": [
+            1120,
+            740
+          ],
+          "rgbSha256": "744fa77dbaeb405107d889a4ea081683583f5aae8dd8fbbd6182bc28573c32fe"
+        },
+        "sceneTap": {
+          "size": [
+            1120,
+            740
+          ],
+          "rgbSha256": "7e94c65a7487ca6855325673cf8ef11d8550a3de45e9c773888b98c6fe118b87"
+        },
+        "scenePreview": {
+          "size": [
+            1120,
+            740
+          ],
+          "rgbSha256": "6faf4ef775e5384bab1963712b1b1e758f826ce0ea541d4971b9e3b05f34a701"
+        },
+        "sceneCancel": {
+          "size": [
+            1120,
+            740
+          ],
+          "rgbSha256": "7e94c65a7487ca6855325673cf8ef11d8550a3de45e9c773888b98c6fe118b87"
+        },
+        "materialPreview": {
+          "size": [
+            1120,
+            740
+          ],
+          "rgbSha256": "d9f051295ef364fe1fcc0782efce7ed069b26370d63139c0ee3a1448146eb022"
+        },
+        "materialDrag": {
+          "size": [
+            1120,
+            740
+          ],
+          "rgbSha256": "6fa7ed53a487d74c3f955acd7ad49e2752ab4de20bf59d4e59ae84df662be6bc"
+        },
+        "shapeTap": {
+          "size": [
+            1120,
+            740
+          ],
+          "rgbSha256": "b630565aadf666e1fb25eeffeece5944ccae99f9119596d3a26cd7390ec807ed"
+        },
+        "keyEquivalent": {
+          "size": [
+            1120,
+            740
+          ],
+          "rgbSha256": "b630565aadf666e1fb25eeffeece5944ccae99f9119596d3a26cd7390ec807ed"
+        },
+        "shapeDrag": {
+          "size": [
+            1120,
+            740
+          ],
+          "rgbSha256": "5c2c69d8e18891309d6c3e5cced8d4dd8385bc69ca51a8d978487908073a160a"
+        },
+        "thirdTap": {
+          "size": [
+            1120,
+            740
+          ],
+          "rgbSha256": "9770d7be9cb9d26309b8a933761df7075f2b1b43f40cbb0539df27fea1eb006d"
+        },
+        "clearTap": {
+          "size": [
+            1120,
+            740
+          ],
+          "rgbSha256": "30662244d8c7dc86ff9eb0eb12c5844efd51ed7c8a8820b12dd732e598c87d83"
+        },
+        "final": {
+          "size": [
+            1120,
+            740
+          ],
+          "rgbSha256": "10b8e870d8220cab9d8c24c16affebb440243a2939b6c9123e8dc24c1e785550"
+        }
+      }
+    },
+    "wayland": {
+      "binarySha256": "0583b1aa14de5f57a529180d903be828f54335b5dcb63387794e96ea03681732",
+      "frames": {
+        "start": {
+          "size": [
+            1120,
+            740
+          ],
+          "rgbSha256": "ce27519c4162932c00ccac0e99ac3b53f292a095d36b8d86850472622291d35d"
+        },
+        "held": {
+          "size": [
+            1120,
+            740
+          ],
+          "rgbSha256": "807eca8cfcefcf408465fed54c986302373da02f983434328f9f6a36905e3fbc"
+        },
+        "west": {
+          "size": [
+            1120,
+            740
+          ],
+          "rgbSha256": "18d1fb0c7a9b151c0fdc5f96f82f5e7b2c0ce67300f09242823549ee9557b81b"
+        },
+        "east": {
+          "size": [
+            1120,
+            740
+          ],
+          "rgbSha256": "d0cf48a352ea69a1b087a94c97440ed081681f33a6bdcecb0cc034174633ef65"
+        },
+        "landed": {
+          "size": [
+            1120,
+            740
+          ],
+          "rgbSha256": "fc0ba8da7304a8bf149a16b1ff57f584005faead4b14f22fd388f80cd3c25860"
+        },
+        "tile": {
+          "size": [
+            1120,
+            740
+          ],
+          "rgbSha256": "e89b0516a1621bf3975bb99c6d4de12d15ff5e15d36a2b181d2720efe209ecd2"
+        },
+        "regular": {
+          "size": [
+            1120,
+            740
+          ],
+          "rgbSha256": "f2f2ea1496ba17940ad0e24b140363f337cc7514e767392c53972800be2908c2"
+        },
+        "second": {
+          "size": [
+            1120,
+            740
+          ],
+          "rgbSha256": "81aed35c327241a9518e6a87c6cb5a832f7a6d9410eefdd08847ec7d077572e2"
+        },
+        "capsule": {
+          "size": [
+            1120,
+            740
+          ],
+          "rgbSha256": "4f66c907af6b0a059280f5cd68498e6d2b7713e5ad771c44c87fdd4161a3bce6"
+        },
+        "frosted": {
+          "size": [
+            1120,
+            740
+          ],
+          "rgbSha256": "470b5d71f3947c27e1a50983a1bde16a3ffced3fb9e57e801f14bc5ff8cd58a8"
+        },
+        "third": {
+          "size": [
+            1120,
+            740
+          ],
+          "rgbSha256": "4bf2005f05e1d3120b5cb11f55a47396e71962e95ce9cdf420137ed9e615d38d"
+        },
+        "grid": {
+          "size": [
+            1120,
+            740
+          ],
+          "rgbSha256": "c8e246c546787531eef41e856d0be64383c8d96e3ef7955c6f865da6f9c0e9dc"
+        },
+        "settings": {
+          "size": [
+            1120,
+            740
+          ],
+          "rgbSha256": "79d88b021f61a223eb6fcf9e5cf446e089afddde19a97ce54f73b9a2b493d64c"
+        },
+        "reset": {
+          "size": [
+            1120,
+            740
+          ],
+          "rgbSha256": "744fa77dbaeb405107d889a4ea081683583f5aae8dd8fbbd6182bc28573c32fe"
+        },
+        "play": {
+          "size": [
+            1120,
+            740
+          ],
+          "rgbSha256": "8808bb9f2c4f896ee37d66b644ab763d535eb6ba7274d27c29308a36533ffd0c"
+        },
+        "paused": {
+          "size": [
+            1120,
+            740
+          ],
+          "rgbSha256": "18ba2de530b2ba13a446d55d0a11d83db104a1aee12713bcfea812932a37e272"
+        },
+        "steady": {
+          "size": [
+            1120,
+            740
+          ],
+          "rgbSha256": "18ba2de530b2ba13a446d55d0a11d83db104a1aee12713bcfea812932a37e272"
+        },
+        "small": {
+          "size": [
+            760,
+            520
+          ],
+          "rgbSha256": "cb9d8fdc3e7768452b69feb405c78c601e77225582a00de24845ce8cf410f030"
+        },
+        "restored": {
+          "size": [
+            1120,
+            740
+          ],
+          "rgbSha256": "744fa77dbaeb405107d889a4ea081683583f5aae8dd8fbbd6182bc28573c32fe"
+        },
+        "sceneTap": {
+          "size": [
+            1120,
+            740
+          ],
+          "rgbSha256": "cc11287021cb8efd7dcfa8aacfcb504ef06b40ec5e66c0e722fdd63bd68cfa38"
+        },
+        "scenePreview": {
+          "size": [
+            1120,
+            740
+          ],
+          "rgbSha256": "656e79471bfea15db3647d1c5e23541f0b9d8238d3d121799edd65c0e6106649"
+        },
+        "sceneCancel": {
+          "size": [
+            1120,
+            740
+          ],
+          "rgbSha256": "cc11287021cb8efd7dcfa8aacfcb504ef06b40ec5e66c0e722fdd63bd68cfa38"
+        },
+        "materialPreview": {
+          "size": [
+            1120,
+            740
+          ],
+          "rgbSha256": "855b00a7196660eb1cd0742a8734af8e87a8f675c159646d88a3dc4f2f846f1d"
+        },
+        "materialDrag": {
+          "size": [
+            1120,
+            740
+          ],
+          "rgbSha256": "036b45132b0ed6c6bb6486f738a03599a3dec3ffaf4a30e4cf3ef2e513378367"
+        },
+        "shapeTap": {
+          "size": [
+            1120,
+            740
+          ],
+          "rgbSha256": "60d22925b8354de71841f77e1112ec7122248d2a9e731231ba72f0f139dafac7"
+        },
+        "keyEquivalent": {
+          "size": [
+            1120,
+            740
+          ],
+          "rgbSha256": "b630565aadf666e1fb25eeffeece5944ccae99f9119596d3a26cd7390ec807ed"
+        },
+        "shapeDrag": {
+          "size": [
+            1120,
+            740
+          ],
+          "rgbSha256": "ac0336b4a9b51d5b71471c827d836ccb6948171c0db45afe9102bafb012ebeb2"
+        },
+        "thirdTap": {
+          "size": [
+            1120,
+            740
+          ],
+          "rgbSha256": "ce460ae3bdd2c15a15a42c5e4c02c9613445b761dee6d86151554802b817abb1"
+        },
+        "clearTap": {
+          "size": [
+            1120,
+            740
+          ],
+          "rgbSha256": "a46bfd42952bd77d40e35c39b8526e7d6c3c3895f111f2eb7fdbbcc22e8cca5c"
+        },
+        "final": {
+          "size": [
+            1120,
+            740
+          ],
+          "rgbSha256": "30b64cc8b196260295fa8ec1b0c70a5dcc966ddca111f0f0d1235b30f3e96223"
+        }
+      }
+    }
+  }
+}
