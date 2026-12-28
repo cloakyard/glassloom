@@ -8,16 +8,17 @@ import {chromium,firefox,webkit} from "playwright";
 
 const root=new URL("../../evidence/interaction/convergence/search-web/tablet/drag/presented/",import.meta.url);
 const files=process.argv.slice(2);
-assert.ok([2,3].includes(files.length),"Use test-search-pair.mjs LIFT.html PRESS.html [TAPS.html]");
+assert.ok([2,3,4].includes(files.length),"Use test-search-pair.mjs LIFT.html PRESS.html [TAPS.html [RIM.html]]");
 for (const engine of [chromium,webkit,firefox]) {
   const browser=await engine.launch();
   try {
     for (const [mode,file] of files.entries()) {
-      const press=mode!==0,taps=mode===2;
+      const press=mode!==0,taps=mode===2,rim=mode===3;
       const page=await browser.newPage({offline:true,viewport:{width:390,height:844}});
       const reference=[];
       for (const phase of ["before","after"]) {
-        const folder=new URL(taps ? "../../clock/presented/"+(phase==="before"?"":"after/")
+        const folder=new URL(rim ? (phase==="before"?"glide/":"rim/")
+                                  : taps ? "../../clock/presented/"+(phase==="before"?"":"after/")
                                   : (press?"press/":"")+phase+"/",root);
         const report=JSON.parse(await readFile(new URL("results.json",folder)));
         const sheets=[];
@@ -29,7 +30,7 @@ for (const engine of [chromium,webkit,firefox]) {
       }
       await page.goto(pathToFileURL(resolve(file)).href);
       await page.waitForSelector("#frames canvas");
-      const count=await page.evaluate(async({reference,press,taps})=>{
+      const count=await page.evaluate(async({reference,press,taps,rim})=>{
         const $=id=>document.getElementById(id);
         if (document.documentElement.scrollWidth>innerWidth) throw Error("Horizontal overflow");
         const raw=document.createElement("canvas");
@@ -45,8 +46,14 @@ for (const engine of [chromium,webkit,firefox]) {
           sheets.push(ctx.getImageData(0,0,1180,raw.height).data);
         }
         let count=0;
-        for (const zoom of [false,true]) {
-          if (zoom) $("zoom").click();
+        if ($("rim").hidden!==(!press||taps)) throw Error("Unexpected inspection mode");
+        if (rim && ($("sample").value!=="10" || $("region").hidden)) throw Error("Missing held comparison");
+        if (rim) $("rim").click();
+        for (const mode of (press&&!taps ? ["full","zoom","rim"] : ["full","zoom"])) {
+          const detail=mode==="rim",zoom=mode==="zoom";
+          if (mode!=="full") $(mode).click();
+          if ($("region").hidden===detail || document.documentElement.scrollWidth>innerWidth)
+            throw Error("Cannot inspect crop on a narrow screen");
           for (let take=0;take<4;take++) {
             $("take").selectedIndex=take;
             $("take").dispatchEvent(new Event("change"));
@@ -67,12 +74,24 @@ for (const engine of [chromium,webkit,firefox]) {
                   throw Error("Late settling indication changed");
                 if (!taps && press && web && !item.querySelector("small").textContent.includes("Page "+row.response.down.markerMs))
                   throw Error("Missing contact marker");
-                const canvas=item.querySelector("canvas"),w=zoom ? press ? 350 : 325 : 590;
+                const canvas=item.querySelector("canvas"),w=detail ? 178 : zoom ? press ? 350 : 325 : 590;
                 if (canvas.width!==w || canvas.height!==60) throw Error("Incorrect crop");
                 const pixels=canvas.getContext("2d").getImageData(0,0,w,60).data;
                 const left=590*web+(zoom && !press ? 265 : 0);
                 const top=((take%2)*length+i)*60;
                 const expected=sheets[2*run+slot];
+                if (detail) {
+                  const jump=y=>{
+                    const rows=Array.from({length:6},(_,n)=>{
+                      let sum=0;
+                      for (let x=65;x<85;x++) sum+=expected[4*((top+y+n)*1180+left+x)];
+                      return sum;
+                    });
+                    return (Math.max(...rows.slice(1).map((v,k)=>Math.abs(v-rows[k])))/20).toFixed(2);
+                  };
+                  if (item.querySelector(".edge").textContent!=="Top "+jump(10)+" · Bottom "+jump(44))
+                    throw Error("Wrong edge change");
+                }
                 for (let y=0;y<60;y++) for (let x=0;x<w;x++)
                   if (pixels[4*(y*w+x)]!==expected[4*((top+y)*1180+left+x)]) throw Error("Wrong image");
                 count++;
@@ -87,10 +106,10 @@ for (const engine of [chromium,webkit,firefox]) {
         if (times.length!==2 || times[0]>times[1] || $("frames").textContent.includes("SwiftUI"))
           throw Error("Incorrect order or filter");
         return count;
-      },{reference,press,taps});
-      assert.equal(count,taps ? 384 : 320);
+      },{reference,press,taps,rim});
+      assert.equal(count,taps ? 384 : press ? 480 : 320);
       assert.deepEqual(await page.pageErrors(),[]);
-      console.log(engine.name(),taps?"tap and hold":press?"press":"lift",count,"crops and timestamps passed");
+      console.log(engine.name(),rim?"rim":taps?"tap and hold":press?"press":"lift",count,"crops and timestamps passed");
       await page.close();
     }
   } finally {await browser.close();}

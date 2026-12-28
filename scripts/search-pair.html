@@ -21,6 +21,8 @@ input{flex:1;accent-color:#135eed;min-width:0;cursor:pointer;height:44px}
 figure{margin:14px 0;display:grid;grid-template-columns:220px minmax(0,1fr);gap:12px;align-items:center}
 figcaption{flex-wrap:wrap;gap:2px;font-weight:600}figcaption small{flex-basis:100%;font-weight:400}
 canvas{display:block;width:100%;border-radius:6px}small,footer,p{color:#52647e;font-size:13px}
+canvas.detail{image-rendering:pixelated;max-width:534px}
+.edge{font-weight:600;color:inherit}
 p{border-top:1px solid #e1e6ef;padding:13px 0;margin:18px 0 0}
 footer{margin:14px 4px;overflow-wrap:anywhere}
 :focus-visible{outline:3px solid #356ec6;outline-offset:3px}
@@ -42,6 +44,7 @@ figcaption{font-size:14px}figcaption small{flex-basis:auto}.seek{gap:4px}.seek b
 </select>
 <select id="source" aria-label="Show captures"><option value="">Both platforms</option><option value="Web">Web only</option><option value="SwiftUI">SwiftUI only</option></select>
 <button id="zoom" aria-pressed="false">Zoom to Search</button>
+<button id="rim" aria-pressed="false" hidden>Inspect rim</button>
 <button id="sort" aria-pressed="false">Sort by time</button>
 </div>
 <div class="seek">
@@ -51,6 +54,7 @@ figcaption{font-size:14px}figcaption small{flex-basis:auto}.seek{gap:4px}.seek b
 <button id="next" aria-label="Next sample">›</button>
 </div>
 <div id="frames" aria-live="polite" aria-atomic="true"></div>
+<p id="region" hidden>Top and bottom show the largest change between adjacent row averages on a 0–255 grayscale. The fixed strip spans x 295–314 pt at y 34–39 and 68–73 pt. The glass moves through this strip. Use the last sample to compare the held lens.</p>
 <p>Times are measured from lift in each recording. Negative values precede lift. Each step shows the nearest captured frame. The recordings have different frame times and the steps are uneven.</p>
 </section>
 <footer>A crossing frame is one where at least 100 pixels in the space between the tabs and Search changed by more than 20 grayscale levels from rest. Counts cover the entire recording. Zoom shows the Search button and its path.<br><span id="builds"></span></footer>
@@ -63,13 +67,19 @@ const taps = runs[0].taps;
 const paired = ["Before","After"], platforms = ["SwiftUI","Web"];
 const press = runs[0].origin==="press";
 if (press){
+  $("rim").hidden = false;
+  if (runs[0].inspectRim) {
+    $("rim").setAttribute("aria-pressed","true");
+    sample.value = sample.max;
+  }
   document.title = "Glassloom · iPad Search pressure";
   document.querySelector("h1").textContent = "Search at first touch";
   $("zoom").textContent = "Zoom to tabs";
-  document.querySelector("p").textContent = "Times start when the app received the touch. Negative times show the resting bar. Each step uses the nearest recorded frame, so two steps can show the same frame.";
+  document.querySelector("p:not(#region)").textContent = "Times start when the app received the touch. Negative times show the resting bar. Each step uses the nearest recorded frame, so two steps can show the same frame.";
   document.querySelector("footer").firstChild.textContent = "First and broad mark changes to more than 0.5% and 8% of the rail, counting differences above 15 grayscale levels. Page marks a plain patch outside the crop that changes as soon as WebKit receives the press.";
 }
 if (taps) {
+  $("rim").hidden = true;
   document.title = "Glassloom · iPad tap and hold";
   document.querySelector("h1").textContent = "Returning from Search";
   $("take").setAttribute("aria-label","Stationary touch");
@@ -77,7 +87,7 @@ if (taps) {
     new Option("Tap · SwiftUI first"),new Option("300 ms hold · SwiftUI first"));
   sample.max = 12;
   sample.value = 4;
-  document.querySelector("p").textContent = "Times start at touch receipt. Sample 1 shows the last idle frame. Sample 6 is nearest lift. Samples 7–12 are nearest 30, 60, 150, 450, 580 and 700 ms after lift. The launch order changes which app was recorded first. Each Web build has its own SwiftUI comparison.";
+  document.querySelector("p:not(#region)").textContent = "Times start at touch receipt. Sample 1 shows the last idle frame. Sample 6 is nearest lift. Samples 7–12 are nearest 30, 60, 150, 450, 580 and 700 ms after lift. The launch order changes which app was recorded first. Each Web build has its own SwiftUI comparison.";
   document.querySelector("footer").firstChild.textContent = "First and Lift give the time from touch to visible feedback and finger lift. Gone and Settled measure button dismissal and rail settling from lift. Late frames differ from rest over more than 0.5% of the rail after 550 ms. ";
 }
 $("builds").textContent = runs.map((run,i)=>paired[i]+" · "+run.module).join("   /   ");
@@ -88,6 +98,16 @@ const sheets = runs.flatMap(run=>run.sheets.map(sheet=>{
   return image.decode();
 }));
 const active = id=>$(id).getAttribute("aria-pressed")==="true";
+function edgeJump(ctx,y){
+  const pixels = ctx.getImageData(65,y,20,6).data;
+  let peak = 0;
+  for (let row=1;row<6;row++){
+    let change = 0;
+    for (let i=row*80;i<(row+1)*80;i+=4) change += pixels[i]-pixels[i-80];
+    peak = Math.max(peak,Math.abs(change));
+  }
+  return (peak/20).toFixed(2);
+}
 function render(){
   const index = sample.valueAsNumber-1, take = $("take").selectedIndex;
   const speed = take%2, filter = $("source").value;
@@ -105,6 +125,8 @@ function render(){
   });
   if (active("sort")) items.sort((a,b)=>a.time-b.time);
   frames.replaceChildren();
+  const detail = active("rim");
+  $("region").hidden = !detail;
   for (const {i,web,sheet,row,time} of items){
     const figure = document.createElement("figure"), label = document.createElement("figcaption");
     const gap = document.createElement("small"), canvas = document.createElement("canvas");
@@ -121,17 +143,26 @@ function render(){
         textContent:row.late+(row.late===1?" late frame":" late frames"),style:"font-weight:700;color:#a03113"}));
     } else label.append(gap);
     const zoom = active("zoom"), offset = zoom && !press ? 265 : 0;
-    canvas.width = zoom && press ? 350 : 590-offset;
+    canvas.width = detail ? 178 : zoom && press ? 350 : 590-offset;
     canvas.height = 60;
     canvas.setAttribute("role","img");
     canvas.setAttribute("aria-label",platforms[web]+" at "+stamp+" from "+runs[i].origin+", "+
-      (zoom ? press ? "tabs" : "Search region" : "full tab bar"));
-    canvas.getContext("2d").drawImage(sheet.png,web*590+offset,60*(speed*Number(sample.max)+index),canvas.width,60,0,0,canvas.width,60);
+      (detail ? "held tab region" : zoom ? press ? "tabs" : "Search region" : "full tab bar"));
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(sheet.png,web*590+offset,60*(speed*Number(sample.max)+index),canvas.width,60,0,0,canvas.width,60);
+    if (detail) {
+      canvas.className = "detail";
+      const edge = document.createElement("small");
+      edge.className = "edge";
+      edge.textContent = "Top "+edgeJump(ctx,10)+" · Bottom "+edgeJump(ctx,44);
+      label.append(edge);
+    }
     figure.append(label,canvas);
     frames.append(figure);
   }
 }
-for (const id of ["zoom","sort"]) $(id).onclick=()=>{
+for (const id of ["zoom","sort","rim"]) $(id).onclick=()=>{
+  if (id!=="sort") $(id==="zoom"?"rim":"zoom").setAttribute("aria-pressed","false");
   $(id).setAttribute("aria-pressed",String(!active(id)));
   render();
 };

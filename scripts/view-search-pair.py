@@ -73,10 +73,17 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
     parser.add_argument("--press", action="store_true", help="compare the first touch response")
+    parser.add_argument("--rim", action="store_true", help="inspect the held tab edges on the two press strips")
     parser.add_argument("--taps", action="store_true", help="compare a tap and hold in opposite launch orders")
     parser.add_argument("--before", type=Path)
     parser.add_argument("--after", type=Path)
     args = parser.parse_args()
+    if args.rim:
+        if args.taps:
+            parser.error("--rim requires the paired turn recordings")
+        args.press = True
+        args.before = args.before or ROOT / "glide"
+        args.after = args.after or ROOT / "rim"
     root = ROOT / "press" if args.press else ROOT
     if args.taps:
         if args.press:
@@ -88,6 +95,8 @@ if __name__ == "__main__":
     if any(run["origin"] != ("press" if args.press or args.taps else "lift") for run in runs):
         parser.error("Both recordings must use the requested time origin")
     template = (HERE / "search-pair.html").read_text()
+    if args.rim:
+        runs[0]["inspectRim"] = True
     data = json.dumps(runs, allow_nan=False, separators=(",", ":")).replace("<", r"\u003c")
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with args.output.open("x") as output:

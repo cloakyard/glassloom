@@ -80,6 +80,40 @@ class SearchPairTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 measure(self.ms, marker, 100, broken)
 
+    def test_held_rim(self):
+        # Fixed before either new gesture. Both strips use x 295–314 pt
+        # and y 34–39, 68–73 pt in the original 820 × 1180 pt display.
+        errors = []
+        for phase in ("glide", "rim"):
+            folder = default / phase
+            data = json.loads((folder / "results.json").read_bytes())
+            self.assertEqual(data["origin"], "press")
+            for name in study["sessions"]:
+                for row in data[name]["takes"]:
+                    self.assertLess(abs(row["previewMs"][-1]-235), 12)
+                    self.assertEqual(row["crossingFrames"], 0)
+                    if row["page"]:
+                        self.assertEqual(row["response"]["down"]["markerMs"], row["firstMs"])
+                        self.assertEqual(row["response"]["up"]["markerMs"], row["capGoneMs"])
+            strips = []
+            for suffix in ("", "Dwell"):
+                with Image.open(folder / f"turns{suffix}.png") as image:
+                    self.assertEqual(image.mode, "L")
+                    self.assertEqual(image.size, (1180, 1200))
+                    strips.append(np.array(image).reshape(2, 10, 60, 2, 590))
+            # Compare both poses of both launch orders, using their own
+            # paired SwiftUI references. Keep the two rims separate.
+            held = np.concatenate(strips)[:, -1, :, :, 65:85].mean(axis=-1)
+            rims = np.stack([held[:, y:y+6] for y in (10, 44)])
+            peaks = np.abs(np.diff(rims[..., 1], axis=2)).max(axis=2)
+            if phase == "glide":
+                self.assertGreater(peaks.min(), 120)
+            else:
+                self.assertLess(peaks.max(), 32)
+            errors.append(np.abs(rims[..., 0]-rims[..., 1]).mean(axis=2))
+        self.assertTrue(np.all(errors[1] < errors[0]))
+        np.testing.assert_allclose([e.mean() for e in errors], [52.50, 17.53], atol=.005)
+
     def test_archived_frames_and_page_paths(self):
         for phase in ("before", "after"):
             data = json.loads((default / phase / "results.json").read_bytes())
