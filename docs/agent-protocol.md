@@ -51,6 +51,16 @@ An agent can follow this instruction directly.
 
 Each record includes tag, inferred role, full `rect`, estimated `clipRect`, opacity, visibility, pointer events, stacking index and control states such as focus, selection, checked, pressed, expanded, disabled and read-only. Bounds and input coordinates use viewport CSS pixels. For a PNG multiply coordinates by the capture scale. The clipping estimate handles rectangular overflow. The real point test uses `document.elementsFromPoint`, so rounded corners, overlaps and transforms can affect the result. A descendant can receive the hit on behalf of a button. Native inputs with opacity zero can legitimately own the touch.
 
+### Inspect how glass is grouped
+
+Run `node site/scripts/inspect.mjs tree app/aperture --renderer webgl --viewport 390x844` and inspect `tree.composition`. The field appears when at least one visible element owns a live Glassloom surface (`data-gl-live`) or declares a custom surface (`data-gl-inspect-surface`). An opaque fallback can have no live surfaces.
+
+* `surfaces` lists owner IDs. Use the tree to check whether controls that move together share a background. Place related text, numbers and images on a common plane.
+* `nested` identifies overlapping ancestor and child owners. Review the pair at rest and during input. A moving selection or thumb can legitimately sit above its track. Known Glassloom selections and thumbs are listed separately in `feedback`.
+* `corners` reports measured and expected radii when two neighboring insets agree within 0.5 CSS px and the radii differ from the concentric fit by over 1 px. For a flat inset button add `data-gl-inspect-inset` to its element. A 28 px outer corner with an 8 px inset normally calls for a 20 px inner radius, capped by half the child size.
+
+These are layout hints. They cannot see unrelated siblings drawn into one canvas, unstated shader bounds or the optical silhouette. Use untransformed, axis-aligned boxes with circular CSS pixel radii. Compare the frame before changing a surface. No labels, style strings or attribute values are added to the report.
+
 Use repeated `--target` options to query several centers in one browser task or a single target with `--at 90,120`. Check `hits[].actual`, `stack`, `interceptedBy` and `reason`. A successful check proves geometric reachability at that point. Assert the resulting state or callback after input to verify behavior. Roles and suggested actions are inferred from the DOM. Framework component names, canvas internals, closed shadow roots and the platform accessibility tree require separate instrumentation.
 
 ## Keep the app warm

@@ -96,6 +96,37 @@ function snapshot({mode,id,point,targets}) {
     const value = el.getAttribute("aria-"+key)?.toLowerCase();
     return value==="true" ? true : value==="false" ? false : value==="mixed" ? "mixed" : null;
   };
+  // A live surface marks its DOM owner. Custom renderers can identify the
+  // corresponding element without exposing CSS, class names or content.
+  const composition = {surfaces:[],nested:[],feedback:[],corners:[]};
+  function measureCorners(style,rect) {
+    if (style.transform!=="none" || style.scale && style.scale!=="none" ||
+        style.rotate && style.rotate!=="none") return null;
+    const r = [style.borderTopLeftRadius,style.borderTopRightRadius,
+      style.borderBottomRightRadius,style.borderBottomLeftRadius];
+    // Measure circular CSS corners only. Scale adjacent radii together as
+    // the browser does when a capsule's declared radius exceeds its height.
+    if (r.some(s=>!/^\d+(?:\.\d+)?px$/.test(s))) return null;
+    const [a,b,c,d] = r.map(parseFloat);
+    const scale = Math.min(1,rect.width/(a+b),rect.height/(b+c),rect.width/(c+d),rect.height/(d+a));
+    return [a,b,c,d].map(v=>v*scale);
+  }
+  function compareCorners(outer,inner) {
+    const a = outer.rect, b = inner.rect;
+    const gaps = [b.y-a.y,a.x+a.width-b.x-b.width,a.y+a.height-b.y-b.height,b.x-a.x];
+    if (!outer.radii || !inner.radii || gaps.some(g=>g < 0)) return;
+    const names = ["topLeft","topRight","bottomRight","bottomLeft"];
+    for (const [i,actual] of inner.radii.entries()) {
+      const first = gaps[i], second = gaps[(i+3)%4];
+      if (Math.abs(first-second)>0.5) continue;
+      const inset = (first+second)/2;
+      if (inset>=outer.radii[i]) continue;
+      const expected = Math.min(outer.radii[i]-inset,b.width/2,b.height/2);
+      if (Math.abs(actual-expected)>1) composition.corners.push({
+        outer:outer.id,inner:inner.id,corner:names[i],inset,expected,actual
+      });
+    }
+  }
   const parents = new Map();
   function describe(el) {
     const ancestor = parents.get(el.parentElement);
@@ -114,9 +145,32 @@ function snapshot({mode,id,point,targets}) {
       const area = {x:x+el.clientLeft*sx,y:y+el.clientTop*sy,width:el.clientWidth*sx,height:el.clientHeight*sy};
       next = intersect(clip,area,style.overflowX!=="visible",style.overflowY!=="visible");
     }
-    parents.set(el,{clip:next,opacity});
+
     const hidden = !width || !height || !el.checkVisibility({visibilityProperty:true,contentVisibilityAuto:true});
     const visible = !hidden && opacity>0 && clipRect.width>0 && clipRect.height>0;
+    let surface = ancestor?.surface;
+    if (!partial && visible) {
+      const live = el.hasAttribute("data-gl-live") || el.hasAttribute("data-gl-inspect-surface");
+      if (live || (surface && el.hasAttribute("data-gl-inspect-inset"))) {
+        const layer = {id:ids.get(el),rect,radii:measureCorners(style,rect)};
+        if (surface) {
+          const overlap = intersect(surface.clip,clipRect);
+          if (live && overlap.width>0 && overlap.height>0) {
+            // An independently moving selection or thumb is part of its
+            // host control. Keep it visible in the audit, in a separate list.
+            const pairs = el.matches(".gl-selection,.gl-switch-thumb,.gl-media-thumb")
+              ? composition.feedback : composition.nested;
+            pairs.push({outer:surface.id,inner:layer.id});
+          }
+          compareCorners(surface,layer);
+        }
+        if (live) {
+          composition.surfaces.push(layer.id);
+          surface = {...layer,clip:clipRect};
+        }
+      }
+    }
+    parents.set(el,{clip:next,opacity,surface});
     const tag = tags.has(el.localName) ? el.localName : "other";
     const role = roleOf(el,tag);
     const disabled = el.matches(":disabled") || !!el.closest('[aria-disabled="true" i]');
@@ -141,6 +195,7 @@ function snapshot({mode,id,point,targets}) {
   // Geometry and every requested hit are collected in one browser task.
   const nodes = mode==="hit" ? null : elements.map(describe);
   const tree = {viewport,nodes};
+  if (composition.surfaces.length) tree.composition = composition;
   if (mode==="tree") return tree;
   const lookup = new Map(nodes?.map(n=>[n.id,n]));
   if (mode==="hit") return hit(id);

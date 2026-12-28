@@ -281,3 +281,30 @@ test("live traces measure a changed box and preserve identity through removal",a
     await assert.rejects(traceBounds(page,ids,()=>{ called=true; }));
   assert(!called);
 });
+
+test("report nested glass and uneven corners without reading content or flagging flat children",async t=>{
+  const page = await fixture(t,`
+    <div data-gl-inspect="outer" data-gl-live style="width:200px;height:80px;border-radius:999px;padding:10px">
+      <div><button data-gl-inspect="inner" data-gl-inspect-surface="private-owner"
+        style="height:80px;width:80px;border-radius:20px;display:block">private-label</button></div>
+      <div data-gl-live hidden></div>
+    </div>
+    <div data-gl-inspect-surface data-gl-inspect="offscreen" style="position:absolute;top:1000px;width:50px;height:50px"></div>`);
+  const pair = {outer:"outer",inner:"inner"};
+  const corners = ["topLeft","bottomLeft"].map(corner=>({...pair,corner,inset:10,actual:20,expected:40}));
+  const tree = await inspectTree(page);
+  assert.deepEqual(tree.composition,{surfaces:["outer","inner"],nested:[pair],feedback:[],corners});
+  assert.doesNotMatch(JSON.stringify(tree.composition),/private/);
+  assert.deepEqual((await verifyTargets(page,["inner"])).tree,tree);
+  await page.locator("button").evaluate(el=>el.classList.add("gl-selection"));
+  assert.deepEqual((await inspectTree(page)).composition,{surfaces:["outer","inner"],nested:[],feedback:[pair],corners});
+  await page.locator("button").evaluate(el=>{
+    el.removeAttribute("data-gl-inspect-surface");
+    el.setAttribute("data-gl-inspect-inset","");
+  });
+  assert.deepEqual((await inspectTree(page)).composition,{surfaces:["outer"],nested:[],feedback:[],corners});
+  await page.locator("button").evaluate(el=>el.style.borderRadius="40px");
+  assert.deepEqual((await inspectTree(page)).composition,{surfaces:["outer"],nested:[],feedback:[],corners:[]});
+  await page.locator("[data-gl-live]").first().evaluate(el=>el.removeAttribute("data-gl-live"));
+  assert.equal((await inspectTree(page)).composition,undefined);
+});
