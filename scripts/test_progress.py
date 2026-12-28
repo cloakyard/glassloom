@@ -55,6 +55,16 @@ class WorkloadTest(unittest.TestCase):
         self.assertEqual(components.priority_counts(groups, "Must have")["pending"], 1)
         self.assertEqual(list(progress.remaining(groups)), ["Picker · Web Partial · Tab exit"])
 
+    def test_no_open_component_rows_is_scoped_to_the_requested_platform(self):
+        item = {"name": "Slider", "priority": "Must have", "check": "Drag",
+                **{key: {"status": "Verified"} for key in components.PLATFORMS}}
+        groups = [{"items": [item]}]
+        self.assertEqual(progress.backlog(groups, "all", "Must have"),
+                         "Must have · no open component comparisons for all platforms.")
+        item["Web"]["status"] = "Partial"
+        self.assertIn("for Linux.", progress.backlog(groups, "Linux", "Must have"))
+        self.assertIn("- Slider · Web Partial · Drag", progress.backlog(groups, "all", "Must have"))
+
     def test_only_explicitly_completed_checks_count(self):
         roadmap = ("## Release milestones\n### 0 · Probe\n- **Done** Measure\n"
                    "- **Pending** Meet target\n## Notes\n- **Done** unrelated\n")

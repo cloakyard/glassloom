@@ -49,6 +49,14 @@ def remaining(groups, platform="all", priority=None):
                 yield f"{item['name']} · {', '.join(pending)} · {item['check']}"
 
 
+def backlog(groups, platform, priority):
+    lines = list(remaining(groups, platform, priority))
+    scope = "all platforms" if platform == "all" else platform
+    if not lines:
+        return f"{priority} · no open component comparisons for {scope}."
+    return "\n".join([f"{priority} component comparisons still open", *("- " + row for row in lines)])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--write", action="store_true", help="update the two published summaries")
@@ -82,9 +90,8 @@ def main():
             if line.startswith("- **Pending** "):
                 print("-", line.removeprefix("- **Pending** "))
         for priority in priorities:
-            print(f"\n{priority} component comparisons still open")
-            for line in remaining(groups, args.remaining, priority):
-                print("-", line)
+            print()
+            print(backlog(groups, args.remaining, priority))
     inventory = ROOT / "docs/components.md"
     expected = components.render(groups)
     stale = []
