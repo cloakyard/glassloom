@@ -1,0 +1,69 @@
+{
+  "module": "glassloom-fcdf8b319e714007",
+  "html": "040dd8c6ed13593ead105b1896d3f3a88c6d7c265709e0d611bdeb5223b7a5d4",
+  "script": "10762a814445c5f284b804f6e5b15031bffc539bd24b709e6471dcd12730421a",
+  "browser": "161.0.8219.4",
+  "backend": "WebGPU",
+  "viewport": {
+    "width": 820,
+    "height": 1180
+  },
+  "scale": 2,
+  "appearance": "dark",
+  "samples": {
+    "777777": {
+      "guide": {"ink": [220, 251, 255], "plate": [99, 99, 99], "ratio": 5.52},
+      "route": {"ink": [247, 248, 252], "plate": [87, 87, 87], "ratio": 6.81},
+      "saved": {"ink": [247, 248, 252], "plate": [87, 87, 87], "ratio": 6.81},
+      "search": {"ink": [247, 248, 252], "plate": [87, 87, 87], "ratio": 6.81},
+      "query": {"ink": [247, 248, 252], "plate": [87, 87, 87], "ratio": 6.81}
+    },
+    "landscape": {
+      "guide": {"ink": [220, 251, 255], "plate": [74, 83, 89], "ratio": 7.22},
+      "route": {"ink": [247, 248, 252], "plate": [60, 70, 76], "ratio": 9.11},
+      "saved": {"ink": [247, 248, 252], "plate": [60, 70, 76], "ratio": 9.11},
+      "search": {"ink": [247, 248, 252], "plate": [60, 70, 76], "ratio": 9.11},
+      "query": {"ink": [247, 248, 252], "plate": [60, 70, 76], "ratio": 9.11}
+    },
+    "1a5980": {
+      "guide": {"ink": [220, 251, 255], "plate": [74, 94, 107], "ratio": 6.21},
+      "route": {"ink": [247, 248, 252], "plate": [60, 82, 96], "ratio": 7.71},
+      "saved": {"ink": [247, 248, 252], "plate": [60, 82, 96], "ratio": 7.71},
+      "search": {"ink": [247, 248, 252], "plate": [60, 82, 96], "ratio": 7.71},
+      "query": {"ink": [247, 248, 252], "plate": [60, 82, 96], "ratio": 7.71}
+    },
+    "e6cc99": {
+      "guide": {"ink": [220, 251, 255], "plate": [118, 110, 93], "ratio": 4.64},
+      "route": {"ink": [247, 248, 252], "plate": [107, 98, 80], "ratio": 5.67},
+      "saved": {"ink": [247, 248, 252], "plate": [107, 98, 80], "ratio": 5.67},
+      "search": {"ink": [247, 248, 252], "plate": [107, 98, 80], "ratio": 5.67},
+      "query": {"ink": [247, 248, 252], "plate": [107, 98, 80], "ratio": 5.67}
+    },
+    "301c45": {
+      "guide": {"ink": [220, 251, 255], "plate": [85, 79, 92], "ratio": 7.25},
+      "route": {"ink": [247, 248, 252], "plate": [72, 65, 79], "ratio": 9.23},
+      "saved": {"ink": [247, 248, 252], "plate": [72, 65, 79], "ratio": 9.23},
+      "search": {"ink": [247, 248, 252], "plate": [72, 65, 79], "ratio": 9.23},
+      "query": {"ink": [247, 248, 252], "plate": [72, 65, 79], "ratio": 9.23}
+    },
+    "000000": {
+      "guide": {"ink": [220, 251, 255], "plate": [72, 72, 72], "ratio": 8.4},
+      "route": {"ink": [247, 248, 252], "plate": [57, 57, 57], "ratio": 10.88},
+      "saved": {"ink": [247, 248, 252], "plate": [57, 57, 57], "ratio": 10.88},
+      "search": {"ink": [247, 248, 252], "plate": [57, 57, 57], "ratio": 10.88},
+      "query": {"ink": [247, 248, 252], "plate": [57, 57, 57], "ratio": 10.88}
+    },
+    "ffffff": {
+      "guide": {"ink": [220, 251, 255], "plate": [113, 113, 113], "ratio": 4.48},
+      "route": {"ink": [247, 248, 252], "plate": [102, 102, 102], "ratio": 5.41},
+      "saved": {"ink": [247, 248, 252], "plate": [102, 102, 102], "ratio": 5.41},
+      "search": {"ink": [247, 248, 252], "plate": [102, 102, 102], "ratio": 5.41},
+      "query": {"ink": [247, 248, 252], "plate": [102, 102, 102], "ratio": 5.41}
+    }
+  },
+  "adapter": {
+    "vendor": "apple",
+    "architecture": "metal-3",
+    "isFallbackAdapter": false
+  }
+}
