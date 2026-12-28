@@ -1,0 +1,957 @@
+{
+  "conditions": {
+    "gpu": "Apple M2 Max",
+    "driver": "com.apple.AGXMetalG14X",
+    "driver_build": "363.5.5",
+    "os": "Version 27.3.1 (Build 26C91)",
+    "scale": 2,
+    "appearance": "NSAppearanceNameAqua",
+    "screen_width": 3456,
+    "screen_height": 2234,
+    "max_hz": 120,
+    "reduce_transparency": false,
+    "increase_contrast": false
+  },
+  "probes": {
+    "before": "4cde86be781acf169f6771f069c3f9381ebc7bad554a52aebc266e2e6fef36fd",
+    "after": "4cfa0ef9e7a9673f798e20ec7f6cfd060695fd9f5fae9bd2fd427646e723a146"
+  },
+  "warmup_updates": 24,
+  "idle_ms": 1000,
+  "runs": [
+    {
+      "order": "forward",
+      "build": "before",
+      "width": 1920,
+      "height": 1080,
+      "controls": 24,
+      "mode": "independent",
+      "target_hz": 60,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 126,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 16,
+      "delivered_hz": 60.25,
+      "update_hz": 59.86,
+      "gpu_p95_ms": 0.703,
+      "latency_median_ms": 27.357,
+      "latency_p95_ms": 39.942,
+      "over_budget": 120,
+      "interval_p95_ms": 25.0,
+      "longest_interval_ms": 25.004,
+      "lenses": 24,
+      "copies": 1,
+      "pixels_per_draw": 467712,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 1.585,
+          "p95_ms": 8.178
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.658,
+          "p95_ms": 0.895
+        },
+        "gpu": {
+          "median_ms": 0.498,
+          "p95_ms": 0.703
+        },
+        "gpu_to_screen": {
+          "median_ms": 22.79,
+          "p95_ms": 29.601
+        },
+        "drawable_wait": {
+          "median_ms": 0.049,
+          "p95_ms": 6.486
+        },
+        "other_pre_gpu": {
+          "median_ms": 1.359,
+          "p95_ms": 3.228
+        }
+      }
+    },
+    {
+      "order": "forward",
+      "build": "after",
+      "width": 1920,
+      "height": 1080,
+      "controls": 24,
+      "mode": "independent",
+      "target_hz": 60,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 124,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 21,
+      "delivered_hz": 60.25,
+      "update_hz": 59.85,
+      "gpu_p95_ms": 0.531,
+      "latency_median_ms": 19.938,
+      "latency_p95_ms": 29.054,
+      "over_budget": 120,
+      "interval_p95_ms": 25.0,
+      "longest_interval_ms": 25.0,
+      "lenses": 24,
+      "copies": 1,
+      "pixels_per_draw": 467712,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 1.009,
+          "p95_ms": 3.391
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.644,
+          "p95_ms": 0.954
+        },
+        "gpu": {
+          "median_ms": 0.483,
+          "p95_ms": 0.531
+        },
+        "gpu_to_screen": {
+          "median_ms": 18.157,
+          "p95_ms": 25.583
+        },
+        "drawable_wait": {
+          "median_ms": 0.027,
+          "p95_ms": 0.173
+        },
+        "other_pre_gpu": {
+          "median_ms": 0.985,
+          "p95_ms": 2.966
+        }
+      }
+    },
+    {
+      "order": "forward",
+      "build": "before",
+      "width": 1920,
+      "height": 1080,
+      "controls": 24,
+      "mode": "independent",
+      "target_hz": 120,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 122,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 13,
+      "delivered_hz": 108.18,
+      "update_hz": 109.07,
+      "gpu_p95_ms": 0.808,
+      "latency_median_ms": 40.544,
+      "latency_p95_ms": 48.694,
+      "over_budget": 120,
+      "interval_p95_ms": 16.667,
+      "longest_interval_ms": 25.0,
+      "lenses": 24,
+      "copies": 1,
+      "pixels_per_draw": 467712,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 8.23,
+          "p95_ms": 14.868
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.656,
+          "p95_ms": 0.853
+        },
+        "gpu": {
+          "median_ms": 0.507,
+          "p95_ms": 0.808
+        },
+        "gpu_to_screen": {
+          "median_ms": 31.079,
+          "p95_ms": 38.976
+        },
+        "drawable_wait": {
+          "median_ms": 7.086,
+          "p95_ms": 12.342
+        },
+        "other_pre_gpu": {
+          "median_ms": 1.4,
+          "p95_ms": 2.772
+        }
+      }
+    },
+    {
+      "order": "forward",
+      "build": "after",
+      "width": 1920,
+      "height": 1080,
+      "controls": 24,
+      "mode": "independent",
+      "target_hz": 120,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 120,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 5,
+      "delivered_hz": 115.16,
+      "update_hz": 115.02,
+      "gpu_p95_ms": 0.826,
+      "latency_median_ms": 40.391,
+      "latency_p95_ms": 48.448,
+      "over_budget": 120,
+      "interval_p95_ms": 8.338,
+      "longest_interval_ms": 16.667,
+      "lenses": 24,
+      "copies": 1,
+      "pixels_per_draw": 467712,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 8.241,
+          "p95_ms": 9.772
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.609,
+          "p95_ms": 0.827
+        },
+        "gpu": {
+          "median_ms": 0.498,
+          "p95_ms": 0.826
+        },
+        "gpu_to_screen": {
+          "median_ms": 30.929,
+          "p95_ms": 38.202
+        },
+        "drawable_wait": {
+          "median_ms": 7.325,
+          "p95_ms": 8.773
+        },
+        "other_pre_gpu": {
+          "median_ms": 0.84,
+          "p95_ms": 2.472
+        }
+      }
+    },
+    {
+      "order": "forward",
+      "build": "before",
+      "width": 3840,
+      "height": 2160,
+      "controls": 24,
+      "mode": "shared",
+      "target_hz": 60,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 126,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 25,
+      "delivered_hz": 60.0,
+      "update_hz": 59.99,
+      "gpu_p95_ms": 1.539,
+      "latency_median_ms": 27.404,
+      "latency_p95_ms": 28.464,
+      "over_budget": 120,
+      "interval_p95_ms": 25.0,
+      "longest_interval_ms": 25.001,
+      "lenses": 3,
+      "copies": 3,
+      "pixels_per_draw": 1234944,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 1.616,
+          "p95_ms": 3.259
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.644,
+          "p95_ms": 0.928
+        },
+        "gpu": {
+          "median_ms": 1.25,
+          "p95_ms": 1.539
+        },
+        "gpu_to_screen": {
+          "median_ms": 22.466,
+          "p95_ms": 24.962
+        },
+        "drawable_wait": {
+          "median_ms": 0.051,
+          "p95_ms": 0.149
+        },
+        "other_pre_gpu": {
+          "median_ms": 1.557,
+          "p95_ms": 3.106
+        }
+      }
+    },
+    {
+      "order": "forward",
+      "build": "after",
+      "width": 3840,
+      "height": 2160,
+      "controls": 24,
+      "mode": "shared",
+      "target_hz": 60,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 124,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 18,
+      "delivered_hz": 60.0,
+      "update_hz": 60.0,
+      "gpu_p95_ms": 1.678,
+      "latency_median_ms": 27.461,
+      "latency_p95_ms": 29.047,
+      "over_budget": 120,
+      "interval_p95_ms": 25.0,
+      "longest_interval_ms": 25.0,
+      "lenses": 3,
+      "copies": 3,
+      "pixels_per_draw": 1234944,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 2.665,
+          "p95_ms": 3.26
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.771,
+          "p95_ms": 0.975
+        },
+        "gpu": {
+          "median_ms": 1.302,
+          "p95_ms": 1.678
+        },
+        "gpu_to_screen": {
+          "median_ms": 23.056,
+          "p95_ms": 24.51
+        },
+        "drawable_wait": {
+          "median_ms": 0.115,
+          "p95_ms": 0.153
+        },
+        "other_pre_gpu": {
+          "median_ms": 2.549,
+          "p95_ms": 3.115
+        }
+      }
+    },
+    {
+      "order": "forward",
+      "build": "before",
+      "width": 3840,
+      "height": 2160,
+      "controls": 24,
+      "mode": "shared",
+      "target_hz": 120,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 120,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 0,
+      "delivered_hz": 120.0,
+      "update_hz": 119.94,
+      "gpu_p95_ms": 1.694,
+      "latency_median_ms": 35.818,
+      "latency_p95_ms": 37.467,
+      "over_budget": 120,
+      "interval_p95_ms": 8.338,
+      "longest_interval_ms": 8.338,
+      "lenses": 3,
+      "copies": 3,
+      "pixels_per_draw": 1234944,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 3.912,
+          "p95_ms": 5.524
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.491,
+          "p95_ms": 0.81
+        },
+        "gpu": {
+          "median_ms": 1.346,
+          "p95_ms": 1.694
+        },
+        "gpu_to_screen": {
+          "median_ms": 30.065,
+          "p95_ms": 30.458
+        },
+        "drawable_wait": {
+          "median_ms": 3.316,
+          "p95_ms": 4.999
+        },
+        "other_pre_gpu": {
+          "median_ms": 0.612,
+          "p95_ms": 0.984
+        }
+      }
+    },
+    {
+      "order": "forward",
+      "build": "after",
+      "width": 3840,
+      "height": 2160,
+      "controls": 24,
+      "mode": "shared",
+      "target_hz": 120,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 120,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 2,
+      "delivered_hz": 118.02,
+      "update_hz": 119.56,
+      "gpu_p95_ms": 1.794,
+      "latency_median_ms": 40.246,
+      "latency_p95_ms": 40.5,
+      "over_budget": 120,
+      "interval_p95_ms": 8.338,
+      "longest_interval_ms": 16.667,
+      "lenses": 3,
+      "copies": 3,
+      "pixels_per_draw": 1234944,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 8.191,
+          "p95_ms": 8.729
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.48,
+          "p95_ms": 0.848
+        },
+        "gpu": {
+          "median_ms": 1.346,
+          "p95_ms": 1.794
+        },
+        "gpu_to_screen": {
+          "median_ms": 29.977,
+          "p95_ms": 30.49
+        },
+        "drawable_wait": {
+          "median_ms": 7.241,
+          "p95_ms": 8.042
+        },
+        "other_pre_gpu": {
+          "median_ms": 0.813,
+          "p95_ms": 2.489
+        }
+      }
+    },
+    {
+      "order": "reverse",
+      "build": "after",
+      "width": 3840,
+      "height": 2160,
+      "controls": 24,
+      "mode": "shared",
+      "target_hz": 120,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 120,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 1,
+      "delivered_hz": 119.0,
+      "update_hz": 120.02,
+      "gpu_p95_ms": 1.782,
+      "latency_median_ms": 35.809,
+      "latency_p95_ms": 37.456,
+      "over_budget": 120,
+      "interval_p95_ms": 8.336,
+      "longest_interval_ms": 16.667,
+      "lenses": 3,
+      "copies": 3,
+      "pixels_per_draw": 1234944,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 4.198,
+          "p95_ms": 5.922
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.675,
+          "p95_ms": 0.865
+        },
+        "gpu": {
+          "median_ms": 1.539,
+          "p95_ms": 1.782
+        },
+        "gpu_to_screen": {
+          "median_ms": 29.741,
+          "p95_ms": 30.467
+        },
+        "drawable_wait": {
+          "median_ms": 2.894,
+          "p95_ms": 5.112
+        },
+        "other_pre_gpu": {
+          "median_ms": 0.995,
+          "p95_ms": 2.565
+        }
+      }
+    },
+    {
+      "order": "reverse",
+      "build": "before",
+      "width": 3840,
+      "height": 2160,
+      "controls": 24,
+      "mode": "shared",
+      "target_hz": 120,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 120,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 1,
+      "delivered_hz": 119.0,
+      "update_hz": 119.57,
+      "gpu_p95_ms": 1.814,
+      "latency_median_ms": 35.89,
+      "latency_p95_ms": 40.683,
+      "over_budget": 120,
+      "interval_p95_ms": 8.336,
+      "longest_interval_ms": 16.667,
+      "lenses": 3,
+      "copies": 3,
+      "pixels_per_draw": 1234944,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 5.014,
+          "p95_ms": 9.37
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.704,
+          "p95_ms": 0.914
+        },
+        "gpu": {
+          "median_ms": 1.573,
+          "p95_ms": 1.814
+        },
+        "gpu_to_screen": {
+          "median_ms": 29.663,
+          "p95_ms": 30.356
+        },
+        "drawable_wait": {
+          "median_ms": 3.685,
+          "p95_ms": 7.5
+        },
+        "other_pre_gpu": {
+          "median_ms": 1.385,
+          "p95_ms": 2.709
+        }
+      }
+    },
+    {
+      "order": "reverse",
+      "build": "after",
+      "width": 3840,
+      "height": 2160,
+      "controls": 24,
+      "mode": "shared",
+      "target_hz": 60,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 124,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 11,
+      "delivered_hz": 60.25,
+      "update_hz": 60.0,
+      "gpu_p95_ms": 1.528,
+      "latency_median_ms": 27.401,
+      "latency_p95_ms": 29.089,
+      "over_budget": 120,
+      "interval_p95_ms": 25.0,
+      "longest_interval_ms": 25.0,
+      "lenses": 3,
+      "copies": 3,
+      "pixels_per_draw": 1234944,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 2.885,
+          "p95_ms": 3.363
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.832,
+          "p95_ms": 1.015
+        },
+        "gpu": {
+          "median_ms": 1.273,
+          "p95_ms": 1.406
+        },
+        "gpu_to_screen": {
+          "median_ms": 22.38,
+          "p95_ms": 25.276
+        },
+        "drawable_wait": {
+          "median_ms": 0.127,
+          "p95_ms": 0.18
+        },
+        "other_pre_gpu": {
+          "median_ms": 2.722,
+          "p95_ms": 3.124
+        }
+      }
+    },
+    {
+      "order": "reverse",
+      "build": "before",
+      "width": 3840,
+      "height": 2160,
+      "controls": 24,
+      "mode": "shared",
+      "target_hz": 60,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 124,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 11,
+      "delivered_hz": 60.51,
+      "update_hz": 60.0,
+      "gpu_p95_ms": 1.731,
+      "latency_median_ms": 27.434,
+      "latency_p95_ms": 29.02,
+      "over_budget": 120,
+      "interval_p95_ms": 24.999,
+      "longest_interval_ms": 25.0,
+      "lenses": 3,
+      "copies": 3,
+      "pixels_per_draw": 1234944,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 2.668,
+          "p95_ms": 3.53
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.777,
+          "p95_ms": 0.974
+        },
+        "gpu": {
+          "median_ms": 1.302,
+          "p95_ms": 1.712
+        },
+        "gpu_to_screen": {
+          "median_ms": 22.65,
+          "p95_ms": 25.026
+        },
+        "drawable_wait": {
+          "median_ms": 0.114,
+          "p95_ms": 0.17
+        },
+        "other_pre_gpu": {
+          "median_ms": 2.419,
+          "p95_ms": 3.147
+        }
+      }
+    },
+    {
+      "order": "reverse",
+      "build": "after",
+      "width": 1920,
+      "height": 1080,
+      "controls": 24,
+      "mode": "independent",
+      "target_hz": 120,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 120,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 1,
+      "delivered_hz": 119.0,
+      "update_hz": 119.41,
+      "gpu_p95_ms": 0.618,
+      "latency_median_ms": 40.317,
+      "latency_p95_ms": 40.806,
+      "over_budget": 120,
+      "interval_p95_ms": 8.338,
+      "longest_interval_ms": 16.667,
+      "lenses": 24,
+      "copies": 1,
+      "pixels_per_draw": 467712,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 8.205,
+          "p95_ms": 9.093
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.471,
+          "p95_ms": 0.817
+        },
+        "gpu": {
+          "median_ms": 0.483,
+          "p95_ms": 0.618
+        },
+        "gpu_to_screen": {
+          "median_ms": 31.073,
+          "p95_ms": 31.645
+        },
+        "drawable_wait": {
+          "median_ms": 7.413,
+          "p95_ms": 8.463
+        },
+        "other_pre_gpu": {
+          "median_ms": 0.737,
+          "p95_ms": 2.438
+        }
+      }
+    },
+    {
+      "order": "reverse",
+      "build": "before",
+      "width": 1920,
+      "height": 1080,
+      "controls": 24,
+      "mode": "independent",
+      "target_hz": 120,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 120,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 5,
+      "delivered_hz": 115.16,
+      "update_hz": 115.25,
+      "gpu_p95_ms": 0.694,
+      "latency_median_ms": 40.405,
+      "latency_p95_ms": 48.874,
+      "over_budget": 120,
+      "interval_p95_ms": 8.339,
+      "longest_interval_ms": 16.667,
+      "lenses": 24,
+      "copies": 1,
+      "pixels_per_draw": 467712,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 8.251,
+          "p95_ms": 9.864
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.613,
+          "p95_ms": 0.828
+        },
+        "gpu": {
+          "median_ms": 0.498,
+          "p95_ms": 0.694
+        },
+        "gpu_to_screen": {
+          "median_ms": 30.934,
+          "p95_ms": 38.428
+        },
+        "drawable_wait": {
+          "median_ms": 7.269,
+          "p95_ms": 8.594
+        },
+        "other_pre_gpu": {
+          "median_ms": 0.972,
+          "p95_ms": 2.205
+        }
+      }
+    },
+    {
+      "order": "reverse",
+      "build": "after",
+      "width": 1920,
+      "height": 1080,
+      "controls": 24,
+      "mode": "independent",
+      "target_hz": 60,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 126,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 31,
+      "delivered_hz": 60.25,
+      "update_hz": 60.0,
+      "gpu_p95_ms": 0.752,
+      "latency_median_ms": 27.369,
+      "latency_p95_ms": 29.06,
+      "over_budget": 120,
+      "interval_p95_ms": 25.0,
+      "longest_interval_ms": 33.333,
+      "lenses": 24,
+      "copies": 1,
+      "pixels_per_draw": 467712,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 2.517,
+          "p95_ms": 3.247
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.733,
+          "p95_ms": 0.937
+        },
+        "gpu": {
+          "median_ms": 0.491,
+          "p95_ms": 0.752
+        },
+        "gpu_to_screen": {
+          "median_ms": 23.418,
+          "p95_ms": 26.043
+        },
+        "drawable_wait": {
+          "median_ms": 0.103,
+          "p95_ms": 0.158
+        },
+        "other_pre_gpu": {
+          "median_ms": 2.381,
+          "p95_ms": 3.093
+        }
+      }
+    },
+    {
+      "order": "reverse",
+      "build": "before",
+      "width": 1920,
+      "height": 1080,
+      "controls": 24,
+      "mode": "independent",
+      "target_hz": 60,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 123,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 23,
+      "delivered_hz": 60.51,
+      "update_hz": 59.92,
+      "gpu_p95_ms": 0.675,
+      "latency_median_ms": 27.395,
+      "latency_p95_ms": 29.079,
+      "over_budget": 120,
+      "interval_p95_ms": 25.0,
+      "longest_interval_ms": 25.004,
+      "lenses": 24,
+      "copies": 1,
+      "pixels_per_draw": 467712,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 2.636,
+          "p95_ms": 3.702
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.722,
+          "p95_ms": 0.965
+        },
+        "gpu": {
+          "median_ms": 0.49,
+          "p95_ms": 0.667
+        },
+        "gpu_to_screen": {
+          "median_ms": 23.137,
+          "p95_ms": 25.517
+        },
+        "drawable_wait": {
+          "median_ms": 0.105,
+          "p95_ms": 0.206
+        },
+        "other_pre_gpu": {
+          "median_ms": 2.349,
+          "p95_ms": 3.261
+        }
+      }
+    }
+  ],
+  "summary": {
+    "before-60": {
+      "runs": 4,
+      "updates": 480,
+      "presented": 480,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "missed_slots": 75,
+      "median_delivered_hz": 60.38,
+      "median_p95_ms": 29.05,
+      "within_budget": 0,
+      "median_after_gpu_ms": 22.72
+    },
+    "before-120": {
+      "runs": 4,
+      "updates": 480,
+      "presented": 480,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "missed_slots": 19,
+      "median_delivered_hz": 117.08,
+      "median_p95_ms": 44.689,
+      "within_budget": 0,
+      "median_after_gpu_ms": 30.5
+    },
+    "after-60": {
+      "runs": 4,
+      "updates": 480,
+      "presented": 480,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "missed_slots": 81,
+      "median_delivered_hz": 60.25,
+      "median_p95_ms": 29.057,
+      "within_budget": 0,
+      "median_after_gpu_ms": 22.718
+    },
+    "after-120": {
+      "runs": 4,
+      "updates": 480,
+      "presented": 480,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "missed_slots": 9,
+      "median_delivered_hz": 118.51,
+      "median_p95_ms": 40.653,
+      "within_budget": 0,
+      "median_after_gpu_ms": 30.453
+    }
+  }
+}

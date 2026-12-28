@@ -21,6 +21,13 @@ on:
       - 'scripts/metal-window.py'
       - 'scripts/verify-field-cards.py'
       - 'scripts/test_field_cards.py'
+      - 'examples/focus_cost.rs'
+      - 'scripts/verify-focus-cost.py'
+      - 'scripts/verify-focus-metal.py'
+      - 'scripts/buffering.py'
+      - 'scripts/paired_frames.py'
+      - 'scripts/test_focus_cost.py'
+      - 'evidence/performance/focus/**'
       - 'src/field_cards.rs'
       - 'crates/glassloom/examples/field_cards.rs'
       - 'crates/glassloom/examples/field_cards/**'
@@ -77,6 +84,8 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             crates/glassloom
+            examples
+            evidence/performance/focus
             src
             patches
             ports/windows/renderer
@@ -110,6 +119,13 @@ jobs:
           PYTHON="$RUNNER_TEMP/grade/bin/python" ./scripts/replay-metal
       - name: Check the copies made by live GPUI windows
         run: python3 scripts/metal-window.py target/metal-motion --capture target/debug/glassloom-probe
+      - name: Check final focus releases and two-window focus recovery
+        run: |
+          cargo run --locked --features presentation-trace --example focus_cost
+          python3 -m unittest scripts.test_focus_cost
+          python3 scripts/verify-focus-cost.py --check-recorded
+          python3 scripts/verify-focus-metal.py evidence/performance/focus/metal --check-recorded
+          python3 scripts/verify-focus-metal.py evidence/performance/focus/repeat --check-recorded
       - name: Check prompt contrast and keyboard focus on translucent cards
         run: |
           "$RUNNER_TEMP/grade/bin/python" -m unittest scripts.test_field_cards
