@@ -591,6 +591,53 @@ class Inspection(unittest.TestCase):
             digest = hashlib.sha256((folder / (version + ".png")).read_bytes()).hexdigest()
             self.assertEqual(frame["keyPng"], digest)
 
+    def test_picker_follow_up_before_paint(self):
+        folder = mac.ROOT / "evidence/verification/picker-queued"
+        report = json.loads((folder / "rapid.json").read_bytes())
+        cases = {case["scenario"]: case for case in report["cases"]}
+        self.assertEqual(set(cases), {name for name in mac.CATALOG["native/range"]["scenarios"]
+                                      if "-queued-" in name})
+        self.assertEqual(report["preservedFrames"], 390)
+        for phase, passed in [("before", 59), ("ordered", 64), ("optimized", 64)]:
+            row = report[phase]
+            self.assertEqual((row["passed"], row["scenarios"], row["frames"], row["checked"]),
+                             (passed, 64, 445, 4314))
+        failed = {"mouse-queued-" + suffix for suffix in ["repeat", "return", "next", "drag", "cancel"]}
+        for name, case in cases.items():
+            with self.subTest(scenario=name):
+                before, after = case["before"], case["after"]
+                self.assertEqual(before["status"], "failed" if name in failed else "passed")
+                self.assertEqual((after["status"], after["failures"]), ("passed", []))
+                self.assertEqual(bool(before["failures"]), name in failed)
+                self.assertEqual(case["steps"]["queued"]["kind"], "burst")
+                expected = [2, 2]
+                if name.endswith("-return"):
+                    expected = [0, 2]
+                elif name.endswith(("-repeat", "-cancel", "-replace")):
+                    expected = [1, 1]
+                elif name.endswith("-redirect"):
+                    expected = [2, 1]
+                elif name.endswith("-reject"):
+                    expected = [1, 2]
+                queued = expected if name.endswith(("-return", "-redirect")) else [1, 1]
+                if name.endswith("-reject"):
+                    queued = [0, 1]
+                self.assertEqual(len(after["observed"]), len(case["steps"]))
+                self.assertEqual(after["observed"][list(case["steps"]).index("queued")], queued)
+                self.assertEqual(after["observed"][-1], expected)
+                if name in failed:
+                    earlier = [1, 2] if name.endswith("-repeat") else [1, 1]
+                    self.assertEqual(before["observed"][-1], earlier)
+                else:
+                    self.assertEqual(before["observed"], after["observed"])
+                if name in failed and name.endswith(("-next", "-drag", "-cancel")):
+                    self.assertFalse(before["farOnFirstPaint"])
+                    self.assertTrue(after["farOnFirstPaint"])
+                for version in ("before", "after"):
+                    for stage, digest in case[version].get("pictures", {}).items():
+                        path = folder / f"{name}-{version}-{stage}.png"
+                        self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), digest)
+
     def test_picker_choice_replacement(self):
         folder = mac.ROOT / "evidence/verification/picker-native"
         report = json.loads((folder / "choice.json").read_bytes())
