@@ -1,0 +1,593 @@
+{
+  "chromium": {
+    "version": "161.0.8219.4",
+    "light": {
+      "renderer": "WebGL 2 · Shared glass shader",
+      "states": {
+        "first-filtered": {
+          "open": false,
+          "query": "p",
+          "selected": "Pine",
+          "visible": [
+            "Pine"
+          ],
+          "target": "Find places",
+          "summary": "Home · Previews on · Medium · 50%",
+          "window": "first"
+        },
+        "second-filtered": {
+          "open": false,
+          "query": "la",
+          "selected": "Lake",
+          "visible": [
+            "Lagoon",
+            "Lake",
+            "Larch"
+          ],
+          "target": "Find places",
+          "summary": "Home · Previews on · Medium · 50%",
+          "window": "second"
+        },
+        "settings": {
+          "open": true,
+          "query": "la",
+          "selected": "Lake",
+          "visible": [],
+          "target": "profile",
+          "summary": "Home · Previews on · Medium · 50%",
+          "window": "panel"
+        },
+        "second-return": {
+          "open": false,
+          "query": "la",
+          "selected": "Lake",
+          "visible": [
+            "Lagoon",
+            "Lake",
+            "Larch"
+          ],
+          "target": "listbox",
+          "summary": "atlas · Previews on · Medium · 50%",
+          "window": "second"
+        },
+        "second-typed": {
+          "open": false,
+          "query": "la",
+          "selected": "Lake",
+          "visible": [
+            "Lagoon",
+            "Lake",
+            "Larch"
+          ],
+          "target": "listbox",
+          "summary": "atlas · Previews on · Medium · 50%",
+          "window": "second"
+        },
+        "second-refocused": {
+          "open": false,
+          "query": "lak",
+          "selected": "Lake",
+          "visible": [
+            "Lake"
+          ],
+          "target": "Find places",
+          "summary": "atlas · Previews on · Medium · 50%",
+          "window": "second"
+        },
+        "first-return": {
+          "open": false,
+          "query": "p",
+          "selected": "Pine",
+          "visible": [
+            "Pine"
+          ],
+          "target": "a",
+          "summary": "atlas · Previews on · Medium · 50%",
+          "window": "first"
+        },
+        "first-typed": {
+          "open": false,
+          "query": "p",
+          "selected": "Pine",
+          "visible": [
+            "Pine"
+          ],
+          "target": "a",
+          "summary": "atlas · Previews on · Medium · 50%",
+          "window": "first"
+        }
+      }
+    },
+    "dark": {
+      "renderer": "WebGL 2 · Shared glass shader",
+      "states": {
+        "first-filtered": {
+          "open": false,
+          "query": "p",
+          "selected": "Pine",
+          "visible": [
+            "Pine"
+          ],
+          "target": "Find places",
+          "summary": "Home · Previews on · Medium · 50%",
+          "window": "first"
+        },
+        "second-filtered": {
+          "open": false,
+          "query": "la",
+          "selected": "Lake",
+          "visible": [
+            "Lagoon",
+            "Lake",
+            "Larch"
+          ],
+          "target": "Find places",
+          "summary": "Home · Previews on · Medium · 50%",
+          "window": "second"
+        },
+        "settings": {
+          "open": true,
+          "query": "la",
+          "selected": "Lake",
+          "visible": [],
+          "target": "profile",
+          "summary": "Home · Previews on · Medium · 50%",
+          "window": "panel"
+        },
+        "second-return": {
+          "open": false,
+          "query": "la",
+          "selected": "Lake",
+          "visible": [
+            "Lagoon",
+            "Lake",
+            "Larch"
+          ],
+          "target": "listbox",
+          "summary": "atlas · Previews on · Medium · 50%",
+          "window": "second"
+        },
+        "second-typed": {
+          "open": false,
+          "query": "la",
+          "selected": "Lake",
+          "visible": [
+            "Lagoon",
+            "Lake",
+            "Larch"
+          ],
+          "target": "listbox",
+          "summary": "atlas · Previews on · Medium · 50%",
+          "window": "second"
+        },
+        "second-refocused": {
+          "open": false,
+          "query": "lak",
+          "selected": "Lake",
+          "visible": [
+            "Lake"
+          ],
+          "target": "Find places",
+          "summary": "atlas · Previews on · Medium · 50%",
+          "window": "second"
+        },
+        "first-return": {
+          "open": false,
+          "query": "p",
+          "selected": "Pine",
+          "visible": [
+            "Pine"
+          ],
+          "target": "a",
+          "summary": "atlas · Previews on · Medium · 50%",
+          "window": "first"
+        },
+        "first-typed": {
+          "open": false,
+          "query": "p",
+          "selected": "Pine",
+          "visible": [
+            "Pine"
+          ],
+          "target": "a",
+          "summary": "atlas · Previews on · Medium · 50%",
+          "window": "first"
+        }
+      }
+    }
+  },
+  "webkit": {
+    "version": "27.2",
+    "light": {
+      "renderer": "WebGPU · Shared glass shader",
+      "states": {
+        "first-filtered": {
+          "open": false,
+          "query": "p",
+          "selected": "Pine",
+          "visible": [
+            "Pine"
+          ],
+          "target": "Find places",
+          "summary": "Home · Previews on · Medium · 50%",
+          "window": "first"
+        },
+        "second-filtered": {
+          "open": false,
+          "query": "la",
+          "selected": "Lake",
+          "visible": [
+            "Lagoon",
+            "Lake",
+            "Larch"
+          ],
+          "target": "Find places",
+          "summary": "Home · Previews on · Medium · 50%",
+          "window": "second"
+        },
+        "settings": {
+          "open": true,
+          "query": "la",
+          "selected": "Lake",
+          "visible": [],
+          "target": "profile",
+          "summary": "Home · Previews on · Medium · 50%",
+          "window": "panel"
+        },
+        "second-return": {
+          "open": false,
+          "query": "la",
+          "selected": "Lake",
+          "visible": [
+            "Lagoon",
+            "Lake",
+            "Larch"
+          ],
+          "target": "listbox",
+          "summary": "atlas · Previews on · Medium · 50%",
+          "window": "second"
+        },
+        "second-typed": {
+          "open": false,
+          "query": "la",
+          "selected": "Lake",
+          "visible": [
+            "Lagoon",
+            "Lake",
+            "Larch"
+          ],
+          "target": "listbox",
+          "summary": "atlas · Previews on · Medium · 50%",
+          "window": "second"
+        },
+        "second-refocused": {
+          "open": false,
+          "query": "lak",
+          "selected": "Lake",
+          "visible": [
+            "Lake"
+          ],
+          "target": "Find places",
+          "summary": "atlas · Previews on · Medium · 50%",
+          "window": "second"
+        },
+        "first-return": {
+          "open": false,
+          "query": "p",
+          "selected": "Pine",
+          "visible": [
+            "Pine"
+          ],
+          "target": "a",
+          "summary": "atlas · Previews on · Medium · 50%",
+          "window": "first"
+        },
+        "first-typed": {
+          "open": false,
+          "query": "p",
+          "selected": "Pine",
+          "visible": [
+            "Pine"
+          ],
+          "target": "a",
+          "summary": "atlas · Previews on · Medium · 50%",
+          "window": "first"
+        }
+      }
+    },
+    "dark": {
+      "renderer": "WebGPU · Shared glass shader",
+      "states": {
+        "first-filtered": {
+          "open": false,
+          "query": "p",
+          "selected": "Pine",
+          "visible": [
+            "Pine"
+          ],
+          "target": "Find places",
+          "summary": "Home · Previews on · Medium · 50%",
+          "window": "first"
+        },
+        "second-filtered": {
+          "open": false,
+          "query": "la",
+          "selected": "Lake",
+          "visible": [
+            "Lagoon",
+            "Lake",
+            "Larch"
+          ],
+          "target": "Find places",
+          "summary": "Home · Previews on · Medium · 50%",
+          "window": "second"
+        },
+        "settings": {
+          "open": true,
+          "query": "la",
+          "selected": "Lake",
+          "visible": [],
+          "target": "profile",
+          "summary": "Home · Previews on · Medium · 50%",
+          "window": "panel"
+        },
+        "second-return": {
+          "open": false,
+          "query": "la",
+          "selected": "Lake",
+          "visible": [
+            "Lagoon",
+            "Lake",
+            "Larch"
+          ],
+          "target": "listbox",
+          "summary": "atlas · Previews on · Medium · 50%",
+          "window": "second"
+        },
+        "second-typed": {
+          "open": false,
+          "query": "la",
+          "selected": "Lake",
+          "visible": [
+            "Lagoon",
+            "Lake",
+            "Larch"
+          ],
+          "target": "listbox",
+          "summary": "atlas · Previews on · Medium · 50%",
+          "window": "second"
+        },
+        "second-refocused": {
+          "open": false,
+          "query": "lak",
+          "selected": "Lake",
+          "visible": [
+            "Lake"
+          ],
+          "target": "Find places",
+          "summary": "atlas · Previews on · Medium · 50%",
+          "window": "second"
+        },
+        "first-return": {
+          "open": false,
+          "query": "p",
+          "selected": "Pine",
+          "visible": [
+            "Pine"
+          ],
+          "target": "a",
+          "summary": "atlas · Previews on · Medium · 50%",
+          "window": "first"
+        },
+        "first-typed": {
+          "open": false,
+          "query": "p",
+          "selected": "Pine",
+          "visible": [
+            "Pine"
+          ],
+          "target": "a",
+          "summary": "atlas · Previews on · Medium · 50%",
+          "window": "first"
+        }
+      }
+    }
+  },
+  "firefox": {
+    "version": "162.0.1",
+    "light": {
+      "renderer": "WebGL 2 · Shared glass shader",
+      "states": {
+        "first-filtered": {
+          "open": false,
+          "query": "p",
+          "selected": "Pine",
+          "visible": [
+            "Pine"
+          ],
+          "target": "Find places",
+          "summary": "Home · Previews on · Medium · 50%",
+          "window": "first"
+        },
+        "second-filtered": {
+          "open": false,
+          "query": "la",
+          "selected": "Lake",
+          "visible": [
+            "Lagoon",
+            "Lake",
+            "Larch"
+          ],
+          "target": "Find places",
+          "summary": "Home · Previews on · Medium · 50%",
+          "window": "second"
+        },
+        "settings": {
+          "open": true,
+          "query": "la",
+          "selected": "Lake",
+          "visible": [],
+          "target": "profile",
+          "summary": "Home · Previews on · Medium · 50%",
+          "window": "panel"
+        },
+        "second-return": {
+          "open": false,
+          "query": "la",
+          "selected": "Lake",
+          "visible": [
+            "Lagoon",
+            "Lake",
+            "Larch"
+          ],
+          "target": "listbox",
+          "summary": "atlas · Previews on · Medium · 50%",
+          "window": "second"
+        },
+        "second-typed": {
+          "open": false,
+          "query": "la",
+          "selected": "Lake",
+          "visible": [
+            "Lagoon",
+            "Lake",
+            "Larch"
+          ],
+          "target": "listbox",
+          "summary": "atlas · Previews on · Medium · 50%",
+          "window": "second"
+        },
+        "second-refocused": {
+          "open": false,
+          "query": "lak",
+          "selected": "Lake",
+          "visible": [
+            "Lake"
+          ],
+          "target": "Find places",
+          "summary": "atlas · Previews on · Medium · 50%",
+          "window": "second"
+        },
+        "first-return": {
+          "open": false,
+          "query": "p",
+          "selected": "Pine",
+          "visible": [
+            "Pine"
+          ],
+          "target": "a",
+          "summary": "atlas · Previews on · Medium · 50%",
+          "window": "first"
+        },
+        "first-typed": {
+          "open": false,
+          "query": "p",
+          "selected": "Pine",
+          "visible": [
+            "Pine"
+          ],
+          "target": "a",
+          "summary": "atlas · Previews on · Medium · 50%",
+          "window": "first"
+        }
+      }
+    },
+    "dark": {
+      "renderer": "WebGL 2 · Shared glass shader",
+      "states": {
+        "first-filtered": {
+          "open": false,
+          "query": "p",
+          "selected": "Pine",
+          "visible": [
+            "Pine"
+          ],
+          "target": "Find places",
+          "summary": "Home · Previews on · Medium · 50%",
+          "window": "first"
+        },
+        "second-filtered": {
+          "open": false,
+          "query": "la",
+          "selected": "Lake",
+          "visible": [
+            "Lagoon",
+            "Lake",
+            "Larch"
+          ],
+          "target": "Find places",
+          "summary": "Home · Previews on · Medium · 50%",
+          "window": "second"
+        },
+        "settings": {
+          "open": true,
+          "query": "la",
+          "selected": "Lake",
+          "visible": [],
+          "target": "profile",
+          "summary": "Home · Previews on · Medium · 50%",
+          "window": "panel"
+        },
+        "second-return": {
+          "open": false,
+          "query": "la",
+          "selected": "Lake",
+          "visible": [
+            "Lagoon",
+            "Lake",
+            "Larch"
+          ],
+          "target": "listbox",
+          "summary": "atlas · Previews on · Medium · 50%",
+          "window": "second"
+        },
+        "second-typed": {
+          "open": false,
+          "query": "la",
+          "selected": "Lake",
+          "visible": [
+            "Lagoon",
+            "Lake",
+            "Larch"
+          ],
+          "target": "listbox",
+          "summary": "atlas · Previews on · Medium · 50%",
+          "window": "second"
+        },
+        "second-refocused": {
+          "open": false,
+          "query": "lak",
+          "selected": "Lake",
+          "visible": [
+            "Lake"
+          ],
+          "target": "Find places",
+          "summary": "atlas · Previews on · Medium · 50%",
+          "window": "second"
+        },
+        "first-return": {
+          "open": false,
+          "query": "p",
+          "selected": "Pine",
+          "visible": [
+            "Pine"
+          ],
+          "target": "a",
+          "summary": "atlas · Previews on · Medium · 50%",
+          "window": "first"
+        },
+        "first-typed": {
+          "open": false,
+          "query": "p",
+          "selected": "Pine",
+          "visible": [
+            "Pine"
+          ],
+          "target": "a",
+          "summary": "atlas · Previews on · Medium · 50%",
+          "window": "first"
+        }
+      }
+    }
+  }
+}

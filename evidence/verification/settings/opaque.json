@@ -1,0 +1,488 @@
+{
+  "chromium": {
+    "version": "161.0.8219.4",
+    "surface": "opaque",
+    "navigation": {
+      "wide": {
+        "title": "Lake",
+        "count": "4 places",
+        "Previous": false,
+        "Next": true
+      },
+      "next": {
+        "title": "Lagoon",
+        "count": "4 places",
+        "Previous": true,
+        "Next": true
+      },
+      "row": {
+        "title": "Larch",
+        "count": "4 places",
+        "Previous": true,
+        "Next": true
+      },
+      "down": {
+        "title": "Pine",
+        "count": "4 places",
+        "Previous": true,
+        "Next": false
+      },
+      "previous": {
+        "title": "Larch",
+        "count": "4 places",
+        "Previous": true,
+        "Next": true
+      },
+      "narrow": {
+        "title": "Larch",
+        "count": "4 places",
+        "Previous": true,
+        "Next": true
+      },
+      "filtered": {
+        "title": "No selection",
+        "count": "1 place",
+        "Previous": false,
+        "Next": true
+      },
+      "tab": {
+        "title": "No selection",
+        "count": "1 place",
+        "Previous": false,
+        "Next": true
+      },
+      "pine": {
+        "title": "Pine",
+        "count": "1 place",
+        "Previous": false,
+        "Next": false
+      },
+      "second": {
+        "title": "Lake",
+        "count": "4 places",
+        "Previous": false,
+        "Next": true
+      },
+      "second-changed": {
+        "title": "Larch",
+        "count": "4 places",
+        "Previous": true,
+        "Next": true
+      },
+      "restored": {
+        "title": "Pine",
+        "count": "1 place",
+        "Previous": false,
+        "Next": false
+      },
+      "wide-again": {
+        "title": "Pine",
+        "count": "1 place",
+        "Previous": false,
+        "Next": false
+      }
+    },
+    "settings": {
+      "library": {
+        "value": "Home · Previews on · Medium · 50%",
+        "focus": "listbox",
+        "open": false
+      },
+      "opened": {
+        "value": "Home · Previews on · Medium · 50%",
+        "focus": "profile",
+        "open": true
+      },
+      "reused": {
+        "value": "Home · Previews on · Medium · 50%",
+        "focus": "profile",
+        "open": true
+      },
+      "tracking": {
+        "value": "atlas · Previews off · Large · 75%",
+        "focus": "strength",
+        "open": true
+      },
+      "edited": {
+        "value": "atlas · Previews off · Large · 100%",
+        "focus": "strength",
+        "open": true
+      },
+      "returned": {
+        "value": "atlas · Previews off · Large · 100%",
+        "focus": "listbox",
+        "open": false
+      },
+      "typed": {
+        "value": "atlas · Previews off · Large · 100%",
+        "focus": "listbox",
+        "open": false
+      },
+      "refocused": {
+        "value": "atlas · Previews off · Large · 100%",
+        "focus": "input",
+        "open": false
+      },
+      "linked": {
+        "value": "atlas · Previews off · Large · 100%",
+        "focus": "profile",
+        "open": true
+      },
+      "closed": {
+        "value": "atlas · Previews off · Large · 100%",
+        "focus": "button",
+        "open": false
+      },
+      "second": {
+        "value": "atlas · Previews off · Large · 100%",
+        "focus": "body",
+        "open": false
+      },
+      "second-link": {
+        "value": "atlas · Previews off · Large · 100%",
+        "focus": "profile",
+        "open": true
+      },
+      "second-return": {
+        "value": "atlas · Previews off · Large · 100%",
+        "focus": "button",
+        "open": false
+      }
+    },
+    "sharedSettings": {
+      "strength": {
+        "isolated": "50",
+        "remote": "100",
+        "committed": "0"
+      },
+      "profile": {
+        "cancelled": "Studio",
+        "saved": "東京"
+      }
+    }
+  },
+  "webkit": {
+    "version": "27.2",
+    "surface": "opaque",
+    "navigation": {
+      "wide": {
+        "title": "Lake",
+        "count": "4 places",
+        "Previous": false,
+        "Next": true
+      },
+      "next": {
+        "title": "Lagoon",
+        "count": "4 places",
+        "Previous": true,
+        "Next": true
+      },
+      "row": {
+        "title": "Larch",
+        "count": "4 places",
+        "Previous": true,
+        "Next": true
+      },
+      "down": {
+        "title": "Pine",
+        "count": "4 places",
+        "Previous": true,
+        "Next": false
+      },
+      "previous": {
+        "title": "Larch",
+        "count": "4 places",
+        "Previous": true,
+        "Next": true
+      },
+      "narrow": {
+        "title": "Larch",
+        "count": "4 places",
+        "Previous": true,
+        "Next": true
+      },
+      "filtered": {
+        "title": "No selection",
+        "count": "1 place",
+        "Previous": false,
+        "Next": true
+      },
+      "tab": {
+        "title": "No selection",
+        "count": "1 place",
+        "Previous": false,
+        "Next": true
+      },
+      "pine": {
+        "title": "Pine",
+        "count": "1 place",
+        "Previous": false,
+        "Next": false
+      },
+      "second": {
+        "title": "Lake",
+        "count": "4 places",
+        "Previous": false,
+        "Next": true
+      },
+      "second-changed": {
+        "title": "Larch",
+        "count": "4 places",
+        "Previous": true,
+        "Next": true
+      },
+      "restored": {
+        "title": "Pine",
+        "count": "1 place",
+        "Previous": false,
+        "Next": false
+      },
+      "wide-again": {
+        "title": "Pine",
+        "count": "1 place",
+        "Previous": false,
+        "Next": false
+      }
+    },
+    "settings": {
+      "library": {
+        "value": "Home · Previews on · Medium · 50%",
+        "focus": "listbox",
+        "open": false
+      },
+      "opened": {
+        "value": "Home · Previews on · Medium · 50%",
+        "focus": "profile",
+        "open": true
+      },
+      "reused": {
+        "value": "Home · Previews on · Medium · 50%",
+        "focus": "profile",
+        "open": true
+      },
+      "tracking": {
+        "value": "atlas · Previews off · Large · 75%",
+        "focus": "strength",
+        "open": true
+      },
+      "edited": {
+        "value": "atlas · Previews off · Large · 100%",
+        "focus": "strength",
+        "open": true
+      },
+      "returned": {
+        "value": "atlas · Previews off · Large · 100%",
+        "focus": "listbox",
+        "open": false
+      },
+      "typed": {
+        "value": "atlas · Previews off · Large · 100%",
+        "focus": "listbox",
+        "open": false
+      },
+      "refocused": {
+        "value": "atlas · Previews off · Large · 100%",
+        "focus": "input",
+        "open": false
+      },
+      "linked": {
+        "value": "atlas · Previews off · Large · 100%",
+        "focus": "profile",
+        "open": true
+      },
+      "closed": {
+        "value": "atlas · Previews off · Large · 100%",
+        "focus": "button",
+        "open": false
+      },
+      "second": {
+        "value": "atlas · Previews off · Large · 100%",
+        "focus": "body",
+        "open": false
+      },
+      "second-link": {
+        "value": "atlas · Previews off · Large · 100%",
+        "focus": "profile",
+        "open": true
+      },
+      "second-return": {
+        "value": "atlas · Previews off · Large · 100%",
+        "focus": "button",
+        "open": false
+      }
+    },
+    "sharedSettings": {
+      "strength": {
+        "isolated": "50",
+        "remote": "100",
+        "committed": "0"
+      },
+      "profile": {
+        "cancelled": "Studio",
+        "saved": "東京"
+      }
+    }
+  },
+  "firefox": {
+    "version": "162.0.1",
+    "surface": "opaque",
+    "navigation": {
+      "wide": {
+        "title": "Lake",
+        "count": "4 places",
+        "Previous": false,
+        "Next": true
+      },
+      "next": {
+        "title": "Lagoon",
+        "count": "4 places",
+        "Previous": true,
+        "Next": true
+      },
+      "row": {
+        "title": "Larch",
+        "count": "4 places",
+        "Previous": true,
+        "Next": true
+      },
+      "down": {
+        "title": "Pine",
+        "count": "4 places",
+        "Previous": true,
+        "Next": false
+      },
+      "previous": {
+        "title": "Larch",
+        "count": "4 places",
+        "Previous": true,
+        "Next": true
+      },
+      "narrow": {
+        "title": "Larch",
+        "count": "4 places",
+        "Previous": true,
+        "Next": true
+      },
+      "filtered": {
+        "title": "No selection",
+        "count": "1 place",
+        "Previous": false,
+        "Next": true
+      },
+      "tab": {
+        "title": "No selection",
+        "count": "1 place",
+        "Previous": false,
+        "Next": true
+      },
+      "pine": {
+        "title": "Pine",
+        "count": "1 place",
+        "Previous": false,
+        "Next": false
+      },
+      "second": {
+        "title": "Lake",
+        "count": "4 places",
+        "Previous": false,
+        "Next": true
+      },
+      "second-changed": {
+        "title": "Larch",
+        "count": "4 places",
+        "Previous": true,
+        "Next": true
+      },
+      "restored": {
+        "title": "Pine",
+        "count": "1 place",
+        "Previous": false,
+        "Next": false
+      },
+      "wide-again": {
+        "title": "Pine",
+        "count": "1 place",
+        "Previous": false,
+        "Next": false
+      }
+    },
+    "settings": {
+      "library": {
+        "value": "Home · Previews on · Medium · 50%",
+        "focus": "listbox",
+        "open": false
+      },
+      "opened": {
+        "value": "Home · Previews on · Medium · 50%",
+        "focus": "profile",
+        "open": true
+      },
+      "reused": {
+        "value": "Home · Previews on · Medium · 50%",
+        "focus": "profile",
+        "open": true
+      },
+      "tracking": {
+        "value": "atlas · Previews off · Large · 75%",
+        "focus": "strength",
+        "open": true
+      },
+      "edited": {
+        "value": "atlas · Previews off · Large · 100%",
+        "focus": "strength",
+        "open": true
+      },
+      "returned": {
+        "value": "atlas · Previews off · Large · 100%",
+        "focus": "listbox",
+        "open": false
+      },
+      "typed": {
+        "value": "atlas · Previews off · Large · 100%",
+        "focus": "listbox",
+        "open": false
+      },
+      "refocused": {
+        "value": "atlas · Previews off · Large · 100%",
+        "focus": "input",
+        "open": false
+      },
+      "linked": {
+        "value": "atlas · Previews off · Large · 100%",
+        "focus": "profile",
+        "open": true
+      },
+      "closed": {
+        "value": "atlas · Previews off · Large · 100%",
+        "focus": "button",
+        "open": false
+      },
+      "second": {
+        "value": "atlas · Previews off · Large · 100%",
+        "focus": "body",
+        "open": false
+      },
+      "second-link": {
+        "value": "atlas · Previews off · Large · 100%",
+        "focus": "profile",
+        "open": true
+      },
+      "second-return": {
+        "value": "atlas · Previews off · Large · 100%",
+        "focus": "button",
+        "open": false
+      }
+    },
+    "sharedSettings": {
+      "strength": {
+        "isolated": "50",
+        "remote": "100",
+        "committed": "0"
+      },
+      "profile": {
+        "cancelled": "Studio",
+        "saved": "東京"
+      }
+    }
+  }
+}
