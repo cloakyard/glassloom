@@ -74,9 +74,25 @@ impl GlassPairMotion {
         px(self.target)
     }
 
+    /// Hit testing during a return must use the last layout, including
+    /// when another command has arrived before the next paint.
+    pub(crate) fn presented(&self) -> Pixels {
+        px(self.presented)
+    }
+
     /// Start or interrupt a transition. Notify the owning view after changing the target.
     pub fn set_target(&mut self, gap: Pixels) {
         self.retarget(f32::from(gap), Instant::now());
+    }
+
+    /// A direct drag owns placement until release. Skip the clock and
+    /// launch calculation for a spring that would immediately be finished.
+    pub(crate) fn place(&mut self, gap: Pixels) {
+        let gap = f32::from(gap);
+        if gap.is_finite() {
+            self.target = gap;
+        }
+        self.finish();
     }
 
     fn retarget(&mut self, gap: f32, now: Instant) {
@@ -211,6 +227,32 @@ mod tests {
         let slow = slower.advance(later + Duration::from_millis(80), false);
         assert!(gap < slow && slow < fast);
         assert_eq!(slower.advance(later + Duration::from_millis(81), true), 32.);
+    }
+
+    #[test]
+    fn a_direct_catch_releases_from_the_last_drag_without_stale_momentum() {
+        let mut motion = GlassPairMotion::new(px(0.));
+        let start = motion.start;
+        motion.retarget(80., start);
+        let catch = start + Duration::from_millis(64);
+        let offset = motion.advance(catch, false);
+        assert!((1. ..79.).contains(&offset));
+        assert!(motion.speed > 0.);
+        motion.retarget(0., catch);
+        assert_eq!(motion.presented(), px(offset));
+        motion.place(px(offset));
+        motion.place(px(offset + 1.));
+        assert_eq!(motion.presented(), px(offset + 1.));
+        assert_eq!(motion.target(), motion.presented());
+        let release = catch + Duration::from_millis(90);
+        motion.retarget(80., release);
+        assert_eq!(motion.advance(release, false), offset + 1.);
+        assert_eq!(motion.speed, 0.);
+        assert!(motion.advance(release + Duration::from_millis(16), false) > offset + 1.);
+        assert_eq!(
+            motion.advance(release + Duration::from_millis(32), true),
+            80.
+        );
     }
 
     #[test]

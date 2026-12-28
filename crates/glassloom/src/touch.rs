@@ -72,6 +72,10 @@ pub(crate) struct PressBounds {
 }
 
 impl PressBounds {
+    pub(crate) fn painted(&self) -> gpui::Bounds<Pixels> {
+        self.painted.get().bounds
+    }
+
     pub(crate) fn relocated(
         &self,
         bounds: gpui::Bounds<Pixels>,

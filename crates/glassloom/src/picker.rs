@@ -63,15 +63,27 @@ struct Interaction {
 #[derive(PartialEq, Copy, Clone)]
 struct Slide {
     start: Pixels,
+    // A returning capsule may straddle two options. Keep its pickup
+    // independent of the option under the contact.
+    pickup: Option<Pixels>,
     // None is a stationary press. A drag that reaches its pickup point
     // again still owns the capsule, even at zero displacement.
     current: Option<Pixels>,
 }
 
 impl Slide {
+    fn catch(start: Pixels, left: Pixels, width: Pixels, offset: Pixels) -> Option<Pixels> {
+        let edge = left + offset;
+        (edge..edge + width).contains(&start).then_some(offset)
+    }
+
     fn offset(self, origin: usize, width: Pixels, count: usize) -> Option<Pixels> {
-        let delta = self.current? - self.start;
-        Some((width * origin as f32 + delta).clamp(px(0.), width * count.saturating_sub(1) as f32))
+        let delta = match self.current {
+            Some(x) => x - self.start,
+            None => return self.pickup,
+        };
+        let anchor = self.pickup.unwrap_or(width * origin as f32);
+        Some((anchor + delta).clamp(px(0.), width * count.saturating_sub(1) as f32))
     }
 }
 
@@ -197,11 +209,21 @@ struct PickerState {
     labels: Vec<SharedString>,
     selected: crate::touch::Selection<usize>,
     pending: crate::touch::PendingPress,
+    pending_pickup: Option<Pixels>,
     motion: Option<crate::GlassPairMotion>,
     escape: Option<gpui::Subscription>,
 }
 
 impl PickerState {
+    fn pickup(&self, start: Pixels, width: Pixels, count: usize) -> Option<Pixels> {
+        let offset = self
+            .motion
+            .as_ref()?
+            .presented()
+            .clamp(px(0.), width * count.saturating_sub(1) as f32);
+        Slide::catch(start, self.bounds.painted().left(), width, offset)
+    }
+
     // macOS can leave keyboard focus on an editor during a pointer press.
     // Listen only for the life of this gesture and only in its own window.
     fn arm_escape(&mut self, window: &Window, cx: &mut Context<Self>) {
@@ -286,8 +308,10 @@ fn track_contact(
             let index = ((at.x - bounds.origin.x) / width).floor() as usize;
             (enabled.get(index) == Some(&true) && hit.is_hovered_at(at, w)).then_some(index)
         };
-        let input = state.read(cx).interaction;
-        let selected = state.read(cx).selected.committed;
+        let picker = state.read(cx);
+        let input = picker.interaction;
+        let selected = picker.selected.committed;
+        let pickup = picker.pending_pickup;
         let contact = match event.phase {
             TouchPhase::Started => {
                 let Some(index) = option(event.start_position, w) else {
@@ -304,6 +328,10 @@ fn track_contact(
                     state.update(cx, |s, cx| {
                         s.pending.offer(event, state.entity_id(), w);
                         if s.pending.part().is_some() {
+                            // Freeze at down, before a scroll host decides which
+                            // axis owns the drag. A cancelled offer releases it.
+                            s.pending_pickup =
+                                s.pickup(event.start_position.x, width, enabled.len());
                             s.arm_escape(w, cx);
                         }
                     });
@@ -348,6 +376,7 @@ fn track_contact(
                 pressed,
                 slide: shared.then_some(Slide {
                     start: event.start_position.x,
+                    pickup,
                     current: Some(event.position.x),
                 }),
                 ..Interaction::default()
@@ -441,6 +470,7 @@ impl GlassSegmentedPicker {
     ///
     /// This replaces the desktop track and its strength setting. The moving
     /// capsule previews a drag without committing a value until release.
+    /// Catching it during a return continues from the last visible position.
     pub fn on_shared_surface<E: IntoElement>(
         mut self,
         segment: gpui::Size<Pixels>,
@@ -519,6 +549,7 @@ impl RenderOnce for GlassSegmentedPicker {
                 labels: Vec::new(),
                 selected: crate::touch::Selection::new(self.selected),
                 pending: Default::default(),
+                pending_pickup: None,
                 motion: None,
                 escape: None,
             }
@@ -842,11 +873,13 @@ impl RenderOnce for GlassSegmentedPicker {
                 let motion = s
                     .motion
                     .get_or_insert_with(|| crate::GlassPairMotion::new(home));
-                if let Some(x) = interaction.preview(width, count) {
+                if let Some(x) = interaction
+                    .preview(width, count)
+                    .or(pending.and(s.pending_pickup))
+                {
                     // The contact owns the capsule until lift. Retarget from
                     // the last painted contact on commit or cancellation.
-                    motion.set_target(x);
-                    motion.finish();
+                    motion.place(x);
                 } else {
                     motion.set_target(home);
                 }
@@ -980,8 +1013,9 @@ impl RenderOnce for GlassSegmentedPicker {
                                 Interaction {
                                     origin: Some(index),
                                     pressed: Some(index),
-                                    slide: shared.then_some(Slide {
+                                    slide: shared.then(|| Slide {
                                         start: event.position.x,
+                                        pickup: s.pickup(event.position.x, width, count),
                                         current: None,
                                     }),
                                     ..Interaction::default()
@@ -1133,12 +1167,78 @@ mod tests {
     }
 
     #[test]
+    fn catching_a_returning_capsule_keeps_the_visible_offset_across_both_options() {
+        let left = px(120.);
+        let width = px(80.);
+        let offset = px(47.5);
+        // The same capsule occupies the tail of slot 0 and the head of slot 1.
+        for (origin, start) in [(0, px(181.)), (1, px(214.))] {
+            let pickup = Slide::catch(start, left, width, offset);
+            let mut mouse = Interaction {
+                origin: Some(origin),
+                pressed: Some(origin),
+                slide: Some(Slide {
+                    start,
+                    pickup,
+                    current: None,
+                }),
+                ..Default::default()
+            };
+            assert_eq!(mouse.preview(width, 3), Some(offset));
+            for delta in [1., -4., 0., 31., -7.] {
+                let x = start + px(delta);
+                let hit = ((x - left) / width).floor() as usize;
+                mouse = mouse
+                    .mouse_move(Some(MouseButton::Left), true, x, || Some(hit))
+                    .unwrap();
+                let touch = Interaction {
+                    contact: Some(Contact {
+                        origin,
+                        scroll: true,
+                    }),
+                    pressed: Some(hit),
+                    slide: Some(Slide {
+                        start,
+                        pickup,
+                        current: Some(x),
+                    }),
+                    ..Default::default()
+                };
+                assert_eq!(mouse.preview(width, 3), Some(offset + px(delta)));
+                assert_eq!(touch.preview(width, 3), mouse.preview(width, 3));
+                for input in [mouse, touch] {
+                    let (cancelled, request) = input.key("escape", false, 2, &[true; 3]).unwrap();
+                    assert_eq!(cancelled.preview(width, 3), None);
+                    assert_eq!(request, None);
+                }
+            }
+        }
+        let edge = left + offset;
+        assert_eq!(Slide::catch(edge, left, width, offset), Some(offset));
+        for start in [edge - px(1.), edge + width] {
+            let pickup = Slide::catch(start, left, width, offset);
+            assert_eq!(pickup, None);
+            let drag = Slide {
+                start,
+                pickup,
+                current: Some(start + px(1.)),
+            };
+            let origin = ((start - left) / width).floor() as usize;
+            assert_eq!(
+                drag.offset(origin, width, 3),
+                Some(width * origin as f32 + px(1.))
+            );
+        }
+    }
+
+    #[test]
     fn shared_capsule_tracks_inside_one_choice_and_reverses_without_changing_selection() {
         let down = Interaction {
             origin: Some(1),
             pressed: Some(1),
             slide: Some(Slide {
                 start: px(191.),
+                pickup: None,
                 current: None,
             }),
             ..Default::default()
@@ -1180,6 +1280,7 @@ mod tests {
             pressed: Some(1),
             slide: Some(Slide {
                 start: px(17.),
+                pickup: None,
                 current: Some(px(67.)),
             }),
             ..Default::default()
@@ -1217,6 +1318,7 @@ mod tests {
                 pressed: Some(2),
                 slide: Some(Slide {
                     start: px(12.),
+                    pickup: None,
                     current: Some(px(108.)),
                 }),
                 ..Default::default()
