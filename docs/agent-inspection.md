@@ -67,7 +67,11 @@ Start with the [paired iPad recordings](../evidence/interaction/convergence/sear
 
 ```sh
 python3 scripts/view-search-pair.py target/search-pair.html
+python3 scripts/view-search-pair.py target/search-press.html --press
+node site/scripts/test-search-pair.mjs target/search-pair.html target/search-press.html
 ```
+
+Open the press viewer to compare [the first touch on the two builds](../evidence/interaction/convergence/search-web/tablet/drag/presented/README.md#first-touch). **First** and **Broad** show when more than 0.5% and 8% of the rail changed. **Page** marks the first visible change to a plain patch set by the page's pointer listener. If this appears with the glass, investigate presentation before speeding up the spring. Zoom to tabs to inspect the first lift. The optional Node check needs the site dependencies and three Playwright browsers.
 
 Open the file and step through lift. In the earlier Web frames a second magnifier travels across the gap between the tab bar and the right edge. The revised Web frames should keep that gap empty while the lens settles. Compare the measured times beside each crop. Matching sample numbers can represent slightly different times. Repeat with both sweep speeds and both pause lengths. The [capture instructions](../evidence/interaction/convergence/search-web/tablet/drag/presented/README.md#reproduce) describe how to test a new build.
 

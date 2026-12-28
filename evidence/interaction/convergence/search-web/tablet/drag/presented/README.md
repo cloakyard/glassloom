@@ -22,6 +22,26 @@ The [first run](before/results.json) used `glassloom-10ab0f2a849e792b`. The [rep
 
 WebKit was slower to show the first press in every pair. The slowest launch and settling time both increased in the repeat. The [earlier comparison](../timed/README.md#first-response) measured geometry submitted by a browser. These movies include delivery to the simulated display. Keep both observations when investigating the timing gap. Sample counts, app receipt times and simulator load varied. This experiment does not isolate the cost of rendering from event dispatch or establish physical latency.
 
+## First touch
+
+**Median first response in the four recorded Web turns went from 48.7 to 35.2 ms. SwiftUI reached 11.5 ms in the latest set.** Across three sets, all twelve Web turns showed the first rail change in the same recorded frame as a plain page marker. The separate Search button also disappeared on the same frame as the marker cleared after lift in all twelve. None of the gestures produced a crossing.
+
+Use the [first touch viewer](../../../../../../../docs/agent-inspection.md#diagnose-a-delayed-search-lens) to compare the two builds. The first sample is the last actual idle frame. The simulator sometimes omits more than a second of unchanged pixels. The other nine samples use the closest frames to 15, 30, 45, 60, 75, 90, 120, 170 and 235 ms after the app received the press.
+
+| iPadOS 27.3 simulator, December 28, 2026 | First response | Broad change | Button gone after lift | Rail settled after lift |
+| --- | ---: | ---: | ---: | ---: |
+| Earlier SwiftUI | 10.7–14.3 | 39.3–47.3 | 14.5–22.2 | 363.8–433.8 |
+| [Earlier Web](press/before/results.json) | 43.7–56.0 | 75.3–89.3 | 50.6–52.9 | 415.9–501.2 |
+| [First overlay trial](press/intermediate.json) | 25.3–48.0 | 40.3–78.0 | 50.4–52.5 | 415.4–502.5 |
+| Latest SwiftUI | 9.0–16.0 | 34.0–47.7 | 12.5–22.4 | 365.6–430.9 |
+| [Latest Web](press/after/results.json) | 33.0–39.7 | 48.0–70.7 | 34.2–52.8 | 415.5–452.6 |
+
+Times are milliseconds. The [page observer](../../../../../../../reference/search-web/ObserveTurn.swift) changes a black patch to white in the capture phase of pointer down, then back to black on release. The checker reads the center of the patch, outside both the rail and the app clock. This measures the first visible page mutation in this scene. The page shares a compositor with the canvas. The patch cannot isolate rendering time or establish a minimum delay for WebKit.
+
+In the latest build, the browser event stamp preceded the page listener by 2–4 ms on press and 5–22 ms on lift. The next animation callback followed the listener by 2 ms on press and 7–10 ms on lift. These are intervals on the page clock. The movie uses UIKit receipts and display targets. Subtracting one clock from the other would give a misleading rendering estimate.
+
+The latest build includes [smaller transfers and same-frame pressure](../../../../../../web/hardware/coast/README.md) and supports removal inside a redraw callback. The intermediate build predates the removal fix. The pressure test starts on a stationary tab. These movies start from Search, which also moves the selection. The builds and host load changed together, so the movies do not establish how much either change saved. Repeat on physical hardware.
+
 ## Measurement
 
 On December 28, 2026, Xcode 27.3 on macOS 27.3.1 ran each set on one fresh iPad A16 simulator with iPadOS 27.3, light appearance, 820 × 1180 pt at 2×. Each set ran Web, SwiftUI, SwiftUI with exchanged pauses, then Web with exchanged pauses. The [test](../../../../../../../reference/search-tabs/SearchDragTests.swift) used one continuous synthetic touch in each fresh process. It held the first tab for 300 ms, swept to the third, reversed and released on the middle tab. Both apps received the same requested points and offsets. Each Web page reported live WebGL 2, preserved selection during contact and committed Route after release. SwiftUI committed Saved in the same slot. Neither app opened the keyboard.
@@ -39,6 +59,7 @@ Use a fresh output path for each step. The capture requires Xcode 27.3, the iPad
 ```sh
 scripts/capture-search-pair path/to/glassloom-web target/search/paired
 python3 scripts/check-search-pair.py target/search/paired target/search/graded
+python3 scripts/check-search-pair.py target/search/paired target/search/first-touch --press
 python3 -m unittest scripts.test_search_drag_clock scripts.test_search_pair
 ```
 

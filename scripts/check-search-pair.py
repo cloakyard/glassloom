@@ -107,7 +107,7 @@ def score(ms, frames, lift):
                 crossingFrames=int((changed >= 100).sum()), peakGapPixels=int(max(changed)))
 
 
-def grade(folder, name, baseline):
+def grade(folder, name, baseline, press=False):
     web = name.startswith("Web")
     schedules = timing["DWELL"] if name.endswith("Dwell") else timing["drag"]["TIMES"]
     log = (folder / "run.log").read_text()
@@ -146,12 +146,16 @@ def grade(folder, name, baseline):
         if result["crossingFrames"] and not (baseline and web):
             raise ValueError(f"Detached Search crossed the gap in {name} take {i+1}: {result}")
         print(name, i+1, result, flush=True)
-        times = np.array([-50, 0, 50, 80, 110, 140, 180, 240, 350, 500])
-        indices = [int(np.argmin(abs(ms-lift-t))) for t in times]
+        # The simulator can omit unchanged frames for the entire idle
+        # pause. Always retain the last actual frame before the press.
+        times = ([ms[0], 15, 30, 45, 60, 75, 90, 120, 170, 235] if press else
+                 [-50, 0, 50, 80, 110, 140, 180, 240, 350, 500])
+        relative = ms if press else ms-lift
+        indices = [int(np.argmin(abs(relative-t))) for t in times]
         previews.append(np.vstack(frames[indices]))
         report["takes"].append(dict(schedule=schedule, frames=len(pts), touchCount=len(contacts),
                                     liftMs=lift, page=pages[i] if web else None,
-                                    previewMs=(ms[indices]-lift).round(1).tolist(), **result))
+                                    previewMs=relative[indices].round(1).tolist(), **result))
     return report, previews
 
 
@@ -160,11 +164,14 @@ if __name__ == "__main__":
     parser.add_argument("capture", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--baseline", action="store_true", help="record Web crossings in the previous build")
+    parser.add_argument("--press", action="store_true", help="sample the first 235 ms after contact instead of lift")
     args = parser.parse_args()
     module, = set(re.findall("glassloom-[a-f0-9]{16}", (args.capture / "SHA256SUMS").read_text()))
     data, sheets = {"module": module}, {}
+    if args.press:
+        data["origin"] = "press"
     for name in sessions:
-        data[name], sheets[name] = grade(args.capture / name, name, args.baseline)
+        data[name], sheets[name] = grade(args.capture / name, name, args.baseline, args.press)
     args.output.mkdir(parents=True, exist_ok=False)
     (args.output / "results.json").write_text(json.dumps(data, separators=(",", ":"))+"\n")
     for suffix in ("", "Dwell"):

@@ -16,7 +16,10 @@ def read_run(folder):
     report = json.loads((folder / "results.json").read_bytes())
     if not re.fullmatch(r"glassloom-[a-f0-9]{16}", report["module"]):
         raise ValueError(f"Unexpected module in {folder}")
-    run = {"module": report["module"], "sheets": []}
+    origin = report.get("origin", "lift")
+    if origin not in ("press", "lift"):
+        raise ValueError(f"Unknown sample origin in {folder}")
+    run = {"module": report["module"], "origin": origin, "sheets": []}
     for suffix in ("", "Dwell"):
         path = folder / f"turns{suffix}.png"
         png = path.read_bytes()
@@ -40,7 +43,15 @@ def read_run(folder):
                     raise ValueError(f"Invalid preview times in {path} for {source}")
                 if not 0 <= take["crossingFrames"] <= take["frames"] or take["frames"] < 10:
                     raise ValueError(f"Invalid frame count in {path} for {source}")
-                sheet["rows"].append({k: take[k] for k in ("previewMs", "crossingFrames", "frames")})
+                row = {k: take[k] for k in ("previewMs", "crossingFrames", "frames")}
+                if origin == "press":
+                    first, broad = take["firstMs"], take["broadMs"]
+                    if not 0 <= first <= broad <= take["liftMs"] or times[0] >= 0 or times[-1] >= take["liftMs"]:
+                        raise ValueError(f"Invalid press timing in {path}")
+                    row.update(first=first, broad=broad)
+                    if source == "Web" and "response" in take:
+                        row["marker"] = take["response"]["down"]["markerMs"]
+                sheet["rows"].append(row)
         run["sheets"].append(sheet)
     return run
 
@@ -48,10 +59,14 @@ def read_run(folder):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
-    parser.add_argument("--before", type=Path, default=ROOT / "before")
-    parser.add_argument("--after", type=Path, default=ROOT / "after")
+    parser.add_argument("--press", action="store_true", help="compare the first touch response")
+    parser.add_argument("--before", type=Path)
+    parser.add_argument("--after", type=Path)
     args = parser.parse_args()
-    runs = [read_run(path) for path in (args.before, args.after)]
+    root = ROOT / "press" if args.press else ROOT
+    runs = [read_run(path) for path in (args.before or root / "before", args.after or root / "after")]
+    if any(run["origin"] != ("press" if args.press else "lift") for run in runs):
+        parser.error("Both recordings must use the requested time origin")
     template = (HERE / "search-pair.html").read_text()
     data = json.dumps(runs, allow_nan=False, separators=(",", ":")).replace("<", r"\u003c")
     args.output.parent.mkdir(parents=True, exist_ok=True)

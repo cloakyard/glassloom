@@ -60,6 +60,14 @@ const runs = __CAPTURES__;
 const $ = id=>document.getElementById(id);
 const sample = $("sample"), frames = $("frames");
 const paired = ["Before","After"], platforms = ["SwiftUI","Web"];
+const press = runs[0].origin==="press";
+if (press){
+  document.title = "Glassloom · iPad Search pressure";
+  document.querySelector("h1").textContent = "Search at first touch";
+  $("zoom").textContent = "Zoom to tabs";
+  document.querySelector("p").textContent = "Times start when the app received the touch. Negative times show the resting bar. Each step uses the nearest recorded frame, so two steps can show the same frame.";
+  document.querySelector("footer").firstChild.textContent = "First and broad mark changes to more than 0.5% and 8% of the rail, counting differences above 15 grayscale levels. Page marks a plain patch outside the crop that changes as soon as WebKit receives the press.";
+}
 $("builds").textContent = runs.map((run,i)=>paired[i]+" · "+run.module).join("   /   ");
 const sheets = runs.flatMap(run=>run.sheets.map(sheet=>{
   const image = new Image();
@@ -90,13 +98,15 @@ function render(){
     const gap = document.createElement("small"), canvas = document.createElement("canvas");
     const stamp = (time>0?"+":"")+time.toFixed(1)+" ms";
     label.append(paired[i]+" · "+platforms[web],Object.assign(document.createElement("span"),{textContent:stamp}));
-    gap.textContent = "Crossings · "+row.crossingFrames+" of "+row.frames+" frames";
+    gap.textContent = press ? "First "+row.first+" · Broad "+row.broad+(row.marker==null?"":" · Page "+row.marker)+" ms"
+      : "Crossings · "+row.crossingFrames+" of "+row.frames+" frames";
     label.append(gap);
-    const offset = active("zoom") ? 265 : 0;
-    canvas.width = 590-offset;
+    const zoom = active("zoom"), offset = zoom && !press ? 265 : 0;
+    canvas.width = zoom && press ? 350 : 590-offset;
     canvas.height = 60;
     canvas.setAttribute("role","img");
-    canvas.setAttribute("aria-label",platforms[web]+" at "+stamp+" from lift, "+(offset?"Search region":"full tab bar"));
+    canvas.setAttribute("aria-label",platforms[web]+" at "+stamp+" from "+runs[i].origin+", "+
+      (zoom ? press ? "tabs" : "Search region" : "full tab bar"));
     canvas.getContext("2d").drawImage(sheet.png,web*590+offset,60*(speed*10+index),canvas.width,60,0,0,canvas.width,60);
     figure.append(label,canvas);
     frames.append(figure);
