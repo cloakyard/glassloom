@@ -123,9 +123,13 @@ for (const engine of [chromium, webkit, firefox]) {
     await staticPage.locator('a[href="/docs/use-the-linux-wgpu-port/"]').filter({ hasText: "Vulkan" }).click();
     assert.equal(await staticPage.locator("h1").innerText(), "Use the Linux wgpu port");
     // Repository-relative paths would resolve on the documentation host.
-    for (const route of ["/guide/", "/roadmap/#glassloom-02"]) {
+    for (const route of ["/guide/", "/roadmap/#glassloom-03"]) {
       await staticPage.goto(route);
-      const unresolved = staticPage.locator('a[href^="../"], a[href^="integration.md"], a[href^="roadmap.md"], a[href^="research.md"], a[href^="agent-inspection.md"]');
+      if (route.startsWith("/roadmap/")) {
+        await staticPage.locator("#glassloom-03").waitFor();
+        assert(await staticPage.locator('a[href^="https://github.com/cloakyard/glassloom/blob/dev/docs/agent-protocol.md"]').count());
+      }
+      const unresolved = staticPage.locator('a[href^="../"], a[href^="integration.md"], a[href^="roadmap.md"], a[href^="research.md"], a[href^="agent-inspection.md"], a[href^="agent-protocol.md"]');
       assert(await staticPage.locator(inspector).count(), route);
       assert.deepEqual(await unresolved.evaluateAll(links => links.map(a => a.getAttribute("href"))), [], route);
     }
@@ -137,7 +141,7 @@ for (const engine of [chromium, webkit, firefox]) {
       assert.equal(new URL(staticPage.url()).hash, "#" + anchor);
       await staticPage.goBack();
     }
-    assert.equal(await staticPage.locator("#glassloom-02").innerText(), "Glassloom 0.2");
+    assert.equal(await staticPage.locator("#glassloom-03").innerText(), "Glassloom 0.3");
     for (const anchor of ["replay-slider-motion", "replay-switch-motion", "measure-group-refraction", "compare-overlapping-toolbars", "tune-glass-by-appearance", "capture-a-native-layer-sweep"]) {
       const link = staticPage.locator(`a[href="/docs/give-users-an-appearance-setting/#${anchor}"]`);
       assert.equal(await link.count(), 1, anchor);
