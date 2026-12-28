@@ -17,21 +17,21 @@ fn only_the_first_tint_reserves_a_turn_for_follow_up_input() {
     let pending = Warmup::new(gpu::TextureFormat::Rgba8Unorm, true, Request::SURFACE);
     let slot = pending.surface.as_ref().unwrap();
     let start = || *slot.first_tint.lock().unwrap();
-    pending.presented(Some(Request::SURFACE));
+    Warmup::presented(Some(&pending), None, Some(Request::SURFACE));
     assert_eq!(start(), None);
     let tint = Some(Request::SURFACE | Request::REVEAL);
-    pending.presented(tint);
+    Warmup::presented(Some(&pending), None, tint);
     let first = start().unwrap();
-    pending.presented(tint);
+    Warmup::presented(Some(&pending), None, tint);
     assert_eq!(start(), Some(first));
-    pending.presented(Some(Request::SURFACE)); // dismissed
+    Warmup::presented(Some(&pending), None, Some(Request::SURFACE)); // dismissed
     assert_eq!(start(), None);
-    pending.presented(tint);
-    pending.presented(None); // strength changed without another request
+    Warmup::presented(Some(&pending), None, tint);
+    Warmup::presented(Some(&pending), None, None); // strength changed without another request
     assert_eq!(start(), None);
 
     let hardware = Warmup::new(gpu::TextureFormat::Rgba8Unorm, false, Request::LIFTED);
-    hardware.presented(tint);
+    Warmup::presented(Some(&hardware), None, tint);
     assert!(hardware.surface.is_none());
 }
 
@@ -956,9 +956,13 @@ impl Probe {
             let surface = live.ordinary.as_ref().unwrap();
             // A pending window and its live target must observe the same
             // tint deadline, including when the next frame dismisses it.
-            warmup.presented(Some(Request::SURFACE | Request::REVEAL));
+            Warmup::presented(
+                Some(&warmup),
+                None,
+                Some(Request::SURFACE | Request::REVEAL),
+            );
             assert!(surface.first_tint.lock().unwrap().is_some());
-            warmup.presented(None);
+            Warmup::presented(None, Some(&live), None);
             assert!(surface.first_tint.lock().unwrap().is_none());
             let lifted = live.lifted.as_ref().unwrap();
             assert!(warmup.ready().is_none() && lifted.get().is_none());
@@ -1024,6 +1028,15 @@ impl Probe {
             assert!(request(format).is_none());
             let resized =
                 GlassTarget::new(&self.device, (32, 64), format, false, true, Some(&live));
+            let followup_slot = followup.surface.as_ref().unwrap();
+            Warmup::presented(
+                pending.then_some(&warm),
+                (!pending).then_some(&live),
+                Some(Request::SURFACE | Request::REVEAL),
+            );
+            assert!(followup_slot.first_tint.lock().unwrap().is_some());
+            Warmup::presented(None, Some(&resized), Some(Request::SURFACE));
+            assert!(followup_slot.first_tint.lock().unwrap().is_none());
             let target = followup.prepare(&self.device, &self.queue);
             assert!(target.lifted.is_none() && target.lens.get().is_none());
             let surface = resized.ordinary.as_ref().unwrap();

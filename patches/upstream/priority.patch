@@ -17,9 +17,9 @@
 @@ -1189,2 +1189,8 @@
          core.resources.queue.present(frame);
 +        #[cfg(target_os = "linux")]
-+        if let Some(pending) = &core.glass_preparation
-+            && Arc::strong_count(pending) > 1
-+        {
-+            pending.presented(scene.prepare_glass.as_ref().map(|request| request.0));
-+        }
++        crate::liquid_glass::Warmup::presented(
++            core.glass_preparation.as_deref(),
++            core.glass.as_ref(),
++            scene.prepare_glass.as_ref().map(|request| request.0),
++        );
          // Never retain a surface texture or a window for first-press preparation.

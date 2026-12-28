@@ -210,6 +210,9 @@ enum SurfaceWork {
 struct SurfaceSlot {
     pipeline: std::sync::OnceLock<gpu::RenderPipeline>,
     work: std::sync::Mutex<SurfaceWork>,
+    // Only the presentation thread reads or changes this hint. It keeps
+    // ordinary frames off the mutex once the next frame has arrived.
+    tint_pending: std::sync::atomic::AtomicBool,
     first_tint: std::sync::Mutex<Option<std::time::Instant>>,
     presented: std::sync::Condvar,
 }
@@ -219,7 +222,12 @@ impl SurfaceSlot {
     // and submission of a pending cancel or strength change. Give the next
     // live frame priority for at most two 60 Hz intervals after the tint.
     fn presented(&self, tint: bool) {
+        use std::sync::atomic::Ordering::Relaxed;
+        if !tint && !self.tint_pending.load(Relaxed) {
+            return;
+        }
         let mut start = self.first_tint.lock().unwrap();
+        self.tint_pending.store(tint, Relaxed);
         if tint {
             start.get_or_insert_with(std::time::Instant::now);
         } else if start.take().is_some() {
@@ -292,8 +300,17 @@ pub(crate) struct Warmup {
 }
 
 impl Warmup {
-    pub(crate) fn presented(&self, request: Option<gpui::GlassPreparation>) {
-        if let Some(slot) = &self.surface {
+    pub(crate) fn presented(
+        pending: Option<&Self>,
+        live: Option<&GlassTarget>,
+        request: Option<gpui::GlassPreparation>,
+    ) {
+        // The first live backdrop consumes the pending worker. The shared
+        // slot also follows a later surface request after a switch lift.
+        if let Some(slot) = live
+            .and_then(|target| target.ordinary.as_ref())
+            .or_else(|| pending.and_then(|pending| pending.surface.as_ref()))
+        {
             slot.presented(
                 request.is_some_and(|kind| kind.contains(gpui::GlassPreparation::REVEAL)),
             );

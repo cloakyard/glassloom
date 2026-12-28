@@ -14,12 +14,12 @@
      }
 --- a/crates/gpui_wgpu/src/wgpu_renderer.rs
 +++ b/crates/gpui_wgpu/src/wgpu_renderer.rs
-@@ -1319,2 +1319,8 @@
-         core.resources.queue.present(frame);
+@@ -1321,2 +1321,8 @@
+         crate::liquid_glass::preparation_timing::end("present", present);
 +        #[cfg(target_os = "linux")]
-+        if let Some(pending) = &core.glass_preparation
-+            && Arc::strong_count(pending) > 1
-+        {
-+            pending.presented(scene.prepare_glass.as_ref().map(|request| request.0));
-+        }
-         #[cfg(debug_assertions)]
++        crate::liquid_glass::Warmup::presented(
++            core.glass_preparation.as_deref(),
++            core.glass.as_ref(),
++            scene.prepare_glass.as_ref().map(|request| request.0),
++        );
+         // Submission can precede execution by multiple frames on software
