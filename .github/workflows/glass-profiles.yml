@@ -50,6 +50,7 @@ on:
       - 'site/public/brand/glassloom-108.png'
       - 'evidence/web/hardware/display/**'
       - 'site/scripts/measure-render-state.mjs'
+      - 'site/scripts/measure-coast.mjs'
       - 'site/scripts/measure-recovery.mjs'
       - 'site/scripts/build-offline.mjs'
       - 'site/scripts/device-check.mjs'
@@ -75,6 +76,7 @@ on:
       - 'site/scripts/test-search-modality.mjs'
       - 'site/scripts/test-search-tablet.mjs'
       - 'site/scripts/test-search-hold.mjs'
+      - 'site/scripts/test-search-pair.mjs'
       - 'site/scripts/test-tab-landing.mjs'
       - 'evidence/interaction/convergence/desktop/ordinary/**'
       - 'site/scripts/test-coast-startup.mjs'
@@ -293,6 +295,8 @@ jobs:
           /usr/bin/python3 scripts/check-tablet-repeats.py --compare transit --check
           /usr/bin/python3 -m unittest scripts.test_tablet_repeats scripts.test_search_drag_clock scripts.test_search_pair
           /usr/bin/python3 scripts/view-search-pair.py "$RUNNER_TEMP/search-pair.html"
+          /usr/bin/python3 scripts/view-search-pair.py "$RUNNER_TEMP/search-press.html" --press
+          node site/scripts/test-search-pair.mjs "$RUNNER_TEMP/search-pair.html" "$RUNNER_TEMP/search-press.html"
           captures=evidence/interaction/convergence/search-mobile/close
           /usr/bin/python3 scripts/check-webkit-close.py "$captures" --json | diff -u "$captures/timing.json" -
       - name: Check stepped slider endpoints on SwiftUI captures and the packaged Web control
@@ -354,6 +358,7 @@ jobs:
           GLASSLOOM_WEB_PACKAGE: ${{ runner.temp }}/unpacked/glassloom-web
         run: |
           node site/scripts/measure-render-state.mjs "$GLASSLOOM_WEB_PACKAGE"/glassloom-*
+          node site/scripts/measure-coast.mjs "$GLASSLOOM_WEB_PACKAGE"
           node site/scripts/test-menu-handoff.mjs "$GLASSLOOM_WEB_PACKAGE"
           node site/scripts/test-menu-handoff.mjs "$GLASSLOOM_WEB_PACKAGE" --dark
           node site/scripts/test-menu-interruptions.mjs "$GLASSLOOM_WEB_PACKAGE"
