@@ -8,6 +8,7 @@ python=${PYTHON:-python3}
 "$python" scripts/check-webkit-menu-shadow --check-recorded
 "$python" scripts/check-webkit-touch-scale --check-recorded
 "$python" scripts/test_webkit_touch_scale.py
+"$python" -m unittest scripts.test_webkit_search.SearchRestingPixels
 "$python" evidence/performance/pair-motion/run.py
 "$python" scripts/compare-touch-appkit --check-recorded
 for mode in --stepper --scroll-stepper --scroll-controls --scroll-origins; do

@@ -19,6 +19,14 @@ A 42 pt downward pull returned to the small stop on both builds. The earlier tra
 
 The second pull travels up by 55% of the screen height. It commits the large stop once. With `expandToEdges: true`, the [iPhone 17](iPhone-17.json) keeps the small sheet at y = 564–866 pt and expands to y = 62–874 pt. The previous large position was 54–866 pt. Bottom padding increases from 26 to 34 pt as the 8 pt outer margin disappears. The [iPad A16](iPad-A16.json) retains the 20 pt lower gap at both stops. These measured edges are within 1 pt of the [SwiftUI catalog](../sheet-parity/README.md) in both appearances.
 
+## Search on the same Web package
+
+The [phone](search-phone/controls.webp) and [tablet](search-pad/controls.webp) strips start with an opaque dock. Glass appears on selection and stays visible through return. Both [phone](search-phone/rest.json) and [tablet](search-pad/rest.json) fail the resting pixel match. The initial Search rectangles have median RGB (247, 248, 250). After return they measure (127, 193, 225) and (132, 169, 198) respectively. The strips show settled states and do not measure time to first live frame. Keep startup open.
+
+The [phone](search-phone/frames.json) and [tablet](search-pad/frames.json) recorded 49 rectangles in 11 states. Compared with the [earlier captures](../../interaction/convergence/search-mobile/README.md#compact-search-contrast-and-keyboard-return), only the three empty-result labels changed. Each moved down 1 pt and grew from 121 × 20 to 125 × 21 pt. Both software keyboards submitted Lake Cove. The phone field ends at y = 470 pt, leaving 8 pt above the measured WebKit accessory. Its 68 pt height accounts for the vertical difference from SwiftUI. The iPad field matches the SwiftUI bounds at (530, 32), 280 × 44 pt.
+
+Run `python3 -m unittest scripts.test_webkit_search.SearchRestingPixels` to remeasure the strips. For a fresh comparison, run [the simulator checks](../../interaction/convergence/search-mobile/README.md#reproduce) with `--require-matched-rest` to fail when the dock starts opaque.
+
 ## Conditions and repetition
 
 The host ran on macOS 27.3.1 with Xcode 27.3 and simulator runtime 27.3, portrait, light appearance, default motion. Phone resolution was 402 × 874 pt at 3× and tablet resolution was 820 × 1180 pt at 2×. The light Web layout is compared to both sets of native bounds. These traces cover DOM geometry, trusted simulator contacts, change callbacks and focus. They do not measure optical rendering, physical latency, VoiceOver or browser chrome.

@@ -12,6 +12,25 @@ archive = check["ROOT"] / "evidence/interaction/convergence/search-mobile/compac
 
 
 class SearchRestingPixels(unittest.TestCase):
+    def test_packaged_search_geometry_and_cold_start_are_separate(self):
+        root = check["ROOT"] / "evidence/verification/touch-scale"
+        for name, model, count in (("phone", "iPhone-17", 25), ("pad", "iPad-A16", 24)):
+            with self.subTest(device=name):
+                folder = root / ("search-" + name)
+                report = json.loads((folder / "frames.json").read_bytes())
+                self.assertEqual(report["package"], "glassloom-892cd4966abbb091")
+                self.assertEqual(report["model"], model)
+                self.assertEqual(report["submitted"], "Lake Cove")
+                self.assertEqual(sum(map(len, report["frames"].values())), count)
+                check["compare_native"](report)
+                result = check["resting_search"](folder, report, from_strip=True)
+                self.assertEqual(result, json.loads((folder / "rest.json").read_bytes()))
+                # This is a historical mismatch. Never convert it into
+                # evidence for first-frame glass or require it of new builds.
+                self.assertTrue(result["samples"]["start"]["fallbackColor"])
+                self.assertFalse(result["samples"]["returned"]["fallbackColor"])
+                self.assertFalse(result["matched"])
+
     def test_same_bounds_can_hide_fallback_or_a_changed_surface(self):
         sample = check["resting_search"]
         for model, scale in (("iPhone-17", 3), ("iPad-A16", 2)):

@@ -94,7 +94,13 @@ def compare_native(report):
             check(f"{state} {key}", frame[key], target)
 
 
-def resting_search(out, report):
+def strip_top(phone, elements):
+    if not phone:
+        return 22
+    return round(elements["field"][1]) - 28 if "keyboard" in elements else 770
+
+
+def resting_search(out, report, *, from_strip=False):
     """Compare the same Search hit rectangle before entry and after Close."""
     scale = 3 if report["model"] == "iPhone-17" else 2
     faces = []
@@ -102,7 +108,14 @@ def resting_search(out, report):
     for name in ("start", "returned"):
         x, y, w, h = report["frames"][name]["search"]
         left, top, width, height = (round(v * scale) for v in (x, y, w, h))
-        with Image.open(out / (name + ".png")) as shot:
+        # contact_sheet saves these two resting rows losslessly at device
+        # scale. Regrade their pixels without archiving two full screenshots.
+        if from_strip:
+            row = list(report["frames"]).index(name)
+            top += (row * 96 - strip_top(scale == 3, report["frames"][name])) * scale
+            if top < row*96*scale or top+height > (row+1)*96*scale:
+                raise ValueError(f"Search outside {name} strip row")
+        with Image.open(out / ("controls.webp" if from_strip else name + ".png")) as shot:
             if (min(left, top) < 0 or min(width, height) <= 0 or
                     left + width > shot.width or top + height > shot.height):
                 raise ValueError(f"Invalid {name} Search bounds")
@@ -132,9 +145,7 @@ def contact_sheet(out, report):
         with Image.open(out / (name + ".png")) as image:
             if image.size != (width * scale, height * scale):
                 raise ValueError(f"Unexpected screenshot size {image.size}")
-            top = 22
-            if phone:
-                top = round(elements["field"][1]) - 28 if "keyboard" in elements else 770
+            top = strip_top(phone, elements)
             crop = image.crop((0, top * scale, image.width, (top + 96) * scale))
             sheet.paste(crop, (0, i * 96 * scale))
             if name in ("typed", "outside"):
