@@ -63,7 +63,8 @@ export function mountPresentation(dialog, {initial, closeButton, grip, scroller,
   const {signal} = events;
   const motion = presentationMotion(dialog,signal,spring);
   let opener, presented = false, selected = 0, dragHeight;
-  let pull = 0, preview = 0;
+  let pull = 0, preview = 0, caught = 0;
+  let dragMin, dragMax;
   const sheet = grip && dialog.classList.contains("gl-sheet");
   function translate(offset) {
     if (pull===offset) return;
@@ -81,9 +82,10 @@ export function mountPresentation(dialog, {initial, closeButton, grip, scroller,
     grip.setAttribute("aria-valuenow",String(Math.round(pixels)));
     grip.setAttribute("aria-valuetext",Math.round(pixels) + " pixels");
   }
-  function select(index,settle = false) {
-    const sizes = stops();
-    const next = Math.max(0, Math.min(sizes.length-1,index));
+  function select(index,settle = false,sizes = stops()) {
+    // A shorter viewport can merge several stops. Keep the requested
+    // detent so restoring the viewport restores its height silently.
+    const next = Math.min(sizes.length-1,index);
     grip.setAttribute("aria-valuemin",String(Math.round(sizes[0])));
     grip.setAttribute("aria-valuemax",String(Math.round(sizes.at(-1))));
     // Commit the detent and accessible value once. Animate only the
@@ -93,12 +95,31 @@ export function mountPresentation(dialog, {initial, closeButton, grip, scroller,
     resize(sizes[next]);
     if (settle && sheet) motion.slide(offset);
     else motion.stop();
-    if (next !== selected) {
-      selected = next;
+    if (index !== selected) {
+      selected = index;
       onChange(heights[selected]);
     }
   }
-  function step(delta) { select(selected + delta); }
+  function step(delta) {
+    const sizes = stops();
+    const next = Math.min(selected,sizes.length-1)+delta;
+    if (next>=0 && next<sizes.length) select(next,false,sizes);
+  }
+  function clamp(height) { return Math.max(dragMin,Math.min(dragMax,height)); }
+  function resist(excess) {
+    // Once back inside the stops, reversing starts a fresh pull.
+    if (caught && excess*caught<=0) caught = 0;
+    if (!sheet || !excess || !motion.enabled()) return 0;
+    // An opening sheet can be farther out than the entire pull limit.
+    // Follow the finger back from that visible edge one for one. Only
+    // resist new travel, using the remaining allowance on this side.
+    const side = Math.sign(excess);
+    const held = Math.max(0,side*caught);
+    const extra = Math.abs(excess)-held;
+    if (extra<=0) return excess;
+    const room = Math.max(0,pullLimit-held);
+    return side*(held+extra*room/(room+extra));
+  }
   const cancel = grip && bindContact(grip, {
     signal,
     begin(event) {
@@ -113,25 +134,24 @@ export function mountPresentation(dialog, {initial, closeButton, grip, scroller,
       translate(offset);
       dragHeight = preview-offset;
       const sizes = stops();
-      const beyond = dragHeight-Math.max(sizes[0],Math.min(sizes.at(-1),dragHeight));
-      if (beyond && Math.abs(beyond)<pullLimit)
-        dragHeight += beyond*Math.abs(beyond)/(pullLimit-Math.abs(beyond));
+      // Both viewport resize listeners cancel the gesture.
+      dragMin = sizes[0];
+      dragMax = sizes.at(-1);
+      caught = clamp(dragHeight)-dragHeight;
     },
     move({dy,axis}) {
       if (axis !== "y") return;
-      const sizes = stops();
       const raw = dragHeight-dy;
-      const height = Math.max(sizes[0],Math.min(sizes.at(-1),raw));
+      const height = clamp(raw);
       if (height!==preview) resize(height);
       // A 42.5 pt downward pull displaced the iPad sheet about 31 pt.
       // Keep overscroll out of the detent list and the scrollable area.
-      const excess = height-raw;
-      translate(sheet && pullLimit && motion.enabled()
-        ? excess*pullLimit/(pullLimit+Math.abs(excess)) : 0);
+      translate(resist(height-raw));
     },
     end() {
       const sizes = stops();
-      select(sizes.reduce((best,h,i) => Math.abs(preview-h) < Math.abs(preview-sizes[best]) ? i : best,0),true);
+      const nearest = sizes.reduce((best,h,i) => Math.abs(preview-h) < Math.abs(preview-sizes[best]) ? i : best,0);
+      select(nearest===Math.min(selected,sizes.length-1) ? selected : nearest,true,sizes);
     },
     cancel:() => select(selected),
   });
