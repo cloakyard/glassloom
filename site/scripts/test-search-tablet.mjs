@@ -586,6 +586,25 @@ function checkTapInk({session,take,clock,lift},readings) {
   assert(swaps.length<=1,name+" changed ink textures "+swaps.length+" times");
 }
 
+// Probe the texel boundary separately from scoring the SwiftUI outlines.
+// Changing the sampled cadence must not move the first handoff to the
+// descending side of the rebound, even with a shifted first frame.
+async function sampleGrid(browser,engine,folder,tap) {
+  const samples=[];
+  for (const [lift,phase] of [[67,0],[67,5],[79.911,0],[69.421,0]]) for (const hz of [60,120]) {
+    const points=Array.from({length:hz},(_,i)=>({time:phase+(i+1)*1000/hz}));
+    const flight={...tap,points,lift};
+    const {readings}=await replay(browser,engine,flight,folder);
+    if (!measureOnly) checkTapInk(flight,readings);
+    const draws=readings.filter(p=>p.ink);
+    const i=draws.findIndex(p=>p.ink.cols===600);
+    assert(i>0 && draws[i-1].ink.cols===634,"Missing transition to the resting texture");
+    const {time,ink}=draws[i];
+    samples.push({hz,lift,phase,afterLiftMs:round(time-lift),drawWidthPx:ink.drawWidth});
+  }
+  return samples;
+}
+
 function checkRegrip({regripMs,colorScheme,lift},readings,{before,after}) {
   const name=[backend,colorScheme,"second contact at +"+regripMs+" ms"].join(" ");
   const held=readings.filter(p=>p.ink && p.time>=lift+regripMs && p.time<lift+regripMs+60);
@@ -778,10 +797,13 @@ try {
         console.log(engine.name(),flight.take,result.webHalfway,
           ...(hardware ? [result.adapter,result.widest,result.maxDelta] : []),result.center,result.width);
       }
-      if (tapClock && hardware && !measureOnly) {
+      if (tapClock && hardware) {
         const tap=flights.find(p=>p.session==="one" && p.take===1 && p.clock==="receipt");
-        for(const colorScheme of ["light","dark"]) for(const regripMs of [310,555,700])
-          await replay(browser,engine,{...tap,colorScheme,regripMs},folder);
+        report.grid=await sampleGrid(browser,engine,folder,tap);
+        if (!measureOnly) {
+          for(const colorScheme of ["light","dark"]) for(const regripMs of [310,555,700])
+            await replay(browser,engine,{...tap,colorScheme,regripMs},folder);
+        }
       }
       report.browsers.push({engine:engine.name(),version:browser.version(),runs});
     } finally { await browser.close(); }

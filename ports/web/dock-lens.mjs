@@ -376,10 +376,12 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
     // moves the optical boundary over this ink without another upload.
     if (top) {
       const frame = opacity ? [lift,...resting,outset,inset].join("/") : "held";
-      // The rim can keep contracting long after the plate stops. Return
-      // the labels to their native texel grid once pressure is gone so
-      // every title stays sharp through the last change in selection width.
-      const bounds = !pressed && !lift && !outset && !shift && inset===trim
+      // The plate crosses its resting width twice. On the final approach
+      // put labels on their native grid as soon as the projected width
+      // rounds to that grid. Keep the exact geometry and signed spring.
+      const returningGrid = transit?.recovering && !flex && outset<0 &&
+        Math.round((box.width+2*outset)*scale)===Math.round(box.width*scale);
+      const bounds = !pressed && !lift && (!outset || returningGrid) && !shift && inset===trim
         ? {width:box.width,height} : plateBox;
       const alternate = Math.round((bounds===plateBox ? box.width : plateBox.width)*scale);
       return {...material,[alternateInkWidth]:alternate,...ink(bounds,scale,key+active.id+"/"+frame,(ctx,w,h)=>{

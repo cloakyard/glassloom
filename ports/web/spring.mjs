@@ -226,6 +226,9 @@ export function createLift(response, minimumMs = 72, landing = response, precisi
       // a compressible solid cap or plate can display that part of the arc.
       const value = moving ? p.value : target;
       const lift = rebound ? value : Math.max(0,value);
+      // Only the rising side of a released compression is returning to
+      // rest. Use the analytical velocity even after a missed frame.
+      if (lift<0 && !target && p.velocity>0) return {lift,moving,recovering:true};
       return {lift:cap ? Math.min(1,lift) : lift, moving};
     },
     reset() {

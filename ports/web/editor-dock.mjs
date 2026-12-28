@@ -347,6 +347,7 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
     // Keep the first compression on landing. Catch it with its signed
     // velocity on a new press, including between animation frames.
     plateLift = plate ? Math.max(-.15,plate.lift) : 0;
+    projection.recovering = !!plate?.recovering;
     const pressure = Math.min(1,lift);
     setPressure(Math.max(pressure,carried?.lift ?? 0));
     verticalLift = Math.max(value,Math.min(1,rise.lift));
