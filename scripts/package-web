@@ -87,6 +87,8 @@ onState reports canRetry and call retry() on the surface or React handle.
 Set startupTimeoutMs to change the default 15-second limit per renderer.
 For active panels, set preferStandalone to true on mountSurface to start
 with a smaller shader. Field Notes enables this for WebGPU and WebGL 2.
+For active surfaces with buttons, use preferStandalone: "controls" as in
+explore.mjs. Joined groups and inactive glass switch to the full shader.
 To test only WebGL 2, pass webgpu: false when mounting a fresh canvas.
 
 To use the module in your app, copy the entire {module} folder.

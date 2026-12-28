@@ -533,20 +533,16 @@ The test compares the first restored frame with a full repaint, checks canvas di
 
 ### Reduce shader startup work
 
-Pass `preferStandalone: true` to `mountSurface` for editors with active panels, capsules or overlapping individual lenses. Volume, Field Notes and `useEditorGlass` already do this. The compiler skips group, button and inactive shading. Both variants come from the shared WGSL source.
+Choose the initial shader in `mountSurface` based on the materials you actually use. Leave the default for joined groups and inactive appearances. Set `preferStandalone: true` for active individual panels or lenses, as in Volume and Field Notes. The React editor hook enables it. For active surfaces that also need button finishes, use `preferStandalone: "controls"` as in Coastline.
 
-| Compiler input | Full | Active surfaces |
-| --- | ---: | ---: |
-| WebGPU (WGSL) | 50,922 bytes | 27,507 bytes |
-| WebGL 2 (GLSL fragment) | 79,222 bytes | 46,624 bytes |
+| Compiler input | Default | `true` | `"controls"` |
+| --- | ---: | ---: | ---: |
+| WebGPU (WGSL) | 66,189 bytes | 42,607 bytes | 53,236 bytes |
+| WebGL 2 (GLSL fragment) | 97,881 bytes | 65,020 bytes | 79,476 bytes |
 
-These are source sizes passed to the driver. Both GLSL variants share one generated module. Switching requires no extra download.
+These are [source sizes sent to the driver](../../evidence/web/consumer.json). The variants derive from the same shader. If a later frame needs a group, an inactive appearance or a button finish missing from the selected path, the controls temporarily use their solid fills while the full shader compiles on the same device or WebGL context. This switch needs no extra download. The full path stays active across page restores. A failed switch follows the [normal recovery policy](#renderer-selection-and-recovery).
 
-Keep the default for mixed toolbars. If a material later requests `group`, `role: "button"` or an inactive appearance, the controls temporarily use their solid fills while the renderer compiles the full shader on the same device or WebGL context. The surface stays on the full path across page restores. A failed switch follows the [normal recovery policy](#renderer-selection-and-recovery).
-
-Run `node site/scripts/test-web-consumer.mjs --measure-startup` from the repository root. It alternates the order of eight pairs per backend. Each mount uses a fresh device or context with the shader sources already loaded. Times include the first canvas readback and exclude network delivery and physical display latency.
-
-Compare the medians on your target device. The reduction in shader bytes measures compiler input. Startup time also depends on device creation, GPU work and scheduling. The [optics check](../../site/scripts/capture-web-glass.mjs) compares compact and full shaders pixel for pixel within each backend on all 24 SwiftUI reference scenes.
+From the repository root run `node site/scripts/test-web-consumer.mjs --measure-controls` to time the button path, or use `--measure-startup` for active panels. Each backend alternates eight pairs on fresh devices or contexts with the shader sources already loaded. Times include first canvas readback and exclude network delivery and physical presentation. The [software measurements and Apple simulator runs](../../evidence/interaction/convergence/search-mobile/compact/controls/README.md) show why each target needs timing. The [optics check](../../site/scripts/capture-web-glass.mjs) compares compact and full shaders pixel for pixel within each backend.
 
 ### Measure recovery memory
 

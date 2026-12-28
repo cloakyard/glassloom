@@ -901,7 +901,7 @@ In an existing React 19 app, copy the whole `glassloom-<hash>` directory into yo
 
 In the [0.3 development build](#get-the-development-web-package), keep both canvases mounted while the user switches tools. A layout change can reuse the renderer. Changing the drawing resolution can still require a new backdrop.
 
-For active panels and individual lenses, pass [`preferStandalone: true`](../ports/web/README.md#reduce-shader-startup-work) to `mountSurface` to reduce startup work on WebGPU and WebGL 2. The React hook already enables it. Keep the default for joined controls, button finishes or views that switch between active and inactive glass.
+For active panels and individual lenses, pass [`preferStandalone: true`](../ports/web/README.md#reduce-shader-startup-work) to `mountSurface` to reduce startup work on WebGPU and WebGL 2. The React hook already enables it. For active surfaces with button finishes, set `preferStandalone: "controls"` as in Coastline. Keep the default for joined controls or views that switch between active and inactive glass.
 
 | Change | Plain JavaScript | React with `useEditorGlass` |
 | --- | --- | --- |

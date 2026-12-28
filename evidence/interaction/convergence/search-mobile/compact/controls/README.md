@@ -4,6 +4,10 @@
 
 The [first comparison](comparison.json) covers `glassloom-caeaa74d49389bb9` before and `glassloom-fc34b87dafd1c98e` after the control and shader changes. Both models ran the earlier package first. The [repeat](repeat/comparison.json) ran the newer package first on the iPad. **Only the iPad was repeated.** The matched viewer requires both models, so the repeat report reuses the original phone files as a fixed reference.
 
+## Isolated startup cost
+
+The [alternating pairs](bench.json) measured a pressed button with a new device or context for each mount in Chromium 161.0.8219.4 on macOS 27.3.1. With sources already loaded, the median time through first canvas readback fell from 1,189.5 to 990.5 ms on WebGPU and from 1,061.5 to 847 ms on WebGL 2. Each backend used eight pairs with SwiftShader. Other tests ran concurrently. Run `node site/scripts/test-web-consumer.mjs --measure-controls` to repeat it. These measurements isolate the smaller compiler input in a software renderer. The simulator observations below include different work and show mixed results.
+
 ## What changed on screen
 
 | Portrait simulator | Control strips before and after | Recorded rectangles per build | Changed rectangles |
