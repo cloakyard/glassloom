@@ -10,6 +10,8 @@ A separate `testSubmit` launches a fresh copy of the app on North Pier, types `L
 
 Xcode 27.3 on macOS 27.3.1 ran the extracted `Glassloom-Web-dev-eefaa306098e.zip` on December 28, 2026. In portrait WKWebView the [iPhone 17](caps/phone.json) passed five states and the [iPad A16](caps/pad.json) passed six on iOS and iPadOS 27.3 simulators. XCTest sent taps, typed into the expanded field, checked dismissal and submitted Lake Cove with the software keyboard in a fresh process on each device.
 
+The [same extracted ZIP](../../../web/hardware/coast/raised/README.md) passed 2,000 first-frame comparisons after orientation, panel, tab and page changes on an Apple M2 Max.
+
 Compare the light [phone strip](caps/phone.webp) and [tablet strip](caps/pad.webp) with the [separate comparison of held tab ends](../search-web/tablet/drag/presented/caps/README.md). These strips use the distributed landscape, labels and colors. They show settled states. Physical input and system screen reader behavior remain open.
 
 ## Search after the reversal change

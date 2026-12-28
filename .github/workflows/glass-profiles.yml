@@ -49,6 +49,7 @@ on:
       - 'site/scripts/test-device-replay.mjs'
       - 'site/public/brand/glassloom-108.png'
       - 'evidence/web/hardware/display/**'
+      - 'evidence/web/hardware/coast/raised/**'
       - 'site/scripts/measure-render-state.mjs'
       - 'site/scripts/measure-coast.mjs'
       - 'site/scripts/measure-recovery.mjs'
@@ -256,6 +257,7 @@ jobs:
             evidence/macos/contrast/metal
             evidence/web/glass
             evidence/web/hardware/display
+            evidence/web/hardware/coast/raised
             site/public/brand
             evidence/interaction/convergence/menu
             evidence/interaction/convergence/desktop/ordinary
@@ -366,6 +368,7 @@ jobs:
         run: |
           node site/scripts/test-fader-display.mjs
           node site/scripts/check-apple-gpu.mjs evidence/web/hardware/display --display
+          node site/scripts/check-apple-gpu.mjs evidence/web/hardware/coast/raised --validation-only
           node site/scripts/build-device-replay.mjs "$RUNNER_TEMP/unpacked/glassloom-web" "$RUNNER_TEMP/Glassloom-Device.html"
           node site/scripts/test-device-replay.mjs "$RUNNER_TEMP/Glassloom-Device.html"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
