@@ -200,7 +200,10 @@ export function watchGesture(element,signal,interrupt) {
   doc.addEventListener("focusin",event=>{
     for (const node of event.composedPath()) {
       if (node.localName==="dialog" && node.matches(":modal")) {
-        if (!path.has(node)) interrupt();
+        // A held trigger hands its own contact into the menu it opened.
+        const controls = node.id && node.getRootNode()===element.getRootNode() &&
+          element.getAttribute("aria-controls")?.split(/\s+/).includes(node.id);
+        if (!path.has(node) && !controls) interrupt();
         break;
       }
     }
