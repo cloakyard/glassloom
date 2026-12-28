@@ -26,6 +26,36 @@ def fixture_report(images, failures=()):
 
 
 class Inspection(unittest.TestCase):
+    def test_control_interruptions(self):
+        folder = mac.ROOT / "evidence/macos/inspection/control-interruptions"
+        report = json.loads((folder / "replays.json").read_bytes())
+        checks = report["checks"]
+        self.assertEqual(sum(map(len, checks.values())), 29)
+        for name, cases in checks.items():
+            self.assertTrue(set(cases).issubset(mac.CATALOG[name]["scenarios"]))
+        for version, expected in (("before", 22), ("after", 29)):
+            run = report["runs"][version]
+            self.assertEqual(run["passed"], expected)
+            self.assertEqual(run["checked"], sum(sum(c.values()) for c in checks.values()))
+        regressions = {(case["scene"], case["scenario"]): case for case in report["regressions"]}
+        self.assertEqual(set(regressions), {
+            ("native/range", "touch-escape"), ("native/range", "touch-key"),
+            ("native/check", "touch-escape"), ("native/check", "touch-deactivate"),
+            ("native/soundings", "touch-escape"), ("native/strength", "touch-escape"),
+            ("native/command", "mouse-key-burst"),
+        })
+        for (scene, scenario), case in regressions.items():
+            with self.subTest(scene=scene, scenario=scenario):
+                count = int(scenario == "mouse-key-burst")
+                self.assertEqual(case["checkpoint"], "burst" if count else "late-up")
+                self.assertEqual((case["before"]["changes"], case["after"]["changes"]),
+                                 (count + 1, count))
+        picker = regressions["native/range", "touch-key"]
+        for version, target in (("before", 2), ("after", 1)):
+            self.assertEqual(picker[version]["finalValue"], target)
+            digest = hashlib.sha256((folder / (version + ".png")).read_bytes()).hexdigest()
+            self.assertEqual(digest, picker[version]["finalPng"])
+
     def test_control_ownership(self):
         folder = mac.ROOT / "evidence/macos/inspection/control-ownership"
         report = json.loads((folder / "replays.json").read_bytes())
@@ -663,6 +693,29 @@ class Inspection(unittest.TestCase):
                         self.assertEqual(stages["lost"]["value"], stages["release"]["value"])
                         for step in ("lost", "early-loss", "moving-loss"):
                             self.assertFalse(stages[step]["held"])
+                if scenario == "mouse-key-burst":
+                    self.assertEqual([f["changes"] for f in frames], [0, 0, 1, 1])
+                    self.assertEqual([e["kind"] for e in frames[2]["input"]["args"]],
+                                     ["press", "space", "release"])
+                if scenario in ("touch-escape", "touch-key", "touch-deactivate",
+                                "touch-drag-escape", "touch-drag-key", "touch-drag-deactivate"):
+                    stages = {f["stage"]: f for f in frames}
+                    late = stages["late-up"]
+                    drag = scenario.startswith("touch-drag-")
+                    self.assertEqual(late["actions"], ["drag-ended"] if drag else ["tap"])
+                    before = stages["key" if scenario.endswith("-key") else "cancelled"]
+                    self.assertEqual((late["value"], late["changes"]), (before["value"], before["changes"]))
+                    if scenario.endswith("-deactivate"):
+                        self.assertEqual([f["stage"] for f in frames if not f["simulatedActive"]], ["deactivate"])
+                    if "retry" in stages:
+                        self.assertEqual(late["value"], frames[0]["value"])
+                        self.assertEqual(stages["retry"]["changes"], late["changes"])
+                        self.assertEqual(stages["final"]["changes"], late["changes"] + 1)
+                    if name == "native/strength" and drag:
+                        expected = 80 if scenario.endswith("-key") else 50
+                        self.assertEqual((late["value"], late["changes"]), (expected, 2))
+                    if name == "native/range" and scenario.endswith("-key"):
+                        self.assertEqual((late["value"], stages["final"]["value"]), (0, 1))
                 if scenario in ("mouse-owner", "mouse-away", "mouse-takeover") and name not in ("native/views", "native/tabs"):
                     stages = {f["stage"]: f for f in frames}
                     self.assertEqual(stages["intruder-up"]["actions"],

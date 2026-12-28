@@ -1,0 +1,185 @@
+{
+  "settings": {
+    "adapter": "Apple M2 Max",
+    "renderer": "metal",
+    "scale": 2.0,
+    "viewport": {
+      "width": 360,
+      "height": 200
+    },
+    "nativeWindow": "hidden",
+    "activation": "simulated",
+    "appearance": "Light",
+    "reducedMotion": false,
+    "reducedTransparency": false,
+    "increasedContrast": false,
+    "backend": "macos",
+    "os": "macOS 27.3.1",
+    "capture": "frames",
+    "watch": false
+  },
+  "runs": {
+    "before": {
+      "input": "35c6e9c06e6b2a2404c054298025067a692c51709fbc0968471d1872ae0cb0e6",
+      "build": "7dc81b357fe50c9b24e9e3b65169d42f69ff8344b9b1acb5cac5193b72ff8184",
+      "passed": 22,
+      "checked": 2472
+    },
+    "after": {
+      "input": "417f73ed6cd2cae76f6f8c89b96a314016cbb0608e3ee7f86af605d13a5fe363",
+      "build": "1748c7222fe94d099ebeff3fa2bc344bb9cd7d50dec6701e8ea79c97f4c42dbf",
+      "passed": 29,
+      "checked": 2472
+    }
+  },
+  "checks": {
+    "native/range": {
+      "touch-escape": 86,
+      "touch-deactivate": 84,
+      "touch-key": 72,
+      "touch-drag-escape": 94,
+      "touch-drag-deactivate": 92,
+      "touch-drag-key": 80
+    },
+    "native/check": {
+      "touch-escape": 104,
+      "touch-deactivate": 102,
+      "touch-key": 73,
+      "mouse-key-burst": 40
+    },
+    "native/command": {
+      "touch-escape": 99,
+      "touch-deactivate": 97,
+      "touch-key": 71,
+      "mouse-key-burst": 37,
+      "touch-drag-escape": 111,
+      "touch-drag-deactivate": 109,
+      "touch-drag-key": 83
+    },
+    "native/strength": {
+      "touch-escape": 109,
+      "touch-deactivate": 107,
+      "touch-key": 77,
+      "touch-drag-escape": 121,
+      "touch-drag-deactivate": 119,
+      "touch-drag-key": 96
+    },
+    "native/soundings": {
+      "touch-escape": 72,
+      "touch-deactivate": 70,
+      "touch-key": 52,
+      "touch-drag-escape": 79,
+      "touch-drag-deactivate": 77,
+      "touch-drag-key": 59
+    }
+  },
+  "regressions": [
+    {
+      "scene": "native/range",
+      "scenario": "touch-escape",
+      "checkpoint": "late-up",
+      "before": {
+        "value": 2,
+        "changes": 1,
+        "finalValue": 2
+      },
+      "after": {
+        "value": 0,
+        "changes": 0,
+        "finalValue": 2
+      }
+    },
+    {
+      "scene": "native/range",
+      "scenario": "touch-key",
+      "checkpoint": "late-up",
+      "before": {
+        "value": 2,
+        "changes": 1,
+        "finalValue": 2,
+        "finalPng": "8d5eb9a7c3a210a5dd7cab4d1994216265a760aed97f44ddcb3c569d9740c856"
+      },
+      "after": {
+        "value": 0,
+        "changes": 0,
+        "finalValue": 1,
+        "finalPng": "3939096529aa647607d29ea028888b59476ca1ce15b51a1155507e5db585cfc8"
+      }
+    },
+    {
+      "scene": "native/check",
+      "scenario": "touch-escape",
+      "checkpoint": "late-up",
+      "before": {
+        "value": true,
+        "changes": 1,
+        "finalValue": false
+      },
+      "after": {
+        "value": false,
+        "changes": 0,
+        "finalValue": true
+      }
+    },
+    {
+      "scene": "native/check",
+      "scenario": "touch-deactivate",
+      "checkpoint": "late-up",
+      "before": {
+        "value": true,
+        "changes": 1,
+        "finalValue": false
+      },
+      "after": {
+        "value": false,
+        "changes": 0,
+        "finalValue": true
+      }
+    },
+    {
+      "scene": "native/command",
+      "scenario": "mouse-key-burst",
+      "checkpoint": "burst",
+      "before": {
+        "value": 2,
+        "changes": 2,
+        "finalValue": 2
+      },
+      "after": {
+        "value": 1,
+        "changes": 1,
+        "finalValue": 1
+      }
+    },
+    {
+      "scene": "native/strength",
+      "scenario": "touch-escape",
+      "checkpoint": "late-up",
+      "before": {
+        "value": 75.0,
+        "changes": 1,
+        "finalValue": 75.0
+      },
+      "after": {
+        "value": 50.0,
+        "changes": 0,
+        "finalValue": 75.0
+      }
+    },
+    {
+      "scene": "native/soundings",
+      "scenario": "touch-escape",
+      "checkpoint": "late-up",
+      "before": {
+        "value": true,
+        "changes": 1,
+        "finalValue": false
+      },
+      "after": {
+        "value": false,
+        "changes": 0,
+        "finalValue": true
+      }
+    }
+  ]
+}
