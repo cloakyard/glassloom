@@ -184,9 +184,12 @@ final class Gestures: XCTestCase {
         XCUIDevice.shared.orientation = .portrait
         defer { XCUIDevice.shared.orientation = .portrait }
         app.launch()
-        func control(_ label: String) -> XCUIElement {
-            let item = app.webViews.firstMatch.descendants(matching: .any)
+        func lookup(_ label: String) -> XCUIElement {
+            app.webViews.firstMatch.descendants(matching: .any)
                 .matching(NSPredicate(format: "label == %@", label)).firstMatch
+        }
+        func control(_ label: String) -> XCUIElement {
+            let item = lookup(label)
             XCTAssertTrue(item.waitForExistence(timeout: 15), label)
             return item
         }
@@ -200,10 +203,16 @@ final class Gestures: XCTestCase {
             // During WebKit's first layout the 44 pt button can already
             // report hittable at 18 pt under a temporary page scale.
             // Wait for two matching full-size frames before aiming a tap.
-            let button = control("Glass settings")
+            // Include first discovery in the layout wait. A cold WebKit
+            // process may still be building its accessibility tree at 15 s.
+            let button = lookup("Glass settings")
             let web = app.webViews.firstMatch
             var previous: CGRect?
             let settled = NSPredicate { _, _ in
+                guard button.exists else {
+                    previous = nil
+                    return false
+                }
                 let viewport = web.frame
                 let frame = button.frame
                 guard (viewport.width > viewport.height) == (phase == "landscape"),

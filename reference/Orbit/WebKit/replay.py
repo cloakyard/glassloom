@@ -270,9 +270,10 @@ def replay(out, family, runtime, kind, *, faults=(), baseline=False):
         movie = out / "replay.mp4"
         process = subprocess.Popen(["xcrun", "simctl", "io", device, "recordVideo", "--codec=h264", movie])
         try:
-            # On a cold iPad runner, Xcode reported success after 400 s but
-            # was still finalizing the result bundle at the old 420 s limit.
-            result = subprocess.run(runner, timeout=720)
+            # The hosted iPad took 558 s for six passing tests, plus
+            # startup and enough result export time to exceed 720 s.
+            # Allow Xcode to close the bundle before reading attachments.
+            result = subprocess.run(runner, timeout=960)
         finally:
             process.send_signal(signal.SIGINT)
             try:
