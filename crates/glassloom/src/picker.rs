@@ -115,6 +115,7 @@ fn adjacent(enabled: &[bool], mut index: usize, forward: bool) -> usize {
 }
 
 struct PickerState {
+    press_focus: crate::focus::PressFocus,
     focus: FocusHandle,
     interaction: Interaction,
     selected: crate::touch::Selection<usize>,
@@ -129,8 +130,11 @@ impl PickerState {
         }
     }
 
-    fn finish(&mut self, index: usize, touch: bool, cx: &mut Context<Self>) -> bool {
+    fn finish(&mut self, index: usize, touch: bool, w: &Window, cx: &mut Context<Self>) -> bool {
         self.set(Interaction::default(), cx);
+        if self.press_focus.transferred(&self.focus, w) {
+            return false;
+        }
         if !touch {
             return index != self.selected.committed;
         }
@@ -233,7 +237,7 @@ fn track_contact(
             && w.is_window_active()
             && let Some(index) = pressed
         {
-            if state.update(cx, |s, cx| s.finish(index, true, cx)) {
+            if state.update(cx, |s, cx| s.finish(index, true, w, cx)) {
                 select(index, w, cx);
             }
         } else if input != next {
@@ -356,6 +360,7 @@ impl RenderOnce for GlassSegmentedPicker {
             })
             .detach();
             PickerState {
+                press_focus: Default::default(),
                 focus,
                 interaction: Interaction::default(),
                 selected: crate::touch::Selection::new(self.selected),
@@ -371,6 +376,10 @@ impl RenderOnce for GlassSegmentedPicker {
         let focus = state.read(cx).focus.clone();
         let preview = window.touch_preview(state.entity_id());
         let interaction = state.update(cx, |s, cx| {
+            if s.press_focus.update(focus.is_focused(window)) {
+                s.pending.cancel();
+                s.set(Interaction::default(), cx);
+            }
             if s.pending
                 .part()
                 .is_some_and(|i| enabled.get(i) != Some(&true))
@@ -749,7 +758,7 @@ impl RenderOnce for GlassSegmentedPicker {
                         }
                         let changed = up.update(cx, |s, cx| {
                             if w.is_window_active() {
-                                s.finish(index, w.is_touch_tap(), cx)
+                                s.finish(index, w.is_touch_tap(), w, cx)
                             } else {
                                 s.set(Interaction::default(), cx);
                                 false
@@ -866,7 +875,7 @@ impl RenderOnce for GlassSegmentedPicker {
                             .read(cx)
                             .pending
                             .accepts(w.is_touch_tap(), Some(index))
-                        && state.update(cx, |s, cx| s.finish(index, true, cx))
+                        && state.update(cx, |s, cx| s.finish(index, true, w, cx))
                     {
                         action(index, w, cx);
                     }

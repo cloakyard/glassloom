@@ -666,6 +666,7 @@ impl SwitchInput {
 }
 
 struct State {
+    press_focus: crate::focus::PressFocus,
     focus: FocusHandle,
     checked: crate::touch::Selection<bool>,
     pending: crate::touch::PendingPress,
@@ -708,7 +709,9 @@ impl State {
     fn finish(&mut self, right: bool, w: &Window, cx: &mut Context<Self>) -> Option<bool> {
         let gesture = self.input.gesture;
         self.track(Gesture::Idle, cx);
-        if !w.is_window_active() {
+        if !w.is_window_active()
+            || (!self.finishing_disabled_drag && self.press_focus.transferred(&self.focus, w))
+        {
             return None;
         }
         if gesture.touch_tracking() || w.is_touch_tap() {
@@ -834,6 +837,7 @@ impl RenderOnce for GlassSwitch {
             })
             .detach();
             State {
+                press_focus: Default::default(),
                 focus,
                 checked: crate::touch::Selection::new(checked),
                 pending: Default::default(),
@@ -845,11 +849,14 @@ impl RenderOnce for GlassSwitch {
             }
         });
         let focus = state.read(cx).focus.clone();
-        state.update(cx, |s, _| {
+        state.update(cx, |s, cx| {
             s.finishing_disabled_drag = disabled
                 && s.input
                     .gesture
                     .survives_disable(self.finish_drag_when_disabled);
+            if s.press_focus.update(focus.is_focused(window)) && !s.finishing_disabled_drag {
+                s.track(Gesture::Idle, cx);
+            }
         });
         if disabled {
             crate::focus::leave_disabled(&focus, window, cx);
@@ -906,7 +913,10 @@ impl RenderOnce for GlassSwitch {
                 let target = state.clone();
                 let change = release.clone();
                 Rc::new(move |w: &mut Window, cx: &mut App| {
-                    if !target.read(cx).pending.accepts(w.is_touch_tap(), None) {
+                    let s = target.read(cx);
+                    if !s.pending.accepts(w.is_touch_tap(), None)
+                        || s.press_focus.transferred(&s.focus, w)
+                    {
                         return;
                     }
                     let value = target.update(cx, |s, cx| {

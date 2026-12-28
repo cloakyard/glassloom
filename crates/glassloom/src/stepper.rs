@@ -142,7 +142,7 @@ impl Hold {
 
 struct State {
     focus: FocusHandle,
-    was_focused: bool,
+    press_focus: crate::focus::PressFocus,
     bounds: Bounds<Pixels>,
     value: f64,
     hold: Option<Hold>,
@@ -202,7 +202,7 @@ impl State {
             TouchPhase::Ended => {
                 let tap = self.hold.as_ref().is_some_and(|h| h.touch_steps == Some(0));
                 self.stop(cx);
-                if tap {
+                if tap && !self.press_focus.transferred(&self.focus, w) {
                     return action.map(|n| (n, adjust));
                 }
             }
@@ -239,7 +239,8 @@ impl State {
                     .await;
                 let wake = cx.update(|w, cx| {
                     let state = weak.upgrade()?;
-                    if !w.is_window_active() {
+                    let current = state.read(cx);
+                    if !w.is_window_active() || current.press_focus.transferred(&current.focus, w) {
                         state.update(cx, |s, cx| s.stop(cx));
                         return None;
                     }
@@ -452,7 +453,7 @@ impl RenderOnce for GlassStepper {
             .detach();
             State {
                 focus,
-                was_focused: false,
+                press_focus: Default::default(),
                 bounds: Default::default(),
                 value,
                 hold: None,
@@ -503,8 +504,7 @@ impl RenderOnce for GlassStepper {
             s.adjust = Some((scale, adjust.clone()));
             // Blur observers run after paint. Retire the highlight on the
             // transfer frame without requiring focus for a pointer press.
-            let lost_focus = s.was_focused && !focused;
-            s.was_focused = focused;
+            let lost_focus = s.press_focus.update(focused);
             if disabled || lost_focus {
                 s.stop(cx);
             } else if s
@@ -811,10 +811,11 @@ impl RenderOnce for GlassStepper {
                     let Some(half) = Half::at(state.read(cx).bounds, e.position) else {
                         return;
                     };
-                    if !state
-                        .read(cx)
+                    let current = state.read(cx);
+                    if !current
                         .pending
                         .accepts(w.is_touch_tap(), Some(usize::from(half == Half::Down)))
+                        || (w.is_touch_tap() && current.press_focus.transferred(&current.focus, w))
                     {
                         return;
                     }
@@ -869,10 +870,9 @@ impl RenderOnce for GlassStepper {
                 gpui::Axis::Vertical,
                 2,
                 move |index, w, cx| {
-                    if !target
-                        .read(cx)
-                        .pending
-                        .accepts(w.is_touch_tap(), Some(index))
+                    let current = target.read(cx);
+                    if !current.pending.accepts(w.is_touch_tap(), Some(index))
+                        || current.press_focus.transferred(&current.focus, w)
                     {
                         return;
                     }

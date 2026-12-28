@@ -2,6 +2,23 @@
 use gpui::{App, FocusHandle, WeakFocusHandle, Window};
 use std::rc::Rc;
 
+/// GPUI notifies blur observers after painting. A held input can release
+/// before that paint or remain visible for the transfer frame. Remember
+/// focus across renders so both paths can detect a change without requiring
+/// keyboard focus for ordinary clicks on an unfocused control.
+#[derive(Default)]
+pub(crate) struct PressFocus(bool);
+
+impl PressFocus {
+    pub(crate) fn update(&mut self, focused: bool) -> bool {
+        std::mem::replace(&mut self.0, focused) && !focused
+    }
+
+    pub(crate) fn transferred(&self, handle: &FocusHandle, window: &Window) -> bool {
+        self.0 && !handle.is_focused(window)
+    }
+}
+
 // A click on an ordinary Mac control can edit its value while typing
 // continues in the field. Full Keyboard Access changes that convention.
 #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
@@ -126,6 +143,18 @@ pub(crate) fn focus(handle: &FocusHandle, window: &mut Window, _cx: &mut App) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn pointer_focus_loss_is_an_edge_and_unfocused_clicks_stay_available() {
+        let mut focus = PressFocus::default();
+        assert!(!focus.update(false));
+        assert!(!focus.update(true));
+        assert!(!focus.update(true));
+        assert!(focus.update(false));
+        assert!(!focus.update(false));
+        assert!(!focus.update(true));
+        assert!(focus.update(false));
+    }
+
     #[test]
     fn fallback_uses_surviving_stops_in_original_order_across_wrap() {
         let order = || successors(&1, |n| Some((n + 1) % 5));

@@ -162,6 +162,7 @@ impl Tracking {
 /// For a toggle, distinguish an external correction from acknowledgment
 /// of an earlier tap delivered before the next host render.
 pub(crate) struct DirectAction {
+    pub(crate) press_focus: crate::focus::PressFocus,
     pub(crate) pending: crate::touch::PendingPress,
     value: crate::touch::Selection<Option<CheckState>>,
 }
@@ -169,6 +170,7 @@ pub(crate) struct DirectAction {
 impl DirectAction {
     pub(crate) fn new(value: Option<CheckState>) -> Self {
         Self {
+            press_focus: Default::default(),
             pending: Default::default(),
             value: crate::touch::Selection::new(value),
         }
@@ -190,13 +192,24 @@ impl DirectAction {
         true
     }
 
+    pub(crate) fn release(&mut self, focus: &FocusHandle, w: &Window) -> bool {
+        if self.press_focus.transferred(focus, w) && !same_app_handoff(w) {
+            self.pending.cancel();
+            return false;
+        }
+        self.accepts(w.is_touch_tap())
+    }
+
     pub(crate) fn padded<T: 'static>(
         state: gpui::Entity<T>,
-        action: fn(&mut T) -> &mut Self,
+        action: fn(&mut T) -> (&mut Self, &FocusHandle),
         press: PressAction,
     ) -> PressAction {
         Rc::new(move |w, cx| {
-            if state.update(cx, |s, _| action(s).accepts(w.is_touch_tap())) {
+            if state.update(cx, |s, _| {
+                let (direct, focus) = action(s);
+                direct.release(focus, w)
+            }) {
                 press(w, cx);
             }
         })
@@ -247,6 +260,17 @@ impl HitTarget {
 }
 
 impl ButtonState {
+    fn blur(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.hold.dragging || self.direct.pending.part().is_some() {
+            self.direct.pending.cancel();
+            self.hold.interrupt();
+            cx.notify();
+        }
+        if !same_app_handoff(window) {
+            self.track(Tracking::Idle, cx);
+        }
+    }
+
     fn track(&mut self, next: Tracking, cx: &mut Context<Self>) {
         if self.tracking != next {
             if let Some(feedback) = &mut self.feedback {
@@ -1032,17 +1056,7 @@ impl RenderOnce for GlassButton {
                 .focus
                 .unwrap_or_else(|| cx.focus_handle())
                 .tab_stop(true);
-            cx.on_blur(&focus, window, |state: &mut ButtonState, window, cx| {
-                if state.hold.dragging || state.direct.pending.part().is_some() {
-                    state.direct.pending.cancel();
-                    state.hold.interrupt();
-                    cx.notify();
-                }
-                if !same_app_handoff(window) {
-                    state.track(Tracking::Idle, cx);
-                }
-            })
-            .detach();
+            cx.on_blur(&focus, window, ButtonState::blur).detach();
             cx.observe_window_activation(window, |state: &mut ButtonState, window, cx| {
                 if !window.is_window_active() {
                     state.direct.pending.cancel();
@@ -1065,7 +1079,10 @@ impl RenderOnce for GlassButton {
         let disabled = self.disabled || self.presenting.is_some();
         // Like mouse presses, a press on this same button can finish after
         // a temporary disable. A sheet opener blocked by its sheet cannot.
-        state.update(cx, |s, _| {
+        state.update(cx, |s, cx| {
+            if s.direct.press_focus.update(s.focus.is_focused(window)) {
+                s.blur(window, cx);
+            }
             // A key can retire the preview while the recognizer still owes
             // a synthetic tap. The old tap must not run after keyboard input.
             s.direct.sync(
@@ -1638,7 +1655,11 @@ impl RenderOnce for GlassButton {
 
         let padded = self.touch_size.map(|area| {
             let action = (!disabled).then(|| {
-                DirectAction::padded(state.clone(), |s| &mut s.direct, self.press.clone())
+                DirectAction::padded(
+                    state.clone(),
+                    |s| (&mut s.direct, &s.focus),
+                    self.press.clone(),
+                )
             });
             (area, action)
         });
@@ -1696,7 +1717,7 @@ impl RenderOnce for GlassButton {
                         && up.read(cx).target.tracks(event.position);
                     let activate = up.update(cx, |s, cx| {
                         s.track(Tracking::Idle, cx);
-                        armed && s.direct.accepts(window.is_touch_tap())
+                        armed && s.direct.release(&s.focus, window)
                     });
                     if activate {
                         press(window, cx);

@@ -171,6 +171,7 @@ pub(super) fn observe_drag(
             TouchPhase::Ended | TouchPhase::Cancelled => {
                 let lifted = matches!(event.phase, TouchPhase::Ended)
                     && w.is_window_active()
+                    && !s.direct.press_focus.transferred(&s.focus, w)
                     && w.last_input_was_touch()
                     && s.tracking == Tracking::Idle;
                 let inside =

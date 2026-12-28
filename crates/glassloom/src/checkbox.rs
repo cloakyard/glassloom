@@ -260,7 +260,13 @@ impl RenderOnce for GlassCheckbox {
         let focus = state.read(cx).focus.clone();
         let disabled = self.disabled;
         let value = self.value;
-        state.update(cx, |s, _| s.direct.sync(Some(value), disabled));
+        state.update(cx, |s, cx| {
+            if s.direct.press_focus.update(focus.is_focused(window)) {
+                s.direct.pending.cancel();
+                s.track(Tracking::Idle, cx);
+            }
+            s.direct.sync(Some(value), disabled);
+        });
         let current = state.read(cx).tracking;
         let input = if disabled {
             Tracking::Idle
@@ -426,7 +432,11 @@ impl RenderOnce for GlassCheckbox {
             });
         let padded = self.touch_size.map(|area| {
             let action = (!disabled).then(|| {
-                DirectAction::padded(state.clone(), |s| &mut s.direct, self.press.clone())
+                DirectAction::padded(
+                    state.clone(),
+                    |s| (&mut s.direct, &s.focus),
+                    self.press.clone(),
+                )
             });
             (area, action)
         });
@@ -463,7 +473,7 @@ impl RenderOnce for GlassCheckbox {
                     let armed = up.read(cx).tracking != Tracking::Idle;
                     let activate = up.update(cx, |s, cx| {
                         s.track(Tracking::Idle, cx);
-                        armed && w.is_window_active() && s.direct.accepts(w.is_touch_tap())
+                        armed && w.is_window_active() && s.direct.release(&s.focus, w)
                     });
                     if activate {
                         press(w, cx);
