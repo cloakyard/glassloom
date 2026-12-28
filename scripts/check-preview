@@ -82,6 +82,7 @@ PYTHONPATH=scripts "$python" -m unittest test_table.RetinaTableTests
 "$python" scripts/verify-outline-client.py --check-recorded
 "$python" evidence/performance/sidebar-projection/run.py
 "$python" evidence/performance/table-order/run.py
+"$python" evidence/performance/gradient-raster/run.py
 table_peer=evidence/performance/table-snapshots/appkit
 "$python" scripts/verify-outline-client.py "$table_peer/client" --check-recorded
 "$python" scripts/verify-outline-navigation.py --retina "$table_peer/navigation" --check-recorded

@@ -243,31 +243,54 @@ impl Raster {
         let [w, h] = self.logical;
         let dx = w / self.width as f32;
         let dy = h / self.height as f32;
+        let px = |i: usize| (i as f32 + 0.5) * dx;
+        let py = |j: usize| (j as f32 + 0.5) * dy;
         let at = |p: Point<f32>| (finite(p.x) * w, finite(p.y) * h);
-        let mut draw = |sample: &mut dyn FnMut(f32, f32) -> f32| {
-            for (x, y, pixel) in pixels.enumerate_pixels_mut() {
-                let t = sample((x as f32 + 0.5) * dx, (y as f32 + 0.5) * dy);
-                pixel.0 = colors[(t.clamp(0., 1.) * STEPS as f32).round() as usize];
-            }
-        };
+        let color = |t: f32| colors[(t.clamp(0., 1.) * STEPS as f32).round() as usize];
+        let width = self.width as usize;
+        let pixels = pixels.as_chunks_mut::<4>().0;
         match geometry {
             Geometry::Linear(a, b) => {
                 let (x, y) = at(a);
                 let (u, v) = at(b);
                 let (u, v) = (u - x, v - y);
                 let denom = (u * u + v * v).max(f32::EPSILON);
-                draw(&mut |i, j| ((i - x) * u + (j - y) * v) / denom);
+                // An axis-aligned gradient has only one distinct row or column.
+                let col = |i: usize| (px(i) - x) * u;
+                let row = |j: usize| (py(j) - y) * v;
+                let mut rows = pixels.chunks_exact_mut(width);
+                if v == 0. {
+                    let first = rows.next().unwrap();
+                    for (i, pixel) in first.iter_mut().enumerate() {
+                        *pixel = color(col(i) / denom);
+                    }
+                    for line in rows {
+                        line.copy_from_slice(first);
+                    }
+                } else if u == 0. {
+                    for (j, line) in rows.enumerate() {
+                        line.fill(color(row(j) / denom));
+                    }
+                } else {
+                    Self::draw(pixels, width, col, row, |i, j| color((i + j) / denom));
+                }
             }
             Geometry::Radial(center, start, end) => {
                 let (x, y) = at(center);
-                draw(&mut |i, j| {
-                    let radius = (i - x).hypot(j - y);
-                    if start == end {
-                        f32::from(radius >= end)
-                    } else {
-                        (radius - start) / (end - start)
-                    }
-                });
+                Self::draw(
+                    pixels,
+                    width,
+                    |i| px(i) - x,
+                    |j| py(j) - y,
+                    |u, v| {
+                        let radius = u.hypot(v);
+                        color(if start == end {
+                            f32::from(radius >= end)
+                        } else {
+                            (radius - start) / (end - start)
+                        })
+                    },
+                );
             }
             Geometry::Angular(center, start, sweep) => {
                 let (x, y) = at(center);
@@ -276,24 +299,62 @@ impl Raster {
                 let first = Sample::new(stops[0].1);
                 let last = Sample::new(stops.last().unwrap().1);
                 const SEAM: f32 = 360. / 256.;
-                for (col, row, pixel) in pixels.enumerate_pixels_mut() {
-                    let u = ((col as f32 + 0.5) * dx - x) / w;
-                    let v = ((row as f32 + 0.5) * dy - y) / h;
-                    let angle = (v.atan2(u).to_degrees() - start).rem_euclid(360.);
-                    let seam = 180. + sweep * 0.5;
-                    let distance = (angle - seam + 180.).rem_euclid(360.) - 180.;
-                    pixel.0 = if sweep == 0. {
-                        colors[0]
-                    } else if distance.abs() < SEAM * 0.5 {
-                        last.mix(first, 0.5 + distance / SEAM)
-                    } else if angle >= seam {
-                        colors[0]
-                    } else {
-                        colors[((angle / sweep).min(1.) * STEPS as f32).round() as usize]
-                    };
+                if sweep == 0. {
+                    pixels.fill(colors[0]);
+                    return;
                 }
+                let seam = 180. + sweep * 0.5;
+                Self::draw(
+                    pixels,
+                    width,
+                    |i| (px(i) - x) / w,
+                    |j| (py(j) - y) / h,
+                    |u, v| {
+                        let angle = Self::wrap_turn(v.atan2(u).to_degrees() - start);
+                        let distance = Self::wrap_turn(angle - seam + 180.) - 180.;
+                        if distance.abs() < SEAM * 0.5 {
+                            last.mix(first, 0.5 + distance / SEAM)
+                        } else if angle >= seam {
+                            colors[0]
+                        } else {
+                            colors[((angle / sweep).min(1.) * STEPS as f32).round() as usize]
+                        }
+                    },
+                );
             }
         }
+    }
+
+    // Project each axis independently. Reuse the column coordinates
+    // while preserving each original multiply and divide before rounding.
+    fn draw(
+        pixels: &mut [[u8; 4]],
+        width: usize,
+        col: impl Fn(usize) -> f32,
+        row: impl Fn(usize) -> f32,
+        mix: impl Fn(f32, f32) -> [u8; 4],
+    ) {
+        let columns: Vec<_> = (0..width).map(col).collect();
+        for (j, line) in pixels.chunks_exact_mut(width).enumerate() {
+            let y = row(j);
+            for (pixel, &x) in line.iter_mut().zip(&columns) {
+                *pixel = mix(x, y);
+            }
+        }
+    }
+
+    // atan2 minus the normalized start is in [-540°, 180°]. The shifted
+    // seam distance is in [-180°, 360°]. Keep the two additions separate
+    // to preserve the rounding of rem_euclid for angles just below -360°.
+    fn wrap_turn(angle: f32) -> f32 {
+        let angle = if angle <= -360. {
+            angle + 360.
+        } else if angle >= 360. {
+            angle - 360.
+        } else {
+            angle
+        };
+        if angle < 0. { angle + 360. } else { angle }
     }
 
     fn bytes(&self) -> usize {
@@ -472,6 +533,48 @@ mod tests {
             raster.image().as_bytes(0).unwrap(),
             [0, 0, 255, 255].repeat(48)
         );
+    }
+
+    #[test]
+    fn linear_rows_match_per_pixel_projection_at_fractional_centers() {
+        let stops = vec![
+            (0., rgb(0x2454ed)),
+            (0.5, rgb(0x17beb7)),
+            (0.5, rgb(0xff6040)),
+            (1., rgb(0xf1ff0c)),
+        ];
+        let colors = ramp(&stops);
+        for (u, v) in [(0., 7.), (-9., 0.), (9., 7.), (0., 0.)] {
+            let raster = Raster {
+                fill: Fill::Ramp(
+                    Geometry::Linear(point(0.5, 0.5), point(0.5 + u / 18., 0.5 + v / 14.)),
+                    stops.clone(),
+                ),
+                logical: [18., 14.],
+                width: 17,
+                height: 13,
+            };
+            let image = raster.image();
+            for (i, pixel) in image.as_bytes(0).unwrap().chunks_exact(4).enumerate() {
+                let x = ((i % 17) as f32 + 0.5) * (18. / 17.) - 9.;
+                let y = ((i / 17) as f32 + 0.5) * (14. / 13.) - 7.;
+                let t = (x * u + y * v) / (u * u + v * v).max(f32::EPSILON);
+                assert_eq!(
+                    pixel,
+                    colors[(t.clamp(0., 1.) * STEPS as f32).round() as usize]
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn wrapped_angles_match_both_sides_of_the_seam() {
+        for i in -540 * 256..=360 * 256 {
+            let angle = i as f32 / 256.;
+            for value in [angle.next_down(), angle, angle.next_up()] {
+                assert_eq!(Raster::wrap_turn(value), value.rem_euclid(360.));
+            }
+        }
     }
 
     #[test]
