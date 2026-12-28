@@ -1,7 +1,52 @@
 #import "focus_access.h"
 
+#import <objc/runtime.h>
+
+// AppKit enumerates direct subviews in insertion order. A conditional control
+// mounts after its surviving siblings even when GPUI paints it before them.
+// Only reconcile a mounting batch. Normal paints assign a sequence number
+// without walking the view tree or changing any AppKit child.
+static uint64_t paintSequence;
+static char pendingOrderKey;
+
 @implementation GPGFocusPeer {
     __weak NSView *_target;
+    uint64_t _paintOrder;
+}
+
+- (void)scheduleSiblingOrder {
+    NSView *parent = self.superview;
+    if (!parent || objc_getAssociatedObject(parent, &pendingOrderKey)) return;
+    objc_setAssociatedObject(parent, &pendingOrderKey, @YES, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    uint64_t first = _paintOrder;
+    __weak NSView *weakParent = parent;
+    dispatch_async(dispatch_get_main_queue(), ^{
+        NSView *host = weakParent;
+        if (!host) return;
+        objc_setAssociatedObject(host, &pendingOrderKey, nil, OBJC_ASSOCIATION_ASSIGN);
+        NSArray *views = host.subviews;
+        // Keep unrelated native views and cached peers in their own slots.
+        NSMutableIndexSet *slots = [NSMutableIndexSet indexSet];
+        uint64_t previous = 0;
+        BOOL ordered = YES;
+        for (NSUInteger index = 0; index < views.count; ++index) {
+            GPGFocusPeer *peer = views[index];
+            if (![peer isKindOfClass:GPGFocusPeer.class] || peer->_paintOrder < first) continue;
+            if (peer->_paintOrder < previous) ordered = NO;
+            previous = peer->_paintOrder;
+            [slots addIndex:index];
+        }
+        if (ordered) return;
+        NSArray *sorted = [[views objectsAtIndexes:slots] sortedArrayUsingComparator:
+            ^NSComparisonResult(GPGFocusPeer *a, GPGFocusPeer *b) {
+                if (a->_paintOrder == b->_paintOrder) return NSOrderedSame;
+                return a->_paintOrder < b->_paintOrder ? NSOrderedAscending : NSOrderedDescending;
+            }];
+        NSMutableArray *siblings = [views mutableCopy];
+        [siblings replaceObjectsAtIndexes:slots withObjects:sorted];
+        host.subviews = siblings;
+        NSAccessibilityPostNotification(host, NSAccessibilityLayoutChangedNotification);
+    });
 }
 - (NSView *)hitTest:(NSPoint)point { return nil; }
 - (BOOL)isAccessibilityFocused { return self.glassloomFocusedElement == self; }
@@ -13,6 +58,9 @@
     [self updateKeyboardFocus:focused target:self];
 }
 - (void)updateKeyboardFocus:(BOOL)focused target:(NSView *)target {
+    BOOL mounting = _paintOrder == 0;
+    _paintOrder = ++paintSequence;
+    if (mounting) [self scheduleSiblingOrder];
     if (!focused) {
         _target = nil;
         return;

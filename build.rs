@@ -26,6 +26,7 @@ fn main() {
         println!("cargo:rerun-if-changed=reference/SwiftUIGlass.swift");
         println!("cargo:rerun-if-changed=reference/groups/GroupMotion.swift");
         for file in [
+            "GroupAX",
             "ControlRecording",
             "ControlTracking",
             "ShapeMotion",
@@ -68,6 +69,7 @@ fn main() {
                 "-emit-library",
                 "-static",
                 "reference/SwiftUIGlass.swift",
+                "reference/interaction/GroupAX.swift",
                 "reference/interaction/ControlRecording.swift",
                 "reference/interaction/ControlTracking.swift",
                 "reference/interaction/ShapeMotion.swift",

@@ -1,0 +1,10 @@
+{"controls":[{"focused":false,"label":"First","role":"AXCheckBox","value":0,"x":4},{"focused":false,"label":"Second","role":"AXCheckBox","value":0,"x":40},{"focused":false,"label":"Outside","role":"AXCheckBox","value":0,"x":72}],"os":"Version 27.3.1 (Build 26C91)","scale":2,"step":"start"}
+{"controls":[{"focused":false,"label":"First","role":"AXCheckBox","value":1,"x":4},{"focused":false,"label":"Second","role":"AXCheckBox","value":0,"x":40},{"focused":false,"label":"Outside","role":"AXCheckBox","value":0,"x":72}],"step":"first-on"}
+{"controls":[{"focused":false,"label":"First","role":"AXCheckBox","value":1,"x":4},{"focused":false,"label":"Second","role":"AXCheckBox","value":1,"x":40},{"focused":false,"label":"Outside","role":"AXCheckBox","value":0,"x":72}],"step":"second-on"}
+{"controls":[{"focused":false,"label":"First","role":"AXCheckBox","value":1,"x":4},{"focused":false,"label":"Outside","role":"AXCheckBox","value":0,"x":36}],"step":"omit"}
+{"controls":[{"focused":false,"label":"First","role":"AXCheckBox","value":1,"x":4},{"focused":false,"label":"Second","role":"AXCheckBox","value":1,"x":40},{"focused":false,"label":"Outside","role":"AXCheckBox","value":0,"x":72}],"step":"reinsert"}
+{"controls":[{"focused":false,"label":"Outside","role":"AXCheckBox","value":0,"x":0}],"step":"empty"}
+{"controls":[{"focused":false,"label":"Outside","role":"AXCheckBox","value":1,"x":0}],"step":"outside-on"}
+{"controls":[{"focused":false,"label":"First","role":"AXCheckBox","value":1,"x":4},{"focused":false,"label":"Second","role":"AXCheckBox","value":1,"x":40},{"focused":false,"label":"Outside","role":"AXCheckBox","value":1,"x":72}],"step":"restored"}
+{"controls":[{"focused":false,"label":"First","role":"AXCheckBox","value":1,"x":4},{"focused":false,"label":"Second","role":"AXCheckBox","value":1,"x":48},{"focused":false,"label":"Outside","role":"AXCheckBox","value":1,"x":88}],"step":"reverse"}
+{"controls":[{"focused":false,"label":"First","role":"AXCheckBox","value":1,"x":4},{"focused":false,"label":"Second","role":"AXCheckBox","value":1,"x":40},{"focused":false,"label":"Outside","role":"AXCheckBox","value":1,"x":72}],"step":"normal"}
