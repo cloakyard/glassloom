@@ -39,6 +39,7 @@ apply_patches() {
         "$PWD/patches/gpui-0.2.2-glass-metal-batches.patch" \
         "$PWD/patches/gpui-0.2.2-metal-copy-trace.patch" \
         "$PWD/patches/gpui-0.2.2-windows-glass-bytecode.patch" \
+        "$PWD/patches/gpui-0.2.2-windows-portable-shaders.patch" \
         "$PWD/patches/gpui-0.2.2-windows-path-coverage.patch" \
         "$PWD/patches/gpui-0.2.2-windows-bidi.patch" \
         "$PWD/patches/gpui-0.2.2-standard-material.patch" \
