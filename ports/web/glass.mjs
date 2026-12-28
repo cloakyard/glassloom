@@ -133,10 +133,11 @@ struct Box { center: vec2f, halfSize: vec2f }
 // snapshot, never a reference to a caller's mutable lens or foreground.
 // Position and size lead the uniform block. Leave the unchanged suffix in
 // this slot's buffer and pass an element count to either API without slicing.
-// A new or reallocated buffer always needs the entire block.
-export function materialPrefix(previous, values) {
-  if (!previous) return values.length;
-  let n = values.length;
+// A fresh slot needs every field its shader reads, including all four
+// coordinates when the only reader is the WebGPU foreground pass.
+export function materialPrefix(previous, values, boxOnly = false) {
+  let n = boxOnly ? 4 : values.length;
+  if (!previous) return n;
   while (n && Object.is(previous[n - 1], values[n - 1])) n--;
   return n;
 }
@@ -151,11 +152,12 @@ function startPass(encoder, target, load) {
   ]});
 }
 
-function render(pass, pipeline, bindings, rect) {
-  if (rect) pass.setScissorRect(rect.x, rect.y, rect.width, rect.height);
-  pass.setPipeline(pipeline);
+function render(pass, active, pipeline, bindings, rect) {
+  pass.setScissorRect(rect.x, rect.y, rect.width, rect.height);
+  if (active !== pipeline) pass.setPipeline(pipeline);
   pass.setBindGroup(0, bindings);
   pass.draw(3);
+  return pipeline;
 }
 
 function region(left, top, right, bottom, width, height) {
@@ -716,17 +718,24 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
     }
 
     // draw() submits once. Different layers must never alias the last uniform write.
-    function prepare(index, {values, image, content, artwork}, liveImages) {
+    function prepare(index, {values, image, content, artwork, foregroundOnly}, liveImages) {
       if (!slots[index]) {
         const uniform = device.createBuffer({size: values.byteLength, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST});
         slots[index] = {uniform};
       }
       const slot = slots[index];
-      slot.glass ??= bind(glass, backdropView, sampler, {buffer: slot.uniform});
-      const count = materialPrefix(slot.values, values);
+      if (!foregroundOnly) slot.glass ??= bind(glass, backdropView, sampler, {buffer: slot.uniform});
+      // A bare rail only reads Box. After writing just its geometry we
+      // cannot assume this slot contains the rest of a new lens material.
+      // Once a slot has a complete block, keep comparing the full prefix
+      // so alternating between glass and ink needs no forced rewrites.
+      const boxOnly = foregroundOnly && (!slot.values || slot.boxOnly);
+      const prior = slot.boxOnly && !boxOnly ? undefined : slot.values;
+      const count = materialPrefix(prior, values, boxOnly);
       if (count) {
         device.queue.writeBuffer(slot.uniform, 0, values, 0, count);
         slot.values = values;
+        slot.boxOnly = boxOnly;
       }
       const shared = image && !artwork && liveImages.get(image);
       if (slot.scratch && (!image || artwork || shared || image.width !== slot.scratch.width || image.height !== slot.scratch.height)) {
@@ -926,12 +935,15 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
           if (store) filtered = {rect:footprint, depth:ready};
         }
         const pass = startPass(encoder, target, !overlay || !!copies || batch !== batches[0]);
+        // Consecutive lenses share the pass pipeline. The next batch
+        // starts a new pass with no state, even if its first lens matches.
+        let active;
         for (const layer of layers) {
           const {rect} = layer;
           if (layer.image && !layer.artwork) liveImages ??= new Map();
           const slot = prepare(i++, layer, liveImages);
-          if (!layer.foregroundOnly) render(pass, glass, slot.glass, rect);
-          if (slot.ink) render(pass, ink, slot.ink, rect);
+          if (!layer.foregroundOnly) active = render(pass, active, glass, slot.glass, rect);
+          if (slot.ink) active = render(pass, active, ink, slot.ink, rect);
         }
         pass.end();
       }

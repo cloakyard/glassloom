@@ -2,7 +2,7 @@
 
 On December 28, 2026, headless Chromium 161.0.8219.4 ran the [motion fixtures](../../../../site/scripts/web-motion.mjs) twice on macOS 27.3.1 (26C91). The WebGPU renderer reported an Apple `metal-3` adapter with `isFallbackAdapter` false. The WebGL 2 canvas reported ANGLE Metal on Apple M2 Max. Both runs produced identical [scores and RGB hashes](results.json).
 
-The captures loaded source modules directly. All six modules and the WGSL shader matched the SHA-256 hashes of their packaged counterparts in `Glassloom-Web-dev-962dabaac744.zip`, module `glassloom-10ab0f2a849e792b`. The [ZIP study](../README.md) covers recovery and timing separately.
+The captures loaded source modules directly. The original six modules and WGSL shader matched the [ZIP study](../README.md) build `glassloom-10ab0f2a849e792b`. After [reducing renderer state changes](../render-state/README.md), a repeat with `glassloom-a1dffd8a5087349b` changed only the two renderer source hashes in the report. All 20 RGB hashes and the SwiftUI scores stayed identical. Recovery and timing in the ZIP study describe the earlier build.
 
 ## Scroll and return
 

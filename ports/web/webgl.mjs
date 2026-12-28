@@ -148,7 +148,7 @@ async function initialize(gl, canvas, overlay, signal, standalone, {lowMemory = 
   let capacity = 0, bound = -1;
   let glass, ink, copy, box, uniforms, frame, target, snapshot, artwork;
   let tile, copyOrigin;
-  let glassHeight, inkHeight, lastHeight = 0;
+  let glassHeight, inkHeight, lastHeight = 0, lastInkHeight = 0;
   let snapshotFrame, retained, filteredDepth = 0, capacityLevels = 0;
   // On a reduced-density retry keep inter-layer copies off the system
   // framebuffer. Some mobile drivers reject the flipped read from it even
@@ -494,7 +494,6 @@ async function initialize(gl, canvas, overlay, signal, standalone, {lowMemory = 
       bound = -1;
     }
     materials.length = count;
-    let slot = 0;
     // Avoid staging multiple cropped transfers of the same canvas on retry.
     const fullUpload = fullOverlay || lowMemory;
     if (fullUpload && retained && !retained.reuse) {
@@ -504,8 +503,25 @@ async function initialize(gl, canvas, overlay, signal, standalone, {lowMemory = 
       retained.parts = retained.restores = undefined;
     }
     // Once the lower glass is cached, only the final batch needs to draw.
-    // Joined circles need the original dFdy direction and pixel pairing.
     const last = batches.at(-1);
+    // Upload every changed range before the first draw reads this buffer.
+    // Alternating writes and draws can make the driver preserve an earlier
+    // version of the buffer for each lens. Keep retained slot numbers intact.
+    const firstBatch = retained?.reuse && last ? batches.length - 1 : 0;
+    let slot = firstBatch ? count - last.lensCount : 0;
+    let write = slot;
+    for (let i = firstBatch; i < batches.length; i++) {
+      for (const {foregroundOnly, values} of batches[i].layers) {
+        if (foregroundOnly) continue;
+        const length = materialPrefix(materials[write], values);
+        if (length) {
+          gl.bufferSubData(block, write * stride, values, 0, length);
+          materials[write] = values;
+        }
+        write++;
+      }
+    }
+    // Joined circles need the original dFdy direction and pixel pairing.
     const direct = !fullOverlay && batches.every(batch =>
       (retained?.reuse && batch !== last) || batch.layers.every(layer => layer.values[15] <= 1));
     if (tile && (!direct || batches.length < 2)) {
@@ -584,13 +600,10 @@ async function initialize(gl, canvas, overlay, signal, standalone, {lowMemory = 
       lastHeight = outputHeight;
     }
     let previousDepth, liveImage;
-    for (const batch of batches) {
+    for (let i = firstBatch; i < batches.length; i++) {
+      const batch = batches[i];
       const {updates, layers, depth} = batch;
       const store = retained && batch === last;
-      if (retained?.reuse && !store) {
-        slot += batch.lensCount;
-        continue;
-      }
       if (previousDepth !== depth) {
         gl.texParameteri(tex, gl.TEXTURE_MAX_LEVEL, depth);
         previousDepth = depth;
@@ -605,15 +618,12 @@ async function initialize(gl, canvas, overlay, signal, standalone, {lowMemory = 
         if (verifyRecovery) check("backdrop filtering");
         filteredDepth = depth;
       }
-      for (const {rect, values, image, content, artwork: entry, foregroundOnly} of layers) {
+      let paintingInk = false;
+      for (let j = 0; j < layers.length; j++) {
+        const {rect, values, image, content, artwork: entry, foregroundOnly} = layers[j];
         if (store && !direct && !overlay) damage.push(rect);
         gl.scissor(rect.x, direct ? height - rect.y - rect.height : rect.y, rect.width, rect.height);
         if (!foregroundOnly) {
-          const length = materialPrefix(materials[slot], values);
-          if (length) {
-            gl.bufferSubData(block, slot * stride, values, 0, length);
-            materials[slot] = values;
-          }
           if (bound !== slot) {
             gl.bindBufferRange(block, 0, uniforms, slot * stride, bytes);
             bound = slot;
@@ -623,15 +633,24 @@ async function initialize(gl, canvas, overlay, signal, standalone, {lowMemory = 
           if (verifyRecovery) check("lens draw");
         }
         if (image) {
-          gl.useProgram(ink);
-          gl.uniform1f(inkHeight, outputHeight);
-          gl.uniform4fv(box, values.subarray(0, 4));
+          if (!paintingInk) {
+            gl.useProgram(ink);
+            if (lastInkHeight !== outputHeight) {
+              gl.uniform1f(inkHeight, outputHeight);
+              lastInkHeight = outputHeight;
+            }
+            gl.enable(gl.BLEND);
+          }
+          gl.uniform4fv(box, values, 0, 4);
           bindArtwork(image, content, entry, liveImage);
           if (verifyRecovery) check("artwork upload");
           if (!content) liveImage = image;
-          gl.enable(gl.BLEND);
           gl.drawArrays(gl.TRIANGLES, 0, 3);
           if (verifyRecovery) check("artwork draw");
+          // Adjacent rails blend in order. Restore the snapshot and
+          // lens state before a reader, including at a batch boundary.
+          paintingInk = layers[j+1]?.foregroundOnly;
+          if (paintingInk) continue;
           gl.disable(gl.BLEND);
           gl.bindTexture(tex, snapshot);
           gl.useProgram(glass);
