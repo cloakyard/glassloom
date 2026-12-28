@@ -1,6 +1,7 @@
 import {bindContact,claimTouch,disabledRegion,heldVertical,sameBox,trackComposition,watchChoices} from "./contact.mjs";
 import {selectionMotion} from "./selection-motion.mjs";
-import {artwork,capsule,controlProfile} from "./dock-lens.mjs";
+import {artwork,capsule,controlProfile,tabDockLayers} from "./dock-lens.mjs";
+import {bindEditorDock,dockOptions} from "./editor-dock.mjs";
 import {usesArtwork} from "./surface.mjs";
 
 // Rasterize the text strip only when a label, selection, font or layout
@@ -88,6 +89,20 @@ export function mountPicker(group, onChange, optics = {}) {
   const choices = Array.from(group.querySelectorAll('button[role="radio"]'));
   const doc = group.ownerDocument, win = doc.defaultView;
   const segmented = group.classList.contains("gl-segmented");
+  const plate = optics.dock && group.parentElement;
+  if (optics.dock && (segmented || !plate || plate.hasAttribute("data-gl-dock") ||
+      !group.matches('[role="radiogroup"][data-gl-section]') || !choices.length ||
+      choices.some(button => button.parentElement!==group))) {
+    throw new TypeError("A dock picker needs one radiogroup section with direct radio buttons on its own plate");
+  }
+  // The dock is the sole contact recognizer and optical plate in this
+  // presentation. Keyboard preview and the committed value stay here.
+  let dock;
+  if (plate) {
+    const adaptive = dockOptions({...optics.dock,showTogether:false});
+    plate.dataset.glDock = "picker";
+    dock = bindEditorDock(plate,choices,()=>dock?.sync(),adaptive);
+  }
   const controller = new AbortController();
   const options = {signal: controller.signal};
   const composing = trackComposition(group, controller.signal);
@@ -186,7 +201,7 @@ export function mountPicker(group, onChange, optics = {}) {
     const offset = dx * drag.direction * choices.length / drag.box.width;
     motion.move(Math.max(0,Math.min(choices.length-1,drag.from+offset)),time);
   }
-  const cancelContact = bindContact(group, {
+  const cancelContact = dock ? dock.cancel : bindContact(group, {
     signal: controller.signal, coalesced: segmented,
     retainPan:segmented && heldVertical,
     begin(e,lifetime,scroll) {
@@ -254,7 +269,9 @@ export function mountPicker(group, onChange, optics = {}) {
   group.addEventListener("click", e => {
     if (e.defaultPrevented || disabledRegion(group)) return;
     const i = choices.indexOf(e.target.closest("button"));
-    if (!e.detail && available(i)) select(i);
+    // The dock owns cancellation and dispatches a single click for a
+    // direct tap or drag. Ordinary mouse clicks use native activation.
+    if ((dock || !e.detail) && available(i)) select(i);
   }, options);
   group.addEventListener("focusout", e => {
     if (!group.contains(e.relatedTarget)) reset();
@@ -262,6 +279,7 @@ export function mountPicker(group, onChange, optics = {}) {
   win.addEventListener("blur", reset, options);
   return {
     get layers() {
+      if (dock) return layers ??= tabDockLayers(dock,optics);
       if (!segmented) throw new TypeError("A picker lens needs a gl-segmented strip");
       return layers ??= pickerLayers(group,choices,state,optics,motion.needsFrame);
     },
@@ -270,7 +288,8 @@ export function mountPicker(group, onChange, optics = {}) {
       const blocked = new Set(unavailable);
       if (value !== selected || blocked.has(preview) ||
           (drag && (blocked.has(drag.origin) || blocked.has(drag.over)))) cancel();
-      if (motion && value!==selected) motion.settle(selected,value);
+      const changed = value!==selected;
+      if (motion && changed) motion.settle(selected,value);
       selected = value;
       choices.forEach((button, i) => {
         if (button.disabled !== blocked.has(i)) button.disabled = blocked.has(i);
@@ -278,11 +297,19 @@ export function mountPicker(group, onChange, optics = {}) {
       const disabled = String(cursor() < 0);
       if (group.getAttribute("aria-disabled") !== disabled) group.setAttribute("aria-disabled", disabled);
       paint(focused);
+      if (changed) dock?.sync();
     },
     focus() { paint(true); },
     destroy() {
+      if (controller.signal.aborted) return;
       reset();
       controller.abort();
+      if (dock) {
+        dock.destroy();
+        delete plate.dataset.glDock;
+        layers?.forEach(layer=>layer.destroy?.());
+        optics.dock.invalidate?.();
+      }
       if (segmented) {
         emphasized?.removeAttribute("data-gl-emphasis");
         group.style.removeProperty("--gl-count");

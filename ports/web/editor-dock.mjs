@@ -724,7 +724,11 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
   const events = new AbortController(), {signal} = events;
   const doc = root.ownerDocument, win = doc.defaultView;
   const reduced = win.matchMedia("(prefers-reduced-motion: reduce)");
-  const panels = tabs.map(tab => root.getRootNode().getElementById(tab.getAttribute("aria-controls")));
+  // A dock picker has the same grip and spring as a tab bar. Its buttons
+  // own values instead of panels, so read their native checked state.
+  const picker = root.dataset.glDock==="picker";
+  const selection = picker ? "aria-checked" : "aria-selected";
+  const panels = picker ? [] : tabs.map(tab => root.getRootNode().getElementById(tab.getAttribute("aria-controls")));
   const marker = doc.createElement("i");
   marker.className = "gl-selection";
   const face = doc.createElement("span");
@@ -748,7 +752,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
   }};
   tabAccessory.set(marker,slot);
   const usable = tab => root.contains(tab) && availableTab(tab);
-  const selected = () => tabs.find(tab => usable(tab) && tab.getAttribute("aria-selected") === "true");
+  const selected = () => tabs.find(tab => usable(tab) && tab.getAttribute(selection) === "true");
   const matches = (node,box) => {
     const now = node.getBoundingClientRect();
     return now.left === box.left && now.top === box.top && now.width === box.width && now.height === box.height;
@@ -1126,7 +1130,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
   const cancel = bindContact(root,{signal,capture:false,coalesced:true,
     begin(e) {
       flushChanges();
-      const tab = e.target.closest('button[role="tab"]');
+      const tab = e.target.closest(picker ? 'button[role="radio"]' : 'button[role="tab"]');
       if (!tabs.includes(tab) || !usable(tab) || joined) return false;
       const started = contactTime(e.pointerType==="touch",e.timeStamp);
       const idle = !lens.pending;
@@ -1377,7 +1381,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
   });
   // The initial layout callback runs before the dock is returned to its host.
   position();
-  return {sync,marker,get pending() { return lens.pending; },get lift() { return lens.value; },get deformation() { return lens.deformation; },
+  return {sync,cancel,marker,get pending() { return lens.pending; },get lift() { return lens.value; },get deformation() { return lens.deformation; },
     get verticalLift() { return lens.verticalLift; },
     get releaseStrain() { return lens.releaseStrain; },
     get edgeRate() { return lens.edgeRate; },

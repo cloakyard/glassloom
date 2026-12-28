@@ -357,7 +357,7 @@
 }
 .gl-destinations[data-gl-dock] > [data-gl-section]::before { display: none; }
 .gl-destinations[data-gl-dock] > [data-gl-section]:not([hidden]) { flex-wrap: nowrap; }
-.gl-destinations[data-gl-dock] [data-gl-section] > [role=tab] {
+.gl-destinations[data-gl-dock] [data-gl-section] > :is([role=tab],[role=radio]) {
   appearance: none;
   min-width: 44px;
   gap: 6px;
@@ -365,7 +365,7 @@
 }
 /* Use a single floating bar. The active symbol and label carry the
    accent above a neutral inset selection. Keep the focus ring separate. */
-.gl-destinations:is([data-gl-space=phone],[data-gl-space=short]) [data-gl-section] > [role=tab] {
+.gl-destinations:is([data-gl-space=phone],[data-gl-space=short]) [data-gl-section] > :is([role=tab],[role=radio]) {
   flex-direction: column;
   gap: 2px;
   font-size: .75rem;
@@ -385,7 +385,7 @@
   .gl-destinations[data-gl-dock][data-gl-live] {
     background: var(--gl-editor-live-face, light-dark(rgb(247 248 250 / .82), rgb(32 36 44 / .82)));
   }
-  .gl-destinations:is([data-gl-space=phone],[data-gl-space=short]) [data-gl-section] > [role=tab] {
+  .gl-destinations:is([data-gl-space=phone],[data-gl-space=short]) [data-gl-section] > :is([role=tab],[role=radio]) {
     gap: 4.5px;
     letter-spacing: -.02em;
     font-size: .6875rem;
@@ -395,7 +395,7 @@
     width: var(--gl-editor-icon-size, 25px);
     height: var(--gl-editor-icon-size, 25px);
   }
-  .gl-destinations:is([data-gl-space=tablet],[data-gl-space=wide]) [role=tab] {
+  .gl-destinations:is([data-gl-space=tablet],[data-gl-space=wide]) :where([data-gl-section]) > :is([role=tab],[role=radio]) {
     letter-spacing: -.02em;
   }
   /* The optical plate is inset from the hit box. A second CSS border
@@ -407,13 +407,13 @@
     box-shadow: var(--gl-lens-rim, 0 2px 8px #07132326);
   }
 }
-.gl-destinations[data-gl-dock]:not(:has([data-gl-highlight])) [role=tab][aria-selected=true],
-.gl-destinations[data-gl-dock] [role=tab][data-gl-highlight] {
+.gl-destinations[data-gl-dock]:not(:has([data-gl-highlight])) :where([data-gl-section]) > :is([role=tab][aria-selected=true],[role=radio][aria-checked=true]),
+.gl-destinations[data-gl-dock] :where([data-gl-section]) > :is([role=tab],[role=radio])[data-gl-highlight] {
   color: var(--gl-accent);
 }
-.gl-destinations[data-gl-dock] [role=tab]:is([aria-selected=true],:active):hover,
-.gl-destinations[data-gl-tracking] [role=tab]:hover { background: none; }
-.gl-destinations:not(:has([data-gl-highlight])) [aria-selected=true] svg,
+.gl-destinations[data-gl-dock] :where([data-gl-section]) > :is([role=tab],[role=radio]):is([aria-selected=true],[aria-checked=true],:active):hover,
+.gl-destinations[data-gl-tracking] :where([data-gl-section]) > :is([role=tab],[role=radio]):hover { background: none; }
+.gl-destinations:not(:has([data-gl-highlight])) :is([aria-selected=true],:where([data-gl-dock=picker]) [aria-checked=true]) svg,
 .gl-destinations [data-gl-highlight] svg { stroke-width: 2.1; }
 .gl-selection {
   position: absolute;
@@ -454,13 +454,13 @@
    the duplicate paint, leaving focus, semantics and hit regions intact. */
 .gl-destinations[data-gl-live][data-gl-tab-ink] { background: transparent; }
 .gl-destinations[data-gl-tab-ink] .gl-selection[data-gl-live] .gl-selection-face { background: none; }
-.gl-destinations[data-gl-tab-ink] [role=tab] { -webkit-text-fill-color: transparent; }
-.gl-destinations[data-gl-tab-ink] [role=tab] :is(span,svg) { opacity: 0; transform: none; transition: none; }
+.gl-destinations[data-gl-tab-ink] :where([data-gl-section]) > :is([role=tab],[role=radio]) { -webkit-text-fill-color: transparent; }
+.gl-destinations[data-gl-tab-ink] :where([data-gl-section]) > :is([role=tab],[role=radio]) :is(span,svg) { opacity: 0; transform: none; transition: none; }
 @media (prefers-contrast: more), (forced-colors: active) {
-  .gl-destinations[data-gl-dock] [role=tab]:is([aria-selected=true],[data-gl-highlight]) { color: CanvasText !important; }
+  .gl-destinations[data-gl-dock] :where([data-gl-section]) > :is([role=tab],[role=radio]):is([aria-selected=true],[aria-checked=true],[data-gl-highlight]) { color: CanvasText !important; }
   .gl-destinations[data-gl-live] .gl-selection[data-gl-live] .gl-selection-face { background: Canvas; }
-  .gl-destinations [aria-selected=true] { outline: 2px solid Highlight; outline-offset: -1px; }
-  .gl-destinations [aria-selected=true]:focus-visible { outline-offset: -5px; }
+  .gl-destinations :is([aria-selected=true],:where([data-gl-dock=picker]) [aria-checked=true]) { outline: 2px solid Highlight; outline-offset: -1px; }
+  .gl-destinations :is([aria-selected=true],:where([data-gl-dock=picker]) [aria-checked=true]):focus-visible { outline-offset: -5px; }
 }
 
 /* Search beside an adaptive tab dock. The compact row has two steps.

@@ -75,7 +75,7 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
   const {enabled = () => true, finish = () => ({}), paintIcon,
     zoom = 1.17, dispersion = .2, overhangX = .155, overhangY = .25, settleWidth = .16, spread = .05,
     elasticity = .10, switchCompression = .035, plateTravel = 3, edgeDepth = 10, releaseHighlight = .2} = options;
-  const marker = dock.indicator;
+  const marker = dock.indicator ?? dock.marker;
   if (!marker?.parentElement) throw new TypeError("Expected a mounted adaptive tab dock");
   if (!Number.isFinite(releaseHighlight) || releaseHighlight<0 || releaseHighlight>1)
     throw new RangeError("Expected a tab release highlight between zero and one");
@@ -86,6 +86,9 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
       zoom<1 || edgeDepth<0 || overhangX<0 || overhangY<0 || settleWidth<=0 || spread<0 || spread>1)
     throw new RangeError("Invalid tab lens geometry");
   const bar = marker.parentElement, face = marker.firstElementChild;
+  const picker = bar.dataset.glDock==="picker";
+  const selectedItem = picker ? '[aria-checked="true"]' : '[aria-selected="true"]';
+  const items = picker ? '[role="radio"]' : '[role="tab"]';
   const doc = bar.ownerDocument, win = doc.defaultView;
   const reduced = win.matchMedia("(prefers-reduced-motion: reduce)");
   const coarse = win.matchMedia("(any-pointer: coarse)");
@@ -134,9 +137,11 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
       reset();
       return material;
     }
-    const active = bar.querySelector("[data-gl-highlight]") ?? bar.querySelector('[aria-selected="true"]');
+    const active = bar.querySelector("[data-gl-highlight]") ?? bar.querySelector(selectedItem);
     if (!active) { reset(); return material; }
-    const tabs = [...bar.querySelectorAll('[data-gl-section]:not([hidden]) > [role="tab"]:not([hidden])')];
+    const tabs = [...bar.querySelectorAll('[data-gl-section]:not([hidden]) > '+items+':not([hidden])')];
+    // Pickers bind by index. Their radio buttons don't need DOM IDs.
+    const activeKey = picker ? tabs.indexOf(active) : active.id;
     const font = win.getComputedStyle(active), style = win.getComputedStyle(bar);
     const color = style.color, accent = font.color;
     const mouse = face.hasAttribute("data-gl-mouse");
@@ -262,7 +267,7 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
       if (face.style.translate) face.style.translate = "";
       inset = trim;
       const rest = trim ? {width:box.width,height:box.height-2*trim} : box;
-      return {...material,...ink(rest,scale,key+JSON.stringify([active.id,transfer]),paint)};
+      return {...material,...ink(rest,scale,key+JSON.stringify([activeKey,transfer]),paint)};
     }
     target = active.getBoundingClientRect();
     const grip = marker.getBoundingClientRect();
@@ -386,7 +391,7 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
       const bounds = !pressed && !lift && (!outset || returningGrid) && !shift && inset===trim
         ? {width:box.width,height} : plateBox;
       const alternate = Math.round((bounds===plateBox ? box.width : plateBox.width)*scale);
-      return {...material,[alternateInkWidth]:alternate,...ink(bounds,scale,key+active.id+"/"+frame,(ctx,w,h)=>{
+      return {...material,[alternateInkWidth]:alternate,...ink(bounds,scale,key+activeKey+"/"+frame,(ctx,w,h)=>{
         plate(ctx,w,h);
         if (opacity>0) {
           ctx.save();
@@ -492,7 +497,7 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
       dispersion:(options.dispersion ?? .75)*lift};
   });
   return [{...layer,[usesArtwork]:true,
-    needsFrame:()=>enabled() && dock.pressurePending,
+    needsFrame:()=>enabled() && (dock.pressurePending ?? dock.pending),
     paintBounds(box) {
       return outset || inset || shift ? {x:box.x-outset+shift,y:box.y+inset,width:box.width+2*outset,height:box.height-2*inset} : box;
     },

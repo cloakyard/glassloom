@@ -1513,6 +1513,37 @@ For a custom navigation button, pass `navigation: true` to [`mountGlassButton`](
 
 The touch tint and pen use a 450 ms spring with 0.22 bounce and a fixed 380 ms return with 0.48 bounce. Mouse and keyboard use 230 ms, 0.2 bounce and a 270 ms return. These springs have a 72 ms minimum lift. Setting either `touchScale` or `spring` makes touch scaling follow the tint spring too. Tune `spring` with `duration`, `bounce`, `releaseDuration`, `releaseBounce` and `minimumLift`. Feedback never delays activation. Call `listen.cancel()` to end feedback or `listen.destroy()` before removing the button.
 
+## Match a value picker to a tab bar
+
+Use `mountTabDock` for destinations and `mountPicker` with `dock` for a setting that should look and move like the adjacent tabs. Both use the same plate, lifted lens, drag and release springs. The picker exposes checked radio buttons and keeps its own keyboard behavior. Arrow keys preview a value, Space or Enter commits it and Escape cancels it.
+
+Load `layout.css` before `editor.css`. Give each group one wrapper with a direct radiogroup section. Omit the `gl-segmented` class and give the wrapper enough space for a 44 px target per option plus the two 4 px insets.
+
+```html
+<div id="finish">
+  <div data-gl-section="material" role="radiogroup" aria-label="Material">
+    <button type="button" role="radio"><span>Clear</span></button>
+    <button type="button" role="radio"><span>Regular</span></button>
+    <button type="button" role="radio"><span>Frosted</span></button>
+  </div>
+</div>
+```
+
+```js
+const group = document.querySelector("#finish [role=radiogroup]");
+const picker = mountPicker(group, index => {
+  picker.update(index);
+  setMaterial(index);
+}, {
+  dock: {invalidate: () => surface?.invalidate()},
+  plateInset: 0,
+  selectionOutset: 0,
+});
+picker.update(0);
+```
+
+Provide your own `setMaterial` and declare `let surface` before mounting. Include `...picker.layers` once in the layers passed to `mountSurface`. Those layers supply the glass for the entire group. The two zeroes keep the visible plate flush with the hit area and the inset constant across input types. Use the same values for the neighboring `tabDockLayers`. For icons, give each button an accessible name and a visible SVG, then supply `paintIcon(context, button, selected)` as in [Aperture](../../site/src/aperture/app.mjs). Call `picker.destroy()` when removing the control.
+
 ## Navigate Settings
 
 [Preferences](preferences.mjs) coordinates the switch, number field, sound picker and volume range. [Library settings](library-settings.mjs) uses the same picker and switch. To use them separately, load `layout.css` from the Web package and import `mountPicker` and `mountSwitch` from its `index.mjs`.
