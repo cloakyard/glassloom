@@ -25,6 +25,128 @@ def fixture_report(images, failures=()):
                 observations={"checkpoints": [{"stage": s, "checked": 1} for s in ("initial", "final")]})
 
 
+class NativeQuery(unittest.TestCase):
+    """Exercise the query path without a renderer, display or screenshot files."""
+
+    def receipt(self):
+        case = mac.case_info("native/context", "mouse-transfer")
+        case.update(schema=1, phase="replay", backend="macos", status="passed",
+                    session="session-abc", generation=1, build="1" * 64,
+                    settings=dict(capture="never", scale=2, viewport=dict(width=360, height=200)),
+                    checked=3, failures=[])
+        frames = [
+            dict(stage="initial", checked=1, lenses=[], input=dict(kind="initial")),
+            dict(stage="press", checked=1, changes=0, pressHandled=True,
+                 lenses=[dict(x=12.5, y=18, width=30, height=22, strength=.5, flags=1)],
+                 regions={"face": dict(bounds=[15, 20, 24, 28], changed=True)},
+                 input=dict(kind="press", args=[15, 20])),
+            dict(stage="final", checked=1, changes=1, value=2, lenses=[],
+                 input=dict(kind="burst", args=[dict(kind="home"), dict(kind="release", args=[15, 20])])),
+        ]
+        case["observations"] = dict(checkpoints=frames)
+        return case
+
+    def query(self, report, *args, error=None):
+        data = report if isinstance(report, str) else json.dumps(report)
+        command = [sys.executable, mac.__file__, "query", *args, "--report", "-"]
+        process = subprocess.run(command, text=True, input=data, capture_output=True)
+        self.assertEqual(process.returncode, 2 if error else 0, process.stderr)
+        result = json.loads(process.stdout)
+        self.assertEqual(result["phase"], "query")
+        if error:
+            self.assertEqual(result["reason"], error)
+            self.assertEqual(result["status"], "failed")
+        else:
+            self.assertEqual(result["status"], "ok")
+        return result
+
+    def test_paint_bounds_are_not_click_targets(self):
+        case = self.receipt()
+        result = self.query(case, "--stage", "press", "--at", "15,20")
+        self.assertEqual(result["areas"][0]["boundsPt"], [12.5, 18, 42.5, 40])
+        self.assertEqual(result["areas"][1]["name"], "face")
+        self.assertEqual(result["point"]["pixel"], [30, 40])
+        self.assertEqual(result["point"]["areaIndices"], [0, 1])
+        self.assertIsNone(result["point"]["clickable"])
+        self.assertIsNone(result["point"]["hitTarget"])
+        self.assertIsNone(result["componentTree"])
+        first, last = result["point"]["samples"]
+        self.assertTrue(first["pressHandled"])
+        self.assertEqual(last["changes"], 1)
+        self.assertEqual(last["events"], [dict(kind="release", args=[15, 20])])
+        result = self.query(case, "--stage", "press", "--at", "24,27.75")
+        self.assertEqual(result["point"]["areaIndices"], [0])
+        self.assertEqual(result["point"]["pixel"], [48, 55])
+        self.assertEqual(result["point"]["samples"], [])
+        result = self.query(case, "--stage", "press", "--at", "42.5,20")
+        self.assertEqual(result["point"]["areaIndices"], [])
+        self.assertEqual(self.query(case)["stage"], "final")
+
+    def test_suite_resolves_one_case_and_preserves_failures(self):
+        a, b = self.receipt(), self.receipt()
+        b.update(scenario="touch-transfer", status="failed", failures=[dict(check="press.value")])
+        frame = b["observations"]["checkpoints"][1]
+        frame.update(input=dict(kind="contact", args=dict(phase="down", x=12, y=33)), actions=["begin"])
+        suite = dict(a, phase="suite", status="failed", results=[a, b])
+        self.query(suite, error="case-required")
+        self.query(suite, "--scenario", "missing", error="case-not-found")
+        result = self.query(suite, "native/context", "--scenario", "touch-transfer", "--at", "12,33")
+        self.assertEqual(result["point"]["samples"][0]["actions"], ["begin"])
+        self.assertEqual((result["reportStatus"], result["caseStatus"]), ("failed", "failed"))
+        self.assertEqual(result["failures"], b["failures"])
+        self.assertEqual(self.query(suite, "--scenario", a["scenario"])["caseStatus"], "passed")
+
+    def test_secondary_window_and_saved_artifact(self):
+        case = self.receipt()
+        case.update(scene="native/library", scenario="settings-return")
+        case["settings"].update(viewport=dict(width=680, height=400), capture="always")
+        initial, opened, final = case["observations"]["checkpoints"]
+        for frame in (initial, final):
+            frame.update(viewport=dict(width=680, height=400), window="library")
+        opened.update(stage="opened", input="cmd-,", window="settings", viewport=dict(width=440, height=218))
+        case["artifacts"] = [dict(stage="final", width=1360, height=800, sha256="a" * 64,
+                                  path="target/inspect/session-abc/1/replay/final.png")]
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "receipt.json"
+            path.write_text(json.dumps(case, indent=2))
+            output = subprocess.check_output([*CLI, "query", "--report", path, "--stage", "opened", "--at", "15,20"])
+            result = json.loads(output)
+        self.assertEqual(result["viewportPt"], dict(width=440, height=218))
+        self.assertEqual(result["point"]["samples"], [])
+        self.assertIsNone(result["recordedArtifact"])
+        self.assertEqual(self.query(case)["recordedArtifact"], case["artifacts"][0])
+        self.query(case, "--stage", "opened", "--at", "540,190", error="invalid-point")
+        case["artifacts"][0]["path"] = "../other.png"
+        self.query(case, error="invalid-report")
+
+    def test_watch_does_not_reuse_stale_output(self):
+        case = self.receipt()
+        start = json.dumps(case) + "\n"
+        case.update(generation=2)
+        self.assertEqual(self.query(start + json.dumps(case))["generation"], 2)
+        self.query(start + json.dumps(dict(case, status="stale")), error="report-unavailable")
+        self.query(start + '{"schema":', error="invalid-report")
+
+    def test_invalid_query(self):
+        case = self.receipt()
+        for at in ("360,50", "0,200", "-1,5", "nan,4", "1,inf", "1,2,3", "none"):
+            self.query(case, "--at=" + at, error="invalid-point")
+        self.query(case, "--stage", "missing", error="stage-not-found")
+        for bad in (dict(backend="web"), dict(schema=2), dict(checked=0), dict(artifacts=[{}])):
+            self.query(dict(case, **bad), error="invalid-report")
+        frame = case["observations"]["checkpoints"][1]
+        frame["lenses"][0]["width"] = -4
+        self.query(case, "--stage", "press", error="invalid-report")
+        frame["stage"] = "initial"
+        self.query(case, error="invalid-report")
+        self.query("{}", error="invalid-report")
+        for args in (["query"], ["query", "--report", "-", "--jobs", "1"],
+                     ["query", "--report", "-", "--capture", "always"], ["list", "--stage", "final"]):
+            result = subprocess.run([sys.executable, mac.__file__, *args], input=b"", capture_output=True)
+            self.assertEqual(result.returncode, 2)
+            self.assertFalse(result.stdout)
+
+
 class Inspection(unittest.TestCase):
     def test_focus_transfer(self):
         folder = mac.ROOT / "evidence/macos/inspection/focus-transfer"

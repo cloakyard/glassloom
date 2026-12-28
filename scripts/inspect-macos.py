@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Replay registered Glassloom controls through a private build of GPUI on macOS."""
+"""Replay Glassloom controls on macOS or query a saved native report offline."""
 import argparse
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import platform
@@ -540,18 +541,216 @@ def replay(args, directory, generation):
     return result
 
 
+def read_receipt(path):
+    """Read one JSON replay, suite or the latest generation of a JSONL watch."""
+    def invalid(_):
+        raise ValueError("non-finite number")
+
+    def decode(text):
+        return json.loads(text, parse_constant=invalid)
+
+    # Watch emits one complete generation per line. Never silently select
+    # an earlier pass if the newest generation is stale or incomplete.
+    def latest(stream):
+        first = next((line for line in stream if line.strip()), "")
+        try:
+            record = decode(first)
+        except json.JSONDecodeError:  # A pretty-printed, single JSON document.
+            return decode(first + stream.read())
+        for line in stream:
+            if line.strip():
+                record = decode(line)
+        return record
+
+    if path == Path("-"):
+        return latest(sys.stdin)
+    with path.open(encoding="utf-8") as stream:
+        return latest(stream)
+
+
+def number(value):
+    return type(value) in (int, float) and math.isfinite(value)
+
+
+def frame_areas(frame):
+    """Normalize paint bounds and pixel probes, keeping their origins separate."""
+    def bounds(rect):
+        left, top, right, bottom = rect
+        if not (all(map(number, rect)) and left < right and top < bottom):
+            raise ValueError("invalid area")
+        return rect
+
+    if not isinstance(frame["lenses"], list) or not isinstance(frame.get("regions", {}), dict):
+        raise ValueError("invalid geometry")
+    for index, lens in enumerate(frame["lenses"]):
+        x, y, w, h = (lens[k] for k in ("x", "y", "width", "height"))
+        if (not all(map(number, (x, y, w, h, lens["strength"]))) or not 0 <= lens["strength"] <= 1
+                or type(lens["flags"]) is not int or not 0 <= lens["flags"] <= 255):
+            raise ValueError("invalid lens")
+        yield dict(kind="lens", index=index, boundsPt=bounds([x, y, x + w, y + h]),
+                   strength=lens["strength"], flags=lens["flags"])
+    for name, region in frame.get("regions", {}).items():
+        if (not name or ("changed" in region and type(region["changed"]) is not bool)
+                or ("coverage" in region and not (number(region["coverage"]) and 0 <= region["coverage"] <= 1))):
+            raise ValueError("invalid probe")
+        yield dict(kind="probe", name=name, boundsPt=bounds(region["bounds"]),
+                   **{k: region[k] for k in ("changed", "coverage") if k in region})
+
+
+def pointer_events(event):
+    # Library records descriptive key and click strings without coordinates.
+    if isinstance(event, str):
+        return
+    kind, args = event["kind"], event.get("args")
+    if kind == "burst":
+        for item in args:
+            yield from pointer_events(item)
+    elif kind in ("contact", "press", "release", "drag", "hover", "right-click"):
+        x, y = (args["x"], args["y"]) if kind == "contact" else args
+        if not number(x) or not number(y):
+            raise ValueError("invalid input position")
+        yield (x, y), event
+
+
+def recorded_point(position, frames, frame, viewport, scale, areas):
+    x, y = position
+    hits = []
+    for i, area in enumerate(areas):
+        left, top, right, bottom = area["boundsPt"]
+        if left <= x < right and top <= y < bottom:
+            hits.append(i)
+    # Only compare samples in the same coordinate space. A resized
+    # window or a settings sheet has a different viewport.
+    samples = []
+    for other in frames:
+        if frame.get("window") != other.get("window") or other.get("viewport", viewport) != viewport:
+            continue
+        events = [event for pos, event in pointer_events(other["input"]) if pos == position]
+        if events:
+            fields = ("actions", "pressHandled", "pressRoute", "value", "changes")
+            samples.append(dict(stage=other["stage"], events=events,
+                                **{k: other[k] for k in fields if k in other}))
+    return dict(positionPt=[x, y], pixel=[math.floor(x * scale), math.floor(y * scale)],
+                areaIndices=hits, samples=samples, clickable=None, hitTarget=None)
+
+
+def receipt_artifact(report, case, stage, viewport, scale):
+    artifact = next((a for a in case["artifacts"] if a["stage"] == stage), None)
+    if artifact is None:
+        return None
+    folder = Path("target/inspect") / report["session"] / str(report["generation"])
+    if report["phase"] == "suite":
+        folder = folder / "cases" / case["scene"] / case["scenario"]
+    if (artifact["path"] != (folder / "replay" / (stage + ".png")).as_posix()
+            or not re.fullmatch("[0-9a-f]{64}", artifact["sha256"])
+            or any(artifact[k] != viewport[k] * scale for k in ("width", "height"))):
+        raise ValueError("invalid recorded capture")
+    return artifact
+
+
+def query_receipt(args):
+    """Offline only. Never open a binary, source or image path from a receipt."""
+    def reject(reason, **details):
+        emit(backend="macos", phase="query", status="failed", reason=reason, **details)
+        return 2
+
+    try:
+        report = read_receipt(args.report)
+        if (not isinstance(report, dict) or type(report.get("schema")) is not int
+                or report["schema"] != 1 or report.get("backend") != "macos"
+                or report.get("phase") not in ("suite", "replay")):
+            return reject("invalid-report")
+        if report.get("status") not in ("passed", "failed"):
+            return reject("report-unavailable", reportStatus=report.get("status"))
+        cases = report["results"] if report["phase"] == "suite" else [report]
+        if (not isinstance(cases, list) or not cases
+                or not re.fullmatch("session-[a-zA-Z0-9_-]+", report["session"])
+                or type(report["generation"]) is not int or report["generation"] < 1
+                or not re.fullmatch("[0-9a-f]{64}", report["build"])):
+            return reject("invalid-report")
+        matches = {}
+        for case in cases:
+            scene, scenario = case["scene"], case["scenario"]
+            if not re.fullmatch(r"native/[a-z0-9-]+", scene) or not re.fullmatch(r"[a-z0-9-]+", scenario):
+                return reject("invalid-report")
+            if (args.scene is None or scene == args.scene) and (args.scenario is None or scenario == args.scenario):
+                if (scene, scenario) in matches:
+                    return reject("invalid-report")
+                matches[scene, scenario] = case
+        if not matches:
+            return reject("case-not-found")
+        if len(matches) > 1:
+            return reject("case-required", cases=[dict(scene=s, scenario=n) for s, n in matches])
+        (scene, scenario), case = next(iter(matches.items()))
+        if "observations" not in case or case["status"] not in ("passed", "failed"):
+            return reject("case-unavailable", caseStatus=case.get("status"))
+        settings = case["settings"]
+        capture = settings["capture"]
+        if (capture not in ("always", "frames", "failure", "never")
+                or settings.get("backend", "macos") != "macos"
+                or not isinstance(case["artifacts"], list)
+                or not all(isinstance(case[k], str) and case[k] for k in ("source", "implementation"))
+                or (report["status"] == "passed" and case["status"] != "passed")
+                or (case["status"] == "passed") != (not case["failures"])):
+            return reject("invalid-report")
+        validate_report(dict(case, images=[a["stage"] for a in case["artifacts"]]), capture)
+        frames = case["observations"]["checkpoints"]
+        stages = {f["stage"]: f for f in frames}
+        stage = args.stage if args.stage is not None else "final"
+        if stage not in stages:
+            return reject("stage-not-found", stages=list(stages))
+        frame = stages[stage]
+        viewport = frame_viewport(scene, settings, frame, scenario)
+        scale = settings["scale"]
+        if not (number(scale) and scale > 0
+                and all(type(viewport[k]) is int and viewport[k] > 0 for k in ("width", "height"))):
+            return reject("invalid-report")
+        areas = list(frame_areas(frame))
+        artifact = receipt_artifact(report, case, stage, viewport, scale)
+        point = None
+        if args.at is not None:
+            try:
+                x, y = map(float, args.at.split(","))
+            except ValueError:
+                return reject("invalid-point")
+            if not (0 <= x < viewport["width"] and 0 <= y < viewport["height"]):
+                return reject("invalid-point", viewportPt=viewport)
+            point = recorded_point((x, y), frames, frame, viewport, scale, areas)
+        emit(backend="macos", phase="query", status="ok", reportStatus=report["status"],
+             session=report["session"], generation=report["generation"], build=report["build"],
+             scene=scene, scenario=scenario, source=case["source"], implementation=case["implementation"],
+             caseStatus=case["status"], failures=case["failures"], stages=list(stages),
+             viewportPt=viewport, scale=scale, stage=stage, areas=areas, point=point, settings=settings,
+             observations={k: v for k, v in frame.items() if k not in ("lenses", "regions")},
+             recordedArtifact=artifact, componentTree=None)
+        return 0
+    except OSError:
+        return reject("report-unreadable")
+    except (KeyError, TypeError, ValueError, AttributeError, OverflowError, RecursionError):
+        return reject("invalid-report")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
-    parser.add_argument("command", choices=("list", "run", "watch", "suite"))
+    parser.add_argument("command", choices=("list", "run", "watch", "suite", "query"))
     parser.add_argument("scene", nargs="?", choices=CATALOG)
     parser.add_argument("--backend", choices=["macos"])
     parser.add_argument("--scenario")
+    parser.add_argument("--report", type=Path, help="query a saved native JSON/JSONL report, or - for stdin")
+    parser.add_argument("--stage", help="recorded checkpoint to query (default: final)")
+    parser.add_argument("--at", metavar="X,Y", help="window point to compare with paint, probes and recorded events")
     parser.add_argument("--starter-src", type=Path,
                         help="use a trusted Library or Glass Studio starter's src directory")
     parser.add_argument("--jobs", type=int, choices=range(1, 5))
     parser.add_argument("--capture", choices=["always", "frames", "failure", "never"])
     parser.add_argument("--json", "--jsonl", action="store_true")
     args = parser.parse_args()
+    if args.command == "query":
+        if not args.report or args.starter_src is not None or args.jobs is not None or args.capture:
+            parser.error("query requires --report and takes no build or capture options")
+        return query_receipt(args)
+    if args.report is not None or args.stage is not None or args.at is not None:
+        parser.error("--report, --stage and --at require query")
     overrides = None
     if args.starter_src is not None:
         if args.command == "list" or not CATALOG.get(args.scene, {}).get("starterFiles"):
