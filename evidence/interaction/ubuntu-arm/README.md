@@ -2,6 +2,8 @@
 
 Glassloom 0.3.0-dev.1, December 27, 2026. Ubuntu 26.10, kernel 7.3.0-23-generic aarch64, Mesa 26.2.4, GNOME Wayland with XWayland at 1×, 1280 × 800, system animations on. UTM 5.0.9 ran on an M2 Max with macOS 27.3.1. The pinned Linux ARM64 build container produced the development binaries. The guest ran the window and Vulkan probes. The final 397 Rust tests passed in the container with the software flag both on and off.
 
+Ubuntu ARM64 with Mesa lavapipe in UTM is the [0.3 Linux validation target](../../../docs/roadmap.md#release-milestones). The [Aperture follow-up](../aperture/README.md#ubuntu-arm64-in-utm) covers live lens input on Wayland and XWayland at two client scales. Physical GPU timing, monitor changes and touchscreen delivery remain separate.
+
 ## Driver selection and teardown
 
 **Use the [software Vulkan instructions](../../../docs/integration.md#ubuntu-arm64-in-utm) for this VM.** The first [Venus run](lifecycle.json) printed 800 matching frames and then [aborted](lifecycle.log). The window replays also aborted. Restricting the Vulkan loader to lavapipe alone allowed GPUI to choose virgl OpenGL. The VM process crashed during the Wayland menu probe. The host crash report showed a fault in the shader compilation path through `vrend_compile_shader` and `glGetShaderInfoLog`. The crash required a guest restart. No hardware acceleration results count here.

@@ -4,6 +4,12 @@
 
 ![Aperture on macOS with the clear lens across the surf](mac.webp)
 
+## Installation on macOS
+
+On December 28, 2026, `python3 scripts/check-starters` built all 14 standalone apps on Apple silicon. The [local registry rehearsal](../../../docs/integration.md#check-the-development-packages-on-mac) then packaged 13 crates at `0.3.0-dev.1` and compared their bytes with a publication dry run. The main crate had SHA-256 `a535626121d7a2250ae737ad600382f905439576b0e03d8d8dee760d4e592782`. No packages were published.
+
+The separate consumer built all 14 examples from the installed archive, including Aperture. Four documentation tests and 51 external API tests passed (16 for 0.1, 28 for 0.2 and 7 for development). The slider matched the [Mac accessibility reference](../slider/macos/ax.json). These results cover installation on macOS. The guest runs below use standalone binaries.
+
 ## Desktop checks
 
 | System and input | Result |

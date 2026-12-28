@@ -1,6 +1,7 @@
 // Public routes for the evidence and examples linked from repository Markdown.
 export function readingLinks(html) {
   return html
+    .replaceAll('href="aperture.md"', 'href="/showcase/aperture/"')
     .replaceAll('href="../evidence/interaction/ubuntu-arm/README.md#desktop-replays"', 'href="/source/ubuntu-arm-session.txt"')
     .replaceAll('href="../evidence/interaction/ubuntu-arm/README.md#resting-thumbs-on-white"', 'href="/source/ubuntu-arm.txt"')
     .replaceAll('href="../evidence/interaction/ubuntu-arm/README.md"', 'href="/source/ubuntu-arm.txt"')

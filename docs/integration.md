@@ -1144,6 +1144,8 @@ Next, [check the session for the 0.2 starter](#linux-setup) or [build the standa
 
 ### Ubuntu ARM64 in UTM
 
+Ubuntu ARM64 in UTM with Mesa lavapipe is the **0.3 Linux validation target**. Windows 11 ARM64 in UTM serves the same role for Windows. Run one VM at a time. Confirm Windows is stopped before starting Ubuntu and vice versa. The [recorded checks](../evidence/interaction/ubuntu-arm/README.md) cover clean shutdown after resizing, input on GNOME Wayland and XWayland, and AT-SPI. Physical GPUs and moving between monitors are follow-ups.
+
 **Use CPU Vulkan for this guest.** On Ubuntu 26.10 ARM64 in UTM 5.0.9, the default Venus Vulkan run aborted during teardown. A menu replay with virgl OpenGL crashed UTM. Prepare the current 0.3 port and use the [launcher](../scripts/ubuntu-software-vulkan) for each app, including test programs. Older binaries lack the [adapter restriction](../patches/zed-linux-software-vulkan.patch).
 
 After installing the [build packages](#linux-build-packages), open a terminal on the guest desktop in the [development checkout](#run-the-development-slider). Look for a CPU device such as `llvmpipe` in the first command.
@@ -1157,7 +1159,17 @@ After installing the [build packages](#linux-build-packages), open a terminal on
 
 Press Tab, then Right. **Glass strength** should reach 55%. For an installed starter, regenerate it from this checkout into a new directory and launch it from here with `./scripts/ubuntu-software-vulkan cargo run --manifest-path ../glassloom-slider/Cargo.toml`.
 
-The launcher points `VK_DRIVER_FILES` and `VK_ICD_FILENAMES` at Mesa lavapipe for the command and its children. It also sets `GLASSLOOM_SOFTWARE_VULKAN=1` so patched GPUI accepts only CPU Vulkan adapters, including during recovery. Setting only the Vulkan loader variables leaves OpenGL available. Use this path to check behavior. Measure performance on physical hardware.
+The launcher points `VK_DRIVER_FILES` and `VK_ICD_FILENAMES` at Mesa lavapipe for the command and its children. It also sets `GLASSLOOM_SOFTWARE_VULKAN=1` so patched GPUI accepts only CPU Vulkan adapters, including during recovery. Setting only the Vulkan loader variables leaves OpenGL available. Record the adapter and input source with each result. Report guest timings separately from physical GPU timings.
+
+To repeat the [Aperture scale check](../evidence/interaction/aperture/README.md#ubuntu-arm64-in-utm), build the example and run it on Wayland. Close the window before running the final command on XWayland. The override changes only the GPUI client scale. Leave the GNOME scale at 100%.
+
+```sh
+cargo build --locked --manifest-path ports/linux/Cargo.toml --target-dir target/ubuntu --example aperture
+./scripts/ubuntu-software-vulkan ./target/ubuntu/debug/examples/aperture
+env -u WAYLAND_DISPLAY GPUI_X11_SCALE_FACTOR=1.25 ./scripts/ubuntu-software-vulkan ./target/ubuntu/debug/examples/aperture
+```
+
+Drag the crosshair across the surf. It should stay under the pointer at both scales. Press **2**, **G** and **A** to check the grid and settings on Blue hour. At the same console zoom the default lens should grow by 25% while the size control still reads 270 pt.
 
 #### Check Wayland and XWayland on Ubuntu ARM64
 
@@ -1206,7 +1218,7 @@ To reproduce the visual checks on a machine with Docker, run `./scripts/compare-
 
 ### Check fractional scales on Linux
 
-From a full checkout, install the [capture tools](../ports/linux/Dockerfile) on the host, including the GTK portal, Xvfb, Openbox, Sway, grim, wtype, NumPy and Pillow. Run as a regular user. The following checks light windows on the host Vulkan driver. Use a fresh output directory for each run.
+From a full checkout, install the [capture tools](../ports/linux/Dockerfile) on the host, including the GTK portal, Xvfb, Openbox, Sway, grim, wtype, NumPy and Pillow. Run as a regular user. The commands below check light windows with Mesa software Vulkan on virtual displays. Use a fresh output directory for each run.
 
 ```sh
 ./scripts/prepare-linux
@@ -1214,15 +1226,15 @@ cargo build --locked --manifest-path ports/linux/Cargo.toml --example linux_glas
 out="$PWD/target/fractional"
 for scale in 1.25 1.5 1.75; do
     for backend in x11 wayland; do
-        GLASS_SCALE="$scale" dbus-run-session -- ports/linux/capture "$backend" \
+        GLASS_SCALE="$scale" ./scripts/ubuntu-software-vulkan dbus-run-session -- ports/linux/capture "$backend" \
             "$out/$backend-$scale" "$PWD/target/debug/examples/linux_glass" || exit 1
     done
 done
 python3 ports/linux/verify.py "$out" --scale 1.25 --scale 1.5 --scale 1.75 \
-    --activation-native evidence/macos/activation/light --save "$out/report" --require-hardware
+    --activation-native evidence/macos/activation/light --save "$out/report"
 ```
 
-For dark windows set `GLASS_APPEARANCE=dark` alongside `GLASS_SCALE` and replace the activation argument with `--native evidence/macos/dark --activation-native evidence/macos/activation/dark`. The verifier compares client pixels across X11 and Wayland, including clipping, overlap, focus changes and resize. It matches GPUI’s adapter to `vulkaninfo --summary`. Omit `--require-hardware` to allow software Vulkan. Both window systems use virtual displays, so physical desktop scaling still needs a separate check.
+For dark windows set `GLASS_APPEARANCE=dark` alongside `GLASS_SCALE` and replace the activation argument with `--native evidence/macos/dark --activation-native evidence/macos/activation/dark`. The verifier compares client pixels across X11 and Wayland, including clipping, overlap, focus changes and resize. It matches GPUI’s adapter to `vulkaninfo --summary`. For an optional physical GPU run outside UTM, remove `./scripts/ubuntu-software-vulkan` and pass `--require-hardware` to the verifier. Both window systems use virtual displays. Moving a window between physical monitors requires a separate check.
 
 ### Linux desktop preferences
 
@@ -5028,7 +5040,7 @@ Use this matrix to choose a preview backend. Follow the setup instructions for [
 | Platform | Rendering and appearance | Input and accessibility | Performance |
 | --- | --- | --- | --- |
 | macOS Metal | Live glass, Clear, Regular and composed Frosted. SwiftUI comparisons on an M2 Max at 2×. | Pointer, keyboard and selected accessibility actions, including AXSlider. Screen reader announcements remain open. | [32 runs at 1080p and 4K](research.md#metal-frame-times). No idle submissions. All runs exceeded the p95 latency budget. |
-| Linux wgpu | Cargo selects the Linux renderer. X11 and Wayland on Mesa llvmpipe at 1× and 2× in light and dark. | Keyboard, AT-SPI actions and slider interruption checked. Physical input devices and screen readers still need testing. | Software Vulkan only. Hardware timing and fractional scaling remain open. |
+| Linux wgpu | Cargo selects the Linux renderer. X11 and Wayland on Mesa llvmpipe at 1× and 2× in light and dark. | Keyboard, AT-SPI actions and slider interruption checked. Check spoken feedback in the guest. | [Ubuntu ARM64 in UTM](#ubuntu-arm64-in-utm) with lavapipe is the 0.3 target. Physical GPU timing, touchscreens and monitor changes are follow-ups. |
 | Windows | Opaque by default. Opt-in D3D11 glass passed [18 WARP readbacks](https://github.com/cloakyard/glassloom/actions/runs/49068128200) against SwiftUI, including high contrast and inactive windows. | The 96 DPI light Settings replay matched 13 SwiftUI states. Keyboard and selected [UI Automation checks](../release/0.2.0/verification.md) cover focus and text. Screen reader and physical input checks remain open. | Physical GPU timing remains open. |
 | Web prototype | [Glass in motion](../site/src/pages/showcase/layers.astro), [Place Library](../site/src/pages/showcase/library.astro) and [Settings](../site/src/pages/showcase/web.astro) with an app-provided backdrop, WebGPU, a WebGL 2 fallback and an opaque mode. The Web module ships separately from the desktop crates. | Keyboard, pointer and [emulated touch](../evidence/web/library.json) in Chromium, Firefox and WebKit. [Orca and zoom](../evidence/web/access.json) cover the Library on X11. [Pinyin](../evidence/web/ime.json) covers Chromium and Firefox. Physical touch remains open. | Chromium software comparisons cover [WebGPU capsules](../evidence/web/glass/results.json), [WebGL 2 capsules](../evidence/web/webgl/results.json) and [scrolling, overlap and scaling](../evidence/web/motion/results.json). [M2 Max](../evidence/web/hardware/README.md) covers Chromium and WebKit queue timing and recovery. Mobile hardware remains open. |
 

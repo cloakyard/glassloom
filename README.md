@@ -68,8 +68,8 @@ On the Web, [reuse the backdrop](ports/web/README.md#reuse-an-unchanged-backdrop
 | Platform | Rendering | What has been checked |
 | --- | --- | --- |
 | [macOS](docs/integration.md#prepare-the-macos-metal-preview) | Metal | Live windows, matched SwiftUI captures, motion and input |
-| [Windows](docs/integration.md#try-windows-d3d11) | Opaque by default, opt in to D3D11 with `windows-glass` | WARP software rendering, keyboard, touch injection and UI Automation |
-| [Linux](docs/integration.md#use-the-linux-wgpu-port) | Experimental wgpu on X11 and Wayland | Mesa software Vulkan, desktop scaling and AT-SPI |
+| [Windows](docs/integration.md#try-windows-d3d11) | Opaque by default, opt in to D3D11 with `windows-glass` | [Windows 11 ARM64 in UTM](evidence/windows/arm64/README.md), VirtIO and WARP, keyboard, touch injection and UI Automation |
+| [Linux](docs/integration.md#use-the-linux-wgpu-port) | Experimental wgpu on X11 and Wayland | [Ubuntu ARM64 in UTM](docs/integration.md#ubuntu-arm64-in-utm), Mesa software Vulkan, client scaling and AT-SPI |
 | [Web](ports/web/README.md) | Separate experimental browser module with WebGPU, WebGL 2 and opaque fallback | App-supplied backdrops, HTML controls and browser input |
 
 Physical GPU, touchscreen and assistive technology coverage varies by platform. [Current checks and gaps](docs/roadmap.md#platform-evidence)
@@ -182,7 +182,7 @@ Open [Glass calibration](http://localhost:4321/showcase/calibration/) on the loc
 
 **1.0 must-haves** · 0 of 45 components verified on all 4 platforms. 180/180 pairs have evidence (100.0%). 180 pairs still need verification.
 
-[7 of 34 release checks remain open](docs/roadmap.md#release-milestones). These checks cover different amounts of work and overlap with component testing.
+[6 of 34 release checks remain open](docs/roadmap.md#release-milestones). These checks cover different amounts of work and overlap with component testing.
 <!-- progress:end -->
 
 </details>

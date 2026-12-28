@@ -46,7 +46,7 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 - [Toolbar buttons](evidence/interaction/apple-27/buttons/toolbar/README.md) preserve lift and tint on taps that begin and end between paints.
 - Metal waits briefly for a pending presentation before redrawing an unchanged scene. [Matched launches](evidence/performance/metal/idle-launch/README.md) needed 45% fewer draws before input. Active presentation latency remains above budget.
 
-- [Ubuntu ARM64 support for testing in UTM](docs/integration.md#ubuntu-arm64-in-utm). Run the 0.3 Linux port with Mesa CPU Vulkan for a single command. Compare scripted gestures across Wayland and XWayland and check switch and slider behavior with AT-SPI.
+- [Ubuntu ARM64 in UTM](docs/integration.md#ubuntu-arm64-in-utm) with Mesa lavapipe is the 0.3 Linux validation target, alongside Windows 11 ARM64 in UTM for Windows. The launcher selects CPU Vulkan for a single command. Compare scripted gestures across Wayland and XWayland and check switch and slider behavior with AT-SPI.
 
 - The Web media slider now paints its thumb at the measured [SwiftUI endpoint centers](evidence/interaction/apple-27/catalog/0.3/limits/README.md). This fixes a half-pixel offset in both reading directions on the tested touch layouts.
 - Glass Studio can replay the filmed lens drag on macOS, X11 and Wayland. A [Metal comparison](evidence/macos/inspection/studio/README.md) checks hidden and visible frames at the same size. The Web inspector can resize the viewport during a touch scroll.
