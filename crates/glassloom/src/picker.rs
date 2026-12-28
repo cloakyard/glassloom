@@ -158,11 +158,10 @@ impl Interaction {
 
     // Reconcile a live preview before painting or exposing it to an assistive client.
     // Do not revive a cancelled drag or a stale cursor when an option returns.
-    fn reconcile(self, enabled: &[bool]) -> Self {
-        let unavailable = |i: usize| enabled.get(i) != Some(&true);
-        if self.origin.is_some_and(unavailable)
-            || self.contact.is_some_and(|c| unavailable(c.origin))
-            || self.pressed.is_some_and(unavailable)
+    fn reconcile(self, unavailable: impl Fn(usize) -> bool) -> Self {
+        let origin = self.origin.or_else(|| self.contact.map(|c| c.origin));
+        if origin.is_some_and(&unavailable)
+            || (self.pressed != origin && self.pressed.is_some_and(&unavailable))
             || self.keyboard.is_some_and(unavailable)
         {
             Self::default()
@@ -193,6 +192,7 @@ struct PickerState {
     press_focus: crate::focus::PressFocus,
     focus: FocusHandle,
     interaction: Interaction,
+    labels: Vec<SharedString>,
     selected: crate::touch::Selection<usize>,
     pending: crate::touch::PendingPress,
     motion: Option<crate::GlassPairMotion>,
@@ -372,6 +372,8 @@ struct SharedFace {
 
 /// A controlled picker. Render it with the updated selected index after an action.
 /// An out-of-range index leaves the group unselected. An empty group has no tab stop.
+/// Keep each choice's index and accessible label stable during a gesture.
+/// Replacing the origin, preview or keyboard choice cancels that input.
 #[derive(IntoElement)]
 pub struct GlassSegmentedPicker {
     id: ElementId,
@@ -511,6 +513,7 @@ impl RenderOnce for GlassSegmentedPicker {
                 press_focus: Default::default(),
                 focus,
                 interaction: Interaction::default(),
+                labels: Vec::new(),
                 selected: crate::touch::Selection::new(self.selected),
                 pending: Default::default(),
                 motion: None,
@@ -530,10 +533,11 @@ impl RenderOnce for GlassSegmentedPicker {
                 s.pending.cancel();
                 s.set(Interaction::default(), cx);
             }
-            if s.pending
-                .part()
-                .is_some_and(|i| enabled.get(i) != Some(&true))
-            {
+            // An index may still exist after its option was replaced. Compare
+            // only the active slots so unrelated edits leave a drag intact.
+            let unavailable =
+                |i: usize| enabled.get(i) != Some(&true) || s.labels.get(i) != self.labels.get(i);
+            if s.pending.part().is_some_and(&unavailable) {
                 s.pending.cancel();
             }
             let tracking = s.interaction.contact.is_some()
@@ -542,8 +546,10 @@ impl RenderOnce for GlassSegmentedPicker {
                 s.pending.cancel();
                 Interaction::default()
             } else {
-                s.interaction.reconcile(&enabled)
+                s.interaction.reconcile(unavailable)
             };
+            // Reuse this render's vector for the next input check, layout and AX.
+            s.labels = self.labels;
             s.set(interaction, cx);
             interaction
         });
@@ -571,7 +577,9 @@ impl RenderOnce for GlassSegmentedPicker {
             face.size.width
         } else {
             let text_style = window.text_style();
-            self.labels
+            state
+                .read(cx)
+                .labels
                 .iter()
                 .flat_map(|label| label.lines())
                 .map(|line| {
@@ -664,7 +672,7 @@ impl RenderOnce for GlassSegmentedPicker {
         #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
         let peer_spec = (
             self.label,
-            self.labels.clone(),
+            state.clone(),
             enabled.clone(),
             self.select.clone(),
             focus.clone(),
@@ -793,16 +801,16 @@ impl RenderOnce for GlassSegmentedPicker {
                 }
                 #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
                 {
-                    let (label, labels, enabled_for_peer, action, focus) = peer_spec;
+                    let (label, picker, enabled_for_peer, action, focus) = peer_spec;
                     let peer = w.use_keyed_state("picker-accessibility", cx, |w, cx| {
                         crate::picker_access::Peer::new(w, cx, action.clone(), focus.clone())
                     });
                     let visible = bounds.intersect(&w.content_mask().bounds);
-                    peer.update(cx, |peer, _| {
+                    peer.update(cx, |peer, cx| {
                         if let Some(peer) = peer {
                             peer.update(
                                 &label,
-                                &labels,
+                                &picker.read(cx).labels,
                                 selected,
                                 cursor_index,
                                 &enabled_for_peer,
@@ -860,7 +868,7 @@ impl RenderOnce for GlassSegmentedPicker {
 
         let system_labels =
             !shared && matches!(crate::control_style::macos_version(), Some((27, _)));
-        for (index, label) in self.labels.into_iter().enumerate() {
+        for (index, label) in state.read(cx).labels.iter().enumerate() {
             let disabled = !enabled[index];
             let checked = index == selected;
             let pressed = highlighted == Some(index);
@@ -1020,7 +1028,9 @@ impl RenderOnce for GlassSegmentedPicker {
             } else {
                 // One point of top padding shifts centered text down 0.5 pt.
                 // The native 24 pt track, selection and hit area stay fixed.
-                item = item.when(system_labels, |el| el.pt(px(1.))).child(label);
+                item = item
+                    .when(system_labels, |el| el.pt(px(1.)))
+                    .child(label.clone());
             }
             group = group.child(item);
         }
@@ -1114,6 +1124,10 @@ mod tests {
     use super::{Contact, Interaction, Slide, adjacent};
     use gpui::{MouseButton, px};
 
+    fn unavailable(enabled: &[bool]) -> impl Fn(usize) -> bool + '_ {
+        |index| enabled.get(index) != Some(&true)
+    }
+
     #[test]
     fn shared_capsule_tracks_inside_one_choice_and_reverses_without_changing_selection() {
         let down = Interaction {
@@ -1171,8 +1185,8 @@ mod tests {
         for cancelled in [
             back.mouse_move(left, false, px(51.), || unreachable!())
                 .unwrap(),
-            back.reconcile(&[true, false, true]),
-            back.reconcile(&[]),
+            back.reconcile(unavailable(&[true, false, true])),
+            back.reconcile(unavailable(&[])),
         ] {
             assert_eq!(cancelled.preview(px(48.), 3), None);
             assert!(
@@ -1337,9 +1351,14 @@ mod tests {
             ..Interaction::default()
         };
         let all = [true; 3];
-        assert_eq!(drag.reconcile(&[true, false, true]).pressed, Some(2));
+        assert_eq!(
+            drag.reconcile(unavailable(&[true, false, true])).pressed,
+            Some(2)
+        );
         for options in [&[false, true, true][..], &[true, true], &[]] {
-            let restored = drag.reconcile(options).reconcile(&all);
+            let restored = drag
+                .reconcile(unavailable(options))
+                .reconcile(unavailable(&all));
             assert_eq!(restored.origin, None);
             assert_eq!(restored.pressed, None);
         }
@@ -1347,7 +1366,9 @@ mod tests {
             keyboard: Some(1),
             ..Default::default()
         };
-        let restored = preview.reconcile(&[true, false, true]).reconcile(&all);
+        let restored = preview
+            .reconcile(unavailable(&[true, false, true]))
+            .reconcile(unavailable(&all));
         assert_eq!(restored.cursor(2, &all), Some(2));
     }
 }

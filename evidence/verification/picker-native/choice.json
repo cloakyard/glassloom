@@ -1,0 +1,1758 @@
+{
+  "scene": "native/range",
+  "settings": {
+    "adapter": "Apple M2 Max",
+    "renderer": "metal",
+    "scale": 2.0,
+    "viewport": {
+      "width": 360,
+      "height": 200
+    },
+    "nativeWindow": "hidden",
+    "activation": "simulated",
+    "appearance": "Light",
+    "reducedMotion": false,
+    "reducedTransparency": false,
+    "increasedContrast": false,
+    "backend": "macos",
+    "os": "macOS 27.3.1",
+    "capture": "frames",
+    "watch": false
+  },
+  "before": {
+    "build": "4d599b5c7191534babd5ddee07cd9f39c00cb88a1b94ff2c8757547dfebf9df4",
+    "input": "a5678b629f73fac73c71030b328dc7f41589e023a2b2116639b71ae3f19dbd39",
+    "passed": 34,
+    "checked": 3456,
+    "scenarios": 45,
+    "frames": 350
+  },
+  "after": {
+    "build": "300e7a2e847c00638fb3bfbdda0991434f62be7541aa54549ffb4cd6224bcc37",
+    "input": "d92562aae12fb55b793e513f0804650feb835194e416d0adf7b7dc2e16878b2f",
+    "passed": 45,
+    "checked": 3456,
+    "scenarios": 45,
+    "frames": 350
+  },
+  "cases": [
+    {
+      "scenario": "mouse-choice-replace",
+      "checked": 70,
+      "stages": [
+        "initial",
+        "press",
+        "replace",
+        "late-up",
+        "retry",
+        "release",
+        "final"
+      ],
+      "inputs": [
+        {
+          "kind": "initial"
+        },
+        {
+          "kind": "press",
+          "args": [
+            244,
+            100
+          ]
+        },
+        {
+          "kind": "replace-choice",
+          "args": 2
+        },
+        {
+          "kind": "release",
+          "args": [
+            244,
+            100
+          ]
+        },
+        {
+          "kind": "press",
+          "args": [
+            244,
+            100
+          ]
+        },
+        {
+          "kind": "release",
+          "args": [
+            244,
+            100
+          ]
+        },
+        {
+          "kind": "replace-choice",
+          "args": null
+        }
+      ],
+      "contacts": [],
+      "before": {
+        "status": "failed",
+        "firstFailure": {
+          "check": "replace.far",
+          "expected": false,
+          "actual": true
+        },
+        "values": [
+          0,
+          0,
+          0,
+          2,
+          2,
+          2,
+          2
+        ],
+        "changes": [
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1
+        ],
+        "replaced": 2,
+        "changedRegions": [
+          "far",
+          "label"
+        ]
+      },
+      "after": {
+        "status": "passed",
+        "firstFailure": null,
+        "values": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          2
+        ],
+        "changes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "replaced": 2,
+        "changedRegions": [
+          "label"
+        ]
+      }
+    },
+    {
+      "scenario": "touch-choice-replace",
+      "checked": 74,
+      "stages": [
+        "initial",
+        "press",
+        "replace",
+        "late-up",
+        "retry",
+        "release",
+        "final"
+      ],
+      "inputs": [
+        {
+          "kind": "initial"
+        },
+        {
+          "kind": "contact",
+          "args": {
+            "id": 1,
+            "phase": "down",
+            "x": 244,
+            "y": 100
+          }
+        },
+        {
+          "kind": "replace-choice",
+          "args": 2
+        },
+        {
+          "kind": "contact",
+          "args": {
+            "id": 1,
+            "phase": "up",
+            "x": 244,
+            "y": 100
+          }
+        },
+        {
+          "kind": "contact",
+          "args": {
+            "id": 2,
+            "phase": "down",
+            "x": 244,
+            "y": 100
+          }
+        },
+        {
+          "kind": "contact",
+          "args": {
+            "id": 2,
+            "phase": "up",
+            "x": 244,
+            "y": 100
+          }
+        },
+        {
+          "kind": "replace-choice",
+          "args": null
+        }
+      ],
+      "contacts": [
+        [
+          "begin"
+        ],
+        [
+          "tap"
+        ],
+        [
+          "begin"
+        ],
+        [
+          "tap"
+        ]
+      ],
+      "before": {
+        "status": "failed",
+        "firstFailure": {
+          "check": "replace.far",
+          "expected": false,
+          "actual": true
+        },
+        "values": [
+          0,
+          0,
+          0,
+          2,
+          2,
+          2,
+          2
+        ],
+        "changes": [
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1
+        ],
+        "replaced": 2,
+        "changedRegions": [
+          "far",
+          "label"
+        ]
+      },
+      "after": {
+        "status": "passed",
+        "firstFailure": null,
+        "values": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          2
+        ],
+        "changes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "replaced": 2,
+        "changedRegions": [
+          "label"
+        ]
+      }
+    },
+    {
+      "scenario": "touch-choice-expanded",
+      "checked": 74,
+      "stages": [
+        "initial",
+        "press",
+        "replace",
+        "late-up",
+        "retry",
+        "release",
+        "final"
+      ],
+      "inputs": [
+        {
+          "kind": "initial"
+        },
+        {
+          "kind": "contact",
+          "args": {
+            "id": 1,
+            "phase": "down",
+            "x": 244,
+            "y": 82
+          }
+        },
+        {
+          "kind": "replace-choice",
+          "args": 2
+        },
+        {
+          "kind": "contact",
+          "args": {
+            "id": 1,
+            "phase": "up",
+            "x": 244,
+            "y": 82
+          }
+        },
+        {
+          "kind": "contact",
+          "args": {
+            "id": 2,
+            "phase": "down",
+            "x": 244,
+            "y": 82
+          }
+        },
+        {
+          "kind": "contact",
+          "args": {
+            "id": 2,
+            "phase": "up",
+            "x": 244,
+            "y": 82
+          }
+        },
+        {
+          "kind": "replace-choice",
+          "args": null
+        }
+      ],
+      "contacts": [
+        [
+          "begin"
+        ],
+        [
+          "tap"
+        ],
+        [
+          "begin"
+        ],
+        [
+          "tap"
+        ]
+      ],
+      "before": {
+        "status": "failed",
+        "firstFailure": {
+          "check": "replace.far",
+          "expected": false,
+          "actual": true
+        },
+        "values": [
+          0,
+          0,
+          0,
+          2,
+          2,
+          2,
+          2
+        ],
+        "changes": [
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1
+        ],
+        "replaced": 2,
+        "changedRegions": [
+          "far",
+          "label"
+        ]
+      },
+      "after": {
+        "status": "passed",
+        "firstFailure": null,
+        "values": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          2
+        ],
+        "changes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "replaced": 2,
+        "changedRegions": [
+          "label"
+        ]
+      }
+    },
+    {
+      "scenario": "mouse-choice-restore",
+      "checked": 81,
+      "stages": [
+        "initial",
+        "press",
+        "replace",
+        "restore",
+        "late-up",
+        "retry",
+        "release",
+        "final"
+      ],
+      "inputs": [
+        {
+          "kind": "initial"
+        },
+        {
+          "kind": "press",
+          "args": [
+            244,
+            100
+          ]
+        },
+        {
+          "kind": "replace-choice",
+          "args": 2
+        },
+        {
+          "kind": "replace-choice",
+          "args": null
+        },
+        {
+          "kind": "release",
+          "args": [
+            244,
+            100
+          ]
+        },
+        {
+          "kind": "press",
+          "args": [
+            244,
+            100
+          ]
+        },
+        {
+          "kind": "release",
+          "args": [
+            244,
+            100
+          ]
+        },
+        {
+          "kind": "replace-choice",
+          "args": null
+        }
+      ],
+      "contacts": [],
+      "before": {
+        "status": "failed",
+        "firstFailure": {
+          "check": "replace.far",
+          "expected": false,
+          "actual": true
+        },
+        "values": [
+          0,
+          0,
+          0,
+          0,
+          2,
+          2,
+          2,
+          2
+        ],
+        "changes": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1
+        ],
+        "replaced": 2,
+        "changedRegions": [
+          "far",
+          "label"
+        ],
+        "pictures": {
+          "late-up": "942a3a59fa0b4fb32ec684850cbbd2f29863b8f2555174e657b1cc7d7a6d857f"
+        }
+      },
+      "after": {
+        "status": "passed",
+        "firstFailure": null,
+        "values": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          2
+        ],
+        "changes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "replaced": 2,
+        "changedRegions": [
+          "label"
+        ],
+        "pictures": {
+          "late-up": "0a56bab5a12172c4cae0369f3387c9d816fb81f7eb0314173eccfa7fa523d367"
+        }
+      }
+    },
+    {
+      "scenario": "touch-choice-restore",
+      "checked": 85,
+      "stages": [
+        "initial",
+        "press",
+        "replace",
+        "restore",
+        "late-up",
+        "retry",
+        "release",
+        "final"
+      ],
+      "inputs": [
+        {
+          "kind": "initial"
+        },
+        {
+          "kind": "contact",
+          "args": {
+            "id": 1,
+            "phase": "down",
+            "x": 244,
+            "y": 100
+          }
+        },
+        {
+          "kind": "replace-choice",
+          "args": 2
+        },
+        {
+          "kind": "replace-choice",
+          "args": null
+        },
+        {
+          "kind": "contact",
+          "args": {
+            "id": 1,
+            "phase": "up",
+            "x": 244,
+            "y": 100
+          }
+        },
+        {
+          "kind": "contact",
+          "args": {
+            "id": 2,
+            "phase": "down",
+            "x": 244,
+            "y": 100
+          }
+        },
+        {
+          "kind": "contact",
+          "args": {
+            "id": 2,
+            "phase": "up",
+            "x": 244,
+            "y": 100
+          }
+        },
+        {
+          "kind": "replace-choice",
+          "args": null
+        }
+      ],
+      "contacts": [
+        [
+          "begin"
+        ],
+        [
+          "tap"
+        ],
+        [
+          "begin"
+        ],
+        [
+          "tap"
+        ]
+      ],
+      "before": {
+        "status": "failed",
+        "firstFailure": {
+          "check": "replace.far",
+          "expected": false,
+          "actual": true
+        },
+        "values": [
+          0,
+          0,
+          0,
+          0,
+          2,
+          2,
+          2,
+          2
+        ],
+        "changes": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1
+        ],
+        "replaced": 2,
+        "changedRegions": [
+          "far",
+          "label"
+        ]
+      },
+      "after": {
+        "status": "passed",
+        "firstFailure": null,
+        "values": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          2
+        ],
+        "changes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "replaced": 2,
+        "changedRegions": [
+          "label"
+        ]
+      }
+    },
+    {
+      "scenario": "mouse-choice-origin",
+      "checked": 80,
+      "stages": [
+        "initial",
+        "press",
+        "cross",
+        "replace",
+        "late-up",
+        "retry",
+        "release",
+        "final"
+      ],
+      "inputs": [
+        {
+          "kind": "initial"
+        },
+        {
+          "kind": "press",
+          "args": [
+            116,
+            100
+          ]
+        },
+        {
+          "kind": "drag",
+          "args": [
+            244,
+            100
+          ]
+        },
+        {
+          "kind": "replace-choice",
+          "args": 0
+        },
+        {
+          "kind": "release",
+          "args": [
+            244,
+            100
+          ]
+        },
+        {
+          "kind": "press",
+          "args": [
+            244,
+            100
+          ]
+        },
+        {
+          "kind": "release",
+          "args": [
+            244,
+            100
+          ]
+        },
+        {
+          "kind": "replace-choice",
+          "args": null
+        }
+      ],
+      "contacts": [],
+      "before": {
+        "status": "failed",
+        "firstFailure": {
+          "check": "replace.far",
+          "expected": false,
+          "actual": true
+        },
+        "values": [
+          0,
+          0,
+          0,
+          0,
+          2,
+          2,
+          2,
+          2
+        ],
+        "changes": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1
+        ],
+        "replaced": 0,
+        "changedRegions": [
+          "label",
+          "far"
+        ]
+      },
+      "after": {
+        "status": "passed",
+        "firstFailure": null,
+        "values": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          2
+        ],
+        "changes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "replaced": 0,
+        "changedRegions": [
+          "label"
+        ]
+      }
+    },
+    {
+      "scenario": "touch-choice-origin",
+      "checked": 85,
+      "stages": [
+        "initial",
+        "press",
+        "cross",
+        "replace",
+        "late-up",
+        "retry",
+        "release",
+        "final"
+      ],
+      "inputs": [
+        {
+          "kind": "initial"
+        },
+        {
+          "kind": "contact",
+          "args": {
+            "id": 1,
+            "phase": "down",
+            "x": 116,
+            "y": 100
+          }
+        },
+        {
+          "kind": "contact",
+          "args": {
+            "id": 1,
+            "phase": "move",
+            "x": 244,
+            "y": 100
+          }
+        },
+        {
+          "kind": "replace-choice",
+          "args": 0
+        },
+        {
+          "kind": "contact",
+          "args": {
+            "id": 1,
+            "phase": "up",
+            "x": 244,
+            "y": 100
+          }
+        },
+        {
+          "kind": "contact",
+          "args": {
+            "id": 2,
+            "phase": "down",
+            "x": 244,
+            "y": 100
+          }
+        },
+        {
+          "kind": "contact",
+          "args": {
+            "id": 2,
+            "phase": "up",
+            "x": 244,
+            "y": 100
+          }
+        },
+        {
+          "kind": "replace-choice",
+          "args": null
+        }
+      ],
+      "contacts": [
+        [
+          "begin"
+        ],
+        [
+          "drag-started",
+          "drag-moved"
+        ],
+        [
+          "drag-ended"
+        ],
+        [
+          "begin"
+        ],
+        [
+          "tap"
+        ]
+      ],
+      "before": {
+        "status": "failed",
+        "firstFailure": {
+          "check": "replace.far",
+          "expected": false,
+          "actual": true
+        },
+        "values": [
+          0,
+          0,
+          0,
+          0,
+          2,
+          2,
+          2,
+          2
+        ],
+        "changes": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1
+        ],
+        "replaced": 0,
+        "changedRegions": [
+          "label",
+          "far"
+        ],
+        "pictures": {
+          "replace": "2aaad1cca4318ce3435d3bef3387e90c44fe4180da7d2a3f4e4ee543b80eadcc"
+        }
+      },
+      "after": {
+        "status": "passed",
+        "firstFailure": null,
+        "values": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          2
+        ],
+        "changes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "replaced": 0,
+        "changedRegions": [
+          "label"
+        ],
+        "pictures": {
+          "replace": "70d24cd86f599eb9c8cf15c0237b515f6643baeefa6e69e65383e0005dbed69a"
+        }
+      }
+    },
+    {
+      "scenario": "mouse-choice-target",
+      "checked": 80,
+      "stages": [
+        "initial",
+        "press",
+        "cross",
+        "replace",
+        "late-up",
+        "retry",
+        "release",
+        "final"
+      ],
+      "inputs": [
+        {
+          "kind": "initial"
+        },
+        {
+          "kind": "press",
+          "args": [
+            116,
+            100
+          ]
+        },
+        {
+          "kind": "drag",
+          "args": [
+            244,
+            100
+          ]
+        },
+        {
+          "kind": "replace-choice",
+          "args": 2
+        },
+        {
+          "kind": "release",
+          "args": [
+            244,
+            100
+          ]
+        },
+        {
+          "kind": "press",
+          "args": [
+            244,
+            100
+          ]
+        },
+        {
+          "kind": "release",
+          "args": [
+            244,
+            100
+          ]
+        },
+        {
+          "kind": "replace-choice",
+          "args": null
+        }
+      ],
+      "contacts": [],
+      "before": {
+        "status": "failed",
+        "firstFailure": {
+          "check": "replace.far",
+          "expected": false,
+          "actual": true
+        },
+        "values": [
+          0,
+          0,
+          0,
+          0,
+          2,
+          2,
+          2,
+          2
+        ],
+        "changes": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1
+        ],
+        "replaced": 2,
+        "changedRegions": [
+          "far",
+          "label"
+        ]
+      },
+      "after": {
+        "status": "passed",
+        "firstFailure": null,
+        "values": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          2
+        ],
+        "changes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "replaced": 2,
+        "changedRegions": [
+          "label"
+        ]
+      }
+    },
+    {
+      "scenario": "touch-choice-target",
+      "checked": 85,
+      "stages": [
+        "initial",
+        "press",
+        "cross",
+        "replace",
+        "late-up",
+        "retry",
+        "release",
+        "final"
+      ],
+      "inputs": [
+        {
+          "kind": "initial"
+        },
+        {
+          "kind": "contact",
+          "args": {
+            "id": 1,
+            "phase": "down",
+            "x": 116,
+            "y": 100
+          }
+        },
+        {
+          "kind": "contact",
+          "args": {
+            "id": 1,
+            "phase": "move",
+            "x": 244,
+            "y": 100
+          }
+        },
+        {
+          "kind": "replace-choice",
+          "args": 2
+        },
+        {
+          "kind": "contact",
+          "args": {
+            "id": 1,
+            "phase": "up",
+            "x": 244,
+            "y": 100
+          }
+        },
+        {
+          "kind": "contact",
+          "args": {
+            "id": 2,
+            "phase": "down",
+            "x": 244,
+            "y": 100
+          }
+        },
+        {
+          "kind": "contact",
+          "args": {
+            "id": 2,
+            "phase": "up",
+            "x": 244,
+            "y": 100
+          }
+        },
+        {
+          "kind": "replace-choice",
+          "args": null
+        }
+      ],
+      "contacts": [
+        [
+          "begin"
+        ],
+        [
+          "drag-started",
+          "drag-moved"
+        ],
+        [
+          "drag-ended"
+        ],
+        [
+          "begin"
+        ],
+        [
+          "tap"
+        ]
+      ],
+      "before": {
+        "status": "failed",
+        "firstFailure": {
+          "check": "replace.far",
+          "expected": false,
+          "actual": true
+        },
+        "values": [
+          0,
+          0,
+          0,
+          0,
+          2,
+          2,
+          2,
+          2
+        ],
+        "changes": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1
+        ],
+        "replaced": 2,
+        "changedRegions": [
+          "far",
+          "label"
+        ]
+      },
+      "after": {
+        "status": "passed",
+        "firstFailure": null,
+        "values": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          2
+        ],
+        "changes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "replaced": 2,
+        "changedRegions": [
+          "label"
+        ]
+      }
+    },
+    {
+      "scenario": "mouse-choice-other",
+      "checked": 60,
+      "stages": [
+        "initial",
+        "press",
+        "cross",
+        "replace",
+        "late-up",
+        "final"
+      ],
+      "inputs": [
+        {
+          "kind": "initial"
+        },
+        {
+          "kind": "press",
+          "args": [
+            116,
+            100
+          ]
+        },
+        {
+          "kind": "drag",
+          "args": [
+            244,
+            100
+          ]
+        },
+        {
+          "kind": "replace-choice",
+          "args": 1
+        },
+        {
+          "kind": "release",
+          "args": [
+            244,
+            100
+          ]
+        },
+        {
+          "kind": "replace-choice",
+          "args": null
+        }
+      ],
+      "contacts": [],
+      "before": {
+        "status": "passed",
+        "firstFailure": null,
+        "values": [
+          0,
+          0,
+          0,
+          0,
+          2,
+          2
+        ],
+        "changes": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "replaced": 1,
+        "changedRegions": [
+          "label",
+          "far"
+        ]
+      },
+      "after": {
+        "status": "passed",
+        "firstFailure": null,
+        "values": [
+          0,
+          0,
+          0,
+          0,
+          2,
+          2
+        ],
+        "changes": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "replaced": 1,
+        "changedRegions": [
+          "label",
+          "far"
+        ]
+      }
+    },
+    {
+      "scenario": "touch-choice-other",
+      "checked": 63,
+      "stages": [
+        "initial",
+        "press",
+        "cross",
+        "replace",
+        "late-up",
+        "final"
+      ],
+      "inputs": [
+        {
+          "kind": "initial"
+        },
+        {
+          "kind": "contact",
+          "args": {
+            "id": 1,
+            "phase": "down",
+            "x": 116,
+            "y": 100
+          }
+        },
+        {
+          "kind": "contact",
+          "args": {
+            "id": 1,
+            "phase": "move",
+            "x": 244,
+            "y": 100
+          }
+        },
+        {
+          "kind": "replace-choice",
+          "args": 1
+        },
+        {
+          "kind": "contact",
+          "args": {
+            "id": 1,
+            "phase": "up",
+            "x": 244,
+            "y": 100
+          }
+        },
+        {
+          "kind": "replace-choice",
+          "args": null
+        }
+      ],
+      "contacts": [
+        [
+          "begin"
+        ],
+        [
+          "drag-started",
+          "drag-moved"
+        ],
+        [
+          "drag-ended"
+        ]
+      ],
+      "before": {
+        "status": "passed",
+        "firstFailure": null,
+        "values": [
+          0,
+          0,
+          0,
+          0,
+          2,
+          2
+        ],
+        "changes": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "replaced": 1,
+        "changedRegions": [
+          "label",
+          "far"
+        ]
+      },
+      "after": {
+        "status": "passed",
+        "firstFailure": null,
+        "values": [
+          0,
+          0,
+          0,
+          0,
+          2,
+          2
+        ],
+        "changes": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "replaced": 1,
+        "changedRegions": [
+          "label",
+          "far"
+        ]
+      }
+    },
+    {
+      "scenario": "key-choice-replace",
+      "checked": 86,
+      "stages": [
+        "initial",
+        "focus",
+        "cursor",
+        "replace",
+        "late-up",
+        "retry",
+        "release",
+        "final"
+      ],
+      "inputs": [
+        {
+          "kind": "initial"
+        },
+        {
+          "kind": "focus-next"
+        },
+        {
+          "kind": "arrow-right"
+        },
+        {
+          "kind": "replace-choice",
+          "args": 1
+        },
+        {
+          "kind": "space"
+        },
+        {
+          "kind": "arrow-right"
+        },
+        {
+          "kind": "space"
+        },
+        {
+          "kind": "replace-choice",
+          "args": null
+        }
+      ],
+      "contacts": [],
+      "before": {
+        "status": "failed",
+        "firstFailure": {
+          "check": "late-up.value",
+          "expected": 0,
+          "actual": 1
+        },
+        "values": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          2,
+          2
+        ],
+        "changes": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          2,
+          2
+        ],
+        "replaced": 1,
+        "changedRegions": [
+          "label"
+        ],
+        "pictures": {
+          "replace": "f33587e745990bb04f18caff379d8e9ea35748fcb92e8e9583ff00fd3d2e48ed"
+        }
+      },
+      "after": {
+        "status": "passed",
+        "firstFailure": null,
+        "values": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "changes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "replaced": 1,
+        "changedRegions": [
+          "label"
+        ],
+        "pictures": {
+          "replace": "f5d9d804e8e4a773a175b6a100ca369cf2dd3ba0c4aa2e366c118b104e23f688"
+        }
+      }
+    },
+    {
+      "scenario": "key-choice-restore",
+      "checked": 97,
+      "stages": [
+        "initial",
+        "focus",
+        "cursor",
+        "replace",
+        "restore",
+        "late-up",
+        "retry",
+        "release",
+        "final"
+      ],
+      "inputs": [
+        {
+          "kind": "initial"
+        },
+        {
+          "kind": "focus-next"
+        },
+        {
+          "kind": "arrow-right"
+        },
+        {
+          "kind": "replace-choice",
+          "args": 1
+        },
+        {
+          "kind": "replace-choice",
+          "args": null
+        },
+        {
+          "kind": "space"
+        },
+        {
+          "kind": "arrow-right"
+        },
+        {
+          "kind": "space"
+        },
+        {
+          "kind": "replace-choice",
+          "args": null
+        }
+      ],
+      "contacts": [],
+      "before": {
+        "status": "failed",
+        "firstFailure": {
+          "check": "late-up.value",
+          "expected": 0,
+          "actual": 1
+        },
+        "values": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          2,
+          2
+        ],
+        "changes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          2,
+          2
+        ],
+        "replaced": 1,
+        "changedRegions": [
+          "label"
+        ]
+      },
+      "after": {
+        "status": "passed",
+        "firstFailure": null,
+        "values": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "changes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "replaced": 1,
+        "changedRegions": [
+          "label"
+        ]
+      }
+    },
+    {
+      "scenario": "key-choice-other",
+      "checked": 64,
+      "stages": [
+        "initial",
+        "focus",
+        "cursor",
+        "replace",
+        "late-up",
+        "final"
+      ],
+      "inputs": [
+        {
+          "kind": "initial"
+        },
+        {
+          "kind": "focus-next"
+        },
+        {
+          "kind": "arrow-right"
+        },
+        {
+          "kind": "replace-choice",
+          "args": 2
+        },
+        {
+          "kind": "space"
+        },
+        {
+          "kind": "replace-choice",
+          "args": null
+        }
+      ],
+      "contacts": [],
+      "before": {
+        "status": "passed",
+        "firstFailure": null,
+        "values": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "changes": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "replaced": 2,
+        "changedRegions": [
+          "label"
+        ]
+      },
+      "after": {
+        "status": "passed",
+        "firstFailure": null,
+        "values": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "changes": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "replaced": 2,
+        "changedRegions": [
+          "label"
+        ]
+      }
+    }
+  ]
+}

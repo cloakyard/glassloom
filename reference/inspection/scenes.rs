@@ -65,6 +65,7 @@ struct Viewer {
     press_handled: bool,
     cover_notes: bool,
     relocated: Option<bool>,
+    replaced_choice: Option<usize>,
     switch_disabled: bool,
     finish_disabled_drag: bool,
     scroll: crate::scroll::Scroll,
@@ -135,7 +136,13 @@ impl Render for Viewer {
                 GlassSegmentedPicker::new(
                     "range",
                     "Range",
-                    ["Near", "Mid", "Far"],
+                    {
+                        let mut choices = ["Near", "Mid", "Far"];
+                        if let Some(index) = self.replaced_choice {
+                            choices[index] = "New";
+                        }
+                        choices
+                    },
                     value,
                     move |index, _, cx| change(Control::Range(index), cx),
                 )
@@ -287,6 +294,7 @@ pub fn open(cx: &mut App, scene: &str, scenario: &str) -> gpui::AnyWindowHandle 
                 press_handled: false,
                 cover_notes: false,
                 relocated,
+                replaced_choice: None,
                 switch_disabled: false,
                 finish_disabled_drag,
                 scroll: Default::default(),
@@ -317,6 +325,7 @@ enum Input {
     Relocate(bool),
     CoverNotes(bool),
     SwapCommand(bool),
+    ReplaceChoice(Option<usize>),
     ReduceMotion,
     Contact {
         id: u32,
@@ -1146,6 +1155,79 @@ pub fn actions(scene: &str, scenario: &str) -> Vec<Action> {
             check("release", sample(1, Up, 170, 100, &["tap"]), 1),
             check("final", WaitMs(120), 1),
         ],
+        ("native/range", name) if name.contains("-choice-") => {
+            // The selected value and the three segment bounds stay fixed.
+            // Change the label in one slot, then allow the old input to finish.
+            let key = name.starts_with("key-");
+            let touch = name.starts_with("touch-");
+            let other = name.ends_with("-other");
+            let drag = !key && (other || name.ends_with("-target") || name.ends_with("-origin"));
+            let x = if drag { 116 } else { 244 };
+            let y = if name.ends_with("-expanded") { 82 } else { 100 };
+            let mut steps = vec![picker("initial", Initial, 0, 0)];
+            if key {
+                steps.extend([
+                    picker("focus", FocusNext, 0, 0),
+                    picker("cursor", ArrowRight, 0, 0),
+                ]);
+            } else {
+                let start = if touch {
+                    sample(1, Down, x, y, &["begin"])
+                } else {
+                    Press(x, y)
+                };
+                steps.push(picker("press", start, 0, 0));
+                if drag {
+                    let cross = if touch {
+                        sample(1, Move, 244, y, claim)
+                    } else {
+                        Drag(244, y)
+                    };
+                    steps.push(picker("cross", cross, 0, 0));
+                }
+            }
+            let replacement = if name.ends_with("-origin") {
+                0
+            } else if key != other {
+                1
+            } else {
+                2
+            };
+            steps.push(picker("replace", ReplaceChoice(Some(replacement)), 0, 0));
+            if name.ends_with("-restore") {
+                steps.push(picker("restore", ReplaceChoice(None), 0, 0));
+            }
+            let finish = if key {
+                Space
+            } else if touch {
+                sample(1, Up, 244, y, if drag { &["drag-ended"] } else { &["tap"] })
+            } else {
+                Release(244, y)
+            };
+            let goal = if key { 1 } else { 2 };
+            let changed = usize::from(other);
+            steps.push(picker("late-up", finish, goal * changed, changed));
+            if !other {
+                let retry = if key {
+                    ArrowRight
+                } else if touch {
+                    sample(2, Down, 244, y, &["begin"])
+                } else {
+                    Press(244, y)
+                };
+                let lift = if touch {
+                    sample(2, Up, 244, y, &["tap"])
+                } else {
+                    finish
+                };
+                steps.extend([
+                    picker("retry", retry, 0, 0),
+                    picker("release", lift, goal, 1),
+                ]);
+            }
+            steps.push(picker("final", ReplaceChoice(None), goal, 1));
+            steps
+        }
         ("native/range", "touch-tap") => vec![
             picker("initial", Initial, 0, 0),
             picker("press", sample(1, Down, 244, 100, &["begin"]), 0, 0),
@@ -1742,6 +1824,10 @@ impl Input {
                 host.menu.alternate = alternate;
                 cx.notify();
             }),
+            ReplaceChoice(index) => viewer(window).update(cx, |host, cx| {
+                host.replaced_choice = index;
+                cx.notify();
+            }),
             CoverNotes(covered) => viewer(window).update(cx, |host, cx| {
                 host.cover_notes = covered;
                 cx.notify();
@@ -1954,6 +2040,9 @@ impl Action {
         if !matches!(self.expected, Control::Timeline(_)) {
             check("value", json!(self.expected), json!(value));
             check("changes", json!(self.changes), json!(host.changes));
+        }
+        if let Input::ReplaceChoice(choice) = self.input {
+            check("replacedChoice", json!(choice), json!(host.replaced_choice));
         }
         if matches!(host.value, Control::Soundings(_))
             && matches!(self.input, Input::Disable | Input::Enable)

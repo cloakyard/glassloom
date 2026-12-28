@@ -591,6 +591,35 @@ class Inspection(unittest.TestCase):
             digest = hashlib.sha256((folder / (version + ".png")).read_bytes()).hexdigest()
             self.assertEqual(frame["keyPng"], digest)
 
+    def test_picker_choice_replacement(self):
+        folder = mac.ROOT / "evidence/verification/picker-native"
+        report = json.loads((folder / "choice.json").read_bytes())
+        cases = {case["scenario"]: case for case in report["cases"]}
+        self.assertEqual(set(cases), {name for name in mac.CATALOG["native/range"]["scenarios"]
+                                      if "-choice-" in name})
+        for name, case in cases.items():
+            with self.subTest(scenario=name):
+                other = name.endswith("-other")
+                key = name.startswith("key-")
+                late = case["stages"].index("late-up")
+                goal = 1 if key else 2
+                self.assertEqual(case["before"]["status"], "passed" if other else "failed")
+                self.assertEqual(case["after"]["status"], "passed")
+                for version in ("before", "after"):
+                    replay = case[version]
+                    commit = late if other or version == "before" else case["stages"].index("release")
+                    expected = [int(i >= commit) for i in range(len(case["stages"]))]
+                    if key and not other and version == "before":
+                        # After the stale key selected Mid the retry advanced again to Far.
+                        expected[-2:] = [2, 2]
+                    self.assertEqual(replay["changes"], expected)
+                    self.assertEqual(replay["values"], [v * goal for v in expected])
+                    self.assertIn("label", replay["changedRegions"])
+                    self.assertEqual("far" in replay["changedRegions"], not key and (other or version == "before"))
+                    for stage, digest in replay.get("pictures", {}).items():
+                        path = folder / f"{name}-{stage}-{version}.png"
+                        self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), digest)
+
     def test_control_ownership(self):
         folder = mac.ROOT / "evidence/macos/inspection/control-ownership"
         report = json.loads((folder / "replays.json").read_bytes())

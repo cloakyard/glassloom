@@ -526,6 +526,33 @@ impl Frame {
                 region(self, "lower", [173, 102, 187, 109], lower);
             }
             "native/range" => {
+                if scenario.contains("-choice-") && stage != "final" {
+                    // Sample the tint clear of the updated text and focus ring.
+                    // The replaced glyphs alone must not count as feedback.
+                    let key = scenario.starts_with("key-");
+                    let other = scenario.ends_with("-other");
+                    let drag =
+                        other || scenario.ends_with("-origin") || scenario.ends_with("-target");
+                    let active = match stage {
+                        "press" if drag => Some(0),
+                        "press" | "cross" | "retry" if !key => Some(2),
+                        "replace" if other && !key => Some(2),
+                        _ => None,
+                    };
+                    for (i, name) in ["near", "middle", "far"].into_iter().enumerate() {
+                        let left = 84 + 64 * i as u32;
+                        let changed = if value == 0 {
+                            active == Some(i)
+                        } else {
+                            i == 0 || i == value as usize
+                        };
+                        region(self, name, [left + 6, 93, left + 12, 107], changed);
+                        if stage == "replace" && self.state["replacedChoice"] == i {
+                            region(self, "label", [left + 17, 93, left + 47, 107], true);
+                        }
+                    }
+                    return;
+                }
                 let pressed = match stage {
                     "press" | "hold" if scenario.ends_with("-relocate") => {
                         Some(if scenario.contains("-drag-") { 0 } else { 2 })
