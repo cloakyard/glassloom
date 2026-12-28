@@ -26,6 +26,12 @@ The [SwiftUI reference](../control-updates/README.md#swiftui-reference-and-settl
 
 We also replayed the [two SwiftUI sets of 28 contacts](../../interaction/apple-27/slider-returns-0.3/web/README.md) and [24 immediate re-grips](../../interaction/apple-27/slider-retaps/README.md#web-replay) in all three engines. Each report matched the linked archive apart from the module identifier. The largest settled difference was 0.111 pt along the 252 pt rail. The raised thumb survived each re-grip across four phases of both the 60 and 120 Hz virtual clocks. These tests use synthetic events with the original delivery times.
 
+## Packaged preview
+
+Two builds of the Web ZIP containing `glassloom-b77a07a4ea50d1fb` had the same SHA-256 digest, `eded25a174bf7ab862ff4df5db6f22f1fd01017bc6efd0a58a50aecf737c14d9`. All 84 checksums matched after extraction. The extracted controls reproduced [the slider results](after.json) and [tab results](../tabs/after.json) across the three browsers in both appearances.
+
+On the same M2 Max, [Chromium](package/chromium-validation.json) and [WebKit](package/webkit-validation.json) each passed 1,000 WebGPU and WebGL 2 recovery checks. All 144 [adaptive label checks](package/adaptive-motion.json) passed with a delayed GPU result. These runs cover the packaged modules on desktop macOS.
+
 ## Repeat
 
 To check both recordings offline, run the [Python checker](../../../scripts/check-slider-ownership.py) from the repository root. It checks 336 recorded handoffs and 16 keyboard routes per build, including focus, accessible names, disabled values and CSS call counts. Pass a folder containing `before.json` and `after.json` to check a copy. The checker targets these exact browser versions and inputs.

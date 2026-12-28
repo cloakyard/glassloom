@@ -56,6 +56,8 @@ def main():
     check(before["version"] != after["version"] and before["os"] == after["os"], "unpaired builds")
     verify(before, False)
     verify(after, True)
+    package = ROOT.parent / "slider-web/package/adaptive-motion.json"
+    verify(json.loads(package.read_text()), True)
     for a, b in zip(before["results"], after["results"]):
         check(a["version"] == b["version"] and a["device"] == b["device"], "browser changed")
         for old, new in zip(a["observations"], b["observations"]):

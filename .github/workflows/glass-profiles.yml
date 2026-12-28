@@ -90,6 +90,7 @@ on:
       - 'site/scripts/test-button-ownership.mjs'
       - 'site/scripts/test-row-action-parity.mjs'
       - 'evidence/verification/button-ownership/package/**'
+      - 'evidence/verification/slider-web/package/**'
       - 'site/scripts/test-collection-parity.mjs'
       - 'reference/interaction/sidebar*.steps'
       - 'site/src/components/GroupScene.astro'
@@ -378,6 +379,7 @@ jobs:
             evidence/verification/dock-feedback/package
             evidence/verification/control-updates
             evidence/verification/button-ownership/package
+            evidence/verification/slider-web/package
             reference/interaction
             site/src/components
             evidence/verification/stepper
@@ -534,6 +536,7 @@ jobs:
           node site/scripts/check-apple-gpu.mjs evidence/verification/dock-feedback/package --validation-only
           node site/scripts/check-apple-gpu.mjs evidence/verification/control-updates/package --validation-only
           node site/scripts/check-apple-gpu.mjs evidence/verification/button-ownership/package --validation-only
+          node site/scripts/check-apple-gpu.mjs evidence/verification/slider-web/package --validation-only
           node site/scripts/check-apple-gpu.mjs evidence/verification/stepper/package --validation-only
           node site/scripts/check-apple-gpu.mjs evidence/web/hardware/coast/raised --validation-only
           node site/scripts/check-apple-gpu.mjs evidence/interaction/convergence/search-web/tablet/drag/presented/repair/validation --validation-only
