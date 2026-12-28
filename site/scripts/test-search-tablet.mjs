@@ -311,7 +311,11 @@ function install({lift,points,landing,moves,contacts:receipts}) {
       let next=0,released=false;
       const release=()=>{
         if (current()!==initial || commits.length) throw Error("Committed before lift");
+        const bar=document.querySelector(".bar");
+        if (bar.style.getPropertyValue("--gl-search-fold")!=="1") throw Error("Search cap left before lift");
         contact("pointerup",lift,receipts?.at(-1)[1] ?? y);
+        if (bar.style.getPropertyValue("--gl-search-fold")!=="0" || bar.hasAttribute("data-gl-search-travel"))
+          throw Error("Detached Search cap travelled after tab selection");
         released=true;
       };
       for(const {time} of points) {

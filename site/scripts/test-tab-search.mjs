@@ -623,12 +623,15 @@ async function accessoryGrip(page) {
         contact(end);
         const resumed=marker.getAnimations()[0];
         if (resumed===animation) animation.play();
-        return {origin,expected:before.left,middle,left,visible,during};
+        return {origin,expected:before.left,middle,left,visible,during,
+          detached:view.progress,travel:root.hasAttribute("data-gl-search-travel")};
       },{id,end});
       const {origin,expected,middle,left,visible,during}=result;
       assert(Math.abs(origin-expected)<.15 && visible===1,dir+" hidden or misplaced origin "+JSON.stringify(result));
       assert((middle-origin)*(middle-left)<0,"missing travel "+JSON.stringify(result));
       assert.equal(during,"selected");
+      assert.equal(result.detached,end==="pointerup" ? 0 : 1,"Detached Search cap moved after "+end);
+      assert.equal(result.travel,end!=="pointerup");
       await page.waitForFunction(()=>!window.test.bar.hasAttribute("data-gl-accessory-grip"));
       const state=await settle(page,end==="pointerup"?"tabs":"selected");
       assert.equal(state.selected,"trips");

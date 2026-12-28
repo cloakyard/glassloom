@@ -246,7 +246,7 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
   // inherited fieldset disabling and explicit accessibility state.
   const disabled = ':disabled, [aria-disabled="true" i]';
   const unavailable = ()=>disabledRegion(field) || input.matches(disabled) || open.matches(disabled);
-  function change(next, stamp, restore = true) {
+  function change(next, stamp, reason) {
     if (!live() || (next!=="tabs" && unavailable())) return;
     if (stage===next) {
       if (next==="editing" && root.getRootNode().activeElement!==input) input.focus({preventScroll:true});
@@ -260,7 +260,13 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
     semantics();
     const now = clock.input(stamp);
     const b = edit.to(+(stage==="editing"),now,reduced.matches);
-    const a = fold.to(+(stage!=="tabs"),now,reduced.matches,!wide && !wasEditing && !b.moving);
+    // On a wide bar the destination already has the selection lens.
+    // At commit the separate Search cap disappears in one display step.
+    // Sliding it back across the bar would paint a second magnifier.
+    // Keep the field spring for a reversal, editing or explicit timing.
+    const detached = reason==="tab" && wide && value===1 && focus===0 && !b.moving &&
+      spring?.duration===undefined;
+    const a = fold.to(+(stage!=="tabs"),now,reduced.matches || detached,!wide && !wasEditing && !b.moving);
     if (next==="editing") releaseFrom = 0;
     if (wasEditing && !wide && shift) {
       releaseFrom = Math.max(0,Math.min(1,a.value,b.value));
@@ -272,7 +278,7 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
     if (frame) invalidate();
     if (next==="editing") {
       if (owner!==input) input.focus({preventScroll:true});
-    } else if (restore && (root.contains(owner) || owner===doc.body || next==="selected"))
+    } else if (!reason && (root.contains(owner) || owner===doc.body || next==="selected"))
       (next==="tabs" ? open : back).focus({preventScroll:true});
     if (next==="editing" || wasEditing) fit();
     if (live() && stage===next) onChange(stage);
@@ -382,7 +388,7 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
   // destinations again without overriding the browser's focus target.
   root.addEventListener("focusout",e=>{
     if (wide && stage==="editing" && e.relatedTarget && !root.contains(e.relatedTarget))
-      change("selected",e.timeStamp,false);
+      change("selected",e.timeStamp,"outside");
   },{signal});
   // On a tablet, tapping outside the field returns to the Search
   // destination. Do not steal focus from the control being tapped.
@@ -390,17 +396,17 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
     if (wide && stage==="editing" && e.isPrimary && e.button===0 && !e.composedPath().includes(root)) {
       // iPad WebKit keeps the keyboard on a tap on non-focusable art.
       if (root.getRootNode().activeElement===input) input.blur();
-      if (stage==="editing") change("selected",e.timeStamp,false);
+      if (stage==="editing") change("selected",e.timeStamp,"outside");
     }
   },{signal,capture:true});
   bar.addEventListener("click",e=>{
     if (wide && stage==="selected" && e.target.closest('[role="tab"][aria-selected=true]'))
-      change("tabs",e.timeStamp,false);
+      change("tabs",e.timeStamp,"tab");
   },{signal});
   bar.addEventListener("keydown",e=>{
     if (wide && stage==="selected" && e.defaultPrevented &&
         ["ArrowLeft","ArrowRight","Home","End"].includes(e.key) &&
-        e.target.matches('[role="tab"]')) change("tabs",e.timeStamp,false);
+        e.target.matches('[role="tab"]')) change("tabs",e.timeStamp,"tab");
   },{signal});
   const dismiss = stamp=>change("tabs",stamp);
   input.addEventListener("compositionstart",()=>{composing=true;},{signal});
