@@ -173,6 +173,7 @@ pub struct GlassTabSearch {
     edit: Axis,
     keyboard_center: Option<f32>,
     released_at: f32,
+    departure: Option<Axis>,
 }
 
 impl GlassTabSearch {
@@ -211,6 +212,11 @@ impl GlassTabSearch {
         let now = self.last.map_or(now, |last| last.max(now));
         let snap = self.last.replace(now).is_none() || reduce_motion;
         let was_editing = self.edit.target == 1.;
+        // Refocusing can precede the next keyboard notification. Preserve
+        // the outgoing axis before retargeting the horizontal field.
+        if !was_editing && stage == GlassTabSearchStage::Editing && self.released_at > 0. {
+            self.departure.get_or_insert(self.edit);
+        }
         let (editing, _) = self
             .edit
             .sample(stage == GlassTabSearchStage::Editing, now, snap);
@@ -232,6 +238,7 @@ impl GlassTabSearch {
         if wide {
             self.keyboard_center = None;
             self.released_at = 0.;
+            self.departure = None;
             let y = 32_f32.min(height - 44.);
             let x = (width - 300.) / 2.;
             let side = 49. - 5. * f.min(1.);
@@ -269,18 +276,24 @@ impl GlassTabSearch {
         let resting = f32::from(viewport.size.height) - 52.;
         let docked = self.keyboard_top.is_some() && bottom <= viewport.bottom();
         let keyboard = height - 8. - side / 2.;
-        if stage == GlassTabSearchStage::Editing {
+        let remaining = self
+            .departure
+            .as_mut()
+            .map_or(editing, |axis| axis.at(now).0.value as f32);
+        if stage == GlassTabSearchStage::Editing && (docked || self.departure.is_none()) {
             self.keyboard_center = docked.then_some(keyboard);
             self.released_at = 0.;
-        } else if snap || e == 0. {
+            self.departure = None;
+        } else if snap || remaining <= 0. {
             self.keyboard_center = None;
             self.released_at = 0.;
-        } else if was_editing {
-            self.released_at = e;
+            self.departure = None;
+        } else if was_editing && self.keyboard_center.is_some() && self.released_at == 0. {
+            self.released_at = remaining;
         }
         let center = match self.keyboard_center {
             Some(origin) if self.released_at > 0. => {
-                resting + (origin - resting) * (e / self.released_at).min(1.)
+                resting + (origin - resting) * (remaining / self.released_at).min(1.)
             }
             _ if docked => keyboard,
             _ => resting,
@@ -301,7 +314,7 @@ impl GlassTabSearch {
         Some(GlassTabSearchFrame {
             stage,
             wide,
-            active,
+            active: active || self.departure.is_some(),
             fold: f,
             editing: e,
             rail: rect(
@@ -505,6 +518,46 @@ mod tests {
         dock.keyboard_top = None;
         let resting = dock.sample(Editing, resized, now, false).unwrap();
         assert_eq!(resting.field.bottom(), resized.bottom() - px(28.));
+    }
+
+    #[test]
+    fn refocusing_before_the_keyboard_returns_keeps_the_departing_center() {
+        let start = Instant::now();
+        let at = |ms| start + Duration::from_millis(ms);
+        let pane = rect(30., 60., 402., 874.);
+        let mut source = GlassTabSearch::default();
+        source.keyboard_top = Some(pane.top() + px(546.));
+        source.sample(Editing, pane, start, false).unwrap();
+        source.keyboard_top = None;
+        source.sample(Tabs, pane, start, false).unwrap();
+        for ms in [16, 48, 93, 127, 185] {
+            let mut dock = source.clone();
+            for (stage, delay) in [
+                (Selected, 0),
+                (Editing, 0),
+                (Editing, 16),
+                (Tabs, 20),
+                (Editing, 32),
+            ] {
+                let time = at(ms + delay);
+                let uninterrupted = source.clone().sample(Tabs, pane, time, false).unwrap();
+                let changed = dock.sample(stage, pane, time, false).unwrap();
+                assert!(
+                    (changed.field.center().y - uninterrupted.field.center().y).abs() < px(0.01)
+                );
+            }
+            let reduced = dock
+                .clone()
+                .sample(Editing, pane, at(ms + 33), true)
+                .unwrap();
+            assert_eq!(reduced.field.center().y, pane.top() + px(822.));
+            assert!(!reduced.active);
+            let end = dock.clone().sample(Editing, pane, at(1500), false).unwrap();
+            assert_eq!(end, reduced);
+            dock.keyboard_top = Some(pane.top() + px(616.));
+            let raised = dock.sample(Editing, pane, at(ms + 34), false).unwrap();
+            assert!((raised.field.bottom() - pane.top() - px(608.)).abs() < px(0.01));
+        }
     }
 
     #[test]

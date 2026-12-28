@@ -236,7 +236,86 @@ function trace({rtl,times,backTimes,loads}) {
     return read();
   });
   const end=settle(), idle=frames.size;
-  return {cancelled,held,released,first,input,hits,at120,at60,selected,tap,tapped,press,returned,raised,path,end,idle,pressure,regrip:samples};
+  // Reopen before the overlay keyboard has come back. The field changes
+  // direction horizontally, but its center must continue down the same path.
+  const center=()=>{
+    const box=field.getBoundingClientRect();
+    return +(box.y+box.height/2).toFixed(3);
+  };
+  function activate(target) {
+    touch("pointerdown",target);
+    touch("pointerup",target);
+    touch("click",target);
+  }
+  function dismissEditor() {
+    activate(close);
+    keys(innerHeight);
+  }
+  function startReturn() {
+    activate(button);
+    settle();
+    term.focus({preventScroll:true});
+    keys(546);
+    settle();
+    dismissEditor();
+  }
+  const interruptions=[16,48,93,127,185];
+  const control=new Map();
+  startReturn();
+  last=0;
+  for (const ms of interruptions.flatMap(t=>[t,t+16])) {
+    tick(ms-last);
+    control.set(ms,center());
+    last=ms;
+  }
+  settle();
+  const reopen=[];
+  for (const ms of interruptions) {
+    startReturn();
+    tick(ms);
+    const before=center();
+    activate(button);
+    term.focus({preventScroll:true});
+    const after=center();
+    const editing=document.activeElement===term && bar.dataset.glTabSearch==="editing" && term.value==="77";
+    tick(16);
+    const next=center();
+    keys(616);
+    const docked=center();
+    settle();
+    dismissEditor();
+    settle();
+    reopen.push({ms,before,after,next,expected:[control.get(ms),control.get(ms+16)],docked,editing,rest:center()});
+  }
+  // A hardware keyboard may never send geometry. Repeatedly change
+  // direction before the next sample, then drop every intermediate frame.
+  startReturn();
+  tick(93);
+  for (let pass=0;pass<2;pass++) {
+    if (pass) dismissEditor();
+    activate(button);
+    term.focus({preventScroll:true});
+  }
+  tick(16);
+  const repeated=center();
+  settle();
+  const settled=[center(),frames.size,bar.dataset.glTabSearch,term.value];
+  const repeat={repeated,expected:control.get(109),settled};
+  // A fixed host can place the dock flush against the bottom. The
+  // extra 1 px of input clearance does not mean the keyboard is back.
+  dismissEditor();
+  settle();
+  bar.style.bottom="0";
+  bar.style.translate="0 var(--gl-search-shift,0px)";
+  startReturn();
+  tick(93);
+  const flush=[center()];
+  activate(button);
+  term.focus({preventScroll:true});
+  flush.push(center());
+  settle();
+  flush.push(center(),frames.size);
+  return {cancelled,held,released,first,input,hits,at120,at60,selected,tap,tapped,press,returned,raised,path,end,idle,pressure,regrip:samples,reopen,repeat,flush};
 }
 
 function pressureError(pressure) {
@@ -322,7 +401,7 @@ async function test(engine,folder,baseline=false) {
     };
     for (const rtl of [false,true]) {
       await load();
-      const {cancelled,held,released,first,input,hits,at120,at60,selected,tap,tapped,press,returned,raised,path,end,idle,pressure,regrip}=await page.evaluate(trace,{rtl,times,backTimes,loads});
+      const {cancelled,held,released,first,input,hits,at120,at60,selected,tap,tapped,press,returned,raised,path,end,idle,pressure,regrip,reopen,repeat,flush}=await page.evaluate(trace,{rtl,times,backTimes,loads});
       const name=engine.name()+(rtl ? " RTL" : " LTR");
       const error=compare(path);
       const overlapping=samples.filter(row=>{
@@ -331,8 +410,18 @@ async function test(engine,folder,baseline=false) {
       }).length;
       const back={tap:backError(tap,false),press:backError(press,true)};
       const loading=pressureError(pressure);
-      report[rtl?"rtl":"ltr"]={error,releaseY:+path[0].y.toFixed(2),overlapping,back,loading};
+      report[rtl?"rtl":"ltr"]={error,releaseY:+path[0].y.toFixed(2),overlapping,back,loading,reopen,repeat,flush};
       if (baseline) continue;
+      for (const r of reopen) {
+        const context=name+" refocus at "+r.ms+" ms "+JSON.stringify(r);
+        assert(r.before>514 && r.before<800 && r.editing && r.rest===822,context);
+        assert(Math.abs(r.before-r.expected[0])<.05 && Math.abs(r.after-r.before)<.05,context);
+        assert(Math.abs(r.next-r.expected[1])<.05 && Math.abs(r.docked-584)<.05,context);
+      }
+      assert(flush[0]>600 && flush[0]<750 && Math.abs(flush[0]-flush[1])<.05 &&
+        Math.abs(flush[2]-842)<.05 && !flush[3],name+" flush dock "+JSON.stringify(flush));
+      assert(Math.abs(repeat.repeated-repeat.expected)<.05,name+" repeated "+JSON.stringify(repeat));
+      assert.deepEqual(repeat.settled,[822,0,"editing","77"],name+" return without software keyboard");
       const expected=[[20,24.969289,.033683],[40,26.797872,.116162],[60,28.509117,.225026],
         [80,29.966052,.344119],[83,30.183963],[100,31.232559],[160,32.661582],[260,26.853697,.356375],
         [337,23.196712,0],[380,22.722588,0],[414,25.289344,0],[501,32.097498,.513542],

@@ -74,7 +74,18 @@ export function searchTransition(spring) {
     moving = !!wave.omega && !reduce;
     return sample(time,reduce);
   }
-  return {sample,to};
+  // Only a new edit during keyboard dismissal needs a separate clock.
+  // Preserve the original Close trajectory, even across skipped frames.
+  function departure() {
+    const curve = wave, origin = from, velocity = speed, since = start;
+    const end = since + curve.firstZero(origin,velocity);
+    return time=>{
+      if (time>=end) return 0;
+      const state = curve.sample(origin,0,velocity,Math.max(0,time-since));
+      return Math.abs(state.velocity)>.005 || state.value>.0005 ? state.value : 0;
+    };
+  }
+  return {sample,to,departure};
 }
 
 // A search tab can be selected before the insertion point is active.
@@ -104,7 +115,7 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
   const vars = ["--gl-search-fold","--gl-search-edit","--gl-search-shift","--gl-search-pull","--gl-search-grip","--gl-search-back-lift","--gl-search-recoil"];
   const styles = vars.map(name=>[name,root.style.getPropertyValue(name),root.style.getPropertyPriority(name)]);
   let resizing = 0, wide = false, frame = 0, value = 0, focus = 0, pull = 0, grip = 0, stage = "tabs", shift = 0;
-  let releaseShift = 0, releaseFrom = 0, backLift = 0, recoil = 0;
+  let releaseShift = 0, releaseFrom = 0, departure, clearance = 0, backLift = 0, recoil = 0;
   let backCovered, closeCovered;
   const live = () => !signal.aborted;
   const traveling = () => value>0 || recoil>0;
@@ -153,13 +164,18 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
     when(previous.layer,()=>live() && !wide && value>=1 && focus<1),
     when(cancel.layer,()=>live() && (!wide || wideClose) && focus>0),
   ];
-  function draw(a,b) {
+  function draw(a,b,now) {
     const next = Math.min(1.02,Math.max(0,a.value));
     const editing = Math.min(1,next,Math.max(0,b.value));
     const tuck = Math.max(0,Math.min(next*2,a.pull));
     if (releaseFrom) {
-      place(releaseShift*Math.min(1,editing/releaseFrom));
-      if (!editing) releaseFrom = 0;
+      const remaining = reduced.matches ? 0 : Math.max(0,departure ? departure(now) : b.value);
+      const offset = releaseShift*Math.min(1,remaining/releaseFrom);
+      place(clearance ? Math.max(clearance,offset) : offset);
+      if (!remaining) {
+        releaseFrom = 0;
+        departure = undefined;
+      }
     }
     // The compact field replaces the pressed face. Inherit its actual
     // expansion until the field takes the label, without a layout read.
@@ -168,7 +184,7 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
     // to zero before the destinations can accept any input.
     const lift = stage==="tabs" && !wide ? Math.max(0,previous.scale-1)*Math.max(0,2*next-1) : 0;
     // Register the next geometry update before the surface's paint.
-    if (a.moving || b.moving || buttons.some(button=>button.layer.needsFrame())) queue();
+    if (a.moving || b.moving || departure || buttons.some(button=>button.layer.needsFrame())) queue();
     const extra = wide ? 0 : a.recoil ?? 0;
     if (next===value && editing===focus && carry===grip && lift===backLift && extra===recoil &&
         (wide || tuck===pull)) {
@@ -206,7 +222,7 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
   function advance(time) {
     frame = 0;
     const now = clock.frame(time);
-    draw(fold.sample(now,reduced.matches),edit.sample(now,reduced.matches));
+    draw(fold.sample(now,reduced.matches),edit.sample(now,reduced.matches),now);
   }
   // Match the opacity thresholds in editor.css. A returning destination
   // rejoins the tab order when its rail reappears. Back and Close receive
@@ -247,10 +263,10 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
     // A panning WebKit viewport already supplies most of the travel.
     // Relax only our correction as the keyboard leaves. An overlay
     // keyboard instead gives the bar its entire displacement here.
-    if (releaseFrom && !wide && (win.visualViewport?.scale ?? 1)===1) return;
-    releaseFrom = 0;
+    const unzoomed = (win.visualViewport?.scale ?? 1)===1;
+    if (releaseFrom && !wide && unzoomed && stage!=="editing") return;
     let next = 0;
-    if (stage==="editing" && (win.visualViewport?.scale ?? 1)===1) {
+    if (stage==="editing" && unzoomed) {
       const area = availableArea(win);
       const rect = root.getBoundingClientRect();
       // WebKit can pan client rects with the keyboard and still report a
@@ -267,7 +283,16 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
       // The compact field sits seven pixels inside the resting rail.
       const inset = wide ? 0 : 7;
       next = Math.max(docked ? -pan : 0,Math.min(rect.top+shift-area.top+pan,railBottom-inset-bottom+8));
+      // Focus can return before the next keyboard geometry event. Keep
+      // descending until an actual obstruction takes over.
+      if (departure && !wide && !pan && railBottom<=bottom+.1) {
+        // A flush host still needs the last pixel of editing clearance.
+        clearance = next;
+        return;
+      }
     }
+    releaseFrom = 0;
+    departure = undefined;
     place(next);
   }
   // The two controls alternate inertness as part of the transition.
@@ -287,6 +312,7 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
     slot?.cancel(stamp);
     semantics();
     const now = clock.input(stamp);
+    if (next==="editing" && releaseFrom && !departure) departure = edit.departure();
     const b = edit.to(+(stage==="editing"),now,reduced.matches);
     // On a wide bar the destination already has the selection lens.
     // At commit the separate Search cap disappears in one display step.
@@ -295,12 +321,12 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
     const detached = reason==="tab" && wide && value===1 && focus===0 && !b.moving &&
       spring?.duration===undefined;
     const a = fold.to(+(stage!=="tabs"),now,reduced.matches || detached,!wide && !wasEditing && !b.moving);
-    if (next==="editing") releaseFrom = 0;
-    if (wasEditing && !wide && shift) {
-      releaseFrom = Math.max(0,Math.min(1,a.value,b.value));
+    if (wasEditing && !wide && shift && !releaseFrom) {
+      releaseFrom = Math.max(0,b.value);
       releaseShift = shift;
     }
-    draw(a,b);
+    if (wasEditing) clearance = 0;
+    draw(a,b,now);
     // The first sample is still the rest position. Prime the surface
     // now so it sees the first displacement on the same display tick.
     if (frame) invalidate();
