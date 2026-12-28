@@ -1,4 +1,4 @@
-"""Compare the WARP backdrop schedule to Metal and grade full-window readback errors."""
+"""Compare the D3D11 backdrop schedule to Metal and grade full-window readback errors."""
 import argparse
 import json
 from pathlib import Path
@@ -81,17 +81,17 @@ def verify(path):
         assert row["copies"] == ref["passes"] and area == ref["copied_pixels"], key
         assert 0 < area < full / 5, key
         if key in clear:
-            print(f"{key}: {area:,}/{full:,} pixels, maximum WARP error {row['max_error']}/255")
+            print(f"{key}: {area:,}/{full:,} pixels, maximum D3D11 error {row['max_error']}/255")
             continue
-        # WARP wall time includes transfer costs. Only report the medians.
+        # D3D11 wall time includes transfer costs. Only report the medians.
         times = []
         for source in ("full_us", "planned_us"):
             samples = row[source]
             assert len(samples) == 6 and all(t > 0 for t in samples), (key, source)
             times.append(median(samples) / 1000)
         print(f'{key}: {row["copies"]} copies, {area:,}/{full:,} pixels, '
-              f'WARP {times[0]:.2f} → {times[1]:.2f} ms')
-    print(f"{len(grids)} WARP grids and {len(clear)} Clear pairs match Metal. Both paint orders passed.")
+              f'D3D11 {times[0]:.2f} → {times[1]:.2f} ms')
+    print(f"{len(grids)} D3D11 grids and {len(clear)} Clear pairs match Metal. Both paint orders passed.")
 
 
 if __name__ == "__main__":

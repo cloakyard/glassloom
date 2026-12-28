@@ -74,6 +74,8 @@ on:
       - 'reference/interaction/sidebar*.steps'
       - 'crates/glassloom/Cargo.toml'
       - 'scripts/verify-windows.py'
+      - 'scripts/package-windows-probe.py'
+      - 'scripts/test_package_windows_probe.py'
       - 'scripts/glass_replay.py'
       - 'evidence/web/glass/*.png'
       - 'scripts/verify-library*.py'
@@ -269,6 +271,10 @@ jobs:
         run: python -m pip install -r ports/windows/requirements.txt
       - name: Test the root library and verify calibration against macOS recordings
         run: cargo test --locked -p glassloom --features windows-glass --lib --example calibration --test calibration
+      - name: Check the standalone D3D11 probe and its portable fixture pack
+        run: |
+          cargo check --locked --manifest-path ports/windows/Cargo.toml --test d3d11
+          python scripts/test_package_windows_probe.py
       - name: Run native D3D11 WARP readback
         env:
           GLASSLOOM_WARP_OUTPUT: ${{ github.workspace }}/target/windows-study/warp

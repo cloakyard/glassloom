@@ -17,13 +17,31 @@ use windows::Win32::{
     Graphics::{Direct3D::*, Direct3D11::*, Dxgi::Common::*},
 };
 
-fn warp() -> Result<(ID3D11Device, ID3D11DeviceContext)> {
+// A cross-built test binary can travel with just its input images. Native
+// CI and local cargo tests still resolve fixtures from this checkout.
+fn fixture_root() -> std::path::PathBuf {
+    std::env::var_os("GLASSLOOM_D3D_FIXTURES")
+        .map(std::path::PathBuf::from)
+        .unwrap_or_else(|| std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."))
+}
+
+// Explicit adapter tests never retry on WARP. Keeping separate entry points
+// and output variables prevents a VM adapter run replacing software evidence.
+fn output(driver: D3D_DRIVER_TYPE) -> Option<std::ffi::OsString> {
+    std::env::var_os(if driver == D3D_DRIVER_TYPE_WARP {
+        "GLASSLOOM_WARP_OUTPUT"
+    } else {
+        "GLASSLOOM_ADAPTER_OUTPUT"
+    })
+}
+
+fn renderer(driver: D3D_DRIVER_TYPE) -> Result<(ID3D11Device, ID3D11DeviceContext)> {
     let mut device = None;
     let mut context = None;
     unsafe {
         D3D11CreateDevice(
             None,
-            D3D_DRIVER_TYPE_WARP,
+            driver,
             HMODULE::default(),
             D3D11_CREATE_DEVICE_BGRA_SUPPORT,
             Some(&[D3D_FEATURE_LEVEL_10_1]),
@@ -33,8 +51,29 @@ fn warp() -> Result<(ID3D11Device, ID3D11DeviceContext)> {
             Some(&mut context),
         )?;
     }
-    let device = device.context("WARP device")?;
+    let device = device.context("D3D11 device")?;
     let context = context.context("Immediate context")?;
+    use windows::{Win32::Graphics::Dxgi::IDXGIDevice, core::Interface};
+    let dxgi = device.cast::<IDXGIDevice>()?;
+    let desc = unsafe { dxgi.GetAdapter()?.GetDesc()? };
+    let name = desc
+        .Description
+        .split(|c| *c == 0)
+        .next()
+        .unwrap_or_default();
+    eprintln!(
+        "D3D11 {} device {} ({:04x}:{:04x}), feature level {:#x}, {}",
+        if driver == D3D_DRIVER_TYPE_WARP {
+            "WARP"
+        } else {
+            "adapter"
+        },
+        String::from_utf16_lossy(name),
+        desc.VendorId,
+        desc.DeviceId,
+        unsafe { device.GetFeatureLevel() }.0,
+        std::env::consts::ARCH,
+    );
     // Match GPUI's rasterizer. Its fullscreen triangle is double-sided.
     let mut rasterizer = None;
     unsafe {
@@ -195,7 +234,17 @@ fn glass_bytecode_is_shared_across_passes() -> Result<()> {
 
 #[test]
 fn warp_reads_prior_paints_and_respects_clip_and_opacity() -> Result<()> {
-    let (device, context) = warp()?;
+    reads_prior_paints_and_respects_clip_and_opacity(D3D_DRIVER_TYPE_WARP)
+}
+
+#[test]
+#[ignore = "requires an explicit Direct3D adapter run"]
+fn adapter_reads_prior_paints_and_respects_clip_and_opacity() -> Result<()> {
+    reads_prior_paints_and_respects_clip_and_opacity(D3D_DRIVER_TYPE_HARDWARE)
+}
+
+fn reads_prior_paints_and_respects_clip_and_opacity(driver: D3D_DRIVER_TYPE) -> Result<()> {
+    let (device, context) = renderer(driver)?;
     for (width, height) in [(160, 96), (237, 121), (160, 96)] {
         check_target(&device, &context, width, height)?;
     }
@@ -335,11 +384,21 @@ fn check_target(
 /// Saving the crop is optional. Every run checks that Clear, Regular and Frosted draw.
 #[test]
 fn warp_renders_swiftui_contrast_and_focus_fixtures() -> Result<()> {
+    renders_swiftui_contrast_and_focus_fixtures(D3D_DRIVER_TYPE_WARP)
+}
+
+#[test]
+#[ignore = "requires an explicit Direct3D adapter run"]
+fn adapter_renders_swiftui_contrast_and_focus_fixtures() -> Result<()> {
+    renders_swiftui_contrast_and_focus_fixtures(D3D_DRIVER_TYPE_HARDWARE)
+}
+
+fn renders_swiftui_contrast_and_focus_fixtures(driver: D3D_DRIVER_TYPE) -> Result<()> {
     use std::path::Path;
 
-    let (device, context) = warp()?;
-    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../evidence/macos");
-    let output = std::env::var_os("GLASSLOOM_WARP_OUTPUT");
+    let (device, context) = renderer(driver)?;
+    let root = fixture_root().join("evidence/macos");
+    let output = output(driver);
     for theme in ["light", "dark"] {
         let dark = theme == "dark";
         let standard = if dark {
@@ -435,10 +494,20 @@ fn warp_renders_swiftui_contrast_and_focus_fixtures() -> Result<()> {
 /// so a stale mip chain or snapshot is visible on the next readback.
 #[test]
 fn warp_tracks_moving_button_backdrops() -> Result<()> {
+    tracks_moving_button_backdrops(D3D_DRIVER_TYPE_WARP)
+}
+
+#[test]
+#[ignore = "requires an explicit Direct3D adapter run"]
+fn adapter_tracks_moving_button_backdrops() -> Result<()> {
+    tracks_moving_button_backdrops(D3D_DRIVER_TYPE_HARDWARE)
+}
+
+fn tracks_moving_button_backdrops(driver: D3D_DRIVER_TYPE) -> Result<()> {
     use image::imageops::{FilterType, crop_imm, replace, resize};
     use std::path::Path;
 
-    let (device, context) = warp()?;
+    let (device, context) = renderer(driver)?;
     let canvas = Canvas::new(&device, &context, 320, 160)?;
     let clip = D3D11_VIEWPORT {
         TopLeftX: 62.,
@@ -447,8 +516,8 @@ fn warp_tracks_moving_button_backdrops() -> Result<()> {
         Height: 60.,
         ..canvas.viewport[0]
     };
-    let art = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../reference/groups");
-    let output = std::env::var_os("GLASSLOOM_WARP_OUTPUT");
+    let art = fixture_root().join("reference/groups");
+    let output = output(driver);
     for (name, last) in [("stripes", 384), ("camera", 48), ("brick", 48)] {
         let src = image::open(art.join(format!("{name}.png")))?.into_luma8();
         let scene = resize(
@@ -513,7 +582,7 @@ fn warp_tracks_moving_button_backdrops() -> Result<()> {
 }
 
 // Compare the production snapshot/cache path to one full drawable copy per
-// draw. Both use the same shaders, viewports, blend weights and WARP device.
+// draw. Both use the same shaders, viewports, blend weights and D3D11 device.
 fn circle(x: f32, y: f32, scale: f32) -> Draw {
     let mut params = [0.; 28];
     let r = 24. * scale;
@@ -605,7 +674,7 @@ fn compare_draws(
             };
             elapsed[index].push(start.elapsed().as_micros() as u64);
             let expected = if index == 0 { &reference } else { &actual };
-            assert!(&result == expected, "unstable WARP readback");
+            assert!(&result == expected, "unstable D3D11 readback");
         }
     }
     Ok(serde_json::json!({
@@ -617,7 +686,17 @@ fn compare_draws(
 
 #[test]
 fn warp_refreshes_reused_mips_after_clear_frames() -> Result<()> {
-    let (device, context) = warp()?;
+    refreshes_reused_mips_after_clear_frames(D3D_DRIVER_TYPE_WARP)
+}
+
+#[test]
+#[ignore = "requires an explicit Direct3D adapter run"]
+fn adapter_refreshes_reused_mips_after_clear_frames() -> Result<()> {
+    refreshes_reused_mips_after_clear_frames(D3D_DRIVER_TYPE_HARDWARE)
+}
+
+fn refreshes_reused_mips_after_clear_frames(driver: D3D_DRIVER_TYPE) -> Result<()> {
+    let (device, context) = renderer(driver)?;
     let (w, h) = (256, 192);
     let control = Canvas::new(&device, &context, w, h)?;
     let planned = Canvas::new(&device, &context, w, h)?;
@@ -657,7 +736,17 @@ fn warp_refreshes_reused_mips_after_clear_frames() -> Result<()> {
 
 #[test]
 fn warp_matches_ordered_full_snapshots() -> Result<()> {
-    let (device, context) = warp()?;
+    matches_ordered_full_snapshots(D3D_DRIVER_TYPE_WARP)
+}
+
+#[test]
+#[ignore = "requires an explicit Direct3D adapter run"]
+fn adapter_matches_ordered_full_snapshots() -> Result<()> {
+    matches_ordered_full_snapshots(D3D_DRIVER_TYPE_HARDWARE)
+}
+
+fn matches_ordered_full_snapshots(driver: D3D_DRIVER_TYPE) -> Result<()> {
+    let (device, context) = renderer(driver)?;
     let mut report = std::collections::BTreeMap::new();
     for (w, h, scale) in [
         (960, 540, 1.),
@@ -743,7 +832,7 @@ fn warp_matches_ordered_full_snapshots() -> Result<()> {
             report.insert(format!("{w}x{h}-{count}"), row);
         }
     }
-    if let Some(path) = std::env::var_os("GLASSLOOM_WARP_OUTPUT") {
+    if let Some(path) = output(driver) {
         let root = std::path::PathBuf::from(path);
         std::fs::create_dir_all(&root)?;
         std::fs::write(

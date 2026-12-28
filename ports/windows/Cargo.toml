@@ -1,0 +1,26 @@
+# Cross-build the production readback tests without GPUI or a Windows SDK.
+[package]
+name = "glassloom-d3d-probe"
+version = "0.3.0-dev.1"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[features]
+default = ["windows-glass"]
+windows-glass = []
+
+[[test]]
+name = "d3d11"
+path = "../../crates/glassloom/tests/d3d11.rs"
+
+[dev-dependencies]
+image = { version = "0.25", default-features = false, features = ["png"] }
+anyhow = "1"
+serde_json = "1"
+windows = { version = "0.101", features = [
+    "Win32_Graphics_Direct3D_Fxc",
+    "Win32_Graphics_Direct3D11",
+    "Win32_Graphics_Dxgi_Common",
+] }

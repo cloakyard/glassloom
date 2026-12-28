@@ -77,14 +77,14 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     parser.add_argument("--check-recorded", action="store_true")
-    parser.add_argument("--warp", action="store_true", help="grade the native D3D11 test output against the original SwiftUI images")
-    parser.add_argument("--contrast", action="store_true", help="include active and inactive high-contrast WARP readbacks")
-    parser.add_argument("--web-capsules", action="store_true", help="also compare 24 active WARP crops to SwiftUI and WebGPU")
+    parser.add_argument("--warp", "--readback", action="store_true", help="grade the native D3D11 test output against the original SwiftUI images")
+    parser.add_argument("--contrast", action="store_true", help="include active and inactive high-contrast D3D11 readbacks")
+    parser.add_argument("--web-capsules", action="store_true", help="also compare 24 active D3D11 crops to SwiftUI and WebGPU")
     args = parser.parse_args()
     if args.contrast and not args.warp:
-        parser.error("--contrast requires --warp")
+        parser.error("--contrast requires --readback or --warp")
     if args.web_capsules and (not args.contrast or args.check_recorded):
-        parser.error("--web-capsules requires new --warp --contrast readbacks")
+        parser.error("--web-capsules requires fresh D3D11 readbacks with --contrast")
     results = {mode: measure(args.directory / mode, mode, args.warp, recorded=args.check_recorded)
                for mode in ("light", "dark")}
     if args.contrast:

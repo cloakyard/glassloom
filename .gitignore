@@ -6,4 +6,6 @@ __pycache__/
 /site/dist/
 /site/.astro/
 /ports/linux/target/
+/ports/windows/target/
+/ports/windows/edge/results-*/
 /site/.wrangler/
