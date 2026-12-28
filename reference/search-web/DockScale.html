@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Scaled tab and picker drags</title>
+<link rel="stylesheet" href="./BUILD/layout.css">
+<link rel="stylesheet" href="./BUILD/editor.css">
+<style>
+  body { margin:0; overflow:hidden; font:17px system-ui }
+  canvas { position:fixed; inset:0; width:100%; height:100%; z-index:-1 }
+  section { position:fixed; left:50%; width:288px; transform:translate(-50%,-50%) scale(1.25) }
+  @media (min-width:700px) { section { transform:translate(-50%,-50%) scale(2) } }
+  #tabs { top:28% }
+  #picker { top:56% }
+  section > div { --gl-editor-dock-width:288px }
+  #next { position:fixed; top:77%; left:50%; transform:translateX(-50%); min-height:44px; font:inherit }
+</style>
+<body>
+<canvas aria-hidden="true"></canvas><canvas hidden aria-hidden="true"></canvas>
+<section id="tabs"><div><div data-gl-section="views" role="tablist" aria-label="Views">
+  <button role="tab" id="home" aria-controls="a">Home</button>
+  <button role="tab" id="library" aria-controls="b">Library</button>
+  <button role="tab" id="saved" aria-controls="c">Saved</button>
+</div></div></section>
+<div id="a" role="tabpanel"></div><div id="b" role="tabpanel"></div><div id="c" role="tabpanel"></div>
+<section id="picker" dir="rtl"><div><div data-gl-section="finish" role="radiogroup" aria-label="Finish">
+  <button role="radio" id="clear">Clear</button>
+  <button role="radio" id="regular">Regular</button>
+  <button role="radio" id="frosted">Frosted</button>
+</div></div></section>
+<button id="next" hidden>Glass ready</button>
+<script type="module">
+import {loadShader,mountSurface,mountTabDock,tabDockLayers,mountPicker} from "./BUILD/index.mjs";
+
+const build="BUILD";
+const records=JSON.parse(sessionStorage.getItem("drags") || "{}");
+const trial=records[build]={viewport:[innerWidth,innerHeight,devicePixelRatio],drags:[]};
+const [art,canvas]=document.querySelectorAll("canvas"), next=document.getElementById("next");
+let surface;
+const invalidate=()=>surface?.invalidate();
+function rect(node) {
+  const {x,y,width,height}=node.getBoundingClientRect();
+  return [x,y,width,height];
+}
+function mount(id) {
+  const bar=document.querySelector("#"+id+" > div"), group=bar.firstElementChild;
+  const buttons=[...group.children], picker=id==="picker";
+  const row={id,changes:[],moves:0};
+  trial.drags.push(row);
+  const dock=picker ? mountPicker(group,i=>{row.changes.push(buttons[i].id);dock.update(i)},{dock:{invalidate}})
+    : mountTabDock(bar,{adaptive:{invalidate},onChange:key=>row.changes.push(key)});
+  if(picker) dock.update(0);
+  const marker=bar.querySelector(".gl-selection");
+  function sample() {
+    return {marker:rect(marker),face:rect(marker.firstElementChild),focus:document.activeElement.id,
+      selected:bar.querySelector('[aria-selected=true],[aria-checked=true]')?.id,
+      highlight:bar.querySelector("[data-gl-highlight]")?.id,changes:row.changes.length,
+      panels:picker ? [] : [...document.querySelectorAll('[role=tabpanel]:not([hidden])')].map(p=>p.id),
+      ink:bar.hasAttribute("data-gl-tab-ink"),lens:marker.hasAttribute("data-gl-live"),
+      live:bar.hasAttribute("data-gl-live") && !canvas.hidden,tracking:bar.hasAttribute("data-gl-tracking")};
+  }
+  // Capture the grip just before pickup and release. Sample a single
+  // crossing after the controller has received the middle move.
+  for (const type of ["pointerdown","pointermove","pointerup","pointercancel"]) {
+    document.addEventListener(type,e=>{
+      if(!e.isTrusted || !e.isPrimary || e.pointerType!=="touch") return;
+      if(type==="pointerdown" && bar.contains(e.target)) {
+        row.pointer=e.pointerId;
+        row.start=[e.clientX,e.clientY];
+        row.buttons=buttons.map(rect);
+        row.rest=sample();
+      } else if(e.pointerId===row.pointer && !row.end) {
+        if(type==="pointermove") {
+          row.moves++;
+          const [x,,width]=row.buttons[1];
+          if(!row.crossing && Math.abs(e.clientX-x-width/2)<=width/4)
+            row.crossing={x:e.clientX,...sample()};
+        }
+        if(type==="pointercancel") row.cancelled=true;
+        if(type==="pointerup") {
+          row.end=[e.clientX,e.clientY];
+          row.held=sample();
+          setTimeout(async()=>{
+            row.settled=sample();
+            if(!trial.drags.every(d=>d.settled)) return;
+            sessionStorage.setItem("drags",JSON.stringify(records));
+            const response=await fetch("/trace",{method:"POST",body:JSON.stringify({index:Object.keys(records).length,records})});
+            if(response.ok) next.textContent=build==="previous" ? "Next package" : "Finished";
+          },850);
+        }
+      }
+    },{capture:type!=="pointermove",passive:true});
+  }
+  return picker ? dock.layers : tabDockLayers(dock);
+}
+next.onclick=()=>{if(next.textContent==="Next package") location.href="current.html"};
+surface=mountSurface({art,canvas,shader:loadShader,webgpu:false,overlay:true,preferStandalone:"controls",
+  layers:[...mount("tabs"),...mount("picker")],
+  paintBackdrop(el) {
+    const ctx=el.getContext("2d"), wash=ctx.createLinearGradient(0,0,el.width,el.height);
+    wash.addColorStop(0,"#b8dbc8");wash.addColorStop(1,"#6397c1");
+    ctx.fillStyle=wash;ctx.fillRect(0,0,el.width,el.height);
+  },
+  onState({backend}) {
+    if(backend) {trial.backend=backend; next.hidden=false}
+  }
+});
+</script>
+</body>
+</html>

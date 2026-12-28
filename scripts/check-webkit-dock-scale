@@ -1,0 +1,121 @@
+#!/usr/bin/env python3
+"""Compare scaled tabs and picker grips during trusted WKWebView drags."""
+import argparse
+import json
+import math
+from pathlib import Path
+import tempfile
+
+try:
+    from webkit_fixture import MODELS, RUNTIME, SOURCE, capture, host, stage_module
+except ModuleNotFoundError:
+    from scripts.webkit_fixture import MODELS, RUNTIME, SOURCE, capture, host, stage_module
+
+ARCHIVE = SOURCE.parents[1] / "evidence/verification/dock-feedback/scale"
+
+
+def edge_error(marker, target):
+    def edges(box):
+        x, y, width, height = box
+        if not all(map(math.isfinite, box)) or width <= 0 or height <= 0:
+            raise ValueError(f"Invalid dock bounds {box}")
+        return x, y, x + width, y + height
+    return max(abs(a - b) for a, b in zip(edges(marker), edges(target), strict=True))
+
+
+def verify(report, model):
+    phone = model == MODELS[0]
+    viewport = [402, 874, 3] if phone else [820, 1180, 2]
+    scale = 1.25 if phone else 2
+    if report["model"] != model or report["runtime"] != RUNTIME:
+        raise ValueError("Unexpected simulator")
+    for name in ("previous", "current"):
+        trial = report["records"][name]
+        if trial["viewport"] != viewport or trial["backend"] != "WebGL 2":
+            raise ValueError(f"Unexpected host for {model} {name}")
+        for row, (group, first, last) in zip(trial["drags"], (("tabs", "home", "saved"),
+                                             ("picker", "clear", "frosted")), strict=True):
+            label = f"{model} {name} {group}"
+            if (row["id"] != group or row["moves"] < 3 or row.get("cancelled") or row["changes"] != [last]):
+                raise ValueError(f"{label} expected a drag and a single commit")
+            start, middle, end = row["buttons"]
+            for point, button in ((row["start"], start), (row["end"], end)):
+                x, y, width, height = button
+                if (not math.isclose(width, scale * 280/3, abs_tol=.1) or height < 44
+                        or abs(point[0] - x - width/2) > 2 or abs(point[1] - y - height/2) > 2):
+                    raise ValueError(f"{label} touch {point} missed button center {button}")
+            if (row["end"][0] > row["start"][0]) != (group == "tabs"):
+                raise ValueError(f"{label} incorrect drag direction")
+            errors = []
+            for stage in ("rest", "crossing", "held", "settled"):
+                sample = row[stage]
+                held = stage in ("crossing", "held")
+                done = stage == "settled"
+                panels = [] if group == "picker" else ["c" if done else "a"]
+                highlight = last if held else None
+                if stage == "crossing":
+                    highlight = "library" if group == "tabs" else "regular"
+                    if abs(sample["x"] - middle[0] - middle[2]/2) > middle[2]/4:
+                        raise ValueError(f"{label} missing middle crossing")
+                if (sample["live"] is not True or sample["ink"] is not True
+                        or sample["tracking"] is not held or sample["lens"] is not True
+                        or sample.get("highlight") != highlight
+                        or sample["panels"] != panels or sample["changes"] != int(done)
+                        or sample["selected"] != (last if done else first) or done and sample["focus"] != last):
+                    raise ValueError(f"{label} unexpected state at {stage} {sample}")
+                # data-gl-live marks the active surface even between gestures.
+                # Confirm that the actual inner face rose, then came to rest.
+                if stage == "held" and sample["face"][2] <= sample["marker"][2] + 3:
+                    raise ValueError(f"{label} grip did not expand")
+                if not held and edge_error(sample["face"], sample["marker"]) > .1:
+                    raise ValueError(f"{label} unsettled grip at {stage}")
+                if stage != "crossing":
+                    errors.append(edge_error(sample["marker"], start if stage == "rest" else end))
+            if (name == "current" and max(errors) > 2) or (name == "previous" and min(errors) < 10):
+                raise ValueError(f"{label} unexpected marker errors {errors}")
+            print(label, "max edge errors (pt)", [round(v, 3) for v in errors], flush=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check-recorded", action="store_true")
+    parser.add_argument("--model", choices=MODELS)
+    parser.add_argument("previous", nargs="?", type=Path)
+    parser.add_argument("current", nargs="?", type=Path)
+    parser.add_argument("output", nargs="?", type=Path)
+    args = parser.parse_args()
+    if args.check_recorded:
+        if args.previous or args.current or args.output or args.model:
+            parser.error("Use --check-recorded alone")
+        for model in MODELS:
+            report = json.loads((ARCHIVE / (model + ".json")).read_text())
+            if report["packages"] != {"previous": "glassloom-76dd8afc86cbb58e", "current": "glassloom-bf13aa11951f6755"}:
+                raise ValueError(f"{model} unexpected archived package")
+            verify(report, model)
+        return
+    if not args.previous or not args.current or not args.output:
+        parser.error("Supply previous and current Web packages and a new output directory")
+    out = args.output.resolve()
+    out.mkdir(parents=True)
+    reports = {}
+    with tempfile.TemporaryDirectory(dir=out) as tmp:
+        source = Path(tmp)
+        pages = source / "pages"
+        pages.mkdir()
+        packages = {}
+        html = (SOURCE / "DockScale.html").read_text()
+        for name, package, page in (("previous", args.previous, "explore"), ("current", args.current, "current")):
+            packages[name] = stage_module(package, pages / name)
+            (pages / (page + ".html")).write_text(html.replace("BUILD", name))
+        with host(source, "DockScaleTests.swift") as traces:
+            for model in [args.model] if args.model else MODELS:
+                records, _ = capture(model, source, out, traces, name="Dock scale")
+                report = dict(model=model, runtime=RUNTIME, records=records, packages=packages)
+                (out / (model + ".json")).write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
+                reports[model] = report
+    for model, report in reports.items():
+        verify(report, model)
+
+
+if __name__ == "__main__":
+    main()

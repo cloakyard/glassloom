@@ -70,3 +70,40 @@ node site/scripts/test-dock-scale.mjs
 node site/scripts/test-dock-scale.mjs target/unpacked/glassloom-web/glassloom-*
 node site/scripts/test-tab-landing.mjs
 ```
+
+## Touch in WKWebView
+
+We ran the [same XCTest drags](../../../reference/search-web/DockScaleTests.swift) against the previous and current packages in a [WKWebView](../../../reference/search-web/DockScale.html) on each simulator. An M2 Max running macOS 27.3.1 (26C91) hosted Xcode 27.3 (27C47), iOS and iPadOS 27.3 (24C64). Each portrait run waited for the WebGL 2 renderer. The iPhone 17 used 1.25× CSS scaling on a 402 × 874 pt viewport. The iPad A16 used 2× on 820 × 1180 pt. The packages were `glassloom-76dd8afc86cbb58e` at `76a9d463e` and `glassloom-bf13aa11951f6755` from the revised build.
+
+XCTest pressed for 400 ms, dragged to the opposite button at a requested 300 pt/s and held there for 800 ms. The page accepted only trusted primary touch events. It sampled the grip just before pickup, just before release and 850 ms after release. Each number is the largest absolute difference in points between a marker edge and the intended button edge. The inner glass face expands independently.
+
+| Device and control | Previous at rest, held, settled | Revised at rest, held, settled |
+| --- | ---: | ---: |
+| [iPhone 17](scale/iPhone-17.json) tabs | 30.410, 88.752, 88.740 | 0, 0.009, 0 |
+| iPhone 17 picker | 88.745, 30.403, 30.415 | 0, 0.009, 0 |
+| [iPad A16](scale/iPad-A16.json) tabs | 194.656, 567.344, 567.969 | 0, 0.312, 0 |
+| iPad A16 picker | 568.000, 195.312, 194.688 | 0, 0.312, 0 |
+
+A fourth sample during each drag caught the middle highlight with the initial choice still selected. All eight swipes kept the original panel or value through the hold. On release, each left-to-right tab drag selected Saved once and each right-to-left picker drag selected Frosted once. Focus followed the committed control. The old build got those decisions right even when its marker went outside the bar.
+
+This is one run per device, package and control. The page checked the live renderer flags, ink, marker and raised face bounds. The numbers describe DOM geometry. Physical input latency, pixel fidelity, WebGPU and comparison with a scaled SwiftUI recording remain open.
+
+## Run the simulator comparison
+
+Use macOS with Xcode 27.3, iOS 27.3 Simulator, XcodeGen, Python 3 and Node. The [runner](../../../scripts/check-webkit-dock-scale) builds a temporary WKWebView host and uses two fresh simulator devices in sequence. Each is shut down and deleted before proceeding. Pass `--model iPhone-17` or `--model iPad-A16` to test one device.
+
+```sh
+run=$(mktemp -d)
+mkdir "$run/old"
+git archive 76a9d463e LICENSE ports/web shaders/glass.wgsl crates/glassloom/src/calibration.rs | tar -x -C "$run/old"
+node "$run/old/ports/web/build.mjs" "$run/previous"
+node ports/web/build.mjs "$run/current"
+scripts/check-webkit-dock-scale "$run/previous" "$run/current" "$run/captures"
+```
+
+To regrade both stored traces and test the failure cases without a simulator, run the following commands.
+
+```sh
+python3 scripts/check-webkit-dock-scale --check-recorded
+python3 -m unittest scripts.test_webkit_dock_scale
+```
