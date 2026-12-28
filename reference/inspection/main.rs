@@ -180,6 +180,19 @@ impl Frame {
             f.state["regions"][name] = json!({"bounds":rect, "changed":changed});
             f.check(name, json!(expected), json!(changed));
         };
+        // Check the occluder at the actual release position. A missing
+        // panel would otherwise look like a failure of the control.
+        if scenario.ends_with("-covered") && matches!(stage, "cover" | "covered-up" | "uncover") {
+            let (x, y) = if scene == "native/tabs" {
+                (251, 11)
+            } else {
+                (296, 178)
+            };
+            let offset = ((y * self.height / 200 * self.width + x * self.width / 360) * 4) as usize;
+            let covered = self.rgba[offset..offset + 4] == [23, 46, 68, 255];
+            self.state["covered"] = json!(covered);
+            self.check("covered", json!(stage != "uncover"), json!(covered));
+        }
         // A missed press would also leave the selection unchanged. Check the
         // moving lens independently of the dock's permanent glass backdrop.
         if standard && matches!(scene, "native/tabs" | "native/views") {

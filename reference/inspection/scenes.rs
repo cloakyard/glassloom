@@ -45,6 +45,7 @@ struct Viewer {
     value: Control,
     changes: usize,
     press_handled: bool,
+    cover_notes: bool,
     scroll: crate::scroll::Scroll,
     timeline: timeline::Timeline,
 }
@@ -138,11 +139,22 @@ impl Render for Viewer {
                         group = group.tab(item);
                     }
                 }
-                div().size_full().bg(rgb(0x388fa3)).child(if flat {
-                    tabs
-                } else {
-                    tabs.section(group)
-                })
+                div()
+                    .size_full()
+                    .bg(rgb(0x388fa3))
+                    .child(if flat { tabs } else { tabs.section(group) })
+                    .when(self.cover_notes, |host| {
+                        host.child(
+                            div()
+                                .absolute()
+                                .top(px(if flat { 0. } else { 150. }))
+                                .right_0()
+                                .w(px(132.))
+                                .h(px(44.))
+                                .occlude()
+                                .bg(rgb(0x172e44)),
+                        )
+                    })
             }
             Control::Strength(value) => slider::slider_scene(&self.root, value, move |v, _, cx| {
                 change(Control::Strength(v), cx)
@@ -198,6 +210,7 @@ pub fn open(cx: &mut App, scene: &str, scenario: &str) -> gpui::AnyWindowHandle 
                 value,
                 changes: 0,
                 press_handled: false,
+                cover_notes: false,
                 scroll: Default::default(),
                 timeline,
             })
@@ -219,6 +232,7 @@ enum Input {
     Resize(u16),
     StudioResize(u16, u16),
     Disable,
+    CoverNotes(bool),
     ReduceMotion,
     Contact {
         id: u32,
@@ -314,7 +328,11 @@ pub fn actions(scene: &str, scenario: &str) -> Vec<Action> {
     let tab = |stage, input, selected, changes| Action {
         stage,
         input,
-        expected: Control::Views(selected),
+        expected: if scene == "native/tabs" {
+            Control::Flat(selected)
+        } else {
+            Control::Views(selected)
+        },
         changes,
     };
     use self::Contact::{Cancel, Down, Move, Up};
@@ -641,6 +659,90 @@ pub fn actions(scene: &str, scenario: &str) -> Vec<Action> {
             picker("press", Press(244, 100), 0, 0),
             picker("final", Release(244, 100), 2, 1),
         ],
+        (
+            "native/views" | "native/tabs",
+            "restart-outside" | "touch-owner" | "mouse-owner" | "touch-covered" | "mouse-covered",
+        ) => {
+            let flat = scene == "native/tabs";
+            let (first, last, y) = if flat { (109, 251, 11) } else { (64, 296, 178) };
+            let mut steps = vec![tab("initial", Initial, 0, 0)];
+            if scenario == "restart-outside" {
+                // No move with the button up. A fresh press in the page
+                // must not transfer the old drag to another destination.
+                let burst = if flat {
+                    Burst(&[
+                        Press(109, 11),
+                        Drag(251, 11),
+                        Press(330, 100),
+                        Release(251, 11),
+                    ])
+                } else {
+                    Burst(&[
+                        Press(64, 178),
+                        Drag(296, 178),
+                        Press(330, 100),
+                        Release(296, 178),
+                    ])
+                };
+                steps.push(tab("lost", burst, 0, 0));
+                steps.push(tab("retry", Press(first, y), 0, 0));
+                steps.push(tab("cross", Drag(last, y), 0, 0));
+                steps.push(tab("release", Release(last, y), 2, 1));
+            } else if scenario.ends_with("-covered") {
+                let [press, cross, lift] = if scenario == "touch-covered" {
+                    [
+                        sample(1, Down, first, y, &["begin"]),
+                        sample(1, Move, last, y, &["drag-moved"]),
+                        sample(1, Up, last, y, &["drag-ended"]),
+                    ]
+                } else {
+                    [Press(first, y), Drag(last, y), Release(last, y)]
+                };
+                steps.extend([
+                    tab("press", press, 0, 0),
+                    tab("cross", cross, 0, 0),
+                    tab("cover", CoverNotes(true), 0, 0),
+                    tab("covered-up", lift, 0, 0),
+                    tab("uncover", CoverNotes(false), 0, 0),
+                    tab("retry", press, 0, 0),
+                    tab("retry-cross", cross, 0, 0),
+                    tab("release", lift, 2, 1),
+                ]);
+            } else {
+                // The owner drags to Notes. Another device taps Map
+                // before the owner lifts. Only Notes may be published.
+                let [press, cross, intruder, other_up, clear, release] =
+                    if scenario == "touch-owner" {
+                        [
+                            sample(1, Down, first, y, &["begin"]),
+                            sample(1, Move, last, y, &["drag-moved"]),
+                            Press(180, y),
+                            Release(180, y),
+                            Hover(330, 100),
+                            sample(1, Up, last, y, &["drag-ended"]),
+                        ]
+                    } else {
+                        [
+                            Press(first, y),
+                            Drag(last, y),
+                            sample(1, Down, 180, y, &["begin"]),
+                            sample(1, Up, 180, y, &["drag-ended"]),
+                            Drag(last, y),
+                            Release(last, y),
+                        ]
+                    };
+                steps.extend([
+                    tab("press", press, 0, 0),
+                    tab("cross", cross, 0, 0),
+                    tab("intruder", intruder, 0, 0),
+                    tab("intruder-up", other_up, 0, 0),
+                    tab("clear", clear, 0, 0),
+                    tab("release", release, 2, 1),
+                ]);
+            }
+            steps.push(tab("final", WaitMs(720), 2, 1));
+            steps
+        }
         ("native/views", "cancel-retry") => vec![
             tab("initial", Initial, 0, 0),
             tab("press", Press(180, 178), 0, 0),
@@ -693,12 +795,6 @@ pub fn actions(scene: &str, scenario: &str) -> Vec<Action> {
             ]
         }
         ("native/tabs", "click-mid" | "edge-click" | "lost-button" | "drag-far") => {
-            let flat = |stage, input, index, changes| Action {
-                stage,
-                input,
-                expected: Control::Flat(index),
-                changes,
-            };
             let y = if scenario == "edge-click" { 1 } else { 11 };
             let (start, end, value) = match scenario {
                 "drag-far" => (109, 251, 2),
@@ -706,18 +802,18 @@ pub fn actions(scene: &str, scenario: &str) -> Vec<Action> {
                 _ => (180, 180, 1),
             };
             let mut steps = vec![
-                flat("initial", Initial, 0, 0),
-                flat("press", Press(start, y), 0, 0),
+                tab("initial", Initial, 0, 0),
+                tab("press", Press(start, y), 0, 0),
             ];
             if value == 0 {
-                steps.push(flat("lost", Hover(end, y), 0, 0));
+                steps.push(tab("lost", Hover(end, y), 0, 0));
             }
             if value == 2 {
-                steps.push(flat("drag", Drag(end, y), 0, 0));
+                steps.push(tab("drag", Drag(end, y), 0, 0));
             }
             let changes = usize::from(value != 0);
-            steps.push(flat("release", Release(end, y), value, changes));
-            steps.push(flat("final", WaitMs(720), value, changes));
+            steps.push(tab("release", Release(end, y), value, changes));
+            steps.push(tab("final", WaitMs(720), value, changes));
             steps
         }
         ("native/views", "click-mid" | "lost-button") => {
@@ -978,6 +1074,10 @@ impl Input {
             }
             Resize(rail_pt) => viewer(window).update(cx, |host, cx| {
                 host.timeline.rail_pt = rail_pt;
+                cx.notify();
+            }),
+            CoverNotes(covered) => viewer(window).update(cx, |host, cx| {
+                host.cover_notes = covered;
                 cx.notify();
             }),
             Disable | ReduceMotion => viewer(window).update(cx, |host, cx| {

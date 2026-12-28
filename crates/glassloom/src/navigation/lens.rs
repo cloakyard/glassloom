@@ -95,11 +95,11 @@ fn contains(b: Rect, at: Position) -> bool {
     b.contains(&at) && at.x < b.right() && at.y < b.bottom()
 }
 
-// The mouse owns the button's full layout box, including its border.
-// Check clipping and occlusion at the real pointer position on both ends.
-fn mouse_target(at: Position, hits: &[Hitbox], window: &Window) -> Option<usize> {
+// A mouse can use the border. Direct contact lands inside the inset face.
+// Both need a live, unobscured hit at the actual press and lift positions.
+fn visible_target(at: Position, hits: &[Hitbox], inset: Pixels, window: &Window) -> Option<usize> {
     hits.iter()
-        .position(|hit| contains(hit.bounds, at) && hit.is_hovered_at(at, window))
+        .position(|hit| contains(hit.bounds.inset(inset), at) && hit.is_hovered_at(at, window))
 }
 
 // The floating lens is shared, but each layout has its own resting
@@ -1466,10 +1466,25 @@ impl BarLens {
                 let down = state.clone();
                 let targets = hits.clone();
                 w.on_mouse_event(move |e: &MouseDownEvent, phase, w, cx| {
-                    if !phase.bubble() || e.button != MouseButton::Left || w.is_touch_tap() {
+                    if e.button != MouseButton::Left || w.is_touch_tap() {
                         return;
                     }
-                    if let Some(index) = mouse_target(e.position, &targets.borrow(), w) {
+                    // Another left down proves a mouse up was lost, even
+                    // if the new target absorbs the press outside the bar.
+                    // A direct contact keeps ownership until its own lift.
+                    if let Some(grip) = down.read(cx).grip {
+                        if phase.capture() && !grip.touch_input {
+                            down.update(cx, |s, cx| {
+                                s.cancel(Instant::now());
+                                cx.notify();
+                            });
+                        }
+                        return;
+                    }
+                    if phase.bubble()
+                        && let Some(index) =
+                            visible_target(e.position, &targets.borrow(), px(0.), w)
+                    {
                         down.update(cx, |s, cx| {
                             s.begin(index, e.position, false, Instant::now());
                             cx.notify();
@@ -1499,13 +1514,14 @@ impl BarLens {
                           cx: &mut App| {
                         let at = at.filter(|_| w.is_window_active());
                         let next = s.update(cx, |s, cx| {
-                            let now = Instant::now();
-                            let next = if s.grip.is_some_and(|g| !g.touch_input) {
-                                let hit = at.and_then(|p| mouse_target(p, &targets.borrow(), w));
-                                s.finish_input(at, hit, now)
+                            let inset = if s.grip.is_some_and(|g| g.touch_input) {
+                                landing.border()
                             } else {
-                                s.finish_action(at, now)
+                                px(0.)
                             };
+                            let hit =
+                                at.and_then(|p| visible_target(p, &targets.borrow(), inset, w));
+                            let next = s.finish_input(at, hit, Instant::now());
                             cx.notify();
                             next
                         });
@@ -1539,13 +1555,18 @@ impl BarLens {
                         if e.start_position != e.position {
                             return;
                         }
-                        let Some(index) = hits.borrow().iter().position(|h| {
-                            h.bounds.inset(landing.border()).contains(&e.position)
-                                && h.is_hovered_at(e.position, w)
-                        }) else {
+                        let Some(index) =
+                            visible_target(e.position, &hits.borrow(), landing.border(), w)
+                        else {
                             return;
                         };
                         w.prevent_default();
+                        // Claim the duplicate so the recognizer cannot
+                        // promote its lift into a separate tab click.
+                        if state.read(cx).grip.is_some() {
+                            cx.stop_propagation();
+                            return;
+                        }
                         state.update(cx, |s, cx| {
                             s.begin(index, e.position, true, Instant::now());
                             cx.notify();

@@ -26,6 +26,33 @@ def fixture_report(images, failures=()):
 
 
 class Inspection(unittest.TestCase):
+    def test_tab_ownership(self):
+        folder = mac.ROOT / "evidence/macos/inspection/tab-ownership"
+        report = json.loads((folder / "replays.json").read_bytes())
+        stages = {"restart-outside": "lost", "touch-owner": "intruder-up", "mouse-owner": "intruder-up",
+                  "touch-covered": "covered-up", "mouse-covered": "covered-up"}
+        self.assertEqual(set(report["cases"]), {"native/tabs", "native/views"})
+        for scene, cases in report["cases"].items():
+            self.assertEqual(set(cases), set(stages))
+            self.assertTrue(set(cases).issubset(mac.CATALOG[scene]["scenarios"]))
+            for name, case in cases.items():
+                with self.subTest(scene=scene, scenario=name):
+                    stage = stages[name]
+                    before, after = case["before"], case["after"]
+                    prior = 1 if name.endswith("-owner") else 0 if name == "mouse-covered" else 2
+                    self.assertEqual((before[stage]["value"], before[stage]["changes"]), (prior, int(prior > 0)))
+                    self.assertEqual((after[stage]["value"], after[stage]["changes"]), (0, 0))
+                    self.assertEqual(after["final"], {"value": 2, "changes": 1})
+                    self.assertEqual(after["status"], "passed")
+                    if name.endswith("-covered"):
+                        self.assertTrue(before[stage]["covered"] and after[stage]["covered"])
+        views = report["cases"]["native/views"]
+        for version in ("before", "after"):
+            digest = hashlib.sha256((folder / (version + ".png")).read_bytes()).hexdigest()
+            self.assertEqual(digest, views["touch-owner"][version]["finalPng"])
+        self.assertEqual(hashlib.sha256((folder / "covered.png").read_bytes()).hexdigest(),
+                         views["touch-covered"]["after"]["coveredPng"])
+
     def check_command_slide(self, scenario, settings, frames):
         stages = {f["stage"]: f for f in frames}
         held = ["hold", "slide", "travel"]
@@ -654,6 +681,13 @@ class Inspection(unittest.TestCase):
                     self.assertEqual(frames[-2]["stage"], "landing")
                     self.assertEqual(frames[-2]["changes"], frames[-1]["changes"])
                     self.assertEqual(frames[-2]["value"], frames[-1]["value"])
+                    if scenario in ("restart-outside", "touch-owner", "mouse-owner", "touch-covered", "mouse-covered"):
+                        self.assertEqual(frames[-3]["stage"], "release")
+                        self.assertTrue(all((f["value"], f["changes"]) == (0, 0) for f in frames[:-3]))
+                        self.assertTrue(all((f["value"], f["changes"]) == (2, 1) for f in frames[-3:]))
+                        if scenario.endswith("-covered"):
+                            self.assertEqual([(f["stage"], f["covered"]) for f in frames if "covered" in f],
+                                             [("cover", True), ("covered-up", True), ("uncover", False)])
                 if name == "native/tabs":
                     self.assertIn("firstShadow", frames[-1]["regions"])
                 if name == "native/check":

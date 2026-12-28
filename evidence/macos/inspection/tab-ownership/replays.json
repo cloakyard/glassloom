@@ -1,0 +1,1136 @@
+{
+  "settings": {
+    "adapter": "Apple M2 Max",
+    "renderer": "metal",
+    "scale": 2.0,
+    "viewport": {
+      "width": 360,
+      "height": 200
+    },
+    "nativeWindow": "hidden",
+    "activation": "simulated",
+    "appearance": "Light",
+    "reducedMotion": false,
+    "reducedTransparency": false,
+    "increasedContrast": false,
+    "backend": "macos",
+    "os": "macOS 27.3.1",
+    "capture": "frames",
+    "watch": false
+  },
+  "before": {
+    "input": "d6435a1b1de4f690c6263655ee59050a0fef7cc81e5676565abab10f8f411f4f",
+    "build": "d1e064db2fe5d023152b7b235cf0c6c8ef289a100bb929af568a6f15e5133eed",
+    "passed": 16,
+    "scenarios": 24,
+    "frames": 186,
+    "checked": 1575
+  },
+  "after": {
+    "input": "bd599f8a43945d10e5a9e5622e7b176f837dfd21f62e2d255b8201a59427d2a4",
+    "build": "e031fb4aa826b9c01e28ce6237841d83f35284253d5a7be5bf68f9b0272c44ef",
+    "passed": 24,
+    "scenarios": 24,
+    "frames": 186,
+    "checked": 1575
+  },
+  "suite": {
+    "passed": 121,
+    "scenarios": 121,
+    "frames": 958,
+    "checked": 9206
+  },
+  "cases": {
+    "native/tabs": {
+      "restart-outside": {
+        "before": {
+          "status": "failed",
+          "lost": {
+            "value": 2,
+            "changes": 1
+          },
+          "final": {
+            "value": 2,
+            "changes": 1
+          },
+          "finalPng": "e3ea13bbf70aaa5af040d15dc41f5c6bb87038071e8a0ed1ca0cda29cfff0cad"
+        },
+        "after": {
+          "status": "passed",
+          "lost": {
+            "value": 0,
+            "changes": 0
+          },
+          "final": {
+            "value": 2,
+            "changes": 1
+          },
+          "finalPng": "e3ea13bbf70aaa5af040d15dc41f5c6bb87038071e8a0ed1ca0cda29cfff0cad",
+          "checked": 53,
+          "frames": 7
+        },
+        "events": [
+          {
+            "stage": "lost",
+            "input": {
+              "kind": "burst",
+              "args": [
+                {
+                  "kind": "press",
+                  "args": [
+                    109,
+                    11
+                  ]
+                },
+                {
+                  "kind": "drag",
+                  "args": [
+                    251,
+                    11
+                  ]
+                },
+                {
+                  "kind": "press",
+                  "args": [
+                    330,
+                    100
+                  ]
+                },
+                {
+                  "kind": "release",
+                  "args": [
+                    251,
+                    11
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "stage": "retry",
+            "input": {
+              "kind": "press",
+              "args": [
+                109,
+                11
+              ]
+            }
+          },
+          {
+            "stage": "cross",
+            "input": {
+              "kind": "drag",
+              "args": [
+                251,
+                11
+              ]
+            }
+          },
+          {
+            "stage": "release",
+            "input": {
+              "kind": "release",
+              "args": [
+                251,
+                11
+              ]
+            }
+          }
+        ]
+      },
+      "touch-owner": {
+        "before": {
+          "status": "failed",
+          "intruder-up": {
+            "value": 1,
+            "changes": 1
+          },
+          "final": {
+            "value": 1,
+            "changes": 1
+          },
+          "finalPng": "be6aa62f2a35802683fda576238393ebc4d6bc96ac409431cc37b66641fa01e2"
+        },
+        "after": {
+          "status": "passed",
+          "intruder-up": {
+            "value": 0,
+            "changes": 0
+          },
+          "final": {
+            "value": 2,
+            "changes": 1
+          },
+          "finalPng": "e3ea13bbf70aaa5af040d15dc41f5c6bb87038071e8a0ed1ca0cda29cfff0cad",
+          "checked": 70,
+          "frames": 9
+        },
+        "events": [
+          {
+            "stage": "press",
+            "input": {
+              "kind": "contact",
+              "args": {
+                "id": 1,
+                "phase": "down",
+                "x": 109,
+                "y": 11
+              }
+            },
+            "actions": [
+              "begin"
+            ]
+          },
+          {
+            "stage": "cross",
+            "input": {
+              "kind": "contact",
+              "args": {
+                "id": 1,
+                "phase": "move",
+                "x": 251,
+                "y": 11
+              }
+            },
+            "actions": [
+              "drag-moved"
+            ]
+          },
+          {
+            "stage": "intruder",
+            "input": {
+              "kind": "press",
+              "args": [
+                180,
+                11
+              ]
+            }
+          },
+          {
+            "stage": "intruder-up",
+            "input": {
+              "kind": "release",
+              "args": [
+                180,
+                11
+              ]
+            }
+          },
+          {
+            "stage": "clear",
+            "input": {
+              "kind": "hover",
+              "args": [
+                330,
+                100
+              ]
+            }
+          },
+          {
+            "stage": "release",
+            "input": {
+              "kind": "contact",
+              "args": {
+                "id": 1,
+                "phase": "up",
+                "x": 251,
+                "y": 11
+              }
+            },
+            "actions": [
+              "drag-ended"
+            ]
+          }
+        ]
+      },
+      "mouse-owner": {
+        "before": {
+          "status": "failed",
+          "intruder-up": {
+            "value": 1,
+            "changes": 1
+          },
+          "final": {
+            "value": 1,
+            "changes": 1
+          },
+          "finalPng": "ea8d7ddd837affd994929329d27893f1df538150150fcf85367fe59aedd59693"
+        },
+        "after": {
+          "status": "passed",
+          "intruder-up": {
+            "value": 0,
+            "changes": 0
+          },
+          "final": {
+            "value": 2,
+            "changes": 1
+          },
+          "finalPng": "e3ea13bbf70aaa5af040d15dc41f5c6bb87038071e8a0ed1ca0cda29cfff0cad",
+          "checked": 69,
+          "frames": 9
+        },
+        "events": [
+          {
+            "stage": "press",
+            "input": {
+              "kind": "press",
+              "args": [
+                109,
+                11
+              ]
+            }
+          },
+          {
+            "stage": "cross",
+            "input": {
+              "kind": "drag",
+              "args": [
+                251,
+                11
+              ]
+            }
+          },
+          {
+            "stage": "intruder",
+            "input": {
+              "kind": "contact",
+              "args": {
+                "id": 1,
+                "phase": "down",
+                "x": 180,
+                "y": 11
+              }
+            },
+            "actions": [
+              "begin"
+            ]
+          },
+          {
+            "stage": "intruder-up",
+            "input": {
+              "kind": "contact",
+              "args": {
+                "id": 1,
+                "phase": "up",
+                "x": 180,
+                "y": 11
+              }
+            },
+            "actions": [
+              "drag-ended"
+            ]
+          },
+          {
+            "stage": "clear",
+            "input": {
+              "kind": "drag",
+              "args": [
+                251,
+                11
+              ]
+            }
+          },
+          {
+            "stage": "release",
+            "input": {
+              "kind": "release",
+              "args": [
+                251,
+                11
+              ]
+            }
+          }
+        ]
+      },
+      "touch-covered": {
+        "before": {
+          "status": "failed",
+          "covered-up": {
+            "value": 2,
+            "changes": 1,
+            "covered": true
+          },
+          "final": {
+            "value": 2,
+            "changes": 1
+          },
+          "finalPng": "e3ea13bbf70aaa5af040d15dc41f5c6bb87038071e8a0ed1ca0cda29cfff0cad"
+        },
+        "after": {
+          "status": "passed",
+          "covered-up": {
+            "value": 0,
+            "changes": 0,
+            "covered": true
+          },
+          "final": {
+            "value": 2,
+            "changes": 1
+          },
+          "finalPng": "e3ea13bbf70aaa5af040d15dc41f5c6bb87038071e8a0ed1ca0cda29cfff0cad",
+          "checked": 90,
+          "frames": 11
+        },
+        "events": [
+          {
+            "stage": "press",
+            "input": {
+              "kind": "contact",
+              "args": {
+                "id": 1,
+                "phase": "down",
+                "x": 109,
+                "y": 11
+              }
+            },
+            "actions": [
+              "begin"
+            ]
+          },
+          {
+            "stage": "cross",
+            "input": {
+              "kind": "contact",
+              "args": {
+                "id": 1,
+                "phase": "move",
+                "x": 251,
+                "y": 11
+              }
+            },
+            "actions": [
+              "drag-moved"
+            ]
+          },
+          {
+            "stage": "cover",
+            "input": {
+              "kind": "cover-notes",
+              "args": true
+            }
+          },
+          {
+            "stage": "covered-up",
+            "input": {
+              "kind": "contact",
+              "args": {
+                "id": 1,
+                "phase": "up",
+                "x": 251,
+                "y": 11
+              }
+            },
+            "actions": [
+              "drag-ended"
+            ]
+          },
+          {
+            "stage": "uncover",
+            "input": {
+              "kind": "cover-notes",
+              "args": false
+            }
+          },
+          {
+            "stage": "retry",
+            "input": {
+              "kind": "contact",
+              "args": {
+                "id": 1,
+                "phase": "down",
+                "x": 109,
+                "y": 11
+              }
+            },
+            "actions": [
+              "begin"
+            ]
+          },
+          {
+            "stage": "retry-cross",
+            "input": {
+              "kind": "contact",
+              "args": {
+                "id": 1,
+                "phase": "move",
+                "x": 251,
+                "y": 11
+              }
+            },
+            "actions": [
+              "drag-moved"
+            ]
+          },
+          {
+            "stage": "release",
+            "input": {
+              "kind": "contact",
+              "args": {
+                "id": 1,
+                "phase": "up",
+                "x": 251,
+                "y": 11
+              }
+            },
+            "actions": [
+              "drag-ended"
+            ]
+          }
+        ]
+      },
+      "mouse-covered": {
+        "before": {
+          "status": "passed",
+          "covered-up": {
+            "value": 0,
+            "changes": 0,
+            "covered": true
+          },
+          "final": {
+            "value": 2,
+            "changes": 1
+          },
+          "finalPng": "e3ea13bbf70aaa5af040d15dc41f5c6bb87038071e8a0ed1ca0cda29cfff0cad"
+        },
+        "after": {
+          "status": "passed",
+          "covered-up": {
+            "value": 0,
+            "changes": 0,
+            "covered": true
+          },
+          "final": {
+            "value": 2,
+            "changes": 1
+          },
+          "finalPng": "e3ea13bbf70aaa5af040d15dc41f5c6bb87038071e8a0ed1ca0cda29cfff0cad",
+          "checked": 84,
+          "frames": 11
+        },
+        "events": [
+          {
+            "stage": "press",
+            "input": {
+              "kind": "press",
+              "args": [
+                109,
+                11
+              ]
+            }
+          },
+          {
+            "stage": "cross",
+            "input": {
+              "kind": "drag",
+              "args": [
+                251,
+                11
+              ]
+            }
+          },
+          {
+            "stage": "cover",
+            "input": {
+              "kind": "cover-notes",
+              "args": true
+            }
+          },
+          {
+            "stage": "covered-up",
+            "input": {
+              "kind": "release",
+              "args": [
+                251,
+                11
+              ]
+            }
+          },
+          {
+            "stage": "uncover",
+            "input": {
+              "kind": "cover-notes",
+              "args": false
+            }
+          },
+          {
+            "stage": "retry",
+            "input": {
+              "kind": "press",
+              "args": [
+                109,
+                11
+              ]
+            }
+          },
+          {
+            "stage": "retry-cross",
+            "input": {
+              "kind": "drag",
+              "args": [
+                251,
+                11
+              ]
+            }
+          },
+          {
+            "stage": "release",
+            "input": {
+              "kind": "release",
+              "args": [
+                251,
+                11
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "native/views": {
+      "restart-outside": {
+        "before": {
+          "status": "failed",
+          "lost": {
+            "value": 2,
+            "changes": 1
+          },
+          "final": {
+            "value": 2,
+            "changes": 1
+          },
+          "finalPng": "7e6d63fb7575dba45715fc37534f549835e94e2438d6ddff5e8da1aacd2eb446"
+        },
+        "after": {
+          "status": "passed",
+          "lost": {
+            "value": 0,
+            "changes": 0
+          },
+          "final": {
+            "value": 2,
+            "changes": 1
+          },
+          "finalPng": "7e6d63fb7575dba45715fc37534f549835e94e2438d6ddff5e8da1aacd2eb446",
+          "checked": 59,
+          "frames": 7
+        },
+        "events": [
+          {
+            "stage": "lost",
+            "input": {
+              "kind": "burst",
+              "args": [
+                {
+                  "kind": "press",
+                  "args": [
+                    64,
+                    178
+                  ]
+                },
+                {
+                  "kind": "drag",
+                  "args": [
+                    296,
+                    178
+                  ]
+                },
+                {
+                  "kind": "press",
+                  "args": [
+                    330,
+                    100
+                  ]
+                },
+                {
+                  "kind": "release",
+                  "args": [
+                    296,
+                    178
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "stage": "retry",
+            "input": {
+              "kind": "press",
+              "args": [
+                64,
+                178
+              ]
+            }
+          },
+          {
+            "stage": "cross",
+            "input": {
+              "kind": "drag",
+              "args": [
+                296,
+                178
+              ]
+            }
+          },
+          {
+            "stage": "release",
+            "input": {
+              "kind": "release",
+              "args": [
+                296,
+                178
+              ]
+            }
+          }
+        ]
+      },
+      "touch-owner": {
+        "before": {
+          "status": "failed",
+          "intruder-up": {
+            "value": 1,
+            "changes": 1
+          },
+          "final": {
+            "value": 1,
+            "changes": 1
+          },
+          "finalPng": "3095186a5f88f9a09d6c5f8131f83c92a94a32e381fa3aed9b2210106eb876a7"
+        },
+        "after": {
+          "status": "passed",
+          "intruder-up": {
+            "value": 0,
+            "changes": 0
+          },
+          "final": {
+            "value": 2,
+            "changes": 1
+          },
+          "finalPng": "7e6d63fb7575dba45715fc37534f549835e94e2438d6ddff5e8da1aacd2eb446",
+          "checked": 78,
+          "frames": 9
+        },
+        "events": [
+          {
+            "stage": "press",
+            "input": {
+              "kind": "contact",
+              "args": {
+                "id": 1,
+                "phase": "down",
+                "x": 64,
+                "y": 178
+              }
+            },
+            "actions": [
+              "begin"
+            ]
+          },
+          {
+            "stage": "cross",
+            "input": {
+              "kind": "contact",
+              "args": {
+                "id": 1,
+                "phase": "move",
+                "x": 296,
+                "y": 178
+              }
+            },
+            "actions": [
+              "drag-moved"
+            ]
+          },
+          {
+            "stage": "intruder",
+            "input": {
+              "kind": "press",
+              "args": [
+                180,
+                178
+              ]
+            }
+          },
+          {
+            "stage": "intruder-up",
+            "input": {
+              "kind": "release",
+              "args": [
+                180,
+                178
+              ]
+            }
+          },
+          {
+            "stage": "clear",
+            "input": {
+              "kind": "hover",
+              "args": [
+                330,
+                100
+              ]
+            }
+          },
+          {
+            "stage": "release",
+            "input": {
+              "kind": "contact",
+              "args": {
+                "id": 1,
+                "phase": "up",
+                "x": 296,
+                "y": 178
+              }
+            },
+            "actions": [
+              "drag-ended"
+            ]
+          }
+        ]
+      },
+      "mouse-owner": {
+        "before": {
+          "status": "failed",
+          "intruder-up": {
+            "value": 1,
+            "changes": 1
+          },
+          "final": {
+            "value": 1,
+            "changes": 1
+          },
+          "finalPng": "ffce386834704e5b53eb99d40dae47e6b4447905fcb05776116fed7881615526"
+        },
+        "after": {
+          "status": "passed",
+          "intruder-up": {
+            "value": 0,
+            "changes": 0
+          },
+          "final": {
+            "value": 2,
+            "changes": 1
+          },
+          "finalPng": "7e6d63fb7575dba45715fc37534f549835e94e2438d6ddff5e8da1aacd2eb446",
+          "checked": 77,
+          "frames": 9
+        },
+        "events": [
+          {
+            "stage": "press",
+            "input": {
+              "kind": "press",
+              "args": [
+                64,
+                178
+              ]
+            }
+          },
+          {
+            "stage": "cross",
+            "input": {
+              "kind": "drag",
+              "args": [
+                296,
+                178
+              ]
+            }
+          },
+          {
+            "stage": "intruder",
+            "input": {
+              "kind": "contact",
+              "args": {
+                "id": 1,
+                "phase": "down",
+                "x": 180,
+                "y": 178
+              }
+            },
+            "actions": [
+              "begin"
+            ]
+          },
+          {
+            "stage": "intruder-up",
+            "input": {
+              "kind": "contact",
+              "args": {
+                "id": 1,
+                "phase": "up",
+                "x": 180,
+                "y": 178
+              }
+            },
+            "actions": [
+              "drag-ended"
+            ]
+          },
+          {
+            "stage": "clear",
+            "input": {
+              "kind": "drag",
+              "args": [
+                296,
+                178
+              ]
+            }
+          },
+          {
+            "stage": "release",
+            "input": {
+              "kind": "release",
+              "args": [
+                296,
+                178
+              ]
+            }
+          }
+        ]
+      },
+      "touch-covered": {
+        "before": {
+          "status": "failed",
+          "covered-up": {
+            "value": 2,
+            "changes": 1,
+            "covered": true
+          },
+          "final": {
+            "value": 2,
+            "changes": 1
+          },
+          "finalPng": "7e6d63fb7575dba45715fc37534f549835e94e2438d6ddff5e8da1aacd2eb446"
+        },
+        "after": {
+          "status": "passed",
+          "covered-up": {
+            "value": 0,
+            "changes": 0,
+            "covered": true
+          },
+          "final": {
+            "value": 2,
+            "changes": 1
+          },
+          "finalPng": "7e6d63fb7575dba45715fc37534f549835e94e2438d6ddff5e8da1aacd2eb446",
+          "coveredPng": "326741b4d64d1bd5181a812edd81a344512acabe77e5d647c05a10fc7746c7f8",
+          "checked": 100,
+          "frames": 11
+        },
+        "events": [
+          {
+            "stage": "press",
+            "input": {
+              "kind": "contact",
+              "args": {
+                "id": 1,
+                "phase": "down",
+                "x": 64,
+                "y": 178
+              }
+            },
+            "actions": [
+              "begin"
+            ]
+          },
+          {
+            "stage": "cross",
+            "input": {
+              "kind": "contact",
+              "args": {
+                "id": 1,
+                "phase": "move",
+                "x": 296,
+                "y": 178
+              }
+            },
+            "actions": [
+              "drag-moved"
+            ]
+          },
+          {
+            "stage": "cover",
+            "input": {
+              "kind": "cover-notes",
+              "args": true
+            }
+          },
+          {
+            "stage": "covered-up",
+            "input": {
+              "kind": "contact",
+              "args": {
+                "id": 1,
+                "phase": "up",
+                "x": 296,
+                "y": 178
+              }
+            },
+            "actions": [
+              "drag-ended"
+            ]
+          },
+          {
+            "stage": "uncover",
+            "input": {
+              "kind": "cover-notes",
+              "args": false
+            }
+          },
+          {
+            "stage": "retry",
+            "input": {
+              "kind": "contact",
+              "args": {
+                "id": 1,
+                "phase": "down",
+                "x": 64,
+                "y": 178
+              }
+            },
+            "actions": [
+              "begin"
+            ]
+          },
+          {
+            "stage": "retry-cross",
+            "input": {
+              "kind": "contact",
+              "args": {
+                "id": 1,
+                "phase": "move",
+                "x": 296,
+                "y": 178
+              }
+            },
+            "actions": [
+              "drag-moved"
+            ]
+          },
+          {
+            "stage": "release",
+            "input": {
+              "kind": "contact",
+              "args": {
+                "id": 1,
+                "phase": "up",
+                "x": 296,
+                "y": 178
+              }
+            },
+            "actions": [
+              "drag-ended"
+            ]
+          }
+        ]
+      },
+      "mouse-covered": {
+        "before": {
+          "status": "passed",
+          "covered-up": {
+            "value": 0,
+            "changes": 0,
+            "covered": true
+          },
+          "final": {
+            "value": 2,
+            "changes": 1
+          },
+          "finalPng": "7e6d63fb7575dba45715fc37534f549835e94e2438d6ddff5e8da1aacd2eb446"
+        },
+        "after": {
+          "status": "passed",
+          "covered-up": {
+            "value": 0,
+            "changes": 0,
+            "covered": true
+          },
+          "final": {
+            "value": 2,
+            "changes": 1
+          },
+          "finalPng": "7e6d63fb7575dba45715fc37534f549835e94e2438d6ddff5e8da1aacd2eb446",
+          "checked": 94,
+          "frames": 11
+        },
+        "events": [
+          {
+            "stage": "press",
+            "input": {
+              "kind": "press",
+              "args": [
+                64,
+                178
+              ]
+            }
+          },
+          {
+            "stage": "cross",
+            "input": {
+              "kind": "drag",
+              "args": [
+                296,
+                178
+              ]
+            }
+          },
+          {
+            "stage": "cover",
+            "input": {
+              "kind": "cover-notes",
+              "args": true
+            }
+          },
+          {
+            "stage": "covered-up",
+            "input": {
+              "kind": "release",
+              "args": [
+                296,
+                178
+              ]
+            }
+          },
+          {
+            "stage": "uncover",
+            "input": {
+              "kind": "cover-notes",
+              "args": false
+            }
+          },
+          {
+            "stage": "retry",
+            "input": {
+              "kind": "press",
+              "args": [
+                64,
+                178
+              ]
+            }
+          },
+          {
+            "stage": "retry-cross",
+            "input": {
+              "kind": "drag",
+              "args": [
+                296,
+                178
+              ]
+            }
+          },
+          {
+            "stage": "release",
+            "input": {
+              "kind": "release",
+              "args": [
+                296,
+                178
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}
