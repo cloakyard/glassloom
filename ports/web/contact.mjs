@@ -42,19 +42,26 @@ export function preventReturnRepeat(event) {
       !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey) event.preventDefault();
 }
 
+// Capture can consume Escape before it reaches the field. Reuse that
+// field's own modality handler without installing document listeners
+// for every control or overriding an unrelated host's focus treatment.
+const focusKeys = new WeakMap();
+
 // A direct press can retain the previous ring. Firefox can also keep
 // :focus-visible off after returning from a touch menu. Only override
 // the input modality while this field has native focus.
-export function controlFocus(field,signal,{mouse = false} = {}) {
+export function controlFocus(field,signal) {
   const clear = ()=>field.removeAttribute("data-gl-focus");
-  field.addEventListener("keydown",event=>{
+  const keyboard = event=>{
     if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.key==="Shift") return;
     if (field.dataset.glFocus!=="keyboard") field.dataset.glFocus = "keyboard";
-  },{signal,capture:true});
+  };
+  focusKeys.set(field,keyboard);
+  field.addEventListener("keydown",keyboard,{signal,capture:true});
   field.addEventListener("blur",clear,{signal});
-  signal.addEventListener("abort",clear,{once:true});
+  signal.addEventListener("abort",()=>{ focusKeys.delete(field); clear(); },{once:true});
   return type=>{
-    if ((type==="touch" || type==="pen" || (mouse && type==="mouse")) && field.getRootNode().activeElement===field)
+    if ((type==="touch" || type==="pen" || type==="mouse") && field.getRootNode().activeElement===field)
       field.dataset.glFocus = "direct";
     else clear();
   };
@@ -672,9 +679,11 @@ export function bindContact(element, {signal, begin, move, end, cancel, capture 
           contact?.checkRemoval();
           return;
         }
+        // Resolve the focused input or stepper half in its own tree
+        // before cancellation can transfer focus to a different field.
+        const field = element.getRootNode().activeElement;
+        if (field && element.contains(field)) focusKeys.get(field)?.(e);
         cancelWithEscape(e,interrupt,escapeOwner);
-        // Capture consumes Escape before a focused control can update its
-        // input modality. Keep the key away from any enclosing dialog.
         onEscape?.(e);
       },options);
       const touch = event.pointerType==="touch";

@@ -12,6 +12,7 @@ const baseline=process.argv[3]==="--baseline";
 const root=process.argv[2]?resolve(process.argv[2]):fileURLToPath(new URL("../../ports/web/",import.meta.url));
 const {outputFiles}=await build({stdin:{resolveDir:root,contents:`
   export {mountMediaSlider} from "./media-slider.mjs";
+  export {mountTouchSlider} from "./slider.mjs";
   export {mountSwitch} from "./switch.mjs";
   export {mountStepper} from "./stepper.mjs";
 `},bundle:true,write:false,format:"iife",globalName:"controls",loader:{".wgsl":"text"}});
@@ -36,9 +37,9 @@ async function install(page,dir) {
     field.onchange=()=>edits.push(field.valueAsNumber);
     number.onchange=()=>actions.push(number.valueAsNumber);
     const frame=()=>new Promise(requestAnimationFrame);
-    function send(el,name,at=.5) {
+    function send(el,name,at=.5,pointerType="touch") {
       const b=el.getBoundingClientRect();
-      el.dispatchEvent(new PointerEvent("pointer"+name,{pointerId:27,pointerType:"touch",isPrimary:true,
+      el.dispatchEvent(new PointerEvent("pointer"+name,{pointerId:27,pointerType,isPrimary:true,
         button:0,buttons:name==="up"?0:1,bubbles:true,cancelable:true,clientX:b.left+at*b.width,clientY:b.top+b.height/2}));
     }
     function limits(el,key="max") {
@@ -121,6 +122,12 @@ async function mutations(page) {
 // Browser-routed mouse and keyboard input in all engines, plus touch in Chromium.
 // A single dispatch cannot race a mutation callback here. The synthetic cases
 // above separately exercise release before mutation delivery.
+function mouse(page) {
+  return {
+    async start(x,y){await page.mouse.move(x,y);await page.mouse.down()},
+    move:(x,y)=>page.mouse.move(x,y),lift:()=>page.mouse.up()
+  };
+}
 async function native(page,dir,engine) {
   const step=[];
   for (const mode of ["same","revoke","retry"]) {
@@ -159,10 +166,7 @@ async function native(page,dir,engine) {
         await lift();
       }
       if(kind==="touch") await withTouch(page,drag);
-      else await drag({
-        async start(x,y){await page.mouse.move(x,y);await page.mouse.down()},
-        move:(x,y)=>page.mouse.move(x,y),lift:()=>page.mouse.up()
-      });
+      else await drag(mouse(page));
       const {actions,value}=await page.evaluate(()=>({actions:fixture.edits.splice(0),value:fixture.field.valueAsNumber}));
       assert.equal(actions.length,1,JSON.stringify({actions,kind,value,revoke}));
       if(actions[0]==="cancel") assert.equal(value,50);
@@ -174,6 +178,114 @@ async function native(page,dir,engine) {
     }
   }
   return {step,motion};
+}
+
+// Escape is captured before the focused field receives keydown. Keep the
+// keyboard stop throughout the press, cancellation and delayed release.
+async function handoff(page,engine) {
+  const rings={};
+  await page.evaluate(()=>{
+    const form=fixture.field.form;
+    form.onchange=()=>fixture.changes++;
+    form.onkeydown=e=>{if(e.key==="Escape") fixture.escapes++};
+  });
+  for(const name of ["field","toggle","plus"]) {
+    const row=rings[name]={};
+    for(const kind of ["touch","pen","mouse"]) {
+      const {x,y,dx}=await page.evaluate(name=>{
+        const {toggle,number,slider,repeat,step}=fixture;
+        // Begin a new focus visit. Firefox coalesces repeated native
+        // changes to 51 if the field stays focused across a script reset.
+        fixture.minus.focus();
+        slider.setValue(50);
+        toggle.checked=false;
+        repeat.refresh();
+        number.value="5";
+        step.refresh();
+        const el=fixture[name];
+        el.focus();
+        const b=el.getBoundingClientRect();
+        return {x:b.x+b.width/2,y:b.y+b.height/2,dx:name==="field"?80:name==="toggle"?21:0};
+      },name);
+      const read=()=>page.evaluate(name=>{
+        const {field,toggle,number,plus,repeat,changes,escapes,edits}=fixture;
+        const el=fixture[name];
+        const face=el===toggle?repeat.rail:el===field?field.parentElement:el;
+        const style=getComputedStyle(face);
+        if(el!==document.activeElement) throw Error(name+" lost native focus");
+        const ring=style.outlineStyle!=="none";
+        if(ring && (style.outlineStyle!=="solid" || style.outlineWidth!=="2px")) throw Error(name+" unexpected ring");
+        return {ring,
+          values:[field.valueAsNumber,toggle.checked,number.valueAsNumber],changes,escapes,edits:edits.slice(),
+          stepping:plus.hasAttribute("data-gl-stepping")};
+      },name);
+      await page.keyboard.press("Escape");
+      await page.evaluate(()=>{fixture.changes=fixture.escapes=fixture.edits.length=0});
+      assert((await read()).ring,"Missing initial keyboard ring");
+      async function hold({start,move,lift}){
+        await start(x,y);
+        if(dx) await move(x+dx,y);
+        const press=await read();
+        if(name==="field") assert.notEqual(press.values[0],50);
+        assert.equal(press.stepping,name==="plus");
+        await page.keyboard.press("Escape");
+        const escape=await read();
+        await lift();
+        assert.deepEqual(await read(),escape,"A late release changed the cancelled control");
+        // Mouse steppers commit on down. Escape stops repeat without undoing that edit.
+        const early=Number(name==="plus" && kind==="mouse");
+        assert.deepEqual(escape.values,[50,false,5+early]);
+        assert.deepEqual(escape.edits,name==="field"?["cancel"]:[]);
+        assert.equal(escape.changes,early);
+        assert.equal(escape.escapes,0);
+        assert(!escape.stepping);
+        await page.keyboard.press(name==="field"?"ArrowUp":"Space");
+        const next=await read();
+        assert.equal(next.changes,early+1,name+" "+kind+" keyboard retry");
+        assert.deepEqual(next.values,[name==="field"?51:50,name==="toggle",5+early+Number(name==="plus")]);
+        assert(next.ring);
+        row[kind]=[press.ring,escape.ring];
+        if(!baseline) assert.deepEqual(row[kind],[false,true],name+" "+kind);
+      }
+      if(kind==="touch" && engine===chromium) await withTouch(page,hold);
+      else if(kind==="mouse") await hold(mouse(page));
+      else {
+        const send=type=>page.evaluate(({name,type,kind,dx})=>{
+          const el=fixture[name];
+          fixture.send(el,type,.5+(type==="down"?0:dx/el.getBoundingClientRect().width),kind);
+        },{name,type,kind,dx});
+        await hold({start:()=>send("down"),move:()=>send("move"),lift:()=>send("up")});
+      }
+    }
+  }
+  return rings;
+}
+
+// A plain touch slider reuses the input but has no Glassloom focus
+// treatment. A destroyed media slider must not keep marking that field.
+async function remount(page) {
+  const markers=await page.evaluate(()=>{
+    const {field,slider,send}=fixture;
+    field.focus();
+    send(field,"down");
+    const states=[field.dataset.glFocus];
+    slider.destroy();
+    send(field,"up");
+    states.push(field.dataset.glFocus);
+    for(const mount of [controls.mountTouchSlider,controls.mountMediaSlider]) {
+      const grip=mount(field);
+      send(field,"down");
+      const escape=new KeyboardEvent("keydown",{key:"Escape",bubbles:true,cancelable:true});
+      field.dispatchEvent(escape);
+      if(!escape.defaultPrevented) throw Error("Missing grip after remount");
+      send(field,"up");
+      states.push(field.dataset.glFocus);
+      grip.destroy();
+    }
+    return states;
+  });
+  assert.deepEqual(markers.slice(0,3),["direct",undefined,undefined]);
+  if(!baseline) assert.equal(markers[3],"keyboard");
 }
 
 function grade(r,dir) {
@@ -202,6 +314,10 @@ for(const engine of [chromium,webkit,firefox]){
       const result=runs[dir]=await mutations(page);
       result.native=await native(page,dir,engine);
       if(!baseline) grade(result,dir);
+      result.rings={reduced:await handoff(page,engine)};
+      await page.emulateMedia({reducedMotion:"no-preference"});
+      result.rings.standard=await handoff(page,engine);
+      await remount(page);
       await page.close();
     }
   } finally {await browser.close()}

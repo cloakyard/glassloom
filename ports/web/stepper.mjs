@@ -19,7 +19,7 @@ export function mountStepper(field,{decrement,increment,repeatDelay = 500,repeat
   if (typeof touchRepeat!=="boolean") throw new TypeError("Expected a boolean touchRepeat");
   const win = field.ownerDocument.defaultView;
   const events = new AbortController(), {signal} = events;
-  const focusSource = buttons.map(b => controlFocus(b,signal,{mouse:true}));
+  const focusSource = buttons.map(b => controlFocus(b,signal));
   const previous = buttons.map(b => b.getAttribute("aria-disabled"));
   const probe = field.cloneNode();
   let hold, timer, notification;

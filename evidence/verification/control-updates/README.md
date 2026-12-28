@@ -19,6 +19,16 @@ The layout counter wraps only the range input's `getBoundingClientRect()` during
 
 Synthetic touch probes deliver the lift before and after the observer runs. Browser-routed mouse drags in all three engines and emulated touch in Chromium committed once, cancelled once and committed again on a new press. Space on the stepper produced one, zero and one change in the corresponding trials. Loading the initial slider defaults produced no edit callbacks.
 
+## Keyboard focus after Escape
+
+On December 29, 2026, we held a media slider, switch or stepper that already had keyboard focus. [The previous build](escape/before.json) (`glassloom-e9ee5b5b4b9ae1d3`) kept the ring visible during 16 mouse grips. In the other 92 cases the ring stayed hidden after Escape. [The updated build](escape/after.json) (`glassloom-76dd8afc86cbb58e`) hid the ring during all 108 grips and restored it on Escape before release. The control kept native focus throughout. The surrounding form received no Escape.
+
+The [replay](../../../site/scripts/test-control-rebinding.mjs) records the computed 2 px outline during the grip and after Escape as two booleans. Each file contains the `rings` results by browser and direction. The slider (`field`) rolled back to 50, the switch (`toggle`) stayed off and the stepper (`plus`) kept only the initial mouse increment. Late releases changed nothing. Arrow Up or Space then made one edit. Remounting a plain touch slider on the same range cleared the media slider’s focus treatment. Remounting the media slider restored it.
+
+The browser versions, macOS build, viewport and appearances match the host update replay above. Each ran with both standard and reduced motion. Playwright routed 36 mouse sequences and all keyboard events. Chromium routed 12 emulated touch sequences. The other 24 touch sequences and all 36 pen sequences used synthetic pointer events. These are browser style and behavior checks. Physical touch, pen and paired SwiftUI recordings for this sequence remain open.
+
+The [standalone consumer](../../web/consumer.json) passed all three browsers. Two preview ZIPs matched SHA-256 `7c912f759b87322e2b3990a8eebfecb46617707d38610f76732f55bc015f2103`. All 84 file hashes verified. The extracted package reproduced the source replay exactly.
+
 ## SwiftUI reference and settled endpoints
 
 On the [iPhone 17](iPhone/interactions.json) and [iPad A16](iPad/interactions.json) simulators, XCTest ran five tests in both appearances on iOS and iPadOS 27.3 (24C64). All 20 passed with matching conditions. The [phone](iPhone/screenshots.json) and [tablet](iPad/screenshots.json) captures include the stepped slider at both limits, the stepper at its upper bound, two shape profiles and local image decoding success and failure. Row actions have assertions in the reports.
@@ -43,4 +53,6 @@ for device in iPhone iPad; do
 done
 ```
 
-To replay an extracted package, pass its versioned module directory to `test-control-rebinding.mjs`. Add `--baseline` after the directory to collect a failing historical comparison. The current [standalone consumer](../../web/consumer.json) passed all three engines. Two independent preview ZIP builds matched SHA-256 `690b31052a5cd5e7a950af6f26212c7df4bc10d226c5f835e566b4c2a7c1c76f` and all 84 manifest entries verified. The extracted module reproduced the source results. [Chromium](package/chromium-validation.json) and [WebKit](package/webkit-validation.json) each passed 1,000 recovery checks across WebGPU and WebGL 2 on the M2 Max. These tests cover recovery on macOS.
+To replay an extracted package, pass its versioned module directory to `test-control-rebinding.mjs`. Add `--baseline` after the directory to collect a failing historical comparison.
+
+At the December 28 checkpoint, two independent preview ZIP builds matched SHA-256 `690b31052a5cd5e7a950af6f26212c7df4bc10d226c5f835e566b4c2a7c1c76f` and all 84 manifest entries verified. The extracted module reproduced the source results. [Chromium](package/chromium-validation.json) and [WebKit](package/webkit-validation.json) each passed 1,000 recovery checks across WebGPU and WebGL 2 on the M2 Max. These tests cover recovery on macOS.
