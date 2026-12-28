@@ -8,6 +8,8 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Added
 
+- The [offline device replay](docs/integration.md#test-on-a-phone-or-another-computer) tests layer order, scaling, recovery and a solid slider in one local HTML file.
+
 - [`GlassNavigationPressure`](docs/integration.md#drive-search-from-a-rust-view) gives Rust hosts the touch response of Search, Back and Close on the Web. Standalone Web navigation buttons can opt in with `navigation: true`.
 
 - [`GlassTabDrag`](docs/integration.md#drive-search-from-a-rust-view) brings the native tab lens to custom Rust rows. Estuary now previews a drag, supports reversal and switches pages on release.
@@ -62,6 +64,9 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 - The Web sidebar can disable tools while search is open. Precision fields support arrow keys and optional deferred commits on blur.
 
 ### Fixed
+
+- A [menu trigger](evidence/interaction/convergence/menu/README.md#releasing-during-the-reveal) stays raised through early release and gives way smoothly even if WebKit delays the hold timer.
+- [Library and pane shortcuts](evidence/web/inspection/composition/README.md) now wait for text composition to finish. Unconfirmed search text preserves the active selection and Escape stays with the input method.
 
 - On wide Web tab bars, the lens now contracts during a hold and carries momentum through a drag, reversal or release. [Compare eight iPad Search turns](docs/agent-inspection.md#diagnose-a-delayed-search-lens) offline with recorded touch positions, SwiftUI frames and the Web lens before and after the change.
 - [Web menu buttons](evidence/interaction/convergence/menu/README.md#held-trigger-and-slide) keep their pressed size as a slide opens the menu. A stationary hold reveals the menu after 200 ms.

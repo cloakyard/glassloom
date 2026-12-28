@@ -943,6 +943,17 @@ To increase the contrast of the material itself, set `increaseContrast: true` on
 
 ### Test on a phone or another computer
 
+For **0.3 development**, open the `Glassloom-Device.html` file from the [browser workflow](https://github.com/cloakyard/glassloom/actions/workflows/glass-profiles.yml) in a browser that can run local scripts. Select **Run checks** and keep the page visible. The test uses its own graphics resources and sends no results. Move **Opaque control**, then open **View report**. Save the report with the device, OS, browser and input type. A browser that hides the adapter identity needs an independent hardware check.
+
+To build the same single file from an extracted development ZIP, run these commands from the checkout. Use a new output path and replace the example directory with the one containing `SHA256SUMS`.
+
+```sh
+npm ci --prefix site
+node site/scripts/build-device-replay.mjs ./glassloom-web ./Glassloom-Device.html
+```
+
+The replay compares overlap, reversed order and clipping at the device scale, at four explicit scales and back at automatic sizing. It checks the first image after suspension, attempts to replace the WebGPU device and restore the WebGL 2 context, and measures 30 changes on each available path. A missing loss extension leaves recovery untested. The timing includes canvas readback. The [Mac display study](../evidence/web/hardware/display/README.md) measures visible changes separately.
+
 To check the renderer without setting up a server, open [Glass in motion](https://glassloom.cloakyard.com/showcase/interaction/) on the device. For an offline test, use `interaction.html` from the [showcase build](https://github.com/cloakyard/glassloom/blob/dev/ports/web/README.md#take-the-demos-offline).
 
 To test **your own Volume build**, serve the entire `glassloom-web` directory over trusted HTTPS. Serve `.mjs` files as JavaScript. On a phone, `127.0.0.1` points to the phone itself. A plain HTTP address on your local network may lack a secure context. Only the generated `check-gpu.html` diagnostic can run directly from Downloads in this build.
