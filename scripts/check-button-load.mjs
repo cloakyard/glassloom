@@ -5,11 +5,11 @@ import {readFileSync} from "node:fs";
 import {buttonLift} from "../ports/web/spring.mjs";
 
 const studies = {"retaps/initial":995,retaps:988,"retaps/validation":1030,"retaps/brief":1028,
-  "retaps/holdout":1074,dwell:2469,transitions:2305,exits:1290};
+  "retaps/holdout":1074,"retaps/december-29":1029,dwell:2469,transitions:2305,exits:1290};
 const singles = [];
 for (const [study,count] of Object.entries(studies)) {
   let samples = 0, error = 0, sequences = 0, matches = 0;
-  const regrips = [], brief = [];
+  const regrips = [], third = [], brief = [];
   const exits = study==="exits";
   const devices = exits ? ["iPhone","iPad"] : ["phone","tablet"];
   for (const device of devices) for (const mode of ["light","dark"]) {
@@ -29,7 +29,7 @@ for (const [study,count] of Object.entries(studies)) {
         clock = time;
         console.log(event,time,value);
       }
-      function frames(start,stamps,regrip = false) {
+      function frames(start,stamps,press = 0) {
         for (const [ms,width] of stamps) {
           const time = start+ms;
           const {lift} = plate.sample(time);
@@ -38,10 +38,11 @@ for (const [study,count] of Object.entries(studies)) {
           predicted ||= 16*lift>1;
           const delta = Math.abs(width-rest-16*lift);
           error += delta;
-          if (regrip) regrips.push(delta);
+          if (press>1) regrips.push(delta);
+          if (press===3) third.push(delta);
           if (study.startsWith("retaps") && taps.length===1) {
             if (study==="retaps/brief") brief.push(delta);
-            else if (study!=="retaps/holdout") singles.push(delta);
+            else if (["retaps/initial","retaps","retaps/validation"].includes(study)) singles.push(delta);
           }
           samples++;
         }
@@ -50,7 +51,7 @@ for (const [study,count] of Object.entries(studies)) {
       for (const [i,tap] of taps.entries()) {
         emit("down",tap.down);
         plate.press(tap.down);
-        frames(tap.down,tap.press,i>0);
+        frames(tap.down,tap.press,i+1);
         emit("up",tap.up);
         plate.release(tap.up,false,undefined,true);
         frames(tap.up,tap.release);
@@ -60,7 +61,18 @@ for (const [study,count] of Object.entries(studies)) {
     }
   }
   assert.equal(samples,count);
-  if (study==="retaps/holdout") {
+  if (study==="retaps/december-29") {
+    // A faster rise improved the mean but enlarged the upper tail. Score
+    // the third contact separately from the much longer settling phase.
+    assert.equal(sequences,36);
+    assert.equal(matches,36);
+    assert.equal(regrips.length,85);
+    assert.equal(third.length,37);
+    const mean = third.reduce((sum,x)=>sum+x,0)/third.length;
+    const p95 = third.sort((a,b)=>a-b)[Math.ceil(.95*third.length)-1];
+    assert(mean<3.1 && p95<12, "Third tap error: mean "+mean+", p95 "+p95);
+    assert(error/samples<.54);
+  } else if (study==="retaps/holdout") {
     // Unseen 27.3 launches. Keep these separate from the older fits.
     assert.equal(sequences,36);
     assert(matches>=32);
