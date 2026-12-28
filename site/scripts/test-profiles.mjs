@@ -67,6 +67,27 @@ for (const role of ["slider","switch"]) {
       assert.deepEqual(lensParameters(lens),expected);
     }
   }
+  // A horizontal pull can project either shoulder, or both on a
+  // narrow plate. Width and center shift use CSS pixels at any scale.
+  for (const scale of [1,1.25,2,3]) {
+    for (const [plateWidth,plateOffsetX,left,right] of [
+      [316,0,0,0],[316,95,0,0],[316,97.5,.5,0],[316,101,1,0],
+      [316,-97.5,0,.5],[316,-101,0,1],[121,undefined,.5,.5],
+    ]) {
+      const expected = lensParameters({...tab,scale});
+      expected[25] = left;
+      expected[26] = right;
+      assert.deepEqual(lensParameters({...tab,scale,plateWidth,plateOffsetX}),expected);
+    }
+  }
+  for (const invalid of [NaN,Infinity,-1,0,"100",null])
+    assert.throws(()=>lensParameters({...tab,plateWidth:invalid}),RangeError);
+  for (const invalid of [NaN,Infinity,"30",null])
+    assert.throws(()=>lensParameters({...tab,plateWidth:316,plateOffsetX:invalid}),RangeError);
+  assert.throws(()=>lensParameters({...tab,plateOffsetX:5}),RangeError);
+  assert.throws(()=>lensParameters({...tab,plateHeight:undefined,plateWidth:316}),RangeError);
+  for (const option of [{height:74},{contrast:true},{active:false},{refracts:false},{profiles:tuned}])
+    assert.deepEqual(lensParameters({...tab,...option,plateWidth:110}),lensParameters({...tab,...option}));
   for (const plateHeight of [NaN,Infinity,-1,0,"44",null])
     assert.throws(()=>lensParameters({...tab,plateHeight}),RangeError);
   for (const option of [{continuous:true},{controlBevel:"track"},{controlBevel:"selection"},{controlBevel:undefined}])

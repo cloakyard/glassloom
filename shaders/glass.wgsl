@@ -21,8 +21,8 @@ struct Material {
     highlight: f32,
     halo: f32,
     saturation: f32,
-    group_falloff: f32,
-    group_filter: f32,
+    group_falloff: f32, // single circular tab: left end exposure
+    group_filter: f32, // single circular tab: right end exposure
     group_shadow: f32,
 }
 @group(0) @binding(0) var backdrop: texture_2d<f32>;
@@ -213,7 +213,6 @@ fn touch_control(pixel: vec2f, texture_size: vec2f, normal: vec2f, distance: f32
     // A raised tab extends past its bar. The round ends fold the
     // lettering inward. At the top and bottom the bend reverses and
     // peaks early, carrying the exposed backdrop inside the plate.
-    let turn = smoothstep(-width, -0.42 * width * lip, distance);
     // Keep the face zoom through the ends of a tab. Replacing it with
     // the bevel alone can cancel the bend entirely on a wide symbol.
     let shoulder = select(0.0, offset.x * (1.0 - lip), tab);
@@ -221,8 +220,14 @@ fn touch_control(pixel: vec2f, texture_size: vec2f, normal: vec2f, distance: f32
     // inward. Folding the bare backdrop over this seam would introduce
     // a second high-contrast edge just inside the reflection.
     let support = select(0.0, max(0.0, material.spacing), tab);
+    // A shallow lens can clear just one end of its plate. Roll that
+    // wall outward over the exposed artwork, preserving the inward
+    // lettering ray on the opposite side. The flat lips stay supported.
+    let shoulder_weight = support * (1.0 - lip);
+    let exposed = select(material.group_falloff, material.group_filter, normal.x > 0.0) * shoulder_weight;
+    let turn = smoothstep(-width * (1.0 + 1.12 * exposed), -width * (0.42 * lip + 0.78 * exposed), distance);
     let fold = 1.0 - (1.88 - 1.16 * support) * lip;
-    let ray = mix(offset, vec2f(shoulder, 0.0) - normal * depth * vec2f(1.0, fold), turn);
+    let ray = mix(offset, vec2f(shoulder, 0.0) - normal * depth * vec2f(1.0 - 2.32 * exposed, fold), turn);
     let uv = (pixel + ray) / texture_size;
     var color = textureSampleLevel(backdrop, filtering, uv, 0.0).rgb;
     if tab && turn > 0.0 {
@@ -267,6 +272,7 @@ fn touch_control(pixel: vec2f, texture_size: vec2f, normal: vec2f, distance: f32
     // before the outer reflection. Keep this independent of dispersion.
     color = 0.90 * color + select(0.0, 0.092, material.dark > 0.5);
     color -= 0.042 * lip * turn * (1.0 - support);
+    color -= exposed * turn * select(0.06, 0.05, material.dark > 0.5);
     let rim = glass_rim(distance);
     // A custom rim can extend past the bevel. Skip the lighting only
     // where both the bevel and the entire halo have fallen to zero.
@@ -310,7 +316,8 @@ fn touch_control(pixel: vec2f, texture_size: vec2f, normal: vec2f, distance: f32
     let glow = 0.07 * shine;
     color *= 1.0 - 0.09 * upper * upper * turn * (1.0 - edge) * (1.0 - lip);
     let crest = edge * rim.highlight;
-    let reflection = saturate(shine * crest + glow * halo) * (1.0 - 0.72 * support * lip);
+    let reflection = saturate(shine * crest + glow * halo) * (1.0 - support * (1.0 - 0.28 * lip));
+    color *= 1.0 - edge * (0.24 * shoulder_weight + 0.42 * exposed);
     return mix(color, vec3f(1), reflection) + tint * (select(0.14, 0.52, dark) * saturate(crest));
 }
 

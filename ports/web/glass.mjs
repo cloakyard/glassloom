@@ -25,7 +25,11 @@ export function lensParameters(lens) {
   if (bevel !== undefined && (!standalone || (bevel !== "track" && bevel !== "selection" && bevel !== "tab"))) {
     throw new RangeError("A track, selection or tab bevel requires a standalone slider or switch");
   }
-  const plate = lens.plateHeight;
+  const {plateHeight:plate,plateWidth,plateOffsetX} = lens;
+  if (plateWidth !== undefined && (plate === undefined || !Number.isFinite(plateWidth) || plateWidth <= 0) ||
+      plateOffsetX !== undefined && (plateWidth === undefined || !Number.isFinite(plateOffsetX))) {
+    throw new RangeError("Tab plate width requires height and a finite horizontal offset");
+  }
   if (plate !== undefined && (bevel !== "tab" || continuous || !Number.isFinite(plate) || plate <= 0)) {
     throw new RangeError("A supporting plate requires a positive height and a circular tab bevel");
   }
@@ -116,6 +120,17 @@ export function lensParameters(lens) {
   values[24] = saturation;
   values[25] = edge(falloff);
   values[26] = edge(filter);
+  // Unused join fields on a single tab. Fade each end independently
+  // over the first five CSS pixels outside the moving plate.
+  if (control === 16 && plateWidth !== undefined && values[14]) {
+    const half = (width-plateWidth)/2;
+    const exposed = x => {
+      const t = Math.max(0,Math.min(1,x/5));
+      return t*t*(3-2*t);
+    };
+    values[25] = exposed(half+(plateOffsetX ?? 0));
+    values[26] = exposed(half-(plateOffsetX ?? 0));
+  }
   values[27] = edge(shadow, s > 0 && s < 1);
   return values;
 }
