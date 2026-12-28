@@ -1,4 +1,5 @@
 import {commandAvailable, mountPopover} from "./popover.mjs";
+import {revealItem} from "./editing-viewport.mjs";
 import {editorBreakpoints, editorDefaults, watchEditorSpace} from "./editor-space.mjs";
 
 function validateItems(items) {
@@ -194,17 +195,12 @@ export function mountIconRail(root, {items, strings, icon, onChoose, onIndexRead
     markNode(buttons[i],selected);
     if (entries[i]) markNode(entries[i],selected);
   }
-  function revealButton(container, button) {
-    const box = container.getBoundingClientRect(), item = button.getBoundingClientRect();
-    if (item.top < box.top) container.scrollTop += item.top - box.top;
-    else if (item.bottom > box.bottom) container.scrollTop += item.bottom - box.bottom;
-  }
   function reveal() {
     if (list.contains(rail.getRootNode().activeElement)) return;
     rove(Math.max(0,active));
     // Never move the surrounding document to reveal a restored selection.
     if (active < 0 || list.hidden) return;
-    revealButton(list,buttons[active]);
+    revealItem(list,buttons[active]);
   }
   function update(id) {
     if (signal.aborted || (id != null && !indices.has(id))) return false;
@@ -315,11 +311,11 @@ export function mountIconRail(root, {items, strings, icon, onChoose, onIndexRead
     if (inList) {
       const b = buttons[focused];
       b.focus({preventScroll:true});
-      revealButton(list,b);
+      revealItem(list,b);
       if (b.matches(":focus-visible")) show(b,true);
     } else if (inResults && dialog.open) {
       if (!visible.includes(focus)) search.focus({preventScroll:true});
-      else revealButton(results,focus);
+      else revealItem(results,focus);
     }
     if (dialog.open) popup.reposition();
     return true;
@@ -366,7 +362,7 @@ export function mountIconRail(root, {items, strings, icon, onChoose, onIndexRead
   // Reveal just the focused row, without scrolling the underlying editor.
   const resultSize = new win.ResizeObserver(() => {
     const field = dialog.getRootNode().activeElement;
-    if (dialog.open && field?.parentNode === results) revealButton(results,field);
+    if (dialog.open && field?.parentNode === results) revealItem(results,field);
   });
   const popup = mountPopover({opener:launcher, dialog, initial:search, adaptive:true,
     preserveFocus:field => container.contains(field) && field.matches(".gl-precision input[role=spinbutton]"),

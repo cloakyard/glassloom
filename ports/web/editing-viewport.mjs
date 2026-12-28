@@ -3,6 +3,30 @@ export function intersect(a, b) {
     right: Math.min(a.right, b.right), bottom: Math.min(a.bottom, b.bottom)};
 }
 
+// A transformed host scales client rectangles. Scroll offsets and CSS
+// translations stay in local pixels. Resolve fractional heights only when
+// the integer layout height and the visible height disagree.
+export function verticalScale(node, box, style) {
+  if (!box.height || box.height === node.offsetHeight) return 1;
+  style ??= node.ownerDocument.defaultView.getComputedStyle(node);
+  let local = parseFloat(style.height);
+  if (style.boxSizing !== "border-box") {
+    local += parseFloat(style.paddingTop) + parseFloat(style.paddingBottom) +
+      parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth);
+  }
+  return local > 0 && Math.abs(local - box.height) > .001 ? box.height / local : 1;
+}
+
+// Reveal one item without scrolling the surrounding page or moving focus.
+export function revealItem(container, item) {
+  const box = container.getBoundingClientRect(), row = item.getBoundingClientRect();
+  const scale = verticalScale(container, box);
+  const top = box.top + container.clientTop * scale;
+  const bottom = top + container.clientHeight * scale;
+  if (row.top < top) container.scrollTop -= Math.ceil((top - row.top) / scale);
+  else if (row.bottom > bottom) container.scrollTop += Math.ceil((row.bottom - bottom) / scale);
+}
+
 // A keyboard can shrink the visual viewport, overlay it, or do both.
 // Intersect first so we never subtract a keyboard height twice.
 export function availableArea(win, boundary, allowSide = false) {
@@ -63,19 +87,21 @@ export function followEditingViewport(field, signal, measure, editor) {
       const style = win.getComputedStyle(node);
       if ((root || /^(auto|scroll)$/.test(style.overflowY)) &&
           node.scrollHeight > node.clientHeight && (node !== field || caret !== fieldBox)) {
-        const start = root ? top : node.getBoundingClientRect().top + node.clientTop;
+        const rect = root ? null : node.getBoundingClientRect();
+        const scale = root ? 1 : verticalScale(node, rect, style);
+        const start = root ? top : rect.top + node.clientTop * scale;
         const first = Math.max(top, start);
-        const last = Math.min(bottom, root ? bottom : start + node.clientHeight);
+        const last = Math.min(bottom, root ? bottom : start + node.clientHeight * scale);
         // Preserve breathing room when possible. A full-height field
         // should still be revealed if it fits without the extra margins.
         const inset = Math.min(6,(last-first-caret.height)/2);
         if (inset >= 0) {
           const a = first + inset, b = last - inset;
-          const delta = y < a ? Math.floor(y-a) : Math.ceil(Math.max(0, y+caret.height-b));
+          const delta = y < a ? Math.floor((y-a)/scale) : Math.ceil(Math.max(0, y+caret.height-b)/scale);
           if (!delta && !editor) return;
           const before = node.scrollTop;
           if (delta) node.scrollBy({top:delta, behavior:"instant"});
-          y -= node.scrollTop - before;
+          y -= (node.scrollTop - before) * scale;
         }
       }
       if (node === editor || root || style.position === "fixed") return;

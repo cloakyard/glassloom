@@ -1,0 +1,183 @@
+// Exercise real DOM bounds with a virtual keyboard rectangle. No GPU or OS keyboard needed.
+import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
+import {join,resolve} from "node:path";
+import {fileURLToPath} from "node:url";
+import {build} from "esbuild";
+import {chromium,webkit,firefox} from "playwright";
+
+const root=resolve(process.argv[2] ?? fileURLToPath(new URL("../../ports/web/",import.meta.url)));
+const baseline=process.argv.includes("--baseline");
+const {outputFiles}=await build({stdin:{resolveDir:root,contents:`
+  export {mountTabDock} from "./navigation.mjs";
+  export {mountTabSearch} from "./tab-search.mjs";
+  export {mountIconRail} from "./icon-rail.mjs";
+  export {mountSearch} from "./search.mjs";`},
+  bundle:true,write:false,format:"iife",globalName:"controls",loader:{".wgsl":"text"}});
+const css=await Promise.all(["layout","editor"].map(file=>readFile(join(root,file+".css"),"utf8")));
+
+async function exercise(page,{x,y,dir}) {
+  await page.setContent(`<style>${css.join("\n")}
+    body {margin:0;height:150vh}
+    footer,aside {position:fixed;left:0;transform:scale(${x},${y})}
+    footer {bottom:18px;transform-origin:bottom left;width:402px}
+    aside {top:20px;transform-origin:top left}
+    #rail {position:absolute;top:0;left:300px;height:220px}
+    #matches {width:200px;height:94px;border:3px solid;overflow:auto}
+    #matches div {height:44px}
+    #panel {position:fixed;top:0;left:0;width:240px;height:400px;overflow:auto;transform-origin:0 0;
+      transform:scale(${x},${y})}
+    #panel div {height:500px}
+    #panel input {display:block;margin-top:286px;height:36px}
+  </style>
+  <aside dir="${dir}"><input id="query" role="combobox" value="L">
+    <div id="matches" role="listbox" aria-label="Results"></div>
+    <div id="rail"></div>
+  </aside>
+  <section id="panel" hidden><input role="combobox" value="Lake"><div id="places" role="listbox"></div><div></div></section>
+  <section id="map"></section><section id="trips"></section>
+  <footer dir="${dir}"><main>
+    <div data-gl-tab-rail><nav class="gl-destinations"><div data-gl-section="places" role="tablist">
+      <button role="tab" id="one" aria-controls="map">Map</button>
+      <button role="tab" id="two" aria-controls="trips">Trips</button>
+    </div></nav></div>
+    <div data-gl-search-field><button type="button"><span>Find</span></button>
+      <input id="term" type="search" value="Lake Cove" inert></div>
+    <button type="button" data-gl-search-back inert><span>Back</span></button>
+    <button type="button" data-gl-search-close inert><span>Close</span></button>
+  </main></footer>`);
+  await page.addScriptTag({content:outputFiles[0].text});
+  return page.evaluate(async ({x,y})=>{
+    const get=s=>document.querySelector(s);
+    const frame=()=>new Promise(requestAnimationFrame);
+    const original=Object.getOwnPropertyDescriptor(navigator,"virtualKeyboard");
+    const keys=new EventTarget();
+    Object.defineProperty(navigator,"virtualKeyboard",{configurable:true,value:keys});
+    const api=window.controls;
+    const query=get("#query"), list=get("#matches");
+    const search=api.mountSearch(get("aside"),{matches:()=>Array.from({length:8},(_,i)=>({id:i,name:"Lake "+i}))});
+    query.focus({preventScroll:true});
+    const outside=(container,item)=>{
+      const box=container.getBoundingClientRect(), row=item.getBoundingClientRect();
+      return Math.max(0,box.top+container.clientTop*y-row.top,
+        row.bottom-box.top-(container.clientTop+container.clientHeight)*y);
+    };
+    if(list.scrollHeight<=list.clientHeight) throw Error("Expected a scrolling listbox");
+    let options=0;
+    for(const direction of ["ArrowDown","ArrowUp"]) for(let n=0;n<8;n++) {
+      query.dispatchEvent(new KeyboardEvent("keydown",{key:direction,cancelable:true,bubbles:true}));
+      const row=list.querySelector("[aria-selected=true]");
+      const i=direction==="ArrowDown"? n : 6-n;
+      if((row??undefined)!==list.children[i] || document.activeElement!==query ||
+         query.getAttribute("aria-activedescendant")!==(row?.id??null)) throw Error("Lost search cursor");
+      if(row) options=Math.max(options,outside(list,row));
+    }
+    search.destroy();
+    const rail=api.mountIconRail(get("#rail"),{items:Array.from({length:14},(_,i)=>({id:"k"+i,label:"Item "+i})),
+      strings:{title:"Tools",browse:"All",search:"Find",close:"Close",count:String},
+      icon:()=>document.createElement("span"),onChoose:()=>{}});
+    const icons=get(".gl-icons");
+    if(!icons.clientHeight || icons.scrollHeight<=icons.clientHeight) throw Error("Expected a scrolling rail");
+    let tools=0;
+    for(const i of [10,5,1,13]) {
+      if(!rail.update("k"+i) || icons.children[i].getAttribute("aria-pressed")!=="true")
+        throw Error("Wrong tool selection");
+      tools=Math.max(tools,outside(icons,icons.children[i]));
+    }
+    rail.destroy();
+    get("aside").hidden=true;
+    const panel=get("#panel"), editor=panel.firstElementChild;
+    panel.hidden=false;
+    const nested=api.mountSearch(panel,{matches:()=>[]});
+    editor.focus({preventScroll:true});
+    editor.setSelectionRange(1,3);
+    keys.boundingRect=new DOMRect(0,190,innerWidth,innerHeight-190);
+    keys.dispatchEvent(new Event("geometrychange"));
+    await frame();await frame();
+    const clearance=+(190-editor.getBoundingClientRect().bottom).toFixed(3);
+    if(editor.selectionStart!==1 || editor.selectionEnd!==3 || document.activeElement!==editor)
+      throw Error("Lost editor selection");
+    nested.destroy();
+    panel.hidden=true;
+    keys.boundingRect=new DOMRect();
+    const host=get("main"), input=get("#term"), field=get("[data-gl-search-field]");
+    const dock=api.mountTabDock(get("nav"),{adaptive:{container:host,breakpoints:{shortHeight:1}}});
+    const changes=[];
+    const bar=api.mountTabSearch(host,dock,{onChange:state=>changes.push(state)});
+    // Step the spring independently of the browser's notification schedule.
+    const request=window.requestAnimationFrame,cancel=window.cancelAnimationFrame;
+    const pending=new Map();
+    let id=0, now=performance.now();
+    window.requestAnimationFrame=fn=>{pending.set(++id,fn);return id};
+    window.cancelAnimationFrame=id=>pending.delete(id);
+    function step(dt) {
+      now+=dt;
+      const run=[...pending.values()];
+      pending.clear();
+      for(const fn of run) fn(now);
+    }
+    const gaps=[];
+    bar.focus();
+    step(1200);
+    input.setSelectionRange(1,6);
+    for(const [width,scale,top] of [[402,y,490],[820,y,420],[402,1,450],[402,y,490]]) {
+      host.style.width=width+"px";
+      host.parentElement.style.transform="scale("+x+","+scale+")";
+      keys.boundingRect=new DOMRect(0,top,innerWidth,innerHeight-top);
+      window.dispatchEvent(new Event("resize"));
+      step(20);
+      if(host.hasAttribute("data-gl-search-wide")!==(width===820)) throw Error("Missing dock resize");
+      for(let tick=0;tick<4;tick++) {
+        keys.dispatchEvent(new Event("geometrychange"));
+        gaps.push(+(top-field.getBoundingClientRect().bottom).toFixed(3));
+      }
+      if(document.activeElement!==input || input.selectionStart!==1 || input.selectionEnd!==6 ||
+         input.value!=="Lake Cove" || bar.stage!=="editing") throw Error("Lost edit on resize");
+    }
+    // Interrupt a compact return, then press Escape while the simulated
+    // keyboard is still present. Never commit a different tab or a new query.
+    bar.close();
+    step(60);
+    if(!matchMedia("(prefers-reduced-motion: reduce)").matches && !(bar.editing>0 && bar.editing<1))
+      throw Error("Failed to catch a moving field");
+    bar.focus();
+    step(1200);
+    const reentry=+(keys.boundingRect.top-field.getBoundingClientRect().bottom).toFixed(3);
+    if(document.activeElement!==input || input.value!=="Lake Cove" || input.selectionStart!==1 ||
+       input.selectionEnd!==6) throw Error("Lost edit during return");
+    input.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",cancelable:true,bubbles:true}));
+    step(1200);
+    if(bar.stage!=="tabs" || get("footer").getBoundingClientRect().bottom!==host.getBoundingClientRect().bottom ||
+       get("#one").getAttribute("aria-selected")!=="true" || input.value!=="Lake Cove" ||
+       document.activeElement!==field.querySelector("button") || changes.join()!=="editing,tabs,editing,tabs" ||
+       scrollY!==0) throw Error("Escape failed to restore tabs");
+    bar.destroy();dock.destroy();
+    window.requestAnimationFrame=request;
+    window.cancelAnimationFrame=cancel;
+    if(original) Object.defineProperty(navigator,"virtualKeyboard",original);
+    else delete navigator.virtualKeyboard;
+    return {gaps,options,tools,clearance,reentry};
+  },{x,y});
+}
+const report={};
+for(const engine of [chromium,webkit,firefox]) {
+  const browser=await engine.launch();
+  try {
+    const rows=[];
+    const page=await browser.newPage({viewport:{width:1050,height:844},deviceScaleFactor:2});
+    for(const reducedMotion of ["reduce","no-preference"]) {
+      await page.emulateMedia({reducedMotion});
+      for(const dir of ["ltr","rtl"]) for(const [x,y] of [[1,1],[.8,.75],[1.125,1.375],[1.25,2]]) {
+        const row={x,y,dir,reducedMotion,...await exercise(page,{x,y,dir})};
+        if(!baseline) {
+          assert.ok([...row.gaps,row.reentry].every(g=>Math.abs(g-8)<.1),JSON.stringify(row));
+          assert.ok(row.options<.1 && row.tools<.1,JSON.stringify(row));
+          assert.ok(row.clearance>=5.95 && row.clearance<=8,JSON.stringify(row));
+        }
+        rows.push(row);
+      }
+    }
+    report[engine.name()]={version:browser.version(),rows};
+  } finally {await browser.close()}
+}
+console.log(JSON.stringify(report));

@@ -2,7 +2,7 @@ import {mountGlassButton} from "./button.mjs";
 import {disabledRegion,trackComposition,watchGesture} from "./contact.mjs";
 import {tabAccessory,tabNavigation} from "./editor-space.mjs";
 import {tabDockLayers} from "./dock-lens.mjs";
-import {availableArea} from "./editing-viewport.mjs";
+import {availableArea,verticalScale} from "./editing-viewport.mjs";
 import {createSpring,motionClock} from "./spring.mjs";
 import {editorLayer} from "./surface.mjs";
 
@@ -276,13 +276,17 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
       const pan = view?.pageTop == null ? 0 :
         Math.max(0,Math.min(view.offsetTop,view.offsetTop + win.scrollY - view.pageTop));
       const bottom = area.bottom - pan;
-      const railBottom = rect.bottom + shift;
+      // Undo the previous translation in viewport pixels before finding
+      // the new clearance. Otherwise repeated keyboard updates amplify it.
+      const scale = verticalScale(root,rect);
+      const offset = shift*scale;
+      const railBottom = rect.bottom + offset;
       // Only a bottom dock may give back excess browser pan. An inline
       // field or a tablet toolbar should never chase the keyboard down.
       const docked = !wide && railBottom >= bottom - rect.height;
       // The compact field sits seven pixels inside the resting rail.
-      const inset = wide ? 0 : 7;
-      next = Math.max(docked ? -pan : 0,Math.min(rect.top+shift-area.top+pan,railBottom-inset-bottom+8));
+      const inset = wide ? 0 : 7*scale;
+      next = Math.max(docked ? -pan : 0,Math.min(rect.top+offset-area.top+pan,railBottom-inset-bottom+8))/scale;
       // Focus can return before the next keyboard geometry event. Keep
       // descending until an actual obstruction takes over.
       if (departure && !wide && !pan && railBottom<=bottom+.1) {

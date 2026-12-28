@@ -1,4 +1,4 @@
-import {followEditingViewport} from "./editing-viewport.mjs";
+import {followEditingViewport, revealItem} from "./editing-viewport.mjs";
 import {disabledRegion} from "./contact.mjs";
 
 // A native editor owns selection, undo and marked text. The host supplies
@@ -35,10 +35,7 @@ export function mountSearch(root, {matches, onChange = () => {}, onHighlight = (
     node.setAttribute("aria-selected", "true");
     input.setAttribute("aria-activedescendant", node.id);
     // Scroll the popup only. Keep the page and the caret in place.
-    const box = list.getBoundingClientRect(), row = node.getBoundingClientRect();
-    const top = box.top + list.clientTop, bottom = top + list.clientHeight;
-    if (row.top < top) list.scrollTop -= Math.ceil(top - row.top);
-    else if (row.bottom > bottom) list.scrollTop += Math.ceil(row.bottom - bottom);
+    revealItem(list, node);
     if (previous !== index) onHighlight(results[index]);
   }
 
