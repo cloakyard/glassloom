@@ -3,10 +3,12 @@
 param(
     [Parameter(Mandatory=$true)][ValidateNotNullOrEmpty()][string]$Package,
     [Parameter(Mandatory=$true)][ValidatePattern('^[A-Fa-f0-9]{64}$')][string]$ExpectedSha256,
-    [switch]$Software
+    [switch]$Software,
+    [switch]$Touch
 )
 $ErrorActionPreference = 'Stop'
 $mode = if ($Software) { 'software' } else { 'default' }
+if ($Touch) { $mode += '-touch' }
 $tag = 'results-' + $mode + '-' + (Get-Date -Format 'yyyyMMdd-HHmmss-fff')
 $dest = (New-Item -ItemType Directory -Path (Join-Path $PSScriptRoot $tag)).FullName
 $scratch = (New-Item -ItemType Directory -Path (Join-Path $env:TEMP ('Glassloom-' + [Guid]::NewGuid().ToString('N')))).FullName
@@ -73,9 +75,11 @@ function Send-ControlKey([string]$name,[int]$number) {
         $null = Invoke-EdgeCommand 'Input.dispatchKeyEvent' @{type=$action;key=$name;code=$name;windowsVirtualKeyCode=$number;nativeVirtualKeyCode=$number}
     }
 }
-function Open-Example([string]$path,[string]$theme) {
+function Open-Example([string]$path,[string]$theme,[string]$motion) {
     $script:stage = $theme + '-load'
-    $null = Invoke-EdgeCommand 'Emulation.setEmulatedMedia' @{features=@(@{name='prefers-color-scheme';value=$theme})}
+    $features = @(@{name='prefers-color-scheme';value=$theme})
+    if ($motion) { $features += @{name='prefers-reduced-motion';value=$motion} }
+    $null = Invoke-EdgeCommand 'Emulation.setEmulatedMedia' @{features=$features}
     # Navigate via a clean document to prevent a same-URL reload being sampled too early.
     $null = Invoke-EdgeCommand 'Page.navigate' @{url='about:blank'}
     $nav = Invoke-EdgeCommand 'Page.navigate' @{url=($baseUrl + $path)}
@@ -143,36 +147,41 @@ try {
     $script:stage = 'connect'
     $script:cdp = [GlassloomDevTools]::new($target.webSocketDebuggerUrl)
     $null = Invoke-EdgeCommand 'Runtime.enable'
-    $null = Invoke-EdgeCommand 'Emulation.setDeviceMetricsOverride' @{width=390;height=720;deviceScaleFactor=1;mobile=$false}
-    foreach ($theme in @('light','dark')) {
-        Open-Example '/index.html?glass' $theme
-        $first = Test-State 'fader' $theme
-        if ($first.value -ne 50 -or -not $first.secure) { throw 'Unexpected initial fader state' }
-        if (-not (Read-Control 'focus')) { throw 'Slider focus failed' }
-        Send-ControlKey 'ArrowRight' 39
-        $null = Test-State $theme 'adjusted'
-        Send-ControlClick 'auto'
-        $auto = Test-State $theme 'automatic'
-        Save-View ('fader-' + $theme)
-        Send-ControlClick 'swap'
-        $swap = Test-State $theme 'reversed'
-        if (($auto.pixel -join ',') -eq ($swap.pixel -join ',')) { throw 'Backdrop stayed unchanged' }
-        Save-View ('reversed-' + $theme)
+    if ($Touch) {
+        . (Join-Path $PSScriptRoot 'Touch.ps1')
+        Test-Touch
+    } else {
+        $null = Invoke-EdgeCommand 'Emulation.setDeviceMetricsOverride' @{width=390;height=720;deviceScaleFactor=1;mobile=$false}
+        foreach ($theme in @('light','dark')) {
+            Open-Example '/index.html?glass' $theme
+            $first = Test-State 'fader' $theme
+            if ($first.value -ne 50 -or -not $first.secure) { throw 'Unexpected initial fader state' }
+            if (-not (Read-Control 'focus')) { throw 'Slider focus failed' }
+            Send-ControlKey 'ArrowRight' 39
+            $null = Test-State $theme 'adjusted'
+            Send-ControlClick 'auto'
+            $auto = Test-State $theme 'automatic'
+            Save-View ('fader-' + $theme)
+            Send-ControlClick 'swap'
+            $swap = Test-State $theme 'reversed'
+            if (($auto.pixel -join ',') -eq ($swap.pixel -join ',')) { throw 'Backdrop stayed unchanged' }
+            Save-View ('reversed-' + $theme)
+        }
+        Open-Example '/explore.html' 'light'
+        $null = Test-State 'coast' 'coast'
+        Send-ControlClick 'chooseRoute'
+        $null = Test-State 'coast' 'route'
+        Save-View 'coast-route'
+        Send-ControlClick 'search'
+        Send-ControlClick 'query'
+        $null = Test-State 'coast' 'editing'
+        $null = Invoke-EdgeCommand 'Input.insertText' @{text='Bay'}
+        $null = Test-State 'coast' 'typed'
+        Save-View 'coast-search'
+        Send-ControlKey 'Enter' 13
+        $null = Test-State 'coast' 'returned'
+        Save-View 'coast-result'
     }
-    Open-Example '/explore.html' 'light'
-    $null = Test-State 'coast' 'coast'
-    Send-ControlClick 'chooseRoute'
-    $null = Test-State 'coast' 'route'
-    Save-View 'coast-route'
-    Send-ControlClick 'search'
-    Send-ControlClick 'query'
-    $null = Test-State 'coast' 'editing'
-    $null = Invoke-EdgeCommand 'Input.insertText' @{text='Bay'}
-    $null = Test-State 'coast' 'typed'
-    Save-View 'coast-search'
-    Send-ControlKey 'Enter' 13
-    $null = Test-State 'coast' 'returned'
-    Save-View 'coast-result'
     $script:trace.exceptions = $script:cdp.Exceptions
     if ($script:trace.exceptions -ne 0) { throw 'Unexpected page exception' }
     $script:trace.result = if ($script:live) { 'passed' } else { 'fallback-only' }

@@ -57,6 +57,81 @@
     return {status:status(), visible, gpu, dark:dark(), buffer:[canvas.width,canvas.height],
       viewport:[innerWidth,innerHeight,devicePixelRatio]};
   };
+  // The probe observes browser-delivered contacts. Only CDP sends input.
+  if (command.startsWith("touch-")) {
+    const point = el => {
+      const {x,y,width,height}=el.getBoundingClientRect();
+      return {x:x+width/2,y:y+height/2,width,height};
+    };
+    const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (command==="touch-fader" || command==="touch-tabs") {
+      const fader=command==="touch-fader";
+      await wait(()=>ready() && (fader ? get("#volume") && dark() : coast() && !get(".bar").inert && !dark()));
+      const el=get(fader ? "#volume" : ".tabs");
+      const log=window.glassloomContacts={downs:0,cancels:0,lifts:0,changes:[],inputs:[]};
+      for (const [type,key] of [["pointerdown","downs"],["pointercancel","cancels"],["pointerup","lifts"]]) {
+        el.addEventListener(type,event=>{
+          if (event.isTrusted && event.pointerType==="touch") log[key]++;
+        },true);
+      }
+      if (fader) {
+        // Read after the range binding has filtered duplicate browser changes.
+        for (const type of ["input","change"]) el.addEventListener(type,()=>log[type+"s"].push(el.valueAsNumber));
+      }
+      const points={};
+      for (const id of fader ? ["volume","auto","swap"] : ["guide","route","saved"]) {
+        const control=get("#"+id);
+        if (!ownsCenter(control)) throw Error("Blocked control "+id);
+        points[id]=point(control);
+      }
+      return {...renderer(),reduced,points,touchPoints:navigator.maxTouchPoints};
+    }
+    const log=window.glassloomContacts;
+    const volume=get("#volume");
+    if (volume) {
+      const ink=()=>[...document.querySelectorAll("#name,output,#stops span")].map(el=>el.style.color);
+      const pixel=()=>Array.from(get("#art").getContext("2d").getImageData(2,2,1,1).data);
+      if (["touch-auto","touch-reverse"].includes(command)) {
+        const expected=command==="touch-auto" ? "white" : "black";
+        await wait(()=>get("#auto").getAttribute("aria-pressed")==="true" &&
+          (!renderer().visible || ink().length===5 && ink().every(color=>color===expected)));
+        return {...renderer(),ink:ink(),pixel:pixel()};
+      }
+      const expected={
+        "touch-hold":[50,0,0],"touch-high":[100,0,0],"touch-low":[0,0,0],
+        "touch-rollback":[50,1,0],"touch-commit":[100,1,1],
+      }[command];
+      if (!expected) throw Error("Unknown fader state");
+      const [value,cancels,lifts]=expected;
+      const label=value+"% "+({0:"Clear",50:"Regular",100:"Frosted"})[value];
+      await wait(()=>volume.valueAsNumber===value && get("output").value===value+"%" &&
+        volume.getAttribute("aria-valuetext")===label && log.downs===1+lifts &&
+        log.cancels===cancels && log.lifts===lifts && log.changes.length===lifts);
+      return {...log,value,label};
+    }
+    const marker=get(".tabs > .gl-selection");
+    const [target,cancels,lifts]={
+      "touch-preview":["saved",0,0],"touch-cancel":["guide",1,0],
+      "touch-return":["route",1,0],"touch-release":["route",1,1],
+    }[command];
+    const selected=lifts ? "route" : "guide";
+    const preview=target!==selected;
+    const tab=point(get("#"+target));
+    const face=()=>point(marker.firstElementChild);
+    // A raised face tracks the contact and may overshoot the outer tab.
+    // Only a landed face must agree within half a CSS pixel.
+    await wait(()=>{
+      const box=face();
+      const raised=preview && !reduced;
+      return log.downs===1+Number(command==="touch-return" || !!lifts) &&
+        log.cancels===cancels && log.lifts===lifts &&
+        get('[role=tab][aria-selected=true]')?.id===selected && !get("#coast-"+selected).hidden &&
+        !marker.hidden && Math.abs(box.x-tab.x)<(raised ? 12 : .5) &&
+        (raised ? box.width>tab.width+4 && box.height>tab.height+4 :
+          Math.abs(box.width-tab.width)<.5 && Math.abs(box.height-tab.height)<.5);
+    });
+    return {...renderer(),...log,reduced,selected,target,tab,face:face()};
+  }
   switch(command){
     case "light":
     case "dark":

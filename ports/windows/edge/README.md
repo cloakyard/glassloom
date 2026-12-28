@@ -26,3 +26,28 @@ Each run creates a `results-*` directory beside the script. Inspect `result.json
 | 2 | Interactions completed with an opaque fallback on at least one check. |
 
 This is a 390 × 720 CSS pixel browser check with emulated color schemes and mouse and keyboard input. It records label colors for review. Native Windows controls, physical touch, contrast ratios and display timing remain unverified.
+
+## Check touch at four browser scales
+
+Use the same ZIP and checksum in a separate pass. Run one Edge session at a time.
+
+```powershell
+powershell.exe -NoProfile -NonInteractive -File .\Run-Glassloom.ps1 -Package $zip -ExpectedSha256 $sha -Touch
+$LASTEXITCODE
+```
+
+Repeat with `-Touch -Software` for SwiftShader. This pass uses the DevTools Protocol to send touch contacts to the 390 × 720 CSS pixel viewport. It leaves desktop display settings unchanged. Edge emulates standard motion at 1× and 1.25×, then reduced motion at 1.5× and 2×. These four combinations check both motion paths. They cannot isolate an effect of scale from an effect of motion preference.
+
+Each pass records 52 states in `result.json` and eight captures of the tab bar. The test checks the following behavior at every scale.
+
+- On the dark fader, enabling automatic contrast sets all five labels to white. Reversing the background changes the sampled artwork and sets the labels to black.
+- A 230 ms hold retains Regular. Dragging beyond both stops previews Frosted and Clear. Cancel restores Regular without a change event. A new drag commits Frosted exactly once.
+- Holding Guide for 240 ms and dragging to Saved moves the face while Guide stays selected. Cancel returns the face to Guide. A second drag passes Saved and reverses to Route. Lifting selects Route. The raised face grows on each axis under standard motion. Reduced motion keeps the tab dimensions. Each settled center must land within half a CSS pixel of its target.
+
+To check an archived run on a machine with Python 3.9 or newer and Pillow, pass the folder containing `result.json` and all eight PNGs to the following script from the repository root.
+
+```sh
+python3 ports/windows/edge/verify-touch.py path/to/results-directory
+```
+
+The checker also compares the Route and Saved regions in the preview and release captures. Each must change by more than one RGB level on average. This detects a stale image pair. It does not grade optical fidelity, contrast ratios, physical touch, Windows DPI transitions or display latency.

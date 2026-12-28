@@ -1,0 +1,1351 @@
+{
+  "schema": 1,
+  "mode": "default-touch",
+  "result": "passed",
+  "atUTC": "2026-12-28T05:14:44",
+  "steps": {
+    "scale-100-touch-fader": {
+      "status": "WebGL 2 · Shared glass shader",
+      "visible": true,
+      "gpu": "ANGLE (VirtIO, Red Hat VirtIO GPU 3D controller (0x00001050) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "dark": true,
+      "buffer": [
+        359,
+        384
+      ],
+      "viewport": [
+        390,
+        720,
+        1
+      ],
+      "reduced": false,
+      "points": {
+        "volume": {
+          "x": 165.5625,
+          "y": 244.5,
+          "width": 44,
+          "height": 192
+        },
+        "auto": {
+          "x": 194.9921875,
+          "y": 456,
+          "width": 195.265625,
+          "height": 44
+        },
+        "swap": {
+          "x": 194.9921875,
+          "y": 508,
+          "width": 164.734375,
+          "height": 44
+        }
+      },
+      "touchPoints": 2
+    },
+    "scale-100-touch-auto": {
+      "status": "WebGL 2 · Shared glass shader",
+      "visible": true,
+      "gpu": "ANGLE (VirtIO, Red Hat VirtIO GPU 3D controller (0x00001050) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "dark": true,
+      "buffer": [
+        359,
+        384
+      ],
+      "viewport": [
+        390,
+        720,
+        1
+      ],
+      "ink": [
+        "white",
+        "white",
+        "white",
+        "white",
+        "white"
+      ],
+      "pixel": [
+        23,
+        33,
+        80,
+        255
+      ]
+    },
+    "scale-100-touch-reverse": {
+      "status": "WebGL 2 · Shared glass shader",
+      "visible": true,
+      "gpu": "ANGLE (VirtIO, Red Hat VirtIO GPU 3D controller (0x00001050) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "dark": true,
+      "buffer": [
+        359,
+        384
+      ],
+      "viewport": [
+        390,
+        720,
+        1
+      ],
+      "ink": [
+        "black",
+        "black",
+        "black",
+        "black",
+        "black"
+      ],
+      "pixel": [
+        103,
+        189,
+        225,
+        255
+      ]
+    },
+    "scale-100-touch-hold": {
+      "downs": 1,
+      "cancels": 0,
+      "lifts": 0,
+      "changes": [],
+      "inputs": [],
+      "value": 50,
+      "label": "50% Regular"
+    },
+    "scale-100-touch-high": {
+      "downs": 1,
+      "cancels": 0,
+      "lifts": 0,
+      "changes": [],
+      "inputs": [
+        100
+      ],
+      "value": 100,
+      "label": "100% Frosted"
+    },
+    "scale-100-touch-low": {
+      "downs": 1,
+      "cancels": 0,
+      "lifts": 0,
+      "changes": [],
+      "inputs": [
+        100,
+        0
+      ],
+      "value": 0,
+      "label": "0% Clear"
+    },
+    "scale-100-touch-rollback": {
+      "downs": 1,
+      "cancels": 1,
+      "lifts": 0,
+      "changes": [],
+      "inputs": [
+        100,
+        0,
+        50
+      ],
+      "value": 50,
+      "label": "50% Regular"
+    },
+    "scale-100-touch-commit": {
+      "downs": 2,
+      "cancels": 1,
+      "lifts": 1,
+      "changes": [
+        100
+      ],
+      "inputs": [
+        100,
+        0,
+        50,
+        100
+      ],
+      "value": 100,
+      "label": "100% Frosted"
+    },
+    "scale-100-touch-tabs": {
+      "status": "WebGL 2",
+      "visible": true,
+      "gpu": "ANGLE (VirtIO, Red Hat VirtIO GPU 3D controller (0x00001050) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "dark": false,
+      "buffer": [
+        390,
+        720
+      ],
+      "viewport": [
+        390,
+        720,
+        1
+      ],
+      "reduced": false,
+      "points": {
+        "guide": {
+          "x": 70,
+          "y": 668,
+          "width": 90,
+          "height": 54
+        },
+        "route": {
+          "x": 160,
+          "y": 668,
+          "width": 90,
+          "height": 54
+        },
+        "saved": {
+          "x": 250,
+          "y": 668,
+          "width": 90,
+          "height": 54
+        }
+      },
+      "touchPoints": 2
+    },
+    "scale-100-touch-preview": {
+      "status": "WebGL 2",
+      "visible": true,
+      "gpu": "ANGLE (VirtIO, Red Hat VirtIO GPU 3D controller (0x00001050) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "dark": false,
+      "buffer": [
+        390,
+        720
+      ],
+      "viewport": [
+        390,
+        720,
+        1
+      ],
+      "downs": 1,
+      "cancels": 0,
+      "lifts": 0,
+      "changes": [],
+      "inputs": [],
+      "reduced": false,
+      "selected": "guide",
+      "target": "saved",
+      "tab": {
+        "x": 250,
+        "y": 668,
+        "width": 90,
+        "height": 54
+      },
+      "face": {
+        "x": 251.30005645751953,
+        "y": 668.0000305175781,
+        "width": 122.14036560058594,
+        "height": 72.22015380859375
+      }
+    },
+    "scale-100-touch-cancel": {
+      "status": "WebGL 2",
+      "visible": true,
+      "gpu": "ANGLE (VirtIO, Red Hat VirtIO GPU 3D controller (0x00001050) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "dark": false,
+      "buffer": [
+        390,
+        720
+      ],
+      "viewport": [
+        390,
+        720,
+        1
+      ],
+      "downs": 1,
+      "cancels": 1,
+      "lifts": 0,
+      "changes": [],
+      "inputs": [],
+      "reduced": false,
+      "selected": "guide",
+      "target": "guide",
+      "tab": {
+        "x": 70,
+        "y": 668,
+        "width": 90,
+        "height": 54
+      },
+      "face": {
+        "x": 70.16833877563477,
+        "y": 668,
+        "width": 90.33668518066406,
+        "height": 54
+      }
+    },
+    "scale-100-touch-return": {
+      "status": "WebGL 2",
+      "visible": true,
+      "gpu": "ANGLE (VirtIO, Red Hat VirtIO GPU 3D controller (0x00001050) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "dark": false,
+      "buffer": [
+        390,
+        720
+      ],
+      "viewport": [
+        390,
+        720,
+        1
+      ],
+      "downs": 2,
+      "cancels": 1,
+      "lifts": 0,
+      "changes": [],
+      "inputs": [],
+      "reduced": false,
+      "selected": "guide",
+      "target": "route",
+      "tab": {
+        "x": 160,
+        "y": 668,
+        "width": 90,
+        "height": 54
+      },
+      "face": {
+        "x": 161.89072036743164,
+        "y": 668,
+        "width": 120.62545013427734,
+        "height": 73.769287109375
+      }
+    },
+    "scale-100-touch-release": {
+      "status": "WebGL 2",
+      "visible": true,
+      "gpu": "ANGLE (VirtIO, Red Hat VirtIO GPU 3D controller (0x00001050) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "dark": false,
+      "buffer": [
+        390,
+        720
+      ],
+      "viewport": [
+        390,
+        720,
+        1
+      ],
+      "downs": 2,
+      "cancels": 1,
+      "lifts": 1,
+      "changes": [],
+      "inputs": [],
+      "reduced": false,
+      "selected": "route",
+      "target": "route",
+      "tab": {
+        "x": 160,
+        "y": 668,
+        "width": 90,
+        "height": 54
+      },
+      "face": {
+        "x": 160,
+        "y": 668,
+        "width": 90,
+        "height": 54
+      }
+    },
+    "scale-125-touch-fader": {
+      "status": "WebGL 2 · Shared glass shader",
+      "visible": true,
+      "gpu": "ANGLE (VirtIO, Red Hat VirtIO GPU 3D controller (0x00001050) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "dark": true,
+      "buffer": [
+        448,
+        480
+      ],
+      "viewport": [
+        390,
+        720,
+        1.25
+      ],
+      "reduced": false,
+      "points": {
+        "volume": {
+          "x": 165.5625,
+          "y": 244.5,
+          "width": 44,
+          "height": 192
+        },
+        "auto": {
+          "x": 194.9921875,
+          "y": 456,
+          "width": 195.265625,
+          "height": 44
+        },
+        "swap": {
+          "x": 194.9921875,
+          "y": 508,
+          "width": 164.734375,
+          "height": 44
+        }
+      },
+      "touchPoints": 2
+    },
+    "scale-125-touch-auto": {
+      "status": "WebGL 2 · Shared glass shader",
+      "visible": true,
+      "gpu": "ANGLE (VirtIO, Red Hat VirtIO GPU 3D controller (0x00001050) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "dark": true,
+      "buffer": [
+        448,
+        480
+      ],
+      "viewport": [
+        390,
+        720,
+        1.25
+      ],
+      "ink": [
+        "white",
+        "white",
+        "white",
+        "white",
+        "white"
+      ],
+      "pixel": [
+        23,
+        33,
+        80,
+        255
+      ]
+    },
+    "scale-125-touch-reverse": {
+      "status": "WebGL 2 · Shared glass shader",
+      "visible": true,
+      "gpu": "ANGLE (VirtIO, Red Hat VirtIO GPU 3D controller (0x00001050) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "dark": true,
+      "buffer": [
+        448,
+        480
+      ],
+      "viewport": [
+        390,
+        720,
+        1.25
+      ],
+      "ink": [
+        "black",
+        "black",
+        "black",
+        "black",
+        "black"
+      ],
+      "pixel": [
+        103,
+        189,
+        225,
+        255
+      ]
+    },
+    "scale-125-touch-hold": {
+      "downs": 1,
+      "cancels": 0,
+      "lifts": 0,
+      "changes": [],
+      "inputs": [],
+      "value": 50,
+      "label": "50% Regular"
+    },
+    "scale-125-touch-high": {
+      "downs": 1,
+      "cancels": 0,
+      "lifts": 0,
+      "changes": [],
+      "inputs": [
+        100
+      ],
+      "value": 100,
+      "label": "100% Frosted"
+    },
+    "scale-125-touch-low": {
+      "downs": 1,
+      "cancels": 0,
+      "lifts": 0,
+      "changes": [],
+      "inputs": [
+        100,
+        0
+      ],
+      "value": 0,
+      "label": "0% Clear"
+    },
+    "scale-125-touch-rollback": {
+      "downs": 1,
+      "cancels": 1,
+      "lifts": 0,
+      "changes": [],
+      "inputs": [
+        100,
+        0,
+        50
+      ],
+      "value": 50,
+      "label": "50% Regular"
+    },
+    "scale-125-touch-commit": {
+      "downs": 2,
+      "cancels": 1,
+      "lifts": 1,
+      "changes": [
+        100
+      ],
+      "inputs": [
+        100,
+        0,
+        50,
+        100
+      ],
+      "value": 100,
+      "label": "100% Frosted"
+    },
+    "scale-125-touch-tabs": {
+      "status": "WebGL 2",
+      "visible": true,
+      "gpu": "ANGLE (VirtIO, Red Hat VirtIO GPU 3D controller (0x00001050) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "dark": false,
+      "buffer": [
+        488,
+        900
+      ],
+      "viewport": [
+        390,
+        720,
+        1.25
+      ],
+      "reduced": false,
+      "points": {
+        "guide": {
+          "x": 70,
+          "y": 668,
+          "width": 90,
+          "height": 54
+        },
+        "route": {
+          "x": 160,
+          "y": 668,
+          "width": 90,
+          "height": 54
+        },
+        "saved": {
+          "x": 250,
+          "y": 668,
+          "width": 90,
+          "height": 54
+        }
+      },
+      "touchPoints": 2
+    },
+    "scale-125-touch-preview": {
+      "status": "WebGL 2",
+      "visible": true,
+      "gpu": "ANGLE (VirtIO, Red Hat VirtIO GPU 3D controller (0x00001050) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "dark": false,
+      "buffer": [
+        488,
+        900
+      ],
+      "viewport": [
+        390,
+        720,
+        1.25
+      ],
+      "downs": 1,
+      "cancels": 0,
+      "lifts": 0,
+      "changes": [],
+      "inputs": [],
+      "reduced": false,
+      "selected": "guide",
+      "target": "saved",
+      "tab": {
+        "x": 250,
+        "y": 668,
+        "width": 90,
+        "height": 54
+      },
+      "face": {
+        "x": 250.89459228515625,
+        "y": 668,
+        "width": 122.68731689453125,
+        "height": 71.7587890625
+      }
+    },
+    "scale-125-touch-cancel": {
+      "status": "WebGL 2",
+      "visible": true,
+      "gpu": "ANGLE (VirtIO, Red Hat VirtIO GPU 3D controller (0x00001050) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "dark": false,
+      "buffer": [
+        488,
+        900
+      ],
+      "viewport": [
+        390,
+        720,
+        1.25
+      ],
+      "downs": 1,
+      "cancels": 1,
+      "lifts": 0,
+      "changes": [],
+      "inputs": [],
+      "reduced": false,
+      "selected": "guide",
+      "target": "guide",
+      "tab": {
+        "x": 70,
+        "y": 668,
+        "width": 90,
+        "height": 54
+      },
+      "face": {
+        "x": 70.16246032714844,
+        "y": 668,
+        "width": 90.32492065429688,
+        "height": 54
+      }
+    },
+    "scale-125-touch-return": {
+      "status": "WebGL 2",
+      "visible": true,
+      "gpu": "ANGLE (VirtIO, Red Hat VirtIO GPU 3D controller (0x00001050) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "dark": false,
+      "buffer": [
+        488,
+        900
+      ],
+      "viewport": [
+        390,
+        720,
+        1.25
+      ],
+      "downs": 2,
+      "cancels": 1,
+      "lifts": 0,
+      "changes": [],
+      "inputs": [],
+      "reduced": false,
+      "selected": "guide",
+      "target": "route",
+      "tab": {
+        "x": 160,
+        "y": 668,
+        "width": 90,
+        "height": 54
+      },
+      "face": {
+        "x": 163.10607528686523,
+        "y": 668,
+        "width": 121.01630401611328,
+        "height": 73.505615234375
+      }
+    },
+    "scale-125-touch-release": {
+      "status": "WebGL 2",
+      "visible": true,
+      "gpu": "ANGLE (VirtIO, Red Hat VirtIO GPU 3D controller (0x00001050) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "dark": false,
+      "buffer": [
+        488,
+        900
+      ],
+      "viewport": [
+        390,
+        720,
+        1.25
+      ],
+      "downs": 2,
+      "cancels": 1,
+      "lifts": 1,
+      "changes": [],
+      "inputs": [],
+      "reduced": false,
+      "selected": "route",
+      "target": "route",
+      "tab": {
+        "x": 160,
+        "y": 668,
+        "width": 90,
+        "height": 54
+      },
+      "face": {
+        "x": 160,
+        "y": 668,
+        "width": 90,
+        "height": 54
+      }
+    },
+    "scale-150-touch-fader": {
+      "status": "WebGL 2 · Shared glass shader",
+      "visible": true,
+      "gpu": "ANGLE (VirtIO, Red Hat VirtIO GPU 3D controller (0x00001050) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "dark": true,
+      "buffer": [
+        538,
+        576
+      ],
+      "viewport": [
+        390,
+        720,
+        1.5
+      ],
+      "reduced": true,
+      "points": {
+        "volume": {
+          "x": 165.5625,
+          "y": 244.5,
+          "width": 44,
+          "height": 192
+        },
+        "auto": {
+          "x": 194.9921875,
+          "y": 456,
+          "width": 195.265625,
+          "height": 44
+        },
+        "swap": {
+          "x": 194.9921875,
+          "y": 508,
+          "width": 164.734375,
+          "height": 44
+        }
+      },
+      "touchPoints": 2
+    },
+    "scale-150-touch-auto": {
+      "status": "WebGL 2 · Shared glass shader",
+      "visible": true,
+      "gpu": "ANGLE (VirtIO, Red Hat VirtIO GPU 3D controller (0x00001050) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "dark": true,
+      "buffer": [
+        538,
+        576
+      ],
+      "viewport": [
+        390,
+        720,
+        1.5
+      ],
+      "ink": [
+        "white",
+        "white",
+        "white",
+        "white",
+        "white"
+      ],
+      "pixel": [
+        23,
+        33,
+        80,
+        255
+      ]
+    },
+    "scale-150-touch-reverse": {
+      "status": "WebGL 2 · Shared glass shader",
+      "visible": true,
+      "gpu": "ANGLE (VirtIO, Red Hat VirtIO GPU 3D controller (0x00001050) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "dark": true,
+      "buffer": [
+        538,
+        576
+      ],
+      "viewport": [
+        390,
+        720,
+        1.5
+      ],
+      "ink": [
+        "black",
+        "black",
+        "black",
+        "black",
+        "black"
+      ],
+      "pixel": [
+        102,
+        189,
+        225,
+        255
+      ]
+    },
+    "scale-150-touch-hold": {
+      "downs": 1,
+      "cancels": 0,
+      "lifts": 0,
+      "changes": [],
+      "inputs": [],
+      "value": 50,
+      "label": "50% Regular"
+    },
+    "scale-150-touch-high": {
+      "downs": 1,
+      "cancels": 0,
+      "lifts": 0,
+      "changes": [],
+      "inputs": [
+        100
+      ],
+      "value": 100,
+      "label": "100% Frosted"
+    },
+    "scale-150-touch-low": {
+      "downs": 1,
+      "cancels": 0,
+      "lifts": 0,
+      "changes": [],
+      "inputs": [
+        100,
+        0
+      ],
+      "value": 0,
+      "label": "0% Clear"
+    },
+    "scale-150-touch-rollback": {
+      "downs": 1,
+      "cancels": 1,
+      "lifts": 0,
+      "changes": [],
+      "inputs": [
+        100,
+        0,
+        50
+      ],
+      "value": 50,
+      "label": "50% Regular"
+    },
+    "scale-150-touch-commit": {
+      "downs": 2,
+      "cancels": 1,
+      "lifts": 1,
+      "changes": [
+        100
+      ],
+      "inputs": [
+        100,
+        0,
+        50,
+        100
+      ],
+      "value": 100,
+      "label": "100% Frosted"
+    },
+    "scale-150-touch-tabs": {
+      "status": "WebGL 2",
+      "visible": true,
+      "gpu": "ANGLE (VirtIO, Red Hat VirtIO GPU 3D controller (0x00001050) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "dark": false,
+      "buffer": [
+        585,
+        1080
+      ],
+      "viewport": [
+        390,
+        720,
+        1.5
+      ],
+      "reduced": true,
+      "points": {
+        "guide": {
+          "x": 70,
+          "y": 668,
+          "width": 90,
+          "height": 54
+        },
+        "route": {
+          "x": 160,
+          "y": 668,
+          "width": 90,
+          "height": 54
+        },
+        "saved": {
+          "x": 250,
+          "y": 668,
+          "width": 90,
+          "height": 54
+        }
+      },
+      "touchPoints": 2
+    },
+    "scale-150-touch-preview": {
+      "status": "WebGL 2",
+      "visible": true,
+      "gpu": "ANGLE (VirtIO, Red Hat VirtIO GPU 3D controller (0x00001050) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "dark": false,
+      "buffer": [
+        585,
+        1080
+      ],
+      "viewport": [
+        390,
+        720,
+        1.5
+      ],
+      "downs": 1,
+      "cancels": 0,
+      "lifts": 0,
+      "changes": [],
+      "inputs": [],
+      "reduced": true,
+      "selected": "guide",
+      "target": "saved",
+      "tab": {
+        "x": 250,
+        "y": 668,
+        "width": 90,
+        "height": 54
+      },
+      "face": {
+        "x": 250,
+        "y": 668,
+        "width": 90,
+        "height": 54
+      }
+    },
+    "scale-150-touch-cancel": {
+      "status": "WebGL 2",
+      "visible": true,
+      "gpu": "ANGLE (VirtIO, Red Hat VirtIO GPU 3D controller (0x00001050) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "dark": false,
+      "buffer": [
+        585,
+        1080
+      ],
+      "viewport": [
+        390,
+        720,
+        1.5
+      ],
+      "downs": 1,
+      "cancels": 1,
+      "lifts": 0,
+      "changes": [],
+      "inputs": [],
+      "reduced": true,
+      "selected": "guide",
+      "target": "guide",
+      "tab": {
+        "x": 70,
+        "y": 668,
+        "width": 90,
+        "height": 54
+      },
+      "face": {
+        "x": 70,
+        "y": 668,
+        "width": 90,
+        "height": 54
+      }
+    },
+    "scale-150-touch-return": {
+      "status": "WebGL 2",
+      "visible": true,
+      "gpu": "ANGLE (VirtIO, Red Hat VirtIO GPU 3D controller (0x00001050) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "dark": false,
+      "buffer": [
+        585,
+        1080
+      ],
+      "viewport": [
+        390,
+        720,
+        1.5
+      ],
+      "downs": 2,
+      "cancels": 1,
+      "lifts": 0,
+      "changes": [],
+      "inputs": [],
+      "reduced": true,
+      "selected": "guide",
+      "target": "route",
+      "tab": {
+        "x": 160,
+        "y": 668,
+        "width": 90,
+        "height": 54
+      },
+      "face": {
+        "x": 160,
+        "y": 668,
+        "width": 90,
+        "height": 54
+      }
+    },
+    "scale-150-touch-release": {
+      "status": "WebGL 2",
+      "visible": true,
+      "gpu": "ANGLE (VirtIO, Red Hat VirtIO GPU 3D controller (0x00001050) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "dark": false,
+      "buffer": [
+        585,
+        1080
+      ],
+      "viewport": [
+        390,
+        720,
+        1.5
+      ],
+      "downs": 2,
+      "cancels": 1,
+      "lifts": 1,
+      "changes": [],
+      "inputs": [],
+      "reduced": true,
+      "selected": "route",
+      "target": "route",
+      "tab": {
+        "x": 160,
+        "y": 668,
+        "width": 90,
+        "height": 54
+      },
+      "face": {
+        "x": 160,
+        "y": 668,
+        "width": 90,
+        "height": 54
+      }
+    },
+    "scale-200-touch-fader": {
+      "status": "WebGL 2 · Shared glass shader",
+      "visible": true,
+      "gpu": "ANGLE (VirtIO, Red Hat VirtIO GPU 3D controller (0x00001050) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "dark": true,
+      "buffer": [
+        718,
+        768
+      ],
+      "viewport": [
+        390,
+        720,
+        2
+      ],
+      "reduced": true,
+      "points": {
+        "volume": {
+          "x": 165.5625,
+          "y": 244.5,
+          "width": 44,
+          "height": 192
+        },
+        "auto": {
+          "x": 194.9921875,
+          "y": 456,
+          "width": 195.265625,
+          "height": 44
+        },
+        "swap": {
+          "x": 194.9921875,
+          "y": 508,
+          "width": 164.734375,
+          "height": 44
+        }
+      },
+      "touchPoints": 2
+    },
+    "scale-200-touch-auto": {
+      "status": "WebGL 2 · Shared glass shader",
+      "visible": true,
+      "gpu": "ANGLE (VirtIO, Red Hat VirtIO GPU 3D controller (0x00001050) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "dark": true,
+      "buffer": [
+        718,
+        768
+      ],
+      "viewport": [
+        390,
+        720,
+        2
+      ],
+      "ink": [
+        "white",
+        "white",
+        "white",
+        "white",
+        "white"
+      ],
+      "pixel": [
+        23,
+        33,
+        80,
+        255
+      ]
+    },
+    "scale-200-touch-reverse": {
+      "status": "WebGL 2 · Shared glass shader",
+      "visible": true,
+      "gpu": "ANGLE (VirtIO, Red Hat VirtIO GPU 3D controller (0x00001050) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "dark": true,
+      "buffer": [
+        718,
+        768
+      ],
+      "viewport": [
+        390,
+        720,
+        2
+      ],
+      "ink": [
+        "black",
+        "black",
+        "black",
+        "black",
+        "black"
+      ],
+      "pixel": [
+        102,
+        189,
+        225,
+        255
+      ]
+    },
+    "scale-200-touch-hold": {
+      "downs": 1,
+      "cancels": 0,
+      "lifts": 0,
+      "changes": [],
+      "inputs": [],
+      "value": 50,
+      "label": "50% Regular"
+    },
+    "scale-200-touch-high": {
+      "downs": 1,
+      "cancels": 0,
+      "lifts": 0,
+      "changes": [],
+      "inputs": [
+        100
+      ],
+      "value": 100,
+      "label": "100% Frosted"
+    },
+    "scale-200-touch-low": {
+      "downs": 1,
+      "cancels": 0,
+      "lifts": 0,
+      "changes": [],
+      "inputs": [
+        100,
+        0
+      ],
+      "value": 0,
+      "label": "0% Clear"
+    },
+    "scale-200-touch-rollback": {
+      "downs": 1,
+      "cancels": 1,
+      "lifts": 0,
+      "changes": [],
+      "inputs": [
+        100,
+        0,
+        50
+      ],
+      "value": 50,
+      "label": "50% Regular"
+    },
+    "scale-200-touch-commit": {
+      "downs": 2,
+      "cancels": 1,
+      "lifts": 1,
+      "changes": [
+        100
+      ],
+      "inputs": [
+        100,
+        0,
+        50,
+        100
+      ],
+      "value": 100,
+      "label": "100% Frosted"
+    },
+    "scale-200-touch-tabs": {
+      "status": "WebGL 2",
+      "visible": true,
+      "gpu": "ANGLE (VirtIO, Red Hat VirtIO GPU 3D controller (0x00001050) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "dark": false,
+      "buffer": [
+        780,
+        1440
+      ],
+      "viewport": [
+        390,
+        720,
+        2
+      ],
+      "reduced": true,
+      "points": {
+        "guide": {
+          "x": 70,
+          "y": 668,
+          "width": 90,
+          "height": 54
+        },
+        "route": {
+          "x": 160,
+          "y": 668,
+          "width": 90,
+          "height": 54
+        },
+        "saved": {
+          "x": 250,
+          "y": 668,
+          "width": 90,
+          "height": 54
+        }
+      },
+      "touchPoints": 2
+    },
+    "scale-200-touch-preview": {
+      "status": "WebGL 2",
+      "visible": true,
+      "gpu": "ANGLE (VirtIO, Red Hat VirtIO GPU 3D controller (0x00001050) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "dark": false,
+      "buffer": [
+        780,
+        1440
+      ],
+      "viewport": [
+        390,
+        720,
+        2
+      ],
+      "downs": 1,
+      "cancels": 0,
+      "lifts": 0,
+      "changes": [],
+      "inputs": [],
+      "reduced": true,
+      "selected": "guide",
+      "target": "saved",
+      "tab": {
+        "x": 250,
+        "y": 668,
+        "width": 90,
+        "height": 54
+      },
+      "face": {
+        "x": 250,
+        "y": 668,
+        "width": 90,
+        "height": 54
+      }
+    },
+    "scale-200-touch-cancel": {
+      "status": "WebGL 2",
+      "visible": true,
+      "gpu": "ANGLE (VirtIO, Red Hat VirtIO GPU 3D controller (0x00001050) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "dark": false,
+      "buffer": [
+        780,
+        1440
+      ],
+      "viewport": [
+        390,
+        720,
+        2
+      ],
+      "downs": 1,
+      "cancels": 1,
+      "lifts": 0,
+      "changes": [],
+      "inputs": [],
+      "reduced": true,
+      "selected": "guide",
+      "target": "guide",
+      "tab": {
+        "x": 70,
+        "y": 668,
+        "width": 90,
+        "height": 54
+      },
+      "face": {
+        "x": 70,
+        "y": 668,
+        "width": 90,
+        "height": 54
+      }
+    },
+    "scale-200-touch-return": {
+      "status": "WebGL 2",
+      "visible": true,
+      "gpu": "ANGLE (VirtIO, Red Hat VirtIO GPU 3D controller (0x00001050) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "dark": false,
+      "buffer": [
+        780,
+        1440
+      ],
+      "viewport": [
+        390,
+        720,
+        2
+      ],
+      "downs": 2,
+      "cancels": 1,
+      "lifts": 0,
+      "changes": [],
+      "inputs": [],
+      "reduced": true,
+      "selected": "guide",
+      "target": "route",
+      "tab": {
+        "x": 160,
+        "y": 668,
+        "width": 90,
+        "height": 54
+      },
+      "face": {
+        "x": 160,
+        "y": 668,
+        "width": 90,
+        "height": 54
+      }
+    },
+    "scale-200-touch-release": {
+      "status": "WebGL 2",
+      "visible": true,
+      "gpu": "ANGLE (VirtIO, Red Hat VirtIO GPU 3D controller (0x00001050) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "dark": false,
+      "buffer": [
+        780,
+        1440
+      ],
+      "viewport": [
+        390,
+        720,
+        2
+      ],
+      "downs": 2,
+      "cancels": 1,
+      "lifts": 1,
+      "changes": [],
+      "inputs": [],
+      "reduced": true,
+      "selected": "route",
+      "target": "route",
+      "tab": {
+        "x": 160,
+        "y": 668,
+        "width": 90,
+        "height": 54
+      },
+      "face": {
+        "x": 160,
+        "y": 668,
+        "width": 90,
+        "height": 54
+      }
+    }
+  },
+  "screens": [
+    "scale-100-preview.png",
+    "scale-100-release.png",
+    "scale-125-preview.png",
+    "scale-125-release.png",
+    "scale-150-preview.png",
+    "scale-150-release.png",
+    "scale-200-preview.png",
+    "scale-200-release.png"
+  ],
+  "stage": "done",
+  "packageSHA256": "2e82331f7ad85e0ace73eeedd4e1977021937d71e0be5c442ec2987b1b043ffc",
+  "module": "glassloom-fc34b87dafd1c98e",
+  "psVersion": "5.1.26100.9457",
+  "arch": "ARM64",
+  "windows": "26H2 26300.9457",
+  "edge": "152.0.4191.66",
+  "input": "CDP touch, emulated CSS pixel ratio and motion preference",
+  "exceptions": 0
+}
