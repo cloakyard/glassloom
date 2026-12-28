@@ -75,6 +75,8 @@ Open the press viewer to compare [the first touch on the two builds](../evidence
 
 Open the file and step through lift. In the earlier Web frames a second magnifier travels across the gap between the tab bar and the right edge. The revised Web frames should keep that gap empty while the lens settles. Compare the measured times beside each crop. Matching sample numbers can represent slightly different times. Repeat with both sweep speeds and both pause lengths. The [capture instructions](../evidence/interaction/convergence/search-web/tablet/drag/presented/README.md#reproduce) describe how to test a new build.
 
+For a [live iPad tap or hold](../evidence/interaction/convergence/search-web/tablet/clock/presented/README.md), use `python3 scripts/view-search-pair.py target/search-taps.html --taps`. Choose which app launched first. Compare samples 11 and 12 with **Zoom to tabs** enabled. The revised recording keeps the inactive titles steady through the last contraction. The viewer marks frames that still missed the 550 ms check.
+
 For [stationary taps and holds](../evidence/interaction/convergence/search-web/tablet/clock/README.md), compare the Web selection against the same SwiftUI frame twice. The first replay starts when the app receives the touch. The other starts on the first visible change. Run the following with NumPy, Pillow and the site dependencies installed.
 
 ```sh

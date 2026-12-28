@@ -69,6 +69,7 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Fixed
 
+- [Wide Web tab bars](evidence/interaction/convergence/search-web/tablet/clock/presented/README.md) sharpen the labels when the bar stops stretching. The selection can finish its return without changing neighboring titles in the last frame.
 - [Native buttons, checkboxes, sliders, switches and pickers](evidence/macos/inspection/control-interruptions/README.md) discard interrupted presses. Lifting after a keyboard action can no longer overwrite the selection or trigger the same button twice.
 - On a restored WebGL 2 context, Glassloom [rebuilds the shader programs once](evidence/interaction/convergence/orbit-webkit/recovery/transient.md) if setup reports `INVALID_VALUE`. This recovered three resize failures in the iPhone simulator. Repeated failures still leave usable opaque controls.
 - [Native buttons, checkboxes, pickers, sliders and switches](evidence/macos/inspection/control-ownership/README.md) keep a held mouse edit when a finger taps the control or elsewhere. A delayed tap release can no longer fire the action or drop the edit.
