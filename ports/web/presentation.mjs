@@ -150,6 +150,9 @@ export function mountPresentation(dialog, {initial, closeButton, grip, scroller,
     },
     end() {
       const sizes = stops();
+      // Resize can arrive after pointerup. A preview measured against
+      // the old stops cannot choose a detent in the new viewport.
+      if (sizes[0]!==dragMin || sizes.at(-1)!==dragMax) return select(selected,false,sizes);
       const nearest = sizes.reduce((best,h,i) => Math.abs(preview-h) < Math.abs(preview-sizes[best]) ? i : best,0);
       select(nearest===Math.min(selected,sizes.length-1) ? selected : nearest,true,sizes);
     },

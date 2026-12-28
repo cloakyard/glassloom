@@ -134,6 +134,21 @@ async function run(page,viewport) {
     window.state=()=>({height:sheet.height,changes:changes.slice(),
       rendered:dialog.getBoundingClientRect().height,
       value:Number(grip.getAttribute("aria-valuenow")),max:Number(grip.getAttribute("aria-valuemax"))});
+    // A viewport getter can report its new size before the browser
+    // dispatches resize. Let the outstanding release reach the grip first.
+    window.releaseBeforeResize=dy=>{
+      Object.defineProperty(visualViewport,"height",{configurable:true,value:380});
+      let release;
+      try {
+        visualViewport.dispatchEvent(new Event("resize"));
+        release=hold();
+        if (dy) release("move",dy);
+      } finally { delete visualViewport.height }
+      release("up",dy);
+      const released=window.state();
+      visualViewport.dispatchEvent(new Event("resize"));
+      return [released,window.state()];
+    };
     return {pull,catches,reads};
   });
   await page.keyboard.press("End");
@@ -161,6 +176,13 @@ async function run(page,viewport) {
   await page.keyboard.press("ArrowDown");
   const lower=await sample(viewport.height);
   const routed=await catalog(page,viewport);
+  if (!baseline) {
+    const expanded=await page.evaluate(()=>window.state());
+    for (const dy of [0,60]) {
+      const states=await page.evaluate(dy=>window.releaseBeforeResize(dy),dy);
+      assert.deepEqual(states,[expanded,expanded],"Release before viewport resize, dy="+dy);
+    }
+  }
   await page.keyboard.press("Escape");
   assert.equal(await page.evaluate(()=>document.activeElement.id),"source");
   return {...catches,compact,restored,tapped,lower,routed};

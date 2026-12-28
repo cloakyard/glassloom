@@ -25,6 +25,8 @@ With stops at 280, 460 and 700 px, shrinking the viewport to 380 px clamped both
 
 Across 37 successive moves per case, reads of `visualViewport.height` dropped from 888 to zero. The replay counts calls to the native getter during the moves only. The grip reads its bounds at pickup and both viewport resize listeners cancel a drag. Frame delivery, energy use and physical latency remain unmeasured.
 
+The replay also checks a release that arrives **before** the resize event. After the 700 px stop was clamped to 364 px, we restored the viewport height during a stationary touch. In Chromium at `9a7eb7145`, lifting the finger selected 280 px and emitted an extra change. The controller now checks the current bounds before committing. All 24 cases kept 700 px with no extra callback on a stationary release and a 60 px pull, both immediately and after resize. These extra assertions use a synthetic viewport getter and touch events.
+
 ## SwiftUI comparison and limits
 
 The [SwiftUI catalog](../../../reference/catalog/GesturePage.swift) binds a 280 pt detent and a large detent. The [XCTest sequence](../../../reference/catalog/CatalogTests.swift) checks return after a 42 pt pull, then expansion after an upward drag of 55% of the window height. The existing [iPhone](../../interaction/apple-27/catalog/0.3/sequence/iPhone.json) and [iPad](../../interaction/apple-27/catalog/0.3/sequence/iPad.json) runs used simulated touch on iOS and iPadOS 27.3 (24C64).
