@@ -14,6 +14,7 @@ on:
       - 'patches/touch_events.rs'
       - 'patches/mac_touch.rs'
       - 'scripts/renderer-patches.py'
+      - 'reference/inspection/*.patch'
       - 'scripts/metal-replay.py'
       - 'scripts/metal_circles.py'
       - 'scripts/metal_margins.py'
@@ -129,6 +130,11 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/grade"
           "$RUNNER_TEMP/grade/bin/python" -m pip install Pillow numpy
           PYTHON="$RUNNER_TEMP/grade/bin/python" ./scripts/replay-metal
+      - name: Check the hidden window inspector against the prepared renderer
+        run: |
+          cp -R .deps/gpui "$RUNNER_TEMP/inspector-gpui"
+          python3 scripts/renderer-patches.py --pristine "$RUNNER_TEMP/inspector-gpui" \
+            reference/inspection/window.patch reference/inspection/metal.patch reference/inspection/contact.patch
       - name: Check the copies made by live GPUI windows
         run: python3 scripts/metal-window.py target/metal-motion --capture target/debug/glassloom-probe
       - name: Check final focus releases and two-window focus recovery
