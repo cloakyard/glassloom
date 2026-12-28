@@ -24,6 +24,8 @@ Each ratio compares the relative luminance of the ink and nearby plate, adding 0
 
 These settled samples do not establish accessibility conformance or native parity. They leave moving text, placeholders, varied photographs, phone layouts, other browsers and physical input open.
 
+See the [phone comparison](phone/README.md) for placeholder text, selected tabs and held Search, Back and Close icons in both appearances.
+
 Run from the repository root with the site dependencies, Playwright Chromium and a hardware GPU.
 
 ```sh
