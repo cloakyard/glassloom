@@ -1,0 +1,1829 @@
+{
+  "chromium": {
+    "version": "161.0.8219.4",
+    "standalone": {
+      "mouse": {
+        "plain": {
+          "pressure": [
+            1,
+            1,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "same": {
+          "pressure": [
+            1,
+            1,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "disabled": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "inert": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "hidden": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "aria": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "escape": {
+          "pressure": [
+            1,
+            1,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "pagehide": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "cancel": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "fresh": {
+          "pressure": [
+            1,
+            1,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        }
+      },
+      "space": {
+        "plain": {
+          "pressure": [
+            1,
+            1,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "same": {
+          "pressure": [
+            1,
+            1,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "disabled": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "inert": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "hidden": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "aria": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "escape": {
+          "pressure": [
+            1,
+            1,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "pagehide": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "cancel": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "fresh": {
+          "pressure": [
+            1,
+            1,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        }
+      },
+      "touch": {
+        "plain": {
+          "pressure": [
+            1,
+            1,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "same": {
+          "pressure": [
+            1,
+            1,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "disabled": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "inert": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "hidden": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "aria": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "escape": {
+          "pressure": [
+            1,
+            1,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "pagehide": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "cancel": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "fresh": {
+          "pressure": [
+            1,
+            1,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        }
+      },
+      "handoff": {
+        "reentry": [
+          "native",
+          "submit"
+        ],
+        "outside": [],
+        "return": [
+          "native",
+          "submit",
+          "native",
+          "submit",
+          "native",
+          "submit"
+        ],
+        "retry": [
+          "native",
+          "submit"
+        ],
+        "pointerTakesOver": [
+          "native",
+          "submit"
+        ],
+        "spaceTakesOver": [
+          "native",
+          "submit",
+          "native",
+          "submit"
+        ],
+        "explicit": [
+          "explicit",
+          "submit",
+          "native",
+          "submit"
+        ],
+        "fresh": [
+          "native",
+          "submit"
+        ]
+      }
+    },
+    "navigation": {
+      "mouse": {
+        "plain": {
+          "pressure": [
+            1,
+            1,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "same": {
+          "pressure": [
+            1,
+            1,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "disabled": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "inert": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "hidden": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "aria": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "escape": {
+          "pressure": [
+            1,
+            1,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "pagehide": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "cancel": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "fresh": {
+          "pressure": [
+            1,
+            1,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        }
+      },
+      "space": {
+        "plain": {
+          "pressure": [
+            1,
+            1,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "same": {
+          "pressure": [
+            1,
+            1,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "disabled": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "inert": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "hidden": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "aria": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "escape": {
+          "pressure": [
+            1,
+            1,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "pagehide": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "cancel": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "fresh": {
+          "pressure": [
+            1,
+            1,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        }
+      },
+      "touch": {
+        "plain": {
+          "pressure": [
+            1,
+            1,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "same": {
+          "pressure": [
+            1,
+            1,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "disabled": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "inert": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "hidden": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "aria": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "escape": {
+          "pressure": [
+            1,
+            1,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "pagehide": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "cancel": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "fresh": {
+          "pressure": [
+            1,
+            1,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        }
+      },
+      "handoff": {
+        "reentry": [
+          "native",
+          "submit"
+        ],
+        "outside": [],
+        "return": [
+          "native",
+          "submit",
+          "native",
+          "submit",
+          "native",
+          "submit"
+        ],
+        "retry": [
+          "native",
+          "submit"
+        ],
+        "pointerTakesOver": [
+          "native",
+          "submit"
+        ],
+        "spaceTakesOver": [
+          "native",
+          "submit",
+          "native",
+          "submit"
+        ],
+        "explicit": [
+          "explicit",
+          "submit",
+          "native",
+          "submit"
+        ],
+        "fresh": [
+          "native",
+          "submit"
+        ]
+      }
+    }
+  },
+  "webkit": {
+    "version": "27.2",
+    "standalone": {
+      "mouse": {
+        "plain": {
+          "pressure": [
+            1,
+            1,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "same": {
+          "pressure": [
+            1,
+            1,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "disabled": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "inert": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "hidden": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "aria": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "escape": {
+          "pressure": [
+            1,
+            1,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "pagehide": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "cancel": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "fresh": {
+          "pressure": [
+            1,
+            1,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        }
+      },
+      "space": {
+        "plain": {
+          "pressure": [
+            1,
+            1,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "same": {
+          "pressure": [
+            1,
+            1,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "disabled": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "inert": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "hidden": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "aria": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "escape": {
+          "pressure": [
+            1,
+            1,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "pagehide": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "cancel": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "fresh": {
+          "pressure": [
+            1,
+            1,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        }
+      },
+      "handoff": {
+        "reentry": [
+          "native",
+          "submit"
+        ],
+        "outside": [],
+        "return": [
+          "native",
+          "submit",
+          "native",
+          "submit",
+          "native",
+          "submit"
+        ],
+        "retry": [
+          "native",
+          "submit"
+        ],
+        "pointerTakesOver": [
+          "native",
+          "submit"
+        ],
+        "spaceTakesOver": [
+          "native",
+          "submit",
+          "native",
+          "submit"
+        ],
+        "explicit": [
+          "explicit",
+          "submit",
+          "native",
+          "submit"
+        ],
+        "fresh": [
+          "native",
+          "submit"
+        ]
+      }
+    },
+    "navigation": {
+      "mouse": {
+        "plain": {
+          "pressure": [
+            1,
+            1,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "same": {
+          "pressure": [
+            1,
+            1,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "disabled": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "inert": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "hidden": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "aria": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "escape": {
+          "pressure": [
+            1,
+            1,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "pagehide": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "cancel": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "fresh": {
+          "pressure": [
+            1,
+            1,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        }
+      },
+      "space": {
+        "plain": {
+          "pressure": [
+            1,
+            1,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "same": {
+          "pressure": [
+            1,
+            1,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "disabled": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "inert": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "hidden": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "aria": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "escape": {
+          "pressure": [
+            1,
+            1,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "pagehide": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "cancel": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "fresh": {
+          "pressure": [
+            1,
+            1,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        }
+      },
+      "handoff": {
+        "reentry": [
+          "native",
+          "submit"
+        ],
+        "outside": [],
+        "return": [
+          "native",
+          "submit",
+          "native",
+          "submit",
+          "native",
+          "submit"
+        ],
+        "retry": [
+          "native",
+          "submit"
+        ],
+        "pointerTakesOver": [
+          "native",
+          "submit"
+        ],
+        "spaceTakesOver": [
+          "native",
+          "submit",
+          "native",
+          "submit"
+        ],
+        "explicit": [
+          "explicit",
+          "submit",
+          "native",
+          "submit"
+        ],
+        "fresh": [
+          "native",
+          "submit"
+        ]
+      }
+    }
+  },
+  "firefox": {
+    "version": "162.0.1",
+    "standalone": {
+      "mouse": {
+        "plain": {
+          "pressure": [
+            1,
+            1,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "same": {
+          "pressure": [
+            1,
+            1,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "disabled": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "inert": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "hidden": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "aria": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "escape": {
+          "pressure": [
+            1,
+            1,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "pagehide": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "cancel": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "fresh": {
+          "pressure": [
+            1,
+            1,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        }
+      },
+      "space": {
+        "plain": {
+          "pressure": [
+            1,
+            1,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "same": {
+          "pressure": [
+            1,
+            1,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "disabled": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "inert": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "hidden": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "aria": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "escape": {
+          "pressure": [
+            1,
+            1,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "pagehide": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "cancel": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "fresh": {
+          "pressure": [
+            1,
+            1,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        }
+      },
+      "handoff": {
+        "reentry": [
+          "native",
+          "submit"
+        ],
+        "outside": [],
+        "return": [
+          "native",
+          "submit",
+          "native",
+          "submit",
+          "native",
+          "submit"
+        ],
+        "retry": [
+          "native",
+          "submit"
+        ],
+        "pointerTakesOver": [
+          "native",
+          "submit",
+          "native",
+          "submit"
+        ],
+        "spaceTakesOver": [
+          "native",
+          "submit",
+          "native",
+          "submit"
+        ],
+        "explicit": [
+          "explicit",
+          "submit",
+          "native",
+          "submit"
+        ],
+        "fresh": [
+          "native",
+          "submit"
+        ]
+      }
+    },
+    "navigation": {
+      "mouse": {
+        "plain": {
+          "pressure": [
+            1,
+            1,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "same": {
+          "pressure": [
+            1,
+            1,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "disabled": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "inert": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "hidden": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "aria": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "escape": {
+          "pressure": [
+            1,
+            1,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "pagehide": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "cancel": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "fresh": {
+          "pressure": [
+            1,
+            1,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        }
+      },
+      "space": {
+        "plain": {
+          "pressure": [
+            1,
+            1,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "same": {
+          "pressure": [
+            1,
+            1,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "disabled": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "inert": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "hidden": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "aria": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "escape": {
+          "pressure": [
+            1,
+            1,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "pagehide": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "cancel": {
+          "pressure": [
+            1,
+            0,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "fresh": {
+          "pressure": [
+            1,
+            1,
+            0
+          ],
+          "actions": [
+            "native",
+            "submit"
+          ]
+        }
+      },
+      "handoff": {
+        "reentry": [
+          "native",
+          "submit"
+        ],
+        "outside": [],
+        "return": [
+          "native",
+          "submit",
+          "native",
+          "submit",
+          "native",
+          "submit"
+        ],
+        "retry": [
+          "native",
+          "submit"
+        ],
+        "pointerTakesOver": [
+          "native",
+          "submit",
+          "native",
+          "submit"
+        ],
+        "spaceTakesOver": [
+          "native",
+          "submit",
+          "native",
+          "submit"
+        ],
+        "explicit": [
+          "explicit",
+          "submit",
+          "native",
+          "submit"
+        ],
+        "fresh": [
+          "native",
+          "submit"
+        ]
+      }
+    }
+  }
+}

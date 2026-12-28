@@ -1,4 +1,4 @@
-import {watchContact,watchGesture,auxiliaryPen,disabledRegion} from "./contact.mjs";
+import {bindActivation,bindContact,watchGesture,disabledRegion,preventReturnRepeat} from "./contact.mjs";
 import {buttonLift,controlLift,motionClock,navigationLift} from "./spring.mjs";
 import {editorLayer} from "./surface.mjs";
 
@@ -89,7 +89,7 @@ export function mountGlassButton(button,{invalidate = () => {},touchScale,
     tracking = undefined;
     pressure(false,cancelled,stamp);
   }
-  function begin(event) {
+  function liftFace(event) {
     direct = event?.pointerType==="touch" || event?.pointerType==="pen";
     const next = direct ? finger : pointer;
     if (next!==response) response.reset();
@@ -100,39 +100,51 @@ export function mountGlassButton(button,{invalidate = () => {},touchScale,
     // The three SwiftUI sizes gained about 16 pt on the long axis.
     // Read unscaled layout once so re-gripping never compounds the zoom.
     factor = direct ? touchScale ?? 1+16/Math.max(44,face.offsetWidth,face.offsetHeight) : pointerScale;
-    tracking = new AbortController();
-    const opts = {capture:true,signal:tracking.signal};
-    if (event) watchContact(button,event,opts,stamp=>finish(true,stamp));
-    else watchGesture(button,tracking.signal,finish);
     pressure(true,false,event?.pointerType==="touch" ? event.timeStamp : undefined);
-    return opts;
   }
-  button.addEventListener("pointerdown",e => {
-    if (tracking || !e.isPrimary || e.button!==0 || auxiliaryPen(e) || disabled()) return;
-    const opts = begin(e);
-    const owns = event => event.pointerId===e.pointerId;
-    // Both simulators kept the face raised 64 pt past either side.
-    // Only touch feedback extends this far. Leave vertical travel and
-    // the native button's action bounds unchanged.
-    const touch = e.pointerType==="touch";
-    const vertical = touch ? 60 : 0;
-    win.addEventListener("pointermove",event => {
-      if (!owns(event)) return;
-      if (disabled() || auxiliaryPen(event) || (!direct && !(event.buttons&1))) return finish();
+
+  // Keep the native hit area, implicit capture, click and form submission.
+  // The shared contact guard filters only a release whose owner was revoked.
+  const release = bindContact(button,{
+    signal,capture:false,nativeClick:true,
+    begin(event) {
+      if (disabled()) return false;
+      if (tracking) finish();
+      liftFace(event);
+    },
+    move({touch},event) {
+      if (event.type==="pointerup") return;
+      if (disabled()) return release();
+      // The simulator kept touch feedback 64 pt past either side.
       const b = button.getBoundingClientRect();
+      const vertical = touch ? 60 : 0;
       const across = touch ? event.clientX>=b.left-64 && event.clientX<=b.right+64
         : event.clientX>=b.left && event.clientX<b.right;
       pressure(across && event.clientY>=b.top-vertical && event.clientY<b.bottom+vertical,
         true,touch ? event.timeStamp : undefined);
-    },opts);
-    win.addEventListener("pointerup",event => { if (owns(event)) finish(false,e.pointerType==="touch" ? event.timeStamp : undefined); },opts);
-  },{signal});
-  button.addEventListener("keydown",e => {
-    if (tracking || e.repeat || e.isComposing || e.defaultPrevented || disabled() ||
-        (e.key!==" " && e.key!=="Enter")) return;
-    const opts = begin();
+    },
+    end({touch},event) { finish(false,touch ? event.timeStamp : undefined); },
+    cancel(stamp) { finish(true,stamp); },
+  });
+  button.addEventListener("keydown",preventReturnRepeat,{signal});
+  const cancel = bindActivation(button,signal,stamp=>{
+    release(stamp);
+    if (tracking) finish();
+  },button,(down,cancelled)=>{
+    if (down) liftFace();
+    else finish(cancelled);
+  });
+
+  // Return activates immediately. Only its visual feedback lasts until up.
+  button.addEventListener("keydown",e=>{
+    if (e.key!=="Enter" || e.repeat || e.isComposing || e.keyCode===229 ||
+        e.defaultPrevented || disabled()) return;
+    tracking = new AbortController();
+    const opts = {capture:true,signal:tracking.signal};
+    watchGesture(button,tracking.signal,finish);
     button.addEventListener("blur",finish,opts);
-    win.addEventListener("keyup",event => { if (event.key===e.key) finish(false); },opts);
+    win.addEventListener("keyup",event=>{ if (event.key==="Enter") finish(false); },opts);
+    liftFace();
   },{signal});
   reduced.addEventListener("change",() => {
     win.cancelAnimationFrame(frame);
@@ -145,7 +157,7 @@ export function mountGlassButton(button,{invalidate = () => {},touchScale,
     }
     paint(now);
   },{signal});
-  return {layer,get scale(){return scale;},cancel:finish,destroy() {
+  return {layer,get scale(){return scale;},cancel,destroy() {
     if (signal.aborted) return;
     events.abort();
     finish();

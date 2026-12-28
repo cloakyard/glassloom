@@ -400,15 +400,17 @@ export function anyContactPoint(event,test) {
 
 // A checkbox or button activates on Space *release*. A panel can become
 // unavailable and return between the two keys, just as during a drag.
-export function bindActivation(element,signal,release,field=element) {
+export function bindActivation(element,signal,release,field=element,onSpace) {
   // undefined is idle. false waits for a revoked Space to lift, without
   // retaining a detached button, observer or path if that lift is lost.
   let space;
-  function interrupt() {
+  function endSpace(cancelled) {
     if (!space) return;
     space.events.abort();
     space = false;
+    onSpace?.(false,cancelled);
   }
+  const interrupt = () => endSpace(true);
   const cancel = stamp => { interrupt(); release?.(stamp); };
   signal.addEventListener("abort",interrupt,{once:true});
   element.addEventListener("keydown",event=>{
@@ -440,6 +442,8 @@ export function bindActivation(element,signal,release,field=element) {
     space = {events,button,check,checkField};
     button.addEventListener("blur",interrupt,options);
     button.ownerDocument.defaultView.addEventListener("pointerdown",interrupt,options);
+    // Keep the tint and Space activation on the same observer and lifetime.
+    onSpace?.(true,false);
   },{signal});
   element.addEventListener("keyup",event=>{
     if (event.key!==" " || space===undefined) return;
@@ -447,7 +451,7 @@ export function bindActivation(element,signal,release,field=element) {
     if (space) space.checkField?.();
     const button = event.target;
     const stale = !space || button!==space.button;
-    interrupt();
+    endSpace(stale || event.defaultPrevented);
     space = undefined;
     if (!stale || event.defaultPrevented) return;
     // Preventing keyup leaves the browser armed for a later key, even
@@ -495,7 +499,7 @@ export function claimTouch(event,lifetime,signal) {
 
 // A second finger revokes ownership until both contacts lift. Native button
 // activation owns taps. Grids can use implicit capture on the original cell.
-export function bindContact(element, {signal, begin, move, end, cancel, capture = true, coalesced = false, retainPan}) {
+export function bindContact(element, {signal, begin, move, end, cancel, capture = true, coalesced = false, retainPan, nativeClick = false}) {
   const doc = element.ownerDocument;
   let contact, starting, interrupted, labelGuard, suppress = false;
   // A cancelled release can land on the wrapping label. WebKit then
@@ -566,7 +570,9 @@ export function bindContact(element, {signal, begin, move, end, cancel, capture 
       cancel(stamp);
       return;
     }
-    suppress = end(start,event) === false || !!start.axis;
+    // A button can exit and re-enter its face. Let the browser decide
+    // whether that release clicks. Revoked presses still use revoke().
+    suppress = end(start,event) === false || (!nativeClick && !!start.axis);
     if (suppress) guardLabels();
   }
   function measure(start,point) {
@@ -581,6 +587,8 @@ export function bindContact(element, {signal, begin, move, end, cancel, capture 
     // in this task. Revoke the preview before it can publish stale input.
     start.checkRemoval();
     if (contact !== start) return;
+    // A native button has no drag axis or motion history to feed.
+    if (nativeClick) return move(start,event);
     // Lock the axis on the same excursion whether moves arrive separately
     // or in one packet. A vertical start must not become a full row swipe.
     // Only controls using the path need history after the axis is known.

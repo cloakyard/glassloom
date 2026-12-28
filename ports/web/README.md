@@ -1534,7 +1534,7 @@ const listen = mountGlassButton(document.querySelector("#listen"), {
 // Include listen.layer in the layers passed to mountSurface.
 ```
 
-For a solid button, omit the options and the surface. Attach the action to the button’s native `click` event. Use `disabled` to prevent activation. The controller only supplies feedback.
+For a solid button, omit the options and the surface. Attach the action to the button’s native `click` event. Use `disabled` to prevent activation. A press that survives through release keeps the browser's native click and form submission. Changing a panel to hidden, inert or disabled during the press cancels the action even if the panel reopens before release. Use `listen.cancel()` to revoke a pending pointer or Space press when the action changes. A held Return fires once. A fresh press, explicit `button.click()` or drag out and back can still activate the button.
 
 Touch and pen grow the longer dimension of the face by about 16 CSS pixels. The label scales with it. To keep a fixed ratio across sizes, pass `touchScale: 1.13` for the previous behavior. Mouse and keyboard use `pointerScale` (1). A finger can move up to [64 CSS pixels past either side](../../evidence/interaction/apple-27/buttons/exits/README.md) before pressure fades. The vertical margin remains 60 CSS pixels. This margin affects feedback only. The browser decides whether to activate the button or start scrolling.
 
