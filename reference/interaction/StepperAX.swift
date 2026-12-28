@@ -34,13 +34,27 @@ func waitFor(_ condition: () -> Bool) -> Bool {
     return false
 }
 
-guard CommandLine.arguments.count == 3, let pid = pid_t(CommandLine.arguments[1]) else { exit(2) }
+let observe = CommandLine.arguments.count == 4 && CommandLine.arguments.last == "--observe"
+guard observe || CommandLine.arguments.count == 3, let pid = pid_t(CommandLine.arguments[1]) else { exit(2) }
 let app = AXUIElementCreateApplication(pid)
 var target: AXUIElement?
 check(waitFor { target = findStepper(app); return target != nil }, "Missing Quantity AXIncrementor")
 let node = target!
 func value() -> Double? { read(node, kAXValueAttribute) as? Double }
 check(read(node, kAXMinValueAttribute) as? Double == 0 && read(node, kAXMaxValueAttribute) as? Double == 20, "Stepper range")
+if observe {
+    let focused = read(app, kAXFocusedUIElementAttribute)
+    let state: [String: Any] = [
+        "value": value() as Any,
+        "enabled": read(node, kAXEnabledAttribute) as? Bool as Any,
+        "focused": read(node, kAXFocusedAttribute) as? Bool as Any,
+        "focusRole": focused.flatMap { read($0 as! AXUIElement, kAXRoleAttribute) as? String } as Any,
+        "focusedElementIsStepper": focused.map { CFEqual($0, node) } as Any
+    ]
+    try JSONSerialization.data(withJSONObject: state, options: [.prettyPrinted, .sortedKeys])
+        .write(to: URL(fileURLWithPath: CommandLine.arguments[2]))
+    exit(0)
+}
 check(value() == 10, "Stepper starting value")
 var values = [10]
 for (action, expected) in [(kAXIncrementAction, 12), (kAXDecrementAction, 10)] {

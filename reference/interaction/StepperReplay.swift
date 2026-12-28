@@ -63,17 +63,48 @@ private func measureStepper(_ recording: ControlRecording, directory: URL, scale
     try await frame("cancelled")
     _ = await command(1)
     try await frame("restored", delay: 600)
+    var interruption = [String: Int]()
     if let client = ProcessInfo.processInfo.environment["GLASS_STEPPER_AX_CLIENT"] {
-        let process = Process()
-        process.executableURL = URL(fileURLWithPath: client)
-        process.arguments = [String(getpid()), directory.appendingPathComponent("accessibility.json").path]
-        try process.run()
-        process.waitUntilExit()
-        guard process.terminationStatus == 0 else { throw ReplayError(message: "Stepper AX failed") }
+        func inspect(_ name: String) throws {
+            let process = Process()
+            process.executableURL = URL(fileURLWithPath: client)
+            process.arguments = [String(getpid()), directory.appendingPathComponent(name + ".json").path]
+                + (name == "accessibility" ? [] : ["--observe"])
+            try process.run()
+            process.waitUntilExit()
+            guard process.terminationStatus == 0 else { throw ReplayError(message: "Stepper AX failed at " + name) }
+        }
+        try inspect("accessibility")
         try await frame("accessible")
+
+        // An already pressed arrow has its own repeat timer. Disabling an
+        // idle control and then clicking it cannot exercise that timer.
+        let down = ProcessInfo.processInfo.systemUptime
+        func mark(_ name: String) {
+            interruption[name] = Int((ProcessInfo.processInfo.systemUptime - down) * 1000)
+        }
+        recording.mouse(.leftMouseDown, 180, 164)
+        try await frame("disable-pressed", delay: 90)
+        try inspect("disable-pressed")
+        _ = await command(4)
+        mark("disabledMs")
+        try await frame("disabled-early", delay: 90)
+        try inspect("disabled-early")
+        mark("observedMs")
+        try await frame("disabled-held", delay: 760)
+        try inspect("disabled-held")
+        mark("releasedMs")
+        recording.mouse(.leftMouseUp, 180, 164)
+        try await frame("disabled-released")
+        _ = await command(6)
+        try await frame("enabled-again", delay: 550)
+        try inspect("enabled-again")
+        try await click(176)
+        try await frame("fresh-down")
+        try inspect("fresh-down")
     }
     let ws = NSWorkspace.shared
-    let data: [String: Any] = ["states": states, "repeat": repeats, "scale": scale,
+    let data: [String: Any] = ["states": states, "repeat": repeats, "interruption": interruption, "scale": scale,
         "os": ProcessInfo.processInfo.operatingSystemVersionString,
         "reduceTransparency": ws.accessibilityDisplayShouldReduceTransparency,
         "increaseContrast": ws.accessibilityDisplayShouldIncreaseContrast,

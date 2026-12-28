@@ -20,8 +20,8 @@ LINUX = {
 }
 
 
-def timing(data):
-    assert data["states"] == {k: dict(value=v, actions=n) for k, (v, n) in STATES.items()}
+def timing(data, expected=STATES):
+    assert data["states"] == {k: dict(value=v, actions=n) for k, (v, n) in expected.items()}
     samples = data["repeat"]
     assert [r["value"] for r in samples] == [12, 14, 16, 18, 20]
     times = [r["ms"] for r in samples]
@@ -31,6 +31,32 @@ def timing(data):
     assert 75 <= median(gaps[1:]) <= 135, gaps
     return dict(pressMs=times[0], firstRepeatMs=times[1], medianIntervalMs=median(gaps[1:]),
                 finalMs=times[-1])
+
+
+def interruption(folder, data):
+    marks = data["interruption"]
+    assert 0 < marks["disabledMs"] < marks["observedMs"] < data["repeat"][1]["ms"], marks
+    assert marks["releasedMs"] - marks["observedMs"] >= 750, marks
+    # SwiftUI 27.3.1 can finish a repeat despite AXEnabled already being
+    # false. Record every such edit. Glassloom must stop on disable.
+    held = data["states"]["disabled-held"]
+    extra = held["actions"] - 13
+    assert 0 <= extra <= 4 and (folder.name == "swiftui" or extra == 0), (folder, held)
+    repeated = (12 + extra*2, 13 + extra)
+    expected = {
+        "disable-pressed": (12, 13), "disabled-early": (12, 13),
+        "disabled-held": repeated, "disabled-released": repeated, "enabled-again": repeated,
+        "fresh-down": (repeated[0]-2, repeated[1]+1),
+    }
+    snapshots = {}
+    for phase, (value, _) in expected.items():
+        if phase == "disabled-released":
+            continue
+        ax = json.loads((folder/(phase+".json")).read_text())
+        assert ax == dict(value=value, enabled=not phase.startswith("disabled-"),
+                          focused=False, focusedElementIsStepper=False, focusRole="AXWindow"), (folder, phase, ax)
+        snapshots[phase] = ax
+    return expected, dict(**marks, editsWhileDisabled=extra, accessibility=snapshots)
 
 
 def mac_run(folder, theme):
@@ -44,8 +70,14 @@ def mac_run(folder, theme):
     ]
     assert ax == dict(role="AXIncrementor", label="Quantity", min=0, max=20,
                       values=[10, 12, 10], buttons=arrows), ax
+    report = dict(os=data["os"], accessibility=ax, states=data["states"])
+    expected = STATES
+    if "interruption" in data:
+        extra, report["interruption"] = interruption(folder, data)
+        expected = STATES | extra
+    report["timing"] = timing(data, expected)
     frames = {}
-    for phase in STATES:
+    for phase in data["states"]:
         image = read_rgb(folder, phase)
         # The GPUI content is centered in a window one point taller than SwiftUI.
         h = 680 if folder.name == "swiftui" else 682
@@ -58,28 +90,39 @@ def mac_run(folder, theme):
     for name, face in frames.items():
         delta = (face-idle)*sign
         top, bottom = (half.mean() for half in np.split(delta, 2))
-        if name == "pressed":
+        if name in ("pressed", "disable-pressed"):
             assert top > 6 and abs(bottom) < 2, (folder, name, top, bottom)
         elif name in ("minimum", "blocked-low"):
             assert abs(top) < 1 and bottom < -8, name
-        elif name in ("blocked-high", "repeat-end"):
+        elif name in ("blocked-high", "repeat-end") or (name == "enabled-again" and expected[name][0] == 20):
             assert top < -8 and abs(bottom) < 1, name
-        elif name in ("disabled", "blocked-disabled"):
+        elif name in ("disabled", "blocked-disabled", "disabled-early", "disabled-held", "disabled-released"):
             assert max(top, bottom) < -8, name
         else:
             assert np.abs(delta).mean() < 1, (folder, name)
-    return dict(os=data["os"], timing=timing(data), accessibility=ax, states=data["states"]), frames
+    return report, frames
 
 
-def mac(root):
+def mac(root, require_interruption=False):
     results = {}
     for theme in ["light", "dark"]:
         native, a = mac_run(root/theme/"swiftui", theme)
         rust, b = mac_run(root/theme/"gpui", theme)
         assert native["os"] == rust["os"]
-        errors = {k: round(float(np.abs(a[k]-b[k]).mean()), 3) for k in STATES}
+        assert a.keys() == b.keys() and (not require_interruption or "interruption" in native)
+        errors = {k: round(float(np.abs(a[k]-b[k]).mean()), 3) for k in a}
+        pair = dict(swiftui=native, gpui=rust, faceMAE=errors)
+        if "interruption" in native:
+            pair["differentStates"] = [k for k in a if native["states"][k] != rust["states"][k]]
+            if native["states"]["enabled-again"]["value"] == 20:
+                # Only SwiftUI is at its upper limit. Preserve the unmatched
+                # difference and grade both faces against equal availability.
+                pair["differentAvailabilityMAE"] = errors.pop("enabled-again")
+                for key, left, right in [("enabled-native-limit", "enabled-again", "blocked-high"),
+                                         ("enabled-rust-idle", "rest", "enabled-again")]:
+                    errors[key] = round(float(np.abs(a[left]-b[right]).mean()), 3)
         assert max(errors.values()) < 3, errors
-        results[theme] = dict(swiftui=native, gpui=rust, faceMAE=errors)
+        results[theme] = pair
     return results
 
 
@@ -127,10 +170,18 @@ if __name__ == "__main__":
     parser.add_argument("--linux", choices=["light", "dark"])
     parser.add_argument("--check-recorded", action="store_true")
     args = parser.parse_args()
-    report = linux(args.root, args.linux, archived=args.check_recorded) if args.linux else mac(args.root)
+    report = linux(args.root, args.linux, archived=args.check_recorded) if args.linux else mac(
+        args.root, require_interruption=not args.check_recorded)
     path = args.root/"results.json"
     if args.check_recorded:
         assert json.loads(path.read_text()) == report, path
     else:
         path.write_text(json.dumps(report, indent=2, sort_keys=True)+"\n")
+    if not args.linux:
+        for theme, pair in report.items():
+            if "differentStates" in pair:
+                print(theme, "edits while disabled",
+                      "SwiftUI", pair["swiftui"]["interruption"]["editsWhileDisabled"],
+                      "Glassloom", pair["gpui"]["interruption"]["editsWhileDisabled"],
+                      "differing states", pair["differentStates"])
     print("Stepper replay passed", args.linux or "macOS", args.root)
