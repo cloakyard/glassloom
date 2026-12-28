@@ -69,6 +69,9 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Fixed
 
+- A raised Web tab [shows the artwork behind the overhanging end](evidence/interaction/convergence/search-web/tablet/drag/presented/caps/README.md) while the other end continues to refract the bar. The iPad viewer compares the same titles and backdrop in both appearances with `--caps`.
+- Coastline’s dark tablet bar [keeps selected text more legible over bright backgrounds](evidence/interaction/convergence/search-web/dark-contrast/README.md). The lowest measured contrast rose from 3.10 to 4.61 across seven backgrounds.
+
 - [Buttons, checkboxes, switches, segmented pickers and steppers](evidence/macos/inspection/focus-transfer/README.md) cancel a pending press when keyboard focus moves, including a release before the next paint. The newly focused control still responds to Space.
 - [Web Search](evidence/interaction/convergence/search-web/modality/README.md#keyboard-selection-and-input-methods) leaves reserved keys and input method composition alone. Choosing a Coastline result by keyboard returns focus to the search field.
 

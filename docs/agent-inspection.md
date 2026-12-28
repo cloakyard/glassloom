@@ -70,8 +70,11 @@ python3 scripts/view-search-pair.py target/search-pair.html
 python3 scripts/view-search-pair.py target/search-press.html --press
 python3 scripts/view-search-pair.py target/search-taps.html --taps
 python3 scripts/view-search-pair.py target/search-rim.html --rim
+python3 scripts/view-search-pair.py target/search-caps.html --caps
 node site/scripts/test-search-pair.mjs target/search-pair.html target/search-press.html target/search-taps.html target/search-rim.html
 ```
+
+Open `target/search-caps.html` for [matched titles and artwork](../evidence/interaction/convergence/search-web/tablet/drag/presented/caps/README.md). Choose light or dark and check **End** at sample 10. This measures the curved 12 pt strip at the left of the raised tab. **Issued** times the final command of the first render on the page clock. **First** measures the first visible change against the simulator touch clock. Inspect `response.down` and `response.up` in the report. A zero `issueFrameDeltaMs` means that the draw and first contact callback used the same animation timestamp. The display can still lag.
 
 Open `target/search-rim.html` to inspect [the held lens](../evidence/interaction/convergence/search-web/tablet/drag/presented/rim/README.md). Start at sample 10. **Inspect rim** magnifies the first tab and reports the largest adjacent-row changes on its upper and lower edges. The sampling windows stay fixed when you scrub. Compare each Web capture with its own SwiftUI reference.
 
@@ -142,6 +145,17 @@ node site/scripts/measure-search-cadence.mjs --summarize target/search/back.json
 Use `--tab-return` to press Guide directly from Search on the tablet. In the `tabs` phase, `up` records the observed release time since pointer down. The `rim` array follows visible transform changes as the lens settles. Compare `afterLiftMs` and `idleSubmits` in the [queue report](../evidence/interaction/convergence/search-web/README.md#cost-of-the-tablet-return). The bar can finish folding before the rim stops.
 
 Compare the [submitted lens](../evidence/interaction/convergence/search-web/tablet/README.md) with its final rectangle on the same tick before tuning a spring. Stale pressure can leave an apparently smooth animation a frame behind. For a [queue pause](../evidence/interaction/convergence/search-web/README.md#checking-pauses-against-browser-frames), inspect the `gaps` for that phase. Check whether animation callbacks continued and whether the dock changed before the next submission. Omit `--back` to measure editing and Close. These traces end at the queue. Display timing needs a separate capture.
+
+### Recheck Orbit gestures without Xcode
+
+The [saved iPhone and iPad traces](../evidence/interaction/convergence/orbit-webkit/readiness/README.md) include the lifted slider, tab travel and rotation into Clear glass. Use Python 3 from the repository root. The first command checks the recordings in Git. The second accepts a folder from an extracted Orbit mobile WebKit artifact.
+
+```sh
+python3 evidence/interaction/convergence/orbit-webkit/readiness/check.py
+python3 evidence/interaction/convergence/orbit-webkit/readiness/check.py captures/iPhone
+```
+
+Check each launch separately. `contact` compares the panel with its artwork. `panel` skips reading the artwork. `single` requests 1× from the first allocation. The checker requires live glass during both drags and rejects graphics errors or settings that skip the motion checks. A DOM sample records page state. Use the movie to check when the change reached the display.
 
 ## Inspect native controls on macOS
 
