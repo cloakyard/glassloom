@@ -14,3 +14,17 @@ From the repository root on a prepared Mac, run the following commands with the 
 cargo run --locked -p glassloom --example typography > target/typography.csv
 xcrun swift evidence/verification/typography/native/Reference.swift target/typography.csv
 ```
+
+## Sidebar contrast
+
+The [list test](../../../../crates/glassloom/src/list.rs) evaluates the nominal opaque sRGB colors with the engine's relative luminance function. It covers active and inactive selection in both appearances with standard and reduced transparency, plus black, blue, yellow and white accents. Each text and fill pair must reach the [design review](../../../../site/design/contract.md) target of 4.5∶1. The table shows standard transparency. Rendered antialiasing and display color management remain unmeasured.
+
+| Text | Fill | Previous ratio | Current ratio |
+| --- | --- | ---: | ---: |
+| Light sidebar heading | `#dfdfe0` | 1.99 | 4.72 |
+| Dark sidebar heading | `#454546` | 2.63 | 5.32 |
+| Light inactive selection badge | `#cacacb` | 3.84 | 6.03 |
+| Dark inactive selection badge | `#5f5f60` | 3.55 | 5.40 |
+| Dark active selection label and badge | `#007aff` | 4.02 | 5.23 |
+
+Headers use the same secondary color as badges. Inactive selected badges use the primary label color. Active selections keep their original fill and switch from white to black text only where white falls short of 4.5∶1.

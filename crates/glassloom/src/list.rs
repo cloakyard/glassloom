@@ -286,6 +286,51 @@ struct Interaction {
     state: Rc<GlassListState>,
 }
 
+// Resolve each text color once per list. In particular, a secondary label
+// that reads well over the sidebar may be too faint on an inactive selection.
+struct SidebarColors {
+    background: u32,
+    selection: u32,
+    primary: u32,
+    secondary: u32,
+    selected: u32,
+}
+
+impl SidebarColors {
+    fn new(dark: bool, active: bool, reduced: bool, accent: Option<u32>) -> Self {
+        let (background, selection) = if reduced {
+            (
+                if dark { 0x383838 } else { 0xf6f6f6 },
+                crate::collection::opaque_selection(dark, active),
+            )
+        } else if dark {
+            (0x454546, if active { 0x007aff } else { 0x5f5f60 })
+        } else {
+            (0xdfdfe0, if active { 0x0070f5 } else { 0xcacacb })
+        };
+        let selection = accent
+            .filter(|&color| active && color != 0x007aff)
+            .unwrap_or(selection);
+        let primary = if dark { 0xececec } else { 0x434344 };
+        let secondary = if dark { 0xc1c1c2 } else { 0x606061 };
+        // Preserve SwiftUI's white selected text wherever the fill allows it.
+        let selected = if !active {
+            primary
+        } else if crate::calibration::luminance(rgb(selection)) <= 1.05 / 4.5 - 0.05 {
+            0xffffff
+        } else {
+            0
+        };
+        Self {
+            background,
+            selection,
+            primary,
+            secondary,
+            selected,
+        }
+    }
+}
+
 impl RenderOnce for GlassList {
     fn render(self, w: &mut Window, cx: &mut App) -> impl IntoElement {
         let row = self.row_size.extent(ROW);
@@ -317,27 +362,11 @@ impl RenderOnce for GlassList {
             w.appearance(),
             WindowAppearance::Dark | WindowAppearance::VibrantDark
         );
-        let (background, selection) = if crate::reduced_transparency(w) {
-            (
-                if dark { 0x383838 } else { 0xf6f6f6 },
-                crate::collection::opaque_selection(dark, active),
-            )
-        } else if dark {
-            (0x454546, if active { 0x007aff } else { 0x5f5f60 })
-        } else {
-            (0xdfdfe0, if active { 0x0070f5 } else { 0xcacacb })
-        };
         #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
-        let selection = if active {
-            let system = crate::picker_access::system_color(dark, false) >> 8;
-            if system == 0x007aff {
-                selection
-            } else {
-                system
-            }
-        } else {
-            selection
-        };
+        let accent = active.then(|| crate::picker_access::system_color(dark, false) >> 8);
+        #[cfg(not(all(target_os = "macos", not(gpui_accesskit))))]
+        let accent = None;
+        let colors = SidebarColors::new(dark, active, crate::reduced_transparency(w), accent);
         #[cfg(target_os = "windows")]
         let tree_id = crate::windows_access::node_id(self.id.clone(), w, cx);
         #[cfg(any(gpui_accesskit, target_os = "windows", target_os = "macos"))]
@@ -389,7 +418,7 @@ impl RenderOnce for GlassList {
                         .size_full()
                         .pl(px(14.))
                         .pt(px(15.))
-                        .text_color(rgb(if dark { 0x868687 } else { 0x9f9fa0 }))
+                        .text_color(rgb(colors.secondary))
                         .truncate()
                         .child(title.clone());
                     #[cfg(gpui_accesskit)]
@@ -415,22 +444,12 @@ impl RenderOnce for GlassList {
                 };
                 let id = row.id;
                 let selected = state.selection == Some(id);
-                let highlighted = selected && active;
                 let open = state.is_expanded(id);
                 let indent = *depth as f32 * 12.;
-                let ink = if highlighted {
-                    0xffffff
-                } else if dark {
-                    0xececec
+                let (ink, secondary) = if selected {
+                    (colors.selected, colors.selected)
                 } else {
-                    0x434344
-                };
-                let secondary = if highlighted {
-                    0xffffff
-                } else if dark {
-                    0xc1c1c2
-                } else {
-                    0x606061
+                    (colors.primary, colors.secondary)
                 };
                 let row_change = change.clone();
                 let current = state.clone();
@@ -455,7 +474,7 @@ impl RenderOnce for GlassList {
                     .gap(px(8.))
                     .rounded(px(8.))
                     .text_color(rgb(ink))
-                    .when(selected, |el| el.bg(rgb(selection)))
+                    .when(selected, |el| el.bg(rgb(colors.selection)))
                     .child(targets.region(Target::Row(id), move |_, w, cx| touch(w, cx)))
                     .when_some(row.marker, |el, color| {
                         el.child(div().flex_none().size(px(12.)).rounded(px(3.)).bg(color))
@@ -536,7 +555,7 @@ impl RenderOnce for GlassList {
                     .when(*branch, |el| el.aria_expanded(open))
                     // A focused window root is also an ancestor of this row.
                     // Only the list itself should delegate focus to a child.
-                    .when(highlighted, |el| el.aria_active_descendant())
+                    .when(selected && active, |el| el.aria_active_descendant())
                     .when(row.badge != 0, |el| {
                         el.aria_description(row.badge.to_string())
                     })
@@ -598,7 +617,7 @@ impl RenderOnce for GlassList {
             .w(self.width)
             .h(height)
             .flex_none()
-            .bg(rgb(background))
+            .bg(rgb(colors.background))
             .track_focus(&focus)
             .tab_stop(true)
             .child(taps.reset_on_input())
@@ -713,6 +732,35 @@ impl RenderOnce for GlassList {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn sidebar_headings_badges_and_selected_rows_keep_readable_contrast() {
+        let check = |ink, fill| {
+            let light = |value| crate::calibration::luminance(rgb(value)) + 0.05;
+            let (a, b) = (light(ink), light(fill));
+            assert!(a.max(b) / a.min(b) >= 4.5, "{ink:06x} over {fill:06x}");
+        };
+        for dark in [false, true] {
+            for reduced in [false, true] {
+                for active in [false, true] {
+                    let c = SidebarColors::new(dark, active, reduced, None);
+                    check(c.primary, c.background);
+                    check(c.secondary, c.background);
+                    check(c.selected, c.selection);
+                    for accent in [0, 0x007aff, 0xffcc00, 0xffffff] {
+                        let custom = SidebarColors::new(dark, active, reduced, Some(accent));
+                        let expected = if active && accent != 0x007aff {
+                            accent
+                        } else {
+                            c.selection
+                        };
+                        assert_eq!(custom.selection, expected);
+                        check(custom.selected, custom.selection);
+                    }
+                }
+            }
+        }
+    }
 
     fn lines(state: &GlassListState) -> Vec<Line> {
         outline(
