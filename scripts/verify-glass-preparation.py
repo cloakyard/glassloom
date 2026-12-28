@@ -52,6 +52,9 @@ def collect(root, previous, cases=CASES):
             folder = root/desktop/case
             frames = {name: read(folder/f"{name}.png") for name in states(case)}
             row = receipt(folder, frames)
+            # The original archived builds kept a full-window snapshot even
+            # across frames without any lenses. New runs must drop that image.
+            row["release_idle_images"] = True
             if previous and case in PAIRED:
                 old = previous/desktop/case
                 row["previous"] = receipt(old, {n: read(old/f"{n}.png") for n in states(case)})
@@ -60,7 +63,7 @@ def collect(root, previous, cases=CASES):
     return rows
 
 
-def check_trace(trace, case, scale, previous=False):
+def check_trace(trace, case, scale, previous=False, release_idle_images=False):
     """Check build and input order separately from latency."""
     if case == "excluded":
         assert not trace, ("unexpected work for excluded controls", trace)
@@ -70,6 +73,16 @@ def check_trace(trace, case, scale, previous=False):
     surface = "glass-pipeline ordinary=true"
     menu, switch = "action menu", "action switch true"
     ready = ["glass-ready true", f"glass-target {360*scale}x{340*scale} direct=true"]
+    if release_idle_images and case in (*MIXED, *LATE):
+        # The menu and switch use glass in two separate bursts. Only the
+        # image is recreated. Pipeline and worker order is still checked below.
+        targets = [i for i, event in enumerate(events) if event == ready[1]]
+        assert len(targets) == 2, (case, "expected two backdrop allocations", events)
+        first_action, last_action = (switch, menu) if case in ("reverse", "immediate", "after-switch") else (menu, switch)
+        assert targets[0] < events.index(first_action) < targets[1] < events.index(last_action), (case, events)
+        if case in ("after-menu", "after-switch", "immediate"):
+            assert targets[1] > max(i for i, event in enumerate(events) if event == "action reveal true"), (case, events)
+        events.pop(targets[1])
     first = surface if case in ("menu", "after-menu") else lifted
     expected = ["glass-worker", first, "glass-prepared 16x16"]
     if case in LATE:
@@ -147,7 +160,7 @@ def grade(root, theme, rows, cases=CASES):
         desktop, case = key.split("/")
         backend, n = desktop.split("-")
         scale = int(n)
-        check_trace(row["trace"], case, scale)
+        check_trace(row["trace"], case, scale, release_idle_images=row.get("release_idle_images", False))
         atlas = read(root/f"{desktop}-{case}.png")
         names = states(case)
         assert atlas.shape == (len(names)*340*scale, 360*scale, 3), key

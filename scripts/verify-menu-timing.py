@@ -20,6 +20,7 @@ TRIALS = (1, 2)
 def capture(folder):
     frames = {name: PREPARATION["read"](folder/f"{name}.png") for name in STATES}
     row = PREPARATION["receipt"](folder, frames)
+    row["release_idle_images"] = True
     row["timing"] = [line.removeprefix("preparation ")
                      for line in (folder/"window.log").read_text().splitlines()
                      if line.startswith("preparation ")]
@@ -69,7 +70,8 @@ def overlaps(a, b):
 
 def measure(row, source, scale, hashes, panel):
     trace, events = row["trace"], row["events"]
-    PREPARATION["check_trace"](trace, "immediate", scale)
+    PREPARATION["check_trace"](trace, "immediate", scale,
+                               release_idle_images=row.get("release_idle_images", False))
     PREPARATION["check_immediate"](events, False)
     assert row["hashes"] == hashes, "settled pixels changed"
     assert events["first_panel"] == panel, "first visible panel differs from settled crop"

@@ -31,6 +31,22 @@ class PreparationTests(unittest.TestCase):
         with self.assertRaises(AssertionError):
             self.grade()
 
+    def test_new_frame_after_idle_reallocates_only_the_backdrop(self):
+        row = self.rows["x11-1/both"]
+        row["release_idle_images"] = True
+        trace = row["trace"]
+        target = next(line for line in trace if line.startswith("glass-target "))
+        for count in (0, 1, 2):
+            for action in ("action menu", "action switch true"):
+                with self.subTest(count=count, action=action):
+                    index = trace.index(action)
+                    row["trace"] = trace[:index] + [target] * count + trace[index:]
+                    if count == 1 and action == "action switch true":
+                        self.grade()
+                    else:
+                        with self.assertRaises(AssertionError):
+                            self.grade()
+
     def test_reversing_paint_order_keeps_switch_first(self):
         trace = self.rows["x11-1/reverse"]["trace"]
         trace[1], trace[3] = trace[3], trace[1]
