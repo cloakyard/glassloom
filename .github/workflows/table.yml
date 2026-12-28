@@ -72,6 +72,7 @@ jobs:
           root="$RUNNER_TEMP/actions"
           mkdir -p "$root"
           xcrun clang -fobjc-arc -framework AppKit -framework ApplicationServices reference/interaction/OutlineRanges.m -o "$root/rows"
+          "$root/rows" --check-selection
           "$root/rows" > "$root/host.log" 2>&1 &
           pid=$!
           trap 'kill "$pid" 2>/dev/null || true' EXIT

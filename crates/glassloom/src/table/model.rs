@@ -191,6 +191,10 @@ impl GlassTableState {
     pub fn selection(&self) -> &BTreeSet<usize> {
         &self.selection
     }
+    #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+    pub(super) fn selection_snapshot(&self) -> Arc<BTreeSet<usize>> {
+        self.selection.clone()
+    }
     pub(super) fn same_selection(&self, other: &Self) -> bool {
         // Keep the shared allocation fast path even during row-drag checks.
         // Independently restored snapshots still compare by value.

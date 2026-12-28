@@ -650,7 +650,8 @@ impl RenderOnce for GlassList {
             let state = keys.clone();
             let ids = Rc::new(model.iter().filter_map(Line::id).collect());
             let slots = indices.clone();
-            let rows = Rows::new(ids, state.selection.into_iter().collect(), move |index| {
+            let selected = crate::outline_access::Selection::Single(state.selection);
+            let rows = Rows::new(ids, selected, move |index| {
                 let Line::Row {
                     row, depth, branch, ..
                 } = &model[indices[index]]

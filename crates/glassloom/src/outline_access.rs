@@ -12,6 +12,7 @@ use std::{
     ffi::c_void,
     ptr::NonNull,
     rc::Rc,
+    sync::Arc,
 };
 
 pub(crate) enum Request {
@@ -135,9 +136,31 @@ pub(crate) struct Row {
     pub expanded: Option<bool>,
 }
 
+pub(crate) enum Selection {
+    Single(Option<usize>),
+    Multiple(Arc<BTreeSet<usize>>),
+}
+
+impl Selection {
+    fn unchanged(&self, previous: &Self) -> bool {
+        match (self, previous) {
+            (Self::Single(a), Self::Single(b)) => a == b,
+            (Self::Multiple(a), Self::Multiple(b)) => Arc::ptr_eq(a, b),
+            _ => false,
+        }
+    }
+
+    fn contains(&self, id: usize) -> bool {
+        match self {
+            Self::Single(row) => *row == Some(id),
+            Self::Multiple(rows) => rows.contains(&id),
+        }
+    }
+}
+
 pub(crate) struct Rows {
     ids: Rc<Vec<usize>>,
-    selected: BTreeSet<usize>,
+    selected: Selection,
     reverse: OnceCell<HashMap<usize, usize>>,
     read: Box<dyn Fn(usize) -> Row>,
 }
@@ -145,7 +168,7 @@ pub(crate) struct Rows {
 impl Rows {
     pub fn new(
         ids: Rc<Vec<usize>>,
-        selected: BTreeSet<usize>,
+        selected: Selection,
         read: impl Fn(usize) -> Row + 'static,
     ) -> Self {
         Self {
@@ -156,21 +179,39 @@ impl Rows {
         }
     }
 
-    // Visible single selection is the usual case. A held drag, a scroll
-    // request or multi-selection may also select unpainted rows.
+    // A position is meaningful only in the same projection. Moving a row,
+    // hiding a branch or replacing the data must refresh AXSelectedRows even
+    // if the user did not change the selection.
+    fn inherit(&mut self, previous: &mut Rows) -> bool {
+        if !Rc::ptr_eq(&previous.ids, &self.ids) {
+            return false;
+        }
+        self.reverse = std::mem::take(&mut previous.reverse);
+        self.selected.unchanged(&previous.selected)
+    }
+
     fn selection(&self, painted: &[Record]) -> Vec<[usize; 2]> {
+        let count = match &self.selected {
+            Selection::Single(id) => usize::from(id.is_some()),
+            Selection::Multiple(ids) => ids.len(),
+        };
+        if count == 0 {
+            return Vec::new();
+        }
         let mut indices: Vec<_> = painted
             .iter()
             .filter_map(|r| (r.kind == 3 && r.selected).then_some([r.index, r.row]))
             .collect();
-        if indices.len() != self.selected.len() {
-            indices = self
-                .selected
-                .iter()
-                .filter_map(|&id| Some([self.locate(id, usize::MAX)?, id]))
-                .collect();
-            indices.sort_unstable();
+        // An offscreen selection may include hidden rows. Resolve only the
+        // IDs that still occur in this projection, preserving display order.
+        if indices.len() != count {
+            let locate = |&id: &usize| Some([self.locate(id, usize::MAX)?, id]);
+            indices = match &self.selected {
+                Selection::Single(id) => id.iter().filter_map(locate).collect(),
+                Selection::Multiple(ids) => ids.iter().filter_map(locate).collect(),
+            };
         }
+        indices.sort_unstable();
         indices
     }
 
@@ -198,7 +239,7 @@ impl Rows {
         r.row = self.ids[index];
         r.index = index;
         r.level = row.level;
-        r.selected = self.selected.contains(&r.row);
+        r.selected = self.selected.contains(r.row);
         r.focused = row.focused;
         r.branch = row.expanded.is_some();
         r.expanded = row.expanded.unwrap_or(false);
@@ -231,6 +272,7 @@ unsafe extern "C" {
         len_records: usize,
         selection: *const [usize; 2],
         len_selection: usize,
+        reuse_selection: bool,
     );
     fn glass_outline_describe(node: *mut c_void, record: *const Record);
     fn glass_outline_drop(view: *mut c_void);
@@ -360,20 +402,24 @@ impl Outline {
                 peer.update(cx, |peer, _| {
                     let Some(peer) = peer else { return };
                     peer.actions.handle = handle;
-                    if let Some(mut rows) = source {
-                        let previous = &mut peer.actions.rows;
-                        if Rc::ptr_eq(&previous.ids, &rows.ids) {
-                            rows.reverse = std::mem::take(&mut previous.reverse);
-                        }
+                    let reuse_selection = if let Some(mut rows) = source {
+                        let reuse = rows.inherit(&mut peer.actions.rows);
                         peer.actions.rows = rows;
-                    }
+                        reuse
+                    } else {
+                        false // A new peer has no native selection snapshot yet.
+                    };
                     let rows = &peer.actions.rows;
                     let items = parts.take();
                     let records: Vec<_> = items
                         .iter()
                         .map(|(part, name, b)| part.record(name, *b, rows))
                         .collect();
-                    let selection = rows.selection(&records);
+                    let selection = if reuse_selection {
+                        Vec::new()
+                    } else {
+                        rows.selection(&records)
+                    };
                     unsafe {
                         glass_outline_update(
                             peer.view.as_ptr(),
@@ -386,6 +432,7 @@ impl Outline {
                             records.len(),
                             selection.as_ptr(),
                             selection.len(),
+                            reuse_selection,
                         );
                     }
                 });
@@ -394,5 +441,60 @@ impl Outline {
         .absolute()
         .inset_0()
         .size_full()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn rows(ids: &Rc<Vec<usize>>, selected: Selection) -> Rows {
+        Rows::new(ids.clone(), selected, |_| {
+            panic!("selection fetched labels")
+        })
+    }
+
+    #[test]
+    fn selection_reuse_requires_unchanged_ids_and_membership() {
+        let ids = Rc::new(vec![8, 5, 3]);
+        let selected = Arc::new(BTreeSet::from([3, 8, 99]));
+        let mut first = rows(&ids, Selection::Multiple(selected.clone()));
+        // 99 is hidden. The other two must follow display order, not ID order.
+        assert_eq!(first.selection(&[]), [[0, 8], [2, 3]]);
+        let mut redraw = rows(&ids, Selection::Multiple(selected.clone()));
+        assert!(redraw.inherit(&mut first));
+        assert!(redraw.reverse.get().is_some());
+        let mut reordered = rows(&Rc::new(vec![99, 3, 5]), Selection::Multiple(selected));
+        assert!(!reordered.inherit(&mut redraw));
+        assert!(reordered.reverse.get().is_none());
+        assert_eq!(reordered.selection(&[]), [[0, 99], [1, 3]]);
+        let mut cleared = rows(&reordered.ids, Selection::Multiple(Arc::default()));
+        assert!(!cleared.inherit(&mut reordered));
+        assert!(cleared.selection(&[]).is_empty());
+        assert!(cleared.reverse.get().is_some());
+    }
+
+    #[test]
+    fn visible_and_offscreen_selection_use_the_same_order() {
+        let ids = Rc::new(vec![8, 5, 3]);
+        let selected = Arc::new(BTreeSet::from([3, 8]));
+        let data = rows(&ids, Selection::Multiple(selected));
+        let painted = [2, 0].map(|index| Record {
+            kind: 3,
+            index,
+            selected: true,
+            row: ids[index],
+            ..Record::default()
+        });
+        assert_eq!(data.selection(&painted), [[0, 8], [2, 3]]);
+        assert!(data.reverse.get().is_none());
+        assert_eq!(data.selection(&painted[..1]), [[0, 8], [2, 3]]);
+        let mut list = rows(&ids, Selection::Single(Some(3)));
+        assert_eq!(list.selection(&[]), [[2, 3]]);
+        let mut same = rows(&ids, Selection::Single(Some(3)));
+        assert!(same.inherit(&mut list));
+        let mut other = rows(&ids, Selection::Single(Some(8)));
+        assert!(!other.inherit(&mut same));
+        assert_eq!(other.selection(&[]), [[0, 8]]);
     }
 }

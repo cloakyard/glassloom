@@ -76,9 +76,39 @@ static void inspect(pid_t pid) {
     NSLog(@"count %ld, retained last row, scroll and press succeeded", count);
     CFRelease(app);
 }
+// Exercise the real native snapshot without needing AX authorization.
+// A drag can redraw every visible row without changing which IDs are selected.
+static void checkSelectionReuse(void *peer, NSRect rect) {
+    GlassOutline *tree = (__bridge GlassOutline *)peer;
+    NSUInteger pairs[1024][2];
+    for (NSUInteger i = 0; i < 1024; i++) {
+        pairs[i][0] = i + 8;
+        pairs[i][1] = i + 9;
+    }
+    const uint8_t *label = (const uint8_t *)"Rows";
+    glass_outline_update(peer, label, 4, rect, Total, false, NULL, 0, pairs, 1024, false);
+    NSData *snapshot = tree.selection;
+    require(snapshot.length == sizeof(pairs), "Missing initial selection");
+    for (int i = 0; i < 120; i++) {
+        rect.size.width += 1;
+        glass_outline_update(peer, label, 4, rect, Total, false, NULL, 0, NULL, 0, true);
+        require(tree.selection == snapshot, "Replaced selection during resize");
+    }
+    pairs[0][0] = 1;
+    pairs[0][1] = 2;
+    glass_outline_update(peer, label, 4, rect, Total, false, NULL, 0, pairs, 1024, false);
+    require(![tree.selection isEqualToData:snapshot] &&
+            [tree.selection isEqualToData:[NSData dataWithBytes:pairs length:sizeof(pairs)]],
+            "Retained stale row IDs after replacement");
+    glass_outline_update(peer, label, 4, rect, Total, false, NULL, 0, NULL, 0, false);
+    require(tree.selection.length == 0 && reads == 0, "Failed to clear selection lazily");
+    printf("1024 selected rows, 120 resizes, replacement and clear, 0 row fetches\n");
+}
+
 int main(int argc, char **argv) {
     @autoreleasepool {
-        if (argc > 1) {
+        bool selectionTest = argc == 2 && !strcmp(argv[1], "--check-selection");
+        if (argc > 1 && !selectionTest) {
             if (AXIsProcessTrusted()) inspect(atoi(argv[1]));
             else NSLog(@"External AX unavailable");
             return 0;
@@ -89,7 +119,12 @@ int main(int argc, char **argv) {
         NSWindow *w = [[NSWindow alloc] initWithContentRect:rect styleMask:NSWindowStyleMaskTitled
                                                   backing:NSBackingStoreBuffered defer:NO];
         void *peer = glass_outline_new((__bridge void *)w.contentView, NULL, action, fetchRow);
-        glass_outline_update(peer, (const uint8_t *)"Rows", 4, rect, Total, false, NULL, 0, NULL, 0);
+        glass_outline_update(peer, (const uint8_t *)"Rows", 4, rect, Total, false, NULL, 0, NULL, 0, false);
+        if (selectionTest) {
+            checkSelectionReuse(peer, rect);
+            glass_outline_drop(peer);
+            return 0;
+        }
         [w center];
         [w makeKeyAndOrderFront:nil];
         [NSApp activateIgnoringOtherApps:YES];

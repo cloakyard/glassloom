@@ -2675,7 +2675,7 @@ Try the [music library](../site/src/pages/showcase/table.astro) in a browser. Op
 
 For `mountTable`, load `layout.css` and give the host a definite height. With the default `density: "auto"`, rows are at least 44 CSS px tall when the browser detects a coarse pointer and 24 px otherwise. Use `table.setDensity("comfortable")` to request the larger spacing on any device. All rows grow together as text enlarges. Labels stay on one line, so set column minimums and allow horizontal scrolling when space is tight. The [Web table measurements](../evidence/verification/typography/table/README.md) show how to check focus, draft text, keyboard paging and scroll position during resizing.
 
-Keep the data and interaction state separate so a scroll or selection change can reuse the same rows.
+Keep the data and interaction state separate so a scroll or selection change can reuse the same rows. Retain `GlassTableData` and `GlassTableState` in the desktop app. Selection and expansion sets are [shared between snapshots](../evidence/performance/table-snapshots/README.md). Cloning a state for a column drag leaves the original unchanged. On Mac the accessibility peer reuses selected row positions until selection or display order changes. Use stable row IDs across a reload and reconcile the state when rows are removed.
 
 ```rust
 use glassloom::{

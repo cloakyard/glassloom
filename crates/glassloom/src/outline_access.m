@@ -236,7 +236,7 @@ static NSNumber *key(OutlineRecord item) {
 
 void glass_outline_update(void *ptr, const uint8_t *name, NSUInteger length, NSRect bounds,
                           NSUInteger count, bool focused, const OutlineRecord *items, NSUInteger n,
-                          const NSUInteger (*selected)[2], NSUInteger nSelected) {
+                          const NSUInteger (*selected)[2], NSUInteger nSelected, bool reuseSelection) {
     GlassOutline *tree = (__bridge GlassOutline *)ptr;
     NSView *host = tree.superview;
     tree.origin = bounds.origin;
@@ -320,13 +320,16 @@ void glass_outline_update(void *ptr, const uint8_t *name, NSUInteger length, NSR
     }
     BOOL changed = ![tree.painted isEqualToArray:children] || tree.count != (NSInteger)count;
     tree.count = count;
-    tree.selection = [NSData dataWithBytes:selected length:nSelected * sizeof(*selected)];
+    // Retain the immutable index/ID pairs across geometry-only redraws.
+    // Empty replacement and reuse are distinct operations.
+    if (!reuseSelection)
+        tree.selection = [NSData dataWithBytes:selected length:nSelected * sizeof(*selected)];
     tree.byIndex = byIndex;
     tree.rows = rows;
     tree.columns = columns;
     tree.painted = children;
     if (changed) NSAccessibilityPostNotification(tree, NSAccessibilityLayoutChangedNotification);
-    if (![selection isEqualToData:tree.selection])
+    if (!reuseSelection && ![selection isEqualToData:tree.selection])
         NSAccessibilityPostNotification(tree, NSAccessibilitySelectedRowsChangedNotification);
     id nextFocus = tree.active ? ((id)tree.cursor ?: tree) : nil;
     if (nextFocus && nextFocus != oldFocus)

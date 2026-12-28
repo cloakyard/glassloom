@@ -754,7 +754,7 @@ impl RenderOnce for GlassTable {
             let state = view.live.read(cx).state.clone();
             let model = view.clone();
             let ids = order.clone();
-            let selected = state.selection().clone();
+            let selected = crate::outline_access::Selection::Multiple(state.selection_snapshot());
             let rows = Rows::new(order, selected, move |index| {
                 let id = ids[index];
                 let item = model.data.item(id);
