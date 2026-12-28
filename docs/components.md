@@ -2,13 +2,13 @@
 
 <!-- Generated from swiftui-components.json by scripts/progress.py --write. -->
 
-**16 of 134 verified on all 4 platforms. 118 partial and 0 planned.**
+**17 of 134 verified on all 4 platforms. 117 partial and 0 planned.**
 
-469 of 536 component–platform pairs still need verification (87.5% pending). 536 have evidence (100.0%), including 469 partial and 67 verified comparisons.
+468 of 536 component–platform pairs still need verification (87.3% pending). 536 have evidence (100.0%), including 468 partial and 68 verified comparisons.
 
 | Platform | Verified | Partial | Planned | Still to verify |
 | --- | ---: | ---: | ---: | ---: |
-| macOS | 16 | 118 | 0 | 118 |
+| macOS | 17 | 117 | 0 | 117 |
 | Linux | 17 | 117 | 0 | 117 |
 | Windows | 17 | 117 | 0 | 117 |
 | Web | 17 | 117 | 0 | 117 |
@@ -29,7 +29,7 @@ Must have covers the workflows required for 1.0. Good to have can ship as compar
 
 | Priority | Components | Verified on all platforms | Pairs with evidence | Pairs still open |
 | --- | ---: | ---: | ---: | ---: |
-| Must have | 45 | 12 | 180/180 | 129 |
+| Must have | 45 | 13 | 180/180 | 128 |
 | Good to have | 53 | 3 | 212/212 | 200 |
 | Post-1.0 | 36 | 1 | 144/144 | 140 |
 
@@ -108,7 +108,7 @@ Must have covers the workflows required for 1.0. Good to have can ship as compar
 | [`NavigationLink`](https://developer.apple.com/documentation/swiftui/navigation) | Must have | `GlassNavigationLink` | [Verified](../evidence/verification/navigation/README.md) | [Verified](../evidence/verification/navigation/README.md) | [Verified](../evidence/verification/navigation/README.md) | [Verified](../evidence/verification/navigation/README.md) | Focused activation, disabled links, cancellation and return focus passed in the photo scene. Check selection inside lists and spoken destinations. |
 | [`NavigationSplitView`](https://developer.apple.com/documentation/swiftui/navigation) | Must have | `GlassNavigationSplitView` | [Verified](../evidence/verification/navigation/README.md) | [Verified](../evidence/verification/navigation/README.md) | [Verified](../evidence/verification/navigation/README.md) | [Verified](../evidence/verification/navigation/README.md) | Three columns, compact selection, resizing, focus recovery and committed width restoration passed. Check WebKitGTK width announcements, VoiceOver, Narrator, physical touch and scaling. |
 | [`TabView`](https://developer.apple.com/documentation/swiftui/navigation) | Must have | `GlassTabView` | [Partial](../evidence/interaction/navigation/results.json) | [Partial](../evidence/interaction/navigation/linux/light/results.json) | [Partial](../evidence/interaction/navigation/windows/light/results.json) | [Partial](../evidence/interaction/convergence/search-web/README.md) | Measure the shared touch and pointer responses during reversal on each desktop. Verify the first 40 ms of Web search expansion, keyboard navigation, page and sidebar variants, customization and minimization. |
-| [`Tab`](https://developer.apple.com/documentation/swiftui/navigation) | Must have | `GlassTab` | [Partial](../evidence/verification/tabs/README.md) | [Verified](../evidence/verification/tabs/README.md) | [Verified](../evidence/verification/tabs/README.md) | [Verified](../evidence/verification/tabs/README.md) | Check named Mac accessibility items, custom desktop badges, screen reader focus and timing during travel. The individual item check covers selection, keyboard focus and the visible panel. |
+| [`Tab`](https://developer.apple.com/documentation/swiftui/navigation) | Must have | `GlassTab` | [Verified](../evidence/verification/tabs/README.md) | [Verified](../evidence/verification/tabs/README.md) | [Verified](../evidence/verification/tabs/README.md) | [Verified](../evidence/verification/tabs/README.md) | Named items, selection, focus and the visible panel passed. Check custom desktop badges, spoken announcements and in-flight TabView motion separately. |
 | [`tabViewBottomAccessory`](https://developer.apple.com/documentation/swiftui/navigation) | Post-1.0 | `GlassTabView::bottom_accessory, GlassTabAccessoryPlacement` | [Partial](../evidence/interaction/atlas/mac/results.json) | [Partial](../evidence/interaction/atlas/linux/results.json) | [Partial](../evidence/interaction/atlas/windows/results.json) | [Partial](../evidence/web/atlas.json) | Compare inline and expanded placement with native minimization, scroll transitions and assistive focus. |
 | [`TabSection`](https://developer.apple.com/documentation/swiftui/navigation) | Post-1.0 | `GlassTabSection` | [Partial](../evidence/interaction/atlas/mac/results.json) | [Partial](../evidence/interaction/atlas/linux/results.json) | [Partial](../evidence/interaction/atlas/windows/results.json) | [Partial](../evidence/web/atlas.json) | Compare grouped selection, visibility, saved order and focus with native tab customization and sidebar adaptation. |
 | [`inspector`](https://developer.apple.com/documentation/swiftui/navigation) | Good to have | `GlassInspector` | [Partial](../evidence/interaction/scroll-bars/mac/results.json) | [Partial](../evidence/interaction/scroll-bars/linux/results.json) | [Partial](../evidence/interaction/scroll-bars/windows/results.json) | [Partial](../evidence/web/scroll-bars.json) | Checked compact dismissal and width restoration on all four platforms. Orca read exact sizes in the Web number field. Check repeated Linux splitter speech, direct WebKitGTK divider announcements and physical timing. |

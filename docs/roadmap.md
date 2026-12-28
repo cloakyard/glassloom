@@ -1,11 +1,11 @@
 ## Where the project stands
 
 <!-- progress:start -->
-**[SwiftUI component parity](components.md)** · 16 of 134 verified on all 4 platforms. 118 partial and 0 planned.
+**[SwiftUI component parity](components.md)** · 17 of 134 verified on all 4 platforms. 117 partial and 0 planned.
 
-469 of 536 component–platform pairs still need verification (87.5% pending). 536 have evidence (100.0%), including 469 partial and 67 verified comparisons.
+468 of 536 component–platform pairs still need verification (87.3% pending). 536 have evidence (100.0%), including 468 partial and 68 verified comparisons.
 
-**1.0 must-haves** · 12 of 45 components verified on all 4 platforms. 180/180 pairs have evidence (100.0%). 129 pairs still need verification.
+**1.0 must-haves** · 13 of 45 components verified on all 4 platforms. 180/180 pairs have evidence (100.0%). 128 pairs still need verification.
 
 [6 of 34 release checks remain open](#release-milestones). These checks cover different amounts of work and overlap with component testing.
 <!-- progress:end -->
@@ -77,7 +77,7 @@ For each control, keep a reference recording, the input path, timestamps, measur
 | Area | Verified this run | Next check |
 | --- | --- | --- |
 | Tab feedback | [Three browsers](../evidence/verification/dock-feedback/README.md) redrew all 120 availability changes. All 24 taps and 24 drags survived unchanged attribute writes. During those writes, dock bounds reads fell from 1,536 to zero. The packaged build passed 2,000 GPU restores on the M2 Max. | Measure presented frames and physical touch latency on a mobile device. |
-| Individual tabs | [Tab selection](../evidence/verification/tabs/README.md) matched 204 desktop states. A held Return activated an unintended second destination in 12 of 12 Web replays before the fix and none afterwards. | Confirm named Mac accessibility items and measure in-flight TabView motion separately. |
+| Individual tabs | [Tab selection](../evidence/verification/tabs/README.md) matched 204 desktop states. A held Return activated an unintended second destination in 12 of 12 Web replays before the fix and none afterwards. [Mac accessibility](../evidence/verification/tabs/README.md#mac-accessibility) now matches SwiftUI selection in five states with zero changed pixels across 34 pointer captures. | Check spoken announcements, grouped dock accessibility and in-flight TabView motion. |
 | Progress and capacity | [ProgressView and Gauge](../evidence/verification/indicators/README.md) passed representative checks on all four platforms. Regraded 576 desktop crops and checked 168 browser readings including reversals, unknown totals and recovery. | Measure Web interpolation, system Reduce Motion and spoken value changes. |
 | Picker interruption | [Space now takes over](../evidence/verification/picker-mac/keyboard/README.md) during a mouse press or touch drag. The next release kept the original selection in both hidden Metal replays. | Compare mixed input in SwiftUI and check pending taps during Windows accessibility focus changes. |
 | Forms | [Form](../evidence/verification/forms/README.md) passed 168 desktop and 84 Web focus and edit checks. A short Mac pane now reveals the focused field inside an oversized row. | Replay the short pane on Windows and Linux. Check speech after selection on Wayland. |
