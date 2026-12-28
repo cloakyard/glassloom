@@ -1,0 +1,121 @@
+# Inspect a running Web app from a coding agent
+
+In a Glassloom 0.3 development checkout, Codex, Claude Code or any shell client can inspect a local UI, send input and verify a change in one Chromium process. The [CLI](../site/scripts/inspect.mjs) uses standard input and output. It opens no server and needs no MCP configuration. Start with [installation](agent-inspection.md#first-replay). Include `examples/inspect` in sparse checkouts.
+
+## Verify a real control
+
+The [Dispatch example](../examples/inspect/dispatch/index.html) mounts a live Glassloom surface. Two buttons control a route card and an invisible overlay. Run these commands at the repository root.
+
+```sh
+mkdir -p target/inspect
+node site/scripts/inspect.mjs verify app/dispatch --renderer webgl \
+  --target route.save --target map.block > target/inspect/route.json
+node site/scripts/view-inspection.mjs target/inspect/route.json target/inspect/route.html
+```
+
+Open `target/inspect/route.html` locally. Select any row to see its bounds on the captured frame. Switch between checked targets to follow the browser's hit stack from front to back. The viewer verifies each PNG's hash and size and requires a fresh HTML path under `target/inspect`. Use `tree` instead of `verify` for a hierarchy without hit tests.
+
+To reproduce a failure, keep one session open and send the following requests. The first verification should fail. The second should pass, and the tap should change `route.save.pressed` to `true` in its tree node.
+
+```sh
+node site/scripts/inspect.mjs drive app/dispatch --renderer webgl > target/inspect/route.jsonl <<'JSON'
+{"id":1,"op":"tap","target":"map.block"}
+{"id":2,"op":"wait","ms":550}
+{"id":3,"op":"verify","target":"route.save"}
+{"id":4,"op":"tap","target":"map.block"}
+{"id":5,"op":"wait","ms":550}
+{"id":6,"op":"verify","target":"route.save"}
+{"id":7,"op":"tap","target":"route.save"}
+{"id":8,"op":"quit"}
+JSON
+```
+
+This demonstration exits 1 because a required check failed. Keep the failed receipt. The frontmost element is `route.overlay`, with opacity 0, z-index 40 and pointer events enabled. A good fix removes the overlay when inactive or intentionally makes a decorative layer ignore pointer events. For an actual edit, send `reload` and repeat the failing check in the new generation.
+
+```sh
+sed -n '4p' target/inspect/route.jsonl > target/inspect/blocked.json
+sed -n '7p' target/inspect/route.jsonl > target/inspect/clear.json
+node site/scripts/view-inspection.mjs target/inspect/blocked.json target/inspect/blocked.html
+node site/scripts/view-inspection.mjs target/inspect/clear.json target/inspect/clear.html
+```
+
+An agent can follow this instruction directly.
+
+> Inspect the fixture with the Glassloom CLI. Before changing code, verify the named control and identify the topmost interceptor from the hit stack. Fix the owning component. Reload, repeat the same check and prove the action changed the intended state. Include both receipts and any remaining device checks.
+
+## Read the hierarchy and hit result
+
+`tree.nodes` contains the body and every descendant element in light DOM order, including hidden elements. Follow `parent` IDs to rebuild the tree. Unique `data-gl-inspect` names are durable. Anonymous `n12`-style IDs only identify positions in the current snapshot. Re-read the tree after edits, navigation or reordering. Duplicate aliases fall back to anonymous IDs.
+
+Each record includes tag, inferred role, full `rect`, estimated `clipRect`, opacity, visibility, pointer events, stacking index and control states such as focus, selection, checked, pressed, expanded, disabled and read-only. Bounds and input coordinates use viewport CSS pixels. For a PNG multiply coordinates by the capture scale. The clipping estimate handles rectangular overflow. The real point test uses `document.elementsFromPoint`, so rounded corners, overlaps and transforms can affect the result. A descendant can receive the hit on behalf of a button. Native inputs with opacity zero can legitimately own the touch.
+
+Use repeated `--target` options to query several centers in one browser task or a single target with `--at 90,120`. Check `hits[].actual`, `stack`, `interceptedBy` and `reason`. A successful check proves geometric reachability at that point. Assert the resulting state or callback after input to verify behavior. Roles and suggested actions are inferred from the DOM. Framework component names, canvas internals, closed shadow roots and the platform accessibility tree require separate instrumentation.
+
+## Keep the app warm
+
+Run `node site/scripts/inspect.mjs drive SCENE` and keep stdin open. Read the initial `ready` reply with ID 0 before sending commands. Use one JSON object per line up to 4096 characters, a nonnegative integer `id` and `op`. Include the current `generation` on commands tied to previous geometry. The inspector processes lines in order. Each response includes `schema`, `status`, `session`, `generation`, source fingerprint `input`, build fingerprint `build` and `elapsedMs` for that request. Invalid input is sanitized. Sessions with a failed command exit 1 even if a later command passes. Invalid CLI usage exits 2.
+
+| Operation | Request fields and behavior |
+| --- | --- |
+| `tree`, `snapshot` | Return the current full hierarchy. Snapshot also saves a PNG. |
+| `probe`, `verify` | Supply `target` and optional `x`, `y`. Probe observes the point even when blocked. Verify fails an unreachable point and also accepts `targets` for multiple centers. Neither sends input. |
+| `click`, `tap`, `down` | Supply `target` and optional `x`, `y`. The inspector checks the point before sending browser mouse or touch input. A blocked target fails the request. |
+| `move`, `up` | Continue a mouse press with `x` and `y`. Omit coordinates on release to use the last position. Use `wait` with `ms` from 0 to 5000 to hold. |
+| `focus`, `fill`, `key` | Focus a target, fill an editable plain text or search field using synthetic `text` up to 256 characters, or send `key`. Supported keys include Tab, Shift+Tab, arrows, Space, Enter, Escape, Home, End, PageUp, PageDown, Delete and Backspace. |
+| `background` | On the player, choose `name` of `light`, `dark` or `detail`. Use a live renderer so a repaint can be confirmed. |
+| `reset`, `reload` | Start a clean context and advance the generation. Reset reuses the built bytes. Reload rebuilds from current source. A source change invalidates the old session until reload. |
+| `quit` | Close the session. End of input also closes it. |
+
+Use `--capture never` for fast checks and `snapshot` when a picture is useful. Default verification includes a PNG. The live session retains its last eight captures. A changed document, protected field, renderer mismatch, stale layout during capture or expired 20-second command deadline invalidates the observation. Inspect `status` and `reason` and reload as appropriate. Keep fixtures synthetic. Screenshots include visible page content even though tree JSON omits labels and text values.
+
+## Measure a gesture
+
+Attach `trace` to a live action to sample one to sixteen named elements on browser animation frames, starting before dispatch. Choose an extra observation interval of 1–5000 ms after the action. The default is 500 ms. For example, use these lines with `drive player/position --renderer webgl` at the default 390 × 520 viewport.
+
+```jsonl
+{"id":1,"op":"background","name":"detail"}
+{"id":2,"op":"down","target":"position","trace":{"targets":["position","play"],"ms":200}}
+{"id":3,"op":"move","x":310,"y":246}
+{"id":4,"op":"up","trace":{"targets":["position","play"],"ms":700}}
+{"id":5,"op":"snapshot"}
+```
+
+`trace.rows` starts and ends with explicit measurements. In between it records the same elements' `[x,y,width,height]` on each callback, with `null` after removal. The summary reports width stretch, compression and center travel from the initial rectangle. Choose the moving face to measure deformation. An input's hit area can stay fixed throughout a spring. The measured p50 and p95 intervals exclude the two explicit samples. These are callback times. Captures and measurement work can perturb timing.
+
+For repeatable slider, switch and button tests use a motion matrix. The player has a controlled input clock and records both the visible face and the geometry requested by the glass layer.
+
+```sh
+node site/scripts/inspect.mjs matrix player/position --scenario stretch-return \
+  --hz 120 --renderer webgl --capture frames > target/inspect/slider.json
+node site/scripts/view-motion.mjs target/inspect/slider.json target/inspect/slider.html
+```
+
+Also try `player/position` with `regrip`, `player/repeat` with `drag-on` or `drag-cancel` and `player/play` with `press-exit`. Use both `--hz 60` and `--hz 120`. Add `--reduced-motion` to test accessibility behavior. For an actual WebGPU adapter use `--renderer webgpu --adapter hardware`.
+
+To compare the two virtual rates, run the same command with `--hz 60` into `target/inspect/slider-60.json`. Run `node site/scripts/compare-motion.mjs target/inspect/slider-60.json target/inspect/slider.json`. This checks every common timestamp, rejects mismatched build or gesture settings and locates the first disagreement. [Recheck the archived Apple GPU runs](../evidence/web/inspection/matrix/README.md) without a browser.
+
+The matrix changes the artwork under the same controls while holding appearance constant. It compares state, event counts, target bounds, grip, lift and trajectory on light, dark and detailed backgrounds. The light trajectory is stored once with named columns. Failures identify the first divergent tick. Step through the trajectory and inspect real checkpoint PNGs separately. The virtual rate is the simulation rate. Callback intervals exclude screenshot pauses. Physical frame presentation, optical agreement with iOS and GPU time require separate measurements.
+
+## Register your own app
+
+1. Copy [Dispatch](../examples/inspect/dispatch/app.mjs) to `examples/inspect/my-app` in a trusted workspace. The CLI reads only regular `index.html` and `app.mjs` files there. Choose a lowercase name starting with a letter and up to 48 letters, digits or hyphens. Use `app/my-app` as the scene.
+2. Keep `<meta charset="utf-8">` in the document and load `<script type="module" src="./inspect.mjs"></script>`. Import the local package from `./glassloom/index.mjs`. The inspector substitutes the exact versioned package path. Embed synthetic styles and artwork locally.
+3. Keep the live glass canvas at `#lens` and hide it on the solid path. Set `document.body.dataset.glInspectReady` from the real surface state to `WebGPU`, `WebGL 2` or `Solid`. Identify controls with unique `data-gl-inspect` names such as `route.save`. Names start with a letter and accept letters, digits, underscores, dots and hyphens up to 64 characters. Reserve `n` plus digits for the inspector.
+4. Use `tree` to discover controls and `verify` to confirm points. Run a clean test after the warm session. The registration stays outside the distributed Web ZIP. The CLI rejects arbitrary page URLs, evaluation commands and unregistered network requests. Only run trusted fixture code.
+
+Already using Playwright in a separate synthetic application? Import the [browser helpers](../site/scripts/inspect/tree.mjs) directly in your test. Pass your existing Page. This route uses your test's own page, permissions and data policy.
+
+```js
+import assert from "node:assert/strict";
+import {verifyTargets, traceBounds} from "./site/scripts/inspect/tree.mjs";
+
+const before = await verifyTargets(page, ["route.save", "map.block"]);
+assert.ok(before.passed, JSON.stringify(before.hits));
+const {trace} = await traceBounds(page, ["route.save"], () =>
+  page.locator('[data-gl-inspect="route.save"]').click(), 600);
+const after = await verifyTargets(page, ["route.save"]);
+assert.equal(after.tree.nodes.find(n => n.id === "route.save").pressed, true);
+assert.equal(trace.summary[0].detachedAtMs, null);
+```
+
+On macOS use [native replay and point queries](agent-inspection.md#query-a-saved-native-frame) to inspect saved glass rectangles, probes and actual input samples. A native component hierarchy and authoritative native hit stack remain open work.

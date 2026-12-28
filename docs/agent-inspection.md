@@ -2,6 +2,8 @@
 
 **Available in the 0.3 development checkout.** The [local inspector](../site/scripts/inspect.mjs) runs a named interaction and returns JSON plus optional PNGs. Choose [Web](#first-replay) for display-free Chromium or [macOS](#inspect-native-controls-on-macos) for real GPUI scenes drawn into a private Metal texture. Both run without a listening server.
 
+**[Drive your own Web app](agent-protocol.md).** Use `tree` for every light DOM node and its bounds, `verify` for the actual hit path, and `drive` to act, edit and reload in one browser. The [motion matrix](agent-protocol.md#measure-a-gesture) compares slider, switch and button behavior across three backgrounds. Open either report offline to inspect the frame and the measured data together.
+
 For a live Ubuntu ARM64 desktop, use the [Wayland and XWayland checks](integration.md#check-wayland-and-xwayland-on-ubuntu-arm64). They open windows on the guest display. You can [verify the saved Ubuntu reports](../evidence/interaction/ubuntu-arm/README.md) without a guest or display.
 
 ## First replay
@@ -547,7 +549,7 @@ On this fixture, hardware reduced clean replay p95 by 64% relative to the softwa
 
 ## Architecture for broader inspection
 
-Public registration for other apps, a virtual clock beyond the Web player fixture, Linux and Windows runners, a request protocol and MCP access are still planned.
+The [Web request protocol](agent-protocol.md#keep-the-app-warm) supports registered two-file fixtures and the existing synthetic scenes. Other Playwright consumers can import the browser helpers. Broader app registration, a virtual clock beyond the Web player, full native hierarchies and hit stacks, Linux and Windows runners and MCP access remain planned.
 
 Expose the same operations to command-line agents, editor integrations and eventually MCP clients. Use versioned JSON lines for requests and replies, including a request ID and deadline. Keep large artifacts in the session directory and return relative paths, dimensions and content hashes. A single run should exit unsuccessfully if a required check fails or cannot be observed.
 
@@ -611,7 +613,7 @@ This measures local feedback latency. It excludes browser startup, file watching
 
 1. **Web proof in two consumers.** The checkout now includes scene discovery, single and watched replays, registered source hints, structured failures and frame captures. Regression tests cover a 24 px input, duplicate IDs, stale observations, superseded edits, blocked content and failed build recovery. Initial targets on the pilot machine are p95 below 250 ms for style-only edits and one second for reloads over at least 30 warm runs per path. Retain slow samples.
 2. **Shared motion and composition.** The moving slider, switch and button share a fixture. The nested scrolling scene checks hit order and repaints, and Field Notes checks grouped tabs in the accessibility tree. Next compare virtual samples with real input on physical devices, cover interruption during resize and check spoken feedback.
-3. **Native observation.** The [macOS inspector](#inspect-native-controls-on-macos) renders twelve GPUI scenes offscreen and exercises contact recognition, cancellation, failed builds, superseded edits and recovery. Compare against a presented window, cover live resize and extend the same tests to isolated Linux and Windows. Measure incremental rebuilds, first valid frames and screenshot encoding separately before setting budgets. Permit a thin local MCP adapter once the command contract is stable.
+3. **Native observation.** The [macOS inspector](#inspect-native-controls-on-macos) renders fifteen GPUI scenes offscreen and exercises contact recognition, cancellation, failed builds, superseded edits and recovery. Compare against a presented window, cover live resize and extend the same tests to isolated Linux and Windows. Measure incremental rebuilds, first valid frames and screenshot encoding separately before setting budgets. Permit a thin local MCP adapter once the command contract is stable.
 4. **Scale across controls.** Extend [the interaction audit](../scripts/audit_interactions.py) with per-scene capabilities and last successful replay by backend, input and state. Begin with the [must-have workflows](roadmap.md#component-priorities-for-10). Track missing scenes, actions and actual executions separately. The existing 122 directed targets across 134 components describe simulator test plans. They give no automatic inspection or parity credit.
 
 For performance work, use the inspector to identify extra redraws, copies and damage regions. Replay the same input in a quiet release build with capture off. Compare glass on/off and matched SwiftUI runs using input-to-presentation p50/p95, missed frames, GPU duration and idle work. Record hardware and sample counts. Require a repeatable improvement without visual, interaction or accessibility regressions. Keep baseline approval and [release checks](roadmap.md#release-milestones) independent of agent feedback.

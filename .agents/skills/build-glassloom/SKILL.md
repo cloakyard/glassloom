@@ -17,6 +17,12 @@ Report [SwiftUI component coverage](../../../docs/components.md) separately from
 
 For the must-have search and selection workflow, run `scripts/compare-linux --library --orca x11` and repeat with `wayland`. Compare the per-step utterances, recorded audio and [SwiftUI focus observations](../../../docs/research.md#orca-speech-in-the-place-library). Keep missing labels and interrupted screen reader sessions visible in the report.
 
+## Drive an app without opening a window
+
+Follow the [Web agent protocol](../../../docs/agent-protocol.md). From the repository root, run `node site/scripts/inspect.mjs verify app/dispatch --renderer webgl --target route.save` for a first hit check. Use `tree` for the hierarchy, `drive` with JSON lines for repeated actions and `reload` after edits. Register local synthetic apps under `examples/inspect`. Use stable `data-gl-inspect` names, check multiple centers in one verification and assert the effect after input. Keep a failing receipt alongside the clean rerun. Use `view-inspection.mjs` to inspect a blocker offline.
+
+Use `node site/scripts/inspect.mjs matrix player/position --hz 120 --capture frames` to check geometry and recoil on three backgrounds. Repeat at 60 Hz. Use [the offline viewer](../../../docs/agent-protocol.md#measure-a-gesture) for captured checkpoints. Report virtual clock samples, browser callback timing and physical presentation separately.
+
 ## Inspect the macOS controls
 
 Use the [native guide](../../../docs/agent-inspection.md#inspect-native-controls-on-macos) in a logged-in Mac session with Metal and WindowServer. Run `python3 scripts/inspect-macos.py list --json` to choose among 289 scenarios across fifteen scenes. Start with `python3 scripts/inspect-macos.py run native/strength --scenario touch-retry --capture frames`. Compare `actions`, `value`, `changes`, `regions` and `lenses` in `observations.checkpoints` with each PNG. The [11 additional scenarios](../../../evidence/macos/inspection/contacts/README.md) cover slider and switch contacts, a second slider press before release and a button losing its press before the next paint.

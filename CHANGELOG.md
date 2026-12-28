@@ -8,6 +8,9 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Added
 
+- [Headless control for coding agents](docs/agent-protocol.md) on Web. Inspect element bounds, diagnose blocked taps, drive a synthetic app over standard input and keep one browser open across edits. Review snapshots and hit stacks offline.
+- [Motion comparisons](evidence/web/inspection/matrix/README.md) for five player gestures across three backgrounds at 60 and 120 virtual Hz. Web consumers can trace their own elements during a Playwright action. [Native replay queries](docs/agent-inspection.md#query-a-saved-native-frame) expose recorded Mac lenses, callbacks, focus and pixel probes.
+
 - The [WebKit startup viewer](evidence/interaction/convergence/search-mobile/compact/parallel/README.md) compares iPhone and iPad Search screenshots offline. Agents can export timing, pixel and control differences as JSON. Use `--matched` to require consistent response delays and verify cache reuse on both devices.
 
 - The [iPad Search viewer](docs/agent-inspection.md#diagnose-a-delayed-search-lens) shows how much time elapsed from a press or lift to WebKit input, drawing, observed completion and the first visible change. Agents can read the same values offline.
@@ -42,7 +45,7 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 - The Web media slider now paints its thumb at the measured [SwiftUI endpoint centers](evidence/interaction/apple-27/catalog/0.3/limits/README.md). This fixes a half-pixel offset in both reading directions on the tested touch layouts.
 - Glass Studio can replay the filmed lens drag on macOS, X11 and Wayland. A [Metal comparison](evidence/macos/inspection/studio/README.md) checks hidden and visible frames at the same size. The Web inspector can resize the viewport during a touch scroll.
 - After ordered Metal input, a single idle refresh helped preserve the first movement after a pause. The [paired test](evidence/performance/metal/idle/ordered/README.md) measured 2.5% more total GPU time.
-- [Native macOS inspection](docs/agent-inspection.md#inspect-native-controls-on-macos) for coding agents. 267 scenarios across fourteen scenes report callbacks, lens bounds, changed regions and PNGs. The new `suite` command runs up to four scenarios in parallel from one verified build. Replay keys, pointer input, wheel scrolling and simulated contacts, including interrupted drags. The hidden Metal window leaves the foreground app in focus. [Interrupted tab drags](evidence/macos/inspection/tab-ownership/README.md) keep the original device in control and reject lifts over a covered tab or after another mouse press.
+- [Native macOS inspection](docs/agent-inspection.md#inspect-native-controls-on-macos) for coding agents. 289 scenarios across fifteen scenes report callbacks, lens bounds, changed regions and PNGs. The new `suite` command runs up to four scenarios in parallel from one verified build. Replay keys, pointer input, wheel scrolling and simulated contacts, including interrupted drags. The hidden Metal window leaves the foreground app in focus. [Interrupted tab drags](evidence/macos/inspection/tab-ownership/README.md) keep the original device in control and reject lifts over a covered tab or after another mouse press.
 - [Relative thumb pickup](docs/integration.md#add-a-glass-slider) for continuous desktop sliders. Use `.touch_pickup(true)` to preserve where the finger grabbed the thumb, take up small movements and ease through the original value on reversal. Combine it with momentum or use it alone.
 - [Touch momentum for continuous sliders](docs/integration.md#add-a-glass-slider) with `.touch_momentum(true)`. A slow release settles back at lift. A quick release carries the value forward. The [timeline fixture](docs/agent-inspection.md#inspect-native-controls-on-macos) checks the binding, editing callbacks and thumb pixels during interrupted and completed gestures.
 - [Headless Web inspection](docs/agent-inspection.md) in the development checkout. Agents can replay 25 interactions across nine scenes, inspect state and PNGs, and follow edits with a persistent watcher. The player samples slider, switch and button motion at 60 or 120 Hz on a virtual clock. WebGPU inspection supports an opt-in hardware adapter. [Scroll and tab replays](docs/agent-inspection.md#inspect-scrolling-and-grouped-tabs) check rendered pixels, input routing and the browser accessibility tree.
@@ -72,6 +75,8 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 - The Web sidebar can disable tools while search is open. Precision fields support arrow keys and optional deferred commits on blur.
 
 ### Fixed
+
+- [Context menu](evidence/macos/inspection/context-interruptions/README.md) commands now disarm on interrupted pointer input, and focus transfer closes the menu on the same frame. Web touch releases no longer trigger an exposed control when a switch, segmented picker or slider removes itself.
 
 - Pressing an unseen command during a [native menu reveal](evidence/macos/inspection/menu-reveal/README.md) no longer activates it on release. Sliding from the opener to a visible command still works. [Web menus](evidence/interaction/convergence/menu/README.md#pressing-before-a-command-appears) also ignore delayed clicks from a held touch and prevent a held Return from reopening the menu.
 - The [Web tab lens](evidence/interaction/convergence/search-web/tablet/landing/early.md#starting-a-drag-after-holding-still) responds on the first animation callback when a drag starts or reverses after a stationary hold.
@@ -213,6 +218,8 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 - Native glass and standard materials skip invalid canvas bounds. A NaN glass radius resolves to square corners.
 
 ### Changed
+
+- [Coastline uses a smaller initial shader](ports/web/README.md#reduce-shader-startup-work) for active controls with button finishes. Set `preferStandalone: "controls"` to opt in. [Startup results](evidence/interaction/convergence/search-mobile/compact/controls/README.md) vary by device.
 
 - WebGL 2 [loads the renderer, generated GLSL and original WGSL together](evidence/interaction/convergence/search-mobile/compact/parallel/README.md) once it has a context. A failed import cancels the surface’s pending shader request. [Startup checks](site/scripts/test-dock-startup.mjs) also cover the first touch on switches, media sliders and pickers.
 
