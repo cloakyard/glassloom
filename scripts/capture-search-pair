@@ -15,6 +15,19 @@ host = runpy.run_path(str(ROOT / "scripts/check-webkit-search"))
 command = host["command"]
 
 
+def observer(port, submission=False):
+    source = ROOT / "reference/search-web"
+    swift = (source / "ObserveTurn.swift").read_text().replace(":PORT/", f":{port}/")
+    if submission:
+        anchor = "          const edges = [];"
+        if swift.count(anchor) != 1:
+            raise ValueError("Missing page contact observer")
+        hook = (source / "ObserveSubmission.js").read_text()
+        lines = [anchor, *("          " + line for line in hook.splitlines()), "          observeSubmission(root, edges);"]
+        swift = swift.replace(anchor, "\n".join(lines))
+    return swift
+
+
 def build(folder, port):
     source = ROOT / "reference/search-tabs"
     project = (source / "project.yml").read_text().replace(
@@ -34,7 +47,7 @@ def build(folder, port):
             .background(DragClock())
             }""")
     app += (source / "DragClock.swift").read_text()
-    app += (ROOT / "reference/search-web/ObserveTurn.swift").read_text().replace(":PORT/", f":{port}/")
+    app += observer(port, (folder / "page-submission").exists())
     (folder / "SearchTabs.swift").write_text(app)
     subprocess.run(["xcodegen", "generate"], cwd=folder, check=True)
 
@@ -107,6 +120,8 @@ if __name__ == "__main__":
     parser.add_argument("--taps", action="store_true", help="pair a tap and a 300 ms hold in both app orders")
     parser.add_argument("--matched", action="store_true",
                         help="use the SwiftUI titles and flat blue background, with dark exchanged pauses")
+    parser.add_argument("--submission", action="store_true",
+                        help="record the first WebGL draw cycle or WebGPU queue submission for each contact edge")
     args = parser.parse_args()
     if args.matched and args.taps:
         parser.error("--matched uses both turn schedules")
@@ -119,6 +134,8 @@ if __name__ == "__main__":
     if args.matched:
         package = matched_page(package, folder)
     (folder / "page-marker").write_text("ObserveTurn contact marker v1\n")
+    if args.submission:
+        (folder / "page-submission").write_text("ObserveSubmission v1\n")
     handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(package))
     with http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
         threading.Thread(target=server.serve_forever, daemon=True).start()

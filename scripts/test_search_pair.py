@@ -88,6 +88,32 @@ class SearchPairTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 measure(self.ms, marker, 100, broken)
 
+    def test_submission_uses_page_clock_and_allows_a_prebooked_frame(self):
+        marker = np.where((self.ms >= 40) & (self.ms < 160), 250, 4)
+        page = dict(backend="WebGL 2", events=[["pointerdown", 4004], ["pointerup", 4104]], edges=[
+            dict(event=4004, received=4007, frame=4006, callback=4009),
+            dict(event=4104, received=4115, frame=4110, callback=4118)])
+        measure = study["page_response"]
+        with self.assertRaises(ValueError):
+            measure(self.ms, marker, 100, page, submission=True)
+        down = dict(backend="WebGL 2", first=4024, last=4027, frame=4023, calls=4, blits=1, contacts=1)
+        up = dict(backend="WebGL 2", first=4116, last=4117, frame=4110, calls=3, blits=0, contacts=1)
+        page["edges"][0]["submission"] = down
+        with self.assertRaises(ValueError):
+            measure(self.ms, marker, 100, page)
+        page["edges"][1]["submission"] = up
+        report = measure(self.ms, marker, 100, page)
+        self.assertEqual(report["down"], dict(dispatchMs=3, callbackMs=2, markerMs=40,
+                                              eventToFirstMs=20, eventToLastMs=23, issueFrameDeltaMs=17))
+        self.assertEqual(report["up"], dict(dispatchMs=11, callbackMs=3, markerMs=60,
+                                            eventToFirstMs=12, eventToLastMs=13, issueFrameDeltaMs=0))
+        for patch in (dict(backend="WebGPU"), dict(first=4006), dict(last=4023), dict(last=4120),
+                      dict(frame=None), dict(first=float("nan")), dict(calls=0), dict(blits=-1), dict(contacts=2)):
+            broken = copy.deepcopy(page)
+            broken["edges"][0]["submission"].update(patch)
+            with self.assertRaises(ValueError):
+                measure(self.ms, marker, 100, broken)
+
     def test_held_rim(self):
         # Fixed before either new gesture. Both strips use x 295–314 pt
         # and y 34–39, 68–73 pt in the original 820 × 1180 pt display.

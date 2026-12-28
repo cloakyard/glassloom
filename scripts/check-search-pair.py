@@ -43,7 +43,7 @@ def decode(movie):
             yield pts[take], bits[take], np.array(image).reshape(-1, 60, 590), marker
 
 
-def page_response(ms, marker, lift, page):
+def page_response(ms, marker, lift, page, *, submission=False):
     # Both intervals use one clock each. Never subtract a JavaScript
     # timestamp from a movie PTS or a UIKit receipt.
     changes = np.flatnonzero(np.diff(np.r_[False, marker > 128, False].astype(int)))
@@ -54,6 +54,7 @@ def page_response(ms, marker, lift, page):
             or np.any((marker > 48) & (marker < 207))):
         raise ValueError("Invalid page contact marker")
     result = {}
+    submission = submission or any("submission" in edge for edge in page["edges"])
     for name, edge, event, visible in zip(("down", "up"), page["edges"],
                                           (page["events"][0], page["events"][-1]),
                                           (ms[on], ms[off]-lift), strict=True):
@@ -65,6 +66,30 @@ def page_response(ms, marker, lift, page):
         result[name] = dict(dispatchMs=round(received-stamp, 1),
                             callbackMs=round(callback-received, 1),
                             markerMs=round(float(visible), 1))
+        if submission:
+            # A booked render can run before the contact's own rAF callback.
+            # Compare animation timestamps to spot an extra frame. Neither
+            # a JS draw nor a queue submission measures GPU completion.
+            cycle = edge.get("submission")
+            if not isinstance(cycle, dict) or cycle.get("backend") != page["backend"]:
+                raise ValueError("Missing or mismatched overlay submission")
+            first, last, tick = (cycle.get(k) for k in ("first", "last", "frame"))
+            calls, blits, contacts = (cycle.get(k) for k in ("calls", "blits", "contacts"))
+            if (not all(type(t) in (float, int) and np.isfinite(t) for t in (first, last, tick))
+                    or not all(type(n) is int for n in (calls, blits, contacts))
+                    or first < received or last < first or tick > first+1
+                    or calls < 1 or blits < 0 or contacts not in (1, 2)
+                    or (page["backend"] == "WebGPU" and blits)):
+                raise ValueError("Invalid overlay submission")
+            result[name].update(eventToFirstMs=round(first-stamp, 1), eventToLastMs=round(last-stamp, 1),
+                                issueFrameDeltaMs=round(tick-frame, 1))
+    if submission:
+        down, up = (edge["submission"] for edge in page["edges"])
+        if down["contacts"] == 2 or up["contacts"] == 2:
+            if down != up:
+                raise ValueError("Mismatched shared overlay submission")
+        elif down["last"] > up["first"]:
+            raise ValueError("Reordered overlay submissions")
     return result
 
 
@@ -202,7 +227,8 @@ def grade(folder, name, baseline, press=False, *, record_late=False, late_strips
         if web and ("edges" in pages[i] or (folder.parent / "page-marker").exists()):
             if "edges" not in pages[i]:
                 raise ValueError("Missing page contact receipts")
-            result["response"] = page_response(ms, marker, lift, pages[i])
+            result["response"] = page_response(ms, marker, lift, pages[i],
+                                               submission=(folder.parent / "page-submission").exists())
         if result["crossingFrames"] and not (baseline and web):
             raise ValueError(f"Detached Search crossed the gap in {name} take {i+1}: {result}")
         print(name, i+1, result, flush=True)
