@@ -207,6 +207,18 @@ on:
       - 'scripts/test_search_pair.py'
       - 'scripts/inspect-macos.py'
       - 'scripts/test_inspect_macos.py'
+      - 'scripts/check-webkit-menu-focus'
+      - 'reference/search-web/MenuFocus*'
+      - 'evidence/verification/menu-focus/**'
+      - 'site/scripts/test-default-motion.mjs'
+      - 'scripts/verify-default-motion.py'
+      - 'scripts/test_default_motion.py'
+      - 'scripts/verify-shapes.py'
+      - 'scripts/verify-web-shapes.py'
+      - 'evidence/verification/shapes/response/**'
+      - 'evidence/verification/shapes/windows/shapes-*/**'
+      - 'evidence/interaction/capsule-refraction/shapes/**'
+      - 'evidence/interaction/shapes/**'
       - 'scripts/check-webkit-menu-shadow'
       - 'scripts/webkit_fixture.py'
       - 'scripts/check-webkit-button'
@@ -510,6 +522,14 @@ jobs:
             evidence/verification/dock-feedback/package
             evidence/verification/dock-feedback/scale
             evidence/verification/dock-feedback/release/scale
+            evidence/verification/menu-focus
+            evidence/verification/shapes/response
+            evidence/verification/shapes/windows/shapes-dark
+            evidence/verification/shapes/windows/shapes-light
+            evidence/interaction/shapes/light
+            evidence/interaction/shapes/dark
+            evidence/interaction/shapes/linux
+            evidence/interaction/capsule-refraction/shapes
             evidence/verification/search-focus-loss/ipad
             evidence/interaction/convergence/search-web/disabled-exit
             evidence/verification/search-parity/scale
@@ -602,6 +622,9 @@ jobs:
           /usr/bin/python3 scripts/check-tablet-drag.py --dwell --viewer "$RUNNER_TEMP/tablet-dwell.html"
           /usr/bin/python3 scripts/check-tablet-repeats.py --compare transit --check
           /usr/bin/python3 -m unittest scripts.test_tablet_repeats scripts.test_search_drag_clock scripts.test_search_tap_clock scripts.test_search_pair
+          /usr/bin/python3 -m unittest discover -s scripts -p test_default_motion.py
+          /usr/bin/python3 scripts/verify-default-motion.py --check-recorded
+          /usr/bin/python3 scripts/check-webkit-menu-focus --check-recorded
           /usr/bin/python3 scripts/check-webkit-menu-shadow --check-recorded
           /usr/bin/python3 scripts/check-webkit-button --check-recorded
           /usr/bin/python3 -m unittest scripts.test_webkit_button

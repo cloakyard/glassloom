@@ -31,3 +31,32 @@ With site dependencies and Playwright browsers installed, run either command fro
 node site/scripts/test-menu-focus.mjs
 GLASSLOOM_WEB_PACKAGE=/path/to/unpacked/web node site/scripts/test-menu-focus.mjs
 ```
+
+## WKWebView touch checks
+
+The [iPhone 17](iPhone-17.json) and [iPad A16](iPad-A16.json) simulator replays on December 29, 2026 used iOS and iPadOS 27.3 (24C64), Xcode 27.3 (27C47) and macOS 27.3.1 (26C91). The staged module `glassloom-83934282eb4d381e` matched the extracted Web ZIP byte for byte. Its command handler matched the revised headless build.
+
+The [XCTest](../../../reference/search-web/MenuFocusTests.swift) tapped the opener and then the visible Edit row in portrait orientation. Each row was at least 44 pt tall. The [page](../../../reference/search-web/MenuFocus.html) recorded trusted primary touch down and up events and trusted clicks. At the moment of the row click the menu was open and the command enabled. The read-only editor then received focus and either left Edit enabled or disabled it synchronously.
+
+| Expected result across both devices and both roots | Previous | Current |
+| --- | ---: | ---: |
+| Run Edit on Lake exactly once in the normal case | 4/4 | 4/4 |
+| Cancel Edit when the editor disables it during dismissal | 0/4 | 4/4 |
+| Close the panel and leave focus on the editor in both cases | 8/8 | 8/8 |
+
+Each device ran the same two cases in the document and a closed shadow root. The simulator checks cover only those two cases. They leave physical touch, the onscreen keyboard, VoiceOver speech and animation timing unverified.
+
+## Repeat on iOS and iPadOS
+
+Use a Mac with Xcode 27.3, the iOS 27.3 simulator runtime, XcodeGen, Python 3 and Node.js. Stop both VMs first. The [runner](../../../scripts/check-webkit-menu-focus) creates and deletes one temporary device at a time. It stages the packaged Web modules without modifying them.
+
+```sh
+out=$(mktemp -d)
+node ports/web/build.mjs "$out/current"
+mkdir "$out/source"
+git archive 937f24b8d ports/web shaders LICENSE crates/glassloom/src/calibration.rs | tar -x -C "$out/source"
+node "$out/source/ports/web/build.mjs" "$out/before"
+python3 scripts/check-webkit-menu-focus "$out/current" "$out/results" --baseline "$out/before"
+```
+
+An extracted Web ZIP directory can replace `"$out/current"`. Omit `--baseline "$out/before"` for current-only verification. To check both saved traces without launching Xcode, run `python3 scripts/check-webkit-menu-focus --check-recorded`.

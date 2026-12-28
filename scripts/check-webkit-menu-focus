@@ -1,0 +1,88 @@
+#!/usr/bin/env python3
+"""Verify that WKWebView honors command revocation during focus restoration."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import tempfile
+
+from webkit_fixture import MODELS, RUNTIME, SOURCE, capture, host, stage_module
+
+SAVED = SOURCE.parents[1] / "evidence/verification/menu-focus"
+ARCHIVE = {
+    "previous": ("glassloom-822f076d84f558cd", "068c285ebba35f2abfe0913fffe1480e3bfb12a11240cd1bde79df9ae8a10f75"),
+    "current": ("glassloom-83934282eb4d381e", "1ccfa66392f74412e4c66cba69e96163ac2335c168aadbd1a2a41e485f309d7b"),
+}
+
+
+def stage(package, dest):
+    module = stage_module(package, dest)
+    return dict(module=module, commandsSha256=hashlib.sha256((dest / "commands.mjs").read_bytes()).hexdigest())
+
+
+def check(report, model, *, archived=False):
+    if report["model"] != model or report["runtime"] != RUNTIME:
+        raise ValueError("Mismatched menu focus simulator")
+    packages = report["packages"]
+    if archived and packages != {k: dict(module=m, commandsSha256=s) for k, (m, s) in ARCHIVE.items()}:
+        raise ValueError("Unexpected archived Web modules")
+    if "current" not in packages or len({p["commandsSha256"] for p in packages.values()}) != len(packages):
+        raise ValueError("Missing current module or duplicate commands implementation")
+    expected = {}
+    for version in packages:
+        for tree in ("Document", "Closed"):
+            for mode in ("Normal", "Revoke"):
+                events = [f"{kind} {target}" for target in ("trigger", "Edit")
+                          for kind in ("pointerdown", "pointerup", "click")]
+                events.append("restore" if mode == "Normal" else "restore and revoke")
+                if mode == "Normal" or version == "previous":
+                    events.append("run Lake")
+                name = f"{version.title()} {tree} {mode}"
+                expected[name] = dict(events=events, available=True, touch=True, focused=True, dismissed=True)
+    if report["records"] != expected:
+        for name, sample in expected.items():
+            observed = report["records"].get(name)
+            if observed != sample:
+                raise ValueError(f"{model} {name} expected {sample}, observed {observed}")
+        raise ValueError("Unexpected extra menu focus observations")
+    print("Verified", model, len(expected), "menu focus trials", flush=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("package", type=Path, nargs="?", help="extracted Web ZIP or ports/web/build.mjs output")
+    parser.add_argument("output", type=Path, nargs="?", help="new directory for reports and Xcode logs")
+    parser.add_argument("--baseline", type=Path, help="also reproduce the bug with a pre-fix package")
+    parser.add_argument("--model", choices=MODELS, help="limit to one model")
+    parser.add_argument("--check-recorded", action="store_true", help="validate saved traces without Xcode")
+    args = parser.parse_args()
+    if args.check_recorded:
+        if args.package or args.output or args.model or args.baseline:
+            parser.error("Use --check-recorded alone")
+        for model in MODELS:
+            check(json.loads((SAVED / (model + ".json")).read_text()), model, archived=True)
+        return
+    if not args.package or not args.output:
+        parser.error("Expected package and output directories")
+    out = args.output.resolve()
+    out.mkdir(parents=True)
+    with tempfile.TemporaryDirectory(dir=out) as tmp:
+        source = Path(tmp)
+        pages = source / "pages"
+        pages.mkdir()
+        packages = {"current": stage(args.package, pages / "current")}
+        html = (SOURCE / "MenuFocus.html").read_text()
+        if args.baseline:
+            packages["previous"] = stage(args.baseline, pages / "previous")
+            html = html.replace('data-baseline="off"', 'data-baseline="on"')
+        (pages / "explore.html").write_text(html)
+        with host(source, "MenuFocusTests.swift") as traces:
+            for model in [args.model] if args.model else MODELS:
+                records, _ = capture(model, source, out, traces, name="Menu Focus")
+                report = dict(model=model, runtime=RUNTIME, packages=packages, records=records)
+                (out / (model + ".json")).write_text(json.dumps(report, indent=2) + "\n")
+                check(report, model)
+
+
+if __name__ == "__main__":
+    main()

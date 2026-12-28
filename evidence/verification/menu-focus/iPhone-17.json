@@ -1,0 +1,142 @@
+{
+  "model": "iPhone-17",
+  "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-3",
+  "packages": {
+    "current": {
+      "module": "glassloom-83934282eb4d381e",
+      "commandsSha256": "1ccfa66392f74412e4c66cba69e96163ac2335c168aadbd1a2a41e485f309d7b"
+    },
+    "previous": {
+      "module": "glassloom-822f076d84f558cd",
+      "commandsSha256": "068c285ebba35f2abfe0913fffe1480e3bfb12a11240cd1bde79df9ae8a10f75"
+    }
+  },
+  "records": {
+    "Previous Document Normal": {
+      "events": [
+        "pointerdown trigger",
+        "pointerup trigger",
+        "click trigger",
+        "pointerdown Edit",
+        "pointerup Edit",
+        "click Edit",
+        "restore",
+        "run Lake"
+      ],
+      "touch": true,
+      "available": true,
+      "focused": true,
+      "dismissed": true
+    },
+    "Previous Document Revoke": {
+      "events": [
+        "pointerdown trigger",
+        "pointerup trigger",
+        "click trigger",
+        "pointerdown Edit",
+        "pointerup Edit",
+        "click Edit",
+        "restore and revoke",
+        "run Lake"
+      ],
+      "touch": true,
+      "available": true,
+      "focused": true,
+      "dismissed": true
+    },
+    "Previous Closed Normal": {
+      "events": [
+        "pointerdown trigger",
+        "pointerup trigger",
+        "click trigger",
+        "pointerdown Edit",
+        "pointerup Edit",
+        "click Edit",
+        "restore",
+        "run Lake"
+      ],
+      "touch": true,
+      "available": true,
+      "focused": true,
+      "dismissed": true
+    },
+    "Previous Closed Revoke": {
+      "events": [
+        "pointerdown trigger",
+        "pointerup trigger",
+        "click trigger",
+        "pointerdown Edit",
+        "pointerup Edit",
+        "click Edit",
+        "restore and revoke",
+        "run Lake"
+      ],
+      "touch": true,
+      "available": true,
+      "focused": true,
+      "dismissed": true
+    },
+    "Current Document Normal": {
+      "events": [
+        "pointerdown trigger",
+        "pointerup trigger",
+        "click trigger",
+        "pointerdown Edit",
+        "pointerup Edit",
+        "click Edit",
+        "restore",
+        "run Lake"
+      ],
+      "touch": true,
+      "available": true,
+      "focused": true,
+      "dismissed": true
+    },
+    "Current Document Revoke": {
+      "events": [
+        "pointerdown trigger",
+        "pointerup trigger",
+        "click trigger",
+        "pointerdown Edit",
+        "pointerup Edit",
+        "click Edit",
+        "restore and revoke"
+      ],
+      "touch": true,
+      "available": true,
+      "focused": true,
+      "dismissed": true
+    },
+    "Current Closed Normal": {
+      "events": [
+        "pointerdown trigger",
+        "pointerup trigger",
+        "click trigger",
+        "pointerdown Edit",
+        "pointerup Edit",
+        "click Edit",
+        "restore",
+        "run Lake"
+      ],
+      "touch": true,
+      "available": true,
+      "focused": true,
+      "dismissed": true
+    },
+    "Current Closed Revoke": {
+      "events": [
+        "pointerdown trigger",
+        "pointerup trigger",
+        "click trigger",
+        "pointerdown Edit",
+        "pointerup Edit",
+        "click Edit",
+        "restore and revoke"
+      ],
+      "touch": true,
+      "available": true,
+      "focused": true,
+      "dismissed": true
+    }
+  }
+}

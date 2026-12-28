@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en" data-baseline="off">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glassloom command focus</title>
+<style>
+  body { margin: 90px 14px; display: grid; gap: 18px; }
+</style>
+<body>
+<script type="module">
+  const records = {};
+  let index = 0;
+  const versions = document.documentElement.dataset.baseline === "on" ? ["Previous", "Current"] : ["Current"];
+  for (const version of versions) {
+    const path = "./" + version.toLowerCase();
+    const {mountCommands} = await import(path + "/commands.mjs");
+    for (const tree of ["Document", "Closed"]) for (const mode of ["Normal", "Revoke"]) {
+      const name = [version, tree, mode].join(" ");
+      const host = document.body.appendChild(document.createElement("article"));
+      const scope = tree === "Closed" ? host.attachShadow({mode:"closed"}) : host;
+      scope.innerHTML = `<link rel="stylesheet" href="${path}/commands.css">
+        <style>
+          section { display:flex; align-items:center; gap:8px; }
+          nav > button { min-height:46px; width:250px; font:600 16px system-ui; }
+          input { min-width:0; width:80px; font:16px system-ui; }
+        </style>
+        <section><nav></nav><input aria-label="Editor" value="Lake" readonly></section>`;
+      const root = scope.querySelector("section"), editor = root.querySelector("input");
+      const sample = records[name] = {events:[]};
+      let allowed = true;
+      const item = {
+        id:"edit", label:"Edit", enabled:()=>allowed,
+        run:target=>sample.events.push("run " + target.name),
+      };
+      const menu = mountCommands(root,{
+        bar:root.querySelector("nav"), context:()=>({element:editor,name:editor.value}),
+        menus:[{label:name,groups:[{id:"actions",items:[item]}]}],
+      });
+      const panel = root.querySelector('[role="menu"]'), [trigger] = menu.triggers;
+      editor.addEventListener("focus",()=>{
+        if (mode === "Revoke") allowed = false;
+        sample.events.push(allowed ? "restore" : "restore and revoke");
+      });
+      for (const type of ["pointerdown","pointerup","pointercancel","click"]) {
+        root.addEventListener(type,event=>{
+          if (!event.isTrusted || (type !== "click" && !(event.isPrimary && event.pointerType === "touch"))) return;
+          const target = event.target.closest("button");
+          sample.events.push(type + " " + (target === trigger ? "trigger" : target?.textContent));
+          if (type !== "click" || target === trigger) return;
+          sample.touch = panel.hasAttribute("data-touch");
+          sample.available = allowed && !target.disabled && panel.matches(":popover-open");
+          // Observe the final state after the packaged click listener and
+          // any synchronous focus callbacks it invoked have finished.
+          setTimeout(()=>{
+            sample.focused = editor.getRootNode().activeElement === editor;
+            sample.dismissed = !panel.matches(":popover-open") && trigger.getAttribute("aria-expanded") === "false";
+            fetch("/trace",{method:"POST",body:JSON.stringify({index:++index,records})});
+          },0);
+        },{capture:true,passive:true});
+      }
+    }
+  }
+</script>
+</body>
+</html>
