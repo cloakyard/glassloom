@@ -34,9 +34,17 @@ for theme in ("light", "dark"):
     assert [i for i, r in enumerate(rows) if "tools" in r] == [5, 6, 7, 9]
     assert [r["strength"] for r in rows if "tools" in r] == [50, 50, 100, 100]
     assert [i for i, r in enumerate(rows) if r.get("minimized")] == [3]
+    controls = data["controls"]
+    disabled = 0
     for i, row in enumerate(rows):
         assert row["key"] == ("catalog" if i in (0, 3, 11) else "desk")
-    disabled = sum(not command[key] for row in rows
-                   for command in data["controls"][row["controls"]].values()
-                   for key in ("enabled", "menuEnabled"))
+        index = row["controls"]
+        assert type(index) is int and 0 <= index < len(controls)
+        state = controls[index]
+        assert set(state) == {"desk", "tools"}
+        for command in state.values():
+            for label, flag in (("button", "enabled"), ("menu", "menuEnabled")):
+                assert isinstance(command[label], str) and command[label].strip()
+                assert isinstance(command[flag], bool)
+                disabled += not command[flag]
     print(f"{theme} · {len(rows)} window states · {disabled} disabled toggle readings · activation open")
