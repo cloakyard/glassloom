@@ -1,4 +1,7 @@
 export const sources = [
+  { path: "evidence/interaction/convergence/search-web/disabled-exit/README.md", file: "disabled-search-exit", label: "Leaving disabled Search on iPad" },
+  { path: "evidence/performance/pair-motion/README.md", file: "pair-motion-cost", label: "Picker and toolbar motion cost" },
+  { path: "evidence/performance/metal/gesture-depth/README.md", file: "metal-gesture-depth", label: "The first Metal frame after a pause" },
   { path: "evidence/performance/metal/variable-depth/README.md", file: "metal-variable-depth", label: "Metal queue depth when input speeds up" },
   { path: "evidence/performance/table-snapshots/README.md", file: "table-snapshots", label: "Selection during table drags and resizes" },
   { path: "evidence/performance/target-lookup/README.md", file: "target-lookup", label: "Control lookup and hit testing for agents" },

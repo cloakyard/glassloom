@@ -203,7 +203,7 @@ python3 scripts/inspect-macos.py run native/strength --scenario touch-retry --ca
 python3 scripts/inspect-macos.py watch native/views --scenario lost-button --capture failure --jsonl
 ```
 
-**Fifteen scenes cover 390 scenarios.** The first scenario listed for each scene is its default for `run` and `watch`. Thirteen [fixtures](../reference/inspection/scenes.rs) mount Glassloom controls in a 360 × 200 pt host. Glass Studio opens the actual example at 980 × 640 pt. Place Library opens a 680 × 400 pt window and a 440 × 218 pt Settings panel. The [scroll fixture](../reference/inspection/scroll.rs) adds a moving button and a fixed glass panel.
+**Fifteen scenes cover 398 scenarios.** The first scenario listed for each scene is its default for `run` and `watch`. Thirteen [fixtures](../reference/inspection/scenes.rs) mount Glassloom controls in a 360 × 200 pt host. Glass Studio opens the actual example at 980 × 640 pt. Place Library opens a 680 × 400 pt window and a 440 × 218 pt Settings panel. The [scroll fixture](../reference/inspection/scroll.rs) adds a moving button and a fixed glass panel.
 
 | Scene | Scenarios | What to inspect |
 | --- | --- | --- |
@@ -230,6 +230,7 @@ python3 scripts/inspect-macos.py watch native/views --scenario lost-button --cap
 | `native/range` | `mouse-queued-redirect`, `mouse-queued-reject`, `mouse-queued-replace` | Let the host redirect or reject a change, or replace a choice. |
 | `native/range` | `key-queued-repeat`, `key-queued-return`, `key-queued-next`, `key-queued-mouse` | Repeat and reverse a keyboard selection or follow it immediately with a click. |
 | `native/range` | `mouse-shared-return`, `touch-shared-return`, `mouse-shared-left`, `touch-shared-left`, `mouse-shared-unselected`, `touch-shared-unselected` | Return the shared capsule to the exact pickup point from both directions or from an unselected choice. |
+| `native/range` | `mouse-shared-catch-inner-left`, `touch-shared-catch-inner-left`, `mouse-shared-catch-inner-right`, `touch-shared-catch-inner-right`, `mouse-shared-catch-outer-left`, `touch-shared-catch-outer-left`, `mouse-shared-catch-outer-right`, `touch-shared-catch-outer-right` | [Catch the returning capsule](../evidence/verification/picker-native/README.md#catching-a-moving-capsule) on either side of a divider. Compare `capsuleCenterPt` at `returning`, `catch`, `resume` and `reverse`. A 15 pt move should translate the capsule by 15 pt with motion enabled. |
 | `native/range` | `mouse-transfer`, `mouse-transfer-burst`, `touch-transfer`, `touch-transfer-burst`, `touch-drag-transfer`, `touch-drag-transfer-burst` | Move focus to Pin before release. Repeat without a paint between the two events. |
 | `native/check` | `click`, `key-toggle`, `touch-tap`, `lost-burst`, `restart-outside`, `mouse-owner`, `mouse-away`, `mouse-takeover`, `touch-escape`, `touch-deactivate`, `touch-key`, `mouse-key-burst` | Check the checkbox mark and count value changes after a click, Space, a tap and an interrupted press. |
 | `native/check` | `mouse-transfer`, `mouse-transfer-burst`, `touch-transfer`, `touch-transfer-burst` | Move focus to Pin before release. Repeat without a paint between the two events. |
@@ -410,7 +411,7 @@ python3 scripts/compare-slider-scrubbing.py --check --traces evidence/macos/insp
 
 ### Run a native suite
 
-Use a scene name to run all its scenarios. Omit the name to run all 390. The first command saves every slider checkpoint. The second saves frames only for failed assertions.
+Use a scene name to run all its scenarios. Omit the name to run all 398. The first command saves every slider checkpoint. The second saves frames only for failed assertions.
 
 ```sh
 python3 scripts/inspect-macos.py suite native/strength --jobs 3 --capture frames
@@ -421,7 +422,7 @@ The runner builds once and pins the verified executable for the suite. Each scen
 
 Read the top-level `phase` and `status` first. Require `suite` and `passed`. The report counts successful scenarios in `passed` and individual checks in `checked`. Each entry in `results` has its own scene, scenario and status, in catalog order. Inspect its checkpoints, failures, artifacts or diagnostics just as for a single replay. If display or accessibility settings differ, or the viewport changes within a host, the suite fails with `reason` set to `settings-changed`. Restore consistent settings and rerun the suite.
 
-The macOS 27.3.1 run passed all 390 scenarios and 30,022 checks on an M2 Max at 2× in Dark appearance. The [64 picker scenarios](../evidence/verification/picker-queued/README.md) covered 4,314 checks. The [22 context menu scenarios](../evidence/macos/inspection/context-interruptions/README.md) covered 1,710 checks. The [34 menu scenarios](../evidence/verification/menu-native/README.md) covered 2,428 checks. The [21 split view scenarios](../evidence/macos/inspection/split-focus/README.md) accounted for 1,191 checks. The [two tab layouts](../evidence/verification/tab-edges/README.md) accounted for 3,793 checks and [sliders](../evidence/macos/inspection/slider-focus/README.md) for 3,391. Input and activation were simulated. The number of checks can vary with display and accessibility settings.
+The macOS 27.3.1 run passed all 398 scenarios and 30,758 checks on an M2 Max at 2× in Dark appearance. The [72 picker scenarios](../evidence/verification/picker-native/README.md#catching-a-moving-capsule) covered 5,050 checks, including [queued changes](../evidence/verification/picker-queued/README.md). The [22 context menu scenarios](../evidence/macos/inspection/context-interruptions/README.md) covered 1,710 checks. The [34 menu scenarios](../evidence/verification/menu-native/README.md) covered 2,428 checks. The [21 split view scenarios](../evidence/macos/inspection/split-focus/README.md) accounted for 1,191 checks. The [two tab layouts](../evidence/verification/tab-edges/README.md) accounted for 3,793 checks and [sliders](../evidence/macos/inspection/slider-focus/README.md) for 3,391. Input and activation were simulated. The number of checks can vary with display and accessibility settings.
 
 ### Inspect focus transfer before paint
 

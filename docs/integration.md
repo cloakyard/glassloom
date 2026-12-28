@@ -286,7 +286,7 @@ python3 scripts/inspect-macos.py run native/scroll --scenario touch-cancel --cap
 python3 scripts/inspect-macos.py watch native/soundings --scenario drag-reverse --jsonl
 ```
 
-The suite builds once for all 390 scenarios. The macOS 27.3.1 run passed 30,022 checks with simulated input. Check the top-level `status` and examine each case in `results`. A source edit during a run makes the whole suite stale. Repeat after saving or use `watch` to follow a single interaction.
+The suite builds once for all 398 scenarios. The macOS 27.3.1 run passed 30,758 checks with simulated input. Check the top-level `status` and examine each case in `results`. A source edit during a run makes the whole suite stale. Repeat after saving or use `watch` to follow a single interaction.
 
 For a single replay, open the images listed in `artifacts` and read `observations.checkpoints`. The slider should reach 100 and return to 50. When the switch reverses, its lens should move both ways with no change to the host value. The tab preview should return to Today without changing the panel. In the scroll scene, the content moves 48 pt behind a fixed glass panel. After cancellation, the next tap should fire exactly once.
 
@@ -3658,6 +3658,8 @@ Left and Right move the ring through available choices and wrap. Space commits. 
 If the selected option becomes unavailable, the app keeps its stored index. The picker dims the selected face and puts the ring on an available choice. No change callback fires until the user commits a different choice. When every choice is unavailable, Tab skips the picker. Disabling the focused picker or switch hands focus to the next available control.
 
 Try this in [Preferences](../crates/glassloom/examples/preferences/scene.rs). Press **3** to focus the sound picker, **Right** to preview Drop and **D** to toggle its availability. **A** locks the sound picker, **V** locks previews and **B** locks both notification controls. Press the same key again to unlock. [Compare a cancelled edit](https://glassloom.cloakyard.com/showcase/studies/#preferences).
+
+For a picker inside an existing glass plate, use [Aperture’s material selector](../crates/glassloom/examples/aperture.rs) as an example of `.on_shared_surface(...)`. Drag a choice partway across its slot, lift and press the capsule again while it returns. The next drag [continues from the last painted position](../evidence/verification/picker-native/README.md#catching-a-moving-capsule), even over the adjoining choice. The index still changes only on release over an available option.
 
 The default track follows the measured translucent Mac control. Call `.strength(fraction)` to paint the app’s Clear–Regular–Frosted material behind it. Use `.opaque(reduce_transparency)`, `.disabled(is_disabled)`, `.accent(color)`, or `.track_focus(&handle)` to supply host settings. Each option gets the same width, based on the longest label. [Complete example](../crates/glassloom/examples/picker.rs) · [Native comparison](research.md#desktop-segmented-picker)
 
