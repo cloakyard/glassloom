@@ -82,6 +82,8 @@ on:
       - 'site/scripts/test-inspection.mjs'
       - 'site/scripts/test-control-cadence.mjs'
       - 'site/scripts/test-control-input.mjs'
+      - 'site/scripts/test-picker-interruptions.mjs'
+      - 'site/scripts/test-navigation-input.mjs'
       - 'site/scripts/measure-search-cadence.mjs'
       - 'site/scripts/measure-back-pressure.mjs'
       - 'evidence/interaction/convergence/search-web/cadence/**'
@@ -383,8 +385,11 @@ jobs:
         run: node site/scripts/test-inspection.mjs
       - name: Verify shared control motion at 60 and 120 Hz
         run: node site/scripts/test-control-cadence.mjs
-      - name: Check keyboard input and canceled actions in Search, tabs and pickers
-        run: node site/scripts/test-control-input.mjs
+      - name: Check keyboard input, interruption and focus in navigation and pickers
+        run: |
+          node site/scripts/test-control-input.mjs
+          node site/scripts/test-picker-interruptions.mjs
+          node site/scripts/test-navigation-input.mjs
       - name: Recompute Search timing from the saved queue and browser callbacks
         run: |
           for report in evidence/interaction/convergence/search-web/cadence/*.json; do

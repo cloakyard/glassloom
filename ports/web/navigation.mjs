@@ -1,7 +1,7 @@
 import {availableTab, bindEditorDock, dockOptions} from "./editor-dock.mjs";
 import {tabNavigation} from "./editor-space.mjs";
 import {bindDivider} from "./panes.mjs";
-import {disabledRegion, trackComposition} from "./contact.mjs";
+import {disabledRegion, preventReturnRepeat, trackComposition} from "./contact.mjs";
 
 // Controls report user changes. Hosts can restore a snapshot with update()
 // without generating a second change or adding another history entry.
@@ -213,6 +213,14 @@ export function mountTabDock(root, {selection, hiddenSections = [], order = [], 
     }};
 }
 
+// A host can cancel a route in capture, or disable its panel while a
+// command is in flight. Include hidden ancestors across shadow boundaries.
+function canNavigate(event, root, button) {
+  return !event.defaultPrevented && button && root.contains(button) &&
+    !button.matches(":disabled") && !disabledRegion(button) &&
+    !event.composedPath().some(node => node.hidden);
+}
+
 export function mountNavigationStack(root, onChange = () => {}) {
   const events = new AbortController();
   const pages = keyed(root, "data-route");
@@ -226,7 +234,7 @@ export function mountNavigationStack(root, onChange = () => {}) {
   const valid = sequence => Array.isArray(sequence) && sequence.every(key => pages.has(key));
   function update(value) {
     if (!valid(value?.path) || !valid(value.saved)) return false;
-    const focus = document.activeElement;
+    const focus = root.getRootNode().activeElement;
     const inside = root.contains(focus);
     path = [...value.path];
     saved = [...value.saved];
@@ -245,9 +253,16 @@ export function mountNavigationStack(root, onChange = () => {}) {
   function change(next, bookmark = saved) {
     if (update({path: next, saved: bookmark})) onChange(snapshot());
   }
+  // Holding Return through a push must not open the next destination
+  // or activate Back after focus transfers to the remaining action.
+  root.addEventListener("keydown", event => {
+    const button = event.target.closest("button");
+    if (button && (button === back || button === home || button === restore ||
+        button.hasAttribute("data-destination"))) preventReturnRepeat(event);
+  }, {signal:events.signal});
   root.addEventListener("click", event => {
     const button = event.target.closest("button");
-    if (!button || button.disabled) return;
+    if (!canNavigate(event, root, button)) return;
     if (button === back) change(path.slice(0, -1));
     else if (button === home) change([], path);
     else if (button === restore) change(saved);
@@ -274,7 +289,7 @@ export function mountSplitView(root, {compactBelow = 520, onChange = () => {}} =
   const snapshot = () => ({folder, collapsed});
   function paint() {
     const open = compact ? compactOpen : !collapsed;
-    const focused = document.activeElement;
+    const focused = root.getRootNode().activeElement;
     const inSidebar = sidebar.contains(focused);
     root.toggleAttribute("data-compact", compact);
     sidebar.hidden = !open;
@@ -290,12 +305,14 @@ export function mountSplitView(root, {compactBelow = 520, onChange = () => {}} =
     paint();
     return true;
   }
-  for (const [key, button] of choices) button.addEventListener("click", () => {
-    if (key === folder) return;
+  for (const [key, button] of choices) button.addEventListener("click", event => {
+    if (key === folder || !canNavigate(event, sidebar, button)) return;
     update({folder: key, collapsed});
     onChange(snapshot());
   }, {signal});
-  toggle.addEventListener("click", () => {
+  toggle.addEventListener("keydown", preventReturnRepeat, {signal});
+  toggle.addEventListener("click", event => {
+    if (!canNavigate(event, root, toggle)) return;
     if (compact) compactOpen = !compactOpen;
     else collapsed = !collapsed;
     paint();
