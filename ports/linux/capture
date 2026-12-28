@@ -383,7 +383,12 @@ if [[ ${GLASS_LIGHTBOX:-0} == 1 ]]; then
 fi
 GLASS_TRACE_FIXTURE=1 RUST_LOG=info "$binary" "${options[@]}" >"$out/window.log" 2>&1 &
 app_pid=$!
-for _ in {1..200}; do
+# A 100 ms polling interval can miss the entire pipeline build. Detect
+# the first mapped window promptly for the two-key interruption study.
+polls=200
+pause=.1
+if [[ -n ${GLASS_CLEAR_INTERRUPT:-} ]]; then polls=2000; pause=.01; fi
+for ((i=0; i<polls; i++)); do
     kill -0 "$app_pid" || { cat "$out/window.log" >&2; exit 1; }
     if [[ $backend == x11 ]]; then
         wid=$(xdotool search --onlyvisible --name "^$title$" 2>/dev/null | head -1) || true
@@ -391,7 +396,7 @@ for _ in {1..200}; do
     elif rect >/dev/null 2>&1; then
         break
     fi
-    sleep .1
+    sleep "$pause"
 done
 focus_fixture
 if [[ -n ${GLASS_CLEAR_INTERRUPT:-} ]]; then

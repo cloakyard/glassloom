@@ -210,9 +210,43 @@ enum SurfaceWork {
 struct SurfaceSlot {
     pipeline: std::sync::OnceLock<gpu::RenderPipeline>,
     work: std::sync::Mutex<SurfaceWork>,
+    first_tint: std::sync::Mutex<Option<std::time::Instant>>,
+    presented: std::sync::Condvar,
 }
 
 impl SurfaceSlot {
+    // Compiling on llvmpipe's first private submit can stall acquisition
+    // and submission of a pending cancel or strength change. Give the next
+    // live frame priority for at most two 60 Hz intervals after the tint.
+    fn presented(&self, tint: bool) {
+        let mut start = self.first_tint.lock().unwrap();
+        if tint {
+            start.get_or_insert_with(std::time::Instant::now);
+        } else if start.take().is_some() {
+            self.presented.notify_one();
+        }
+    }
+
+    fn yield_to_input(&self) {
+        let start = self.first_tint.lock().unwrap();
+        let Some(remaining) = start.and_then(|t| {
+            std::time::Duration::from_nanos(1_000_000_000 / 30).checked_sub(t.elapsed())
+        }) else {
+            return;
+        };
+        #[cfg(debug_assertions)]
+        let timing = preparation_timing::interrupt();
+        // Only the private worker waits, never the live encoder. Drop
+        // the guard before submission, including after a timeout.
+        drop(
+            self.presented
+                .wait_timeout_while(start, remaining, |t| t.is_some())
+                .unwrap(),
+        );
+        #[cfg(debug_assertions)]
+        preparation_timing::end("yield", timing);
+    }
+
     fn request(&self) -> bool {
         if self.pipeline.get().is_some() {
             return false;
@@ -258,6 +292,14 @@ pub(crate) struct Warmup {
 }
 
 impl Warmup {
+    pub(crate) fn presented(&self, request: Option<gpui::GlassPreparation>) {
+        if let Some(slot) = &self.surface {
+            slot.presented(
+                request.is_some_and(|kind| kind.contains(gpui::GlassPreparation::REVEAL)),
+            );
+        }
+    }
+
     pub(crate) fn new(
         format: gpu::TextureFormat,
         software: bool,
@@ -628,6 +670,15 @@ pub(crate) mod preparation_timing {
         *ENABLED.get_or_init(|| std::env::var_os("GLASS_PREPARATION_TIMING").is_some())
     }
 
+    pub(crate) fn interrupt_enabled() -> bool {
+        static INTERRUPT: OnceLock<bool> = OnceLock::new();
+        *INTERRUPT.get_or_init(|| enabled() && std::env::var_os("GLASS_CLEAR_INTERRUPT").is_some())
+    }
+
+    pub(crate) fn interrupt() -> Option<SystemTime> {
+        interrupt_enabled().then(SystemTime::now)
+    }
+
     pub(crate) fn start() -> Option<SystemTime> {
         enabled().then(SystemTime::now)
     }
@@ -922,6 +973,9 @@ impl GlassTarget {
             },
         );
         let commands = encoder.finish();
+        if !lifted && let Some(slot) = &self.ordinary {
+            slot.yield_to_input();
+        }
         // Bracket only the submit call. The replay process uses the same
         // system clock to bracket dispatch, and monotonic time for motion.
         #[cfg(debug_assertions)]

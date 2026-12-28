@@ -643,7 +643,7 @@ for backend in x11 wayland; do
                 set -- -e GLASS_IMAGES=1 -e GLASS_CLEAR_CHART="$clear_chart"
                 if [ "$clear_timing" = 1 ]; then
                     set -- "$@" -e GLASS_CLEAR_TIMING=1
-                    if [ "$clear_interrupt" != 0 ]; then set -- "$@" -e GLASS_CLEAR_INTERRUPT="$clear_interrupt"; fi
+                    if [ "$clear_interrupt" != 0 ]; then set -- "$@" -e GLASS_PREPARATION_TIMING=1 -e GLASS_CLEAR_INTERRUPT="$clear_interrupt"; fi
                     # Keep historical first-draw runs cold unless explicitly paired.
                     if [ "$clear_prepared" = 0 ]; then set -- "$@" -e GLASS_PROBE_COLD=1; fi
                 fi

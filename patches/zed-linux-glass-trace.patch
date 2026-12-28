@@ -1,0 +1,27 @@
+--- a/crates/gpui_wgpu/src/wgpu_renderer.rs
++++ b/crates/gpui_wgpu/src/wgpu_renderer.rs
+@@ -1249,2 +1249,4 @@
++        #[cfg(debug_assertions)]
++        let surface_start = crate::liquid_glass::preparation_timing::interrupt();
+         #[cfg(feature = "glass-recovery-probe")]
+         let acquisition = match NEXT_FAULT.take() {
+@@ -1299,2 +1301,4 @@
++        #[cfg(debug_assertions)]
++        crate::liquid_glass::preparation_timing::end("acquire", surface_start);
+         // The acquired texture is the authority on frame dimensions; the surface
+         // configuration is only a request.
+@@ -1313,3 +1317,7 @@
++        #[cfg(debug_assertions)]
++        let present = crate::liquid_glass::preparation_timing::interrupt();
+         core.resources.queue.present(frame);
++        #[cfg(debug_assertions)]
++        crate::liquid_glass::preparation_timing::end("present", present);
+         // Submission can precede execution by multiple frames on software
+         // Vulkan. Synchronize the recovery fixture before desktop readback.
+@@ -1629,5 +1637,5 @@
+         #[cfg(debug_assertions)]
+         let timed_surface = crate::liquid_glass::preparation_timing::start()
+-            .filter(|_| scene.backdrops.iter().any(|lens| lens.bend >= 0.));
++            .filter(|_| crate::liquid_glass::preparation_timing::interrupt_enabled() || scene.backdrops.iter().any(|lens| lens.bend >= 0.));
+         let glass = if scene.backdrops.is_empty() {
+             if let Some(glass) = &mut self.glass {

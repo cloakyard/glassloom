@@ -50,7 +50,7 @@ def release(index, requested):
 
 
 def apply_layers(tree):
-    for layer in ("scene", "wgpu", "fallback", *SHARED, "preparation", "ime"):
+    for layer in ("scene", "wgpu", "fallback", *SHARED, "preparation", "priority", "ime"):
         patch = (ROOT / f"patches/zed-linux-{layer}.patch" if layer in SHARED
                  else PORT / f"{layer}.patch")
         print(f"Checking {patch.name}", flush=True)

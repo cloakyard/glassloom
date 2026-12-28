@@ -12,6 +12,43 @@ include!("../../../.deps/zed-linux/crates/gpui_wgpu/src/liquid_glass.rs");
 type Extent = (u32, u32);
 
 #[test]
+fn only_the_first_tint_reserves_a_turn_for_follow_up_input() {
+    use gpui::GlassPreparation as Request;
+    let pending = Warmup::new(gpu::TextureFormat::Rgba8Unorm, true, Request::SURFACE);
+    let slot = pending.surface.as_ref().unwrap();
+    let start = || *slot.first_tint.lock().unwrap();
+    pending.presented(Some(Request::SURFACE));
+    assert_eq!(start(), None);
+    let tint = Some(Request::SURFACE | Request::REVEAL);
+    pending.presented(tint);
+    let first = start().unwrap();
+    pending.presented(tint);
+    assert_eq!(start(), Some(first));
+    pending.presented(Some(Request::SURFACE)); // dismissed
+    assert_eq!(start(), None);
+    pending.presented(tint);
+    pending.presented(None); // strength changed without another request
+    assert_eq!(start(), None);
+
+    let hardware = Warmup::new(gpu::TextureFormat::Rgba8Unorm, false, Request::LIFTED);
+    hardware.presented(tint);
+    assert!(hardware.surface.is_none());
+}
+
+#[test]
+fn standalone_shader_cannot_receive_web_bevels_or_positive_zoom() {
+    let mut item = lens((64, 64), 0., 0., 1., 0.5);
+    for vertical in [false, true] {
+        item.vertical = vertical;
+        for depth in [-3., 0., 0.2] {
+            item.diameters[2] = depth;
+            assert_eq!(standalone(&item), depth <= 0.);
+            assert_eq!(material(&item)[19] as u32 & 28, 0);
+        }
+    }
+}
+
+#[test]
 fn concurrent_reveals_and_lift_completion_claim_one_surface_draw() {
     use std::sync::Barrier;
     use std::thread;
@@ -917,6 +954,12 @@ impl Probe {
             let mut live = GlassTarget::new(&self.device, (16, 16), format, false, true, None);
             warmup.share_pipelines(&mut live);
             let surface = live.ordinary.as_ref().unwrap();
+            // A pending window and its live target must observe the same
+            // tint deadline, including when the next frame dismisses it.
+            warmup.presented(Some(Request::SURFACE | Request::REVEAL));
+            assert!(surface.first_tint.lock().unwrap().is_some());
+            warmup.presented(None);
+            assert!(surface.first_tint.lock().unwrap().is_none());
             let lifted = live.lifted.as_ref().unwrap();
             assert!(warmup.ready().is_none() && lifted.get().is_none());
             if input == 0 {

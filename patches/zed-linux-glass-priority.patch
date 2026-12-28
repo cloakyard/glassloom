@@ -1,0 +1,25 @@
+--- a/crates/gpui/src/window.rs
++++ b/crates/gpui/src/window.rs
+@@ -6171,3 +6171,3 @@
+         // A switch-only worker can accept a surface request while lifting.
+-        self.prepare_glass(bounds, crate::GlassPreparation::SURFACE);
++        self.prepare_glass(bounds, crate::GlassPreparation::SURFACE | crate::GlassPreparation::REVEAL);
+         self.glass_reveal_pending = true;
+--- a/crates/gpui/src/scene.rs
++++ b/crates/gpui/src/scene.rs
+@@ -58,2 +58,4 @@
+         const LIFTED = 2;
++        /// The first frame of temporary feedback during surface preparation.
++        const REVEAL = 4;
+     }
+--- a/crates/gpui_wgpu/src/wgpu_renderer.rs
++++ b/crates/gpui_wgpu/src/wgpu_renderer.rs
+@@ -1319,2 +1319,8 @@
+         core.resources.queue.present(frame);
++        #[cfg(target_os = "linux")]
++        if let Some(pending) = &core.glass_preparation
++            && Arc::strong_count(pending) > 1
++        {
++            pending.presented(scene.prepare_glass.as_ref().map(|request| request.0));
++        }
+         #[cfg(debug_assertions)]
