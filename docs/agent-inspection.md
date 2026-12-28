@@ -2,7 +2,7 @@
 
 **Available in the 0.3 development checkout.** The [local inspector](../site/scripts/inspect.mjs) runs a named interaction and returns JSON plus optional PNGs. Choose [Web](#first-replay) for display-free Chromium or [macOS](#inspect-native-controls-on-macos) for real GPUI scenes drawn into a private Metal texture. Both run without a listening server.
 
-**[Drive your own Web app](agent-protocol.md).** Use `tree` for every light DOM node and its bounds, `verify` for the actual hit path, and `drive` to act, edit and reload in one browser. The [motion matrix](agent-protocol.md#measure-a-gesture) compares slider, switch and button behavior across three backgrounds. Open either report offline to inspect the frame and the measured data together.
+**[Drive your own Web app](agent-protocol.md).** Use `tree` for every light DOM node and its bounds, `verify` for the actual hit path, [`verify --edges`](agent-protocol.md#check-the-edges-of-a-control) for clipped or obstructed controls, and `drive` to act, edit and reload in one browser. The [motion matrix](agent-protocol.md#measure-a-gesture) compares slider, switch and button behavior across three backgrounds. Open either report offline to inspect the frame and the measured data together.
 
 For a live Ubuntu ARM64 desktop, use the [Wayland and XWayland checks](integration.md#check-wayland-and-xwayland-on-ubuntu-arm64). They open windows on the guest display. You can [verify the saved Ubuntu reports](../evidence/interaction/ubuntu-arm/README.md) without a guest or display.
 

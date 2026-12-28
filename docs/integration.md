@@ -2580,7 +2580,7 @@ Preparation costs CPU time even if the user never opens the overlay. Keep ordina
 
 If the overlay opens during software Vulkan preparation, Glassloom fits a temporary tint to the current material and backing. It follows the host bounds and radius. Refraction and continuous corners arrive with the live surface. If you use a Glassloom foreground pair, apply its returned ink so the temporary fill can preserve contrast. Keep updating the same visibility and strength values during preparation. The window refreshes once using the latest state. A dismissed overlay stays hidden.
 
-To try this in the chart, press C twice quickly after it opens, or press C followed by Escape. The [early input tests](../evidence/performance/reveal/early/README.md) measure key handling, first feedback and completed glass separately. A software driver submission can still delay the visible result.
+To try this in the chart, press C twice quickly after it opens, or press C followed by Escape. The [early input tests](../evidence/performance/reveal/early/README.md) measure key handling, first feedback and completed glass separately. When the first temporary tint reaches the window, the [Linux worker](../evidence/performance/reveal/priority/README.md) gives the next frame up to 33 ms to present before submitting its private draw. This lets a rapid change or cancellation appear first. The worker can finish that wait early, but it cannot interrupt a driver submission already under way.
 
 ### Load and refresh an image
 
