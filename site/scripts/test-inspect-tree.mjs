@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import {createHash} from "node:crypto";
 import {mkdir,mkdtemp,readFile,rm,symlink,writeFile} from "node:fs/promises";
-import {join,relative} from "node:path";
+import {basename,join,relative} from "node:path";
 import {after,before,test} from "node:test";
 import {fileURLToPath,pathToFileURL} from "node:url";
 import {chromium} from "playwright";
-import {diagnoseHit,inspectTree,targetHandle} from "./inspect/tree.mjs";
+import {diagnoseHit,inspectTree,targetHandle,traceBounds} from "./inspect/tree.mjs";
 import {renderInspection} from "./view-inspection.mjs";
 
 let browser;
@@ -156,27 +156,44 @@ test("offline report verifies frame integrity and keeps the interactive tree loc
   const root = fileURLToPath(new URL("../../",import.meta.url));
   const base = join(root,"target","inspect");
   await mkdir(base,{recursive:true});
-  const dir = await mkdtemp(join(base,"test-view-"));
+  const dir = await mkdtemp(join(base,"session-"));
   t.after(()=>rm(dir,{recursive:true,force:true}));
   const page = await fixture(t,`
     <button id="play" style="width:120px;height:44px">Play</button>
     <aside data-gl-inspect="overlay" style="position:fixed;inset:0;z-index:40"></aside>`);
-  const input = join(dir,"report.json"), output = join(dir,"view.html"), frame = join(dir,"frame.png");
+  await mkdir(join(dir,"4"));
+  const input = join(dir,"report.json"), output = join(dir,"view.html"), frame = join(dir,"4","frame.png");
   const png = await page.screenshot({path:frame});
   const artifact = {stage:"frame",path:relative(root,frame),width:780,height:1040,
     sha256:createHash("sha256").update(png).digest("hex")};
   const scene = "</script><img src=x onerror=alert(1)>";
-  const report = {schema:1,status:"failed",scene,tree:await inspectTree(page),hits:[await diagnoseHit(page,"play")]};
-  async function render(patch={}) {
-    await writeFile(input,JSON.stringify({...report,artifacts:[{...artifact,...patch}]}));
-    await renderInspection(input,output);
+  const report = {schema:1,session:basename(dir),generation:2,status:"failed",scene,
+    tree:await inspectTree(page),hits:[await diagnoseHit(page,"play")]};
+  async function render(patch={},receipt={},destination=output) {
+    await writeFile(input,JSON.stringify({...report,...receipt,artifacts:[{...artifact,...patch}]}));
+    await renderInspection(input,destination);
   }
   await assert.rejects(render({sha256:"0".repeat(64)}));
   await assert.rejects(render({height:50}));
   await assert.rejects(render({path:"target/inspect/../../frame.png"}));
-  const alias = join(dir,"alias.png");
+  // The same PNG and valid digest must not be accepted for another
+  // session, mismatched aspect ratio or unsupported capture scale.
+  await assert.rejects(render({},{session:"session-elsewhere"}));
+  for (const viewport of [{width:390,height:1040},{width:195,height:260}])
+    await assert.rejects(render({},{tree:{...report.tree,viewport}}));
+  await assert.rejects(render({},{status:"passed"}));
+  await assert.rejects(render({},{passed:true}));
+  await assert.rejects(render({},{hits:[{...report.hits[0],actual:"play"}]}));
+  await assert.rejects(render({},{status:"passed",
+    hits:[{...report.hits[0],reason:"hit",reachable:true,interceptedBy:null}]}));
+  await mkdir(join(dir,"5"));
+  const alias = join(dir,"5","frame.png");
   await symlink(frame,alias);
   await assert.rejects(render({path:relative(root,alias)}));
+  const snapshot = join(dir,"snapshot.html");
+  await render({},{status:"passed",hits:undefined},snapshot);
+  const mixed = join(dir,"mixed.html");
+  await render({},{hits:[...report.hits,await diagnoseHit(page,"missing")]},mixed);
   await render();
   await assert.rejects(render(),{code:"EEXIST"});
   const content = await readFile(output,"utf8");
@@ -198,5 +215,37 @@ test("offline report verifies frame integrity and keeps the interactive tree loc
   assert(!await view.locator("#outline").isVisible());
   await view.setViewportSize({width:390,height:730});
   assert(await view.evaluate(()=>document.documentElement.scrollWidth===innerWidth));
+  await view.goto(pathToFileURL(mixed).href);
+  await view.locator("#checks").selectOption("1");
+  assert(!await view.locator("#outline").isVisible());
+  assert.equal(await view.locator("#tree [aria-current]").count(),0);
+  assert.equal(await view.locator("#properties").innerText(),"");
+  await view.goto(pathToFileURL(snapshot).href);
+  assert.equal(await view.locator("#status").innerText(),"Passed");
+  assert(!await view.locator("#diagnosis").isVisible());
   assert.deepEqual(await view.pageErrors(),[]);
+});
+
+test("live traces measure a changed box and preserve identity through removal",async t=>{
+  const page = await fixture(t,'<button id="play" style="width:64px">private-title</button><span id="loop"></span>');
+  const {trace,result} = await traceBounds(page,["play","loop"],async ()=>{
+    await page.evaluate(()=>{
+      document.querySelector("button").style.width = "80px";
+      const loop = document.querySelector("span");
+      loop.replaceWith(loop.cloneNode());
+    });
+    return "done";
+  },160);
+  assert.equal(result,"done");
+  assert.equal(trace.summary[0].stretchPx,16);
+  assert.equal(trace.summary[0].maxTravelPx,8);
+  assert.equal(trace.summary[0].detachedAtMs,null);
+  assert(trace.summary[1].detachedAtMs!==null);
+  assert.equal(trace.rows.at(-1).bounds[1],null);
+  assert.doesNotMatch(JSON.stringify(trace),/private-title/);
+  assert.equal(trace.frames+2,trace.rows.length);
+  let called = false;
+  for (const ids of [[],["play","play"],["missing"]])
+    await assert.rejects(traceBounds(page,ids,()=>{ called=true; }));
+  assert(!called);
 });

@@ -1,7 +1,7 @@
 // node site/scripts/view-inspection.mjs target/inspect/report.json target/inspect/view.html
 import {createHash} from "node:crypto";
 import {readFile,realpath,stat,writeFile} from "node:fs/promises";
-import {dirname,extname,isAbsolute,relative,resolve,sep} from "node:path";
+import {dirname,extname,isAbsolute,join,relative,resolve,sep} from "node:path";
 import {fileURLToPath} from "node:url";
 
 const root = fileURLToPath(new URL("../../",import.meta.url));
@@ -73,9 +73,14 @@ function viewer() {
     el.style.height = rect.height/height*100+"%";
   }
   function select(node,follow=true) {
-    if (!node) return;
     if (current) rows.get(current.id).removeAttribute("aria-current");
     current = node;
+    if (!node) {
+      box(get("outline"),null);
+      set("selected","Target unavailable");
+      get("properties").replaceChildren();
+      return;
+    }
     const row = rows.get(node.id);
     row.setAttribute("aria-current","true");
     if (row.hidden) {
@@ -147,7 +152,7 @@ function viewer() {
   get("diagnosis").hidden = !hits.length;
   const initial = hits.find(h=>!h.reachable) ?? hits[0];
   if (initial) showHit(initial);
-  select(byId.get(initial?.target) ?? nodes.find(n=>n.visible && n.actions.length) ?? nodes[0],false);
+  select(initial ? byId.get(initial.target) : nodes.find(n=>n.visible && n.actions.length) ?? nodes[0],false);
 }
 
 const css = `
@@ -226,25 +231,47 @@ function html(data,png) {
 
 export async function renderInspection(input,output) {
   const report = JSON.parse(await readFile(await local(input,".json"),"utf8"));
-  const {schema,status,scene,tree,hits,artifacts} = report;
+  const {schema,status,scene,session,tree,hits=[],artifacts} = report;
   check(schema===1 && ["passed","failed"].includes(status) && typeof scene==="string" &&
-    Array.isArray(hits) && Array.isArray(artifacts) && tree?.nodes?.length>0);
+    typeof session==="string" && /^session-[\w-]+$/.test(session) && Array.isArray(hits) &&
+    Array.isArray(artifacts) && artifacts.length===1 && Array.isArray(tree?.nodes) && tree.nodes.length>0);
   const {width,height} = tree.viewport;
-  check([width,height].every(n=>Number.isFinite(n) && n>0));
-  const ids = new Set();
+  check([width,height].every(n=>Number.isInteger(n) && n>0 && n<=2560));
+  const parents = new Map();
   for (const n of tree.nodes) {
-    check(typeof n.id==="string" && !ids.has(n.id) && (!n.parent || ids.has(n.parent)) &&
+    check(typeof n.id==="string" && n.id && !parents.has(n.id) && (n.parent===null || parents.has(n.parent)) &&
       typeof n.tag==="string" && typeof n.role==="string" && Array.isArray(n.actions) &&
       [n.rect.x,n.rect.y,n.rect.width,n.rect.height,n.opacity].every(Number.isFinite));
-    ids.add(n.id);
+    parents.set(n.id,n.parent);
   }
-  for (const hit of hits) check(typeof hit.reason==="string" && Array.isArray(hit.stack) &&
-    hit.stack.every(id=>ids.has(id)) && (!hit.point || [hit.point.x,hit.point.y].every(Number.isFinite)));
-  const frames = artifacts.filter(a=>a.stage==="frame");
-  check(frames.length===1 && !isAbsolute(frames[0].path));
-  const frame = frames[0], png = await readFile(await local(frame.path,".png"));
-  check(png.length>=33 && png.subarray(0,8).toString("hex")==="89504e470d0a1a0a" &&
-    png.toString("ascii",12,16)==="IHDR" && digest(png)===frame.sha256 &&
+  for (const hit of hits) {
+    const missing = hit.reason==="unknown-target";
+    check(typeof hit.reason==="string" && hit.reachable===(hit.reason==="hit") &&
+      Array.isArray(hit.stack) && hit.stack.every(id=>parents.has(id)) &&
+      hit.actual===(hit.stack[0] ?? null) && hit.interceptedBy===(hit.reason==="intercepted" ? hit.actual : null) &&
+      (missing ? !parents.has(hit.target) && !hit.point && !hit.actual :
+        parents.has(hit.target) && [hit.point?.x,hit.point?.y].every(Number.isFinite)));
+    // A child may own a real click on a button. A sibling may not.
+    let owner = hit.actual;
+    while (owner && owner!==hit.target) owner = parents.get(owner);
+    if (hit.reachable) check(owner===hit.target);
+    if (hit.reason==="intercepted") check(!owner && hit.stack.includes(hit.target));
+  }
+  const passed = hits.every(hit=>hit.reachable);
+  check((status==="passed")===passed && (report.passed===undefined || report.passed===passed));
+
+  // Capture numbers advance independently of reset/reload generations.
+  // A frame from a different session can have a valid digest of its own.
+  const [frame] = artifacts;
+  const number = frame.path.split(sep).at(-2);
+  check(frame.stage==="frame" && /^[1-9]\d*$/.test(number) &&
+    frame.path===join("target","inspect",session,number,"frame.png") &&
+    [1,2,3].some(scale=>frame.width===width*scale && frame.height===height*scale) &&
+    frame.width*frame.height<=10000000);
+  const png = await readFile(await local(frame.path,".png"));
+  check(png.length>=45 && png.subarray(0,8).toString("hex")==="89504e470d0a1a0a" &&
+    png.toString("ascii",12,16)==="IHDR" && png.subarray(-12).toString("hex")==="0000000049454e44ae426082" &&
+    digest(png)===frame.sha256 &&
     png.readUInt32BE(16)===frame.width && png.readUInt32BE(20)===frame.height);
   await writeFile(await local(output,".html",true),html({scene,status,tree,hits},png),{flag:"wx",mode:0o600});
 }
