@@ -391,6 +391,11 @@ const settings = mountPopover({
 });
 get("close").onclick = () => settings.dismiss();
 panel.addEventListener("scroll", () => surface?.invalidateLayout());
+// A text preference can change without a viewport resize. The popover
+// repositions after the new text has been measured, moving its glass again.
+new MutationObserver(() => surface?.invalidateLayout()).observe(panel,{attributes:true,attributeFilter:["style"]});
+const typeLayout = new ResizeObserver(() => surface?.invalidateLayout());
+for (const node of root.querySelectorAll("#heading, #scenes button span")) typeLayout.observe(node);
 diameter.oninput = () => { get("value").value = Math.round(diameter.valueAsNumber/270*100)+"%"; schedule(); };
 get("grid").onchange = () => {revision++; invalidate();};
 get("bend").onchange = invalidate;

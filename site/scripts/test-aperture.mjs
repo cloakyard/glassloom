@@ -104,6 +104,108 @@ async function layout(page) {
   }
 }
 
+async function typography(page) {
+  const panel = page.locator("#panel");
+  const live = await page.locator("#aperture").getAttribute("data-renderer") === "WebGL 2";
+  for (const [width,height] of [[390,844],[320,568],[844,390],[820,1180],[1180,820]]) {
+    await page.setViewportSize({width,height});
+    await frame(page);
+    await page.locator("#adjust").tap();
+    if (live) {
+      await page.locator("#match").tap();
+      await page.locator("#panel[data-gl-tone]").waitFor();
+      const colors = await panel.evaluate(el => ({
+        tone:el.dataset.glTone,
+        ink:["#heading","#close svg","#value","label","p"].map(s => getComputedStyle(el.querySelector(s)).color)
+      }));
+      assert(colors.ink.every(c => c === (colors.tone === "light" ? "rgb(0, 0, 0)" : "rgb(255, 255, 255)")),
+        JSON.stringify(colors));
+      if (width===390 && page.context().browser().browserType()===chromium) {
+        await page.emulateMedia({contrast:"more"});
+        const solid = await panel.evaluate(el => [el.dataset.glTone,getComputedStyle(el).backgroundColor]);
+        assert.equal(solid[1],solid[0]==="light" ? "rgb(255, 255, 255)" : "rgb(7, 21, 28)");
+        await page.emulateMedia({contrast:"no-preference"});
+      }
+      await page.locator("#match").tap();
+      await page.locator("#panel[data-gl-tone]").waitFor({state:"detached"});
+    }
+    // Exercise a preference change while the dialog is open. Short screens
+    // can scroll vertically, including all the way down to the renderer.
+    for (const scale of [1,2]) {
+      await page.evaluate(size => document.documentElement.style.fontSize = size+"%",scale*100);
+      await frame(page);
+      const settings = await panel.evaluate(el => ({
+        overflow:el.scrollWidth-el.clientWidth,
+        metrics:["h2","label","output","p","#engine"].map(s => {
+          const node = el.querySelector(s), style = getComputedStyle(node);
+          return [parseFloat(style.fontSize),parseFloat(style.lineHeight),!!node.getClientRects().length];
+        })
+      }));
+      assert(settings.overflow <= 1);
+      assert.deepEqual(settings.metrics,[[20,25],[17,22],[15,20],[13,18],[13,18]].map(
+        ([size,line]) => [size*scale,line*scale,true]));
+    }
+    await page.locator("#engine").scrollIntoViewIfNeeded();
+    assert(await page.locator("#engine").evaluate(el => {
+      const text = el.getBoundingClientRect(), dialog = el.closest("dialog").getBoundingClientRect();
+      return text.top >= dialog.top-1 && text.bottom <= dialog.bottom+1;
+    }));
+    await page.keyboard.press("Escape");
+    await frame(page);
+    await layout(page);
+    const small = await page.locator("#scenes button, #materials button, .count:visible").evaluateAll(nodes =>
+      nodes.filter(n => parseFloat(getComputedStyle(n).fontSize) < 11).map(n => n.textContent));
+    assert.deepEqual(small,[]);
+    await page.evaluate(() => document.documentElement.style.removeProperty("font-size"));
+  }
+}
+
+// Sample the actual pixels behind DOM type. Hide only the glyphs and their
+// shadows, keeping the glass, photo, gradient and original text layout.
+async function captionContrast(page) {
+  await page.addStyleTag({content:`
+    :is(#brand,#caption,#play), :is(#brand,#caption,#play) * {
+      -webkit-text-fill-color:transparent!important; text-shadow:none!important;
+    }
+  `});
+  const linear = Array.from({length:256},(_,n) => {
+    const c = n/255;
+    return c <= .04045 ? c/12.92 : ((c+.055)/1.055)**2.4;
+  });
+  const minima = {};
+  for (const [width,height] of [[390,844],[844,390],[820,1180],[1180,820]]) {
+    await page.setViewportSize({width,height});
+    for (const scene of ["1","2","3"]) {
+      await page.keyboard.press(scene);
+      await frame(page);
+      const regions = await page.locator("#brand, .count:visible span, h1:visible, #play span span:visible")
+        .evaluateAll(nodes => nodes.map(node => {
+          const range = document.createRange();
+          range.selectNodeContents([...node.childNodes].find(n => n.nodeType === Node.TEXT_NODE));
+          const {left,top,right,bottom} = range.getBoundingClientRect();
+          const style = getComputedStyle(node);
+          const label = node.closest("#play") ? "play" : node.closest(".count") ? "count" : node.id || node.localName;
+          return {label,left,top,right,bottom,ink:style.color,opacity:style.opacity};
+        }));
+      const data = await sharp(await page.screenshot({scale:"css"})).removeAlpha().raw().toBuffer();
+      for (const {label,left,top,right,bottom,ink,opacity} of regions) {
+        assert.equal(ink,"rgb(255, 255, 255)");
+        assert.equal(opacity,"1");
+        let peak = 0;
+        for (let y=Math.floor(top);y<bottom;y++) for (let x=Math.floor(left);x<right;x++) {
+          const i = 3*(y*width+x);
+          peak = Math.max(peak,.2126*linear[data[i]]+.7152*linear[data[i+1]]+.0722*linear[data[i+2]]);
+        }
+        const ratio = 1.05/(peak+.05);
+        assert(ratio>=4.5, `${label} on scene ${scene} at ${width} reached only ${ratio.toFixed(2)}∶1`);
+        minima[label] = Math.min(minima[label] ?? Infinity,ratio);
+      }
+    }
+  }
+  assert.deepEqual(Object.keys(minima).sort(),["brand","count","h1","play"]);
+  console.log("Minimum text contrast",minima);
+}
+
 async function scene(page,name) {
   const tab = page.getByRole("tab",{name,exact:true});
   assert.equal(await tab.getAttribute("aria-selected"),"true");
@@ -528,8 +630,12 @@ for (const engine of engines) {
       continue;
     }
     await render(browser,wide,selectors);
+    const type = {...phone,isMobile:engine!==firefox,reducedMotion:"reduce",colorScheme:"light"};
+    await render(browser,type,typography);
     if (engine === firefox) continue;
     if (engine === chromium) {
+      await render(browser,{...type,colorScheme:"dark"},typography,"opaque");
+      await render(browser,{...type,colorScheme:"dark"},captionContrast);
       await render(browser,wide,selectors,"opaque");
       await render(browser,wide,desktop);
       await render(browser,{...wide,reducedMotion:"reduce"},reducedMotion);
