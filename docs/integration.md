@@ -5463,10 +5463,13 @@ Call this outside render, layout and paint. `GlassBuffering::Triple.apply(window
 
 The [ordered input study](../evidence/performance/metal/ordered-depth/README.md) compared 24 independent and grouped lenses at 1080p and 4K. At 120 Hz, two drawables reduced median trial p95 from event enqueue to Metal presentation from 48.82 to 40.43 ms. At 60 Hz the estimated missed refresh slots rose from 82 to 169. Both depths showed every change. In an [earlier continuous drawing test](research.md#metal-buffering) the shorter queue cut throughput to 70–73 updates per second for 24 independent surfaces. Check both rates in your own scene before opting in.
 
+The [fixed-depth repeat](../evidence/performance/metal/fixed-depth/README.md) measured the rate of actual enqueues as well as presentations. At 120 Hz, two drawables shortened median p95 from 42.4 to 32.3 ms, yet one first position was lost and one window slowed to 110.7 presentations/s. At 60 Hz every pair showed more long gaps with two drawables. Start with three. Check your own scene for skipped warmup positions, presentation rate and p95 from input together. You can capture the comparison with the standard trace-enabled probe.
+
 To recheck both queue depths and the [recorded slider edits](../evidence/interaction/apple-27/ordered-depth/README.md), run these commands from the repository root.
 
 ```sh
 python3 scripts/ordered_depth.py evidence/performance/metal/ordered-depth --check-recorded
+python3 scripts/ordered_depth.py evidence/performance/metal/fixed-depth --fixed --check-recorded
 python3 scripts/verify-slider-tracking.py evidence/interaction/apple-27/ordered-depth/automatic --check-recorded
 ```
 

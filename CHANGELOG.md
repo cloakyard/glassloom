@@ -6,6 +6,8 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 **0.3.0-dev.1** · [Try Glassloom 0.3 from source](docs/integration.md#try-glassloom-03) · [Open release checks](docs/roadmap.md#release-milestones)
 
+[Metal glass](evidence/performance/metal/plan/README.md) reuses sampling bounds while the background moves and still reads fresh pixels on each draw. [Desktop tabs](evidence/performance/tab-lens/pressure/README.md) share spring coefficients across their layers. [Web switches and media sliders](evidence/verification/thumb-lift/README.md) skip repeated lift updates while a raised thumb moves.
+
 The [compact Linux calendar](evidence/verification/date-picker/README.md) now rounds shared column boundaries for weekdays, day buttons and their tap areas. This brings Friday’s selection marker back into alignment at 1× on X11 and Wayland.
 
 [Phone sheets](evidence/verification/touch-scale/README.md) can now meet the screen edges at their largest height with `expandToEdges: true`. Releasing a short pull keeps focus on the grip in WebKit. Scaled switches track the actual drag distance.
