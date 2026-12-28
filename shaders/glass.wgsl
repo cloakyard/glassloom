@@ -540,6 +540,12 @@ override ordinary_surface: bool = false;
         let room = smoothstep(0.50 * material.bend, 0.80 * material.bend, radius);
         let amount = room * (1.0 - 2.0 * material.strength) * select(contrast_span, 1.0, capsule);
         reach = saturate(reach * (1.0 + (0.10 - 0.20 * depth) * amount));
+        // On broad viewing lenses the bevel stops growing with the radius.
+        // Keep the full ray at the rim and taper into the shallow face over
+        // 12 points. Compact controls and Regular keep their existing curve.
+        let broad = smoothstep(64.0 * material.scale, 108.0 * material.scale, radius);
+        let face = smoothstep(0.0, 12.0 * material.scale, -distance);
+        reach *= 1.0 - 0.82 * broad * face * amount;
     }
     // Negative bend specifies outward displacement at the edge of a minifying lens.
     let minify = material.bend < 0.0;
