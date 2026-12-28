@@ -641,19 +641,23 @@ def frame_areas(frame):
                    **{k: region[k] for k in ("changed", "coverage") if k in region})
 
 
-def pointer_events(event):
+def pointer_events(event, path=()):
     # Library records descriptive key and click strings without coordinates.
     if isinstance(event, str):
         return
     kind, args = event["kind"], event.get("args")
     if kind == "burst":
-        for item in args:
-            yield from pointer_events(item)
+        if not isinstance(args, list):
+            raise ValueError("invalid input burst")
+        for index, item in enumerate(args):
+            if not isinstance(item, dict):
+                raise ValueError("invalid burst child")
+            yield from pointer_events(item, path + (index,))
     elif kind in ("contact", "press", "release", "drag", "hover", "right-click"):
         x, y = (args["x"], args["y"]) if kind == "contact" else args
         if not number(x) or not number(y):
             raise ValueError("invalid input position")
-        yield (x, y), event
+        yield (x, y), event, path
 
 
 def recorded_point(position, frames, frame, viewport, scale, areas):
@@ -669,11 +673,21 @@ def recorded_point(position, frames, frame, viewport, scale, areas):
     for other in frames:
         if frame.get("window") != other.get("window") or other.get("viewport", viewport) != viewport:
             continue
-        events = [event for pos, event in pointer_events(other["input"]) if pos == position]
+        events, paths = [], []
+        for pos, event, path in pointer_events(other["input"]):
+            if pos == position:
+                events.append(event)
+                if path:
+                    paths.append(path)
         if events:
-            fields = ("actions", "pressHandled", "pressRoute", "value", "changes")
-            samples.append(dict(stage=other["stage"], events=events,
-                                **{k: other[k] for k in fields if k in other}))
+            fields = ("actions", "pressHandled", "pressRoute", "value", "changes", "toggleRequests")
+            sample = dict(stage=other["stage"], events=events,
+                          **{k: other[k] for k in fields if k in other})
+            # Actions and requests describe the checkpoint as a whole. Keep
+            # surrounding keys and off-point inputs out of the exact matches.
+            if paths:
+                sample.update(input=other["input"], eventPaths=paths)
+            samples.append(sample)
     return dict(positionPt=[x, y], pixel=[math.floor(x * scale), math.floor(y * scale)],
                 areaIndices=hits, samples=samples, clickable=None, hitTarget=None)
 

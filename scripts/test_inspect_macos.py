@@ -96,6 +96,50 @@ class NativeQuery(unittest.TestCase):
         self.assertEqual(result["failures"], b["failures"])
         self.assertEqual(self.query(suite, "--scenario", a["scenario"])["caseStatus"], "passed")
 
+    def test_rapid_toggle_burst_keeps_siblings_and_cumulative_requests(self):
+        case = self.receipt()
+        case.update(scene="native/soundings", scenario="mouse-rapid-reverse")
+        _, queued, final = case["observations"]["checkpoints"]
+        inputs = [dict(kind=kind, args=[x, 100]) for kind, x in (
+            ("press", 171), ("release", 171), ("press", 189), ("drag", 171), ("release", 171))]
+        queued.update(stage="queued", input=dict(kind="burst", args=inputs),
+                      actions=[], changes=2, value=False, toggleRequests=[True, False])
+        final.update(input=dict(kind="wait-ms", args=650), value=False, changes=2, toggleRequests=[True, False])
+        sample, = self.query(case, "--at", "171,100")["point"]["samples"]
+        self.assertEqual(sample["toggleRequests"], [True, False])
+        self.assertEqual(sample["input"], queued["input"])
+        self.assertEqual(sample["eventPaths"], [[0], [1], [3], [4]])
+        self.assertEqual(sample["events"], [inputs[0], inputs[1], inputs[3], inputs[4]])
+        frame = self.query(case, "--timeline", "--at", "189,100")["frames"][1]
+        other, = frame["point"]["samples"]
+        self.assertEqual(other["eventPaths"], [[2]])
+        self.assertEqual(other["events"], [inputs[2]])
+        self.assertEqual(other["toggleRequests"], sample["toggleRequests"])
+
+    def test_burst_distinguishes_point_matches_from_keyboard_and_rejection(self):
+        case = self.receipt()
+        case.update(scene="native/check", scenario="mouse-rapid-reject")
+        _, queued, final = case["observations"]["checkpoints"]
+        click = [dict(kind=kind, args=[171, 100]) for kind in ("press", "release")]
+        queued.update(stage="queued", input=dict(kind="burst", args=[*click, dict(kind="reject-toggle")]),
+                      changes=1, value=False, toggleRequests=[True], actions=["handled"])
+        final.update(input=dict(kind="wait-ms", args=650))
+        sample, = self.query(case, "--at", "171,100")["point"]["samples"]
+        self.assertEqual(sample["input"]["args"][-1], {"kind": "reject-toggle"})
+        self.assertEqual(sample["events"], click)
+        self.assertEqual(sample["toggleRequests"], [True])
+        self.assertFalse(sample["value"])
+        queued["input"]["args"] = [dict(kind="space"), dict(kind="reject-toggle")]
+        frame = self.query(case, "--timeline", "--at", "171,100")["frames"][1]
+        self.assertEqual(frame["point"]["samples"], [])
+        self.assertEqual(frame["observations"]["toggleRequests"], [True])
+        queued["input"]["args"] = [dict(kind="space"), dict(kind="burst", args=click)]
+        sample, = self.query(case, "--at", "171,100")["point"]["samples"]
+        self.assertEqual(sample["eventPaths"], [[1, 0], [1, 1]])
+        for children in ("invalid", [*click, "invalid"]):
+            queued["input"]["args"] = children
+            self.query(case, "--at", "171,100", error="invalid-report")
+
     def test_timeline_has_ordered_geometry_and_only_local_events(self):
         case = self.receipt()
         case.update(status="failed", failures=[dict(check="press.value")])

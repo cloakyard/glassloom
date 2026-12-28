@@ -15,6 +15,12 @@ One untimed timeline query supplied stage names. Six pairs alternated which path
 
 An in-process check of all 3,212 checkpoints verified stage order, area counts, original input and matching events at the first recorded pointer location per case, falling back to (15, 20) when absent. The same checks on 72 picker cases from build `7e8ceb6cf3ef` covered all 533 checkpoints with PNG metadata. The query did not read PNGs. Glass and pixel-probe bounds do not establish hit targets or a component hierarchy.
 
+## Rapid toggle inputs
+
+Offline queries of builds `7b783121eec8` and `ef0db1b7de11` covered 13 checkbox and 15 switch scenarios per build on macOS 27.3.1. In each build, four point queries at (171, 100), (189, 100), (198, 100) and (342, 50) recovered 96 mouse or touch events across 106 checkpoints. The single-stage sample list matched the ordered timeline samples for every point, including failed replays.
+
+For `native/soundings` in `mouse-rapid-reverse`, the point (171, 100) matches children 0, 1, 3 and 4 of the queued burst. The intervening press at (189, 100) is visible in the sample’s full `input`. Follow each `eventPaths` entry through successive `args` arrays to locate the corresponding exact match. Keyboard-only bursts remain in the frame observations. Treat `toggleRequests` as cumulative through the checkpoint. It cannot establish which child triggered each callback.
+
 ## Repeat
 
 Use a saved native suite containing `mouse-transfer` and run the [offline tests](../../../scripts/test_inspect_macos.py) from the repository root. Replace the report path with the saved file. For the individual measurements replace `--timeline` with `--stage NAME` for each entry in `stages`.
