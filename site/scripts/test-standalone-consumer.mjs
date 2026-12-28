@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 
 // A new device or context per mount, one verified shader download. Time from mount
 // through the first canvas readback, excluding pixel comparison and teardown.
-export async function checkStandalone(browser, url, src, pairs = 0, webgl = false) {
+export async function checkStandalone(browser, url, src, pairs = 0, webgl = false, measureControls = false) {
   const page = await browser.newPage();
   const errors = [];
   page.on("pageerror", e => errors.push(e.message));
@@ -13,7 +13,7 @@ export async function checkStandalone(browser, url, src, pairs = 0, webgl = fals
     let fetches = 0;
     await page.route("**/*.wgsl",route => ++fetches === 1 ? route.continue() : route.abort());
     await page.goto(new URL("standalone.html", url).href);
-    const result = await page.evaluate(async ({src,pairs,webgl}) => {
+    const result = await page.evaluate(async ({src,pairs,webgl,measureControls}) => {
       const {mountSurface,loadShader} = await import(src);
       let full = await loadShader();
       let adapterRequests = 0;
@@ -37,21 +37,24 @@ export async function checkStandalone(browser, url, src, pairs = 0, webgl = fals
       // Inspect the source actually bound to each real pipeline. Passing
       // an override to the full shader still makes the driver parse it.
       const programs = [], devices = new WeakSet(), live = new Set();
-      let compact, hold, deviceCount = 0;
+      let compact, controls, hold, deviceCount = 0;
       function record(device,standalone,code) {
         if (!devices.has(device)) { devices.add(device); deviceCount++; }
         if (standalone) {
-          if (!code || code.length >= full.length || code.includes("@general-only"))
+          if (!code || code.length >= full.length || code.includes("@general-only") || code.includes("@button-only"))
             throw Error("Standalone startup still parses general-only glass");
-          compact = code;
+          if (standalone === "controls") controls = code;
+          else compact = code;
         } else if (code !== full) throw Error("Missing full shader after material switch");
         programs.push(standalone);
       }
       if (webgl) {
+        const {glassFragment} = await import(new URL("glass-glsl.mjs", new URL(src,location.href)).href);
+        const buttons = glassFragment("controls");
         const proto = WebGL2RenderingContext.prototype;
         const {shaderSource,linkProgram,deleteProgram,getExtension,getProgramParameter} = proto;
         proto.shaderSource = function(shader,code) {
-          if (code.includes("GlassParameters")) record(this,code !== full,code);
+          if (code.includes("GlassParameters")) record(this,code === buttons ? "controls" : code !== full,code);
           return shaderSource.call(this,shader,code);
         };
         proto.linkProgram = function(program) {
@@ -83,8 +86,9 @@ export async function checkStandalone(browser, url, src, pairs = 0, webgl = fals
         GPUDevice.prototype.createRenderPipelineAsync = function(desc) {
           const pipeline = compile.call(this,desc);
           if (desc.fragment.entryPoint !== "fragment") return pipeline;
-          const standalone = !!desc.fragment.constants?.ordinary_surface;
-          record(this,standalone,sources.get(desc.fragment.module));
+          const code = sources.get(desc.fragment.module);
+          const standalone = desc.fragment.constants?.ordinary_surface ? true : code !== full && "controls";
+          record(this,standalone,code);
           if (hold && !standalone) return hold(pipeline,this);
           return pipeline;
         };
@@ -92,13 +96,18 @@ export async function checkStandalone(browser, url, src, pairs = 0, webgl = fals
       const active = [{continuous:true,strength:0},{strength:.5},{strength:1},
         {role:"slider",lift:.75},{standard:{thickness:"thin"}}];
       const general = [{role:"button",pressed:true},{active:false},{group:{spacing:24}}];
+      const buttons = [];
+      for (const dark of [false,true]) for (const pressed of [false,true])
+        for (const strength of [0,.5,1]) buttons.push({role:"button",pressed,strength,dark});
+      buttons.push({role:"button",contrast:true},{role:"switch",controlBevel:"tab",strength:0});
       const expected = new Map();
       function mount(preferStandalone, denyOnce = false) {
         const canvas = document.createElement("canvas");
         if (denyOnce) canvas.getContext = () => null;
         let finish = active[0], done, fail;
         const surface = mountSurface({art,canvas,target,...source,shader:loadShader,preferStandalone,webgpu:!webgl,
-          material:() => ({radius:29,...finish}),appearance:() => finish.strength === 1 ? "dark" : "light",
+          material:() => ({radius:29,...finish}),appearance:() => (finish.dark ?? (finish.strength === 1)) ? "dark" : "light",
+          increaseContrast:() => !!finish.contrast,
           onState({reason,detail,backend,webgpuReason,canRetry}) {
             if (webgl && (adapterRequests || webgpuReason !== "webgpu-disabled"))
               return fail(Error("WebGL selection probed WebGPU"));
@@ -133,13 +142,15 @@ export async function checkStandalone(browser, url, src, pairs = 0, webgl = fals
       }
       if (pairs) {
         const runs = [];
+        const mode = measureControls ? "controls" : true;
+        const match = measureControls ? general[0] : active[0];
         for (let i=0;i<pairs;i++) {
           const run = {};
-          for (const prefer of i%2 ? [true,false] : [false,true]) {
+          for (const prefer of i%2 ? [mode,false] : [false,mode]) {
             const start = performance.now();
             const {surface,draw} = mount(prefer);
-            const elapsed = await draw(active[0]) - start;
-            run[prefer ? "standaloneMs" : "generalMs"] = Math.round(elapsed);
+            const elapsed = await draw(match) - start;
+            run[!prefer ? "generalMs" : measureControls ? "controlsMs" : "standaloneMs"] = Math.round(elapsed);
             if (programs.at(-1) !== prefer) throw Error("Wrong startup pipeline");
             surface.destroy();
           }
@@ -161,7 +172,7 @@ export async function checkStandalone(browser, url, src, pairs = 0, webgl = fals
           throw Error("Disabled graphics requested a context");
       }
       const reference = mount(false,webgl);
-      for (const finish of [...active,...general]) await reference.draw(finish);
+      for (const finish of [...active,...buttons,...general]) await reference.draw(finish);
       reference.surface.destroy();
       if (programs.join() !== "false") throw Error("Unexpected general pipeline");
       for (const finish of general) {
@@ -175,6 +186,19 @@ export async function checkStandalone(browser, url, src, pairs = 0, webgl = fals
         if (deviceCount !== count+1 || programs.slice(start).join() !== "true,false") {
           throw Error("Switch replaced the device or recompiled the original pipeline");
         }
+      }
+      // Active controls keep button optics. Losing focus or adding a joined
+      // group still requires the full shader before drawing the new frame.
+      for (const finish of general.slice(1)) {
+        const start = programs.length, count = deviceCount;
+        const {surface,draw} = mount("controls");
+        for (const layer of [...buttons,...active,general[0]]) await draw(layer);
+        if (programs.slice(start).join() !== "controls") throw Error("Control recompiled during a press");
+        await draw(finish);
+        await draw(buttons[1]);
+        surface.destroy();
+        if (deviceCount !== count+1 || programs.slice(start).join() !== "controls,false")
+          throw Error("Expected a single upgrade on the same context");
       }
       // Revoke during an upgrade. A replacement must use a fresh program
       // even if the first compilation completes after the new frame.
@@ -212,15 +236,15 @@ export async function checkStandalone(browser, url, src, pairs = 0, webgl = fals
       surface.destroy();
       if (live.size) throw Error("Undeleted WebGL glass program");
       const bytes = source => new TextEncoder().encode(source).length;
-      return {matchedMaterials:expected.size, switches:general.length, replacement:programs.slice(-3),
-        moduleBytes:{full:bytes(full),standalone:bytes(compact)}};
-    },{src,pairs,webgl});
+      return {matchedMaterials:expected.size, switches:general.length+2, replacement:programs.slice(-3),
+        moduleBytes:{full:bytes(full),standalone:bytes(compact),controls:bytes(controls)}};
+    },{src,pairs,webgl,measureControls});
     assert.deepEqual(errors,[]);
     assert.equal(fetches,1);
     if (!pairs) {
       const {moduleBytes,...checks} = result;
-      assert(moduleBytes.standalone > 0 && moduleBytes.standalone < moduleBytes.full);
-      assert.deepEqual(checks,{matchedMaterials:8,switches:3,replacement:[true,false,false]});
+      assert(moduleBytes.standalone > 0 && moduleBytes.standalone < moduleBytes.controls && moduleBytes.controls < moduleBytes.full);
+      assert.deepEqual(checks,{matchedMaterials:22,switches:5,replacement:[true,false,false]});
     }
     return result;
   } finally { await page.close(); }

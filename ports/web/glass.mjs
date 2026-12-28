@@ -679,7 +679,9 @@ export async function openGlassRenderer(canvas, shader, onError, signal, onBound
     reason = "pipeline";
     // Use the same WGSL override as the Linux renderer. Custom shaders
     // without this override retain their original pipeline descriptor.
-    const standalone = preferStandalone && typeof code === "string" && code.includes("override ordinary_surface: bool");
+    const supportsTrim = typeof code === "string" && code.includes("override ordinary_surface: bool") &&
+      (preferStandalone !== "controls" || code.includes("// @button-only"));
+    const standalone = supportsTrim && preferStandalone;
     const renderer = await initialize(canvas, context, code, adapter, device, onError, signal, overlay, standalone);
     return {renderer, compatibility};
   } catch (error) {
@@ -690,17 +692,17 @@ export async function openGlassRenderer(canvas, shader, onError, signal, onBound
 // The override eliminates dead code only after WGSL parsing. Use the same
 // block boundaries as scripts/ordinary_shader.py before creating the
 // module. Unmarked or unbalanced custom sources go to the driver intact.
-function standaloneSource(code) {
+function standaloneSource(code, controls) {
   if (!code.includes("// @general-only")) return code;
-  let from = 0, skipping = false, result = "";
-  for (const match of code.matchAll(/^[ \t]*\/\/ @(general-only|end-general)[ \t]*(?:\r?\n|$)/gm)) {
-    const start = match[1] === "general-only";
-    if (skipping === start) return code;
-    if (start) result += code.slice(from,match.index);
-    else from = match.index + match[0].length;
-    skipping = start;
+  let from = 0, inside = false, result = "";
+  for (const match of code.matchAll(/^[ \t]*\/\/ @(general-only|button-only|end-general)[ \t]*(?:\r?\n|$)/gm)) {
+    const start = match[1] !== "end-general";
+    if (!!inside === start) return code;
+    if (start || (controls && inside === "button-only")) result += code.slice(from,match.index);
+    from = match.index + match[0].length;
+    inside = start ? match[1] : false;
   }
-  return skipping ? code : result + code.slice(from);
+  return inside ? code : result + code.slice(from);
 }
 
 async function initialize(canvas, context, code, adapter, device, onError, signal, overlay, standalone) {
@@ -745,7 +747,10 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
   device.addEventListener("uncapturederror", uncaptured);
   try {
     const format = navigator.gpu.getPreferredCanvasFormat();
-    const source = standalone ? standaloneSource(code) : code;
+    // The controls variant keeps the original button branch. Only the
+    // plain standalone variant binds ordinary_surface to disable buttons.
+    const controls = standalone === "controls";
+    const source = standalone ? standaloneSource(code, controls) : code;
     const trimmed = source !== code;
     let module = device.createShaderModule({code:source});
     const make = (fragment, blend) => device.createRenderPipelineAsync({
@@ -755,7 +760,7 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
     const over = {srcFactor: "one", dstFactor: "one-minus-src-alpha"};
     const finish = {module, entryPoint: "fragment"};
     const [initial, mip, ink] = await Promise.all([
-      make(standalone ? {...finish, constants:{ordinary_surface:1}} : finish),
+      make(standalone && !controls ? {...finish, constants:{ordinary_surface:1}} : finish),
       make({module: device.createShaderModule({code: downsample}), entryPoint: "mip"}),
       make({module: device.createShaderModule({code: foreground}), entryPoint: "paint"}, {color: over, alpha: over}),
     ]);

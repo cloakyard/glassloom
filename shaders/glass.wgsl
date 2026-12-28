@@ -407,7 +407,7 @@ override ordinary_surface: bool = false;
             edge *= 1.0 - 0.44 * smoothstep(0.55, 0.88, dot(original.rgb, vec3f(0.2126, 0.7152, 0.0722))) * (1.0 - abs(normal.y));
         }
         var shadow = rim_weight * edge * saturate(0.5 + 0.55 * material.scale - distance);
-        // @general-only
+        // @button-only
         // The neutral keyline has zero weight at both strength endpoints.
         if button && material.strength > 0.0 && material.strength < 1.0 && abs(normal.y) < 0.75 {
             // A neutral keyline transmits the local one-point average. Convert
@@ -503,6 +503,8 @@ override ordinary_surface: bool = false;
         }
         reach = mix(reach, bend * (1.0 - sqrt(t * (2.0 - t))), group_weight);
     }
+    // @end-general
+    // @button-only
     // The bend of a standalone button tracks its height, including the square-ended sizes.
     if button {
         let r = min(half_size.x, half_size.y);
@@ -580,7 +582,7 @@ override ordinary_surface: bool = false;
     }
     // Keep the sharper response of small controls at the default glass strength.
     var frost = material.frost;
-    // @general-only
+    // @button-only
     if button {
         let amount = 1.0 - 0.91 * (1.0 - saturate(2.0 * material.strength - 1.0));
         frost = max(0.45 * material.scale, frost * amount);
@@ -720,6 +722,8 @@ override ordinary_surface: bool = false;
             detail_lod = mix(detail_lod, max(detail_lod, point_lod + 0.6), edge * ray * material.group_diffusion);
             detail_lod = mix(detail_lod, 1.25 + point_lod, edge * material.group_filter);
         }
+        // @end-general
+        // @button-only
         if button && material.dark < 0.5 { detail_lod = log2(max(material.scale, 1.0)); }
         // @end-general
         let detail = textureSampleLevel(backdrop, filtering, sample_at / uv_scale, detail_lod).rgb;
@@ -743,7 +747,7 @@ override ordinary_surface: bool = false;
             frosted = saturate(0.177 * detail + 0.514 * color
                                   - 0.089 * dot(detail, luma) - 0.353 * dot(color, luma) + 0.704);
         }
-        // @general-only
+        // @button-only
         if button {
             // Small glass faces compress the tonal extremes of quiet backdrops.
             let quiet = 1.0 - smoothstep(0.09, 0.22, range);
@@ -846,6 +850,8 @@ override ordinary_surface: bool = false;
             coverage = saturate(coverage - 0.078 * regular_mix * (1.0 - frosted_mix)
                                 * flank * (1.0 - smoothstep(0.10, 0.40, inset)));
         }
+        // @end-general
+        // @general-only
         // Active Regular toolbars: fit side falloff on flat colors and detail on shifted stripes.
         if group {
             let interior = saturate(-distance / (12.0 * material.scale));

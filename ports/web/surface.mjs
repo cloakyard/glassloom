@@ -560,7 +560,8 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
         // Material callbacks can change roles between frames. Switch
         // before drawing any part of a mixed stack, and stay general
         // through future restores. The controls remain usable meanwhile.
-        if (renderer.useGeneral && stack.some(lens => !lens.active || lens.group || lens.role === "button")) {
+        if (renderer.useGeneral && stack.some(lens => !lens.active || lens.group ||
+            (preferStandalone !== "controls" && lens.role === "button"))) {
           preferStandalone = false;
           const upgrade = renderer.useGeneral;
           renderer = null;

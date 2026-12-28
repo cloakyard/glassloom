@@ -75,13 +75,16 @@ try {
   // path to match every pixel, even if both pass the regional error limits.
   const compare = inputs.length > 0;
   if (compare) await page.evaluate(async ({code,webgl}) => {
-    window.fastCanvas = document.createElement("canvas");
-    const result = webgl
-      ? await (await import("/webgl.mjs")).openWebGLRenderer(fastCanvas,code,undefined,false,undefined,true)
-      : await (await import("/glass.mjs")).openGlassRenderer(fastCanvas,code,e => window.failure = e.message,
-        undefined,undefined,false,true);
-    if (!result.renderer?.useGeneral) throw result.error ?? new Error("Missing standalone pipeline");
-    window.fastGlass = result.renderer;
+    window.variants = [];
+    for (const mode of [true,"controls"]) {
+      const output = document.createElement("canvas");
+      const result = webgl
+        ? await (await import("/webgl.mjs")).openWebGLRenderer(output,code,undefined,false,undefined,mode)
+        : await (await import("/glass.mjs")).openGlassRenderer(output,code,e => window.failure = e.message,
+            undefined,undefined,false,mode);
+      if (!result.renderer?.useGeneral) throw result.error ?? new Error("Missing standalone pipeline");
+      variants.push({mode,output,renderer:result.renderer});
+    }
   }, {code:shader,webgl});
   for (const {id, lens, crop} of inputs) {
     const image = (await readFile(join(dir, id + "-source.png"))).toString("base64");
@@ -94,17 +97,19 @@ try {
       // Read the drawing buffer before the next presentation.
       const tile = document.createElement("canvas");
       [tile.width, tile.height] = crop.slice(2);
-      const ctx = tile.getContext("2d", {willReadFrequently: !!window.fastGlass});
+      const ctx = tile.getContext("2d", {willReadFrequently: !!window.variants});
       ctx.drawImage(canvas, ...crop, 0, 0, tile.width, tile.height);
       const data = tile.toDataURL().split(",")[1];
-      if (window.fastGlass) {
+      if (window.variants) {
         const read = () => ctx.getImageData(0, 0, tile.width, tile.height).data;
         const full = read();
-        fastGlass.draw(source, {...lens, profiles: window.profiles});
         ctx.globalCompositeOperation = "copy";
-        ctx.drawImage(fastCanvas, ...crop, 0, 0, tile.width, tile.height);
-        const offset = read().findIndex((value, i) => value !== full[i]);
-        if (offset >= 0) throw new Error(id + " standalone mismatch at RGBA byte " + offset);
+        for (const {mode,output,renderer} of variants) {
+          renderer.draw(source, {...lens, profiles: window.profiles});
+          ctx.drawImage(output, ...crop, 0, 0, tile.width, tile.height);
+          const offset = read().findIndex((value, i) => value !== full[i]);
+          if (offset >= 0) throw new Error(id + " preferStandalone=" + mode + " mismatch at RGBA byte " + offset);
+        }
       }
       if (window.failure) throw new Error(window.failure);
       return data;
@@ -112,8 +117,8 @@ try {
     await writeFile(join(dir, id + ".png"), Buffer.from(result, "base64"));
   }
   if (compare) {
-    await page.evaluate(() => fastGlass.destroy());
-    console.log(inputs.length, "standalone",webgl ? "WebGL 2" : "WebGPU","frames matched the full pipeline");
+    await page.evaluate(() => variants.forEach(({renderer}) => renderer.destroy()));
+    console.log(inputs.length, "standalone and controls",webgl ? "WebGL 2" : "WebGPU","frames matched the full pipeline");
   }
   if (materials) {
     const report = await page.evaluate(checkMaterials, webgl);

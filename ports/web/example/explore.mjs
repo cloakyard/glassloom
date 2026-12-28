@@ -129,7 +129,7 @@ export function mountCoast(root,shader) {
     items:names.map((label,i)=>({id:"place"+i,label,run:()=>jump(i)}))}]}]});
   // The opaque landscape is already visible underneath the controls.
   // Keep the GPU transfers local to the tab bar and moving Search caps.
-  surface = mountSurface({art,canvas,shader,overlay:true,layers:search.layers,backdropKey:()=>selected,
+  surface = mountSurface({art,canvas,shader,overlay:true,preferStandalone:"controls",layers:search.layers,backdropKey:()=>selected,
     paintBackdrop:(el,dark)=>landscape(el,dark,selected),
     onState:state=>{root.dataset.renderer=state.backend || state.mode;}});
   show();

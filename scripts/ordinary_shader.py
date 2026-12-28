@@ -9,7 +9,7 @@ def ordinary_shader(source):
     output = []
     skipping = False
     for number, line in enumerate(source.splitlines(keepends=True), 1):
-        if line.strip() == "// @general-only":
+        if line.strip() in ("// @general-only", "// @button-only"):
             if skipping:
                 raise ValueError(f"nested general-only block at line {number}")
             skipping = True

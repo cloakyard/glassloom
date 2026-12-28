@@ -33,7 +33,8 @@ import {checkDockConsumer, checkPaneConsumer} from "./test-pane-consumer.mjs";
 const path = file => new URL("../../" + file, import.meta.url);
 const measureRecovery = process.argv.includes("--measure-recovery");
 const stress = process.argv.includes("--stress");
-const measureStartup = process.argv.includes("--measure-startup");
+const measureControls = process.argv.includes("--measure-controls");
+const measureStartup = measureControls || process.argv.includes("--measure-startup");
 const webglReuse = process.argv.includes("--webgl-reuse");
 const chromiumOnly = webglReuse || measureRecovery || measureStartup || process.argv.includes("--chromium-only");
 if (chromiumOnly && process.argv.includes("--write")) throw new Error("Record evidence with all three browsers");
@@ -111,7 +112,7 @@ try {
       }
       if (measureStartup) {
         for (const backend of ["WebGPU","WebGL 2"]) {
-          const runs = await checkStandalone(browser, url, "/demo/" + version + "/index.mjs", 8, backend === "WebGL 2");
+          const runs = await checkStandalone(browser, url, "/demo/" + version + "/index.mjs", 8, backend === "WebGL 2", measureControls);
           console.log(JSON.stringify({version,chromium:browser.version(),renderer:"SwiftShader",backend,runs}));
         }
         continue;

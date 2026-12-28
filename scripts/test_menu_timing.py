@@ -19,6 +19,11 @@ class ShaderTests(unittest.TestCase):
         after = "    shared again\n// @general-only\nsecond\n// @end-general\nlast"
         self.assertEqual(ordinary_shader(before + after), "shared\n    shared again\nlast")
 
+    def test_plain_shader_omits_adjacent_button_and_group_sections(self):
+        text = ("lens\n// @button-only\npressed\n// @end-general\n"
+                "// @general-only\njoined\n// @end-general\nrim\n")
+        self.assertEqual(ordinary_shader(text), "lens\nrim\n")
+
     def test_invalid_markers(self):
         for text in ("// @end-general", "// @general-only\nx", "// @general-only\n// @general-only"):
             with self.subTest(text=text), self.assertRaises(ValueError):
