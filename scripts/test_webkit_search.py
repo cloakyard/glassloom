@@ -47,6 +47,42 @@ class WebKitSearchStartupTests(unittest.TestCase):
                     (Path(tmp) / f"{test}-row.trace").write_text(json.dumps(trace))
                 self.assertEqual(check["startup_report"](Path(tmp), frames), report)
 
+    def test_replay_delayed_webgl_assets(self):
+        for device in ("phone", "pad"):
+            original = json.loads((archive / f"{device}.json").read_bytes())
+            for variant in ("before", "after"):
+                with self.subTest(device=device, variant=variant), tempfile.TemporaryDirectory() as tmp:
+                    path = archive / "delivery" / variant
+                    frames = json.loads((path / f"{device}-frames.json").read_bytes())
+                    self.assertEqual(frames["frames"], original["frames"])
+                    self.assertEqual(frames["submitted"], "Lake Cove")
+                    report = json.loads((path / f"{device}.json").read_bytes())
+                    for test in ("expansion", "submission"):
+                        trace = report[test]["trace"]
+                        (Path(tmp) / f"{test}-row.trace").write_text(json.dumps(trace))
+                    self.assertEqual(check["startup_report"](Path(tmp), frames), report)
+                    # The second navigation may hit the HTTP cache. Only
+                    # require the injected response delays on first launch.
+                    cold = report["expansion"]
+                    for asset in ("module", "shader"):
+                        start, end = cold["trace"][asset]
+                        self.assertGreaterEqual(end-start, 800)
+                    if variant == "before":
+                        self.assertEqual(cold["intervals"]["sourceOverlap"], 0)
+                    else:
+                        self.assertGreaterEqual(cold["intervals"]["sourceOverlap"], 800)
+
+    def test_reject_invalid_resource_intervals(self):
+        source = json.loads((archive / "delivery/after/phone.json").read_bytes())["expansion"]["trace"]
+        for name, invalid in [
+            ("module", None), ("glsl", []), ("module", [1, 2]),
+            ("module", source["module"][::-1]), ("glsl", source["module"]),
+            ("shader", [source["module"][0], source["marks"]["live"]]),
+            ("glsl", [float("nan"), 100]),
+        ]:
+            with self.subTest(name=name, invalid=invalid), self.assertRaises(ValueError):
+                check["startup_metrics"]({**source, name: invalid})
+
     def test_reject_invalid_error_samples(self):
         source = json.loads((archive / "draw/phone.json").read_bytes())["expansion"]["trace"]
         a, b = source["calls"]["getError"]["samples"]

@@ -127,11 +127,15 @@ private final class StartupTrace: NSObject, WKScriptMessageHandler {
           if (sent || marks.selected === undefined || marks.afterLive2 === undefined) return;
           sent = true;
           observer.disconnect();
-          const resource = performance.getEntriesByType("resource").find(r => r.name.endsWith(".wgsl"));
-          const shader = resource && [resource.startTime, resource.responseEnd];
+          const resources = performance.getEntriesByType("resource");
+          const interval = suffix => {
+            const matches = resources.filter(r => r.name.endsWith(suffix));
+            return matches.length === 1 ? [matches[0].startTime, matches[0].responseEnd] : null;
+          };
+          const shader = interval(".wgsl"), module = interval("/webgl.mjs"), glsl = interval("/glass-glsl.mjs");
           const origin = performance.timeOrigin;
           window.webkit.messageHandlers.startup.postMessage(JSON.stringify({
-            origin, marks, callbacks, calls, live, parallel, shader
+            origin, marks, callbacks, calls, live, parallel, shader, module, glsl
           }));
         }
       });

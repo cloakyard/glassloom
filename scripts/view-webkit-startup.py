@@ -1,0 +1,181 @@
+#!/usr/bin/env python3
+"""Make a self-contained comparison of two WebKit Search profiles and their actual control crops."""
+import argparse
+import base64
+from io import BytesIO
+import json
+from pathlib import Path
+import runpy
+
+from PIL import Image, ImageChops
+
+HERE = Path(__file__).resolve().parent
+ARCHIVE = HERE.parent / "evidence/interaction/convergence/search-mobile/compact/delivery"
+metrics = runpy.run_path(str(HERE / "check-webkit-search"))["startup_metrics"]
+DEVICES = {"phone": ("iPhone-17", 402, 3), "pad": ("iPad-A16", 820, 2)}
+
+
+def read(folder, device):
+    model, width, scale = DEVICES[device]
+    # Accept the checked-in short names or a pair of fresh simulator runs.
+    if (folder / model).is_dir():
+        report, frames, sheet = (folder / model / name for name in ("startup.json", "frames.json", "controls.webp"))
+    else:
+        report, frames, sheet = (folder / (device + ext) for ext in (".json", "-frames.json", ".webp"))
+    data = json.loads(report.read_bytes())
+    layout = json.loads(frames.read_bytes())
+    states = ["start", "selected", "editing", "typed"]
+    if device == "pad":
+        states.append("outside")
+    states.append("returned")
+    if (data["model"] != model or list(layout["frames"]) != states or
+            any(data[k] != layout[k] for k in ("model", "runtime", "package", "submitted", "sha256"))):
+        raise ValueError(f"Unexpected device or mismatched frame report in {folder}")
+    with Image.open(sheet) as image:
+        if image.format != "WEBP" or image.size != (width * scale, 96 * scale * len(states)):
+            raise ValueError(f"Unexpected control sheet dimensions in {folder}")
+        image.load()
+    for name in ("expansion", "submission"):
+        row = data[name]
+        measured = metrics(row["trace"])
+        if measured != row["intervals"] or not {"sourceOverlap", "frameCheck"} <= measured.keys():
+            raise ValueError(f"Missing or inconsistent WebGL timings in {report}")
+    frames = {key: dict(sorted(row.items())) for key, row in layout["frames"].items()}
+    data.update(sheet=base64.b64encode(sheet.read_bytes()).decode(), width=width, frames=frames)
+    return data
+
+
+def differences(pair):
+    """Measure raw unscaled crops, including caret pixels. Retain row-local coordinates."""
+    before, after = [Image.open(BytesIO(base64.b64decode(run["sheet"]))).convert("RGB") for run in pair]
+    image = ImageChops.difference(before, after)
+    height = image.height // len(pair[0]["frames"])
+    return {state: image.crop((0, i*height, image.width, (i+1)*height)).getbbox()
+            for i, state in enumerate(pair[0]["frames"])}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("output", type=Path)
+    for side in ("before", "after"):
+        parser.add_argument("--" + side, type=Path, default=ARCHIVE / side)
+    args = parser.parse_args()
+    pairs = {d: [read(args.before, d), read(args.after, d)] for d in DEVICES}
+    for pair in pairs.values():
+        pair[1]["pixels"] = differences(pair)
+    # Local profiles can contain arbitrary strings. Keep the JSON inert.
+    payload = json.dumps(pairs, allow_nan=False, separators=(",", ":")).replace("<", r"\u003c")
+    note = ("The simulator server delayed each WebGL module and shader source response by 800 ms. "
+            "A cached asset may skip this delay." if args.before == ARCHIVE / "before" and args.after == ARCHIVE / "after"
+            else "Check response times on both visits. A cached asset can skip the server.")
+    args.output.write_text(PAGE.replace("/*SETUP*/", note).replace("/*PROFILES*/", payload), encoding="utf-8")
+
+
+PAGE = """<!DOCTYPE html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glassloom · WebKit Search startup</title>
+<style>
+:root{color-scheme:light dark;--ink:#122237;--muted:#475972;--paper:#f3f6fa;--card:#fff;--track:#e8eef5;--blue:#0362c4;--teal:#007969}
+@media(prefers-color-scheme:dark){:root{--ink:#f3f6fb;--muted:#afbfd2;--paper:#101419;--card:#19212c;--track:#2e3948;--blue:#83b9ff;--teal:#60dbc5}}
+*{box-sizing:border-box}
+body{max-width:1180px;margin:auto;padding:clamp(12px,3vw,40px);font:16px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--paper)}
+small,p,code{color:var(--muted)}small{font-weight:600}h1{font-size:clamp(27px,5vw,40px);letter-spacing:-.04em;margin:0}h2{margin:0;font-size:21px}
+p{margin:.55em 0;max-width:76ch}form{display:flex;flex-wrap:wrap;gap:12px;margin:22px 0}label{flex:1 1 200px;font-weight:600}
+select{font:inherit;font-weight:400;color:inherit;width:100%;min-height:44px;background:var(--card);border:1px solid var(--muted);padding:6px 10px;border-radius:10px;display:block;margin-top:5px}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,415px),1fr));gap:16px}
+article{min-width:0;background:var(--card);padding:clamp(12px,2vw,24px);border-radius:20px;font-variant-numeric:tabular-nums}
+code{display:block;font-size:13px;overflow-wrap:anywhere}section{margin:18px 0}
+.crop{overflow:hidden;margin:20px auto;background:var(--track)}img{display:block;width:100%}
+.row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;margin-top:8px}
+.track{position:relative;height:10px;border-radius:5px;background:var(--track);margin:4px 0 12px}
+i{position:absolute;display:block;min-width:1px;height:100%;border-radius:5px;background:var(--blue)}
+h3{font-size:17px;border-top:1px solid var(--track);padding-top:16px;margin-bottom:8px}
+output{display:block;font-weight:650}#difference{font-weight:400;color:var(--muted);margin-bottom:16px}footer{margin-top:22px;font-size:14px}
+</style>
+<body><small>Glassloom 0.3 · WebGL 2</small>
+<h1>Search startup in WebKit</h1>
+<p>/*SETUP*/ Both columns share a time scale.</p>
+<form>
+<label>Simulator<select id="device"><option value="phone">iPhone 17</option><option value="pad">iPad A16</option></select></label>
+<label>Timing trace<select id="launch"><option value="expansion">First visit</option><option value="submission">Second visit</option></select></label>
+<label>First visit screenshot<select id="state"></select></label>
+</form>
+<output id="change" aria-live="polite"></output>
+<output id="difference" aria-live="polite"></output>
+<main><article id="before"></article><article id="after"></article></main>
+<footer><p>The first visit records Search expansion. The second submits a result using the software keyboard. Pixel differences use the smallest rectangle containing all changes in the original crop, including the blinking caret.</p>
+<p>Live means WebKit exposed the glass canvas. The last validation call can wait on earlier GPU work. Neither event measures the physical display.</p></footer>
+<script>
+const runs=/*PROFILES*/;
+const byId=id=>document.getElementById(id);
+const names={start:"Tabs",selected:"Search selected",editing:"Keyboard open",typed:"Text entered",outside:"Outside tap",returned:"Back to tabs"};
+function add(parent,tag,text,style){
+  const el=document.createElement(tag);
+  if(text!=null)el.textContent=text;
+  if(style)el.className=style;
+  parent.append(el);
+  return el;
+}
+function paint(){
+  const pair=runs[byId("device").value], launch=byId("launch").value;
+  const select=byId("state"), keys=Object.keys(pair[0].frames), state=keys.includes(select.value)?select.value:"start";
+  if(select.options.length!==keys.length){
+    select.replaceChildren(...keys.map(k=>new Option(names[k],k)));
+    select.value=state;
+  }
+  const times=pair.map(r=>r[launch].intervals.contextToCompile), max=Math.max(...times,1);
+  const delta=times[1]-times[0];
+  const same=JSON.stringify(pair[0].frames[state])===JSON.stringify(pair[1].frames[state]);
+  byId("change").textContent=(delta===0?"Same time":Math.abs(delta)+" ms "+(delta<0?"less":"more")+" before compilation")+
+    " · "+(same?"Matching control bounds":"Control bounds changed");
+  const box=pair[1].pixels[state];
+  byId("difference").textContent=box ?
+    (box[2]-box[0])+" × "+(box[3]-box[1])+" px difference at ("+box[0]+", "+box[1]+")" : "Identical pixels";
+  pair.forEach((data,index)=>{
+    const card=byId(index?"after":"before");
+    card.replaceChildren();
+    add(card,"h2",index?"After":"Before");
+    add(card,"code",data.package+" · "+data.runtime);
+    const crop=add(card,"div",null,"crop");
+    crop.style.aspectRatio=data.width+"/96";
+    crop.style.maxWidth=data.width+"px";
+    const img=add(crop,"img");
+    img.alt=names[state]+" on "+data.model;
+    img.src="data:image/webp;base64,"+data.sheet;
+    img.style.transform="translateY("+(-100*keys.indexOf(state)/keys.length)+"%)";
+    const {trace,intervals:t}=data[launch], start=trace.calls.webgl2.last;
+    const timeline=add(card,"section");
+    function row(label,value,parent=card){
+      const line=add(parent,"div",null,"row");
+      add(line,"span",label);
+      add(line,"strong",value+" ms");
+    }
+    function range(label,[a,b],color){
+      row(label,b-a,timeline);
+      const track=add(timeline,"div",null,"track"), bar=add(track,"i");
+      bar.style.left=(a-start)*100/max+"%";
+      bar.style.width=(b-a)*100/max+"%";
+      if(color)bar.style.background=color;
+      track.title=(a-start)+" to "+(b-start)+" ms after WebGL context";
+    }
+    range("Renderer module",trace.module);
+    range("Generated GLSL",trace.glsl);
+    range("Shader source",trace.shader,"var(--teal)");
+    row("Downloads overlap",t.sourceOverlap);
+    row("Context to compile",t.contextToCompile);
+    add(card,"h3","First glass frame");
+    row("Link to status",t.lastLinkToFirstStatus);
+    row("Frame validation",t.frameCheck);
+    row("Interactive to live",t.interactiveToLive);
+    add(card,"h3","Touch");
+    row(t.downMinusLive<0?"Press before live":"Press after live",Math.abs(t.downMinusLive));
+    row("Lift to selected",t.upToSelected);
+  });
+}
+document.querySelector("form").addEventListener("change",paint);
+paint();
+</script></body></html>
+"""
+
+if __name__ == "__main__":
+    main()

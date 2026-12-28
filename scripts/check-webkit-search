@@ -14,6 +14,7 @@ import signal
 import subprocess
 import tempfile
 import threading
+import time
 
 from PIL import Image
 
@@ -173,6 +174,15 @@ def startup_metrics(trace):
         raise ValueError("Expected the dock programs to link and be checked before the first draw")
     checks = calls["getError"]
     validation = {}
+    if "module" in trace or "glsl" in trace:
+        module, glsl = trace.get("module"), trace.get("glsl")
+        compile_start = calls["compileShader"]["first"]
+        if (not all(isinstance(pair, list) and len(pair) == 2 for pair in (module, glsl))
+                or not ordered([calls["webgl2"]["last"], *module, *glsl, compile_start])
+                or not ordered([calls["webgl2"]["last"], *shader, compile_start])):
+            raise ValueError("Missing or out-of-order WebGL resources")
+        validation.update(sourceOverlap=max(0, min(module[1], shader[1])-max(module[0], shader[0])),
+                          contextToCompile=compile_start-calls["webgl2"]["last"])
     if "samples" in checks:
         samples = checks["samples"]
         if (not isinstance(samples, list) or len(samples) != 2 or checks["count"] != 2
@@ -184,7 +194,7 @@ def startup_metrics(trace):
                 or a != checks["first"] or d != checks["last"]
                 or abs((b-a)+(d-c)-checks["busy"]) > 1e-6):
             raise ValueError("WebGL validation timestamps disagree with draws or total wait")
-        validation = dict(setupCheck=b-a, frameCheck=d-c)
+        validation.update(setupCheck=b-a, frameCheck=d-c)
     if trace["parallel"]:
         poll = calls.get("linkPoll")
         if not poll or not ordered([links["last"], poll["first"], poll["last"], status["first"]]):
@@ -282,8 +292,9 @@ def replay(package, kind, source, port, out, video, profile=False):
         compare_native(report)
         if profile:
             startup = startup_report(out, report)
-            if any("frameCheck" not in startup[name]["intervals"] for name in ("expansion", "submission")):
-                raise ValueError("Missing separate WebGL setup and first-frame checks")
+            if any(not {"frameCheck", "sourceOverlap"} <= startup[name]["intervals"].keys()
+                   for name in ("expansion", "submission")):
+                raise ValueError("Missing WebGL resource timings or separate setup and first-frame checks")
             (out / "startup.json").write_text(json.dumps(startup, indent=2) + "\n")
             for test in ("expansion", "submission"):
                 print(test, "startup intervals (ms) and callback count", startup[test]["intervals"])
@@ -301,7 +312,11 @@ def main():
     parser.add_argument("--record-video", action="store_true", help="save the disposable simulator screen to movie.mov")
     parser.add_argument("--profile-startup", action="store_true",
                         help="trace the WebGL 2 dock in the disposable test host and save startup.json")
+    parser.add_argument("--delay-assets-ms", type=int, default=0,
+                        help="delay WebGL module and WGSL responses separately in the profiling server")
     args = parser.parse_args()
+    if not 0 <= args.delay_assets_ms <= 3000 or (args.delay_assets_ms and not args.profile_startup):
+        parser.error("--delay-assets-ms requires --profile-startup and a delay from 0 to 3000 ms")
     package = args.package.resolve()
     if not (package / "explore.html").is_file():
         parser.error("Expected explore.html")
@@ -310,7 +325,14 @@ def main():
                        check=True, stdout=subprocess.DEVNULL)
     out = args.output.resolve()
     out.mkdir(parents=True, exist_ok=False)
-    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=package)
+
+    class AssetHandler(http.server.SimpleHTTPRequestHandler):
+        def do_GET(self):
+            if args.delay_assets_ms and self.path.endswith(("/webgl.mjs", ".wgsl")):
+                time.sleep(args.delay_assets_ms / 1000)
+            super().do_GET()
+
+    handler = functools.partial(AssetHandler, directory=package)
     with tempfile.TemporaryDirectory(prefix="build-", dir=out) as tmp, \
             http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
         source = Path(tmp) / "app"

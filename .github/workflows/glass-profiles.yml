@@ -78,6 +78,7 @@ on:
       - 'site/scripts/test-search-tablet.mjs'
       - 'site/scripts/test-search-hold.mjs'
       - 'site/scripts/test-search-pair.mjs'
+      - 'site/scripts/test-webkit-startup.mjs'
       - 'site/scripts/test-tab-landing.mjs'
       - 'evidence/interaction/convergence/desktop/ordinary/**'
       - 'site/scripts/test-coast-startup.mjs'
@@ -122,6 +123,7 @@ on:
       - 'reference/search-web/SearchWebTests.swift'
       - 'scripts/search-pair.html'
       - 'scripts/view-search-pair.py'
+      - 'scripts/view-webkit-startup.py'
       - 'reference/search-web/ObserveTurn.swift'
       - 'reference/search-web/ObserveSubmission.js'
       - 'reference/search-web/ObserveCompletion.js'
@@ -345,6 +347,8 @@ jobs:
           /usr/bin/python3 -m unittest scripts.test_inspect_macos.Inspection.test_slider_focus
           /usr/bin/python3 -m unittest scripts.test_inspect_macos.Inspection.test_tab_focus scripts.test_webkit_search
           /usr/bin/python3 -m unittest scripts.test_inspect_macos.Inspection.test_split_focus
+          /usr/bin/python3 scripts/view-webkit-startup.py "$RUNNER_TEMP/webkit-startup.html"
+          node site/scripts/test-webkit-startup.mjs "$RUNNER_TEMP/webkit-startup.html"
           /usr/bin/python3 scripts/view-search-pair.py "$RUNNER_TEMP/search-pair.html"
           /usr/bin/python3 scripts/view-search-pair.py "$RUNNER_TEMP/search-press.html" --press
           /usr/bin/python3 scripts/view-search-pair.py "$RUNNER_TEMP/search-taps.html" --taps
