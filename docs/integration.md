@@ -235,10 +235,14 @@ For a temporarily unavailable editor panel, set `inert` on its container. The de
 
 Keep the same input and controller when a view rerenders. Repeating a slider maximum, stepper label or unchanged bounds preserves the current gesture. Changing a limit or step during a press cancels the old contact, even when the original attribute is restored before release. [Replay these cases](../evidence/verification/control-updates/README.md) before wiring a live data source.
 
+- With `mountGlassButton`, keep the action on the native `click` listener. Call `controller.cancel()` if you replace the action while a pointer or Space is down. A button can still be dragged out and back in. [Replay interrupted submissions](../evidence/verification/button-ownership/README.md) with a mouse, keyboard and emulated touch.
+- For `mountLibrary`, keep the original row mounted through the prompt. Opening a dialog creates a new set of listeners. [Closing it ends those listeners](../evidence/verification/row-actions/README.md) so an old command cannot affect a new row.
 - With `mountMediaSlider`, use `controller.setValue(value)` to set the current position. Changing `min`, `max`, `step` or the default `value` attribute redraws the thumb at the browser's resulting value. A default can differ from a value the user has edited.
 - With `mountSwitch`, use `input.checked = enabled` and then `controller.refresh()` to apply application state. The `checked` attribute controls the default. A change to the default redraws the track when the browser also changes the current checked state.
 - With `mountTree`, keep row identifiers stable. When an edit moves or replaces the focused row, the tree [scrolls that row into view](../evidence/verification/collections/README.md). An unrelated refresh leaves the user's scroll position alone.
 - In Rust, moving a slider or switch during a press clears the old feedback. A switch normally cancels when disabled. Use `finish_drag_when_disabled(true)` only when a drag already in progress should finish. [Review the native replays](../evidence/verification/range-feedback/README.md) for the mouse and touch callback sequences.
+
+Rust buttons, checkboxes and segmented pickers [cancel a press after a layout move](../evidence/verification/native-press/README.md). The Mac accessibility tree exposes the active alert or destructive confirmation as a named sheet. VoiceOver announcements and context menu focus still need testing.
 
 ### Inspect a native control on Mac
 
@@ -260,7 +264,7 @@ python3 scripts/inspect-macos.py run native/scroll --scenario touch-cancel --cap
 python3 scripts/inspect-macos.py watch native/soundings --scenario drag-reverse --jsonl
 ```
 
-The suite builds once for all 309 scenarios. The macOS 27.3.1 run passed 24,341 checks with simulated input. Check the top-level `status` and examine each case in `results`. A source edit during a run makes the whole suite stale. Repeat after saving or use `watch` to follow a single interaction.
+The suite builds once for all 318 scenarios. The macOS 27.3.1 run passed 25,184 checks with simulated input. Check the top-level `status` and examine each case in `results`. A source edit during a run makes the whole suite stale. Repeat after saving or use `watch` to follow a single interaction.
 
 For a single replay, open the images listed in `artifacts` and read `observations.checkpoints`. The slider should reach 100 and return to 50. When the switch reverses, its lens should move both ways with no change to the host value. The tab preview should return to Today without changing the panel. In the scroll scene, the content moves 48 pt behind a fixed glass panel. After cancellation, the next tap should fire exactly once.
 

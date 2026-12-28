@@ -1,4 +1,8 @@
 export const sources = [
+  { path: "evidence/verification/toolbar/README.md", file: "toolbar-verification", label: "Toolbar navigation and command groups" },
+  { path: "evidence/verification/row-actions/README.md", file: "row-action-verification", label: "Context menus, alerts and destructive confirmations" },
+  { path: "evidence/verification/native-press/README.md", file: "native-press", label: "Mac controls moving during a press" },
+  { path: "evidence/verification/button-ownership/README.md", file: "button-ownership", label: "Web button release and native submission" },
   { path: "evidence/verification/collections/README.md", file: "collection-verification", label: "List selection, keyed rows and group focus" },
   { path: "evidence/verification/shapes/README.md", file: "drawing-verification", label: "Shapes, adaptive color and decorative images" },
   { path: "evidence/verification/control-updates/README.md", file: "control-updates", label: "Web field updates and SwiftUI slider limits" },
