@@ -118,6 +118,8 @@ Replace the executable with `./aperture.exe` on Windows or the Linux command abo
 
 Whitewater now starts with the clear circle moving, the crosshair hidden and the usual controls available. Drag the lens to take over. Pausing lens motion keeps the waves moving. The app decodes JPEGs on a worker thread and queues up to three frames. Use consecutive filenames starting at `000001.jpg`. Playback loops at the first missing number after at least two frames. A slow renderer can skip frames. Launch without `GLASSLOOM_SURF` for the original still scenes.
 
+With a stationary lens, Aperture wakes for the next source frame or material change. Dragging and spring animations can still redraw between frames. In the [Mac playback test](../evidence/performance/aperture/README.md#release-windows-with-ocean-footage), 30 fps footage needed 30 view renders per second between transitions on a 120 Hz display.
+
 For a material comparison, add `GLASSLOOM_SURF_MATERIALS=1` to the same launch command before the executable. The lens stays near the center while the footage plays. Starting at three seconds, the picker switches to Regular, Frosted and Clear at two-second intervals. It repeats once and rests on Clear at 13 seconds. Selecting another material takes over from the demonstration.
 
 ## Exercise the lens
