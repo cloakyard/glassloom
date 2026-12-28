@@ -40,7 +40,18 @@ async function replay([{targets,from,to,down,up,release},options]) {
     return tab;
   });
   const changes=[];
-  const dock=mountTabDock(bar,{selection:targets[from].label,adaptive:{spring},onChange:key=>changes.push(key)});
+  const adaptive={spring};
+  // Queue a surface like mountSurface. A press on the current tab has
+  // no placement change to wake the renderer on its behalf.
+  let watching=false,queued=0;
+  const paints=[];
+  if (options?.wake) adaptive.invalidate=()=>{
+    if (watching && !queued) queued=requestAnimationFrame(()=>{
+      queued=0;
+      paints.push([now,dock.lift]);
+    });
+  };
+  const dock=mountTabDock(bar,{selection:targets[from].label,adaptive,onChange:key=>changes.push(key)});
   const marker=dock.indicator,face=marker.firstElementChild;
   const [plate,lens]=tabDockLayers(dock);
   const bounds=bar.getBoundingClientRect();
@@ -88,6 +99,24 @@ async function replay([{targets,from,to,down,up,release},options]) {
     const at=up.delivered*1000;
     tick(down.delivered*1000);
     if (document.elementFromPoint(mapX(down.x),down.y)!==tabs[to]) throw Error("Missed target");
+    if (options?.wake) {
+      const box=tabs[from].getBoundingClientRect();
+      const point={pointerType:options.wake,button:0,bubbles:true,isPrimary:true,pointerId:4,
+        clientX:box.x+box.width/2,clientY:box.y+box.height/2};
+      const start=now;
+      watching=true;
+      const send=(type,buttons)=>{
+        const e=new PointerEvent(type,{...point,buttons});
+        Object.defineProperty(e,"timeStamp",{value:now});
+        tabs[from].dispatchEvent(e);
+      };
+      send("pointerdown",1);
+      for (const dt of [16,32,1000,1016]) tick(start-1000+dt);
+      const heldIdle=frames.size;
+      send("pointercancel",0);
+      for (const dt of [1032,2000,2016]) tick(start-1000+dt);
+      return {paints:paints.map(([t,lift])=>[Math.round(t-start),lift]),changes,heldIdle,idle:frames.size};
+    }
     contact("pointerdown",down);
     tick(down.delivered*1000);
     if (options?.turn) {
@@ -232,6 +261,16 @@ async function check(engine,folder,module,baseline) {
         close(r.rest,[left+right+lastWidth-x-w/2,w],"reversed slot");
       } else close(r.rest,[x+w/2,w],"final slot");
       return r;
+    }
+    result.pickup={};
+    for (const wake of ["touch","pen","mouse"]) {
+      await page.goto("http://localhost/");
+      const r=await page.evaluate(replay,[traces[0],{wake}]);
+      result.pickup[wake]=r.paints[0]?.[0];
+      if (!baseline) assert(r.paints[0]?.[0]===16 && r.paints[0][1]>0,wake+" late pickup "+JSON.stringify(r));
+      if (!baseline) assert(r.paints.some(([t,lift])=>t===1032 && lift<1),wake+" late return "+JSON.stringify(r));
+      assert.equal(r.paints.at(-1)?.[1],0);
+      assert.deepEqual([r.heldIdle,r.idle,r.changes],[0,0,[]]);
     }
     for (const trace of [...traces,...independent]) {
       const {samples}=await run(trace);

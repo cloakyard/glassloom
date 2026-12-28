@@ -419,15 +419,20 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
     face.style.transform = !animate && !held ? "" : offset+"scale("+(1+2*x/width)+","+(1+2*y/grip.height)+")";
     // The layer follows this pending sample even when invalidate() joins
     // an existing paint. Always update the pressure before that paint.
-    if (animate || following || recoil || plate.moving || impulse || coast) schedule();
+    if (animate || following || recoil || plate.moving || impulse || coast) schedule(false);
     else {
       transit = undefined;
       projection.rate = turnFrom = travel = 0;
     }
     invalidate?.();
   }
-  function schedule() {
-    if (!frame) frame = win.requestAnimationFrame(draw);
+  function schedule(wake = true) {
+    if (frame) return;
+    frame = win.requestAnimationFrame(draw);
+    // A stationary tab has no placement update to wake a resting
+    // surface. Queue it after pressure on the same tick, including
+    // on release after a quiet hold. draw() already wakes its own tick.
+    if (wake) invalidate?.();
   }
   return {
     shoulderLoad,
