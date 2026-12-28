@@ -158,7 +158,8 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
     if (!active) { reset(); return material; }
     const tabs = [...bar.querySelectorAll('[data-gl-section]:not([hidden]) > '+items+':not([hidden])')];
     // Pickers bind by index. Their radio buttons don't need DOM IDs.
-    const activeKey = picker ? tabs.indexOf(active) : active.id;
+    const activeIndex = tabs.indexOf(active);
+    const activeKey = picker ? activeIndex : active.id;
     const font = win.getComputedStyle(active), style = win.getComputedStyle(bar);
     // The texture covers the transformed viewport rectangle. Keep local
     // font metrics, gaps and spring offsets on the same grid as its icons.
@@ -191,8 +192,14 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
     // in both cached ink variants to avoid a flash as the lens arrives.
     const muted = tabs.map(tab=>!availableTab(tab));
     const type = labelFont(font);
+    // Take one viewport measurement per slot for this draw. Integer
+    // offsets miss fractional motion within the plate. Keep translations
+    // of the entire dock out of the key and paint at full precision.
+    const boxes = tabs.map(tab=>tab.getBoundingClientRect());
+    const grid = x=>Math.round(x*64);
     const key = JSON.stringify([color,wash,fill,accent,dark,touch,trim,faceInset,px,py,!!slot,muted,type,
-      style.direction,bar.dataset.glSpace,tabs.map(t=>[t.id,t.textContent,t.offsetLeft,t.offsetWidth,t.offsetTop,t.offsetHeight])]);
+      style.direction,bar.dataset.glSpace,boxes.map((b,i)=>[tabs[i].id,tabs[i].textContent,
+        grid(b.x-box.x),grid(b.y-box.y),grid(b.width),grid(b.height)])]);
     const pressed = bar.hasAttribute("data-gl-pressed");
     const animation = !reduced.matches && !pressed && marker.getAnimations()[0];
     const contact = touch && face.hasAttribute("data-gl-direct");
@@ -224,11 +231,11 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
     }
     // Both color variants need exactly the same label baseline and icon
     // position. Measure once, lazily, only when an ink texture needs paint.
-    let layout, target;
+    let layout;
     function measure() {
       const range = doc.createRange();
       return tabs.map((tab,i)=>{
-        const b = tab===active && target ? target : tab.getBoundingClientRect();
+        const b = boxes[i];
         const graphic = paintIcon && tab.querySelector("svg")?.getBoundingClientRect();
         // An unwrapped label is an anonymous flex item. Measuring the
         // button's contents would include the symbol in its baseline.
@@ -302,7 +309,6 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
       const rest = trim ? {width:box.width,height:box.height-2*trim} : box;
       return {...material,...ink(rest,scale,key+JSON.stringify([activeKey,transfer]),paint)};
     }
-    target = active.getBoundingClientRect();
     const grip = marker.getBoundingClientRect();
     const center = grip.x+grip.width/2;
     // Distance to the destination alone would give a tap full pressure
@@ -321,6 +327,7 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
     // again after a missed frame. Taps and keyboard glides still use it.
     const returning = contact && !pressed && (!animation || animation.id==="gl-tab-drag-return");
     if (animation && !returning) {
+      const target = boxes[activeIndex] ?? active.getBoundingClientRect();
       const ramp = x => {
         const t = Math.min(1,Math.abs(center-x)/(Math.max(1,target.width)*settleWidth));
         return t*t*(3-2*t);
@@ -462,9 +469,7 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
     if (geometry===pointer) {
       focus = 0;
       region = null;
-      for (let i=0;i<tabs.length;i++) {
-        const tab = tabs[i];
-        const b = layout?.[i].b ?? (tab===active ? target : tab.getBoundingClientRect());
+      for (const b of boxes) {
         if (center<b.left || center>=b.right) continue;
         const d = Math.min(1,Math.abs(2*(center-b.left)/b.width-1));
         focus = 1-d*d*(3-2*d);
