@@ -35,5 +35,25 @@ class DatePickerTests(unittest.TestCase):
             check("chromium", points)
 
 
+    def test_linux_compact_column_regression(self):
+        # Replacing only the new Friday cell with the old layout must
+        # fail even though the original 4 pt comparison would pass.
+        check = grade["check_pitch"]
+        points = grade["reference"]()
+        baseline = grade["load"](grade["OUT"] / "offsets.json")
+        for scale in (1, 2):
+            path = grade["PITCH"] / f"wayland-{scale}.png"
+            changed = grade["rgb"](path).copy()
+            before, after = np.hsplit(np.vsplit(changed, 6)[-1], 2)
+            after[:] = before if scale == 1 else np.roll(after, 1, axis=1)
+
+            def pixels(source):
+                return changed if source == path else grade["rgb"](source)
+
+            with self.subTest(scale=scale), patch.dict(check.__globals__, rgb=pixels):
+                with self.assertRaises(AssertionError):
+                    check(points, baseline)
+
+
 if __name__ == "__main__":
     unittest.main()

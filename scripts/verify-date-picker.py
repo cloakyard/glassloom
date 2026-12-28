@@ -1,15 +1,19 @@
 #!/usr/bin/env python3
 """Compare graphical single-day pickers against the macOS 27 SwiftUI control."""
 import argparse
-from itertools import accumulate
+import hashlib
 import json
+from itertools import accumulate
 import runpy
 from pathlib import Path
 
 import numpy as np
 from PIL import Image
 
-import calendar_touch
+try:
+    import calendar_touch
+except ModuleNotFoundError:  # unittest discovery from the repository root
+    from scripts import calendar_touch
 
 if not __debug__:
     raise RuntimeError("Run without -O so all assertions execute")
@@ -17,6 +21,7 @@ if not __debug__:
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 OUT = ROOT / "evidence/verification/date-picker"
+PITCH = OUT / "linux-pitch"
 OLD = ROOT / "evidence/interaction/almanac"
 a = runpy.run_path(str(HERE / "verify-almanac.py"))
 load, rgb = a["load"], a["rgb"]
@@ -148,6 +153,83 @@ def web(engine, points):
     return offsets
 
 
+def tree_digest(folder):
+    # The display server can assign new window IDs. Preserve everything
+    # about the day controls, their traversal and their selection states.
+    steps = load(folder / "observations.json")
+    controls = []
+    for name, row in zip(a["STEPS"], steps, strict=True):
+        assert row["state"] == name
+        a["check_tree"](row, name)
+        controls.append(row["controls"])
+    return hashlib.sha256(json.dumps(controls, sort_keys=True).encode()).hexdigest()
+
+
+def compact(folder, scale, step):
+    # Arrival calendar plus an 8 pt margin. The crop starts at (77, 82)
+    # relative to the 308 × 328 pt slot.
+    return rgb(folder / (step + ".png"))[170*scale:334*scale, 101*scale:255*scale]
+
+
+def extract_linux(source):
+    results = a["verify"](source, "linux")
+    PITCH.mkdir(exist_ok=True)
+    for key, result in results.items():
+        before = OLD / "linux" / key
+        after = source / key
+        scale = result["scale"]
+        result["controlsSha256"] = tree_digest(after)
+        assert result["controlsSha256"] == tree_digest(before)
+        rows = [np.hstack([compact(folder, scale, step) for folder in (before, after)])
+                for step in PAIRS.values()]
+        Image.fromarray(np.vstack(rows)).save(PITCH / (key.replace("/", "-") + ".png"))
+    write(PITCH, "results.json", results)
+
+
+def marker_x(slot, scale):
+    # Exact solid accent only. This isolates the box from text antialiasing
+    # and from unrelated blue pixels in the older translucent controls.
+    y, x = np.where((slot[128*scale:235*scale, 88*scale:221*scale] == [0, 122, 255]).all(axis=2))
+    assert len(x) > 100 * scale**2
+    assert x.max() - x.min() + 1 == 16 * scale
+    assert y.max() - y.min() + 1 == 14 * scale
+    return float(x.min() + x.max() + 1) / (2 * scale) + 88
+
+
+def check_pitch(points, baseline):
+    results = load(PITCH / "results.json")
+    original = load(OLD / "linux/results.json")
+    assert results.keys() == original.keys() == {"x11/1", "x11/2", "wayland/1", "wayland/2"}
+    summary = {}
+    for key, result in results.items():
+        old = OLD / "linux" / key
+        tag = key.replace("/", "-")
+        scale = int(key[-1])
+        assert result["controlsSha256"] == tree_digest(old)
+        for field in ("frames", "scale", "visibleDates", "focus"):
+            assert result[field] == original[key][field]
+        assert result["changedAreaPt2"]["firstCalendar"] > 2000
+        pairs = rgb(PITCH / (tag + ".png"))
+        assert pairs.shape == (len(PAIRS)*164*scale, 308*scale, 3)
+        summary[tag] = {}
+        for (name, step), pair in zip(PAIRS.items(), np.vsplit(pairs, len(PAIRS)), strict=True):
+            before, after = np.hsplit(pair, 2)
+            assert np.array_equal(before, compact(old, scale, step))
+            slots = [np.pad(image, ((82*scale, 82*scale), (77*scale, 77*scale), (0, 0)))
+                     for image in (before, after)]
+            prior, current = [marker_x(slot, scale) for slot in slots]
+            assert compare(points, name, slots[0], scale) == baseline[tag][name]
+            delta = compare(points, name, slots[1], scale)
+            assert max(map(abs, delta)) < 1, (tag, name, delta)
+            assert abs(current - points[name][0]) < 1
+            if scale == 1:
+                assert abs(current - points[name][0]) < abs(prior - points[name][0])
+            else:
+                assert current == prior
+            summary[tag][name] = dict(beforeX=prior, afterX=current, offsetPt=delta)
+    return summary
+
+
 def check():
     points = reference()
     contacts()
@@ -165,9 +247,6 @@ def check():
     for session in ("wayland", "x11"):
         for scale in (1, 2):
             folder = OLD / "linux" / session / str(scale)
-            for step, row in zip(a["STEPS"], load(folder / "observations.json"), strict=True):
-                assert row["state"] == step
-                a["check_tree"](row, step)
             rows[f"{session}-{scale}"] = board(folder, scale, points)
     live = load(ROOT / "evidence/web/almanac.json")["chromium"]["light1x"]
     assert live["renderer"].startswith("WebGPU") and live["frames"] == live["focusChecks"] == 60
@@ -180,13 +259,22 @@ def check():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--extract-mac", type=Path)
+    parser.add_argument("--extract-linux", type=Path)
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
     if args.extract_mac:
         extract_mac(args.extract_mac)
     rows = check()
-    if args.write:
+    if args.write and not args.extract_linux:
         write(OUT, "offsets.json", rows)
     assert rows == load(OUT / "offsets.json")
+    if args.extract_linux:
+        extract_linux(args.extract_linux)
+    measured = check_pitch(reference(), rows)
+    if args.extract_linux:
+        write(PITCH, "measurements.json", measured)
+    assert measured == load(PITCH / "measurements.json")
+    for tag, samples in measured.items():
+        rows[tag] = {key: value["offsetPt"] for key, value in samples.items()}
     for host, offsets in rows.items():
         print(host, len(offsets), "dates, maximum absolute axis offset", abs(np.array(list(offsets.values()))).max())

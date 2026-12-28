@@ -39,6 +39,26 @@ struct Layout {
     weekday_font: f32,
 }
 
+impl Layout {
+    // Linux GPUI snaps each absolute length before flex layout. Seven
+    // identical 18.5 pt cells would lose 3.5 pt at 1×. Snap shared edges
+    // instead, including the direct-touch area owned by each cell.
+    #[cfg(any(target_os = "linux", test))]
+    fn desktop_columns(&self, scale: f32, rtl: bool) -> [f32; 7] {
+        if (self.column * scale).fract() == 0. {
+            return [self.column; 7];
+        }
+        // The Linux port rounds half-device-pixel ties toward zero.
+        let snap = |points: f32| (points * scale - 0.5).ceil();
+        let available = snap(self.width) - 2. * snap(self.inset);
+        let edge = |i: usize| (available * i as f32 / 7.).round();
+        std::array::from_fn(|i| {
+            let column = if rtl { 6 - i } else { i };
+            (edge(column + 1) - edge(column)) / scale
+        })
+    }
+}
+
 impl GlassCalendarSize {
     /// Space to reserve for this picker, in logical points.
     pub fn extent(self) -> gpui::Size<Pixels> {
@@ -472,6 +492,13 @@ impl<S> RenderOnce for GlassCalendarPicker<S> {
         let rtl = self.direction.is_rtl();
         let small = self.size == GlassCalendarSize::Desktop;
         let layout = self.size.layout();
+        let columns = [layout.column; 7];
+        #[cfg(target_os = "linux")]
+        let columns = if small {
+            layout.desktop_columns(w.scale_factor(), rtl)
+        } else {
+            columns
+        };
         let (glass, ink) = GlassSurface::at_strength(self.strength, px(layout.radius))
             .opaque(self.opaque)
             .with_adaptive_foreground(w);
@@ -576,7 +603,7 @@ impl<S> RenderOnce for GlassCalendarPicker<S> {
                     .opacity(0.72)
                     .children((0..7).map(|i| {
                         div()
-                            .w(px(layout.column))
+                            .w(px(columns[i]))
                             .text_center()
                             .child(self.labels.weekdays[(self.first as usize + i) % 7])
                     })),
@@ -587,11 +614,8 @@ impl<S> RenderOnce for GlassCalendarPicker<S> {
         for week in 0..6 {
             let mut line = row().h(px(layout.row));
             for i in 0..7 {
-                let mut cell = div()
-                    .w(px(layout.column))
-                    .flex_none()
-                    .flex()
-                    .justify_center();
+                let width = px(columns[i as usize]);
+                let mut cell = div().w(width).flex_none().flex().justify_center();
                 let n = week * 7 + i + 1;
                 if n > offset && n - offset <= date.days_in_month() {
                     let d = date.at(n - offset);
@@ -644,7 +668,7 @@ impl<S> RenderOnce for GlassCalendarPicker<S> {
                                 })
                                 .child(text),
                         )
-                        .in_touch_target(gpui::size(px(layout.column), px(layout.row))),
+                        .in_touch_target(gpui::size(width, px(layout.row))),
                     );
                 } else if small {
                     // Show neighboring dates as context only. They cannot
@@ -727,5 +751,34 @@ impl<S> RenderOnce for GlassCalendarPicker<S> {
         }
         face = face.child(grid);
         face
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::GlassCalendarSize;
+
+    #[test]
+    fn linux_desktop_cells_share_boundaries_in_both_directions() {
+        let layout = GlassCalendarSize::Desktop.layout();
+        assert_eq!(
+            layout.desktop_columns(1., false),
+            [19., 18., 19., 18., 19., 18., 19.]
+        );
+        assert_eq!(layout.desktop_columns(2., false), [18.5; 7]);
+        for (scale, inner) in [(1., 130.), (1.25, 162.), (1.5, 195.), (1.75, 227.)] {
+            let columns = layout.desktop_columns(scale, false);
+            let mut mirrored = layout.desktop_columns(scale, true);
+            mirrored.reverse();
+            assert_eq!(columns, mirrored);
+            let mut x = 0.;
+            for (i, width) in columns.into_iter().enumerate() {
+                let physical = width * scale;
+                assert!((physical - physical.round()).abs() < 0.001);
+                x += physical.round();
+                assert!((x - (i + 1) as f32 * inner / 7.).abs() <= 0.5);
+            }
+            assert_eq!(x, inner);
+        }
     }
 }
