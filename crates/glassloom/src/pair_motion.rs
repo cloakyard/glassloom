@@ -82,7 +82,12 @@ impl GlassPairMotion {
 
     /// Start or interrupt a transition. Notify the owning view after changing the target.
     pub fn set_target(&mut self, gap: Pixels) {
-        self.retarget(f32::from(gap), Instant::now());
+        // Layout repeats the destination on every paint, including mid-flight.
+        // Only a new destination needs a timestamp.
+        let gap = f32::from(gap);
+        if gap != self.target && gap.is_finite() {
+            self.retarget(gap, Instant::now());
+        }
     }
 
     /// A direct drag owns placement until release. Skip the clock and
@@ -96,9 +101,7 @@ impl GlassPairMotion {
     }
 
     fn retarget(&mut self, gap: f32, now: Instant) {
-        if !gap.is_finite() || gap == self.target {
-            return;
-        }
+        debug_assert!(gap.is_finite() && gap != self.target);
         if self.instant {
             self.target = gap;
             self.finish();
@@ -142,13 +145,17 @@ impl GlassPairMotion {
     }
 
     fn advance(&mut self, now: Instant, reduce_motion: bool) -> f32 {
+        if reduce_motion {
+            self.finish();
+            return self.presented;
+        }
         let sample = self.response.sample(
             f64::from(self.from),
             f64::from(self.target),
             self.launch,
             now.saturating_duration_since(self.start),
         );
-        if reduce_motion || (sample.value - f64::from(self.target)).abs() < 0.02 {
+        if (sample.value - f64::from(self.target)).abs() < 0.02 {
             self.finish();
         } else {
             self.presented = sample.value as f32;
@@ -227,6 +234,29 @@ mod tests {
         let slow = slower.advance(later + Duration::from_millis(80), false);
         assert!(gap < slow && slow < fast);
         assert_eq!(slower.advance(later + Duration::from_millis(81), true), 32.);
+    }
+
+    #[test]
+    fn repeated_layout_and_invalid_commands_preserve_the_running_clock() {
+        let mut motion = GlassPairMotion::new(px(16.));
+        motion.set_target(px(64.));
+        let start = motion.start;
+        let mut reference = GlassPairMotion::new(px(16.));
+        reference.retarget(64., start);
+        for (frame, gap) in [64., f32::INFINITY, f32::NEG_INFINITY, f32::NAN, 64.]
+            .into_iter()
+            .enumerate()
+        {
+            motion.set_target(px(gap));
+            let now = start + Duration::from_millis(16 * (frame as u64 + 1));
+            assert_eq!(motion.start, start);
+            assert_eq!(motion.advance(now, false), reference.advance(now, false));
+            assert_eq!(motion.speed, reference.speed);
+        }
+        assert!(motion.speed > 0.);
+        assert_eq!(motion.advance(start + Duration::from_millis(88), true), 64.);
+        assert_eq!((motion.speed, motion.launch), (0., 0.));
+        assert_eq!(motion.from, motion.target);
     }
 
     #[test]
