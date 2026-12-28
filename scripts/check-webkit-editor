@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Drive the unmodified Field Notes Web package with iOS simulator input."""
+"""Drive Field Notes or the offline showcase with iOS simulator input."""
 import argparse
+from contextlib import ExitStack
 import functools
 import http.server
 import json
@@ -22,7 +23,13 @@ def main():
     parser.add_argument("package", type=Path, help="extracted glassloom-web directory")
     parser.add_argument("family", choices=("iPhone", "iPad"))
     parser.add_argument("--runtime", help="iOS 27 simulator runtime identifier")
+    parser.add_argument("--showcase", type=Path, metavar="APERTURE_HTML",
+                        help="test Aperture and the device replay built from the checked package")
+    parser.add_argument("--captures", type=Path, metavar="NEW_DIR",
+                        help="export only the named Aperture screenshots to a new directory")
     args = parser.parse_args()
+    if args.captures and (not args.showcase or args.captures.exists()):
+        parser.error("--captures needs --showcase and a new destination")
     runtimes = json.loads(command("xcrun", "simctl", "list", "runtimes", "--json"))["runtimes"]
     eligible = [r for r in runtimes if r["isAvailable"] and ".SimRuntime.iOS-27-" in r["identifier"]
                 and args.runtime in (None, r["identifier"])]
@@ -35,11 +42,20 @@ def main():
     subprocess.run(["shasum", "-a", "256", "-c", "SHA256SUMS"], cwd=package,
                    check=True, stdout=subprocess.DEVNULL)
     kind = {"iPhone": "iPhone-17", "iPad": "iPad-A16"}[args.family]
-    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=package)
-    with tempfile.TemporaryDirectory(prefix="glassloom-editor-") as tmp, \
-            http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
+    with tempfile.TemporaryDirectory(prefix="glassloom-editor-") as tmp, ExitStack() as stack:
         source = Path(tmp) / "app"
         shutil.copytree(ROOT / "reference/web-editor", source)
+        if args.showcase:
+            pages = Path(tmp) / "pages"
+            pages.mkdir()
+            shutil.copyfile(args.showcase, pages / "aperture.html")
+            subprocess.run(["node", ROOT / "site/scripts/build-device-replay.mjs",
+                            package, pages / "device.html"], check=True)
+            shutil.copyfile(source / "ShowcaseTests.swift", source / "EditorTests.swift")
+        else:
+            pages = package
+        handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=pages)
+        server = stack.enter_context(http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler))
         host = source / "EditorHost.swift"
         host.write_text(host.read_text().replace(":PORT/", f":{server.server_port}/"))
         subprocess.run(["xcodegen", "generate"], cwd=source, check=True)
@@ -55,13 +71,27 @@ def main():
                                    "-parallel-testing-enabled", "NO"],
                                   cwd=source, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                   text=True) as test:
-                completed = 0
+                expected = ({"Showcase verified Aperture", "Showcase verified device"}
+                            if args.showcase else {"Editor verified"})
+                counts = dict.fromkeys(expected, 0)
                 for line in test.stdout:
-                    if line.startswith("Editor verified "):
-                        completed += 1
+                    for name in expected:
+                        if line.startswith(name + " "):
+                            counts[name] += 1
                     print(line, end="")
-                if test.wait() or completed != 1:
-                    raise SystemExit("Expected one successful editor replay")
+                if test.wait() or any(count != 1 for count in counts.values()):
+                    raise SystemExit(f"WebKit replay failed. Expected one of each marker, saw {counts}")
+            if args.captures:
+                bundle, = (source / "build/Logs/Test").glob("*.xcresult")
+                subprocess.run(["xcrun", "xcresulttool", "export", "attachments", "--path", bundle,
+                                "--filter", "Aperture-*", "--output-path", args.captures.resolve()],
+                               check=True)
+                manifest = json.loads((args.captures / "manifest.json").read_text())
+                names = [a["suggestedHumanReadableName"].split("_")[0]
+                         for test in manifest for a in test["attachments"]
+                         if (args.captures / a["exportedFileName"]).is_file()]
+                if sorted(names) != ["Aperture-Blue-hour", "Aperture-Landscape", "Aperture-Whitewater"]:
+                    raise SystemExit(f"Incomplete Aperture captures. Found {names}")
         finally:
             server.shutdown()
             subprocess.run(["xcrun", "simctl", "shutdown", device], check=False)

@@ -1,0 +1,94 @@
+{
+  "version": "glassloom-5357a2689140a37d",
+  "checksumListSha256": "b812f600b5c47e8b4e4ce99e0249e9adf03c03bad8a18a1ec3d285e9381f78cd",
+  "secure": true,
+  "viewport": [
+    402,
+    778,
+    3
+  ],
+  "opaque": {
+    "inputChanged": true,
+    "canvasHidden": true
+  },
+  "WebGPU": {
+    "error": "WebGPU is present, but the browser offered no compatible graphics adapter."
+  },
+  "WebGL 2": {
+    "devicePixelRatio": 3,
+    "cases": [
+      {
+        "ratio": "auto",
+        "width": 504,
+        "height": 288,
+        "changed": 20048
+      },
+      {
+        "ratio": 1,
+        "width": 168,
+        "height": 96,
+        "changed": 2376
+      },
+      {
+        "ratio": 1.25,
+        "width": 210,
+        "height": 120,
+        "changed": 3770
+      },
+      {
+        "ratio": 1.5,
+        "width": 252,
+        "height": 144,
+        "changed": 5528
+      },
+      {
+        "ratio": 2,
+        "width": 336,
+        "height": 192,
+        "changed": 9509
+      },
+      {
+        "ratio": "auto",
+        "width": 504,
+        "height": 288,
+        "changed": 20048
+      }
+    ],
+    "renderer": "Apple GPU",
+    "resume": true,
+    "loss": "Restored",
+    "readbackMs": [
+      5,
+      17,
+      17,
+      16,
+      19,
+      14,
+      16,
+      18,
+      15,
+      17,
+      17,
+      17,
+      16,
+      17,
+      17,
+      17,
+      16,
+      17,
+      16,
+      17,
+      19,
+      14,
+      17,
+      18,
+      15,
+      18,
+      16,
+      17,
+      17,
+      17
+    ],
+    "idleDraws": 0
+  }
+}

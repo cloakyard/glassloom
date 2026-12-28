@@ -12,7 +12,9 @@ import WebKit
 struct Browser: UIViewRepresentable {
     func makeUIView(context: Context) -> WKWebView {
         let web = WKWebView()
-        web.load(URLRequest(url: URL(string: "http://127.0.0.1:PORT/editor.html")!))
+        let requested = ProcessInfo.processInfo.environment["GLASS_TEST_PAGE"] ?? ""
+        let page = ["device", "aperture"].contains(requested) ? requested : "editor"
+        web.load(URLRequest(url: URL(string: "http://127.0.0.1:PORT/\(page).html")!))
         return web
     }
 
