@@ -75,6 +75,71 @@ function mix(out, i, first, last, t) {
   out[i+3] = a * 255;
 }
 
+// Angles live in unit coordinates, including on a non-square canvas.
+// At low density the endpoint colors can meet inside one pixel. Average
+// four premultiplied samples there. At 2x keep the native pixel centers.
+function paintAngular(image, pixels, colors, center, start, sweep, scale) {
+  const {width:w, height:h, data} = image;
+  const output = new Uint32Array(data.buffer);
+  if (!sweep) {
+    output.fill(pixels[0]);
+    return image;
+  }
+  const seam = 180 + sweep / 2, blend = 360 / 256;
+  const axis = (start % 360 + seam) * Math.PI / 180;
+  const nx = Math.cos(axis), ny = Math.sin(axis);
+  const radius = .25 * clamp(2 - scale);
+  const du = radius / w, dv = radius / h;
+  const extent = Math.abs(ny) * du + Math.abs(nx) * dv;
+  const slope = Math.tan(blend * Math.PI / 360);
+  const taps = new Uint8ClampedArray(16);
+  const packed = new Uint32Array(taps.buffer);
+
+  function sampleAt(u, v, i) {
+    // Avoid remainders on ordinary turns. Keep the order of additions
+    // before rounding so the full-density seam and ramp stay byte exact.
+    const degrees = Math.atan2(v, u) * 180 / Math.PI - start;
+    const turn = (Math.abs(degrees) < 360 ? degrees : degrees % 360) + 360;
+    const angle = turn >= 360 ? turn - 360 : turn;
+    const delta = angle - seam + 540;
+    const distance = (delta >= 360 ? delta - 360 : delta) - 180;
+    if (Math.abs(distance) >= blend / 2) {
+      return pixels[angle >= seam ? 0 : Math.round(Math.min(1, angle / sweep) * steps)];
+    }
+    packed[i] = 0;
+    mix(taps, 4*i, colors[colors.length-1], colors[0], .5 + distance / blend);
+    return packed[i];
+  }
+
+  for (let y = 0, i = 0; y < h; y++) {
+    const v = (y + .5) / h - center[1];
+    for (let x = 0; x < w; x++, i++) {
+      const u = (x + .5) / w - center[0];
+      // Project onto the seam ray and its normal. Include the blend wedge,
+      // the tap offsets and the singularity at the gradient center.
+      const along = nx*u + ny*v;
+      const nearSeam = along >= 0 && Math.abs(nx*v - ny*u) <= extent + (along + du + dv) * slope;
+      const nearCenter = Math.abs(u) <= 4*du && Math.abs(v) <= 4*dv;
+      if (!radius || !(nearSeam || nearCenter)) {
+        output[i] = sampleAt(u, v, 0);
+        continue;
+      }
+      packed[0] = sampleAt(u-du, v-dv, 0);
+      packed[1] = sampleAt(u+du, v-dv, 1);
+      packed[2] = sampleAt(u-du, v+dv, 2);
+      packed[3] = sampleAt(u+du, v+dv, 3);
+      const a = taps[3], b = taps[7], c = taps[11], d = taps[15];
+      const total = a+b+c+d;
+      if (!total) continue;
+      data[4*i+3] = total/4;
+      for (let k = 0; k < 3; k++) {
+        data[4*i+k] = (a*taps[k] + b*taps[k+4] + c*taps[k+8] + d*taps[k+12]) / total;
+      }
+    }
+  }
+  return image;
+}
+
 // Reuse one ramp across multiple geometries, scales and frames.
 export function createGradient(stops) {
   const colors = stops.map(sample).sort((a, b) => a.offset - b.offset);
@@ -100,10 +165,10 @@ export function createGradient(stops) {
     const w = Math.max(1, Math.round(width * scale)), h = Math.max(1, Math.round(height * scale));
     const image = new ImageData(w, h);
     if (!colors.length) return image;
+    if (type === "angular") return paintAngular(image, pixels, colors, center, start, sweep, scale);
     const output = new Uint32Array(image.data.buffer);
     const dx = (to[0] - from[0]) * width, dy = (to[1] - from[1]) * height;
     const denom = dx * dx + dy * dy || 1;
-    const seam = 180 + sweep / 2, blend = 360 / 256;
     for (let y = 0, i = 0; y < h; y++) {
       const v = (y + .5) / h;
       for (let x = 0; x < w; x++, i++) {
@@ -114,16 +179,6 @@ export function createGradient(stops) {
         } else if (type === "radial") {
           const r = Math.hypot((u - center[0]) * width, (v - center[1]) * height);
           t = outer === inner ? Number(r >= outer) : (r - inner) / (outer - inner);
-        } else if (type === "angular") {
-          // Angles use unit coordinates, even on a non-square canvas.
-          const degrees = Math.atan2(v - center[1], u - center[0]) * 180 / Math.PI - start;
-          const angle = (degrees % 360 + 360) % 360;
-          const distance = (angle - seam + 540) % 360 - 180;
-          if (sweep && Math.abs(distance) < blend / 2) {
-            mix(image.data, 4 * i, colors.at(-1), colors[0], .5 + distance / blend);
-            continue;
-          }
-          t = !sweep || angle >= seam ? 0 : angle / sweep;
         } else throw new RangeError("Unknown gradient geometry");
         output[i] = pixels[Math.round(clamp(t) * steps)];
       }
