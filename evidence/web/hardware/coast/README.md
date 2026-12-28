@@ -38,3 +38,9 @@ These comparisons measure consistency across replay schedules. Against the [227 
 GLASSLOOM_WEB_PACKAGE=path/to/glassloom-web node site/scripts/test-tab-landing.mjs \
   --compare path/to/earlier/glassloom-web pickup.json
 ```
+
+## Checking the shaders used on launch
+
+The [hosted startup check](https://github.com/cloakyard/glassloom/actions/runs/52198625856/job/161414979257) still expected three programs after Coastline began painting over the visible landscape. On macOS 27.3.1, Chromium 161 with SwiftShader reproduced all three failures in the `glassloom-5c8637166b952d8e` preview. The dock submitted two programs before the first completion query.
+
+The [startup test](../../../../site/scripts/test-dock-startup.mjs) now checks the program roles. Coastline needs glass and artwork, Volume needs glass and a backdrop copy, and the standalone switch, picker and slider need all three. All seven startup cases passed, including cancellation and delayed compilation without the parallel shader extension. Switching off the overlay in a scratch copy brought back an unwanted copy program. All three dock cases detected it. The current preview also repeated all 200 M2 Max pixel comparisons above and passed the tab landing and collection checks in all three browsers.
