@@ -81,7 +81,7 @@ export function mountCommands(root, {bar, menus, context = () => null,
   popup.id = "gl-commands-" + ++sequence;
   root.append(popup);
   const motion = menuMotion(popup,events.signal,root);
-  let trigger = null, owner = null, target, prefix = "", typed = 0;
+  let trigger = null, owner = null, target, prefix = "", typed = 0, presentation = 0;
   const buttons = [];
   const entries = new Map();
   const disabled = node => node.matches(":disabled") || disabledRegion(node);
@@ -93,29 +93,40 @@ export function mountCommands(root, {bar, menus, context = () => null,
   }
   function close(restore = true, next) {
     if (!trigger) return;
-    const opener = trigger, previous = owner;
+    const opener = trigger, previous = owner, visit = presentation;
     trigger = target = owner = null;
     prefix = "";
     entries.clear();
     opener.setAttribute("aria-expanded", "false");
     motion.stop(undefined,next);
     popup.hidePopover();
+    if (visit!==presentation || events.signal.aborted) return;
     popup.replaceChildren();
     // Resolve the current focus target after dismissal. A disabled or
     // inert owner can still have bounds but cannot accept keyboard focus.
     if (restore) {
       for (const node of [previous,opener]) {
         if (!node?.isConnected || disabled(node) || !node.getClientRects().length) continue;
+        const scope = node.getRootNode(), doc = node.ownerDocument;
+        const before = scope.activeElement, outer = doc.activeElement;
         node.focus({preventScroll:true});
-        if (node.getRootNode().activeElement===node || trigger) break;
+        // Respect a host redirect, including a move out of a shadow root.
+        if (scope.activeElement===node || scope.activeElement!==before || doc.activeElement!==outer ||
+            presentation!==visit || events.signal.aborted) break;
       }
     }
   }
   function invoke(id) {
     if (events.signal.aborted || !enabled(id)) return false;
-    const value = trigger ? target : context();
-    close();
-    commands.get(id).run(value);
+    const command = commands.get(id), value = trigger ? target : context();
+    if (trigger) {
+      // Focus restoration can revoke this command or open and dismiss
+      // another menu in the same task. Revalidate the original target.
+      const visit = presentation;
+      close();
+      if (events.signal.aborted || visit!==presentation || (command.enabled && !command.enabled(value))) return false;
+    }
+    command.run(value);
     return true;
   }
   function position() {
@@ -138,7 +149,10 @@ export function mountCommands(root, {bar, menus, context = () => null,
     const menu = menus[i], button = buttons[i];
     if (disabled(button) || (menu.active && !menu.active())) return;
     if (trigger === button) return close();
+    const visit = presentation;
     if (trigger) close(true,button);
+    if (events.signal.aborted || visit!==presentation) return;
+    presentation++;
     target = context();
     const focused = root.getRootNode().activeElement;
     owner = target?.element ?? (focused && root.contains(focused) ? focused : button);
