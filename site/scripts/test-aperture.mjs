@@ -30,8 +30,11 @@ async function render(browser, options, test, renderer = "webgl") {
     assert.equal(await page.locator("#caption img").evaluateAll(images =>
       images.filter(img => img.src.startsWith("data:") && img.naturalWidth > 0).length), 3);
     assert.equal(await page.locator("#film.gl-destinations #scenes[role=tablist] > [role=tab]").count(),3);
-    if (renderer==="webgl") await page.locator("#film[data-gl-tab-ink]").waitFor();
-    else assert.equal(await page.locator("#film[data-gl-tab-ink]").count(),0);
+    for (const id of ["film","finish","shapes"]) {
+      const ink = page.locator("#"+id+".gl-destinations[data-gl-tab-ink]");
+      if (renderer==="webgl") await ink.waitFor();
+      else assert.equal(await ink.count(),0);
+    }
     assert.deepEqual(await page.locator("button.gl-button:has(> span:only-child)").evaluateAll(
       nodes => nodes.map(node => node.id).sort()), ["adjust","close","expand","play","reset","retry"]);
     await test(page);
@@ -67,6 +70,30 @@ async function layout(page) {
         !button.contains(document.elementFromPoint(b.x+b.width/2, b.y+b.height/2));
     }).map(b => b.id));
   assert.deepEqual(invalid, [], "Every toolbar control needs a visible, hittable 44 px target");
+
+  // Measure the actual control and hit area. A second inner track used to
+  // shrink only the picker faces even when both outer heights matched.
+  const rows = await page.evaluate(() => ["film","finish","shapes"].map(id => {
+    const plate = document.getElementById(id);
+    const choice = plate.querySelector('[aria-selected=true],[aria-checked=true]');
+    const box = plate.getBoundingClientRect(), target = choice.getBoundingClientRect();
+    const style = getComputedStyle(plate), face = getComputedStyle(choice);
+    return {id,height:box.height, selection:target.height,
+      outerRadius:parseFloat(style.borderTopLeftRadius), innerRadius:parseFloat(face.borderTopLeftRadius),
+      inset:[target.y-box.y,box.bottom-target.bottom], color:face.color,
+      wash:style.getPropertyValue("--gl-tab-wash"), fill:style.getPropertyValue("--gl-tab-selection"),
+      tracks:plate.querySelectorAll(".gl-segmented,.gl-selection").length,
+      clipped:[...plate.querySelectorAll("button")].some(b=>b.scrollWidth>b.clientWidth+1)};
+  }));
+  for (const {id,...row} of rows) {
+    assert.equal(row.height,rows[0].height,id);
+    assert.equal(row.outerRadius,row.height/2,id);
+    assert.equal(row.innerRadius,row.selection/2,id);
+    assert.deepEqual(row.inset,[4,4],id);
+    assert.equal(row.tracks,1,id);
+    assert(!row.clipped,id);
+    for (const name of ["color","wash","fill"]) assert.equal(row[name],rows[0][name],id);
+  }
 }
 
 async function scene(page,name) {
@@ -118,7 +145,7 @@ async function selectors(page) {
     await frame(page);
     assert(await radio(from).isChecked(), "A preview must not commit during the drag");
     await radio(to).locator("svg").waitFor({state:"visible"});
-    assert.equal(await page.locator("#forms[data-gl-picker-ink]").count(),0);
+    await page.locator("#shapes[data-gl-tracking] #"+to.toLowerCase()+"[data-gl-highlight]").waitFor();
     if (cancel) await keyboard.press("Escape");
     await mouse.up();
     assert(await radio(cancel ? from : to).isChecked());
@@ -266,6 +293,16 @@ async function touch(page) {
       await send("touchCancel");
       await scene(page,"Whitewater");
       assert.equal(await page.locator("#film:is([data-gl-tracking],[data-gl-pressed])").count(),0);
+      for (const [bar,from,to] of [["finish","clear","frosted"],["shapes","circle","capsule"]]) {
+        const button = page.locator("#"+from);
+        await send("touchStart",await midpoint(button));
+        await send("touchMove",await midpoint(page.locator("#"+to)));
+        await page.locator("#"+bar+"[data-gl-tracking] #"+to+"[data-gl-highlight]").waitFor();
+        assert(await button.isChecked());
+        await send("touchCancel");
+        assert(await button.isChecked());
+        assert.equal(await page.locator("#"+bar+" :is([data-gl-highlight],:focus-visible)").count(),0);
+      }
       const play = page.locator("#play");
       const hit = await play.boundingBox();
       await send("touchStart",await midpoint(play));
@@ -324,10 +361,11 @@ async function touch(page) {
   await page.setViewportSize({width:1180,height:820});
   await frame(page);
   assert(await symbol.isHidden());
+  await layout(page);
   const tabletBar = await bar.boundingBox();
   assert.equal(tabletBar.width,345);
   assert.equal(tabletBar.x+tabletBar.width/2,590);
-  assert(tabletBar.y < 20);
+  assert.equal(tabletBar.y,(await page.locator("#tools").boundingBox()).y);
   await scene(page,"Whitewater");
   await tap("play");
   const clearance = await page.evaluate(async () => {

@@ -20,15 +20,17 @@ const scenes = [
   ["Blue hour", river, "M10 3A9.3 9.3 0 1 0 21 14 8.6 8.6 0 0 1 10 3ZM17 2v6m-3-3h6m1 4v2m-1-1h2"],
   ["Spectrum", prism, "M2 17a10 10 0 0 1 20 0M5.5 17a6.5 6.5 0 0 1 13 0M9 17a3 3 0 0 1 6 0"],
 ];
-const scenePaths = scenes.map(([,,path]) => new Path2D(path));
+
 const materials = ["Clear", "Regular", "Frosted"];
 const shapes = ["Circle", "Tile", "Capsule"];
+const formPaths = [
+  "M3.5 12a8.5 8.5 0 1 0 17 0 8.5 8.5 0 1 0-17 0Z",
+  "M8 3.5h8a4.5 4.5 0 0 1 4.5 4.5v8a4.5 4.5 0 0 1-4.5 4.5H8A4.5 4.5 0 0 1 3.5 16V8A4.5 4.5 0 0 1 8 3.5Z",
+  "M7.5 6h9a6 6 0 0 1 0 12h-9a6 6 0 0 1 0-12Z",
+];
 const marks = {
   Aperture: '<circle cx="12" cy="12" r="10"/>' + Array.from({length:6}, (_, i) =>
     '<path transform="rotate('+i*60+' 12 12)" d="M3.34 7H14.9" />').join(""),
-  Circle: '<circle cx="12" cy="12" r="8.5"/>',
-  Tile: '<rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/>',
-  Capsule: '<rect x="1.5" y="6" width="21" height="12" rx="6"/>',
   Reset: '<path d="M4 11a8.4 8.4 0 1 1 1.7 6.4M4 4.5V11h6.5"/>',
   Adjust: '<path d="M2 6h4m4 0h12M2 12h12m4 0h4M2 18h6m4 0h10"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/>',
   Expand: '<path d="M9 4H4v5M4 4l6 6m5 10h5v-5m0 5-6-6"/>',
@@ -79,14 +81,16 @@ root.innerHTML = `
       </div>
     </div>
     <div id="optics">
-      <div id="finish" class="plate">
-        <div id="materials" class="gl-segmented" role="radiogroup" aria-label="Material">
-          ${materials.map(name => '<button role="radio" id="'+name.toLowerCase()+'">'+name+'</button>').join("")}
+      <div id="finish">
+        <div id="materials" data-gl-section="material" role="radiogroup" aria-label="Material">
+          ${materials.map(name => '<button role="radio" id="'+name.toLowerCase()+'"><span>'+name+'</span></button>').join("")}
         </div>
       </div>
-      <div id="shapes" class="plate">
-        <div id="forms" class="gl-segmented" role="radiogroup" aria-label="Lens shape">
-          ${shapes.map(name => button(name.toLowerCase(),name,name,'role="radio"')).join("")}
+      <div id="shapes">
+        <div id="forms" data-gl-section="shape" role="radiogroup" aria-label="Lens shape">
+          ${shapes.map((name,i) => `<button role="radio" id="${name.toLowerCase()}" aria-label="${name}" title="${name}">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor"><path d="${formPaths[i]}"/></svg>
+          </button>`).join("")}
         </div>
       </div>
     </div>
@@ -130,24 +134,30 @@ let lift = 0, velocity = 0, position = {x:.54,y:.42}, revision = 0;
 const invalidate = () => surface?.invalidate();
 const composing = trackComposition(root);
 const destinations = Array.from(get("scenes").children);
-const dock = mountTabDock(get("film"), {
-  adaptive:{container:document.documentElement, invalidate, breakpoints:{tablet:760,shortHeight:500}},
-  onChange:id => selectScene(destinations.indexOf(get(id))),
-});
-const sceneLayers = tabDockLayers(dock, {
-  paintIcon(ctx,tab,selected) {
+// One optical plate, contact model and selection geometry for navigation
+// and both value pickers. The latter retain radio and preview semantics.
+const adaptive = {container:document.documentElement, invalidate, breakpoints:{tablet:760,shortHeight:500}};
+const rail = {plateInset:0, selectionOutset:0};
+const symbols = group => {
+  const paths = new Map(Array.from(group.children, button =>
+    [button,new Path2D(button.querySelector("path").getAttribute("d"))]));
+  return (ctx,button,selected) => {
     ctx.lineWidth = selected ? 2.1 : 1.8;
-    ctx.stroke(scenePaths[destinations.indexOf(tab)]);
-  },
+    ctx.stroke(paths.get(button));
+  };
+};
+const dock = mountTabDock(get("film"), {
+  adaptive, onChange:id => selectScene(destinations.indexOf(get(id))),
 });
+const sceneLayers = tabDockLayers(dock, {...rail,paintIcon:symbols(get("scenes"))});
 const playback = mountGlassButton(get("play"),{invalidate});
 const close = mountGlassButton(get("close"),{invalidate,navigation:true});
 // Grouped actions share their parent glass. Only the inner faces lift.
 for (const action of root.querySelectorAll("#tools button, #retry")) {
   mountGlassButton(action,{navigation:true});
 }
-const shapePicker = mountPicker(get("forms"), setShape, {invalidate, foreground:"dom"});
-const picker = mountPicker(get("materials"), setMaterial, {invalidate});
+const shapePicker = mountPicker(get("forms"), setShape, {...rail, dock:adaptive, paintIcon:symbols(get("forms"))});
+const picker = mountPicker(get("materials"), setMaterial, {...rail, dock:adaptive});
 const size = mountMediaSlider(diameter, {invalidate});
 const switches = ["bend","grid","marks"].map(id => mountSwitch(get(id),{invalidate}));
 const photos = pictures.map(img => img.decode().then(() => true, () => false));
@@ -447,7 +457,7 @@ Promise.all(photos).then(results => {
   const renderer = new URLSearchParams(location.search).get("renderer");
   let lastReport;
   surface = mountSurface({
-    art:get("art"),canvas:get("lens"),shader,preferStandalone:true,
+    art:get("art"),canvas:get("lens"),shader,preferStandalone:"controls",
     // Keep the moving, full-screen video upload near one megapixel on
     // touch devices. DOM labels and input stay at native resolution.
     maxBackdropPixels:surf && touch.matches ? 1024*1024 : undefined,
@@ -456,7 +466,7 @@ Promise.all(photos).then(results => {
     layers:[
       {...editorLayer(lens, () => ({strength, profiles:optics, refracts:get("bend").checked})),
         needsFrame:()=>!!frame},
-      ...["brand","tools","finish","shapes"].map(id=>editorLayer(get(id),()=>({strength:.48}))),
+      ...["brand","tools"].map(id=>editorLayer(get(id),()=>({strength:.48}))),
       ...sceneLayers,playback.layer,...shapePicker.layers,...picker.layers,
       editorLayer(panel,()=>({strength:.8})),close.layer,...size.layers,...switches.flatMap(toggle=>toggle.layers),
     ],
