@@ -28,7 +28,13 @@ We also replayed the [two SwiftUI sets of 28 contacts](../../interaction/apple-2
 
 ## Repeat
 
-Run in the checkout with the [browser dependencies](../../../docs/agent-inspection.md#first-replay) installed.
+To check both recordings offline, run the [Python checker](../../../scripts/check-slider-ownership.py) from the repository root. It checks 336 recorded handoffs and 16 keyboard routes per build, including focus, accessible names, disabled values and CSS call counts. Pass a folder containing `before.json` and `after.json` to check a copy. The checker targets these exact browser versions and inputs.
+
+```sh
+python3 scripts/check-slider-ownership.py
+```
+
+To run the controls again, install the [browser dependencies](../../../docs/agent-inspection.md#first-replay) and use the following commands.
 
 ```sh
 node site/scripts/test-slider-ownership.mjs
