@@ -1,6 +1,6 @@
 # Reversing a scene drag in Aperture
 
-SwiftUI and the offline Web app both highlighted Whitewater, Blue hour, Spectrum and Blue hour in order. Blue hour was the only selected destination after release. The Web title changed later on the outward drag and earlier on the return. The largest observed difference was 83 ms on iPhone.
+SwiftUI and the offline Web app both highlighted Whitewater, Blue hour, Spectrum and Blue hour in order. Blue hour was the only selected destination after release. In this build the first frame showing the new Web title came later on the outward drag. The largest observed difference was 83 ms on iPhone. Gaps in the SwiftUI recording leave the order on the return uncertain.
 
 ## The visible bar and its touch targets
 
@@ -24,6 +24,8 @@ Each strip shows SwiftUI on the left and the Web app on the right. From top to b
 | [iPad WKWebView](ipad.json) | 441.3 ms | 573.0 ms | 956.3 ms | 121 |
 | [iPhone SwiftUI](iphone.json) | 450.7 ms | 604.0 ms | 1,080.7 ms | 195 |
 | [iPhone WKWebView](iphone.json) | 533.7 ms | 663.7 ms | 1,030.3 ms | 121 |
+
+The checker also reports the last old and first new accent times. On the return, the iPhone SwiftUI recording jumps from 989.0 to 1,080.7 ms. Web changes between 1,012.0 and 1,030.3 ms, inside that gap. The iPad SwiftUI interval is 891.0–977.7 ms and the Web interval is 941.3–956.3 ms. Neither recording establishes which changed first on the return.
 
 Times start at the first UIKit touch receipt. The [checker](../../../../../scripts/check-aperture-pair.py) reads the display clock and counts cyan pixels in the central 57 pt of each symbol and title. It records the first frame in which the next destination has the largest count. On phones this includes the symbol. The threshold in 8-bit values requires blue above 154, blue minus red above 65 and green minus red above 38. At least 252 pixels identified the strongest accent in every recorded frame. This measures visible color transfer. It cannot establish the exact lens trajectory or input latency.
 

@@ -56,14 +56,19 @@ def accent(rails, pad, web):
     return np.stack([ink[:, y-h:y+h+1, x-28:x+29].sum((1, 2)) for x in centers], axis=1)
 
 
-def record(folder, pad, web):
+def axes(folder):
     log = (folder / "run.log").read_text()
     if "** TEST EXECUTE SUCCEEDED **" not in log:
         raise ValueError("Missing successful XCTest result")
     tabs = re.findall(r"^(Scene tab|After turn) (.+?) \(([^)]+)\) (true|false)$", log, re.M)
+    return [[stage, name, *map(float, rect.split(", ")), state == "true"]
+            for stage, name, rect, state in tabs]
+
+
+def record(folder, pad, web):
+    tabs = axes(folder)
     rails, bits, pts = decode(folder / "movie.mov", pad)
-    return dict(ax=[[stage, name, *map(float, rect.split(", ")), state == "true"]
-                    for stage, name, rect, state in tabs],
+    return dict(ax=tabs,
                 contact=json.loads((folder / "contact.json").read_text()),
                 clock=bits.reshape(len(bits), -1).tolist(), pts600=pts.tolist(),
                 accent=accent(rails, pad, web).tolist()), rails
@@ -108,7 +113,7 @@ def validate_web(page, axes, pad):
                         raise ValueError(("Accessible frame differs from the visible tab", dom, ax))
 
 
-def grade(trace, pad, web):
+def contact_path(trace, pad, web):
     axes = trace["ax"]
     if ([a[0] for a in axes] != ["Scene tab"]*3 + ["After turn"]*3 or [a[1] for a in axes] != TABS*2
             or [a[-1] for a in axes] != [True, False, False, False, True, False]):
@@ -133,7 +138,11 @@ def grade(trace, pad, web):
     touch = (touch-touch[0])*1000
     if abs(touch[-1]-1180) > 50 or abs(touch[turn+1]-touch[turn]-200) > 50:
         raise ValueError("Wrong dwell or lift time")
-    received = np.column_stack(((app-app[0])*1000, x, y, touch))
+    return np.column_stack(((app-app[0])*1000, x, y, touch))
+
+
+def grade(trace, pad, web):
+    received = contact_path(trace, pad, web)
     bits = np.asarray(trace["clock"]).reshape(-1, 3, 12)
     pts = np.asarray(trace["pts600"])
     if min(np.diff(pts)) <= 0 or len(pts) != len(bits) or bits.min() < 0 or bits.max() > 255:
@@ -151,7 +160,7 @@ def grade(trace, pad, web):
     order = active[np.r_[0, changes]].tolist()
     if order != [0, 1, 2, 1] or not (300 <= ms[changes[0]] < ms[changes[1]] <= 820 < ms[changes[2]] < received[-1, 0]):
         raise ValueError(("Unexpected scene sequence", order, ms[changes]))
-    result = dict(frames=len(ms), clock=quality, contacts=len(x), liftMs=round(float(received[-1, 0]), 1),
+    result = dict(frames=len(ms), clock=quality, contacts=len(received), liftMs=round(float(received[-1, 0]), 1),
                   transitionMs=ms[changes].round(1).tolist(), minimumAccent=int(scores.max(axis=1).min()))
     return result, ms
 
@@ -178,7 +187,12 @@ def check(folder, pad, raw=None):
         result, ms = grade(trace, pad, web)
         ids = [0] + [int(np.argmin(abs(ms-t))) for t in SAMPLES[1:]]
         result["sampleMs"] = ms[ids].round(1).tolist()
-        print(name, engine, result)
+        # First observed is an upper bound. A missing frame can make
+        # two changes look ordered even when their intervals overlap.
+        active = np.argmax(trace["accent"], axis=1)
+        edges = np.flatnonzero(np.diff(active))
+        intervals = np.column_stack((ms[edges], ms[edges+1])).round(1).tolist()
+        print(name, engine, result, "transition windows (ms)", intervals)
         if raw is not None:
             strips.append(np.vstack(frames[ids]))
             trace["result"] = result
