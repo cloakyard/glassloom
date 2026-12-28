@@ -19,11 +19,11 @@ macro_rules! bench {
                 let mut load = $name::Lift::press(None, ticks[0]);
                 for (i, t) in ticks.iter().enumerate() {
                     if regrip && (i == 9 || i == 15) {
-                        load.release(*t, true);
-                        load = $name::Lift::press(Some(&load), *t + Duration::from_micros(1200));
+                        load.release(*t - Duration::from_micros(1200), true);
+                        load = $name::Lift::press(Some(&load), *t);
                     }
-                    let (width, more) = load.frame(*t, true);
-                    total += black_box(width) as f64;
+                    let (lift, more) = load.frame(*t, true);
+                    total += black_box(lift) as f64;
                     if !black_box(more) {
                         break;
                     }
