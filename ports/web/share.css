@@ -1,4 +1,4 @@
-.gl-share { font: 15px/1.4 system-ui,sans-serif; outline-offset: 6px; border-radius: 12px; }
+.gl-share { font: .9375rem/1.4 system-ui,sans-serif; outline-offset: 6px; border-radius: 12px; }
 .gl-share-preview, .gl-share-actions { display: flex; align-items: center; gap: 12px; }
 .gl-share-preview div { min-width: 0; overflow-wrap: anywhere; }
 .gl-share-preview [data-kind] {
@@ -8,7 +8,13 @@
 .gl-share-preview [data-kind="image"] { width: 68px; height: 68px; border-radius: 14px; }
 .gl-share-actions { margin-top: 20px; justify-content: end; flex-wrap: wrap; gap: 6px; }
 .gl-share-actions button {
-  min-height: 42px; padding: 8px 12px; font: inherit; color: inherit; background: transparent; border-radius: 24px;
+  -webkit-hyphens: auto; hyphens: auto;
+  min-height: 44px; max-width: 100%; overflow-wrap: anywhere; padding: 8px 12px; font: inherit; color: inherit; background: transparent; border-radius: 24px;
   border: 1px solid var(--line,GrayText); cursor: pointer;
 }
 .gl-share-actions button:last-child { background: var(--selected,#13666e); color: white; }
+
+@supports (font: -apple-system-body) and (-webkit-touch-callout: none) {
+  .gl-share { font: -apple-system-subheadline; line-height: 1.4; }
+  .gl-share-actions button { font: -apple-system-body; line-height: 1.3; }
+}

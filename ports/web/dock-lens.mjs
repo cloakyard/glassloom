@@ -72,6 +72,20 @@ function touchPlate() {
 // Match the DOM treatments when the optical foreground takes over.
 export const disabledRadio = button => button.matches(':disabled,[aria-disabled="true" i]');
 
+// Snapshot the computed values. CSSStyleDeclaration itself stays live and
+// cannot key the texture when a host changes its type treatment.
+export function labelFont(style) {
+  return [style.fontStyle+" "+style.fontWeight+" "+style.fontSize+" "+style.fontFamily,
+    style.letterSpacing==="normal" ? "0px" : style.letterSpacing,
+    style.wordSpacing==="normal" ? "0px" : style.wordSpacing];
+}
+
+export function applyLabelFont(ctx,[font,tracking,spacing]) {
+  ctx.font = font;
+  ctx.letterSpacing = tracking;
+  ctx.wordSpacing = spacing;
+}
+
 // Keep the semantic tabs in place. The renderer owns their ink only while
 // this pair is live. Draw both variants once per layout, never a DOM image.
 export function tabDockLayers(dock, options = {}, searchSlot) {
@@ -173,7 +187,8 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
     // Availability can change without moving a single label. Include it
     // in both cached ink variants to avoid a flash as the lens arrives.
     const muted = tabs.map(tab=>!availableTab(tab));
-    const key = JSON.stringify([color,wash,fill,accent,dark,touch,trim,faceInset,!!slot,muted,font.fontSize,font.fontFamily,font.fontWeight,font.letterSpacing,
+    const type = labelFont(font);
+    const key = JSON.stringify([color,wash,fill,accent,dark,touch,trim,faceInset,!!slot,muted,type,
       style.direction,bar.dataset.glSpace,tabs.map(t=>[t.id,t.textContent,t.offsetLeft,t.offsetWidth,t.offsetTop,t.offsetHeight])]);
     const pressed = bar.hasAttribute("data-gl-pressed");
     const animation = !reduced.matches && !pressed && marker.getAnimations()[0];
@@ -223,10 +238,9 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
     }
     function paint(ctx,w,h,all) {
       if (!lifted) plate(ctx,w,h);
-      ctx.font = font.fontWeight+" "+font.fontSize+" "+font.fontFamily;
+      applyLabelFont(ctx,type);
       ctx.textAlign = "center";
       ctx.textBaseline = top ? "alphabetic" : "middle";
-      if (font.letterSpacing!=="normal") ctx.letterSpacing = font.letterSpacing;
       // Center the cap height rather than the font's ascender box. Reuse
       // one baseline for all labels, including those with descenders.
       const baseline = top ? ctx.measureText("H").actualBoundingBoxAscent/2 : 0;

@@ -1,6 +1,6 @@
 import {bindContact,claimTouch,disabledRegion,heldVertical,sameBox,trackComposition,watchChoices} from "./contact.mjs";
 import {selectionMotion} from "./selection-motion.mjs";
-import {artwork,capsule,controlProfile,disabledRadio,tabDockLayers} from "./dock-lens.mjs";
+import {applyLabelFont,artwork,capsule,controlProfile,disabledRadio,labelFont,tabDockLayers} from "./dock-lens.mjs";
 import {bindEditorDock,dockOptions} from "./editor-dock.mjs";
 import {usesArtwork} from "./surface.mjs";
 
@@ -37,20 +37,32 @@ function pickerLayers(group,choices,state,options,needsFrame) {
   }};
   if (dom) return [lens];
   const ink = artwork(doc);
+  let fits;
   return [
     {target:group,enabled,[usesArtwork]:true,material(box,scale,dark) {
       const {rtl,step,index} = measure(box);
       const wash = win.getComputedStyle(group,"::before").backgroundColor;
       const labels = choices.map(el=>{
         const css = win.getComputedStyle(el);
-        return [el.textContent.trim(),css.fontWeight+" "+css.fontSize+" "+css.fontFamily,css.color,disabledRadio(el)];
+        return [el.textContent.trim(),labelFont(css),css.color,disabledRadio(el),
+          parseFloat(css.paddingLeft)+parseFloat(css.paddingRight),
+          el.childElementCount>0 || css.textTransform!=="none"];
       });
       // Return the resting fill underneath the glyphs as the lens lands.
       // At full lift movement changes only the lens, never this texture.
       const opacity = Math.max(0,1-2*state.lift);
       const key = [rtl,wash,labels,opacity,opacity && index,dark];
-      rendered = true;
-      return {radius:0,foregroundOnly:true,...ink(box,scale,JSON.stringify(key),(ctx,w,h)=>{
+      const strip = ink(box,scale,JSON.stringify(key),(ctx,w,h)=>{
+        // Canvas fillText(maxWidth) condenses wrapped labels into one line.
+        // Leave complex or wrapping labels in the DOM for the entire strip
+        // and keep the moving lens. Cache the decision with its artwork.
+        ctx.direction = rtl ? "rtl" : "ltr";
+        fits = labels.every(([text,font,,,padding,complex])=>{
+          if (complex) return false;
+          applyLabelFont(ctx,font);
+          return ctx.measureText(text).width <= step-padding;
+        });
+        if (!fits) return;
         ctx.save();
         ctx.translate(0,6);
         capsule(ctx,w,h-12);
@@ -68,14 +80,15 @@ function pickerLayers(group,choices,state,options,needsFrame) {
         }
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.direction = rtl ? "rtl" : "ltr";
         labels.forEach(([text,font,color,disabled],i)=>{
-          ctx.font = font;
+          applyLabelFont(ctx,font);
           ctx.fillStyle = color;
           ctx.globalAlpha = disabled ? .45 : 1;
-          ctx.fillText(text,step*((rtl ? choices.length-1-i : i)+.5),h/2,step-8);
+          ctx.fillText(text,step*((rtl ? choices.length-1-i : i)+.5),h/2);
         });
-      })};
+      });
+      rendered = fits;
+      return {radius:0,foregroundOnly:true,...strip};
     },present({live}) {
       group.toggleAttribute("data-gl-picker-ink",live && rendered && enabled());
       rendered = false;

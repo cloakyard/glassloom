@@ -15,7 +15,7 @@ body { margin:0; overflow:hidden; }
   --gl-editor-tint: light-dark(#00275e,#8bf1ff);
   color-scheme: light dark;
   position:fixed; inset:0; isolation:isolate; overflow:hidden; width:100%; height:100dvh;
-  background:#183f58; font: 500 16px/1.25 system-ui,sans-serif;
+  background:#183f58; font: 1.0625rem/1.35 system-ui,sans-serif;
 }
 @media(prefers-color-scheme:dark) {
   #coast { --gl-tab-wash:#0e213c70; }
@@ -53,16 +53,16 @@ body { margin:0; overflow:hidden; }
 }
 #coast > canvas { position:absolute; inset:0; width:100%; height:100%; z-index:-2; }
 #coast .heading { position:absolute; inset: max(28px,env(safe-area-inset-top)) 24px auto; display:flex; align-items:center; justify-content:space-between; }
-#coast .heading strong { color:white; letter-spacing:-.025em; font-size:21px; }
+#coast .heading strong { color:white; font-size:clamp(20px,1.3125rem,26px); }
 #coast .commands > button {
   box-sizing:border-box; height:46px; min-width:94px; padding:0 18px;
   background:light-dark(#ffffffbd,#192a3bc2); color:CanvasText; border:0; border-radius:30px;
-  font:600 16px system-ui; cursor:pointer; box-shadow:inset 0 1px 1px #ffffff70,0 3px 14px #0a223820;
+  font:600 clamp(16px,1rem,20px) system-ui; cursor:pointer; box-shadow:inset 0 1px 1px #ffffff70,0 3px 14px #0a223820;
 }
-#coast .story { position:absolute; top:22%; inset-inline:7%; color:white; text-shadow:0 2px 20px #09223645; }
-#coast .story h1 { margin:.12em 0; font-size:clamp(42px,9vw,90px); letter-spacing:-.055em; line-height:1.05; }
-#coast .story small { font-size:14px; font-weight:600; }
-#coast .story p { margin:.65em 0; font-size:17px; }
+#coast .story { position:absolute; top:max(22%,calc(env(safe-area-inset-top) + 86px)); inset-inline:7%; bottom:max(98px,calc(env(safe-area-inset-bottom) + 64px)); overflow:auto; overflow-wrap:anywhere; color:white; text-shadow:0 2px 20px #09223645; }
+#coast .story h1 { margin:.12em 0; font-size:clamp(min(2.625rem,16vw),9vw,90px); line-height:1.12; }
+#coast .story small { font-size:.875rem; font-weight:600; }
+#coast .story p { margin:.65em 0; font-size:inherit; }
 #coast .bar { position:absolute; inset:auto 0 0; }
 /* Let WebKit expose the same keyboard-adjusted bounds to VoiceOver. */
 #coast .bar:not([data-gl-search-wide]) {
@@ -77,14 +77,18 @@ body { margin:0; overflow:hidden; }
   max-height: min(34dvh,280px); margin:auto; max-width:440px; background:light-dark(#fffffff0,#172330f5);
   border-radius:26px; overflow:auto; overscroll-behavior:contain; }
 #coast .results :is(button,p) { display:block; padding:14px 20px; border:0; color:inherit; text-align:start; width:100%;
-  font:inherit; cursor:pointer; margin:0; background:none; }
+  font:inherit; overflow-wrap:anywhere; box-sizing:border-box; cursor:pointer; margin:0; background:none; }
 #coast .results button+button { border-top:1px solid #8883; }
 #coast .results button:is(:active,:focus-visible,:hover) { background:#729ed730; outline-offset:-4px; }
 @media(min-width:700px) {
   #coast .bar { top:max(32px,env(safe-area-inset-top)); bottom:auto; }
   #coast .heading { top:100px; inset-inline:7%; }
-  #coast .story { top:30%; }
+  #coast .story { top:max(30%,164px); bottom:16px; }
   #coast .results { top:164px; }
+}
+@supports (font: -apple-system-body) and (-webkit-touch-callout: none) {
+  #coast .story p, #coast .results { font:-apple-system-body; line-height:1.35; }
+  #coast .story small { font:-apple-system-footnote; font-weight:600; line-height:1.35; }
 }
 /* Leave the initial story and dock readable while modules load.
    The same buttons become interactive once the host mounts. */

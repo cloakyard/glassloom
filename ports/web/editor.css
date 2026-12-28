@@ -393,7 +393,7 @@
   .gl-destinations:is([data-gl-space=phone],[data-gl-space=short]) [data-gl-section] > :is([role=tab],[role=radio]) {
     gap: 4.5px;
     letter-spacing: -.02em;
-    font-size: .6875rem;
+    font-size: clamp(11px,.6875rem,13px);
     font-weight: 500;
   }
   .gl-destinations:is([data-gl-space=phone],[data-gl-space=short]) svg {
@@ -492,7 +492,7 @@
   translate: 0 var(--gl-search-shift,0px);
   height: var(--rest);
   color: var(--gl-editor-text,light-dark(#111319,#f7f8fc));
-  font: 400 17px/1.15 var(--gl-font,system-ui,sans-serif);
+  font: 400 1.0625rem/1.15 var(--gl-font,system-ui,sans-serif);
 }
 [data-gl-tab-search] > :is([data-gl-tab-rail],[data-gl-search-field],button) {
   position: absolute;
@@ -543,6 +543,9 @@
   margin-block: auto;
   height: var(--side);
 }
+@supports (font: -apple-system-body) and (-webkit-touch-callout: none) {
+  [data-gl-tab-search] > [data-gl-search-field] { font: -apple-system-body; line-height: 1.15; }
+}
 [data-gl-search-field] input {
   appearance: none;
   box-sizing: border-box;
@@ -558,6 +561,8 @@
   border-radius: inherit;
   color: inherit;
   font: inherit;
+  /* Keep the editing line inside the smallest 44px field during a morph. */
+  font-size: clamp(16px,1em,34px);
   background: none;
   border: 0;
   opacity: clamp(0,2 * var(--fold) - .55,1);
