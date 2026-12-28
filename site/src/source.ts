@@ -1,4 +1,5 @@
 export const sources = [
+  { path: "evidence/verification/touch-scale/README.md", file: "touch-scale", label: "Switch travel and sheet focus in WKWebView" },
   { path: "evidence/verification/date-picker/README.md", file: "graphical-date-picker", label: "Graphical date selection and range changes" },
   { path: "evidence/verification/menu-desktop/README.md", file: "desktop-menu-tracking", label: "Menu tracking on Linux and Windows" },
   { path: "evidence/verification/slider-desktop/README.md", file: "desktop-slider-control", label: "Desktop slider position, focus and disabled appearance" },

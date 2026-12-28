@@ -246,6 +246,10 @@ Both paths give you `explore.html`, `editor.html`, `create-react.mjs` and a vers
 - **Plain Web** — In `glassloom-web`, run `python3 -m http.server 8080 --bind 127.0.0.1` (Windows uses `py -3` in place of `python3`). Open [Field Notes](http://127.0.0.1:8080/editor.html) and [check editing and touch](#try-the-editor-on-dev).
 - **React** — Skip the Python server and [create a Vite app](#try-the-react-editor-on-dev) from the same folder.
 
+For a [sheet with multiple heights](../ports/web/README.md#swipe-a-row-and-resize-a-sheet), supply the visible heights in CSS pixels. Set `expandToEdges: true` on `mountPresentation` if the highest stop should reach the sides and bottom on a phone. Include `viewport-fit=cover` in the viewport meta tag for a full-screen host. The controller keeps the bottom safe area inside the sheet. Adding another inset to the same content leaves a second gap. [Dispatch](../site/src/dispatch.ts) shows the opt-in.
+
+When scaling a [switch](../ports/web/switch.mjs), transform the whole wrapper so the checkbox, track and thumb share one coordinate space. A 16 px horizontal drag on a switch at twice its normal width should move the thumb 16 px before it settles. [Replay both controls](../evidence/verification/touch-scale/README.md) in a simulator.
+
 For a temporarily unavailable editor panel, set `inert` on its container. The development package also checks `aria-disabled="true"` on ancestors of switches, steppers, tab docks and split handles. Turning the panel back on during a press leaves the old gesture canceled. A held stepper stops repeating when it loses focus. If a tab selection callback moves focus into an editor, the dock leaves it there. See the [contact tests](../site/scripts/test-contact-consumer.mjs) and [pane tests](../site/scripts/test-pane-consumer.mjs).
 
 ### Update a control while someone is using it

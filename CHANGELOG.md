@@ -6,6 +6,12 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 **0.3.0-dev.1** · [Try Glassloom 0.3 from source](docs/integration.md#try-glassloom-03) · [Open release checks](docs/roadmap.md#release-milestones)
 
+The [compact Linux calendar](evidence/verification/date-picker/README.md) now rounds shared column boundaries for weekdays, day buttons and their tap areas. This brings Friday’s selection marker back into alignment at 1× on X11 and Wayland.
+
+[Phone sheets](evidence/verification/touch-scale/README.md) can now meet the screen edges at their largest height with `expandToEdges: true`. Releasing a short pull keeps focus on the grip in WebKit. Scaled switches track the actual drag distance.
+
+The [Web inspector](docs/agent-protocol.md#inspect-a-native-modal) respects modal focus and stops suggesting actions on blocked controls. [Point queries](evidence/performance/target-lookup/README.md#skipping-private-ids) skip unrelated page IDs while preserving the browser's hit stack.
+
 [Web sheets](evidence/verification/sheet-parity/README.md) now keep tablet detents 20 px above the lower edge by default. Set `--gl-sheet-extent: 640px` to keep the centred presentation area. [Segmented pickers](evidence/verification/picker-parity/README.md) preserve the resting selection until release with Reduce Motion. [Flat tabs](evidence/verification/tabview/README.md) keep steady text and rectangular corners during a pointer selection. Disabled Mac sliders use a [neutral thumb and track](evidence/verification/slider-desktop/README.md).
 
 The [Web inspector](docs/agent-protocol.md#inspect-how-glass-is-grouped) reports nested surfaces, moving selections and mismatched corner insets. Use [foreground protection](evidence/verification/luminance-split/README.md) for labels spanning light and dark artwork. The [Linux text comparison](evidence/verification/text/README.md) shows how an application can choose a closer fallback font.
