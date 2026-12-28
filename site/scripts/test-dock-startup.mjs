@@ -14,10 +14,10 @@ function delayArtwork(withoutKHR) {
   Object.defineProperty(navigator,"gpu",{value:undefined});
   const proto=WebGL2RenderingContext.prototype;
   const {shaderSource,attachShader,linkProgram,getExtension,getProgramParameter,getUniformLocation,
-    fenceSync,clientWaitSync,deleteSync,deleteProgram}=proto;
+    fenceSync,clientWaitSync,deleteSync,deleteProgram,useProgram,drawArrays}=proto;
   const artwork=new WeakSet(), backdrop=new WeakSet(), ready=new WeakSet(), deleted=new WeakSet();
   const trace=window.probe={links:0,ink:0,polls:0,checks:0,early:0,deleted:0,duplicates:0,hold:true,
-    copies:0,fences:0,released:0};
+    copies:0,fences:0,released:0,inkDraws:0};
   const programs=[];
   proto.shaderSource=function(shader,code) {
     if (/\bsampler2D\s+artwork\b/.test(code)) artwork.add(shader);
@@ -35,6 +35,15 @@ function delayArtwork(withoutKHR) {
     if (artwork.has(program)) trace.ink++;
     if (backdrop.has(program)) trace.copies++;
     return linkProgram.call(this,program);
+  };
+  let inkBound=false;
+  proto.useProgram=function(program) {
+    inkBound=artwork.has(program);
+    return useProgram.call(this,program);
+  };
+  proto.drawArrays=function(...args) {
+    if (inkBound) trace.inkDraws++;
+    return drawArrays.apply(this,args);
   };
   const completion=0x91b1;
   let extension;
@@ -97,19 +106,20 @@ async function mountIdleControl({kind,version}) {
     await import("/"+version+"/index.mjs");
   const [art,canvas]=document.querySelectorAll("canvas");
   const group=document.querySelector("section");
-  let control;
+  let control,surface;
+  const options={invalidate:()=>surface?.invalidate()};
   if (kind==="picker") {
     group.className="gl-segmented";
     group.innerHTML='<button role="radio">Track</button><button role="radio">Album</button>';
-    control=mountPicker(group,i=>control.update(i));
+    control=mountPicker(group,i=>control.update(i),options);
     control.update(0);
   } else {
     const input=document.createElement("input");
     input.type=kind==="switch" ? "checkbox" : "range";
     group.append(input);
-    control=kind==="switch" ? mountSwitch(input) : mountMediaSlider(input);
+    control=kind==="switch" ? mountSwitch(input,options) : mountMediaSlider(input,options);
   }
-  mountSurface({art,canvas,shader:loadShader,layers:control.layers,
+  surface=mountSurface({art,canvas,shader:loadShader,layers:control.layers,
     paintBackdrop(el){el.getContext("2d").fillRect(0,0,el.width,el.height);},
     onState({backend}){group.dataset.mode=backend;}});
 }
@@ -127,30 +137,63 @@ test("packaged WebGL 2 startup",async t=>{
   const browser=await launch();
   t.after(()=>browser.close());
   t.diagnostic(versions[0]+" on Chromium "+browser.version());
-  for (const {name,kind,cancel=false,withoutKHR=false} of [
-    {name:"Coastline waits for glass and artwork without linking a backdrop copy",kind:"dock"},
+  const serve=page=>page.route("**/*",route=>{
+    const {origin,pathname}=new URL(route.request().url());
+    const path=pathname.slice(1);
+    if (origin!=="http://localhost" || !/^(?:glassloom-[a-f0-9]{16}\/)?[\w.-]+\.(?:html|mjs|css|wgsl)$/.test(path))
+      return route.abort();
+    return route.fulfill({path:join(folder,path)});
+  });
+  for (const {name,kind,cancel=false,withoutKHR=false,parallel=false,unavailable=false} of [
+    {name:"Coastline requests its shader while the WebGL module is in flight",kind:"dock",parallel:true},
+    {name:"Coastline skips the WebGL module and shader when a context is unavailable",kind:"dock",unavailable:true},
     {name:"leaving Coastline cancels the waiting artwork program",kind:"dock",cancel:true},
     {name:"Coastline waits for a single fence without KHR_parallel_shader_compile",kind:"dock",withoutKHR:true},
     {name:"Volume leaves unused artwork unlinked",kind:"plain"},
     ...["switch","slider","picker"].map(kind=>({kind,name:kind+" links artwork before the first press"}))
   ]) await t.test(name,async t=>{
     const dock=kind==="dock", plain=kind==="plain", idle=!dock && !plain;
-    const page=await browser.newPage({viewport:{width:390,height:520}});
+    const page=await browser.newPage({viewport:{width:390,height:520},hasTouch:idle});
     t.after(()=>page.close());
     page.setDefaultTimeout(12000);
-    const errors=[];
+    const errors=[],requests=[];
     page.on("pageerror",error=>errors.push(error.message));
-    await page.addInitScript(delayArtwork,withoutKHR);
-    await page.route("**/*",route=>{
-      const {origin,pathname}=new URL(route.request().url());
-      const path=pathname.slice(1);
-      if (idle && origin==="http://localhost" && path==="idle.html")
-        return route.fulfill({contentType:"text/html",body:"<canvas></canvas><canvas hidden></canvas><section></section>"});
-      if (origin!=="http://localhost" || !/^(?:glassloom-[a-f0-9]{16}\/)?[\w.-]+\.(?:html|mjs|css|wgsl)$/.test(path))
-        return route.abort();
-      return route.fulfill({path:join(folder,path)});
+    page.on("request",request=>{
+      const path=new URL(request.url()).pathname;
+      if (path.endsWith(".wgsl") || /\/(webgl|glass-glsl)\.mjs$/.test(path)) requests.push(path);
     });
-    await page.goto("http://localhost/"+(dock ? "explore.html" : idle ? "idle.html" : "index.html"));
+    await page.addInitScript(delayArtwork,withoutKHR);
+    if (unavailable) await page.addInitScript(()=>{
+      const proto=HTMLCanvasElement.prototype,get=proto.getContext;
+      proto.getContext=function(type,...args) {
+        if (type!=="webgl2") return get.call(this,type,...args);
+        window.probe.refused=true;
+        return null;
+      };
+    });
+    await serve(page);
+    if (idle) await page.route("**/idle.html",route=>route.fulfill({contentType:"text/html",
+      body:'<!doctype html><link rel="stylesheet" href="/'+versions[0]+
+        '/layout.css"><style>canvas{position:absolute;inset:0;width:300px;height:150px;pointer-events:none}'+
+        'body{padding:32px;width:190px}</style><canvas></canvas><canvas hidden></canvas><section></section>'}));
+    const url="http://localhost/"+(dock ? "explore.html" : idle ? "idle.html" : "index.html");
+    if (parallel) {
+      // Hold both responses so serializing in either order fails.
+      const pair=["**/webgl.mjs","**/*.wgsl"];
+      let release;
+      const gate=new Promise(resolve=>{release=resolve;});
+      for (const pattern of pair) await page.route(pattern,async route=>{await gate; return route.fallback();});
+      try {
+        await Promise.all([...pair.map(pattern=>page.waitForRequest(pattern)),page.goto(url,{waitUntil:"commit"})]);
+      } finally { release(); }
+    } else await page.goto(url);
+    if (unavailable) {
+      await page.waitForSelector('#coast[data-renderer^="Opaque"]',{state:"attached"});
+      assert.equal(await page.evaluate(()=>window.probe.refused),true);
+      assert.deepEqual(requests,[]);
+      assert.deepEqual(errors,[]);
+      return;
+    }
     if (idle) await page.evaluate(mountIdleControl,{kind,version:versions[0]});
     await page.waitForFunction(()=>window.probe.firstPoll);
     // Coastline overlays the visible artwork. The other examples have to
@@ -170,6 +213,19 @@ test("packaged WebGL 2 startup",async t=>{
     if (!cancel) {
       await page.evaluate(()=>{window.probe.hold=false;});
       await page.waitForSelector(live,{state:"attached"});
+      if (idle) {
+        // The initial visible copy has no raised lens. Check that the
+        // linked ink program first runs on contact without relinking.
+        assert.equal(await page.evaluate(()=>window.probe.inkDraws),0);
+        const box=await page.locator("section input,section button").first().boundingBox();
+        const session=await page.context().newCDPSession(page);
+        const touch=(type,...touchPoints)=>session.send("Input.dispatchTouchEvent",{type,touchPoints});
+        await touch("touchStart",{x:box.x+box.width/2,y:box.y+box.height/2});
+        await page.waitForFunction(()=>window.probe.inkDraws>0);
+        assert.equal(await page.locator(live).count(),1,"The first touch lost its glass");
+        await touch("touchEnd");
+        await session.detach();
+      }
     }
     const final=await page.evaluate(async ()=>{
       window.probe.atHide=window.probe.polls;
@@ -178,6 +234,7 @@ test("packaged WebGL 2 startup",async t=>{
       return window.probe;
     });
     assert.equal(final.links,expected);
+    assert.equal(requests.filter(path=>path.endsWith(".wgsl")).length,1,"one stock shader fetch");
     assert.equal(final.early,0);
     assert.equal(final.polls,final.atHide);
     assert.equal(final.fences,Number(withoutKHR));
@@ -186,5 +243,37 @@ test("packaged WebGL 2 startup",async t=>{
     assert.equal(final.deleted,expected);
     assert.equal(final.duplicates,0);
     assert.deepEqual(errors,[]);
+  });
+
+  for (const failed of ["module","shader"]) await t.test("a rejected "+failed+" reports before the other load finishes",async t=>{
+    const page=await browser.newPage();
+    t.after(()=>page.close());
+    await serve(page);
+    await page.route("**/fault.html",route=>route.fulfill({contentType:"text/html",
+      body:"<!doctype html><canvas></canvas><canvas hidden></canvas>"}));
+    // Leave one half unresolved. Neither failure should have to wait
+    // for the other resource or lose its diagnostic to startup timeout.
+    await page.route("**/webgl.mjs",route=>failed==="module" ? route.abort() :
+      route.fulfill({contentType:"text/javascript",body:"await new Promise(()=>{});"}));
+    await page.goto("http://localhost/fault.html");
+    const outcome=await page.evaluate(async ({version,failed})=>{
+      const {mountSurface}=await import("/"+version+"/surface.mjs");
+      const [art,canvas]=document.querySelectorAll("canvas");
+      let signal;
+      return new Promise(resolve=>{
+        const surface=mountSurface({art,canvas,target:art,webgpu:false,paintBackdrop(){},
+          shader(request) {
+            signal=request;
+            if (failed==="shader") throw Error("Shader unavailable");
+            return new Promise((_,reject)=>request.addEventListener("abort",()=>reject(request.reason),{once:true}));
+          },
+          onState({reason}) {
+            if (!reason) return;
+            resolve({reason,aborted:signal?.aborted,hidden:canvas.hidden});
+            surface.destroy();
+          }});
+      });
+    },{version:versions[0],failed});
+    assert.deepEqual(outcome,{reason:failed==="module" ? "webgl-pipeline" : "shader-load",aborted:true,hidden:true});
   });
 });
