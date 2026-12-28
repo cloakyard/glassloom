@@ -1,6 +1,27 @@
 # Aperture against SwiftUI Liquid Glass
 
-**SwiftUI is on the left. Glassloom Web is on the right.** Both views use the still Whitewater photograph, Clear, Circle, the default size and position, and no crosshair. These reduced previews show the revised Web build. Measurements use full-resolution simulator PNGs.
+**SwiftUI is on the left. Glassloom Web is on the right.** All views use the still Whitewater photograph, Clear, Circle, the default size and position, and no crosshair. Measurements use full-resolution simulator PNGs or the original layout bounds.
+
+## Matching the three selection shapes
+
+The stock SwiftUI segmented picker showed a second, thinner track inside the glass. On both simulators, switching the picker to `.tabs` still produced that track. For a closer design reference we kept the system TabView and built each lower group with one SwiftUI `.glassEffect(.regular, in: Capsule())` and a selection inset by 4 pt. The Web app uses the Glassloom tab dock for all three surfaces. The two lower controls keep radio semantics.
+
+![iPhone 17 with the SwiftUI control study and the Web app](iphone-rows.webp)
+
+![Landscape iPad A16 with the SwiftUI control study and the Web app](ipad-rows.webp)
+
+| Simulator | SwiftUI scene bar / selection | SwiftUI value groups / selection | Web height / selection for all three |
+| --- | --- | --- | --- |
+| iPhone 17 | 62 / 54 pt | 62 / 54 pt | 62 / 54 CSS px |
+| iPad A16 | 44 / 36 pt | 52 / 44 pt | 52 / 44 CSS px |
+
+The [Web bounds](rows.json) show the same 4 px inset throughout. On iPad we chose the taller value controls as the common height to retain 44 px targets. The Web header follows the page margins, while SwiftUI puts the native tablet bar against the top safe area. Widths, tint, symbols and the lens rim still differ. WKWebView omits Full screen. The two lower groups on the left are custom SwiftUI compositions. This is a resting comparison in dark appearance. The [offline tests](../../../../site/scripts/test-aperture.mjs) exercise pointer, touch and keyboard behavior separately. Matched Apple and Web motion and physical-device input remain open.
+
+To reproduce these layouts, follow the steps below with revision `36913aa94` for the Web build and this page’s [SwiftUI fixture](Reference.swift) with `-rows` for the native group study. Use `-web` for the Web run.
+
+## Lens calibration before the control redesign
+
+The following images preserve the earlier layout used to calibrate the lens interior and rim.
 
 ### iPhone 17 · iOS 27.3 · 402 × 874 pt at 3×
 

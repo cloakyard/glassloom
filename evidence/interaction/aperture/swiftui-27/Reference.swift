@@ -48,6 +48,7 @@ private struct NativePage: View {
     private let names = ["Whitewater", "Blue hour", "Spectrum"]
     private let symbols = ["water.waves", "moon.stars", "rainbow"]
     private let assets = ["coast", "river", "prism"]
+    private let rows = CommandLine.arguments.contains("-rows")
     private let pad = UIDevice.current.userInterfaceIdiom == .pad
     @State private var scene = 0
     @State private var material = 0
@@ -70,7 +71,7 @@ private struct NativePage: View {
                                 Spacer()
                                 caption(i, width: w)
                                 HStack(spacing: pad ? 10 : 8) {
-                                    pickers(width: w)
+                                    if rows { glassChoices(width: w) } else { pickers(width: w) }
                                     if pad {
                                         Spacer()
                                         play
@@ -78,9 +79,9 @@ private struct NativePage: View {
                                 }.padding(.top, pad ? 35 : 16)
                             }
                             .padding(.horizontal, w * (pad ? 0.036 : 0.04))
-                            .padding(.top, pad ? w * 0.036 : 62)
+                            .padding(.top, pad ? (rows ? 6 : w * 0.036) : 62)
                             .padding(.bottom, pad ? w * 0.036 : 104)
-                            if !pad { play.position(x: w - 68, y: h - 201) }
+                            if !pad { play.position(x: w - 68, y: h - (rows ? 209 : 201)) }
                         }.frame(width: w, height: h)
                     }.ignoresSafeArea()
                 }
@@ -109,13 +110,13 @@ private struct NativePage: View {
                 Text("Aperture").font(.system(size: pad ? 20 : 18, weight: .semibold))
             }
             .padding(.leading, pad ? 14 : 12).padding(.trailing, pad ? 20 : 15)
-            .frame(height: pad ? 54 : 50).glassEffect()
+            .frame(height: pad ? (rows ? 52 : 54) : 50).glassEffect()
             Spacer()
             HStack(spacing: 2) {
                 ForEach(["arrow.counterclockwise", "slider.horizontal.3", "arrow.up.left.and.arrow.down.right"], id: \.self) { name in
                     Button {} label: { Image(systemName: name).frame(width: 44, height: 44) }
                 }
-            }.font(.system(size: 20)).buttonStyle(.plain).padding(pad ? 5 : 3).glassEffect(.regular.interactive())
+            }.font(.system(size: 20)).buttonStyle(.plain).padding(pad ? (rows ? 4 : 5) : 3).glassEffect(.regular.interactive())
         }
     }
 
@@ -149,9 +150,63 @@ private struct NativePage: View {
         .frame(height: pad ? 60 : 54).glassEffect()
     }
 
+    @ViewBuilder private func glassChoices(width: CGFloat) -> some View {
+        let height: CGFloat = !pad && width >= 380 ? 54 : 44
+        ChoiceGroup(name: "Material", choices: ["Clear", "Regular", "Frosted"], icons: [],
+                    selection: $material, cellHeight: height)
+            .frame(width: pad ? width * 0.22 + 16 : nil)
+        ChoiceGroup(name: "Shape", choices: ["Circle", "Tile", "Capsule"], icons: ["circle", "square", "capsule"],
+                    selection: $shape, cellHeight: height)
+            .frame(width: 140)
+    }
+
     private var play: some View {
         Button {} label: {
-            Label("Play", systemImage: "play.fill").font(.system(size: 15, weight: .semibold)).frame(height: 34)
+            Label("Play", systemImage: "play.fill").font(.system(size: 15, weight: .semibold)).frame(height: rows ? (pad ? 22 : 32) : 34)
         }.buttonStyle(.glass).controlSize(.large)
+    }
+}
+
+private struct ChoiceGroup: View {
+    let name: String
+    let choices: [String]
+    let icons: [String]
+    @Binding var selection: Int
+    let cellHeight: CGFloat
+    @Namespace private var movement
+    @Environment(\.accessibilityReduceMotion) private var reduced
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(choices.indices, id: \.self) { i in
+                Button {
+                    withAnimation(reduced ? nil : .snappy(duration: 0.30)) { selection = i }
+                } label: {
+                    Group {
+                        if icons.isEmpty {
+                            Text(choices[i]).font(.system(size: cellHeight == 54 ? 14 : 15, weight: .semibold))
+                                .lineLimit(1).minimumScaleFactor(0.8)
+                        } else {
+                            Image(systemName: icons[i]).font(.system(size: 20, weight: .medium))
+                        }
+                    }
+                    .foregroundStyle(i == selection ? Color(uiColor: .systemCyan) : Color.primary)
+                    .frame(minWidth: 44, maxWidth: .infinity).frame(height: cellHeight)
+                    .contentShape(.rect)
+                    .background {
+                        if selection == i {
+                            Capsule().fill(.black.opacity(0.45))
+                                .matchedGeometryEffect(id: "selection", in: movement)
+                        }
+                    }
+                }.buttonStyle(.plain)
+            }
+        }
+        .padding(4).glassEffect(.regular, in: Capsule())
+        .accessibilityRepresentation {
+            Picker(name, selection: $selection) {
+                ForEach(choices.indices, id: \.self) { i in Text(choices[i]).tag(i) }
+            }.pickerStyle(.segmented)
+        }
     }
 }

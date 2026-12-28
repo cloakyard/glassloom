@@ -6,7 +6,7 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 **0.3.0-dev.1** · [Try Glassloom 0.3 from source](docs/integration.md#try-glassloom-03) · [Open release checks](docs/roadmap.md#release-milestones)
 
-The [Aperture browser app](docs/aperture.md) now uses adaptive scene tabs, spring-driven buttons and a glass settings popover. The shared renderer keeps strong refraction at the edge of large clear lenses and tapers it toward the center. See the [iPhone and iPad comparisons with SwiftUI](evidence/interaction/aperture/swiftui-27/README.md).
+The [Aperture browser app](docs/aperture.md) now uses the same glass capsule and drag motion for scenes, materials and shapes. Web apps can opt in with the [picker dock option](ports/web/README.md#match-a-value-picker-to-a-tab-bar). The shared renderer keeps strong refraction at the edge of large clear lenses and tapers it toward the center. See the [iPhone and iPad comparisons with SwiftUI](evidence/interaction/aperture/swiftui-27/README.md).
 
 ### Added
 
