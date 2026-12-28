@@ -12,7 +12,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent / "evidence/interaction/convergence/search-web/tablet/drag/presented"
 
 
-def read_run(folder, taps=False):
+def read_run(folder, taps=False, *, rim=False):
     report = json.loads((folder / "results.json").read_bytes())
     if not re.fullmatch(r"glassloom-[a-f0-9]{16}", report["module"]):
         raise ValueError(f"Unexpected module in {folder}")
@@ -48,6 +48,8 @@ def read_run(folder, taps=False):
                     raise ValueError(f"Invalid preview times in {path} for {source}")
                 if not 0 <= take["crossingFrames"] <= take["frames"] or take["frames"] < 10:
                     raise ValueError(f"Invalid frame count in {path} for {source}")
+                if rim and not 0 < times[-1] < schedule[0]:
+                    raise ValueError(f"No held sample before movement in {path} for {source}")
                 row = {k: take[k] for k in ("previewMs", "crossingFrames", "frames")}
                 if origin == "press":
                     first, broad = take["firstMs"], take["broadMs"]
@@ -91,7 +93,7 @@ if __name__ == "__main__":
         folder = ROOT.parents[1] / "clock/presented"
         runs = [read_run(path, taps=True) for path in (args.before or folder, args.after or folder / "after")]
     else:
-        runs = [read_run(path) for path in (args.before or root / "before", args.after or root / "after")]
+        runs = [read_run(path, rim=args.rim) for path in (args.before or root / "before", args.after or root / "after")]
     if any(run["origin"] != ("press" if args.press or args.taps else "lift") for run in runs):
         parser.error("Both recordings must use the requested time origin")
     template = (HERE / "search-pair.html").read_text()

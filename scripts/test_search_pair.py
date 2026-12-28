@@ -44,7 +44,7 @@ class SearchPairTests(unittest.TestCase):
             self.score()
 
     def test_late_settling_requires_a_long_stable_tail(self):
-        self.frames[self.ms == 680, 5:30, :80] = 200
+        self.frames[self.ms == 680, 5:30, :80] = 255
         measure = study["score"]
         with self.assertRaises(ValueError):
             measure(self.ms, self.frames, 100, record_late=True)
@@ -55,6 +55,14 @@ class SearchPairTests(unittest.TestCase):
         result = measure(ms, frames, 100, record_late=True)
         self.assertEqual(result["settledMs"], 600)
         self.assertEqual(result["lateFrames"], 1)
+        self.assertEqual(result["lateChanges"], [
+            dict(frame=36, afterLiftMs=580, pixels=2000, outsideGuide=0, bounds=[230, 29, 80, 25])])
+        # Exactly 550 ms is still in time. The two columns straddling
+        # the first slot boundary belong to different regions.
+        frames[ms == 680, 5:30, 123:125] = 200
+        result = measure(ms, frames, 100, record_late=True)
+        self.assertEqual(result["lateChanges"][0]["outsideGuide"], 25)
+        self.assertEqual(measure(ms, frames, 130, record_late=True)["lateChanges"], [])
         frames[ms == 1020, 5:30, :80] = 200
         with self.assertRaises(ValueError):
             measure(ms, frames, 100, record_late=True)
@@ -247,6 +255,32 @@ class StationarySearchTests(unittest.TestCase):
                         self.assertEqual(response["dispatchMs"], round(edge["received"]-event[1], 1))
                         self.assertEqual(response["callbackMs"], round(edge["callback"]-edge["received"], 1))
                         self.assertGreaterEqual(response["markerMs"], 0)
+
+    def test_late_pixels_between_preview_samples(self):
+        root = default.parents[1] / "clock/presented/ink"
+        report = json.loads((root / "results.json").read_bytes())
+        with Image.open(root / "late.png") as image:
+            self.assertEqual(image.size, (1050, 120))
+            strips = np.asarray(image, dtype=np.int16).reshape(2, 60, 3, 350)
+        for name in study["tap_sessions"]:
+            for row in report[name]["takes"]:
+                changes = row["lateChanges"]
+                self.assertEqual(row["crossingFrames"], 0)
+                self.assertEqual(len(changes), row["lateFrames"])
+                self.assertEqual(len(changes), int(name.startswith("Web") and row["schedule"] == "tap"))
+                for sample in changes:
+                    self.assertLess(550, sample["afterLiftMs"])
+                    self.assertLess(sample["afterLiftMs"], row["settledMs"])
+                    index = int(name == "WebRepeat")
+                    self.assertEqual(sample["strip"], index)
+                    source, final, mask = strips[index].transpose(1, 0, 2)
+                    np.testing.assert_array_equal(mask, 255*(abs(source-final) > 15))
+                    y, x = np.nonzero(mask)
+                    self.assertEqual(sample["pixels"], len(x))
+                    self.assertEqual(sample["outsideGuide"], np.count_nonzero(x >= 124))
+                    self.assertEqual(sample["bounds"], [230+x.min(), 24+y.min(), 1+np.ptp(x), 1+np.ptp(y)])
+                    self.assertGreater(len(x), 105)
+                    self.assertEqual(sample["outsideGuide"], (102, 104)[index])
 
     def test_returning_plate_stops_resampling_neighbouring_labels(self):
         folder = default.parents[1] / "clock/presented"

@@ -100,7 +100,8 @@ def score(ms, frames, lift, *, record_late=False):
     area = lambda at: (abs(rail-rail[at]) > 15).mean(axis=(1, 2))
     initial, final = area(0), area(-1)
     cap = frames[:, 15:45, 543:573].mean(axis=(1, 2))
-    late = int(np.count_nonzero(final[ms > lift+550] > .005))
+    misses = np.flatnonzero((ms > lift+550) & (final > .005))
+    late = len(misses)
     if (cap[0]-cap[-1] < 45 or np.any(cap[ms < lift-40] < cap[-1]+40)
             or initial[-1] < .05 or (late and not record_late)):
         raise ValueError("Missing initial cap, early dismissal, unchanged or unsettled rail")
@@ -118,6 +119,15 @@ def score(ms, frames, lift, *, record_late=False):
                   crossingFrames=int((changed >= 100).sum()), peakGapPixels=int(max(changed)))
     if record_late:
         result["lateFrames"] = late
+        # A single missed frame can fall between the 450 and 580 ms
+        # previews. Localize the real sample against its own settled rail.
+        result["lateChanges"] = []
+        for i in misses:
+            y, x = np.nonzero(abs(rail[i]-rail[-1]) > 15)
+            result["lateChanges"].append(dict(
+                frame=int(i), afterLiftMs=round(float(ms[i]-lift), 3), pixels=len(x),
+                outsideGuide=int(np.count_nonzero(x >= 124)),
+                bounds=[230+int(x.min()), 24+int(y.min()), 1+int(np.ptp(x)), 1+int(np.ptp(y))]))
     return result
 
 
@@ -129,7 +139,7 @@ def tap_contacts(events, gesture):
     raise ValueError("Expected one tap and one 300 ms hold")
 
 
-def grade(folder, name, baseline, press=False, *, record_late=False):
+def grade(folder, name, baseline, press=False, *, record_late=False, late_strips=None):
     web = name.startswith("Web")
     schedules = timing["DWELL"] if name.endswith("Dwell") else timing["drag"]["TIMES"]
     stationary = name in tap_sessions
@@ -173,6 +183,13 @@ def grade(folder, name, baseline, press=False, *, record_late=False):
         result = score(ms, frames, lift, record_late=record_late and stationary)
         if result.get("lateFrames"):
             print(f"FAIL {name} {i+1}: {result['lateFrames']} frames over the 550 ms limit")
+            if late_strips is not None:
+                final = frames[-1, :, :350]
+                for sample in result["lateChanges"]:
+                    source = frames[sample["frame"], :, :350]
+                    mask = abs(source.astype(np.int16)-final) > 15
+                    sample["strip"] = len(late_strips)
+                    late_strips.append(np.hstack([source, final, mask.astype(np.uint8)*255]))
         if web and ("edges" in pages[i] or (folder.parent / "page-marker").exists()):
             if "edges" not in pages[i]:
                 raise ValueError("Missing page contact receipts")
@@ -220,10 +237,13 @@ if __name__ == "__main__":
     data, sheets = {"module": module}, {}
     if args.press or args.taps:
         data["origin"] = "press"
+    late_strips = []
     for name in tap_sessions if args.taps else sessions:
         data[name], sheets[name] = grade(args.capture / name, name, args.baseline, args.press,
-                                         record_late=args.record_late)
+                                         record_late=args.record_late, late_strips=late_strips)
     args.output.mkdir(parents=True, exist_ok=False)
+    if late_strips:
+        Image.fromarray(np.vstack(late_strips)).save(args.output / "late.png")
     (args.output / "results.json").write_text(json.dumps(data, separators=(",", ":"))+"\n")
     for suffix in ("Taps", "Repeat") if args.taps else ("", "Dwell"):
         combined = np.vstack([np.hstack(columns) for columns in zip(sheets["Native"+suffix], sheets["Web"+suffix])])
