@@ -5,9 +5,8 @@ use crate::{
 };
 use gpui::{
     App, Bounds, Context, Corners, ElementId, FocusHandle, Hsla, KeyDownEvent, MouseButton,
-    MouseDownEvent, MouseMoveEvent, MouseUpEvent, PathBuilder, Pixels, Point, SharedString,
-    TouchPhase, Window, WindowAppearance, canvas, div, fill, point, prelude::*, px, rgb, rgba,
-    size,
+    MouseDownEvent, MouseMoveEvent, MouseUpEvent, Pixels, Point, SharedString, TouchPhase, Window,
+    WindowAppearance, canvas, div, fill, point, prelude::*, px, rgb, rgba, size,
 };
 use std::{
     cell::Cell,
@@ -170,7 +169,11 @@ impl Targets {
     }
 }
 
+#[path = "stepper_arrows.rs"]
+mod stepper_arrows;
+
 struct State {
+    arrows: stepper_arrows::Arrows,
     focus: FocusHandle,
     press_focus: crate::focus::PressFocus,
     targets: Targets,
@@ -484,6 +487,7 @@ impl RenderOnce for GlassStepper {
                 focus,
                 press_focus: Default::default(),
                 targets: Default::default(),
+                arrows: Default::default(),
                 value,
                 hold: None,
                 pending: Default::default(),
@@ -554,7 +558,7 @@ impl RenderOnce for GlassStepper {
             crate::control_style::solid_track(window, self.opaque, self.strength.is_some());
         let version = crate::control_style::macos_version();
         let mac26 = matches!(version, Some((26, _)));
-        let (glyph_scale, dx, dy) = chevron_transform(version);
+        let transform = chevron_transform(version);
         let material = (self.strength.is_some() || opaque).then(|| {
             GlassSurface::at_strength(self.strength.unwrap_or(0.5), px(5.))
                 .opaque(opaque)
@@ -573,6 +577,7 @@ impl RenderOnce for GlassStepper {
             move |bounds, w, _| crate::touch::target(bounds, self.touch_size, w),
             move |bounds, hit, w, cx| {
                 let state = paint_state.read(cx);
+                let stationary = state.targets.face.painted() == bounds;
                 let relocated = state.targets.relocated(
                     bounds,
                     self.touch_size,
@@ -638,10 +643,12 @@ impl RenderOnce for GlassStepper {
                     .or_else(|| preview.filter(|h| !disabled && h.available(scale, value)))
                     .filter(|_| !relocated);
                 let half_height = bounds.size.height / 2.;
-                for half in [Half::Up, Half::Down] {
+                let arrows = paint_state
+                    .read(cx)
+                    .arrows
+                    .paths(bounds, transform, stationary);
+                for (half, arrow) in [Half::Up, Half::Down].into_iter().zip(arrows) {
                     let up = half == Half::Up;
-                    let sign = if up { -1. } else { 1. };
-                    let center = bounds.center() + point(px(0.), half_height * (0.5 * sign));
                     let enabled = !disabled && half.available(scale, value);
                     let alpha = if highlighted == Some(half) {
                         0.17
@@ -652,37 +659,23 @@ impl RenderOnce for GlassStepper {
                     } else {
                         0.04
                     };
-                    let top = if up { px(5.) } else { px(0.) };
-                    let bottom = if up { px(0.) } else { px(5.) };
-                    let origin = if up {
-                        bounds.origin
-                    } else {
-                        bounds.origin + point(px(0.), half_height)
-                    };
-                    let rect = Bounds::new(origin, size(bounds.size.width, half_height));
-                    w.paint_quad(fill(rect, ink.opacity(alpha)).corner_radii(Corners {
-                        top_left: top,
-                        top_right: top,
-                        bottom_left: bottom,
-                        bottom_right: bottom,
-                    }));
-                    // Rounded caps and apex, mirrored about the horizontal seam.
-                    let p = |x: f32, y: f32| {
-                        center + point(px(dx + x * glyph_scale), px(dy + y * glyph_scale * sign))
-                    };
-                    let mut path = PathBuilder::fill();
-                    path.move_to(p(-5.35, -1.8));
-                    path.line_to(p(-0.66, 3.0));
-                    path.curve_to(p(0.66, 3.0), p(0., 3.65));
-                    path.line_to(p(5.35, -1.8));
-                    path.curve_to(p(5.35, -3.1), p(6., -2.45));
-                    path.curve_to(p(4.05, -3.1), p(4.7, -3.75));
-                    path.line_to(p(0., 1.03));
-                    path.line_to(p(-4.05, -3.1));
-                    path.curve_to(p(-5.35, -3.1), p(-4.7, -3.75));
-                    path.curve_to(p(-5.35, -1.8), p(-6., -2.45));
-                    path.close();
-                    if let Ok(path) = path.build() {
+                    if alpha > 0. {
+                        let top = if up { px(5.) } else { px(0.) };
+                        let bottom = if up { px(0.) } else { px(5.) };
+                        let origin = if up {
+                            bounds.origin
+                        } else {
+                            bounds.origin + point(px(0.), half_height)
+                        };
+                        let rect = Bounds::new(origin, size(bounds.size.width, half_height));
+                        w.paint_quad(fill(rect, ink.opacity(alpha)).corner_radii(Corners {
+                            top_left: top,
+                            top_right: top,
+                            bottom_left: bottom,
+                            bottom_right: bottom,
+                        }));
+                    }
+                    if let Some(path) = arrow {
                         w.paint_path(path, ink.opacity(if enabled { 0.84 } else { 0.26 }));
                     }
                 }
