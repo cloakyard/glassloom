@@ -249,6 +249,14 @@ In [16 Metal runs](../evidence/performance/metal/travel/README.md) on an M2 Max,
 
 Each median covers four launches per build and size, with both launch orders at 60 and 120 Hz. GPU time counts only the first displayed drawable for each update. All 1,920 measured updates appeared in order. The 1080p delay regressed in both 120 Hz orders and the 4K direction varied by order. Estimated missed refresh slots increased from 81 to 96 across the two sizes. No launch met the end-to-end target. The 4K drawable extended beyond the built-in display.
 
+#### Planning small movements
+
+[The new CPU comparison](../evidence/performance/metal/plan/motion/README.md) separates the cost of deciding which pixels to copy from the cost of rendering them. With 24 lenses moving by a quarter pixel, the previous cache took longer than building the graph afresh. Comparing the resolved geometry first saved 21.2% and 22.6% against fresh planning on M2 Max. With whole-pixel movement the revised cache was within 3% of fresh planning. The renderer continues to sample the moving photo on every frame.
+
+Across [32 Metal windows](../evidence/performance/metal/plan/motion/README.md#metal-validation), the 120 Hz median enqueue-to-presentation p95 rose from 40.49 to 44.96 ms and then fell from 44.14 to 42.40 ms on a repeat. The delay after GPU completion alone exceeded a refresh period. All 3,840 measured updates appeared in order. The input was scripted AppKit wheel events on macOS 27.3.1. The 4K drawable extended past the panel.
+
+In a separate [launch-spacing study](../evidence/performance/metal/launch-spacing/README.md), delaying the next process by 1.5 seconds left median time to the first visible change nearly unchanged at 24.74 ms versus 24.69 ms. One immediate relaunch skipped the first position and displayed the second. This small sample leaves the cause unresolved.
+
 #### Sharing a snapshot across independent circles
 
 The [updated Metal planner](../patches/glass_region.rs) uses the radius of the refracted image when it checks for dependencies between Regular circular lenses. In the stationary study it checked both directions of overlap and preserved paint order for dependent draws. It can join adjacent independent rows without increasing the union’s texture or transfer cost. Separate transfer bounds also trim unused pixels on aligned mip grids.

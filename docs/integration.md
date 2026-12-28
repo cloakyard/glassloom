@@ -4337,6 +4337,8 @@ The touch pass compares all three UI Automation values during a vertical swipe, 
 
 Desktop uses a vertical arrow pair. On Web, leave room for two adjacent 47 × 44 CSS pixel targets even though the visible face is only 93 × 32. At a range limit the unavailable symbol dims and the keyboard outline stays visible. See the [desktop and browser measurements](../evidence/verification/stepper/README.md).
 
+On Web, pass `touchRepeat: true` to `mountStepper` for a hold that can reverse across the divider. Use a numeric step such as `0.125`. A tap still commits on release. [Both simulator replays](../evidence/verification/stepper/work/README.md#iphone-and-ipad-simulator-input) reached each bound, reversed without lifting and accepted another tap.
+
 Use `GlassStepper` for a quantity with a lower and upper limit. Keep the current value in your view and display it beside the arrows. Supply a stable ID and an accessible label even when the visible label lives elsewhere.
 
 ```rust
