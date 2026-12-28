@@ -61,10 +61,19 @@ const white = {color:"white", face:null}, black = {color:"black", face:null};
 const onDark = {color:"white", face:"dark"}, onLight = {color:"black", face:"light"};
 function estimate(pixels, dark, x, y, right, bottom) {
   const linear = linearSRGB();
+  let low = 1, high = 0;
   for (let v = y; v < bottom; v++) for (let u = x; u < right; u++) {
     const i = (v*size+u)*4;
     const value = brightness(pixels,i,linear);
     if (pixels[i+3]!==255 || (dark ? value >= lightLimit : value < darkLimit))
+      return dark ? onDark : onLight;
+    // A narrow highlight can fall between grid samples even when every
+    // sampled cell agrees on tone. Treat a stop of local luminance range
+    // as uncertain until the full-resolution read arrives. Ignore noise
+    // within the existing hysteresis band, particularly near black.
+    low = Math.min(low,value);
+    high = Math.max(high,value);
+    if (high >= 2*low && high-low > lightLimit-darkLimit)
       return dark ? onDark : onLight;
   }
   return dark ? white : black;
