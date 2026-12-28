@@ -25,8 +25,9 @@ iOS and iPadOS provide [native SwiftUI references](../reference/catalog/README.m
 | I want to try | Start here |
 | --- | --- |
 | A native Rust window on macOS, Windows or Linux | [Run the desktop starter](#run-the-development-slider) |
+| The same lens and three scenes on desktop and Web | [Run Aperture](https://github.com/cloakyard/glassloom/blob/dev/docs/aperture.md) |
 | A movable glass lens over two photographs | [Try Glass Studio](#try-glass-studio) |
-| All 13 desktop examples as local executables | [Build and export the starters](#build-and-export-all-starters) |
+| All 14 desktop examples as local executables | [Build and export the starters](#build-and-export-all-starters) |
 | Field Notes, adaptive tabs or automatic label contrast | [Build the development Web package](#get-the-development-web-package) |
 | A React 19 sidebar and precision inspector | [Get the same Web package](#get-the-development-web-package), then [create the tone editor](#try-the-react-editor-on-dev) |
 | An existing Rust app | [Install the 0.3 library](#integrate-03-into-a-rust-app) and check its dependency path |
@@ -157,11 +158,14 @@ cargo run
 | `scroll-glass` | Scroll horizontally over the upper capsules and vertically over the lower ones |
 | `library` | Choose **Open Settings**, edit **Profile**, then close Settings with Cmd+W on Mac or Ctrl+W elsewhere and check the summary in the main window |
 | `glass-studio` | Choose **Next photo**, **Circle** and **Lens options → Clear**, then [drag the lens over the river](#try-glass-studio) |
+| `aperture` | Drag the lens across the surf, press **S** to change shape and **M** to compare materials. Press **3** and **G** to inspect refraction over a grid. |
 | `fieldwork` | Drag the zoom percentage, choose **Keep photo** and check that **Next photo** resets the zoom |
 | `tab-search` | In [Estuary](#drive-search-from-a-rust-view), drag the lens between albums, tap Search and type **coast** |
 | `lightbox` | Press D to cycle through sample devices and L to change the toolbar layout |
 
-Edit `src/main.rs` and its adjacent scene files. Estuary, Glass Studio, Fieldwork and Lightbox embed their photos from `src/fieldwork/` at compile time. Their manifests enable JPEG decoding. The installer copies the library into `vendor/glassloom`. Run `cargo tree -p glassloom --depth 0` inside the generated app and look for `glassloom v0.3.0-dev.1` at that path. Save the lockfile after the first build. Run `cargo run --locked` to reopen the app.
+To edit the lens showcase, run `python3 scripts/install --starter aperture ../aperture` from the checkout. Open `../aperture/src/main.rs` for the controls and `../aperture/src/aperture/symbols.rs` for the icons. Aperture, Estuary, Glass Studio, Fieldwork and Lightbox embed photos from `src/fieldwork/` at compile time. Aperture also embeds `src/aperture/prism.jpg`. Their manifests enable JPEG decoding.
+
+The installer copies the library into `vendor/glassloom`. Run `cargo tree -p glassloom --depth 0` inside the generated app and look for `glassloom v0.3.0-dev.1` at that path. Save the lockfile after the first build. Run `cargo run --locked` to reopen the app.
 
 ### Build and export all starters
 
@@ -173,13 +177,15 @@ To keep the executables, use the following command with a directory that does no
 python3 scripts/check-starters --export-bins ../glassloom-apps
 ```
 
-After all checks pass, the script copies only the host’s development executables into that directory. File names use underscores in place of hyphens. macOS and Linux produce 13 executables each. Windows builds both variants for every starter, giving 26 executables. The apps still need the [platform runtime and graphics driver](#try-glassloom-03).
+After all checks pass, the script copies only the host’s development executables into that directory. File names use underscores in place of hyphens. macOS and Linux produce 14 executables each. Windows builds both variants for every starter, giving 28 executables. The apps still need the [platform runtime and graphics driver](#try-glassloom-03).
 
-| Host | Launch Glass Studio from the checkout |
+| Host | Launch Aperture from the checkout |
 | --- | --- |
-| macOS (Metal) or Linux (Vulkan) | `../glassloom-apps/glass_studio` |
-| Ubuntu ARM64 in UTM | `./scripts/ubuntu-software-vulkan ../glassloom-apps/glass_studio` |
-| Windows in Git Bash | Run `../glassloom-apps/glass_studio.exe` for opaque controls. Close it and run `../glassloom-apps/glass_studio_d3d11.exe` for experimental glass. |
+| macOS (Metal) or Linux (Vulkan) | `../glassloom-apps/aperture` |
+| Ubuntu ARM64 in UTM | `./scripts/ubuntu-software-vulkan ../glassloom-apps/aperture` |
+| Windows in Git Bash | Run `../glassloom-apps/aperture.exe` for opaque controls. Close it and run `../glassloom-apps/aperture_d3d11.exe` for experimental glass. |
+
+To launch Glass Studio instead, replace `aperture` with `glass_studio` in the command for your platform.
 
 For a different host, only metadata checks are available. For example, `python3 scripts/check-starters --metadata-only --platform windows` verifies the generated Windows targets without compiling them. This still prepares the runtime and can require a download. You can’t combine `--metadata-only` with `--export-bins`.
 
@@ -431,7 +437,7 @@ python3 scripts/check-registry prepare-dev "$candidate" &&
   python3 scripts/check-registry host --archives "$candidate/archives"
 ```
 
-The 0.3 candidate includes all 13 [desktop starters](#choose-a-desktop-starter). The [package check](../evidence/integration/0.3/packaged/README.md) builds them from the installed archive in a separate app. Look for `Built 13 examples`, the macOS slider accessibility result and the external API test result. For an editable app today, use the [source installer](#choose-a-desktop-starter). The 0.3 packages have not been published.
+The 0.3 candidate includes all 14 [desktop starters](#choose-a-desktop-starter). The package check builds them from the installed archive in a separate app. Look for `Built 14 examples`, the macOS slider accessibility result and the external API test result. The [earlier package rehearsal](../evidence/integration/0.3/packaged/README.md) records the examples available at that revision. For an editable app today, use the [source installer](#choose-a-desktop-starter). The 0.3 packages have not been published.
 
 To verify the same archives on another machine, copy the entire `archives` directory without regenerating the packages. Run these commands from the same checkout revision with the [platform prerequisites](#choose-your-desktop) installed.
 

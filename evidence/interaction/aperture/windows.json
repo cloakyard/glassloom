@@ -1,0 +1,592 @@
+{
+  "system": "Windows 11 ARM64 26H2 in UTM",
+  "renderer": "VirtIO GPU 3D",
+  "desktop": [
+    1728,
+    1044
+  ],
+  "dpi": 96,
+  "manifest": "COFF-ARM64 with manifest",
+  "zipSHA256": "a75b8d6c71bbe120690b8f193ada3b9d1ecc8ccbb545fa4a988318e95d53fd4f",
+  "stages": [
+    {
+      "name": "interaction",
+      "states": 35,
+      "source": "7c7310ae9bde3571bdfec22ad833fccf5c4460acceef6de699b8cfcca3e6661f",
+      "actions": [
+        "Win32 mouse drag / Escape",
+        "Win32 injected direct touch drag / cancellation",
+        "Keyboard materials, shape, grid and scenes",
+        "Motion playback then pause",
+        "Window resize 1120x740 to 830x568 and back"
+      ],
+      "measurements": {
+        "initial..held": {
+          "changedPixels": 27205,
+          "activity": 27205,
+          "max": 193,
+          "mean": 1.09149,
+          "bounds": [
+            462,
+            168,
+            747,
+            453
+          ]
+        },
+        "held..moving": {
+          "changedPixels": 122379,
+          "activity": 122379,
+          "max": 238,
+          "mean": 5.9432,
+          "bounds": [
+            230,
+            168,
+            747,
+            520
+          ]
+        },
+        "moving..released": {
+          "changedPixels": 36411,
+          "activity": 36411,
+          "max": 238,
+          "mean": 1.67189,
+          "bounds": [
+            230,
+            235,
+            515,
+            520
+          ]
+        },
+        "initial..released": {
+          "changedPixels": 110913,
+          "activity": 110913,
+          "max": 231,
+          "mean": 5.45132,
+          "bounds": [
+            238,
+            176,
+            739,
+            512
+          ]
+        },
+        "initial..reset": {
+          "changedPixels": 0,
+          "activity": 0,
+          "max": 0,
+          "mean": 0.0
+        },
+        "reset..regrip": {
+          "changedPixels": 113850,
+          "activity": 113850,
+          "max": 250,
+          "mean": 5.36837,
+          "bounds": [
+            470,
+            88,
+            964,
+            445
+          ]
+        },
+        "regrip..cancelled": {
+          "changedPixels": 113850,
+          "activity": 113850,
+          "max": 250,
+          "mean": 5.36837,
+          "bounds": [
+            470,
+            88,
+            964,
+            445
+          ]
+        },
+        "initial..cancelled": {
+          "changedPixels": 0,
+          "activity": 0,
+          "max": 0,
+          "mean": 0.0
+        },
+        "touch-start..touch-release": {
+          "changedPixels": 105432,
+          "activity": 105432,
+          "max": 244,
+          "mean": 5.14038,
+          "bounds": [
+            470,
+            176,
+            949,
+            500
+          ]
+        },
+        "touch-reset..touch-moving": {
+          "changedPixels": 104380,
+          "activity": 104380,
+          "max": 231,
+          "mean": 5.30315,
+          "bounds": [
+            294,
+            176,
+            739,
+            501
+          ]
+        },
+        "touch-reset..touch-cancelled": {
+          "changedPixels": 0,
+          "activity": 0,
+          "max": 0,
+          "mean": 0.0
+        },
+        "clear..regular": {
+          "changedPixels": 64131,
+          "activity": 56546,
+          "max": 125,
+          "mean": 3.60199,
+          "bounds": [
+            470,
+            176,
+            739,
+            445
+          ]
+        },
+        "regular..frosted": {
+          "changedPixels": 64941,
+          "activity": 57391,
+          "max": 109,
+          "mean": 3.98362,
+          "bounds": [
+            470,
+            176,
+            739,
+            445
+          ]
+        },
+        "frosted..circle": {
+          "changedPixels": 65203,
+          "activity": 57570,
+          "max": 156,
+          "mean": 6.84913,
+          "bounds": [
+            470,
+            176,
+            739,
+            445
+          ]
+        },
+        "circle..shape-two": {
+          "changedPixels": 41834,
+          "activity": 38010,
+          "max": 230,
+          "mean": 1.9965,
+          "bounds": [
+            470,
+            176,
+            739,
+            445
+          ]
+        },
+        "shape-two..shape-three": {
+          "changedPixels": 59494,
+          "activity": 55669,
+          "max": 228,
+          "mean": 2.97386,
+          "bounds": [
+            413,
+            176,
+            796,
+            445
+          ]
+        },
+        "restore..grid": {
+          "changedPixels": 18571,
+          "activity": 15557,
+          "max": 119,
+          "mean": 1.94517,
+          "bounds": [
+            30,
+            88,
+            1089,
+            616
+          ]
+        },
+        "grid..plain": {
+          "changedPixels": 18571,
+          "activity": 15557,
+          "max": 119,
+          "mean": 1.94517,
+          "bounds": [
+            30,
+            88,
+            1089,
+            616
+          ]
+        },
+        "plain..arrow": {
+          "changedPixels": 34819,
+          "activity": 34819,
+          "max": 225,
+          "mean": 1.66226,
+          "bounds": [
+            470,
+            176,
+            763,
+            445
+          ]
+        },
+        "arrow-back..adjustments": {
+          "changedPixels": 72785,
+          "activity": 65872,
+          "max": 255,
+          "mean": 16.17431,
+          "bounds": [
+            812,
+            88,
+            1089,
+            335
+          ]
+        },
+        "adjustments..dismiss": {
+          "changedPixels": 73328,
+          "activity": 65872,
+          "max": 255,
+          "mean": 16.20766,
+          "bounds": [
+            812,
+            88,
+            1089,
+            335
+          ]
+        },
+        "dismiss..river": {
+          "changedPixels": 792323,
+          "activity": 568772,
+          "max": 252,
+          "mean": 67.95136,
+          "bounds": [
+            30,
+            88,
+            1089,
+            630
+          ]
+        },
+        "river..spectrum": {
+          "changedPixels": 809693,
+          "activity": 573450,
+          "max": 255,
+          "mean": 75.93147,
+          "bounds": [
+            30,
+            88,
+            1089,
+            630
+          ]
+        },
+        "spectrum..coast": {
+          "changedPixels": 786510,
+          "activity": 573893,
+          "max": 255,
+          "mean": 85.88944,
+          "bounds": [
+            30,
+            88,
+            1089,
+            630
+          ]
+        },
+        "playing..playing-later": {
+          "changedPixels": 100585,
+          "activity": 100585,
+          "max": 248,
+          "mean": 4.48657,
+          "bounds": [
+            568,
+            225,
+            1027,
+            527
+          ]
+        },
+        "paused..paused-later": {
+          "changedPixels": 0,
+          "activity": 0,
+          "max": 0,
+          "mean": 0.0
+        },
+        "initial..default": {
+          "changedPixels": 552,
+          "activity": 0,
+          "max": 112,
+          "mean": 0.03394
+        },
+        "default..restored": {
+          "changedPixels": 0,
+          "activity": 0,
+          "max": 0,
+          "mean": 0.0
+        }
+      }
+    },
+    {
+      "name": "final",
+      "states": 18,
+      "source": "508ef34bfa58738b411fd961d08ecbbaf3a6e05f7110ebe4d8e4d9eda2b8e491",
+      "actions": [
+        "Arrow and Shift+Arrow",
+        "Injected direct touch scene, material, shape, settings, refraction, show grid, crosshair, size 270 to 360 pt, Done, reset, drag",
+        "Mouse play/pause/reset"
+      ],
+      "measurements": {
+        "initial": {
+          "previous": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "initial": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "arrow": {
+          "previous": [
+            22703,
+            22703,
+            0,
+            0
+          ],
+          "initial": [
+            22703,
+            22703,
+            0,
+            0
+          ]
+        },
+        "faster": {
+          "previous": [
+            43055,
+            43055,
+            0,
+            0
+          ],
+          "initial": [
+            47297,
+            47297,
+            0,
+            0
+          ]
+        },
+        "second": {
+          "previous": [
+            792392,
+            307166,
+            66118,
+            30018
+          ],
+          "initial": [
+            792323,
+            307097,
+            66118,
+            30018
+          ]
+        },
+        "regular": {
+          "previous": [
+            65125,
+            57511,
+            0,
+            7614
+          ],
+          "initial": [
+            795585,
+            307025,
+            66118,
+            33352
+          ]
+        },
+        "tile": {
+          "previous": [
+            36810,
+            32974,
+            0,
+            3836
+          ],
+          "initial": [
+            797579,
+            306986,
+            66118,
+            35385
+          ]
+        },
+        "panel": {
+          "previous": [
+            109108,
+            65,
+            66103,
+            0
+          ],
+          "initial": [
+            797580,
+            306986,
+            66119,
+            35385
+          ]
+        },
+        "light": {
+          "previous": [
+            13124,
+            12002,
+            1122,
+            0
+          ],
+          "initial": [
+            797575,
+            306981,
+            66119,
+            35385
+          ]
+        },
+        "grid": {
+          "previous": [
+            32928,
+            16076,
+            1163,
+            1404
+          ],
+          "initial": [
+            799184,
+            307007,
+            66119,
+            36593
+          ]
+        },
+        "crosshair": {
+          "previous": [
+            1278,
+            142,
+            1136,
+            0
+          ],
+          "initial": [
+            799225,
+            307048,
+            66119,
+            36593
+          ]
+        },
+        "size": {
+          "previous": [
+            57283,
+            55924,
+            1359,
+            0
+          ],
+          "initial": [
+            799269,
+            307091,
+            66120,
+            36593
+          ]
+        },
+        "done": {
+          "previous": [
+            109475,
+            78,
+            66099,
+            0
+          ],
+          "initial": [
+            799267,
+            307091,
+            66118,
+            36593
+          ]
+        },
+        "reset": {
+          "previous": [
+            799267,
+            307091,
+            66118,
+            36593
+          ],
+          "initial": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "touch-drag": {
+          "previous": [
+            102765,
+            102765,
+            0,
+            0
+          ],
+          "initial": [
+            102765,
+            102765,
+            0,
+            0
+          ]
+        },
+        "autoplay": {
+          "previous": [
+            108529,
+            108400,
+            0,
+            129
+          ],
+          "initial": [
+            68032,
+            67903,
+            0,
+            129
+          ]
+        },
+        "paused": {
+          "previous": [
+            82830,
+            59826,
+            1358,
+            129
+          ],
+          "initial": [
+            102915,
+            80040,
+            1358,
+            0
+          ]
+        },
+        "resting": {
+          "previous": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "initial": [
+            102915,
+            80040,
+            1358,
+            0
+          ]
+        },
+        "restored": {
+          "previous": [
+            102915,
+            80040,
+            1358,
+            0
+          ],
+          "initial": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    }
+  ],
+  "limitations": "Only VM with simulated input. No physical device, latency, screen reader or native SwiftUI comparison."
+}

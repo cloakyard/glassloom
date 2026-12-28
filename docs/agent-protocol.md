@@ -2,6 +2,8 @@
 
 In a Glassloom 0.3 development checkout, Codex, Claude Code or any shell client can inspect a local UI, send input and verify a change in one Chromium process. The [CLI](../site/scripts/inspect.mjs) uses standard input and output. It opens no server and needs no MCP configuration. Start with [installation](agent-inspection.md#first-replay). Include `examples/inspect` in sparse checkouts.
 
+For a glass surface you can drag, use the built-in scene `app/aperture`. Its [sample replay](../evidence/interaction/aperture/README.md#web-and-mobile) checks pickup, reversal, release, a shape change and the settings panel at phone width. Run from a full checkout or include `site/src/aperture`, `crates/glassloom/examples/aperture`, `crates/glassloom/examples/fieldwork` and `evidence/interaction/aperture` alongside the usual inspection files.
+
 ## Verify a real control
 
 The [Dispatch example](../examples/inspect/dispatch/index.html) mounts a live Glassloom surface. Two buttons control a route card and an invisible overlay. Run these commands at the repository root.

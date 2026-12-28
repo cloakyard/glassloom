@@ -20,6 +20,8 @@ on:
       - 'scripts/test_install.py'
       - 'scripts/check-starters'
       - 'crates/glassloom/examples/glass_studio.rs'
+      - 'crates/glassloom/examples/aperture.rs'
+      - 'crates/glassloom/examples/aperture/**'
       - 'crates/glassloom/examples/fieldwork.rs'
       - 'crates/glassloom/examples/fieldwork/**'
       - 'crates/glassloom/examples/tab_search.rs'

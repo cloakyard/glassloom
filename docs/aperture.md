@@ -1,0 +1,123 @@
+# Aperture
+
+Aperture puts a movable Glassloom lens over three scenes. Start on **Whitewater** and drag the clear circle across the diagonal line of surf. Hold the lens still and switch to **Regular**, then **Frosted**. Watch how much of the foam stays sharp at the center and where the wave bends at the rim.
+
+The [native app](../crates/glassloom/examples/aperture.rs) uses the same Rust source on macOS, Windows and Linux. The [browser app](../site/src/aperture/app.mjs) uses Glassloom’s Web renderer and the same artwork. Use the browser version for phones and tablets.
+
+## Open the browser app
+
+If you already have `Aperture.html`, open it in a browser with JavaScript enabled. The file contains the scenes, controls and shaders. If a mobile file viewer only previews the HTML, open the site version in a browser.
+
+To build the offline file, use a full checkout of `dev` at version **0.3.0-dev.1**. Run the following commands from the repository root with the [project’s Node version](../site/.node-version) and npm.
+
+```sh
+npm --prefix site ci
+npm --prefix site run build:aperture
+```
+
+Open `target/Aperture.html`. You can copy just this file to another computer. To build and preview the [site page](../site/src/pages/showcase/aperture.astro) with the same dependencies, run the following commands.
+
+```sh
+npm --prefix site run build
+npm --prefix site run preview -- --host 127.0.0.1
+```
+
+Open `/showcase/aperture/` at the address printed by Astro. **Lens settings** shows the active renderer. The Web app attempts WebGPU, then WebGL 2 and finally opaque controls. Append `?renderer=webgl` to the page URL to skip WebGPU or `?renderer=opaque` to test the solid fallback. When the browser offers **Retry**, use it to attempt recovery.
+
+## Run the native app
+
+Start in the root of a full `dev` checkout. Install stable Rust through rustup, Git, Python 3.11 or later, curl and tar. The first build downloads pinned dependencies. The executable embeds all three scenes.
+
+### Create an editable app
+
+Follow the [desktop setup](integration.md#run-the-development-slider) for your platform. Choose a new destination. On Windows use `python` in Git Bash.
+
+```sh
+python3 scripts/install --starter aperture ../aperture
+cargo run --manifest-path ../aperture/Cargo.toml
+```
+
+Windows starts with opaque controls. Close the window and add `--locked --features windows-glass` to the second command for D3D11. In [Ubuntu ARM64 on UTM](integration.md#ubuntu-arm64-in-utm), prefix the second command with `./scripts/ubuntu-software-vulkan`.
+
+Edit `../aperture/src/main.rs` to change the lens or replace the JPEGs in `src/fieldwork/` and `src/aperture/` inside the new app. Rebuild after changing a scene.
+
+To [export all 14 starters](integration.md#build-and-export-all-starters), run `python3 scripts/check-starters --export-bins ../glassloom-apps` from the checkout with a fresh output path. Launch `../glassloom-apps/aperture` on macOS or Linux. On Windows, choose `aperture.exe` for opaque controls or `aperture_d3d11.exe` for glass.
+
+The commands below run the original example directly from the checkout.
+
+### macOS
+
+Use a [Metal-capable Mac with Xcode](integration.md#macos-setup). Reduce Transparency can make surfaces solid.
+
+```sh
+./scripts/prepare
+cargo run --locked -p glassloom --example aperture
+```
+
+### Windows
+
+Install [MSVC, the Windows SDK and Git Bash](integration.md#windows-setup). Run in Git Bash. The `windows-glass` feature enables D3D11. Omit the feature flag and its value for the opaque version.
+
+```sh
+GLASS_PYTHON=python ./scripts/prepare
+cargo run --locked -p glassloom --features windows-glass --example aperture
+```
+
+For Windows 11 ARM64 in UTM, you can also [cross-build on the Mac](../ports/windows/arm64.md) with LLVM-MinGW on the path. Choose a fresh output name for each ZIP.
+
+```sh
+rustup target add aarch64-pc-windows-gnullvm
+scripts/build-windows-arm64 -o target/Aperture-ARM64.zip aperture
+```
+
+Transfer the ZIP to Windows. Compare its PowerShell `Get-FileHash` SHA-256 with the digest printed by the builder, extract it and open `aperture.exe` in the signed-in desktop session.
+
+### Linux
+
+Install the [Linux build packages](integration.md#linux-build-packages). Build the dedicated Linux port, then start the binary from an X11 or Wayland session.
+
+```sh
+./scripts/prepare-linux
+cargo build --locked --manifest-path ports/linux/Cargo.toml --target-dir target/ubuntu --example aperture
+```
+
+On a desktop with a working Vulkan adapter, run `./target/ubuntu/debug/examples/aperture`. In [Ubuntu ARM64 in UTM](integration.md#ubuntu-arm64-in-utm), start with the software Vulkan launcher. It selects Mesa lavapipe for this command.
+
+```sh
+./scripts/ubuntu-software-vulkan ./target/ubuntu/debug/examples/aperture
+```
+
+## Exercise the lens
+
+| Key | Action |
+| --- | --- |
+| 1, 2, 3 | Select Whitewater, Blue hour or Spectrum |
+| M | Cycle Clear, Regular and Frosted |
+| S | Cycle circle, tile and capsule |
+| P | Play or pause automatic lens movement |
+| A | Open or close Lens settings |
+| G | Toggle the grid |
+| Arrows | Move the focused lens by 8 logical units, or 40 with Shift |
+| Escape | Cancel an active drag, dismiss settings or stop playback |
+| R | Reset the scene, lens and settings |
+
+Grab the lens to give it keyboard focus. Space also toggles playback when the lens has focus. Focused controls keep their own keyboard actions.
+
+1. Select **Blue hour**. Press near the edge of the circle and drag across the river. Reverse direction, then release and pick it up again during the spring return. Check that the point under your finger stays put at pickup.
+2. Start another drag. Press Escape before releasing. The lens should return to its previous position and stay there when you lift.
+3. Choose **Spectrum** and turn on the grid. In **Lens settings**, vary the size and toggle **Refraction** at the same position. Watch the lines crossing the rim. Hide **Crosshair** for an unobstructed view.
+4. Switch shapes twice before the first transition finishes. Play the motion, then grab the moving lens. Playback should stop and the lens should follow your input.
+
+For a headless browser check, follow the [agent setup](agent-inspection.md#first-replay) and use the [Web inspection protocol](agent-protocol.md). The following commands inspect the hierarchy and test two hit targets at phone width.
+
+```sh
+node site/scripts/inspect.mjs tree app/aperture --renderer webgl --viewport 390x844
+node site/scripts/inspect.mjs verify app/aperture --renderer webgl --viewport 390x844 \
+  --target aperture.sample --target aperture.play
+```
+
+## Compare results
+
+Use the [recorded runs and limitations](../evidence/interaction/aperture/README.md) and the [design review](../site/design/contract.md). SwiftUI Liquid Glass, iOS 27 and iPadOS 27 are the design references. Frosted is Glassloom’s own composition. The browser adapts its layout and lens size to the viewport and shows size as a percentage. The desktop app reports points. Match the visible lens size before comparing screenshots.
+
+Record the OS, renderer, display scale, window size, input method, accessibility settings and the step where the difference appeared. Distinguish injected contacts from physical touch and software rendering from hardware. A screenshot can show a displaced rim. Assessing motion and presentation timing requires a recording or a timed replay.

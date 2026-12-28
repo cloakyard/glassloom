@@ -25,6 +25,7 @@ STARTERS = {
     "scroll-glass": ("scroll_glass/scene.rs",),
     "library": ("library/scene.rs", "library/settings.rs"),
     "glass-studio": LANDSCAPES,
+    "aperture": (*LANDSCAPES, "aperture/symbols.rs", "aperture/prism.jpg"),
     "fieldwork": LANDSCAPES,
     "tab-search": LANDSCAPES,
     "lightbox": ("lightbox/scene.rs", "fieldwork/river.jpg"),

@@ -1,0 +1,11 @@
+{"id":1,"op":"verify","targets":["aperture.sample","aperture.play","aperture.scene-3"]}
+{"id":2,"op":"tap","target":"aperture.scene-3"}
+{"id":3,"op":"down","target":"aperture.sample","trace":{"targets":["aperture.sample"],"ms":350}}
+{"id":4,"op":"move","x":139,"y":420}
+{"id":5,"op":"move","x":246,"y":333}
+{"id":6,"op":"up","trace":{"targets":["aperture.sample"],"ms":500}}
+{"id":7,"op":"tap","target":"aperture.tile","trace":{"targets":["aperture.sample"],"ms":400}}
+{"id":8,"op":"snapshot"}
+{"id":9,"op":"tap","target":"aperture.adjust"}
+{"id":10,"op":"verify","targets":["aperture.diameter","aperture.bend","aperture.grid","aperture.marks"]}
+{"id":11,"op":"quit"}

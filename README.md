@@ -22,6 +22,8 @@ Glassloom is a Rust UI library for GPUI. A glass surface samples the content beh
 
 **0.3.0-dev.1 is the current development build.** [Try it from source](docs/integration.md#try-glassloom-03) for adaptive label contrast, field styling, touch menus, adjustable tab motion and [slider pickup and momentum](docs/integration.md#add-a-glass-slider). The [development Web package](docs/integration.md#get-the-development-web-package) includes [Coastline’s expanding Search](docs/integration.md#expand-search-from-the-tab-bar), Field Notes and a [React 19 starter](ports/web/README.md#try-the-react-editor).
 
+[Try Aperture](docs/aperture.md) to drag a glass lens across three scenes on macOS, Windows, Linux or the Web.
+
 **0.2 is the published version.** [Install with Cargo](#start-a-desktop-app) or [download the Web preview](docs/integration.md#run-the-packaged-slider). If you share glass profiles between versions, [keep the original file](docs/integration.md#share-profiles-between-02-and-03).
 
 [Play Orbit offline](site/orbit/README.md) · [Watch the 44-second film](https://glassloom.cloakyard.com/#film) · [18-second vertical cut](https://github.com/cloakyard/glassloom/raw/refs/heads/dev/artwork/film/vertical.mp4) · [Compare materials](https://glassloom.cloakyard.com/#compare) · [Documentation](https://glassloom.cloakyard.com/docs/)
@@ -92,14 +94,14 @@ The renderer samples content in the app’s own window. Capture tools save fixtu
 For a desktop app, check the [macOS](docs/integration.md#macos-03), [Windows](docs/integration.md#windows-03) or [Linux](docs/integration.md#linux-03) setup. Run from the repository root. Use `python` in Git Bash on Windows.
 
 ```sh
-python3 scripts/install --starter adaptive-toolbar ../places
-cd ../places
+python3 scripts/install --starter aperture ../aperture
+cd ../aperture
 cargo run
 ```
 
-Narrow the window and look for commands in More. Windows starts opaque. Close the app and run `cargo run --locked --features windows-glass` to try D3D11.
+Drag the lens across the surf in [Aperture](docs/aperture.md). Press **M** to change the material and **S** to change the shape. Windows starts opaque. Close the app and run `cargo run --locked --features windows-glass` to try D3D11.
 
-[Choose from 13 desktop starters](docs/integration.md#choose-a-desktop-starter), including Estuary, Glass Studio, Library, Fieldwork and Lightbox, or [add the library to your app](docs/integration.md#integrate-03-into-a-rust-app). To [build all 13 and keep the executables](docs/integration.md#build-and-export-all-starters), run `python3 scripts/check-starters --export-bins ../glassloom-apps` from the checkout. Choose a new output directory. The check builds for your host without opening windows.
+[Choose from 14 desktop starters](docs/integration.md#choose-a-desktop-starter), including Estuary, Glass Studio, Library, Fieldwork and Lightbox, or [add the library to your app](docs/integration.md#integrate-03-into-a-rust-app). To [build all 14 and keep the executables](docs/integration.md#build-and-export-all-starters), run `python3 scripts/check-starters --export-bins ../glassloom-apps` from the checkout. Choose a new output directory. The check builds for your host without opening windows.
 
 For **Web or React 19**, use Node.js LTS in the checkout. The browser build is independent of the desktop app.
 

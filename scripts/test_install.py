@@ -73,6 +73,7 @@ class Installer(unittest.TestCase):
         installer = runpy.run_path(str(INSTALL))
         app = installer["install_app"]
         self.assertIn("tab-search", installer["STARTERS"])
+        self.assertIn("aperture", installer["STARTERS"])
         for starter in installer["STARTERS"]:
             for platform in ("macos", "windows", "linux"):
                 dest = self.root / platform / starter
@@ -87,6 +88,7 @@ class Installer(unittest.TestCase):
                     self.assertTrue((src / "main.rs").is_file())
                     photos = {p.relative_to(src).as_posix() for p in src.rglob("*.jpg")}
                     expected = {"glass-studio": {"fieldwork/coast.jpg", "fieldwork/river.jpg"},
+                                "aperture": {"fieldwork/coast.jpg", "fieldwork/river.jpg", "aperture/prism.jpg"},
                                 "fieldwork": {"fieldwork/coast.jpg", "fieldwork/river.jpg"},
                                 "tab-search": {"fieldwork/coast.jpg", "fieldwork/river.jpg"},
                                 "lightbox": {"fieldwork/river.jpg"}}.get(starter, set())

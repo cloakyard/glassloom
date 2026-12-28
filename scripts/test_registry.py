@@ -164,7 +164,11 @@ class RegistryTests(unittest.TestCase):
                                    for name in starters]}
             names = check["installed_starters"](package, root)
             self.assertEqual(names, sorted(path.stem for path in examples.glob("*.rs")))
-            self.assertEqual(len(names), 13)
+            self.assertEqual(names, sorted(name.replace("-", "_") for name in starters))
+            self.assertIn("aperture", names)
+            self.assertIn("glassloom::gpui_linux::current_platform(", (examples / "aperture.rs").read_text())
+            for path in ("aperture/symbols.rs", "aperture/prism.jpg"):
+                self.assertEqual((examples / path).read_bytes(), (check["LIB"] / "examples" / path).read_bytes())
             photo = examples / "fieldwork/river.jpg"
             self.assertEqual(photo.read_bytes(), (check["LIB"] / "examples/fieldwork/river.jpg").read_bytes())
             photo.unlink()
