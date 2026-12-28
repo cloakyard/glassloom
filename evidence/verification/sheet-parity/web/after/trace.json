@@ -25,15 +25,15 @@
     },
     "large": {
       "box": {
-        "x": 8,
-        "y": 54,
-        "width": 386,
+        "x": 0,
+        "y": 62,
+        "width": 402,
         "height": 812
       },
       "target": {
-        "x": 8,
-        "y": 54,
-        "width": 386,
+        "x": 0,
+        "y": 62,
+        "width": 402,
         "height": 44
       },
       "value": 812,
@@ -81,15 +81,15 @@
     },
     "large": {
       "box": {
-        "x": 8,
-        "y": 54,
-        "width": 386,
+        "x": 0,
+        "y": 62,
+        "width": 402,
         "height": 812
       },
       "target": {
-        "x": 8,
-        "y": 54,
-        "width": 386,
+        "x": 0,
+        "y": 62,
+        "width": 402,
         "height": 44
       },
       "value": 812,
@@ -249,15 +249,15 @@
     },
     "large": {
       "box": {
-        "x": 8,
-        "y": 54,
-        "width": 386,
+        "x": 0,
+        "y": 62,
+        "width": 402,
         "height": 812
       },
       "target": {
-        "x": 8,
-        "y": 54,
-        "width": 386,
+        "x": 0,
+        "y": 62,
+        "width": 402,
         "height": 44
       },
       "value": 812,
@@ -305,15 +305,15 @@
     },
     "large": {
       "box": {
-        "x": 8,
-        "y": 54,
-        "width": 386,
+        "x": 0,
+        "y": 62,
+        "width": 402,
         "height": 812
       },
       "target": {
-        "x": 8,
-        "y": 54,
-        "width": 386,
+        "x": 0,
+        "y": 62,
+        "width": 402,
         "height": 44
       },
       "value": 812,
@@ -473,15 +473,15 @@
     },
     "large": {
       "box": {
-        "x": 8,
-        "y": 54,
-        "width": 386,
+        "x": 0,
+        "y": 62,
+        "width": 402,
         "height": 812
       },
       "target": {
-        "x": 8,
-        "y": 54,
-        "width": 386,
+        "x": 0,
+        "y": 62,
+        "width": 402,
         "height": 44
       },
       "value": 812,
@@ -529,15 +529,15 @@
     },
     "large": {
       "box": {
-        "x": 8,
-        "y": 54,
-        "width": 386,
+        "x": 0,
+        "y": 62,
+        "width": 402,
         "height": 812
       },
       "target": {
-        "x": 8,
-        "y": 54,
-        "width": 386,
+        "x": 0,
+        "y": 62,
+        "width": 402,
         "height": 44
       },
       "value": 812,

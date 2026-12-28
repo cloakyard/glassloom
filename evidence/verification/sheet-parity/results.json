@@ -5,6 +5,7 @@
         "small": {
           "top": 564.333,
           "bottom": 866,
+          "inset": 8.0,
           "grip": [
             57.333,
             3.667
@@ -13,6 +14,7 @@
         "large": {
           "top": 62.0,
           "bottom": 874,
+          "inset": 0,
           "grip": [
             60.0,
             4.0
@@ -23,6 +25,7 @@
         "small": {
           "top": 564.667,
           "bottom": 866,
+          "inset": 8.0,
           "grip": [
             57.333,
             3.667
@@ -31,6 +34,7 @@
         "large": {
           "top": 62.0,
           "bottom": 874,
+          "inset": 0,
           "grip": [
             60.0,
             4.0
@@ -43,6 +47,7 @@
         "small": {
           "top": 880.0,
           "bottom": 1160,
+          "inset": 120.0,
           "grip": [
             60.0,
             4.0
@@ -51,6 +56,7 @@
         "large": {
           "top": 32.0,
           "bottom": 1160,
+          "inset": 120.0,
           "grip": [
             60.0,
             4.0
@@ -61,6 +67,7 @@
         "small": {
           "top": 880.0,
           "bottom": 1160,
+          "inset": 120.0,
           "grip": [
             60.0,
             4.0
@@ -69,6 +76,7 @@
         "large": {
           "top": 32.0,
           "bottom": 1160,
+          "inset": 120.0,
           "grip": [
             60.0,
             4.0
@@ -83,23 +91,30 @@
     "max_height_error": 1.333,
     "edge_error": {
       "iPhone_small": 0.667,
-      "iPhone_large": 8.0,
+      "iPhone_large": 8,
       "iPad_small": 6.0,
       "iPad_large": 6.0
     }
   },
   "after": {
     "captures": 24,
-    "max_width_error": 2.0,
+    "max_width_error": 0.667,
     "max_height_error": 0.333,
     "edge_error": {
       "iPhone_small": 0.667,
-      "iPhone_large": 8.0,
+      "iPhone_large": 0,
       "iPad_small": 0.0,
       "iPad_large": 0.0
     }
   },
   "interruptions": 24,
+  "edge_cases": 6,
+  "dispatch_touch": [
+    176,
+    350,
+    456,
+    350
+  ],
   "desktop": {
     "light": {
       "macOS": {

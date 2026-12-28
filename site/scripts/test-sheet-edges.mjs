@@ -173,6 +173,17 @@ for (const engine of [chromium,firefox,webkit]) {
       await page.mouse.up();
       states.compact=await resized(402,874,812);
       assert.deepEqual(states.compact,expanded);
+      // Observe a browser-routed tap through touchend. A compatibility
+      // click could otherwise reach the sheet behind a moving grip.
+      await page.evaluate(()=>{
+        window.contact={ends:[],clicks:0};
+        document.addEventListener("touchend",e=>window.contact.ends.push(e.defaultPrevented));
+        document.addEventListener("click",()=>window.contact.clicks++,true);
+      });
+      await page.getByRole("slider").tap();
+      states.contact=await page.evaluate(()=>window.contact);
+      assert.deepEqual(states.contact,{ends:[true],clicks:0});
+      assert.deepEqual(await page.evaluate(()=>window.inspectSheet()),{box:expanded,changes:[812]});
       await page.keyboard.press("Escape");
       assert.equal(await page.evaluate(()=>document.activeElement.id),"opener");
       assert.deepEqual(await page.pageErrors(),[]);

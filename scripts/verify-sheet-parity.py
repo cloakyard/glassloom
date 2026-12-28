@@ -117,6 +117,33 @@ def grip(path, device, top):
     return [round((int(np.ptp(axis))+1)/scale, 3) for axis in (xs, ys)]
 
 
+def profiles(path, device):
+    # Flat sections clear of the grip, title and button at both stops.
+    width, height, scale = DEVICES[device]
+    x, y = (width//2+85)*scale, round(.8*height*scale)
+    with Image.open(path) as im:
+        column = np.asarray(im.crop((x, 0, x+1, height*scale)).convert("RGB")).mean(axis=(1, 2))
+        line = np.asarray(im.crop((0, y, width*scale, y+1)).convert("RGB")).mean(axis=(0, 2))
+    return column, line
+
+
+def painted_edges(path, device, box):
+    # Ensure that the painted surface reaches the reported hit box.
+    _, height, scale = DEVICES[device]
+    column, line = profiles(path, device)
+    def check(strip, distance):
+        diff = abs(np.diff(strip))
+        if not distance:
+            # Ignore the one-pixel interior rim on a flush sheet.
+            assert max(diff[2*scale:]) <= 2, path
+        else:
+            assert max(diff) > 3 and int(diff.argmax())+1 == round(distance*scale), path
+    check(column[:round(.8*len(column))], box["y"])
+    check(column[::-1][:len(column)//10], height-box["y"]-box["height"])
+    for row in (line, line[::-1]):
+        check(row[:len(row)//4], box["x"])
+
+
 def mobile(device, theme):
     inputs = read(CATALOG / f"{device}.json")["modes"][theme]
     assert inputs["status"] == 0 and inputs["tests"]["testPanels"] == "Passed"
@@ -133,9 +160,14 @@ def mobile(device, theme):
         assert sha256(path.read_bytes()).hexdigest() == original["pngSHA256"][0]
         # Search the flat section of the top edge, clear of title and handle.
         expected = {"iPad": (880, 32), "iPhone": (564, 62)}[device][key == "large"]
-        x = (width//2+85)*scale
-        with Image.open(path) as im:
-            column = np.asarray(im.crop((x, 0, x+1, height*scale)).convert("RGB")).mean(axis=(1, 2))
+        column, line = profiles(path, device)
+        # The large phone sheet covers both sides and the entire bottom.
+        # At this height the flat side sections are free of title ink.
+        sides = []
+        for row in (line, line[::-1]):
+            diff = abs(np.diff(row[:len(row)//4]))
+            sides.append(0 if max(diff)<2 else (int(diff.argmax())+1)/scale)
+        assert sides[0] == sides[1] == (120 if device == "iPad" else 8 if key == "small" else 0)
         def edge(y):
             start = (y-3)*scale
             diff = np.abs(np.diff(column[start:(y+3)*scale]))
@@ -144,7 +176,9 @@ def mobile(device, theme):
         top = edge(expected)
         bottom = 1160 if device == "iPad" else 866 if key == "small" else height
         assert abs(top-expected) <= 1 and (bottom == height or abs(edge(bottom)-bottom) <= 1)
-        stages[key] = dict(top=top, bottom=bottom, grip=grip(path, device, top))
+        if bottom == height:
+            assert np.ptp(column[-4*scale:]) < 2
+        stages[key] = dict(top=top, bottom=bottom, inset=sides[0], grip=grip(path, device, top))
     return stages
 
 
@@ -166,21 +200,66 @@ def web(folder, native, previous):
             assert state["changes"] == ([] if name == "small" else [large])
             box = state["box"]
             assert min(state["target"][axis] for axis in ("width", "height")) >= 44
-            assert box["height"] == stop and box["width"] == (386 if device == "iPhone" else 580)
+            assert box["height"] == stop and box["x"]*2+box["width"] == DEVICES[device][0]
             ref = native[device][theme][name]
-            error = max(abs(box["y"] - ref["top"]), abs(box["y"]+stop - ref["bottom"]))
+            error = max(abs(box["x"] - ref["inset"]), abs(box["y"] - ref["top"]),
+                        abs(box["y"]+stop - ref["bottom"]))
             key = f"{device}_{name}"
             edges[key] = max(round(error, 3), edges.get(key, 0))
-            measured = grip(folder / engine / device / theme / f"{name}.png", device, box["y"])
+            path = folder / engine / device / theme / f"{name}.png"
+            painted_edges(path, device, box)
+            measured = grip(path, device, box["y"])
             widths.append(abs(measured[0] - ref["grip"][0]))
             heights.append(abs(measured[1] - ref["grip"][1]))
     if not previous:
-        assert max(widths) <= 2 and max(heights) <= .5, (widths, heights)
-        assert all(error <= (8 if key == "iPhone_large" else 1) for key, error in edges.items()), edges
+        assert max(widths) <= 1 and max(heights) <= .5, (widths, heights)
+        assert max(edges.values()) <= 1 and edges["iPhone_large"] == 0, edges
     return dict(captures=len(widths), max_width_error=round(max(widths), 3), max_height_error=round(max(heights), 3), edge_error=edges)
 
 
-def verify(folder):
+def check_edges(path):
+    cases = read(path)
+    assert len(cases) == 6 and {(r["engine"], r["reducedMotion"]) for r in cases} == set(
+        itertools.product(ENGINES, ("no-preference", "reduce")))
+    for row in cases:
+        s = row["states"]
+        assert s["small"] == [8, 564, 386, 302, 26, 54, 302]
+        assert s["middle"] == s["cancelled"] == s["lower"] == [8, 406, 386, 460, 26, 54, 460]
+        assert s["half"] == s["reverse"] == [4, 234, 394, 636, 30, 27, 636]
+        assert s["default"] == s["nearby"] == [8, 54, 386, 812, 26, 54, 812]
+        assert s["keyboard"] == [8, 502, 386, 364, 26, 54, 364]
+        assert s["short"] == [8, 8, 386, 364, 26, 54, 364]
+        assert s["wide"] == [120, 42, 580, 812, 0, 32, 812]
+        assert s["changes"] == [460, 812, 460]
+        assert s["contact"] == dict(ends=[True], clicks=0)
+        for name in ("top", "committed", "escape", "custom", "earlyRelease", "restored", "returned", "compact"):
+            assert s[name] == [0, 62, 402, 812, 34, 0, 812]
+        if row["reducedMotion"] == "reduce":
+            assert "snapJump" not in s
+        else:
+            assert abs(s["snapJump"]) < .1 and abs(s["pickup"]) < .1 and abs(s["follow"]-12) < .2
+    return len(cases)
+
+
+def check_dispatch(path):
+    fallback = read(path)
+    assert set(fallback) == set(ENGINES)
+    for replay in fallback.values():
+        assert replay["interruptions"]["restored"] == 176 and replay["interruptions"]["expanded"] == 456
+        for theme in THEMES:
+            row = replay[theme]
+            assert not row["live"] and row["steps"] == 63
+            heights, focus = row["sheetHeights"], row["focus"]
+            assert round(heights["show"]) == 176 and heights["middle"] == heights["snap"] == 350
+            assert heights["raise"] == heights["interrupt"] == heights["release"] == 456
+            assert focus["reader"] == "Trip reader" and focus["back"] == "Read full"
+            assert focus["dismiss"] == focus["backdrop"] == "A field guide to tide pools"
+    touch = fallback["chromium"]["touch"]
+    assert touch["restored"] and touch["sheet"] == [176, 350, 456, 350]
+    return touch["sheet"]
+
+
+def verify(folder, edges=PROOF / "edges.json", dispatch=PROOF / "dispatch.json"):
     native = {dev: {theme: mobile(dev, theme) for theme in THEMES} for dev in DEVICES}
     before = web(PROOF / "web/before", native, True)
     after = web(folder, native, False)
@@ -200,7 +279,8 @@ def verify(folder):
                 assert abs(event["recoil"]+8) < 1
             else:
                 assert abs(event["first"]+8) < 1 and abs(event["second"]+48) < 1
-    return dict(native=native, before=before, after=after, interruptions=len(cases), desktop=desktop())
+    return dict(native=native, before=before, after=after, interruptions=len(cases),
+                edge_cases=check_edges(edges), dispatch_touch=check_dispatch(dispatch), desktop=desktop())
 
 
 if __name__ == "__main__":
@@ -208,10 +288,13 @@ if __name__ == "__main__":
         raise SystemExit("Run with assertions enabled")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check-recorded", action="store_true")
-    parser.add_argument("--web", type=Path, default=PROOF / "web/after")
+    parser.add_argument("--web", type=Path)
+    parser.add_argument("--edges", type=Path)
+    parser.add_argument("--dispatch", type=Path)
     args = parser.parse_args()
-    result = verify(args.web)
-    if args.check_recorded or args.web != PROOF / "web/after":
+    result = verify(args.web or PROOF / "web/after", args.edges or PROOF / "edges.json",
+                    args.dispatch or PROOF / "dispatch.json")
+    if args.check_recorded or args.web or args.edges or args.dispatch:
         assert result == read(PROOF / "results.json")
     else:
         (PROOF / "results.json").write_text(json.dumps(result, indent=2)+"\n")

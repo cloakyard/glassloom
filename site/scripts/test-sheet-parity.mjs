@@ -39,7 +39,7 @@ async function run(page,dir,{device,stops,height},module,before) {
     const changes=window.changes=[];
     window.dismissals=0;
     const sheet=controls.mountPresentation(document.querySelector("dialog"),{
-      initial:grip,grip,closeButton:document.querySelector("#close"),detents,
+      initial:grip,grip,closeButton:document.querySelector("#close"),detents,expandToEdges:true,
       onChange:v=>changes.push(v),onDismiss:()=>window.dismissals++});
     source.onclick=()=>sheet.open(source);
   },stops);
@@ -61,7 +61,10 @@ async function run(page,dir,{device,stops,height},module,before) {
     assert.equal(box.height,stops[index]);
     const target=await grip.boundingBox();
     assert.ok(target.height>=44 && target.width>=44);
-    if (!before) assert.equal(box.y+box.height,height-(device==="iPad"?20:8));
+    if (!before) {
+      assert.equal(box.y+box.height,height-(device==="iPad"?20:index?0:8));
+      assert.equal(box.width,device==="iPad"?580:index?402:386);
+    }
     await page.screenshot({path:join(dir,stage+".png")});
     return {box,target,...state};
   };

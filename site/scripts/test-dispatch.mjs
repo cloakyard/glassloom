@@ -1,6 +1,6 @@
 import {waitForPresentation} from "./presentation-ready.mjs";
 import assert from "node:assert/strict";
-import {readFile} from "node:fs/promises";
+import {readFile,writeFile} from "node:fs/promises";
 import {disableGlassAPIs} from "./opaque-rendering.mjs";
 import {tabKey} from "./tab-key.mjs";
 
@@ -271,4 +271,16 @@ export async function checkDispatch(browser,accelerated) {
   if (browser.browserType().name() === "chromium") result.touch = await touch(browser,errors);
   assert.deepEqual(errors,[]);
   return result;
+}
+
+// Replay the opaque fallback independently from the accelerated site suite.
+if (import.meta.main) {
+  const {chromium,firefox,webkit}=await import("playwright");
+  const results={};
+  for (const engine of [chromium,firefox,webkit]) {
+    const browser=await engine.launch();
+    try { results[engine.name()]=await checkDispatch(browser,false) }
+    finally { await browser.close() }
+  }
+  if (process.argv[2]) await writeFile(process.argv[2],JSON.stringify(results,null,2)+"\n");
 }
