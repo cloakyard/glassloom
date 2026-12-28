@@ -5,7 +5,7 @@ import {readFileSync} from "node:fs";
 import {buttonLift} from "../ports/web/spring.mjs";
 
 const studies = {"retaps/initial":995,retaps:988,"retaps/validation":1030,"retaps/brief":1028,
-  dwell:2469,transitions:2305,exits:1290};
+  "retaps/holdout":1074,dwell:2469,transitions:2305,exits:1290};
 const singles = [];
 for (const [study,count] of Object.entries(studies)) {
   let samples = 0, error = 0, sequences = 0, matches = 0;
@@ -41,7 +41,7 @@ for (const [study,count] of Object.entries(studies)) {
           if (regrip) regrips.push(delta);
           if (study.startsWith("retaps") && taps.length===1) {
             if (study==="retaps/brief") brief.push(delta);
-            else singles.push(delta);
+            else if (study!=="retaps/holdout") singles.push(delta);
           }
           samples++;
         }
@@ -60,7 +60,14 @@ for (const [study,count] of Object.entries(studies)) {
     }
   }
   assert.equal(samples,count);
-  if (study.startsWith("retaps")) assert(matches>=34);
+  if (study==="retaps/holdout") {
+    // Unseen 27.3 launches. Keep these separate from the older fits.
+    assert.equal(sequences,36);
+    assert(matches>=32);
+    assert.equal(regrips.length,82);
+    assert(regrips.reduce((sum,x)=>sum+x,0)/regrips.length<2.2);
+    assert(error/samples<.66);
+  } else if (study.startsWith("retaps")) assert(matches>=34);
   if (exits) {
     assert.equal(matches,32);
     assert(error/samples<1);

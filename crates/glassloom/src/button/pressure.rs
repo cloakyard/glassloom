@@ -66,6 +66,11 @@ impl Lift {
         self.loading(now).0
     }
 
+    #[inline]
+    fn load(t: f64, value: f64) -> f64 {
+        (t * (1. + Self::gain(value)) / 0.150).powi(6)
+    }
+
     fn loading(&self, now: Instant) -> (GlassSpringSample, bool) {
         // Same continuous load as buttonLift in ports/web/spring.mjs.
         // A raised face responds sooner to a second grip. Decay its
@@ -77,7 +82,7 @@ impl Lift {
         if t == 0. || stationary {
             return (self.from, !stationary);
         }
-        let load = (t * (1. + Self::gain(value)) / 0.150).powi(6);
+        let load = Self::load(t, value);
         let remaining = (-load).exp();
         // A quick re-grip can find pressure left in the plate. Discount
         // 20 ms of travel in either direction so a fast return can still
@@ -116,6 +121,13 @@ impl Lift {
         if self.release.is_some() {
             let p = self.sample(now);
             (p.value as f32, p != REST)
+        } else if self.from == REST {
+            // With no inherited velocity or residual pressure the face rises
+            // monotonically. Only the drawn f32 matters until another input
+            // samples the exact f64 position and velocity at the turn.
+            let t = now.saturating_duration_since(self.start).as_secs_f64();
+            let visible = -(-Self::load(t, 0.)).exp_m1() as f32;
+            (visible, visible < 1.)
         } else {
             let (p, moving) = self.loading(now);
             (p.value as f32, moving)
@@ -126,6 +138,26 @@ impl Lift {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_unloaded_press_paints_the_exact_curve_until_it_stays_at_full_width() {
+        let start = Instant::now();
+        let mut plate = Lift::press(None, start);
+        let mut sleeping = false;
+        for tick in 0..=5000 {
+            let now = start + Duration::from_micros(tick * 100);
+            let (expected, active) = plate.loading(now);
+            let (visible, moving) = plate.frame(now, true);
+            assert_eq!(visible.to_bits(), (expected.value as f32).to_bits());
+            assert_eq!(moving, active);
+            if sleeping {
+                assert!(!moving);
+                assert_eq!(visible, 1.);
+            }
+            sleeping |= !moving;
+        }
+        assert!(sleeping);
+    }
 
     #[test]
     fn a_settled_paint_keeps_the_unrounded_release_state() {

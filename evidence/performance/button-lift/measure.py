@@ -19,7 +19,7 @@ AFTER = 'dce312446'
 def recorded_contacts():
     records = []
     root = HERE.parents[1] / 'interaction/apple-27/buttons'
-    for study in ['retaps/initial', 'retaps', 'retaps/validation', 'retaps/brief', 'dwell', 'transitions']:
+    for study in ['retaps/initial', 'retaps', 'retaps/validation', 'retaps/brief', 'retaps/holdout', 'dwell', 'transitions']:
         for device in ['phone', 'tablet']:
             for mode in ['light', 'dark']:
                 name = f'{study}/{device}-{mode}'
