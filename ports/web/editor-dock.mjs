@@ -761,7 +761,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     const x = left-area.originX, y = box.top-area.originY;
     const tracking = source==="catch" || root.hasAttribute("data-gl-tracking");
     if (!marker.hidden && !(tracking && motion) && last?.x === x && last.y === y && last.width === box.width &&
-        last.height === box.height && last.left === area.left && last.top === area.top) return;
+        last.height === box.height && last.left === area.left && last.top === area.top) return false;
     // A finished tap belongs to its original slot. A direction change,
     // relayout or keyboard selection must not inherit the displaced rim.
     // No-op measurements above and direct re-grips retain their spring.
@@ -805,6 +805,12 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     }
     // The pressure frame notifies once, after both placement and scale.
     if (source!=="frame") invalidate?.();
+    return true;
+  }
+  // A spring can start without changing placement until its first
+  // sample. Queue the sleeping surface behind that sample on this tick.
+  function wake(idle) {
+    if (idle && lens.pending) invalidate?.();
   }
   let accessoryGrip = false;
   function position() {
@@ -860,10 +866,9 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
   reduced.addEventListener("change",() => {
     if (!reduced.matches) {
       if (drag && root.hasAttribute("data-gl-pressed")) {
+        const idle = !lens.pending;
         lens.press(drag.grip ?? drag.start.box);
-        if (root.hasAttribute("data-gl-tracking")) {
-          placeGrip(true);
-        }
+        if (!root.hasAttribute("data-gl-tracking") || !placeGrip(true)) wake(idle);
       }
       return;
     }
@@ -928,7 +933,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     drag = null;
     root.removeAttribute("data-gl-tracking");
     root.removeAttribute("data-gl-pressed");
-    if (idle && lens.pending) invalidate?.();
+    wake(idle);
   }
   function reset(stamp) {
     if (drag?.direct && root.hasAttribute("data-gl-tracking")) landing = {speed:0,direct:true};
@@ -1029,7 +1034,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
         Math.min(last.box.right-box.width+Math.max(0,center-last.center),x));
     }
     if (moved && !drag.touch) lens.move(drag.speed,drag.pull ?? 0,drag.time,false);
-    place(box,drag.area,x,frameTime===undefined ? "input" : "frame");
+    return place(box,drag.area,x,frameTime===undefined ? "input" : "frame");
   }
   // Integrate the resisted path, including any reversal between two
   // paints. The contact bounds and the hit-tested tab stay fixed.
@@ -1174,7 +1179,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       // A stationary tab has no placement change to wake a resting
       // surface. Queue it behind pressure on the same tick. Complete
       // the grip first, since a host can unmount during invalidation.
-      if (idle && lens.pending && !motion) invalidate?.();
+      if (!motion) wake(idle);
     },
     move({axis,dx,dy,x,y},e,history) {
       const up = e.type === "pointerup";
@@ -1201,6 +1206,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       // Follow the contact continuously. A gap, a disabled destination or
       // a release outside the tabs never changes the selected panel.
       drag.target = preview ? start : items.find(({node,box}) => contains(box,e.clientX,e.clientY) && usable(node));
+      const idle = !lens.pending;
       if (!root.hasAttribute("data-gl-tracking")) {
         // Catch a returning lens where the finger met it. A press outside
         // the moving lens still follows the tab under the pointer.
@@ -1243,7 +1249,8 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       } else {
         // A final movement on pointerup can release edge resistance.
         // A stationary up must leave the existing decay alone.
-        placeGrip(drag.moved,undefined,drag.touch ? clock.input(e.timeStamp) : undefined);
+        const placed = placeGrip(drag.moved,undefined,drag.touch ? clock.input(e.timeStamp) : undefined);
+        if (!placed) wake(idle);
       }
     },
     end({axis},event) {

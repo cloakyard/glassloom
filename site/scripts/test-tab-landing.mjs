@@ -41,6 +41,12 @@ async function replay([{targets,from,to,down,up,release},options]) {
   });
   const changes=[];
   const adaptive={spring};
+  let reduced;
+  if (options?.restoreMotion) {
+    const media=window.matchMedia.bind(window);
+    reduced=Object.assign(new EventTarget(),{matches:true});
+    window.matchMedia=query=>query==="(prefers-reduced-motion: reduce)" ? reduced : media(query);
+  }
   // Queue a surface like mountSurface. A press on the current tab has
   // no placement change to wake the renderer on its behalf.
   let watching=false,queued=0;
@@ -53,7 +59,7 @@ async function replay([{targets,from,to,down,up,release},options]) {
     }
     if (watching && !queued) queued=requestAnimationFrame(()=>{
       queued=0;
-      paints.push([now,dock.lift]);
+      paints.push([now,dock.lift,marker.getBoundingClientRect().left]);
     });
   };
   const dock=mountTabDock(bar,{selection:targets[from].label,adaptive,onChange:key=>changes.push(key)});
@@ -123,8 +129,29 @@ async function replay([{targets,from,to,down,up,release},options]) {
       send("pointerdown",1);
       if (options.unmount) return {mounted:marker.isConnected,pending:frames.size,
         pressed:bar.hasAttribute("data-gl-pressed"),highlight:!!bar.querySelector("[data-gl-highlight]")};
+      if (reduced) {
+        if (frames.size) throw Error("Reduced motion started a spring");
+        reduced.matches=false;
+        reduced.dispatchEvent(new Event("change"));
+      }
       for (const dt of [16,32,1000,1016]) tick(start-1000+dt);
       const heldIdle=frames.size;
+      if (options.resume) {
+        // The first small step starts a trail without moving the marker
+        // synchronously. Pause until idle, then reverse the same way.
+        const strokes=[];
+        for (const dx of [7,-7]) {
+          const first=paints.length, at=now;
+          const left=marker.getBoundingClientRect().left;
+          point.clientX+=mirror ? -dx : dx;
+          send("pointermove",1);
+          for (const dt of [16,32,1000,1016]) tick(at-1000+dt);
+          const [t,,x]=paints[first] ?? [];
+          strokes.push({delay:Math.round(t-at),moved:(x-left)*(mirror ? -dx : dx)>0,idle:frames.size});
+        }
+        send("pointercancel",0);
+        return {strokes,heldIdle,changes};
+      }
       send("pointercancel",0);
       for (const dt of [1032,2000,2016]) tick(start-1000+dt);
       return {paints:paints.map(([t,lift])=>[Math.round(t-start),lift]),changes,heldIdle,idle:frames.size};
@@ -291,6 +318,20 @@ async function check(engine,folder,module,baseline) {
       assert.equal(r.paints.at(-1)?.[1],0);
       assert.deepEqual([r.heldIdle,r.idle,r.changes],[0,0,[]]);
     }
+    result.travel=[];
+    for (const mirror of [false,true]) {
+      await page.goto("http://localhost/");
+      const r=await page.evaluate(replay,[traces[0],{wake:"touch",resume:true,mirror}]);
+      assert.deepEqual([r.heldIdle,r.changes],[0,[]]);
+      result.travel.push({mirror,...r});
+      if (!baseline) for (const stroke of r.strokes)
+        assert.deepEqual(stroke,{delay:16,moved:true,idle:0},"Late glass after a held touch "+JSON.stringify(r));
+    }
+    await page.goto("http://localhost/");
+    const restored=await page.evaluate(replay,[traces[0],{wake:"touch",restoreMotion:true}]);
+    result.restoreMotion=restored.paints[0]?.[0];
+    if (!baseline) assert(result.restoreMotion===16 && restored.paints[0][1]>0,"Late press after restoring motion");
+    assert.deepEqual([restored.heldIdle,restored.idle,restored.changes],[0,0,[]]);
     for (const trace of [...traces,...independent]) {
       const {samples}=await run(trace);
       const validation=independent.includes(trace);
