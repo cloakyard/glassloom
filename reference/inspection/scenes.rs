@@ -19,6 +19,9 @@ mod slider;
 #[path = "stepper.rs"]
 mod stepper;
 
+#[path = "context.rs"]
+pub(super) mod context;
+
 #[path = "menu.rs"]
 pub(super) mod menu;
 
@@ -44,6 +47,7 @@ enum Control {
     Check(bool),
     Range(usize),
     Copies(usize),
+    PointMenu(usize),
     Menu(usize),
     Split(u16),
     Views(usize),
@@ -61,6 +65,7 @@ struct Viewer {
     press_handled: bool,
     cover_notes: bool,
     scroll: crate::scroll::Scroll,
+    popup: Option<glassloom::GlassMenu>,
     menu: menu::Menu,
     split: split::Layout,
     timeline: timeline::Timeline,
@@ -85,6 +90,7 @@ impl Render for Viewer {
                 .bg(rgb(0x388fa3))
         };
         let host = match self.value {
+            Control::PointMenu(_) => context::control(self, cx.weak_entity(), change),
             Control::Menu(_) => self.menu.control(change),
             Control::Split(value) => div()
                 .size_full()
@@ -225,6 +231,7 @@ pub fn open(cx: &mut App, scene: &str, scenario: &str) -> gpui::AnyWindowHandle 
         "native/check" => Control::Check(false),
         "native/range" => Control::Range(0),
         "native/stepper" => Control::Copies(5),
+        "native/context" => Control::PointMenu(0),
         "native/menu" => Control::Menu(0),
         "native/split" => Control::Split(split::Layout::for_scenario(scenario).size()),
         "native/strength" => Control::Strength(50.),
@@ -250,7 +257,10 @@ pub fn open(cx: &mut App, scene: &str, scenario: &str) -> gpui::AnyWindowHandle 
             let root = cx.focus_handle().tab_stop(false);
             if matches!(
                 value,
-                Control::Strength(_) | Control::Check(_) | Control::Timeline(_)
+                Control::Strength(_)
+                    | Control::Check(_)
+                    | Control::Timeline(_)
+                    | Control::PointMenu(_)
             ) {
                 window.focus(&root);
             }
@@ -263,6 +273,7 @@ pub fn open(cx: &mut App, scene: &str, scenario: &str) -> gpui::AnyWindowHandle 
                 press_handled: false,
                 cover_notes: false,
                 scroll: Default::default(),
+                popup: None,
                 menu: menu::Menu::new(scenario),
                 split: split::Layout::for_scenario(scenario),
                 timeline,
@@ -309,6 +320,7 @@ enum Input {
     // Deliver all events against the same frame, as happens when input
     // arrives faster than the next display callback.
     Burst(&'static [Input]),
+    RightClick(u16, u16),
     Press(u16, u16),
     Drag(u16, u16),
     Release(u16, u16),
@@ -364,6 +376,9 @@ pub fn actions(scene: &str, scenario: &str) -> Vec<Action> {
     use Input::*;
     if scene == "native/stepper" {
         return stepper::actions(scenario);
+    }
+    if scene == "native/context" {
+        return context::actions(scenario);
     }
     if scene == "native/menu" {
         return menu::actions(scenario);
@@ -1639,6 +1654,26 @@ impl Input {
                     cx,
                 );
                 window.dispatch_event(PlatformInput::KeyUp(KeyUpEvent { keystroke }), cx);
+            }
+            RightClick(x, y) => {
+                window.dispatch_event(
+                    PlatformInput::MouseDown(MouseDownEvent {
+                        button: MouseButton::Right,
+                        position: at(x, y),
+                        click_count: 1,
+                        ..Default::default()
+                    }),
+                    cx,
+                );
+                window.dispatch_event(
+                    PlatformInput::MouseUp(MouseUpEvent {
+                        button: MouseButton::Right,
+                        position: at(x, y),
+                        click_count: 1,
+                        ..Default::default()
+                    }),
+                    cx,
+                );
             }
             Press(x, y) => {
                 let dispatch = window.dispatch_event(

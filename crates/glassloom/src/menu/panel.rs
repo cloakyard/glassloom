@@ -534,7 +534,7 @@ impl Panels {
                         w.prevent_default();
                         cx.stop_propagation();
                         on_down.update(cx, |s, cx| {
-                            if !rows_visible {
+                            if !rows_visible || !s.owns_input(w) {
                                 s.tracking.pressed = false;
                                 return;
                             }
@@ -548,8 +548,9 @@ impl Panels {
                         });
                     })
                     .on_mouse_up(MouseButton::Left, move |_, w, cx| {
-                        let pressed = on_up.read(cx).tracking.pressed;
-                        on_up.update(cx, |s, _| s.tracking.pressed = false);
+                        let pressed = on_up.update(cx, |s, _| {
+                            std::mem::take(&mut s.tracking.pressed) && s.owns_input(w)
+                        });
                         if rows_visible
                             && pressed
                             && let Some(action) = &choose

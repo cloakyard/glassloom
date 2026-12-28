@@ -140,6 +140,9 @@ impl Tracking {
     // just the logical copy so Right can still enter the visible child.
     pub fn keyboard(&self) -> Self {
         let mut next = self.clone();
+        // A handled navigation key takes over from the pointer. Releasing
+        // the old button must not choose the row under it.
+        next.pressed = false;
         if next.preview {
             next.back();
         }
@@ -291,6 +294,19 @@ mod tests {
         assert!(t.back());
         assert_eq!(t.active, Some(1));
         assert!(!t.back());
+    }
+
+    #[test]
+    fn keyboard_takeover_disarms_a_drag_without_moving_the_selection() {
+        let mut drag = Tracking::opened(true);
+        drag.point(0, Some(1), true);
+        drag.point(1, Some(2), false);
+        let keys = drag.keyboard();
+        assert!(!keys.pressed);
+        assert_eq!(keys.path, [1]);
+        assert_eq!(keys.active, Some(2));
+        // An ignored key never installs the candidate selection.
+        assert!(drag.pressed);
     }
 
     #[test]

@@ -125,6 +125,12 @@ impl State {
             .map_or(&self.focus, |(handle, _)| handle)
     }
 
+    // GPUI can deliver blur after painting. The focused handle already
+    // identifies the new owner during dispatch and on the transfer frame.
+    fn owns_input(&self, w: &Window) -> bool {
+        self.input().is_focused(w) && w.is_window_active()
+    }
+
     fn inside(&self, position: &gpui::Point<gpui::Pixels>) -> bool {
         self.panel_at(*position).is_some()
     }
@@ -645,9 +651,13 @@ impl RenderOnce for GlassMenu {
             }
             trigger.diameter
         });
-        if disabled || !state.read(cx).tracking.valid(&items) {
+        let current = state.read(cx);
+        if disabled
+            || !current.tracking.valid(&items)
+            || (current.tracking.open && !current.owns_input(window))
+        {
             dismiss(&state, cx);
-        } else if state.read(cx).contact.is_some() {
+        } else if current.contact.is_some() {
             state.update(cx, |s, _| s.revalidate_command(&items));
         }
         let focus = state.read(cx).focus.clone();

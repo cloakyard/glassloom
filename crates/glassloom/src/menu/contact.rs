@@ -162,11 +162,7 @@ fn finish(
     cx: &mut App,
 ) {
     let s = state.read(cx);
-    if touch.motion != Motion::Pending
-        || touch.depth != s.panel_at(at)
-        || !s.input().is_focused(w)
-        || !w.is_window_active()
-    {
+    if touch.motion != Motion::Pending || touch.depth != s.panel_at(at) || !s.owns_input(w) {
         return;
     }
     let Some(depth) = touch.depth else {
@@ -189,6 +185,24 @@ fn finish(
 }
 
 pub(super) fn listen(state: Entity<State>, items: Rc<Vec<Item>>, w: &mut Window) {
+    // Capture spans all panels, the gaps between them and the area
+    // outside. A move without the button or a replacement press ends the
+    // old drag. An enabled row may arm a fresh press during bubbling.
+    let pressed = state.clone();
+    w.on_mouse_event(move |e: &gpui::MouseMoveEvent, phase, _, cx| {
+        if phase.capture()
+            && e.pressed_button != Some(MouseButton::Left)
+            && pressed.read(cx).tracking.pressed
+        {
+            pressed.update(cx, |s, _| s.tracking.pressed = false);
+        }
+    });
+    let previous = state.clone();
+    w.on_mouse_event(move |e: &gpui::MouseDownEvent, phase, _, cx| {
+        if phase.capture() && e.button == MouseButton::Left && previous.read(cx).tracking.pressed {
+            previous.update(cx, |s, _| s.tracking.pressed = false);
+        }
+    });
     w.on_mouse_event(move |e: &TouchDragEvent, phase, w, cx| {
         let s = state.read(cx);
         if !phase.capture() || !s.tracking.open {
@@ -198,7 +212,7 @@ pub(super) fn listen(state: Entity<State>, items: Rc<Vec<Item>>, w: &mut Window)
         if matches!(e.phase, TouchPhase::Started) {
             // A second, directional offer may belong to a gesture which
             // began before this popup existed. Only accept a fresh down.
-            if at != e.start_position || !s.input().is_focused(w) {
+            if at != e.start_position || !s.owns_input(w) {
                 return;
             }
             w.prevent_default();

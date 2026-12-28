@@ -20,6 +20,17 @@ CACHE = ROOT / "target/inspect-macos"
 CARGO = ROOT / "target/inspect-rust"
 NATIVE = "reference/inspection"
 CATALOG = {
+    "native/context": dict(name="Point menu", source=f"{NATIVE}/context.rs",
+                           implementation="crates/glassloom/src/menu.rs",
+                           scenarios=["mouse-select", "touch-select", "mouse-drag-select",
+                                      "mouse-transfer", "touch-transfer", "mouse-transfer-burst",
+                                      "touch-drag-transfer-burst", "mouse-key-takeover",
+                                      "mouse-key-before-paint", "touch-key-takeover",
+                                      "mouse-lost-row", "mouse-lost-outside", "mouse-gap-restart", "touch-cancel-row",
+                                      "mouse-drag-return", "mouse-held-release",
+                                      "mouse-hidden", "touch-hidden",
+                                      "mouse-escape-row", "touch-escape-row",
+                                      "mouse-deactivate-row", "touch-deactivate-row"]),
     "native/menu": dict(name="Layers", source=f"{NATIVE}/menu.rs",
                         implementation="crates/glassloom/src/menu.rs",
                         scenarios=["touch-reveal", "touch-reveal-hold", "touch-during-reveal", "touch-instant", "touch-branch",
@@ -254,7 +265,7 @@ def prepare(files, log):
     sync(workspace / "crates", {
         **{k.removeprefix("crates/"): v for k, v in files.items() if k.startswith("crates/")},
         **{f"glassloom/examples/inspection/{name}": files[f"{NATIVE}/{name}"]
-           for name in ("main.rs", "library.rs", "scenes.rs", "menu.rs", "scroll.rs", "split.rs", "stepper.rs", "timeline.rs", "studio.rs")},
+           for name in ("main.rs", "library.rs", "scenes.rs", "context.rs", "menu.rs", "scroll.rs", "split.rs", "stepper.rs", "timeline.rs", "studio.rs")},
     })
     for name in ("Cargo.toml", "Cargo.lock"):
         write_changed(workspace / name, files[name])

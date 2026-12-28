@@ -231,6 +231,16 @@ impl Frame {
             region(self, "pin", [262, y, 273, y + 12], true);
         }
         match scene {
+            "native/context"
+                if stage != "opening" && stage != "hidden-press" && stage != "hidden-release" =>
+            {
+                region(
+                    self,
+                    "panel",
+                    [34, 52, 86, 93],
+                    self.state["popupOpen"] == true,
+                );
+            }
             "native/timeline" if stage == "final" => {
                 // Six points above the rail, clear of the fill and keyboard ring.
                 let travel = self.state["railPt"].as_f64().unwrap();
@@ -608,6 +618,8 @@ fn capture(
         if matches!(stage, "initial" | "final") || w.reduced_transparency() {
             frame.check("restingThumb", json!(0), json!(lenses.len()));
         }
+    } else if scene == "native/context" {
+        scenes::context::verify(&mut frame, scenario, w, cx);
     } else if scene == "native/menu" {
         scenes::menu::verify(&mut frame, scenario);
     } else if scene == "native/split" {
@@ -748,7 +760,11 @@ fn main() {
                 }
                 let active = !(matches!(
                     scenario.as_str(),
-                    "touch-deactivate" | "touch-drag-deactivate" | "touch-repeat-deactivate"
+                    "touch-deactivate"
+                        | "touch-drag-deactivate"
+                        | "touch-repeat-deactivate"
+                        | "mouse-deactivate-row"
+                        | "touch-deactivate-row"
                 ) && frame.stage == "deactivate"
                     || scenario == "deactivate" && matches!(frame.stage, "deactivate" | "release")
                     || scenario == "glide-deactivate"
