@@ -34,6 +34,7 @@ load=0
 installed=0
 menu=0
 menu_timing=0
+menu_tracking=0
 menu_tree=0
 menu_appearance=0
 menu_opaque=0
@@ -258,7 +259,10 @@ elif [ "${1:-}" = --menu ]; then
     menu=1
     shift
     if [ "${1:-}" = --first-open ]; then menu_timing=1; shift; fi
-    if [ "${1:-}" = --appearance ]; then
+    if [ "${1:-}" = --tracking ]; then
+        menu_tracking=1
+        shift
+    elif [ "${1:-}" = --appearance ]; then
         menu_appearance=1
         menu_tree=1
         shift
@@ -332,6 +336,7 @@ if [ "$installed" != 0 ]; then
     if [ "$installed" = 2 ]; then binary=/build/debug/glassloom-registry-app; fi
     set --
 fi
+if [ "$menu_tracking" = 1 ]; then set -- "$@" --example fixture_pointer; fi
 if [ "$menu_tree" = 1 ] || [ "$example" = glass_preparation ] || [ "$example" = library ] || [ "$example" = scroll_glass ] || [ "$example" = shapes ] || [ "$example" = sidebar ] || [ "$example" = collections ] || [ "$example" = fields ] || [ "$example" = search ] || [ "$example" = navigation ] || [ "$example" = forms ] || [ "$example" = paths ] || [ "$example" = adaptive ] || [ "$example" = stacks ] || [ "$example" = splits ] || [ "$example" = checkbox ] || [ "$example" = stepper ] || [ "$example" = opaque_button ] || [ "$button_edges" = 1 ] || [ "$button_focus" = 1 ] || [ "$slider" = 1 ] || [ "$switch_drag" = 1 ] || [ "$switch_lift" = 1 ]; then set -- "$@" --example fixture_pointer; fi
 docker run --rm -v "$PWD:/study:ro" \
     -v "$cache-cargo":/usr/local/cargo/registry -v "$cache-git":/usr/local/cargo/git \
@@ -475,6 +480,18 @@ if [ "$menu_appearance" = 1 ]; then
         done
     done
     "${PYTHON:-python3}" scripts/verify-menu-appearance.py "$out"
+    exit 0
+fi
+if [ "$menu_tracking" = 1 ]; then
+    for appearance in light dark; do
+        for backend in x11 wayland; do
+            for scale in 1 2; do
+                dir="$out/$appearance/$backend-$scale"
+                run_window -e GLASS_MENU_TRACKING=1
+            done
+        done
+    done
+    "${PYTHON:-python3}" scripts/verify-menu-desktop.py --capture "$out"
     exit 0
 fi
 if [ "$menu_tree" = 1 ]; then
