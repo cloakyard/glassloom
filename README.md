@@ -180,7 +180,7 @@ Open [Glass calibration](http://localhost:4321/showcase/calibration/) on the loc
 
 **1.0 must-haves** · 0 of 45 components verified on all 4 platforms. 180/180 pairs have evidence (100.0%). 180 pairs still need verification.
 
-[8 of 34 release checks remain open](docs/roadmap.md#release-milestones). These checks cover different amounts of work and overlap with component testing.
+[7 of 34 release checks remain open](docs/roadmap.md#release-milestones). These checks cover different amounts of work and overlap with component testing.
 <!-- progress:end -->
 
 </details>

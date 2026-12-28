@@ -8,6 +8,8 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Added
 
+- [Windows ARM64 desktop builds](ports/windows/arm64.md) include the GPUI shaders and per-monitor DPI manifest. The [live D3D11 probe](ports/windows/live-window.md) compares rendered and presented pixels across resizes, clipping, overlapping lenses and device recreation. The [Edge harness](ports/windows/edge/README.md) can replay touch, cancellation and drag reversal at four scales.
+
 - [Portable Windows D3D11 tests](evidence/windows/arm64/README.md) run the real renderer on an ARM64 guest without GPUI or a guest toolchain. The [Edge check](ports/windows/edge/README.md) verifies a packaged Web build on a signed-in Windows desktop, including automatic text contrast and the Search transition.
 
 - [Headless control for coding agents](docs/agent-protocol.md) on Web. Inspect element bounds, diagnose blocked taps, drive a synthetic app over standard input and keep one browser open across edits. Review snapshots and hit stacks offline.

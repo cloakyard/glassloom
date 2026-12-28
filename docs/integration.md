@@ -1272,9 +1272,20 @@ Windows uses opaque surfaces by default. Use the MSVC Rust toolchain with Visual
 
 ### Validate on Windows 11 ARM64
 
+For 0.3 we use Windows 11 ARM64 in UTM as the Windows validation target. The [desktop build guide](../ports/windows/arm64.md) produces standalone GPUI apps on macOS. With LLVM-MinGW on the Mac's path, run the following commands.
+
+```sh
+rustup target add aarch64-pc-windows-gnullvm
+scripts/build-windows-arm64
+```
+
+To inspect the [recorded Windows runs](../evidence/windows/arm64/README.md) without starting the VM, install NumPy and Pillow in a Python environment and run `python3 scripts/verify-windows-arm64.py` from the repository root. It compares the saved captures, UI Automation states and callbacks and reports process handle changes separately.
+
+Transfer `target/Glassloom-Windows-ARM64.zip` to Windows, verify its SHA-256 and extract it into a fresh folder. Start `surface.exe` and `opaque.exe` separately to compare the same scene, then open `ranges.exe` to try the linked controls. These debug apps include the shaders and a per-monitor DPI manifest. The [live window test](../ports/windows/live-window.md) exercises clipping, order, resizing and device recreation independently of the controls.
+
 The [portable D3D11 test](../evidence/windows/arm64/README.md#reproduce-from-a-mac) runs the production shader, clipped draws and snapshot planning without installing development tools in the guest. Build it on the Mac with the standalone [test manifest](../ports/windows/Cargo.toml) and LLVM-MinGW. Copy the resulting ZIP to the guest and extract to a new directory. Run `.\Run-Glassloom.cmd` for WARP and `.\Run-Glassloom.cmd adapter` for the system adapter. The second command leaves adapter failures visible. Check the printed adapter name and architecture before interpreting timings.
 
-To test a packaged browser app, run the [Edge harness](../ports/windows/edge/README.md) in a signed-in desktop session. It uses a temporary profile. The [recorded UTM run](../evidence/windows/arm64/README.md#edge-controls) exercised WebGL 2 over VirtIO and SwiftShader. Check WebGPU availability separately. Full GPUI applications still use the Windows toolchain below.
+To test a packaged browser app, run the [Edge harness](../ports/windows/edge/README.md) in a signed-in desktop session. It uses a temporary profile. The [recorded UTM run](../evidence/windows/arm64/README.md#edge-controls) exercised WebGL 2 over VirtIO and SwiftShader. Check WebGPU availability separately. Add `-Touch` to test contact, reversal, cancellation and reduced motion at four emulated scales. Run each profile separately.
 
 ### Enable glass in the 0.2 starter
 
