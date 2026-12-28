@@ -27,6 +27,80 @@ The [phone](search-phone/frames.json) and [tablet](search-pad/frames.json) recor
 
 Run `python3 -m unittest scripts.test_webkit_search.SearchRestingPixels` to remeasure the strips. For a fresh comparison, run [the simulator checks](../../interaction/convergence/search-mobile/README.md#reproduce) with `--require-matched-rest` to fail when the dock starts opaque.
 
+### Input during WebGL startup
+
+The same package (`glassloom-892cd4966abbb091`) ran in separate disposable
+simulators on macOS 27.3.1, Xcode 27.3 (27C47), iOS and iPadOS 27.3 (24C64).
+XCTest used portrait touch and the software keyboard. The profiling code lives
+in the test host. The package retained its original files and HTTP caching.
+
+All 49 accessibility rectangles matched the uninstrumented runs. Both
+keyboards submitted Lake Cove. The returned Search crops matched their
+uninstrumented references pixel for pixel. The [iPhone](profile-phone/controls.webp)
+still started opaque. The [iPad](profile-pad/controls.webp) had glass by the
+first sample this time. The earlier opaque iPad sample shows why a single
+matching still cannot rule out a flash.
+
+| Page visit | Enabled (ms) | Live (ms) | Pointer down (ms) | Selected (ms) | Last link to first status check (ms) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [iPhone expansion](profile-phone/startup.json) | 242 | 2,241 | 2,600 | 2,912 | 1,599 |
+| iPhone submission | 48 | 207 | 1,250 | 1,462 | 39 |
+| [iPad expansion](profile-pad/startup.json) | 319 | 1,948 | 2,636 | 2,859 | 1,310 |
+| iPad submission | 49 | 212 | 1,441 | 1,631 | 37 |
+
+Each visit has its own navigation clock. Enabled means the dock and Search
+button left the inert state. Live marks an unhidden WebGL 2 canvas and a
+live target in the dock. Selected marks a DOM state change. None of those
+events timestamps a presented frame. The last column measures an interval
+that includes waiting for a status check. It cannot isolate GPU work. The
+two launches on each simulator required just one request apiece for the
+module and both shader resources. Only expansion captures screenshots.
+XCTest waits 800 ms and queries accessibility before taking each sample.
+Both first taps arrived after the live mark.
+
+### Tapping before the shader arrives
+
+We held the first GLSL response for three seconds on a fresh simulator of
+each model. Both taps landed and reached the selected state **before the
+response completed**. The controls retained all 49 original rectangles.
+
+| Expansion | GLSL request to response (ms) | Touch down to up (ms) | Selected (ms) | Lead over response (ms) |
+| --- | ---: | ---: | ---: | ---: |
+| [iPhone](delayed-phone/startup.json) | 3,314–6,333 | 5,707–5,767 | 5,980 | 353 |
+| [iPad](delayed-pad/startup.json) | 553–3,592 | 2,801–2,862 | 3,030 | 562 |
+
+The [iPhone strip](delayed-phone/controls.webp) and [iPad strip](delayed-pad/controls.webp)
+show opaque controls through selection, then glass during editing, typing and
+return. Both selected fields measured median RGB (247, 248, 250). The typed
+fields matched their original median colors. After Close, the largest mean
+channel difference from the original return was 0.030 out of 255 on iPhone
+and zero on iPad. The separate submission visits used cached shader resources
+and reached Lake Cove. These checks cover continuity of input and recovery.
+First-frame appearance, motion during the handoff and physical device timing
+remain open.
+
+Regrade the [raw page traces, screenshots and bounds](../../../scripts/compare-webkit-search-startup.py)
+from the repository root. The optional `--require-matched-rest` flag independently
+requires the first and returned Search crops to match in all compared runs.
+That stricter check fails on this package.
+
+```sh
+d=evidence/verification/touch-scale
+python3 scripts/compare-webkit-search-startup.py "$d/profile-phone" "$d/profile-pad"
+python3 scripts/compare-webkit-search-startup.py --delayed "$d/delayed-phone" "$d/delayed-pad"
+python3 -m unittest scripts.test_webkit_search_startup
+```
+
+For fresh runs, use the same extracted Web ZIP and new output directories.
+Stop the VMs first. Run each command to completion before starting the next.
+
+```sh
+for device in iPhone-17 iPad-A16; do
+  python3 scripts/check-webkit-search "$package" "$device" "$out/profile-$device" --profile-startup
+  python3 scripts/check-webkit-search "$package" "$device" "$out/delayed-$device" --profile-startup --delay-glsl-ms 3000
+done
+```
+
 ## Conditions and repetition
 
 The host ran on macOS 27.3.1 with Xcode 27.3 and simulator runtime 27.3, portrait, light appearance, default motion. Phone resolution was 402 × 874 pt at 3× and tablet resolution was 820 × 1180 pt at 2×. The light Web layout is compared to both sets of native bounds. These traces cover DOM geometry, trusted simulator contacts, change callbacks and focus. They do not measure optical rendering, physical latency, VoiceOver or browser chrome.

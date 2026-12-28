@@ -9,6 +9,10 @@ python=${PYTHON:-python3}
 "$python" scripts/check-webkit-touch-scale --check-recorded
 "$python" scripts/test_webkit_touch_scale.py
 "$python" -m unittest scripts.test_webkit_search.SearchRestingPixels
+"$python" -m unittest scripts.test_webkit_search_startup
+search=evidence/verification/touch-scale
+"$python" scripts/compare-webkit-search-startup.py "$search/profile-phone" "$search/profile-pad" >/dev/null
+"$python" scripts/compare-webkit-search-startup.py --delayed "$search/delayed-phone" "$search/delayed-pad" >/dev/null
 "$python" evidence/performance/pair-motion/run.py
 "$python" scripts/compare-touch-appkit --check-recorded
 for mode in --stepper --scroll-stepper --scroll-controls --scroll-origins; do
