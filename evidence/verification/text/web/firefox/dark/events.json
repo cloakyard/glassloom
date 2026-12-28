@@ -1,0 +1,123 @@
+{
+  "engine": "firefox",
+  "version": "162.0.1",
+  "os": "26C91",
+  "module": "glassloom-29f29d2cd2b30d44",
+  "css": "36719873ccc3f89ddbdd28298e19a0ab58a5a6278a44ded74371852470a77075",
+  "theme": "dark",
+  "rows": [
+    {
+      "state": "wide",
+      "ax": "- article: \"Selected: Lake 4 places\"",
+      "image": "wide",
+      "sha256": "319eedde08c82e5e85305168387267040a7a4b2016f9bf73c7d0de952eb02242"
+    },
+    {
+      "state": "next",
+      "ax": "- article: \"Selected: Lagoon 4 places\"",
+      "image": "next",
+      "sha256": "0352ee3eb5f57e1ec5c1e7efe70014414eb388229e356279eea137de2898b09b"
+    },
+    {
+      "state": "row",
+      "ax": "- article: \"Selected: Larch 4 places\"",
+      "image": "row",
+      "sha256": "569b8273b513931803cbc6178b94d4ccf7afab8facdfc26fe43550ebd24e5f37"
+    },
+    {
+      "state": "down",
+      "ax": "- article: \"Selected: Pine 4 places\"",
+      "image": "down",
+      "sha256": "088f16e80443b99c6eaa4ec9159dc67e0592905c8bb5d2e8d3a951fcff749002"
+    },
+    {
+      "state": "previous",
+      "ax": "- article: \"Selected: Larch 4 places\"",
+      "image": "row",
+      "sha256": "569b8273b513931803cbc6178b94d4ccf7afab8facdfc26fe43550ebd24e5f37"
+    },
+    {
+      "state": "narrow",
+      "ax": "- article: \"Selected: Larch 4 places\"",
+      "image": "row",
+      "sha256": "569b8273b513931803cbc6178b94d4ccf7afab8facdfc26fe43550ebd24e5f37"
+    },
+    {
+      "state": "filtered",
+      "ax": "- article: \"Selected: No selection 1 place\"",
+      "image": "filtered",
+      "sha256": "bbc23bea8438338882dfd6ebec5ff7b1221177ad916260c13904016100a2240b"
+    },
+    {
+      "state": "tab",
+      "ax": "- article: \"Selected: No selection 1 place\"",
+      "image": "filtered",
+      "sha256": "bbc23bea8438338882dfd6ebec5ff7b1221177ad916260c13904016100a2240b"
+    },
+    {
+      "state": "pine",
+      "ax": "- article: \"Selected: Pine 1 place\"",
+      "image": "pine",
+      "sha256": "0b1c51be9ecb1f99714ef7468e7b799f1d4447943cc097866b38752bc539cfa7"
+    },
+    {
+      "state": "second",
+      "ax": "- article: \"Selected: Lake 4 places\"",
+      "image": "wide",
+      "sha256": "319eedde08c82e5e85305168387267040a7a4b2016f9bf73c7d0de952eb02242"
+    },
+    {
+      "state": "second-changed",
+      "ax": "- article: \"Selected: Larch 4 places\"",
+      "image": "row",
+      "sha256": "569b8273b513931803cbc6178b94d4ccf7afab8facdfc26fe43550ebd24e5f37"
+    },
+    {
+      "state": "restored",
+      "ax": "- article: \"Selected: Pine 1 place\"",
+      "image": "pine",
+      "sha256": "0b1c51be9ecb1f99714ef7468e7b799f1d4447943cc097866b38752bc539cfa7"
+    },
+    {
+      "state": "wide-again",
+      "ax": "- article: \"Selected: Pine 1 place\"",
+      "image": "pine",
+      "sha256": "0b1c51be9ecb1f99714ef7468e7b799f1d4447943cc097866b38752bc539cfa7"
+    }
+  ],
+  "excerpt": {
+    "wide": {
+      "lines": 2,
+      "font": 16,
+      "overflow": false,
+      "ellipsis": false,
+      "animations": 0
+    },
+    "narrow": {
+      "lines": 3,
+      "font": 16,
+      "overflow": false,
+      "ellipsis": false,
+      "animations": 0
+    },
+    "truncated": {
+      "lines": 1,
+      "font": 16,
+      "overflow": true,
+      "ellipsis": true,
+      "animations": 0
+    },
+    "large": {
+      "lines": 7,
+      "font": 32,
+      "overflow": false,
+      "ellipsis": false,
+      "animations": 0
+    },
+    "selected": "The first light reaches the ridge before it touches the water. שמים",
+    "styles": [
+      "700",
+      "italic"
+    ]
+  }
+}

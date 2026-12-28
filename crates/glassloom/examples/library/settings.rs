@@ -37,6 +37,7 @@ impl Preferences {
 
 #[derive(Clone)]
 pub(super) struct Settings {
+    pub family: Option<gpui::SharedString>,
     pub prefs: Entity<Preferences>,
     presenter: GlassSettingsWindow<SettingsView>,
     configure: fn(&Window),
@@ -45,6 +46,7 @@ pub(super) struct Settings {
 impl Settings {
     pub fn install(cx: &mut App, configure: fn(&Window)) -> Self {
         let settings = Self {
+            family: glassloom::GlassTextStyle::system_family(cx),
             prefs: cx.new(|_| Preferences {
                 profile: "Home".into(),
                 previews: true,
@@ -85,6 +87,7 @@ impl Settings {
     pub fn show(&self, cx: &mut App) {
         let prefs = self.prefs.clone();
         let configure = self.configure;
+        let family = self.family.clone();
         self.presenter.show(
             cx,
             |cx| WindowOptions {
@@ -121,6 +124,7 @@ impl Settings {
                     .detach();
                     cx.observe(&prefs, |_, _, cx| cx.notify()).detach();
                     SettingsView {
+                        family,
                         prefs,
                         field,
                         system_background,
@@ -132,6 +136,7 @@ impl Settings {
 }
 
 pub(super) struct SettingsView {
+    family: Option<gpui::SharedString>,
     system_background: bool,
     prefs: Entity<Preferences>,
     pub(super) field: Entity<GlassTextField>,
@@ -168,6 +173,7 @@ impl Render for SettingsView {
             .flatten();
         let control_row = || div().when_some(backdrop, |row, color| row.bg(color));
         div()
+            .when_some(self.family.clone(), |view, family| view.font_family(family))
             .size_full()
             .flex()
             .flex_col()

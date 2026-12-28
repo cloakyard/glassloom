@@ -1,6 +1,7 @@
 //! Hidden layout probe. Run `cargo run -p glassloom --example typography`
 //! to check desktop text and label bounds at three app text scales.
 //! Add `-- --glyphs` to inspect how the platform shapes synthetic samples.
+//! Use `-- --widths` to identify the family behind the Library text advances.
 use glassloom::{
     GlassLabel, GlassLabelStyle, GlassText, GlassTextStyle as Style,
     gpui::{
@@ -111,6 +112,44 @@ fn glyphs(window: &mut Window) {
     }
 }
 
+fn widths(window: &mut Window) {
+    let style = window.text_style();
+    let system = window.text_system();
+    let installed = system.all_font_names();
+    let default = system.resolve_font(&style.to_run(0).font);
+    println!("family,size,text,same_face,runs,width");
+    for family in [
+        ".SystemUIFont",
+        "DejaVu Sans",
+        "Nimbus Sans",
+        "Noto Sans",
+        "Ubuntu",
+    ] {
+        if family != ".SystemUIFont" && !installed.iter().any(|name| name == family) {
+            continue;
+        }
+        for (size, sample) in [
+            (13., "1 place"),
+            (13., "4 places"),
+            (20., "Selected: Lake"),
+            (20., "Selected: Lagoon"),
+            (20., "Selected: Larch"),
+            (20., "Selected: Pine"),
+            (20., "Selected: No selection"),
+        ] {
+            let mut run = style.to_run(sample.len());
+            run.font.family = family.into();
+            let line = system.shape_line(sample.into(), px(size), &[run], None);
+            let same_face = line.runs.iter().all(|run| run.font_id == default);
+            println!(
+                "{family},{size},{sample},{same_face},{},{}",
+                line.runs.len(),
+                f32::from(line.width)
+            );
+        }
+    }
+}
+
 fn main() {
     #[cfg(gpui_accesskit)]
     let app = Application::with_platform(gpui_linux::current_platform(false));
@@ -140,7 +179,10 @@ fn main() {
             let panel = opened.await.unwrap();
             #[cfg(not(gpui_accesskit))]
             let panel = opened.unwrap();
-            if std::env::args().nth(1).as_deref() == Some("--glyphs") {
+            let mode = std::env::args().nth(1);
+            if mode.as_deref() == Some("--widths") {
+                panel.update(cx, |_, w, _| widths(w)).unwrap();
+            } else if mode.as_deref() == Some("--glyphs") {
                 panel.update(cx, |_, w, _| glyphs(w)).unwrap();
             } else {
                 println!("role,scale,display,font_size,inherited,emphasis,label,fallback,pair,wrap");

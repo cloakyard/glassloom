@@ -11,8 +11,10 @@ for state in observations["states"] as! [[String: Any]] {
     let data = try Data(contentsOf: directory.appendingPathComponent(name+".png"))
     let image = NSBitmapImageRep(data: data)!.cgImage!
     var lines = [String]()
-    for (y, height) in [(72, 28), (100, 25)] {
-        let region = CGRect(x: 205*scale, y: CGFloat(y)*scale, width: 245*scale, height: CGFloat(height)*scale)
+    // Later versions also show a review count below the 16 pt count row.
+    // Keep that neighboring line out of both OCR regions.
+    for (y, height, width) in [(76, 24, 245), (100, 16, 80)] {
+        let region = CGRect(x: 205*scale, y: CGFloat(y)*scale, width: CGFloat(width)*scale, height: CGFloat(height)*scale)
         let text = VNRecognizeTextRequest()
         text.recognitionLevel = .accurate
         text.usesLanguageCorrection = false

@@ -89,7 +89,21 @@ def rect(node):
 
 
 def capture_window(state, geometry):
-    return visible_snapshot(backend, geometry, out/(state+".png"))
+    path = out / (state + ".png")
+    if state != "second" or backend != "x11":
+        return visible_snapshot(backend, geometry, path)
+    # X11 may initially expose part of the first window surrounded by black
+    # in the second client's buffer. Wait for paint at the far detail edge,
+    # keeping the original frame for diagnosis. This replay is untimed.
+    for attempt in range(16):
+        snapshot(backend, geometry, str(path))
+        with Image.open(path) as image:
+            if image.convert("L").getpixel((image.width-40*scale, image.height-40*scale)):
+                return path
+        if not attempt:
+            path.rename(out / "second-unpainted.png")
+        time.sleep(.15)
+    raise AssertionError("Second library window never presented the detail area")
 
 
 states = []

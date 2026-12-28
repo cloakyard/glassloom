@@ -1,0 +1,269 @@
+{
+  "light": {
+    "macOS": {
+      "heading": [
+        0.0,
+        0.5,
+        0.5,
+        0.0
+      ],
+      "count": [
+        0.0,
+        0.0,
+        0.5,
+        0.5
+      ],
+      "minimumContrast": 14.92
+    },
+    "windows": {
+      "heading": [
+        0.0,
+        1.0,
+        5.0,
+        1.0
+      ],
+      "count": [
+        0.5,
+        0.0,
+        4.5,
+        0.5
+      ],
+      "minimumContrast": 14.92
+    },
+    "x11-1": {
+      "heading": [
+        0.0,
+        2.0,
+        3.5,
+        0.5
+      ],
+      "count": [
+        0.5,
+        2.0,
+        2.5,
+        0.5
+      ],
+      "minimumContrast": 14.64,
+      "previousHeadingWidth": 26.5
+    },
+    "x11-2": {
+      "heading": [
+        0.0,
+        2.5,
+        3.0,
+        0.5
+      ],
+      "count": [
+        0.5,
+        1.5,
+        2.5,
+        0.5
+      ],
+      "minimumContrast": 14.92,
+      "previousHeadingWidth": 25.5
+    },
+    "wayland-1": {
+      "heading": [
+        0.0,
+        2.0,
+        3.5,
+        0.5
+      ],
+      "count": [
+        0.5,
+        2.0,
+        2.5,
+        0.5
+      ],
+      "minimumContrast": 14.64,
+      "previousHeadingWidth": 26.5
+    },
+    "wayland-2": {
+      "heading": [
+        0.0,
+        2.5,
+        3.0,
+        0.5
+      ],
+      "count": [
+        0.5,
+        1.5,
+        2.5,
+        0.5
+      ],
+      "minimumContrast": 14.92,
+      "previousHeadingWidth": 25.5
+    },
+    "chromium": {
+      "heading": [
+        0.0,
+        0.0,
+        0.5,
+        0.0
+      ],
+      "count": [
+        0.0,
+        0.0,
+        0.5,
+        0.0
+      ],
+      "minimumContrast": 14.94
+    },
+    "webkit": {
+      "heading": [
+        0.0,
+        0.5,
+        0.0,
+        0.0
+      ],
+      "count": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "minimumContrast": 14.94
+    },
+    "firefox": {
+      "heading": [
+        0.0,
+        0.5,
+        1.0,
+        0.0
+      ],
+      "count": [
+        0.0,
+        0.0,
+        0.5,
+        0.0
+      ],
+      "minimumContrast": 14.94
+    }
+  },
+  "dark": {
+    "macOS": {
+      "heading": [
+        0.0,
+        0.5,
+        0.5,
+        0.0
+      ],
+      "count": [
+        0.0,
+        0.0,
+        0.5,
+        0.5
+      ],
+      "minimumContrast": 14.47
+    },
+    "x11-1": {
+      "heading": [
+        0.0,
+        2.0,
+        3.5,
+        0.5
+      ],
+      "count": [
+        0.5,
+        2.0,
+        2.5,
+        0.5
+      ],
+      "minimumContrast": 14.39,
+      "previousHeadingWidth": 26.5
+    },
+    "x11-2": {
+      "heading": [
+        0.0,
+        2.5,
+        3.0,
+        0.5
+      ],
+      "count": [
+        0.5,
+        2.0,
+        2.5,
+        0.5
+      ],
+      "minimumContrast": 14.47,
+      "previousHeadingWidth": 26.0
+    },
+    "wayland-1": {
+      "heading": [
+        0.0,
+        2.0,
+        3.5,
+        0.5
+      ],
+      "count": [
+        0.5,
+        2.0,
+        2.5,
+        0.5
+      ],
+      "minimumContrast": 14.39,
+      "previousHeadingWidth": 26.5
+    },
+    "wayland-2": {
+      "heading": [
+        0.0,
+        2.5,
+        3.0,
+        0.5
+      ],
+      "count": [
+        0.5,
+        2.0,
+        2.5,
+        0.5
+      ],
+      "minimumContrast": 14.47,
+      "previousHeadingWidth": 26.0
+    },
+    "chromium": {
+      "heading": [
+        0.0,
+        0.0,
+        0.5,
+        0.0
+      ],
+      "count": [
+        0.0,
+        0.0,
+        0.5,
+        0.0
+      ],
+      "minimumContrast": 11.54
+    },
+    "webkit": {
+      "heading": [
+        0.0,
+        0.5,
+        0.0,
+        0.0
+      ],
+      "count": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "minimumContrast": 11.54
+    },
+    "firefox": {
+      "heading": [
+        0.0,
+        0.5,
+        1.0,
+        0.0
+      ],
+      "count": [
+        0.0,
+        0.0,
+        0.5,
+        0.0
+      ],
+      "minimumContrast": 11.54
+    }
+  }
+}

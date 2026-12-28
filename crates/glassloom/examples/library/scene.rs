@@ -287,6 +287,9 @@ impl Render for Library {
             })
         });
         div()
+            .when_some(self.settings.family.clone(), |view, family| {
+                view.font_family(family)
+            })
             .relative()
             .size_full()
             .flex()

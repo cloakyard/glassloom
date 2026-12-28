@@ -74,6 +74,34 @@ impl GlassTextStyle {
         }
     }
 
+    /// Choose an installed family once for an application using system text.
+    /// Apply it to the root container with `font_family`. Leave custom fonts
+    /// alone. On macOS and Windows, let the platform resolve the system font.
+    ///
+    /// On Linux, asking for an unavailable system family can drop a requested
+    /// weight. Resolve that name before requesting variants. When the fallback
+    /// is DejaVu Sans, prefer an installed Nimbus Sans for closer SwiftUI text
+    /// advances. Recompute after installing new fonts, never on every frame.
+    pub fn system_family(_cx: &gpui::App) -> Option<gpui::SharedString> {
+        #[cfg(gpui_accesskit)]
+        {
+            let fonts = _cx.text_system();
+            let id = fonts.resolve_font(&Default::default());
+            let family = fonts.get_font_for_id(id)?.family;
+            if family.as_ref() == "DejaVu Sans"
+                && fonts
+                    .all_font_names()
+                    .iter()
+                    .any(|name| name == "Nimbus Sans")
+            {
+                return Some("Nimbus Sans".into());
+            }
+            Some(family)
+        }
+        #[cfg(not(gpui_accesskit))]
+        None
+    }
+
     /// Set size, line height and weight together, preserving the font family.
     pub fn apply<E: Styled>(self, element: E) -> E {
         self.metrics(element).font_weight(self.weight)
