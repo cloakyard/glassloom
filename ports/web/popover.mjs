@@ -1,5 +1,5 @@
 import {availableArea, intersect} from "./editing-viewport.mjs";
-import {bindBackdropTap,dialogNavigation,disabledRegion,touchActivation} from "./contact.mjs";
+import {bindBackdropTap,dialogNavigation,disabledRegion,preventReturnRepeat,touchActivation} from "./contact.mjs";
 import {touchMenuPosition} from "./menu-motion.mjs";
 import {mountTouchSlider} from "./slider.mjs";
 
@@ -180,7 +180,7 @@ export function mountPopover({opener, dialog, boundary, initial, fallbackFocus, 
     if (event.button === 0 && editing()) event.preventDefault();
   },options);
   function open(event) {
-    if (active || events.signal.aborted || !commandAvailable(opener) || !opener.getClientRects().length) return;
+    if (event?.defaultPrevented || active || events.signal.aborted || !commandAvailable(opener) || !opener.getClientRects().length) return;
     source = event?.returnFocus ?? editing();
     if (!source) opener.focus({preventScroll: true});
     if (active || events.signal.aborted || !commandAvailable(opener)) return;
@@ -213,6 +213,7 @@ export function mountPopover({opener, dialog, boundary, initial, fallbackFocus, 
   opener.setAttribute("aria-controls", dialog.id);
   opener.setAttribute("aria-haspopup", "dialog");
   opener.setAttribute("aria-expanded", "false");
+  opener.addEventListener("keydown",preventReturnRepeat,options);
   opener.addEventListener("click", open, options);
   dialog.addEventListener("close", () => { if (!dialog.open) dismiss("closed"); }, options);
   dialog.addEventListener("cancel", event => {
@@ -221,6 +222,8 @@ export function mountPopover({opener, dialog, boundary, initial, fallbackFocus, 
   }, options);
   const resetBackdrop = bindBackdropTap(dialog,events.signal,() => dismiss("outside"));
   dialog.addEventListener("keydown", event => {
+    // Leave repeated line breaks in a text editor to the browser.
+    if (event.target.localName==="button") preventReturnRepeat(event);
     if (event.key !== "Tab" || !dialogNavigation(event)) return;
     const stops = [...dialog.querySelectorAll("button,input,select,textarea,a[href],[tabindex]")]
       .filter(el => el.tabIndex >= 0 && !el.matches(":disabled") && !el.closest("[inert]") &&

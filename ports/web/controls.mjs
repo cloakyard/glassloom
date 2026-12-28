@@ -1,4 +1,5 @@
 import {presentationMotion} from "./presentation.mjs";
+import {dialogNavigation,disabledRegion,preventReturnRepeat,trackComposition} from "./contact.mjs";
 
 // Two-action confirmation sheet. The dialog owns the modal boundary and
 // inert background. Space activates focus. Return defaults to focus too,
@@ -8,9 +9,13 @@ export function mountConfirmation({opener, dialog, confirm, cancel, defaultRetur
   const events = new AbortController();
   const options = {signal: events.signal};
   const motion = presentationMotion(dialog,events.signal,spring);
-  function open() {
-    if (events.signal.aborted || dialog.open || opener.disabled) return;
+  const composing = trackComposition(dialog, events.signal);
+  const available = button => button.isConnected && !button.matches(":disabled") &&
+    !button.closest("[hidden]") && !disabledRegion(button);
+  function open(event) {
+    if (event?.defaultPrevented || events.signal.aborted || dialog.open || !available(opener)) return;
     opener.focus({preventScroll: true});
+    if (events.signal.aborted || dialog.open || !available(opener)) return;
     dialog.showModal();
     cancel.focus();
     motion.enter(false,entryScale);
@@ -22,10 +27,18 @@ export function mountConfirmation({opener, dialog, confirm, cancel, defaultRetur
     opener.focus({preventScroll: true});
     onClose?.(accepted);
   }
+  opener.addEventListener("keydown", preventReturnRepeat, options);
   opener.addEventListener("click", open, options);
   dialog.addEventListener("close",() => { if (!dialog.open) motion.stop(); },options);
-  confirm.addEventListener("click", () => finish(true), options);
-  cancel.addEventListener("click", () => finish(false), options);
+  function activate(event) {
+    if (event.defaultPrevented) return;
+    // A submit button in a method=dialog form would otherwise close
+    // the sheet even when an ancestor disabled the action.
+    if (!available(event.currentTarget)) return event.preventDefault();
+    finish(event.currentTarget === confirm);
+  }
+  confirm.addEventListener("click", activate, options);
+  cancel.addEventListener("click", activate, options);
   dialog.addEventListener("cancel", event => {
     event.preventDefault();
     finish(false);
@@ -34,14 +47,15 @@ export function mountConfirmation({opener, dialog, confirm, cancel, defaultRetur
     if (event.target === dialog) event.preventDefault();
   }, options);
   dialog.addEventListener("keydown", event => {
-    if (event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (composing(event) || !dialogNavigation(event)) return;
+    preventReturnRepeat(event);
     if (event.key === "Tab") {
       event.preventDefault();
       const next = event.target === cancel ? confirm : cancel;
-      (next.disabled ? cancel : next).focus();
+      if (available(next)) next.focus();
     } else if (event.key === "Enter" && defaultReturn) {
       event.preventDefault();
-      if (!event.repeat && !confirm.disabled) finish(true);
+      if (!event.repeat && available(confirm)) finish(true);
     }
   }, options);
   return {open, destroy() {

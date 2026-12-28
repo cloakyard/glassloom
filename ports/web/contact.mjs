@@ -25,6 +25,13 @@ export function dialogNavigation(event) {
   return !event.altKey || (event.key === "Tab" && /^Mac/.test(navigator.platform));
 }
 
+// Opening or dismissing a panel can transfer focus before Return lifts.
+// Never activate the next command with the repeat of the previous one.
+export function preventReturnRepeat(event) {
+  if (event.key==="Enter" && event.repeat && !event.isComposing && event.keyCode!==229 &&
+      !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey) event.preventDefault();
+}
+
 // A direct press can retain the previous ring. Firefox can also keep
 // :focus-visible off after returning from a touch menu. Only override
 // the input modality while this field has native focus.

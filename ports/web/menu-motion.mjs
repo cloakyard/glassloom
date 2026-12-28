@@ -1,5 +1,5 @@
 import {createSpring} from "./spring.mjs";
-import {bindContact,claimTouch,sameBox,watchChoices} from "./contact.mjs";
+import {bindContact,claimTouch,preventReturnRepeat,sameBox,watchChoices} from "./contact.mjs";
 
 const period = 320;
 
@@ -201,12 +201,6 @@ function rowMotion(panel,reduced) {
     panel.setAttribute("data-gl-glide","");
     paint();
   };
-}
-
-// A command can return focus to its opener before Return has lifted.
-function preventRepeat(event) {
-  if (event.key==="Enter" && event.repeat && !event.isComposing && event.keyCode!==229 &&
-      !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey) event.preventDefault();
 }
 
 // A finger can slide across a short list without moving keyboard focus.
@@ -415,7 +409,7 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
       }
     }
     opener.setAttribute("data-gl-menu-trigger","");
-    opener.addEventListener("keydown",preventRepeat,{signal});
+    opener.addEventListener("keydown",preventReturnRepeat,{signal});
     signal.addEventListener("abort",()=>opener.removeAttribute("data-gl-menu-trigger"),{once:true});
     opener.addEventListener("contextmenu",event => {
       if (owner===grip && shown) event.preventDefault();
@@ -488,7 +482,7 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
     const grip = {cancel:cancelOpener};
   }
   signal.addEventListener("abort",stop,{once:true});
-  panel.addEventListener("keydown",preventRepeat,{signal});
+  panel.addEventListener("keydown",preventReturnRepeat,{signal});
   return {stop,attach,hold,interrupt,settleLift,watch() {
     interrupt();
     measure();

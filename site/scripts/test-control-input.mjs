@@ -10,6 +10,8 @@ const {outputFiles} = await build({
     export {mountTabSearch} from "./tab-search.mjs";
     export {mountPicker} from "./picker.mjs";
     export {mountSearch} from "./search.mjs";
+    export {mountConfirmation} from "./controls.mjs";
+    export {mountPopover} from "./popover.mjs";
   `},
   bundle:true,write:false,format:"iife",globalName:"controls",loader:{".wgsl":"text"},
 });
@@ -178,6 +180,98 @@ async function picker(page) {
   assert.deepEqual(trace,{writes:0,ignored:[true,true,true],before:0,after:1,changes:[1]});
 }
 
+// Let the browser generate the actual clicks from a held Return. A repeat
+// can reach Cancel before the opening spring, or the opener after dismissal.
+async function dialogs(page) {
+  for (const reducedMotion of ["no-preference","reduce"]) {
+    await page.emulateMedia({reducedMotion});
+    for (const kind of ["confirmation","default","popover"]) await exercise(kind);
+  }
+  async function exercise(kind) {
+    await page.setContent(`<div><button id="show">Show</button></div>
+      <dialog><form method="dialog"><button id="accept">Accept</button></form>
+        <button id="cancel">Cancel</button><textarea hidden></textarea></dialog>`);
+    const panel = await page.evaluateHandle(kind => {
+      const [opener,confirm,cancel] = document.querySelectorAll("button");
+      const dialog = document.querySelector("dialog");
+      const results = [];
+      const onClose = value => results.push(value);
+      const popup = kind==="popover";
+      const control = popup ? controls.mountPopover({opener,dialog,initial:cancel,onClose})
+        : controls.mountConfirmation({opener,dialog,confirm,cancel,onClose,defaultReturn:kind==="default"});
+      if (popup) cancel.onclick = () => control.dismiss("cancel");
+      opener.parentNode.setAttribute("aria-disabled","TRUE");
+      opener.click();
+      opener.parentNode.removeAttribute("aria-disabled");
+      opener.addEventListener("click",e => e.preventDefault(),{capture:true,once:true});
+      opener.click();
+      opener.focus();
+      return {control,confirm,cancel,read:()=>[dialog.open,document.activeElement.id,results]};
+    },kind);
+    const read = () => panel.evaluate(p => p.read());
+    const open = [true,"cancel",[]];
+    assert.deepEqual(await read(),[false,"show",[]]);
+    for (let i=0;i<3;i++) {
+      await page.keyboard.down("Enter");
+      assert.deepEqual(await read(),open,kind+" dismissed by the opening key");
+    }
+    await page.keyboard.up("Enter");
+    if (kind==="default") {
+      await panel.evaluate(({confirm,cancel}) => {
+        confirm.parentNode.setAttribute("aria-disabled","TRUE");
+        confirm.click();
+        cancel.focus();
+      });
+      await page.keyboard.press("Tab");
+      await page.keyboard.press("Enter");
+      assert.deepEqual(await read(),open);
+      await panel.evaluate(({confirm,cancel}) => {
+        confirm.parentNode.removeAttribute("aria-disabled");
+        const key = (key,extra) => document.activeElement.dispatchEvent(
+          new KeyboardEvent("keydown",{key,bubbles:true,cancelable:true,...extra}));
+        cancel.dispatchEvent(new CompositionEvent("compositionstart",{bubbles:true}));
+        key("Enter");
+        cancel.dispatchEvent(new CompositionEvent("compositionend",{bubbles:true}));
+        key("Enter",{keyCode:229});
+        if (/^Mac/.test(navigator.platform)) {
+          if (key("Tab",{altKey:true}) || document.activeElement!==confirm) throw Error("Option-Tab missed Accept");
+          if (key("Tab",{altKey:true,shiftKey:true}) || document.activeElement!==cancel) throw Error("Lost Cancel");
+        }
+        cancel.addEventListener("keydown",event => event.preventDefault(),{once:true});
+      });
+      await page.keyboard.press("Enter");
+      assert.deepEqual(await read(),open,"A reserved Return activated the default");
+    } else if (kind==="popover") {
+      const text = page.locator("textarea");
+      await text.evaluate(el => { el.hidden=false; el.focus(); });
+      await page.keyboard.down("Enter");
+      await page.keyboard.down("Enter");
+      await page.keyboard.up("Enter");
+      assert.equal(await text.inputValue(),"\n\n");
+      await panel.evaluate(p => p.cancel.focus());
+    }
+    await page.keyboard.down("Enter");
+    await page.keyboard.down("Enter");
+    await page.keyboard.up("Enter");
+    assert.deepEqual(await read(),[false,"show",[kind==="popover" ? "cancel" : kind==="default"]],
+      kind+" reopened on focus return");
+    await page.keyboard.press("Space");
+    assert.deepEqual((await read()).slice(0,2),[true,"cancel"]);
+    if (kind!=="popover") {
+      for (const key of ["Tab","Shift+Tab"]) {
+        await page.keyboard.press(key);
+        assert.equal((await read())[1],"accept");
+        await page.keyboard.press(key);
+        assert.equal((await read())[1],"cancel");
+      }
+      await page.keyboard.press("Space");
+      assert.deepEqual(await read(),[false,"show",[kind==="default",false]]);
+    }
+    await panel.evaluate(p => p.control.destroy());
+    await panel.dispose();
+  }
+}
+
 for (const engine of [chromium,webkit,firefox]) {
   const browser = await engine.launch();
   try {
@@ -185,7 +279,7 @@ for (const engine of [chromium,webkit,firefox]) {
     const errors = [];
     page.on("pageerror",error => errors.push(error.message));
     await page.addScriptTag({content:outputFiles[0].text});
-    for (const check of [search,tabs,picker]) {
+    for (const check of [search,tabs,picker,dialogs]) {
       await check(page);
       assert.deepEqual(errors,[]);
       console.log(engine.name(),browser.version(),check.name,"passed");
