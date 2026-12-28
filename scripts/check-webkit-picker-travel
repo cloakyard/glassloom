@@ -60,7 +60,12 @@ def main():
     models = [args.model] if args.model else MODELS
     if args.check_recorded:
         for model in models:
-            verify(json.loads((ARCHIVE/(model+".json")).read_text()), model)
+            path = model + ".json"
+            first = json.loads((ARCHIVE / path).read_text())
+            repeat = json.loads((ARCHIVE / "repeat" / path).read_text())
+            assert first["package"] == repeat["package"]
+            verify(first, model)
+            verify(repeat, model)
         return
     if not args.package or not args.out:
         parser.error("Pass a Web package and a new output directory")
