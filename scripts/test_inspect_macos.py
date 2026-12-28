@@ -26,6 +26,30 @@ def fixture_report(images, failures=()):
 
 
 class Inspection(unittest.TestCase):
+    def test_control_ownership(self):
+        folder = mac.ROOT / "evidence/macos/inspection/control-ownership"
+        report = json.loads((folder / "replays.json").read_bytes())
+        outcomes = {"native/check": True, "native/command": 1, "native/range": 2,
+                    "native/soundings": True, "native/strength": 75}
+        self.assertEqual(set(report["cases"]), set(outcomes))
+        for scene, cases in report["cases"].items():
+            self.assertEqual(set(cases), {"mouse-owner", "mouse-away", "mouse-takeover"})
+            self.assertTrue(set(cases).issubset(mac.CATALOG[scene]["scenarios"]))
+            for name, case in cases.items():
+                with self.subTest(scene=scene, scenario=name):
+                    before, after = case["before"], case["after"]
+                    self.assertEqual((before["status"], after["status"]), ("failed", "passed"))
+                    early = (scene == "native/check" and name != "mouse-away"
+                             or scene == "native/command" and name == "mouse-owner")
+                    self.assertEqual(before["intruder-up"]["changes"], int(early))
+                    self.assertEqual(before["final"]["changes"], int(early))
+                    self.assertEqual(after["intruder-up"]["changes"], 0)
+                    self.assertEqual(after["final"], {"value": outcomes[scene], "changes": 1})
+        case = report["cases"]["native/command"]["mouse-owner"]
+        for version in ("before", "after"):
+            digest = hashlib.sha256((folder / (version + ".png")).read_bytes()).hexdigest()
+            self.assertEqual(digest, case[version]["maintainPng"])
+
     def test_tab_ownership(self):
         folder = mac.ROOT / "evidence/macos/inspection/tab-ownership"
         report = json.loads((folder / "replays.json").read_bytes())
@@ -639,6 +663,20 @@ class Inspection(unittest.TestCase):
                         self.assertEqual(stages["lost"]["value"], stages["release"]["value"])
                         for step in ("lost", "early-loss", "moving-loss"):
                             self.assertFalse(stages[step]["held"])
+                if scenario in ("mouse-owner", "mouse-away", "mouse-takeover") and name not in ("native/views", "native/tabs"):
+                    stages = {f["stage"]: f for f in frames}
+                    self.assertEqual(stages["intruder-up"]["actions"],
+                                     ["drag-ended"] if scenario == "mouse-owner" else ["tap"])
+                    for step in ("hold", "intruder-up", "maintain"):
+                        self.assertEqual(stages[step]["changes"], 0)
+                        self.assertEqual(stages[step]["value"], frames[0]["value"])
+                    self.assertEqual(stages["final"]["changes"], 1)
+                    if name == "native/strength":
+                        self.assertEqual(stages["mid"]["value"], 75)
+                    if name == "native/range":
+                        segments = stages["maintain"]["regions"]
+                        self.assertTrue(segments["far"]["changed"])
+                        self.assertFalse(segments["middle"]["changed"])
                 if scenario.startswith("touch-"):
                     contacts = [f for f in frames if f["input"]["kind"] == "contact"]
                     self.assertGreaterEqual(len(contacts), 2)

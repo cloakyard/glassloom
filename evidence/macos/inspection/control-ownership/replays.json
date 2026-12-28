@@ -1,0 +1,468 @@
+{
+  "inputs": {
+    "after": {
+      "build": "c46d890521c4cc024baf9bb5fdaedc5b25e24677f2679ba9c01707057213158e",
+      "input": "2f011393167cf7f041444a6e4ddb9844e99b3db783c7ae2a6be7306713f33b98"
+    },
+    "before": {
+      "build": "a4efd6643cd5e826afbfe5cb20fb901ed99bbb035da767a8f0558d8a651762f8",
+      "input": "208b8286c1dd0ed19f7d783587e84dee222dccb641bd858f3ce602a1387a87f5"
+    }
+  },
+  "cases": {
+    "native/check": {
+      "mouse-away": {
+        "before": {
+          "status": "failed",
+          "checked": 81,
+          "intruder-up": {
+            "value": false,
+            "changes": 0
+          },
+          "final": {
+            "value": false,
+            "changes": 0
+          },
+          "maintainPng": "82c4bff3dccde931cfbc1ba7fbe1054b72ba488f167f747fff4dac33bb5d1b90"
+        },
+        "after": {
+          "status": "passed",
+          "checked": 81,
+          "intruder-up": {
+            "value": false,
+            "changes": 0
+          },
+          "final": {
+            "value": true,
+            "changes": 1
+          },
+          "maintainPng": "5a7af492c6f82dc46b72a156541673526503bbd8bfd223263bf9445a7fe068ed"
+        }
+      },
+      "mouse-owner": {
+        "before": {
+          "status": "failed",
+          "checked": 81,
+          "intruder-up": {
+            "value": true,
+            "changes": 1
+          },
+          "final": {
+            "value": true,
+            "changes": 1
+          },
+          "maintainPng": "b6627572d494f48548c18aff49ecdac063ce6ff8ca6e4905744ce37ef8013fca"
+        },
+        "after": {
+          "status": "passed",
+          "checked": 81,
+          "intruder-up": {
+            "value": false,
+            "changes": 0
+          },
+          "final": {
+            "value": true,
+            "changes": 1
+          },
+          "maintainPng": "5a7af492c6f82dc46b72a156541673526503bbd8bfd223263bf9445a7fe068ed"
+        }
+      },
+      "mouse-takeover": {
+        "before": {
+          "status": "failed",
+          "checked": 81,
+          "intruder-up": {
+            "value": true,
+            "changes": 1
+          },
+          "final": {
+            "value": true,
+            "changes": 1
+          },
+          "maintainPng": "b6627572d494f48548c18aff49ecdac063ce6ff8ca6e4905744ce37ef8013fca"
+        },
+        "after": {
+          "status": "passed",
+          "checked": 81,
+          "intruder-up": {
+            "value": false,
+            "changes": 0
+          },
+          "final": {
+            "value": true,
+            "changes": 1
+          },
+          "maintainPng": "5a7af492c6f82dc46b72a156541673526503bbd8bfd223263bf9445a7fe068ed"
+        }
+      }
+    },
+    "native/command": {
+      "mouse-away": {
+        "before": {
+          "status": "failed",
+          "checked": 79,
+          "intruder-up": {
+            "value": 0,
+            "changes": 0
+          },
+          "final": {
+            "value": 0,
+            "changes": 0
+          },
+          "maintainPng": "6e88493bac72539b2cf9f19fbc9a788064645510fa939fa2e8363541568671d5"
+        },
+        "after": {
+          "status": "passed",
+          "checked": 79,
+          "intruder-up": {
+            "value": 0,
+            "changes": 0
+          },
+          "final": {
+            "value": 1,
+            "changes": 1
+          },
+          "maintainPng": "93cd25abbc97d7061154a6d7e19804e455d40e563c0b7ce5e2df87469e63b13b"
+        }
+      },
+      "mouse-owner": {
+        "before": {
+          "status": "failed",
+          "checked": 79,
+          "intruder-up": {
+            "value": 1,
+            "changes": 1
+          },
+          "final": {
+            "value": 1,
+            "changes": 1
+          },
+          "maintainPng": "48109801a9c750ec756a227fdd022f6fdeed60644a10b467c4b95c338d84678f"
+        },
+        "after": {
+          "status": "passed",
+          "checked": 79,
+          "intruder-up": {
+            "value": 0,
+            "changes": 0
+          },
+          "final": {
+            "value": 1,
+            "changes": 1
+          },
+          "maintainPng": "93cd25abbc97d7061154a6d7e19804e455d40e563c0b7ce5e2df87469e63b13b"
+        }
+      },
+      "mouse-takeover": {
+        "before": {
+          "status": "failed",
+          "checked": 78,
+          "intruder-up": {
+            "value": 0,
+            "changes": 0
+          },
+          "final": {
+            "value": 0,
+            "changes": 0
+          },
+          "maintainPng": "6e88493bac72539b2cf9f19fbc9a788064645510fa939fa2e8363541568671d5"
+        },
+        "after": {
+          "status": "passed",
+          "checked": 78,
+          "intruder-up": {
+            "value": 0,
+            "changes": 0
+          },
+          "final": {
+            "value": 1,
+            "changes": 1
+          },
+          "maintainPng": "93cd25abbc97d7061154a6d7e19804e455d40e563c0b7ce5e2df87469e63b13b"
+        }
+      }
+    },
+    "native/range": {
+      "mouse-away": {
+        "before": {
+          "status": "failed",
+          "checked": 77,
+          "intruder-up": {
+            "value": 0,
+            "changes": 0
+          },
+          "final": {
+            "value": 0,
+            "changes": 0
+          },
+          "maintainPng": "17fa005f8d55de72e1cab6c1dbbd94b0d9ebbf8bef5fb9a479683b41aff1f5d5"
+        },
+        "after": {
+          "status": "passed",
+          "checked": 77,
+          "intruder-up": {
+            "value": 0,
+            "changes": 0
+          },
+          "final": {
+            "value": 2,
+            "changes": 1
+          },
+          "maintainPng": "64bfb822cbdbad25f19bd34ffd87cec08bd9ed89bac38bb366ba7e1d47aa8a40"
+        }
+      },
+      "mouse-owner": {
+        "before": {
+          "status": "failed",
+          "checked": 77,
+          "intruder-up": {
+            "value": 0,
+            "changes": 0
+          },
+          "final": {
+            "value": 0,
+            "changes": 0
+          },
+          "maintainPng": "17fa005f8d55de72e1cab6c1dbbd94b0d9ebbf8bef5fb9a479683b41aff1f5d5"
+        },
+        "after": {
+          "status": "passed",
+          "checked": 77,
+          "intruder-up": {
+            "value": 0,
+            "changes": 0
+          },
+          "final": {
+            "value": 2,
+            "changes": 1
+          },
+          "maintainPng": "64bfb822cbdbad25f19bd34ffd87cec08bd9ed89bac38bb366ba7e1d47aa8a40"
+        }
+      },
+      "mouse-takeover": {
+        "before": {
+          "status": "failed",
+          "checked": 74,
+          "intruder-up": {
+            "value": 0,
+            "changes": 0
+          },
+          "final": {
+            "value": 0,
+            "changes": 0
+          },
+          "maintainPng": "17fa005f8d55de72e1cab6c1dbbd94b0d9ebbf8bef5fb9a479683b41aff1f5d5"
+        },
+        "after": {
+          "status": "passed",
+          "checked": 74,
+          "intruder-up": {
+            "value": 0,
+            "changes": 0
+          },
+          "final": {
+            "value": 2,
+            "changes": 1
+          },
+          "maintainPng": "64bfb822cbdbad25f19bd34ffd87cec08bd9ed89bac38bb366ba7e1d47aa8a40"
+        }
+      }
+    },
+    "native/soundings": {
+      "mouse-away": {
+        "before": {
+          "status": "failed",
+          "checked": 57,
+          "intruder-up": {
+            "value": false,
+            "changes": 0
+          },
+          "final": {
+            "value": false,
+            "changes": 0
+          },
+          "maintainPng": "adc951afcefde50fac72020217d50c3685ebe29c3acf9bbfac00095c8c22a4b3"
+        },
+        "after": {
+          "status": "passed",
+          "checked": 57,
+          "intruder-up": {
+            "value": false,
+            "changes": 0
+          },
+          "final": {
+            "value": true,
+            "changes": 1
+          },
+          "maintainPng": "e290386372b65baa7674ff9ebc450e1f35a72041590b50cc32725d50b0453436"
+        }
+      },
+      "mouse-owner": {
+        "before": {
+          "status": "failed",
+          "checked": 57,
+          "intruder-up": {
+            "value": false,
+            "changes": 0
+          },
+          "final": {
+            "value": false,
+            "changes": 0
+          },
+          "maintainPng": "cda709ab7a8e1d32d4c28104ed1abc75862914e6ab2d9bf1afe704245922dd45"
+        },
+        "after": {
+          "status": "passed",
+          "checked": 57,
+          "intruder-up": {
+            "value": false,
+            "changes": 0
+          },
+          "final": {
+            "value": true,
+            "changes": 1
+          },
+          "maintainPng": "e290386372b65baa7674ff9ebc450e1f35a72041590b50cc32725d50b0453436"
+        }
+      },
+      "mouse-takeover": {
+        "before": {
+          "status": "failed",
+          "checked": 57,
+          "intruder-up": {
+            "value": false,
+            "changes": 0
+          },
+          "final": {
+            "value": false,
+            "changes": 0
+          },
+          "maintainPng": "e19eea0c6a33f156dd20d9bbde730447f4d7931f982160fad913b0debb916c9a"
+        },
+        "after": {
+          "status": "passed",
+          "checked": 57,
+          "intruder-up": {
+            "value": false,
+            "changes": 0
+          },
+          "final": {
+            "value": true,
+            "changes": 1
+          },
+          "maintainPng": "e290386372b65baa7674ff9ebc450e1f35a72041590b50cc32725d50b0453436"
+        }
+      }
+    },
+    "native/strength": {
+      "mouse-away": {
+        "before": {
+          "status": "failed",
+          "checked": 97,
+          "intruder-up": {
+            "value": 50.0,
+            "changes": 0
+          },
+          "final": {
+            "value": 50.0,
+            "changes": 0
+          },
+          "maintainPng": "8ab60bc504dcd59ad0aa8789454c2e1f816d1f385a5373d3d4e075eed328e217"
+        },
+        "after": {
+          "status": "passed",
+          "checked": 97,
+          "intruder-up": {
+            "value": 50.0,
+            "changes": 0
+          },
+          "final": {
+            "value": 75.0,
+            "changes": 1
+          },
+          "maintainPng": "fbd76d026dacca2b95e8c73034ff5a9e1d299d8523d94362571c209fe6b95d0d"
+        }
+      },
+      "mouse-owner": {
+        "before": {
+          "status": "failed",
+          "checked": 97,
+          "intruder-up": {
+            "value": 50.0,
+            "changes": 0
+          },
+          "final": {
+            "value": 50.0,
+            "changes": 0
+          },
+          "maintainPng": "8ab60bc504dcd59ad0aa8789454c2e1f816d1f385a5373d3d4e075eed328e217"
+        },
+        "after": {
+          "status": "passed",
+          "checked": 97,
+          "intruder-up": {
+            "value": 50.0,
+            "changes": 0
+          },
+          "final": {
+            "value": 75.0,
+            "changes": 1
+          },
+          "maintainPng": "fbd76d026dacca2b95e8c73034ff5a9e1d299d8523d94362571c209fe6b95d0d"
+        }
+      },
+      "mouse-takeover": {
+        "before": {
+          "status": "failed",
+          "checked": 97,
+          "intruder-up": {
+            "value": 50.0,
+            "changes": 0
+          },
+          "final": {
+            "value": 50.0,
+            "changes": 0
+          },
+          "maintainPng": "8ab60bc504dcd59ad0aa8789454c2e1f816d1f385a5373d3d4e075eed328e217"
+        },
+        "after": {
+          "status": "passed",
+          "checked": 97,
+          "intruder-up": {
+            "value": 50.0,
+            "changes": 0
+          },
+          "final": {
+            "value": 75.0,
+            "changes": 1
+          },
+          "maintainPng": "fbd76d026dacca2b95e8c73034ff5a9e1d299d8523d94362571c209fe6b95d0d"
+        }
+      }
+    }
+  },
+  "settings": {
+    "adapter": "Apple M2 Max",
+    "renderer": "metal",
+    "scale": 2.0,
+    "viewport": {
+      "width": 360,
+      "height": 200
+    },
+    "nativeWindow": "hidden",
+    "activation": "simulated",
+    "appearance": "Light",
+    "reducedMotion": false,
+    "reducedTransparency": false,
+    "increasedContrast": false,
+    "backend": "macos",
+    "os": "macOS 27.3.1",
+    "capture": "frames",
+    "watch": false
+  },
+  "checks": 1169,
+  "suite": {
+    "passed": 139,
+    "checked": 10513
+  }
+}
