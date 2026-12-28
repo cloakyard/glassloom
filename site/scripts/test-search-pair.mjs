@@ -62,7 +62,8 @@ for (const engine of [chromium,webkit,firefox]) {
                 const stamp=parseFloat(item.querySelector("span").textContent);
                 if (stamp!==row.previewMs[i]) throw Error("Clock changed");
                 if (taps && (!item.textContent.includes("Settled "+row.settledMs+" ms")
-                    || (row.lateFrames>0)!==item.textContent.includes("late frames")))
+                    || (item.querySelectorAll("small")[2]?.textContent ?? "")!==
+                       (row.lateFrames ? row.lateFrames+(row.lateFrames===1?" late frame":" late frames") : "")))
                   throw Error("Late settling indication changed");
                 if (!taps && press && web && !item.querySelector("small").textContent.includes("Page "+row.response.down.markerMs))
                   throw Error("Missing contact marker");

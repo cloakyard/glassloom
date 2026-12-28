@@ -78,7 +78,7 @@ if (taps) {
   sample.max = 12;
   sample.value = 4;
   document.querySelector("p").textContent = "Times start at touch receipt. Sample 1 shows the last idle frame. Sample 6 is nearest lift. Samples 7–12 are nearest 30, 60, 150, 450, 580 and 700 ms after lift. The launch order changes which app was recorded first. Each Web build has its own SwiftUI comparison.";
-  document.querySelector("footer").firstChild.textContent = "First measures visible rail feedback from touch. Gone and Settled measure button dismissal and rail settling from lift. Late frames differ from rest over more than 0.5% of the rail after 550 ms. ";
+  document.querySelector("footer").firstChild.textContent = "First and Lift give the time from touch to visible feedback and finger lift. Gone and Settled measure button dismissal and rail settling from lift. Late frames differ from rest over more than 0.5% of the rail after 550 ms. ";
 }
 $("builds").textContent = runs.map((run,i)=>paired[i]+" · "+run.module).join("   /   ");
 const sheets = runs.flatMap(run=>run.sheets.map(sheet=>{
@@ -118,7 +118,7 @@ function render(){
       more.textContent = "Gone "+row.gone+" · Settled "+row.settled+" ms";
       label.append(gap,more);
       if (row.late) label.append(Object.assign(document.createElement("small"),{
-        textContent:row.late+" late frames",style:"font-weight:700;color:#a03113"}));
+        textContent:row.late+(row.late===1?" late frame":" late frames"),style:"font-weight:700;color:#a03113"}));
     } else label.append(gap);
     const zoom = active("zoom"), offset = zoom && !press ? 265 : 0;
     canvas.width = zoom && press ? 350 : 590-offset;
