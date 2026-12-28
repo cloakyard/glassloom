@@ -8,6 +8,8 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Added
 
+- The [offline Search viewer](docs/agent-inspection.md#diagnose-a-delayed-search-lens) compares SwiftUI and WebKit on an iPad simulator at measured times around lift.
+
 - The [offline device replay](docs/integration.md#test-on-a-phone-or-another-computer) tests layer order, scaling, recovery and a solid slider in one local HTML file.
 
 - [`GlassNavigationPressure`](docs/integration.md#drive-search-from-a-rust-view) gives Rust hosts the touch response of Search, Back and Close on the Web. Standalone Web navigation buttons can opt in with `navigation: true`.
@@ -64,6 +66,9 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 - The Web sidebar can disable tools while search is open. Precision fields support arrow keys and optional deferred commits on blur.
 
 ### Fixed
+
+- [Wide Web tab bars](evidence/interaction/convergence/search-web/tablet/drag/presented/README.md) no longer send a second Search icon across the bar after a tab selection.
+- [Switches, sliders and segmented pickers](evidence/interaction/convergence/controls/panels/README.md) discard stale presses when a panel closes and reopens. WebKit can press a focused switch again.
 
 - A [menu trigger](evidence/interaction/convergence/menu/README.md#releasing-during-the-reveal) stays raised through early release and gives way smoothly even if WebKit delays the hold timer.
 - [Library and pane shortcuts](evidence/web/inspection/composition/README.md) now wait for text composition to finish. Unconfirmed search text preserves the active selection and Escape stays with the input method.
@@ -166,6 +171,8 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 - Native glass and standard materials skip invalid canvas bounds. A NaN glass radius resolves to square corners.
 
 ### Changed
+
+- [WebGPU and WebGL 2](evidence/web/hardware/render-state/README.md) reuse graphics state across consecutive draws. WebGL 2 stages material updates before drawing.
 
 - [Web menus](evidence/interaction/convergence/menu/README.md) narrow as they detach from a wide button. Dismissing or reopening during the first frames continues from the visible outline.
 - Metal can draw [24 independent circular lenses](evidence/performance/metal/circles/README.md) from one backdrop snapshot. The previous schedule used eight at 1080p and 4K. GPU work fell in both launch orders. Time to screen remained above budget.

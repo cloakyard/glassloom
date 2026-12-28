@@ -63,6 +63,14 @@ Run `node site/scripts/test-control-cadence.mjs` for software rendering or add `
 
 ### Diagnose a delayed Search lens
 
+Start with the [paired iPad recordings](../evidence/interaction/convergence/search-web/tablet/drag/presented/README.md) to see what reached the simulator display. Build a single offline file from the checkout using Python. Choose a new output path.
+
+```sh
+python3 scripts/view-search-pair.py target/search-pair.html
+```
+
+Open the file and step through lift. In the earlier Web frames a second magnifier travels across the gap between the tab bar and the right edge. The revised Web frames should keep that gap empty while the lens settles. Compare the measured times beside each crop. Matching sample numbers can represent slightly different times. Repeat with both sweep speeds and both pause lengths. The [capture instructions](../evidence/interaction/convergence/search-web/tablet/drag/presented/README.md#reproduce) describe how to test a new build.
+
 Run these checks from the checkout with the site dependencies installed. The Python check uses NumPy and Pillow to verify the retained native recordings and [widths at matching positions](../evidence/interaction/convergence/search-web/tablet/repeats/README.md#comparing-shape-at-matched-positions). The browser checks use the packaged controls with solid rendering. Set `GLASSLOOM_WEB_PACKAGE` to an extracted `glassloom-web` folder to inspect a particular build. Otherwise each command builds a temporary copy.
 
 ```sh
