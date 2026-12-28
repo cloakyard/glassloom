@@ -1,0 +1,21 @@
+rustc 1.101.0 (4fe83d837 2026-12-22)
+
+running 1 test
+test tracked_equivalence_test ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+17x17 a=128 (10380 calls per sample): old 107.31 ns, new 88.36 ns, 17.7% less, 21/21 faster
+17x17 a=255 (10380 calls per sample): old 81.91 ns, new 43.62 ns, 46.7% less, 21/21 faster
+24x24 a=128 (5208 calls per sample): old 138.20 ns, new 113.25 ns, 18.1% less, 21/21 faster
+24x24 a=255 (5208 calls per sample): old 139.02 ns, new 65.05 ns, 53.2% less, 21/21 faster
+64x40 a=128 (1171 calls per sample): old 550.14 ns, new 415.17 ns, 24.5% less, 21/21 faster
+64x40 a=255 (1171 calls per sample): old 565.40 ns, new 221.43 ns, 60.8% less, 21/21 faster
+256x256 a=128 (45 calls per sample): old 15321.31 ns, new 10794.44 ns, 29.5% less, 21/21 faster
+256x256 a=255 (45 calls per sample): old 15280.56 ns, new 5125.00 ns, 66.5% less, 21/21 faster
+512x512 a=128 (11 calls per sample): old 57318.18 ns, new 42609.82 ns, 25.7% less, 21/21 faster
+512x512 a=255 (11 calls per sample): old 57840.91 ns, new 19848.45 ns, 65.7% less, 21/21 faster
+1920x1080 a=128 (2 calls per sample): old 469062.50 ns, new 344417.00 ns, 26.6% less, 21/21 faster
+1920x1080 a=255 (2 calls per sample): old 475667.00 ns, new 169354.50 ns, 64.4% less, 21/21 faster
+3840x2160 a=128 (2 calls per sample): old 1988354.50 ns, new 1371520.50 ns, 31.0% less, 21/21 faster
+3840x2160 a=255 (2 calls per sample): old 1974646.00 ns, new 951125.00 ns, 51.8% less, 21/21 faster

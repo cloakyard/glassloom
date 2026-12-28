@@ -47,6 +47,25 @@ fn decode(
     Some((natural.map(px), RgbaImage::from_raw(width, height, bytes)?))
 }
 
+fn tint_bgra(source: &[u8], [b, g, r, a]: [u8; 4]) -> Vec<u8> {
+    // RenderImage stores complete straight-alpha pixels. Build the output
+    // directly from the mask and reuse its allocation when flattening.
+    let (pixels, tail) = source.as_chunks::<4>();
+    debug_assert!(tail.is_empty());
+    pixels
+        .iter()
+        .map(|&[_, _, _, mask]| {
+            let alpha = if a == 255 {
+                mask
+            } else {
+                ((u16::from(mask) * u16::from(a) + 127) / 255) as u8
+            };
+            [b, g, r, alpha]
+        })
+        .collect::<Vec<_>>()
+        .into_flattened()
+}
+
 /// A reusable, single-frame bitmap. Clones share their pixels and GPU image.
 #[derive(Clone, IntoElement)]
 pub struct GlassImage {
@@ -117,11 +136,7 @@ impl GlassImage {
         let dimensions = original.size(0);
         let byte = |v: f32| (v.clamp(0., 1.) * 255.).round() as u8;
         let color = [byte(tint.b), byte(tint.g), byte(tint.r), byte(tint.a)];
-        let mut bytes = original.as_bytes(0).unwrap().to_vec();
-        for pixel in bytes.chunks_exact_mut(4) {
-            let alpha = (u16::from(pixel[3]) * u16::from(color[3]) + 127) / 255;
-            pixel.copy_from_slice(&[color[0], color[1], color[2], alpha as u8]);
-        }
+        let bytes = tint_bgra(original.as_bytes(0).unwrap(), color);
         let pixels =
             RgbaImage::from_raw(dimensions.width.0 as u32, dimensions.height.0 as u32, bytes)
                 .unwrap();
@@ -321,6 +336,23 @@ impl Render for GlassAsyncImage {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn tint_preserves_bgra_and_rounds_every_alpha_pair() {
+        // Start one byte into the allocation and end on an odd pixel count.
+        let mut bytes = vec![0];
+        for mask in (0..=u8::MAX).chain([127]) {
+            bytes.extend_from_slice(&[255 - mask, 22, 91, mask]);
+        }
+        for a in 0..=u8::MAX {
+            let tinted = tint_bgra(&bytes[1..], [13, 62, 201, a]);
+            assert_eq!(tinted.len(), bytes.len() - 1);
+            for (src, dst) in bytes[1..].chunks_exact(4).zip(tinted.chunks_exact(4)) {
+                let expected = (f64::from(src[3]) * f64::from(a) / 255.).round() as u8;
+                assert_eq!(dst, [13, 62, 201, expected]);
+            }
+        }
+    }
 
     #[test]
     fn decoder_rejects_ambiguous_dimensions_and_strides() {
