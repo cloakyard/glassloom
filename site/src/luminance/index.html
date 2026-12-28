@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Adaptive glass · Glassloom 0.3</title>
+<style>
+/* Glassloom */
+:root {font: 16px/1.28 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;color-scheme:dark;background:#091524}
+* {box-sizing:border-box}
+body {margin:0}
+canvas {position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+[hidden] {display:none!important}
+section {height:100vh;height:100dvh}
+h1 {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+aside {position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:min(460px,100% - 28px);display:grid;gap:16px}
+#control {display:flex;align-items:center;gap:10px}
+#hud {display:flex;flex:1;align-items:center;gap:14px;padding:0 20px;height:76px;
+  background:#192131;border-radius:999px;box-shadow:0 8px 24px #0913212b}
+#hud[data-gl-live] {background:light-dark(#ffffff4a,#0207134a)}
+#hud b {font-size:18px;letter-spacing:-.04em;font-weight:600}
+#hud small {display:block;font-size:13px;font-weight:500;margin-top:1px}
+#hud label {margin-left:auto;cursor:pointer}
+#hud svg {width:32px}
+#hud:not([data-gl-tone=light]) .sun, #hud[data-gl-tone=light] .moon {display:none}
+svg {width:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#next>span {padding:0;width:60px;height:60px}
+#next[data-first] svg {transform:rotate(180deg)}
+#picker {justify-self:center;--gl-editor-dock-width:320px;--gl-tab-height:44px;--gl-dock-radius:26px;
+  --gl-tab-wash:#1018259a;--gl-tab-selection:#060d1db0;--gl-editor-tint:#66d4ff}
+#picker[data-gl-tone=light] {--gl-tab-wash:#f7faffaa;--gl-tab-selection:#fffd;--gl-editor-tint:#004ca4}
+#picker button {font-size:15px;letter-spacing:-.02em}
+@media(max-width:450px) {
+  #hud {height:68px;padding:0 16px;gap:8px}
+  #hud svg {width:24px}
+  #hud b {font-size:16px}
+  #hud small {font-size:12px}
+  #next>span {width:54px;height:54px}
+}
+@media(max-width:374px) { #hud svg {display:none} #hud {padding:0 13px} }
+</style>
+<main aria-label="Scroll through the four backgrounds">
+  <canvas id="art" aria-hidden="true"></canvas>
+  <canvas id="glass" aria-hidden="true" hidden></canvas>
+</main>
+<aside aria-label="Glass settings">
+  <div id="control">
+    <div id="hud">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <g class="sun"><circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.7 1.7m12.6 12.6L20 20M4 20l1.7-1.7M18.3 5.7L20 4"/></g>
+        <path class="moon" d="M10 3A9 9 0 1 0 21 14 8.5 8.5 0 0 1 10 3ZM17 2v6m-3-3h6"/>
+      </svg>
+      <div><b>Adaptive glass</b><small id="tone"></small></div>
+      <label><span><input id="automatic" type="checkbox" role="switch" aria-label="Adaptive glass" checked></span></label>
+    </div>
+    <button id="next" type="button" aria-label="Next background"><span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg>
+    </span></button>
+  </div>
+  <div id="picker"><div id="finishes" role="radiogroup" aria-label="Material" data-gl-section="material">
+    <button role="radio"><span>Clear</span></button>
+    <button role="radio"><span>Regular</span></button>
+    <button role="radio"><span>Frosted</span></button>
+  </div></div>
+</aside>
+<script type="module" src="./app.mjs"></script>
+</html>

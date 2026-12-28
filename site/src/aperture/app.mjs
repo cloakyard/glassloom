@@ -1,4 +1,4 @@
-import {editorLayer, mountSurface} from "../../../ports/web/surface.mjs";
+import {editorLayer, mountSurface, setAdaptiveMaterial} from "../../../ports/web/surface.mjs";
 import {controlFocus,trackComposition} from "../../../ports/web/contact.mjs";
 import {mountGlassButton} from "../../../ports/web/button.mjs";
 import {tabDockLayers} from "../../../ports/web/dock-lens.mjs";
@@ -103,6 +103,7 @@ root.innerHTML = `
     ${toggle("bend","Refraction",true)}
     ${toggle("grid","Show grid",false)}
     ${toggle("marks","Crosshair",true)}
+    ${toggle("match","Adaptive glass",false)}
     <hr>
     <p>Drag the lens or use the arrow keys. Press M for material, S for shape, or 1–3 to change scenes.</p>
     <div class="row"><span id="engine">Glassloom 0.3</span><button id="retry" hidden><span>Retry</span></button></div>
@@ -159,7 +160,8 @@ for (const action of root.querySelectorAll("#tools button, #retry")) {
 const shapePicker = mountPicker(get("forms"), setShape, {...rail, dock:adaptive, paintIcon:symbols(get("forms"))});
 const picker = mountPicker(get("materials"), setMaterial, {...rail, dock:adaptive});
 const size = mountMediaSlider(diameter, {invalidate});
-const switches = ["bend","grid","marks"].map(id => mountSwitch(get(id),{invalidate}));
+const toggles = {bend:true,grid:false,marks:true,match:false};
+const switches = Object.keys(toggles).map(id => mountSwitch(get(id),{invalidate}));
 const photos = pictures.map(img => img.decode().then(() => true, () => false));
 
 function setMaterial(i) {
@@ -392,6 +394,7 @@ panel.addEventListener("scroll", () => surface?.invalidateLayout());
 diameter.oninput = () => { get("value").value = Math.round(diameter.valueAsNumber/270*100)+"%"; schedule(); };
 get("grid").onchange = () => {revision++; invalidate();};
 get("bend").onchange = invalidate;
+get("match").onchange = () => setAdaptiveMaterial(get("match").checked);
 get("marks").onchange = () => root.toggleAttribute("data-clean",!get("marks").checked);
 get("play").onclick = () => glide(!playing);
 get("retry").onclick = () => surface?.retry();
@@ -413,10 +416,12 @@ function reset() {
   position = {x:.54,y:.42};
   size.setValue(270); diameter.oninput();
   switches.forEach((control,i) => {
-    get(["bend","grid","marks"][i]).checked = i!==1;
+    const id = Object.keys(toggles)[i];
+    get(id).checked = toggles[id];
     control.refresh();
   });
   get("marks").onchange();
+  get("match").onchange();
   setMaterial(0);setShape(0);selectScene(0);
 }
 get("reset").onclick = reset;
@@ -465,7 +470,7 @@ Promise.all(photos).then(results => {
     webgpu: renderer!=="webgl" && renderer!=="opaque", webgl:renderer!=="opaque",
     layers:[
       {...editorLayer(lens, () => ({strength, profiles:optics, refracts:get("bend").checked})),
-        needsFrame:()=>!!frame},
+        adaptiveMaterial:false, needsFrame:()=>!!frame},
       ...["brand","tools"].map(id=>editorLayer(get(id),()=>({strength:.48}))),
       ...sceneLayers,playback.layer,...shapePicker.layers,...picker.layers,
       editorLayer(panel,()=>({strength:.8})),close.layer,...size.layers,...switches.flatMap(toggle=>toggle.layers),

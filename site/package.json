@@ -26,6 +26,8 @@
     "test:calibration": "node scripts/test-calibration.mjs",
     "test:showcase": "node scripts/test-showcase.mjs",
     "build:offline": "node scripts/build-offline.mjs",
+    "build:luminance": "node scripts/build-luminance.mjs",
+    "test:adaptive-material": "node scripts/test-adaptive-material.mjs",
     "build:aperture": "node scripts/build-aperture.mjs",
     "test:aperture": "npm run build:aperture && node scripts/test-aperture.mjs",
     "test:offline": "node scripts/test-offline.mjs"

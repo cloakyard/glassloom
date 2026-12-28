@@ -325,19 +325,27 @@ async function touch(page) {
   await tap("bend");
   await tap("grid");
   await tap("marks");
+  await tap("match");
+  const adaptive = await page.locator("#aperture").getAttribute("data-renderer")==="WebGL 2";
+  if (adaptive) {
+    for (const id of ["film","finish","shapes","brand","tools","panel"])
+      await page.locator("#"+id+"[data-gl-tone]").waitFor();
+    assert.equal(await page.locator("#sample[data-gl-tone]").count(),0);
+  } else assert.equal(await page.locator("[data-gl-tone]").count(),0);
   const switches = () => page.getByRole("switch").evaluateAll(nodes => nodes.map(n => n.checked));
-  assert.deepEqual(await switches(), [false,true,false]);
+  assert.deepEqual(await switches(), [false,true,false,true]);
   await tap("close");
   assert.equal(await page.locator("#adjust").evaluate(el => getComputedStyle(el).outlineStyle),"none");
   await page.keyboard.press("a");
   await page.keyboard.press("Escape");
   assert(await page.locator("#adjust").evaluate(el => el.matches(":focus-visible")));
   await tap("reset");
+  await page.locator("[data-gl-tone]").first().waitFor({state:"detached"});
   await scene(page,"Whitewater");
   assert.equal(await page.locator("#clear").getAttribute("aria-checked"), "true");
   assert.equal(await page.locator("#circle").getAttribute("aria-checked"), "true");
   await tap("adjust");
-  assert.deepEqual(await switches(), [true,false,true]);
+  assert.deepEqual(await switches(), [true,false,true,false]);
   await tap("close");
   for (const [width,height] of [[320,568],[390,520],[660,530],[568,320],[844,390],[768,1024]]) {
     await page.setViewportSize({width,height});

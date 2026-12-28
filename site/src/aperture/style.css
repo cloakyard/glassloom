@@ -92,6 +92,18 @@ footer>* {pointer-events:auto}
   font-size:17px;
 }
 :is(#scenes,#materials,#forms) button {white-space:nowrap;letter-spacing:-.02em}
+/* Keep the same silhouette and accent contrast when the image changes
+   behind just one group. The dock paints these colors into its ink texture. */
+:is(#film,#finish,#shapes)[data-gl-tone=light] {
+  --gl-editor-tint:#0056ac;
+  --gl-tab-selection:#ffffffb8;
+  --gl-tab-wash:#f7faff87;
+}
+.plate[data-gl-live][data-gl-tone=light] {background:#f5f9ff60;text-shadow:none}
+#panel[data-gl-tone=light] {background:#fbfcffe0}
+#panel[data-gl-tone=light] hr {background:#0003}
+#panel[data-gl-tone=light] #engine {color:inherit}
+#panel[data-gl-tone=light] #size {color:#0065ce;--gl-media-track:#0002}
 #film {--gl-editor-dock-width:345px}
 #optics {display:flex;gap:12px;align-items:center;pointer-events:none}
 #optics>* {pointer-events:auto}
