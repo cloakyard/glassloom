@@ -402,7 +402,9 @@ jobs:
 
   optics:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    # The consumer matrix can take 25 minutes on SwiftShader before
+    # the final WebGPU, WebGL and moving-content comparisons even start.
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
