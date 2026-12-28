@@ -24,9 +24,11 @@ private struct Coastline: UIViewRepresentable {
 // Only the disposable host changes the field's availability. Leave the
 // packaged demo and its input, dismissal and routing code untouched.
 private final class ExitTrace: NSObject, WKScriptMessageHandler {
+    static let native = ProcessInfo.processInfo.arguments.contains("--native-disable")
+
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
         guard message.frameInfo.isMainFrame, let data = message.body as? String else { return }
-        let file = URL.documentsDirectory.appendingPathComponent("exit.json")
+        let file = URL.documentsDirectory.appendingPathComponent(Self.native ? "native-exit.json" : "exit.json")
         do { try Data(data.utf8).write(to: file, options: .atomic) }
         catch { assertionFailure("Cannot save exit trace: \(error)") }
     }
@@ -35,11 +37,12 @@ private final class ExitTrace: NSObject, WKScriptMessageHandler {
     (() => {
       const bar = document.querySelector(".bar"), input = document.querySelector("#coast-query");
       const tabs = bar.querySelector(".tabs"), route = bar.querySelector("#route");
+      const native = \(native);
       const trace = {taps:[]};
       function snapshot() {
         return {
           stage:bar.dataset.glTabSearch, inert:tabs.inert, focused:document.activeElement===input,
-          disabled:input.getAttribute("aria-disabled")==="true", query:input.value,
+          disabled:native ? input.disabled : input.getAttribute("aria-disabled")==="true", query:input.value,
           selected:tabs.querySelector("[aria-selected=true]")?.id,
           renderer:document.querySelector("#coast").dataset.renderer,
           live:bar.querySelectorAll("[data-gl-live]").length
@@ -47,6 +50,14 @@ private final class ExitTrace: NSObject, WKScriptMessageHandler {
       }
       input.addEventListener("input",event=>{
         if (!event.isTrusted || input.value!=="77") return;
+        if (native) {
+          trace.editing = snapshot();
+          input.addEventListener("focusout",e=>{
+            trace.loss = {trusted:e.isTrusted, disabled:input.disabled, nullTarget:e.relatedTarget===null};
+          },{once:true});
+          input.disabled = true;
+          return;
+        }
         input.setAttribute("aria-disabled","true");
         trace.editing = snapshot();
       });

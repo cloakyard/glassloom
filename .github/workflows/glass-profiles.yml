@@ -235,6 +235,10 @@ on:
       - 'evidence/verification/dock-feedback/release/scale/**'
       - 'reference/search-web/SearchScale.html'
       - 'reference/search-web/SearchScaleTests.swift'
+      - 'scripts/check-webkit-disabled-exit'
+      - 'reference/search-web/DisabledExit*.swift'
+      - 'evidence/verification/search-focus-loss/**'
+      - 'evidence/interaction/convergence/search-web/disabled-exit/**'
       - 'scripts/check-webkit-search-scale'
       - 'scripts/test_webkit_search_scale.py'
       - 'evidence/verification/search-parity/scale/**'
@@ -505,6 +509,8 @@ jobs:
             evidence/verification/dock-feedback/package
             evidence/verification/dock-feedback/scale
             evidence/verification/dock-feedback/release/scale
+            evidence/verification/search-focus-loss/ipad
+            evidence/interaction/convergence/search-web/disabled-exit
             evidence/verification/search-parity/scale
             evidence/verification/search-parity/frames
             evidence/verification/luminance-split/photos
@@ -606,6 +612,7 @@ jobs:
           /usr/bin/python3 -m unittest scripts.test_webkit_dock_scale
           /usr/bin/python3 scripts/check-webkit-picker-travel --check-recorded
           /usr/bin/python3 -m unittest scripts.test_webkit_picker_travel
+          /usr/bin/python3 scripts/check-webkit-disabled-exit --check-recorded
           /usr/bin/python3 scripts/check-webkit-search-scale --check-recorded
           /usr/bin/python3 -m unittest scripts.test_webkit_search_scale
           /usr/bin/python3 scripts/check-webkit-search-frames --check-recorded

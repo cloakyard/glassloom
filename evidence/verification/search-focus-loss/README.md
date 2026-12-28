@@ -20,6 +20,17 @@ All 36 native interruptions delivered a null focus destination. After recovery, 
 
 The [replay](../../../site/scripts/test-search-focus-loss.mjs) used the packaged dock and Search controls on macOS 27.3.1 (26C91), Apple M2 Max. Chromium 161.0.8219.4, Firefox 162.0.1 and WebKit 27.2 ran headless at 820 × 1180 CSS px and 2×. Playwright supplied touch taps and keyboard input. The test paired light appearance with left-to-right layout and standard motion, then dark appearance with right-to-left layout and reduced motion. The [SwiftUI reference](../../interaction/convergence/search-apple/README.md) documents the separate selection and editing stages. This regression measures Web interaction only. Physical touch, dictation, spoken feedback, pixels and presentation times remain unverified.
 
+## iPad software keyboard
+
+Xcode 27.3 ran the [two XCTest paths](../../../reference/search-web/DisabledExitTests.swift) in a fresh iPad (A16) simulator on iPadOS 27.3, with WebGL 2 in WKWebView. The [host](../../../reference/search-web/DisabledExit.swift) served the extracted archive `715f3d12151f` unchanged. It changed the field’s availability after a trusted input event entered `77`.
+
+- [Native disablement](ipad/native-exit.json) produced a trusted focus loss with no destination. The keyboard dismissed, Search contracted and a direct tap on Route opened North Pier. No outside tap was needed.
+- [ARIA disablement](ipad/exit.json) kept the keyboard open until XCTest tapped outside. Route then opened on the next tap.
+
+Both tests saw Search expand from 44 to 280 pt and return to its original width and horizontal position within 1 pt. Both retained the query and restored destination interaction. These are simulated touches. Physical input, VoiceOver announcements and the time the frames reached the display remain unverified.
+
+Run `scripts/check-webkit-disabled-exit PATH_TO_EXTRACTED_GLASSLOOM_WEB NEW_OUTPUT_DIRECTORY` on a Mac with XcodeGen and the simulator runtime. To verify both saved traces offline, run `python3 scripts/check-webkit-disabled-exit --check-recorded`.
+
 ## Reproduce
 
 From the repository root, run `node site/scripts/test-search-focus-loss.mjs` with the site dependencies and Playwright browsers installed. Set `GLASSLOOM_WEB_PACKAGE` to the root of an extracted Web distribution to skip the temporary build. The same package also passed `test-tab-search.mjs`, `test-search-disabled-exit.mjs` and `test-search-modality.mjs` under `site/scripts/`.

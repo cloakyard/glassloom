@@ -22,27 +22,33 @@ def sim(*args):
     return subprocess.check_output(["xcrun", "simctl", *args], text=True, timeout=180).strip()
 
 
-def verify(trace):
+def verify(trace, *, native=False):
     # WKWebView can focus the native search field without reporting a
     # pointerdown targeted at the input. XCTest requires the field tap
     # and keyboard, and only a trusted input event records "editing".
-    if trace["taps"] not in (["search", "field", "outside", "route"], ["search", "outside", "route"]):
+    end = ["route"] if native else ["outside", "route"]
+    if trace["taps"] not in (["search", "field", *end], ["search", *end]):
         raise ValueError(f"Missing trusted primary touch: {trace}")
+    if native and trace.get("loss") != dict(trusted=True, disabled=True, nullTarget=True):
+        raise ValueError("Expected a trusted focus loss on native disablement without an outside tap")
     for name, stage, editing, tab in [
         ("editing", "editing", True, "guide"),
         ("restored", "selected", False, "guide"),
         ("routed", "tabs", False, "route"),
     ]:
         sample = trace[name]
+        # Native disablement blurs synchronously in WKWebView. Snapshot the
+        # active editor immediately before setting the disabled property.
+        disabled = not (native and editing)
         if (sample["stage"] != stage or sample["selected"] != tab or sample["query"] != "77"
-                or sample["disabled"] is not True or sample["focused"] is not editing
+                or sample["disabled"] is not disabled or sample["focused"] is not editing
                 or sample["inert"] is not editing or sample["live"] < 1
                 or sample["renderer"] not in ("WebGL 2", "WebGPU")):
             raise ValueError(f"Unexpected {name} state: {sample}")
 
 
-def verify_report(report):
-    verify(report)
+def verify_report(report, *, native=False):
+    verify(report, native=native)
     widths = report["fieldWidthsPt"]
     if (report["model"] != MODEL or report["runtime"] != RUNTIME
             or not all(type(widths[k]) in (int, float) and math.isfinite(widths[k]) and widths[k] > 0
@@ -71,7 +77,16 @@ def check_recorded():
                     or row["stage"] != stage or row["inert"] is not inert
                     or (row["mode"] == "keyboard" and row["focus"] != "outside")):
                 raise ValueError(f"Unexpected {name} trial for {expected}")
-    print("Verified iPadOS Search dismissal and 12 paired desktop browser exits")
+    current = SOURCE.parents[1] / "evidence/verification/search-focus-loss/ipad"
+    for native, name in [(False, "exit.json"), (True, "native-exit.json")]:
+        trial = json.loads((current / name).read_text())
+        verify_report(trial, native=native)
+        if (trial["package"] != "glassloom-822f076d84f558cd"
+                or trial["tabSearchSha256"] != "e753e3753b874b47597874642902908cdf2428e05a207f1645f45995348e74d1"
+                or trial["fieldWidthsPt"] != {"selected": 44, "editing": 280, "returned": 44}
+                or any(trial[k]["renderer"] != "WebGL 2" for k in ("editing", "restored", "routed"))):
+            raise ValueError(f"Unexpected iPad capture in {name}")
+    print("Verified native and ARIA Search disablement on iPadOS and 12 paired desktop browser exits")
 
 
 def main():
@@ -117,16 +132,17 @@ def main():
                                      cwd=source, stdout=log, stderr=subprocess.STDOUT, timeout=300)
             if run.returncode:
                 raise SystemExit(f"XCTest failed, see {out / 'run.log'}")
-            prefix = "Disabled exit verified "
-            widths, = (json.loads(line[len(prefix):]) for line in (out / "run.log").read_text().splitlines()
-                       if line.startswith(prefix))
             data = Path(sim("get_app_container", device, "org.cloakyard.glass.searchweb", "data"))
-            trace = json.loads((data / "Documents/exit.json").read_bytes())
-            report = dict(model=MODEL, runtime=RUNTIME, package=module.name, tabSearchSha256=digest,
-                          fieldWidthsPt=widths, **trace)
-            (out / "exit.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
-            verify_report(report)
-            print("Verified", MODEL, widths)
+            lines = (out / "run.log").read_text().splitlines()
+            for native, prefix, name in [(False, "Disabled exit verified ", "exit.json"),
+                                         (True, "Native exit verified ", "native-exit.json")]:
+                widths, = (json.loads(line[len(prefix):]) for line in lines if line.startswith(prefix))
+                trace = json.loads((data / "Documents" / name).read_bytes())
+                report = dict(model=MODEL, runtime=RUNTIME, package=module.name, tabSearchSha256=digest,
+                              fieldWidthsPt=widths, **trace)
+                (out / name).write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
+                verify_report(report, native=native)
+                print("Verified", MODEL, name, widths)
         finally:
             server.shutdown()
             try:
