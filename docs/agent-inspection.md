@@ -75,6 +75,18 @@ Open the press viewer to compare [the first touch on the two builds](../evidence
 
 Open the file and step through lift. In the earlier Web frames a second magnifier travels across the gap between the tab bar and the right edge. The revised Web frames should keep that gap empty while the lens settles. Compare the measured times beside each crop. Matching sample numbers can represent slightly different times. Repeat with both sweep speeds and both pause lengths. The [capture instructions](../evidence/interaction/convergence/search-web/tablet/drag/presented/README.md#reproduce) describe how to test a new build.
 
+For [stationary taps and holds](../evidence/interaction/convergence/search-web/tablet/clock/README.md), compare the Web selection against the same SwiftUI frame twice. The first replay starts when the app receives the touch. The other starts on the first visible change. Run the following with NumPy, Pillow and the site dependencies installed.
+
+```sh
+mkdir -p target
+python3 scripts/check-search-tap-clock.py
+python3 scripts/compare-search-tap-clock.py --viewer target/tablet-clock.html
+node site/scripts/test-tablet-clock.mjs target/tablet-clock.html
+node site/scripts/test-search-tablet.mjs --tap-clock
+```
+
+Open `target/tablet-clock.html` and choose a session and gesture. **Early peak** finds the largest center difference in the first 100 ms after receipt. **Release** selects the first frame at or after lift. Use the arrow keys on the slider to step through the recording. When either edge disappears, the viewer leaves the native bar and differences blank. Compare these submitted bounds with [displayed changes](../evidence/interaction/convergence/search-web/tablet/drag/presented/glide/README.md) before tuning a spring.
+
 Run these checks from the checkout with the site dependencies installed. The Python check uses NumPy and Pillow to verify the retained native recordings and [widths at matching positions](../evidence/interaction/convergence/search-web/tablet/repeats/README.md#comparing-shape-at-matched-positions). The browser checks use the packaged controls with solid rendering. Set `GLASSLOOM_WEB_PACKAGE` to an extracted `glassloom-web` folder to inspect a particular build. Otherwise each command builds a temporary copy.
 
 ```sh
