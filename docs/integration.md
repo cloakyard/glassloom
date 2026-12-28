@@ -238,11 +238,12 @@ python3 scripts/inspect-macos.py suite native/timeline --capture frames
 python3 scripts/inspect-macos.py suite native/studio --capture frames
 python3 scripts/inspect-macos.py suite native/library --capture frames
 python3 scripts/inspect-macos.py run native/views --scenario touch-reverse --capture frames
+python3 scripts/inspect-macos.py run native/views --scenario touch-drag-transfer --capture frames
 python3 scripts/inspect-macos.py run native/scroll --scenario touch-cancel --capture frames
 python3 scripts/inspect-macos.py watch native/soundings --scenario drag-reverse --jsonl
 ```
 
-The suite builds once for all 225 scenarios. The macOS 27.3.1 run passed 17,970 checks with simulated input. Check the top-level `status` and examine each case in `results`. A source edit during a run makes the whole suite stale. Repeat after saving or use `watch` to follow a single interaction.
+The suite builds once for all 233 scenarios. The macOS 27.3.1 run passed 18,944 checks with simulated input. Check the top-level `status` and examine each case in `results`. A source edit during a run makes the whole suite stale. Repeat after saving or use `watch` to follow a single interaction.
 
 For a single replay, open the images listed in `artifacts` and read `observations.checkpoints`. The slider should reach 100 and return to 50. When the switch reverses, its lens should move both ways with no change to the host value. The tab preview should return to Today without changing the panel. In the scroll scene, the content moves 48 pt behind a fixed glass panel. After cancellation, the next tap should fire exactly once.
 
@@ -2094,6 +2095,8 @@ fn destinations(
 ```
 
 Update the selected key and notify the host in `select`. The bar is one keyboard stop. Left and Right wrap through visible tabs across sections. Home and End jump to the ends. Use `.visible(false)` on a tab or section to hide it. With a bottom bar, `.visible_selection()` falls back to the first visible key without changing the host's selection. Showing the hidden section restores its key unless the user chose another one. Saved order ignores unknown keys and appends new destinations in declaration order.
+
+When the bar has keyboard focus, Escape cancels a held tab preview. Moving focus away or pressing a navigation key also cancels the preview, even when Home keeps the first tab selected. The late mouse or touch release cannot move focus back or trigger a second selection. If the bar has no active gesture, Escape remains available to the host. The [paired tab replays](../evidence/macos/inspection/tab-focus/README.md) show what to check before and after the next paint.
 
 ### Measure the bar
 
