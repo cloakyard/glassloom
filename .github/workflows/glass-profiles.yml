@@ -84,6 +84,8 @@ on:
       - 'site/scripts/test-control-cadence.mjs'
       - 'site/scripts/test-control-input.mjs'
       - 'site/scripts/test-picker-interruptions.mjs'
+      - 'site/scripts/test-typography.mjs'
+      - 'reference/typography/index.html'
       - 'site/scripts/test-dock-feedback.mjs'
       - 'site/scripts/test-sheet-interruptions.mjs'
       - 'site/scripts/test-collection-scroll.mjs'
@@ -376,6 +378,7 @@ jobs:
             evidence/verification/scene-work
             evidence/interaction/aperture/swiftui-27/turns
             reference/search-web
+            reference/typography
             reference/Orbit/WebKit
             evidence/interaction/convergence/orbit-webkit/readiness
             evidence/verification/orbit
@@ -567,6 +570,7 @@ jobs:
         run: |
           modules=("$RUNNER_TEMP"/unpacked/glassloom-web/glassloom-*)
           test "${#modules[@]}" -eq 1
+          node site/scripts/test-typography.mjs "${modules[0]}" > "$RUNNER_TEMP/typography.json"
           node site/scripts/test-dock-feedback.mjs "${modules[0]}"
           node site/scripts/test-sheet-interruptions.mjs "${modules[0]}" > "$RUNNER_TEMP/sheet-interruptions.json"
           node site/scripts/test-button-ownership.mjs "${modules[0]}" > "$RUNNER_TEMP/button-ownership.json"

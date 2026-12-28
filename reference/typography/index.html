@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glassloom type measurements</title>
+<link rel="stylesheet" href="layout.css">
+<link rel="stylesheet" href="editor.css">
+<link rel="stylesheet" href="presentation.css">
+<link rel="stylesheet" href="share.css">
+<link rel="stylesheet" href="commands.css">
+<link rel="stylesheet" href="documents.css">
+<style>
+  :root { color-scheme: light dark; --gl-menu-inset: 6px; }
+  body { margin: 0; font-family: system-ui; }
+  /* Show each surface in sequence without changing label widths or heights. */
+  body > dialog, body > [role=menu] { position: relative !important; inset: auto; margin: 8px auto; }
+  #native { font: -apple-system-body; }
+</style>
+<body>
+<span id="native">Body</span>
+<dialog open class="gl-sheet"><p id="body">A private note for tomorrow. 確認してください。</p></dialog>
+<dialog open class="gl-confirmation">
+  <h2 id="headline" lang="de">Dokumenteinstellungen zurücksetzen?</h2>
+  <p id="message" lang="de">Änderungsbenachrichtigungen löschen?</p>
+  <footer><button id="action">Cancel</button><button lang="de">Wiederherstellen</button></footer>
+</dialog>
+<section class="gl-share">
+  <div class="gl-share-preview"><div id="share">Überarbeitungsprotokoll-2026-12-28.pdf</div></div>
+  <div class="gl-share-actions"><button id="send" lang="de">Freigabeeinstellungen</button></div>
+</section>
+<div class="gl-command-popup" role="menu" lang="de" data-touch>
+  <button role="menuitem" id="command">Dokumentinformationen<kbd id="key">⌘I</kbd></button>
+</div>
+<div class="gl-row-menu" role="menu" lang="de" data-touch>
+  <button role="menuitem" id="row">Dokumentinformationen</button>
+</div>
+<div class="gl-overflow gl-popover gl-title-menu" role="menu" lang="de" data-gl-touch>
+  <button role="menuitemradio" aria-checked="true" id="choice">Sortierreihenfolge</button>
+</div>
+<div data-gl-tab-search="editing" style="--gl-search-fold:1; --gl-search-edit:1">
+  <div data-gl-search-field><input id="query" type="search" value="Pier" aria-label="Search"></div>
+</div>
+<section class="gl-documents">
+  <div class="gl-doc-board">
+    <div class="gl-current">
+      <div class="gl-paper"><strong id="title">Présentation</strong><p id="document">東京からの便り. مرحبًا بالعالم</p></div>
+      <div class="gl-text-editor">
+        <div id="formatted" class="gl-text-runs" aria-hidden="true">Maps · 旅行</div>
+        <textarea id="editable" aria-label="Note">Maps · 旅行</textarea>
+      </div>
+      <div class="gl-launch-actions"><button id="create">Create</button><button>Open</button><button>Save</button></div>
+    </div>
+  </div>
+</section>
+<script>
+function measure() {
+  const sizes = {}, overflow = [], short = [];
+  for (const el of document.querySelectorAll("body *:not(script)")) {
+    const id = el.id || el.className || el.textContent.trim().slice(0, 18);
+    if (el.id) sizes[id] = parseFloat(getComputedStyle(el).fontSize);
+    const box = el.getBoundingClientRect();
+    if (box.left < -1 || box.right > innerWidth + 1 ||
+        (el.clientWidth && el.scrollWidth > el.clientWidth + 1) ||
+        (el.matches("button") && el.scrollHeight > el.clientHeight + 1)) overflow.push(id);
+    if (el.matches("button,input") && (box.width < 44 || box.height < 44)) short.push(id);
+  }
+  const layers = ["formatted","editable"].map(id => getComputedStyle(document.getElementById(id)));
+  const mismatch = ["fontFamily", "fontSize", "lineHeight", "letterSpacing"].filter(key => layers[0][key] !== layers[1][key]);
+  return {width: innerWidth, sizes, overflow, short, mismatch};
+}
+</script>
+</body>
+</html>

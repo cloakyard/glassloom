@@ -16,6 +16,8 @@
     "check:worker": "wrangler deploy --dry-run",
     "test:film-delivery": "node scripts/test-film-delivery.mjs",
     "test:release-links": "node scripts/test-release-links.mjs",
+    "test:typography": "node scripts/test-typography.mjs",
+    "test:site-typography": "node scripts/test-site-typography.mjs",
     "test:docs": "node scripts/test-docs.mjs",
     "inspect": "node scripts/inspect.mjs",
     "test:inspect": "node scripts/test-inspection.mjs",

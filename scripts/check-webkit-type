@@ -1,0 +1,97 @@
+#!/usr/bin/env python3
+"""Compare packaged Web control type against UIKit in disposable simulators."""
+import argparse
+import json
+import plistlib
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+REFERENCE = Path(__file__).resolve().parents[1] / "reference/typography"
+BUNDLE = "org.cloakyard.glassloom.typeprobe"
+CATEGORIES = ("extra-small", "large", "extra-extra-extra-large",
+              "accessibility-extra-large", "accessibility-extra-extra-extra-large")
+
+
+ROLES = {
+    "headline": "headline", "message": "subheadline", "share": "subheadline",
+    "key": "footnote", "title": "title",
+    **dict.fromkeys(("body", "native", "action", "command", "row", "choice", "create",
+                     "document", "editable", "formatted", "send"), "body"),
+}
+
+
+def sim(*args):
+    return subprocess.check_output(["xcrun", "simctl", *args], text=True, timeout=180).strip()
+
+
+def build(app, module):
+    app.mkdir()
+    for path in [REFERENCE / "index.html", *module.glob("*.css")]:
+        shutil.copy(path, app)
+    with (app / "Info.plist").open("wb") as info:
+        plistlib.dump(dict(CFBundleIdentifier=BUNDLE, CFBundleExecutable="TypeProbe",
+                           CFBundleVersion="1", CFBundlePackageType="APPL", MinimumOSVersion="27.0",
+                           UIDeviceFamily=[1, 2], UILaunchScreen={},
+                           UIApplicationSceneManifest=dict(UIApplicationSupportsMultipleScenes=False)), info)
+    sdk = subprocess.check_output(["xcrun", "--sdk", "iphonesimulator", "--show-sdk-path"], text=True).strip()
+    subprocess.run(["xcrun", "--sdk", "iphonesimulator", "swiftc", "-sdk", sdk, "-target",
+                    "arm64-apple-ios27.0-simulator", "-parse-as-library", REFERENCE / "TypeProbe.swift",
+                    "-o", app / "TypeProbe"], check=True)
+    subprocess.run(["codesign", "--force", "--sign", "-", app], check=True)
+
+
+def capture(app, device, runtime):
+    udid = sim("create", "Glassloom Type", "com.apple.CoreSimulator.SimDeviceType." + device, runtime)
+    try:
+        sim("bootstatus", udid, "-b")
+        sim("install", udid, app)
+        dest = Path(sim("get_app_container", udid, BUNDLE, "data")) / "Documents/type.json"
+        results = {}
+        for category in CATEGORIES:
+            sim("ui", udid, "content_size", category)
+            dest.unlink(missing_ok=True)
+            sim("launch", "--terminate-running-process", udid, BUNDLE)
+            deadline = time.monotonic() + 40
+            while not dest.exists():
+                if time.monotonic() > deadline:
+                    raise TimeoutError(f"{device} {category}")
+                time.sleep(.15)
+            result = json.loads(dest.read_text())
+            print(device, category, result["sizes"]["body"], result["overflow"], file=sys.stderr, flush=True)
+            results[category] = result
+        return results
+    finally:
+        try:
+            sim("shutdown", udid)
+        finally:
+            sim("delete", udid)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("module", type=Path)
+    parser.add_argument("--runtime", default="com.apple.CoreSimulator.SimRuntime.iOS-27-3")
+    parser.add_argument("--record-only", action="store_true")
+    args = parser.parse_args()
+    with tempfile.TemporaryDirectory() as temp:
+        app = Path(temp) / "TypeProbe.app"
+        build(app, args.module.resolve())
+        results = {name: capture(app, name, args.runtime) for name in ("iPhone-17", "iPad-A16")}
+    print(json.dumps(results, indent=2, sort_keys=True))
+    if not args.record_only:
+        for device, rows in results.items():
+            if len({r["category"] for r in rows.values()}) != len(CATEGORIES):
+                raise SystemExit(f"{device} missed a category change")
+            for key, row in rows.items():
+                expected = {key: row["points"][role] for key, role in ROLES.items()}
+                expected["query"] = min(34, max(16, row["points"]["body"]))
+                if row["overflow"] or row["short"] or row["mismatch"] or row["sizes"] != expected:
+                    raise SystemExit(f"{device} {key} failed typography checks")
+
+
+if __name__ == "__main__":
+    main()
