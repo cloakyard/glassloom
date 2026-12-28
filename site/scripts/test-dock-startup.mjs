@@ -145,7 +145,7 @@ test("packaged WebGL 2 startup",async t=>{
     return route.fulfill({path:join(folder,path)});
   });
   for (const {name,kind,cancel=false,withoutKHR=false,parallel=false,unavailable=false} of [
-    {name:"Coastline requests its shader while the WebGL module is in flight",kind:"dock",parallel:true},
+    {name:"Coastline requests both shaders while the WebGL module is in flight",kind:"dock",parallel:true},
     {name:"Coastline skips the WebGL module and shader when a context is unavailable",kind:"dock",unavailable:true},
     {name:"leaving Coastline cancels the waiting artwork program",kind:"dock",cancel:true},
     {name:"Coastline waits for a single fence without KHR_parallel_shader_compile",kind:"dock",withoutKHR:true},
@@ -178,13 +178,13 @@ test("packaged WebGL 2 startup",async t=>{
         'body{padding:32px;width:190px}</style><canvas></canvas><canvas hidden></canvas><section></section>'}));
     const url="http://localhost/"+(dock ? "explore.html" : idle ? "idle.html" : "index.html");
     if (parallel) {
-      // Hold both responses so serializing in either order fails.
-      const pair=["**/webgl.mjs","**/*.wgsl"];
+      // Hold all responses until the three independent requests arrive.
+      const assets=["**/webgl.mjs","**/glass-glsl.mjs","**/*.wgsl"];
       let release;
       const gate=new Promise(resolve=>{release=resolve;});
-      for (const pattern of pair) await page.route(pattern,async route=>{await gate; return route.fallback();});
+      for (const pattern of assets) await page.route(pattern,async route=>{await gate; return route.fallback();});
       try {
-        await Promise.all([...pair.map(pattern=>page.waitForRequest(pattern)),page.goto(url,{waitUntil:"commit"})]);
+        await Promise.all([...assets.map(pattern=>page.waitForRequest(pattern)),page.goto(url,{waitUntil:"commit"})]);
       } finally { release(); }
     } else await page.goto(url);
     if (unavailable) {
@@ -242,17 +242,20 @@ test("packaged WebGL 2 startup",async t=>{
     if (!cancel) assert.equal(final.checks,expected);
     assert.equal(final.deleted,expected);
     assert.equal(final.duplicates,0);
+    assert.equal(requests.filter(path=>path.endsWith("/glass-glsl.mjs")).length,1);
+    assert.equal(requests.filter(path=>path.endsWith("/webgl.mjs")).length,1);
     assert.deepEqual(errors,[]);
   });
 
-  for (const failed of ["module","shader"]) await t.test("a rejected "+failed+" reports before the other load finishes",async t=>{
+  for (const failed of ["module","glsl","shader"]) await t.test("a rejected "+failed+" reports before the other load finishes",async t=>{
     const page=await browser.newPage();
     t.after(()=>page.close());
     await serve(page);
     await page.route("**/fault.html",route=>route.fulfill({contentType:"text/html",
       body:"<!doctype html><canvas></canvas><canvas hidden></canvas>"}));
-    // Leave one half unresolved. Neither failure should have to wait
-    // for the other resource or lose its diagnostic to startup timeout.
+    // Keep the other requests unresolved. A failure must retain its
+    // diagnostic even if the renderer module never finishes loading.
+    if (failed==="glsl") await page.route("**/glass-glsl.mjs",route=>route.abort());
     await page.route("**/webgl.mjs",route=>failed==="module" ? route.abort() :
       route.fulfill({contentType:"text/javascript",body:"await new Promise(()=>{});"}));
     await page.goto("http://localhost/fault.html");
@@ -274,6 +277,6 @@ test("packaged WebGL 2 startup",async t=>{
           }});
       });
     },{version:versions[0],failed});
-    assert.deepEqual(outcome,{reason:failed==="module" ? "webgl-pipeline" : "shader-load",aborted:true,hidden:true});
+    assert.deepEqual(outcome,{reason:failed==="shader" ? "shader-load" : "webgl-pipeline",aborted:true,hidden:true});
   });
 });

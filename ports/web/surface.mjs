@@ -334,13 +334,15 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
         if (signal.aborted) return;
         if (!gl) return fallback(null,"webgl-context");
         webglBound = true;
-        // The generated GLSL and the original source are independent.
-        // Start both only once we own a permitted WebGL context. Keep
-        // loader failures classified separately from module failures.
-        let module, source;
+        // Start all three requests only after acquiring a permitted
+        // context. The module map shares the GLSL import with webgl.mjs
+        // without waiting for that file to download and parse.
+        let module;
         try {
-          [module, source] = await Promise.all([
-            import("./webgl.mjs").catch(error => { throw {reason:"webgl-pipeline", error}; }),
+          const pipelineError = error => { throw {reason:"webgl-pipeline", error}; };
+          [module] = await Promise.all([
+            import("./webgl.mjs").catch(pipelineError),
+            import("./glass-glsl.mjs").catch(pipelineError),
             load().catch(error => { throw {reason:"shader-load", error}; }),
           ]);
         } catch ({reason, error}) {
@@ -354,7 +356,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
         if (signal.aborted || reduced.matches || opaque()) return;
         const restored = restoringWebGL;
         restoringWebGL = false;
-        next = await module.openWebGLRenderer(canvas, () => source, signal, overlay, gl, preferStandalone, {
+        next = await module.openWebGLRenderer(canvas, () => code, signal, overlay, gl, preferStandalone, {
           restored,
           lowMemory: recoveryScale === 1,
           warmArtwork: layers.some(layer => layer[usesArtwork]),

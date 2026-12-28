@@ -582,7 +582,7 @@ On `dev`, set `webgpu: false` on `mountSurface` to go straight to WebGL 2 on a s
 
 In the 0.3 development build each renderer gets **15 seconds** for asynchronous setup. If a WebGPU adapter or device stalls before the canvas is bound, WebGL 2 gets its own attempt. A stalled shader download or pipeline leaves the controls opaque. Set `startupTimeoutMs` on `mountSurface` or `useEditorGlass` to change the deadline in milliseconds. Use `0` to disable it. Changing it through `setLayout` or the hook applies to the next attempt. Timers cannot interrupt synchronous work on the browser's main thread.
 
-As soon as a surface acquires a WebGL 2 context, it loads the renderer module and the shader source in parallel. A custom shader loader can now run before the module finishes downloading. Honor its abort signal so a module failure releases pending work. Controls remain usable while both requests finish and Glassloom checks the source.
+As soon as a surface acquires a WebGL 2 context, it requests the renderer module, the generated GLSL module and the original shader source together. The browser shares the GLSL module with the renderer. A custom shader loader can run before either module finishes downloading. Honor its abort signal so a module failure releases pending work. Controls remain usable while the requests finish and Glassloom checks the source.
 
 WebGL 2 submits both shader stages before checking the link. It uses `KHR_parallel_shader_compile` when available. Otherwise it waits for a GPU fence before querying the link status. This gives the browser time to process input, but setup can take longer and the final check may still block.
 
