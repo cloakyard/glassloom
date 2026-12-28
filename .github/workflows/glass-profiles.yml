@@ -13,6 +13,11 @@ on:
       - '.github/actions/rust-toolchain/**'
       - '.github/workflows/glass-profiles.yml'
       - 'crates/glassloom/src/calibration.rs'
+      - 'crates/glassloom/examples/typography.rs'
+      - 'crates/glassloom/src/typography.rs'
+      - 'crates/glassloom/src/label.rs'
+      - 'patches/zed-linux-text-advance.patch'
+      - 'scripts/ubuntu-software-vulkan'
       - 'crates/glassloom/tests/navigation-columns.json'
       - 'crates/glassloom/tests/tab-search.json'
       - 'ports/linux/examples/web_profiles.rs'
@@ -301,11 +306,20 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libxkbcommon-x11-dev libwayland-dev libfontconfig-dev libasound2-dev libudev-dev \
-            libxcb-xkb-dev libxcb-xinput-dev libx11-xcb-dev libvulkan-dev mesa-vulkan-drivers
+            libxcb-xkb-dev libxcb-xinput-dev libx11-xcb-dev libvulkan-dev mesa-vulkan-drivers \
+            xvfb xauth dbus-x11 fonts-dejavu-core
           rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
           ./scripts/prepare-linux
       - name: Compare browser uniforms against the native Rust resolver
         run: node site/scripts/test-profiles.mjs --native
+      - name: Check fractional line advances in Linux GPUI
+        run: |
+          cargo build --locked --manifest-path ports/linux/Cargo.toml --example typography
+          export XDG_RUNTIME_DIR=$(mktemp -d)
+          timeout 60s xvfb-run -a dbus-run-session -- scripts/ubuntu-software-vulkan bash -ec '
+            ports/linux/target/debug/examples/typography > "$RUNNER_TEMP/layout.csv"
+            test "$(wc -l < "$RUNNER_TEMP/layout.csv")" -eq 34
+          '
       - name: Compare Linux Vulkan backdrops through 100 resize and restore cycles
         run: cargo run --locked --manifest-path ports/linux/Cargo.toml --example backdrop_regions -- --lifecycle
       - name: Compare clipped, tiny and mixed Linux backdrops with full snapshots
