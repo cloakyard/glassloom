@@ -160,7 +160,7 @@ async function initialize(gl, canvas, overlay, signal, standalone, {lowMemory = 
   const releaseImage = entry => gl.deleteTexture(entry.handle);
   let capacity = 0, bound = -1, pass = 0;
   let glass, ink, copy, box, uniforms, frame, target, snapshot, artwork;
-  let tile, copyOrigin;
+  let tile, tileSide, copyOrigin;
   let glassHeight, inkHeight, lastHeight = 0, lastInkHeight = 0;
   let snapshotFrame, retained, filteredDepth = 0, capacityLevels = 0;
   // Try the canvas and one snapshot first, even on a 1x retry. Reserve
@@ -304,6 +304,11 @@ async function initialize(gl, canvas, overlay, signal, standalone, {lowMemory = 
     gl.deleteFramebuffer(snapshotFrame);
     releaseTarget();
     gl.deleteTexture(snapshot);
+    // Keep a useful transfer tile across neighbouring resize steps.
+    if (tile && tileSide > 128 && 8*tileSide*tileSide > w*h) {
+      gl.deleteTexture(tile);
+      tile = undefined;
+    }
     snapshotFrame = retained = snapshot = undefined;
     capacityLevels = 0;
   }
@@ -351,10 +356,24 @@ async function initialize(gl, canvas, overlay, signal, standalone, {lowMemory = 
   // check even with separate bindings. Reuse one small texture and the
   // presentation shader. Never sample the attached snapshot while writing.
   function copyTiles(updates) {
-    const side = 128;
-    // WebGL cannot copy an RGB default framebuffer into RGBA storage.
-    // A canvas supplied with alpha enabled still needs all four channels.
-    tile ??= texture(1, side, side, gl.getContextAttributes()?.alpha === false ? gl.RGB8 : gl.RGBA8);
+    // Each tile switches from copying the canvas to drawing the snapshot.
+    // Amortize that handoff for large overlapping panels at 2× and 3×.
+    // Grow only on demand, never during a low-memory retry. Above the
+    // 128 px minimum, cap scratch storage at 1/8 of the source and 1 MiB.
+    let side = tile ? tileSide : 128;
+    if (!lowMemory && side < 512) {
+      for (const {width:w,height:h} of updates) {
+        // A long, narrow strip alone doesn't justify a bigger texture.
+        while (side < 512 && w*h > side*side && 8*(side*2)**2 <= width*height) side *= 2;
+        if (side === 512) break;
+      }
+    }
+    if (!tile || side !== tileSide) {
+      gl.deleteTexture(tile);
+      // An RGB default framebuffer cannot be copied into RGBA storage.
+      tile = texture(1, side, side, gl.getContextAttributes()?.alpha === false ? gl.RGB8 : gl.RGBA8);
+      tileSide = side;
+    }
     gl.bindTexture(tex, tile);
     bindSnapshot(gl.DRAW_FRAMEBUFFER);
     gl.useProgram(copy);

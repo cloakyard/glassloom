@@ -112,6 +112,8 @@ on:
       - 'site/scripts/test-adaptive-material.mjs'
       - 'site/scripts/test-dock-startup.mjs'
       - 'site/scripts/test-webgl-validation.mjs'
+      - 'site/scripts/test-webgl-tiles.mjs'
+      - 'site/scripts/test-adaptive-reuse.mjs'
       - 'site/scripts/test-standalone-consumer.mjs'
       - 'site/scripts/test-contact-overlap.mjs'
       - 'site/scripts/test-slider-endpoints.mjs'
@@ -584,6 +586,8 @@ jobs:
           GLASSLOOM_WEB_PACKAGE: ${{ runner.temp }}/unpacked/glassloom-web
         run: |
           node site/scripts/measure-render-state.mjs "$GLASSLOOM_WEB_PACKAGE"/glassloom-*
+          node site/scripts/test-webgl-tiles.mjs "$GLASSLOOM_WEB_PACKAGE"/glassloom-*
+          node site/scripts/test-adaptive-reuse.mjs "$GLASSLOOM_WEB_PACKAGE"/glassloom-*
           node site/scripts/measure-coast.mjs "$GLASSLOOM_WEB_PACKAGE"
           node site/scripts/test-menu-handoff.mjs "$GLASSLOOM_WEB_PACKAGE"
           node site/scripts/test-menu-handoff.mjs "$GLASSLOOM_WEB_PACKAGE" --dark
