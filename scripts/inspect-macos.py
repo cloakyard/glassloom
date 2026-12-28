@@ -20,6 +20,12 @@ ROOT = Path(__file__).resolve().parents[1]
 CACHE = ROOT / "target/inspect-macos"
 CARGO = ROOT / "target/inspect-rust"
 NATIVE = "reference/inspection"
+RAPID_TOGGLES = [
+    "mouse-rapid-double", "mouse-rapid-triple", "mouse-rapid-next", "mouse-rapid-away",
+    "mouse-rapid-far-click", "mouse-rapid-reject", "key-rapid-reject",
+    "key-rapid-double", "key-rapid-click", "mouse-rapid-space",
+    "touch-rapid-click", "mouse-rapid-tap", "touch-rapid-double",
+]
 CATALOG = {
     "native/context": dict(name="Point menu", source=f"{NATIVE}/context.rs",
                            implementation="crates/glassloom/src/menu.rs",
@@ -105,7 +111,11 @@ CATALOG = {
                                     "mouse-owner", "mouse-away", "mouse-takeover",
                                     "touch-escape", "touch-deactivate", "touch-key", "mouse-key-burst",
                                     "mouse-relocate", "touch-relocate",
-                                    "mouse-transfer", "mouse-transfer-burst", "touch-transfer", "touch-transfer-burst"]),
+                                    "mouse-transfer", "mouse-transfer-burst", "touch-transfer", "touch-transfer-burst"] + RAPID_TOGGLES),
+    "native/toggle": dict(name="Toggle button", source=f"{NATIVE}/scenes.rs",
+                          implementation="crates/glassloom/src/button.rs",
+                          scenarios=RAPID_TOGGLES + ["touch-rapid-padding", "touch-rapid-padding-click",
+                                                     "mouse-rapid-padding"]),
     "native/command": dict(name="Soundings button", source=f"{NATIVE}/scenes.rs",
                            implementation="crates/glassloom/src/button.rs",
                            scenarios=["press-return", "press-exit", "key-press", "lost-burst",
@@ -173,7 +183,7 @@ CATALOG = {
                                         "touch-escape", "touch-deactivate", "touch-key",
                                         "touch-drag-escape", "touch-drag-deactivate", "touch-drag-key",
                                         "mouse-transfer", "mouse-transfer-burst", "touch-transfer",
-                                        "touch-transfer-burst", "touch-drag-transfer", "touch-drag-transfer-burst"]),
+                                        "touch-transfer-burst", "touch-drag-transfer", "touch-drag-transfer-burst"] + RAPID_TOGGLES + ["mouse-rapid-stay", "mouse-rapid-reverse"]),
     "native/library": dict(name="Place Library", source=f"{NATIVE}/library.rs",
                            implementation="crates/glassloom/examples/library/scene.rs",
                            starterFiles=["library/scene.rs", "library/settings.rs"],

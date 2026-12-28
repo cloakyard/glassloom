@@ -103,6 +103,37 @@ impl Frame {
         if self.stage == "rollback" {
             self.check("restoredPixels", json!(true), json!(!changed));
         }
+        if self.stage == "final" && scenario.contains("-rapid-") {
+            let expected: &[bool] = match scenario {
+                "mouse-rapid-stay" | "mouse-rapid-away" => &[true],
+                "mouse-rapid-far-click" if scene != "native/soundings" => &[true],
+                "mouse-rapid-reject" | "key-rapid-reject" => &[true, true],
+                "mouse-rapid-triple" => &[true, false, true],
+                _ => &[true, false],
+            };
+            self.check(
+                "toggleRequests",
+                json!(expected),
+                self.state["toggleRequests"].clone(),
+            );
+            if scene == "native/toggle" {
+                // The body inside the button excludes its keyboard focus ring.
+                self.check(
+                    "settledToggle",
+                    json!(*expected.last().unwrap()),
+                    json!(self.changed_in(&prior[0], [166, 96, 194, 104])),
+                );
+            }
+            if scene == "native/soundings" {
+                // Sample across both thumb centers inside the focus ring.
+                self.check(
+                    "settledSwitch",
+                    json!(*expected.last().unwrap()),
+                    json!(self.changed_in(&prior[0], [168, 96, 192, 104])),
+                );
+            }
+            return;
+        }
         if self.stage == "final" && matches!(scene, "native/strength" | "native/soundings") {
             let commits = scenario.ends_with("-relocate")
                 || scenario.ends_with("-disable")
@@ -842,6 +873,14 @@ fn capture(
         scenes::menu::verify(&mut frame, scenario);
     } else if scene == "native/split" {
         scenes::split::verify(&mut frame, scenario);
+    } else if scene == "native/toggle" {
+        // The selected button paints an accent face in place of the lens.
+        let lens = !w.reduced_transparency() && frame.state["value"] == false;
+        frame.check(
+            "toggleLenses",
+            json!(usize::from(lens)),
+            json!(lenses.len()),
+        );
     } else if scene == "native/check" {
         frame.check("flatFace", json!(0), json!(lenses.len()));
     } else if scene != "native/tabs" {

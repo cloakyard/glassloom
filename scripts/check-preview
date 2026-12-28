@@ -265,7 +265,9 @@ links=evidence/interaction/links
 "$python" scripts/check-aperture-work.py
 "$python" scripts/check-adaptive-motion.py
 "$python" scripts/check-slider-ownership.py
-"$python" -m unittest scripts.test_inspect_macos.NativeQuery scripts.test_inspect_macos.Inspection.test_picker_choice_replacement \
+"$python" -m unittest scripts.test_inspect_macos.NativeQuery \
+    scripts.test_inspect_macos.Inspection.test_queued_toggles \
+    scripts.test_inspect_macos.Inspection.test_picker_choice_replacement \
     scripts.test_inspect_macos.Inspection.test_picker_catch_during_return \
     scripts.test_inspect_macos.Inspection.test_picker_shared_capsule_reversal \
     scripts.test_inspect_macos.Inspection.test_picker_follow_up_before_paint

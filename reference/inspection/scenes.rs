@@ -45,6 +45,7 @@ enum Control {
     Soundings(bool),
     Command(usize),
     Check(bool),
+    Toggle(bool),
     Range(usize),
     Copies(usize),
     PointMenu(usize),
@@ -73,6 +74,8 @@ struct Viewer {
     relocated: Option<bool>,
     replaced_choice: Option<usize>,
     shared_picker: bool,
+    toggle_requests: Option<Vec<bool>>,
+    reject_next: bool,
     switch_disabled: bool,
     finish_disabled_drag: bool,
     scroll: crate::scroll::Scroll,
@@ -87,7 +90,16 @@ impl Render for Viewer {
         let view = cx.weak_entity();
         let change = move |value, cx: &mut App| {
             let _ = view.update(cx, |host, cx| {
+                if let Some(values) = &mut host.toggle_requests
+                    && let Control::Soundings(v) | Control::Check(v) | Control::Toggle(v) = value
+                {
+                    values.push(v);
+                }
                 host.changes += 1;
+                if std::mem::take(&mut host.reject_next) {
+                    // Deliberately leave the host unchanged, without notifying.
+                    return;
+                }
                 host.value = value;
                 cx.notify();
             });
@@ -113,6 +125,12 @@ impl Render for Viewer {
             Control::Scroll(_) => self
                 .scroll
                 .render(move |_, cx| change(Control::Scroll(0.), cx)),
+            Control::Toggle(checked) => centered().track_focus(&self.root).child(
+                GlassButton::toggle("soundings", "Soundings", checked, move |v, _, cx| {
+                    change(Control::Toggle(v), cx)
+                })
+                .in_touch_target(size(px(152.), px(56.))),
+            ),
             Control::Check(checked) => centered()
                 .relative()
                 .track_focus(&self.root)
@@ -304,6 +322,7 @@ pub fn open(cx: &mut App, scene: &str, scenario: &str) -> gpui::AnyWindowHandle 
         "native/scroll" => Control::Scroll(0.),
         "native/command" => Control::Command(0),
         "native/check" => Control::Check(false),
+        "native/toggle" => Control::Toggle(false),
         "native/range" => Control::Range(usize::from(shared_picker)),
         "native/stepper" => Control::Copies(5),
         "native/context" => Control::PointMenu(0),
@@ -336,6 +355,7 @@ pub fn open(cx: &mut App, scene: &str, scenario: &str) -> gpui::AnyWindowHandle 
                 value,
                 Control::Strength(_)
                     | Control::Check(_)
+                    | Control::Toggle(_)
                     | Control::Timeline(_)
                     | Control::PointMenu(_)
             ) {
@@ -352,6 +372,8 @@ pub fn open(cx: &mut App, scene: &str, scenario: &str) -> gpui::AnyWindowHandle 
                 relocated,
                 replaced_choice: None,
                 shared_picker,
+                toggle_requests: scenario.contains("-rapid-").then(Vec::new),
+                reject_next: false,
                 switch_disabled: false,
                 finish_disabled_drag,
                 scroll: Default::default(),
@@ -384,6 +406,7 @@ enum Input {
     SwapCommand(bool),
     ReplaceChoice(Option<usize>),
     SetRange(usize),
+    RejectToggle,
     ReduceMotion,
     Contact {
         id: u32,
@@ -426,7 +449,7 @@ enum Contact {
     Cancel,
 }
 
-fn sample(id: u32, phase: Contact, x: u16, y: u16, expect: &'static [&'static str]) -> Input {
+const fn sample(id: u32, phase: Contact, x: u16, y: u16, expect: &'static [&'static str]) -> Input {
     Input::Contact {
         id,
         phase,
@@ -1175,6 +1198,100 @@ pub fn actions(scene: &str, scenario: &str) -> Vec<Action> {
                 steps.push(step("release", Release(x, y), 1));
             }
             steps.push(step("final", WaitMs(520), 1));
+            steps
+        }
+        ("native/check" | "native/toggle" | "native/soundings", name)
+            if name.contains("-rapid-") =>
+        {
+            // Use the visible label of the checkbox and the switch's left
+            // endpoint. A key can force a paint, so exercise both orders.
+            const PRESS: Input = Press(171, 100);
+            const LIFT: Input = Release(171, 100);
+            const BEGIN: Input = sample(1, Down, 171, 100, &["begin"]);
+            const TAP: Input = sample(1, Up, 171, 100, &["tap"]);
+            const PAD: Input = sample(1, Down, 171, 123, &["begin"]);
+            const PAD_UP: Input = sample(1, Up, 171, 123, &["tap"]);
+            let toggle = |stage, input, on, changes| Action {
+                stage,
+                input,
+                changes,
+                expected: match scene {
+                    "native/check" => Control::Check(on),
+                    "native/toggle" => Control::Toggle(on),
+                    _ => Control::Soundings(on),
+                },
+            };
+            let mut steps = vec![toggle("initial", Initial, false, 0)];
+            if name.starts_with("key-") || name.ends_with("-space") {
+                steps.push(toggle("focus", FocusNext, false, 0));
+            }
+            let (inputs, on, changes): (&'static [Input], _, _) = match name {
+                "mouse-rapid-double" => (&[PRESS, LIFT, PRESS, LIFT], false, 2),
+                "mouse-rapid-triple" => (&[PRESS, LIFT, PRESS, LIFT, PRESS, LIFT], true, 3),
+                "mouse-rapid-next" | "mouse-rapid-away" | "mouse-rapid-far-click" => {
+                    (&[PRESS, LIFT, PRESS], true, 1)
+                }
+                "key-rapid-reject" => (&[RejectToggle, Space], false, 1),
+                "mouse-rapid-reject" => (&[RejectToggle, PRESS, LIFT], false, 1),
+                "key-rapid-double" => (&[Space, Space], false, 2),
+                "key-rapid-click" => (&[Space, PRESS, LIFT], false, 2),
+                "mouse-rapid-space" => (&[PRESS, LIFT, Space], false, 2),
+                "touch-rapid-click" => (&[BEGIN, TAP, PRESS, LIFT], false, 2),
+                "mouse-rapid-tap" => (&[PRESS, LIFT, BEGIN, TAP], false, 2),
+                "touch-rapid-double" => (&[BEGIN, TAP, BEGIN, TAP], false, 2),
+                "touch-rapid-padding" => (&[PAD, PAD_UP, PAD, PAD_UP], false, 2),
+                "touch-rapid-padding-click" => (&[PAD, PAD_UP, PRESS, LIFT], false, 2),
+                "mouse-rapid-padding" => (&[PRESS, LIFT, PAD, PAD_UP], false, 2),
+                "mouse-rapid-stay" => (
+                    &[
+                        PRESS,
+                        LIFT,
+                        Press(189, 100),
+                        Drag(198, 100),
+                        Release(198, 100),
+                    ],
+                    true,
+                    1,
+                ),
+                "mouse-rapid-reverse" => (
+                    &[PRESS, LIFT, Press(189, 100), Drag(171, 100), LIFT],
+                    false,
+                    2,
+                ),
+                _ => unreachable!(),
+            };
+            steps.push(toggle("queued", Burst(inputs), on, changes));
+            match name {
+                "mouse-rapid-next" => steps.push(toggle("release", LIFT, false, 2)),
+                "mouse-rapid-away" => {
+                    steps.push(toggle("drag", Drag(342, 50), true, 1));
+                    steps.push(toggle("outside", Release(342, 50), true, 1));
+                }
+                // Without a drag event a switch interprets even a distant
+                // up as a click. Buttons require release over their face.
+                "mouse-rapid-far-click" => {
+                    let switch = scene == "native/soundings";
+                    steps.push(toggle(
+                        "outside",
+                        Release(342, 50),
+                        !switch,
+                        if switch { 2 } else { 1 },
+                    ));
+                }
+                "key-rapid-reject" => steps.push(toggle("retry", Space, true, 2)),
+                "mouse-rapid-reject" => {
+                    steps.push(toggle("retry", PRESS, false, 1));
+                    steps.push(toggle("release", LIFT, true, 2));
+                }
+                _ => {}
+            }
+            let last = steps.last().unwrap();
+            steps.push(Action {
+                stage: "final",
+                input: WaitMs(650),
+                expected: last.expected,
+                changes: last.changes,
+            });
             steps
         }
         ("native/check", "click" | "lost-burst" | "restart-outside") => {
@@ -2178,6 +2295,7 @@ impl Input {
                 }
                 cx.notify();
             }),
+            RejectToggle => viewer(window).update(cx, |host, _| host.reject_next = true),
             SetPercent(percent) => viewer(window).update(cx, |host, cx| {
                 host.value = Control::Timeline(f64::from(percent) / 100.);
                 cx.notify();
@@ -2216,7 +2334,12 @@ impl Input {
             Burst(inputs) => {
                 let mut routes = vec![];
                 for input in inputs {
-                    assert!(input.apply(window, cx, contacts, timestamp).is_empty());
+                    let events = input.apply(window, cx, contacts, timestamp);
+                    if matches!(input, Contact { .. }) {
+                        routes.extend(events);
+                    } else {
+                        assert!(events.is_empty());
+                    }
                     if matches!(input, Press(..))
                         && let Some(entity) = window.root::<Viewer>().flatten()
                     {
@@ -2352,6 +2475,9 @@ impl Action {
         let entity = viewer(window);
         let host = entity.read(cx);
         let mut observed = json!({"input": self.input});
+        if let Some(values) = &host.toggle_requests {
+            observed["toggleRequests"] = json!(values);
+        }
         if matches!(host.value, Control::Views(_)) && host.pin.is_none() {
             // This scene has one keyboard stop, on the selected tab.
             observed["tabFocused"] = json!(window.focused(cx).is_some());
@@ -2391,6 +2517,19 @@ impl Action {
         }
         match self.input {
             Input::Contact { expect, .. } => check("actions", json!(expect), json!(actions)),
+            Input::Burst(inputs) if host.toggle_requests.is_some() => {
+                let mut expected = Vec::new();
+                for input in inputs {
+                    match input {
+                        Input::Press(..) if matches!(host.value, Control::Check(_)) => {
+                            expected.push("handled")
+                        }
+                        Input::Contact { expect, .. } => expected.extend_from_slice(expect),
+                        _ => {}
+                    }
+                }
+                check("actions", json!(expected), json!(actions));
+            }
             Input::Burst(inputs)
                 if matches!(host.value, Control::Check(_)) && host.pin.is_none() =>
             {

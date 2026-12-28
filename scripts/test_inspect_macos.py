@@ -121,15 +121,15 @@ class NativeQuery(unittest.TestCase):
         case.update(scene="native/check", scenario="mouse-rapid-reject")
         _, queued, final = case["observations"]["checkpoints"]
         click = [dict(kind=kind, args=[171, 100]) for kind in ("press", "release")]
-        queued.update(stage="queued", input=dict(kind="burst", args=[*click, dict(kind="reject-toggle")]),
+        queued.update(stage="queued", input=dict(kind="burst", args=[dict(kind="reject-toggle"), *click]),
                       changes=1, value=False, toggleRequests=[True], actions=["handled"])
         final.update(input=dict(kind="wait-ms", args=650))
         sample, = self.query(case, "--at", "171,100")["point"]["samples"]
-        self.assertEqual(sample["input"]["args"][-1], {"kind": "reject-toggle"})
+        self.assertEqual(sample["input"]["args"][0], {"kind": "reject-toggle"})
         self.assertEqual(sample["events"], click)
         self.assertEqual(sample["toggleRequests"], [True])
         self.assertFalse(sample["value"])
-        queued["input"]["args"] = [dict(kind="space"), dict(kind="reject-toggle")]
+        queued["input"]["args"] = [dict(kind="reject-toggle"), dict(kind="space")]
         frame = self.query(case, "--timeline", "--at", "171,100")["frames"][1]
         self.assertEqual(frame["point"]["samples"], [])
         self.assertEqual(frame["observations"]["toggleRequests"], [True])
@@ -750,6 +750,64 @@ class Inspection(unittest.TestCase):
                             image = run["image"]
                             self.assertEqual(hashlib.sha256((folder / image["file"]).read_bytes()).hexdigest(),
                                              image["sha256"])
+
+    def test_queued_toggles(self):
+        folder = mac.ROOT / "evidence/verification/queued-toggles"
+        report = json.loads((folder / "replays.json").read_bytes())
+        cases = report["cases"]
+        pairs = [(s, n) for s in ("native/soundings", "native/check", "native/toggle")
+                 for n in mac.CATALOG[s]["scenarios"] if "-rapid-" in n]
+        self.assertEqual([(c["scene"], c["scenario"]) for c in cases], pairs)
+        self.assertEqual(sum(len(c["steps"]) for c in cases), 165)
+        for control, old, new, checks in (("soundings", 47, 55, 3110), ("check", 26, 31, 1848),
+                                         ("toggle", 9, 16, 470)):
+            for version, passed in (("before", old), ("after", new)):
+                run = report[version][control]
+                self.assertEqual((run["passed"], run["scenarios"], run["checks"]), (passed, new, checks))
+        for c in cases:
+            name = c["scenario"]
+            switch = c["scene"] == "native/soundings"
+            control = c["scene"].split("/")[1]
+            with self.subTest(control=control, scenario=name):
+                before, after = c["before"], c["after"]
+                failed = name in {"mouse-rapid-double", "mouse-rapid-triple", "mouse-rapid-next",
+                                  "touch-rapid-click", "mouse-rapid-tap",
+                                  "mouse-rapid-padding", "touch-rapid-padding-click"} or (
+                    switch and name in {"mouse-rapid-stay", "mouse-rapid-reverse", "mouse-rapid-far-click"})
+                self.assertEqual(before["status"], "failed" if failed else "passed")
+                self.assertEqual(any(f["check"] == "final.toggleRequests" for f in before["failures"]), failed)
+                self.assertEqual((after["status"], after["failures"]), ("passed", []))
+                self.assertEqual(c["steps"]["queued"]["kind"], "burst")
+                expected = [True, False]
+                if name.endswith("-triple"):
+                    expected.append(True)
+                elif name.endswith("-reject"):
+                    expected = [True, True]
+                elif name.endswith(("-away", "-stay")) or (not switch and name.endswith("-far-click")):
+                    expected = [True]
+                for run in (before, after):
+                    self.assertEqual(list(c["steps"]), list(run["observed"]))
+                    for stage, digest in run.get("pictures", {}).items():
+                        version = "before" if run is before else "after"
+                        path = folder / f"{control}-{name}-{version}-{stage}.png"
+                        self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), digest)
+                observed = after["observed"]
+                self.assertEqual(observed["final"]["requests"], expected)
+                for stage, state in observed.items():
+                    requests = expected
+                    if stage in ("initial", "focus"):
+                        requests = []
+                    elif stage == "queued" and name.endswith(("-next", "-far-click", "-reject")):
+                        requests = [True]
+                    elif stage == "retry" and name == "mouse-rapid-reject":
+                        requests = [True]
+                    value = requests[-1] if requests else False
+                    if name.endswith("-reject") and len(requests) == 1:
+                        value = False
+                    self.assertEqual((state["value"], state["changes"], state["requests"]),
+                                     (value, len(requests), requests), stage)
+                if not failed:
+                    self.assertEqual(before["observed"], observed)
 
     def test_picker_follow_up_before_paint(self):
         folder = mac.ROOT / "evidence/verification/picker-queued"
@@ -1613,7 +1671,16 @@ class Inspection(unittest.TestCase):
                         segments = stages["maintain"]["regions"]
                         self.assertTrue(segments["far"]["changed"])
                         self.assertFalse(segments["middle"]["changed"])
-                if scenario.startswith("touch-"):
+                if "-rapid-" in scenario:
+                    queued, = [f for f in frames if f["stage"] == "queued"]
+                    contacts = [e for e in queued["input"]["args"] if e["kind"] == "contact"]
+                    taps = 2 if scenario in ("touch-rapid-double", "touch-rapid-padding") else int(
+                        scenario.startswith("touch-") or scenario.endswith(("-tap", "-padding")))
+                    self.assertEqual(len(contacts), taps * 2)
+                    self.assertEqual([a for a in queued["actions"] if a != "handled"], ["begin", "tap"] * taps)
+                    for f in frames:
+                        self.assertEqual(f["changes"], len(f["toggleRequests"]))
+                elif scenario.startswith("touch-"):
                     contacts = [f for f in frames if f["input"]["kind"] == "contact"]
                     self.assertGreaterEqual(len(contacts), 2)
                     self.assertEqual(contacts[0]["actions"], ["begin"])
@@ -1735,6 +1802,9 @@ class Inspection(unittest.TestCase):
                 if name == "native/check":
                     areas = {"label", "box", "counter"}
                     expected = 2 if scenario == "key-toggle" else 1
+                    if scenario in mac.RAPID_TOGGLES:
+                        expected = {"mouse-rapid-triple": 3, "mouse-rapid-away": 1,
+                                    "mouse-rapid-far-click": 1}.get(scenario, 2)
                     if "transfer" in scenario:
                         areas.add("pin")
                         expected = 0
