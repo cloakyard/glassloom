@@ -36,7 +36,7 @@ def capture(path, binary, delay, mode, hz):
     path.write_text(json.dumps(trace, separators=(",", ":")) + "\n")
 
 
-def verify(root):
+def verify(root, *, work=(24, 8, 884736)):
     hashes = check_receipts(root, sequence)
     rows = []
     conditions = None
@@ -48,7 +48,7 @@ def verify(root):
         policy = "default" if delay == 450 else "pause"
         result = measure(trace, 1920, mode, hz, 3, policy, cadence=True)
         # A zero Metal timestamp is an observed skip. Preserve its identity.
-        assert (result["lenses"], result["copies"], result["pixels_per_draw"]) == (24, 8, 884736), name
+        assert (result["lenses"], result["copies"], result["pixels_per_draw"]) == work, name
         assert result["pre_input"] > 0 and delay <= trace["delay_ms"] < delay + 500, name
         assert timestamp(trace["quiet_ms"]) and 0 < trace["quiet_ms"] <= trace["delay_ms"], name
         assert result["order_valid"] and not result["missing_callbacks"], name
