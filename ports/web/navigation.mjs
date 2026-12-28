@@ -67,8 +67,9 @@ function bindTabs(group, onChange, showTogether) {
     throw new Error("Tabs need unique IDs and an enabled choice");
   }
   activate(initial);
-  for (const tab of tabs) tab.addEventListener("click", () => {
-    if (!group.contains(tab) || !availableTab(tab) || disabledRegion(group)) return;
+  for (const tab of tabs) tab.addEventListener("click", event => {
+    if (event.defaultPrevented || !group.contains(tab) || !availableTab(tab) || disabledRegion(group)) return;
+    tabNavigation.set(event, group);
     const changed = activate(tab);
     const scope = group.getRootNode(), focus = scope.activeElement;
     if (changed) onChange(tab.id);
@@ -76,20 +77,26 @@ function bindTabs(group, onChange, showTogether) {
     if (!signal.aborted && active===tab && scope.activeElement===focus) tab.focus();
   }, {signal});
   group.addEventListener("keydown", event => {
-    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
-        composing(event) || disabledRegion(group)) return;
+    if (!known.has(event.target) || event.defaultPrevented || event.altKey || event.ctrlKey ||
+        event.metaKey || event.shiftKey || composing(event)) return;
+    const key = event.key;
+    const horizontal = key === "ArrowLeft" || key === "ArrowRight";
+    const vertical = key === "ArrowUp" || key === "ArrowDown";
+    if (key !== "Home" && key !== "End") {
+      if (!horizontal && !vertical) return;
+      if (vertical !== (group.getAttribute("aria-orientation") === "vertical")) return;
+    }
+    if (disabledRegion(group)) return;
     const choices = enabled(), i = choices.indexOf(event.target);
     if (i < 0) return;
-    const vertical = group.getAttribute("aria-orientation") === "vertical";
-    const rtl = getComputedStyle(group).direction === "rtl";
-    const next = vertical ? "ArrowDown" : rtl ? "ArrowLeft" : "ArrowRight";
-    const previous = vertical ? "ArrowUp" : rtl ? "ArrowRight" : "ArrowLeft";
     let index;
-    if (event.key === next) index = (i + 1) % choices.length;
-    else if (event.key === previous) index = (i + choices.length - 1) % choices.length;
-    else if (event.key === "Home") index = 0;
-    else if (event.key === "End") index = choices.length - 1;
-    else return;
+    if (key === "Home") index = 0;
+    else if (key === "End") index = choices.length - 1;
+    else {
+      const rtl = horizontal && getComputedStyle(group).direction === "rtl";
+      const forward = horizontal ? (key === "ArrowRight") !== rtl : key === "ArrowDown";
+      index = (i + (forward ? 1 : choices.length - 1)) % choices.length;
+    }
     event.preventDefault();
     tabNavigation.set(event, group);
     const tab = choices[index];
@@ -124,6 +131,7 @@ export function mountTabDock(root, {selection, hiddenSections = [], order = [], 
   const tabs = bindTabs(root, select, () => joined);
   // Explicitly choosing the temporary fallback replaces a hidden key.
   function reselect(event) {
+    if (event.defaultPrevented || tabNavigation.get(event) !== root) return;
     const tab = event.target.closest('button[role="tab"]');
     if (tab && availableTab(tab) && tab.id === tabs.value && selection !== tab.id && !disabledRegion(root)) select(tab.id);
   }

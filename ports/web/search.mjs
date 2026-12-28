@@ -1,4 +1,5 @@
 import {followEditingViewport} from "./editing-viewport.mjs";
+import {disabledRegion} from "./contact.mjs";
 
 // A native editor owns selection, undo and marked text. The host supplies
 // synchronous {id, name, ...} matches in display order and renders the results.
@@ -13,6 +14,8 @@ export function mountSearch(root, {matches, onChange = () => {}, onHighlight = (
   followEditingViewport(input, events.signal);
   const listen = (node, type, fn) => node.addEventListener(type, fn, {signal: events.signal});
   const active = () => input.getRootNode().activeElement;
+  const available = node => root.contains(node) && !node.matches(":disabled") &&
+    !node.closest("[hidden]") && !disabledRegion(node);
   let query = input.value, scope = Math.max(0, scopes.findIndex(node => node.checked));
   let composing = false, cursor = -1, results = [], serial = 0;
   input.setAttribute("aria-controls", list.id);
@@ -25,7 +28,7 @@ export function mountSearch(root, {matches, onChange = () => {}, onHighlight = (
     const node = list.children[index];
     if (!node) {
       input.removeAttribute("aria-activedescendant");
-      list.scrollTop = 0;
+      if (!list.hidden) list.scrollTop = 0;
       if (previous !== -1) onHighlight(null);
       return;
     }
@@ -39,28 +42,35 @@ export function mountSearch(root, {matches, onChange = () => {}, onHighlight = (
     if (previous !== index) onHighlight(results[index]);
   }
 
+  // Keep an open list expanded across edits. Swap the options in one
+  // mutation so an assistive client never sees an intermediate collapse.
+  function replaceOptions(options = []) {
+    const open = options.length > 0;
+    if (open || list.hasChildNodes()) list.replaceChildren(...options);
+    if (list.hidden === open) list.hidden = !open;
+    if (input.getAttribute("aria-expanded") !== String(open)) input.setAttribute("aria-expanded", String(open));
+  }
+
   function close() {
     highlight(-1);
-    input.setAttribute("aria-expanded", "false");
-    list.hidden = true;
-    list.replaceChildren();
+    replaceOptions();
   }
 
   function suggest() {
-    close();
-    if (composing || active() !== input || !query || !results.length) return;
+    highlight(-1);
+    if (events.signal.aborted || composing || active() !== input || !query || !results.length || !available(input))
+      return replaceOptions();
     // Detach the old nodes on refresh. A delayed activation of option 2
     // must never submit a new occupant of the same slot.
-    for (const item of results.slice(0, 8)) {
+    const options = results.slice(0, 8).map(item => {
       const option = root.ownerDocument.createElement("div");
       option.id = list.id + "-" + ++serial;
       option.setAttribute("role", "option");
       option.setAttribute("aria-selected", "false");
       option.textContent = item.name;
-      list.append(option);
-    }
-    list.hidden = false;
-    input.setAttribute("aria-expanded", "true");
+      return option;
+    });
+    replaceOptions(options);
   }
 
   function refresh(open = true) {
@@ -68,9 +78,10 @@ export function mountSearch(root, {matches, onChange = () => {}, onHighlight = (
     if (open) suggest();
     else close();
     if (empty) {
-      empty.hidden = results.length !== 0;
+      const hidden = results.length !== 0;
+      if (empty.hidden !== hidden) empty.hidden = hidden;
       const term = empty.querySelector("[data-query]");
-      if (term) term.textContent = query;
+      if (term && term.textContent !== query) term.textContent = query;
     }
     onChange({query, scope, results});
   }
@@ -79,6 +90,15 @@ export function mountSearch(root, {matches, onChange = () => {}, onHighlight = (
     scope = index;
     scopes[index].checked = true;
     refresh();
+  }
+
+  function stepScope(direction) {
+    // A native radio can inherit its disabled state from a fieldset or
+    // an ancestor. Do not re-submit the current scope when it is alone.
+    for (let distance = 1; distance < scopes.length; distance++) {
+      const next = (scope + distance * direction + scopes.length) % scopes.length;
+      if (available(scopes[next])) return selectScope(next);
+    }
   }
 
   function submit(index) {
@@ -119,13 +139,14 @@ export function mountSearch(root, {matches, onChange = () => {}, onHighlight = (
     refresh();
   }
   listen(input, "compositionend", () => { composing = false; edit(); });
+  listen(input, "beforeinput", event => { if (!available(input)) event.preventDefault(); });
   listen(input, "input", event => { if (!composing && !event.isComposing) edit(); });
   listen(input, "keydown", event => {
     if (event.defaultPrevented || composing || event.isComposing || event.keyCode === 229 ||
-        event.metaKey || event.altKey) return;
+        event.metaKey || event.altKey || !available(input)) return;
     const key = event.key;
     if (event.ctrlKey && !event.shiftKey && scopes.length && (key === "PageUp" || key === "PageDown")) {
-      selectScope((scope + (key === "PageUp" ? -1 : 1) + scopes.length) % scopes.length);
+      stepScope(key === "PageUp" ? -1 : 1);
     } else if (key === "ArrowLeft" || key === "ArrowRight" || (event.ctrlKey && key === "a")) {
       highlight(-1);
       return;
@@ -145,8 +166,9 @@ export function mountSearch(root, {matches, onChange = () => {}, onHighlight = (
   });
   listen(list, "pointerdown", event => event.preventDefault());
   listen(list, "click", event => {
+    if (event.defaultPrevented || composing || active() !== input || !available(input) || !available(list)) return;
     const index = Array.prototype.indexOf.call(list.children, event.target);
-    if (index !== -1 && !composing && active() === input) submit(index);
+    if (index !== -1) submit(index);
   });
   // Clicking the text of a label can blur the editor before the browser
   // forwards its click to the radio. Keep the whole strip mounted.
@@ -155,9 +177,11 @@ export function mountSearch(root, {matches, onChange = () => {}, onHighlight = (
       if (event.button === 0 && event.target.closest("label")) event.preventDefault();
     });
     listen(group, "click", event => {
-      if (!event.detail || event.defaultPrevented) return;
+      if (event.defaultPrevented) return;
       const radio = event.target.closest("label")?.control ?? event.target;
-      if (!scopes.includes(radio) || radio.disabled) return;
+      if (!scopes.includes(radio)) return;
+      if (!available(radio)) return event.preventDefault();
+      if (!event.detail) return;
       if (radio !== event.target) {
         // A forwarded label click in WebKit has the same detail as a
         // keyboard click. Forward once here so arrows keep radio focus.
@@ -168,9 +192,11 @@ export function mountSearch(root, {matches, onChange = () => {}, onHighlight = (
     });
   }
   scopes.forEach((radio, index) => {
-    listen(radio, "change", () => { if (radio.checked) selectScope(index); });
+    listen(radio, "change", () => { if (radio.checked && available(radio)) selectScope(index); });
   });
-  for (const button of root.querySelectorAll("[data-clear]")) listen(button, "click", clear);
+  for (const button of root.querySelectorAll("[data-clear]")) listen(button, "click", event => {
+    if (!event.defaultPrevented && available(button) && available(input)) clear();
+  });
   if (scopes.length) scopes[scope].checked = true;
   if (group) group.hidden = !editing(active());
   refresh();

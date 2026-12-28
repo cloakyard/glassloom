@@ -422,7 +422,8 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
     }
   },{signal,capture:true});
   bar.addEventListener("click",e=>{
-    if (wide && stage==="selected" && e.target.closest('[role="tab"][aria-selected=true]'))
+    if (wide && stage==="selected" && !e.defaultPrevented && tabNavigation.get(e)===bar &&
+        e.target.closest('[role="tab"][aria-selected=true]'))
       change("tabs",e.timeStamp,"tab");
   },{signal});
   bar.addEventListener("keydown",e=>{

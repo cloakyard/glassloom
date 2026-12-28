@@ -23,7 +23,7 @@ export const tabTransit = new WeakMap();
 // keeps the last real destination selected for keyboard and focus return.
 export const tabAccessory = new WeakMap();
 
-// A prevented key may belong to the host. Only the dock that accepted
+// A prevented key or click may belong to the host. Only the dock that accepted
 // navigation can tell its Search accessory to restore the tab row.
 export const tabNavigation = new WeakMap();
 

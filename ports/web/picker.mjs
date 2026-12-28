@@ -1,4 +1,4 @@
-import {bindContact,claimTouch,disabledRegion,heldVertical,sameBox,watchChoices} from "./contact.mjs";
+import {bindContact,claimTouch,disabledRegion,heldVertical,sameBox,trackComposition,watchChoices} from "./contact.mjs";
 import {selectionMotion} from "./selection-motion.mjs";
 import {artwork,capsule,controlProfile} from "./dock-lens.mjs";
 import {usesArtwork} from "./surface.mjs";
@@ -6,7 +6,7 @@ import {usesArtwork} from "./surface.mjs";
 // Rasterize the text strip only when a label, selection, font or layout
 // changes. The optical face can then cross glyphs without moving the DOM.
 function pickerLayers(group,choices,state,options,needsFrame) {
-  const doc = group.ownerDocument, win = doc.defaultView, ink = artwork(doc);
+  const doc = group.ownerDocument, win = doc.defaultView;
   const {zoom=1.025,dispersion=.6} = options;
   if (!Number.isFinite(zoom) || zoom<1 || !Number.isFinite(dispersion) || dispersion<0 || dispersion>1)
     throw new RangeError("Invalid picker optics");
@@ -14,16 +14,31 @@ function pickerLayers(group,choices,state,options,needsFrame) {
   const enabled = () => state.lift>0 && !state.signal.aborted;
   const reset = () => group.removeAttribute("data-gl-picker-ink");
   let bounds, rendered;
+  function measure(box) {
+    const style = win.getComputedStyle(group);
+    const rtl = style.direction==="rtl";
+    const step = box.width/choices.length;
+    const index = rtl ? choices.length-1-state.index : state.index;
+    // Both the 252 and 300 pt SwiftUI controls gain 12 pt on each
+    // side. A percentage would overinflate a wide two-way picker.
+    const width = step-4+24*state.lift, height = box.height-16+16*state.lift;
+    bounds = {x:box.x+(index+.5)*step-width/2,y:box.y+(box.height-height)/2,width,height};
+    return {rtl,step,index};
+  }
+  // Keep icons and thumbnails in the DOM. A text-only rasterization
+  // would hide them during pickup and do unnecessary canvas work.
+  const dom = options.foreground === "dom";
+  const lens = {target:group,enabled,needsFrame,paintBounds:()=>bounds,material(box) {
+    if (dom) measure(box);
+    const {lift} = state;
+    return {role:"switch",controlBevel:"selection",profiles,radius:bounds.height/2,strength:0,lift,
+      magnification:1+(zoom-1)*lift,lensOpacity:lift*(2-lift),dispersion:dispersion*lift};
+  }};
+  if (dom) return [lens];
+  const ink = artwork(doc);
   return [
     {target:group,enabled,[usesArtwork]:true,material(box,scale,dark) {
-      const style = win.getComputedStyle(group);
-      const rtl = style.direction==="rtl";
-      const step = box.width/choices.length;
-      const index = rtl ? choices.length-1-state.index : state.index;
-      // Both the 252 and 300 pt SwiftUI controls gain 12 pt on each
-      // side. A percentage would overinflate a wide two-way picker.
-      const width = step-4+24*state.lift, height = box.height-16+16*state.lift;
-      bounds = {x:box.x+(index+.5)*step-width/2,y:box.y+(box.height-height)/2,width,height};
+      const {rtl,step,index} = measure(box);
       const wash = win.getComputedStyle(group,"::before").backgroundColor;
       const labels = choices.map(el=>{
         const css = win.getComputedStyle(el);
@@ -64,11 +79,7 @@ function pickerLayers(group,choices,state,options,needsFrame) {
       group.toggleAttribute("data-gl-picker-ink",live && rendered && enabled());
       rendered = false;
     },destroy:reset},
-    {target:group,enabled,needsFrame,paintBounds:()=>bounds,material() {
-      const {lift} = state;
-      return {role:"switch",controlBevel:"selection",profiles,radius:bounds.height/2,strength:0,lift,
-        magnification:1+(zoom-1)*lift,lensOpacity:lift*(2-lift),dispersion:dispersion*lift};
-    }},
+    lens,
   ];
 }
 
@@ -79,6 +90,7 @@ export function mountPicker(group, onChange, optics = {}) {
   const segmented = group.classList.contains("gl-segmented");
   const controller = new AbortController();
   const options = {signal: controller.signal};
+  const composing = trackComposition(group, controller.signal);
   let selected = -1;
   let preview = null;
   let drag = null;
@@ -116,8 +128,10 @@ export function mountPicker(group, onChange, optics = {}) {
     const position = cursor();
     if (segmented) group.toggleAttribute("data-gl-pointing",!!drag?.pointing);
     choices.forEach((button, i) => {
-      button.tabIndex = i === position ? 0 : -1;
-      button.setAttribute("aria-checked", String(i === selected));
+      const stop = i === position ? 0 : -1;
+      if (button.tabIndex !== stop) button.tabIndex = stop;
+      if (button.getAttribute("aria-checked") !== String(i === selected))
+        button.setAttribute("aria-checked", String(i === selected));
       button.toggleAttribute("data-pressed", i === drag?.over);
     });
     if (focus) choices[position]?.focus({preventScroll: !!drag});
@@ -145,6 +159,7 @@ export function mountPicker(group, onChange, optics = {}) {
     return available(i) ? i : -1;
   }
   group.addEventListener("keydown", e => {
+    if (e.defaultPrevented || composing(e)) return;
     group.removeAttribute("data-gl-direct");
     if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || disabledRegion(group)) return;
     const current = cursor();
@@ -237,6 +252,7 @@ export function mountPicker(group, onChange, optics = {}) {
   // Assistive activation has no pointer sequence. A pointer-generated click
   // following a cancelled press must never commit a second time.
   group.addEventListener("click", e => {
+    if (e.defaultPrevented || disabledRegion(group)) return;
     const i = choices.indexOf(e.target.closest("button"));
     if (!e.detail && available(i)) select(i);
   }, options);
@@ -246,7 +262,7 @@ export function mountPicker(group, onChange, optics = {}) {
   win.addEventListener("blur", reset, options);
   return {
     get layers() {
-      if (!segmented) throw new TypeError("A picker lens needs a gl-segmented text strip");
+      if (!segmented) throw new TypeError("A picker lens needs a gl-segmented strip");
       return layers ??= pickerLayers(group,choices,state,optics,motion.needsFrame);
     },
     update(value, unavailable = []) {
@@ -256,8 +272,11 @@ export function mountPicker(group, onChange, optics = {}) {
           (drag && (blocked.has(drag.origin) || blocked.has(drag.over)))) cancel();
       if (motion && value!==selected) motion.settle(selected,value);
       selected = value;
-      choices.forEach((button, i) => { button.disabled = blocked.has(i); });
-      group.setAttribute("aria-disabled", String(cursor() < 0));
+      choices.forEach((button, i) => {
+        if (button.disabled !== blocked.has(i)) button.disabled = blocked.has(i);
+      });
+      const disabled = String(cursor() < 0);
+      if (group.getAttribute("aria-disabled") !== disabled) group.setAttribute("aria-disabled", disabled);
       paint(focused);
     },
     focus() { paint(true); },
@@ -270,7 +289,7 @@ export function mountPicker(group, onChange, optics = {}) {
         group.style.removeProperty("--gl-index");
         group.style.removeProperty("--gl-lift");
         if (layers) {
-          layers[0].destroy();
+          layers[0].destroy?.();
           optics.invalidate?.();
         }
       }
