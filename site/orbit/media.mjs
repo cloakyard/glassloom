@@ -12,12 +12,18 @@ const data = (type,bytes) => "data:"+type+";base64,"+bytes.toString("base64");
 
 export function soundtrack() {
   const media = {};
+  // Some macOS FFmpeg packages omit libwebp. Use the standalone encoder
+  // only for that configuration so decoding errors still fail the build.
+  const encoders = execFileSync("ffmpeg",["-hide_banner","-encoders"],{encoding:"utf8"});
+  const webp = /\blibwebp\b/.test(encoders);
   for (const name of ["camp","woodland"]) {
     // Send the encoder's complete still image to stdout. The WebP muxer
     // in FFmpeg 6 tries to seek back to the RIFF size on a pipe, leaving
     // zero in the header and appending the four size bytes to the end.
-    const image = encode(["-i",join(film,name+".png"),"-frames:v","1",
-      "-c:v","libwebp","-quality","92","-f","image2pipe"]);
+    const input = join(film,name+".png");
+    const image = webp
+      ? encode(["-i",input,"-frames:v","1","-c:v","libwebp","-quality","92","-f","image2pipe"])
+      : execFileSync("cwebp",["-quiet","-q","92",input,"-o","-"],{maxBuffer:16*1024*1024});
     if (image.toString("ascii",0,4)!=="RIFF" || image.toString("ascii",8,12)!=="WEBP" ||
         image.readUInt32LE(4)!==image.length-8) throw Error("Incomplete WebP for "+name);
     media[name] = data("image/webp",image);

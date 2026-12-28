@@ -1,0 +1,145 @@
+{
+  "htmlSha256": "db1d238112b32344698e09650997d9a0b49853f407e2e72882c27d7284d2e6cf",
+  "chromium": "161.0.8219.4",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+  "normal": [
+    {
+      "width": 1318,
+      "height": 1896,
+      "draws": 5,
+      "textures": [
+        {
+          "width": 463,
+          "height": 71,
+          "levels": 1,
+          "foreground": true
+        },
+        {
+          "width": 1318,
+          "height": 1896,
+          "levels": 5
+        }
+      ],
+      "requestedTextureBytes": 13444092
+    }
+  ],
+  "retry": [
+    {
+      "width": 1318,
+      "height": 1896,
+      "draws": 5,
+      "textures": [
+        {
+          "width": 463,
+          "height": 71,
+          "levels": 1,
+          "foreground": true
+        },
+        {
+          "width": 1318,
+          "height": 1896,
+          "levels": 5
+        }
+      ],
+      "injected": true,
+      "requestedTextureBytes": 13444092
+    },
+    {
+      "width": 820,
+      "height": 1180,
+      "draws": 5,
+      "textures": [
+        {
+          "width": 820,
+          "height": 1180,
+          "levels": 4
+        },
+        {
+          "width": 288,
+          "height": 44,
+          "levels": 1,
+          "foreground": true
+        }
+      ],
+      "requestedTextureBytes": 5190564,
+      "screenshots": {
+        "initial": "170a3d0f2c963a11a26c00ca2a589bc3dcbd8e7153dd57dae6bdc52b4522c783",
+        "held": "4862d27c5ad68c341fcb29a12d8cfebe4dd1c891127e119d5b88f41cf3308a2a",
+        "settled": "170a3d0f2c963a11a26c00ca2a589bc3dcbd8e7153dd57dae6bdc52b4522c783"
+      }
+    }
+  ],
+  "single": [
+    {
+      "width": 820,
+      "height": 1180,
+      "draws": 5,
+      "textures": [
+        {
+          "width": 288,
+          "height": 44,
+          "levels": 1,
+          "foreground": true
+        },
+        {
+          "width": 820,
+          "height": 1180,
+          "levels": 4
+        }
+      ],
+      "requestedTextureBytes": 5190564
+    }
+  ],
+  "blocked": [
+    {
+      "width": 1318,
+      "height": 1896,
+      "draws": 5,
+      "textures": [
+        {
+          "width": 463,
+          "height": 71,
+          "levels": 1,
+          "foreground": true
+        },
+        {
+          "width": 1318,
+          "height": 1896,
+          "levels": 5
+        }
+      ],
+      "injected": true,
+      "requestedTextureBytes": 13444092
+    },
+    {
+      "width": 820,
+      "height": 1180,
+      "draws": 7,
+      "textures": [
+        {
+          "width": 820,
+          "height": 1180,
+          "levels": 4
+        },
+        {
+          "width": 820,
+          "height": 1180,
+          "levels": 1
+        },
+        {
+          "width": 288,
+          "height": 44,
+          "levels": 1,
+          "foreground": true
+        }
+      ],
+      "rejected": true,
+      "requestedTextureBytes": 9060964,
+      "screenshots": {
+        "initial": "170a3d0f2c963a11a26c00ca2a589bc3dcbd8e7153dd57dae6bdc52b4522c783",
+        "held": "4862d27c5ad68c341fcb29a12d8cfebe4dd1c891127e119d5b88f41cf3308a2a",
+        "settled": "170a3d0f2c963a11a26c00ca2a589bc3dcbd8e7153dd57dae6bdc52b4522c783"
+      }
+    }
+  ]
+}

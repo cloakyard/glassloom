@@ -164,7 +164,17 @@ try {
     const {attempts:blocked,renderer:blockedRenderer} = await launch(2,true,true);
     assert.equal(blockedRenderer,renderer);
     const direct = retry[1], fallback = blocked[1];
-    assert.deepEqual(direct.textures,single[0].textures,"Extra texture on automatic recovery");
+    // Recovery validates the backdrop before uploading foreground ink.
+    // Normal startup can preload it. Compare every request, including
+    // duplicates, without changing the order recorded in the report.
+    const allocations = list => list.toSorted((a,b) =>
+      Number(!!a.foreground)-Number(!!b.foreground) ||
+      a.width-b.width || a.height-b.height || a.levels-b.levels);
+    assert.deepEqual(allocations(direct.textures),allocations(single[0].textures),
+      "Automatic recovery changed the texture requests");
+    const target = {width:direct.width,height:direct.height,levels:1};
+    assert.deepEqual(allocations(fallback.textures),allocations([...direct.textures,target]),
+      "Rejected copy must add exactly one full-size texture");
     assert.deepEqual(fallback.screenshots,direct.screenshots,"Offscreen retry changed the glass");
     assert.equal(fallback.requestedTextureBytes-direct.requestedTextureBytes,
       direct.width*direct.height*4,"Expected exactly one extra target when the copy is rejected");
