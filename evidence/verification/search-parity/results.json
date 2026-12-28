@@ -1,0 +1,75 @@
+{
+  "desktop": {
+    "mac": {
+      "library_states": 38,
+      "toolbar_states": 98,
+      "max_row_center_error_pt": 0.0,
+      "max_highlight_error_pt": 0.0,
+      "max_empty_vertical_error_pt": 1.0
+    },
+    "windows": {
+      "library_states": 38,
+      "toolbar_states": 98,
+      "max_row_center_error_pt": 0.0,
+      "max_highlight_error_pt": 0.0,
+      "max_empty_vertical_error_pt": 1.0
+    },
+    "linux": {
+      "library_states": 152,
+      "toolbar_states": 392,
+      "max_row_center_error_pt": 0.0,
+      "max_highlight_error_pt": 0.0,
+      "max_empty_vertical_error_pt": 1.5,
+      "orca": 36
+    }
+  },
+  "mobile": {
+    "phone": {
+      "start_delta": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "selected_delta": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "editing_delta": [
+        0.0,
+        -68.0,
+        0.0,
+        0.0
+      ]
+    },
+    "pad": {
+      "start_delta": [
+        -0.2,
+        -4.0,
+        0.5,
+        8.0
+      ],
+      "selected_delta": [
+        -4.0,
+        -4.0,
+        8.0,
+        8.0
+      ],
+      "editing_delta": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "web": {
+    "package": "glassloom-29f29d2cd2b30d44",
+    "browsers": 3,
+    "max_edge_error": 36.2519,
+    "max_edge_mae": 5.0275,
+    "disabled_exits": 12
+  }
+}
