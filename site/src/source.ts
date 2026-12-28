@@ -12,6 +12,7 @@ export const sources = [
   { path: "evidence/verification/tabview/README.md", file: "control-tabview", label: "Restoring tab destinations" },
   { path: "evidence/verification/container/README.md", file: "control-container", label: "Shared glass and button ownership" },
   { path: "evidence/verification/luminance-split/README.md", file: "control-luminance-split", label: "One label over a black and white boundary" },
+  { path: "evidence/verification/glass-effect/README.md", file: "control-glass-effect", label: "Clear and Regular capsules across seven rendering paths" },
   { path: "evidence/verification/fields/README.md", file: "field-parity", label: "Single-line editing and protected fields" },
   { path: "evidence/verification/stepper-disable/README.md", file: "stepper-disable", label: "Disabling a Mac stepper during a hold" },
   { path: "evidence/verification/stepper-relocation/README.md", file: "stepper-relocation", label: "Moving a stepper during a press" },

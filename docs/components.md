@@ -2,16 +2,16 @@
 
 <!-- Generated from swiftui-components.json by scripts/progress.py --write. -->
 
-**48 of 134 verified on all 4 platforms. 86 partial and 0 planned.**
+**49 of 134 verified on all 4 platforms. 85 partial and 0 planned.**
 
-344 of 536 component–platform pairs still need verification (64.2% pending). 536 have evidence (100.0%), including 344 partial and 192 verified comparisons.
+340 of 536 component–platform pairs still need verification (63.4% pending). 536 have evidence (100.0%), including 340 partial and 196 verified comparisons.
 
 | Platform | Verified | Partial | Planned | Still to verify |
 | --- | ---: | ---: | ---: | ---: |
-| macOS | 48 | 86 | 0 | 86 |
-| Linux | 48 | 86 | 0 | 86 |
-| Windows | 48 | 86 | 0 | 86 |
-| Web | 48 | 86 | 0 | 86 |
+| macOS | 49 | 85 | 0 | 85 |
+| Linux | 49 | 85 | 0 | 85 |
+| Windows | 49 | 85 | 0 | 85 |
+| Web | 49 | 85 | 0 | 85 |
 
 Each target needs a separate check on each platform. Partial results stay open. These counts measure verification coverage. The time needed varies by control and platform.
 
@@ -29,7 +29,7 @@ Must have covers the workflows required for 1.0. Good to have can ship as compar
 
 | Priority | Components | Verified on all platforms | Pairs with evidence | Pairs still open |
 | --- | ---: | ---: | ---: | ---: |
-| Must have | 45 | 44 | 180/180 | 4 |
+| Must have | 45 | 45 | 180/180 | 0 |
 | Good to have | 53 | 3 | 212/212 | 200 |
 | Post-1.0 | 36 | 1 | 144/144 | 140 |
 
@@ -37,7 +37,7 @@ Must have covers the workflows required for 1.0. Good to have can ship as compar
 
 | Apple API | Priority | Rust | macOS | Linux | Windows | Web | Next comparison |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [`glassEffect`](https://developer.apple.com/documentation/swiftui/applying-liquid-glass-to-custom-views) | Must have | `GlassSurface` | [Partial](../evidence/macos/contrast/metal/results.json) | [Partial](../evidence/linux/windows/results.json) | [Partial](../evidence/windows/warp/summary.json) | [Partial](../evidence/web/glass/results.json) | Compare clear, regular, tinted and interactive glass across shapes, appearances and accessibility settings. |
+| [`glassEffect`](https://developer.apple.com/documentation/swiftui/applying-liquid-glass-to-custom-views) | Must have | `GlassSurface` | [Verified](../evidence/verification/glass-effect/README.md) | [Verified](../evidence/verification/glass-effect/README.md) | [Verified](../evidence/verification/glass-effect/README.md) | [Verified](../evidence/verification/glass-effect/README.md) | Verified active Clear and Regular capsules across seven rendering paths, contrast settings and host controls. Recheck historical Linux pixels, moving detail, tint, standalone interactive response and other shapes. |
 | [`GlassEffectContainer`](https://developer.apple.com/documentation/swiftui/applying-liquid-glass-to-custom-views) | Must have | `GlassSurface` | [Verified](../evidence/verification/container/README.md) | [Verified](../evidence/verification/container/README.md) | [Verified](../evidence/verification/container/README.md) | [Verified](../evidence/verification/container/README.md) | Verified shared circular toolbars, two and three members, join geometry and separate actions. Extend to arbitrary shape unions, matched identities, continuous separation and recoil. |
 | [`Material`](https://developer.apple.com/documentation/swiftui/drawing-and-graphics) | Good to have | `GlassMaterialThickness, GlassMaterialSurface, GlassMaterialForeground` | [Partial](../evidence/interaction/material/mac/results.json) | [Partial](../evidence/interaction/material/linux/results.json) | [Partial](../evidence/interaction/material/windows/results.json) | [Partial](../evidence/web/material.json) | Compare live vibrancy and blur across five thicknesses with Reduce Transparency off. Check increased contrast. |
 | [`ControlGroup`](https://developer.apple.com/documentation/swiftui/view-groupings) | Good to have | `GlassControlGroup` | [Partial](../evidence/interaction/adaptive-toolbar/mac/results.json) | [Partial](../evidence/interaction/adaptive-toolbar/linux/results.json) | [Partial](../evidence/interaction/adaptive-toolbar/windows/results.json) | [Partial](../evidence/web/toolbar.json) | Icon groups keep their reading order through reflow and direction changes. Compare compact styles outside toolbars, palettes and announcements. |
