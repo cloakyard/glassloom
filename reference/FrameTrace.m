@@ -101,7 +101,7 @@ void probe_frame_link(uint8_t event) {
 static _Thread_local uint32_t lensCount, copyCount;
 static _Thread_local uint64_t copyPixels;
 static _Thread_local double drawableWait;
-static _Thread_local bool confirmedRedraws;
+static _Thread_local bool confirmedRedraws, schedulerReceipt;
 static _Thread_local CFTimeInterval acquired;
 static uint32_t restartMs;
 
@@ -109,6 +109,10 @@ static uint32_t restartMs;
 // No probe callback retains a drawable or a command buffer after return.
 void probe_frame_restart(uint32_t milliseconds) {
     restartMs = milliseconds;
+}
+
+void probe_frame_receipt(bool requested) {
+    schedulerReceipt = requested;
 }
 
 void probe_frame_wait(double milliseconds, bool confirmed) {
@@ -151,6 +155,7 @@ void probe_frame_drawable(void *raw, void *commands, bool transaction, float ima
     id<MTLCommandBuffer> buffer = (__bridge id<MTLCommandBuffer>)commands;
     // Image X is the identity of the encoded scene, even if a newer frame has begun.
     NSMutableDictionary *row = [@{@"x": @(imageX), @"encoded": @(now_ms()),
+        @"scheduler_receipt": @(schedulerReceipt),
         @"drawable_wait_ms": @(drawableWait), @"confirmed_redraws": @(confirmedRedraws),
         @"lenses": @(lensCount), @"copies": @(copyCount), @"copied_pixels": @(copyPixels),
         @"width": @(drawable.texture.width), @"height": @(drawable.texture.height),

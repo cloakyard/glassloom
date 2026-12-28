@@ -1,0 +1,21 @@
+--- a/src/gpui.rs
++++ b/src/gpui.rs
+@@ -23,1 +23,7 @@
++/// Probe-only report of a presentation handler requested by the scheduler.
++#[cfg(all(target_os = "macos", feature = "glass-presentation-trace"))]
++#[doc(hidden)]
++pub static GLASS_RECEIPT_TRACE: std::sync::OnceLock<unsafe extern "C" fn(bool)> =
++    std::sync::OnceLock::new();
++
+ /// Snapshot statistics for the probe, delivered on the rendering thread
+--- a/src/platform/mac/metal_renderer.rs
++++ b/src/platform/mac/metal_renderer.rs
+@@ -569,2 +569,7 @@
+-                    if let Some(receipt) = self.pacing.receipt() {
++                    let receipt = self.pacing.receipt();
++                    #[cfg(feature = "glass-presentation-trace")]
++                    if let Some(trace) = crate::GLASS_RECEIPT_TRACE.get() {
++                        unsafe { trace(receipt.is_some()) };
++                    }
++                    if let Some(receipt) = receipt {
+                         let presented = ConcreteBlock::new(move |frame: &metal::MetalDrawableRef| {

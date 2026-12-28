@@ -24,6 +24,7 @@ unsafe extern "C" {
     fn probe_frame_restart(milliseconds: u32);
     fn probe_frame_wheel_queued(frame: u32);
     fn probe_frame_start(frame: u32, active: bool);
+    fn probe_frame_receipt(requested: bool);
     fn probe_frame_wait(milliseconds: f64, confirmed: bool);
     fn probe_frame_backdrops(lenses: u32, copies: u32, pixels: u64);
     fn probe_frame_drawable(
@@ -316,6 +317,7 @@ pub fn run(path: PathBuf, width: u32, count: usize, mode: &str, hz: u32) {
         Duration::from_millis(ms.into())
     });
     let opaque = mode == "opaque";
+    gpui::GLASS_RECEIPT_TRACE.set(probe_frame_receipt).unwrap();
     gpui::GLASS_DRAWABLE_WAIT_TRACE
         .set(probe_frame_wait)
         .unwrap();
