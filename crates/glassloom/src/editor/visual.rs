@@ -4,6 +4,9 @@
 use super::*;
 use unicode_bidi::{Level, ParagraphBidiInfo};
 
+#[cfg(any(gpui_accesskit, target_os = "windows", target_os = "macos", test))]
+mod access;
+
 pub(crate) struct TextLine {
     shaped: ShapedLine,
     prefix: usize,
@@ -85,22 +88,17 @@ impl TextLine {
     }
 
     #[cfg(any(gpui_accesskit, target_os = "windows", target_os = "macos", test))]
-    pub(super) fn character_bounds(&self, offsets: &[usize]) -> Vec<Range<Pixels>> {
-        if !self.cells.is_empty() {
-            return character_bounds(&self.cells, offsets);
-        }
-        let mut glyphs = self.runs.iter().flat_map(|run| &run.glyphs).peekable();
-        let mut edges = offsets.iter().map(|&i| {
-            while glyphs.next_if(|g| g.index < i).is_some() {}
-            glyphs.peek().map_or(self.width, |g| g.position.x)
+    pub(super) fn visit_cells(
+        &self,
+        text: &str,
+        emit: impl FnMut(Range<usize>, Range<Pixels>, Pixels),
+    ) {
+        let glyphs = self.runs.iter().flat_map(|run| {
+            run.glyphs
+                .iter()
+                .filter_map(|g| Some((g.index.checked_sub(self.prefix)?, g.position.x)))
         });
-        let mut previous = edges.next().unwrap_or_default();
-        edges
-            .map(|end| {
-                let start = std::mem::replace(&mut previous, end);
-                start..end
-            })
-            .collect()
+        access::visit(text, self.width, glyphs, &self.cells, emit);
     }
 
     pub(super) fn into_advances(mut self) -> Vec<(usize, Pixels)> {
@@ -386,21 +384,6 @@ fn column(cells: &[Cell], byte: usize, trailing: bool) -> Option<Column> {
     })
 }
 
-// Emit in document order. A boundary can have two different screen
-// positions, so each character must keep both of its own edges.
-#[cfg(any(gpui_accesskit, target_os = "windows", target_os = "macos", test))]
-fn character_bounds(cells: &[Cell], offsets: &[usize]) -> Vec<Range<Pixels>> {
-    let mut spans = vec![px(0.)..px(0.); offsets.len() - 1];
-    for c in cells {
-        let start = offsets.partition_point(|&i| i < c.bytes.start);
-        let end = offsets.partition_point(|&i| i < c.bytes.end);
-        if let Some(span) = spans.get_mut(start..end) {
-            span.fill(c.span.clone());
-        }
-    }
-    spans
-}
-
 fn segments(cells: &[Cell], bytes: Range<usize>) -> Vec<Range<Pixels>> {
     let mut spans: Vec<Range<Pixels>> = Vec::new();
     for cell in cells {
@@ -422,6 +405,25 @@ fn segments(cells: &[Cell], bytes: Range<usize>) -> Vec<Range<Pixels>> {
 mod tests {
     use super::*;
 
+    fn character_bounds(cells: &[Cell], text: &str) -> Vec<Range<Pixels>> {
+        let mut result = Vec::new();
+        let mut graphemes = text.grapheme_indices(true);
+        access::visit(
+            text,
+            px(0.),
+            std::iter::empty(),
+            cells,
+            |bytes, span, leading| {
+                let (i, cluster) = graphemes.next().unwrap();
+                assert_eq!(bytes, i..i + cluster.len());
+                assert_eq!(Some(leading), edge(cells, i, false));
+                result.push(span);
+            },
+        );
+        assert!(graphemes.next().is_none());
+        result
+    }
+
     fn cells(
         text: &str,
         width: Pixels,
@@ -435,6 +437,81 @@ mod tests {
             base,
             |_, _, _| None,
         )
+    }
+
+    #[test]
+    fn logical_cells_consume_each_glyph_once_and_keep_graphemes_intact() {
+        let text = "Ae\u{301}👩‍💻?";
+        // Two glyphs share an index. The question mark has no glyph.
+        let glyphs = [(0, 1.), (1, 5.), (1, 6.), (2, 8.), (4, 10.)];
+        let mut reads = 0;
+        let mut seen = Vec::new();
+        access::visit(
+            text,
+            px(23.),
+            glyphs.into_iter().map(|(i, x)| {
+                reads += 1;
+                (i, px(x))
+            }),
+            &[],
+            |bytes, span, leading| {
+                assert_eq!(span.start, leading);
+                seen.push((&text[bytes], span));
+            },
+        );
+        assert_eq!(reads, glyphs.len());
+        assert_eq!(
+            seen,
+            [
+                ("A", px(1.)..px(5.)),
+                ("e\u{301}", px(5.)..px(10.)),
+                ("👩‍💻", px(10.)..px(23.)),
+                ("?", px(23.)..px(23.)),
+            ]
+        );
+    }
+
+    #[test]
+    fn visual_cell_order_preserves_every_source_span_and_leading_edge() {
+        // Exercise monotone, reversed and mixed runs, including zero advance.
+        let text = "Aא水👩‍💻";
+        let offsets = [0, 1, 3, 6, text.len()];
+        for mut rank in 0..24 {
+            let mut order = [0, 1, 2, 3];
+            for n in (1..=4).rev() {
+                order.swap(n - 1, rank % n);
+                rank /= n;
+            }
+            for mask in 0..16 {
+                let cells = order
+                    .iter()
+                    .enumerate()
+                    .map(|(i, &j)| Cell {
+                        bytes: offsets[j]..offsets[j + 1],
+                        span: px(i as f32)..px((i + usize::from(i != 2)) as f32),
+                        rtl: mask & (1 << i) != 0,
+                    })
+                    .collect::<Vec<_>>();
+                let spans = character_bounds(&cells, text);
+                for (i, j) in order.into_iter().enumerate() {
+                    assert_eq!(spans[j], cells[i].span);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn document_tab_followed_by_a_mark_retains_both_source_stops() {
+        let (line, _) = cells(
+            " \u{301}א",
+            px(15.),
+            [(0, px(9.)), (3, px(0.))].into_iter(),
+            None,
+        );
+        assert_eq!(
+            character_bounds(&line, "\t\u{301}א"),
+            [px(9.)..px(15.), px(9.)..px(15.), px(0.)..px(9.)]
+        );
     }
 
     #[test]
@@ -455,7 +532,7 @@ mod tests {
             assert_eq!(segments(&line, 0..3), [px(0.)..px(10.), px(20.)..px(30.)]);
             assert_eq!(segments(&line, 1..5), [px(10.)..px(30.)]);
             assert_eq!(
-                character_bounds(&line, &[0, 1, 3, 5, 6]),
+                character_bounds(&line, text),
                 [
                     px(0.)..px(10.),
                     px(20.)..px(30.),
@@ -507,7 +584,7 @@ mod tests {
             [(0, px(0.)), (1, px(2.)), (3, px(8.)), (6, px(20.))].into_iter(),
             None,
         );
-        let boxes = character_bounds(&line, &[0, 3, 4, 5, 6, 7]);
+        let boxes = character_bounds(&line, "e\u{301}ffi!");
         assert_eq!(boxes[0], px(0.)..px(8.));
         for (i, x) in [(3, 8.), (4, 12.), (5, 16.)] {
             assert_eq!(boxes[i - 2], px(x)..px(x + 4.));
@@ -531,7 +608,7 @@ mod tests {
         );
         assert!(rtl);
         assert_eq!(
-            character_bounds(&line, &[0, 4, 6]),
+            character_bounds(&line, "ل\u{64e}ا"),
             [px(8.)..px(24.), px(0.)..px(8.)]
         );
         assert_eq!(adjacent(&line, px(24.), false), Some((4, true)));

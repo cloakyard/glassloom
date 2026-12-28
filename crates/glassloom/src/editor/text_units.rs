@@ -136,7 +136,7 @@ impl TextUnits {
         let mut spans = Vec::with_capacity(last - start);
         // A combining sequence is one painted cell even if a platform
         // addresses each scalar separately.
-        row.cells(text, |bytes, cell| {
+        row.cells(text, |bytes, cell, _| {
             while spans.len() < last - start && offsets[spans.len()] < bytes.end {
                 spans.push(cell.clone());
             }

@@ -106,12 +106,11 @@ impl Geometry {
                     }
                 }
                 let mut offset = start;
-                row.cells(&text.value, |bytes, span| {
+                row.cells(&text.value, |bytes, span, leading| {
                     let units = text.value[bytes.clone()].encode_utf16().count();
                     let left = x(span.start).max(clip.left());
                     let right = x(span.end).min(clip.right());
                     if right > left {
-                        let leading = row.line.edge(bytes.start - row.bytes.start, false);
                         result.cells.push(Cell {
                             range: [offset, units],
                             frame: [
