@@ -1,0 +1,207 @@
+// Exercise the public process boundary, including independent JSON lines,
+// browser input, artifact receipts and the exit code after a recovered error.
+import assert from "node:assert/strict";
+import {spawn} from "node:child_process";
+import {createHash} from "node:crypto";
+import {once} from "node:events";
+import {mkdir,mkdtemp,readFile,rm} from "node:fs/promises";
+import {join,relative} from "node:path";
+import {createInterface} from "node:readline";
+import {test} from "node:test";
+import {fileURLToPath} from "node:url";
+
+const root = fileURLToPath(new URL("../../",import.meta.url));
+const output = join(root,"target","inspect");
+const app = "app/dispatch";
+const privateData = /private-sentinel|Cove Trail|Save route|Simulate blocker|Remove blocker|Above the tree line|The trail opened/;
+
+async function cli(t,command,scene,...args) {
+  await mkdir(output,{recursive:true});
+  const tmp = await mkdtemp(join(output,"cli-"));
+  const child = spawn(process.execPath,["site/scripts/inspect.mjs",command,scene,
+    "--renderer","opaque","--reduced-motion","--scale","1",...args],
+    {cwd:root,env:{...process.env,TMPDIR:tmp,TMP:tmp,TEMP:tmp},timeout:45000});
+  const closed = once(child,"close");
+  let stderr = "", session;
+  child.stderr.setEncoding("utf8").on("data",text=>{ stderr+=text; });
+  const replies = createInterface({input:child.stdout})[Symbol.asyncIterator]();
+  t.after(async ()=>{
+    child.stdin.end();
+    await closed;
+    if (session) await rm(join(output,session),{recursive:true,force:true});
+    await rm(tmp,{recursive:true,force:true});
+  });
+
+  async function receive() {
+    const {value,done} = await replies.next();
+    assert(!done,"Missing CLI reply");
+    assert.doesNotMatch(value,privateData);
+    const row = JSON.parse(value);
+    assert.equal(row.schema,1);
+    assert.equal(row.scene,scene);
+    assert.match(row.session,/^session-[A-Za-z0-9_-]+$/);
+    session ??= row.session;
+    assert.equal(row.session,session);
+    return row;
+  }
+  let id = 0;
+  async function send(command,status="passed") {
+    const raw = typeof command==="string";
+    const line = raw ? command : JSON.stringify({...command,id:++id});
+    child.stdin.write(line+"\n");
+    const row = await receive();
+    assert.equal(row.id,raw ? null : id);
+    assert.equal(row.status,status,(row.op ?? "command")+" "+(row.reason ?? row.status));
+    return row;
+  }
+  async function end(code) {
+    if (command==="drive") await send({op:"quit"});
+    child.stdin.end();
+    assert((await replies.next()).done,"Unexpected CLI reply");
+    assert.deepEqual(await closed,[code,null]);
+    assert.doesNotMatch(stderr,privateData);
+  }
+  return {receive,send,end};
+}
+
+function node(row,id) {
+  const result = row.tree.nodes.find(n=>n.id===id);
+  assert(result,"Missing node "+id);
+  return result;
+}
+
+async function checkFrame(row,index) {
+  assert.equal(row.artifacts.length,1);
+  const [frame] = row.artifacts;
+  const file = join(output,row.session,String(index),"frame.png");
+  assert.equal(frame.stage,"frame");
+  assert.equal(frame.path,relative(root,file));
+  const png = await readFile(file);
+  assert.equal(png.subarray(0,8).toString("hex"),"89504e470d0a1a0a");
+  assert.equal(frame.sha256,createHash("sha256").update(png).digest("hex"));
+  assert.equal(frame.width,png.readUInt32BE(16));
+  assert.equal(frame.height,png.readUInt32BE(20));
+  assert.deepEqual({width:frame.width,height:frame.height},row.tree.viewport);
+}
+
+test("tree and verify report the same opaque app and a failed point exits nonzero",async t=>{
+  const tree = await cli(t,"tree",app,"--capture","never");
+  const observed = await tree.receive();
+  assert.equal(observed.status,"passed");
+  assert.equal(node(observed,"route.save").role,"button");
+  assert.equal(node(observed,"route.overlay").hidden,true);
+  assert.equal(observed.artifacts,undefined);
+  await tree.end(0);
+  for (const outside of [false,true]) {
+    const more = outside ? ["--at","0,0"] : ["--target","map.block"];
+    const verify = await cli(t,"verify",app,"--target","route.save",...more);
+    const row = await verify.receive();
+    assert.equal(row.build,observed.build);
+    assert.equal(row.input,observed.input);
+    assert.equal(row.status,outside ? "failed" : "passed");
+    assert.equal(row.hits[0].reason,outside ? "outside-target" : "hit");
+    if (!outside) assert.deepEqual(row.hits.map(hit=>hit.target),["route.save","map.block"]);
+    assert.equal(row.passed,!outside);
+    assert.equal(node(row,"route.save").pressed,false);
+    await checkFrame(row,1);
+    await verify.end(outside ? 1 : 0);
+  }
+});
+
+test("a transparent blocker stops clicks and taps until removed, then reload resets the app",async t=>{
+  const {receive,send,end} = await cli(t,"drive",app);
+  const ready = await receive();
+  assert.equal(ready.op,"ready");
+  assert.equal(ready.backend,"Solid");
+  assert.equal(ready.generation,1);
+  const save = {target:"route.save",generation:1};
+  assert.equal((await send({...save,op:"probe"})).hit.reachable,true);
+  const visible = await send({op:"click",target:"map.block"});
+  const overlay = node(visible,"route.overlay");
+  assert.equal(overlay.zIndex,40);
+  assert.equal(overlay.opacity,0);
+  assert.equal(overlay.pointerEvents,"auto");
+  assert.equal(node(visible,"map.block").pressed,true);
+  for (const op of ["verify","click","tap"]) {
+    const request = op==="verify" ? {op,targets:["route.save","map.block","route.save"]} : {...save,op};
+    const blocked = await send(request,"failed");
+    const [hit] = blocked.hits;
+    assert.equal(hit.reason,"intercepted");
+    assert.equal(hit.actual,"route.overlay");
+    assert.equal(hit.interceptedBy,"route.overlay");
+    assert.deepEqual(hit.stack.slice(0,2),["route.overlay","route.save"]);
+    assert(!hit.reachable && !node(blocked,"route.save").pressed);
+    if (op==="verify") {
+      assert.deepEqual(blocked.hits.map(h=>[h.target,h.reachable]),[["route.save",false],["map.block",true]]);
+      await checkFrame(blocked,1);
+    }
+  }
+  const removed = await send({op:"tap",target:"map.block"});
+  assert(node(removed,"route.overlay").hidden);
+  const fixed = await send({...save,op:"verify"});
+  assert.equal(fixed.hits[0].actual,"route.save");
+  assert.equal(fixed.hits[0].interceptedBy,null);
+  assert(!fixed.hits[0].stack.includes("route.overlay"));
+  await checkFrame(fixed,2);
+  assert(node(await send({...save,op:"click"}),"route.save").pressed);
+  const reload = await send({op:"reload",generation:1});
+  assert.equal(reload.generation,2);
+  assert.equal(reload.build,ready.build);
+  assert.equal((await send({op:"quit",generation:1},"invalid")).reason,"wrong-generation");
+  assert.equal((await send({...save,op:"click"},"invalid")).reason,"wrong-generation");
+  assert(!node(await send({op:"tree",generation:2}),"route.save").pressed);
+  assert(node(await send({op:"tap",target:"route.save",generation:2}),"route.save").pressed);
+  await end(1);
+});
+
+test("malformed or out-of-scope input emits a sanitized error and the next command still runs",async t=>{
+  const {receive,send,end} = await cli(t,"drive",app);
+  await receive();
+  for (const [request,reason] of [
+    ['{"private-sentinel":',"invalid-command"],["private-sentinel"+"x".repeat(4096),"invalid-command"],
+    [{op:"private-sentinel"},"invalid-command"],[{op:"key",key:"private-sentinel"},"bad-key"],
+    [{op:"fill",target:"route.save",text:"private-sentinel"},"bad-fill"],
+    [{op:"verify",targets:["map.block","route.save"],x:10,y:10},"bad-point"],
+    [{op:"verify",target:"route.save",targets:["map.block"]},"bad-target"],
+    [{op:"click",target:"#private-sentinel"},"bad-target"],[{op:"move",x:10,y:20},"no-press"],
+    [{op:"tap",target:"route.save",x:390,y:10},"bad-point"],[{op:"wait",ms:5001},"bad-duration"]
+  ]) {
+    const row = await send(request,"invalid");
+    assert.equal(row.reason,reason);
+    assert(!row.artifacts && !row.tree);
+  }
+  assert(!node(await send({op:"tree"}),"route.save").pressed);
+  await end(1);
+});
+
+test("an editor fill changes focus without echoing synthetic text or capturing it",async t=>{
+  const {receive,send,end} = await cli(t,"drive","editor/title-size","--capture","never");
+  await receive();
+  for (const target of ["title","note"]) {
+    const row = await send({op:"fill",target,text:"private-sentinel"});
+    assert(node(row,target).focused);
+    assert(!row.artifacts);
+    assert(row.tree.nodes.every(n=>!("value" in n) && !("text" in n)));
+  }
+  await end(0);
+});
+
+test("player keyboard, mouse drag and reset use the same live switch",async t=>{
+  const {receive,send,end} = await cli(t,"drive","player/repeat","--capture","never");
+  await receive();
+  const field = row=>node(row,"repeat");
+  const start = field(await send({op:"focus",target:"repeat"}));
+  assert(start.focused && !start.checked);
+  assert(field(await send({op:"key",key:"Space"})).checked);
+  assert(!field(await send({op:"key",key:"Space"})).checked);
+  const {x,y,width,height} = start.rect;
+  const press = {op:"down",target:"repeat",x:x+width*.25,y:y+height*.5};
+  assert(!field(await send(press)).checked);
+  assert(!field(await send({op:"move",x:x+width*.75,y:press.y})).checked);
+  assert(field(await send({op:"up"})).checked);
+  await send(press);
+  assert.equal((await send({op:"reset"})).generation,2);
+  assert(!field(await send({op:"tree"})).checked);
+  assert(field(await send({op:"click",target:"repeat"})).checked);
+  await end(0);
+});
