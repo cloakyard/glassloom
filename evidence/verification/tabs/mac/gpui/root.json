@@ -1,0 +1,70 @@
+{
+  "buttons" : [
+    "Open album",
+    "Back",
+    "Home",
+    "Restore"
+  ],
+  "focusRole" : "AXWindow",
+  "groups" : [
+    {
+      "actions" : [
+
+      ],
+      "focused" : false,
+      "name" : "",
+      "role" : "AXTabGroup",
+      "tabs" : [
+        "Library",
+        "Folders"
+      ],
+      "windowPt" : [
+        0,
+        32,
+        620,
+        401
+      ]
+    }
+  ],
+  "items" : [
+    {
+      "actions" : [
+        "AXPress"
+      ],
+      "enabled" : true,
+      "focused" : false,
+      "group" : 0,
+      "name" : "Library",
+      "role" : "AXRadioButton",
+      "selected" : true,
+      "windowPt" : [
+        239,
+        33,
+        71,
+        21
+      ]
+    },
+    {
+      "actions" : [
+        "AXPress"
+      ],
+      "enabled" : true,
+      "focused" : false,
+      "group" : 0,
+      "name" : "Folders",
+      "role" : "AXRadioButton",
+      "selected" : false,
+      "windowPt" : [
+        310,
+        33,
+        71,
+        21
+      ]
+    }
+  ],
+  "os" : "Version 27.3.1 (Build 26C91)",
+  "windowSizePt" : [
+    620,
+    433
+  ]
+}

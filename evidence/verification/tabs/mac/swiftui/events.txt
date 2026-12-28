@@ -1,0 +1,3 @@
+tab=1 path= folder=0 split=all
+tab=0 path= folder=0 split=all
+tab=1 path= folder=0 split=all

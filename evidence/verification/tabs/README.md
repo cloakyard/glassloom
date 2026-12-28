@@ -1,13 +1,21 @@
 # Tab item verification
 
-The unit here is a named tab, its selection, focus and associated content. The [SwiftUI fixture](../../../reference/interaction/NavigationReference.swift) shows Library and Folders. The [keyboard reference](../../interaction/navigation/focus/keyboard-on/light/swiftui/folders.json) records the selected item separately from keyboard focus. The tests below support representative verification of individual items on Linux, Windows and Web. They leave the broader TabView feature set, device testing and full visual parity open.
+The unit here is a named tab, its selection, focus and associated content. The [SwiftUI fixture](../../../reference/interaction/NavigationReference.swift) shows Library and Folders. The [keyboard reference](../../interaction/navigation/focus/keyboard-on/light/swiftui/folders.json) records the selected item separately from keyboard focus. The tests below support representative verification of individual items on macOS, Linux, Windows and Web. They leave the broader TabView feature set, device testing and full visual parity open.
 
 | Platform | Evidence for the item | Remaining limits |
 | --- | --- | --- |
 | Linux | [Atlas](../../interaction/atlas/linux/results.json) on X11 and Wayland at 1× and 2× with software Vulkan. All 212 [AT-SPI observations](../../interaction/atlas/linux/wayland/2/observations.json) matched the names, visible order, selection and focus expected from the keys and clicks. 92 had the selected tab focused. | Software rendering. The recording predates the adaptive accent. |
 | Web | The new [three-engine replay](after.json) checks keyboard, touch, mouse, accessible names, panel visibility and indicator movement. The earlier [Orca run](../../web/atlas-access.json) includes spoken labels on entry, selection, wrap and reversal in all three engines. | Emulated touch. The host supplies the unread count and accessible label. The speech recording predates this change. |
 | Windows | [Navigation](../../interaction/navigation/windows/light/focus/observations.json) on Windows Server 2022 at 96 DPI. Across 13 steps per theme, the selected UI Automation tab matched SwiftUI. [Atlas](../../interaction/atlas/windows/results.json) shows the keyboard focus rim moving with the destination. | The grouped Atlas run records visible focus. Direct UI Automation focus on grouped items and Narrator speech remain open. |
-| macOS | The flat selection and grouped bar checks below pass. The [interruption tests](../../macos/inspection/tab-focus/README.md) also cover drag cancellation. | Partial. The [sampled accessibility tree](../navigation/mac/opened.json) lacks named tab items. Check the full tree during keyboard navigation. |
+| macOS | The [flat bar](#mac-accessibility) now exposes named items. SwiftUI and Glassloom matched all five selection and focus states. The [interruption tests](../../macos/inspection/tab-focus/README.md) also cover drag cancellation. | Check VoiceOver speech and grouped dock accessibility separately. |
+
+## Mac accessibility
+
+On December 28, 2026 an [external client](../../../reference/interaction/TabAX.swift) read both window trees on macOS 27.3.1 (26C91), 2×, light, M2 Max. The [old Glassloom view](mac/before/root.json) exposed its destination buttons but omitted both tabs. The client could not press Folders. The [repaired view](mac/gpui/root.json) and [SwiftUI](mac/swiftui/root.json) both expose a tab group containing Library and Folders as named radio buttons with selected values and AXPress actions.
+
+Pressing Folders twice, Library and then Folders produced [three changes](mac/gpui/events.txt), matching [SwiftUI](mac/swiftui/events.txt). The client checked the selected item, the available destination buttons and window focus after each action. Reselection caused no extra callback. Focus remained on the window. With the 33 pt title bar accounted for, item centers differed by at most 3 pt horizontally and 0.5 pt vertically. Glassloom uses the actual 71 × 21 pt hit regions. SwiftUI reported 65 × 24 and 67 × 24 pt.
+
+A separate [hidden AppKit test](../../../reference/interaction/TabPeerCheck.m) checked unequal widths, duplicate labels, Unicode, reordering, clipping, replacement and removal. A retained item followed its key across reorder and rejected presses after removal. The group let ordinary pointer hits through. The [pointer comparison](mac/pointer.json) found zero changed pixels across 34 before and after captures. Both appearances matched all 12 SwiftUI change events. This covers the flat bar at rest. Announcements, grouped dock accessibility and simultaneous VoiceOver and pointer gestures remain open.
 
 ## Holding Return
 
@@ -58,3 +66,17 @@ mkdir -p target/review-tabs/before
 git archive 1818fafa2 ports/web shaders | tar -x -C target/review-tabs/before
 node site/scripts/test-tab-parity.mjs target/review-tabs/before/ports/web --baseline
 ```
+
+
+On a Mac with Accessibility access, run the two external checks separately. Each prints its output folder. Use the corresponding subdirectories as arguments to the [grader](../../../scripts/verify-tab-access.py) for a fresh comparison. Without arguments it grades the saved observations.
+
+```sh
+scripts/prepare
+cargo build --locked -p glassloom --example navigation
+scripts/check-tab-access --swiftui
+scripts/check-tab-access "${CARGO_TARGET_DIR:-target}/debug/examples/navigation"
+scripts/check-tab-access --peer
+python3 scripts/verify-tab-access.py
+```
+
+Pass `--swiftui <reference-folder>/swiftui --gpui <example-folder>/gpui` to compare fresh observations on the same OS build. Run `scripts/compare-navigation` to compare pointer behavior in light and dark.

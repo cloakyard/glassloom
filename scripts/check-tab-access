@@ -1,0 +1,46 @@
+#!/bin/bash
+# Inspect the SwiftUI fixture or an existing navigation executable via public AX actions.
+set -euo pipefail
+if (($# != 1)); then
+    echo "Usage: scripts/check-tab-access --swiftui | --peer | path/to/navigation" >&2
+    exit 2
+fi
+subject=$1
+if [[ $subject != --swiftui && $subject != --peer && $subject != /* ]]; then subject="$PWD/$subject"; fi
+cd "$(dirname "$0")/.."
+mkdir -p target
+out=$(mktemp -d "$PWD/target/tab-access.XXXXXX")
+echo "Tab observations: $out"
+if [[ $subject == --peer ]]; then
+    xcrun clang -Wall -Wextra -Werror -fobjc-arc -framework AppKit -Icrates/glassloom/src \
+        reference/interaction/TabPeerCheck.m -o "$out/tab-peer"
+    exec "$out/tab-peer"
+fi
+xcrun swiftc reference/interaction/TabAX.swift -o "$out/tab-ax"
+cat > "$out/tab.steps" <<'STEPS'
+root
+folders select Folders
+reselect select Folders
+library select Library
+retained select Folders
+STEPS
+if [[ $subject == --swiftui ]]; then
+    xcrun swiftc reference/interaction/{ControlRecording,NavigationReference}.swift \
+        -target "$(uname -m)-apple-macos26.0" -o "$out/native"
+    mkdir "$out/swiftui"
+    "$out/native" "$out/swiftui" light "$out/tab.steps" "$out/tab-ax"
+    exit
+fi
+mkdir "$out/gpui"
+"$subject" > "$out/gpui/events.txt" 2>&1 &
+pid=$!
+trap 'kill "$pid" 2>/dev/null || true' EXIT
+sleep 1
+while read -r state action name; do
+    observation="$out/gpui/$state.json"
+    if [[ $action == select ]]; then
+        "$out/tab-ax" "$pid" select "$name" "$observation"
+        sleep 0.6
+    fi
+    "$out/tab-ax" "$pid" read "" "$observation"
+done < "$out/tab.steps"

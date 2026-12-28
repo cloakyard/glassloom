@@ -5,6 +5,8 @@ use gpui::{
     div, linear_color_stop, linear_gradient, prelude::*, px, rgb, rgba,
 };
 use std::rc::Rc;
+#[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+mod access;
 mod columns;
 mod dock;
 mod elasticity;
@@ -244,10 +246,10 @@ impl<K: Eq + Clone + Into<ElementId> + 'static> RenderOnce for GlassTabView<K> {
             .iter()
             .map(|t| (t.key.clone(), t.title.clone()))
             .collect();
-        let lens = keys
-            .iter()
-            .position(|k| *k == self.selected)
-            .map(|current| lens::BarLens::new(&self, &keys, current, None, w, _cx));
+        let current = keys.iter().position(|k| *k == self.selected);
+        let lens = current.map(|current| lens::BarLens::new(&self, &keys, current, None, w, _cx));
+        #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+        let tabs = access::Tabs::default();
         let moving = lens.as_ref().is_some_and(|lens| lens.moving);
         let has_lens = lens.is_some();
         let fill = rgb(if night { 0x393939 } else { 0xdedede });
@@ -324,12 +326,16 @@ impl<K: Eq + Clone + Into<ElementId> + 'static> RenderOnce for GlassTabView<K> {
             let item = item
                 .relative()
                 .when_some(lens.as_ref(), |d, lens| d.child(lens.target(landing)));
+            #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+            let item = item.child(tabs.measure(tab.title.clone(), landing.border()));
             bar = bar.child(item.child(div().when(moving, |d| d.opacity(0.)).child(tab.title)));
         }
+        #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+        let peer = tabs.publish(keys, current, self.select.clone(), lens.as_ref());
         if let Some(lens) = lens {
             bar = bar.child(lens.overlay(titles, self.select, landing));
         }
-        div()
+        let view = div()
             .id(self.id)
             .relative()
             .size_full()
@@ -355,8 +361,10 @@ impl<K: Eq + Clone + Into<ElementId> + 'static> RenderOnce for GlassTabView<K> {
                     .flex()
                     .justify_center()
                     .child(bar),
-            )
-            .into_any_element()
+            );
+        #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+        let view = view.child(peer);
+        view.into_any_element()
     }
 }
 

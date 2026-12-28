@@ -1,0 +1,64 @@
+{
+  "light": {
+    "score": {
+      "matched_events": 12,
+      "states": 17,
+      "shift_pt": 88.0,
+      "max_card_edge_error_pt": 0.5,
+      "max_tab_sample_error": 1,
+      "max_heading_edge_error_pt": 1.0
+    },
+    "compared": 17,
+    "callbacks": 12,
+    "changedPixels": {
+      "album": 0,
+      "back": 0,
+      "cancel": 0,
+      "collapsed": 0,
+      "disabled-back": 0,
+      "disabled-link": 0,
+      "expanded": 0,
+      "favorites": 0,
+      "folders": 0,
+      "home": 0,
+      "library": 0,
+      "photo": 0,
+      "reopen": 0,
+      "reselect": 0,
+      "restore": 0,
+      "retained": 0,
+      "root": 0
+    }
+  },
+  "dark": {
+    "score": {
+      "matched_events": 12,
+      "states": 17,
+      "shift_pt": 88.0,
+      "max_card_edge_error_pt": 0.5,
+      "max_tab_sample_error": 1,
+      "max_heading_edge_error_pt": 1.0
+    },
+    "compared": 17,
+    "callbacks": 12,
+    "changedPixels": {
+      "album": 0,
+      "back": 0,
+      "cancel": 0,
+      "collapsed": 0,
+      "disabled-back": 0,
+      "disabled-link": 0,
+      "expanded": 0,
+      "favorites": 0,
+      "folders": 0,
+      "home": 0,
+      "library": 0,
+      "photo": 0,
+      "reopen": 0,
+      "reselect": 0,
+      "restore": 0,
+      "retained": 0,
+      "root": 0
+    }
+  }
+}

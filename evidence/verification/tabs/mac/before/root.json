@@ -1,0 +1,20 @@
+{
+  "buttons" : [
+    "Open album",
+    "Back",
+    "Home",
+    "Restore"
+  ],
+  "focusRole" : "AXWindow",
+  "groups" : [
+
+  ],
+  "items" : [
+
+  ],
+  "os" : "Version 27.3.1 (Build 26C91)",
+  "windowSizePt" : [
+    620,
+    433
+  ]
+}

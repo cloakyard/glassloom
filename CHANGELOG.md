@@ -89,6 +89,7 @@ The [Aperture browser app](docs/aperture.md) now uses the same glass capsule and
 
 ### Fixed
 
+- Mac accessibility clients can now read and select named items in a flat tab bar. An item keeps its identity when reordered and stops accepting presses when removed.
 - Unavailable Web tabs now dim consistently in the page and the glass lens. Repeating the same attribute value preserves the active drag. Holding Return after a focus change no longer activates the next tab.
 - Pressing Space while dragging a Rust segmented picker cancels its preview. Lifting no longer commits a second choice.
 - Web steppers now match the iPhone and iPad control proportions, retain generous hit targets and keep the keyboard ring visible at a range limit. Mouse presses clear the ring.

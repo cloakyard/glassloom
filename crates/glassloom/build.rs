@@ -5,6 +5,7 @@ fn main() {
         println!("cargo:rerun-if-changed=src/focus_access.h");
         println!("cargo:rerun-if-changed=src/button_access.m");
         println!("cargo:rerun-if-changed=src/picker_access.m");
+        println!("cargo:rerun-if-changed=src/navigation/access.m");
         println!("cargo:rerun-if-changed=src/extra/mac.m");
         println!("cargo:rerun-if-changed=src/share/mac.m");
         println!("cargo:rerun-if-changed=src/editor/mac.m");
@@ -20,6 +21,7 @@ fn main() {
             .file("src/outline_access.m")
             .file("src/button_access.m")
             .file("src/picker_access.m")
+            .file("src/navigation/access.m")
             .file("src/extra/mac.m")
             .file("src/share/mac.m")
             .file("src/editor/mac.m")
