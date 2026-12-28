@@ -43,6 +43,8 @@ on:
       - 'scripts/verify-windows-drawing.py'
       - 'scripts/verify-windows-components.py'
       - 'scripts/prepare'
+      - 'examples/focus_cost.rs'
+      - 'patches/gpui-0.2.2-focus-release.patch'
       - 'patches/desktop_touch.rs'
       - 'patches/touch_events.rs'
       - 'patches/gpui-0.2.2-mac-touch.patch'
@@ -103,6 +105,7 @@ jobs:
             /*
             !/*/
             /crates/glassloom/
+            /examples/focus_cost.rs
             /patches/
             /ports/windows/
             /scripts/
@@ -182,6 +185,10 @@ jobs:
       - name: Retain field selections through simulated Windows DPI changes
         if: ${{ !cancelled() }}
         run: python ports/windows/direction_access.py --dpi target/debug/examples/touch_edit.exe target/components/text-dpi
+      - name: Check focus recovery in two Windows app windows
+        if: ${{ !cancelled() }}
+        timeout-minutes: 8
+        run: cargo run --locked -p glassloom-probe --features glassloom/windows-glass --example focus_cost
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
