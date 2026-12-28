@@ -72,10 +72,14 @@ python3 scripts/view-search-pair.py target/search-taps.html --taps
 python3 scripts/view-search-pair.py target/search-rim.html --rim
 python3 scripts/view-search-pair.py target/search-caps.html --caps
 python3 scripts/view-search-pair.py target/search-pipeline.html --pipeline
+repair=evidence/interaction/convergence/search-web/tablet/drag/presented/repair
+python3 scripts/view-search-pair.py target/search-repair.html --pipeline --before "$repair/before" --after "$repair/after"
 taps=evidence/interaction/convergence/search-web/tablet/clock/presented
 python3 scripts/view-search-pair.py target/search-recovery.html --taps --before "$taps/ink" --after "$taps/recovery"
-node site/scripts/test-search-pair.mjs target/search-pair.html target/search-press.html target/search-taps.html target/search-rim.html target/search-recovery.html target/search-caps.html target/search-pipeline.html
+node site/scripts/test-search-pair.mjs target/search-pair.html target/search-press.html target/search-taps.html target/search-rim.html target/search-recovery.html target/search-caps.html target/search-pipeline.html target/search-repair.html
 ```
+
+Open `target/search-repair.html` for the [latest WebGL and SwiftUI comparison](../evidence/interaction/convergence/search-web/tablet/drag/presented/repair/README.md). Use the two transfer reports to compare the area uploaded and the viewer to check visible timing. These are independent measures. For cold starts, the [optional simulator profiler](../evidence/interaction/convergence/search-mobile/compact/draw/README.md) separates the time to an interactive bar from the time to live glass. Its `intervals.setupCheck` and `intervals.frameCheck` measure the two existing WebGL calls.
 
 Open `target/search-pipeline.html` for the [touch and rendering timeline](../evidence/interaction/convergence/search-web/tablet/drag/presented/pipeline/README.md). Select **From press** or **From lift** below the crops. Both columns start at UIKit receipt. The image strip always follows the press. **Completion seen** includes the time JavaScript took to learn that the GPU had finished. **Visible** uses the first changed frame or the disappearance of Search on lift. For headless comparisons read `aligned.down`, `aligned.up`, `firstMs` and `capGoneMs` from each Web take in `results.json`. Check `aligned.uncertaintyMs` and `movieClock.p90Ms` before interpreting small differences. Repeat with `--bridge` in place of `--completion` to check how much the fence changes the result.
 

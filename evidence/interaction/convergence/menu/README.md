@@ -40,6 +40,12 @@ With `--timed`, synthetic touch and pen presses waited for the actual menu timer
 
 In the saved runs, `blocked` gives the start and end of the long task and `elapsed` measures the first observed open state, in milliseconds from the press. `lifted` and `jump` report the button width and change at release in CSS pixels. These are DOM measurements. The first visible frame and the overlap of the two glass edges still need a display capture.
 
+### Presses on hidden commands
+
+During a touch reveal the mask can expose a button while its label is still transparent. An overflowing menu allows native scrolling and click delivery. A tap in this interval could select the button when its delayed click arrived, even after the finger lifted. A mouse press during the same interval could do the same.
+
+The [menu handler](../../../../ports/web/menu-motion.mjs) disarms these presses while preserving scrolling. A fresh press on visible ink remains actionable. The [browser test](../../../../site/scripts/test-action-consumer.mjs) reproduced the delayed click in Chromium 161, WebKit 27.2 and Firefox 162 on macOS 27.3.1. The revision passed in all three engines with 360 px pointer and touch layouts, 820 px touch, and reduced motion at 820 px. A Chromium touch stream also scrolled 99 px and activated a fresh tap. The tests use emulation. Device timing and physical input remain open.
+
 ## Dark mode holds and turns
 
 **The trigger follows the recorded width more closely in dark mode. The iPad height error increased on all four holds.** We replayed the dark [iPhone 17](study/iPhone/dark/conditions.json) and [iPad A16](study/iPad/dark/conditions.json) simulator movies from the same SwiftUI study on iOS and iPadOS 27.3. The browser used synthetic touch, a matching viewport and scale, dark color scheme and the same Layers button dimensions. The table gives mean absolute error against the recorded outline in points.

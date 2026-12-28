@@ -365,7 +365,8 @@ For the same effect in your app, supply the panel first and the moving lens last
 - Independent lenses can share the original artwork immediately.
 - With [overlay mode](#limit-backdrop-uploads), the first draw saves the lower glass within the sampled area. The next draw can restore just the visible lower panel and draw the moving lens on top.
 - With a full frame, the first draw saves the lower glass across the canvas. The first move can reuse it, even if the upper lens moves beyond its original position.
-- A different artwork key, lower material, geometry, clip, layer order or canvas size invalidates the stored composition. Layers that paint directly into the backdrop, including scroll edges, always get a fresh base.
+- If a lower panel moves, changes appearance or loses a layer, the overlay can [restore the affected area](../../evidence/interaction/convergence/search-web/tablet/drag/presented/repair/README.md) from the original artwork and redraw the glass. This works on WebGPU and WebGL 2 with a stable `backdropKey`. Keep incrementing the key when the underlying photo or frame changes.
+- A different artwork key or canvas size invalidates the stored composition. Layers that paint directly into the backdrop, including scroll edges, always get a fresh base.
 
 For a static symbol, return `{foreground: symbols, foregroundKey: true}` alongside the radius and strength in each layer’s material function. The [overlapping toolbars](https://glassloom.cloakyard.com/showcase/layers/) use keyed artwork. Layers on the same surface that use the same canvas and key share one upload and one texture. Each layer keeps its own placement. Two canvases with the same key stay independent.
 
@@ -717,7 +718,7 @@ Menus open at full size with a mouse or keyboard, including Shift+F10 on a row. 
 
 Hold a toolbar or command button to see it brighten and lift. After 200 ms the menu opens from the button’s resting bounds. Sliding can open it sooner. The button eases back to its original size over the first 40 ms of the reveal. Reduce Motion skips the lift and reveal animations. Press an arrow key to reveal the focused command immediately. Closing midway reverses the visible outline. On an elongated button, the far edge trails the near corner on the way back. Press again during that return to reopen from the visible shape. Tree and table menus return to the original contact point if the row is still there.
 
-Only visible commands accept a slide. The highlight follows your finger while the labels stay still. Lifting chooses the row under your finger even if the highlight is catching up. Changing the list or disabling a command during a slide cancels the gesture. Set `--gl-menu-press` for the button wash and `--gl-menu-highlight` for the row fill. Reduce Motion skips the lift, reveal, glide and return.
+Only visible commands accept a slide. A native tap that starts while a row is transparent cannot activate it later, even if the browser delays the click. Long menus keep native scrolling. The highlight follows your finger while the labels stay still. Lifting chooses the row under your finger even if the highlight is catching up. Changing the list or disabling a command during a slide cancels the gesture. Set `--gl-menu-press` for the button wash and `--gl-menu-highlight` for the row fill. Reduce Motion skips the lift, reveal, glide and return.
 
 Dismissal releases the commands and restores focus immediately. The visible outline narrows and widens into the button. A quick slide can reverse the opening while it is still expanding. Tap the same button again to catch the surface mid-return when the button and panel bounds are unchanged. Reduce Motion skips both animations.
 
