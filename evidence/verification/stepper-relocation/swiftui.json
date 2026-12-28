@@ -1,0 +1,438 @@
+{
+  "dark": {
+    "faceMAE": {
+      "accessible": 1.611,
+      "blocked-disabled": 1.078,
+      "blocked-high": 1.349,
+      "blocked-low": 1.34,
+      "cancelled": 1.611,
+      "disabled": 1.078,
+      "down": 1.611,
+      "minimum": 1.34,
+      "outside": 1.611,
+      "pressed": 1.895,
+      "released": 1.611,
+      "repeat-end": 1.349,
+      "rest": 1.611,
+      "restored": 1.611
+    },
+    "gpui": {
+      "accessibility": {
+        "buttons": [
+          {
+            "frame": [
+              0,
+              0,
+              20,
+              12
+            ],
+            "subrole": "AXIncrementArrow",
+            "value": 12
+          },
+          {
+            "frame": [
+              0,
+              12,
+              20,
+              12
+            ],
+            "subrole": "AXDecrementArrow",
+            "value": 10
+          }
+        ],
+        "label": "Quantity",
+        "max": 20,
+        "min": 0,
+        "role": "AXIncrementor",
+        "values": [
+          10,
+          12,
+          10
+        ]
+      },
+      "os": "Version 27.3.1 (Build 26C91)",
+      "states": {
+        "accessible": {
+          "actions": 12,
+          "value": 10
+        },
+        "blocked-disabled": {
+          "actions": 2,
+          "value": 10
+        },
+        "blocked-high": {
+          "actions": 2,
+          "value": 20
+        },
+        "blocked-low": {
+          "actions": 2,
+          "value": 0
+        },
+        "cancelled": {
+          "actions": 8,
+          "value": 8
+        },
+        "disabled": {
+          "actions": 2,
+          "value": 10
+        },
+        "down": {
+          "actions": 2,
+          "value": 10
+        },
+        "minimum": {
+          "actions": 2,
+          "value": 0
+        },
+        "outside": {
+          "actions": 8,
+          "value": 8
+        },
+        "pressed": {
+          "actions": 1,
+          "value": 12
+        },
+        "released": {
+          "actions": 1,
+          "value": 12
+        },
+        "repeat-end": {
+          "actions": 7,
+          "value": 20
+        },
+        "rest": {
+          "actions": 0,
+          "value": 10
+        },
+        "restored": {
+          "actions": 8,
+          "value": 10
+        }
+      },
+      "timing": {
+        "finalMs": 809,
+        "firstRepeatMs": 512,
+        "medianIntervalMs": 99,
+        "pressMs": 9
+      }
+    },
+    "swiftui": {
+      "accessibility": {
+        "buttons": [
+          {
+            "frame": [
+              0,
+              0,
+              20,
+              12
+            ],
+            "subrole": "AXIncrementArrow",
+            "value": 12
+          },
+          {
+            "frame": [
+              0,
+              12,
+              20,
+              12
+            ],
+            "subrole": "AXDecrementArrow",
+            "value": 10
+          }
+        ],
+        "label": "Quantity",
+        "max": 20,
+        "min": 0,
+        "role": "AXIncrementor",
+        "values": [
+          10,
+          12,
+          10
+        ]
+      },
+      "os": "Version 27.3.1 (Build 26C91)",
+      "states": {
+        "accessible": {
+          "actions": 12,
+          "value": 10
+        },
+        "blocked-disabled": {
+          "actions": 2,
+          "value": 10
+        },
+        "blocked-high": {
+          "actions": 2,
+          "value": 20
+        },
+        "blocked-low": {
+          "actions": 2,
+          "value": 0
+        },
+        "cancelled": {
+          "actions": 8,
+          "value": 8
+        },
+        "disabled": {
+          "actions": 2,
+          "value": 10
+        },
+        "down": {
+          "actions": 2,
+          "value": 10
+        },
+        "minimum": {
+          "actions": 2,
+          "value": 0
+        },
+        "outside": {
+          "actions": 8,
+          "value": 8
+        },
+        "pressed": {
+          "actions": 1,
+          "value": 12
+        },
+        "released": {
+          "actions": 1,
+          "value": 12
+        },
+        "repeat-end": {
+          "actions": 7,
+          "value": 20
+        },
+        "rest": {
+          "actions": 0,
+          "value": 10
+        },
+        "restored": {
+          "actions": 8,
+          "value": 10
+        }
+      },
+      "timing": {
+        "finalMs": 811,
+        "firstRepeatMs": 513,
+        "medianIntervalMs": 98,
+        "pressMs": 8
+      }
+    }
+  },
+  "light": {
+    "faceMAE": {
+      "accessible": 1.16,
+      "blocked-disabled": 1.084,
+      "blocked-high": 1.184,
+      "blocked-low": 1.061,
+      "cancelled": 1.16,
+      "disabled": 1.084,
+      "down": 1.16,
+      "minimum": 1.061,
+      "outside": 1.16,
+      "pressed": 1.218,
+      "released": 1.16,
+      "repeat-end": 1.184,
+      "rest": 1.16,
+      "restored": 1.16
+    },
+    "gpui": {
+      "accessibility": {
+        "buttons": [
+          {
+            "frame": [
+              0,
+              0,
+              20,
+              12
+            ],
+            "subrole": "AXIncrementArrow",
+            "value": 12
+          },
+          {
+            "frame": [
+              0,
+              12,
+              20,
+              12
+            ],
+            "subrole": "AXDecrementArrow",
+            "value": 10
+          }
+        ],
+        "label": "Quantity",
+        "max": 20,
+        "min": 0,
+        "role": "AXIncrementor",
+        "values": [
+          10,
+          12,
+          10
+        ]
+      },
+      "os": "Version 27.3.1 (Build 26C91)",
+      "states": {
+        "accessible": {
+          "actions": 12,
+          "value": 10
+        },
+        "blocked-disabled": {
+          "actions": 2,
+          "value": 10
+        },
+        "blocked-high": {
+          "actions": 2,
+          "value": 20
+        },
+        "blocked-low": {
+          "actions": 2,
+          "value": 0
+        },
+        "cancelled": {
+          "actions": 8,
+          "value": 8
+        },
+        "disabled": {
+          "actions": 2,
+          "value": 10
+        },
+        "down": {
+          "actions": 2,
+          "value": 10
+        },
+        "minimum": {
+          "actions": 2,
+          "value": 0
+        },
+        "outside": {
+          "actions": 8,
+          "value": 8
+        },
+        "pressed": {
+          "actions": 1,
+          "value": 12
+        },
+        "released": {
+          "actions": 1,
+          "value": 12
+        },
+        "repeat-end": {
+          "actions": 7,
+          "value": 20
+        },
+        "rest": {
+          "actions": 0,
+          "value": 10
+        },
+        "restored": {
+          "actions": 8,
+          "value": 10
+        }
+      },
+      "timing": {
+        "finalMs": 808,
+        "firstRepeatMs": 511,
+        "medianIntervalMs": 100,
+        "pressMs": 10
+      }
+    },
+    "swiftui": {
+      "accessibility": {
+        "buttons": [
+          {
+            "frame": [
+              0,
+              0,
+              20,
+              12
+            ],
+            "subrole": "AXIncrementArrow",
+            "value": 12
+          },
+          {
+            "frame": [
+              0,
+              12,
+              20,
+              12
+            ],
+            "subrole": "AXDecrementArrow",
+            "value": 10
+          }
+        ],
+        "label": "Quantity",
+        "max": 20,
+        "min": 0,
+        "role": "AXIncrementor",
+        "values": [
+          10,
+          12,
+          10
+        ]
+      },
+      "os": "Version 27.3.1 (Build 26C91)",
+      "states": {
+        "accessible": {
+          "actions": 12,
+          "value": 10
+        },
+        "blocked-disabled": {
+          "actions": 2,
+          "value": 10
+        },
+        "blocked-high": {
+          "actions": 2,
+          "value": 20
+        },
+        "blocked-low": {
+          "actions": 2,
+          "value": 0
+        },
+        "cancelled": {
+          "actions": 8,
+          "value": 8
+        },
+        "disabled": {
+          "actions": 2,
+          "value": 10
+        },
+        "down": {
+          "actions": 2,
+          "value": 10
+        },
+        "minimum": {
+          "actions": 2,
+          "value": 0
+        },
+        "outside": {
+          "actions": 8,
+          "value": 8
+        },
+        "pressed": {
+          "actions": 1,
+          "value": 12
+        },
+        "released": {
+          "actions": 1,
+          "value": 12
+        },
+        "repeat-end": {
+          "actions": 7,
+          "value": 20
+        },
+        "rest": {
+          "actions": 0,
+          "value": 10
+        },
+        "restored": {
+          "actions": 8,
+          "value": 10
+        }
+      },
+      "timing": {
+        "finalMs": 812,
+        "firstRepeatMs": 507,
+        "medianIntervalMs": 102,
+        "pressMs": 9
+      }
+    }
+  }
+}

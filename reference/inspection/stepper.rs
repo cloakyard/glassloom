@@ -61,6 +61,77 @@ pub(super) fn actions(scenario: &str) -> Vec<Action> {
         step("initial", Initial, 5, 0),
         step("focus", FocusNext, 5, 0),
     ];
+    if scenario.ends_with("-relocate") {
+        // Move the whole control 32 pt after the first paint. Restore its
+        // exact location and pass a repeat deadline before the old lift.
+        let touch = scenario.starts_with("touch-");
+        let down = scenario == "mouse-down-relocate";
+        let drag = scenario == "touch-drag-relocate";
+        let repeats = scenario == "touch-repeat-relocate";
+        let (amount, count) = if touch && !repeats {
+            (5, 0)
+        } else if down {
+            (4, 1)
+        } else {
+            (6, 1)
+        };
+        let lift = if touch {
+            steps.push(step("press", contact(Down, 76, &["begin"]), 5, 0));
+            if drag {
+                steps.push(step(
+                    "cross",
+                    contact(Move, 124, &["drag-started", "drag-moved"]),
+                    5,
+                    0,
+                ));
+                contact(Up, 124, &["drag-ended"])
+            } else if repeats {
+                steps.push(step("repeat", RunLoopMs(680), 6, 1));
+                contact(Up, 76, &["hold-ended"])
+            } else {
+                contact(Up, 76, &["tap"])
+            }
+        } else {
+            let y = if down { 106 } else { 94 };
+            steps.push(step(
+                if down { "pending" } else { "press" },
+                Press(180, y),
+                amount,
+                count,
+            ));
+            Release(180, y)
+        };
+        steps.push(step("relocated", Relocate(true), amount, count));
+        steps.push(step("restored", Relocate(false), amount, count));
+        if !touch {
+            steps.push(step(
+                "reentry",
+                Drag(180, if down { 106 } else { 94 }),
+                amount,
+                count,
+            ));
+        }
+        steps.push(step("cancelled", RunLoopMs(720), amount, count));
+        steps.push(step("late-up", lift, amount, count));
+        if touch {
+            steps.push(step(
+                "retry",
+                sample(2, Down, 180, 76, &["begin"]),
+                amount,
+                count,
+            ));
+            steps.push(step(
+                "final",
+                sample(2, Up, 180, 76, &["tap"]),
+                amount + 1,
+                count + 1,
+            ));
+        } else {
+            steps.push(step("retry", Press(180, 94), amount + 1, count + 1));
+            steps.push(step("final", Release(180, 94), amount + 1, count + 1));
+        }
+        return steps;
+    }
     if scenario.starts_with("touch-") {
         let drag = scenario.starts_with("touch-drag-") || scenario == "touch-reverse";
         steps.push(step("press", contact(Down, 76, &["begin"]), 5, 0));

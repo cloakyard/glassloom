@@ -379,6 +379,7 @@ impl Frame {
             // The fixture has a uniform backdrop and moves exactly 32 pt.
             let face = match scene {
                 "native/check" => Some([120, 92, 136, 108]),
+                "native/stepper" => Some([173, 91, 187, 109]),
                 "native/command" => Some([125, 64, 235, 101]),
                 "native/range" => Some([84, 88, 276, 112]),
                 _ => None,

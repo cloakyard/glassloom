@@ -637,6 +637,60 @@ class Inspection(unittest.TestCase):
                         digest = hashlib.sha256((folder / f"{name}-{version}.png").read_bytes()).hexdigest()
                         self.assertEqual(case[version][stage]["png"], digest)
 
+    def test_stepper_relocation(self):
+        folder = mac.ROOT / "evidence/verification/stepper-relocation"
+        report = json.loads((folder / "results.json").read_bytes())
+        expected = {"mouse-relocate": (6, 1), "mouse-down-relocate": (4, 1),
+                    "touch-relocate": (5, 0), "touch-drag-relocate": (5, 0),
+                    "touch-repeat-relocate": (6, 1)}
+        scenarios = set(mac.CATALOG["native/stepper"]["scenarios"])
+        self.assertEqual(set(expected), {s for s in scenarios if s.endswith("-relocate")})
+        rows = [json.loads(line) for line in (folder / "frames.jsonl").read_text().splitlines()]
+        hashes = {(s, stage): baseline for s, stage, baseline, *_ in rows}
+        self.assertEqual({s for s, _ in hashes}, scenarios)
+        self.assertEqual(len(hashes), len(rows))
+        self.assertEqual(len(rows), 238)
+        self.assertEqual((sum(r[4] for r in rows), sum(r[5] for r in rows)), (1508, 1103))
+        for name, stage, baseline, optimized, before, after in rows:
+            self.assertEqual(baseline, optimized, (name, stage))
+            self.assertRegex(baseline, r"^[0-9a-f]{64}$")
+            self.assertIn(before - after, (0, 1, 2))
+        for version in ("old", "fixed", "new"):
+            run = report[version]
+            self.assertEqual((run["passed"], run["checked"]), (26 if version == "old" else 31, 2230))
+            self.assertEqual(set(run["cases"]), set(expected))
+            for scenario, (value, changes) in expected.items():
+                case = run["cases"][scenario]
+                stages = case["stages"]
+                self.assertEqual(set(stages), {t for s, t in hashes if s == scenario})
+                self.assertGreaterEqual(stages["cancelled"]["atMs"] - stages["restored"]["atMs"], 720)
+                self.assertEqual(stages["relocated"]["restingFace"], version != "old")
+                if version == "old":
+                    self.assertIn("relocated.restingFace", case["failures"])
+                    if scenario.startswith("mouse"):
+                        self.assertEqual(stages["late-up"]["changes"], 4)
+                        self.assertEqual(stages["late-up"]["value"], 9 if value == 6 else 1)
+                else:
+                    self.assertEqual(case["failures"], [])
+                    for stage in ("relocated", "restored", "cancelled", "late-up"):
+                        frame = stages[stage]
+                        self.assertEqual((frame["value"], frame["changes"]), (value, changes))
+                    final = stages["final"]
+                    self.assertEqual((final["value"], final["changes"]), (value + 1, changes + 1))
+                if version != "fixed" and scenario in ("mouse-down-relocate", "touch-drag-relocate"):
+                    for stage in ("relocated", "late-up"):
+                        frame = stages[stage]
+                        digest = hashlib.sha256((folder / frame["image"]).read_bytes()).hexdigest()
+                        self.assertEqual(digest, frame["sha256"])
+                        if version == "new":
+                            self.assertEqual(digest, hashes[scenario, stage])
+        comparison = json.loads((folder / "swiftui.json").read_bytes())
+        for theme in ("light", "dark"):
+            pair = comparison[theme]
+            self.assertEqual(pair["gpui"]["accessibility"], pair["swiftui"]["accessibility"])
+            self.assertEqual(len(pair["faceMAE"]), 14)
+            self.assertLess(max(pair["faceMAE"].values()), 3)
+
     def test_stepper_interruptions(self):
         folder = mac.ROOT / "evidence/macos/inspection/stepper"
         report = json.loads((folder / "replays.json").read_bytes())
