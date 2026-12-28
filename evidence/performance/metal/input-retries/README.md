@@ -50,6 +50,17 @@ For each appearance and requested rate, SwiftUI ran first. Each build uses that 
 
 The baseline was `2638a0521` and the revised scheduler is in `a91186e89`. Probe SHA-256 values in launch order for the first pair were `8e26b5c3291afb8b45fe20e54c1b210320d086a91b9fd7e87ab3cb0fb782924b` and `25c0af4ce7ede42746d4691af13e3b67dfba20c24341501bb2ecf01443b4c0d7`.
 
+## Scrolling past 24 controls
+
+The [32 additional windows](continuous/results.json) used the [same two executables](continuous/captures.json) on this Mac. A moving photo passed beneath 24 independent lenses or three shared rows at 1920 × 1080 and 3840 × 2160. The larger drawable extends beyond the physical display. The test reversed both build and workload order. After 24 warm-up positions each window received 120 measured wheel updates followed by 2.5 seconds at rest. Each cell pools eight windows. Times are medians of window p95s, measured from the handler to the first positive Metal presentation timestamp.
+
+| Requested rate | Previous | Revised | Distinct updates per build | Idle draws per build, last second |
+| --- | ---: | ---: | ---: | ---: |
+| 60 Hz | 28.37 ms | 28.15 ms | 960/960 | 0 |
+| 120 Hz | 46.16 ms | 47.47 ms | 960/960 | 0 |
+
+No measured drawable was skipped. Both builds repeated only the endpoint, with 23 total repeats before and 24 after. These runs test continuous delivery while the skip recovery path stays inactive. They give no evidence of an overall latency improvement. At 120 Hz five of eight pairs improved but the aggregate was slower. In particular, the 4K independent case went from 29.10 to 47.25 ms in forward order and from 44.12 to 40.69 ms in reverse. All windows exceeded the one-refresh budget.
+
 ## Replay
 
 To reproduce, prepare each revision with `./scripts/prepare`, then run `cargo build --locked --release --features presentation-trace --bin glassloom-probe`. Save both executables at distinct absolute paths. Run the following from the updated checkout, using the first command’s reported capture directory as `$raw`.
@@ -57,6 +68,7 @@ To reproduce, prepare each revision with `./scripts/prepare`, then run `cargo bu
 ```sh
 scripts/compare-button --isolated --pulses --ordered --against "$before" "$after"
 python3 scripts/compare_button_retries.py target/my-retries --archive "$raw"
+python3 scripts/ordered_wheel.py target/my-continuous --capture "$before" "$after"
 ```
 
 The [comparison](comparison.json) includes matched crops and separate window and Metal timings. Regrade the archived atlases, frame indices, input logs and presentation callbacks on any host with the Python analysis dependencies installed.
@@ -68,4 +80,5 @@ for build in before after; do
     python3 scripts/verify-button-presentation.py "$study/$build" --pulses --ordered --check-recorded
 done
 python3 scripts/compare_button_retries.py --check-recorded
+python3 scripts/ordered_wheel.py "$study/continuous" --check-recorded
 ```
