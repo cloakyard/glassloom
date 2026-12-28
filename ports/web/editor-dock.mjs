@@ -419,20 +419,15 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
     face.style.transform = !animate && !held ? "" : offset+"scale("+(1+2*x/width)+","+(1+2*y/grip.height)+")";
     // The layer follows this pending sample even when invalidate() joins
     // an existing paint. Always update the pressure before that paint.
-    if (animate || following || recoil || plate.moving || impulse || coast) schedule(false);
+    if (animate || following || recoil || plate.moving || impulse || coast) schedule();
     else {
       transit = undefined;
       projection.rate = turnFrom = travel = 0;
     }
     invalidate?.();
   }
-  function schedule(wake = true) {
-    if (frame) return;
-    frame = win.requestAnimationFrame(draw);
-    // A stationary tab has no placement update to wake a resting
-    // surface. Queue it after pressure on the same tick, including
-    // on release after a quiet hold. draw() already wakes its own tick.
-    if (wake) invalidate?.();
+  function schedule() {
+    if (!frame) frame = win.requestAnimationFrame(draw);
   }
   return {
     shoulderLoad,
@@ -919,10 +914,12 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
           resize:drag.resize ? sampleWidth(now).velocity : 0,room};
       }
     }
+    const idle = !lens.pending;
     lens.release(cancelled,landing?.direct,drag?.touch,edge,now,drag?.spacious ?? spaciousDock(root));
     drag = null;
     root.removeAttribute("data-gl-tracking");
     root.removeAttribute("data-gl-pressed");
+    if (idle && lens.pending) invalidate?.();
   }
   function reset(stamp) {
     if (drag?.direct && root.hasAttribute("data-gl-tracking")) landing = {speed:0,direct:true};
@@ -1118,6 +1115,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       const tab = e.target.closest('button[role="tab"]');
       if (!tabs.includes(tab) || !usable(tab) || joined) return false;
       const started = contactTime(e.pointerType==="touch",e.timeStamp);
+      const idle = !lens.pending;
       const glideLift = motion && tabGlideLift.get(motion.animation);
       const items = tabs.filter(usable).map(node => ({node,box:node.getBoundingClientRect()}));
       const start = items.find(item => item.node === tab);
@@ -1146,6 +1144,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
             accessoryGrip = true;
             root.toggleAttribute("data-gl-accessory-grip",true);
             place(origin,drag.area,origin.left,"catch");
+            if (signal.aborted) return false;
           }
         }
         if (drag.grip) {
@@ -1153,6 +1152,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
         } else if (accessoryGrip || tab !== selected()) {
           place(start.box,drag.area,start.box.left,drag.touch ? "touch" : undefined,started);
         }
+        if (signal.aborted) return false;
         drag.direct = true;
         highlight(tab);
       }
@@ -1162,6 +1162,10 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
         root.toggleAttribute("data-gl-pressed",true);
         if (!drag.direct && !reduced.matches) lens.press(start.box,started,glideLift);
       }
+      // A stationary tab has no placement change to wake a resting
+      // surface. Queue it behind pressure on the same tick. Complete
+      // the grip first, since a host can unmount during invalidation.
+      if (idle && lens.pending && !motion) invalidate?.();
     },
     move({axis,dx,dy,x,y},e,history) {
       const up = e.type === "pointerup";

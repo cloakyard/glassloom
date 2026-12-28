@@ -46,6 +46,11 @@ async function replay([{targets,from,to,down,up,release},options]) {
   let watching=false,queued=0;
   const paints=[];
   if (options?.wake) adaptive.invalidate=()=>{
+    if (watching && options.unmount) {
+      watching=false;
+      dock.destroy();
+      return;
+    }
     if (watching && !queued) queued=requestAnimationFrame(()=>{
       queued=0;
       paints.push([now,dock.lift]);
@@ -111,6 +116,8 @@ async function replay([{targets,from,to,down,up,release},options]) {
         tabs[from].dispatchEvent(e);
       };
       send("pointerdown",1);
+      if (options.unmount) return {mounted:marker.isConnected,pending:frames.size,
+        pressed:bar.hasAttribute("data-gl-pressed"),highlight:!!bar.querySelector("[data-gl-highlight]")};
       for (const dt of [16,32,1000,1016]) tick(start-1000+dt);
       const heldIdle=frames.size;
       send("pointercancel",0);
@@ -264,6 +271,12 @@ async function check(engine,folder,module,baseline) {
     }
     result.pickup={};
     for (const wake of ["touch","pen","mouse"]) {
+      if (!baseline) {
+        await page.goto("http://localhost/");
+        assert.deepEqual(await page.evaluate(replay,[traces[0],{wake,unmount:true}]),
+          {mounted:false,pending:0,pressed:false,highlight:false});
+        assert.deepEqual(errors,[]);
+      }
       await page.goto("http://localhost/");
       const r=await page.evaluate(replay,[traces[0],{wake}]);
       result.pickup[wake]=r.paints[0]?.[0];
@@ -290,6 +303,8 @@ async function check(engine,folder,module,baseline) {
       for (const record of cadence) {
         const other=await run(trace,{hz:record.hz});
         for (const [i,[x,w]] of samples.entries()) {
+          if (!baseline && Math.max(Math.abs(other.samples[i][0]-x),Math.abs(other.samples[i][1]-w))>=.1)
+            console.error(engine.name(),trace.capture,trace.gesture,record.hz,i,[x,w],other.samples[i]);
           record.center=Math.max(record.center,Math.abs(other.samples[i][0]-x));
           record.width=Math.max(record.width,Math.abs(other.samples[i][1]-w));
           record.samples++;
