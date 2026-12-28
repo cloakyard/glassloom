@@ -1,0 +1,747 @@
+{
+  "chromium": {
+    "version": "161.0.8219.4",
+    "light": {
+      "mode": "WebGL 2 · Shared glass shader",
+      "hits": [
+        "Previous",
+        "Previous",
+        "Previous",
+        "Previous",
+        "Previous",
+        "Previous",
+        "Previous",
+        "Previous",
+        "No action",
+        "Next",
+        "Next",
+        "Next",
+        "Next",
+        "Next",
+        "Next",
+        "Next",
+        "Next"
+      ],
+      "fractional": [
+        "Previous",
+        "Previous",
+        "Previous",
+        "Previous",
+        "Previous",
+        "Previous",
+        "Previous",
+        "Previous",
+        "Next",
+        "Next",
+        "Next",
+        "Next",
+        "Next",
+        "Next",
+        "Next",
+        "Next",
+        "Next"
+      ],
+      "drag": {
+        "rest": {
+          "width": 44,
+          "hit": 44,
+          "pressure": 0
+        },
+        "press": {
+          "width": 44,
+          "hit": 44,
+          "pressure": 0
+        },
+        "inside": {
+          "width": 44,
+          "hit": 44,
+          "pressure": 0
+        },
+        "outside": {
+          "width": 44,
+          "hit": 44,
+          "pressure": 0
+        },
+        "cancelled": "Lake",
+        "returned": {
+          "width": 44,
+          "hit": 44,
+          "pressure": 0
+        },
+        "committed": "Lagoon",
+        "release": {
+          "width": 44,
+          "hit": 44,
+          "pressure": 0
+        }
+      },
+      "keyboard": {
+        "width": 44,
+        "hit": 44,
+        "pressure": 0
+      },
+      "touch": {
+        "390": {
+          "targets": [
+            [
+              44,
+              44
+            ],
+            [
+              44,
+              44
+            ],
+            [
+              44,
+              44
+            ]
+          ],
+          "hold": {
+            "width": 44,
+            "hit": 44,
+            "pressure": 0
+          },
+          "cancel": {
+            "width": 44,
+            "hit": 44,
+            "pressure": 0
+          },
+          "tap": "Lagoon"
+        },
+        "820": {
+          "targets": [
+            [
+              44,
+              44
+            ],
+            [
+              44,
+              44
+            ],
+            [
+              44,
+              44
+            ]
+          ],
+          "hold": {
+            "width": 44,
+            "hit": 44,
+            "pressure": 0
+          },
+          "cancel": {
+            "width": 44,
+            "hit": 44,
+            "pressure": 0
+          },
+          "tap": "Lagoon"
+        }
+      }
+    },
+    "dark": {
+      "mode": "WebGL 2 · Shared glass shader",
+      "hits": [
+        "Previous",
+        "Previous",
+        "Previous",
+        "Previous",
+        "Previous",
+        "Previous",
+        "Previous",
+        "Previous",
+        "No action",
+        "Next",
+        "Next",
+        "Next",
+        "Next",
+        "Next",
+        "Next",
+        "Next",
+        "Next"
+      ],
+      "fractional": [
+        "Previous",
+        "Previous",
+        "Previous",
+        "Previous",
+        "Previous",
+        "Previous",
+        "Previous",
+        "Previous",
+        "Next",
+        "Next",
+        "Next",
+        "Next",
+        "Next",
+        "Next",
+        "Next",
+        "Next",
+        "Next"
+      ],
+      "drag": {
+        "rest": {
+          "width": 44,
+          "hit": 44,
+          "pressure": 0
+        },
+        "press": {
+          "width": 44,
+          "hit": 44,
+          "pressure": 0
+        },
+        "inside": {
+          "width": 44,
+          "hit": 44,
+          "pressure": 0
+        },
+        "outside": {
+          "width": 44,
+          "hit": 44,
+          "pressure": 0
+        },
+        "cancelled": "Lake",
+        "returned": {
+          "width": 44,
+          "hit": 44,
+          "pressure": 0
+        },
+        "committed": "Lagoon",
+        "release": {
+          "width": 44,
+          "hit": 44,
+          "pressure": 0
+        }
+      },
+      "keyboard": {
+        "width": 44,
+        "hit": 44,
+        "pressure": 0
+      },
+      "touch": {
+        "390": {
+          "targets": [
+            [
+              44,
+              44
+            ],
+            [
+              44,
+              44
+            ],
+            [
+              44,
+              44
+            ]
+          ],
+          "hold": {
+            "width": 44,
+            "hit": 44,
+            "pressure": 0
+          },
+          "cancel": {
+            "width": 44,
+            "hit": 44,
+            "pressure": 0
+          },
+          "tap": "Lagoon"
+        },
+        "820": {
+          "targets": [
+            [
+              44,
+              44
+            ],
+            [
+              44,
+              44
+            ],
+            [
+              44,
+              44
+            ]
+          ],
+          "hold": {
+            "width": 44,
+            "hit": 44,
+            "pressure": 0
+          },
+          "cancel": {
+            "width": 44,
+            "hit": 44,
+            "pressure": 0
+          },
+          "tap": "Lagoon"
+        }
+      }
+    }
+  },
+  "webkit": {
+    "version": "27.2",
+    "light": {
+      "mode": "WebGPU · Shared glass shader",
+      "hits": [
+        "Previous",
+        "Previous",
+        "Previous",
+        "Previous",
+        "Previous",
+        "Previous",
+        "Previous",
+        "Previous",
+        "No action",
+        "Next",
+        "Next",
+        "Next",
+        "Next",
+        "Next",
+        "Next",
+        "Next",
+        "Next"
+      ],
+      "fractional": [
+        "Previous",
+        "Previous",
+        "Previous",
+        "Previous",
+        "Previous",
+        "Previous",
+        "Previous",
+        "Previous",
+        "Next",
+        "Next",
+        "Next",
+        "Next",
+        "Next",
+        "Next",
+        "Next",
+        "Next",
+        "Next"
+      ],
+      "drag": {
+        "rest": {
+          "width": 44,
+          "hit": 44,
+          "pressure": 0
+        },
+        "press": {
+          "width": 44,
+          "hit": 44,
+          "pressure": 0
+        },
+        "inside": {
+          "width": 44,
+          "hit": 44,
+          "pressure": 0
+        },
+        "outside": {
+          "width": 44,
+          "hit": 44,
+          "pressure": 0
+        },
+        "cancelled": "Lake",
+        "returned": {
+          "width": 44,
+          "hit": 44,
+          "pressure": 0
+        },
+        "committed": "Lagoon",
+        "release": {
+          "width": 44,
+          "hit": 44,
+          "pressure": 0
+        }
+      },
+      "keyboard": {
+        "width": 44,
+        "hit": 44,
+        "pressure": 0
+      },
+      "touch": {
+        "390": {
+          "targets": [
+            [
+              44,
+              44
+            ],
+            [
+              44,
+              44
+            ],
+            [
+              44,
+              44
+            ]
+          ],
+          "tap": "Lagoon"
+        },
+        "820": {
+          "targets": [
+            [
+              44,
+              44
+            ],
+            [
+              44,
+              44
+            ],
+            [
+              44,
+              44
+            ]
+          ],
+          "tap": "Lagoon"
+        }
+      }
+    },
+    "dark": {
+      "mode": "WebGPU · Shared glass shader",
+      "hits": [
+        "Previous",
+        "Previous",
+        "Previous",
+        "Previous",
+        "Previous",
+        "Previous",
+        "Previous",
+        "Previous",
+        "No action",
+        "Next",
+        "Next",
+        "Next",
+        "Next",
+        "Next",
+        "Next",
+        "Next",
+        "Next"
+      ],
+      "fractional": [
+        "Previous",
+        "Previous",
+        "Previous",
+        "Previous",
+        "Previous",
+        "Previous",
+        "Previous",
+        "Previous",
+        "Next",
+        "Next",
+        "Next",
+        "Next",
+        "Next",
+        "Next",
+        "Next",
+        "Next",
+        "Next"
+      ],
+      "drag": {
+        "rest": {
+          "width": 44,
+          "hit": 44,
+          "pressure": 0
+        },
+        "press": {
+          "width": 44,
+          "hit": 44,
+          "pressure": 0
+        },
+        "inside": {
+          "width": 44,
+          "hit": 44,
+          "pressure": 0
+        },
+        "outside": {
+          "width": 44,
+          "hit": 44,
+          "pressure": 0
+        },
+        "cancelled": "Lake",
+        "returned": {
+          "width": 44,
+          "hit": 44,
+          "pressure": 0
+        },
+        "committed": "Lagoon",
+        "release": {
+          "width": 44,
+          "hit": 44,
+          "pressure": 0
+        }
+      },
+      "keyboard": {
+        "width": 44,
+        "hit": 44,
+        "pressure": 0
+      },
+      "touch": {
+        "390": {
+          "targets": [
+            [
+              44,
+              44
+            ],
+            [
+              44,
+              44
+            ],
+            [
+              44,
+              44
+            ]
+          ],
+          "tap": "Lagoon"
+        },
+        "820": {
+          "targets": [
+            [
+              44,
+              44
+            ],
+            [
+              44,
+              44
+            ],
+            [
+              44,
+              44
+            ]
+          ],
+          "tap": "Lagoon"
+        }
+      }
+    }
+  },
+  "firefox": {
+    "version": "162.0.1",
+    "light": {
+      "mode": "WebGL 2 · Shared glass shader",
+      "hits": [
+        "Previous",
+        "Previous",
+        "Previous",
+        "Previous",
+        "Previous",
+        "Previous",
+        "Previous",
+        "Previous",
+        "No action",
+        "Next",
+        "Next",
+        "Next",
+        "Next",
+        "Next",
+        "Next",
+        "Next",
+        "Next"
+      ],
+      "fractional": [
+        "Previous",
+        "Previous",
+        "Previous",
+        "Previous",
+        "Previous",
+        "Previous",
+        "Previous",
+        "Previous",
+        "No action",
+        "Next",
+        "Next",
+        "Next",
+        "Next",
+        "Next",
+        "Next",
+        "Next",
+        "Next"
+      ],
+      "drag": {
+        "rest": {
+          "width": 44,
+          "hit": 44,
+          "pressure": 0
+        },
+        "press": {
+          "width": 44,
+          "hit": 44,
+          "pressure": 0
+        },
+        "inside": {
+          "width": 44,
+          "hit": 44,
+          "pressure": 0
+        },
+        "outside": {
+          "width": 44,
+          "hit": 44,
+          "pressure": 0
+        },
+        "cancelled": "Lake",
+        "returned": {
+          "width": 44,
+          "hit": 44,
+          "pressure": 0
+        },
+        "committed": "Lagoon",
+        "release": {
+          "width": 44,
+          "hit": 44,
+          "pressure": 0
+        }
+      },
+      "keyboard": {
+        "width": 44,
+        "hit": 44,
+        "pressure": 0
+      },
+      "touch": {
+        "390": {
+          "targets": [
+            [
+              44,
+              44
+            ],
+            [
+              44,
+              44
+            ],
+            [
+              44,
+              44
+            ]
+          ],
+          "tap": "Lagoon"
+        },
+        "820": {
+          "targets": [
+            [
+              44,
+              44
+            ],
+            [
+              44,
+              44
+            ],
+            [
+              44,
+              44
+            ]
+          ],
+          "tap": "Lagoon"
+        }
+      }
+    },
+    "dark": {
+      "mode": "WebGL 2 · Shared glass shader",
+      "hits": [
+        "Previous",
+        "Previous",
+        "Previous",
+        "Previous",
+        "Previous",
+        "Previous",
+        "Previous",
+        "Previous",
+        "No action",
+        "Next",
+        "Next",
+        "Next",
+        "Next",
+        "Next",
+        "Next",
+        "Next",
+        "Next"
+      ],
+      "fractional": [
+        "Previous",
+        "Previous",
+        "Previous",
+        "Previous",
+        "Previous",
+        "Previous",
+        "Previous",
+        "Previous",
+        "No action",
+        "Next",
+        "Next",
+        "Next",
+        "Next",
+        "Next",
+        "Next",
+        "Next",
+        "Next"
+      ],
+      "drag": {
+        "rest": {
+          "width": 44,
+          "hit": 44,
+          "pressure": 0
+        },
+        "press": {
+          "width": 44,
+          "hit": 44,
+          "pressure": 0
+        },
+        "inside": {
+          "width": 44,
+          "hit": 44,
+          "pressure": 0
+        },
+        "outside": {
+          "width": 44,
+          "hit": 44,
+          "pressure": 0
+        },
+        "cancelled": "Lake",
+        "returned": {
+          "width": 44,
+          "hit": 44,
+          "pressure": 0
+        },
+        "committed": "Lagoon",
+        "release": {
+          "width": 44,
+          "hit": 44,
+          "pressure": 0
+        }
+      },
+      "keyboard": {
+        "width": 44,
+        "hit": 44,
+        "pressure": 0
+      },
+      "touch": {
+        "390": {
+          "targets": [
+            [
+              44,
+              44
+            ],
+            [
+              44,
+              44
+            ],
+            [
+              44,
+              44
+            ]
+          ],
+          "tap": "Lagoon"
+        },
+        "820": {
+          "targets": [
+            [
+              44,
+              44
+            ],
+            [
+              44,
+              44
+            ],
+            [
+              44,
+              44
+            ]
+          ],
+          "tap": "Lagoon"
+        }
+      }
+    }
+  }
+}
