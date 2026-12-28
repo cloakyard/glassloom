@@ -234,6 +234,7 @@ python3 scripts/inspect-macos.py list
 python3 scripts/inspect-macos.py suite --jobs 4 --capture failure
 python3 scripts/inspect-macos.py run native/strength --scenario drag-return --capture frames
 python3 scripts/inspect-macos.py run native/range --scenario touch-key --capture frames
+python3 scripts/inspect-macos.py suite native/context --capture frames
 python3 scripts/inspect-macos.py suite native/menu --capture frames
 python3 scripts/inspect-macos.py suite native/timeline --capture frames
 python3 scripts/inspect-macos.py suite native/studio --capture frames
@@ -244,7 +245,7 @@ python3 scripts/inspect-macos.py run native/scroll --scenario touch-cancel --cap
 python3 scripts/inspect-macos.py watch native/soundings --scenario drag-reverse --jsonl
 ```
 
-The suite builds once for all 267 scenarios. The macOS 27.3.1 run passed 20,911 checks with simulated input. Check the top-level `status` and examine each case in `results`. A source edit during a run makes the whole suite stale. Repeat after saving or use `watch` to follow a single interaction.
+The suite builds once for all 289 scenarios. The macOS 27.3.1 run passed 22,621 checks with simulated input. Check the top-level `status` and examine each case in `results`. A source edit during a run makes the whole suite stale. Repeat after saving or use `watch` to follow a single interaction.
 
 For a single replay, open the images listed in `artifacts` and read `observations.checkpoints`. The slider should reach 100 and return to 50. When the switch reverses, its lens should move both ways with no change to the host value. The tab preview should return to Today without changing the panel. In the scroll scene, the content moves 48 pt behind a fixed glass panel. After cancellation, the next tap should fire exactly once.
 
@@ -252,7 +253,7 @@ For [keyboard and window interruptions](agent-inspection.md#inspect-keyboard-and
 
 In [Place Library](agent-inspection.md#inspect-place-library), compare the profile at `edited` and `returned`. The new text should survive even when the panel closes in the same update. Use each checkpoint’s `viewport` to size the image for the active window.
 
-The [fourteen scenes](../docs/agent-inspection.md#inspect-native-controls-on-macos) render into a private texture with simulated activation. Direct contacts exercise GPUI’s recognizer with synthetic samples. Use a visible window to test real focus, accessibility and presentation. Stop the watcher with Ctrl+C. Use `cargo clean --target-dir target/inspect-rust` to remove its isolated build.
+The [fifteen scenes](../docs/agent-inspection.md#inspect-native-controls-on-macos) render into a private texture with simulated activation. Direct contacts exercise GPUI’s recognizer with synthetic samples. Use a visible window to test real focus, accessibility and presentation. Stop the watcher with Ctrl+C. Use `cargo clean --target-dir target/inspect-rust` to remove its isolated build.
 
 ### Inspect a Web control without opening a window
 
@@ -1727,6 +1728,8 @@ To capture the outline on your own Mac, run `./scripts/compare-library --toolbar
 Run the `library` example, select Larch and secondary-click Lagoon. Choose **Mark for review…** to see which place the command will affect. Escape cancels the alert. With the list focused, Shift-F10 opens commands for its selected row. Choose **Remove place…** to try the destructive confirmation. Return leaves it open. Clicking Remove deletes that place from the example window.
 
 Use `GlassList::on_context_menu` to receive the target row’s stable ID and a point in window coordinates. Build commands for that ID and call `GlassMenu::open_at(point, window, cx)`. Keep the returned menu in the view and render it above the content. Use a stable list focus handle with `.track_focus(&list_focus)` so dismissal can return keyboard input to the list.
+
+In [0.3 from source](#try-glassloom-03), moving focus to another control closes the menu on that same frame. A release over a command after focus changes cannot invoke it. Keyboard navigation also cancels an earlier mouse press, so releasing the button leaves the keyboard selection intact. [Replay a context menu](agent-inspection.md#inspect-a-context-menu) to check the command, focus and image together.
 
 Open a panel with `GlassSheet::alert(&list_focus, window, cx)` or `GlassSheet::destructive_confirmation(&list_focus, window, cx)`. Store it with the target ID. Render `.confirmation(title, message, action_label, callback)` last in a window-sized relative container. Disable background commands during presentation and clear the panel in the callback. Apply the change only on `SheetAction::Confirm`. The example keeps the underlying selection when a command targets a different row. [Runnable scene](../crates/glassloom/examples/library/scene.rs) · [SwiftUI comparison](research.md#actions-on-a-library-row)
 

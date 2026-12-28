@@ -190,12 +190,14 @@ python3 scripts/inspect-macos.py run native/strength --scenario touch-retry --ca
 python3 scripts/inspect-macos.py watch native/views --scenario lost-button --capture failure --jsonl
 ```
 
-**Fourteen scenes cover 267 scenarios.** The first scenario listed for each scene is its default for `run` and `watch`. Twelve [fixtures](../reference/inspection/scenes.rs) mount Glassloom controls in a 360 × 200 pt host. Glass Studio opens the actual example at 980 × 640 pt. Place Library opens a 680 × 400 pt window and a 440 × 218 pt Settings panel. The [scroll fixture](../reference/inspection/scroll.rs) adds a moving button and a fixed glass panel.
+**Fifteen scenes cover 289 scenarios.** The first scenario listed for each scene is its default for `run` and `watch`. Thirteen [fixtures](../reference/inspection/scenes.rs) mount Glassloom controls in a 360 × 200 pt host. Glass Studio opens the actual example at 980 × 640 pt. Place Library opens a 680 × 400 pt window and a 440 × 218 pt Settings panel. The [scroll fixture](../reference/inspection/scroll.rs) adds a moving button and a fixed glass panel.
 
 | Scene | Scenarios | What to inspect |
 | --- | --- | --- |
 | `native/library` | `settings-return`, `settings-reopen`, `settings-fast-close` | [Follow the filter, selection and profile](#inspect-place-library) across two windows. |
 | `native/studio` | `drag-reverse`, `off-center`, `corner-clamp`, `lost-button`, `over-controls`, `river-circle`, `river-tile`, `resize-grip`, `escape`, `deactivate`, `regrip-rim`, `morph-grip` | Check grip, focus transfer, lens position, lifted size, corners and refraction after release. |
+| `native/context` | `mouse-select`, `touch-select`, `mouse-drag-select`, `mouse-transfer`, `touch-transfer`, `mouse-transfer-burst`, `touch-drag-transfer-burst`, `mouse-key-takeover`, `mouse-key-before-paint`, `touch-key-takeover` | [Follow command and focus changes](#inspect-a-context-menu) after right-clicking Atlas. |
+| `native/context` | `mouse-lost-row`, `mouse-lost-outside`, `mouse-gap-restart`, `touch-cancel-row`, `mouse-drag-return`, `mouse-held-release`, `mouse-hidden`, `touch-hidden`, `mouse-escape-row`, `touch-escape-row`, `mouse-deactivate-row`, `touch-deactivate-row` | Lose the mouse button, replace the press in the padding, cancel a contact, leave and return, hold or interrupt a menu. |
 | `native/menu` | `touch-reveal`, `touch-reveal-hold`, `touch-during-reveal`, `touch-instant`, `touch-branch`, `mouse-reveal`, `mouse-reveal-hold`, `mouse-instant`, `mouse-branch`, `mouse-drag`, `mouse-drag-hidden`, `mouse-drag-shown`, `keyboard` | [Check Notes](#inspect-a-menu-during-reveal) for hidden presses, holds, submenus and release during a trigger drag. |
 | `native/split` | `mouse-resize`, `touch-resize`, `touch-vertical-resize`, `mouse-rtl-resize`, `mouse-drag-transfer`, `mouse-drag-transfer-burst`, `touch-drag-transfer`, `touch-drag-transfer-burst`, `mouse-drag-rtl-transfer-burst`, `touch-drag-vertical-transfer-burst`, `touch-transfer`, `touch-transfer-burst`, `touch-claim-transfer-burst`, `mouse-hold-away`, `mouse-hold-tap`, `touch-drag-escape`, `touch-drag-key`, `touch-cancel`, `mouse-lost-release`, `touch-jitter`, `touch-jitter-escape` | Compare the painted pane size with the saved preference through drag, focus transfer, mixed input and release. |
 | `native/scroll` | `wheel-return`, `touch-scroll`, `touch-cancel`, `touch-hold-scroll` | The backdrop moves under fixed glass. Wheel reversal restores the image. A pan cancels the button press and a fresh tap works at its new position. |
@@ -236,6 +238,18 @@ python3 scripts/inspect-macos.py suite native/menu --capture frames
 Compare [the recorded menu frames](../evidence/macos/inspection/menu-reveal/README.md) with your replay. At `early-press` the finger is over the future Notes row. The fixture reads `notesVisible` from glyph edges in the captured image. It should change from false to true at `revealed` without highlighting the row. Check that `early-release` leaves the menu open and `changes` at zero. A fresh press on the visible label should invoke Notes once on release, with `value` 2 and `changes` 1.
 
 Run `touch-branch` to repeat the check in a child panel. With transparency enabled, two glass panels should remain in `lenses` after the early release. Compare `mouse-drag-hidden` with `mouse-drag-shown`. Both drags begin on the trigger. Only the one that releases on a visible label may invoke it. With Reduce Motion enabled the commands appear immediately and the replay skips hidden presses.
+
+### Inspect a context menu
+
+```sh
+python3 scripts/inspect-macos.py run native/context --scenario mouse-transfer --capture frames
+python3 scripts/inspect-macos.py run native/context --scenario mouse-key-before-paint --capture frames
+python3 scripts/inspect-macos.py suite native/context --capture frames
+```
+
+Every replay opens a menu by right-clicking Atlas. The touch scenarios use direct contact on that open menu. In `mouse-transfer`, press Notes and move focus to Pin. At `transfer`, require `pinFocused` to be true and both `popupOpen` and `regions.panel.changed` to be false. The latter checks the actual command area against the initial image. The [paired frames](../evidence/macos/inspection/context-interruptions/README.md) show how a closed menu could still be visible for a frame.
+
+In `mouse-key-before-paint`, Home moves the highlight to Map just before mouse release over Notes. At `late-up`, the popup must remain open with no command delivered. Space chooses Map once. At `choose`, check that `value` and `changes` are both 1 and `sourceFocused` is true. Compare `mouse-lost-outside` with `mouse-drag-return`. Only the drag that keeps the button down may choose Notes without a fresh press.
 
 ### Inspect keyboard and window interruptions
 
@@ -354,7 +368,7 @@ python3 scripts/compare-slider-scrubbing.py --check --traces evidence/macos/insp
 
 ### Run a native suite
 
-Use a scene name to run all its scenarios. Omit the name to run all 267. The first command saves every slider checkpoint. The second saves frames only for failed assertions.
+Use a scene name to run all its scenarios. Omit the name to run all 289. The first command saves every slider checkpoint. The second saves frames only for failed assertions.
 
 ```sh
 python3 scripts/inspect-macos.py suite native/strength --jobs 3 --capture frames
@@ -365,7 +379,7 @@ The runner builds once and pins the verified executable for the suite. Each scen
 
 Read the top-level `phase` and `status` first. Require `suite` and `passed`. The report counts successful scenarios in `passed` and individual checks in `checked`. Each entry in `results` has its own scene, scenario and status, in catalog order. Inspect its checkpoints, failures, artifacts or diagnostics just as for a single replay. If display or accessibility settings differ, or the viewport changes within a host, the suite fails with `reason` set to `settings-changed`. Restore consistent settings and rerun the suite.
 
-The macOS 27.3.1 run passed all 267 scenarios and 20,911 checks on an M2 Max at 2× in Light appearance. The [13 menu scenarios](../evidence/macos/inspection/menu-reveal/README.md) covered 776 checks. The [21 split view scenarios](../evidence/macos/inspection/split-focus/README.md) accounted for 1,191 checks. Another 2,012 covered [grouped tabs](../evidence/macos/inspection/tab-focus/README.md) and 2,912 covered [sliders](../evidence/macos/inspection/slider-focus/README.md). Input and activation were simulated. The number of checks can vary with display and accessibility settings.
+The macOS 27.3.1 run passed all 289 scenarios and 22,621 checks on an M2 Max at 2× in Light appearance. The [22 context menu scenarios](../evidence/macos/inspection/context-interruptions/README.md) covered 1,710 checks. The [13 menu scenarios](../evidence/macos/inspection/menu-reveal/README.md) covered 776 checks. The [21 split view scenarios](../evidence/macos/inspection/split-focus/README.md) accounted for 1,191 checks. Another 2,012 covered [grouped tabs](../evidence/macos/inspection/tab-focus/README.md) and 2,912 covered [sliders](../evidence/macos/inspection/slider-focus/README.md). Input and activation were simulated. The number of checks can vary with display and accessibility settings.
 
 ### Inspect focus transfer before paint
 
