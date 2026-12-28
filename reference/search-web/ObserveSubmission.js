@@ -3,21 +3,32 @@
 function observeSubmission(root, edges) {
   const canvas = root.querySelector("canvas+canvas");
   let next = 0, cycle, queue;
-  function issued(backend) {
+  function issued(backend, blit = false) {
     const now = performance.now();
     if (!cycle) {
-      cycle = {backend, frame:document.timeline.currentTime, first:now, last:now, calls:0, blits:0};
+      cycle = {backend, frame:document.timeline.currentTime, first:now, last:now, calls:0, blits:0, leadingBlits:0};
       // The renderer issues the whole pass synchronously. Include every
       // layer and the optional final framebuffer copy in this callback.
       queueMicrotask(()=>{
-        const end = edges.length;
-        cycle.contacts = end-next;
-        while (next<end) edges[next++].submission = cycle;
+        // A copy alone cannot confirm that the new lens was drawn.
+        if (cycle.calls) {
+          const end = edges.length;
+          cycle.contacts = end-next;
+          while (next<end) edges[next++].submission = cycle;
+        }
         cycle = queue = undefined;
       });
     }
     cycle.last = now;
-    cycle.calls++;
+    // A retained lower bar can be restored before the first lens draw.
+    // Keep first on that draw and last on the final draw or copy.
+    if (blit) {
+      cycle.blits++;
+      if (!cycle.calls) cycle.leadingBlits++;
+    } else {
+      if (!cycle.calls) cycle.first = now;
+      cycle.calls++;
+    }
   }
   const gl = window.WebGL2RenderingContext?.prototype;
   if (gl) {
@@ -29,10 +40,7 @@ function observeSubmission(root, edges) {
     };
     gl.blitFramebuffer = function() {
       const result = blitFramebuffer.apply(this,arguments);
-      if (cycle && this.canvas===canvas) {
-        cycle.last = performance.now();
-        cycle.blits++;
-      }
+      if (next<edges.length && this.canvas===canvas) issued("WebGL 2",true);
       return result;
     };
   }
