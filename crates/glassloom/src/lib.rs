@@ -415,6 +415,39 @@ impl GlassSurface {
         self
     }
 
+    /// Show the surface when requested, keeping its host in the layout.
+    ///
+    /// While hidden, this child paints nothing. On Linux software Vulkan a
+    /// visible host can prepare the single-surface shader after presentation,
+    /// before the first reveal. Requests in one window share the same worker.
+    /// Use this for likely interactions, since preparation can consume CPU
+    /// even if the user never reveals the surface. This does not animate the
+    /// transition or hide any siblings.
+    pub fn reveal_when(self, visible: bool) -> Canvas<()> {
+        if visible {
+            return self.into_element();
+        }
+        canvas(
+            |_, _, _| (),
+            move |_bounds, _, _window, _| {
+                #[cfg(all(target_os = "linux", gpui_accesskit))]
+                if self.can_prepare_reveal(_bounds, reduced_transparency(_window)) {
+                    _window.prepare_glass(_bounds, gpui::GlassPreparation::SURFACE);
+                }
+            },
+        )
+        .absolute()
+        .inset_0()
+        .size_full()
+    }
+
+    #[cfg(any(test, all(target_os = "linux", gpui_accesskit)))]
+    fn can_prepare_reveal(self, bounds: Bounds<Pixels>, reduced: bool) -> bool {
+        self.members == 1
+            && valid_surface_bounds(bounds)
+            && can_sample_backdrop(self.opaque, reduced)
+    }
+
     /// Resolve a surface and its label together during each render, after setting
     /// opacity. Apply the returned color to the foreground above this surface.
     ///
@@ -933,6 +966,28 @@ mod tests {
 
     fn host(w: f32, h: f32) -> Bounds<Pixels> {
         Bounds::new(Default::default(), gpui::size(px(w), px(h)))
+    }
+
+    #[test]
+    fn reveal_only_prepares_a_drawable_single_surface() {
+        let surface = GlassSurface::new(GlassMaterial::Regular, px(16.));
+        let bounds = host(72., 32.);
+        assert_eq!(
+            surface.can_prepare_reveal(bounds, false),
+            can_sample_backdrop(false, false)
+        );
+        assert!(!surface.opaque(true).can_prepare_reveal(bounds, false));
+        assert!(!surface.can_prepare_reveal(bounds, true));
+        for members in [0, 2, 3] {
+            assert!(
+                !surface
+                    .horizontal_group(members, px(2.), px(4.))
+                    .can_prepare_reveal(bounds, false)
+            );
+        }
+        for width in [0., -1., f32::NAN, f32::INFINITY] {
+            assert!(!surface.can_prepare_reveal(host(width, 32.), false));
+        }
     }
 
     #[test]

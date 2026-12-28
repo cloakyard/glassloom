@@ -12,6 +12,20 @@ study = runpy.run_path(str(Path(__file__).with_name("verify-clear-timing.py")))
 
 
 class ClearTimingTests(unittest.TestCase):
+    def test_first_draw_must_use_the_reported_preparation_path(self):
+        worker = "glass-worker launch_us=50\nglass-prepared 16x16 submit_us=452000\n"
+        event = "chart-input 1 10\n"
+        ready = "glass-ready true\n"
+        logs = worker + event + ready
+        check = study["preparation"]
+        self.assertEqual(check(logs, True), {"worker_submit_ms": 452.0})
+        self.assertEqual(check(event, False), {})
+        with self.assertRaises(AssertionError):
+            check(logs, False)
+        for invalid in (event, worker + logs, event + worker + ready, logs.replace("true", "false")):
+            with self.subTest(invalid=invalid), self.assertRaises(AssertionError):
+                check(invalid, True)
+
     def test_transient_match_does_not_end_the_interval(self):
         times = np.array([[3, 8], [12, 16], [18, 24], [27, 32], [40, 44]])
         result = study["stable_interval"](times, np.arange(5), np.array([False, True, False, True, True]), 2)

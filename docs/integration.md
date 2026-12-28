@@ -2560,6 +2560,24 @@ To compare sizes on the same backdrop, run `cargo run --locked -p glassloom --ex
 
 On Linux CPU adapters, a window whose first glass frame contains only ordinary active surfaces automatically uses a smaller pipeline. The [standalone shader](research.md#immediate-menu-opening-during-shader-preparation) comes from the shared WGSL. Changes to strength, highlight, halo, rim width and saturation reuse the same pipeline. A later button, group or inactive surface can require the general shader on first use. To measure the first draw on your Linux setup, run `./scripts/compare-linux --images --clear-chart --first-draw` with the repository’s software Vulkan fixture. [Native and Linux timings](research.md#first-clear-draw-on-software-vulkan)
 
+### Prepare glass before its first reveal
+
+For a control that will probably show a glass overlay, keep a sized, relative host in the window. Pass the current visibility to `reveal_when` each time you render. The surface stays behind the content that follows it.
+
+```rust
+use glassloom::{GlassMaterial, GlassSurface};
+use glassloom::gpui::{Div, div, prelude::*, px};
+
+fn overlay(show_glass: bool) -> Div {
+    div().relative().w(px(120.)).h(px(44.))
+        .child(GlassSurface::new(GlassMaterial::Clear, px(22.)).reveal_when(show_glass))
+}
+```
+
+When the value is false, the surface draws nothing. On Linux software Vulkan, a visible host can request a background draw after presentation. Eligible surfaces in the window share the pipeline. An opaque surface, a group or a fully clipped host skips this work. On other renderers the flag just controls visibility. The host still owns input, accessibility and any animation.
+
+Preparation costs CPU time even if the user never opens the overlay. Keep ordinary conditional mounting for rarely used overlays. The [Linux comparison](../evidence/performance/reveal/README.md) measures the first visible change after the worker has had time to finish. An immediate interaction can still pay the compilation cost.
+
 ### Load and refresh an image
 
 Create `cx.new(|_| GlassAsyncImage::default())` once. Render the entity to fit the image in its parent, or observe it and read `phase()`, `image()` and `error()` to show your own states.

@@ -63,19 +63,16 @@ impl Artwork {
                 image.clipped()
             })
         };
-        let panel = slot(384., 268., 152., 64., self.original.clone().resizable()).when(
-            name == "glass",
-            |tile| {
-                tile.child(
-                    div()
-                        .absolute()
-                        .left(px(40.))
-                        .top(px(16.))
-                        .w(px(72.))
-                        .h(px(32.))
-                        .child(GlassSurface::default_shape_at_strength(strength)),
-                )
-            },
+        let panel = slot(384., 268., 152., 64., self.original.clone().resizable()).child(
+            div()
+                .absolute()
+                .left(px(40.))
+                .top(px(16.))
+                .w(px(72.))
+                .h(px(32.))
+                .child(
+                    GlassSurface::default_shape_at_strength(strength).reveal_when(name == "glass"),
+                ),
         );
         div()
             .relative()
@@ -148,18 +145,19 @@ impl RefractionChart {
                     .h(px(120.))
                     .child(self.0.clone().resizable()),
             );
-            if let Some(strength) = strength {
-                for x in [96., 280., 464.] {
-                    chart = chart.child(
-                        div()
-                            .absolute()
-                            .left(px(x - width / 2.))
-                            .top(px(y - height / 2.))
-                            .w(px(width))
-                            .h(px(height))
-                            .child(GlassSurface::default_shape_at_strength(strength)),
-                    );
-                }
+            for x in [96., 280., 464.] {
+                chart = chart.child(
+                    div()
+                        .absolute()
+                        .left(px(x - width / 2.))
+                        .top(px(y - height / 2.))
+                        .w(px(width))
+                        .h(px(height))
+                        .child(
+                            GlassSurface::default_shape_at_strength(strength.unwrap_or(0.))
+                                .reveal_when(strength.is_some()),
+                        ),
+                );
             }
         }
         chart

@@ -40,7 +40,21 @@ def stable_interval(times, indices, matches, handled):
     return [round(float(lower), 2), round(float(upper), 2)]
 
 
-def grade(path, theme, engine, general=False):
+def preparation(logs, prepared):
+    workers = re.findall(r"^glass-worker launch_us=\d+$", logs, re.M)
+    submissions = re.findall(r"^glass-prepared 16x16 submit_us=(\d+)$", logs, re.M)
+    ready = re.findall(r"^glass-ready (\w+)$", logs, re.M)
+    if not prepared:
+        assert not (workers or submissions or ready), "cold run used a preparation worker"
+        return {}
+    assert len(workers) == len(submissions) == 1, "expected one shared preparation draw"
+    assert ready == ["true"], "the first live draw did not reuse a prepared target"
+    assert logs.index("glass-prepared ") < logs.index("chart-input 1 ") < logs.index("glass-ready "), \
+        "preparation must finish before the first key"
+    return {"worker_submit_ms": round(int(submissions[0])/1000, 2)}
+
+
+def grade(path, theme, engine, general=False, prepared=False):
     mac = engine == "swiftui"
     scale = 2 if mac else int(engine[-1])
     info = json.loads((path/"timing.json").read_text())
@@ -109,6 +123,7 @@ def grade(path, theme, engine, general=False):
         assert len(builds) == 1 and builds[0][0] == ("false" if general else "true"), (path, builds)
         assert "llvmpipe" in (path/"vulkan.txt").read_text()
         result["pipeline_build_ms"] = round(int(builds[0][1])/1000, 2)
+        result.update(preparation(logs, prepared))
     return result
 
 
@@ -194,14 +209,18 @@ if __name__ == "__main__":
     mode.add_argument("--record-settled", type=Path, metavar="LINUX")
     mode.add_argument("--record-press", type=Path, nargs=2, metavar=("BEFORE", "AFTER"))
     mode.add_argument("--check-recorded", action="store_true")
-    parser.add_argument("--general", action="store_true")
+    pipeline = parser.add_mutually_exclusive_group()
+    pipeline.add_argument("--general", action="store_true")
+    pipeline.add_argument("--prepared", action="store_true")
     args = parser.parse_args()
+    if (args.prepared or args.general) and not args.linux:
+        parser.error("--prepared and --general require --linux")
     if args.mac:
         for theme in THEMES:
             print(theme, grade(args.directory/theme/"swiftui", theme, "swiftui"))
     elif args.linux:
         for engine in LINUX:
-            print(engine, grade(args.directory/engine, args.linux, engine, args.general))
+            print(engine, grade(args.directory/engine, args.linux, engine, args.general, args.prepared))
     elif args.record_settled:
         (args.directory/"settled-rgb.json").write_text(json.dumps(settled_hashes(args.record_settled), indent=2)+"\n")
     elif args.record_press:
