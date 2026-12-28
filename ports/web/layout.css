@@ -1042,6 +1042,12 @@
 }
 .gl-calendar-days { grid-auto-rows: var(--gl-day-pitch); }
 .gl-calendar-context { opacity: .32; }
+/* Firefox on Linux can give Thai-locale digits a 21px line box inside
+   the 16px desktop marker. Keep the system face on Apple and Windows,
+   and prefer a compact numeral face where Liberation Sans is available. */
+.gl-calendar-picker[data-size="desktop"]:lang(th) :is(.gl-calendar-marker, .gl-calendar-context) {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Liberation Sans", system-ui, sans-serif;
+}
 .gl-calendar-picker button {
   appearance: none;
   border: 0;

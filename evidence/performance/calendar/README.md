@@ -40,3 +40,9 @@ node site/scripts/test-calendar-work.mjs "$previous/ports/web" --baseline
 node site/scripts/test-calendar-work.mjs
 node site/scripts/test-calendar-type.mjs
 ```
+
+## Linux font check
+
+The [Ubuntu CI failure](https://github.com/cloakyard/glassloom/actions/runs/52314475292/job/161793065071) reproduced in Firefox 162.0.1 on Debian 12.15 ARM64 with Playwright 1.66.1 and its standard browser fonts. At a 16 px root with Thai localization, the desktop marker for day 1 had a 21 px text range and 19 px scroll height in a 16 px box. The compact Thai date numbers now prefer Liberation Sans on Linux where installed. With fonts-liberation 1.07.4 the text range measured 15 px and the scroll height matched the 16 px box. The heading, spoken dates, grid pitch and font size are unchanged.
+
+The unmodified [calendar typography test](../../../site/scripts/test-calendar-type.mjs) passed 960 layouts each on this Linux environment and macOS 27.3.1. Chromium 161, Firefox 162 and WebKit 27.2 exercised mouse and emulated touch. The six Linux navigation and click checks matched the updated mutation counts above. Linux environments without the fallback font and native Thai numeral variants still need coverage.
