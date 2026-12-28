@@ -85,21 +85,28 @@ impl GlassTabDrag {
         now: Instant,
         reduce_motion: bool,
     ) -> Option<GlassTabDragFrame> {
+        // Indices are the identities in a custom row. Compare the actual
+        // bounds, even if the host updated its slice in place. An unchanged
+        // layout already passed validation and needs no synthetic key list.
+        let changed = self.state.boxes != slots;
         if selected >= slots.len()
-            || slots.iter().any(|r| {
-                r.size.width <= px(0.)
-                    || r.size.height <= px(0.)
-                    || ![r.left(), r.right(), r.top(), r.bottom()]
-                        .into_iter()
-                        .all(|v| f32::from(v).is_finite())
-            })
+            || changed
+                && slots.iter().any(|r| {
+                    r.size.width <= px(0.)
+                        || r.size.height <= px(0.)
+                        || ![r.left(), r.right(), r.top(), r.bottom()]
+                            .into_iter()
+                            .all(|v| f32::from(v).is_finite())
+                })
         {
             *self = Self::new(self.state.motion);
             return None;
         }
         let s = &mut self.state;
-        s.sync((0..slots.len()).map(Into::into), selected, now);
-        s.layout(slots.iter().copied());
+        if changed {
+            s.replace_layout(slots.iter().copied());
+        }
+        s.sync_selection(selected, now);
         let mut style = s.style(None);
         if reduce_motion {
             style.duration = Duration::ZERO;
@@ -142,12 +149,12 @@ impl GlassTabDrag {
     /// A release in a gap, outside the strip or after cancellation returns
     /// None. Reject obscured targets in the host with [Self::cancel].
     pub fn release(&mut self, at: Position, now: Instant) -> Option<usize> {
-        if self.state.target(at).is_none() {
+        let Some(index) = self.state.target(at) else {
             self.cancel(now);
             return None;
-        }
+        };
         self.state
-            .finish_action(Some(at), now)
+            .finish_input(Some(at), Some(index), now)
             .map(|(index, _)| index)
     }
 
@@ -229,6 +236,41 @@ mod tests {
         assert!(drag.press(a, false, t));
         assert!(drag.sample(3, &slots, t, false).is_none());
         assert_eq!(drag.release(b, t), None);
+    }
+
+    #[test]
+    fn positional_rows_reuse_valid_layouts_but_detect_in_place_changes() {
+        let t = Instant::now();
+        let mut slots = row();
+        let [a, b, c] = slots.map(|slot| slot.center());
+        let mut drag = GlassTabDrag::default();
+        drag.sample(0, &slots, t, false).unwrap();
+        assert_eq!(drag.state.keys.capacity(), 0);
+        let allocation = drag.state.boxes.as_ptr();
+        assert!(drag.press(c, true, t));
+        assert_eq!(drag.release(c, t), Some(2));
+        assert!(drag.press(b, false, t));
+        // Accept the previous change without cancelling the next grip.
+        assert!(drag.sample(2, &slots, t, false).unwrap().held);
+        assert_eq!(drag.state.pending_selection, None);
+        slots[1].size.width -= px(1.);
+        let after_resize = drag.sample(2, &slots, t, false).unwrap();
+        assert_eq!(after_resize.lens, slots[2]);
+        assert!(!after_resize.held && !after_resize.active);
+        assert_eq!(drag.state.boxes.as_ptr(), allocation);
+        assert_eq!(drag.release(b, t), None);
+        // The selected index may disappear at the same time as a resize.
+        assert_eq!(
+            drag.sample(0, &slots[..1], t, false).unwrap().lens,
+            slots[0]
+        );
+        assert!(drag.press(a, true, t));
+        slots[0].origin.x = px(f32::NAN);
+        assert!(drag.sample(0, &slots[..1], t, false).is_none());
+        assert!(!drag.held() && !drag.press(a, true, t));
+        slots[0].origin.x = px(f32::MAX);
+        slots[0].size.width = px(f32::MAX);
+        assert!(drag.sample(0, &slots, t, false).is_none());
     }
 
     #[test]

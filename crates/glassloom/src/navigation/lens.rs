@@ -639,6 +639,7 @@ impl Motion {
         self.start(now);
     }
 
+    #[cfg(test)]
     fn finish_action(&mut self, at: Option<Position>, now: Instant) -> Option<(usize, bool)> {
         let next = at.and_then(|p| self.target(p));
         self.finish_input(at, next, now)
@@ -995,7 +996,6 @@ impl Motion {
     }
 
     fn sync(&mut self, keys: impl IntoIterator<Item = ElementId>, current: usize, now: Instant) {
-        let pending = self.pending_selection.take();
         // Reuse the key buffer. Compare and convert each ID once and
         // invalidate the gesture even if a reorder keeps the same length.
         let mut keys = keys.into_iter();
@@ -1021,7 +1021,14 @@ impl Motion {
                 elasticity: self.elasticity,
                 ..Self::default()
             };
-        } else if current != self.current {
+        } else {
+            self.sync_selection(current, now);
+        }
+    }
+
+    fn sync_selection(&mut self, current: usize, now: Instant) {
+        let pending = self.pending_selection.take();
+        if current != self.current {
             self.wake_release(now);
             self.current = current;
             // Accept the previous release without restarting its flight
@@ -1048,9 +1055,12 @@ impl Motion {
     }
 
     fn layout(&mut self, boxes: impl Iterator<Item = Rect> + Clone) {
-        if self.boxes.iter().copied().eq(boxes.clone()) {
-            return;
+        if !self.boxes.iter().copied().eq(boxes.clone()) {
+            self.replace_layout(boxes);
         }
+    }
+
+    fn replace_layout(&mut self, boxes: impl Iterator<Item = Rect>) {
         // The host still owns the selection. All motion, including
         // a pulse that could be caught on the next press, belongs to
         // the old geometry.
