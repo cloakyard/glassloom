@@ -163,6 +163,8 @@ test("malformed or out-of-scope input emits a sanitized error and the next comma
     [{op:"fill",target:"route.save",text:"private-sentinel"},"bad-fill"],
     [{op:"verify",targets:["map.block","route.save"],x:10,y:10},"bad-point"],
     [{op:"verify",target:"route.save",targets:["map.block"]},"bad-target"],
+    [{op:"click",target:"route.save",trace:{targets:["route.save"],ms:0}},"bad-trace"],
+    [{op:"click",target:"route.save",trace:{targets:["missing"]}},"unknown-trace-target"],
     [{op:"click",target:"#private-sentinel"},"bad-target"],[{op:"move",x:10,y:20},"no-press"],
     [{op:"tap",target:"route.save",x:390,y:10},"bad-point"],[{op:"wait",ms:5001},"bad-duration"]
   ]) {
@@ -196,7 +198,11 @@ test("player keyboard, mouse drag and reset use the same live switch",async t=>{
   assert(!field(await send({op:"key",key:"Space"})).checked);
   const {x,y,width,height} = start.rect;
   const press = {op:"down",target:"repeat",x:x+width*.25,y:y+height*.5};
-  assert(!field(await send(press)).checked);
+  const down = await send({...press,trace:{targets:["repeat","play"],ms:125}});
+  assert(!field(down).checked);
+  assert.equal(down.trace.summary.length,2);
+  assert.equal(down.trace.rows[0].bounds[0][2],width);
+  assert.equal(down.trace.summary[0].detachedAtMs,null);
   assert(!field(await send({op:"move",x:x+width*.75,y:press.y})).checked);
   assert(field(await send({op:"up"})).checked);
   await send(press);

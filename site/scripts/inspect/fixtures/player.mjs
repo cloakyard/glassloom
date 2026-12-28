@@ -4,8 +4,14 @@ import {editorLayer,loadShader,mountGlassButton,mountMediaSlider,mountSurface,mo
 
 const get = id => document.getElementById(id);
 const position = get("position"), repeat = get("repeat"), play = get("play");
-let invalidations = 0, dirty = false, backdrop, painted;
-function invalidate() { invalidations++; dirty = true; }
+let invalidations = 0, dirty = false, interactive = false, backdrop, painted;
+function invalidate() {
+  invalidations++;
+  dirty = true;
+  // Manual sessions need live paints between commands. Deterministic
+  // replay flushes explicitly at each virtual clock tick.
+  if (interactive) window.player.flush();
+}
 const events = {input:0,change:0,click:0,cancel:0,grips:0,releases:0};
 const slider = mountMediaSlider(position,{width:37,height:24,invalidate,
   onBegin() { events.grips++; }, onEnd() { events.releases++; }});
@@ -73,6 +79,7 @@ const surface = mountSurface({
 });
 
 window.player = {
+  interactive() { interactive = true; this.flush(); },
   async background(name) {
     if (!["light","dark","detail"].includes(name)) return false;
     backdrop = name;

@@ -20,6 +20,7 @@ function snapshot({mode,id,point,targets}) {
   });
   const ids = new Map(elements.map((el,i)=>[el,counts.get(aliases[i])===1 ? aliases[i] : "n"+i]));
   const byId = new Map(elements.map(el=>[ids.get(el),el]));
+  if (mode==="handles") return targets.map(name=>byId.get(name) ?? null);
   if (mode==="handle") return byId.get(id) ?? null;
 
   const tags = new Set(("body header footer main nav aside section article h1 h2 h3 h4 h5 h6 p div span small " +
@@ -177,4 +178,70 @@ export async function verifyTargets(page,targets,point) {
   if (point!==undefined && (targets.length!==1 || !Number.isFinite(point?.x) || !Number.isFinite(point?.y)))
     throw new TypeError("A viewport point requires a single ID and two finite coordinates");
   return page.evaluate(snapshot,{mode:"verify",targets:[...new Set(targets)],point:point && {x:point.x,y:point.y}});
+}
+
+// Follow the same nodes through an action, even if a rerender assigns
+// their IDs to replacements. Sampling never dispatches an event itself.
+export async function traceBounds(page,targets,act,ms=500) {
+  if (!Array.isArray(targets) || !targets.length || targets.length>16 ||
+      !targets.every(id=>typeof id==="string" && /^[A-Za-z][\w.-]{0,63}$/.test(id)) ||
+      new Set(targets).size!==targets.length || !Number.isInteger(ms) || ms<1 || ms>5000)
+    throw new TypeError("Provide 1–16 distinct target IDs and 1–5000 ms");
+  const nodes = await page.evaluateHandle(snapshot,{mode:"handles",targets});
+  let sampler;
+  try {
+    sampler = await nodes.evaluateHandle(elements=>{
+      if (elements.some(el=>!el)) return null;
+      const start = performance.now(), rows = [];
+      const round = value=>Math.round(value*1000)/1000;
+      const sample = ()=>{
+        const bounds = elements.map(el=>{
+          if (!el.isConnected) return null;
+          const {x,y,width,height} = el.getBoundingClientRect();
+          return [x,y,width,height].map(round);
+        });
+        rows.push({ms:round(performance.now()-start),bounds});
+      };
+      sample();
+      let timer;
+      const tick = ()=>{
+        sample();
+        if (rows.length<1800) timer = requestAnimationFrame(tick);
+      };
+      timer = requestAnimationFrame(tick);
+      return {
+        end:async ms=>{
+          const actionMs = round(performance.now()-start);
+          await new Promise(resolve=>setTimeout(resolve,ms));
+          cancelAnimationFrame(timer);
+          sample();
+          return {actionMs,rows};
+        },
+        cancel:()=>cancelAnimationFrame(timer)
+      };
+    });
+    if (!await sampler.evaluate(rec=>!!rec)) throw new RangeError("Unknown trace target");
+    const result = await act();
+    const {actionMs,rows} = await sampler.evaluate((rec,ms)=>rec.end(ms),ms);
+    const frames = rows.slice(1,-1);
+    const gaps = frames.slice(1).map((r,i)=>r.ms-frames[i].ms).sort((a,b)=>a-b);
+    const round = value=>Math.round(value*1000)/1000;
+    const percentile = p=>gaps.length ? round(gaps[Math.ceil(p*gaps.length)-1]) : null;
+    const summary = targets.map((target,i)=>{
+      const rects = rows.map(row=>row.bounds[i]).filter(Boolean);
+      const [x,y,width,height] = rects[0];
+      const widths = rects.map(r=>r[2]);
+      return {target,detachedAtMs:rows.find(row=>!row.bounds[i])?.ms ?? null,
+        stretchPx:round(Math.max(...widths)-width),compressionPx:round(width-Math.min(...widths)),
+        maxTravelPx:round(Math.max(...rects.map(([a,b,w,h])=>Math.hypot(a-x+(w-width)/2,b-y+(h-height)/2))))};
+    });
+    return {result,trace:{targets,actionMs,frames:frames.length,truncated:frames.length>=1799,
+      p50Ms:percentile(.5),p95Ms:percentile(.95),summary,rows}};
+  } finally {
+    if (sampler) {
+      await sampler.evaluate(rec=>rec?.cancel()).catch(()=>{});
+      await sampler.dispose();
+    }
+    await nodes.dispose();
+  }
 }

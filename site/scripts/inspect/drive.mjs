@@ -8,7 +8,7 @@ import {catalog,launch,openScene,receipt,ready,settle,InspectionError} from "./b
 import {verifyAdapter} from "./adapter.mjs";
 import {sources,build} from "./package.mjs";
 import {failure,saveImages} from "./session.mjs";
-import {diagnoseHit,inspectTree,targetHandle,verifyTargets} from "./tree.mjs";
+import {diagnoseHit,inspectTree,targetHandle,traceBounds,verifyTargets} from "./tree.mjs";
 
 const token = value => typeof value==="string" && /^[A-Za-z][\w.-]{0,63}$/.test(value);
 const keys = new Set(["Tab","Shift+Tab","Enter","Escape","Space","Backspace","Delete",
@@ -56,14 +56,11 @@ export async function drive(root,command,options,emit,signal) {
     await receipt(host,path);
     const active = await ready(host.page,path);
     if (active!==backend) throw new InspectionError("unsupported","renderer-mismatch");
+    if (scene.startsWith("player/")) await host.page.evaluate(()=>window.player.interactive());
     await settle(host.page);
     gpu = await verifyAdapter(host.page,adapter);
     await guard();
     return {ops,backend,adapter:gpu,viewport,scale:options.scale,source,browser:browser.version()};
-  }
-  async function update() {
-    if (scene.startsWith("player/")) await host.page.evaluate(()=>window.player.flush());
-    await settle(host.page);
   }
   function point(req) {
     if (req.x===undefined && req.y===undefined) return;
@@ -72,8 +69,25 @@ export async function drive(root,command,options,emit,signal) {
     return {x:req.x,y:req.y};
   }
   async function action(req) {
-    const {op,target} = req;
     await guard();
+    if (req.trace===undefined) return dispatch(req);
+    const {targets,ms} = req.trace ?? {};
+    if (!["tap","click","down","move","up","focus","key","fill","background","wait"].includes(req.op) ||
+        !Array.isArray(targets) || !targets.every(token)) reject("bad-trace");
+    try {
+      const {result,trace} = await traceBounds(host.page,targets,()=>dispatch(req),ms);
+      // A transition can continue after dispatch. Publish the settled
+      // hierarchy while preserving the exact point of a rejected hit.
+      if (result.passed!==false) result.tree = await inspectTree(host.page);
+      return {...result,trace};
+    } catch (error) {
+      if (error instanceof RangeError) reject("unknown-trace-target");
+      if (error instanceof TypeError) reject("bad-trace");
+      throw error;
+    }
+  }
+  async function dispatch(req) {
+    const {op,target} = req;
     const {page} = host;
     if (op==="verify") {
       if (target!==undefined && req.targets!==undefined) reject("bad-target");
@@ -136,7 +150,7 @@ export async function drive(root,command,options,emit,signal) {
         } else reject("unknown-operation");
       }
     }
-    await update();
+    await settle(page);
     return {tree:await inspectTree(page)};
   }
   async function run(req,initial=false) {
@@ -150,6 +164,7 @@ export async function drive(root,command,options,emit,signal) {
     try {
       if (id===null || !op) reject("invalid-command");
       if (req.generation!==undefined && req.generation!==generation) reject("wrong-generation");
+      if (req.trace!==undefined && ["reload","reset","quit"].includes(op)) reject("bad-trace");
       if (initial || op==="reload" || op==="reset") result = await load(op!=="reset",stop);
       else if (op==="quit") result = {};
       else {
