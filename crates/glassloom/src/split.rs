@@ -52,13 +52,14 @@ struct Grab {
 }
 
 impl Grab {
-    fn superseded_by(self, button: MouseButton) -> bool {
-        !self.touch && button == MouseButton::Left
+    fn superseded_by(self, button: MouseButton, tap: bool) -> bool {
+        !tap && !self.touch && button == MouseButton::Left
     }
 }
 
 struct State {
     focus: FocusHandle,
+    pending_focus: crate::focus::PressFocus,
     pending: Option<DragLayout>,
     preferred: Option<Pixels>,
     span: Pixels,
@@ -74,6 +75,14 @@ struct State {
 }
 
 impl State {
+    // A claimed grip always takes focus. A pending finger may have
+    // started on an unfocused divider and still needs its first claim.
+    fn interrupted(&self, w: &Window) -> bool {
+        !w.is_window_active()
+            || (self.grab.is_some() && !self.focus.is_focused(w))
+            || (self.pending.is_some() && self.pending_focus.transferred(&self.focus, w))
+    }
+
     fn requested(&self) -> Option<Pixels> {
         self.grab.and_then(|grab| grab.preview).or(self.preferred)
     }
@@ -290,6 +299,7 @@ impl RenderOnce for GlassSplitView {
             .detach();
             State {
                 focus,
+                pending_focus: Default::default(),
                 pending: None,
                 preferred: size,
                 span: px(0.),
@@ -308,7 +318,12 @@ impl RenderOnce for GlassSplitView {
         };
         let current = state.read(cx);
         let replaced = controlled && current.preferred != size;
-        if replaced || layout.interrupts(current.pending, current.grab) {
+        // GPUI can paint once before blur fires. Restore the panes on
+        // that paint and also guard input arriving before it.
+        if replaced
+            || layout.interrupts(current.pending, current.grab)
+            || ((current.grab.is_some() || current.pending.is_some()) && current.interrupted(w))
+        {
             state.update(cx, |s, cx| {
                 s.pending = None;
                 if replaced {
@@ -347,6 +362,10 @@ impl RenderOnce for GlassSplitView {
                 let old = s.position(limits);
                 let next = match action {
                     Change::Preview(pointer) | Change::Release(pointer) => {
+                        if s.interrupted(w) {
+                            s.end(cx);
+                            return None;
+                        }
                         let grab = s.grab.as_mut()?;
                         let value = limits
                             .constrain(grab.start + (pointer - grab.origin) * direction, s.span);
@@ -428,12 +447,12 @@ impl RenderOnce for GlassSplitView {
                 // A fresh press can arrive before any move reports the lost
                 // button. Discard the old preview before the new target runs.
                 let previous = tracking.clone();
-                w.on_mouse_event(move |e: &gpui::MouseDownEvent, phase, _, cx| {
+                w.on_mouse_event(move |e: &gpui::MouseDownEvent, phase, w, cx| {
                     if phase.capture()
                         && previous
                             .read(cx)
                             .grab
-                            .is_some_and(|g| g.superseded_by(e.button))
+                            .is_some_and(|g| g.superseded_by(e.button, w.is_touch_tap()))
                     {
                         previous.update(cx, |s, cx| s.end(cx));
                     }
@@ -456,7 +475,7 @@ impl RenderOnce for GlassSplitView {
         let up = change.clone();
         let released = state.clone();
         let release = move |e: &MouseUpEvent, w: &mut Window, cx: &mut App| {
-            if released.read(cx).grab.is_some_and(|g| !g.touch) {
+            if !w.is_touch_tap() && released.read(cx).grab.is_some_and(|g| !g.touch) {
                 up(Change::Release(e.position.along(axis)), w, cx);
                 cx.stop_propagation();
             }
@@ -556,13 +575,15 @@ impl RenderOnce for GlassSplitView {
                         #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
                         update_peer(_bounds, w, _cx);
                         let targets = [strip, grip];
-                        touch::watch_drag(
-                            w,
-                            &targets,
-                            &target,
-                            |s| &mut s.pending,
-                            move |_, _, _| layout,
-                        );
+                        let offer = target.clone();
+                        touch::drag_offer(w, &targets, move |at, w, cx| {
+                            offer.update(cx, |s, _| {
+                                s.pending = at.filter(|_| s.grab.is_none()).map(|_| layout);
+                                if s.pending.is_some() {
+                                    s.pending_focus.update(s.focus.is_focused(w));
+                                }
+                            });
+                        });
                         touch::on_drag(
                             w,
                             axis,
@@ -575,6 +596,10 @@ impl RenderOnce for GlassSplitView {
                             },
                             move |target, drag, w, cx| match drag {
                                 Drag::Start { origin, .. } => {
+                                    if target.read(cx).interrupted(w) {
+                                        target.update(cx, |s, _| s.pending = None);
+                                        return;
+                                    }
                                     crate::focus::focus(&touch_focus, w, cx);
                                     target.update(cx, |s, cx| {
                                         s.begin(origin, layout, true);
@@ -666,6 +691,22 @@ impl RenderOnce for GlassSplitView {
         let keys = state.clone();
         let handle = handle
             .on_mouse_down(MouseButton::Left, move |e, w, cx| {
+                if w.is_touch_tap() {
+                    // The recognizer sends a tap as a mouse pair. A few
+                    // points of jitter may separate the endpoints, but
+                    // only a claimed drag is allowed to resize either pane.
+                    crate::touch::PendingPress::protect_mouse(w, cx);
+                    let s = pressed.read(cx);
+                    if s.grab.is_none() && s.pending.is_some() && !s.interrupted(w) {
+                        crate::focus::focus(&focus, w, cx);
+                        pressed.update(cx, |s, cx| {
+                            s.pending = None;
+                            s.keyboard = false;
+                            cx.notify();
+                        });
+                    }
+                    return;
+                }
                 if pressed.read(cx).grab.is_some_and(|g| g.touch) {
                     return;
                 }
@@ -780,14 +821,15 @@ mod tests {
         };
         for preview in [None, Some(px(210.))] {
             grab.preview = preview;
-            assert!(grab.superseded_by(MouseButton::Left));
-            assert!(!grab.superseded_by(MouseButton::Right));
+            assert!(grab.superseded_by(MouseButton::Left, false));
+            assert!(!grab.superseded_by(MouseButton::Left, true));
+            assert!(!grab.superseded_by(MouseButton::Right, false));
             assert!(
                 !Grab {
                     touch: true,
                     ..grab
                 }
-                .superseded_by(MouseButton::Left)
+                .superseded_by(MouseButton::Left, false)
             );
         }
     }
