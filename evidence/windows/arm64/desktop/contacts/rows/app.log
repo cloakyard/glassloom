@@ -1,0 +1,159 @@
+neptune: virtgpu: KMD mode WDDM2 (GpuMmu)
+neptune: virtgpu: kernel context virtual (native WDDM2 submit)
+neptune: virtgpu: renderer ready (wire=0x00000002, caps=0x00000041, max_timeline=64)
+neptune: Neptune device created successfully
+neptune: virtgpu: KMD mode WDDM2 (GpuMmu)
+neptune: virtgpu: kernel context virtual (native WDDM2 submit)
+neptune: virtgpu: renderer ready (wire=0x00000002, caps=0x00000041, max_timeline=64)
+neptune: Neptune device created successfully
+pan interrupted, coasting=false
+pan interrupted, coasting=false
+pan interrupted, coasting=false
+rows station 0 true
+pan interrupted, coasting=false
+rows station 2 true
+pan interrupted, coasting=false
+pan interrupted, coasting=false
+pan interrupted, coasting=false
+pan interrupted, coasting=false
+pan interrupted, coasting=false
+rows clip 0 true manual
+pan interrupted, coasting=false
+rows clip 2 true manual
+pan interrupted, coasting=false
+rows menu Station 3
+pan interrupted, coasting=false
+pan interrupted, coasting=false
+rows menu Clip 3
+pan interrupted, coasting=false
+rows choose Clip 3
+pan interrupted, coasting=false
+rows clip 2 true manual
+pan interrupted, coasting=false
+rows menu Clip 3
+pan interrupted, coasting=false
+rows Add Clip 3 {2, 3}
+pan interrupted, coasting=false
+pan interrupted, coasting=false
+pan interrupted, coasting=false
+rows menu Clip 3
+pan interrupted, coasting=false
+rows Remove Clip 3 {2}
+pan interrupted, coasting=false
+rows menu Clip 1
+pan interrupted, coasting=false
+rows Range Clip 1 {1, 2, 3}
+pan interrupted, coasting=false
+rows menu Clip 1
+pan interrupted, coasting=false
+rows choose Clip 0
+pan interrupted, coasting=false
+rows clip 2 true manual
+pan interrupted, coasting=false
+rows clip 4 true manual
+pan interrupted, coasting=false
+rows menu Clip 3
+pan interrupted, coasting=false
+rows Add Clip 3 {3, 4}
+pan interrupted, coasting=false
+pan interrupted, coasting=false
+pan interrupted, coasting=false
+pan interrupted, coasting=false
+rows move [3, 4]
+pan interrupted, coasting=false
+rows move [3, 4]
+pan interrupted, coasting=false
+rows clip 2 true manual
+pan interrupted, coasting=false
+pan interrupted, coasting=false
+pan interrupted, coasting=false
+pan interrupted, coasting=false
+rows move 1
+pan interrupted, coasting=false
+rows move 3
+pan interrupted, coasting=false
+pan interrupted, coasting=false
+pan interrupted, coasting=false
+rows clip 2 true seconds-asc
+pan interrupted, coasting=false
+rows clip 20 true seconds-asc
+pan interrupted, coasting=false
+rows menu Clip 18
+pan interrupted, coasting=false
+rows Range Clip 18 {18, 19, 20}
+pan interrupted, coasting=false
+rows clip 20 true seconds-asc
+pan interrupted, coasting=false
+rows clip 20 true seconds-desc
+pan interrupted, coasting=false
+rows spacing false
+pan interrupted, coasting=false
+pan interrupted, coasting=false
+rows clip 3 true seconds-desc
+pan interrupted, coasting=false
+rows spacing true
+pan interrupted, coasting=false
+pan Started moved=true at 3501.761s
+pan release 3501.881s fling=false active=true
+pan interrupted, coasting=false
+rows clip 4 true seconds-desc
+pan interrupted, coasting=false
+pan interrupted, coasting=false
+pan interrupted, coasting=false
+rows clip 4 true seconds-desc
+pan interrupted, coasting=false
+pan Started moved=true at 3507.143s
+pan Moved moved=true at 3507.162s
+pan release 3507.178s fling=true active=true
+pan frame 0 -27.858252 done=false moved=true
+pan frame 0 -35.19625 done=false moved=true
+pan frame 0 -36.697533 done=false moved=true
+pan frame 0 -31.602348 done=false moved=true
+pan frame 0 -37.295944 done=false moved=true
+pan frame 0 -30.351196 done=false moved=true
+pan frame 0 -37.161682 done=false moved=true
+pan frame 0 -27.448578 done=false moved=true
+pan frame 0 -30.795502 done=false moved=true
+pan frame 0 -34.818542 done=false moved=true
+pan frame 0 -28.007263 done=false moved=true
+pan frame 0 -31.6445 done=false moved=true
+pan frame 0 -27.891327 done=false moved=true
+pan frame 0 -29.153564 done=false moved=true
+pan frame 0 -29.398132 done=false moved=false
+pan interrupted, coasting=false
+pan Started moved=true at 3509.299s
+pan Moved moved=true at 3509.316s
+pan Moved moved=true at 3509.332s
+pan Moved moved=true at 3509.35s
+pan Moved moved=true at 3509.368s
+pan release 3509.386s fling=true active=true
+pan frame 0 0.19959393 done=false moved=true
+pan frame 0 10.629179 done=false moved=true
+pan frame 0 14.834966 done=false moved=true
+pan frame 0 14.610352 done=false moved=true
+pan frame 0 14.117424 done=false moved=true
+pan frame 0 15.014065 done=false moved=true
+pan frame 0 13.043785 done=false moved=true
+pan frame 0 15.151749 done=false moved=true
+pan frame 0 12.426666 done=false moved=true
+pan frame 0 14.841469 done=false moved=true
+pan frame 0 11.746658 done=false moved=true
+pan frame 0 13.236664 done=false moved=true
+pan frame 0 12.4461975 done=false moved=true
+pan frame 0 12.685379 done=false moved=true
+pan frame 0 11.574631 done=false moved=true
+pan frame 0 14.169189 done=false moved=true
+pan frame 0 10.543167 done=false moved=true
+pan interrupted, coasting=true
+pan interrupted, coasting=false
+pan Started moved=true at 3511.626s
+pan Moved moved=true at 3511.643s
+pan release 3511.66s fling=true active=true
+pan frame 0 21.246143 done=false moved=true
+pan frame 0 32.47708 done=false moved=true
+pan frame 0 42.97787 done=false moved=true
+pan frame 0 35.255264 done=false moved=true
+pan frame 0 37.516098 done=false moved=true
+pan frame 0 32.58676 done=false moved=false
+pan interrupted, coasting=false
+rows station 3 true

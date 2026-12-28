@@ -1,0 +1,33 @@
+neptune: virtgpu: KMD mode WDDM2 (GpuMmu)
+neptune: virtgpu: kernel context virtual (native WDDM2 submit)
+neptune: virtgpu: renderer ready (wire=0x00000002, caps=0x00000041, max_timeline=64)
+neptune: Neptune device created successfully
+neptune: virtgpu: KMD mode WDDM2 (GpuMmu)
+neptune: virtgpu: kernel context virtual (native WDDM2 submit)
+neptune: virtgpu: renderer ready (wire=0x00000002, caps=0x00000041, max_timeline=64)
+neptune: Neptune device created successfully
+selection title 11 11
+selection title 0 5
+selection title 0 11
+selection title 11 11
+selection title 6 11
+selection title 0 11
+selection title 6 11
+selection route 12 19
+selection route 0 19
+selection route 12 42
+selection route 0 5
+selection route 12 42
+selection code 0 5
+selection route 11 11
+selection title 0 5
+selection title 0 11
+selection title 0 5
+selection title 5 11
+selection title 0 5
+selection title 0 11
+selection route 12 19
+selection route 12 42
+selection route 0 42
+selection route 12 42
+selection route 11 11

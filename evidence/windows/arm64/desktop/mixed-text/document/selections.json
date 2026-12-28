@@ -1,0 +1,120 @@
+{
+  "mixed": {
+    "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth",
+    "selected": "A \u05d0",
+    "start_utf16": 0,
+    "rectangles": [
+      {
+        "x": 10.0,
+        "y": 7.0,
+        "w": 13.0,
+        "h": 20.0
+      },
+      {
+        "x": 37.0,
+        "y": 7.0,
+        "w": 9.0,
+        "h": 20.0
+      }
+    ],
+    "focus": "Route",
+    "password": {
+      "protected": true,
+      "has_text_pattern": false,
+      "has_value_pattern": false,
+      "children": 0
+    }
+  },
+  "hard": {
+    "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth",
+    "selected": "B\nWind",
+    "start_utf16": 6,
+    "rectangles": [
+      {
+        "x": 50.0,
+        "y": 7.0,
+        "w": 13.0,
+        "h": 20.0
+      },
+      {
+        "x": 10.0,
+        "y": 27.0,
+        "w": 33.0,
+        "h": 20.0
+      }
+    ],
+    "focus": "Route",
+    "password": {
+      "protected": true,
+      "has_text_pattern": false,
+      "has_value_pattern": false,
+      "children": 0
+    }
+  },
+  "wrap": {
+    "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth",
+    "selected": "Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end",
+    "start_utf16": 8,
+    "rectangles": [
+      {
+        "x": 10.0,
+        "y": 27.0,
+        "w": 292.0,
+        "h": 20.0
+      },
+      {
+        "x": 10.0,
+        "y": 47.0,
+        "w": 279.0,
+        "h": 20.0
+      }
+    ],
+    "focus": "Route",
+    "password": {
+      "protected": true,
+      "has_text_pattern": false,
+      "has_value_pattern": false,
+      "children": 0
+    }
+  },
+  "accent": {
+    "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth",
+    "selected": "e\u0301",
+    "start_utf16": 87,
+    "rectangles": [
+      {
+        "x": 10.0,
+        "y": 67.0,
+        "w": 7.0,
+        "h": 20.0
+      }
+    ],
+    "focus": "Route",
+    "password": {
+      "protected": true,
+      "has_text_pattern": false,
+      "has_value_pattern": false,
+      "children": 0
+    }
+  },
+  "scroll": {
+    "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth",
+    "selected": "South",
+    "start_utf16": 99,
+    "rectangles": [
+      {
+        "x": 10.0,
+        "y": 75.0,
+        "w": 36.0,
+        "h": 20.0
+      }
+    ],
+    "focus": "Route",
+    "password": {
+      "protected": true,
+      "has_text_pattern": false,
+      "has_value_pattern": false,
+      "children": 0
+    }
+  }
+}

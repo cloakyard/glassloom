@@ -1,0 +1,2567 @@
+[
+  {
+    "state": "home",
+    "selection": 1,
+    "column": "title",
+    "descending": false,
+    "widths": [
+      242.0,
+      161.0,
+      120.0
+    ],
+    "ids": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "nodes": [
+      {
+        "label": "Title, ascending",
+        "width": 242
+      },
+      {
+        "label": "Genre",
+        "width": 161
+      },
+      {
+        "label": "Tracks",
+        "width": 120
+      },
+      {
+        "label": "Albums",
+        "width": 523
+      },
+      {
+        "label": "Cascade",
+        "width": 523
+      },
+      {
+        "label": "Dawn",
+        "width": 523
+      },
+      {
+        "label": "Fields",
+        "width": 523
+      },
+      {
+        "label": "Glass",
+        "width": 523
+      },
+      {
+        "label": "Harbor",
+        "width": 523
+      },
+      {
+        "label": "Moss",
+        "width": 523
+      },
+      {
+        "label": "North",
+        "width": 523
+      },
+      {
+        "label": "Orbit",
+        "width": 523
+      },
+      {
+        "label": "Pine",
+        "width": 523
+      }
+    ],
+    "role": 50028,
+    "focused": true,
+    "menu": [],
+    "moves": 0
+  },
+  {
+    "state": "context",
+    "selection": 1,
+    "column": "title",
+    "descending": false,
+    "widths": [
+      242.0,
+      161.0,
+      120.0
+    ],
+    "ids": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "nodes": [],
+    "menu": [
+      "Hide Genre",
+      "Move to top"
+    ],
+    "moves": 0
+  },
+  {
+    "state": "dismiss",
+    "selection": 1,
+    "column": "title",
+    "descending": false,
+    "widths": [
+      242.0,
+      161.0,
+      120.0
+    ],
+    "ids": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "nodes": [
+      {
+        "label": "Title, ascending",
+        "width": 242
+      },
+      {
+        "label": "Genre",
+        "width": 161
+      },
+      {
+        "label": "Tracks",
+        "width": 120
+      },
+      {
+        "label": "Albums",
+        "width": 523
+      },
+      {
+        "label": "Cascade",
+        "width": 523
+      },
+      {
+        "label": "Dawn",
+        "width": 523
+      },
+      {
+        "label": "Fields",
+        "width": 523
+      },
+      {
+        "label": "Glass",
+        "width": 523
+      },
+      {
+        "label": "Harbor",
+        "width": 523
+      },
+      {
+        "label": "Moss",
+        "width": 523
+      },
+      {
+        "label": "North",
+        "width": 523
+      },
+      {
+        "label": "Orbit",
+        "width": 523
+      },
+      {
+        "label": "Pine",
+        "width": 523
+      }
+    ],
+    "role": 50028,
+    "focused": true,
+    "menu": [],
+    "moves": 0
+  },
+  {
+    "state": "selected",
+    "selection": 2,
+    "column": "title",
+    "descending": false,
+    "widths": [
+      242.0,
+      161.0,
+      120.0
+    ],
+    "ids": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "nodes": [
+      {
+        "label": "Title, ascending",
+        "width": 242
+      },
+      {
+        "label": "Genre",
+        "width": 161
+      },
+      {
+        "label": "Tracks",
+        "width": 120
+      },
+      {
+        "label": "Albums",
+        "width": 523
+      },
+      {
+        "label": "Cascade",
+        "width": 523
+      },
+      {
+        "label": "Dawn",
+        "width": 523
+      },
+      {
+        "label": "Fields",
+        "width": 523
+      },
+      {
+        "label": "Glass",
+        "width": 523
+      },
+      {
+        "label": "Harbor",
+        "width": 523
+      },
+      {
+        "label": "Moss",
+        "width": 523
+      },
+      {
+        "label": "North",
+        "width": 523
+      },
+      {
+        "label": "Orbit",
+        "width": 523
+      },
+      {
+        "label": "Pine",
+        "width": 523
+      }
+    ],
+    "role": 50028,
+    "focused": true,
+    "menu": [],
+    "moves": 0
+  },
+  {
+    "state": "keyboard",
+    "selection": 2,
+    "column": "title",
+    "descending": false,
+    "widths": [
+      242.0,
+      161.0,
+      120.0
+    ],
+    "ids": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "nodes": [],
+    "menu": [
+      "Hide Genre",
+      "Move to top"
+    ],
+    "moves": 0
+  },
+  {
+    "state": "first",
+    "selection": 2,
+    "column": "title",
+    "descending": false,
+    "widths": [
+      242.0,
+      161.0,
+      120.0
+    ],
+    "ids": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "nodes": [],
+    "menu": [
+      "Hide Genre",
+      "Move to top"
+    ],
+    "moves": 0
+  },
+  {
+    "state": "hidden",
+    "selection": 2,
+    "column": "title",
+    "descending": false,
+    "widths": [
+      329.0,
+      194.0
+    ],
+    "ids": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "nodes": [
+      {
+        "label": "Title, ascending",
+        "width": 329
+      },
+      {
+        "label": "Tracks",
+        "width": 194
+      },
+      {
+        "label": "Albums",
+        "width": 523
+      },
+      {
+        "label": "Cascade",
+        "width": 523
+      },
+      {
+        "label": "Dawn",
+        "width": 523
+      },
+      {
+        "label": "Fields",
+        "width": 523
+      },
+      {
+        "label": "Glass",
+        "width": 523
+      },
+      {
+        "label": "Harbor",
+        "width": 523
+      },
+      {
+        "label": "Moss",
+        "width": 523
+      },
+      {
+        "label": "North",
+        "width": 523
+      },
+      {
+        "label": "Orbit",
+        "width": 523
+      },
+      {
+        "label": "Pine",
+        "width": 523
+      }
+    ],
+    "role": 50028,
+    "focused": true,
+    "menu": [],
+    "moves": 0
+  },
+  {
+    "state": "reopen",
+    "selection": 2,
+    "column": "title",
+    "descending": false,
+    "widths": [
+      329.0,
+      194.0
+    ],
+    "ids": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "nodes": [],
+    "menu": [
+      "Show Genre",
+      "Move to top"
+    ],
+    "moves": 0
+  },
+  {
+    "state": "show",
+    "selection": 2,
+    "column": "title",
+    "descending": false,
+    "widths": [
+      329.0,
+      194.0
+    ],
+    "ids": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "nodes": [],
+    "menu": [
+      "Show Genre",
+      "Move to top"
+    ],
+    "moves": 0
+  },
+  {
+    "state": "shown",
+    "selection": 2,
+    "column": "title",
+    "descending": false,
+    "widths": [
+      248.0,
+      161.0,
+      114.0
+    ],
+    "ids": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "nodes": [
+      {
+        "label": "Title, ascending",
+        "width": 248
+      },
+      {
+        "label": "Genre",
+        "width": 161
+      },
+      {
+        "label": "Tracks",
+        "width": 114
+      },
+      {
+        "label": "Albums",
+        "width": 523
+      },
+      {
+        "label": "Cascade",
+        "width": 523
+      },
+      {
+        "label": "Dawn",
+        "width": 523
+      },
+      {
+        "label": "Fields",
+        "width": 523
+      },
+      {
+        "label": "Glass",
+        "width": 523
+      },
+      {
+        "label": "Harbor",
+        "width": 523
+      },
+      {
+        "label": "Moss",
+        "width": 523
+      },
+      {
+        "label": "North",
+        "width": 523
+      },
+      {
+        "label": "Orbit",
+        "width": 523
+      },
+      {
+        "label": "Pine",
+        "width": 523
+      }
+    ],
+    "role": 50028,
+    "focused": true,
+    "menu": [],
+    "moves": 0
+  },
+  {
+    "state": "move-menu",
+    "selection": 2,
+    "column": "title",
+    "descending": false,
+    "widths": [
+      248.0,
+      161.0,
+      114.0
+    ],
+    "ids": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "nodes": [],
+    "menu": [
+      "Hide Genre",
+      "Move to top"
+    ],
+    "moves": 0
+  },
+  {
+    "state": "move-first",
+    "selection": 2,
+    "column": "title",
+    "descending": false,
+    "widths": [
+      248.0,
+      161.0,
+      114.0
+    ],
+    "ids": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "nodes": [],
+    "menu": [
+      "Hide Genre",
+      "Move to top"
+    ],
+    "moves": 0
+  },
+  {
+    "state": "move-command",
+    "selection": 2,
+    "column": "title",
+    "descending": false,
+    "widths": [
+      248.0,
+      161.0,
+      114.0
+    ],
+    "ids": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "nodes": [],
+    "menu": [
+      "Hide Genre",
+      "Move to top"
+    ],
+    "moves": 0
+  },
+  {
+    "state": "manual",
+    "selection": 2,
+    "column": "manual",
+    "descending": false,
+    "widths": [
+      248.0,
+      161.0,
+      114.0
+    ],
+    "ids": [
+      2,
+      1,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "nodes": [
+      {
+        "label": "Title",
+        "width": 248
+      },
+      {
+        "label": "Genre",
+        "width": 161
+      },
+      {
+        "label": "Tracks",
+        "width": 114
+      },
+      {
+        "label": "Cascade",
+        "width": 523
+      },
+      {
+        "label": "Albums",
+        "width": 523
+      },
+      {
+        "label": "Dawn",
+        "width": 523
+      },
+      {
+        "label": "Fields",
+        "width": 523
+      },
+      {
+        "label": "Glass",
+        "width": 523
+      },
+      {
+        "label": "Harbor",
+        "width": 523
+      },
+      {
+        "label": "Moss",
+        "width": 523
+      },
+      {
+        "label": "North",
+        "width": 523
+      },
+      {
+        "label": "Orbit",
+        "width": 523
+      },
+      {
+        "label": "Pine",
+        "width": 523
+      }
+    ],
+    "role": 50028,
+    "focused": true,
+    "menu": [],
+    "moves": 0
+  },
+  {
+    "state": "command-top",
+    "selection": 2,
+    "column": "manual",
+    "descending": false,
+    "widths": [
+      248.0,
+      161.0,
+      114.0
+    ],
+    "ids": [
+      2,
+      1,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "nodes": [],
+    "menu": [
+      "Hide Genre",
+      "Move to top",
+      "Move up",
+      "Move down"
+    ],
+    "enabled": [
+      true,
+      false,
+      false,
+      true
+    ],
+    "moves": 0
+  },
+  {
+    "state": "menu-down",
+    "selection": 2,
+    "column": "manual",
+    "descending": false,
+    "widths": [
+      248.0,
+      161.0,
+      114.0
+    ],
+    "ids": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "nodes": [
+      {
+        "label": "Title",
+        "width": 248
+      },
+      {
+        "label": "Genre",
+        "width": 161
+      },
+      {
+        "label": "Tracks",
+        "width": 114
+      },
+      {
+        "label": "Albums",
+        "width": 523
+      },
+      {
+        "label": "Cascade",
+        "width": 523
+      },
+      {
+        "label": "Dawn",
+        "width": 523
+      },
+      {
+        "label": "Fields",
+        "width": 523
+      },
+      {
+        "label": "Glass",
+        "width": 523
+      },
+      {
+        "label": "Harbor",
+        "width": 523
+      },
+      {
+        "label": "Moss",
+        "width": 523
+      },
+      {
+        "label": "North",
+        "width": 523
+      },
+      {
+        "label": "Orbit",
+        "width": 523
+      },
+      {
+        "label": "Pine",
+        "width": 523
+      }
+    ],
+    "role": 50028,
+    "focused": true,
+    "menu": [],
+    "moves": 1
+  },
+  {
+    "state": "command-middle",
+    "selection": 2,
+    "column": "manual",
+    "descending": false,
+    "widths": [
+      248.0,
+      161.0,
+      114.0
+    ],
+    "ids": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "nodes": [],
+    "menu": [
+      "Hide Genre",
+      "Move to top",
+      "Move up",
+      "Move down"
+    ],
+    "enabled": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "moves": 1
+  },
+  {
+    "state": "menu-up",
+    "selection": 2,
+    "column": "manual",
+    "descending": false,
+    "widths": [
+      248.0,
+      161.0,
+      114.0
+    ],
+    "ids": [
+      2,
+      1,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "nodes": [
+      {
+        "label": "Title",
+        "width": 248
+      },
+      {
+        "label": "Genre",
+        "width": 161
+      },
+      {
+        "label": "Tracks",
+        "width": 114
+      },
+      {
+        "label": "Cascade",
+        "width": 523
+      },
+      {
+        "label": "Albums",
+        "width": 523
+      },
+      {
+        "label": "Dawn",
+        "width": 523
+      },
+      {
+        "label": "Fields",
+        "width": 523
+      },
+      {
+        "label": "Glass",
+        "width": 523
+      },
+      {
+        "label": "Harbor",
+        "width": 523
+      },
+      {
+        "label": "Moss",
+        "width": 523
+      },
+      {
+        "label": "North",
+        "width": 523
+      },
+      {
+        "label": "Orbit",
+        "width": 523
+      },
+      {
+        "label": "Pine",
+        "width": 523
+      }
+    ],
+    "role": 50028,
+    "focused": true,
+    "menu": [],
+    "moves": 2
+  },
+  {
+    "state": "edge-pending",
+    "selection": 2,
+    "column": "manual",
+    "descending": false,
+    "widths": [
+      248.0,
+      161.0,
+      114.0
+    ],
+    "ids": [
+      2,
+      1,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "nodes": [
+      {
+        "label": "Title",
+        "width": 248
+      },
+      {
+        "label": "Genre",
+        "width": 161
+      },
+      {
+        "label": "Tracks",
+        "width": 114
+      },
+      {
+        "label": "Fields",
+        "width": 523
+      },
+      {
+        "label": "Glass",
+        "width": 523
+      },
+      {
+        "label": "Harbor",
+        "width": 523
+      },
+      {
+        "label": "Moss",
+        "width": 523
+      },
+      {
+        "label": "North",
+        "width": 523
+      },
+      {
+        "label": "Orbit",
+        "width": 523
+      },
+      {
+        "label": "Pine",
+        "width": 523
+      },
+      {
+        "label": "Rain",
+        "width": 523
+      },
+      {
+        "label": "Surf",
+        "width": 523
+      },
+      {
+        "label": "Wind",
+        "width": 523
+      }
+    ],
+    "role": 50028,
+    "focused": true,
+    "menu": [],
+    "moves": 2
+  },
+  {
+    "state": "edge-cancel",
+    "selection": 2,
+    "column": "manual",
+    "descending": false,
+    "widths": [
+      248.0,
+      161.0,
+      114.0
+    ],
+    "ids": [
+      2,
+      1,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "nodes": [
+      {
+        "label": "Title",
+        "width": 248
+      },
+      {
+        "label": "Genre",
+        "width": 161
+      },
+      {
+        "label": "Tracks",
+        "width": 114
+      },
+      {
+        "label": "Cascade",
+        "width": 523
+      },
+      {
+        "label": "Albums",
+        "width": 523
+      },
+      {
+        "label": "Dawn",
+        "width": 523
+      },
+      {
+        "label": "Fields",
+        "width": 523
+      },
+      {
+        "label": "Glass",
+        "width": 523
+      },
+      {
+        "label": "Harbor",
+        "width": 523
+      },
+      {
+        "label": "Moss",
+        "width": 523
+      },
+      {
+        "label": "North",
+        "width": 523
+      },
+      {
+        "label": "Orbit",
+        "width": 523
+      },
+      {
+        "label": "Pine",
+        "width": 523
+      }
+    ],
+    "role": 50028,
+    "focused": true,
+    "menu": [],
+    "moves": 2
+  },
+  {
+    "state": "edge-bottom",
+    "selection": 2,
+    "column": "manual",
+    "descending": false,
+    "widths": [
+      248.0,
+      161.0,
+      114.0
+    ],
+    "ids": [
+      2,
+      1,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "nodes": [
+      {
+        "label": "Title",
+        "width": 248
+      },
+      {
+        "label": "Genre",
+        "width": 161
+      },
+      {
+        "label": "Tracks",
+        "width": 114
+      },
+      {
+        "label": "Fields",
+        "width": 523
+      },
+      {
+        "label": "Glass",
+        "width": 523
+      },
+      {
+        "label": "Harbor",
+        "width": 523
+      },
+      {
+        "label": "Moss",
+        "width": 523
+      },
+      {
+        "label": "North",
+        "width": 523
+      },
+      {
+        "label": "Orbit",
+        "width": 523
+      },
+      {
+        "label": "Pine",
+        "width": 523
+      },
+      {
+        "label": "Rain",
+        "width": 523
+      },
+      {
+        "label": "Surf",
+        "width": 523
+      },
+      {
+        "label": "Wind",
+        "width": 523
+      }
+    ],
+    "role": 50028,
+    "focused": true,
+    "menu": [],
+    "moves": 2
+  },
+  {
+    "state": "edge-drop",
+    "selection": 2,
+    "column": "manual",
+    "descending": false,
+    "widths": [
+      248.0,
+      161.0,
+      114.0
+    ],
+    "ids": [
+      1,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      2
+    ],
+    "nodes": [
+      {
+        "label": "Title",
+        "width": 248
+      },
+      {
+        "label": "Genre",
+        "width": 161
+      },
+      {
+        "label": "Tracks",
+        "width": 114
+      },
+      {
+        "label": "Glass",
+        "width": 523
+      },
+      {
+        "label": "Harbor",
+        "width": 523
+      },
+      {
+        "label": "Moss",
+        "width": 523
+      },
+      {
+        "label": "North",
+        "width": 523
+      },
+      {
+        "label": "Orbit",
+        "width": 523
+      },
+      {
+        "label": "Pine",
+        "width": 523
+      },
+      {
+        "label": "Rain",
+        "width": 523
+      },
+      {
+        "label": "Surf",
+        "width": 523
+      },
+      {
+        "label": "Wind",
+        "width": 523
+      },
+      {
+        "label": "Cascade",
+        "width": 523
+      }
+    ],
+    "role": 50028,
+    "focused": true,
+    "menu": [],
+    "moves": 3
+  },
+  {
+    "state": "command-bottom",
+    "selection": 2,
+    "column": "manual",
+    "descending": false,
+    "widths": [
+      248.0,
+      161.0,
+      114.0
+    ],
+    "ids": [
+      1,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      2
+    ],
+    "nodes": [],
+    "menu": [
+      "Hide Genre",
+      "Move to top",
+      "Move up",
+      "Move down"
+    ],
+    "enabled": [
+      true,
+      true,
+      true,
+      false
+    ],
+    "moves": 3
+  },
+  {
+    "state": "command-dismiss",
+    "selection": 2,
+    "column": "manual",
+    "descending": false,
+    "widths": [
+      248.0,
+      161.0,
+      114.0
+    ],
+    "ids": [
+      1,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      2
+    ],
+    "nodes": [
+      {
+        "label": "Title",
+        "width": 248
+      },
+      {
+        "label": "Genre",
+        "width": 161
+      },
+      {
+        "label": "Tracks",
+        "width": 114
+      },
+      {
+        "label": "Glass",
+        "width": 523
+      },
+      {
+        "label": "Harbor",
+        "width": 523
+      },
+      {
+        "label": "Moss",
+        "width": 523
+      },
+      {
+        "label": "North",
+        "width": 523
+      },
+      {
+        "label": "Orbit",
+        "width": 523
+      },
+      {
+        "label": "Pine",
+        "width": 523
+      },
+      {
+        "label": "Rain",
+        "width": 523
+      },
+      {
+        "label": "Surf",
+        "width": 523
+      },
+      {
+        "label": "Wind",
+        "width": 523
+      },
+      {
+        "label": "Cascade",
+        "width": 523
+      }
+    ],
+    "role": 50028,
+    "focused": true,
+    "menu": [],
+    "moves": 3
+  },
+  {
+    "state": "edge-top",
+    "selection": 2,
+    "column": "manual",
+    "descending": false,
+    "widths": [
+      248.0,
+      161.0,
+      114.0
+    ],
+    "ids": [
+      1,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      2
+    ],
+    "nodes": [
+      {
+        "label": "Title",
+        "width": 248
+      },
+      {
+        "label": "Genre",
+        "width": 161
+      },
+      {
+        "label": "Tracks",
+        "width": 114
+      },
+      {
+        "label": "Albums",
+        "width": 523
+      },
+      {
+        "label": "Dawn",
+        "width": 523
+      },
+      {
+        "label": "Fields",
+        "width": 523
+      },
+      {
+        "label": "Glass",
+        "width": 523
+      },
+      {
+        "label": "Harbor",
+        "width": 523
+      },
+      {
+        "label": "Moss",
+        "width": 523
+      },
+      {
+        "label": "North",
+        "width": 523
+      },
+      {
+        "label": "Orbit",
+        "width": 523
+      },
+      {
+        "label": "Pine",
+        "width": 523
+      },
+      {
+        "label": "Rain",
+        "width": 523
+      }
+    ],
+    "role": 50028,
+    "focused": true,
+    "menu": [],
+    "moves": 3
+  },
+  {
+    "state": "edge-return",
+    "selection": 2,
+    "column": "manual",
+    "descending": false,
+    "widths": [
+      248.0,
+      161.0,
+      114.0
+    ],
+    "ids": [
+      2,
+      1,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "nodes": [
+      {
+        "label": "Title",
+        "width": 248
+      },
+      {
+        "label": "Genre",
+        "width": 161
+      },
+      {
+        "label": "Tracks",
+        "width": 114
+      },
+      {
+        "label": "Cascade",
+        "width": 523
+      },
+      {
+        "label": "Albums",
+        "width": 523
+      },
+      {
+        "label": "Dawn",
+        "width": 523
+      },
+      {
+        "label": "Fields",
+        "width": 523
+      },
+      {
+        "label": "Glass",
+        "width": 523
+      },
+      {
+        "label": "Harbor",
+        "width": 523
+      },
+      {
+        "label": "Moss",
+        "width": 523
+      },
+      {
+        "label": "North",
+        "width": 523
+      },
+      {
+        "label": "Orbit",
+        "width": 523
+      },
+      {
+        "label": "Pine",
+        "width": 523
+      }
+    ],
+    "role": 50028,
+    "focused": true,
+    "menu": [],
+    "moves": 4
+  },
+  {
+    "state": "drag",
+    "selection": 2,
+    "column": "manual",
+    "descending": false,
+    "widths": [
+      248.0,
+      161.0,
+      114.0
+    ],
+    "ids": [
+      1,
+      3,
+      2,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "nodes": [
+      {
+        "label": "Title",
+        "width": 248
+      },
+      {
+        "label": "Genre",
+        "width": 161
+      },
+      {
+        "label": "Tracks",
+        "width": 114
+      },
+      {
+        "label": "Albums",
+        "width": 523
+      },
+      {
+        "label": "Dawn",
+        "width": 523
+      },
+      {
+        "label": "Cascade",
+        "width": 523
+      },
+      {
+        "label": "Fields",
+        "width": 523
+      },
+      {
+        "label": "Glass",
+        "width": 523
+      },
+      {
+        "label": "Harbor",
+        "width": 523
+      },
+      {
+        "label": "Moss",
+        "width": 523
+      },
+      {
+        "label": "North",
+        "width": 523
+      },
+      {
+        "label": "Orbit",
+        "width": 523
+      },
+      {
+        "label": "Pine",
+        "width": 523
+      }
+    ],
+    "role": 50028,
+    "focused": true,
+    "menu": [],
+    "moves": 5
+  },
+  {
+    "state": "key-up",
+    "selection": 2,
+    "column": "manual",
+    "descending": false,
+    "widths": [
+      248.0,
+      161.0,
+      114.0
+    ],
+    "ids": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "nodes": [
+      {
+        "label": "Title",
+        "width": 248
+      },
+      {
+        "label": "Genre",
+        "width": 161
+      },
+      {
+        "label": "Tracks",
+        "width": 114
+      },
+      {
+        "label": "Albums",
+        "width": 523
+      },
+      {
+        "label": "Cascade",
+        "width": 523
+      },
+      {
+        "label": "Dawn",
+        "width": 523
+      },
+      {
+        "label": "Fields",
+        "width": 523
+      },
+      {
+        "label": "Glass",
+        "width": 523
+      },
+      {
+        "label": "Harbor",
+        "width": 523
+      },
+      {
+        "label": "Moss",
+        "width": 523
+      },
+      {
+        "label": "North",
+        "width": 523
+      },
+      {
+        "label": "Orbit",
+        "width": 523
+      },
+      {
+        "label": "Pine",
+        "width": 523
+      }
+    ],
+    "role": 50028,
+    "focused": true,
+    "menu": [],
+    "moves": 6
+  },
+  {
+    "state": "key-down",
+    "selection": 2,
+    "column": "manual",
+    "descending": false,
+    "widths": [
+      248.0,
+      161.0,
+      114.0
+    ],
+    "ids": [
+      1,
+      3,
+      2,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "nodes": [
+      {
+        "label": "Title",
+        "width": 248
+      },
+      {
+        "label": "Genre",
+        "width": 161
+      },
+      {
+        "label": "Tracks",
+        "width": 114
+      },
+      {
+        "label": "Albums",
+        "width": 523
+      },
+      {
+        "label": "Dawn",
+        "width": 523
+      },
+      {
+        "label": "Cascade",
+        "width": 523
+      },
+      {
+        "label": "Fields",
+        "width": 523
+      },
+      {
+        "label": "Glass",
+        "width": 523
+      },
+      {
+        "label": "Harbor",
+        "width": 523
+      },
+      {
+        "label": "Moss",
+        "width": 523
+      },
+      {
+        "label": "North",
+        "width": 523
+      },
+      {
+        "label": "Orbit",
+        "width": 523
+      },
+      {
+        "label": "Pine",
+        "width": 523
+      }
+    ],
+    "role": 50028,
+    "focused": true,
+    "menu": [],
+    "moves": 7
+  },
+  {
+    "state": "outside",
+    "selection": 2,
+    "column": "manual",
+    "descending": false,
+    "widths": [
+      248.0,
+      161.0,
+      114.0
+    ],
+    "ids": [
+      1,
+      3,
+      2,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "nodes": [
+      {
+        "label": "Title",
+        "width": 248
+      },
+      {
+        "label": "Genre",
+        "width": 161
+      },
+      {
+        "label": "Tracks",
+        "width": 114
+      },
+      {
+        "label": "Albums",
+        "width": 523
+      },
+      {
+        "label": "Dawn",
+        "width": 523
+      },
+      {
+        "label": "Cascade",
+        "width": 523
+      },
+      {
+        "label": "Fields",
+        "width": 523
+      },
+      {
+        "label": "Glass",
+        "width": 523
+      },
+      {
+        "label": "Harbor",
+        "width": 523
+      },
+      {
+        "label": "Moss",
+        "width": 523
+      },
+      {
+        "label": "North",
+        "width": 523
+      },
+      {
+        "label": "Orbit",
+        "width": 523
+      },
+      {
+        "label": "Pine",
+        "width": 523
+      }
+    ],
+    "role": 50028,
+    "focused": true,
+    "menu": [],
+    "moves": 7
+  },
+  {
+    "state": "cancel",
+    "selection": 2,
+    "column": "manual",
+    "descending": false,
+    "widths": [
+      248.0,
+      161.0,
+      114.0
+    ],
+    "ids": [
+      1,
+      3,
+      2,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "nodes": [
+      {
+        "label": "Title",
+        "width": 248
+      },
+      {
+        "label": "Genre",
+        "width": 161
+      },
+      {
+        "label": "Tracks",
+        "width": 114
+      },
+      {
+        "label": "Albums",
+        "width": 523
+      },
+      {
+        "label": "Dawn",
+        "width": 523
+      },
+      {
+        "label": "Cascade",
+        "width": 523
+      },
+      {
+        "label": "Fields",
+        "width": 523
+      },
+      {
+        "label": "Glass",
+        "width": 523
+      },
+      {
+        "label": "Harbor",
+        "width": 523
+      },
+      {
+        "label": "Moss",
+        "width": 523
+      },
+      {
+        "label": "North",
+        "width": 523
+      },
+      {
+        "label": "Orbit",
+        "width": 523
+      },
+      {
+        "label": "Pine",
+        "width": 523
+      }
+    ],
+    "role": 50028,
+    "focused": true,
+    "menu": [],
+    "moves": 7
+  },
+  {
+    "state": "open",
+    "selection": 2,
+    "column": "manual",
+    "descending": false,
+    "widths": [
+      248.0,
+      161.0,
+      114.0
+    ],
+    "ids": [
+      1,
+      14,
+      15,
+      3,
+      2,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "nodes": [
+      {
+        "label": "Title",
+        "width": 248
+      },
+      {
+        "label": "Genre",
+        "width": 161
+      },
+      {
+        "label": "Tracks",
+        "width": 114
+      },
+      {
+        "label": "Albums",
+        "width": 523
+      },
+      {
+        "label": "Blue Hour",
+        "width": 523
+      },
+      {
+        "label": "Echo",
+        "width": 523
+      },
+      {
+        "label": "Dawn",
+        "width": 523
+      },
+      {
+        "label": "Cascade",
+        "width": 523
+      },
+      {
+        "label": "Fields",
+        "width": 523
+      },
+      {
+        "label": "Glass",
+        "width": 523
+      },
+      {
+        "label": "Harbor",
+        "width": 523
+      },
+      {
+        "label": "Moss",
+        "width": 523
+      },
+      {
+        "label": "North",
+        "width": 523
+      }
+    ],
+    "role": 50028,
+    "focused": true,
+    "menu": [],
+    "moves": 7
+  },
+  {
+    "state": "nested",
+    "selection": 14,
+    "column": "manual",
+    "descending": false,
+    "widths": [
+      248.0,
+      161.0,
+      114.0
+    ],
+    "ids": [
+      1,
+      15,
+      14,
+      3,
+      2,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "nodes": [
+      {
+        "label": "Title",
+        "width": 248
+      },
+      {
+        "label": "Genre",
+        "width": 161
+      },
+      {
+        "label": "Tracks",
+        "width": 114
+      },
+      {
+        "label": "Albums",
+        "width": 523
+      },
+      {
+        "label": "Echo",
+        "width": 523
+      },
+      {
+        "label": "Blue Hour",
+        "width": 523
+      },
+      {
+        "label": "Dawn",
+        "width": 523
+      },
+      {
+        "label": "Cascade",
+        "width": 523
+      },
+      {
+        "label": "Fields",
+        "width": 523
+      },
+      {
+        "label": "Glass",
+        "width": 523
+      },
+      {
+        "label": "Harbor",
+        "width": 523
+      },
+      {
+        "label": "Moss",
+        "width": 523
+      },
+      {
+        "label": "North",
+        "width": 523
+      }
+    ],
+    "role": 50028,
+    "focused": true,
+    "menu": [],
+    "moves": 8
+  },
+  {
+    "state": "cross-parent",
+    "selection": 14,
+    "column": "manual",
+    "descending": false,
+    "widths": [
+      248.0,
+      161.0,
+      114.0
+    ],
+    "ids": [
+      1,
+      15,
+      14,
+      3,
+      2,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "nodes": [
+      {
+        "label": "Title",
+        "width": 248
+      },
+      {
+        "label": "Genre",
+        "width": 161
+      },
+      {
+        "label": "Tracks",
+        "width": 114
+      },
+      {
+        "label": "Albums",
+        "width": 523
+      },
+      {
+        "label": "Echo",
+        "width": 523
+      },
+      {
+        "label": "Blue Hour",
+        "width": 523
+      },
+      {
+        "label": "Dawn",
+        "width": 523
+      },
+      {
+        "label": "Cascade",
+        "width": 523
+      },
+      {
+        "label": "Fields",
+        "width": 523
+      },
+      {
+        "label": "Glass",
+        "width": 523
+      },
+      {
+        "label": "Harbor",
+        "width": 523
+      },
+      {
+        "label": "Moss",
+        "width": 523
+      },
+      {
+        "label": "North",
+        "width": 523
+      }
+    ],
+    "role": 50028,
+    "focused": true,
+    "menu": [],
+    "moves": 8
+  },
+  {
+    "state": "branch",
+    "selection": 1,
+    "column": "manual",
+    "descending": false,
+    "widths": [
+      248.0,
+      161.0,
+      114.0
+    ],
+    "ids": [
+      3,
+      2,
+      1,
+      15,
+      14,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "nodes": [
+      {
+        "label": "Title",
+        "width": 248
+      },
+      {
+        "label": "Genre",
+        "width": 161
+      },
+      {
+        "label": "Tracks",
+        "width": 114
+      },
+      {
+        "label": "Dawn",
+        "width": 523
+      },
+      {
+        "label": "Cascade",
+        "width": 523
+      },
+      {
+        "label": "Albums",
+        "width": 523
+      },
+      {
+        "label": "Echo",
+        "width": 523
+      },
+      {
+        "label": "Blue Hour",
+        "width": 523
+      },
+      {
+        "label": "Fields",
+        "width": 523
+      },
+      {
+        "label": "Glass",
+        "width": 523
+      },
+      {
+        "label": "Harbor",
+        "width": 523
+      },
+      {
+        "label": "Moss",
+        "width": 523
+      },
+      {
+        "label": "North",
+        "width": 523
+      }
+    ],
+    "role": 50028,
+    "focused": true,
+    "menu": [],
+    "moves": 9
+  },
+  {
+    "state": "sorted",
+    "selection": 1,
+    "column": "title",
+    "descending": false,
+    "widths": [
+      248.0,
+      161.0,
+      114.0
+    ],
+    "ids": [
+      1,
+      14,
+      15,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "nodes": [
+      {
+        "label": "Title, ascending",
+        "width": 248
+      },
+      {
+        "label": "Genre",
+        "width": 161
+      },
+      {
+        "label": "Tracks",
+        "width": 114
+      },
+      {
+        "label": "Albums",
+        "width": 523
+      },
+      {
+        "label": "Blue Hour",
+        "width": 523
+      },
+      {
+        "label": "Echo",
+        "width": 523
+      },
+      {
+        "label": "Cascade",
+        "width": 523
+      },
+      {
+        "label": "Dawn",
+        "width": 523
+      },
+      {
+        "label": "Fields",
+        "width": 523
+      },
+      {
+        "label": "Glass",
+        "width": 523
+      },
+      {
+        "label": "Harbor",
+        "width": 523
+      },
+      {
+        "label": "Moss",
+        "width": 523
+      },
+      {
+        "label": "North",
+        "width": 523
+      }
+    ],
+    "role": 50028,
+    "focused": true,
+    "menu": [],
+    "moves": 9
+  },
+  {
+    "state": "blocked",
+    "selection": 2,
+    "column": "title",
+    "descending": false,
+    "widths": [
+      248.0,
+      161.0,
+      114.0
+    ],
+    "ids": [
+      1,
+      14,
+      15,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "nodes": [
+      {
+        "label": "Title, ascending",
+        "width": 248
+      },
+      {
+        "label": "Genre",
+        "width": 161
+      },
+      {
+        "label": "Tracks",
+        "width": 114
+      },
+      {
+        "label": "Albums",
+        "width": 523
+      },
+      {
+        "label": "Blue Hour",
+        "width": 523
+      },
+      {
+        "label": "Echo",
+        "width": 523
+      },
+      {
+        "label": "Cascade",
+        "width": 523
+      },
+      {
+        "label": "Dawn",
+        "width": 523
+      },
+      {
+        "label": "Fields",
+        "width": 523
+      },
+      {
+        "label": "Glass",
+        "width": 523
+      },
+      {
+        "label": "Harbor",
+        "width": 523
+      },
+      {
+        "label": "Moss",
+        "width": 523
+      },
+      {
+        "label": "North",
+        "width": 523
+      }
+    ],
+    "role": 50028,
+    "focused": true,
+    "menu": [],
+    "moves": 9
+  }
+]

@@ -1,0 +1,28 @@
+neptune: virtgpu: KMD mode WDDM2 (GpuMmu)
+neptune: virtgpu: kernel context virtual (native WDDM2 submit)
+neptune: virtgpu: renderer ready (wire=0x00000002, caps=0x00000041, max_timeline=64)
+neptune: Neptune device created successfully
+neptune: virtgpu: KMD mode WDDM2 (GpuMmu)
+neptune: virtgpu: kernel context virtual (native WDDM2 submit)
+neptune: virtgpu: renderer ready (wire=0x00000002, caps=0x00000041, max_timeline=64)
+neptune: Neptune device created successfully
+selection route 7 7
+selection route 43 44
+selection route 45 45
+ime {"candidate":true,"composition":true,"exclude":true,"point":true,"area":[310,156,312,176],"panel":[310,176],"mark":[310,156]}
+selection route 72 72
+ime {"candidate":true,"composition":true,"exclude":true,"point":true,"area":[187,176,189,196],"panel":[187,196],"mark":[187,176]}
+selection route 45 45
+ime {"candidate":true,"composition":true,"exclude":true,"point":true,"area":[305,156,307,176],"panel":[305,176],"mark":[305,156]}
+ime {"candidate":true,"composition":true,"exclude":true,"point":true,"area":[382,195,384,220],"panel":[382,220],"mark":[382,195]}
+ime {"candidate":true,"composition":true,"exclude":true,"point":true,"area":[458,234,461,264],"panel":[458,264],"mark":[458,234]}
+ime {"candidate":true,"composition":true,"exclude":true,"point":true,"area":[611,312,614,352],"panel":[611,352],"mark":[611,312]}
+ime {"candidate":true,"composition":true,"exclude":true,"point":true,"area":[305,156,307,176],"panel":[305,176],"mark":[305,156]}
+selection route 43 44
+selection route 72 72
+ime {"candidate":true,"composition":true,"exclude":true,"point":true,"area":[187,176,189,196],"panel":[187,196],"mark":[187,176]}
+selection route 43 44
+selection route 72 72
+ime {"candidate":true,"composition":true,"exclude":true,"point":true,"area":[187,176,189,196],"panel":[187,196],"mark":[187,176]}
+selection route 43 44
+selection route 45 45

@@ -207,8 +207,14 @@ def sequence(exe, out, events, title, witnesses=(), on_release=None, *, inspect_
                     if action == "still":
                         time.sleep(.6)
                     else:
-                        for i in range(3):
-                            finger.move(x, y + i*contact[0], delay=.016)
+                        # The catch needs a moving table when the next contact
+                        # arrives. Two 80 px jumps can coast all the way to
+                        # the top during Win32 input delivery in a VM. Spread
+                        # the same stroke over five frames for that gesture.
+                        steps = 5 if action == "catch" else 2
+                        distance = 2 * contact[0]
+                        for i in range(steps + 1):
+                            finger.move(x, y + round(i * distance / steps), delay=.016)
                         finger.release(delay=.016)
                         if action == "catch":
                             finger.move(115, 167)
