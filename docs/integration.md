@@ -2671,7 +2671,9 @@ For the [native sidebar comparison](research.md#sidebar-selection-and-disclosure
 
 ## Build a table
 
-Try the [music library](../site/src/pages/showcase/table.astro) in a browser. Open Albums, sort by Tracks and switch to Manual order to move rows. The [Web integration guide](../ports/web/README.md) describes the JavaScript API, custom cells and how the app accepts or rejects a move.
+Try the [music library](../site/src/pages/showcase/table.astro) in a browser. Open Albums, sort by Tracks and switch to Manual order to move rows. The [Web table guide](../ports/web/README.md#edit-a-table) covers custom cells and how the app accepts or rejects a move.
+
+For `mountTable`, load `layout.css` and give the host a definite height. With the default `density: "auto"`, rows are at least 44 CSS px tall when the browser detects a coarse pointer and 24 px otherwise. Use `table.setDensity("comfortable")` to request the larger spacing on any device. All rows grow together as text enlarges. Labels stay on one line, so set column minimums and allow horizontal scrolling when space is tight. The [Web table measurements](../evidence/verification/typography/table/README.md) show how to check focus, draft text, keyboard paging and scroll position during resizing.
 
 Keep the data and interaction state separate so a scroll or selection change can reuse the same rows.
 
@@ -3624,6 +3626,8 @@ Run `cargo run --locked -p glassloom --example calendar` on macOS or Windows. On
 The [Almanac example](../crates/glassloom/examples/almanac/scene.rs) uses `GlassMenu::toolbar_title` to change terms and `GlassHelpLink::new` to open a popover. Give Help a descriptive name such as “Calendar help” and track the opener’s focus so dismissal can return to it. [Compare calendar selections](research.md#calendar-selection-in-almanac) for Large and Desktop against SwiftUI.
 
 In a browser, try [Almanac](../site/src/pages/showcase/almanac.astro). Import `mountDatePicker` and `mountMultiDatePicker` from the Web package and load its `layout.css`. Supply civil dates as `YYYY-MM-DD` strings. Pass one `value` for arrival, or an `anchor` and an array of dates for sessions. Both expose `cursor` separately from `value`. Set `swipe: false` to leave horizontal gestures to the browser. Use `picker.layer(profile)` for each calendar in one shared surface. The [browser measurements](../evidence/web/almanac.json) compare the selected days with the desktop recordings.
+
+Keep the [Web calendar](../ports/web/README.md#choose-calendar-dates) at its default `size: "large"` for touch. Allow at least 308 CSS px inside the host for seven 44 px day targets and let the month heading wrap. Reserve `size: "desktop"` for compact pointer layouts. Supply `locale` for dates, `labels` for navigation and `dir` for reading direction. The [calendar checks](../evidence/verification/typography/calendar/README.md) cover localized labels, narrow layouts and larger browser text.
 
 ## Add a segmented picker
 
@@ -4703,7 +4707,7 @@ For a first pass through the inventory, use the [native catalog](../reference/ca
 
 For actual control motion, run `./scripts/compare-touch` with XcodeGen, FFmpeg (including ffprobe), the same Python dependencies and a 27.x simulator runtime installed. The script uses the newest installed 27.x runtime and a disposable iPhone 17 Pro by default. For iPad, copy the device type identifier from `xcrun simctl list devicetypes | grep iPad` and run `GLASS_IOS_DEVICE_TYPE="<identifier>" ./scripts/compare-touch`. It records standard and reduced motion, keeps the contact traces, video timestamps and XCTest results under `target/`, then deletes the simulator. Verify timing on hardware separately.
 
-For a standalone glass button, run `./scripts/compare-touch --buttons iPhone` and repeat with `iPad`. The [button study](../evidence/interaction/apple-27/buttons/README.md) compares three widths during press, hold, drag and release. Run `node site/scripts/replay-button-input.mjs` against the archived measurements. A raised face can remain visible after leaving the control. Check the action count independently. For [single, double and triple taps](../evidence/interaction/apple-27/buttons/README.md#rapid-re-grips), use `--retaps` instead of `--buttons` and run `node site/scripts/replay-button-input.mjs --retaps` against the repeat recordings.
+For a standalone glass button, run `./scripts/compare-touch --buttons iPhone` and repeat with `iPad`. The [button study](../evidence/interaction/apple-27/buttons/README.md) compares three widths during press, hold, drag and release. Run `node site/scripts/replay-button-input.mjs` against the archived measurements. A raised face can remain visible after leaving the control. Check the action count independently. For [single, double and triple taps](../evidence/interaction/apple-27/buttons/README.md#earlier-rapid-re-grips), use `--retaps` instead of `--buttons` and run `node site/scripts/replay-button-input.mjs --retaps` against the repeat recordings.
 
 On desktop, a standalone glass button keeps its lift if the first movement beyond the drag threshold lands inside the visible target. The finger can leave and return. Release inside to activate. Scrollable ancestors keep priority.
 
