@@ -1,4 +1,8 @@
 export const sources = [
+  { path: "evidence/performance/metal/radial/README.md", file: "metal-radial", label: "Metal backdrop copies and input latency" },
+  { path: "evidence/performance/aperture/README.md", file: "aperture-frames", label: "Aperture playback and view redraws" },
+  { path: "evidence/performance/calendar/README.md", file: "calendar-work", label: "Web calendar navigation and rendering work" },
+  { path: "evidence/performance/text-cells/README.md", file: "text-cell-cost", label: "Desktop accessibility text geometry" },
   { path: "evidence/verification/typography/desktop/README.md", file: "typography-desktop", label: "Desktop line spacing and font fallback" },
   { path: "evidence/verification/typography/calendar/README.md", file: "typography-calendar", label: "Calendar typography in 20 locales" },
   { path: "evidence/verification/typography/table/README.md", file: "typography-table", label: "Virtual table rows and text size" },
