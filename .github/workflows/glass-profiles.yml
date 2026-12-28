@@ -63,6 +63,9 @@ on:
       - 'site/scripts/build-aperture.mjs'
       - 'site/scripts/test-aperture.mjs'
       - 'site/src/aperture/**'
+      - 'site/scripts/build-luminance.mjs'
+      - 'site/scripts/test-adaptive-scroll.mjs'
+      - 'site/src/luminance/**'
       - 'crates/glassloom/examples/fieldwork/*.jpg'
       - 'crates/glassloom/examples/aperture/*.jpg'
       - 'evidence/interaction/aperture/gesture.jsonl'
@@ -284,6 +287,7 @@ jobs:
             crates/glassloom/examples/aperture
             crates/glassloom/examples/fieldwork
             site/src/aperture
+            site/src/luminance
             evidence/interaction/aperture
             examples/inspect
             evidence/web/inspection/matrix
@@ -301,6 +305,8 @@ jobs:
         run: |
           node site/scripts/build-aperture.mjs
           node site/scripts/test-aperture.mjs --chromium-only
+          node site/scripts/build-luminance.mjs
+          node site/scripts/test-adaptive-scroll.mjs --chromium-only
           node site/scripts/test-inspect-tree.mjs
           node site/scripts/test-inspect-drive.mjs
           node site/scripts/test-inspect-matrix.mjs
