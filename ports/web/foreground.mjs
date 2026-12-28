@@ -1,20 +1,15 @@
 import {intersects, sameLayer} from "./glass.mjs";
+import {linearSRGB} from "./luminance.mjs";
 
 // Sample the finished glass under the label, before the DOM paints its text.
 // Ordinary color hints need five pixels. A gl-legible span can also
 // acquire a backing, so inspect its entire text box when it fits.
 const offsets = [[.5,.5],[.2,.3],[.8,.3],[.2,.7],[.8,.7]];
 
-// Only apps using adaptive ink need the sRGB conversion table.
-let linear;
-
 const backing = "data-gl-contrast-backing";
 
 function ink(data, sample, bgra, packed) {
-  linear ??= Float64Array.from({length:256}, (_, byte) => {
-    const v = byte / 255;
-    return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
-  });
+  const linear = linearSRGB();
   let low = 1, high = 0, total = 0, count = 0;
   // WebGL packs rows contiguously and upside down. Order is irrelevant
   // for extrema. WebGPU rows include padding that must never be sampled.

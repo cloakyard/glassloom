@@ -1269,3 +1269,10 @@ button.gl-button:is(:disabled,[aria-disabled=true]) { cursor: default; opacity: 
 @media (forced-colors: active) {
   .gl-stepper::before { border: 1px solid ButtonText; }
 }
+
+/* Match inherited labels and currentColor symbols to the live material.
+   Explicit ink on individual descendants and adaptiveForeground still win. */
+@media (forced-colors: none) {
+  [data-gl-tone=dark] { color-scheme: dark; color: var(--gl-dark-ink,#fff); }
+  [data-gl-tone=light] { color-scheme: light; color: var(--gl-light-ink,#000); }
+}

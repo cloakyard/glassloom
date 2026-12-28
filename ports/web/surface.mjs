@@ -1,6 +1,8 @@
 import {readGeometry, watchScale} from "./adaptive.mjs";
 import {getWebGLContext, openGlassRenderer, resizeCanvas} from "./glass.mjs";
 import {materialPaint} from "./material.mjs";
+import {trackMaterial, watchMaterial} from "./luminance.mjs";
+export {setAdaptiveMaterial} from "./luminance.mjs";
 import {trackForeground} from "./foreground.mjs";
 
 // Mark layers that supply canvas artwork. Keep this internal hint through
@@ -29,8 +31,8 @@ export function defaultGlassLayer(target, finish = () => ({})) {
   return {target,
     present() { target.style.borderRadius = "99999px"; },
     destroy() { target.style.borderRadius = original; },
-    material(box, scale) {
-      return {...finish(box, scale), radius: Math.min(box.width, box.height) / 2, continuous: true};
+    material(box, scale, dark) {
+      return {...finish(box, scale, dark), radius: Math.min(box.width, box.height) / 2, continuous: true};
     },
   };
 }
@@ -172,9 +174,14 @@ function validateResolution(pixelRatio, maxBackdropPixels) {
 }
 
 // Both canvases share a CSS box. Anchors supply geometry in back-to-front order.
+function validateMaterial(enabled) {
+  if (enabled!==undefined && typeof enabled!=="boolean")
+    throw new TypeError("Expected a boolean adaptive material setting");
+}
+
 // The host owns the art and controls. Invalidate on content or position changes.
 export function mountSurface({art, canvas, target, shader, paintBackdrop, backdropKey, material,
-  layers = [{target, material}], scrollSource, profiles, active, appearance, increaseContrast = false, adaptiveForeground, pixelRatio,
+  layers = [{target, material}], scrollSource, profiles, active, appearance, increaseContrast = false, adaptiveMaterial, adaptiveForeground, pixelRatio,
   maxBackdropPixels = defaultPixelBudget, startupTimeoutMs = defaultStartupTimeout,
   foregroundTimeoutMs = defaultForegroundTimeout, foregroundHistory = false,
   opaque = () => false, webgpu = true, webgl = true, overlay = false, preferStandalone = false, diagnostic, onState = () => {}}) {
@@ -189,6 +196,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
   // An app may request extra contrast, but cannot lower the system preference.
   const isIncreased = () => contrast.matches ||
     !!(typeof increaseContrast === "function" ? increaseContrast() : increaseContrast);
+  validateMaterial(adaptiveMaterial);
   validateResolution(pixelRatio, maxBackdropPixels);
   validateTimeout(startupTimeoutMs);
   validateTimeout(foregroundTimeoutMs, "foreground");
@@ -199,7 +207,11 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
   let webgpuReason = initialReason, webgpuBound = false, webglBound = false;
   let pending = null, failure = null, compatibility = false, frame = 0, paused = false;
   let suspended = false, pageHidden = false, frozen = false;
-  let foreground;
+  let foreground, tones;
+  function clearMaterial() {
+    tones?.clear();
+    tones = undefined;
+  }
 
   // Revocation can run inside either appearance callback. Fall back using
   // the last presented pair without re-entering application code to read it.
@@ -208,7 +220,10 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     const current = revision;
     shownDark = dark;
     shownContrast = increased;
-    if (!live) foreground?.clear();
+    if (!live) {
+      foreground?.clear();
+      clearMaterial();
+    }
     if (!live && (showing || !canvas.hidden)) {
       // Release the drawing buffer even if a device loss already tore
       // down the renderer. A solid panel still displays the backdrop.
@@ -218,7 +233,8 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     showing = live;
     if (canvas.hidden !== !live) canvas.hidden = !live;
     for (const anchor of layers) {
-      anchor.present?.({live, dark, contrast: increased});
+      const mode = tones?.dark(anchor.toneSource ?? anchor.target,dark) ?? dark;
+      anchor.present?.({live, dark:mode, contrast:increased});
       // A layer can synchronously revoke the artwork or suspend the view.
       if (current !== revision) return;
     }
@@ -226,6 +242,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
 
   function clearBackdrop() {
     painting = undefined;
+    clearMaterial();
     // Assigning the same width resets a one-pixel source too.
     if (art.width === 1 && art.height === 1) art.width = 1;
     else resizeCanvas(art, 1, 1);
@@ -509,6 +526,8 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     if (!solid && renderer) {
       try {
         const stack = [];
+        const adapt = adaptiveMaterial ?? preference.enabled;
+        tones?.begin();
         const labels = typeof adaptiveForeground === "function" ? adaptiveForeground() : adaptiveForeground;
         if (current !== revision) return;
         // Reuse this frame's layer measurements for labels on the targets
@@ -540,7 +559,17 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
           if (anchor.target.closest("[data-gl-fit] > [inert]")) continue;
           const box = anchor.target.getBoundingClientRect();
           if (!box.width || !box.height) continue;
-          const finish = anchor.material(box, scale, dark);
+          // Read the underlying artwork before drawing any glass. A lifted
+          // selection follows its plate, even while it overhangs another tone.
+          let layerDark = dark;
+          if (anchor.toneSource) {
+            layerDark = tones?.dark(anchor.toneSource,dark) ?? dark;
+          } else if ((anchor.adaptiveMaterial ?? adapt) === true) {
+            tones ??= trackMaterial(art);
+            layerDark = tones.resolve(anchor.target,box,backdrop.frame,painting,dark);
+          } else tones?.restore(anchor.target);
+          if (current !== revision) return;
+          const finish = anchor.material(box, scale, layerDark);
           if (current !== revision) return;
           // Only the optical plate stretches. Keep label measurement and
           // event routing in the host's original coordinate system.
@@ -551,9 +580,10 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
           // A control can supply a default when the host hasn't calibrated
           // its surface. Explicit per-layer profiles still take precedence.
           stack.push({profiles:profiles ?? finish.defaultProfiles, active: isActive, ...finish, x, y,
-            width: paint.width, height: paint.height, scale, dark, contrast: increased});
+            width: paint.width, height: paint.height, scale, dark:layerDark, contrast: increased});
         }
         if (current !== revision) return;
+        if (tones && !tones.finish()) clearMaterial();
         // With the art canvas visible underneath, an empty overlay has
         // nothing to present. Discard the previous lens and its snapshot.
         visible = !overlay || stack.length > 0;
@@ -641,6 +671,9 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
   observe(art);
   for (const anchor of layers) observe(anchor.target);
   const events = new AbortController();
+  const preference = watchMaterial(doc, () => {
+    if (adaptiveMaterial===undefined) schedule();
+  }, events.signal);
   const options = {signal: events.signal};
   // Canvas 2D can lose its backing store independently of the GPU. Do
   // not prevent the browser's default restoration or discard a healthy
@@ -704,9 +737,11 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     const timeout = "startupTimeoutMs" in next ? next.startupTimeoutMs ?? defaultStartupTimeout : startupTimeoutMs;
     const readTimeout = "foregroundTimeoutMs" in next ? next.foregroundTimeoutMs ?? defaultForegroundTimeout : foregroundTimeoutMs;
     const remember = "foregroundHistory" in next ? next.foregroundHistory === true : foregroundHistory;
+    const adapt = "adaptiveMaterial" in next ? next.adaptiveMaterial : adaptiveMaterial;
     const labels = "adaptiveForeground" in next ? next.adaptiveForeground : adaptiveForeground;
     const scroll = "scrollSource" in next ? next.scrollSource : scrollSource;
     const stack = next.layers ?? layers;
+    validateMaterial(adapt);
     validateResolution(ratio, budget);
     validateTimeout(timeout);
     validateTimeout(readTimeout, "foreground");
@@ -721,8 +756,12 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     startupTimeoutMs = timeout;
     foregroundTimeoutMs = readTimeout;
     if (stack === layers && scroll === scrollSource && ratio === pixelRatio && budget === maxBackdropPixels &&
-        labels === adaptiveForeground && remember === foregroundHistory) return;
+        labels === adaptiveForeground && remember === foregroundHistory && adapt === adaptiveMaterial) return;
     revision++;
+    if (adapt !== adaptiveMaterial || stack !== layers) {
+      clearMaterial();
+      adaptiveMaterial = adapt;
+    }
     if (labels !== adaptiveForeground || remember !== foregroundHistory || (stack !== layers && labels === true)) {
       foregroundHistory = remember;
       foreground?.clear();

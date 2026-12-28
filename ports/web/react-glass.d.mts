@@ -38,6 +38,8 @@ export function useEditorGlass(options: {
   /** Defaults to system appearance and the active display's pixel ratio. */
   appearance?: "light" | "dark";
   increaseContrast?: boolean;
+  /** Switch each layer's material and ink with the local backdrop. Omit to inherit the document setting. */
+  adaptiveMaterial?: boolean;
   /** Sample finished glass under these labels, or pass true for all layer targets. Off by default. */
   adaptiveForeground?: boolean | readonly RefObject<HTMLElement | null>[];
   /** Deadline for the next label read in milliseconds. Default 2000. Zero disables the deadline. */

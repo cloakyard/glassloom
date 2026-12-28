@@ -511,7 +511,7 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
       reset();
       layer.destroy();
     },
-  },{...lens,enabled:()=>moving,
+  },{...lens,toneSource:bar,enabled:()=>moving,
     present({live}) { lens.present({live:live && enabled()}); },
   }];
 }

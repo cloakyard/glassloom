@@ -14,7 +14,7 @@ const filename = "glass-" + digest.toString("hex").slice(0, 16) + ".wgsl";
 const entry = `export {GlassProfiles} from "./profiles.mjs";
 export {glassParameters} from "./parameters.mjs";
 export {createGlassRenderer, lensParameters} from "./glass.mjs";
-export {mountSurface, editorLayer, shapeLayer, defaultGlassLayer, materialLayer, scrollEdgeLayer} from "./surface.mjs";
+export {mountSurface, setAdaptiveMaterial, editorLayer, shapeLayer, defaultGlassLayer, materialLayer, scrollEdgeLayer} from "./surface.mjs";
 export {thicknesses} from "./material.mjs";
 export {setLinkDestination} from "./link.mjs";
 export {mountPicker} from "./picker.mjs";
@@ -72,7 +72,7 @@ for (const name of ["react.mjs","react.d.mts","react-glass.mjs","react-glass.d.m
   files.set(name, await read(name));
 }
 for (const css of ["editor.css","documents.css","commands.css","presentation.css","share.css"]) files.set(css, await read(css));
-for (const name of ["editor", "editor-dock", "dock-lens", "editor-space", "spring", "menu-motion", "icon-rail", "parameters", "profiles", "glass", "webgl", "glass-glsl", "surface", "foreground", "material", "link", "picker", "selection-motion", "stepper", "button", "switch", "calendar", "preferences", "library", "search", "tab-search", "library-settings", "navigation", "navigation-columns", "panes", "collections", "table", "table-input", "row-input", "table-model", "adaptive", "toolbar", "controls", "documents", "launch-view", "text-document", "text-editor", "editing-viewport", "windows", "commands", "extra", "contact", "slider", "media-slider", "swipe", "presentation", "share", "drawing", "animation", "async-image", "refresh", "canvas", "popover"]) {
+for (const name of ["editor", "editor-dock", "dock-lens", "editor-space", "spring", "menu-motion", "icon-rail", "parameters", "profiles", "glass", "webgl", "glass-glsl", "surface", "luminance", "foreground", "material", "link", "picker", "selection-motion", "stepper", "button", "switch", "calendar", "preferences", "library", "search", "tab-search", "library-settings", "navigation", "navigation-columns", "panes", "collections", "table", "table-input", "row-input", "table-model", "adaptive", "toolbar", "controls", "documents", "launch-view", "text-document", "text-editor", "editing-viewport", "windows", "commands", "extra", "contact", "slider", "media-slider", "swipe", "presentation", "share", "drawing", "animation", "async-image", "refresh", "canvas", "popover"]) {
   files.set(name + ".mjs", await read(name + ".mjs"));
 }
 const hash = createHash("sha256");
