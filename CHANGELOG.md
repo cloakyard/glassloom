@@ -8,6 +8,8 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Added
 
+- The [iPad Search viewer](docs/agent-inspection.md#diagnose-a-delayed-search-lens) shows how much time elapsed from a press or lift to WebKit input, drawing, observed completion and the first visible change. Agents can read the same values offline.
+
 - An [offline iPad timing viewer](docs/agent-inspection.md#diagnose-a-delayed-search-lens) compares each SwiftUI frame with Web lens bounds. Jump to the largest early difference, step through release, and compare timings from touch receipt and first visible change.
 - [Tablet Search reports](evidence/interaction/convergence/search-web/tablet/landing/early.md#locate-the-largest-difference-in-a-replay) identify each peak center and width difference by SwiftUI frame, inferred press and lift times, and direction. The comparison covers the opaque control and submitted WebGPU and WebGL 2 lenses.
 - The [offline Search viewer](docs/agent-inspection.md#diagnose-a-delayed-search-lens) compares SwiftUI and WebKit on an iPad simulator at measured times around lift.
@@ -68,6 +70,9 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 - The Web sidebar can disable tools while search is open. Precision fields support arrow keys and optional deferred commits on blur.
 
 ### Fixed
+
+- [Phone Search](evidence/interaction/convergence/search-web/dark-contrast/phone/README.md) keeps selected labels, placeholders and held buttons legible over a wider range of artwork.
+- WebGL stages [changed artwork](evidence/interaction/convergence/search-web/tablet/drag/presented/pipeline/README.md#renderer-checks) before drawing glass. Live sources keep their draw order. This removes mid-draw transfers for cached labels and icons.
 
 - A raised Web tab [shows the artwork behind the overhanging end](evidence/interaction/convergence/search-web/tablet/drag/presented/caps/README.md) while the other end continues to refract the bar. The iPad viewer compares the same titles and backdrop in both appearances with `--caps`.
 - Coastline’s dark tablet bar [keeps selected text more legible over bright backgrounds](evidence/interaction/convergence/search-web/dark-contrast/README.md). The lowest measured contrast rose from 3.10 to 4.61 across seven backgrounds.

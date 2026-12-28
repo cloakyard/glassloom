@@ -71,8 +71,13 @@ python3 scripts/view-search-pair.py target/search-press.html --press
 python3 scripts/view-search-pair.py target/search-taps.html --taps
 python3 scripts/view-search-pair.py target/search-rim.html --rim
 python3 scripts/view-search-pair.py target/search-caps.html --caps
-node site/scripts/test-search-pair.mjs target/search-pair.html target/search-press.html target/search-taps.html target/search-rim.html
+python3 scripts/view-search-pair.py target/search-pipeline.html --pipeline
+taps=evidence/interaction/convergence/search-web/tablet/clock/presented
+python3 scripts/view-search-pair.py target/search-recovery.html --taps --before "$taps/ink" --after "$taps/recovery"
+node site/scripts/test-search-pair.mjs target/search-pair.html target/search-press.html target/search-taps.html target/search-rim.html target/search-recovery.html target/search-caps.html target/search-pipeline.html
 ```
+
+Open `target/search-pipeline.html` for the [touch and rendering timeline](../evidence/interaction/convergence/search-web/tablet/drag/presented/pipeline/README.md). Select **From press** or **From lift** below the crops. Both columns start at UIKit receipt. The image strip always follows the press. **Completion seen** includes the time JavaScript took to learn that the GPU had finished. **Visible** uses the first changed frame or the disappearance of Search on lift. For headless comparisons read `aligned.down`, `aligned.up`, `firstMs` and `capGoneMs` from each Web take in `results.json`. Check `aligned.uncertaintyMs` and `movieClock.p90Ms` before interpreting small differences. Repeat with `--bridge` in place of `--completion` to check how much the fence changes the result.
 
 Open `target/search-caps.html` for [matched titles and artwork](../evidence/interaction/convergence/search-web/tablet/drag/presented/caps/README.md). Choose light or dark and check **End** at sample 10. This measures the curved 12 pt strip at the left of the raised tab. **Issued** times the final command of the first render on the page clock. **First** measures the first visible change against the simulator touch clock. Inspect `response.down` and `response.up` in the report. A zero `issueFrameDeltaMs` means that the draw and first contact callback used the same animation timestamp. The display can still lag.
 
