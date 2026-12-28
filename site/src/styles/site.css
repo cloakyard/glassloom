@@ -16,8 +16,6 @@
   text-wrap: balance;
   font-size: var(--site-text-hero);
   font-weight: 400;
-  line-height: 1.05;
-  letter-spacing: -.045em;
 }
 .hero-copy > p, .chapter > div > p {
   margin: 0;
@@ -25,6 +23,7 @@
   color: var(--site-ink-secondary);
 }
 .hero-copy > p { font-size: 1.125rem; }
+.chapter > div > p { font-size: var(--site-text-reading); }
 .capture-figure figcaption, .capture-figure noscript p {
   font-size: var(--site-text-body);
   color: var(--site-ink-muted);
@@ -43,7 +42,6 @@
   font-size: var(--site-text-section);
   font-weight: 400;
   line-height: 1.15;
-  letter-spacing: -.03em;
 }
 .text-link {
   display: inline-flex;

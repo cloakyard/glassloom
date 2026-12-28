@@ -5,6 +5,7 @@
   --site-font-mono: ui-monospace, "SF Mono", monospace;
   --site-text-label: .8125rem;
   --site-text-body: .875rem;
+  --site-text-reading: 1.0625rem;
   --site-text-hero: clamp(2.5rem, 5.5vw, 4.5rem);
   --site-text-section: clamp(1.875rem, 3.2vw, 2.75rem);
   --site-page: light-dark(#f9f9fb, #101012);
@@ -91,7 +92,7 @@
   color: inherit;
   text-decoration: none;
 }
-.site-brand { gap: 10px; font-size: 1.25rem; font-weight: 650; letter-spacing: -.035em; }
+.site-brand { gap: 10px; font-size: 1.25rem; font-weight: 600; }
 .site-brand picture img, .site-width.brand picture img { display: block; }
 .site-nav {
   gap: 0;
@@ -186,7 +187,7 @@
 
 .site-intro, .site-reading-intro { padding-block: clamp(24px, 5vw, 64px); }
 .site-reading-back { margin-top: 16px; color: var(--site-accent); }
-.site-page h1 { margin: 0; font-size: clamp(2rem, 4.5vw, 3.5rem); line-height: 1.08; letter-spacing: -.04em; text-wrap: balance; }
+.site-page h1 { margin: 0; font-size: clamp(2rem, 4.5vw, 3.5rem); line-height: 1.15; text-wrap: balance; }
 .site-lede { margin: 16px 0 0; color: var(--site-ink-secondary); font-size: 1.125rem; max-width: 58ch; }
 .site-meta, .site-eyebrow { font-size: var(--site-text-body); color: var(--site-ink-secondary); }
 .site-reading-layout {
@@ -204,8 +205,8 @@
 .site-contents a { padding: 10px 12px; min-height: 44px; border-radius: 18px; color: inherit; text-decoration: none; }
 .site-contents [aria-current] { color: var(--site-accent); background: var(--site-surface-soft); font-weight: 600; }
 .site-reading-layout > :last-child { min-width: 0; }
-.site-prose { max-width: min(100%, 65ch); line-height: 1.65; }
-.site-prose :where(h2,h3,h4) { line-height: 1.25; letter-spacing: -.022em; margin-block: 1.5em .5em; }
+.site-prose { max-width: min(100%, 65ch); font-size: var(--site-text-reading); line-height: 1.65; }
+.site-prose :where(h2,h3,h4) { line-height: 1.25; margin-block: 1.5em .5em; }
 .site-prose h2 { font-size: 1.75rem; }
 .site-prose > section:first-child > h2:first-child { margin-top: 0; }
 .site-prose :where(code,kbd,pre) { font: .9em/1.55 var(--site-font-mono); }
@@ -218,7 +219,7 @@
   .site-reading-layout > aside { position: static; max-height: none; }
 }
 @container (max-width: 25rem) {
-  .site-brand { font-size: min(1.25rem, 5.4cqi); }
+  .site-brand { font-size: min(1.25rem, 7.5cqi); }
   .site-header .site-button { padding-inline: 10px; }
 }
 @supports (backdrop-filter: blur(1px)) {
