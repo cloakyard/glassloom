@@ -403,6 +403,18 @@
   min-inline-size: 0;
   overflow-wrap: anywhere;
 }
+/* Match GlassLink's neutral SwiftUI samples. Keep native link navigation. */
+.gl-link {
+  color: var(--gl-link-ink, light-dark(#0068da, #419cff));
+  text-decoration: none;
+}
+.gl-link[draggable="false"] { -webkit-user-select: none; user-select: none; }
+.gl-link[href]:active:hover { color: var(--gl-link-pressed, light-dark(#004cb4, #6fcaff)); }
+.gl-link:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; border-radius: 3px; }
+.gl-link[aria-disabled="true"] { color: var(--gl-link-disabled, light-dark(#005bdc72, #419cff80)); }
+@media (forced-colors: active) {
+  .gl-link[aria-disabled="true"] { color: GrayText; }
+}
 .gl-text[data-truncate] {
   overflow: hidden;
   text-overflow: ellipsis;

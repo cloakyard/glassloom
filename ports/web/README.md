@@ -677,7 +677,7 @@ Try [Glass layout](../../site/src/pages/showcase/layout.astro) at `/showcase/lay
     <span>4 places</span>
   </div>
   <span class="gl-divider"></span>
-  <a href="#notes" id="field">Field notes</a>
+  <a class="gl-link" href="#notes" id="field">Field notes</a>
 </div>
 ```
 
@@ -685,7 +685,9 @@ Rows and columns center their children across the short axis. Set `gap` to overr
 
 `.gl-text` wraps by default. Add `data-truncate` to show an ellipsis on one line. Inside a `.gl-label`, give the decorative icon `aria-hidden="true"` and the title `class="gl-text"`. Set `data-style="title"` or `data-style="icon"` on the label to show one part. The icon-only style keeps the title available to assistive technology.
 
-Import [setLinkDestination](link.mjs) from the generated entry module. Call `setLinkDestination(anchor, null)` to remove the URL and expose a disabled link. Pass a trusted destination to restore native navigation. Web links open with Enter. In the SwiftUI recording with Keyboard Navigation enabled, Space activates the link. The example uses local fragments so navigation and Back work offline.
+Import [setLinkDestination](link.mjs) from the generated entry module. Call `setLinkDestination(anchor, null)` to remove the URL, clear focus and expose a disabled link. Pass a trusted destination to restore native navigation and any previous tab index. Web links open with Enter. In the SwiftUI recording with Keyboard Navigation enabled, Space activates the link. The example uses local fragments so navigation and Back work offline.
+
+The optional `.gl-link` class matches [GlassLink’s neutral background colors and focus bounds](../../evidence/verification/links/README.md). Use `--gl-link-ink`, `--gl-link-pressed` and `--gl-link-disabled` for other backgrounds. Keep an underline for links within prose. For a standalone control, `draggable="false"` lets a pointer leave and re-enter during a press without dragging the URL or selecting the text.
 
 ## Fit controls and read geometry
 

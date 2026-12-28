@@ -28,7 +28,7 @@ const labels = [
           </div>
           <p class="gl-text" id="excerpt">The first light reaches the ridge before it touches the water.</p>
           <div class="gl-row">
-            <a id="field" href="#lakeside">Field notes</a>
+            <a id="field" class="gl-link" href="#lakeside" draggable="false">Field notes</a>
           </div>
           <span class="gl-divider"></span>
           <div class="gl-row labels">
@@ -194,7 +194,12 @@ const labels = [
   #selection { font: 1.25rem/1.2 system-ui, sans-serif; }
   #count, .labels { font: .8125rem/1.23077 system-ui, sans-serif; }
   #excerpt { margin: 0; font-size: .9375rem; line-height: 1.5; }
-  #field { color: light-dark(#153d9d, #bbd7ff); text-decoration: underline; text-underline-offset: 3px; }
+  #field {
+    --gl-link-ink: light-dark(#153d9d, #bbd7ff);
+    --gl-link-pressed: light-dark(#09296f, #e2efff);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
   #field[aria-disabled] { color: inherit; opacity: .65; text-decoration: none; }
   .gl-row.labels { gap: 16px; justify-content: space-between; }
   .labels svg { color: light-dark(#a44004, #ffb563); }
