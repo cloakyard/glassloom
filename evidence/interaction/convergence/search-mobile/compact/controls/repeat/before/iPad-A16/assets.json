@@ -1,0 +1,16 @@
+{
+  "delayMs": 0,
+  "glslDelayMs": 0,
+  "cache": "fresh",
+  "responses": {
+    "module": [
+      200
+    ],
+    "glsl": [
+      200
+    ],
+    "shader": [
+      200
+    ]
+  }
+}

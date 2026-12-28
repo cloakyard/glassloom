@@ -1,0 +1,181 @@
+{
+  "timing": "after minus before, milliseconds",
+  "pixels": "left, top, right, bottom in crop pixels",
+  "devices": {
+    "phone": {
+      "packages": [
+        "glassloom-caeaa74d49389bb9",
+        "glassloom-fc34b87dafd1c98e"
+      ],
+      "runtime": [
+        "27.3",
+        "27.3"
+      ],
+      "pixelBounds": {
+        "start": [
+          17,
+          24,
+          1180,
+          288
+        ],
+        "selected": null,
+        "editing": [
+          144,
+          123,
+          150,
+          186
+        ],
+        "typed": [
+          198,
+          123,
+          204,
+          186
+        ],
+        "returned": null
+      },
+      "rectangles": [
+        25,
+        25
+      ],
+      "changedControls": {},
+      "expansion": {
+        "threeWayOverlapMs": [
+          32,
+          8
+        ],
+        "changeMs": {
+          "inertToInteractive": -186,
+          "interactiveToLive": -365,
+          "lastLinkToFirstStatus": -194,
+          "lastStatusToFirstDraw": -22,
+          "firstDrawToLive": -18,
+          "drawCallbackGap": -41,
+          "maxCallbackGap": -164,
+          "downMinusLive": 196,
+          "upToSelected": -134,
+          "sourceOverlap": -24,
+          "contextToCompile": -48,
+          "setupCheck": 0,
+          "frameCheck": -17
+        }
+      },
+      "submission": {
+        "threeWayOverlapMs": [
+          2,
+          10
+        ],
+        "changeMs": {
+          "inertToInteractive": 107,
+          "interactiveToLive": 169,
+          "lastLinkToFirstStatus": 104,
+          "lastStatusToFirstDraw": 1,
+          "firstDrawToLive": 2,
+          "drawCallbackGap": -42,
+          "maxCallbackGap": 37,
+          "downMinusLive": -492,
+          "upToSelected": -112,
+          "sourceOverlap": 8,
+          "contextToCompile": 53,
+          "setupCheck": 0,
+          "frameCheck": 3
+        }
+      }
+    },
+    "pad": {
+      "packages": [
+        "glassloom-caeaa74d49389bb9",
+        "glassloom-fc34b87dafd1c98e"
+      ],
+      "runtime": [
+        "27.3",
+        "27.3"
+      ],
+      "pixelBounds": {
+        "start": [
+          494,
+          0,
+          1545,
+          192
+        ],
+        "selected": null,
+        "editing": [
+          1140,
+          42,
+          1144,
+          84
+        ],
+        "typed": [
+          1176,
+          42,
+          1180,
+          84
+        ],
+        "outside": null,
+        "returned": null
+      },
+      "rectangles": [
+        24,
+        24
+      ],
+      "changedControls": {},
+      "expansion": {
+        "threeWayOverlapMs": [
+          6,
+          15
+        ],
+        "changeMs": {
+          "inertToInteractive": 94,
+          "interactiveToLive": 292,
+          "lastLinkToFirstStatus": 302,
+          "lastStatusToFirstDraw": -1,
+          "firstDrawToLive": -18,
+          "drawCallbackGap": -91,
+          "maxCallbackGap": 64,
+          "downMinusLive": -363,
+          "upToSelected": 46,
+          "sourceOverlap": 9,
+          "contextToCompile": -20,
+          "setupCheck": 0,
+          "frameCheck": -17
+        }
+      },
+      "submission": {
+        "threeWayOverlapMs": [
+          3,
+          3
+        ],
+        "changeMs": {
+          "inertToInteractive": 7,
+          "interactiveToLive": -12,
+          "lastLinkToFirstStatus": -8,
+          "lastStatusToFirstDraw": 3,
+          "firstDrawToLive": 3,
+          "drawCallbackGap": 11,
+          "maxCallbackGap": -1,
+          "downMinusLive": 103,
+          "upToSelected": -12,
+          "sourceOverlap": 0,
+          "contextToCompile": -1,
+          "setupCheck": 0,
+          "frameCheck": 2
+        }
+      }
+    }
+  },
+  "assets": {
+    "delayMs": 0,
+    "glslDelayMs": 0,
+    "cache": "fresh",
+    "responses": {
+      "module": [
+        200
+      ],
+      "glsl": [
+        200
+      ],
+      "shader": [
+        200
+      ]
+    }
+  }
+}
