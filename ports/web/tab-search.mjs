@@ -355,14 +355,23 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
     if (down.touches.length!==1) return;
     touch?.abort();
     const button = down.target.closest("button");
-    if (!actions.includes(button)) return;
-    const id = down.touches[0].identifier;
+    const point = down.touches[0];
+    // On tablet dismissal, the row takes over from the editor. A finger
+    // can catch the field before the row reappears, but touch adjustment
+    // must not pull an empty-slot tap into it. Once the row is showing,
+    // let destinations respond while the two Search caps finish landing.
+    const returning = wide && stage==="selected" && focus>0;
+    const missed = returning && !bar.contains(down.target) &&
+      (focus<.5 || down.target!==input ||
+       root.getRootNode().elementFromPoint(point.clientX,point.clientY)!==input);
+    if (!missed && !actions.includes(button)) return;
+    const id = point.identifier;
     const pending = touch = new AbortController();
-    let revoked = disabledRegion(button) || button.matches(":disabled");
-    const check = watchGesture(button,pending.signal,()=>{ revoked = true; });
+    let revoked = missed || disabledRegion(button) || button.matches(":disabled");
+    const check = missed ? null : watchGesture(button,pending.signal,()=>{ revoked = true; });
     function end(up) {
       if (![...up.changedTouches].some(point=>point.identifier===id)) return;
-      check();
+      check?.();
       pending.abort();
       if (revoked && up.type==="touchend" && up.cancelable) up.preventDefault();
     }

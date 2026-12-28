@@ -681,7 +681,7 @@ async function routeDuringMotion(page,width,dir) {
         frame(1200);
         view.focus();
       }
-      if (kind==="restore" || kind==="rail") {
+      if (kind==="restore" || kind==="rail" || kind==="regrip") {
         frame(1200);
         view.focus();
         frame(1200);
@@ -690,7 +690,7 @@ async function routeDuringMotion(page,width,dir) {
       }
       frame(offset);
       const back=point("back"), field=point("term");
-      const target=kind==="rail"?"map":kind==="overlap"?"term":kind==="close"?"close":"back";
+      const target=kind==="rail"?"map":kind==="overlap" || kind==="regrip"?"term":kind==="close"?"close":"back";
       const coords=point(target);
       const visible=+(kind==="rail" ? getComputedStyle(root.querySelector("[data-gl-tab-rail]")).opacity :
         getComputedStyle(document.getElementById(kind==="close"?"close":"back")).opacity);
@@ -739,7 +739,9 @@ async function routeDuringMotion(page,width,dir) {
   for (const method of ["mouse","touchscreen"]) {
     const actions=report.actions[method]={};
     const cases=wide ?
-      [["overlap",16,"editing"],["rail",16,"selected"],["restore",16,"selected"],["restore",40,"selected"],["restore",130,"tabs"]] :
+      [["overlap",16,"editing"],["rail",16,"selected"],["restore",16,"selected"],["regrip",16,"editing"],["restore",40,"selected"],["restore",130,method==="mouse"?"tabs":"selected"],
+       ["restore",290,method==="mouse"?"tabs":"selected"],["regrip",290,method==="mouse"?"editing":"selected"],
+       ["regrip",355,method==="mouse"?"editing":"selected"],["regrip",600,"editing"],["restore",600,"tabs"]] :
       [["opening",16,"selected"],["opening",120,"tabs"],["close",0,"editing"],["close",120,"tabs"]];
     for (const [kind,ms,expected] of cases) {
       const {coords,visible}=await page.evaluate(([kind,ms])=>window.probe(kind,ms),[kind,ms]);
@@ -749,12 +751,9 @@ async function routeDuringMotion(page,width,dir) {
       const {state,selected}=await page.evaluate(()=>window.snapshot());
       const key=kind+ms;
       actions[key]=[state,selected];
-      // Touch adjustment can snap back to the nearby editor for another
-      // frame. Neither that input nor the bare plate may dismiss Search.
       if (!routingOnly) {
         assert.equal(selected,"trips");
-        if (key==="restore16" && method==="touchscreen") assert(["selected","editing"].includes(state));
-        else assert.equal(state,expected,key+" "+dir+" "+method);
+        assert.equal(state,expected,key+" "+dir+" "+method);
       }
     }
   }
