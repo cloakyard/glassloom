@@ -573,7 +573,9 @@ ordered_controls=evidence/interaction/apple-27/ordered-input
 "$python" scripts/ordered_wheel.py evidence/performance/metal/ordered-repeats --check-recorded
 "$python" scripts/ordered_wheel.py evidence/performance/metal/input-retries/continuous --check-recorded
 "$python" evidence/performance/tab-lens/slots/measure.py
+"$python" evidence/performance/tab-lens/pressure/measure.py
 "$python" scripts/ordered_depth.py evidence/performance/metal/ordered-depth --check-recorded
+"$python" scripts/ordered_depth.py evidence/performance/metal/fixed-depth --fixed --check-recorded
 "$python" scripts/ordered_depth.py evidence/performance/metal/cadence --cadence --check-recorded
 "$python" evidence/performance/metal/cadence/review.py
 "$python" evidence/performance/metal/startup/review.py

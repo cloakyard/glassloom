@@ -6,7 +6,7 @@ import unittest
 from unittest.mock import patch
 
 from frame_study import check_pacing, grade
-from ordered_depth import cadence_sequence, capture, measure, sequence, startup_sequence, verify
+from ordered_depth import cadence_sequence, capture, fixed_sequence, measure, sequence, startup_sequence, verify
 from test_ordered_wheel import ordered
 
 
@@ -34,6 +34,57 @@ def cadence_run(trace):
 
 
 class OrderedDepth(unittest.TestCase):
+    def test_fixed_detects_a_slow_source_with_complete_delivery(self):
+        trace = ordered()
+        # One missed producer tick slows both endpoints, even with all callbacks.
+        for i in range(72, 144):
+            step, stamp, active = trace["updates"][i]
+            trace["updates"][i] = step, stamp+10, active
+            trace["wheel_queued"][i][1] += 10
+            for key in ("encoded", "gpu_start", "gpu_end", "presented"):
+                trace["drawables"][i][key] += 10
+        trace["end"] += 10
+        args = trace, 1920, "independent", 120, 3
+        report = measure(*args, fixed=True)
+        self.assertTrue(report["full_delivery_complete"])
+        self.assertEqual(report["long_enqueue_gaps"], 1)
+        self.assertLess(report["enqueue_hz"], 119)
+        self.assertEqual(report["visible_span_ms"], report["enqueue_span_ms"])
+        trace["drawables"][73]["presented"] = 0
+        report = measure(*args, fixed=True)
+        self.assertIsNone(report["visible_span_ms"])
+        self.assertIsNone(report["delivered_hz"])
+        self.assertEqual(report["missing_updates"], [74])
+        trace["drawables"][0]["policy"] = "default"
+        with self.assertRaises(AssertionError):
+            measure(*args, fixed=True)
+
+    def test_fixed_depth_uses_one_unmodified_probe_in_both_orders(self):
+        cases = list(fixed_sequence())
+        self.assertEqual(len({c[0] for c in cases}), 32)
+        self.assertEqual([c[2:] for c in cases[:16]], [c[2:] for c in reversed(cases[16:])])
+
+        def probe(command, *, env, check, timeout):
+            _, _, path, width, count, mode, hz = command
+            trace = ordered(int(width), mode, int(hz))
+            del trace["case"]
+            for row in trace["drawables"]:
+                row["limit"] = int(env["GLASS_FRAME_DRAWABLES"])
+            trace["drawables"][0]["presented"] = 0
+            path.write_text(json.dumps(trace))
+
+        with TemporaryDirectory() as temp:
+            root = Path(temp)/"fixed"
+            with patch("frame_study.subprocess.run", probe), patch("builtins.print"):
+                capture(root, Path(__file__), fixed=True)
+            report = verify(root, fixed=True)
+            self.assertEqual(report["failures"]["warmup_missing"], 32)
+            self.assertEqual(report["failures"]["incomplete_runs"], 0)
+            for row in report["runs"]:
+                self.assertEqual(row["enqueue_hz"], row["target_hz"])
+                self.assertEqual(row["enqueue_gap_p95_ms"], round(1000/row["target_hz"], 3))
+                self.assertEqual(row["visible_span_ms"], round(119000/row["target_hz"], 6))
+
     def test_cadence_paired_capture(self):
         cases = list(cadence_sequence())
         self.assertEqual(len({c[0] for c in cases}), 24)

@@ -25,9 +25,9 @@ def environment(trace):
 
 
 def capture_case(path, binary, width, count, mode, hz, pacing="standard", *, wheel=False,
-                 link=0, layer="0"):
+                 link=0, layer="0", limit=3):
     subprocess.run([binary, "--frame-study", path.resolve(), str(width), str(count), mode, str(hz)],
-                   env={**os.environ, "GLASS_FRAME_PACING": pacing, "GLASS_FRAME_DRAWABLES": "3",
+                   env={**os.environ, "GLASS_FRAME_PACING": pacing, "GLASS_FRAME_DRAWABLES": str(limit),
                         "GLASS_FRAME_WHEEL": "1" if wheel else "0",
                         "GLASS_FRAME_LINK": str(link), "GLASS_FRAME_LAYER": layer},
                    check=True, timeout=30)
