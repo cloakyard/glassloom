@@ -1,4 +1,4 @@
-import {bindBackdropTap,bindContact,dialogNavigation,dialogTabTarget} from "./contact.mjs";
+import {bindBackdropTap,bindContact,claimTouch,dialogNavigation,dialogTabTarget} from "./contact.mjs";
 import {menuTiming} from "./menu-motion.mjs";
 
 const standard = menuTiming();
@@ -153,7 +153,10 @@ export function mountPresentation(dialog, {initial, closeButton, grip, scroller,
   }
   const cancel = grip && bindContact(grip, {
     signal,
-    begin(event) {
+    begin(event,lifetime) {
+      // On iOS, a short pull can replay a click against the moving sheet
+      // after pointerup. Keep that contact on the grip through touchend.
+      claimTouch(event,lifetime,signal);
       // Starting native text drag on the moving grip swallows Escape in WebKit.
       event.preventDefault();
       // A programmatic focus can inherit the dialog's keyboard ring on
