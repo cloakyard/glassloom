@@ -202,6 +202,43 @@ class SearchPairTests(unittest.TestCase):
         np.testing.assert_allclose(errors[0][:, 0].mean(1), [85.96, 16.42], atol=.005)
         np.testing.assert_allclose(errors[1][:, 0].mean(1), [24.32, 10.97], atol=.005)
 
+    def check_ink(self, sample, dark):
+        rgb = np.array([sample["ink"], sample["plate"]])/255
+        linear = np.where(rgb <= .04045, rgb/12.92, ((rgb+.055)/1.055)**2.4)
+        ink, plate = linear @ [.2126, .7152, .0722]
+        self.assertEqual(ink > plate, dark)
+        ratio = (max(ink, plate)+.05)/(min(ink, plate)+.05)
+        self.assertAlmostEqual(ratio, sample["ratio"], delta=.005)
+        return ratio
+
+    def test_phone_contrast(self):
+        folder = default.parents[2] / "dark-contrast" / "phone"
+        labels = {"guide", "route", "saved", "placeholder", "query"}
+        icons = {"search", "back", "close"}
+        regions = labels | icons | {icon+"Held" for icon in icons}
+        minima = []
+        for theme in ("light", "dark"):
+            for version in ("before", "release"):
+                gpu, gl = [json.loads((folder / f"{version}-{theme}-{suffix}.json").read_bytes())
+                           for suffix in ("webgpu", "webgl")]
+                self.assertEqual((gpu["backend"], gl["backend"]), ("WebGPU", "WebGL 2"))
+                for key in ("html", "script", "module", "samples", "viewport", "scale", "appearance"):
+                    self.assertEqual(gpu[key], gl[key])
+                self.assertEqual((gpu["appearance"], gpu["scale"]), (theme, 2))
+                self.assertEqual(gpu["viewport"], {"width": 390, "height": 844})
+                samples = gpu["samples"]
+                self.assertEqual(set(samples), {"landscape", "1a5980", "777777", "e6cc99", "301c45", "000000", "ffffff"})
+                for background, row in samples.items():
+                    self.assertEqual(set(row), regions)
+                    for name, sample in row.items():
+                        ratio = self.check_ink(sample, theme == "dark")
+                        if version == "release":
+                            self.assertGreaterEqual(ratio, 4.5 if name in labels else 3, (theme, background, name))
+                minima.append([min(row[key]["ratio"] for row in samples.values())
+                               for key in ("guide", "placeholder", "closeHeld")])
+        self.assertEqual(minima, [[3.09, 3.38, 8.76], [4.64, 4.69, 8.76],
+                                  [3.10, 3.52, 1.70], [5.11, 5.09, 4.90]])
+
     def test_dark_tablet_ink(self):
         folder = default.parents[2] / "dark-contrast"
         minima = []
@@ -216,11 +253,7 @@ class SearchPairTests(unittest.TestCase):
             for labels in samples.values():
                 self.assertEqual(set(labels), {"guide", "route", "saved", "search", "query"})
                 for sample in labels.values():
-                    rgb = np.array([sample["ink"], sample["plate"]])/255
-                    linear = np.where(rgb <= .04045, rgb/12.92, ((rgb+.055)/1.055)**2.4)
-                    ink, plate = linear @ [.2126, .7152, .0722]
-                    ratio = (ink+.05)/(plate+.05)
-                    self.assertAlmostEqual(ratio, sample["ratio"], delta=.005)
+                    ratio = self.check_ink(sample, True)
                     if version == "release":
                         self.assertGreaterEqual(ratio, 4.5)
             minima.append(min(labels["guide"]["ratio"] for labels in samples.values()))
