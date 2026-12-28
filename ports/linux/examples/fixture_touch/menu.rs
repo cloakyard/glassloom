@@ -66,29 +66,26 @@ impl Render for Scene {
 }
 
 fn replay(w: &mut Window, record: Rc<Record>, contacts: Stream, step: usize) {
-    // A fast compositor can draw several frames before the newly opened
-    // root or submenu accepts contacts. Keep painting through its reveal.
+    let next = move |w: &mut Window, cx: &mut App| advance(w, cx, record, contacts, step);
     if matches!(step, 1 | 12 | 13 | 15 | 20 | 23 | 28 | 29 | 31) {
-        wait_for_reveal(w, record, contacts, step, Instant::now() + REVEAL);
+        after_reveal(w, next);
     } else {
-        w.on_next_frame(move |w, cx| advance(w, cx, record, contacts, step));
+        w.on_next_frame(next);
     }
 }
 
-fn wait_for_reveal(
-    w: &mut Window,
-    record: Rc<Record>,
-    contacts: Stream,
-    step: usize,
-    until: Instant,
-) {
-    w.refresh();
-    if Instant::now() < until {
-        w.on_next_frame(move |w, _| wait_for_reveal(w, record, contacts, step, until));
-        return;
+// A fast compositor can draw several frames before an open menu accepts
+// contacts. Keep painting through the reveal, then allow one layout pass.
+pub(super) fn after_reveal(w: &mut Window, next: impl FnOnce(&mut Window, &mut App) + 'static) {
+    fn paint(w: &mut Window, until: Instant, next: impl FnOnce(&mut Window, &mut App) + 'static) {
+        w.refresh();
+        if Instant::now() < until {
+            w.on_next_frame(move |w, _| paint(w, until, next));
+        } else {
+            w.on_next_frame(next);
+        }
     }
-    // Give the settled panel a layout pass before dispatching input.
-    w.on_next_frame(move |w, cx| advance(w, cx, record, contacts, step));
+    paint(w, Instant::now() + REVEAL, next);
 }
 
 fn advance(w: &mut Window, cx: &mut App, record: Rc<Record>, mut contacts: Stream, step: usize) {

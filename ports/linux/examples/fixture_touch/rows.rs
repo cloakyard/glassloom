@@ -46,8 +46,8 @@ impl Replay {
         }
     }
 
-    // A timer can fire between two slow frames. For explicit menu holds
-    // wait for the actual popup, then let the next sample assert its state.
+    // A timer can fire between two slow frames. Wait for the actual popup
+    // before timing its reveal. Unpainted commands reject the next tap.
     fn hold_for_menu(self, deadline: Instant, w: &mut Window, cx: &mut App) {
         let open = self
             .view
@@ -55,7 +55,9 @@ impl Replay {
             .menu
             .as_ref()
             .is_some_and(|m| m.is_popup_open(cx));
-        if open || Instant::now() >= deadline {
+        if open {
+            super::menu::after_reveal(w, move |w, cx| self.advance(w, cx));
+        } else if Instant::now() >= deadline {
             self.advance(w, cx);
         } else {
             w.refresh();
@@ -441,7 +443,9 @@ pub fn open(cx: &mut App, steps: &str) {
             trace: Vec::new(),
             after_mouse_move: Vec::new(),
         };
-        super::start(w, move |w, _| w.on_next_frame(move |w, cx| replay.advance(w, cx)));
+        super::start(w, move |w, _| {
+            w.on_next_frame(move |w, cx| replay.advance(w, cx))
+        });
         host
     })
     .detach_and_log_err(cx);
