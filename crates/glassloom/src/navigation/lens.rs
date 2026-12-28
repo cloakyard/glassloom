@@ -820,17 +820,23 @@ impl Motion {
         if !grip.touch_motion || self.period.is_zero() {
             return (0.65, 0.65, 0.25);
         }
-        // Once the pressure has settled, a pause at the end of a
-        // drag unloads like a held selection. The backing still uses
-        // its own short return, even if no frame was drawn at rest.
-        let held = !self.custom_lens
-            && self.press.is_some_and(|p| {
-                now.saturating_duration_since(p.down) >= self.period.mul_f64(0.65)
-            });
-        let hold = if held { 0.875 * (1. + load) } else { 0.65 };
+        // Match the Web dock's pickup clock. A one-millisecond change in
+        // contact time must not switch abruptly between a tap and a hold.
+        // Keep each slot's measured return and the backing's short release.
+        let held = if self.custom_lens {
+            0.
+        } else {
+            self.press.map_or(0., |p| {
+                let age = now.saturating_duration_since(p.down).as_secs_f64()
+                    / (0.65 * self.period.as_secs_f64());
+                let t = (2. * age - 1.5).clamp(0., 1.);
+                t * t * (3. - 2. * t)
+            })
+        };
+        let hold = 0.65 + held * (0.875 * (1. + load) - 0.65);
         if !grip.dragging {
-            if held && grip.index != self.current {
-                self.release_lean(grip, now, 0.5, 0.);
+            if held > 0. && grip.index != self.current {
+                self.release_lean(grip, now, 0.5 * held as f32, 0.);
                 return (hold, hold, 0.25);
             }
             return (0.65, 0.65, 0.25);
