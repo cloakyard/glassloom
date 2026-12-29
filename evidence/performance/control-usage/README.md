@@ -63,9 +63,10 @@ On December 29 and 30, 2026 we traced the files loaded during a clean ES module 
 | After retaining control observers and corner ownership, glassloom-47a24928d647e41d | 58 | 939,660 |
 | After tab grip and standard ink changes, glassloom-0760028d00538ae0 | 58 | 939,956 |
 | After drag and text protection changes, glassloom-46e54e5d8846beee | 58 | 941,642 |
-| Surface, shader loader, button, slider, switch and picker | 20 | 393,548 |
+| After pen cancellation and color balance, glassloom-0739c9e97c467abf | 58 | 941,894 |
+| Surface, shader loader, button, slider, switch and picker | 20 | 393,800 |
 
-The default entry now loads 28,806 more bytes of JavaScript than before removal. Direct imports save 548,094 bytes for the illustrated form. These measurements exclude compression, CSS, shaders, lazy loading, bundler optimizations and runtime timing.
+The default entry now loads 29,058 more bytes of JavaScript than before removal. Direct imports save 548,094 bytes for the illustrated form. These measurements exclude compression, CSS, shaders, lazy loading, bundler optimizations and runtime timing.
 
 ## Checks after removing the presets
 
@@ -316,3 +317,5 @@ node site/scripts/measure-command-dispatch.mjs "$PREVIOUS_MODULE_DIR" "$CURRENT_
 ```
 
 Inspect the listed files before changing scope. Pass `--write` to refresh either inventory after review. The release workflow also checks the actual extracted entry for app-specific exports and eager imports.
+
+Three builds with [pen cancellation](../../verification/button-ownership/pen/README.md) and [protected material color](../../verification/material-balance/README.md) produced the same 503,494-byte ZIP. SHA-256 was `6e4347b3f4f06aab574b0c6ad2f18f0486946c49cabd2c4216a9b3efa298541f`. All 86 checksums and the 90-export inventory passed. The source and extracted [consumer reports](../../web/consumer.json) matched exactly in Chromium, Firefox and WebKit on macOS 27.3.1. The extracted package passed the React example, 18 window profiles, tab grip and focus, settings, surface lifecycle, material history, photo and chart checks.
