@@ -1,6 +1,6 @@
 {
   "chromium": {
-    "version": "160.0.8195.19",
+    "version": "161.0.8219.4",
     "light": {
       "steps": 40,
       "downloads": {
@@ -22,16 +22,16 @@
         }
       },
       "focus": {
-        "cancel": "Notes",
+        "cancel": "Export",
         "escape": "Rename",
         "renamed": "Rename",
         "reader": "Close",
         "returned": "Read",
         "import": "Cancel",
-        "abort": "Notes",
+        "abort": "Import",
         "edit": "Done",
         "forget": "Done",
-        "done": "Notes"
+        "done": "Edit"
       },
       "bytePreservingImport": true,
       "rejectedBatch": true,
@@ -58,16 +58,16 @@
         }
       },
       "focus": {
-        "cancel": "Notes",
+        "cancel": "Export",
         "escape": "Rename",
         "renamed": "Rename",
         "reader": "Close",
         "returned": "Read",
         "import": "Cancel",
-        "abort": "Notes",
+        "abort": "Import",
         "edit": "Done",
         "forget": "Done",
-        "done": "Notes"
+        "done": "Edit"
       },
       "bytePreservingImport": true,
       "rejectedBatch": true,
@@ -75,7 +75,7 @@
     }
   },
   "firefox": {
-    "version": "162.0",
+    "version": "162.0.1",
     "light": {
       "steps": 40,
       "downloads": {
@@ -97,16 +97,16 @@
         }
       },
       "focus": {
-        "cancel": "Notes",
+        "cancel": "Export",
         "escape": "Rename",
         "renamed": "Rename",
         "reader": "Close",
         "returned": "Read",
         "import": "Cancel",
-        "abort": "Notes",
+        "abort": "Import",
         "edit": "Done",
         "forget": "Done",
-        "done": "Notes"
+        "done": "Edit"
       },
       "bytePreservingImport": true,
       "rejectedBatch": true,
@@ -133,16 +133,16 @@
         }
       },
       "focus": {
-        "cancel": "Notes",
+        "cancel": "Export",
         "escape": "Rename",
         "renamed": "Rename",
         "reader": "Close",
         "returned": "Read",
         "import": "Cancel",
-        "abort": "Notes",
+        "abort": "Import",
         "edit": "Done",
         "forget": "Done",
-        "done": "Notes"
+        "done": "Edit"
       },
       "bytePreservingImport": true,
       "rejectedBatch": true,
@@ -172,16 +172,16 @@
         }
       },
       "focus": {
-        "cancel": "Notes",
+        "cancel": "Export",
         "escape": "Rename",
         "renamed": "Rename",
         "reader": "Close",
         "returned": "Read",
         "import": "Cancel",
-        "abort": "Notes",
+        "abort": "Import",
         "edit": "Done",
         "forget": "Done",
-        "done": "Notes"
+        "done": "Edit"
       },
       "bytePreservingImport": true,
       "rejectedBatch": true,
@@ -208,16 +208,16 @@
         }
       },
       "focus": {
-        "cancel": "Notes",
+        "cancel": "Export",
         "escape": "Rename",
         "renamed": "Rename",
         "reader": "Close",
         "returned": "Read",
         "import": "Cancel",
-        "abort": "Notes",
+        "abort": "Import",
         "edit": "Done",
         "forget": "Done",
-        "done": "Notes"
+        "done": "Edit"
       },
       "bytePreservingImport": true,
       "rejectedBatch": true,
