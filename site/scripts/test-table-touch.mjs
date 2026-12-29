@@ -14,6 +14,18 @@ export async function checkTableTouch(browser) {
     const host = page.locator("#releases"), body = host.locator(".gl-table-body");
     const row = id => body.locator('[data-key="'+id+'"]');
     const menu = page.getByRole("menu");
+    async function assertDismissed(id, command) {
+      if (await menu.isHidden()) return;
+      // Sample only on failure. Waiting for the popover to close here would
+      // conceal changes to immediate dismissal after a touch command.
+      const state = await host.evaluate(el => {
+        const popup = el.querySelector(".gl-row-menu");
+        return {row: popup?.getAttribute("aria-label"), open: popup?.matches(":popover-open"),
+          focus: document.activeElement?.getAttribute("role"), order: el.dataset.order,
+          selected: el.dataset.selection, animations: popup?.getAnimations().map(a => a.playState)};
+      });
+      assert.fail(`Table menu still visible after ${command} on row ${id} ${JSON.stringify(state)}`);
+    }
     const selection = () => host.getAttribute("data-selection");
     const order = () => host.getAttribute("data-order");
     const position = async id => {
@@ -80,7 +92,7 @@ export async function checkTableTouch(browser) {
     assert.equal(await selection(),"2");
     await move.tap();
     assert.equal(await order(),"1,2,4,3,5,6,7,8,9,10,11,12,13");
-    assert(await menu.isHidden());
+    await assertDismissed(4,"Move up");
     const result = {tap:await selection(),cancellations,held:"Fields",moved:await order(),
       moveGrip:handle,rowHeight:sizes[1][1],disclosure:sizes[2],grip:sizes[3]};
     // Use the reordered projection (2, 4, 3), including its range anchor.
@@ -93,7 +105,7 @@ export async function checkTableTouch(browser) {
       await menu.waitFor();
       await row(id).dispatchEvent("pointerup",contact);
       await menu.getByRole("menuitem",{name,exact:true}).tap();
-      assert(await menu.isHidden());
+      await assertDismissed(id,name);
       return selected();
     }
     const add = await action(3,"Add to selection");
