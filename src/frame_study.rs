@@ -24,6 +24,7 @@ unsafe extern "C" {
     fn probe_frame_restart(milliseconds: u32);
     fn probe_frame_wheel_queued(frame: u32);
     fn probe_frame_start(frame: u32, active: bool);
+    fn probe_frame_schedule(reason: *const c_char, elapsed_ns: u64, has_input: bool);
     fn probe_frame_receipt(requested: bool);
     fn probe_frame_wait(milliseconds: f64, confirmed: bool);
     fn probe_frame_backdrops(lenses: u32, copies: u32, pixels: u64);
@@ -317,6 +318,13 @@ pub fn run(path: PathBuf, width: u32, count: usize, mode: &str, hz: u32) {
         Duration::from_millis(ms.into())
     });
     let opaque = mode == "opaque";
+    match std::env::var("GLASS_FRAME_SCHEDULE").as_deref() {
+        Err(std::env::VarError::NotPresent) | Ok("0") => {}
+        Ok("1") => gpui::GLASS_SCHEDULE_TRACE
+            .set(probe_frame_schedule)
+            .unwrap(),
+        _ => panic!("GLASS_FRAME_SCHEDULE must be 0 or 1"),
+    }
     gpui::GLASS_RECEIPT_TRACE.set(probe_frame_receipt).unwrap();
     gpui::GLASS_DRAWABLE_WAIT_TRACE
         .set(probe_frame_wait)

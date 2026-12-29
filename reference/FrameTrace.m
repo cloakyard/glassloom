@@ -105,6 +105,20 @@ static _Thread_local bool confirmedRedraws, schedulerReceipt;
 static _Thread_local CFTimeInterval acquired;
 static uint32_t restartMs;
 
+// Optional. GPUI supplies static C strings and the exact elapsed duration
+// used at the scheduling branch, before drawable acquisition and encoding.
+static CFTimeInterval windowOpened;
+static _Thread_local const char *scheduleBranch;
+static _Thread_local uint64_t scheduleElapsed;
+static _Thread_local bool scheduleInput;
+
+void probe_frame_schedule(const char *branch, uint64_t elapsedNs, bool hasInput) {
+    if (!branch) windowOpened = CACurrentMediaTime();
+    scheduleBranch = branch && branch[0] ? branch : NULL;
+    scheduleElapsed = elapsedNs;
+    scheduleInput = hasInput;
+}
+
 // Enable the additional callback clocks only for the restart study.
 // No probe callback retains a drawable or a command buffer after return.
 void probe_frame_restart(uint32_t milliseconds) {
@@ -161,6 +175,11 @@ void probe_frame_drawable(void *raw, void *commands, bool transaction, float ima
         @"width": @(drawable.texture.width), @"height": @(drawable.texture.height),
         @"transaction": @(transaction), @"limit": @(drawable.layer.maximumDrawableCount),
         @"synchronized": @(drawable.layer.displaySyncEnabled)} mutableCopy];
+    if (scheduleBranch) {
+        row[@"schedule"] = [NSString stringWithUTF8String:scheduleBranch];
+        row[@"schedule_elapsed_ns"] = @(scheduleElapsed);
+        row[@"schedule_has_input"] = @(scheduleInput);
+    }
     if (consumed && offered == drawable) {
         row[@"link_tick"] = @(ticks);
         row[@"link_deadline"] = @((deadline - epoch) * 1000);
@@ -211,6 +230,11 @@ bool probe_frame_finish(void *host, const char *path) {
             @"appearance": view.effectiveAppearance.name, @"key": @(window.isKeyWindow),
             @"reduce_transparency": @(NSWorkspace.sharedWorkspace.accessibilityDisplayShouldReduceTransparency),
             @"increase_contrast": @(NSWorkspace.sharedWorkspace.accessibilityDisplayShouldIncreaseContrast)};
+        if (windowOpened) {
+            NSMutableDictionary *info = [trace mutableCopy];
+            info[@"window_open_ms"] = @((windowOpened - epoch) * 1000);
+            trace = info;
+        }
         if (requestedLatency) {
             NSMutableDictionary *info = [trace mutableCopy];
             info[@"metal_link"] = @{@"latency": @(actualLatency), @"starts": @(starts),
