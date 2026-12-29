@@ -117,7 +117,7 @@ export function mountCommands(root, {bar, menus, context = () => null, touchPlac
   const choices = () => [...popup.querySelectorAll('button[role="menuitem"]')].filter(current);
   function enabled(id) {
     const command = commands.get(id);
-    return !!command && (!command.enabled || command.enabled(trigger ? target : context()));
+    return !events.signal.aborted && !!command && (!command.enabled || command.enabled(trigger ? target : context()));
   }
   function close(restore = true, next) {
     if (!trigger) return;
@@ -144,13 +144,23 @@ export function mountCommands(root, {bar, menus, context = () => null, touchPlac
       }
     }
   }
-  function invoke(id) {
-    if (events.signal.aborted || !enabled(id)) return false;
-    const command = commands.get(id), value = trigger ? target : context();
-    if (trigger) {
+  function dispatch(id, event) {
+    const command = commands.get(id);
+    if (!command || events.signal.aborted) return false;
+    // A live context may change on every read. Validate and run against
+    // the same object for shortcuts, toolbar actions and menu clicks.
+    const visit = presentation, opener = trigger;
+    const value = opener ? target : context();
+    if (command.enabled && !command.enabled(value)) return false;
+    if (events.signal.aborted || visit!==presentation || opener!==trigger) return false;
+    if (event) {
+      event.preventDefault();
+      event.stopPropagation();
+      if (event.repeat) return false;
+    }
+    if (opener) {
       // Focus restoration can revoke this command or open and dismiss
       // another menu in the same task. Revalidate the original target.
-      const visit = presentation;
       close();
       if (events.signal.aborted || visit!==presentation || (command.enabled && !command.enabled(value))) return false;
     }
@@ -237,7 +247,7 @@ export function mountCommands(root, {bar, menus, context = () => null, touchPlac
   listen(popup,"click",event=>{
     const entry = event.target.closest('button[role="menuitem"]');
     if (!current(entry) || !popup.matches(":popover-open") || event.defaultPrevented) return;
-    invoke(entries.get(entry));
+    dispatch(entries.get(entry));
   });
   for (const [index, menu] of menus.entries()) {
     const button = document.createElement("button");
@@ -264,13 +274,7 @@ export function mountCommands(root, {bar, menus, context = () => null, touchPlac
   listen(root, "keydown", event => {
     if (event.isComposing || event.defaultPrevented) return;
     const id = keys.get(chord(event));
-    if (id) {
-      if (!enabled(id)) return;
-      event.preventDefault();
-      event.stopPropagation();
-      if (!event.repeat) invoke(id);
-      return;
-    }
+    if (id) return dispatch(id,event);
     if (!trigger || event.ctrlKey || event.metaKey || event.altKey) return;
     const items = choices();
     const i = items.indexOf(popup.getRootNode().activeElement);
@@ -302,7 +306,7 @@ export function mountCommands(root, {bar, menus, context = () => null, touchPlac
   watchMenuExit(popup,bar,events.signal,()=>trigger,()=>close(false));
   listen(window,"resize",position);
   listen(window,"scroll",position,true);
-  return {invoke, enabled, close, triggers:buttons, shortcut: id => bindings.get(id),
+  return {invoke:id => dispatch(id), enabled, close, triggers:buttons, shortcut: id => bindings.get(id),
     destroy() {
       close(false);
       events.abort();

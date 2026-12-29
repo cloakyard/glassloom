@@ -326,13 +326,56 @@ async function checkMenuSlides(page,src) {
   }
 }
 
+// A toolbar or keyboard invocation must validate and run the same target,
+// even if the host would return a different selection on its next read.
+async function checkCommandContext(page,src) {
+  await page.evaluate(async src => {
+    const {mountCommands} = await import(src);
+    const root = document.body.appendChild(document.createElement("div"));
+    const bar = root.appendChild(document.createElement("div"));
+    let reads = 0, approved, runs = 0;
+    const item = {
+      id:"pin",label:"Pin",shortcut:"Ctrl+P",
+      enabled:value => { approved = value; return value.id === 1; },
+      run:value => {
+        if (value !== approved || value.id !== 1) throw Error("A command ran with an unchecked target");
+        runs++;
+      },
+    };
+    const commands = mountCommands(root,{bar,apple:false,context:() => ({id:++reads}),
+      menus:[{label:"Edit",groups:[{id:"selection",items:[item]}]}]});
+    const shortcut = (repeat = false) => !root.dispatchEvent(new KeyboardEvent("keydown",
+      {key:"p",ctrlKey:true,repeat,bubbles:true,cancelable:true}));
+    try {
+      if (!commands.invoke("pin") || reads !== 1 || runs !== 1) throw Error("Invalid toolbar invocation");
+      if (commands.invoke("pin") || reads !== 2 || runs !== 1) throw Error("Stale toolbar selection");
+      reads = 0;
+      if (!shortcut() || reads !== 1 || runs !== 2) throw Error("Invalid shortcut invocation");
+      if (shortcut() || reads !== 2 || runs !== 2) throw Error("Disabled shortcut was consumed");
+      reads = 0;
+      if (!shortcut(true) || reads !== 1 || runs !== 2) throw Error("Shortcut repeat fired");
+    } finally {
+      commands.destroy();
+      root.remove();
+    }
+    reads = 0;
+    if (commands.enabled("pin") || commands.invoke("pin") || reads) throw Error("Unmounted command queried its host");
+  },src);
+}
+
 // Install two independent command contexts. Detaching one must not steal
 // shortcuts, select a stale provider or dismiss another host's presentation.
 export async function checkActionConsumer(page,src) {
   await checkMenuSlides(page,src);
+  await checkCommandContext(page,src);
   const result = await page.evaluate(async src => {
     const api = await import(src);
-    if ("importFromDevices" in api) throw Error("Capture policy leaked into the shared Web entry");
+    // Direct module imports can expose a removed helper even if the
+    // package entry no longer re-exports it.
+    const extra = await import(new URL("./extra.mjs",new URL(src, document.baseURI)));
+    if ("importFromDevices" in api || "importFromDevices" in extra) throw Error("Capture policy leaked into Web controls");
+    if (api.mountMenuExtra !== extra.mountMenuExtra || api.toolbarDefault !== extra.toolbarDefault)
+      throw Error("Direct and packaged toolbar controls diverged");
     const {mountCommands,placeCommandGroup,mountShareLink,mountSwipeActions} = api;
     const root = document.body.appendChild(document.createElement("div"));
     const bar = root.appendChild(document.createElement("div"));
