@@ -23,6 +23,7 @@ pub use document::GlassTextEditorMetrics;
 use format::Formats;
 pub use format::{GlassTextAttributes, GlassTextFormattingCommand, GlassTextSpan};
 mod history;
+mod input;
 mod ligature;
 mod snapshot;
 mod visual;
@@ -261,11 +262,7 @@ impl Editor {
             }));
         }
         self.caret_end = None;
-        let value = if self.document.is_some() {
-            value.replace("\r\n", "\n").replace('\r', "\n")
-        } else {
-            value.replace(['\r', '\n', '\t'], " ")
-        };
+        let value = input::normalize(value, self.document.is_some());
         let start = target.start;
         let end = start + value.len();
         if self.text[target.clone()] != value {
@@ -285,6 +282,7 @@ impl Editor {
                 );
             }
             self.formats = next;
+            self.text.replace_range(target, &value);
         } else if let Some(next) = formats
             && self.formats != next
         {
@@ -294,7 +292,6 @@ impl Editor {
             }
             self.formats = next;
         }
-        self.text.replace_range(target, &value);
         if let Some(mark) = &mut self.marked {
             mark.range = start..end;
             mark.hide_cursor = false;

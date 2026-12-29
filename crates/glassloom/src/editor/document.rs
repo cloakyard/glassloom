@@ -798,6 +798,12 @@ impl Editor {
         let Some((start, _)) = matches.next() else {
             return 0;
         };
+        let value = input::normalize(value, true);
+        // A platform newline can represent exactly the current text. Do not
+        // collapse mixed styles to the first character or move the selection.
+        if query == value {
+            return 0;
+        }
         let mut end = start + query.len();
         let mut count = 1;
         for (i, _) in matches {
@@ -805,13 +811,17 @@ impl Editor {
             count += 1;
         }
         // Only record the affected portion of the document in the undo log.
-        let value = value.replace("\r\n", "\n").replace('\r', "\n");
-        let replacement = self.text[start..end].replace(query, &value);
+        let inserted_len = value.len();
+        let replacement = if count == 1 {
+            value
+        } else {
+            std::borrow::Cow::Owned(self.text[start..end].replace(query, &value))
+        };
         let ranges = self
             .text
             .match_indices(query)
             .map(|(i, _)| i..i + query.len());
-        let formats = self.formats.replacing(&self.text, ranges, value.len());
+        let formats = self.formats.replacing(&self.text, ranges, inserted_len);
         self.select(start..end);
         self.replace_styled(None, &replacement, false, None, Some(formats));
         self.break_group();

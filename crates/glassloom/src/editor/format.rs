@@ -322,6 +322,32 @@ mod tests {
     }
 
     #[test]
+    fn equivalent_replace_all_keeps_mixed_styles_selection_and_history() {
+        let mut e = note("ab\nab\n");
+        e.select(1..2);
+        e.format(Command::Bold);
+        e.select(4..5);
+        e.format(Command::Italic);
+        e.replay(false);
+        e.select(2..5);
+        let original = e.formats.clone();
+        for replacement in ["ab\n", "ab\r", "ab\r\n"] {
+            assert_eq!(e.replace_matches("ab\n", replacement), 0);
+            assert_eq!(e.text, "ab\nab\n");
+            assert_eq!(e.selection(), 2..5);
+            assert!(e.formats == original);
+            assert!(e.can_replay(true));
+        }
+        e.replay(true);
+        assert_eq!(e.formats.spans.len(), 2);
+        assert_eq!(e.replace_matches("ab\nab", "🌊\r\n"), 1);
+        assert_eq!(e.text, "🌊\n\n");
+        e.replay(false);
+        assert_eq!(e.formats.spans.len(), 2);
+        assert_eq!(e.text, "ab\nab\n");
+    }
+
+    #[test]
     fn multiline_search_wraps_and_replace_all_preserves_the_styled_gap() {
         let mut e = note("é\r\n🌊\té\r!");
         assert_eq!(e.text, "é\n🌊\té\n!");
