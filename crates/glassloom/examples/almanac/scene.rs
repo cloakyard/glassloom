@@ -13,7 +13,8 @@ fn day(month: u8, day: u8) -> GlassDate {
     GlassDate::new(2024, month, day).unwrap()
 }
 
-struct Almanac {
+pub struct Almanac {
+    study: bool,
     spring: bool,
     desktop: bool,
     arrival: GlassDate,
@@ -29,13 +30,14 @@ struct Almanac {
 }
 
 impl Almanac {
-    fn new(w: &mut Window, cx: &mut Context<Self>) -> Self {
+    pub fn new(w: &mut Window, cx: &mut Context<Self>) -> Self {
         let title = cx.focus_handle().tab_stop(true);
         #[cfg(gpui_accesskit)]
         w.focus(&title, cx);
         #[cfg(not(gpui_accesskit))]
         w.focus(&title);
         Self {
+            study: study(),
             spring: false,
             desktop: false,
             arrival: day(1, 31),
@@ -50,6 +52,16 @@ impl Almanac {
             done: cx.focus_handle().tab_stop(true),
         }
     }
+    pub fn snapshot(&self) -> serde_json::Value {
+        let code = |d: GlassDate| u16::from(d.month()) * 100 + u16::from(d.day());
+        serde_json::json!({
+            "arrival": code(self.arrival),
+            "sessions": self.sessions.iter().copied().map(code).collect::<Vec<_>>(),
+            "spring": self.spring, "monday": self.monday, "mirrored": self.mirrored,
+            "limited": self.limited, "desktop": self.desktop, "strength": self.strength,
+            "help": self.help.is_presented(),
+        })
+    }
     fn term(&mut self, spring: bool) {
         self.spring = spring;
         let month = if spring { 5 } else { 2 };
@@ -61,6 +73,9 @@ impl Almanac {
 
 impl Render for Almanac {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        if self.study {
+            println!("almanac state {}", self.snapshot());
+        }
         let strength = self.strength;
         let month = if self.spring { 5 } else { 2 };
         let term = if self.spring {
@@ -235,11 +250,21 @@ impl Render for Almanac {
             }))
     }
 }
+fn study() -> bool {
+    std::env::var_os("GLASS_TRACE_FIXTURE").is_some()
+        && std::env::args().any(|arg| arg == "--almanac-study")
+}
+
 pub fn install(cx: &mut App, configure: fn(&Window)) {
     let extent = size(px(688.), px(484.));
     GlassWindow::new(
         move |cx| WindowOptions {
             window_bounds: Some(WindowBounds::Windowed(Bounds::centered(None, extent, cx))),
+            titlebar: if study() {
+                None
+            } else {
+                WindowOptions::default().titlebar
+            },
             window_min_size: Some(extent),
             app_id: Some("com.cloakyard.glassloom.Almanac".into()),
             ..Default::default()
