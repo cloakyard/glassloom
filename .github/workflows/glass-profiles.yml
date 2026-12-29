@@ -26,6 +26,13 @@ on:
       - 'scripts/test_control_defaults.py'
       - 'scripts/check-slider-projection.mjs'
       - 'scripts/check-webkit-slider'
+      - 'scripts/check-mobile-bars.py'
+      - 'reference/bar-study/**'
+      - 'evidence/verification/mobile-bars/**'
+      - 'evidence/verification/badge/**'
+      - 'evidence/verification/toolbar-spacer/**'
+      - 'site/scripts/test-badges.mjs'
+      - 'site/scripts/test-toolbar-spacer.mjs'
       - 'reference/search-web/SliderProjection*'
       - 'evidence/verification/slider-response/webkit/**'
       - 'scripts/check-slider-cadence.mjs'
@@ -775,6 +782,9 @@ jobs:
             evidence/verification/button-ownership/tint
             evidence/verification/slider-web/package
             evidence/verification/slider-response/webkit
+            evidence/verification/mobile-bars
+            evidence/verification/badge
+            evidence/verification/toolbar-spacer
             reference/interaction
             site/src/components
             evidence/verification/stepper
@@ -1037,6 +1047,10 @@ jobs:
           node site/scripts/test-stack-reader.mjs "${modules[0]}" > "$RUNNER_TEMP/stack-reader.json"
           node site/scripts/test-canvas-symbols.mjs "${modules[0]}" > "$RUNNER_TEMP/canvas-symbols.json"
           node site/scripts/test-group-box.mjs "${modules[0]}" > "$RUNNER_TEMP/group-box.json"
+          /usr/bin/python3 scripts/check-mobile-bars.py --check-recorded
+          /usr/bin/python3 evidence/verification/badge/compare.py
+          node site/scripts/test-badges.mjs "${modules[0]}" > "$RUNNER_TEMP/badges.json"
+          node site/scripts/test-toolbar-spacer.mjs "${modules[0]}" > "$RUNNER_TEMP/toolbar-spacer.json"
           node site/scripts/test-safe-area.mjs "${modules[0]}" > "$RUNNER_TEMP/safe-area.json"
           node site/scripts/test-refresh-return.mjs "${modules[0]}" > "$RUNNER_TEMP/refresh-return.json"
           node scripts/check-refresh-desktop.mjs "${modules[0]}"

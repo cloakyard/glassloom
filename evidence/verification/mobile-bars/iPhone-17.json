@@ -1,0 +1,1557 @@
+{
+  "model": "iPhone-17",
+  "modes": {
+    "dark": {
+      "conditions": {
+        "dark": true,
+        "increasedContrast": false,
+        "key": true,
+        "os": "Version 27.3 (Build 24C64)",
+        "reduceMotion": false,
+        "reduceTransparency": false,
+        "rtl": false,
+        "scale": 3
+      },
+      "frames": {
+        "initial": {
+          "Explore": {
+            "enabled": true,
+            "frame": [
+              240,
+              795,
+              94,
+              54
+            ],
+            "selected": false,
+            "type": 9,
+            "value": "12 items"
+          },
+          "Inbox": {
+            "enabled": true,
+            "frame": [
+              68,
+              795,
+              94,
+              54
+            ],
+            "selected": true,
+            "type": 9,
+            "value": ""
+          },
+          "Saved": {
+            "enabled": true,
+            "frame": [
+              154,
+              795,
+              94,
+              54
+            ],
+            "selected": false,
+            "type": 9,
+            "value": "New"
+          },
+          "tabBar": {
+            "enabled": true,
+            "frame": [
+              0,
+              791,
+              402,
+              83
+            ],
+            "selected": false,
+            "type": 22,
+            "value": ""
+          }
+        },
+        "joined": {
+          "Add": {
+            "enabled": true,
+            "frame": [
+              344.6666666666667,
+              66,
+              37.33333333333326,
+              36
+            ],
+            "selected": false,
+            "type": 9,
+            "value": ""
+          },
+          "Begin": {
+            "enabled": true,
+            "frame": [
+              33,
+              803,
+              38,
+              38
+            ],
+            "selected": false,
+            "type": 9,
+            "value": ""
+          },
+          "Finish": {
+            "enabled": true,
+            "frame": [
+              331,
+              803,
+              38,
+              38
+            ],
+            "selected": false,
+            "type": 9,
+            "value": ""
+          },
+          "Flag": {
+            "enabled": true,
+            "frame": [
+              290,
+              66,
+              38.666666666666686,
+              36
+            ],
+            "selected": false,
+            "type": 9,
+            "value": ""
+          },
+          "Pause": {
+            "enabled": true,
+            "frame": [
+              182,
+              803,
+              38,
+              38
+            ],
+            "selected": false,
+            "type": 9,
+            "value": ""
+          },
+          "Write": {
+            "enabled": true,
+            "frame": [
+              237.33333333333334,
+              66,
+              36.66666666666666,
+              36
+            ],
+            "selected": false,
+            "type": 9,
+            "value": ""
+          },
+          "navigationBar": {
+            "enabled": true,
+            "frame": [
+              0,
+              62,
+              402,
+              54
+            ],
+            "selected": false,
+            "type": 21,
+            "value": ""
+          },
+          "toolbar": {
+            "enabled": true,
+            "frame": [
+              0,
+              0,
+              402,
+              874
+            ],
+            "selected": false,
+            "type": 24,
+            "value": ""
+          }
+        },
+        "restored": {
+          "Explore": {
+            "enabled": true,
+            "frame": [
+              240,
+              795,
+              94,
+              54
+            ],
+            "selected": true,
+            "type": 9,
+            "value": "12 items"
+          },
+          "Inbox": {
+            "enabled": true,
+            "frame": [
+              68,
+              795,
+              94,
+              54
+            ],
+            "selected": false,
+            "type": 9,
+            "value": ""
+          },
+          "Saved": {
+            "enabled": true,
+            "frame": [
+              154,
+              795,
+              94,
+              54
+            ],
+            "selected": false,
+            "type": 9,
+            "value": "New"
+          },
+          "tabBar": {
+            "enabled": true,
+            "frame": [
+              0,
+              791,
+              402,
+              83
+            ],
+            "selected": false,
+            "type": 22,
+            "value": ""
+          }
+        },
+        "selected": {
+          "Explore": {
+            "enabled": true,
+            "frame": [
+              240,
+              795,
+              94,
+              54
+            ],
+            "selected": true,
+            "type": 9,
+            "value": "128 items"
+          },
+          "Inbox": {
+            "enabled": true,
+            "frame": [
+              68,
+              795,
+              94,
+              54
+            ],
+            "selected": false,
+            "type": 9,
+            "value": "7 items"
+          },
+          "Saved": {
+            "enabled": true,
+            "frame": [
+              154,
+              795,
+              94,
+              54
+            ],
+            "selected": false,
+            "type": 9,
+            "value": ""
+          },
+          "tabBar": {
+            "enabled": true,
+            "frame": [
+              0,
+              791,
+              402,
+              83
+            ],
+            "selected": false,
+            "type": 22,
+            "value": ""
+          }
+        },
+        "separate": {
+          "Add": {
+            "enabled": true,
+            "frame": [
+              346,
+              66,
+              36,
+              36
+            ],
+            "selected": false,
+            "type": 9,
+            "value": ""
+          },
+          "Begin": {
+            "enabled": true,
+            "frame": [
+              33,
+              803,
+              38,
+              38
+            ],
+            "selected": false,
+            "type": 9,
+            "value": ""
+          },
+          "Finish": {
+            "enabled": true,
+            "frame": [
+              331,
+              803,
+              38,
+              38
+            ],
+            "selected": false,
+            "type": 9,
+            "value": ""
+          },
+          "Flag": {
+            "enabled": true,
+            "frame": [
+              287.3333333333333,
+              66,
+              38.666666666666686,
+              36
+            ],
+            "selected": false,
+            "type": 9,
+            "value": ""
+          },
+          "Pause": {
+            "enabled": true,
+            "frame": [
+              182,
+              803,
+              38,
+              38
+            ],
+            "selected": false,
+            "type": 9,
+            "value": ""
+          },
+          "Write": {
+            "enabled": true,
+            "frame": [
+              234.66666666666666,
+              66,
+              36.66666666666666,
+              36
+            ],
+            "selected": false,
+            "type": 9,
+            "value": ""
+          },
+          "navigationBar": {
+            "enabled": true,
+            "frame": [
+              0,
+              62,
+              402,
+              54
+            ],
+            "selected": false,
+            "type": 21,
+            "value": ""
+          },
+          "toolbar": {
+            "enabled": true,
+            "frame": [
+              0,
+              0,
+              402,
+              874
+            ],
+            "selected": false,
+            "type": 24,
+            "value": ""
+          }
+        },
+        "split": {
+          "Add": {
+            "enabled": true,
+            "frame": [
+              346,
+              66,
+              36,
+              36
+            ],
+            "selected": false,
+            "type": 9,
+            "value": ""
+          },
+          "Begin": {
+            "enabled": true,
+            "frame": [
+              33,
+              803,
+              38,
+              38
+            ],
+            "selected": false,
+            "type": 9,
+            "value": ""
+          },
+          "Finish": {
+            "enabled": true,
+            "frame": [
+              331,
+              803,
+              38,
+              38
+            ],
+            "selected": false,
+            "type": 9,
+            "value": ""
+          },
+          "Flag": {
+            "enabled": true,
+            "frame": [
+              287.3333333333333,
+              66,
+              38.666666666666686,
+              36
+            ],
+            "selected": false,
+            "type": 9,
+            "value": ""
+          },
+          "Pause": {
+            "enabled": true,
+            "frame": [
+              182,
+              803,
+              38,
+              38
+            ],
+            "selected": false,
+            "type": 9,
+            "value": ""
+          },
+          "Write": {
+            "enabled": true,
+            "frame": [
+              234.66666666666666,
+              66,
+              36.66666666666666,
+              36
+            ],
+            "selected": false,
+            "type": 9,
+            "value": ""
+          },
+          "navigationBar": {
+            "enabled": true,
+            "frame": [
+              0,
+              62,
+              402,
+              54
+            ],
+            "selected": false,
+            "type": 21,
+            "value": ""
+          },
+          "toolbar": {
+            "enabled": true,
+            "frame": [
+              0,
+              0,
+              402,
+              874
+            ],
+            "selected": false,
+            "type": 24,
+            "value": ""
+          }
+        },
+        "updated": {
+          "Explore": {
+            "enabled": true,
+            "frame": [
+              240,
+              795,
+              94,
+              54
+            ],
+            "selected": false,
+            "type": 9,
+            "value": "128 items"
+          },
+          "Inbox": {
+            "enabled": true,
+            "frame": [
+              68,
+              795,
+              94,
+              54
+            ],
+            "selected": true,
+            "type": 9,
+            "value": "7 items"
+          },
+          "Saved": {
+            "enabled": true,
+            "frame": [
+              154,
+              795,
+              94,
+              54
+            ],
+            "selected": false,
+            "type": 9,
+            "value": ""
+          },
+          "tabBar": {
+            "enabled": true,
+            "frame": [
+              0,
+              791,
+              402,
+              83
+            ],
+            "selected": false,
+            "type": 22,
+            "value": ""
+          }
+        }
+      },
+      "images": {
+        "initial": "d6353bc180595be16ed8220a867c988016e5988d080cc435c4c20ef188491b2a",
+        "joined": "930c8b57c96e3e0cc52347fbaea3ffc6500a78cba50b59b1be9a2a47245a8a85",
+        "restored": "d49a83a945e700c1e5b89f9a2a02180331faa2099274a3fffafc205a242bbe27",
+        "selected": "df0ac477e163f980316ba4aed2cf368c807c782a30697cdbe4d04c196d4fe47a",
+        "separate": "b7b5f6037b92ad2f1da3fbb8f84d7e8e96d4124ac6e706e42484de1dee7d7db9",
+        "split": "b7b5f6037b92ad2f1da3fbb8f84d7e8e96d4124ac6e706e42484de1dee7d7db9",
+        "updated": "bf3ec94b95c4e72885b92e8a72b7d47d426d0c361011ecec3ada84ea6211dbfe"
+      }
+    },
+    "light": {
+      "conditions": {
+        "dark": false,
+        "increasedContrast": false,
+        "key": true,
+        "os": "Version 27.3 (Build 24C64)",
+        "reduceMotion": false,
+        "reduceTransparency": false,
+        "rtl": false,
+        "scale": 3
+      },
+      "frames": {
+        "initial": {
+          "Explore": {
+            "enabled": true,
+            "frame": [
+              240,
+              795,
+              94,
+              54
+            ],
+            "selected": false,
+            "type": 9,
+            "value": "12 items"
+          },
+          "Inbox": {
+            "enabled": true,
+            "frame": [
+              68,
+              795,
+              94,
+              54
+            ],
+            "selected": true,
+            "type": 9,
+            "value": ""
+          },
+          "Saved": {
+            "enabled": true,
+            "frame": [
+              154,
+              795,
+              94,
+              54
+            ],
+            "selected": false,
+            "type": 9,
+            "value": "New"
+          },
+          "tabBar": {
+            "enabled": true,
+            "frame": [
+              0,
+              791,
+              402,
+              83
+            ],
+            "selected": false,
+            "type": 22,
+            "value": ""
+          }
+        },
+        "joined": {
+          "Add": {
+            "enabled": true,
+            "frame": [
+              344.6666666666667,
+              66,
+              37.33333333333326,
+              36
+            ],
+            "selected": false,
+            "type": 9,
+            "value": ""
+          },
+          "Begin": {
+            "enabled": true,
+            "frame": [
+              33,
+              803,
+              38,
+              38
+            ],
+            "selected": false,
+            "type": 9,
+            "value": ""
+          },
+          "Finish": {
+            "enabled": true,
+            "frame": [
+              331,
+              803,
+              38,
+              38
+            ],
+            "selected": false,
+            "type": 9,
+            "value": ""
+          },
+          "Flag": {
+            "enabled": true,
+            "frame": [
+              290,
+              66,
+              38.666666666666686,
+              36
+            ],
+            "selected": false,
+            "type": 9,
+            "value": ""
+          },
+          "Pause": {
+            "enabled": true,
+            "frame": [
+              182,
+              803,
+              38,
+              38
+            ],
+            "selected": false,
+            "type": 9,
+            "value": ""
+          },
+          "Write": {
+            "enabled": true,
+            "frame": [
+              237.33333333333334,
+              66,
+              36.66666666666666,
+              36
+            ],
+            "selected": false,
+            "type": 9,
+            "value": ""
+          },
+          "navigationBar": {
+            "enabled": true,
+            "frame": [
+              0,
+              62,
+              402,
+              54
+            ],
+            "selected": false,
+            "type": 21,
+            "value": ""
+          },
+          "toolbar": {
+            "enabled": true,
+            "frame": [
+              0,
+              0,
+              402,
+              874
+            ],
+            "selected": false,
+            "type": 24,
+            "value": ""
+          }
+        },
+        "restored": {
+          "Explore": {
+            "enabled": true,
+            "frame": [
+              240,
+              795,
+              94,
+              54
+            ],
+            "selected": true,
+            "type": 9,
+            "value": "12 items"
+          },
+          "Inbox": {
+            "enabled": true,
+            "frame": [
+              68,
+              795,
+              94,
+              54
+            ],
+            "selected": false,
+            "type": 9,
+            "value": ""
+          },
+          "Saved": {
+            "enabled": true,
+            "frame": [
+              154,
+              795,
+              94,
+              54
+            ],
+            "selected": false,
+            "type": 9,
+            "value": "New"
+          },
+          "tabBar": {
+            "enabled": true,
+            "frame": [
+              0,
+              791,
+              402,
+              83
+            ],
+            "selected": false,
+            "type": 22,
+            "value": ""
+          }
+        },
+        "selected": {
+          "Explore": {
+            "enabled": true,
+            "frame": [
+              240,
+              795,
+              94,
+              54
+            ],
+            "selected": true,
+            "type": 9,
+            "value": "128 items"
+          },
+          "Inbox": {
+            "enabled": true,
+            "frame": [
+              68,
+              795,
+              94,
+              54
+            ],
+            "selected": false,
+            "type": 9,
+            "value": "7 items"
+          },
+          "Saved": {
+            "enabled": true,
+            "frame": [
+              154,
+              795,
+              94,
+              54
+            ],
+            "selected": false,
+            "type": 9,
+            "value": ""
+          },
+          "tabBar": {
+            "enabled": true,
+            "frame": [
+              0,
+              791,
+              402,
+              83
+            ],
+            "selected": false,
+            "type": 22,
+            "value": ""
+          }
+        },
+        "separate": {
+          "Add": {
+            "enabled": true,
+            "frame": [
+              346,
+              66,
+              36,
+              36
+            ],
+            "selected": false,
+            "type": 9,
+            "value": ""
+          },
+          "Begin": {
+            "enabled": true,
+            "frame": [
+              33,
+              803,
+              38,
+              38
+            ],
+            "selected": false,
+            "type": 9,
+            "value": ""
+          },
+          "Finish": {
+            "enabled": true,
+            "frame": [
+              331,
+              803,
+              38,
+              38
+            ],
+            "selected": false,
+            "type": 9,
+            "value": ""
+          },
+          "Flag": {
+            "enabled": true,
+            "frame": [
+              287.3333333333333,
+              66,
+              38.666666666666686,
+              36
+            ],
+            "selected": false,
+            "type": 9,
+            "value": ""
+          },
+          "Pause": {
+            "enabled": true,
+            "frame": [
+              182,
+              803,
+              38,
+              38
+            ],
+            "selected": false,
+            "type": 9,
+            "value": ""
+          },
+          "Write": {
+            "enabled": true,
+            "frame": [
+              234.66666666666666,
+              66,
+              36.66666666666666,
+              36
+            ],
+            "selected": false,
+            "type": 9,
+            "value": ""
+          },
+          "navigationBar": {
+            "enabled": true,
+            "frame": [
+              0,
+              62,
+              402,
+              54
+            ],
+            "selected": false,
+            "type": 21,
+            "value": ""
+          },
+          "toolbar": {
+            "enabled": true,
+            "frame": [
+              0,
+              0,
+              402,
+              874
+            ],
+            "selected": false,
+            "type": 24,
+            "value": ""
+          }
+        },
+        "split": {
+          "Add": {
+            "enabled": true,
+            "frame": [
+              346,
+              66,
+              36,
+              36
+            ],
+            "selected": false,
+            "type": 9,
+            "value": ""
+          },
+          "Begin": {
+            "enabled": true,
+            "frame": [
+              33,
+              803,
+              38,
+              38
+            ],
+            "selected": false,
+            "type": 9,
+            "value": ""
+          },
+          "Finish": {
+            "enabled": true,
+            "frame": [
+              331,
+              803,
+              38,
+              38
+            ],
+            "selected": false,
+            "type": 9,
+            "value": ""
+          },
+          "Flag": {
+            "enabled": true,
+            "frame": [
+              287.3333333333333,
+              66,
+              38.666666666666686,
+              36
+            ],
+            "selected": false,
+            "type": 9,
+            "value": ""
+          },
+          "Pause": {
+            "enabled": true,
+            "frame": [
+              182,
+              803,
+              38,
+              38
+            ],
+            "selected": false,
+            "type": 9,
+            "value": ""
+          },
+          "Write": {
+            "enabled": true,
+            "frame": [
+              234.66666666666666,
+              66,
+              36.66666666666666,
+              36
+            ],
+            "selected": false,
+            "type": 9,
+            "value": ""
+          },
+          "navigationBar": {
+            "enabled": true,
+            "frame": [
+              0,
+              62,
+              402,
+              54
+            ],
+            "selected": false,
+            "type": 21,
+            "value": ""
+          },
+          "toolbar": {
+            "enabled": true,
+            "frame": [
+              0,
+              0,
+              402,
+              874
+            ],
+            "selected": false,
+            "type": 24,
+            "value": ""
+          }
+        },
+        "updated": {
+          "Explore": {
+            "enabled": true,
+            "frame": [
+              240,
+              795,
+              94,
+              54
+            ],
+            "selected": false,
+            "type": 9,
+            "value": "128 items"
+          },
+          "Inbox": {
+            "enabled": true,
+            "frame": [
+              68,
+              795,
+              94,
+              54
+            ],
+            "selected": true,
+            "type": 9,
+            "value": "7 items"
+          },
+          "Saved": {
+            "enabled": true,
+            "frame": [
+              154,
+              795,
+              94,
+              54
+            ],
+            "selected": false,
+            "type": 9,
+            "value": ""
+          },
+          "tabBar": {
+            "enabled": true,
+            "frame": [
+              0,
+              791,
+              402,
+              83
+            ],
+            "selected": false,
+            "type": 22,
+            "value": ""
+          }
+        }
+      },
+      "images": {
+        "initial": "81009c7626ea0e62287420ed7caedeb3f9d5d65cf4462d2873c520b8123b50b0",
+        "joined": "42921b9bbc90ae944683d2c0603264467d3b6db3948543fc33bdd49f7acfef84",
+        "restored": "a6edb6b831d612aab807ca12de408523b859141b2d7793e1920486be4fa376b8",
+        "selected": "05aefc70cd0db6ab5c9fced45e49afe86a072da5f954385890bdcd5b4f1c6942",
+        "separate": "a1268bce9e62021a943b1139868224c2bda345080eaec4bb56cb431dbe250a94",
+        "split": "a1268bce9e62021a943b1139868224c2bda345080eaec4bb56cb431dbe250a94",
+        "updated": "3a10bbc74d058164dba928b55c2d5b60f72412c746a08724c39347567e4f9ea1"
+      }
+    },
+    "rtl": {
+      "conditions": {
+        "dark": false,
+        "increasedContrast": false,
+        "key": true,
+        "os": "Version 27.3 (Build 24C64)",
+        "reduceMotion": false,
+        "reduceTransparency": false,
+        "rtl": true,
+        "scale": 3
+      },
+      "frames": {
+        "initial": {
+          "Explore": {
+            "enabled": true,
+            "frame": [
+              68,
+              795,
+              94,
+              54
+            ],
+            "selected": false,
+            "type": 9,
+            "value": "12 items"
+          },
+          "Inbox": {
+            "enabled": true,
+            "frame": [
+              240,
+              795,
+              94,
+              54
+            ],
+            "selected": true,
+            "type": 9,
+            "value": ""
+          },
+          "Saved": {
+            "enabled": true,
+            "frame": [
+              154,
+              795,
+              94,
+              54
+            ],
+            "selected": false,
+            "type": 9,
+            "value": "New"
+          },
+          "tabBar": {
+            "enabled": true,
+            "frame": [
+              0,
+              791,
+              402,
+              83
+            ],
+            "selected": false,
+            "type": 22,
+            "value": ""
+          }
+        },
+        "joined": {
+          "Add": {
+            "enabled": true,
+            "frame": [
+              20,
+              66,
+              37.333333333333336,
+              36
+            ],
+            "selected": false,
+            "type": 9,
+            "value": ""
+          },
+          "Begin": {
+            "enabled": true,
+            "frame": [
+              331,
+              803,
+              38,
+              38
+            ],
+            "selected": false,
+            "type": 9,
+            "value": ""
+          },
+          "Finish": {
+            "enabled": true,
+            "frame": [
+              33,
+              803,
+              38,
+              38
+            ],
+            "selected": false,
+            "type": 9,
+            "value": ""
+          },
+          "Flag": {
+            "enabled": true,
+            "frame": [
+              73.33333333333333,
+              66,
+              38.66666666666667,
+              36
+            ],
+            "selected": false,
+            "type": 9,
+            "value": ""
+          },
+          "Pause": {
+            "enabled": true,
+            "frame": [
+              182,
+              803,
+              38,
+              38
+            ],
+            "selected": false,
+            "type": 9,
+            "value": ""
+          },
+          "Write": {
+            "enabled": true,
+            "frame": [
+              128,
+              66,
+              36.66666666666666,
+              36
+            ],
+            "selected": false,
+            "type": 9,
+            "value": ""
+          },
+          "navigationBar": {
+            "enabled": true,
+            "frame": [
+              0,
+              62,
+              402,
+              54
+            ],
+            "selected": false,
+            "type": 21,
+            "value": ""
+          },
+          "toolbar": {
+            "enabled": true,
+            "frame": [
+              0,
+              0,
+              402,
+              874
+            ],
+            "selected": false,
+            "type": 24,
+            "value": ""
+          }
+        },
+        "restored": {
+          "Explore": {
+            "enabled": true,
+            "frame": [
+              68,
+              795,
+              94,
+              54
+            ],
+            "selected": true,
+            "type": 9,
+            "value": "12 items"
+          },
+          "Inbox": {
+            "enabled": true,
+            "frame": [
+              240,
+              795,
+              94,
+              54
+            ],
+            "selected": false,
+            "type": 9,
+            "value": ""
+          },
+          "Saved": {
+            "enabled": true,
+            "frame": [
+              154,
+              795,
+              94,
+              54
+            ],
+            "selected": false,
+            "type": 9,
+            "value": "New"
+          },
+          "tabBar": {
+            "enabled": true,
+            "frame": [
+              0,
+              791,
+              402,
+              83
+            ],
+            "selected": false,
+            "type": 22,
+            "value": ""
+          }
+        },
+        "selected": {
+          "Explore": {
+            "enabled": true,
+            "frame": [
+              68,
+              795,
+              94,
+              54
+            ],
+            "selected": true,
+            "type": 9,
+            "value": "128 items"
+          },
+          "Inbox": {
+            "enabled": true,
+            "frame": [
+              240,
+              795,
+              94,
+              54
+            ],
+            "selected": false,
+            "type": 9,
+            "value": "7 items"
+          },
+          "Saved": {
+            "enabled": true,
+            "frame": [
+              154,
+              795,
+              94,
+              54
+            ],
+            "selected": false,
+            "type": 9,
+            "value": ""
+          },
+          "tabBar": {
+            "enabled": true,
+            "frame": [
+              0,
+              791,
+              402,
+              83
+            ],
+            "selected": false,
+            "type": 22,
+            "value": ""
+          }
+        },
+        "separate": {
+          "Add": {
+            "enabled": true,
+            "frame": [
+              20,
+              66,
+              36,
+              36
+            ],
+            "selected": false,
+            "type": 9,
+            "value": ""
+          },
+          "Begin": {
+            "enabled": true,
+            "frame": [
+              331,
+              803,
+              38,
+              38
+            ],
+            "selected": false,
+            "type": 9,
+            "value": ""
+          },
+          "Finish": {
+            "enabled": true,
+            "frame": [
+              33,
+              803,
+              38,
+              38
+            ],
+            "selected": false,
+            "type": 9,
+            "value": ""
+          },
+          "Flag": {
+            "enabled": true,
+            "frame": [
+              76,
+              66,
+              38.66666666666667,
+              36
+            ],
+            "selected": false,
+            "type": 9,
+            "value": ""
+          },
+          "Pause": {
+            "enabled": true,
+            "frame": [
+              182,
+              803,
+              38,
+              38
+            ],
+            "selected": false,
+            "type": 9,
+            "value": ""
+          },
+          "Write": {
+            "enabled": true,
+            "frame": [
+              130.66666666666666,
+              66,
+              36.66666666666666,
+              36
+            ],
+            "selected": false,
+            "type": 9,
+            "value": ""
+          },
+          "navigationBar": {
+            "enabled": true,
+            "frame": [
+              0,
+              62,
+              402,
+              54
+            ],
+            "selected": false,
+            "type": 21,
+            "value": ""
+          },
+          "toolbar": {
+            "enabled": true,
+            "frame": [
+              0,
+              0,
+              402,
+              874
+            ],
+            "selected": false,
+            "type": 24,
+            "value": ""
+          }
+        },
+        "split": {
+          "Add": {
+            "enabled": true,
+            "frame": [
+              20,
+              66,
+              36,
+              36
+            ],
+            "selected": false,
+            "type": 9,
+            "value": ""
+          },
+          "Begin": {
+            "enabled": true,
+            "frame": [
+              331,
+              803,
+              38,
+              38
+            ],
+            "selected": false,
+            "type": 9,
+            "value": ""
+          },
+          "Finish": {
+            "enabled": true,
+            "frame": [
+              33,
+              803,
+              38,
+              38
+            ],
+            "selected": false,
+            "type": 9,
+            "value": ""
+          },
+          "Flag": {
+            "enabled": true,
+            "frame": [
+              76,
+              66,
+              38.66666666666667,
+              36
+            ],
+            "selected": false,
+            "type": 9,
+            "value": ""
+          },
+          "Pause": {
+            "enabled": true,
+            "frame": [
+              182,
+              803,
+              38,
+              38
+            ],
+            "selected": false,
+            "type": 9,
+            "value": ""
+          },
+          "Write": {
+            "enabled": true,
+            "frame": [
+              130.66666666666666,
+              66,
+              36.66666666666666,
+              36
+            ],
+            "selected": false,
+            "type": 9,
+            "value": ""
+          },
+          "navigationBar": {
+            "enabled": true,
+            "frame": [
+              0,
+              62,
+              402,
+              54
+            ],
+            "selected": false,
+            "type": 21,
+            "value": ""
+          },
+          "toolbar": {
+            "enabled": true,
+            "frame": [
+              0,
+              0,
+              402,
+              874
+            ],
+            "selected": false,
+            "type": 24,
+            "value": ""
+          }
+        },
+        "updated": {
+          "Explore": {
+            "enabled": true,
+            "frame": [
+              68,
+              795,
+              94,
+              54
+            ],
+            "selected": false,
+            "type": 9,
+            "value": "128 items"
+          },
+          "Inbox": {
+            "enabled": true,
+            "frame": [
+              240,
+              795,
+              94,
+              54
+            ],
+            "selected": true,
+            "type": 9,
+            "value": "7 items"
+          },
+          "Saved": {
+            "enabled": true,
+            "frame": [
+              154,
+              795,
+              94,
+              54
+            ],
+            "selected": false,
+            "type": 9,
+            "value": ""
+          },
+          "tabBar": {
+            "enabled": true,
+            "frame": [
+              0,
+              791,
+              402,
+              83
+            ],
+            "selected": false,
+            "type": 22,
+            "value": ""
+          }
+        }
+      },
+      "images": {
+        "initial": "5f42b8c5f0f4e75b420b6fc3881f2b160c898293a436d4e1c695313795ca2ef0",
+        "joined": "6edbf61e300e1cf15352076886b35e225dd10cb438ecb418c9f9bf56e95a77b4",
+        "restored": "5834b22681e3092b4dfc95ccb6ffaf9b3d6d7acae325cd95e1018c72a93a1371",
+        "selected": "240726c10d286b387277d43e9da100671a5a02f66e516f47dcf68701a3f45718",
+        "separate": "c7ab6bedcc6ad49cdcf2030cf3e14012557de0f575fcaffe135a4eb0b310501b",
+        "split": "c7ab6bedcc6ad49cdcf2030cf3e14012557de0f575fcaffe135a4eb0b310501b",
+        "updated": "f06d0fbd2e197907e35a80b3a43abe687145cb331f4f24ae19f3eb25d18b96f3"
+      }
+    }
+  },
+  "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-3"
+}
