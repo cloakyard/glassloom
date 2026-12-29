@@ -12,7 +12,7 @@ unsafe extern "C" {
     fn glassloom_control_peers(action: *const c_char) -> *const c_char;
 }
 
-fn peers(action: Option<&str>) -> Value {
+pub(super) fn peers(action: Option<&str>) -> Value {
     let label = action.map(|s| CString::new(s).unwrap());
     unsafe {
         serde_json::from_slice(
@@ -25,7 +25,7 @@ fn peers(action: Option<&str>) -> Value {
     }
 }
 
-fn key(name: &str, w: &mut Window, cx: &mut App) {
+pub(super) fn key(name: &str, w: &mut Window, cx: &mut App) {
     let keystroke = Keystroke::parse(name).unwrap();
     w.dispatch_event(
         PlatformInput::KeyDown(KeyDownEvent {
@@ -36,7 +36,7 @@ fn key(name: &str, w: &mut Window, cx: &mut App) {
     );
     w.dispatch_event(PlatformInput::KeyUp(KeyUpEvent { keystroke }), cx);
 }
-fn pointer(phase: &str, x: f32, y: f32, w: &mut Window, cx: &mut App) {
+pub(super) fn pointer(phase: &str, x: f32, y: f32, w: &mut Window, cx: &mut App) {
     let position = point(px(x), px(y));
     let button = MouseButton::Left;
     if phase == "move" {

@@ -1,3 +1,4 @@
+#import <QuartzCore/CAMetalLayer.h>
 // In-process only. Query AppKit accessibility outside the GPUI app borrow.
 static BOOL replay_text_peer(NSView *node) {
     return getenv("GLASS_REPLAY_TEXT_PEERS") &&
@@ -16,7 +17,11 @@ static void control_peers(NSView *node, NSMutableArray *peers) {
 
 const char *glassloom_control_peers(const char *action) {
     NSMutableArray *peers = [NSMutableArray array];
-    for (NSWindow *w in NSApp.windows) control_peers(w.contentView, peers);
+    if (getenv("GLASS_REPLAY_KEY_WINDOW")) {
+        if (NSApp.keyWindow) control_peers(NSApp.keyWindow.contentView, peers);
+    } else {
+        for (NSWindow *w in NSApp.windows) control_peers(w.contentView, peers);
+    }
     NSMutableArray *items = [NSMutableArray array];
     for (NSView *node in peers) {
         if (action && [@(action) isEqualToString:[@"focus " stringByAppendingString:node.accessibilityLabel ?: @""]]) {
@@ -54,4 +59,35 @@ const char *glassloom_control_peers(const char *action) {
     static NSString *report;
     report = [[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding];
     return report.UTF8String;
+}
+
+// Title bar clicks stay inside the replay process, even if another
+// application becomes active between the preceding sample and the action.
+bool glassloom_window_button(bool close) {
+    NSWindow *key = NSApp.keyWindow;
+    NSButton *button = [key standardWindowButton:close ? NSWindowCloseButton : NSWindowMiniaturizeButton];
+    if (!key || !button.enabled) return false;
+    [button performClick:nil];
+    return true;
+}
+const char *glassloom_document_windows(void) {
+    NSMutableArray *items = [NSMutableArray array];
+    for (NSWindow *window in NSApp.windows) {
+        if ((!window.visible && !window.miniaturized) || !window.title.length) continue;
+        [items addObject:@{@"title":window.title, @"number":@(window.windowNumber),
+                           @"key":@(window.keyWindow), @"level":@(window.level),
+                           @"minimized":@(window.miniaturized), @"hidesOnDeactivate":@(window.hidesOnDeactivate)}];
+    }
+    NSData *data = [NSJSONSerialization dataWithJSONObject:items options:NSJSONWritingSortedKeys error:nil];
+    static NSString *report;
+    report = [[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding];
+    return report.UTF8String;
+}
+
+// Synthetic GPUI input bypasses the native event wakeup. Give the AppKit
+// display layer an opportunity to present before capturing this window.
+void glassloom_document_redraw(void) {
+    for (NSView *view in NSApp.keyWindow.contentView.subviews) {
+        if ([view.layer isKindOfClass:[CAMetalLayer class]]) [view.layer setNeedsDisplay];
+    }
 }

@@ -1,0 +1,165 @@
+{
+  "reference": {
+    "priorMacWindowLevels": {
+      "Writing Desk": 0,
+      "Desk Tools": 0
+    },
+    "iPhone": {
+      "os": "Version 27.3 (Build 24C64)",
+      "input": "XCTest simulated touch and typing",
+      "tests": [
+        "testGlassButton",
+        "testDocumentPreparation",
+        "testDocumentScene",
+        "testDialogs"
+      ],
+      "appearances": [
+        "light",
+        "dark"
+      ]
+    },
+    "iPad": {
+      "os": "Version 27.3 (Build 24C64)",
+      "input": "XCTest simulated touch and typing",
+      "tests": [
+        "testGlassButton",
+        "testDocumentPreparation",
+        "testDocumentScene",
+        "testDialogs"
+      ],
+      "appearances": [
+        "light",
+        "dark"
+      ]
+    },
+    "mac-light": {
+      "os": "Version 27.3.1 (Build 26C91)",
+      "states": 13,
+      "earlyVisibilityCommands": "disabled",
+      "lateVisibilityStates": 15
+    },
+    "mac-dark": {
+      "os": "Version 27.3.1 (Build 26C91)",
+      "states": 13,
+      "earlyVisibilityCommands": "disabled",
+      "lateVisibilityStates": 15
+    }
+  },
+  "mac": {
+    "host": [
+      "ProductName:\t\tmacOS",
+      "ProductVersion:\t\t27.3.1",
+      "BuildVersion:\t\t26C91",
+      "Xcode 27.3",
+      "Build version 27C47"
+    ],
+    "light": {
+      "states": 63,
+      "images": 32,
+      "scale": 2,
+      "peerObservations": 276,
+      "newDraftChangePt2": {
+        "disabled": 2460.0,
+        "press": 2042.5,
+        "outside": 0.0,
+        "abort": 0.0
+      },
+      "editorPreviews": 23,
+      "deskStates": 26,
+      "toolsFillPt": {
+        "panel": 140.5,
+        "raised": 140.5,
+        "maximum": 286.5,
+        "minimum": 0.0,
+        "tuned": 286.5,
+        "shown": 286.5
+      },
+      "maximumWindows": 3
+    },
+    "dark": {
+      "states": 63,
+      "images": 32,
+      "scale": 2,
+      "peerObservations": 276,
+      "newDraftChangePt2": {
+        "disabled": 2354.0,
+        "press": 2057.0,
+        "outside": 0.0,
+        "abort": 0.0
+      },
+      "editorPreviews": 23,
+      "deskStates": 26,
+      "toolsFillPt": {
+        "panel": 140.25,
+        "raised": 140.25,
+        "maximum": 286.25,
+        "minimum": 0.0,
+        "tuned": 286.25,
+        "shown": 286.25
+      },
+      "maximumWindows": 3
+    }
+  },
+  "linux": {
+    "host": {
+      "os": "Ubuntu 26.10",
+      "machine": "aarch64",
+      "kernel": "7.3.0-23-generic",
+      "input": "xdotool",
+      "backend": "x11",
+      "display": "Xvfb",
+      "scale": 1,
+      "driver": "/usr/share/vulkan/icd.d/lvp_icd.json"
+    },
+    "states": 63,
+    "images": 26,
+    "scale": 1,
+    "peerObservations": 584,
+    "newDraftChangePt2": {
+      "disabled": 2456.0,
+      "press": 2026.0,
+      "outside": 0.0,
+      "abort": 0.0
+    },
+    "editorPreviews": 23,
+    "deskStates": 26,
+    "toolsFillPt": {
+      "panel": 131.0,
+      "raised": 131.0,
+      "maximum": 272.0,
+      "minimum": 0.0,
+      "tuned": 272.0,
+      "shown": 272.0
+    },
+    "maximumWindows": 3
+  },
+  "windows": {
+    "host": {
+      "os": "Windows 11",
+      "build": "26300.10251",
+      "dpi": 96,
+      "input": "SendKeys, UI Automation and pointer"
+    },
+    "states": 63,
+    "images": 30,
+    "scale": 1,
+    "peerObservations": 284,
+    "newDraftChangePt2": {
+      "disabled": 2387.0,
+      "press": 1956.0,
+      "outside": 0.0,
+      "abort": 0.0
+    },
+    "editorPreviews": 23,
+    "deskStates": 26,
+    "toolsFillPt": {
+      "panel": 131.0,
+      "raised": 131.0,
+      "maximum": 272.0,
+      "minimum": 0.0,
+      "tuned": 272.0,
+      "shown": 272.0
+    },
+    "maximumWindows": 3
+  }
+}
