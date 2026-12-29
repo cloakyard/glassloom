@@ -272,7 +272,7 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
   // Render once per frame even when multiple moves arrive in a packet.
   // Solve two critically damped springs in series with one exponential.
   // Small trays give more weight to the second stage during pickup.
-  // Both positions are integrated from input time, never painted frames.
+  // Use input time until a frame has already shown a newer position.
   function sample(track,time,advance=false) {
     const {target,rate,blend} = track;
     const dt = Math.max(0,time-track.time)/1000;
@@ -373,6 +373,10 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
         const trigger = full && threshold(span(sign,drag.width),drag.width,true);
         const crossing = trigger && Math.abs(x)>=trigger;
         drag.intent = x;
+        // A delayed packet cannot change the target of a frame already
+        // shown. Retarget and sample the pickup ramp on the same clock,
+        // including when an action arms or disarms within that packet.
+        if (drag.track) time = Math.max(time,drag.track.paintedAt,drag.track.time);
         follow(x,time,Math.sign(dx));
         if (crossing && (!armed || sign*offset<=0)) {
           const {value} = sample(drag.track,time);
