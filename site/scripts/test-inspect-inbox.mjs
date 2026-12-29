@@ -81,7 +81,8 @@ async function checkCompetingFingers(send) {
     // Interrupt from a different row and then from the same moving face.
     const target = firstLift===1 ? "maya" : "iris";
     const add = await send("touchAdd",{finger:2,target,x,y:Math.floor(node(drag,target).rect.y+30),
-      trace:{targets:["iris","iris.tray","maya"],ms:120}});
+      trace:{targets:["iris","iris.tray","maya","inbox.messages"],ms:120,
+        motion:{hz:60,stepPx:0,relativeTo:"inbox.messages"}}});
     neutral(add);
     assert.deepEqual(add.touch.active,[1,2]);
     const [primary,other] = add.touch.contacts;
@@ -91,6 +92,11 @@ async function checkCompetingFingers(send) {
     assert.equal(add.trace.rows.at(-1).bounds[0][0],rect.x);
     const downAt = add.trace.touchStartMs+other.startMs;
     assert(downAt>=-1 && downAt<=add.trace.actionMs+1);
+    const {events,targets:[iris,,maya]} = add.trace.motion;
+    const second = events.find(e=>e.type==="pointerdown");
+    assert(!second.primary && second.pointer==="touch" && Math.abs(second.ms-downAt)<=1);
+    assert(iris.overLimit>0 && iris.first.delta[0]>0);
+    assert.equal(maya.overLimit,0);
     const survivor = 3-firstLift;
     const partial = await send("touchEnd",{finger:firstLift});
     neutral(partial);
@@ -122,7 +128,10 @@ async function checkTouch(send) {
   assert.equal(node(held,"iris").rect.x,rect.x-75,"touch retains 25 px of pickup");
   assert.equal(node(held,"iris.tray").rect.width,75);
   assert(node(held,"iris.tray").inert);
-  const cancelled = await send("touchCancel",{trace:{targets:["iris","iris.tray"],ms:140}});
+  const cancelled = await send("touchCancel",{trace:{targets:["iris","iris.tray"],ms:140,
+    motion:{hz:120,stepPx:0}}});
+  assert(cancelled.trace.motion.events.some(e=>e.type==="pointercancel" && e.primary));
+  assert.equal(cancelled.trace.motion.targets[0].max.stepPx,75);
   assert.equal(cancelled.touch.pointerEnd,"pointercancel");
   assert.equal(cancelled.touch.touchEnd,"touchcancel");
   assert(cancelled.trace.touchStartMs<0);
@@ -135,10 +144,18 @@ async function checkTouch(send) {
   // requested, especially at first launch, and move events may coalesce.
   const path = [12,60,100].map((dx,i)=>({ms:30*(i+1),x:x-dx,y}));
   const swipe = await send("touchStroke",{target:"iris",x,y,path,endMs:110,
-    trace:{targets:["iris","iris.tray"],ms:750}});
+    trace:{targets:["iris","iris.tray"],ms:750,motion:{hz:60,stepPx:4}}});
   assert.equal(swipe.touch.pointerEnd,"pointerup");
   assert.equal(swipe.touch.touchEnd,"touchend");
   const {moves,pointerMoves,lastEventMs} = swipe.touch;
+  const {events,gaps} = swipe.trace.motion;
+  assert.equal(events[0].type,"pointerdown");
+  assert.equal(events.at(-1).type,"pointerup");
+  assert.equal(events.filter(e=>e.type==="pointermove").length,pointerMoves);
+  assert(events.every(e=>e.pointer==="touch" && e.primary && swipe.trace.rows[e.nextRow]));
+  assert(events.every(e=>e.pointerId===events[0].pointerId &&
+    swipe.trace.rows[e.nextRow-1].ms<=e.observedMs && e.observedMs<=swipe.trace.rows[e.nextRow].ms));
+  assert.equal(gaps.intervals,Math.max(0,swipe.trace.frames-1));
   assert(swipe.trace.touchStartMs>=0);
   assert(swipe.trace.touchStartMs+lastEventMs<=swipe.trace.actionMs+1);
   assert(pointerMoves>0 && pointerMoves===moves.length);

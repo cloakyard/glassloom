@@ -77,12 +77,12 @@ export async function drive(root,command,options,emit,signal) {
   async function action(req) {
     await guard();
     if (req.trace===undefined) return dispatch(req);
-    const {targets,ms} = req.trace ?? {};
+    const {targets,ms,motion} = req.trace ?? {};
     if (!["tap","click","down","move","up",...touchOps,
           "focus","key","fill","background","wait"].includes(req.op) ||
         !Array.isArray(targets) || !targets.every(token)) reject("bad-trace");
     try {
-      const {result,trace,clockStart} = await traceBounds(host.page,targets,()=>dispatch(req),ms);
+      const {result,trace,clockStart} = await traceBounds(host.page,targets,()=>dispatch(req),ms,motion);
       if (result.touch) {
         // Browser pointer timestamps and frame samples share a time origin.
         // A trace started during a hold has a negative contact offset.

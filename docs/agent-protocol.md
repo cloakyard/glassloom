@@ -203,6 +203,28 @@ Attach `trace` to a live action to sample one to sixteen named elements on brows
 
 `trace.rows` starts and ends with explicit measurements. In between it records the same elements' `[x,y,width,height]` on each callback, with `null` after removal. The summary reports width stretch, compression and center travel from the initial rectangle. Choose the moving face to measure deformation. An input's hit area can stay fixed throughout a spring. The measured p50 and p95 intervals exclude the two explicit samples. These are callback times. Captures and measurement work can perturb timing.
 
+### Find jumps and delayed callbacks
+
+Add `motion` to a trace to locate large steps and long gaps. This example tracks a message relative to its row during a touch swipe. It asks for a warning above 16 CSS px per sample at an expected 60 callbacks per second. These are review thresholds. They do not change the browser refresh rate or cause a failed command.
+
+```sh
+mkdir -p target/inspect
+node site/scripts/inspect.mjs drive app/inbox --renderer webgl --viewport 390x520 --capture never > target/inspect/swipe.jsonl <<'JSON'
+{"id":1,"op":"touchStroke","target":"iris","x":195,"y":354,"path":[{"ms":30,"x":183,"y":354},{"ms":60,"x":135,"y":354},{"ms":90,"x":95,"y":354}],"endMs":110,"trace":{"targets":["iris","iris.row"],"ms":600,"motion":{"hz":60,"stepPx":16,"relativeTo":"iris.row"}}}
+{"id":2,"op":"quit"}
+JSON
+```
+
+1. Read `trace.motion.targets[0].first` for the first step above the limit, or `max` for the largest. Compare `trace.rows[row-1]` with `trace.rows[row]`. The signed `delta` is the change in x, y, width and height. The largest corner displacement determines `stepPx`, so even a centered expansion counts. Check `steps` before interpreting zero `overLimit`. Detached or empty boxes and an unrecorded tail cannot establish continuity.
+2. Check `delayed` on that step and `trace.motion.gaps` for the first and longest callback gaps. A gap above 1.5 expected intervals counts as delayed. Explicit endpoints have `delayed:null`. A large step across a long gap has no intermediate evidence. Repeat in a warm session before attributing it to an animation. These measurements cannot establish dropped display frames.
+3. Look in `trace.motion.events` for trusted pointer presses, moves while pressed, releases and cancellations. Compare the event timestamp `ms` with `observedMs` at the capture listener. A release and re-grip with the same `nextRow` had no sample between them. The browser's `pointerId` is independent of the inspector's finger number. Check `eventsTruncated` before drawing conclusions from a missing input. At most 256 events are retained.
+
+Use an integer `hz` from 30 to 240 and a nonnegative `stepPx`. Omit `relativeTo` for viewport motion. Otherwise include the reference in `targets` and use a stable container. Its initial size sets the scale for the other boxes. This removes shared translation and positive axis-aligned scaling. Layout resizing, rotation and perspective need separate checks. The original viewport bounds stay in `trace.rows`. In Playwright, pass the same motion options as the fifth argument to `traceBounds`.
+
+The [Inbox replay](../evidence/verification/inspection-motion/README.md) shows why it helps to record the first swipe separately. The same motion could cross a long callback gap on first use and stay below the step limit on both retries.
+
+### Compare motion across backgrounds
+
 For repeatable slider, switch and button tests use a motion matrix. The player has a controlled input clock and records both the visible face and the geometry requested by the glass layer.
 
 ```sh

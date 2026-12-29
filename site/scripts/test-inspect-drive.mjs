@@ -386,6 +386,9 @@ test("malformed or out-of-scope input emits a sanitized error and the next comma
     [{op:"tap",target:"route.save",edges:true},"bad-edges"],
     [{op:"verify",target:"route.save",targets:["map.block"]},"bad-target"],
     [{op:"click",target:"route.save",trace:{targets:["route.save"],ms:0}},"bad-trace"],
+    ...[null,{hz:0,stepPx:1},{hz:60,stepPx:-1},{hz:120,stepPx:1,relativeTo:"unknown"},
+      {hz:60,stepPx:4,selector:"private-sentinel"}].map(motion=>
+      [{op:"click",target:"route.save",trace:{targets:["route.save"],motion}},"bad-trace"]),
     [{op:"click",target:"route.save",trace:{targets:["missing"]}},"unknown-trace-target"],
     [{op:"click",target:"#private-sentinel"},"bad-target"],[{op:"move",x:10,y:20},"no-press"],
     [{op:"tap",target:"route.save",x:390,y:10},"bad-point"],[{op:"wait",ms:5001},"bad-duration"]

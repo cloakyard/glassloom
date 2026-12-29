@@ -1,3 +1,5 @@
+import {motionReport,validateMotion} from "./motion.mjs";
+
 // One browser task takes the geometry and hit stack from the same layout.
 // Only fixture names, opted-in handles, enums, numbers and flags cross the page boundary.
 // Anonymous IDs describe DOM order in this snapshot. Query again after edits.
@@ -324,15 +326,16 @@ export async function verifyTargets(page,targets,point,{edges=false}={}) {
 
 // Follow the same nodes through an action, even if a rerender assigns
 // their IDs to replacements. Sampling never dispatches an event itself.
-export async function traceBounds(page,targets,act,ms=500) {
+export async function traceBounds(page,targets,act,ms=500,motion) {
   if (!Array.isArray(targets) || !targets.length || targets.length>16 ||
       !targets.every(id=>typeof id==="string" && /^[A-Za-z][\w.-]{0,63}$/.test(id)) ||
       new Set(targets).size!==targets.length || !Number.isInteger(ms) || ms<1 || ms>5000)
     throw new TypeError("Provide 1–16 distinct target IDs and 1–5000 ms");
+  if (motion!==undefined) validateMotion(targets,motion);
   const nodes = await page.evaluateHandle(snapshot,{mode:"handles",targets});
   let sampler;
   try {
-    sampler = await nodes.evaluateHandle(elements=>{
+    sampler = await nodes.evaluateHandle((elements,recordInput)=>{
       if (elements.some(el=>!el)) return null;
       const start = performance.now(), rows = [];
       const round = value=>Math.round(value*1000)/1000;
@@ -345,26 +348,44 @@ export async function traceBounds(page,targets,act,ms=500) {
         rows.push({ms:round(performance.now()-start),bounds});
       };
       sample();
-      let timer;
+      let timer, controller, eventsTruncated = false;
+      const events = [];
+      if (recordInput) {
+        // Mark the next sample at dispatch without forcing extra layout.
+        // A lift and another grip can both precede that same sample.
+        controller = new AbortController();
+        const observe = event=>{
+          if (!event.isTrusted || (event.type==="pointermove" && !event.buttons)) return;
+          if (events.length>=256 || rows.length>=1800) { eventsTruncated=true; return; }
+          events.push({type:event.type,pointer:event.pointerType,pointerId:event.pointerId,primary:event.isPrimary,
+            ms:round(event.timeStamp-start),observedMs:round(performance.now()-start),nextRow:rows.length});
+        };
+        for (const type of ["pointerdown","pointermove","pointerup","pointercancel"])
+          window.addEventListener(type,observe,{capture:true,passive:true,signal:controller.signal});
+      }
       const tick = ()=>{
         sample();
         if (rows.length<1800) timer = requestAnimationFrame(tick);
       };
       timer = requestAnimationFrame(tick);
+      const cancel = ()=>{
+        cancelAnimationFrame(timer);
+        controller?.abort();
+      };
       return {
         end:async ms=>{
           const actionMs = round(performance.now()-start);
           await new Promise(resolve=>setTimeout(resolve,ms));
-          cancelAnimationFrame(timer);
+          cancel();
           sample();
-          return {clockStart:start,actionMs,rows};
+          return {clockStart:start,actionMs,rows,events,eventsTruncated};
         },
-        cancel:()=>cancelAnimationFrame(timer)
+        cancel
       };
-    });
+    },motion!==undefined);
     if (!await sampler.evaluate(rec=>!!rec)) throw new RangeError("Unknown trace target");
     const result = await act();
-    const {clockStart,actionMs,rows} = await sampler.evaluate((rec,ms)=>rec.end(ms),ms);
+    const {clockStart,actionMs,rows,events,eventsTruncated} = await sampler.evaluate((rec,ms)=>rec.end(ms),ms);
     const frames = rows.slice(1,-1);
     const gaps = frames.slice(1).map((r,i)=>r.ms-frames[i].ms).sort((a,b)=>a-b);
     const round = value=>Math.round(value*1000)/1000;
@@ -377,8 +398,10 @@ export async function traceBounds(page,targets,act,ms=500) {
         stretchPx:round(Math.max(...widths)-width),compressionPx:round(width-Math.min(...widths)),
         maxTravelPx:round(Math.max(...rects.map(([a,b,w,h])=>Math.hypot(a-x+(w-width)/2,b-y+(h-height)/2))))};
     });
-    return {result,clockStart,trace:{targets,actionMs,frames:frames.length,truncated:frames.length>=1799,
-      p50Ms:percentile(.5),p95Ms:percentile(.95),summary,rows}};
+    const trace = {targets,actionMs,frames:frames.length,truncated:frames.length>=1799,
+      p50Ms:percentile(.5),p95Ms:percentile(.95),summary,rows};
+    if (motion) trace.motion = motionReport(trace,motion,events,eventsTruncated);
+    return {result,clockStart,trace};
   } finally {
     if (sampler) {
       await sampler.evaluate(rec=>rec?.cancel()).catch(()=>{});

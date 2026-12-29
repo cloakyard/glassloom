@@ -6,6 +6,7 @@ import {after,before,test} from "node:test";
 import {fileURLToPath,pathToFileURL} from "node:url";
 import {chromium} from "playwright";
 import {diagnoseHit,inspectTree,targetHandle,traceBounds,verifyTargets} from "./inspect/tree.mjs";
+import {motionReport} from "./inspect/motion.mjs";
 import {renderInspection} from "./view-inspection.mjs";
 
 let browser;
@@ -471,10 +472,80 @@ test("live traces measure a changed box and preserve identity through removal",a
   assert.equal(trace.rows.at(-1).bounds[1],null);
   assert.doesNotMatch(JSON.stringify(trace),/private-title/);
   assert.equal(trace.frames+2,trace.rows.length);
+  assert(!("motion" in trace));
   let called = false;
   for (const ids of [[],["play","play"],["missing"]])
     await assert.rejects(traceBounds(page,ids,()=>{ called=true; }));
   assert(!called);
+});
+
+test("motion locates the first jump on a real re-grip inside a moving and scaling panel",async t=>{
+  const page = await fixture(t,`
+    <div id="panel" style="position:absolute;left:0;top:0;width:100px;height:80px;transform-origin:0 0">
+      <button id="play" style="position:absolute;left:10px;top:10px;width:40px;height:20px">private-title</button>
+    </div>`);
+  await page.evaluate(()=>{
+    const play = document.querySelector("button");
+    let presses = 0;
+    play.onpointerdown = ()=>{
+      if (++presses===1) play.parentElement.style.transform = "translate(20px,20px) scale(1.5,1.25)";
+      else Object.assign(play.style,{left:"22px",width:"48px"});
+    };
+  });
+  const {trace} = await traceBounds(page,["panel","play"],async ()=>{
+    await page.mouse.click(30,20);
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    await page.mouse.click(65,45);
+    // Exclude scripted input. Force one genuinely late callback with a
+    // bounded long task, independent of the browser's usual refresh rate.
+    await page.evaluate(()=>new Promise(resolve=>{
+      window.dispatchEvent(new PointerEvent("pointerup"));
+      requestAnimationFrame(()=>{
+        const start = performance.now();
+        while (performance.now()-start<65) {}
+        requestAnimationFrame(resolve);
+      });
+    }));
+  },50,{hz:60,stepPx:5,relativeTo:"panel"});
+  const {events,eventsTruncated,gaps,targets:[play]} = trace.motion;
+  assert.deepEqual(events.map(e=>e.type),["pointerdown","pointerup","pointerdown","pointerup"]);
+  assert(events.every(e=>e.pointer==="mouse" && e.primary));
+  assert(!eventsTruncated);
+  assert(trace.summary[1].maxTravelPx>50,"viewport movement includes the panel");
+  assert.equal(play.overLimit,1);
+  assert.equal(play.first.row,events[2].nextRow);
+  assert.deepEqual(play.first.delta,[12,0,8,0]);
+  assert.equal(play.max.stepPx,20);
+  assert.equal(play.steps,trace.rows.length-1);
+  assert.equal(gaps.intervals,trace.frames-1);
+  assert(gaps.delayed>=1 && gaps.max.gapMs>=60);
+  assert.equal(gaps.first.ms,trace.rows[gaps.first.row].ms);
+  assert.doesNotMatch(JSON.stringify(trace),/private-title/);
+});
+
+test("motion never joins across missing boxes or grades endpoint waits as callback gaps",()=>{
+  const panel = [0,0,160,80], box = [10,10,40,20];
+  const rows = [
+    [0,panel,box],[70,panel,box],[87,panel,[5,10,50,20]],[104,panel,null],
+    [135,panel,[70,10,40,20]],[151,[0,0,0,0],box],[167,panel,box],[400,panel,[90,10,40,20]]
+  ].map(([ms,ref,rect])=>({ms,bounds:[ref,rect]}));
+  const inspect = truncated=>motionReport({rows,targets:["panel","play"],truncated},
+    {hz:60,stepPx:4,relativeTo:"panel"},[],false);
+  const {targets:[play],gaps} = inspect(false);
+  assert.equal(play.steps,3);
+  assert.equal(play.overLimit,2);
+  assert.deepEqual(play.first.delta,[-5,0,10,0],"centered expansion");
+  assert.equal(play.first.stepPx,5);
+  assert.equal(play.max.stepPx,80);
+  assert.equal(play.max.delayed,null);
+  assert.equal(gaps.delayed,1);
+  assert.deepEqual(gaps.max,{row:4,ms:135,gapMs:31});
+  const capped = inspect(true);
+  assert.equal(capped.targets[0].max.stepPx,5);
+  assert.equal(capped.targets[0].steps,2);
+  assert.deepEqual(capped.gaps,gaps);
+  rows[3].bounds[1] = [0,0,0,0];
+  assert.deepEqual(inspect(true),capped,"a display:none box has no observed trajectory");
 });
 
 test("report nested glass and uneven corners without reading content or flagging flat children",async t=>{
