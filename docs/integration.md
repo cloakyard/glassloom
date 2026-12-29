@@ -2697,7 +2697,33 @@ The canvas fills and clips to its parent. Use `draw.clipped(bounds, |layer| ...)
 
 To test a hit, convert the pointer to local coordinates and call `path.contains(local, rule)` with the same rule as the fill. With `FillRule::EvenOdd`, a second contour cuts a hole regardless of direction. With `FillRule::NonZero`, reverse the inner contour to cut a hole. Curves are approximated for hit testing. The host owns gestures, focus and accessible names.
 
-For nested circular rectangles, pass the enclosing reader’s geometry to `GlassContainerShape::new(g, px(38.))`. Put `shape.relative(rgb(0x1ba8bb))` inside an evenly padded child to inherit circular corners. Use `shape.concentric(rgb(0x1ba8bb))` for continuous corners. With 8 pt of padding, both have a 30 pt radius. For a nearer parent, construct a new shape from that parent’s `GlassGeometryReader`. For a concentric child each corner follows the larger of its two adjacent insets. Call `shape.concentric_glass(GlassMaterial::Regular, px(12.))` on the child to keep at least 12 pt of rounding when space allows. For a custom canvas, use `shape.concentric_shape(child_bounds, px(12.))` and pass that same outline to painting and pointer tests. In a right-to-left layout call `shape.mirrored()` on the container before resolving either. The relative circular variant retains a single radius based on the smallest gap.
+### Match a child to its container
+
+Wrap the padded parent in `GlassCornerScope` to give its descendants a shared corner radius. The closest scope wins. A 38 pt parent with 8 pt of padding gives the child a 30 pt radius.
+
+```rust
+use glassloom::{GlassCornerScope, GlassMaterial, GlassShape};
+use glassloom::gpui::{div, prelude::*, px};
+
+fn inset_lens() -> impl IntoElement {
+    GlassCornerScope::new(
+        px(38.),
+        div().size_full().p(px(8.)).child(
+            GlassShape::concentric_glass(GlassMaterial::Regular, px(12.)),
+        ),
+    )
+}
+```
+
+Place the result in a sized parent over a painted backdrop. Each corner subtracts the larger of its two adjacent insets. The 12 pt minimum applies where space permits and becomes the radius if there is no scope. The scope reads in-app layout. It cannot read the operating system’s window corners.
+
+For a moving surface, update the scope radius on each animation frame. Add `.direction(GlassLayoutDirection::RightToLeft)` to the scope for mirrored insets. Inside a custom canvas, resolve `GlassShape::concentric(bounds, px(12.), window)` during prepaint and save that shape and its bounds for both painting and hit testing.
+
+If your app already measures the parent, use `GlassContainerShape::new(g, px(38.))` with its `GlassGeometry`. Call `.mirrored()` before resolving a right-to-left layout. Choose `.relative(color)` for a circular corner based on the smallest gap, `.concentric(color)` for a continuous fill, or `.concentric_shape(child_bounds, px(12.))` for an explicit outline.
+
+On the Web, set `data-gl-container` and a CSS border radius on the parent. Pass `concentricLayer(button, () => ({}), {minimum: 12})` in the `layers` array of `mountSurface`. The layer follows the closest marked container or `.gl-window` through wrappers and shadow slots. It falls back to the direct parent. Keep the button in the DOM for keyboard and pointer input. See the [Web motion checks](../evidence/verification/concentric-web/README.md).
+
+Run `cargo run --locked -p glassloom --example shapes -- --inherited-study` to compare solid and live corners. Press C to step through nested and mirrored layouts or M to animate the reversal.
 
 Run the [wave example](../crates/glassloom/examples/paths.rs) with `cargo run --locked -p glassloom --example paths` on Mac or `cargo run --locked --manifest-path ports/linux/Cargo.toml --example paths` on Linux. Drag the slider to change the waves behind glass. Append `-- --study` and press C to cycle through the [SwiftUI comparison](research.md#nested-corners-and-vector-paths).
 

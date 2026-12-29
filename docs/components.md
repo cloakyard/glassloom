@@ -4,15 +4,15 @@
 
 Choose a control in the [0.3 developer catalog](controls.md). This verification record keeps every SwiftUI role, including grouped actions, variants and deferred work.
 
-**127 of 134 verified on all 4 platforms. 7 partial and 0 planned.**
+**128 of 134 verified on all 4 platforms. 6 partial and 0 planned.**
 
-24 of 536 component–platform pairs still need verification (4.5% pending). 536 have evidence (100.0%), including 24 partial and 512 verified comparisons.
+21 of 536 component–platform pairs still need verification (3.9% pending). 536 have evidence (100.0%), including 21 partial and 515 verified comparisons.
 
 | Platform | Verified | Partial | Planned | Still to verify |
 | --- | ---: | ---: | ---: | ---: |
-| macOS | 128 | 6 | 0 | 6 |
-| Linux | 128 | 6 | 0 | 6 |
-| Windows | 127 | 7 | 0 | 7 |
+| macOS | 129 | 5 | 0 | 5 |
+| Linux | 129 | 5 | 0 | 5 |
+| Windows | 128 | 6 | 0 | 6 |
 | Web | 129 | 5 | 0 | 5 |
 
 Each target needs a separate check on each platform. Partial results stay open. These counts measure verification coverage. The time needed varies by control and platform.
@@ -33,7 +33,7 @@ Must have covers the workflows required for 1.0. Good to have can ship as compar
 | --- | ---: | ---: | ---: | ---: |
 | Must have | 45 | 45 | 180/180 | 0 |
 | Good to have | 53 | 49 | 212/212 | 13 |
-| Post-1.0 | 36 | 33 | 144/144 | 11 |
+| Post-1.0 | 36 | 34 | 144/144 | 8 |
 
 ## Glass and grouping
 
@@ -209,7 +209,7 @@ Must have covers the workflows required for 1.0. Good to have can ship as compar
 | [`Rectangle`](https://developer.apple.com/documentation/swiftui/shapes) | Must have | `GlassShape` | [Verified](../evidence/verification/shapes/README.md) | [Verified](../evidence/verification/shapes/README.md) | [Verified](../evidence/verification/shapes/README.md) | [Verified](../evidence/verification/shapes/README.md) | Filled and stroked silhouettes and hit regions. Check clipping and fractional pixel alignment. |
 | [`RoundedRectangle`](https://developer.apple.com/documentation/swiftui/shapes) | Must have | `GlassShape` | [Verified](../evidence/verification/shapes/README.md) | [Verified](../evidence/verification/shapes/README.md) | [Verified](../evidence/verification/shapes/README.md) | [Verified](../evidence/verification/shapes/README.md) | Circular corner fills, strokes and hit regions. Check continuous corners, animation and clipping. |
 | [`UnevenRoundedRectangle`](https://developer.apple.com/documentation/swiftui/shapes) | Post-1.0 | `GlassShape` | [Verified](../evidence/verification/desktop-shape-masks/README.md) | [Verified](../evidence/verification/desktop-shape-masks/README.md) | [Verified](../evidence/verification/desktop-shape-masks/README.md) | [Verified](../evidence/verification/glass-shape-masks/README.md) | All four targets verified live masks, asymmetric and colliding radii, hit ownership and interpolation samples. Extend the desktop study to clocked reversals. |
-| [`ConcentricRectangle`](https://developer.apple.com/documentation/swiftui/shapes) (variant of `ContainerRelativeShape`) | Post-1.0 | `GlassContainerShape::concentric` | [Partial](../evidence/verification/desktop-shape-masks/README.md) | [Partial](../evidence/verification/desktop-shape-masks/README.md) | [Partial](../evidence/verification/desktop-shape-masks/README.md) | [Verified](../evidence/verification/concentric-web/README.md) | Web verified automatic parent geometry, interruption and reversal. Desktop verified explicit containers. Check automatic parent resolution and live animation on desktop. |
+| [`ConcentricRectangle`](https://developer.apple.com/documentation/swiftui/shapes) (variant of `ContainerRelativeShape`) | Post-1.0 | `GlassCornerScope` | [Verified](../evidence/verification/inherited-corners/README.md) | [Verified](../evidence/verification/inherited-corners/README.md) | [Verified](../evidence/verification/inherited-corners/README.md) | [Verified](../evidence/verification/concentric-web/README.md) | Automatic parent resolution, nested replacement, mirrored insets and reversal passed. Desktop checked solid and live contours. Web checked interruption, wrapper motion and reattachment. |
 | [`ContainerRelativeShape`](https://developer.apple.com/documentation/swiftui/shapes) | Good to have | `GlassContainerShape::relative` | [Verified](../evidence/verification/canvas/mac/README.md) | [Verified](../evidence/verification/canvas/guests/README.md) | [Verified](../evidence/verification/canvas/guests/README.md) | [Verified](../evidence/verification/shape-parity/README.md) | All four targets verified inherited corners, including nested insets and radii that shrink to zero. Check asymmetric desktop padding and fractional scales. |
 | [`DefaultGlassEffectShape`](https://developer.apple.com/documentation/swiftui/shapes) (variant of `glassEffect`) | Good to have | `GlassSurface::default_shape` | [Verified](../evidence/verification/shapes/response/README.md) | [Verified](../evidence/verification/shapes/response/README.md) | [Partial](../evidence/interaction/shapes/windows/light/results.json) | [Verified](../evidence/verification/shapes/scroll/README.md) | Default capsule geometry, backdrop response and accessibility passed on Mac and Linux. Web verified eight shapes and scroll return. Check the Windows compact dark gray rim, delayed input and physical inertia. |
 | [`Circle`](https://developer.apple.com/documentation/swiftui/shapes) | Must have | `GlassShape` | [Verified](../evidence/verification/shapes/README.md) | [Verified](../evidence/verification/shapes/README.md) | [Verified](../evidence/verification/shapes/README.md) | [Verified](../evidence/verification/shapes/README.md) | Fill, stroke and hit regions. Check animated highlights and clipping. |

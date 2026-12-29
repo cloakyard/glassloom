@@ -161,7 +161,7 @@ Choose a control by task. On desktop, use the same Rust types on macOS, Windows 
 | [Rectangle](integration.md#draw-shapes) | `GlassShape` | `shapeLayer` | — |
 | [RoundedRectangle](integration.md#draw-shapes) | `GlassShape` | `shapeLayer` | — |
 | [UnevenRoundedRectangle](integration.md#draw-shapes) | `GlassShape` | — | — |
-| [ContainerRelativeShape](integration.md#draw-a-path-in-a-canvas) | `GlassContainerShape::relative`, `GlassContainerShape::concentric` | `createContainerShape` | `ConcentricRectangle` |
+| [ContainerRelativeShape](integration.md#draw-a-path-in-a-canvas) | `GlassContainerShape::relative`, `GlassCornerScope` | `createContainerShape` | `ConcentricRectangle` |
 | [Circles and ellipses](integration.md#draw-shapes) | `GlassShape` | — | `Circle`, `Ellipse` |
 | [Capsule](integration.md#draw-shapes) | `GlassShape` | `shapeLayer` | — |
 | [Path](integration.md#draw-a-path-in-a-canvas) | `GlassPath` | `mountCanvas` | — |
