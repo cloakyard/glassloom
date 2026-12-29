@@ -31,7 +31,13 @@ function indexOf(thickness) {
   return index;
 }
 
-export function standardFinish({thickness, blurScale = 1, tintScale = 1, brightness = 0, saturation = 1.3},
+// Maximum channel distance from black (dark) or white (light) for both
+// live ink roles at 4.5:1, including rounding. Match material.rs.
+const darkRange = [99, 96, 92, 83, 75];
+const lightRange = [104, 92, 80, 62, 47];
+const protectedSolidInk = [95, 101, 104, 108, 112];
+
+export function standardFinish({thickness, blurScale = 1, tintScale = 1, brightness = 0, saturation = 1.3, protectText = false},
   dark, contrast) {
   const index = indexOf(thickness);
   if (![blurScale, tintScale, saturation].every(n => Number.isFinite(n) && n >= 0 && n <= 2)
@@ -44,9 +50,23 @@ export function standardFinish({thickness, blurScale = 1, tintScale = 1, brightn
   }
   const opacity = (dark ? darkRows : lightRows)[index][3] * tintScale;
   const tone = (dark ? [86, 77, 69, 60, 54] : [180, 193, 205, 215, 222])[index] + brightness;
-  return {blur: blur[index] * blurScale, tint: Math.min(1, opacity),
+  const finish = {blur: blur[index] * blurScale, tint: Math.min(1, opacity),
     tone: Math.max(0, Math.min(255, tone)) / 255,
     saturation: Math.min(2 - (2 - saturation) * (.15 / .7), saturation * (1.85 / 1.3))};
+  if (protectText === true) {
+    // Bound the saturated backdrop before the shader clips it. Scale the
+    // whole mix toward the safe endpoint without a per-pixel branch.
+    const limit = (dark ? darkRange : lightRange)[index] / 255;
+    const offset = finish.tint * (dark ? finish.tone : 1 - finish.tone);
+    const span = offset + (1 - finish.tint) * Math.max(1, finish.saturation);
+    if (span > limit) {
+      const gain = limit / span;
+      finish.tint = 1 - (1 - finish.tint) * gain;
+      const distance = offset * gain / finish.tint;
+      finish.tone = dark ? distance : 1 - distance;
+    }
+  }
+  return finish;
 }
 
 const gray = (v, alpha = 1) => `rgb(${v} ${v} ${v} / ${alpha})`;
@@ -56,8 +76,9 @@ const gray = (v, alpha = 1) => `rgb(${v} ${v} ${v} / ${alpha})`;
 export function materialPaint(target, thickness) {
   const index = indexOf(thickness);
   let previous;
-  return ({live, dark, contrast}) => {
-    const state = Number(live) + 2 * Number(dark) + 4 * Number(contrast);
+  return ({live, dark, contrast}, protectText = false) => {
+    const protectSolid = protectText === true && !live && !dark && !contrast;
+    const state = Number(live) + 2 * Number(dark) + 4 * Number(contrast) + 8 * Number(protectSolid);
     if (previous === state) return;
     previous = state;
     const rows = contrast ? (dark ? highDark : highLight) : (dark ? darkRows : lightRows);
@@ -66,6 +87,7 @@ export function materialPaint(target, thickness) {
     target.style.setProperty("--gl-material-face", live ? "transparent" : gray(face));
     target.style.setProperty("--gl-material-primary", live && !contrast ? gray(ink, dark ? darkPrimary[index] : .72) : gray(primary));
     target.style.setProperty("--gl-material-secondary",
-      live && !contrast ? gray(ink, dark ? darkSecondary[index] : lightSecondary[index]) : gray(secondary));
+      live && !contrast ? gray(ink, dark ? darkSecondary[index] : lightSecondary[index]) :
+        gray(protectSolid ? protectedSolidInk[index] : secondary));
   };
 }

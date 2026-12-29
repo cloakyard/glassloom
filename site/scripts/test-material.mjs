@@ -54,6 +54,29 @@ export async function record(browser, live, scale, {setup, output, surface = "We
       assert.equal(await page.locator("#blurScale").isEnabled(), live && state !== "bare" && state !== "opaque");
       if (live ? state !== "live" : state !== "restored") continue;
       if (output) {
+        const protect = page.locator("#protect");
+        assert(await protect.isEnabled());
+        await protect.check();
+        await capture("text/" + theme + "-protected");
+        if (live) {
+          await page.locator("#swap").check();
+          await capture("text/" + theme + "-protected-shift");
+          await page.locator("#swap").uncheck();
+          await page.locator("#solid").check();
+          await capture("text/" + theme + "-opaque");
+          assert(await protect.isEnabled());
+          await protect.uncheck();
+          await capture("text/" + theme + "-plain-opaque");
+          await protect.check();
+          await page.locator("#solid").uncheck();
+          await capture("text/" + theme + "-protected-return");
+          await page.evaluate(() => globalThis.requestMaterialContrast(true));
+          await capture("text/" + theme + "-contrast-protected");
+          await page.evaluate(() => globalThis.requestMaterialContrast(false));
+        }
+        await page.locator("#restore").click();
+        assert(!(await protect.isChecked()));
+        await capture("text/" + theme + "-default");
         // Developer override exercises the live GPU route, while the
         // platform preference below lets the chart bypass it completely.
         await page.evaluate(() => globalThis.requestMaterialContrast(true));

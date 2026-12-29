@@ -82,9 +82,16 @@ export function defaultGlassLayer(target, finish = () => ({})) {
 export function materialLayer(target, thickness, profile = () => ({})) {
   const present = materialPaint(target, thickness);
   const layer = shapeLayer(target);
-  return {target, present, material(box, scale, dark) {
-    return {...layer.material(box, scale), standard: {...profile(dark), thickness}};
-  }};
+  // Keep the policy on the layer. Restoring solid ink after device loss
+  // must not call into a profile that may itself revoke the surface.
+  return {
+    target, protectText: false,
+    present(state) { present(state, this.protectText); },
+    material(box, scale, dark) {
+      const standard = {...profile(dark), thickness, protectText: this.protectText};
+      return {...layer.material(box, scale), standard};
+    },
+  };
 }
 
 // Only built-in hooks can describe all their writes before touching the

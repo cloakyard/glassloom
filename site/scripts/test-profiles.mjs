@@ -7,6 +7,7 @@ import "../../ports/web/profile-schema.mjs";
 import {GlassProfiles} from "../../ports/web/profiles.mjs";
 import {glassParameters} from "../../ports/web/parameters.mjs";
 import {lensParameters, prepareLayers} from "../../ports/web/glass.mjs";
+import {materialLayer} from "../../ports/web/surface.mjs";
 
 const v1 = "glassloom-calibration-v1\n";
 const v2 = "glassloom-calibration-v2\n";
@@ -146,6 +147,45 @@ for (const [index, [thickness, blur, lightTint, darkTint, lightTone, darkTone]] 
     const solid = lensParameters({...lens, contrast: true});
     const face = (dark ? 0 : 210) + index * 10;
     assert.deepEqual([solid[7], solid[8], solid[12], solid[24]], [0, 1, Math.fround(face / 255), 1]);
+    const guarded = {...lens, standard: {thickness, protectText: true}};
+    assert.deepEqual(lensParameters({...guarded, contrast: true}), solid);
+    assert.deepEqual(lensParameters({...lens, standard: {thickness, protectText: false}}), standard);
+    const colors = new Map();
+    const layer = materialLayer({style: {setProperty: (name, value) => colors.set(name, value)}},
+      thickness, () => { throw new Error("a solid fallback cannot query live profiles"); });
+    const fallback = {live: false, dark, contrast: false};
+    const light = n => .05 + (n <= 10 ? n / 3294.6 : ((n / 255 + .055) / 1.055) ** 2.4);
+    const color = key => Number(colors.get("--gl-material-" + key).match(/^rgb\((\d+)/)[1]);
+    layer.present(fallback);
+    const original = new Map(colors);
+    layer.protectText = true;
+    layer.present(fallback);
+    for (const role of ["primary", "secondary"]) {
+      const ratio = light(color(role)) / light(color("face"));
+      assert(Math.max(ratio, 1 / ratio) >= 4.5);
+    }
+    layer.protectText = false;
+    layer.present(fallback);
+    assert.deepEqual(colors, original);
+    layer.present({...fallback, live: true});
+    for (const profiles of [pair, tuned]) {
+      for (const tintScale of [0, 1, 2]) for (const saturation of [0, 1.3, 2]) for (const brightness of [-64, 0, 64]) {
+        const standard = {thickness, protectText: true, tintScale, saturation, brightness};
+        const p = lensParameters({...box, dark, profiles, standard});
+        const spill = Math.max(0, p[24] - 1);
+        const channel = value => Math.round(255 * Math.min(1, Math.max(0, p[8] * p[12] + (1 - p[8]) * value)));
+        assert(p[8] > 0 && p[8] <= 1 && p[12] >= 0 && p[12] <= 1);
+        assert.equal(p[8] < 1, tintScale < 2);
+        for (const role of ["primary", "secondary"]) {
+          const [, ink, alpha] = colors.get("--gl-material-" + role).match(/^rgb\((\d+) \d+ \d+ \/ ([\d.]+)\)$/);
+          for (let n = channel(-spill); n <= channel(1 + spill); n++) {
+            const text = n + (Number(ink) - n) * Number(alpha);
+            const ratio = light(Math.round(text) + (dark ? -2 : 2)) / light(n);
+            assert(Math.max(ratio, 1 / ratio) >= 4.5, [dark, thickness, role, n, text].join(" "));
+          }
+        }
+      }
+    }
   }
 }
 

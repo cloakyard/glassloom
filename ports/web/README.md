@@ -1335,6 +1335,16 @@ surface.invalidate();
 
 The exported `thicknesses` are `ultraThin`, `thin`, `regular`, `thick` and `ultraThick`. The shader samples the layers in order. A button can refract the material below it. Its strength is independent of the material profile. Set `blurScale`, `tintScale` and `saturation` from 0 to 2 and `brightness` from −64 to 64. The defaults are 1, 1, 1.3 and 0. For direct draws, pass `standard: {thickness: "thin", blurScale: 1.5}` with the rectangle and radius.
 
+For small text, use the layer’s `protectText` flag. It defaults to `false`. Set it before mounting to protect the first solid frame. When changing it later, call `surface.invalidate()`.
+
+```js
+const layer = materialLayer(panel, "ultraThin");
+layer.protectText = true;
+const surface = mountSurface({art, canvas, shader, paintBackdrop, layers: [layer]});
+```
+
+Protection targets 4.5∶1 for the two supplied ink roles inside the material. It can lighten or darken the live face and adjusts secondary ink on light solid fallbacks. Keep labels clear of partially covered corners. For direct GPU draws, pass `standard: {thickness: "ultraThin", protectText: true}` and provide your own matching text and fallback. The profile callback controls optical tuning only.
+
 Reduce Transparency, forced colors and GPU loss select the opaque treatment. Increased contrast selects a separate solid palette with five distinct tones and two levels of ink. It takes precedence over Reduce Transparency. The preference applies to standard materials independently of Liquid Glass strength. The [reference chart](../../evidence/verification/material-contrast/) compares live patches, stripe blur and increased contrast with SwiftUI on macOS 27.3.1. The [reduced-transparency reference](../../evidence/interaction/material/swiftui/) covers the other solid palette. These checks use controlled backgrounds and browser preference emulation. Live vibrancy can still differ on real artwork.
 
 ## Anchor a panel and edit a color

@@ -1651,7 +1651,11 @@ fn summary(window: &Window) -> impl IntoElement {
 }
 ```
 
-Text opacity varies with thickness and appearance. Check both text roles on the brightest and darkest parts of your actual backdrop. On the [dark Ultra Thin test](../evidence/verification/material-finish/README.md), secondary text over a light band measured 3.68∶1. Use increased contrast for small text on difficult backgrounds.
+Text opacity varies with thickness and appearance. Check both text roles on the brightest and darkest parts of your actual backdrop. On the [dark Ultra Thin test](../evidence/verification/material-finish/README.md), secondary text over a light band measured 3.68∶1. With small-text protection, that same secondary sample reached 7.09∶1.
+
+For small text, configure the material before resolving its foreground. In Rust, call `.protect_text(true)` on `GlassMaterialSurface`. On the Web, set `layer.protectText = true` on the result of `materialLayer`. Call `surface.invalidate()` after changing the setting on a mounted layer. Try **Protect small text** in the [material studio](../site/src/pages/showcase/materials.astro) or press **G** in the desktop Material example.
+
+The option targets 4.5∶1 for both supplied text colors on the fully covered face. It limits the live backdrop contribution, so light plates may brighten and dark plates may darken. Solid fallback preserves the face and primary ink and adjusts secondary ink on three light materials. Keep text away from rounded edges. Test your own labels if you use custom ink, partial opacity, or another layer between text and material.
 
 Resolve the foreground after configuring the surface on each render. The default follows the window. Use `.appearance(WindowAppearance::Dark)` for a local dark background. The same override selects the matching profile and text colors. Use `.opaque(true)` to request a solid treatment. macOS Reduce Transparency and Windows builds without `windows-glass` also select the solid palette.
 

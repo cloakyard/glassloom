@@ -13,6 +13,7 @@ pub struct Chart {
     pub dark: bool,
     opaque: bool,
     contrast: bool,
+    protect_text: bool,
     trace: bool,
 }
 
@@ -30,13 +31,18 @@ impl Chart {
             dark: false,
             opaque: false,
             contrast: false,
+            protect_text: false,
             trace: std::env::var_os("GLASS_TRACE_FIXTURE").is_some(),
         }
     }
 
     pub fn snapshot(&self) -> serde_json::Value {
-        serde_json::json!({"shifted": self.shifted, "bare": self.bare, "dark": self.dark,
-            "opaque": self.opaque, "contrast": self.contrast})
+        let mut state = serde_json::json!({"shifted": self.shifted, "bare": self.bare, "dark": self.dark,
+            "opaque": self.opaque, "contrast": self.contrast});
+        if self.protect_text {
+            state["protectText"] = true.into();
+        }
+        state
     }
 
     fn input(&mut self, e: &KeyDownEvent, _: &mut Window, cx: &mut Context<Self>) {
@@ -46,6 +52,7 @@ impl Chart {
         match e.keystroke.key.as_str() {
             "s" => self.shifted = !self.shifted,
             "h" => self.contrast = !self.contrast,
+            "g" => self.protect_text = !self.protect_text,
             "b" => self.bare = !self.bare,
             "d" => self.dark = !self.dark,
             "o" => self.opaque = !self.opaque,
@@ -120,6 +127,7 @@ impl Render for Chart {
         for (i, thickness) in GlassMaterialThickness::ALL.into_iter().enumerate() {
             let surface = GlassMaterialSurface::new(thickness, px(16.))
                 .appearance(appearance)
+                .protect_text(self.protect_text)
                 .increased_contrast(self.contrast)
                 .opaque(self.opaque);
             let ink = surface.foreground(w);
