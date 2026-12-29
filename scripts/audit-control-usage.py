@@ -34,7 +34,7 @@ SIGNALS = {
 }
 # A qualified call or a method on a receiver whose type could be inferred.
 BUILDERS = set("divider spacer bottom_accessory scopes suggestions visibility_toggle new_document_button "
-               "launch_scene paste_button review".split())
+               "launch_scene paste_button review relative concentric".split())
 PROXIES = set("ToolbarItem toolbar ToolbarOverflowMenu OutlineGroup DisclosureGroup "
               "LazyHGrid LazyVGrid LazyHStack LazyVStack contextMenu ForEach".split())
 LEXEMES = re.compile(r"""//[^\n]*|/\*.*?\*/|'(?:\\.|[^'\\])'|r(#+)".*?"\1""" r'|"(?:\\.|[^"\\])*"', re.S)
@@ -98,11 +98,22 @@ def matches(signal, refs):
     return signal in refs
 
 
-def classify(name, rust):
+def view_commands():
+    # Notebook constructs the whole View menu. Follow its actual group composition.
+    source = LEXEMES.sub(" ", (CRATE / "src/commands.rs").read_text())
+    body = re.search(r"pub fn view\(\) -> Self \{(.*?)\}", source, re.S)
+    if not body:
+        raise ValueError("Review the GlassCommandMenu::view factory")
+    return set(re.findall(r"\.group\((GlassCommandGroup::\w+)\(\)\)", body[1]))
+
+
+def classify(name, rust, view_groups):
     if name == "SettingsLink":
         # A button next to a settings window is insufficient.
         return "unresolved", []
     signals = SIGNALS.get(name, rust.replace(",", "")).split()
+    if rust in view_groups:
+        return "proxy", [rust, "GlassCommandMenu::view"]
     if name.startswith("Lazy"):
         suffix = ".lanes" if name.endswith("Grid") else ".items"
         signals = [s + suffix for s in signals]
@@ -116,13 +127,14 @@ def classify(name, rust):
 
 def inventory():
     groups, owners = consumers()
+    view_groups = view_commands()
     rows = []
     for section in json.loads((ROOT / "docs/swiftui-components.json").read_text()):
         for entry in section["items"]:
             if not entry.get("rust"):
                 continue
             name = entry["name"]
-            kind, signals = classify(name, entry["rust"])
+            kind, signals = classify(name, entry["rust"], view_groups)
             symbols = set(re.findall(r"Glass\w+", entry["rust"]))
             if not symbols <= owners.keys():
                 raise ValueError(f"Check missing definitions for {symbols - owners.keys()}")
