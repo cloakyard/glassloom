@@ -60,9 +60,9 @@ def scores(array):
     return {name: round(float(v), 6) for name, v in zip(SHAPES, array, strict=True)}
 
 
-def contours(frames, target, scale, mode):
+def contours(frames, target, scale, mode, hits=None):
     """Grade geometry independently of the selected lens's flat-field brightness."""
-    assert mode in ("masks", "opaque")
+    assert mode in ("masks", "opaque", "hits")
     assert frames.shape == target.shape
     assert np.array_equal(frames[0], frames[-1]), (mode, "return frame")
     n = 80 * scale
@@ -74,7 +74,7 @@ def contours(frames, target, scale, mode):
     # Test the changed region alone. A static or lagging corner can otherwise
     # borrow most of its score from a large rectangle common to both states.
     changes = iou(observed[9:15] ^ observed[8:14], target[9:15] ^ target[8:14])
-    floor = .995 if mode == "masks" else .99
+    floor = .99 if mode == "opaque" else .995
     for row, col in np.argwhere(overlap < floor):
         raise AssertionError((mode, "overlap", int(row), SHAPES[col], float(overlap[row, col])))
     for step, col in np.argwhere(changes < .90):
@@ -87,7 +87,7 @@ def contours(frames, target, scale, mode):
     assert not np.any(outside & observed), (mode, "leaked coverage")
     band = ~(inside | outside)
     edge_errors = (observed ^ target).sum(axis=(-1, -2)) / band.sum(axis=(-1, -2))
-    return {
+    result = {
         "comparisons": int(overlap.size),
         "minimumOverlap": scores(overlap.min(axis=0)),
         "lowestRow": {name: int(k) for name, k in zip(SHAPES, overlap.argmin(axis=0), strict=True)},
@@ -96,6 +96,33 @@ def contours(frames, target, scale, mode):
         "minimumTransitionOverlap": scores(changes.min(axis=0)),
         "restored": True,
     }
+    if hits is not None:
+        # Independently compare the submitted pixels with the shared Rust hit
+        # predicate. A shape must not create invisible targets around the rim.
+        match = iou(observed, hits)
+        assert match.min() >= floor, (mode, "hit registration", match.min(axis=0))
+        result["minimumHitRegistration"] = scores(match.min(axis=0))
+    return result
+
+
+def containment(folder, scale):
+    with Image.open(folder / f"contains-{scale}.png") as image:
+        assert image.mode == "L" and image.size == (480 * scale, STEPS * CELL * scale)
+        frames = cells(np.asarray(image), scale)
+    assert np.all((frames == 0) | (frames == 255)), "nonbinary hit field"
+    return frames
+
+
+def grade_hits(folder):
+    by_scale = {}
+    for scale in (1, 2):
+        target = reference(scale)
+        frames = containment(folder, scale)
+        result = contours(frames, target, scale, "hits")
+        result["points"] = frames.size
+        result["disagreements"] = int(np.count_nonzero((frames == 255) ^ target))
+        by_scale[str(scale)] = result
+    return by_scale
 
 
 def response(first, shifted, target, scale):
@@ -115,7 +142,7 @@ def response(first, shifted, target, scale):
             for i, name in enumerate(("clear", "regular", "frosted"))}
 
 
-def grade(folder):
+def grade(folder, *, hits_folder=None):
     host = json.loads((folder / "host.json").read_text(encoding="utf-8-sig"))
     scale = host["scale"]
     assert type(scale) is int and scale in (1, 2)
@@ -124,14 +151,16 @@ def grade(folder):
 
     def read(stem):
         rgb = RGB(folder / f"{stem}.png")
-        assert rgb.shape == (640 * scale, 480 * scale, 3), (stem, rgb.shape)
-        gray = np.asarray(Image.fromarray(rgb).convert("L"))
+        assert rgb.shape in ((640 * scale, 480 * scale, 3), (704 * scale, 480 * scale, 3)), (stem, rgb.shape)
+        # Some drivers capture the keyboard controls below the shape board.
+        gray = np.asarray(Image.fromarray(rgb[:640 * scale]).convert("L"))
         return cells(gray, scale)
 
+    hits = None if hits_folder is None else containment(hits_folder, scale) == 255
     result = {"host": host}
     for mode in ("masks", "opaque"):
         pages = np.concatenate([read(f"{mode}{page}") for page in range(4)])
-        result[mode] = contours(pages, target, scale, mode)
+        result[mode] = contours(pages, target, scale, mode, hits)
     result["response"] = response(read("stripes0"), read("stripes8"), target, scale)
     return result
 
@@ -139,11 +168,17 @@ def grade(folder):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--captures", type=Path, default=ARCHIVE)
-    parser.add_argument("--host", choices=HOSTS)
+    parser.add_argument("--host", choices=(*HOSTS, "hits"))
     parser.add_argument("--check-recorded", action="store_true")
     args = parser.parse_args()
-    names = [args.host] if args.host else HOSTS
-    result = {name: grade(args.captures / name) for name in names}
+    names = [args.host] if args.host else ("hits", *HOSTS)
+    hits = args.captures / "hits"
+    result = {}
+    for name in names:
+        if name == "hits":
+            result[name] = grade_hits(hits)
+        else:
+            result[name] = grade(args.captures / name, hits_folder=hits if hits.exists() else None)
     if args.check_recorded:
         recorded = json.loads((ARCHIVE / "results.json").read_text())
         for name in names:

@@ -29,6 +29,20 @@ class DesktopShapeMasks(unittest.TestCase):
                 self.assertEqual(result["transitions"], 18)
                 self.assertEqual(min(result["minimumOverlap"].values()), 1.0)
 
+    def test_prior_physical_radii_reject_logical_rtl_insets(self):
+        prior = study["ARCHIVE"] / "hits/prior-rtl"
+        for scale in (1, 2):
+            target = study["reference"](scale)
+            hits = study["containment"](prior, scale)
+            with self.subTest(scale=scale), self.assertRaisesRegex(AssertionError, "concentric"):
+                study["contours"](hits, target, scale, "hits")
+
+    def test_hit_ownership_tracks_painted_rtl_corners(self):
+        hits = self.target.copy()
+        hits[1, 1] = hits[2, 1]
+        with self.assertRaisesRegex(AssertionError, "hit registration"):
+            study["contours"](self.frames, self.target, 1, "masks", hits)
+
     def test_extreme_ellipse_replaced_by_capsule(self):
         self.frames[3, 0, 74:86, 14:146] = 175
         with self.assertRaisesRegex(AssertionError, "ellipse"):
