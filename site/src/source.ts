@@ -1,4 +1,9 @@
 export const sources = [
+  { path: "evidence/verification/swipe-motion/README.md", file: "swipe-motion", label: "Swipe actions and SwiftUI row motion" },
+  { path: "evidence/verification/selection-handoff/README.md", file: "selection-handoff", label: "Focus changes during a tab or picker drag" },
+  { path: "evidence/verification/column-focus/README.md", file: "column-focus", label: "Navigation column focus redirects" },
+  { path: "evidence/verification/search-shadow/README.md", file: "tablet-search-shadow", label: "Tablet Search in Web components" },
+  { path: "evidence/performance/metal/plan/dependencies/prefix/README.md", file: "mixed-profile-planning", label: "Planning mixed glass layers" },
   { path: "evidence/verification/table-scroll/README.md", file: "table-scroll", label: "Dragging through a scrolling table" },
   { path: "evidence/verification/slider-focus/README.md", file: "slider-key-focus", label: "Slider drags interrupted by keyboard focus" },
   { path: "evidence/verification/library-shadow/README.md", file: "library-shadow", label: "Place Library menus in Web components" },

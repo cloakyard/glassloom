@@ -6,11 +6,15 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 **0.3.0-dev.1** · [Try Glassloom 0.3 from source](docs/integration.md#try-glassloom-03) · [Open release checks](docs/roadmap.md#release-milestones)
 
+[Swipe actions](evidence/verification/swipe-motion/README.md) follow the measured touch pickup and release of SwiftUI lists on iPhone and iPad. Catch the row during its return to continue dragging. The `spring` option controls settling and respects Reduce Motion.
+
+[Tabs and pickers](evidence/verification/selection-handoff/README.md) cancel held selections when focus moves. [Tablet Search](evidence/verification/search-shadow/README.md) stays active inside closed Web components. [Navigation columns](evidence/verification/column-focus/README.md) keep the next keystroke in the editor the app selected.
+
 [Web tables](evidence/verification/table-scroll/README.md) keep the insertion line aligned when rows scroll under a held pointer. Moving to the edge continues from the visible rows.
 
 [Range and media sliders](evidence/verification/slider-focus/README.md) cancel an interrupted seek if keyboard focus moves away during a drag. [Place Library menus](evidence/verification/library-shadow/README.md) keep keyboard and touch actions working inside nested Web components.
 
-[Metal and Direct3D 11](evidence/performance/metal/plan/dependencies/README.md) skip unnecessary overlap checks when grouping glass layers. Moving one lens among 24 or 32 used 20.7–27.3% less planning time on M2 Max. A mixed group of 24 took 2.8–8.1% longer.
+The [shared Metal and Direct3D 11 planner](evidence/performance/metal/plan/dependencies/prefix/README.md) skips redundant overlap checks. On the M2 Max, a mixed group of 24 used 16.4–16.6% less planning time. Moving one lens among 24 or 32 used 22.6–30.5% less. Three moving lenses took about 2% longer in two of three runs.
 
 [Touch command bars](evidence/verification/menu-focus/adjacent/README.md) can use `touchPlacement: "avoid-overlap"` to keep neighboring buttons reachable. Field Notes opts in. The default follows SwiftUI’s menu placement.
 
