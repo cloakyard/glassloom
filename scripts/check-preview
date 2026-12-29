@@ -20,6 +20,10 @@ python=${PYTHON:-python3}
 "$python" scripts/verify-material-text.py
 "$python" scripts/verify-material-text.py --balanced
 "$python" scripts/verify-material-photos.py
+"$python" scripts/verify-material-motion.py
+"$python" scripts/test_material_motion.py
+"$python" scripts/verify-status-mac.py
+"$python" scripts/test_status_mac.py
 "$python" scripts/verify-default-windows.py --check-recorded
 "$python" -m unittest discover -s scripts -p test_default_windows.py
 "$python" scripts/verify-notebook-layout.py | diff -u evidence/verification/notebook-layout/results.json -
@@ -27,6 +31,10 @@ node site/scripts/test-profiles.mjs
 node site/scripts/test-window-visibility.mjs
 "$python" -m unittest scripts.test_share_preview
 "$python" scripts/verify-share-preview.py
+"$python" scripts/check-webkit-share --check-recorded
+"$python" scripts/test_share_destination.py
+"$python" scripts/verify-help-routing.py
+"$python" evidence/verification/shapes/coarse-rim/verify.py > /dev/null
 "$python" -m unittest scripts.test_library_settings_link scripts.test_postcard scripts.test_postcard_preview
 "$python" scripts/verify-library-settings-link.py --check-recorded
 "$python" scripts/verify-postcard-preview.py
