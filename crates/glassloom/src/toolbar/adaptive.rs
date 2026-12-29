@@ -273,14 +273,23 @@ impl GlassAdaptiveToolbar {
                 flex += usize::from(!self.trailing && slot.flexible());
             }
         }
-        let full = width + self.title_width;
+        // Reserve More once for commands that never appear inline. If a
+        // group collapses it joins the same menu, with its own gap policy.
+        let permanent = !self.overflow.is_empty();
+        let mut overflow_gap = permanent.then_some(if slots.is_empty() {
+            px(0.)
+        } else {
+            m.overflow_gap
+        });
+        let reserved = overflow_gap.map_or(px(0.), |gap| gap + m.diameter);
+        let full = width + self.title_width + reserved;
         let margin = if collapsed_at == Some(full) {
             m.restore_margin
         } else {
             px(0.)
         };
-        let mut overflow_gap = None;
-        if !slots.is_empty() && full + margin > available {
+        let collapse = !slots.is_empty() && full + margin > available;
+        if collapse {
             // Only sort on overflow. Each removal subtracts one capsule and
             // its adjoining gap. Both ends of the visible range move inward.
             let mut removal: Vec<_> = (0..slots.len()).rev().collect();
@@ -297,6 +306,7 @@ impl GlassAdaptiveToolbar {
                 }
                 if first == end {
                     width = m.diameter;
+                    flex = 0;
                     overflow_gap = Some(px(0.));
                     break;
                 }
@@ -318,11 +328,13 @@ impl GlassAdaptiveToolbar {
                     break;
                 }
             }
+        } else {
+            width += reserved;
         }
         let rest = (available - width).max(px(0.));
-        // While More is visible the title and surviving groups stay put.
+        // During collapse the title and surviving groups stay put.
         // Even a fixed spacer before the hidden group yields its slack to More.
-        let leading = if flex != 0 || (self.trailing && overflow_gap.is_some()) {
+        let leading = if flex != 0 || (self.trailing && collapse) {
             rest.min(self.title_width)
         } else {
             rest
@@ -338,13 +350,13 @@ impl GlassAdaptiveToolbar {
             leading,
             extra: if self.trailing { px(0.) } else { share },
             overflow_gap: overflow_gap.map(|gap| {
-                if self.trailing || stretch {
+                if collapse && (self.trailing || stretch) {
                     gap + share
                 } else {
                     gap
                 }
             }),
-            collapsed_at: overflow_gap.map(|_| full),
+            collapsed_at: collapse.then_some(full),
         }
     }
 }
@@ -367,6 +379,7 @@ pub struct GlassAdaptiveToolbar {
     title_width: Pixels,
     metrics: GlassToolbarMetrics,
     slots: Vec<Slot>,
+    overflow: Vec<GlassControlGroup>,
     next: Option<GlassToolbarSpacer>,
     trailing: bool,
     more: SharedString,
@@ -422,6 +435,7 @@ impl GlassAdaptiveToolbar {
             title_width,
             metrics: GlassToolbarMetrics::default(),
             slots: Vec::new(),
+            overflow: Vec::new(),
             next: None,
             trailing: false,
             more: "More".into(),
@@ -452,6 +466,17 @@ impl GlassAdaptiveToolbar {
                 before: self.next.take(),
                 group,
             });
+        }
+        self
+    }
+
+    /// Append commands that stay in More at every width, after any displaced
+    /// groups. One action becomes a row, multiple actions become a submenu.
+    /// An empty group leaves the layout unchanged. Inline icons, spacers and
+    /// priorities have no effect inside the menu.
+    pub fn overflow_group(mut self, group: GlassControlGroup) -> Self {
+        if !group.actions.is_empty() {
+            self.overflow.push(group);
         }
         self
     }
@@ -601,7 +626,7 @@ impl RenderOnce for Resolved {
             .items_center()
             .when(rtl, |el| el.flex_row_reverse());
         #[cfg(target_os = "macos")]
-        if !bar.slots.is_empty() {
+        if !bar.slots.is_empty() || !bar.overflow.is_empty() {
             tools = tools.child(super::titlebar::area());
         }
         let mut commands = GlassMenuItems::default();
@@ -610,10 +635,13 @@ impl RenderOnce for Resolved {
             .iter()
             .zip(&layout.visible)
             .filter(|(_, show)| !**show)
-            .map(|(slot, _)| slot.group.actions.iter().map(|a| a.id.clone()).collect())
+            .map(|(slot, _)| &slot.group)
+            .chain(&bar.overflow)
+            .map(|group| group.actions.iter().map(|a| a.id.clone()).collect())
             .collect();
         let mut have_group = false;
         let mut restore = None;
+        let mut fallback = None;
         let mut inline = HashMap::new();
         let state = focus.read(cx);
         let more = state.more.clone();
@@ -635,29 +663,48 @@ impl RenderOnce for Resolved {
         }
         let state = focus.read(cx);
         let mut focused_command_collapsed = false;
-        for (slot, show) in bar.slots.into_iter().zip(layout.visible) {
-            let gap = slot.gap(bar.metrics);
-            let flexible = slot.flexible();
-            let mut group = slot.group;
-            if show {
+        let return_to_row = more.is_focused(window);
+        // Changing an existing inline command to a permanent menu item is
+        // also a collapse. Preserve its focus just like a width change.
+        let regular = bar
+            .slots
+            .into_iter()
+            .zip(layout.visible)
+            .map(|(slot, show)| {
+                let space = show.then(|| {
+                    slot.gap(bar.metrics)
+                        + if slot.flexible() {
+                            layout.extra
+                        } else {
+                            px(0.)
+                        }
+                });
+                (slot.group, space)
+            });
+        for (mut group, space) in regular.chain(bar.overflow.into_iter().map(|g| (g, None))) {
+            if let Some(space) = space {
                 for action in &group.actions {
                     let handle = action
                         .focus
                         .clone()
                         .or_else(|| state.inline.get(&action.id).cloned())
                         .unwrap_or_else(|| cx.focus_handle());
-                    if !action.disabled
-                        && (origin.as_ref() == Some(&action.id)
-                            || (layout.overflow_gap.is_none()
+                    if return_to_row && !action.disabled {
+                        let removing_more = layout.overflow_gap.is_none();
+                        if removing_more && fallback.is_none() {
+                            fallback = Some(handle.clone());
+                        }
+                        if origin.as_ref() == Some(&action.id)
+                            || (removing_more
                                 && restore.is_none()
-                                && state.displaced.iter().flatten().any(|id| id == &action.id)))
-                    {
-                        restore = Some(handle.clone());
+                                && state.displaced.iter().flatten().any(|id| id == &action.id))
+                        {
+                            restore = Some(handle.clone());
+                        }
                     }
                     inline.insert(action.id.clone(), handle);
                 }
                 if have_group {
-                    let space = gap + if flexible { layout.extra } else { px(0.) };
                     tools = tools.child(div().flex_none().w(space));
                 }
                 group.material = bar.material.over(group.material);
@@ -681,7 +728,7 @@ impl RenderOnce for Resolved {
                 commands = group.append(commands);
             }
         }
-        let return_to_row = more.is_focused(window);
+        let restore = restore.or(fallback);
         if let Some(gap) = layout.overflow_gap {
             if gap > px(0.) {
                 tools = tools.child(div().flex_none().w(gap));
@@ -884,6 +931,48 @@ mod tests {
             immediate.arrange(px(120.), narrow.collapsed_at).visible,
             [true, true]
         );
+    }
+
+    #[test]
+    fn permanent_commands_reserve_one_trigger_and_restore_only_the_inline_group() {
+        let toolbar = super::super::GlassToolbar::adaptive("tools", div(), px(120.))
+            .trailing()
+            .group(group(0, 1))
+            .overflow_group(group(1, 1))
+            .overflow_group(group(2, 2));
+        let wide = toolbar.arrange(px(500.), None);
+        assert_eq!(wide.visible, [true]);
+        assert_eq!(wide.leading, px(420.));
+        assert_eq!(wide.overflow_gap, Some(px(8.)));
+        assert!(wide.collapsed_at.is_none());
+        assert_eq!(toolbar.arrange(px(200.), None).visible, [true]);
+        let hidden = toolbar.arrange(px(199.5), None);
+        assert_eq!(hidden.visible, [false]);
+        assert_eq!(hidden.overflow_gap, Some(px(43.5)));
+        assert_eq!(hidden.collapsed_at, Some(px(200.)));
+        assert_eq!(
+            toolbar.arrange(px(211.5), hidden.collapsed_at).visible,
+            [false]
+        );
+        let restored = toolbar.arrange(px(212.), hidden.collapsed_at);
+        assert_eq!(restored.visible, [true]);
+        assert_eq!(restored.overflow_gap, Some(px(8.)));
+        assert!(restored.collapsed_at.is_none());
+    }
+
+    #[test]
+    fn permanent_menu_without_inline_actions_keeps_all_unused_width_for_the_title() {
+        let bar = super::super::GlassToolbar::adaptive("tools", div(), px(120.))
+            .overflow_group(group(0, 0));
+        assert_eq!(bar.arrange(px(100.), None).overflow_gap, None);
+        let bar = bar.overflow_group(group(1, 2)).trailing();
+        let wide = bar.arrange(px(210.), None);
+        assert_eq!(wide.leading, px(174.));
+        assert_eq!(wide.overflow_gap, Some(px(0.)));
+        assert!(wide.collapsed_at.is_none());
+        let narrow = bar.arrange(px(36.), None);
+        assert_eq!(narrow.leading, px(0.));
+        assert_eq!(narrow.overflow_gap, Some(px(0.)));
     }
 
     #[test]
