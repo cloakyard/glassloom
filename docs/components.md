@@ -15,7 +15,7 @@
 
 Each target needs a separate check on each platform. Partial results stay open. These counts measure verification coverage. The time needed varies by control and platform.
 
-The [release roadmap](roadmap.md) measures milestones separately. This inventory tracks user-facing SwiftUI controls, containers, scenes and selected presentation modifiers. It groups styles under their control. It covers the equivalents we want to support, including some interactions with iOS references. Platform-specific references, legacy APIs and companion frameworks appear separately at the end.
+The [release roadmap](roadmap.md) measures milestones separately. This inventory tracks user-facing SwiftUI controls, containers, scenes and selected presentation modifiers. It groups styles under their control. It covers the equivalents we want to support, including some interactions with iOS references. Platform-specific references and companion frameworks appear separately at the end.
 
 Compare the native default first. Apply glass only where the reference uses it. Shared foundations, such as text and layout, can use GPUI directly when the comparison passes. A planned check can cover a capability GPUI already has.
 
@@ -247,16 +247,6 @@ Reference only. Excluded from parity totals.
 | [`WKNotificationScene`](https://developer.apple.com/documentation/swiftui/watchkit-integration) | watchOS notification scene lifecycle. |
 | [`CameraCaptureAccessory`](https://developer.apple.com/documentation/swiftui/scenes) | Camera capture accessory integration on supported Apple devices. |
 | [`ExternalNonInteractiveAccessory`](https://developer.apple.com/documentation/swiftui/scenes) | External display accessory content on supported Apple devices. |
-
-## Legacy SwiftUI references
-
-Reference only. Excluded from parity totals.
-
-| Apple API | Scope |
-| --- | --- |
-| [`NavigationView`](https://developer.apple.com/documentation/swiftui/navigation) | Check migration to NavigationStack and NavigationSplitView. |
-| [`MenuButton`](https://developer.apple.com/documentation/swiftui/menus-and-commands) | Use Menu for new implementations. |
-| [`ContextMenu`](https://developer.apple.com/documentation/swiftui/menus-and-commands) | Compare the contextMenu modifier on current releases. |
 
 ## Companion frameworks
 

@@ -228,16 +228,6 @@
     ]
   },
   {
-    "title": "Legacy SwiftUI references",
-    "topic": "navigation",
-    "reference": true,
-    "items": [
-      {"name": "NavigationView", "check": "Check migration to NavigationStack and NavigationSplitView."},
-      {"name": "MenuButton", "check": "Use Menu for new implementations.", "topic": "menus-and-commands"},
-      {"name": "ContextMenu", "check": "Compare the contextMenu modifier on current releases.", "topic": "menus-and-commands"}
-    ]
-  },
-  {
     "title": "Companion frameworks",
     "topic": "technology-specific-views",
     "reference": true,
