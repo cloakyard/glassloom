@@ -535,8 +535,10 @@ impl View {
                 _ => {}
             }
             if end {
-                if request.is_some() {
-                    live.drag = None;
+                if let Some(op) = &request {
+                    if let Some(Drag::Row(grab)) = live.drag.take() {
+                        live.expect_move(&self.data, op, Some(grab.origin));
+                    }
                 } else {
                     live.interrupt_drag();
                 }

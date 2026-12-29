@@ -228,7 +228,7 @@ impl TableEditor {
                 };
                 view.live.update(cx, |live, _| {
                     live.editor = None;
-                    live.reveal_after_move = live.state.current();
+                    live.expect_move(&view.data, &request, None);
                 });
                 self.dismiss(w, cx);
                 (handler.submit)(request, w, cx);

@@ -253,6 +253,8 @@ impl GlassTable {
     /// selection and Alt-Up/Down shifts a contiguous group. This replaces
     /// [Self::on_move]. Call [GlassTableData::move_rows] and notify the host
     /// to accept. Selection, cursor and anchor remain keyed by row ID.
+    /// The next paint reveals the moved selection if it fits. Keeping the
+    /// same data snapshot rejects the drop and restores its scroll origin.
     pub fn on_move_rows(
         mut self,
         handler: impl Fn(GlassTableGroupMove, &mut Window, &mut App) + 'static,
@@ -274,6 +276,14 @@ impl GlassTable {
     }
 }
 
+// Reconcile an input request only after the host supplies the next projection.
+// The selected row can move to a different index or the host can reject it.
+struct PendingMove {
+    cursor: usize,
+    source: GlassTableData,
+    drag_origin: Option<Pixels>,
+}
+
 struct Interaction {
     bounds: gpui::Bounds<Pixels>,
     layout: Layout,
@@ -284,7 +294,7 @@ struct Interaction {
     drag: Option<Drag>,
     headers: std::collections::HashMap<SharedString, FocusHandle>,
     editor: Option<Rc<TableEditor>>,
-    reveal_after_move: Option<usize>,
+    pending_move: Option<PendingMove>,
     active_at: Option<(usize, Point<Pixels>)>,
     state: GlassTableState,
 }
@@ -300,6 +310,31 @@ impl Interaction {
             _ => {}
         }
         None
+    }
+
+    fn expect_move(
+        &mut self,
+        data: &GlassTableData,
+        request: &GlassTableGroupMove,
+        drag_origin: Option<Pixels>,
+    ) {
+        // A direct grip need not select its row on contact. A host that
+        // selects that row on drop should still get the same reveal.
+        let cursor = match request.rows.as_slice() {
+            [row] => *row,
+            [] => return,
+            _ => {
+                let Some(cursor) = self.state.current() else {
+                    return;
+                };
+                cursor
+            }
+        };
+        self.pending_move = Some(PendingMove {
+            cursor,
+            source: data.clone(),
+            drag_origin,
+        });
     }
 
     fn reveal(&self, index: usize, body: Pixels) {
@@ -473,7 +508,7 @@ impl View {
             };
             if let Some(request) = request {
                 self.live
-                    .update(cx, |live, _| live.reveal_after_move = Some(id));
+                    .update(cx, |live, _| live.expect_move(&self.data, &request, None));
                 (change.submit)(request, w, cx);
             }
         } else {
@@ -533,7 +568,7 @@ impl RenderOnce for GlassTable {
                 focus,
                 headers: Default::default(),
                 editor: None,
-                reveal_after_move: None,
+                pending_move: None,
                 active_at: None,
                 state: GlassTableState::default(),
             }
@@ -610,18 +645,23 @@ impl RenderOnce for GlassTable {
                 live.interrupt_drag();
             }
             live.state = self.state;
-            if let Some(id) = live.reveal_after_move.take()
-                && live.state.current() == Some(id)
-                && let Some(index) = ids.iter().position(|&r| r == id)
-            {
-                let target = layout.move_target(
-                    &ids,
-                    &live.state,
-                    index,
-                    body,
-                    live.reader.vertical_offset(),
-                );
-                live.reveal(target, body);
+            if let Some(pending) = live.pending_move.take() {
+                if self.data.same_snapshot(&pending.source) {
+                    if let Some(offset) = pending.drag_origin {
+                        live.reader.set_vertical_offset(offset);
+                    }
+                } else if live.state.current() == Some(pending.cursor)
+                    && let Some(index) = ids.iter().position(|&r| r == pending.cursor)
+                {
+                    let target = layout.move_target(
+                        &ids,
+                        &live.state,
+                        index,
+                        body,
+                        live.reader.vertical_offset(),
+                    );
+                    live.reveal(target, body);
+                }
             }
             live.active_at = None;
             if live.drag.as_ref().is_some_and(|drag| {
