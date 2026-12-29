@@ -31,7 +31,7 @@ The [independent app review](independent-apps.md) found direct matches for 94 of
 
 ## Cost of the Web entry
 
-On December 29, 2026 we traced the files loaded during a clean ES module import on Node 26.15.1. The first two builds differ only in packaging of the three app controllers. The third moves fixed capture commands into the app. The fourth build checks a command against the same target it invokes. The last row uses [direct imports](../../../ports/web/README.md#load-only-the-controls-a-page-uses) from the same trimmed build.
+On December 29, 2026 we traced the files loaded during a clean ES module import on Node 26.15.1. The first two builds differ only in packaging of the three app controllers. The third moves fixed capture commands into the app. The fourth build checks a command against the same target it invokes. The fifth protects marked text, normalizes single-line paste and avoids unchanged replacements. The last row uses [direct imports](../../../ports/web/README.md#load-only-the-controls-a-page-uses) from that build.
 
 | Import | Eager modules | Raw JavaScript bytes |
 | --- | ---: | ---: |
@@ -39,9 +39,10 @@ On December 29, 2026 we traced the files loaded during a clean ES module import 
 | Full entry after removal, glassloom-071387ad40bd2ea2 | 57 | 889,216 |
 | After device preset removal, glassloom-827f5224ebe13c85 | 57 | 888,773 |
 | After command validation, glassloom-be5c6eb2d8b7393d | 57 | 889,145 |
+| After editing fixes, glassloom-34da3d01636d58ea | 57 | 889,865 |
 | Surface, shader loader, button, slider, switch and picker | 19 | 383,129 |
 
-The default entry now loads 23,691 fewer bytes of JavaScript. Direct imports avoid another 506,016 bytes for the illustrated form. These measurements exclude compression, CSS, shaders, lazy loading, bundler optimizations and runtime timing.
+The default entry now loads 22,971 fewer bytes of JavaScript. Direct imports avoid another 506,736 bytes for the illustrated form. These measurements exclude compression, CSS, shaders, lazy loading, bundler optimizations and runtime timing.
 
 ## Checks after removing the presets
 
@@ -56,9 +57,11 @@ On December 29, 2026 the development package passed the following checks on an A
 
 ### Web
 
-The [Web consumer](../../web/consumer.json) passed from source and from the extracted ZIP in Chromium 161, Firefox 162 and WebKit 27.2. Two builds produced the same 480,802-byte ZIP with SHA-256 `a604e7690ef3a731064bbbf235c71cd28df81487711fd0fb70ac8611e46b1e40`. All 85 manifest checks passed. Separate imports tested the default entry and both optional Library controllers. A test that restored only the direct device preset in a temporary module failed as expected.
+The [Web consumer](../../web/consumer.json) passed from source and from the extracted ZIP in Chromium 161, Firefox 162 and WebKit 27.2. Both reports matched byte for byte. Two builds produced the same 481,103-byte ZIP with SHA-256 `3f5b7f3d3c2bdd64197bb5e84e05c18d09625683894403badbc8a8b2242edec3`. All 85 manifest checks passed. Separate imports from the extracted ZIP tested the default entry and both optional Library controllers. A previous test that restored only the direct device preset in a temporary module failed as expected.
 
-All 3,848 interaction replays passed. Against the previous package, 3,836 records matched after accounting for the module name. Four swipe traces differed by at most 0.11 CSS pixels at an edge. Eight unmounted picker records differed in focus timing. With separate checks for immediate cleanup and [focus after paint](../../verification/lazy-picker-handoff/README.md#focus-after-teardown), three runs of all 648 picker cases then matched byte for byte. The original Firefox Library fixture occasionally missed an Escape keydown. Its cause remains open.
+All 3,848 interaction replays passed. After accounting for the module name, 3,831 records matched the previous run. Four swipe traces differed by at most 0.05 CSS pixels at an edge. Thirteen old picker records had sampled focus before paint. With the [current focus check](../../verification/lazy-picker-handoff/README.md#focus-after-teardown), all 648 picker records matched across both packages, and three runs of the new package matched byte for byte.
+
+The [Library keyboard replay](../../../site/scripts/test-library-consumer.mjs) passed 40 times on each package in Firefox 162.0.1, split evenly between light and dark appearances. After a resize, the profile input received a trusted Escape keydown and the result list kept its selection through the next bare key. The cause of the earlier intermittent missing keydown remains open.
 
 ### Command dispatch
 
@@ -68,6 +71,12 @@ A closed menu used to look up the target again after checking availability. The 
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Toolbar | 2,000 | 1,000 | 1,000 | 1,000 | 1,000 |
 | Keyboard shortcut | 3,000 | 1,000 | 2,000 | 1,000 | 1,000 |
+
+### Unchanged replacements
+
+In each browser the same [test](web-actions.jsonl) replaced 4,096 occurrences of a line with equivalent text 30 times. It rotated through LF, CR and CRLF endings. The old build marked the document dirty and allocated 30 full style buffers totaling 245,760 bytes. The revised build left the document clean and allocated zero full style buffers. An actual edit changed 4,096 matches with one buffer in each build. This counts full-length `Uint8Array` allocations during replacement, excluding strings, other objects and rendering.
+
+The [editing tests](../../verification/menu-focus/selection/README.md#paste-between-a-note-and-a-title) also preserved formatting, selection and history and kept marked text out of menu commands.
 
 ### Catalog
 
@@ -82,7 +91,7 @@ python3 scripts/audit-control-usage.py
 node site/scripts/audit-control-usage.mjs
 ```
 
-To compare command callbacks, pass the two extracted module directories to [the measurement script](../../../site/scripts/measure-command-dispatch.mjs).
+To compare command callbacks and style buffers, pass the two extracted module directories to [the measurement script](../../../site/scripts/measure-command-dispatch.mjs).
 
 ```sh
 node site/scripts/measure-command-dispatch.mjs "$PREVIOUS_MODULE_DIR" "$CURRENT_MODULE_DIR"

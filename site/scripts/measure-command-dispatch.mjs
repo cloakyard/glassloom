@@ -1,4 +1,4 @@
-// Compare closed-menu callback counts in two extracted, versioned module directories.
+// Compare command callbacks and replacement work in two extracted Web modules.
 import assert from "node:assert/strict";
 import {join, resolve, basename} from "node:path";
 import {chromium, firefox, webkit} from "playwright";
@@ -35,6 +35,31 @@ async function measure() {
     }
     commands.destroy();
     bar.remove();
+
+    const {createTextDocument} = await import("/" + version + "/text-document.mjs");
+    const doc = createTextDocument("x\n".repeat(4096));
+    // Count full-document style buffers only during the synchronous edit.
+    // A real edit of the same length checks the counter in both versions.
+    const Bytes = window.Uint8Array;
+    let buffers = 0;
+    try {
+      window.Uint8Array = new Proxy(Bytes, {
+        construct(target,args) {
+          const array = Reflect.construct(target,args);
+          if (array.byteLength === doc.text.length) buffers++;
+          return array;
+        },
+      });
+      let changes = 0;
+      for (let i=0; i<10; i++) {
+        for (const value of ["x\n","x\r","x\r\n"]) changes += doc.replaceAll("x\n",value);
+      }
+      result[version].unchanged = {changes,buffers,bytes:buffers*doc.text.length,dirty:doc.dirty};
+      buffers = 0;
+      result[version].changed = {changes:doc.replaceAll("x\n","y\n"),buffers};
+    } finally {
+      window.Uint8Array = Bytes;
+    }
   }
   return result;
 }
@@ -55,6 +80,8 @@ for (const engine of [chromium, firefox, webkit]) {
       assert.equal(result.before[input].runs, 1000);
       assert.deepEqual(result.after[input], {reads:1000, checks:1000, runs:1000});
     }
+    for (const side of ["before","after"]) assert.deepEqual(result[side].changed,{changes:4096,buffers:1});
+    assert.deepEqual(result.after.unchanged,{changes:0,buffers:0,bytes:0,dirty:false});
     assert.deepEqual(await page.pageErrors(), []);
     console.log(JSON.stringify({engine:engine.name(), version:browser.version(), modules, result}));
   } finally {
