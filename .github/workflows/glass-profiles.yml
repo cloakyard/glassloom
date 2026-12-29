@@ -1007,6 +1007,7 @@ jobs:
           PYTHON=/usr/bin/python3 node site/scripts/test-search-submission.mjs "$RUNNER_TEMP/unpacked/glassloom-web" --software
           node site/scripts/check-apple-gpu.mjs evidence/web/hardware/display --display
           node site/scripts/check-apple-gpu.mjs evidence/verification/hardware
+          node site/scripts/check-apple-gpu.mjs evidence/verification/hardware/bars
           node site/scripts/check-apple-gpu.mjs evidence/verification/picker/package --validation-only
           node site/scripts/check-apple-gpu.mjs evidence/verification/dock-feedback/package --validation-only
           node site/scripts/check-apple-gpu.mjs evidence/verification/control-updates/package --validation-only
