@@ -54,6 +54,12 @@ on:
       - 'scripts/animation_pressure.py'
       - 'scripts/test_animation_pressure.py'
       - 'scripts/metal_deadlines.py'
+      - 'evidence/performance/metal/dispatch/**'
+      - 'evidence/performance/metal/startup/**'
+      - 'evidence/performance/metal/ordered-depth/**'
+      - 'evidence/performance/metal/fixed-depth/**'
+      - 'evidence/performance/metal/queue-timing/**'
+      - 'evidence/performance/metal/plan/motion/live/**'
       - 'evidence/performance/metal/animation-pressure/**'
       - 'evidence/performance/metal/startup-schedule/**'
       - 'evidence/performance/metal/startup-grace/**'
@@ -70,6 +76,13 @@ on:
       - 'scripts/fixture.py'
       - 'scripts/button_optics.py'
       - 'scripts/button_scroll_metrics.py'
+      - 'scripts/moving_toolbar.py'
+      - 'reference/groups/MovingSamples.swift'
+      - 'reference/groups/GroupReference.swift'
+      - 'reference/groups/GroupMotion.swift'
+      - 'evidence/verification/moving-optics/**'
+      - 'scripts/presentation_trace.py'
+      - 'scripts/test_presentation_trace.py'
       - 'scripts/scroll_metrics.py'
       - 'scripts/toolbar_metrics.py'
       - 'scripts/toolbar_motion.py'
@@ -108,10 +121,17 @@ jobs:
             crates/glassloom
             examples
             evidence/performance/focus
+            evidence/verification/moving-optics/samples
             evidence/performance/metal/animation
             evidence/performance/metal/receipts
             evidence/performance/metal/startup-schedule
             evidence/performance/metal/startup-grace
+            evidence/performance/metal/dispatch
+            evidence/performance/metal/startup
+            evidence/performance/metal/ordered-depth
+            evidence/performance/metal/fixed-depth
+            evidence/performance/metal/queue-timing
+            evidence/performance/metal/plan/motion/live
             evidence/performance/metal/animation-pressure
             src
             patches
@@ -146,6 +166,9 @@ jobs:
         run: |
           python3 -m venv "$RUNNER_TEMP/grade"
           "$RUNNER_TEMP/grade/bin/python" -m pip install Pillow numpy
+          "$RUNNER_TEMP/grade/bin/python" scripts/moving_toolbar.py --check-recorded
+          python3 -m unittest scripts.test_presentation_trace
+          python3 evidence/performance/metal/dispatch/check.py
           PYTHON="$RUNNER_TEMP/grade/bin/python" ./scripts/replay-metal
       - name: Check the hidden window inspector against the prepared renderer
         run: |
