@@ -96,6 +96,7 @@ bool gpg_keyboard_navigation(void) {
 }
 
 typedef void (*GlassAXAction)(void *, bool);
+typedef bool (*GlassAXHit)(void *, double, double);
 
 // The menu owns focus while no command is highlighted. GPUI asks its direct
 // subviews for the focused peer, so forward that query to the active row.
@@ -151,6 +152,7 @@ void gpg_menu_peer_drop(void *ptr) {
 @interface GPGGlassButtonPeer : GPGFocusPeer <NSAccessibilityButton>
 @property(nonatomic) void *context;
 @property(nonatomic) GlassAXAction bridge;
+@property(nonatomic) GlassAXHit hit;
 @property(nonatomic) BOOL available;
 @property(nonatomic) BOOL toggle;
 @property(nonatomic) BOOL menuButton;
@@ -163,6 +165,17 @@ void gpg_menu_peer_drop(void *ptr) {
 @end
 
 @implementation GPGGlassButtonPeer
+// The native view ignores ordinary mouse hits so GPUI can track drags.
+// For accessibility use the clipped frame, then the last rendered hitbox
+// to reject covered buttons without dispatching input or changing focus.
+- (id)glassloomAccessibilityHit:(NSPoint)screen {
+    if (self.hiddenOrHasHiddenAncestor || !self.context || !self.hit ||
+        !NSPointInRect(screen, self.accessibilityFrame)) return nil;
+    NSView *host = self.superview;
+    NSPoint point = [host convertPoint:[self.window convertPointFromScreen:screen] fromView:nil];
+    CGFloat y = host.isFlipped ? point.y : NSHeight(host.bounds) - point.y;
+    return self.hit(self.context, point.x, y) ? self : nil;
+}
 - (BOOL)isAccessibilityElement { return !self.hidden; }
 - (NSString *)accessibilityRole {
     if (self.destination) return NSAccessibilityLinkRole;
@@ -189,10 +202,11 @@ void gpg_menu_peer_drop(void *ptr) {
 }
 @end
 
-void *gpg_button_peer_new(void *host, void *context, GlassAXAction action) {
+void *gpg_button_peer_new(void *host, void *context, GlassAXAction action, GlassAXHit hit) {
     GPGGlassButtonPeer *peer = [[GPGGlassButtonPeer alloc] initWithFrame:NSZeroRect];
     peer.context = context;
     peer.bridge = action;
+    peer.hit = hit;
     [(__bridge NSView *)host addSubview:peer];
     return (__bridge_retained void *)peer;
 }
@@ -235,6 +249,8 @@ void gpg_button_peer_menu(void *ptr, void *owner, bool expanded) {
 void gpg_button_peer_drop(void *ptr) {
     GPGGlassButtonPeer *peer = (__bridge_transfer GPGGlassButtonPeer *)ptr;
     peer.bridge = NULL;
+    peer.hit = NULL;
+    peer.context = NULL;
     [peer removeFromSuperview];
 }
 

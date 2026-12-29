@@ -1641,6 +1641,8 @@ impl RenderOnce for GlassButton {
                             }
                         });
                     }
+                    #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+                    let ax_hitbox = hitbox.id;
                     if !disabled || tracking != Tracking::Idle {
                         Tracking::observe_mouse(
                             window,
@@ -1663,6 +1665,7 @@ impl RenderOnce for GlassButton {
                         let visible = bounds.intersect(&window.content_mask().bounds);
                         peer.update(cx, |peer, _| {
                             if let Some(peer) = peer {
+                                peer.set_hitbox(ax_hitbox);
                                 peer.set_link(destination.as_ref().map(|url| url.as_ref()));
                                 peer.update(
                                     &label,

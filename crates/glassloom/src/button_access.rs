@@ -14,6 +14,7 @@ unsafe extern "C" {
         host: *mut c_void,
         context: *mut c_void,
         action: extern "C" fn(*mut c_void, bool),
+        hit: extern "C" fn(*mut c_void, f64, f64) -> bool,
     ) -> *mut c_void;
     fn gpg_button_peer_update(
         peer: *mut c_void,
@@ -52,8 +53,19 @@ enum FocusTarget {
 
 struct Action {
     window: AsyncWindowContext,
+    hitbox: Option<gpui::HitboxId>,
     focus: FocusTarget,
     press: super::button::PressAction,
+}
+
+extern "C" fn hit(context: *mut c_void, x: f64, y: f64) -> bool {
+    // GPUI and the native peers share the main thread. Do not publish a
+    // target during reentrant AppKit queries on a frame still being painted.
+    let action = unsafe { &*context.cast::<Action>() };
+    let at = gpui::point(gpui::px(x as f32), gpui::px(y as f32));
+    action
+        .hitbox
+        .is_some_and(|id| action.window.accessibility_hit(id, at))
 }
 
 extern "C" fn perform(context: *mut c_void, focus_only: bool) {
@@ -90,6 +102,7 @@ impl Peer {
         };
         let mut action = Box::new(Action {
             window: window.to_async(cx),
+            hitbox: None,
             focus: FocusTarget::Handle(focus),
             press,
         });
@@ -98,12 +111,16 @@ impl Peer {
                 host.ns_view.as_ptr(),
                 (&mut *action as *mut Action).cast(),
                 perform,
+                hit,
             )
         };
         Some(Self {
             view: NonNull::new(view)?,
             action,
         })
+    }
+    pub fn set_hitbox(&mut self, id: gpui::HitboxId) {
+        self.action.hitbox = Some(id);
     }
     pub fn set_link(&self, url: Option<&str>) {
         let url = url.unwrap_or_default();

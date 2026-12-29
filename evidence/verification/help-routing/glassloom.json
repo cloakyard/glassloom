@@ -10,6 +10,10 @@
       "AXMenuButton",
       "Winter studio"
     ],
+    "helpCenter" : [
+      "AXButton",
+      "Calendar help"
+    ],
     "step" : "start"
   },
   {
@@ -29,6 +33,10 @@
       "AXButton",
       "Done"
     ],
+    "helpCenter" : [
+      "AXWindow",
+      "Almanac"
+    ],
     "step" : "press"
   },
   {
@@ -39,6 +47,10 @@
       28
     ],
     "focus" : [
+      "AXButton",
+      "Calendar help"
+    ],
+    "helpCenter" : [
       "AXButton",
       "Calendar help"
     ],
@@ -61,9 +73,13 @@
       "AXButton",
       "Done"
     ],
-    "hit" : [
+    "helpCenter" : [
       "AXWindow",
       "Almanac"
+    ],
+    "hit" : [
+      "AXButton",
+      "Calendar help"
     ],
     "step" : "click"
   },
@@ -75,6 +91,10 @@
       28
     ],
     "focus" : [
+      "AXButton",
+      "Calendar help"
+    ],
+    "helpCenter" : [
       "AXButton",
       "Calendar help"
     ],
@@ -97,9 +117,13 @@
       "AXButton",
       "Done"
     ],
-    "hit" : [
+    "helpCenter" : [
       "AXWindow",
       "Almanac"
+    ],
+    "hit" : [
+      "AXButton",
+      "Calendar help"
     ],
     "step" : "click"
   },
@@ -111,6 +135,10 @@
       28
     ],
     "focus" : [
+      "AXButton",
+      "Calendar help"
+    ],
+    "helpCenter" : [
       "AXButton",
       "Calendar help"
     ],

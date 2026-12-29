@@ -54,6 +54,14 @@ private func replay(_ path: String, _ host: String, _ out: URL) throws {
         wait(0.1)
         if active(), controls().count == 1 { break }
     }
+    func probe(_ p: CGPoint) throws -> [String] {
+        var hit: AXUIElement?
+        var owner: pid_t = -1
+        AXUIElementCopyElementAtPosition(AXUIElementCreateSystemWide(), Float(p.x), Float(p.y), &hit)
+        guard let hit, AXUIElementGetPid(hit, &owner) == .success, owner == pid
+        else { throw Failure.obstructed }
+        return [text(hit, "AXRole"), name(hit)]
+    }
     func step(_ action: String, _ target: String = "Calendar help") throws -> [String: Any] {
         guard active() else { throw Failure.inactive }
         var pointer: [String]?
@@ -69,12 +77,7 @@ private func replay(_ path: String, _ host: String, _ out: URL) throws {
                 else { throw Failure.missing("AXPress") }
             } else {
                 let f = try frame(button), p = CGPoint(x: f.midX, y: f.midY)
-                var hit: AXUIElement?
-                var owner: pid_t = -1
-                AXUIElementCopyElementAtPosition(AXUIElementCreateSystemWide(), Float(p.x), Float(p.y), &hit)
-                guard let hit, AXUIElementGetPid(hit, &owner) == .success, owner == pid
-                else { throw Failure.obstructed }
-                pointer = [text(hit, "AXRole"), name(hit)]
+                pointer = try probe(p)
                 for type in [CGEventType.leftMouseDown, .leftMouseUp] {
                     let e = CGEvent(mouseEventSource: nil, mouseType: type, mouseCursorPosition: p, mouseButton: .left)!
                     e.setIntegerValueField(.mouseEventClickState, value: 1)
@@ -93,6 +96,9 @@ private func replay(_ path: String, _ host: String, _ out: URL) throws {
             let f = try frame(button)
             guard attr(button, "AXEnabled") as? Bool == true, row[name(button)] == nil
             else { throw Failure.missing(name(button)) }
+            if host == "glassloom", name(button) == "Calendar help" {
+                row["helpCenter"] = try probe(CGPoint(x: f.midX, y: f.midY))
+            }
             row[name(button)] = [f.minX, f.minY, f.width, f.height]
         }
         print(host, row)

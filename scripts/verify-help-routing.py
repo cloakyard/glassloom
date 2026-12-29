@@ -33,15 +33,10 @@ def grade(folder, web):
             elif i:
                 assert row["focus"] == ["AXButton", "Done" if opened else LABEL], row
             if row["step"] == "click":
-                hit = ["AXButton", LABEL]
-                if host == "swiftui":
-                    assert row["hit"] == hit
-                else:
-                    assert row["hit"] in [hit, ["AXWindow", "Almanac"]]
-                    if row["hit"] != hit:
-                        print(
-                            "Open difference at the center of Calendar help", row["hit"]
-                        )
+                assert row["hit"] == ["AXButton", LABEL], row
+            if host == "glassloom":
+                expected = ["AXWindow", "Almanac"] if opened else ["AXButton", LABEL]
+                assert row["helpCenter"] == expected, row
 
     runs = json.loads(web.read_text())["runs"]
     assert [(r["engine"], r["touch"]) for r in runs] == [

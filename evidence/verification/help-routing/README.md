@@ -7,11 +7,13 @@ The [Mac replay](../../../reference/interaction/HelpReplay.swift) queried each a
 | Observation | [SwiftUI](swiftui.json) | [Glassloom](glassloom.json) |
 | --- | --- | --- |
 | Help button | 24 × 24 pt | 28 × 28 pt |
-| Accessibility hit at the button center, both clicks | Calendar help button | Almanac window |
+| Accessibility hit at the button center, both clicks | Calendar help button | Calendar help button |
 | Reported focus while open | Almanac window | Done button |
 | Reported focus after dismissal | Almanac window | Calendar help button |
 
-The [SwiftUI action log](swiftui.log) recorded one activation per opening. Glassloom's visible button received the click, but point-based accessibility navigation still has a different destination. During an earlier trial the driver also stopped before clicking Done because it could not verify ownership at that point. AXPress worked. Mouse dismissal on that button remains unverified.
+The [SwiftUI action log](swiftui.log) recorded one activation per opening. [Before the fix](before/glassloom.json), the same Help clicks reached the action, but each accessibility query returned the window. The [macOS patch](../../../patches/gpui-0.2.2-mac-accessibility-hit.patch) checks direct button peers against GPUI's most recently rendered hitboxes. Ordinary mouse routing stays on the GPUI view. All four unobstructed Help probes now return the button. With the popover open, all three probes return the window instead of the covered opener.
+
+This checks the direct button path. Nested menu items and other peer types remain outside this comparison. The driver could not verify ownership at Done's center, so mouse dismissal on Done remains unverified. AXPress worked.
 
 ## Web
 
