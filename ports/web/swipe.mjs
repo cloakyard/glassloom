@@ -306,6 +306,7 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
     const track = drag?.track;
     if (!track) return;
     const {value,velocity} = sample(track,time);
+    track.paintedAt = time;
     drag.frame = undefined;
     if (reduced.matches || (Math.abs(track.target-value)<.1 && Math.abs(velocity)<4))
       return draw(track.target,drag);
@@ -320,7 +321,7 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
       // by available travel, including when the row caps a wide tray.
       const blend = Math.min(1,Math.max(0,(140.75-length)/65.25));
       const rate = (1-blend)*(2000*Math.PI/150)+blend*(4000/68);
-      drag.track = {start:x,primary:x,speed:0,secondary:x,tail:0,target:x,time,rate,blend};
+      drag.track = {start:x,primary:x,speed:0,secondary:x,tail:0,target:x,time,paintedAt:time,rate,blend};
       return draw(x,drag);
     }
     if (x===track.target) return;
@@ -438,7 +439,10 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
       // The finger chooses the stop. Start the animation where the
       // follower is, even if the finger already crossed either stop.
       if (drag?.track && drag.elastic) {
-        const {value,velocity} = sample(drag.track,event.timeStamp);
+        // A queued lift can arrive after a newer frame has painted. Keep
+        // the input clock for hold and action decisions, but never wind
+        // the visible spring back to an earlier position or velocity.
+        const {value,velocity} = sample(drag.track,Math.max(event.timeStamp,drag.track.paintedAt));
         const edge = release.edge || Math.sign(value);
         const size = span(edge,drag.width);
         if (size) {
