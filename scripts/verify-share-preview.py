@@ -55,8 +55,8 @@ def extract(run, family):
         (dest / "capture.json").write_text(json.dumps(session, indent=2) + "\n")
 
 
-def measure(family, theme):
-    folder = ROOT / family / theme
+def measure(family, theme, root=ROOT):
+    folder = root / family / theme
     capture = json.loads((folder / "capture.json").read_text())
     conditions = capture["conditions"]
     assert conditions["appearance"] == theme and conditions["os"].startswith("Version 27.")
@@ -84,6 +84,11 @@ def measure(family, theme):
             tile = image.crop((36*scale, 28*scale, 80*scale, 82*scale)).convert("L")
             assert max(tile.getextrema()) - min(tile.getextrema()) > 72
             icons[key] = tile
+            if theme == "dark":
+                left, top, right, bottom = image.crop((0, 0, int(image.width*.255), image.height)).convert("L").point(
+                    lambda n: 255 if n > 210 else 0).getbbox()
+                side = 58 if key == "url" else 64
+                assert abs((right-left)/scale-side) <= 1 and abs((bottom-top)/scale-side) <= 1
     assert sum(ImageChops.difference(icons["text"],icons["url"]).histogram()[72:]) > 100 * scale**2
 
 

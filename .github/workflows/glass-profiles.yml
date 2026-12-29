@@ -427,6 +427,7 @@ on:
       - 'site/scripts/test-share-handoff.mjs'
       - 'site/scripts/test-share-preview.mjs'
       - 'scripts/verify-share-preview.py'
+      - 'scripts/test_share_preview.py'
       - 'evidence/verification/share-preview/**'
       - 'site/scripts/test-modal-handoff.mjs'
       - 'site/scripts/test-refresh-handoff.mjs'
@@ -1193,6 +1194,7 @@ jobs:
           /usr/bin/python3 scripts/verify-document-scenes.py > "$RUNNER_TEMP/document-scenes.json"
           diff -u evidence/verification/document-scenes/results.json "$RUNNER_TEMP/document-scenes.json"
           /usr/bin/python3 scripts/verify-material-contrast.py
+          /usr/bin/python3 -m unittest scripts.test_share_preview
           /usr/bin/python3 scripts/verify-share-preview.py
           /usr/bin/python3 scripts/verify-notebook-layout.py > "$RUNNER_TEMP/notebook-layout.json"
           diff -u evidence/verification/notebook-layout/results.json "$RUNNER_TEMP/notebook-layout.json"
