@@ -45,8 +45,9 @@ def read(path, scale, metal=False, height=352):
         return np.asarray(rgb.crop((0, y, 248*scale, y+height*scale)), dtype=np.int16)
 
 
-def measure(image, scale, name, selected, theme, *, count_badge_digits=False, palette=None):
-    rows, branches = layout(name)
+def measure(image, scale, name, selected, theme, *, count_badge_digits=False, palette=None,
+            projection=None, badges=BADGES):
+    rows, branches = layout(name) if projection is None else projection
     bg = image[316*scale, 170*scale]
     dark = theme == "dark"
     expected_bg = palette["background"] if palette else ([69, 69, 70] if dark else [223, 223, 224])
@@ -101,10 +102,10 @@ def measure(image, scale, name, selected, theme, *, count_badge_digits=False, pa
         assert len(lx) and 12 <= 10+lx.min()/scale <= 17, (name, row, "label")
         badge = abs(region(195, y-10, 39, 20)-fill).max(axis=2) > 42
         by, bx = np.where(badge)
-        assert bool(len(bx)) == (row in BADGES), (name, row, "badge")
+        assert bool(len(bx)) == bool(badges.get(row)), (name, row, "badge")
         if len(bx):
             width = (bx.max()-bx.min()+1)/scale
-            digits = len(str(BADGES[row]))
+            digits = len(str(badges[row]))
             if count_badge_digits:
                 # Segoe UI has proportional figures. Separate the painted digit columns.
                 columns = np.flatnonzero(badge.any(axis=0))
