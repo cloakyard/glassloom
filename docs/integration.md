@@ -3404,6 +3404,8 @@ The toolbar compares its own width with the window width on each change. When bo
 
 The [edge drag measurements](research.md#dragging-the-window-edge) show why the defaults differ. Run the example with `-- --edge-study` to start with Share focused and print each painted width. Drag the right border below 530 pt and back. The example observes the window and leaves resizing to the desktop.
 
+To keep a command in More even at full width, pass its group to `.overflow_group(...)`. For example, change `.group(create)` above to `.overflow_group(create)` to keep Add in More. When the window narrows, any displaced navigation commands appear first in the same menu. An empty group leaves the layout unchanged. On the Web, use [`data-overflow-only`](../ports/web/README.md#group-commands-in-a-toolbar).
+
 Higher priorities stay inline longer. For ties the last group moves first. A single command moves directly into More. Multiple commands move together into a submenu named after their labels. Use `.overflow_label(...)` on a group to localize its submenu title, or on the toolbar to name More. Changing the order of hidden commands dismisses the menu. A resize that keeps the same hidden commands preserves the selection and repositions the submenu.
 
 Give an action a stable host handle with `.track_focus(&next_focus)` when the application needs to focus that button programmatically. Use the handle while the button is inline. When the focused command moves into overflow, More receives focus. Expanding the toolbar restores the selected command by ID, including a different command chosen with the arrow keys. Moving focus outside the toolbar cancels that return. Removing a focused inline action uses the shared button traversal policy.
