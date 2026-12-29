@@ -1,0 +1,65 @@
+{
+  "device": "com.apple.CoreSimulator.SimDeviceType.iPad-A16",
+  "input": "XCTest simulated touch and typing",
+  "conditions": {
+    "increaseContrast": false,
+    "os": "Version 27.3 (Build 24C64)",
+    "presented": false,
+    "page": "sharing",
+    "platform": "iPadOS",
+    "appearance": "light",
+    "height": 1180,
+    "windowSample": 1,
+    "reduceMotion": false,
+    "width": 820,
+    "reduceTransparency": false,
+    "scale": 2
+  },
+  "headers": {
+    "image": {
+      "boundsPx": [
+        445,
+        1083,
+        750,
+        193
+      ],
+      "identifier": "Blue inlet"
+    },
+    "icon": {
+      "boundsPx": [
+        446,
+        1172,
+        750,
+        193
+      ],
+      "identifier": "West jetty"
+    },
+    "both": {
+      "boundsPx": [
+        445,
+        1261,
+        750,
+        193
+      ],
+      "identifier": "Evening on the bay"
+    },
+    "text": {
+      "boundsPx": [
+        445,
+        539,
+        750,
+        193
+      ],
+      "identifier": "UIActivityContentView"
+    },
+    "url": {
+      "boundsPx": [
+        446,
+        628,
+        750,
+        193
+      ],
+      "identifier": "UIActivityContentView"
+    }
+  }
+}
