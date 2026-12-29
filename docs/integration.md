@@ -2332,6 +2332,19 @@ fn notifications(
 
 Column rows align along the bottom by default. Use `.centered()` for a tall control. If a label has a subtitle, use `.first_baseline(label, value)` on the pair to keep the field aligned with the first line. Both arguments measure the distance from the top of that element to its first text baseline. For example, `.first_baseline(px(13.), px(17.))` moves the label down 4 pt.
 
+For an editable row, import `glassloom::gpui::Focusable` and pass the enabled field’s focus handle to `.focus_value(&handle)`. Pressing the label or its caption focuses the field without adding a Tab stop. A child can prevent the default press to handle its own interaction.
+
+```rust
+use glassloom::{GlassLabeledContent, GlassText, GlassTextField};
+use glassloom::gpui::{App, Entity, Focusable};
+
+fn destination(field: Entity<GlassTextField>, cx: &App) -> GlassLabeledContent {
+    let handle = field.focus_handle(cx);
+    GlassLabeledContent::new(GlassText::new("destination", "Destination"), field)
+        .focus_value(&handle)
+}
+```
+
 When you know the column width, `GlassForm::columns().label_width(px(120.))` lets labels wrap and skips the measurement pass. Reserve another 8 pt for the gap plus the width of the widest control. Switch to `GlassForm::stacked()` when a narrow pane or large text leaves too little room. Stacked rows place each label above its value and ignore baseline guides. Call `.mirrored()` on the form, each box and standalone pairs for right-to-left layout.
 
 A `GlassGroupBox` adds a heading and subtle fill that deepens when nested. Use `GlassGroupBox::untitled()` to omit the heading and its spacing. To share modifiers without adding a layout container, pass `GlassGroup::new().child(a).child(b).each(|item| div().px(px(4.)).child(item))` to the parent’s `.children(...)`. The parent still controls spacing between those siblings.
@@ -3020,7 +3033,7 @@ Run the [palette example](../crates/glassloom/examples/scroll_bars/scene.rs) wit
 
 ### Anchor a popover and edit a color
 
-Try the [Web tint studio](../site/src/pages/showcase/palette.astro). The [browser controllers](../ports/web/popover.mjs) use a native dialog. The color picker sends live changes through `onChange`, restores the previous value on cancellation and calls `onCommit` on Done. The [Web recording](../evidence/web/palette.json) measures panel positions and the same composites over white and black.
+Try the [Web tint studio](../site/src/pages/showcase/palette.astro). The [browser controller](../ports/web/popover.mjs) opens a native dialog. Use `onChange` for live previews and `onCommit` to save the color on Done. If the browser cancels a channel drag, the preview returns to the value before that drag. Cancel or an outside tap discards the whole edit. Calling `picker.setValue(rgba)` during a drag closes the panel and keeps the replacement color after release. [Interrupted edits](../evidence/verification/color-picker/web/README.md) · [Web composites over white and black](../evidence/web/palette.json)
 
 Keep one `GlassColorPicker` in the view that owns the selection. Create it with `GlassColorPicker::new("Tint", initial, cx)` and register the callbacks there. Render the trigger inside your layout and the overlay last in a full-window relative container. Putting the overlay outside a scroll view lets it follow a moving button without inheriting the row’s clipping rectangle.
 
@@ -4083,6 +4096,10 @@ fn note_commands() -> GlassCommands {
 ```
 
 Call `commands.bind_keys(cx)` once at startup. Use one valid GPUI keystroke per platform family. The command set rejects repeated menu titles, repeated group IDs within a menu and duplicate keys on the current platform. Keep a clone of the set for each window. Render each menu with `menu.trigger(("command", index)).strength(strength)`. The triggers and panels use the existing `GlassMenu` implementation. On macOS, append each `menu.native_menu()` to the host’s application menus, then pass the entire list to `cx.set_menus`. Keep the application menu with Quit first.
+
+When the pin changes, call `commands.set_title(&PinNote, if pinned { "Unpin Note" } else { "Pin Note" })` on that window’s copy. The method returns `true` when a caption changes. It preserves shortcuts and group IDs. Use the same pattern with `commands::ToggleSidebar` to offer Hide Sidebar or Show Sidebar.
+
+On macOS, call `commands.sync_native_titles(window, cx)` after a caption changes and when the window becomes active. The [notebook](../crates/glassloom/examples/notebook/scene.rs) uses `cx.observe_window_activation` for the latter. Only the active window can update the installed menu items. Keep menu installation and key binding out of the render loop.
 
 Attach `.on_action` listeners on the focused path. Register the Archive Copy listener only when the note is pinned. Notify after changing the pin so the next menu opening sees the new handlers. The glass menu takes a snapshot of availability when it opens. A pointer opening from a field preserves its focus handle. Choosing a command restores the rendered target and checks availability again before dispatch. Moving focus to the trigger itself first changes the target.
 
