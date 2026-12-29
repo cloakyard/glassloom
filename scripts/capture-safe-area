@@ -1,0 +1,11 @@
+#!/bin/bash
+# Small, isolated SwiftUI windows. Keep them key until both appearances finish.
+set -eu
+cd "$(dirname "$0")/.."
+if [ "$#" -ne 1 ]; then echo "Pass an unused output directory" >&2; exit 2; fi
+mkdir "$1"
+run=$(mktemp -d "${TMPDIR:-/tmp}/safe-area.XXXXXX")
+trap 'rm -f "$run/native"; rmdir "$run"' EXIT
+xcrun swiftc reference/interaction/ControlRecording.swift reference/interaction/SafeArea.swift \
+    -target "$(uname -m)-apple-macos27.0" -o "$run/native"
+for mode in ltr rtl; do "$run/native" "$mode" "$1"; done

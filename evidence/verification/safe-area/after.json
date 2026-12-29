@@ -1,0 +1,799 @@
+{
+  "swiftui": {
+    "ltr": {
+      "vertical": {
+        "bare": {
+          "changedPixels": 0,
+          "maxChannelError": 0
+        },
+        "hard": {
+          "changedPixels": 215,
+          "maxChannelError": 73
+        },
+        "return": {
+          "changedPixels": 0,
+          "maxChannelError": 0
+        }
+      },
+      "horizontal": {
+        "bare": {
+          "changedPixels": 0,
+          "maxChannelError": 0
+        },
+        "hard": {
+          "changedPixels": 0,
+          "maxChannelError": 0
+        },
+        "return": {
+          "changedPixels": 0,
+          "maxChannelError": 0
+        }
+      }
+    },
+    "rtl": {
+      "vertical": {
+        "bare": {
+          "changedPixels": 0,
+          "maxChannelError": 0
+        },
+        "hard": {
+          "changedPixels": 214,
+          "maxChannelError": 72
+        },
+        "return": {
+          "changedPixels": 0,
+          "maxChannelError": 0
+        }
+      },
+      "horizontal": {
+        "bare": {
+          "changedPixels": 0,
+          "maxChannelError": 0
+        },
+        "hard": {
+          "changedPixels": 0,
+          "maxChannelError": 0
+        },
+        "return": {
+          "changedPixels": 0,
+          "maxChannelError": 0
+        }
+      }
+    }
+  },
+  "chromium": {
+    "version": "161.0.8219.4",
+    "ltr": {
+      "dir": "ltr",
+      "states": [
+        {
+          "step": "first",
+          "compared": 504674,
+          "different": 0,
+          "worst": 1,
+          "worstFrame": 0
+        },
+        {
+          "step": "wide",
+          "compared": 498472,
+          "different": 0,
+          "worst": 1,
+          "worstFrame": 0
+        },
+        {
+          "step": "normal",
+          "compared": 504674,
+          "different": 0,
+          "worst": 1,
+          "worstFrame": 0
+        },
+        {
+          "step": "middle",
+          "compared": 504674,
+          "different": 0,
+          "worst": 0,
+          "worstFrame": 0
+        },
+        {
+          "step": "bare",
+          "worstFrame": 0
+        },
+        {
+          "step": "soft",
+          "worstFrame": 0
+        },
+        {
+          "step": "hard",
+          "worstFrame": 0
+        },
+        {
+          "step": "return",
+          "worstFrame": 0
+        },
+        {
+          "step": "expanded",
+          "compared": 498472,
+          "different": 0,
+          "worst": 0,
+          "worstFrame": 0
+        },
+        {
+          "step": "moved",
+          "compared": 501221,
+          "different": 0,
+          "worst": 0,
+          "worstFrame": 0
+        },
+        {
+          "step": "center",
+          "compared": 501221,
+          "different": 0,
+          "worst": 0,
+          "worstFrame": 0
+        },
+        {
+          "step": "end",
+          "compared": 498472,
+          "different": 0,
+          "worst": 1,
+          "worstFrame": 0
+        },
+        {
+          "step": "collapsed",
+          "compared": 501925,
+          "different": 0,
+          "worst": 1,
+          "worstFrame": 0
+        },
+        {
+          "step": "last",
+          "compared": 504674,
+          "different": 0,
+          "worst": 1,
+          "worstFrame": 0
+        },
+        {
+          "step": "grow",
+          "compared": 498472,
+          "different": 0,
+          "worst": 1,
+          "worstFrame": 0
+        },
+        {
+          "step": "restored",
+          "compared": 504674,
+          "different": 0,
+          "worst": 1,
+          "worstFrame": 0
+        }
+      ],
+      "order": [
+        "vStart",
+        "vEnd",
+        "hStart",
+        "hEnd"
+      ],
+      "reversal": {
+        "checks": 32,
+        "worst": 0,
+        "scroll": 32
+      },
+      "fade": {
+        "samples": 36,
+        "failures": 0,
+        "maxAlphaError": 0
+      }
+    },
+    "rtl": {
+      "dir": "rtl",
+      "states": [
+        {
+          "step": "first",
+          "compared": 504674,
+          "different": 0,
+          "worst": 1,
+          "worstFrame": 0
+        },
+        {
+          "step": "wide",
+          "compared": 498472,
+          "different": 0,
+          "worst": 1,
+          "worstFrame": 0
+        },
+        {
+          "step": "normal",
+          "compared": 504674,
+          "different": 0,
+          "worst": 1,
+          "worstFrame": 0
+        },
+        {
+          "step": "middle",
+          "compared": 504674,
+          "different": 0,
+          "worst": 0,
+          "worstFrame": 0
+        },
+        {
+          "step": "bare",
+          "worstFrame": 0
+        },
+        {
+          "step": "soft",
+          "worstFrame": 0
+        },
+        {
+          "step": "hard",
+          "worstFrame": 0
+        },
+        {
+          "step": "return",
+          "worstFrame": 0
+        },
+        {
+          "step": "expanded",
+          "compared": 498472,
+          "different": 0,
+          "worst": 0,
+          "worstFrame": 0
+        },
+        {
+          "step": "moved",
+          "compared": 501221,
+          "different": 0,
+          "worst": 0,
+          "worstFrame": 0
+        },
+        {
+          "step": "center",
+          "compared": 501221,
+          "different": 0,
+          "worst": 0,
+          "worstFrame": 0
+        },
+        {
+          "step": "end",
+          "compared": 498472,
+          "different": 0,
+          "worst": 1,
+          "worstFrame": 0
+        },
+        {
+          "step": "collapsed",
+          "compared": 501925,
+          "different": 0,
+          "worst": 1,
+          "worstFrame": 0
+        },
+        {
+          "step": "last",
+          "compared": 504674,
+          "different": 0,
+          "worst": 1,
+          "worstFrame": 0
+        },
+        {
+          "step": "grow",
+          "compared": 498472,
+          "different": 0,
+          "worst": 1,
+          "worstFrame": 0
+        },
+        {
+          "step": "restored",
+          "compared": 504674,
+          "different": 0,
+          "worst": 1,
+          "worstFrame": 0
+        }
+      ],
+      "order": [
+        "vStart",
+        "vEnd",
+        "hStart",
+        "hEnd"
+      ],
+      "reversal": {
+        "checks": 32,
+        "worst": 0,
+        "scroll": 32
+      },
+      "fade": {
+        "samples": 36,
+        "failures": 0,
+        "maxAlphaError": 0
+      }
+    }
+  },
+  "webkit": {
+    "version": "27.2",
+    "ltr": {
+      "dir": "ltr",
+      "states": [
+        {
+          "step": "first",
+          "compared": 504674,
+          "different": 0,
+          "worst": 1,
+          "worstFrame": 0
+        },
+        {
+          "step": "wide",
+          "compared": 498472,
+          "different": 0,
+          "worst": 1,
+          "worstFrame": 0
+        },
+        {
+          "step": "normal",
+          "compared": 504674,
+          "different": 0,
+          "worst": 1,
+          "worstFrame": 0
+        },
+        {
+          "step": "middle",
+          "compared": 504674,
+          "different": 0,
+          "worst": 0,
+          "worstFrame": 0
+        },
+        {
+          "step": "bare",
+          "worstFrame": 0
+        },
+        {
+          "step": "soft",
+          "worstFrame": 0
+        },
+        {
+          "step": "hard",
+          "worstFrame": 0
+        },
+        {
+          "step": "return",
+          "worstFrame": 0
+        },
+        {
+          "step": "expanded",
+          "compared": 498472,
+          "different": 0,
+          "worst": 0,
+          "worstFrame": 0
+        },
+        {
+          "step": "moved",
+          "compared": 501221,
+          "different": 0,
+          "worst": 0,
+          "worstFrame": 0
+        },
+        {
+          "step": "center",
+          "compared": 501221,
+          "different": 0,
+          "worst": 0,
+          "worstFrame": 0
+        },
+        {
+          "step": "end",
+          "compared": 498472,
+          "different": 0,
+          "worst": 1,
+          "worstFrame": 0
+        },
+        {
+          "step": "collapsed",
+          "compared": 501925,
+          "different": 0,
+          "worst": 1,
+          "worstFrame": 0
+        },
+        {
+          "step": "last",
+          "compared": 504674,
+          "different": 0,
+          "worst": 1,
+          "worstFrame": 0
+        },
+        {
+          "step": "grow",
+          "compared": 498472,
+          "different": 0,
+          "worst": 1,
+          "worstFrame": 0
+        },
+        {
+          "step": "restored",
+          "compared": 504674,
+          "different": 0,
+          "worst": 1,
+          "worstFrame": 0
+        }
+      ],
+      "order": [
+        "vStart",
+        "vEnd",
+        "hStart",
+        "hEnd"
+      ],
+      "reversal": {
+        "checks": 32,
+        "worst": 0,
+        "scroll": 32
+      },
+      "fade": {
+        "samples": 36,
+        "failures": 0,
+        "maxAlphaError": 0
+      }
+    },
+    "rtl": {
+      "dir": "rtl",
+      "states": [
+        {
+          "step": "first",
+          "compared": 504674,
+          "different": 0,
+          "worst": 1,
+          "worstFrame": 0
+        },
+        {
+          "step": "wide",
+          "compared": 498472,
+          "different": 0,
+          "worst": 1,
+          "worstFrame": 0
+        },
+        {
+          "step": "normal",
+          "compared": 504674,
+          "different": 0,
+          "worst": 1,
+          "worstFrame": 0
+        },
+        {
+          "step": "middle",
+          "compared": 504674,
+          "different": 0,
+          "worst": 0,
+          "worstFrame": 0
+        },
+        {
+          "step": "bare",
+          "worstFrame": 0
+        },
+        {
+          "step": "soft",
+          "worstFrame": 0
+        },
+        {
+          "step": "hard",
+          "worstFrame": 0
+        },
+        {
+          "step": "return",
+          "worstFrame": 0
+        },
+        {
+          "step": "expanded",
+          "compared": 498472,
+          "different": 0,
+          "worst": 0,
+          "worstFrame": 0
+        },
+        {
+          "step": "moved",
+          "compared": 501221,
+          "different": 0,
+          "worst": 0,
+          "worstFrame": 0
+        },
+        {
+          "step": "center",
+          "compared": 501221,
+          "different": 0,
+          "worst": 0,
+          "worstFrame": 0
+        },
+        {
+          "step": "end",
+          "compared": 498472,
+          "different": 0,
+          "worst": 1,
+          "worstFrame": 0
+        },
+        {
+          "step": "collapsed",
+          "compared": 501925,
+          "different": 0,
+          "worst": 1,
+          "worstFrame": 0
+        },
+        {
+          "step": "last",
+          "compared": 504674,
+          "different": 0,
+          "worst": 1,
+          "worstFrame": 0
+        },
+        {
+          "step": "grow",
+          "compared": 498472,
+          "different": 0,
+          "worst": 1,
+          "worstFrame": 0
+        },
+        {
+          "step": "restored",
+          "compared": 504674,
+          "different": 0,
+          "worst": 1,
+          "worstFrame": 0
+        }
+      ],
+      "order": [
+        "vStart",
+        "vEnd",
+        "hStart",
+        "hEnd"
+      ],
+      "reversal": {
+        "checks": 32,
+        "worst": 0,
+        "scroll": 32
+      },
+      "fade": {
+        "samples": 36,
+        "failures": 0,
+        "maxAlphaError": 0
+      }
+    }
+  },
+  "firefox": {
+    "version": "162.0.1",
+    "ltr": {
+      "dir": "ltr",
+      "states": [
+        {
+          "step": "first",
+          "compared": 504674,
+          "different": 0,
+          "worst": 1,
+          "worstFrame": 0
+        },
+        {
+          "step": "wide",
+          "compared": 498472,
+          "different": 0,
+          "worst": 1,
+          "worstFrame": 0
+        },
+        {
+          "step": "normal",
+          "compared": 504674,
+          "different": 0,
+          "worst": 1,
+          "worstFrame": 0
+        },
+        {
+          "step": "middle",
+          "compared": 504674,
+          "different": 0,
+          "worst": 0,
+          "worstFrame": 0
+        },
+        {
+          "step": "bare",
+          "worstFrame": 0
+        },
+        {
+          "step": "soft",
+          "worstFrame": 0
+        },
+        {
+          "step": "hard",
+          "worstFrame": 0
+        },
+        {
+          "step": "return",
+          "worstFrame": 0
+        },
+        {
+          "step": "expanded",
+          "compared": 498472,
+          "different": 0,
+          "worst": 0,
+          "worstFrame": 0
+        },
+        {
+          "step": "moved",
+          "compared": 501221,
+          "different": 0,
+          "worst": 0,
+          "worstFrame": 0
+        },
+        {
+          "step": "center",
+          "compared": 501221,
+          "different": 0,
+          "worst": 0,
+          "worstFrame": 0
+        },
+        {
+          "step": "end",
+          "compared": 498472,
+          "different": 0,
+          "worst": 1,
+          "worstFrame": 0
+        },
+        {
+          "step": "collapsed",
+          "compared": 501925,
+          "different": 0,
+          "worst": 1,
+          "worstFrame": 0
+        },
+        {
+          "step": "last",
+          "compared": 504674,
+          "different": 0,
+          "worst": 1,
+          "worstFrame": 0
+        },
+        {
+          "step": "grow",
+          "compared": 498472,
+          "different": 0,
+          "worst": 1,
+          "worstFrame": 0
+        },
+        {
+          "step": "restored",
+          "compared": 504674,
+          "different": 0,
+          "worst": 1,
+          "worstFrame": 0
+        }
+      ],
+      "order": [
+        "vStart",
+        "vEnd",
+        "hStart",
+        "hEnd"
+      ],
+      "reversal": {
+        "checks": 32,
+        "worst": 0,
+        "scroll": 32
+      },
+      "fade": {
+        "samples": 36,
+        "failures": 0,
+        "maxAlphaError": 0
+      }
+    },
+    "rtl": {
+      "dir": "rtl",
+      "states": [
+        {
+          "step": "first",
+          "compared": 504674,
+          "different": 0,
+          "worst": 1,
+          "worstFrame": 0
+        },
+        {
+          "step": "wide",
+          "compared": 498472,
+          "different": 0,
+          "worst": 1,
+          "worstFrame": 0
+        },
+        {
+          "step": "normal",
+          "compared": 504674,
+          "different": 0,
+          "worst": 1,
+          "worstFrame": 0
+        },
+        {
+          "step": "middle",
+          "compared": 504674,
+          "different": 0,
+          "worst": 0,
+          "worstFrame": 0
+        },
+        {
+          "step": "bare",
+          "worstFrame": 0
+        },
+        {
+          "step": "soft",
+          "worstFrame": 0
+        },
+        {
+          "step": "hard",
+          "worstFrame": 0
+        },
+        {
+          "step": "return",
+          "worstFrame": 0
+        },
+        {
+          "step": "expanded",
+          "compared": 498472,
+          "different": 0,
+          "worst": 0,
+          "worstFrame": 0
+        },
+        {
+          "step": "moved",
+          "compared": 501221,
+          "different": 0,
+          "worst": 0,
+          "worstFrame": 0
+        },
+        {
+          "step": "center",
+          "compared": 501221,
+          "different": 0,
+          "worst": 0,
+          "worstFrame": 0
+        },
+        {
+          "step": "end",
+          "compared": 498472,
+          "different": 0,
+          "worst": 1,
+          "worstFrame": 0
+        },
+        {
+          "step": "collapsed",
+          "compared": 501925,
+          "different": 0,
+          "worst": 1,
+          "worstFrame": 0
+        },
+        {
+          "step": "last",
+          "compared": 504674,
+          "different": 0,
+          "worst": 1,
+          "worstFrame": 0
+        },
+        {
+          "step": "grow",
+          "compared": 498472,
+          "different": 0,
+          "worst": 1,
+          "worstFrame": 0
+        },
+        {
+          "step": "restored",
+          "compared": 504674,
+          "different": 0,
+          "worst": 1,
+          "worstFrame": 0
+        }
+      ],
+      "order": [
+        "vStart",
+        "vEnd",
+        "hStart",
+        "hEnd"
+      ],
+      "reversal": {
+        "checks": 32,
+        "worst": 0,
+        "scroll": 32
+      },
+      "fade": {
+        "samples": 36,
+        "failures": 0,
+        "maxAlphaError": 0
+      }
+    }
+  }
+}
