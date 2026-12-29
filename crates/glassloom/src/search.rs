@@ -25,6 +25,8 @@ enum Choice {
 }
 
 type Suggestions = Box<dyn Fn(&str, usize) -> Vec<SharedString>>;
+type SuggestionRenderer = Box<dyn Fn(&SharedString, bool) -> gpui::AnyElement>;
+
 /// Keep this entity alive between renders. Observe it for query and scope changes,
 /// and subscribe to [GlassSearchSubmit] for explicit submissions.
 pub struct GlassSearch {
@@ -38,6 +40,7 @@ pub struct GlassSearch {
     scopes: Vec<SharedString>,
     scope: usize,
     provider: Option<Suggestions>,
+    renderer: Option<SuggestionRenderer>,
     options: Vec<SharedString>,
     popup_scroll: gpui::ScrollHandle,
     cursor: Option<Choice>,
@@ -80,6 +83,7 @@ impl GlassSearch {
             scopes: Vec::new(),
             scope: 0,
             provider: None,
+            renderer: None,
             options: Vec::new(),
             popup_scroll: gpui::ScrollHandle::new(),
             cursor: None,
@@ -100,6 +104,19 @@ impl GlassSearch {
         self.provider = Some(Box::new(provider));
         self
     }
+    /// Paint custom completion content, such as an icon followed by text.
+    /// Return a fresh, noninteractive element for the 24 pt row. The second
+    /// argument indicates keyboard selection. The provider's original string
+    /// remains the accessible label and the value committed on activation.
+    pub fn render_suggestion<E: IntoElement>(
+        mut self,
+        render: impl Fn(&SharedString, bool) -> E + 'static,
+    ) -> Self {
+        self.renderer = Some(Box::new(move |name, selected| {
+            render(name, selected).into_any_element()
+        }));
+        self
+    }
     pub fn query(&self) -> &str {
         &self.editor.text
     }
@@ -109,6 +126,17 @@ impl GlassSearch {
     }
     pub fn scope(&self) -> usize {
         self.scope
+    }
+    /// Update the scope from the host without presenting the field or moving
+    /// keyboard focus. An invalid or unchanged index leaves the current
+    /// completion and its selection intact.
+    pub fn set_scope(&mut self, index: usize, cx: &mut Context<Self>) -> bool {
+        if index >= self.scopes.len() || index == self.scope {
+            return false;
+        }
+        self.scope = index;
+        self.refresh(cx);
+        true
     }
     pub fn is_presented(&self) -> bool {
         self.presented
@@ -207,7 +235,13 @@ impl GlassSearch {
         let activate = move |w: &mut Window, cx: &mut App| {
             let _ = owner.update(cx, |s, cx| s.activate(choice, &expected, w, cx));
         };
-        let row = row.child(label.clone()).on_click({
+        let row = match (&self.renderer, choice) {
+            (Some(render), Choice::Completion(_)) => {
+                row.child(render(label, self.cursor == Some(choice)))
+            }
+            _ => row.child(label.clone()),
+        };
+        let row = row.on_click({
             let activate = activate.clone();
             move |_, w, cx| activate(w, cx)
         });
@@ -401,51 +435,125 @@ fn magnifier(diameter: f32, color: gpui::Hsla) -> impl IntoElement {
     .flex_none()
 }
 
-/// The search variant of a content-unavailable view. Mount it in a bounded result area.
+/// A centered empty state in a bounded result area. Its text remains
+/// accessible and the content can scroll when it exceeds the available height.
 #[derive(IntoElement)]
 pub struct GlassContentUnavailableView {
+    id: gpui::ElementId,
+    search: bool,
+    style: GlassTextStyle,
     title: SharedString,
-    description: SharedString,
+    description: Option<SharedString>,
+    action: Option<gpui::AnyElement>,
 }
 
 impl GlassContentUnavailableView {
+    /// Supply a localized title and a stable ID for the scroll area.
+    pub fn new(id: impl Into<gpui::ElementId>, title: impl Into<SharedString>) -> Self {
+        // The SwiftUI empty-state label uses a slightly tighter line box.
+        let mut style = GlassTextStyle::TITLE_3;
+        style.line_height = px(19.);
+        Self {
+            id: id.into(),
+            search: false,
+            style,
+            title: title.into(),
+            description: None,
+            action: None,
+        }
+    }
     pub fn search(query: &str) -> Self {
         Self {
-            title: format!("No Results for “{query}”").into(),
-            description: "Check the spelling or try a new search.".into(),
+            search: true,
+            ..Self::new("empty-search", format!("No Results for “{query}”"))
+                .description("Check the spelling or try a new search.")
         }
     }
     pub fn description(mut self, value: impl Into<SharedString>) -> Self {
-        self.description = value.into();
+        self.description = Some(value.into());
+        self
+    }
+    /// Scale the title and description together. The description wraps at
+    /// 24 em or the available width. An action supplies its own typography.
+    pub fn text_style(mut self, style: GlassTextStyle) -> Self {
+        self.style = style;
+        self
+    }
+    /// Add a recovery action, typically a regular-size [crate::GlassButton].
+    pub fn action(mut self, action: impl IntoElement) -> Self {
+        self.action = Some(action.into_any_element());
         self
     }
 }
 
 impl RenderOnce for GlassContentUnavailableView {
-    fn render(self, w: &mut Window, _: &mut App) -> impl IntoElement {
+    fn render(self, w: &mut Window, cx: &mut App) -> impl IntoElement {
         let night = dark(w);
-        div()
+        // A recovery action may receive Tab focus below wrapped content.
+        // Reveal it on entry only, so the reader can still scroll back up.
+        let recovery = self.action.as_ref().map(|_| {
+            let state = w.use_keyed_state(self.id.clone(), cx, |w, cx| {
+                let scope = cx.focus_handle();
+                let scroll = gpui::ScrollHandle::new();
+                let reveal = scroll.clone();
+                cx.on_focus_in(&scope, w, move |_, w, _| {
+                    reveal.scroll_to_bottom();
+                    w.refresh();
+                })
+                .detach();
+                (scope, scroll)
+            });
+            state.read(cx).clone()
+        });
+        let spacer = || div().flex_1().min_h(px(0.));
+        self.style
+            .apply(div())
+            .id(self.id)
             .size_full()
+            .overflow_y_scroll()
+            .when_some(recovery.as_ref(), |el, (_, scroll)| {
+                el.track_scroll(scroll).py(px(4.))
+            })
             .flex()
             .flex_col()
-            .justify_center()
             .items_center()
-            .pb(px(15.))
+            .when(self.search, |el| el.pb(px(15.)))
+            .px(px(20.))
             .text_center()
-            .text_color(rgba(if night { 0xffffff90 } else { 0x00000080 }))
-            .text_size(px(15.))
-            .line_height(px(19.))
-            .child(magnifier(
-                35.,
-                rgba(if night { 0xffffff66 } else { 0x00000040 }).into(),
-            ))
+            .text_color(rgba(if night { 0xffffff90 } else { 0x00000090 }))
+            .child(spacer())
+            .when(self.search, |el| {
+                el.child(magnifier(
+                    35.,
+                    rgba(if night { 0xffffff66 } else { 0x00000040 }).into(),
+                ))
+            })
             .child(
                 div()
-                    .mt(px(26.))
-                    .font_weight(FontWeight::BOLD)
-                    .child(self.title),
+                    .flex_none()
+                    .max_w_full()
+                    .when(self.search, |el| {
+                        el.mt(px(26.)).font_weight(FontWeight::BOLD)
+                    })
+                    .child(crate::GlassText::new("title", self.title)),
             )
-            .child(div().mt(px(6.)).child(self.description))
+            .when_some(self.description, |el, text| {
+                el.child(
+                    div().flex_none().max_w_full().mt(px(6.)).child(
+                        div()
+                            .max_w(self.style.font_size * 24.)
+                            .child(crate::GlassText::new("description", text)),
+                    ),
+                )
+            })
+            .when_some(self.action, |el, action| {
+                let mut row = div().flex_none().max_w_full().mt(px(18.));
+                if let Some((scope, _)) = &recovery {
+                    row = row.track_focus(scope);
+                }
+                el.child(row.child(action))
+            })
+            .child(spacer())
     }
 }
 
@@ -681,6 +789,7 @@ impl GlassSearch {
         if self.presented && !self.scopes.is_empty() {
             let mut row = GlassTextStyle::SUBHEADLINE
                 .metrics(div())
+                .id("search-scopes")
                 .flex()
                 .items_center()
                 .h(px(36.))
@@ -698,7 +807,7 @@ impl GlassSearch {
                     .px(px(9.))
                     .rounded(px(5.))
                     .when(selected, |d| {
-                        d.bg(rgba(if night { 0xffffff24 } else { 0x00000020 }))
+                        d.bg(rgba(if night { 0xffffff20 } else { 0x00000020 }))
                     })
                     .when(!selected, |d| d.text_color(hint));
                 row = row.child(self.choice(chip, Choice::Scope(i), title, cx));
@@ -711,6 +820,7 @@ impl GlassSearch {
         }
         if !self.options.is_empty() || scopes.is_some() {
             let mut menu = div()
+                .id("search-options")
                 .children(scopes)
                 .p(px(6.))
                 .rounded(px(14.))
@@ -720,7 +830,9 @@ impl GlassSearch {
             for (i, option) in self.options.iter().enumerate() {
                 let selected = self.cursor == Some(Choice::Completion(i));
                 let item = div()
-                    .id(("completion", i))
+                    // A pending press belongs to both the slot and its value.
+                    // A provider refresh must not pass it to a new occupant.
+                    .id((option.clone(), i))
                     .overflow_hidden()
                     .whitespace_nowrap()
                     .flex()
@@ -728,7 +840,8 @@ impl GlassSearch {
                     .px(px(8.))
                     .h(px(24.))
                     .rounded(px(7.))
-                    .when(selected, |d| d.bg(rgb(0x007aff)).text_color(rgb(0xffffff)))
+                    // Keep the same minimum white-text contrast as Web suggestions.
+                    .when(selected, |d| d.bg(rgb(0x0071e3)).text_color(rgb(0xffffff)))
                     // A stationary pointer may sit over a new result after a
                     // scope change. Blue belongs to the Return target only.
                     .when(!selected, |d| {
@@ -744,7 +857,6 @@ impl GlassSearch {
                     .clamp(px(160.), px(296.))
                     .min((viewport.width - px(8.)).max(px(0.)));
                 let panel = menu
-                    .id("search-options")
                     .track_scroll(&self.popup_scroll)
                     .w(width)
                     .max_h((viewport.height - height - px(20.)).max(px(0.)))

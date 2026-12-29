@@ -30,15 +30,25 @@ pub struct Example {
 
 impl Example {
     pub fn new(w: &mut Window, cx: &mut Context<Self>) -> Self {
+        Self::with_search(w, cx, |search| search)
+    }
+
+    pub fn with_search(
+        w: &mut Window,
+        cx: &mut Context<Self>,
+        configure: impl FnOnce(GlassSearch) -> GlassSearch,
+    ) -> Self {
         let search = cx.new(|cx| {
-            GlassSearch::new("Find places", w, cx)
-                .scopes(["All", "Water"])
-                .suggestions(|query, scope| {
-                    matches(query, scope)
-                        .iter()
-                        .map(|(name, _)| (*name).into())
-                        .collect()
-                })
+            configure(
+                GlassSearch::new("Find places", w, cx)
+                    .scopes(["All", "Water"])
+                    .suggestions(|query, scope| {
+                        matches(query, scope)
+                            .iter()
+                            .map(|(name, _)| (*name).into())
+                            .collect()
+                    }),
+            )
         });
         cx.observe(&search, |_, _, cx| cx.notify()).detach();
         cx.subscribe(&search, |s, _, _: &GlassSearchSubmit, cx| {
@@ -100,7 +110,7 @@ impl Render for Example {
         div()
             .relative()
             .size_full()
-            .bg(rgb(if night { 0x202020 } else { 0xffffff }))
+            .bg(rgb(if night { 0x2c2c2b } else { 0xffffff }))
             .text_color(rgba(if night { 0xffffffdd } else { 0x000000dd }))
             .child(body)
             .child(
