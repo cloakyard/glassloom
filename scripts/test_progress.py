@@ -119,6 +119,15 @@ class CatalogTest(unittest.TestCase):
             with self.subTest(actions=actions), self.assertRaisesRegex(ValueError, "action labels"):
                 components.control_roles({"controls": {"B": {"actions": actions}}, "deferred": {}})
 
+    def test_deferred_work_keeps_verified_and_partial_behavior_separate(self):
+        items = [{"name": "Gauge", **{p: {"status": "Verified"} for p in components.PLATFORMS}},
+                 {"name": "Date", "macOS": {"status": "Partial"}, "Web": {"status": "Verified"}},
+                 {"name": "Active"}]
+        table = components.deferred_table([{"items": items}], {"deferred": {"Gauge": "More styles", "Date": "Ranges"}})
+        self.assertIn("| `Gauge` | More styles | 4/4 |", table)
+        self.assertIn("| `Date` | Ranges | 1/4 |", table)
+        self.assertNotIn("Active", table)
+
     def test_new_roles_require_a_scope_decision(self):
         groups = components.load_catalog()
         groups[0]["items"].append({"name": "NewControl"})

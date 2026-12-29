@@ -6,7 +6,7 @@ Choose a control by task. On desktop, use the same Rust types on macOS, Windows 
 
 [Platform setup](integration.md#try-glassloom-03) · [Web imports](../ports/web/README.md#load-only-the-controls-a-page-uses) · [Full verification record](components.md)
 
-104 entries, 15 grouped variants, 5 shared actions and 10 deferred roles. Each variant and action retains its own verification record. Deferred work stays visible in that record.
+104 entries, 15 grouped variants, 5 shared actions and 10 deferred roles. Each variant and action retains its own verification record. [See the deferred capabilities and their current coverage](roadmap.md#deferred-capabilities).
 
 ## Glass and grouping
 

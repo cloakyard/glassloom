@@ -118,15 +118,15 @@
     "DocumentGroup": {"guide": "share-a-settings-window#import-and-organize-documents", "web": "createDocumentGroup", "actions": {"NewDocumentButton": "New document"}}
   },
   "deferred": {
-    "MultiDatePicker": "Selection of disconnected dates",
-    "Gauge": "Additional capacity and instrument styles",
-    "KeyframeAnimator": "Keyframe authoring",
-    "MeshGradient": "Mesh editing and interpolation",
-    "UtilityWindow": "Floating tool window lifecycle",
-    "AlertScene": "Standalone alert windows",
-    "DocumentGroupLaunchScene": "Document launcher lifecycle",
-    "DocumentLaunchView": "Custom document launch screens",
-    "tabViewBottomAccessory": "Persistent accessories below tabs",
-    "fileMover": "Cross-volume and provider file moves"
+    "MultiDatePicker": "Selecting multiple nonconsecutive dates",
+    "Gauge": "Additional gauge styles for capacity and instrument readings",
+    "KeyframeAnimator": "Authoring animations with keyframes",
+    "MeshGradient": "Editing gradient meshes and interpolating their colors",
+    "UtilityWindow": "Opening and restoring floating tool windows",
+    "AlertScene": "Showing alerts in a separate window",
+    "DocumentGroupLaunchScene": "Opening and restoring the document launcher",
+    "DocumentLaunchView": "Customizing the document launch screen",
+    "tabViewBottomAccessory": "Keeping an accessory visible below the tab bar",
+    "fileMover": "Moving files across volumes or storage providers"
   }
 }

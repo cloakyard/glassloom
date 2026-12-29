@@ -25,6 +25,15 @@ async function checkControlCatalog(page) {
   }
   assert.deepEqual([...owners.keys(), ...Object.keys(deferred)].sort(), targets.map(t => t.name).sort());
   await page.setViewportSize({width: 390, height: 844});
+  await page.goto("/roadmap/#deferred-capabilities");
+  const deferredTable = page.locator("#deferred-capabilities ~ .table-scroll, #deferred-capabilities ~ table").first();
+  const deferredRows = await deferredTable.locator("tbody tr").evaluateAll(rows =>
+    rows.map(row => Array.from(row.cells, cell => cell.textContent.trim())));
+  assert.deepEqual(deferredRows, Object.entries(deferred).map(([name, capability]) => {
+    const role = targets.find(t => t.name === name);
+    const verified = platforms.filter(p => role[p]?.status === "Verified").length;
+    return [name, capability, verified + "/" + platforms.length];
+  }));
   await page.goto("/components/");
   const query = page.locator("#catalog-search");
   await query.waitFor();

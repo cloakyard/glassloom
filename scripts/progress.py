@@ -64,10 +64,13 @@ def main():
     parser.add_argument("--tier", choices=components.PRIORITIES, help="show component work in one release priority")
     parser.add_argument("--remaining", nargs="?", const="all", choices=("all", *components.PLATFORMS),
                         help="list open release checks and unfinished components, optionally for one platform")
+    parser.add_argument("--deferred", action="store_true", help="list deferred capabilities and existing coverage")
     parser.add_argument("--control", help="show the parent control and all its variant and action checks")
     args = parser.parse_args()
     groups = components.load_catalog()
     controls = components.load_controls(groups)
+    if args.deferred:
+        print(components.deferred_table(groups, controls), end="\n\n")
     if args.control:
         roles = components.control_roles(controls)
         if args.control not in roles:
@@ -131,6 +134,13 @@ def main():
                              f"<!-- progress:start -->\n{line}\n<!-- progress:end -->", content, flags=re.S)
         if n != 1:
             raise ValueError(f"Expected one progress summary in {file}")
+        if file == ROADMAP:
+            table = components.deferred_table(groups, controls)
+            updated, n = re.subn(r"<!-- deferred:start -->.*?<!-- deferred:end -->",
+                                 lambda _: f"<!-- deferred:start -->\n{table}\n<!-- deferred:end -->",
+                                 updated, flags=re.S)
+            if n != 1:
+                raise ValueError("Expected one deferred capabilities table in the roadmap")
         if updated != content:
             if args.write:
                 file.write_text(updated)

@@ -112,6 +112,17 @@ def control_summary(controls):
             f"and {len(controls['deferred'])} deferred roles.")
 
 
+def deferred_table(groups, controls):
+    """Keep the scope of future work separate from verification of existing behavior."""
+    records = {i["name"]: i for group in groups for i in group["items"]}
+    lines = ["| SwiftUI role | Deferred work | Platforms verified for existing behavior |", "| --- | --- | ---: |"]
+    for name, capability in controls["deferred"].items():
+        item = records[name]
+        verified = sum(item.get(p, {}).get("status") == "Verified" for p in PLATFORMS)
+        lines.append(f"| `{name}` | {capability} | {verified}/{len(PLATFORMS)} |")
+    return "\n".join(lines)
+
+
 def render_controls(groups, controls):
     records = {i["name"]: i for group in groups for i in group["items"]}
     lines = ["# Glassloom 0.3 controls", "",
@@ -122,7 +133,7 @@ def render_controls(groups, controls):
              "[Platform setup](integration.md#try-glassloom-03) · [Web imports](../ports/web/README.md#load-only-the-controls-a-page-uses) "
              "· [Full verification record](components.md)", "",
              control_summary(controls) + " Each variant and action retains its own verification record. "
-             "Deferred work stays visible in that record.", ""]
+             "[See the deferred capabilities and their current coverage](roadmap.md#deferred-capabilities).", ""]
     for group in groups:
         if group.get("reference"):
             continue

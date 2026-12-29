@@ -320,7 +320,7 @@ Read the returned JSON and open the PNG paths under `target/inspect/`. Use `node
 
 ### What changed for existing apps
 
-Glassloom 0.3 consolidates five action presets. Use a shared `GlassButton` for Paste and New Document. Check `board.has_text()` while rendering and read `board.text()` when activated. Allocate a new document key only inside its action handler. For the standard inspector and toolbar shortcuts use `GlassCommandMenu::view()`. For custom actions use `GlassCommandGroup::new` with `GlassCommand` entries. Your app supplies the capture actions and checks provider availability before dispatch. On Web, pass the corresponding items to `mountCommands`.
+Glassloom 0.3 consolidates five action presets. Use a shared `GlassButton` for Paste and New Document. Check `board.has_text()` while rendering and read `board.text()` when activated. Allocate a new document key only inside its action handler. For the standard inspector and toolbar shortcuts use `GlassCommandMenu::view()`. For custom actions use `GlassCommandGroup::new` with `GlassCommand` entries. Your app supplies the capture actions and checks provider availability before dispatch. On Web, group the items under `menus[].groups` for `mountCommands`. Lightbox passes the same group structure to `mountMenuExtra` for its Capture menu.
 
 | Area | How to adopt the change |
 | --- | --- |

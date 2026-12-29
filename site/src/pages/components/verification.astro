@@ -4,6 +4,7 @@ import Icon from "../../components/Icon.astro";
 import { sources } from "../../source";
 import catalog from "../../../../docs/swiftui-components.json";
 import scope from "../../../../docs/control-catalog.json";
+const deferred = new Map(Object.entries(scope.deferred));
 const owners = new Map<string, string>();
 for (const [name, entry] of Object.entries(scope.controls) as [string, {variants?:string[], actions?:Record<string, string>}][]) {
   for (const role of [...(entry.variants ?? []), ...Object.keys(entry.actions ?? {})]) owners.set(role, name);
@@ -125,7 +126,7 @@ const headings = [{slug: "coverage", text: "Coverage"}, {slug: "release-prioriti
         <dt><a href={apple}>{item.name}</a><span>{progress}</span></dt>
         <dd>
           {item.priority && <div class="component-priority">{item.priority}
-            {Object.hasOwn(scope.deferred, item.name) ? " · Deferred" : owners.has(item.name) &&
+            {deferred.has(item.name) ? <> · <a href="/roadmap/#deferred-capabilities">Deferred</a> · {deferred.get(item.name)}</> : owners.has(item.name) &&
               <> · Part of <a href={`/components/#control-${owners.get(item.name)}`}>{owners.get(item.name)}</a></>}
           </div>}
           {item.rust && <div class="component-evidence">

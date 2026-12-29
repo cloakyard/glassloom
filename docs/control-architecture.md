@@ -93,7 +93,7 @@ The [headless inspector](agent-protocol.md#register-your-own-app) includes `grid
 
 ## Audit on December 29, 2026
 
-Run `python3 scripts/audit_interactions.py --json` to inspect the 134 catalog entries. The static plan names 123 directed simulator targets. The other 11 include desktop windows, commands and split views. The report lists direct helper calls in production source. A wrapper can use a helper indirectly. Use [progress.py](../scripts/progress.py) for actual verification counts.
+Run `python3 scripts/audit_interactions.py --json` to inspect the 134 verification roles behind the [0.3 catalog](controls.md). The static plan names 123 directed simulator targets. The other 11 include desktop windows, commands and split views. The report lists direct helper calls in production source. A wrapper can use a helper indirectly. Use [progress.py](../scripts/progress.py) for actual verification counts.
 
 On macOS 27.3.1, [the spring check](../scripts/check-springs) sampled 2,480 SwiftUI values and velocities. Maximum position error was below 0.000001 pt for Rust and Web. The Rust and Web button responses agreed within 0.000001 pt over 12,208 samples. Against recorded native button runs, mean width errors ranged from 0.536 to 1.554 pt. The holdout retap set matched 32 of 36 growth decisions above 1 pt. These measurements cannot establish display latency.
 
