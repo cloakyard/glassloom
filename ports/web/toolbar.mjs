@@ -11,7 +11,7 @@ const defaults = {
   overflowGap: 8, flexibleOverflowGap: 7, restoreMargin: 12, liveRestoreMargin: 0,
 };
 
-function arrange(width, slots, titleWidth, trailing, previous, metrics, live) {
+function arrange(width, slots, titleWidth, trailing, previous, metrics, live, pinnedMore = false) {
   const {diameter, overflowGap, flexibleOverflowGap} = metrics;
   const nominal = metrics.leadingInset + metrics.titleGap + metrics.trailingInset;
   const inset = Math.min(nominal, Math.max(0, width - diameter));
@@ -29,9 +29,11 @@ function arrange(width, slots, titleWidth, trailing, previous, metrics, live) {
       if (slot.priority > slots[i - 1].priority) ordered = false;
     }
   }
-  const full = titleWidth + size;
+  // A ToolbarOverflowMenu keeps More alongside the primary actions, even
+  // at full width. Reserve its target before deciding what to collapse.
+  let moreGap = pinnedMore && slots.length ? overflowGap : 0, stretch = false;
+  const full = titleWidth + size + (pinnedMore ? diameter + moreGap : 0);
   const restoreMargin = live ? metrics.liveRestoreMargin : metrics.restoreMargin;
-  let moreGap = 0, stretch = false;
   if (full + (previous === full ? restoreMargin : 0) > available) {
     // Ties collapse from the end. The usual source order needs no sort.
     const order = ordered ? null : slots.map((_, i) => i).sort((a, b) =>
@@ -56,13 +58,14 @@ function arrange(width, slots, titleWidth, trailing, previous, metrics, live) {
       if (titleWidth + size + moreGap + diameter <= available) break;
     }
   }
-  const overflow = visible.size < slots.length;
+  const collapsed = visible.size < slots.length;
+  const overflow = pinnedMore || collapsed;
   const rest = Math.max(0, available - size - (overflow ? diameter + moreGap : 0));
-  const expandMore = overflow && (trailing || stretch);
+  const expandMore = collapsed && (trailing || stretch);
   const leading = flex || expandMore ? Math.min(rest, titleWidth) : rest;
   const share = (rest - leading) / Math.max(1, flex + Number(expandMore));
   return {visible, scale: nominal ? inset / nominal : 1, leading, extra: trailing ? 0 : share,
-    moreGap: moreGap + (expandMore ? share : 0), collapsedAt: overflow ? full : null};
+    moreGap: moreGap + (expandMore ? share : 0), collapsedAt: collapsed ? full : null};
 }
 
 function label(node) {
@@ -149,7 +152,7 @@ function overflowMenu(more, backLabel, signal) {
       }
     }
   }
-  const popup = mountPopover({opener: more, dialog, onOpen() {
+  const popup = mountPopover({opener: more, dialog, adaptive:true, onOpen() {
     rows(null);
     for (const {node} of groups) availability.observe(node, {childList:true, subtree:true, characterData:true,
       attributes:true, attributeFilter:["disabled","aria-disabled","inert","hidden","aria-pressed","aria-label"]});
@@ -157,6 +160,14 @@ function overflowMenu(more, backLabel, signal) {
   }, onShow:motion.open, onClose() { motion.stop(); availability.disconnect(); }});
   motion.attach(more,() => popup.open({detail:1,pointerType:"touch"}),popup.dismiss);
   const options = {signal};
+  more.addEventListener("keydown", event => {
+    const {key} = event;
+    if (event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey ||
+        (key !== "ArrowDown" && key !== "ArrowUp")) return;
+    event.preventDefault();
+    popup.open();
+    if (dialog.open && key === "ArrowUp") [...menu.querySelectorAll("button:enabled")].at(-1)?.focus();
+  }, options);
   function enter(group) {
     rows(group);
     motion.branch(menu,false);
@@ -183,6 +194,7 @@ function overflowMenu(more, backLabel, signal) {
     }
   }, options);
   dialog.addEventListener("keydown", event => {
+    if (event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
     const {key} = event;
     const rtl = getComputedStyle(more).direction === "rtl";
     const active = focused();
@@ -257,13 +269,14 @@ export function mountToolbar(root, {
   },{signal:events.signal});
   function refresh({live} = {}) {
     if (events.signal.aborted || !root.getClientRects().length) return;
-    const slots = [...root.querySelectorAll(":scope > .gl-control-group")].flatMap(node => {
+    const slots = [], inlineGroups = [];
+    for (const node of root.querySelectorAll(":scope > .gl-control-group")) {
       // The toolbar hides entire groups to overflow them. A hidden button
       // inside the group was removed from both presentations by the app.
       const commands = [...node.querySelectorAll(":scope > button:not([hidden])")];
       if (!commands.length) {
         node.hidden = true;
-        return [];
+        continue;
       }
       const {spacer, priority = 0} = node.dataset;
       const flexible = spacer === "flexible";
@@ -272,8 +285,10 @@ export function mountToolbar(root, {
         throw new TypeError("Expected finite priority and nonnegative spacing");
       }
       const width = commands.length * m.diameter + (commands.length - 1) * m.actionGap;
-      return {node, commands, width, flexible, gap, priority: Number(priority)};
-    });
+      const slot = {node, commands, width, flexible, gap, priority: Number(priority)};
+      slots.push(slot);
+      if (!node.hasAttribute("data-overflow-only")) inlineGroups.push(slot);
+    }
     const width = root.getBoundingClientRect().width;
     if (mobile) {
       // Use the bar's own width. A split pane can become compact without
@@ -287,7 +302,8 @@ export function mountToolbar(root, {
     // A scroll or repaint at the same width must not change the threshold.
     if (width !== lastWidth) liveResize = !!live;
     lastWidth = width;
-    const plan = arrange(width, slots, titleWidth, trailing, collapsedAt, m, liveResize);
+    const plan = arrange(width, inlineGroups, titleWidth, trailing, collapsedAt, m, liveResize,
+      inlineGroups.length !== slots.length);
     collapsedAt = plan.collapsedAt;
     const hidden = slots.filter(slot => !plan.visible.has(slot));
     const highlighted = popup.update(hidden);
@@ -341,7 +357,7 @@ export function mountToolbar(root, {
     more.style.marginInlineStart = "";
     more.hidden = true;
     for (const group of root.querySelectorAll(":scope > .gl-control-group")) {
-      group.hidden = false;
+      group.hidden = group.hasAttribute("data-overflow-only");
       group.style.marginInlineStart = "";
     }
   }};
