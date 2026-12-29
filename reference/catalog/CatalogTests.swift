@@ -1188,7 +1188,31 @@ final class CatalogTests: XCTestCase {
             if !title.isEmpty { require(labeled(title, in: app)) }
             let outside = app.otherElements["PopoverDismissRegion"].firstMatch
             require(outside)
-            try captureSettled(name, checking: (preview, app.frame.width))
+            if title.isEmpty {
+                // An untitled header has only two secondary glyphs. The
+                // picker close-button threshold is for primary ink. Check
+                // both regions independently at native resolution below.
+                try captureSettled(name)
+                let header = preview.screenshot()
+                let pixels = try XCTUnwrap(header.image.cgImage)
+                for (x, width) in [(0.05, 0.2), (0.27, 0.55)] {
+                    let rect = CGRect(x: CGFloat(pixels.width)*x, y: CGFloat(pixels.height)*0.3,
+                                      width: CGFloat(pixels.width)*width, height: CGFloat(pixels.height)*0.5)
+                    let crop = try XCTUnwrap(pixels.cropping(to: rect))
+                    let stride = crop.width
+                    let ctx = try XCTUnwrap(CGContext(data: nil, width: stride, height: crop.height,
+                        bitsPerComponent: 8, bytesPerRow: stride, space: CGColorSpaceCreateDeviceGray(),
+                        bitmapInfo: CGImageAlphaInfo.none.rawValue))
+                    ctx.draw(crop, in: CGRect(origin: .zero, size: rect.size))
+                    let ptr = try XCTUnwrap(ctx.data).assumingMemoryBound(to: UInt8.self)
+                    let values = UnsafeBufferPointer(start: ptr, count: stride * crop.height)
+                    let background = Int(values[0])
+                    XCTAssertGreaterThan(values.filter { abs(Int($0) - background) > 72 }.count, values.count / 200)
+                }
+            } else {
+                try captureSettled(name, checking: (preview, app.frame.width))
+            }
+            print("Share bounds \(name) \(preview.frame)")
             print("Share sheet \(name) navigation label \(preview.label), identifier \(preview.identifier)")
             outside.coordinate(withNormalizedOffset: CGVector(dx: 0.15, dy: 0.15)).tap()
             XCTAssertTrue(outside.waitForNonExistence(timeout: 5))
