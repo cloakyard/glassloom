@@ -76,7 +76,7 @@ export function mountNotebook(root: HTMLElement) {
       }},
     ]}]},
   ];
-  const commands = mountCommands(root,{bar,menus,
+  const commands = mountCommands(root,{bar,menus,touchPlacement:"avoid-overlap",
     context:() => fields.find(item => item.element === focused) ?? {element:focused}});
   for (const button of bar.querySelectorAll("button")) button.setAttribute("data-gl-lens","");
   pin.onclick = () => commands.invoke("pin");

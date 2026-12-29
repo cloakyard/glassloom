@@ -1,0 +1,130 @@
+{
+  "model": "iPhone-17",
+  "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-3",
+  "records": [
+    {
+      "action": "Ran Edit",
+      "bottom": false,
+      "edit": [
+        12,
+        84,
+        138,
+        46
+      ],
+      "editOpen": false,
+      "mirrored": false,
+      "row": [
+        26.999999999999986,
+        93.33333333333333,
+        250,
+        41.999999999999986
+      ],
+      "view": [
+        156,
+        84,
+        138,
+        46
+      ],
+      "viewOpen": false,
+      "viewport": [
+        0,
+        0,
+        402,
+        874
+      ]
+    },
+    {
+      "action": "Ran Edit",
+      "bottom": false,
+      "edit": [
+        252,
+        84,
+        138,
+        46
+      ],
+      "editOpen": false,
+      "mirrored": true,
+      "row": [
+        125,
+        94,
+        250,
+        42
+      ],
+      "view": [
+        108,
+        84,
+        138,
+        46
+      ],
+      "viewOpen": false,
+      "viewport": [
+        0,
+        0,
+        402,
+        874
+      ]
+    },
+    {
+      "action": "Ran Edit",
+      "bottom": true,
+      "edit": [
+        12,
+        744,
+        138,
+        46
+      ],
+      "editOpen": false,
+      "mirrored": false,
+      "row": [
+        27,
+        738,
+        250,
+        42
+      ],
+      "view": [
+        156,
+        744,
+        138,
+        46
+      ],
+      "viewOpen": false,
+      "viewport": [
+        0,
+        0,
+        402,
+        874
+      ]
+    },
+    {
+      "action": "Ran Edit",
+      "bottom": true,
+      "edit": [
+        252,
+        744,
+        138,
+        46
+      ],
+      "editOpen": false,
+      "mirrored": true,
+      "row": [
+        125,
+        738,
+        250,
+        42
+      ],
+      "view": [
+        108,
+        744,
+        138,
+        46
+      ],
+      "viewOpen": false,
+      "viewport": [
+        0,
+        0,
+        402,
+        874
+      ]
+    }
+  ]
+}

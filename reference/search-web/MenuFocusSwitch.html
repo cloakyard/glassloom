@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-adjacent="off">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Glassloom menu switching</title>
@@ -9,6 +9,7 @@
 <body>
 <script type="module">
   import {mountCommands} from "./current/commands.mjs";
+  const adjacent = document.documentElement.dataset.adjacent === "on";
   const records = {};
   let index = 0;
   for (const tree of ["Document", "Closed"]) for (const mode of ["Rebind", "Disable", "Hide", "Remove"]) {
@@ -17,17 +18,21 @@
     const scope = tree === "Closed" ? host.attachShadow({mode:"closed"}) : host;
     scope.innerHTML = `<link rel="stylesheet" href="./current/commands.css">
       <style>
-        /* The touch panel expands over Edit. Leave View exposed beyond its far edge. */
         section { position:relative; }
         nav { display:flex; justify-content:space-between; }
         nav > button { min-height:46px; width:118px; font:600 16px system-ui; }
         input { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); min-width:0; width:52px; font:16px system-ui; }
+        .adjacent nav { justify-content:flex-start; gap:6px; }
+        .adjacent nav > button { width:138px; height:46px; }
+        .adjacent input { left:auto; inset-inline-end:0; transform:translateY(-50%); }
       </style>
       <section><nav></nav><input aria-label="Editor" value="Lake" readonly></section>`;
     const root = scope.querySelector("section"), editor = root.querySelector("input");
     root.dir = tree === "Closed" ? "rtl" : "ltr";
+    root.classList.toggle("adjacent",adjacent);
     const sample = records[name] = {events:[]};
     const menu = mountCommands(root,{
+      touchPlacement:adjacent ? "avoid-overlap" : "native",
       bar:root.querySelector("nav"), context:()=>({element:editor,name:editor.value}),
       menus:["Edit","View"].map(label=>({
         label:label + " " + name,groups:[{id:label,items:[{
@@ -54,6 +59,14 @@
         if (!event.isTrusted || (type !== "click" && !(event.isPrimary && event.pointerType === "touch"))) return;
         const target = event.target.closest("button");
         sample.events.push(type + " " + (target===edit ? "Edit" : target===view ? "View" : target?.textContent));
+        if (adjacent && target===view && type==="pointerdown") {
+          const rect = element=>{
+            const {left,top,width,height} = element.getBoundingClientRect();
+            return [left,top,width,height];
+          };
+          sample.layout = {edit:rect(edit),view:rect(view),panel:rect(panel),
+            visible:getComputedStyle(edit).opacity==="1"};
+        }
         if (type !== "click" || target===edit) return;
         if (target===view) {
           sample.before = state();

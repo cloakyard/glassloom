@@ -34,3 +34,11 @@ class MenuSwitchReplay(unittest.TestCase):
     def test_focus_lost_on_removal(self):
         self.records["Closed Remove"]["final"]["focus"] = "other"
         self.reject()
+
+    def test_covered_adjacent_button(self):
+        path = grade["SAVED"] / "adjacent" / (self.model + ".json")
+        report = json.loads(path.read_text())
+        layout = report["records"]["Closed Hide"]["layout"]
+        layout["panel"][1] = layout["view"][1]
+        with self.assertRaisesRegex(ValueError, "misplaced menu"):
+            grade["check_switch"](report, self.model, adjacent=True)

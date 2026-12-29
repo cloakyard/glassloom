@@ -637,7 +637,7 @@ export function menuMotion(panel,signal,keys=panel) {
       running = shell.animate(reverse,timing);
       // Return the trigger ink as the lens reaches it. Use the same
       // clock as the shell and let the underlying opacity win at rest.
-      if (button) {
+      if (button && !from.detached) {
         // An early reversal starts partway through the opener fade. Keep
         // that fraction even when the button has its own resting opacity.
         const fade = end*10 < 55 ?
@@ -649,7 +649,19 @@ export function menuMotion(panel,signal,keys=panel) {
       animation.onfinish = animation.oncancel = () => { if (running===animation) stop(); };
       reduced.addEventListener("change",stop);
     },
-    open(source,button) {
+    reposition(source,detached=false) {
+      if (!origin) return;
+      const box = panel.getBoundingClientRect();
+      if (origin.detached===detached && sameBox(origin.source,source) && sameBox(origin.box,box)) return;
+      // Resize or scroll can put an open menu back on its button. Finish
+      // any stale reveal and start the eventual return from the new bounds.
+      running?.finish();
+      origin.fade?.cancel();
+      const {button} = origin;
+      button.toggleAttribute("data-gl-menu-covered",!detached);
+      origin = {button,source,box,detached,path:reveal(panel,box,source)};
+    },
+    open(source,button,detached=false) {
       // Reverse at the *painted* point of the return curve. A changed
       // command list is always rebuilt, even when the outline still fits.
       const previous = returning;
@@ -669,8 +681,8 @@ export function menuMotion(panel,signal,keys=panel) {
       const path = elapsed ? previous.path : reveal(panel,box,source);
       // A row context menu has a point origin and no button. Preserve
       // that geometry too so dismissal can return to the original touch.
-      origin = {button,source,box,path};
-      if (button) {
+      origin = {button,source,box,path,detached};
+      if (button && !detached) {
         // Keep the opener visible through the first transparent frame.
         // Draw its existing ink in place until the new surface covers it.
         const fade = elapsed<55 ?

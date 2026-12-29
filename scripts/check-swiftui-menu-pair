@@ -1,0 +1,84 @@
+#!/usr/bin/env python3
+"""Measure what a tap on an adjacent SwiftUI Menu's original center actually does."""
+import argparse
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+
+from webkit_fixture import MODELS, RUNTIME, SOURCE, sim
+
+SAVED = SOURCE.parents[1] / "evidence/verification/menu-focus/adjacent"
+
+
+def verify(report, model):
+    if report["model"] != model or report["runtime"] != RUNTIME:
+        raise ValueError("Unexpected native configuration")
+    width, height, menu_width = (402, 874, 250) if model == "iPhone-17" else (820, 1180, 224)
+    cases = {(bottom, mirrored) for bottom in (False, True) for mirrored in (False, True)}
+    for sample in report["records"]:
+        bottom, mirrored = sample["bottom"], sample["mirrored"]
+        cases.remove((bottom, mirrored))
+        ex = width-150 if mirrored else 12
+        vx = ex-144 if mirrored else ex+144
+        y = height-130 if bottom else 84
+        x0, y0, w, h = sample["row"]
+        if (sample["viewport"] != [0, 0, width, height] or sample["edit"] != [ex, y, 138, 46]
+                or sample["view"] != [vx, y, 138, 46] or w != menu_width
+                or not (x0 < vx+69 < x0+w and y0 < y+23 < y0+h)
+                or sample["action"] != "Ran Edit" or sample["editOpen"] or sample["viewOpen"]):
+            raise ValueError(f"{model} changed menu geometry or outcome: {sample}")
+    if cases:
+        raise ValueError(f"{model} missing menu placements: {cases}")
+    print(model, "verified four native placements", flush=True)
+
+
+def record(source, out, model):
+    device = sim("create", "Glassloom native menu pair", "com.apple.CoreSimulator.SimDeviceType."+model, RUNTIME)
+    try:
+        sim("bootstatus", device, "-b")
+        log = out / (model + ".log")
+        with log.open("w") as stream:
+            subprocess.run(["xcodebuild", "test", "-scheme", "SearchWeb", "-jobs", "2",
+                            "-destination", f"id={device}", "-derivedDataPath", "build",
+                            "-parallel-testing-enabled", "NO"], cwd=source, stdout=stream,
+                           stderr=subprocess.STDOUT, timeout=300, check=True)
+        records = [json.loads(line.split("MENU_PAIR ")[1]) for line in log.read_text().splitlines()
+                   if "MENU_PAIR {" in line]
+        report = dict(model=model, runtime=RUNTIME, records=records)
+        (out / (model + ".json")).write_text(json.dumps(report, indent=2) + "\n")
+        verify(report, model)
+    finally:
+        try:
+            sim("shutdown", device)
+        finally:
+            sim("delete", device)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("output", type=Path, nargs="?", help="new directory for reports and Xcode logs")
+    parser.add_argument("--check-recorded", action="store_true", help="validate saved traces without Xcode")
+    args = parser.parse_args()
+    if bool(args.output) == args.check_recorded:
+        parser.error("Choose an output directory or --check-recorded")
+    if args.check_recorded:
+        for model in MODELS:
+            verify(json.loads((SAVED / "swiftui" / (model+".json")).read_text()), model)
+        return
+    out = args.output.resolve()
+    out.mkdir(parents=True)
+    with tempfile.TemporaryDirectory(dir=out) as tmp:
+        source = Path(tmp)
+        # Reuse only the project settings. Both targets contain native SwiftUI test code.
+        shutil.copyfile(SOURCE / "project.yml", source / "project.yml")
+        for suffix in ("", "Tests"):
+            shutil.copyfile(SOURCE / f"MenuPair{suffix}.swift", source / f"SearchWeb{suffix}.swift")
+        subprocess.run(["xcodegen", "generate"], cwd=source, check=True)
+        for model in MODELS:
+            record(source, out, model)
+
+
+if __name__ == "__main__":
+    main()

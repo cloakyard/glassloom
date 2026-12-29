@@ -53,7 +53,7 @@ def check(report, model, *, archived=False):
     print("Verified", model, len(expected), "menu focus trials", flush=True)
 
 
-def check_switch(report, model):
+def check_switch(report, model, *, adjacent=False):
     if report["model"] != model or report["runtime"] != RUNTIME:
         raise ValueError("Mismatched menu switch simulator")
     if set(report["packages"]) != {"current"}:
@@ -73,6 +73,18 @@ def check_switch(report, model):
                                "restore River", "run View/River"])
             expected[name] = dict(events=events, touch=True, after=after, final=closed,
                                   before=dict(open="Edit " + name, expanded=["true", "false"], focus="panel"))
+            if adjacent:
+                layout = report["records"][name]["layout"]
+                x, y, w, h = layout["edit"]
+                vx, vy, vw, vh = layout["view"]
+                left, top, width, height = layout["panel"]
+                if ((w, h, vw, vh) != (138, 46, 138, 46) or vy != y
+                        or vx-x != (144 if tree == "Document" else -144)
+                        or width != (250 if model == "iPhone-17" else 224)
+                        or height < 44 or not layout["visible"]
+                        or not (top >= y+h+6 or top+height <= y-6)):
+                    raise ValueError(f"{model} {name} misplaced menu {layout}")
+                expected[name]["layout"] = layout
     if report["records"] != expected:
         for name, sample in expected.items():
             if report["records"].get(name) != sample:
@@ -87,11 +99,13 @@ def main():
     parser.add_argument("output", type=Path, nargs="?", help="new directory for reports and Xcode logs")
     parser.add_argument("--baseline", type=Path, help="also reproduce the bug with a pre-fix package")
     parser.add_argument("--model", choices=MODELS, help="limit to one model")
-    parser.add_argument("--switch", action="store_true", help="tap a second opener during dismissal")
+    variants = parser.add_mutually_exclusive_group()
+    variants.add_argument("--adjacent", action="store_true", help="switch between closely spaced touch menus")
+    variants.add_argument("--switch", action="store_true", help="tap a second opener during dismissal")
     parser.add_argument("--check-recorded", action="store_true", help="validate saved traces without Xcode")
     args = parser.parse_args()
     if args.check_recorded:
-        if args.package or args.output or args.model or args.baseline or args.switch:
+        if args.package or args.output or args.model or args.baseline or args.switch or args.adjacent:
             parser.error("Use --check-recorded alone")
         for model in MODELS:
             check(json.loads((SAVED / (model + ".json")).read_text()), model, archived=True)
@@ -100,8 +114,13 @@ def main():
                 if report["packages"] != PREVIEW:
                     raise ValueError("Mismatched preview package")
                 verify(report, model)
+            report = json.loads((SAVED / "adjacent" / (model + ".json")).read_text())
+            if report["packages"] != {"current": dict(module="glassloom-d411233749c3f088",
+                    commandsSha256="78fe8fd7e3476206b661f0c040af26ebaf6769edc004d8c41d0dff7143df146d")}:
+                raise ValueError("Mismatched adjacent menu package")
+            check_switch(report, model, adjacent=True)
         return
-    if args.switch and args.baseline:
+    if (args.switch or args.adjacent) and args.baseline:
         parser.error("--baseline is for command activation only")
     if not args.package or not args.output:
         parser.error("Expected package and output directories")
@@ -112,8 +131,10 @@ def main():
         pages = source / "pages"
         pages.mkdir()
         packages = {"current": stage(args.package, pages / "current")}
-        fixture = "MenuFocusSwitch" if args.switch else "MenuFocus"
+        fixture = "MenuFocusSwitch" if args.switch or args.adjacent else "MenuFocus"
         html = (SOURCE / (fixture + ".html")).read_text()
+        if args.adjacent:
+            html = html.replace('data-adjacent="off"', 'data-adjacent="on"')
         if args.baseline:
             packages["previous"] = stage(args.baseline, pages / "previous")
             html = html.replace('data-baseline="off"', 'data-baseline="on"')
@@ -123,8 +144,10 @@ def main():
                 records, _ = capture(model, source, out, traces, name=fixture)
                 report = dict(model=model, runtime=RUNTIME, packages=packages, records=records)
                 (out / (model + ".json")).write_text(json.dumps(report, indent=2) + "\n")
-                verify = check_switch if args.switch else check
-                verify(report, model)
+                if args.switch or args.adjacent:
+                    check_switch(report, model, adjacent=args.adjacent)
+                else:
+                    check(report, model)
 
 
 if __name__ == "__main__":

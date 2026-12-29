@@ -1200,6 +1200,18 @@ const commands = mountCommands(root, {
 pin.onclick = () => commands.invoke("pin");
 ```
 
+**Keep adjacent menus reachable.** By default, `mountCommands` uses `touchPlacement: "native"`. A touch menu expands over its opener and can cover a neighboring button. The visible row then owns that tap. For a compact bar like [Field Notes](../../site/src/notebook.ts), opt in when mounting the commands.
+
+```js
+const commands = mountCommands(root, {
+  bar: root.querySelector("#bar"),
+  menus,
+  touchPlacement: "avoid-overlap",
+});
+```
+
+The panel keeps its native origin when the other openers are clear. On a collision it moves below or above the bar and long menus scroll. If neither side has space for a usable row, the native placement remains. Keep enough vertical room around the bar. Mouse and keyboard placement is unchanged. See the [adjacent menu checks](../../evidence/verification/menu-focus/adjacent/README.md).
+
 Use `before`, `after` or `replace` with the ID of an existing group. Command IDs and keyboard equivalents must be unique across the mounted set. Shortcuts use Ctrl, Meta, Alt and Shift in that order, followed by an uppercase key. On Apple devices Ctrl becomes Meta unless you supply an explicit `apple` shortcut. Keep a visible alternative for shortcuts the browser reserves.
 
 You can mount the command root inside an open or closed shadow tree, including nested roots. Keep the opener and menu in the same tree. Arrow keys follow the focused item there. Escape restores the previous focus, and a tap outside closes the menu. See the [browser and simulator checks](../../evidence/interaction/convergence/menu/shadow/README.md).

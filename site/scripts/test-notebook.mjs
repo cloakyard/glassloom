@@ -107,8 +107,22 @@ async function replay(page, live) {
 async function touch(page) {
   await page.setViewportSize({width:375,height:812});
   await page.locator("#entry").tap();
-  await page.locator("#commands button").nth(2).tap();
-  await waitForPresentation(page.getByRole("menu"));
+  // Tap the actual centers on the narrow command bar. Waiting for a
+  // locator to become reachable would hide an overlapping command row.
+  const bar = page.locator("#commands");
+  await bar.scrollIntoViewIfNeeded();
+  const points = await bar.locator("button").evaluateAll(buttons=>buttons.map(button=>{
+    const {x,y,width,height} = button.getBoundingClientRect();
+    return [x+width/2,y+height/2];
+  }));
+  for (const i of [0,1,2]) {
+    await page.touchscreen.tap(...points[i]);
+    const panel = page.getByRole("menu");
+    await waitForPresentation(panel);
+    assert.equal(await panel.getAttribute("aria-label"),["File","Edit","View"][i]);
+    assert(await bar.locator("button").evaluateAll((buttons,points)=>
+      points.every(([x,y],j)=>buttons[j].contains(document.elementFromPoint(x,y))),points));
+  }
   await page.getByRole("menuitem",{name:"Toggle Inspector"}).tap();
   assert(await page.locator("#desk").evaluate(el => el.hasAttribute("data-stacked")));
   // A narrow desk is stacked even when the inspector never opened.

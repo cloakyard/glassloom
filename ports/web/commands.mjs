@@ -44,11 +44,39 @@ function chord(event) {
     event.shiftKey && "Shift", event.key.toUpperCase()].filter(Boolean).join("+");
 }
 
+// Keep the normal Menu origin until it would put an action on top of a
+// different opener. Work in viewport coordinates, including wrapped bars.
+function avoidOverlap(panel,width,height,box,anchor,trigger,buttons,bar) {
+  let top = anchor.top, bottom = anchor.bottom, collision = false;
+  for (const button of buttons) {
+    if (trigger===button || !bar.contains(button)) continue;
+    const r = menuAnchor(button);
+    if (!r.width || !r.height || r.right<=panel.left || r.left>=panel.left+width ||
+        r.bottom<=box.top || r.top>=box.bottom || getComputedStyle(button).visibility!=="visible") continue;
+    top = Math.min(top,r.top);
+    bottom = Math.max(bottom,r.bottom);
+    if (r.top<panel.top+height && r.bottom>panel.top) collision = true;
+  }
+  if (!collision) return;
+  // Keep a complete row and its padding. If the bar fills the viewport
+  // there is no usable detached panel, so retain the native placement.
+  const gap = 6, above = top-gap-box.top, below = box.bottom-bottom-gap;
+  const up = height>below && above>below;
+  const room = Math.floor(up ? above : below);
+  if (room<Math.min(60,height)) return;
+  if (height>room) panel.maxHeight = room;
+  panel.top = up ? top-gap-Math.min(height,room) : bottom+gap;
+  panel.detached = true;
+}
+
 let sequence = 0;
 // Scope all shortcuts, validation and focus restoration to one application.
 // Menu buttons and keyboard equivalents invoke the very same command.
-export function mountCommands(root, {bar, menus, context = () => null,
+export function mountCommands(root, {bar, menus, context = () => null, touchPlacement = "native",
   apple = /Mac|iPad|iPhone/.test(navigator.platform)}) {
+  if (touchPlacement!=="native" && touchPlacement!=="avoid-overlap")
+    throw new RangeError("Invalid command menu touch placement");
+  const protect = touchPlacement==="avoid-overlap" && menus.length>1;
   const commands = new Map(), keys = new Map(), bindings = new Map();
   for (const menu of menus) {
     const groups = new Set();
@@ -129,15 +157,21 @@ export function mountCommands(root, {bar, menus, context = () => null,
     command.run(value);
     return true;
   }
-  function position() {
+  function position(event) {
     if (!trigger) return;
+    if (event?.type==="scroll" && event.composedPath().includes(popup)) return;
+    if (protect && popup.style.maxHeight) popup.style.maxHeight = "";
     const box = menuAnchor(trigger);
     if (popup.hasAttribute("data-touch")) {
-      const panel = touchMenuPosition(box,popup.offsetWidth,popup.offsetHeight,
-        {left:6,top:6,right:innerWidth-6,bottom:innerHeight-6});
+      const bounds = {left:6,top:6,right:innerWidth-6,bottom:innerHeight-6};
+      const width = popup.offsetWidth, height = popup.offsetHeight;
+      const panel = touchMenuPosition(box,width,height,bounds);
+      if (protect) avoidOverlap(panel,width,height,bounds,box,trigger,buttons,bar);
+      if (panel.maxHeight) popup.style.maxHeight = panel.maxHeight+"px";
       popup.style.left = panel.left+"px";
       popup.style.top = panel.top+"px";
-      return;
+      if (event && protect) motion.reposition(box,panel.detached);
+      return panel.detached;
     }
     const top = box.bottom + 5;
     const x = getComputedStyle(bar).direction === "rtl" ? box.right - popup.offsetWidth : box.left;
@@ -194,8 +228,8 @@ export function mountCommands(root, {bar, menus, context = () => null,
     }
     popup.toggleAttribute("data-touch",touch);
     popup.showPopover();
-    position();
-    motion.open(menuAnchor(button),button);
+    const detached = position();
+    motion.open(menuAnchor(button),button,detached);
     popup.focus({preventScroll:true});
   }
   // Delegate to the active presentation. A detached command, even if
