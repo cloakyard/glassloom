@@ -1,5 +1,5 @@
 import {disabledRegion,touchActivation} from "./contact.mjs";
-import {menuAnchor,menuMotion,touchMenuPosition} from "./menu-motion.mjs";
+import {menuAnchor,menuMotion,touchMenuPosition,watchMenuExit} from "./menu-motion.mjs";
 
 // Compose menus without mutating the host's original groups.
 export function placeCommandGroup(groups, anchor, position, group) {
@@ -299,22 +299,7 @@ export function mountCommands(root, {bar, menus, context = () => null, touchPlac
     event.stopPropagation();
     next?.focus();
   }, true);
-  // A document listener sees the shadow host when the popup takes
-  // focus. Check the local target inside its tree, and listen beyond
-  // each host for departures (including from closed shadow roots).
-  function dismissOutside(tree,host) {
-    // Components can mount before the outer host joins the document.
-    const scope = tree.host ? tree : root.ownerDocument;
-    function outside(event) {
-      if (!trigger) return;
-      const inside = host ? event.target===host : popup.contains(event.target) || bar.contains(event.target);
-      if (!inside) close(false);
-    }
-    listen(scope,"pointerdown",outside,true);
-    listen(scope,"focusin",outside,true);
-    if (tree.host) dismissOutside(tree.host.getRootNode(),tree.host);
-  }
-  dismissOutside(root.getRootNode());
+  watchMenuExit(popup,bar,events.signal,()=>trigger,()=>close(false));
   listen(window,"resize",position);
   listen(window,"scroll",position,true);
   return {invoke, enabled, close, triggers:buttons, shortcut: id => bindings.get(id),

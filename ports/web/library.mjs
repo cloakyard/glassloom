@@ -1,6 +1,6 @@
 import {rowTouch} from "./row-input.mjs";
 import {preventReturnRepeat,touchActivation,trackComposition} from "./contact.mjs";
-import {menuAnchor,menuMotion} from "./menu-motion.mjs";
+import {menuAnchor,menuMotion,watchMenuExit} from "./menu-motion.mjs";
 import {presentationMotion} from "./presentation.mjs";
 
 // A selected row and the target of an open context menu may be different.
@@ -192,7 +192,7 @@ export function mountLibrary(root, onSelection = () => {}) {
   // command after Shift+F10. Its native menu would consume the next Enter.
   listen(menu, "contextmenu", event => event.preventDefault());
   listen(menu, "keydown", event => {
-    const i = commands.indexOf(document.activeElement);
+    const i = commands.indexOf(menu.getRootNode().activeElement);
     if (event.key === "Escape" || event.key === "Tab") {
       dismiss();
       if (event.key === "Tab") return;
@@ -203,12 +203,7 @@ export function mountLibrary(root, onSelection = () => {}) {
     else return;
     event.preventDefault();
   });
-  listen(document, "pointerdown", event => {
-    if (!menu.hidden && !menu.contains(event.target) && !more.contains(event.target)) dismiss(false);
-  }, true);
-  listen(document, "focusin", event => {
-    if (!menu.hidden && !menu.contains(event.target) && !more.contains(event.target)) dismiss(false);
-  });
+  watchMenuExit(menu,more,events.signal,()=>anchor,()=>dismiss(false));
   listen(window, "resize", position);
   listen(window, "scroll", position, true);
   if (window.visualViewport) {

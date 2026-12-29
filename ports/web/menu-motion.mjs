@@ -3,6 +3,24 @@ import {bindContact,claimTouch,disabledRegion,preventReturnRepeat,sameBox,watchC
 
 const period = 320;
 
+// Inside a shadow tree only the local listener sees the real target.
+// Watch each outer tree for departures, including from closed roots.
+export function watchMenuExit(panel, launcher, signal, active, dismiss) {
+  function watch(tree, host) {
+    // A custom element can mount before its outer host joins the document.
+    const scope = tree.host ? tree : panel.ownerDocument;
+    function outside({target}) {
+      if (!active()) return;
+      const inside = host ? target === host : panel.contains(target) || launcher.contains(target);
+      if (!inside) dismiss();
+    }
+    scope.addEventListener("pointerdown", outside, {capture:true, signal});
+    scope.addEventListener("focusin", outside, {capture:true, signal});
+    if (tree.host) watch(tree.host.getRootNode(), tree.host);
+  }
+  watch(panel.getRootNode());
+}
+
 // A menu follows its resting launcher, never the temporary press scale.
 // A popover can reposition on every frame, including the first 40 ms.
 // Detach only this effect so ancestor translation and zoom still apply.
