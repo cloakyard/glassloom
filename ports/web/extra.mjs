@@ -8,9 +8,29 @@ export function mountMenuExtra(root,{bar,label,groups,dialog,initial}) {
   const menu = mountCommands(root,{bar,menus:[{label,groups,active:() => !panel}],
     context:() => ({element:opener})});
   const [opener] = menu.triggers;
+  const doc = opener.ownerDocument;
+  const events = new AbortController();
+  const options = {signal:events.signal};
+  // Give the next window focus and discard any highlighted command.
+  function deactivate() {
+    if (!panel) return menu.close(false);
+    if (opener.getAttribute("aria-expanded") !== "true") return;
+    // Native dialog.close() may synchronously focus the opener, even
+    // across frame boundaries. Exclude it just for the close algorithm.
+    const inert = opener.inert;
+    opener.inert = true;
+    try { panel.dismiss("deactivate"); }
+    finally { opener.inert = inert; }
+  }
+  doc.defaultView.addEventListener("blur",deactivate,options);
+  doc.defaultView.addEventListener("pagehide",deactivate,options);
+  doc.addEventListener("visibilitychange",() => {
+    if (doc.hidden) deactivate();
+  },options);
   function setPanel(show) {
-    if (show === !!panel) return;
+    if (events.signal.aborted || show === !!panel) return;
     menu.close();
+    if (events.signal.aborted) return;
     if (show) panel = mountPopover({opener,dialog,initial});
     else {
       panel.destroy();
@@ -19,8 +39,12 @@ export function mountMenuExtra(root,{bar,label,groups,dialog,initial}) {
   }
   return {opener,setPanel,get panel() { return !!panel; },
     get expanded() { return opener.getAttribute("aria-expanded") === "true"; },
-    activate() { opener.click(); },
-    destroy() { panel?.destroy(); menu.destroy(); }};
+    activate() {
+      if (events.signal.aborted) return;
+      if (panel && dialog.open) panel.dismiss("toggle");
+      else opener.click();
+    },
+    destroy() { events.abort(); panel?.destroy(); menu.destroy(); }};
 }
 
 // Move the actual node so its event handlers and state survive changes.
