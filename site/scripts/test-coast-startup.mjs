@@ -57,13 +57,28 @@ async function shallowSearch(page,wide) {
   await field.tap();
   await field.fill("Lake");
   const first = page.getByRole("button",{name:"Lake Cove",exact:true});
-  for (const top of [0,121,0]) {
-    await page.evaluate(y=>{
+  // Simulate a keyboard shrinking the viewport, reporting an overlay
+  // at the same time, and finally taking over with only an overlay event.
+  for (const [top,mode] of [[0,"resize"],[121,"resize"],[0,"both"],[0,"overlay"]]) {
+    await page.evaluate(({top,mode})=>{
       const viewport = window.visualViewport;
-      for (const [key,value] of Object.entries({offsetTop:y,pageTop:y,height:110}))
+      const keys = navigator.virtualKeyboard;
+      const overlay = mode==="overlay";
+      const height = overlay ? innerHeight : 110;
+      for (const [key,value] of Object.entries({offsetTop:top,pageTop:top,height}))
         Object.defineProperty(viewport,key,{configurable:true,value});
-      viewport.dispatchEvent(new Event("resize"));
-    },top);
+      keys.boundingRect = new DOMRect();
+      if (overlay) {
+        // First restore the full layout. A missing geometrychange
+        // handler would otherwise retain the last 110px viewport.
+        viewport.dispatchEvent(new Event("resize"));
+        if (document.querySelector(".heading").getClientRects().length===0)
+          throw Error("Heading stayed hidden after keyboard dismissal");
+      }
+      if (mode!=="resize") keys.boundingRect = new DOMRect(0,110,innerWidth,innerHeight-110);
+      if (overlay) keys.dispatchEvent(new Event("geometrychange"));
+      else viewport.dispatchEvent(new Event("resize"));
+    },{top,mode});
     await page.waitForFunction(({wide,top})=>{
       const input = document.querySelector("#coast-query");
       const bar = input.closest(".bar");
@@ -98,6 +113,11 @@ async function check(browser,folder,viewport,colorScheme) {
   const gate = new Promise(resolve=>{resume=resolve;});
   try {
     await page.addInitScript(disableGlassAPIs);
+    await page.addInitScript(()=>{
+      const keyboard = new EventTarget();
+      keyboard.boundingRect = new DOMRect();
+      Object.defineProperty(navigator,"virtualKeyboard",{value:keyboard,configurable:true});
+    });
     await page.route("http://localhost/**",async route=>{
       const path = new URL(route.request().url()).pathname;
       if (path === "/explore.mjs") await gate;
