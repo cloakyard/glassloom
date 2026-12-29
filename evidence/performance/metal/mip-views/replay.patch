@@ -1,0 +1,37 @@
+--- a/MetalReplay.m
++++ b/MetalReplay.m
+@@ -11,4 +11,8 @@
+ static id<MTLRenderPipelineState> pipeline, solid;
+ static id<MTLTexture> target, backdrop;
++typedef void *(*Snapshot)(bool,void *,void *, const uint32_t *);
++static Snapshot snapshot;
++static bool revised;
++void arm(Snapshot callback,int use) { snapshot=callback; revised=use!=0; }
+
+ int prepare_replay(const char *source, char *name, size_t capacity) {
+@@ -129,15 +133,7 @@
+                    id<MTLBuffer> instances, NSUInteger offset) {
+     if (!p->levels || p->levels > 5) return NO;
+-    if (backdrop.width != p->width || backdrop.height != p->height ||
+-        backdrop.mipmapLevelCount < p->levels) {
+-        backdrop = texture(p->width, p->height, p->levels);
+-    }
+-    if (!backdrop) return NO;
+-    id<MTLBlitCommandEncoder> blit = [commands blitCommandEncoder];
+-    [blit copyFromTexture:target sourceSlice:0 sourceLevel:0 sourceOrigin:MTLOriginMake(p->left, p->top, 0)
+-               sourceSize:MTLSizeMake(p->cols, p->rows, 1) toTexture:backdrop destinationSlice:0
+-         destinationLevel:0 destinationOrigin:MTLOriginMake(p->left - p->x, p->top - p->y, 0)];
+-    if (p->levels > 1) [blit generateMipmapsForTexture:backdrop];
+-    [blit endEncoding];
++    id<MTLTexture> active = (__bridge id<MTLTexture>)snapshot(revised,(__bridge void *)target,
++        (__bridge void *)commands, &p->count);
++    if (!active || active.mipmapLevelCount < p->levels) return NO;
+
+     MTLRenderPassDescriptor *pass = [MTLRenderPassDescriptor renderPassDescriptor];
+@@ -153,5 +149,5 @@
+     [draw setVertexBytes:&size length:sizeof(size) atIndex:QuadInputIndex_ViewportSize];
+     [draw setFragmentBytes:origin length:sizeof(origin) atIndex:0];
+-    [draw setFragmentTexture:backdrop atIndex:0];
++    [draw setFragmentTexture:active atIndex:0];
+     if (instances) {
+         [draw setVertexBuffer:instances offset:offset atIndex:QuadInputIndex_Quads];

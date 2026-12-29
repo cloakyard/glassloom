@@ -114,7 +114,12 @@ fn lens(view: [u32; 2], slot: u32, frost: f32, offset: f32) -> Pass {
         contrast: false,
         shadow: false,
     };
-    glass_region::plan(view, std::iter::once(q)).next().unwrap()
+    let mut p = glass_region::plan(view, std::iter::once(q)).next().unwrap();
+    // Force a full alignment test even though the planner now trims both axes.
+    if view[0] % 16 == 0 && view[1] % 16 == 0 {
+        p.blit = p.copy;
+    }
+    p
 }
 
 fn source(gpu: &Device, view: [u32; 2], format: MTLPixelFormat, phase: u8) -> Texture {

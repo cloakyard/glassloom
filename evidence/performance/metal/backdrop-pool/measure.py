@@ -12,6 +12,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
 PATCH = ROOT / "patches/gpui-0.2.2-metal-backdrops.patch"
 SCAN = ROOT / "patches/gpui-0.2.2-metal-backdrop-scan.patch"
+PLAN = ROOT / "patches/gpui-0.2.2-metal-plan.patch"
+VIEWS = ROOT / "patches/gpui-0.2.2-metal-mip-views.patch"
 RENDERER = Path("src/platform/mac/metal_renderer.rs")
 
 
@@ -29,12 +31,15 @@ def build(work, tree, profile):
     prior = work / RENDERER
     prior.parent.mkdir(parents=True)
     prior.write_bytes(installed.read_bytes())
-    for patch in (SCAN, PATCH):
+    current = installed.read_text()
+    # Reverse later edits to the pool entry and caller before the baseline.
+    for patch in (VIEWS, PLAN, SCAN, PATCH):
         subprocess.run(["patch", "-sR", "-p1", "-i", patch], cwd=work, check=True,
                        stdin=subprocess.DEVNULL, stdout=subprocess.PIPE)
-    current = installed.read_text()
     template = (HERE / "probe.rs").read_text()
     entry = segment(current, "struct GlassBackdrop {", "pub(crate) struct MetalRenderer")
+    entry = ("use metal::{NSRange, foreign_types::ForeignType};\n"
+             "use objc::{msg_send, sel, sel_impl};\n" + entry)
     template = template.replace("// ENTRY", entry)
     for key, renderer in [("BEFORE", prior.read_text()), ("AFTER", current)]:
         method = segment(renderer, "    fn snapshot_backdrop(", "    fn draw_quads(")
@@ -56,7 +61,7 @@ def build(work, tree, profile):
                    cwd=work, check=True)
     return {name: digest(p) for name, p in [
         ("template", HERE / "probe.rs"), ("before", prior), ("after", installed),
-        ("patch", PATCH), ("scan", SCAN),
+        ("patch", PATCH), ("scan", SCAN), ("views", VIEWS), ("plan", PLAN),
         ("probe", work / "probe.rs"), ("planner", work / "glass_region.rs"),
         ("sampling", work / "glass_sampling.rs"),
     ]}
@@ -72,7 +77,13 @@ def check(report):
     assert report["sha256"]["before"] != report["sha256"]["after"]
     assert report["sha256"]["patch"] == digest(PATCH)
     assert report["sha256"]["scan"] == digest(SCAN)
-    assert report["sha256"]["template"] == digest(HERE / "probe.rs")
+    if "views" in report["sha256"]:
+        assert report["sha256"]["views"] == digest(VIEWS)
+        assert report["sha256"]["plan"] == digest(PLAN)
+        assert report["sha256"]["template"] == digest(HERE / "probe.rs")
+    else:
+        # c5129a199 used the planner's original full aligned blits.
+        assert report["sha256"]["template"] == "7fb853f4d8094a8fe698298361893819b9d6220de5c74924eac43c76ef73aaab"
     pairs = report["pairs"]
     assert list(pairs) == ["1", "4", "5", "6", "8", "9", "10", "12", "16"]
     for key, rows in pairs.items():
