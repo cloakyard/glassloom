@@ -4,14 +4,14 @@
 
 **53 of 134 verified on all 4 platforms. 81 partial and 0 planned.**
 
-320 of 536 component–platform pairs still need verification (59.7% pending). 536 have evidence (100.0%), including 320 partial and 216 verified comparisons.
+319 of 536 component–platform pairs still need verification (59.5% pending). 536 have evidence (100.0%), including 319 partial and 217 verified comparisons.
 
 | Platform | Verified | Partial | Planned | Still to verify |
 | --- | ---: | ---: | ---: | ---: |
 | macOS | 53 | 81 | 0 | 81 |
 | Linux | 53 | 81 | 0 | 81 |
 | Windows | 53 | 81 | 0 | 81 |
-| Web | 57 | 77 | 0 | 77 |
+| Web | 58 | 76 | 0 | 76 |
 
 Each target needs a separate check on each platform. Partial results stay open. These counts measure verification coverage. The time needed varies by control and platform.
 
@@ -31,7 +31,7 @@ Must have covers the workflows required for 1.0. Good to have can ship as compar
 | --- | ---: | ---: | ---: | ---: |
 | Must have | 45 | 45 | 180/180 | 0 |
 | Good to have | 53 | 6 | 212/212 | 184 |
-| Post-1.0 | 36 | 2 | 144/144 | 136 |
+| Post-1.0 | 36 | 2 | 144/144 | 135 |
 
 ## Glass and grouping
 
@@ -156,7 +156,7 @@ Must have covers the workflows required for 1.0. Good to have can ship as compar
 | [`Group`](https://developer.apple.com/documentation/swiftui/view-groupings) | Must have | `GlassGroup` | [Verified](../evidence/verification/group/README.md) | [Verified](../evidence/verification/group/README.md) | [Verified](../evidence/verification/group/README.md) | [Verified](../evidence/verification/collections/README.md) | Checked conditional order, values, gaps, keyboard traversal and focus restoration. Test reordering mounted peers, custom accessibility views and spoken order. |
 | [`badge`](https://developer.apple.com/documentation/swiftui/lists) | Good to have | `GlassListRow` | [Partial](../evidence/interaction/sidebar/results.json) | [Partial](../evidence/interaction/sidebar/linux/light/results.json) | [Partial](../evidence/interaction/sidebar/windows/light/results.json) | [Partial](../evidence/web/folders.json) | Check text badges, tab placement, dynamic count updates and announcements. |
 | [`refreshable`](https://developer.apple.com/documentation/swiftui/lists) | Good to have | `GlassRefreshable` | [Partial](../evidence/interaction/daybreak/mac/results.json) | [Partial](../evidence/interaction/daybreak/linux/results.json) | [Partial](../evidence/interaction/daybreak/windows/results.json) | [Partial](../evidence/web/daybreak.json) | Pull to arm, retreat to cancel and release to refresh. Check scroll handoff, trackpads and assistive alternatives. |
-| [`swipeActions`](https://developer.apple.com/documentation/swiftui/lists) | Post-1.0 | `GlassSwipeActions, GlassSwipeAction` | [Partial](../evidence/interaction/dispatch/mac/results.json) | [Partial](../evidence/interaction/dispatch/linux/results.json) | [Partial](../evidence/interaction/dispatch/windows/results.json) | [Partial](../evidence/web/dispatch.json) | Compare both edges, reversal, full swipe, keyboard alternatives and focus after removal. |
+| [`swipeActions`](https://developer.apple.com/documentation/swiftui/lists) | Post-1.0 | `GlassSwipeActions, GlassSwipeAction` | [Partial](../evidence/interaction/dispatch/mac/results.json) | [Partial](../evidence/interaction/dispatch/linux/results.json) | [Partial](../evidence/interaction/dispatch/windows/results.json) | [Verified](../evidence/verification/swipe-motion/appearance/README.md) | Web verified action appearance, both edges, full swipe and focus after removal. Compare desktop swipe appearance, motion, touch and announcements. |
 | [`Table`](https://developer.apple.com/documentation/swiftui/tables) | Good to have | `GlassTable` | [Partial](../evidence/interaction/table/mac/light/gpui/results.json) | [Partial](../evidence/interaction/table/x11/1/results.json) | [Partial](../evidence/interaction/table/windows/light/results.json) | [Partial](../evidence/web/table.json) | Check redraw and timing after native drops, spoken row changes across the viewport and physical touch and pen handoff. |
 | [`TableColumn`](https://developer.apple.com/documentation/swiftui/tables) | Good to have | `GlassTableColumn` | [Partial](../evidence/interaction/table/widths.json) | [Partial](../evidence/interaction/table/widths.json) | [Partial](../evidence/interaction/table/widths.json) | [Partial](../evidence/web/table.json) | Compare alignment and visibility after resizing, on-screen keyboard entry and spoken width changes with VoiceOver and Narrator. |
 | [`TableRow`](https://developer.apple.com/documentation/swiftui/tables) | Good to have | `GlassTableRow` | [Partial](../evidence/interaction/table/mac/light/gpui/results.json) | [Partial](../evidence/interaction/table/x11/1/results.json) | [Partial](../evidence/interaction/table/windows/light/results.json) | [Partial](../evidence/web/table.json) | Compare native menu tracking, drag speed, multi-row moves and spoken focus after dismissal. |

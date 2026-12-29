@@ -1,4 +1,5 @@
 export const sources = [
+  { path: "evidence/verification/swipe-motion/appearance/README.md", file: "swipe-appearance", label: "Swipe action shapes and activation on phone and tablet" },
   { path: "evidence/verification/shapes/scroll/README.md", file: "shape-scroll", label: "Default glass shape during page scroll and touch" },
   { path: "evidence/verification/grid/web/README.md", file: "grid-web", label: "Grid measurements and reflow on Web" },
   { path: "evidence/verification/unavailable/README.md", file: "empty-recovery", label: "Localized empty results and returning focus" },
