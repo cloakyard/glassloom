@@ -1,0 +1,36 @@
+{
+  "samples": 4374,
+  "decisions": 68,
+  "swiftui": {
+    "frames": 1261,
+    "mean": 0.835909,
+    "peak": 12.518265,
+    "before": {
+      "moves": 607,
+      "mean": 0.033014,
+      "peak": 0.24633
+    },
+    "loading": {
+      "moves": 217,
+      "mean": 4.598987,
+      "peak": 19.09828
+    }
+  },
+  "web": [
+    {
+      "engine": "chromium",
+      "version": "161.0.8219.4",
+      "peak": 0.000011
+    },
+    {
+      "engine": "firefox",
+      "version": "162.0.1",
+      "peak": 0.000011
+    },
+    {
+      "engine": "webkit",
+      "version": "27.2",
+      "peak": 0.000011
+    }
+  ]
+}
