@@ -6,15 +6,22 @@ import {basename,join} from "node:path";
 import assert from "node:assert/strict";
 
 const folder = process.argv[2], baseline = process.argv.includes("--baseline");
+const paired = process.argv.includes("--paired");
 const devices = await Promise.all(["iPhone-17","iPad-A16"].map(async model=>{
-  const url = new URL("../../evidence/verification/swipe-motion/full/swiftui/"+model+".json",import.meta.url);
+  const study = new URL("../../evidence/verification/swipe-motion/"+(paired?"paired/":"full/"),import.meta.url);
+  const url = new URL("swiftui/"+model+".json",study);
   const report = JSON.parse(await readFile(url,"utf8"));
   assert.equal(report.model,model);
   assert.equal(report.samples.length,34);
+  if (paired) {
+    const {records} = JSON.parse(await readFile(new URL("baseline/"+model+".json",study),"utf8"));
+    assert.equal(records.length,report.samples.length);
+    for (const [i, row] of records.entries()) report.samples[i].touch = row;
+  }
   return report;
 }));
 
-async function replay({devices,dir,baseline,reduced}) {
+async function replay({devices,dir,baseline,reduced,paired}) {
   const {mountSwipeActions} = await import("/swipe.mjs");
   document.body.dir = dir;
   document.body.innerHTML = '<div class="gl-swipe"><button type="button" style="width:100%;height:60px">Message</button></div>';
@@ -26,14 +33,20 @@ async function replay({devices,dir,baseline,reduced}) {
   const first = {label:"Later",color:"blue",fullSwipe:true,run:run("leading")};
   const last = {label:"Later",color:"red",fullSwipe:true,run:run("trailing")};
   const leading = [first], trailing = [last];
-  const mount = options=>mountSwipeActions(root,{button,actionWidth:75.5,activate:run("read"),leading,trailing,...options});
+  if (paired) {
+    for (const side of [leading,trailing]) side.push({label:"Flag",color:"orange",run:run("flag")});
+  }
+  const mount = options=>mountSwipeActions(root,{button,actionWidth:paired ? 70.375 : 75.5,activate:run("read"),leading,trailing,...options});
   const check = (ok,name)=>{ if (!ok) throw Error(dir+" "+name); };
   let row = mount();
   let start;
-  const send = (type,dx,t=0,kind="touch")=>{
+  const send = (type,dx,t=0,kind="touch",packet)=>{
     const e = new PointerEvent("pointer"+type,{pointerId:47,pointerType:kind,bubbles:true,cancelable:true,
       isPrimary:true,clientX:start+sign*dx,clientY:36,buttons:type==="up"?0:1});
     Object.defineProperty(e,"timeStamp",{value:t});
+    if (packet) Object.defineProperty(e,"getCoalescedEvents",{value:()=>packet.map(([timeStamp,d])=>({
+      timeStamp,clientX:start+sign*d,clientY:36
+    }))});
     button.dispatchEvent(e);
   };
   function begin(dx,kind) {
@@ -46,15 +59,26 @@ async function replay({devices,dir,baseline,reduced}) {
     actions.length = 0;
   }
   const errors = [],misses = [];
+  const flicks = [];
+  let packets = 0;
   let positions = 0, lift = 0, caught = 0, gestures = 0, callbacks = 0;
   for (const {model,samples} of devices) {
     for (const [i,trial] of samples.entries()) {
-      const {dx,width,origin} = trial;
+      const {width,origin,touch} = trial;
+      const dx = touch?.dx ?? trial.dx;
       root.style.width = width+"px";
-      begin(dx);
-      send("move",dx,120);
-      check(!actions.length,"early action");
-      send("up",dx,570);
+      function drag(batch) {
+        begin(dx);
+        if (batch) {
+          const [time,d] = touch.moves.at(-1);
+          send("move",d,time,"touch",touch.moves);
+        } else if (touch) {
+          for (const [time,d] of touch.moves) send("move",d,time);
+        } else send("move",dx,120);
+        check(!actions.length,"early action");
+        send("up",dx,touch?.up ?? 570);
+      }
+      drag(false);
       const pair = root.getAnimations({subtree:true});
       const tray = root.lastElementChild;
       const expected = trial.actions, open = Math.abs(trial.samples.at(-1)[1]-origin)>1;
@@ -65,15 +89,20 @@ async function replay({devices,dir,baseline,reduced}) {
       if (reduced) {
         check(!pair.length,"motion in reduced mode");
       } else {
+        const path = [];
         for (const [time,x] of trial.samples) {
           for (const a of pair) { a.pause(); a.currentTime=time; }
-          const error = Math.abs(x-origin-position());
+          const actual = position();
+          path.push([time,actual]);
+          const error = Math.abs(x-origin-actual);
+          if (touch && i>=16) flicks.push(error);
           if (time<1) lift = Math.max(lift,error);
           positions++;
           errors.push(error);
         }
         if (expected.length && !baseline) {
           check(pair.length===2 && tray.inert,"missing inert return "+i);
+          check(tray.childElementCount===1 && tray.firstChild.textContent==="Later","changed command during return");
           for (const a of pair) a.currentTime=52;
           const x = position();
           check(Math.abs(x)>90 && x*dx>0,"missing return frame");
@@ -86,18 +115,38 @@ async function replay({devices,dir,baseline,reduced}) {
           check(actions.join()===expected.join() && !row.open,"duplicate action on re-grip");
           caught++;
         }
+        if (paired && !baseline) {
+          stop();
+          drag(true);
+          const effects = root.getAnimations({subtree:true});
+          check(row.open===open && actions.join()===expected.join(),"packet changed action "+i);
+          for (const [time,visible] of path) {
+            for (const a of effects) { a.pause(); a.currentTime=time; }
+            check(Math.abs(position()-visible)<.1,"packet changed return "+i+" "+time);
+          }
+          packets++;
+        }
       }
       stop();
     }
   }
   const mean = errors.length ? errors.reduce((a,b)=>a+b,0)/positions : 0;
   const peak = Math.max(0,...errors);
+  const moving = flicks.length && {count:flicks.length,mean:flicks.reduce((a,b)=>a+b,0)/flicks.length,
+    peak:Math.max(...flicks)};
   if (!baseline) {
     check(!misses.length,"wrong full swipe "+JSON.stringify(misses));
     if (!reduced) {
       check(caught===callbacks && caught>0,"missing catch");
-      check(mean<1 && peak<6 && lift<.75,"full swipe motion "+[mean,peak,lift]);
+      if (paired) check(moving.mean<3 && moving.peak<22 && mean<2 && peak<22 && packets===gestures,
+        "paired motion "+[moving.mean,moving.peak,mean,peak,packets]);
+      else check(mean<1 && peak<6 && lift<.75,"full swipe motion "+[mean,peak,lift]);
     }
+  }
+
+  if (paired) {
+    row.destroy();
+    return {gestures,callbacks,misses,positions,mean,peak,lift,caught,moving,packets};
   }
 
   // Keep a custom threshold, physical pointer defaults and the committed
@@ -179,7 +228,7 @@ for (const engine of [chromium,firefox,webkit]) {
     await page.goto("http://localhost/");
     for (const dir of ["ltr","rtl"]) for (const reduced of [false,true]) {
       await page.emulateMedia({reducedMotion:reduced?"reduce":"no-preference"});
-      const result = await page.evaluate(replay,{devices,dir,baseline,reduced});
+      const result = await page.evaluate(replay,{devices,dir,baseline,reduced,paired});
       console.log(JSON.stringify({module:basename(folder),engine:engine.name(),version:browser.version(),dir,reduced,...result}));
       assert.deepEqual(errors,[]);
     }

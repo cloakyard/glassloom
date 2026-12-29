@@ -19,6 +19,19 @@ final class SwipeFullTests: XCTestCase {
         let center = app.frame.midX
         let y = row.frame.midY
         let point = app.coordinate(withNormalizedOffset: .zero)
+        #if TWO_ACTIONS
+        let holds = [-24, -61, -142, -174, -194, -206, -213, -214, -222, -239, -258, -278, -300, 166, 214, 259]
+        let moving = [-61, -142, -194, -213, -214, -239, -278, 166, 259]
+        for (velocity, hold, trials) in [(XCUIGestureVelocity.default, 0.45, holds),
+                                         (.default, 0, moving), (.fast, 0, moving)] {
+            for dx in trials {
+                let start = point.withOffset(CGVector(dx: center - CGFloat(dx)/2, dy: y))
+                start.press(forDuration: 0.12, thenDragTo: start.withOffset(CGVector(dx: dx, dy: 0)),
+                            withVelocity: velocity, thenHoldForDuration: hold)
+                Thread.sleep(forTimeInterval: 1.1)
+            }
+        }
+        #else
         let h = app.frame.width > 600 ? 270 : 150
         var pulls = [-24, -61, -124, -166, -196, -216, -234, -250, -258, -260, -278, -300,
                    61, 166, 216, 250, 260, 300]
@@ -33,5 +46,6 @@ final class SwipeFullTests: XCTestCase {
                         withVelocity: .default, thenHoldForDuration: 0.45)
             Thread.sleep(forTimeInterval: 1.1)
         }
+        #endif
     }
 }

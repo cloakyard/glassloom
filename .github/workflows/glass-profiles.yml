@@ -109,6 +109,7 @@ on:
       - 'site/scripts/test-swipe-speed.mjs'
       - 'site/scripts/test-swipe-full.mjs'
       - 'site/scripts/test-window-handoff.mjs'
+      - 'site/scripts/test-search-handoff.mjs'
       - 'site/scripts/test-calendar-handoff.mjs'
       - 'site/scripts/test-confirmation-handoff.mjs'
       - 'site/scripts/test-share-handoff.mjs'
@@ -247,6 +248,7 @@ on:
       - 'evidence/verification/confirmation-handoff/**'
       - 'evidence/verification/share-handoff/**'
       - 'evidence/verification/window-handoff/**'
+      - 'evidence/verification/search-handoff/**'
       - 'reference/search-web/TableScroll*'
       - 'evidence/verification/table-scroll/**'
       - 'evidence/verification/menu-focus/**'
@@ -694,6 +696,7 @@ jobs:
           /usr/bin/python3 scripts/check-swipe-motion --single-speed --check-recorded
           /usr/bin/python3 scripts/check-swipe-motion --wide-speed --check-recorded
           /usr/bin/python3 scripts/check-swipe-motion --full --check-recorded
+          /usr/bin/python3 scripts/check-swipe-motion --paired-full --check-recorded
           /usr/bin/python3 -m unittest scripts.test_webkit_swipe_speed
           /usr/bin/python3 scripts/check-webkit-refresh --check-recorded
           /usr/bin/python3 -m unittest scripts.test_webkit_menu_switch
@@ -826,6 +829,8 @@ jobs:
           node site/scripts/test-table-scroll.mjs "${modules[0]}" > "$RUNNER_TEMP/table-scroll.jsonl"
           node site/scripts/test-swipe-motion.mjs "${modules[0]}" > "$RUNNER_TEMP/swipe-motion.jsonl"
           node site/scripts/test-swipe-full.mjs "${modules[0]}" > "$RUNNER_TEMP/swipe-full.jsonl"
+          node site/scripts/test-swipe-full.mjs "${modules[0]}" --paired > "$RUNNER_TEMP/swipe-paired.jsonl"
+          node site/scripts/test-search-handoff.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/search-handoff.jsonl"
           node site/scripts/test-window-handoff.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/window-handoff.jsonl"
           node site/scripts/test-confirmation-handoff.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/confirmation-handoff.jsonl"
           node site/scripts/test-share-handoff.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/share-handoff.jsonl"

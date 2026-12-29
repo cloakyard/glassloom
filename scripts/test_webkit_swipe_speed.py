@@ -45,6 +45,49 @@ class FullSwipeReplay(unittest.TestCase):
             grade["normalize_full"](self.native)
 
 
+class PairedFullReplay(unittest.TestCase):
+    def setUp(self):
+        self.model = grade["MODELS"][0]
+        path = grade["SAVED"] / "paired"
+        self.native, self.web = (json.loads((path / kind / (self.model + ".json")).read_text())
+                                 for kind in ("swiftui", "web"))
+        self.flick = len(grade["PAIRED_HOLDS"])
+        self.rows = self.web["records"]
+
+    def reject(self, reason):
+        with self.assertRaisesRegex(ValueError, reason):
+            grade["verify_full"](self.native, self.web, self.model, paired=True)
+
+    def test_stationary_calibration_moved(self):
+        self.rows[0]["samples"][2][1] = 4
+        self.reject("calibration")
+
+    def test_inner_action_ran(self):
+        self.rows[self.flick+4]["actions"] = ["flag"]
+        self.reject("wrong action")
+
+    def test_dropped_inner_button(self):
+        self.rows[self.flick]["buttons"].pop()
+        self.reject("landing")
+
+    def test_missing_last_movement(self):
+        self.rows[self.flick]["moves"].pop()
+        self.reject("movement history")
+
+    def test_duplicated_default_speed(self):
+        self.rows[self.flick+len(grade["PAIRED_FLICKS"])] = self.rows[self.flick]
+        self.reject("faster swipe")
+
+    def test_wrong_trajectory_with_correct_action(self):
+        self.rows[self.flick+4]["samples"][4][1] += 90
+        self.reject("large error")
+
+    def test_cold_gap_during_actual_motion(self):
+        samples = self.rows[self.flick]["samples"]
+        samples[:] = [samples[0]] + [point for point in samples if point[0] > 330]
+        self.reject("Too few")
+
+
 class SwipeSpeedReplay(unittest.TestCase):
     def setUp(self):
         self.model = grade["MODELS"][0]

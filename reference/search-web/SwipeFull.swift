@@ -5,9 +5,13 @@ import UIKit
 struct FullSwipeStudy: App {
     @State private var trial = 0
     private var width: CGFloat {
+        #if TWO_ACTIONS
+        return 360
+        #else
         let offset = Int(ProcessInfo.processInfo.environment["SWIPE_OFFSET"] ?? "0") ?? 0
         if trial+offset < 26 { return 360 }
         return UIDevice.current.userInterfaceIdiom == .pad ? 540 : 300
+        #endif
     }
     var body: some Scene {
         WindowGroup {
@@ -16,9 +20,15 @@ struct FullSwipeStudy: App {
                     .background(Tracker(index: trial) { trial += 1 })
                     .swipeActions(edge: .leading, allowsFullSwipe: true) {
                         Button("Later") { Probe.action("leading") }
+                        #if TWO_ACTIONS
+                        Button("Flag") { Probe.action("flag") }
+                        #endif
                     }
                     .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                         Button("Later") { Probe.action("trailing") }
+                        #if TWO_ACTIONS
+                        Button("Flag") { Probe.action("flag") }
+                        #endif
                     }
             }
             .listStyle(.plain)

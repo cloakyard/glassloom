@@ -270,15 +270,21 @@ FULL_PULLS = (-24, -61, -124, -166, -196, -216, -234, -250, -258, -260, -278, -3
               61, 166, 216, 250, 260, 300, -204, -205, -206, -210, -213, -214, -215, 206)
 
 
-def full_pulls(model):
+PAIRED_HOLDS = (-24, -61, -142, -174, -194, -206, -213, -214, -222, -239, -258, -278, -300, 166, 214, 259)
+PAIRED_FLICKS = (-61, -142, -194, -213, -214, -239, -278, 166, 259)
+
+
+def full_pulls(model, paired=False):
+    if paired:
+        return [(360, dx) for dx in PAIRED_HOLDS+PAIRED_FLICKS*2]
     width = 300 if model == "iPhone-17" else 540
     h = width//2
     return [(360, dx) for dx in FULL_PULLS] + [
         (width, dx) for dx in (-24, -h-22, -h-25, -h-26, -h-33, -h-42, -h-90, h+90)]
 
 
-def normalize_full(report):
-    pulls = full_pulls(report["model"])
+def normalize_full(report, paired=False):
+    pulls = full_pulls(report["model"], paired)
     if len(pulls) != len(report["samples"]):
         raise ValueError("Incomplete native full swipe series")
     for row, (width, dx) in zip(report["samples"], pulls):
@@ -297,20 +303,37 @@ def full_trace(samples, count):
     return positions
 
 
-def verify_full(native, web, model):
-    pulls = full_pulls(model)
+def verify_full(native, web, model, *, paired=False, baseline=False, other=None):
+    pulls = full_pulls(model, paired)
     if (any(report["model"] != model or report["runtime"] != RUNTIME for report in (native, web))
             or len(native["samples"]) != len(pulls) or len(web["records"]) != len(pulls)):
         raise ValueError("Wrong or incomplete full swipe series")
-    errors, lifts, calls = [], [], 0
+    groups = {"held": ([], []), "default": ([], []), "fast": ([], [])}
+    calls, durations = 0, {}
     for i, ((width, dx), reference, row) in enumerate(zip(pulls, native["samples"], web["records"])):
         label = f"{model} gesture {i+1} ({width} pt, {dx:+d})"
         if dx == -24:
             origin = reference["samples"][0][1]
+        group = "held" if not paired or i < len(PAIRED_HOLDS) else (
+            "default" if i < len(PAIRED_HOLDS)+len(PAIRED_FLICKS) else "fast")
+        errors, lifts = groups[group]
+        if paired:
+            moves = row["moves"]
+            up = row["up"]
+            if (len(moves) < 2 or not math.isfinite(up)
+                    or any(not (0 <= t <= up and math.isfinite(x) and math.isfinite(pos)) for t, x, pos in moves)
+                    or any(a[0] > b[0] for a, b in zip(moves, moves[1:]))
+                    or abs(moves[-1][1]-dx) > 1 or all(abs(x-dx) < 1 for _, x, _ in moves)
+                    or moves[-1][2] != row["preview"] or up-moves[-1][0] != row["hold"]):
+                raise ValueError(label+" invalid movement history")
+            if group != "held":
+                if up >= durations.get(dx, math.inf):
+                    raise ValueError(label+" expected a faster swipe")
+                durations[dx] = up
         if (reference["origin"] != origin or reference["width"] != width or row["width"] != width
                 or abs(reference["dx"]-dx) > .6 or abs(row["dx"]-dx) > .6
                 or row["input"] != "touch" or row["trusted"] is not True
-                or not 300 <= row["hold"] <= 900):
+                or not (300 <= row["hold"] <= 900 if group == "held" else 0 <= row["hold"] < 100)):
             raise ValueError(label+" changed input or layout")
         expected = reference["actions"]
         if (expected and expected != ["leading" if dx > 0 else "trailing"]) or row["actions"] != expected:
@@ -319,28 +342,46 @@ def verify_full(native, web, model):
         first = full_trace(reference["samples"], len(expected))
         second = full_trace(row["samples"], len(expected))
         opened = abs(first[-1][1]-origin) > 1
-        stop = math.copysign(75.5, dx) if opened else 0
+        if paired and (opened != (25 < abs(dx) < 214) or bool(expected) != (abs(dx) >= 214)):
+            raise ValueError(label+" unexpected native decision")
+        labels = ["Later", "Flag"] if paired else ["Later"]
+        stop = math.copysign(140.75 if paired else 75.5, dx) if opened else 0
         if (abs(first[-1][1]-origin-stop) > 1 or abs(second[-1][1]-stop) > .1
-                or row["open"] is not opened or row["buttons"] != (["Later"] if opened else [])
+                or row["open"] is not opened or row["buttons"] != (labels if opened else [])
                 or row["end"] != [stop, not opened, not opened, 0, 0]):
             raise ValueError(label+" wrong landing or eligibility")
+        if paired and dx == -24:
+            # This stationary calibration defines the native origin. Check
+            # every sample, but don't weight motion scores with zeroes or
+            # interpolate across the cold web view's first display gap.
+            if any(x != origin for _, x in first) or any(x != 0 for _, x in second):
+                raise ValueError(label+" moved during calibration")
+            continue
         lifts.append(abs(first[0][1]-origin-second[0][1]))
-        if lifts[-1] > 1 or abs(row["preview"]-second[0][1]) > 1:
+        # The follower can keep approaching the held finger after the final move.
+        if group == "held" and (lifts[-1] > 1 or (not paired and abs(row["preview"]-second[0][1]) > 1)):
             raise ValueError(label+" discontinuity at lift")
-        times = release_times(first, second)
+        extra = other["records"][i]["samples"] if other else []
+        times = release_times(first, second, extra)
         if len(times) != 61:
             print(label, "excluded", 61-len(times), "samples across gaps")
         trace = [abs(interpolate(first, t)-origin-interpolate(second, t)) for t in times]
-        if sum(trace)/len(trace) > 5 or max(trace) > 15:
+        mean_limit, peak_limit = (5, 15) if group == "held" else (6, 22)
+        if not baseline and (sum(trace)/len(trace) > mean_limit or max(trace) > peak_limit):
             raise ValueError(label+f" large error mean {sum(trace)/len(trace):.2f} peak {max(trace):.2f}")
         errors.extend(trace)
-    if sum(errors)/len(errors) > 2:
-        raise ValueError("Mean full swipe error exceeds 2 pt")
-    print(model, f"{len(pulls)} releases, {calls} actions, {len(errors)} positions, "
-          f"mean {sum(errors)/len(errors):.2f}, peak {max(errors):.2f}, max lift {max(lifts):.2f} pt")
+    print(model, web["module"], f"{len(pulls)} releases, {calls} actions")
+    for group, (errors, lifts) in groups.items():
+        if not errors:
+            continue
+        mean = sum(errors)/len(errors)
+        if not baseline and mean > (2 if group == "held" else 3):
+            raise ValueError(f"Mean {group} full swipe error too large")
+        print(group, f"{len(errors)} positions, mean {mean:.2f}, peak {max(errors):.2f}, "
+              f"max lift {max(lifts):.2f} pt")
 
 
-def full_swipe(package, out):
+def full_swipe(package, out, paired=False):
     if package:
         (out/"swiftui").mkdir(parents=True)
         (out/"web").mkdir()
@@ -351,11 +392,11 @@ def full_swipe(package, out):
             shutil.copyfile(SOURCE/"SwipeFullTests.swift", source/"SearchWebTests.swift")
             subprocess.run(["xcodegen", "generate"], cwd=source, check=True)
             for model in MODELS:
-                record_native(source, out/"swiftui", model, count=len(full_pulls(model)),
-                              list_style=True, paired=False)
+                record_native(source, out/"swiftui", model, count=len(full_pulls(model, paired)),
+                              list_style=True, paired=paired)
                 path = out/"swiftui"/(model+".json")
                 native = json.loads(path.read_text())
-                normalize_full(native)
+                normalize_full(native, paired)
                 path.write_text(json.dumps(native, indent=2)+"\n")
         with tempfile.TemporaryDirectory(dir=out) as tmp:
             source = Path(tmp)
@@ -365,16 +406,23 @@ def full_swipe(package, out):
             shutil.copyfile(SOURCE/"SwipeFull.html", pages/"explore.html")
             for model in MODELS:
                 with host(source, "SwipeFullTests.swift") as traces:
-                    rows, _ = capture(model, source, out/"web", traces, name="Full Swipe")
+                    rows, _ = capture(model, source, out/"web", traces, name="Full Swipe",
+                                      condition="TWO_ACTIONS" if paired else None)
                 report = dict(model=model, runtime=RUNTIME, module=module, records=rows)
                 (out/"web"/(model+".json")).write_text(json.dumps(report, indent=2)+"\n")
     else:
-        module = "glassloom-bd75b24f1af5aa2a"
+        module = "glassloom-4d8e94c89bc4dd3d" if paired else "glassloom-bd75b24f1af5aa2a"
     for model in MODELS:
         native, web = [json.loads((out/folder/(model+".json")).read_text()) for folder in ("swiftui","web")]
         if web["module"] != module:
             raise ValueError("Wrong full swipe module")
-        verify_full(native, web, model)
+        before = None
+        if paired and not package:
+            before = json.loads((out/"baseline"/(model+".json")).read_text())
+            if before["module"] != "glassloom-bd75b24f1af5aa2a":
+                raise ValueError("Wrong paired baseline")
+            verify_full(native, before, model, paired=True, baseline=True, other=web)
+        verify_full(native, web, model, paired=paired, other=before)
 
 
 def main():
@@ -383,6 +431,7 @@ def main():
     parser.add_argument("output", type=Path, nargs="?")
     parser.add_argument("--check-recorded", action="store_true")
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--paired-full", action="store_true", help="two actions at rest and in motion")
     mode.add_argument("--full", action="store_true", help="compare full swipe activation on both edges")
     mode.add_argument("--speed-suite", action="store_true", help="compare all Web trays with saved SwiftUI references")
     mode.add_argument("--speed", action="store_true", help="two actions, held pulls and moving releases")
@@ -391,14 +440,14 @@ def main():
     mode.add_argument("--travel", action="store_true", help="include overpull and near-threshold gestures")
     args = parser.parse_args()
     moving = args.speed or args.single_speed or args.wide_speed
-    if args.full:
+    if args.full or args.paired_full:
         if args.check_recorded:
             if args.package or args.output:
                 parser.error("Do not supply paths with --check-recorded")
-            return full_swipe(None, SAVED/"full")
+            return full_swipe(None, SAVED/("paired" if args.paired_full else "full"), args.paired_full)
         if not args.package or not args.output:
-            parser.error("--full requires a package and an unused output directory")
-        return full_swipe(args.package, args.output.resolve())
+            parser.error("Full swipe capture requires a package and an unused output directory")
+        return full_swipe(args.package, args.output.resolve(), args.paired_full)
     if args.speed_suite:
         if args.check_recorded or not args.package or not args.output:
             parser.error("--speed-suite requires a package and an unused output directory")
