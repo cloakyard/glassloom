@@ -1,6 +1,5 @@
 import {bindActivation,bindContact,disabledRegion,sameBox} from "./contact.mjs";
 import {menuTiming,sampleTiming} from "./menu-motion.mjs";
-import {createSpring} from "./spring.mjs";
 
 // A held SwiftUI row on 27.3 opens and closes with the same critically
 // damped return. Share the sampled curve across the entire list.
@@ -9,14 +8,30 @@ const standard = menuTiming(defaults);
 // After a hold, the first moving native frame trails the Web animation
 // by about 33 ms. Ease in over four 60 Hz frames without delaying input.
 const heldReturn = sampleTiming(defaults,1000/15);
-// Moving releases in the two-action list retain speed. Limit the launch
-// to the spring's critical rate so it cannot coast through the far stop.
-// Share the normalized curves across all rows, sampling each at most once.
-const follower = createSpring({duration:150});
+const pickupReturn = sampleTiming(defaults,1000/30);
+const omega = 2000*Math.PI/defaults.duration;
 const launches = [standard];
-function launch(speed) {
-  const rate = Math.min(12,Math.max(0,Math.round(speed-1.7)));
-  return launches[rate] ??= sampleTiming(defaults,0,rate);
+function launch(rate) {
+  const slot = Math.min(13,Math.max(0,Math.round(rate)));
+  return launches[slot] ??= sampleTiming(defaults,0,slot);
+}
+
+// A short tray can still be moving when the finger passes its stop.
+// For a critical spring, velocity vanishes at t = v / (ω (v − ω Δ)).
+// Split at that peak, then reuse the ordinary return from rest. This
+// avoids dividing by a near-zero remaining distance and clipping the rim.
+function excursion(from,to,velocity,width) {
+  const gap = to-from;
+  const k = velocity/(velocity-omega*gap);
+  if (!(k>0 && k<4)) return;
+  const peak = to+(velocity/omega-gap)*Math.exp(-k);
+  const extra = Math.min(width*.05,18);
+  const limit = Math.min(width,Math.max(Math.abs(from),Math.abs(to))+extra);
+  const x = Math.min(limit,Math.max(-limit,peak));
+  if (Math.abs(x-from)<.5 || Math.abs(x-to)<.5) return;
+  const ms = 1000*k/omega;
+  const slope = Math.min(3,Math.max(0,velocity*ms/(1000*(x-from))));
+  return {x,ms,easing:"cubic-bezier(.333,"+(slope/3).toFixed(3)+",.667,1)"};
 }
 // In the 27.3 phone and tablet traces a 60 pt drag moves the row 35 pt,
 // the reverse 56 pt drag moves it 31 pt and a 24 pt pull stays at rest.
@@ -52,7 +67,7 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
   root.append(area);
   const original = button.getAttribute("aria-expanded");
   let drag, flight, opened = 0, offset = 0, armed = false, rtl = false;
-  let trayLength, slotWidth;
+  let trayLength, slotWidth, trayState;
   const actions = sign => (sign > 0) !== rtl ? leading : trailing;
   const span = (sign,width = root.clientWidth) => Math.min(width * .8, actions(sign).length * actionWidth);
   const mirrored = () => getComputedStyle(root).direction === "rtl";
@@ -84,7 +99,9 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
       area.style.width = length + "px";
     }
     // Resizing an exposed row must not destroy a focused action button.
-    const key = !length ? "" : [sign,rtl,armed,!!opened].join("/");
+    // Keep the steady-state drag off the DOM attribute path. The
+    // data-state string changes only when buttons or eligibility change.
+    const state = length ? (sign>0 ? 1 : 2) | (rtl ? 4 : 0) | (armed ? 8 : 0) | (opened ? 16 : 0) : 0;
     if (length) {
       const slot = armed ? "100%" : size / choices.length;
       if (slot!==slotWidth) {
@@ -92,8 +109,9 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
         area.style.setProperty("--gl-action-width",armed ? slot : slot+"px");
       }
     }
-    if (area.dataset.state === key) return;
-    area.dataset.state = key;
+    if (state===trayState) return;
+    trayState = state;
+    area.dataset.state = length ? [sign,rtl,armed,!!opened].join("/") : "";
     area.replaceChildren();
     area.hidden = !length;
     area.inert = !length || !opened;
@@ -130,24 +148,43 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
     stop();
     draw(opened*span(opened));
   }
-  function slide(to,{from,held,velocity,edge = Math.sign(from)}) {
-    if (!timing.duration || reduced.matches || !button.animate || Math.abs(to-from)<.5) return draw(to);
-    const curve = spring ? timing : held ? heldReturn : velocity ? launch(velocity/(to-from)) : timing;
+  function slide(to,{from,held,velocity,blend,pickup,width,edge = Math.sign(from)}) {
+    if (!timing.duration || reduced.matches || !button.animate) return draw(to);
+    let curve = held && !spring ? heldReturn : timing, turn;
+    if (pickup) curve = pickupReturn;
+    else if (velocity) {
+      const gap = to-from, toward = Math.sign(gap);
+      const speed = toward*Math.min(12*Math.abs(gap),Math.max(0,toward*velocity-1.7*Math.abs(gap)));
+      // Fade from free travel to edge resistance across the stop.
+      const free = Math.min(1,Math.max(0,.5+3*omega*gap/velocity));
+      const carry = velocity*(.5+.73*free);
+      const v = speed+(carry-speed)*blend;
+      if (v) turn = excursion(from,to,v,width);
+      if (!turn && gap) curve = launch(v/gap);
+    }
+    if (!turn && Math.abs(to-from)<.5) return draw(to);
     // Commit focus and actions immediately. During a return the last
     // visible part of the tray is inert, even before the spring lands.
     // Lay the buttons out once. Animate the clipping edge together with
     // the row so the browser need not resize the flex container per frame.
-    const wide = Math.abs(from)>Math.abs(to) ? from : to;
+    let wide = Math.abs(from)>Math.abs(to) ? from : to;
+    if (turn && edge*turn.x>edge*wide) wide = turn.x;
     draw(wide,{from:wide,edge});
     const clip = x => {
-      const inset = Math.abs(wide)-Math.abs(x);
+      const inset = Math.abs(wide)-Math.sign(wide)*x;
       return wide>0 ? "inset(0px "+inset+"px 0px 0px)" : "inset(0px 0px 0px "+inset+"px)";
     };
     const easing = win.CSS.supports("animation-timing-function",curve.easing)
       ? curve.easing : "cubic-bezier(.2,.8,.25,1)";
-    const options = {duration:curve.duration,easing,fill:"both"};
-    const face = button.animate({transform:[from,to].map(x=>"translateX("+x+"px)")},options);
-    const tray = area.animate({clipPath:[clip(from),clip(to)]},options);
+    const duration = turn ? Math.min(670,turn.ms+curve.duration) : curve.duration;
+    const options = {duration,easing:turn ? "linear" : easing,fill:"both"};
+    const frames = (key,format) => turn ? [
+      {[key]:format(from),easing:turn.easing},
+      {[key]:format(turn.x),offset:turn.ms/duration,easing},
+      {[key]:format(to)}
+    ] : {[key]:[format(from),format(to)]};
+    const face = button.animate(frames("transform",x=>"translateX("+x+"px)"),options);
+    const tray = area.animate(frames("clipPath",clip),options);
     flight = {face,tray,edge};
     reduced.addEventListener("change",land);
     face.onfinish = face.oncancel = tray.oncancel = land;
@@ -189,8 +226,41 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
   }
   // Integrate from the last contact sample, independently of frame rate.
   // Render once per frame even when multiple moves arrive in a packet.
-  function sample(track,time) {
-    return follower.sample(track.value,track.target,track.velocity,Math.max(0,time-track.time));
+  // Solve two critically damped springs in series with one exponential.
+  // Small trays give more weight to the second stage during pickup.
+  // Both positions are integrated from input time, never painted frames.
+  function sample(track,time,advance=false) {
+    const {target,rate,blend} = track;
+    const dt = Math.max(0,time-track.time)/1000;
+    const u = rate*dt, decay = Math.exp(-u);
+    const a = track.primary-target, b = track.speed+rate*a;
+    const p = a+b*dt;
+    const primary = target+decay*p, speed = decay*(b-rate*p);
+    if (advance) {
+      track.primary = primary;
+      track.speed = speed;
+      track.time = time;
+    }
+    if (!blend) return advance ? undefined : {value:primary,velocity:speed};
+    const c = track.secondary-target, d = track.tail+rate*c;
+    const q = c+d*dt+u*u*(a/2+b*dt/6);
+    const secondary = target+decay*q, tail = decay*(d+rate*u*(a+b*dt/2)-rate*q);
+    if (advance) {
+      track.secondary = secondary;
+      track.tail = tail;
+      return;
+    }
+    const x = primary+blend*(secondary-primary);
+    const v = speed+blend*(tail-speed);
+    if (track.moving==null) return {value:x,velocity:v};
+    // In the first five 60 Hz frames the row trails a short pull.
+    // This ramp has zero slope at both ends and keeps a steady pull
+    // monotone, including when several moves arrive in one frame.
+    const age = time-track.moving;
+    const f = Math.min(1,Math.max(0,age/84));
+    const ramp = f**4*(5-4*f);
+    const lag = (x-track.start)*(1-ramp)*Math.min(1,blend*2);
+    return {value:x-lag,velocity:v};
   }
   function paint(time) {
     const track = drag?.track;
@@ -202,14 +272,21 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
     draw(value,drag);
     if (drag?.track===track) drag.frame = win.requestAnimationFrame(paint);
   }
-  function follow(x,time) {
+  function follow(x,time,direction) {
     const track = drag.track;
     if (!track) {
-      drag.track = {value:x,target:x,time,velocity:0};
+      const length = span(drag.edge || direction,drag.width);
+      // The 27.3 references span 75.5–140.75 pt. Interpolate continuously
+      // by available travel, including when the row caps a wide tray.
+      const blend = Math.min(1,Math.max(0,(140.75-length)/65.25));
+      const rate = (1-blend)*(2000*Math.PI/150)+blend*(4000/68);
+      drag.track = {start:x,primary:x,speed:0,secondary:x,tail:0,target:x,time,rate,blend};
       return draw(x,drag);
     }
     if (x===track.target) return;
-    Object.assign(track,sample(track,time),{target:x,time});
+    track.moving ??= time;
+    sample(track,time,true);
+    track.target = x;
     drag.frame ??= win.requestAnimationFrame(paint);
   }
   // On macOS WebKit the native mouse press can move focus to an
@@ -239,7 +316,7 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
     // A full swipe must show the exact arming threshold. A re-grip
     // already owns the visible row and follows the finger directly.
     if (!up && drag.elastic && !drag.caught && !spring &&
-        (opened || !actions(Math.sign(x))[0]?.fullSwipe)) return follow(x,time);
+        (opened || !actions(Math.sign(x))[0]?.fullSwipe)) return follow(x,time,Math.sign(dx));
     if (!up && drag.track) {
       if (drag.frame!=null) win.cancelAnimationFrame(drag.frame);
       drag.frame = drag.track = undefined;
@@ -293,7 +370,13 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
           // A pull through rest can only stretch a closing face.
           release.from = travel>=0 ? edge*distanceAt(travel,size,drag.width) :
             opened && edge*offset<=0 ? -edge*distanceAt(-travel,0,drag.width) : 0;
-          release.velocity = velocity;
+          release.width = drag.width;
+          release.blend = Math.min(1,drag.track.blend*2);
+          release.pickup = Math.abs(value-drag.from)<.75 && Math.abs(velocity)<90;
+          // At lift, suppress the part of the velocity that developed
+          // before the visible face had a chance to move.
+          const pick = Math.min(1,Math.abs(value-drag.from)/16);
+          release.velocity = velocity*(offset-drag.from)>0 ? velocity*(1-release.blend*(1-pick)*.7) : 0;
         }
       }
       stopTracking();
