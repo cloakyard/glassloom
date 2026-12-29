@@ -306,6 +306,8 @@ pub(crate) struct ToolbarMenu(Entity<State>);
 
 #[derive(Clone)]
 struct ToolbarTrigger {
+    #[cfg(target_os = "windows")]
+    parent: crate::windows_access::NodeId,
     diameter: gpui::Pixels,
     material: crate::toolbar::ToolbarMaterial,
     menu: ToolbarMenu,
@@ -412,6 +414,7 @@ impl GlassMenu {
         material: crate::toolbar::ToolbarMaterial,
         menu: ToolbarMenu,
         commands: GlassMenuItems,
+        #[cfg(target_os = "windows")] parent: crate::windows_access::NodeId,
     ) -> Self {
         self.commands = commands;
         self.surface = self
@@ -419,6 +422,8 @@ impl GlassMenu {
             .strength(material.strength())
             .opaque(material.opaque);
         self.toolbar = Some(ToolbarTrigger {
+            #[cfg(target_os = "windows")]
+            parent,
             diameter,
             material,
             menu,
@@ -800,6 +805,8 @@ impl RenderOnce for GlassMenu {
         let rtl = direction.is_rtl();
         let (back, forward) = direction.edges("left", "right");
         let geometry = state.clone();
+        #[cfg(target_os = "windows")]
+        let parent = self.toolbar.as_ref().map(|trigger| trigger.parent);
         let mut trigger = if position.is_some() {
             div().id(self.id).absolute().top_0().left_0().size_0()
         } else if let Some(trigger) = self.toolbar {
@@ -993,7 +1000,7 @@ impl RenderOnce for GlassMenu {
             let toggle = toggle.clone();
             trigger = trigger.child(control(
                 None,
-                None,
+                parent,
                 node,
                 Some(handle.clone()),
                 move |req, w, cx| match req.action {

@@ -160,6 +160,7 @@ impl GlassControlGroup {
         self,
         handles: &HashMap<ElementId, FocusHandle>,
         metrics: GlassToolbarMetrics,
+        #[cfg(target_os = "windows")] parent: Option<crate::windows_access::NodeId>,
     ) -> GlassToolbarGroup {
         let mut group = GlassToolbarGroup::new(self.id, metrics.diameter)
             .layout_direction(self.direction)
@@ -169,7 +170,10 @@ impl GlassControlGroup {
         group.material = self.material;
         for action in self.actions {
             let focus = handles.get(&action.id);
-            group = group.button(action.button(focus));
+            let button = action.button(focus);
+            #[cfg(target_os = "windows")]
+            let button = button.when_some(parent, GlassButton::windows_parent);
+            group = group.button(button);
         }
         group
     }
@@ -213,7 +217,12 @@ impl Default for GlassToolbarMetrics {
 
 impl RenderOnce for GlassControlGroup {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
-        self.inline(&HashMap::new(), GlassToolbarMetrics::default())
+        self.inline(
+            &HashMap::new(),
+            GlassToolbarMetrics::default(),
+            #[cfg(target_os = "windows")]
+            None,
+        )
     }
 }
 
@@ -633,6 +642,8 @@ impl RenderOnce for Resolved {
         if !bar.slots.is_empty() || !bar.overflow.is_empty() {
             tools = tools.child(super::titlebar::area());
         }
+        #[cfg(target_os = "windows")]
+        let toolbar_id = crate::windows_access::node_id("adaptive-toolbar-uia", window, cx);
         let mut commands = GlassMenuItems::default();
         let displaced: Vec<Vec<_>> = bar
             .slots
@@ -712,11 +723,12 @@ impl RenderOnce for Resolved {
                     tools = tools.child(div().flex_none().w(space));
                 }
                 group.material = bar.material.over(group.material);
-                tools = tools.child(
-                    group
-                        .layout_direction(bar.direction)
-                        .inline(&inline, bar.metrics),
-                );
+                tools = tools.child(group.layout_direction(bar.direction).inline(
+                    &inline,
+                    bar.metrics,
+                    #[cfg(target_os = "windows")]
+                    Some(toolbar_id),
+                ));
                 have_group = true;
             } else {
                 for action in &group.actions {
@@ -740,7 +752,14 @@ impl RenderOnce for Resolved {
             tools = tools.child(
                 GlassMenu::new("adaptive-toolbar-more", bar.more)
                     .layout_direction(bar.direction)
-                    .toolbar_trigger(bar.metrics.diameter, bar.material, menu, commands),
+                    .toolbar_trigger(
+                        bar.metrics.diameter,
+                        bar.material,
+                        menu,
+                        commands,
+                        #[cfg(target_os = "windows")]
+                        toolbar_id,
+                    ),
             );
         }
         if !focused_command_collapsed {
@@ -813,9 +832,17 @@ impl RenderOnce for Resolved {
                 crate::label::accessible_text(line, title).into_any_element()
             }
         };
-        div()
-            .size_full()
-            .flex()
+        let container = div().size_full().flex();
+        #[cfg(target_os = "windows")]
+        let container = {
+            use crate::windows_access::*;
+            let mut node = Node::new(Role::Toolbar);
+            node.set_orientation(gpui::windows_accesskit::Orientation::Horizontal);
+            container
+                .relative()
+                .child(control(Some(toolbar_id), None, node, None, |_, _, _| {}))
+        };
+        container
             .items_center()
             .when(rtl, |el| el.flex_row_reverse())
             .pl(left)
