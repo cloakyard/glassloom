@@ -193,6 +193,22 @@ on:
       - 'reference/interaction/SearchReplay.rs'
       - 'scripts/verify-desktop-table.py'
       - 'scripts/verify-desktop-toolbar.py'
+      - 'scripts/verify-toolbar-guests.py'
+      - 'scripts/test_toolbar_guests.py'
+      - 'crates/glassloom/examples/adaptive_toolbar.rs'
+      - 'crates/glassloom/examples/adaptive_toolbar/**'
+      - 'scripts/verify-desktop-forms.py'
+      - 'reference/interaction/FormReplay.rs'
+      - 'crates/glassloom/src/form.rs'
+      - 'crates/glassloom/examples/forms/**'
+      - 'evidence/verification/forms/mac/**'
+      - 'evidence/verification/labeled/web/swiftui/**'
+      - 'evidence/performance/editor-offsets/**'
+      - 'evidence/interaction/palette/swiftui/**'
+      - 'evidence/verification/popover-attachment/**'
+      - 'site/scripts/test-popover-attachment.mjs'
+      - 'evidence/verification/button-ownership/iPhone/**'
+      - 'evidence/verification/button-ownership/iPad/**'
       - 'scripts/verify-adaptive-toolbar.py'
       - 'reference/interaction/Toolbar*'
       - 'reference/interaction/AdaptiveToolbar.swift'
@@ -869,6 +885,14 @@ jobs:
             evidence/verification/toolbar-spacer
             evidence/verification/toolbar-overflow/package
             evidence/verification/toolbar-overflow/mac
+            evidence/verification/toolbar-overflow/guests
+            evidence/verification/forms/mac
+            evidence/verification/labeled/web/swiftui
+            evidence/performance/editor-offsets
+            evidence/verification/popover-attachment/package
+            evidence/interaction/palette/swiftui
+            evidence/verification/button-ownership/iPhone
+            evidence/verification/button-ownership/iPad
             evidence/interaction/adaptive-toolbar/swiftui
             evidence/verification/table-reflow/package
             evidence/verification/command-scopes/package
@@ -925,13 +949,16 @@ jobs:
           /usr/bin/python3 scripts/verify-desktop-table.py
           /usr/bin/python3 scripts/verify-desktop-toolbar.py > "$RUNNER_TEMP/desktop-toolbar.json"
           diff -u evidence/verification/toolbar-overflow/mac/results.json "$RUNNER_TEMP/desktop-toolbar.json"
+          /usr/bin/python3 scripts/verify-desktop-forms.py > "$RUNNER_TEMP/desktop-forms.json"
+          diff -u evidence/verification/forms/mac/results.json "$RUNNER_TEMP/desktop-forms.json"
+          /usr/bin/python3 evidence/performance/editor-offsets/run.py
           /usr/bin/python3 evidence/performance/sidebar-keys/check.py
           /usr/bin/python3 evidence/performance/sidebar-keys/run.py
           /usr/bin/python3 evidence/performance/table-moves/run.py
           /usr/bin/python3 scripts/verify-edge-visibility.py
       - name: Compare saved Windows and Ubuntu grids, readers, search and table drops with SwiftUI
         run: |
-          /usr/bin/python3 -m unittest scripts.test_search_guests
+          /usr/bin/python3 -m unittest scripts.test_search_guests scripts.test_toolbar_guests
           for guest in windows ubuntu; do
             folder="evidence/verification/grid/guests/$guest"
             /usr/bin/python3 scripts/verify-grid-guests.py --captures "$folder" > "$RUNNER_TEMP/grid-$guest.json"
@@ -942,6 +969,9 @@ jobs:
             folder="evidence/verification/search-comparison/guests/$guest"
             /usr/bin/python3 scripts/verify-search-guests.py --captures "$folder" > "$RUNNER_TEMP/search-$guest.json"
             diff -u "$folder/results.json" "$RUNNER_TEMP/search-$guest.json"
+            folder="evidence/verification/toolbar-overflow/guests/$guest"
+            /usr/bin/python3 scripts/verify-toolbar-guests.py --captures "$folder" > "$RUNNER_TEMP/toolbar-$guest.json"
+            diff -u "$folder/results.json" "$RUNNER_TEMP/toolbar-$guest.json"
             folder="evidence/verification/table-reflow/guests/$guest"
             /usr/bin/python3 scripts/verify-table-drops.py --captures "$folder" > "$RUNNER_TEMP/table-$guest.json"
             diff -u "$folder/results.json" "$RUNNER_TEMP/table-$guest.json"
@@ -1131,6 +1161,7 @@ jobs:
           node site/scripts/check-apple-gpu.mjs evidence/verification/command-scopes/package --validation-only
           node site/scripts/check-apple-gpu.mjs evidence/verification/inspector-replay/package --validation-only
           node site/scripts/check-apple-gpu.mjs evidence/verification/sheet-web/handoff/package --validation-only
+          node site/scripts/check-apple-gpu.mjs evidence/verification/popover-attachment/package --validation-only
           node site/scripts/check-apple-gpu.mjs evidence/verification/picker/package --validation-only
           node site/scripts/check-apple-gpu.mjs evidence/verification/dock-feedback/package --validation-only
           node site/scripts/check-apple-gpu.mjs evidence/verification/control-updates/package --validation-only
@@ -1231,6 +1262,7 @@ jobs:
           node site/scripts/test-sheet-interruptions.mjs "${modules[0]}" > "$RUNNER_TEMP/sheet-interruptions.json"
           node site/scripts/test-sheet-edges.mjs "${modules[0]}" > "$RUNNER_TEMP/sheet-edges.json"
           node site/scripts/test-detent-handoff.mjs "${modules[0]}" > "$RUNNER_TEMP/detent-handoff.jsonl"
+          node site/scripts/test-popover-attachment.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/popover-attachment.json"
           node site/scripts/test-button-ownership.mjs "${modules[0]}" > "$RUNNER_TEMP/button-ownership.json"
           node site/scripts/test-button-tint.mjs "${modules[0]}" > "$RUNNER_TEMP/button-tint.jsonl"
           node site/scripts/test-row-action-parity.mjs "${modules[0]}" > "$RUNNER_TEMP/row-actions.json"
