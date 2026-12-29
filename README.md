@@ -187,7 +187,7 @@ Open [Glass calibration](http://localhost:4321/showcase/calibration/) on the loc
 <!-- progress:start -->
 **[SwiftUI component parity](docs/components.md)** · 128 of 134 verified on all 4 platforms. 6 partial and 0 planned.
 
-20 of 536 component–platform pairs still need verification (3.7% pending). 536 have evidence (100.0%), including 20 partial and 516 verified comparisons.
+19 of 536 component–platform pairs still need verification (3.5% pending). 536 have evidence (100.0%), including 19 partial and 517 verified comparisons.
 
 **1.0 must-haves** · 45 of 45 components verified on all 4 platforms. 180/180 pairs have evidence (100.0%). 0 pairs still need verification.
 

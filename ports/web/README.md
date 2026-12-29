@@ -1115,6 +1115,8 @@ Pass `layers: [arrival.layer(profile), sessions.layer(profile)]` to `mountSurfac
 
 `mountHelpLink({opener, dialog, label, done})` uses a named button and a caller-owned dialog containing the dismissal button. Both controls support the popover's optional `boundary` and return focus to the opener. Allow space above and below it so the panel can flip near a viewport edge.
 
+For a guide, pass a real anchor with an `href` to `mountHelpLink({opener: anchor, label, invalidate})`. Leave `target` and `rel` on the anchor so the browser handles new tabs, keyboard navigation and modified clicks. Call `setLinkDestination(anchor, null)` to disable it during a content change, then pass the new URL to restore it. The link and the local button share press feedback. See the [working example](../../evidence/verification/help-web/README.md).
+
 The [browser replay](../../evidence/web/almanac.json) follows the 60 [desktop actions](../almanac.steps) and compares six selected day centres with recorded SwiftUI frames. This covers graphical Gregorian selection. Time fields, wheels, other calendar systems and system Help routing remain open.
 
 The [Orca replay](../../evidence/web/almanac-access.json) checks focus, date names and pressed states on Linux. Firefox and WebKitGTK matched all 16 speech intervals. In Chromium, Orca skipped February 29 after a month change and the second Next month button. AT-SPI exposed the correct focused controls. WebKitGTK announced the two dialog openers as combo boxes.
@@ -1421,7 +1423,7 @@ Pass `context` to return the active target. Each command can define `enabled(tar
 
 You can share one Edit menu between a title input and a note textarea. Pasting into a title replaces each line break and tab with a space. The private clipboard retains the original text for the next paste into a note. The editor exposes `editor.singleLine` for commands that need the same distinction. While the input method owns the marked text, the menu leaves keyboard shortcuts to it.
 
-[Lightbox](../../site/src/lightbox.ts) passes its own Capture group to `mountMenuExtra`. Each command checks the current source in `enabled` and reads the handler again in `run`. If focus restoration disconnects the source, the menu skips the action. Lightbox uses local sample images and requests no hardware access.
+[Lightbox](../../site/src/lightbox.ts) passes its own Capture group to `mountMenuExtra`. Each command checks the current source in `enabled` and reads the handler again in `run`. If focus restoration disconnects the source, the menu skips the action. Calling `activate()` a second time dismisses the panel. Focusing an input in a same-origin frame inside the panel keeps it open. Leaving the application closes Capture without pulling focus away from the next document. See the [browser replays](../../evidence/verification/status-web/README.md). Lightbox uses local sample images and requests no hardware access.
 
 To offer your own actions, supply a group and a function that returns the current provider. Keep unavailable actions in the group so the menu can show them as disabled.
 
