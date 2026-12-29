@@ -19,7 +19,7 @@ An isolated 768 × 1024 frame on each device also ran the [desktop test matrix](
 
 ## Compare a new Web build
 
-The [package replay](package.json) sends the recorded touch coordinates and clocks through a fresh slider in each desktop browser at the original viewport width. Chromium, Firefox and WebKit each matched all 348 recorded changes. At 0, 50, 100, 250, 449 and 450 ms after lift, all three matched Rust on editing state and stayed within 0.00002 pt of its position. This replay uses generated events and a virtual clock. It can run in CI without Xcode.
+The [package replay](packaged-replay.json) sends the recorded touch coordinates and clocks through a fresh slider in each desktop browser at the original viewport width. Chromium, Firefox and WebKit each matched all 348 recorded changes. At 0, 50, 100, 250, 449 and 450 ms after lift, all three matched Rust on editing state and stayed within 0.00002 pt of its position. This replay uses generated events and a virtual clock. It can run in CI without Xcode.
 
 With Playwright and its browsers installed, pass the inner module directory that contains `slider.mjs`.
 
