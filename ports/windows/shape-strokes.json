@@ -1,0 +1,23 @@
+[
+  {
+    "mode": "strokes",
+    "shapes": true,
+    "width": 520,
+    "height": 352,
+    "steps": [
+      "light",
+      "dark c",
+      "return c",
+      "repeat c"
+    ],
+    "front": {
+      "light": "Glass shapes",
+      "dark": "Glass shapes",
+      "return": "Glass shapes",
+      "repeat": "Glass shapes"
+    },
+    "titles": [
+      "Glass shapes"
+    ]
+  }
+]

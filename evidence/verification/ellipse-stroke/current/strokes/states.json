@@ -1,0 +1,38 @@
+[
+  {
+    "step": "light",
+    "status": {
+      "title": "Glass shapes",
+      "window": 131662,
+      "windows": 1
+    },
+    "peers": []
+  },
+  {
+    "step": "dark",
+    "status": {
+      "title": "Glass shapes",
+      "window": 131662,
+      "windows": 1
+    },
+    "peers": []
+  },
+  {
+    "step": "return",
+    "status": {
+      "title": "Glass shapes",
+      "window": 131662,
+      "windows": 1
+    },
+    "peers": []
+  },
+  {
+    "step": "repeat",
+    "status": {
+      "title": "Glass shapes",
+      "window": 131662,
+      "windows": 1
+    },
+    "peers": []
+  }
+]

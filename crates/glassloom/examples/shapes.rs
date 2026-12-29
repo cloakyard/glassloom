@@ -13,10 +13,13 @@ struct Example {
     root: FocusHandle,
     state: usize,
     motion: bool,
+    strokes: bool,
 }
 impl Render for Example {
     fn render(&mut self, w: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let board = if self.motion {
+        let board = if self.strokes {
+            scene::tiles(2, self.state == 1)
+        } else if self.motion {
             scene::motion(self.state)
         } else {
             scene::study(w, self.state)
@@ -24,7 +27,13 @@ impl Render for Example {
         board.track_focus(&self.root).on_key_down(cx.listener(
             |view, event: &KeyDownEvent, _, cx| {
                 if event.keystroke.key == "c" && !event.is_held {
-                    let count = if view.motion { 5 } else { scene::STATES };
+                    let count = if view.strokes {
+                        2
+                    } else if view.motion {
+                        5
+                    } else {
+                        scene::STATES
+                    };
                     view.state = (view.state + 1) % count;
                     cx.notify();
                 }
@@ -58,6 +67,7 @@ fn main() {
                 cx.new(|_| Example {
                     state: 0,
                     root,
+                    strokes: std::env::args().any(|arg| arg == "--stroke-study"),
                     motion: std::env::args().any(|arg| arg == "--motion"),
                 })
             },

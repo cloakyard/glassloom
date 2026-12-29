@@ -144,6 +144,7 @@ foreach ($case in (Get-Content -Encoding UTF8 -Raw $Plan | ConvertFrom-Json)) {
     foreach ($study in 'almanac','dispatch','folio','quill','atlas','table','studio','shapes','material') {
         if ($case.$study) {$launch.ArgumentList = "--$study-study"}
     }
+    if ($case.shapes -and $case.mode -eq 'strokes') {$launch.ArgumentList = '--stroke-study'}
     if ($case.inspector) {$launch.ArgumentList = '--inspector-study'}
     if ($case.drawing) {$launch.ArgumentList = '--drawing-study'}
     if ($case.contours) {$launch.ArgumentList = '--study --guest'}

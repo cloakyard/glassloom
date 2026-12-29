@@ -129,6 +129,12 @@ pub fn study(window: &Window, state: usize) -> Div {
         window.appearance(),
         WindowAppearance::Dark | WindowAppearance::VibrantDark
     );
+    tiles(state, dark)
+}
+
+/// Reuse the shape board on a controlled light or dark backdrop.
+/// This changes the top six tiles only, leaving system appearance alone.
+pub fn tiles(state: usize, dark: bool) -> Div {
     let tall = state == 1;
     let (w, h) = if tall { (64., 88.) } else { (128., 64.) };
     let uneven = GlassShape::UnevenRoundedRectangle {

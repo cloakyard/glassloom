@@ -492,6 +492,11 @@ on:
       - 'evidence/verification/glass-shape-masks/**'
       - 'site/scripts/test-concentric-window.mjs'
       - 'scripts/verify-desktop-shape-masks.py'
+      - 'scripts/verify-ellipse-stroke.py'
+      - 'scripts/test_ellipse_stroke.py'
+      - 'ports/windows/shape-strokes.json'
+      - 'crates/glassloom/examples/shapes.rs'
+      - 'evidence/verification/ellipse-stroke/**'
       - 'scripts/test_desktop_shape_masks.py'
       - 'scripts/capture-shape-masks.py'
       - 'scripts/test_shape_actions.py'
@@ -1074,6 +1079,7 @@ jobs:
             evidence/verification/glass-shape-masks
             evidence/verification/concentric-web
             evidence/verification/desktop-shape-masks
+            evidence/verification/ellipse-stroke
             evidence/verification/shape-actions
             evidence/verification/async-image/swiftui
             evidence/verification/shapes/scroll
@@ -1227,9 +1233,12 @@ jobs:
           /usr/bin/python3 -m unittest scripts.test_library_settings_link scripts.test_postcard scripts.test_postcard_preview
           /usr/bin/python3 scripts/verify-library-settings-link.py --check-recorded
           /usr/bin/python3 scripts/verify-postcard-preview.py
-          /usr/bin/python3 -m unittest scripts.test_desktop_shape_masks scripts.test_shape_actions
+          /usr/bin/python3 -m unittest scripts.test_desktop_shape_masks scripts.test_shape_actions scripts.test_ellipse_stroke
           /usr/bin/python3 scripts/verify-desktop-shape-masks.py --check-recorded > /dev/null
           /usr/bin/python3 scripts/capture-shape-masks.py --check-recorded
+          stroke=evidence/verification/ellipse-stroke
+          /usr/bin/python3 scripts/verify-ellipse-stroke.py --capture "$stroke/current" --check-recorded "$stroke/results.json" > /dev/null
+          /usr/bin/python3 scripts/verify-ellipse-stroke.py --baseline "$stroke/current" --capture "$stroke/tighter" --check-recorded "$stroke/test.json" > /dev/null
           node site/scripts/test-concentric-window.mjs --check
           /usr/bin/python3 scripts/verify-notebook-layout.py > "$RUNNER_TEMP/notebook-layout.json"
           diff -u evidence/verification/notebook-layout/results.json "$RUNNER_TEMP/notebook-layout.json"
