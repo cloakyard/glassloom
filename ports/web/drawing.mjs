@@ -215,22 +215,52 @@ export function createGradient(stops) {
     if (!colors.length) return image;
     if (type === "angular") return paintAngular(image, pixels, colors, center, start, sweep, scale);
     const output = new Uint32Array(image.data.buffer);
-    const dx = (to[0] - from[0]) * width, dy = (to[1] - from[1]) * height;
-    const denom = dx * dx + dy * dy || 1;
-    for (let y = 0, i = 0; y < h; y++) {
-      const v = (y + .5) / h;
-      for (let x = 0; x < w; x++, i++) {
-        const u = (x + .5) / w;
-        let t;
-        if (type === "linear") {
-          t = ((u - from[0]) * width * dx + (v - from[1]) * height * dy) / denom;
-        } else if (type === "radial") {
-          const r = Math.hypot((u - center[0]) * width, (v - center[1]) * height);
-          t = outer === inner ? Number(r >= outer) : (r - inner) / (outer - inner);
-        } else throw new RangeError("Unknown gradient geometry");
-        output[i] = pixels[Math.round(clamp(t) * steps)];
+    if (type === "linear") {
+      const dx = (to[0] - from[0]) * width, dy = (to[1] - from[1]) * height;
+      const denom = dx * dx + dy * dy || 1;
+      // Axis-aligned gradients only need one projection per row or column.
+      // Keep both terms when extreme coordinates overflow before multiplying by zero.
+      if (dx === 0 && Number.isFinite((Math.abs(from[0]) + 1) * width)) {
+        for (let y = 0; y < h; y++) {
+          const t = (((y + .5) / h - from[1]) * height * dy) / denom;
+          output.fill(pixels[Math.round(clamp(t) * steps)], y * w, (y + 1) * w);
+        }
+      } else if (dy === 0 && Number.isFinite((Math.abs(from[1]) + 1) * height)) {
+        for (let x = 0; x < w; x++) {
+          const t = (((x + .5) / w - from[0]) * width * dx) / denom;
+          output[x] = pixels[Math.round(clamp(t) * steps)];
+        }
+        // Double the painted rows on each pass. copyWithin clips the last block.
+        for (let n = w; n < output.length; n *= 2) output.copyWithin(n, 0, n);
+      } else {
+        const columns = new Float64Array(w);
+        for (let x = 0; x < w; x++) columns[x] = ((x + .5) / w - from[0]) * width * dx;
+        for (let y = 0, i = 0; y < h; y++) {
+          const row = ((y + .5) / h - from[1]) * height * dy;
+          for (let x = 0; x < w; x++, i++) {
+            output[i] = pixels[Math.round(clamp((columns[x] + row) / denom) * steps)];
+          }
+        }
       }
-    }
+    } else if (type === "radial") {
+      // Rows beyond both radii have a single color, including reversed ramps.
+      const limit = Math.max(inner, outer);
+      const edge = outer < inner ? pixels[0] : pixels[steps];
+      const columns = new Float64Array(w);
+      for (let x = 0; x < w; x++) columns[x] = ((x + .5) / w - center[0]) * width;
+      for (let y = 0; y < h; y++) {
+        const row = ((y + .5) / h - center[1]) * height;
+        if (Math.abs(row) >= limit) {
+          output.fill(edge, y * w, (y + 1) * w);
+          continue;
+        }
+        for (let x = 0, i = y * w; x < w; x++, i++) {
+          const r = Math.hypot(columns[x], row);
+          const t = outer === inner ? Number(r >= outer) : (r - inner) / (outer - inner);
+          output[i] = pixels[Math.round(clamp(t) * steps)];
+        }
+      }
+    } else throw new RangeError("Unknown gradient geometry");
     return image;
   };
 }
