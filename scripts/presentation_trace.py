@@ -14,6 +14,30 @@ else:
 CALLBACK_CLOCKS = ("acquired", "scheduled_callback", "completed_callback", "presented_callback")
 
 
+def dispatch_overlap(queued, handled, previous_start, previous_draw):
+    """Bound time in the preceding draw's last drawable wait while this event was pending.
+
+    The prior wait lies between its handler and its encode stamp. A retry can
+    follow an earlier submission of the same scene. Count only the last wait
+    and never include a GPU completion or presentation in the dispatch clock.
+    """
+    if previous_draw is None:
+        return dict(before_encode_ms=0., remaining_ms=handled-queued,
+                    wait_min_ms=0., wait_max_ms=0.)
+    encoded = previous_draw["encoded"]
+    wait = previous_draw["drawable_wait_ms"]
+    # The acquisition hook (when present) runs just after the timed wait.
+    # Its timestamp tightens the upper bound without assuming zero hook cost.
+    latest = previous_draw.get("acquired", encoded)
+    assert previous_start <= queued <= handled and previous_start + wait <= latest <= encoded <= handled
+    before = max(0., encoded-queued)
+    upper = min(wait, max(0., latest-queued))
+    lower = max(0., wait-(queued-previous_start))
+    # The endpoints can coincide within floating point cancellation.
+    return dict(before_encode_ms=before, remaining_ms=handled-max(encoded, queued),
+                wait_min_ms=min(lower, upper), wait_max_ms=upper)
+
+
 def inspect(trace):
     """Return one entry per input. A positive retry can recover a skipped submission."""
     case = trace["case"]
@@ -74,8 +98,11 @@ def inspect(trace):
     assert all(a[1] <= b[1] for a, b in zip(shown, shown[1:]))
     frames = []
     for i, attempts in submissions.items():
+        prior = submissions.get(i-1)
         frame = dict(step=i, enqueued=queued[i], handled=starts[i],
                      dispatch_ms=starts[i]-queued[i], submissions=len(attempts),
+                     previous_draw=dispatch_overlap(queued[i], starts[i], starts.get(i-1),
+                                                    prior[-1] if prior else None),
                      skipped=sum(r["presented"] == 0 for r in attempts))
         frames.append(frame)
         visible = min((r for r in attempts if r["presented"]), key=lambda r: r["presented"], default=None)
@@ -126,9 +153,19 @@ def summarize(frames):
                 repeats=sum(f["repeat_presentations"] for f in visible))
 
 
-def report(trace, step=None, all_steps=False):
-    if step is not None and (type(step) is not int or not 1 <= step <= 144 or all_steps):
-        raise ValueError("Select one step from 1 to 144 or all steps")
+def dispatch_summary(frames):
+    """Keep dropped positions in input accounting. Bounds include all dispatches."""
+    return dict(inputs=len(frames),
+                queued_before_previous_encode=sum(f["previous_draw"]["before_encode_ms"] > 0
+                                                  for f in frames),
+                p95_ms={k.removesuffix("_ms"): p95([f["previous_draw"][k] for f in frames])
+                        for k in frames[0]["previous_draw"]})
+
+
+def report(trace, step=None, all_steps=False, dispatch=False):
+    if ((step is not None and (type(step) is not int or not 1 <= step <= 144))
+            or sum((step is not None, all_steps, dispatch)) > 1):
+        raise ValueError("Select one step from 1 to 144, all steps or slow dispatches")
     frames = inspect(trace)
     measured = frames[24:]
     if step is not None:
@@ -138,8 +175,9 @@ def report(trace, step=None, all_steps=False):
     else:
         # Surface dropped changes even if the remaining latencies look good.
         selected = [f for f in frames if f["state"] != "shown"]
+        metric = "dispatch_ms" if dispatch else "queue_to_screen_ms"
         selected += sorted((f for f in measured if f["state"] == "shown"),
-                           key=lambda f: f["queue_to_screen_ms"], reverse=True)[:5]
+                           key=lambda f: f[metric], reverse=True)[:5]
     attempts = {f["step"]: [] for f in selected}
     for row in trace["drawables"]:
         step_id = int(-row["x"] / trace["scale"])
@@ -148,6 +186,7 @@ def report(trace, step=None, all_steps=False):
     for f in selected:
         f["attempts"] = attempts[f["step"]]
     return dict(case=trace["case"], limit=trace["drawables"][0]["limit"],
+                measured_dispatch=dispatch_summary(measured),
                 warmup=summarize(frames[:24]), measured=summarize(measured), steps=selected)
 
 
@@ -157,8 +196,10 @@ if __name__ == "__main__":
     choose = parser.add_mutually_exclusive_group()
     choose.add_argument("--step", type=int, help="Inspect position 1–144, including all attempts")
     choose.add_argument("--all", action="store_true", help="Include every step and submission")
+    choose.add_argument("--dispatch", action="store_true",
+                        help="Include delivery failures and the five slowest measured wheel dispatches")
     args = parser.parse_args()
     if not __debug__ or (args.step is not None and not 1 <= args.step <= 144):
         parser.error("Use assertions and a position from 1 to 144")
     trace = json.loads(args.trace.read_text())
-    print(json.dumps(report(trace, args.step, args.all), indent=2, allow_nan=False))
+    print(json.dumps(report(trace, args.step, args.all, args.dispatch), indent=2, allow_nan=False))

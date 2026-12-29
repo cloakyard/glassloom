@@ -4,9 +4,9 @@ from pathlib import Path
 import unittest
 
 if __package__:
-    from .presentation_trace import inspect, report
+    from .presentation_trace import dispatch_overlap, inspect, report
 else:
-    from presentation_trace import inspect, report
+    from presentation_trace import dispatch_overlap, inspect, report
 
 
 METAL = Path(__file__).resolve().parents[1] / "evidence/performance/metal"
@@ -115,3 +115,61 @@ class PresentationTrace(unittest.TestCase):
         for step in (0, -1, 144.5, 145, True):
             with self.subTest(step=step), self.assertRaises(ValueError):
                 report(self.trace, step)
+
+    def test_dispatch_uses_previous_wait_and_includes_skips(self):
+        # The missed first movement follows a 420 ms pause. Its own costly
+        # draw cannot explain the time before dispatch.
+        result = report(self.trace, dispatch=True)
+        first, *slow = result["steps"]
+        self.assertEqual((first["step"], first["state"]), (73, "skipped"))
+        self.assertEqual(first["previous_draw"]["before_encode_ms"], 0)
+        self.assertEqual(first["previous_draw"]["remaining_ms"], first["dispatch_ms"])
+        self.assertEqual(result["measured_dispatch"]["inputs"], 120)
+        self.assertEqual(len(slow), 5)
+        self.assertEqual(slow, sorted(slow, key=lambda f: -f["dispatch_ms"]))
+        with self.assertRaises(ValueError):
+            report(self.trace, step=73, dispatch=True)
+
+    def test_late_dispatch_is_bounded_without_acquisition_timestamps(self):
+        path = METAL / "ordered-depth/forward-1920-shared-120-2-default.json"
+        result = report(json.loads(path.read_text()), dispatch=True)
+        summary = result["measured_dispatch"]
+        self.assertEqual(summary["queued_before_previous_encode"], 120)
+        self.assertEqual((summary["p95_ms"]["wait_min"], summary["p95_ms"]["wait_max"]),
+                         (8.217, 8.226))
+        step = result["steps"][0]
+        self.assertEqual(step["step"], 34)
+        previous = step["previous_draw"]
+        self.assertAlmostEqual(previous["before_encode_ms"] + previous["remaining_ms"], step["dispatch_ms"])
+        self.assertGreater(previous["wait_min_ms"], 14.59)
+        self.assertLess(previous["wait_max_ms"], 14.6)
+        self.assertLess(step["drawable_wait_ms"], 8)
+
+    def test_overlap_bounds_contain_each_possible_wait_placement(self):
+        for queued in range(1, 12):
+            for wait in range(11):
+                row = dict(encoded=10, drawable_wait_ms=wait)
+                limits = dispatch_overlap(queued, 12, 0, row)
+                samples = [max(0, end-max(queued, end-wait)) for end in range(wait, 11)]
+                self.assertEqual(limits["wait_min_ms"], min(samples))
+                self.assertEqual(limits["wait_max_ms"], max(samples))
+                self.assertEqual(limits["before_encode_ms"] + limits["remaining_ms"], 12-queued)
+                for end, overlap in enumerate(samples, start=wait):
+                    hooked = dispatch_overlap(queued, 12, 0, dict(row, acquired=end))
+                    self.assertLessEqual(hooked["wait_min_ms"], overlap)
+                    self.assertEqual(hooked["wait_max_ms"], overlap)
+
+    def test_preceding_retry_supplies_last_wait_and_never_adds_an_input(self):
+        # A retry can overlap the next enqueue even after the original
+        # draw was encoded. Fit that retry before the next handler.
+        prior = self.rows[71]
+        queued = self.trace["wheel_queued"][72][1]
+        retry = dict(prior, acquired=queued+.01, encoded=queued+.02, drawable_wait_ms=.04,
+                     gpu_start=queued+1, gpu_end=queued+2, gpu_ms=1, completed_callback=queued+3,
+                     scheduled_callback=queued+.1, presented=0, presented_callback=queued+20)
+        self.rows.insert(72, retry)
+        result = report(self.trace, step=73)
+        prior_bounds = result["steps"][0]["previous_draw"]
+        self.assertAlmostEqual(prior_bounds["before_encode_ms"], .02)
+        self.assertAlmostEqual(prior_bounds["wait_max_ms"], .01)
+        self.assertEqual(result["measured_dispatch"]["inputs"], 120)
