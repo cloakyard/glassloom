@@ -1,0 +1,63 @@
+<!doctype html>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8">
+<style>
+  body {margin:0;overflow:hidden}
+  iframe {position:absolute;opacity:0;pointer-events:none;border:0}
+  input {position:absolute;left:50%;top:50%;translate:-50% -50%;width:252px;height:44px;
+         margin:0;padding:0;border:0;touch-action:none}
+</style>
+<body>
+<div id="status" role="status">Preparing</div>
+<script type="module">
+import {mountTouchSlider} from "./slider.mjs";
+const status = document.querySelector("#status");
+const records = {viewport:[innerWidth,innerHeight,devicePixelRatio],userAgent:navigator.userAgent,drags:[]};
+async function save() {
+  const index = records.drags.length;
+  const response = await fetch("/trace",{method:"POST",body:JSON.stringify({index,records})});
+  if(!response.ok) throw Error("Could not save trace");
+  status.textContent = "Slider ready "+index;
+}
+function mount() {
+  const i = records.drags.length;
+  if (i===4) return;
+  const dir = i%2 ? "rtl" : "ltr", lateInput = i<2 ? "precise" : "settle";
+  const field = document.createElement("input");
+  Object.assign(field,{type:"range",dir,min:0,max:252,value:63,step:"any"});
+  field.setAttribute("aria-label","Level");
+  document.body.append(field);
+  const box = field.getBoundingClientRect();
+  const drag = {dir,lateInput,left:box.left,width:box.width,events:[],values:[],commits:[],cancels:0};
+  field.oninput=()=>drag.values.push(field.valueAsNumber);
+  field.onchange=()=>drag.commits.push(field.valueAsNumber);
+  const control = mountTouchSlider(field,{inset:0,gripRadius:10,touchThreshold:"delivered",
+    touchMomentum:{sampling:"delivered",lateInput},onCancel:()=>drag.cancels++});
+  for (const type of ["pointerdown","pointermove","pointerup","pointercancel"]) {
+    field.addEventListener(type, event=>{
+      drag.events.push([type,event.timeStamp,event.clientX,event.pointerType,event.isTrusted]);
+      if (type!=="pointerup" && type!=="pointercancel") return;
+      setTimeout(async()=>{
+        drag.final=field.valueAsNumber;
+        control.destroy();
+        field.remove();
+        records.drags.push(drag);
+        mount();
+        await save();
+      },600);
+    },true);
+  }
+}
+const frame = document.createElement("iframe");
+frame.width=768;
+frame.height=1024;
+window.addEventListener("message", async e=>{
+  if(e.source!==frame.contentWindow || e.origin!==location.origin) return;
+  records.virtual=e.data;
+  frame.remove();
+  mount();
+  await save();
+},{once:true});
+frame.src="./fixture.html";
+document.body.append(frame);
+</script>

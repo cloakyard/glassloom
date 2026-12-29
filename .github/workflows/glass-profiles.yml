@@ -25,6 +25,9 @@ on:
       - 'scripts/check-control-defaults.py'
       - 'scripts/test_control_defaults.py'
       - 'scripts/check-slider-projection.mjs'
+      - 'scripts/check-webkit-slider'
+      - 'reference/search-web/SliderProjection*'
+      - 'evidence/verification/slider-response/webkit/**'
       - 'scripts/check-slider-cadence.mjs'
       - 'scripts/compare-slider-cadence.py'
       - 'scripts/test_slider_cadence.py'
@@ -771,6 +774,7 @@ jobs:
             evidence/verification/button-ownership/package
             evidence/verification/button-ownership/tint
             evidence/verification/slider-web/package
+            evidence/verification/slider-response/webkit
             reference/interaction
             site/src/components
             evidence/verification/stepper
@@ -1038,7 +1042,8 @@ jobs:
           node scripts/check-refresh-desktop.mjs "${modules[0]}"
           /usr/bin/python3 -m unittest scripts.test_slider_cadence
           rustc --edition=2024 -Adead_code scripts/compare-slider-scrubbing.rs -o "$RUNNER_TEMP/slider-probe"
-          node scripts/check-slider-projection.mjs "${modules[0]}" "$RUNNER_TEMP/slider-probe"
+          node scripts/check-slider-projection.mjs "${modules[0]}" "$RUNNER_TEMP/slider-probe" --webkit-traces
+          /usr/bin/python3 scripts/check-webkit-slider --check-recorded --probe "$RUNNER_TEMP/slider-probe"
           /usr/bin/python3 scripts/compare-slider-response.py --cadence-probe "$RUNNER_TEMP/slider-probe" --plan "$RUNNER_TEMP/slider-plan.json"
           node scripts/check-slider-cadence.mjs "$RUNNER_TEMP/slider-plan.json" "${modules[0]}"
           node site/scripts/test-material-history.mjs "${modules[0]}"

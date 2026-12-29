@@ -72,6 +72,10 @@ The earlier recovery path capped the throw from the previous position. In the la
 
 [Live and delayed releases](../../../ports/web/slider.mjs) now subtract the final binding movement before limiting the remaining throw. Delayed tracking keeps one numeric position instead of allocating an extra object per stall. In all three browsers, all 208 cases finished within 0.001 pt of the expected value. Settling skipped stale previews and animation. Returning to the grip produced the return callback without a commit. The stall is synthetic and does not resolve the iPad callback discrepancy above.
 
+### Mobile WebKit
+
+[Two runs on iPhone and iPad simulators](webkit/README.md) compared 348 binding changes and 16 landings with Rust. Each device also passed the same delayed delivery and interruption cases on an isolated clock.
+
 ## Repeat
 
 Run from the repository root with Python 3.10+, Rust and the site's Playwright browsers installed. The response report retains failures as data. The separate 64-stroke check enforces the original limits.

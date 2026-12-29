@@ -1,0 +1,77 @@
+#!/usr/bin/env python3
+"""Check the packaged slider in a WKWebView on iPhone and iPad."""
+import argparse
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+
+from webkit_fixture import MODELS, RUNTIME, SOURCE, capture, host, stage_module
+
+SCRIPT = Path(__file__).resolve().with_name("check-slider-projection.mjs")
+SAVED = SOURCE.parents[1] / "evidence/verification/slider-response/webkit"
+VIEWPORTS = {"iPhone-17": [402, 874, 3], "iPad-A16": [820, 1180, 2]}
+
+
+def verify(out, module, probe):
+    traces = {}
+    for model in MODELS:
+        path = out / (model + ".json")
+        report = json.loads(path.read_text())
+        for key, expected in dict(model=model, runtime=RUNTIME, module=module).items():
+            if report[key] != expected:
+                raise ValueError(f"Unexpected {model} {key}")
+        if report["records"]["viewport"] != VIEWPORTS[model]:
+            raise ValueError(f"Unexpected {model} viewport or scale")
+        traces[model] = report["records"]
+        command = ["node", SCRIPT, "--simulator", path]
+        result = json.loads(subprocess.check_output(command + ([probe] if probe else [])))
+        timings = result["engines"]["WKWebView"]
+        touch = result["touches"]
+        print(model, len(result["strokes"]), "paths,", timings["stalled"], "delays,",
+              timings["regrips"], "new grips,", len(touch), "drags,",
+              sum(d["changes"] for d in touch), "changes, largest landing error",
+              max(d["landingError"] for d in touch))
+    return traces
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("package", type=Path, nargs="?", help="extracted package or Web build directory")
+    parser.add_argument("output", type=Path, nargs="?", help="new directory for simulator traces and logs")
+    parser.add_argument("--check-recorded", action="store_true", help="regrade saved traces without Xcode")
+    parser.add_argument("--probe", type=Path, help="reuse a compiled compare-slider-scrubbing.rs")
+    args = parser.parse_args()
+    if args.check_recorded:
+        if args.package or args.output:
+            parser.error("Use --check-recorded without package or output")
+        module = "glassloom-253304f501b38f03"
+        first = verify(SAVED, module, args.probe)
+        repeat = verify(SAVED / "repeat", module, args.probe)
+        for model in MODELS:
+            if first[model]["virtual"] != repeat[model]["virtual"]:
+                raise ValueError(f"{model} virtual replay changed")
+            if first[model]["drags"] == repeat[model]["drags"]:
+                raise ValueError(f"{model} repeated the exact same input timestamps")
+        return
+    if not args.package or not args.output:
+        parser.error("Expected package and output directories")
+    out = args.output.resolve()
+    out.mkdir(parents=True)
+    with tempfile.TemporaryDirectory(dir=out) as tmp:
+        source = Path(tmp)
+        pages = source / "pages"
+        module = stage_module(args.package, pages)
+        shutil.copyfile(SOURCE / "SliderProjection.html", pages / "explore.html")
+        (pages / "fixture.html").write_bytes(subprocess.check_output(["node", SCRIPT, "--fixture"]))
+        with host(source, "SliderProjectionTests.swift") as traces:
+            for model in MODELS:
+                records, _ = capture(model, source, out, traces, name="Slider Projection")
+                report = dict(model=model, runtime=RUNTIME, module=module, records=records)
+                (out / (model + ".json")).write_text(json.dumps(report, separators=(",", ":")) + "\n")
+    verify(out, module, args.probe)
+
+
+if __name__ == "__main__":
+    main()
