@@ -5,6 +5,7 @@ from pathlib import Path
 import runpy
 import shutil
 import subprocess
+import sys
 import tempfile
 import tomllib
 import unittest
@@ -76,6 +77,7 @@ class RegistryTests(unittest.TestCase):
         self.assertEqual(tomllib.loads(check["package_manifest"](source)), expected)
         self.assertEqual(check["package_manifest"]("[package]\n[dev-dependencies]\n"), "[package]\n")
 
+    @patch.object(sys, "path", [str(Path(__file__).resolve().parent), *sys.path])
     def test_staged_renderers_share_their_platform_tables_with_the_native_adapters(self):
         source = (check["LIB"] / "Cargo.toml").read_text().replace("../../.deps/gpui", "gpui")
         port = (check["ROOT"] / "ports/linux/Cargo.toml").read_text()
