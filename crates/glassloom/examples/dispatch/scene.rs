@@ -93,7 +93,8 @@ struct Flags {
     archived: bool,
 }
 
-struct Dispatch {
+pub struct Dispatch {
+    study: bool,
     mail: [Flags; 4],
     rows: [FocusHandle; 4],
     reset: FocusHandle,
@@ -107,10 +108,11 @@ struct Dispatch {
 }
 
 impl Dispatch {
-    fn new(w: &mut Window, cx: &mut Context<Self>) -> Self {
+    pub fn new(w: &mut Window, cx: &mut Context<Self>) -> Self {
         let rows = std::array::from_fn(|_| cx.focus_handle());
         focus(&rows[0], w, cx);
         Self {
+            study: std::env::args().any(|arg| arg == "--dispatch-study"),
             mail: Default::default(),
             rows,
             reset: cx.focus_handle(),
@@ -125,6 +127,20 @@ impl Dispatch {
             cover: GlassPresentation::full_screen_cover("Trip reader"),
             scroll: GlassScrollReader::new(),
         }
+    }
+
+    pub fn snapshot(&self) -> serde_json::Value {
+        serde_json::json!({
+            "selected": self.selection,
+            "sheet": self.sheet.is_presented(),
+            "detent": self.sheet.selected().resolve(px(512.)).map(f32::from),
+            "cover": self.cover.is_presented(),
+            "rtl": self.rtl,
+            "frost": self.frost,
+            "pinned": self.mail.map(|item| item.pinned),
+            "later": self.mail.map(|item| item.later),
+            "archived": self.mail.map(|item| item.archived)
+        })
     }
 
     fn row(&self, i: usize, cx: &mut Context<Self>) -> GlassSwipeActions {
@@ -231,6 +247,9 @@ impl Dispatch {
 
 impl Render for Dispatch {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        if self.study {
+            println!("dispatch state {}", self.snapshot());
+        }
         let strength = if self.frost { 1. } else { 0. };
         let mut list = div()
             .absolute()
@@ -438,11 +457,17 @@ impl Render for Dispatch {
     }
 }
 pub fn install(cx: &mut App, configure: fn(&Window)) {
+    let study = std::env::args().any(|arg| arg == "--dispatch-study");
     let extent = size(px(704.), px(512.));
     GlassWindow::new(
         move |cx| WindowOptions {
             window_bounds: Some(WindowBounds::Windowed(Bounds::centered(None, extent, cx))),
             window_min_size: Some(extent),
+            titlebar: if study {
+                None
+            } else {
+                WindowOptions::default().titlebar
+            },
             app_id: Some("com.cloakyard.glassloom.Dispatch".into()),
             ..Default::default()
         },
