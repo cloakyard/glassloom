@@ -1,0 +1,196 @@
+[
+  {
+    "front" : "peer",
+    "input" : "peer",
+    "status" : [
+      1088,
+      4.5,
+      71,
+      24
+    ],
+    "step" : "initial"
+  },
+  {
+    "commands" : [
+      "Take Photo",
+      "Scan Document",
+      "Add Sketch"
+    ],
+    "enabled" : [
+      false,
+      true,
+      false
+    ],
+    "front" : "peer",
+    "input" : "click",
+    "menu" : [
+      1084,
+      34,
+      129,
+      82
+    ],
+    "selected" : [
+
+    ],
+    "status" : [
+      1088,
+      4.5,
+      71,
+      24
+    ],
+    "step" : "menu"
+  },
+  {
+    "commands" : [
+      "Take Photo",
+      "Scan Document",
+      "Add Sketch"
+    ],
+    "enabled" : [
+      false,
+      true,
+      false
+    ],
+    "front" : "peer",
+    "input" : "down",
+    "menu" : [
+      1084,
+      34,
+      129,
+      82
+    ],
+    "selected" : [
+      "Scan Document"
+    ],
+    "status" : [
+      1088,
+      4.5,
+      71,
+      24
+    ],
+    "step" : "skip"
+  },
+  {
+    "front" : "peer",
+    "input" : "escape",
+    "status" : [
+      1088,
+      4.5,
+      71,
+      24
+    ],
+    "step" : "cancel"
+  },
+  {
+    "commands" : [
+      "Take Photo",
+      "Scan Document",
+      "Add Sketch"
+    ],
+    "enabled" : [
+      false,
+      true,
+      false
+    ],
+    "front" : "peer",
+    "input" : "click",
+    "menu" : [
+      1084,
+      34,
+      129,
+      82
+    ],
+    "selected" : [
+
+    ],
+    "status" : [
+      1088,
+      4.5,
+      71,
+      24
+    ],
+    "step" : "again"
+  },
+  {
+    "commands" : [
+      "Take Photo",
+      "Scan Document",
+      "Add Sketch"
+    ],
+    "enabled" : [
+      false,
+      true,
+      false
+    ],
+    "front" : "peer",
+    "input" : "down",
+    "menu" : [
+      1084,
+      34,
+      129,
+      82
+    ],
+    "selected" : [
+      "Scan Document"
+    ],
+    "status" : [
+      1088,
+      4.5,
+      71,
+      24
+    ],
+    "step" : "scan"
+  },
+  {
+    "front" : "peer",
+    "input" : "enter",
+    "status" : [
+      1088,
+      4.5,
+      71,
+      24
+    ],
+    "step" : "import"
+  },
+  {
+    "commands" : [
+      "Take Photo",
+      "Scan Document",
+      "Add Sketch"
+    ],
+    "enabled" : [
+      false,
+      true,
+      false
+    ],
+    "front" : "peer",
+    "input" : "click",
+    "menu" : [
+      1084,
+      34,
+      129,
+      82
+    ],
+    "selected" : [
+
+    ],
+    "status" : [
+      1088,
+      4.5,
+      71,
+      24
+    ],
+    "step" : "toggle"
+  },
+  {
+    "front" : "peer",
+    "input" : "click",
+    "status" : [
+      1088,
+      4.5,
+      71,
+      24
+    ],
+    "step" : "close"
+  }
+]

@@ -1,0 +1,637 @@
+[
+  {
+    "Capture" : [
+      1029,
+      375,
+      77,
+      28
+    ],
+    "focus" : [
+      "AXButton",
+      "Capture"
+    ],
+    "front" : "peer",
+    "input" : "peer",
+    "status" : [
+      1088,
+      4.5,
+      71,
+      24
+    ],
+    "step" : "initial",
+    "window" : [
+      524,
+      331,
+      680,
+      489
+    ]
+  },
+  {
+    "Capture" : [
+      1029,
+      375,
+      77,
+      28
+    ],
+    "focus" : [
+      "AXWindow",
+      "Lightbox"
+    ],
+    "front" : "owner",
+    "input" : "click",
+    "status" : [
+      1088,
+      4.5,
+      71,
+      24
+    ],
+    "step" : "menu",
+    "window" : [
+      524,
+      331,
+      680,
+      489
+    ]
+  },
+  {
+    "Capture" : [
+      1029,
+      375,
+      77,
+      28
+    ],
+    "focus" : [
+      "AXWindow",
+      "Lightbox"
+    ],
+    "front" : "owner",
+    "input" : "down",
+    "status" : [
+      1088,
+      4.5,
+      71,
+      24
+    ],
+    "step" : "skip",
+    "window" : [
+      524,
+      331,
+      680,
+      489
+    ]
+  },
+  {
+    "Capture" : [
+      1029,
+      375,
+      77,
+      28
+    ],
+    "focus" : [
+      "AXWindow",
+      "Lightbox"
+    ],
+    "front" : "owner",
+    "input" : "escape",
+    "status" : [
+      1088,
+      4.5,
+      71,
+      24
+    ],
+    "step" : "cancel",
+    "window" : [
+      524,
+      331,
+      680,
+      489
+    ]
+  },
+  {
+    "Capture" : [
+      1029,
+      375,
+      77,
+      28
+    ],
+    "commands" : [
+      "Take Photo",
+      "Scan Document",
+      "Add Sketch"
+    ],
+    "enabled" : [
+      false,
+      false,
+      false
+    ],
+    "focus" : [
+      "AXMenu",
+      "Capture"
+    ],
+    "front" : "owner",
+    "input" : "click",
+    "menu" : [
+      1029,
+      406.5,
+      129,
+      82
+    ],
+    "selected" : [
+
+    ],
+    "status" : [
+      1088,
+      4.5,
+      71,
+      24
+    ],
+    "step" : "again",
+    "window" : [
+      524,
+      331,
+      680,
+      489
+    ]
+  },
+  {
+    "Capture" : [
+      1029,
+      375,
+      77,
+      28
+    ],
+    "commands" : [
+      "Take Photo",
+      "Scan Document",
+      "Add Sketch"
+    ],
+    "enabled" : [
+      false,
+      false,
+      false
+    ],
+    "focus" : [
+      "AXMenu",
+      "Capture"
+    ],
+    "front" : "owner",
+    "input" : "down",
+    "menu" : [
+      1029,
+      406.5,
+      129,
+      82
+    ],
+    "selected" : [
+
+    ],
+    "status" : [
+      1088,
+      4.5,
+      71,
+      24
+    ],
+    "step" : "scan",
+    "window" : [
+      524,
+      331,
+      680,
+      489
+    ]
+  },
+  {
+    "Capture" : [
+      1029,
+      375,
+      77,
+      28
+    ],
+    "commands" : [
+      "Take Photo",
+      "Scan Document",
+      "Add Sketch"
+    ],
+    "enabled" : [
+      false,
+      false,
+      false
+    ],
+    "focus" : [
+      "AXMenu",
+      "Capture"
+    ],
+    "front" : "owner",
+    "input" : "enter",
+    "menu" : [
+      1029,
+      406.5,
+      129,
+      82
+    ],
+    "selected" : [
+
+    ],
+    "status" : [
+      1088,
+      4.5,
+      71,
+      24
+    ],
+    "step" : "import",
+    "window" : [
+      524,
+      331,
+      680,
+      489
+    ]
+  },
+  {
+    "Capture" : [
+      1029,
+      375,
+      77,
+      28
+    ],
+    "focus" : [
+      "AXWindow",
+      "Lightbox"
+    ],
+    "front" : "owner",
+    "input" : "click",
+    "status" : [
+      1088,
+      4.5,
+      71,
+      24
+    ],
+    "step" : "toggle",
+    "window" : [
+      524,
+      331,
+      680,
+      489
+    ]
+  },
+  {
+    "Capture" : [
+      1029,
+      375,
+      77,
+      28
+    ],
+    "commands" : [
+      "Take Photo",
+      "Scan Document",
+      "Add Sketch"
+    ],
+    "enabled" : [
+      false,
+      false,
+      false
+    ],
+    "focus" : [
+      "AXMenu",
+      "Capture"
+    ],
+    "front" : "owner",
+    "input" : "click",
+    "menu" : [
+      1029,
+      406.5,
+      129,
+      82
+    ],
+    "selected" : [
+
+    ],
+    "status" : [
+      1088,
+      4.5,
+      71,
+      24
+    ],
+    "step" : "close",
+    "window" : [
+      524,
+      331,
+      680,
+      489
+    ]
+  },
+  {
+    "Capture" : [
+      1029,
+      375,
+      77,
+      28
+    ],
+    "focus" : [
+      "AXWindow",
+      "Lightbox"
+    ],
+    "front" : "owner",
+    "input" : "right",
+    "status" : [
+      1088,
+      4.5,
+      71,
+      24
+    ],
+    "step" : "right-menu",
+    "window" : [
+      524,
+      331,
+      680,
+      489
+    ]
+  },
+  {
+    "Capture" : [
+      1029,
+      375,
+      77,
+      28
+    ],
+    "focus" : [
+      "AXWindow",
+      "Lightbox"
+    ],
+    "front" : "peer",
+    "input" : "peer",
+    "status" : [
+      1088,
+      4.5,
+      71,
+      24
+    ],
+    "step" : "deactivate-menu",
+    "window" : [
+      524,
+      331,
+      680,
+      489
+    ]
+  },
+  {
+    "Capture" : [
+      1029,
+      375,
+      77,
+      28
+    ],
+    "focus" : [
+      "AXWindow",
+      "Lightbox"
+    ],
+    "front" : "owner",
+    "input" : "click",
+    "status" : [
+      1088,
+      4.5,
+      71,
+      24
+    ],
+    "step" : "return-menu",
+    "window" : [
+      524,
+      331,
+      680,
+      489
+    ]
+  },
+  {
+    "Capture" : [
+      1029,
+      375,
+      77,
+      28
+    ],
+    "focus" : [
+      "AXWindow",
+      "Lightbox"
+    ],
+    "front" : "owner",
+    "input" : "escape",
+    "status" : [
+      1088,
+      4.5,
+      71,
+      24
+    ],
+    "step" : "leave-menu",
+    "window" : [
+      524,
+      331,
+      680,
+      489
+    ]
+  },
+  {
+    "Capture" : [
+      1029,
+      375,
+      77,
+      28
+    ],
+    "focus" : [
+      "AXWindow",
+      "Lightbox"
+    ],
+    "front" : "owner",
+    "input" : "v",
+    "status" : [
+      1088,
+      4.5,
+      71,
+      24
+    ],
+    "step" : "panel-mode",
+    "window" : [
+      524,
+      331,
+      680,
+      489
+    ]
+  },
+  {
+    "Capture" : [
+      1029,
+      375,
+      77,
+      28
+    ],
+    "focus" : [
+      "AXWindow",
+      "Lightbox"
+    ],
+    "front" : "peer",
+    "input" : "peer",
+    "status" : [
+      1088,
+      4.5,
+      71,
+      24
+    ],
+    "step" : "switch",
+    "window" : [
+      524,
+      331,
+      680,
+      489
+    ]
+  },
+  {
+    "Capture" : [
+      1029,
+      375,
+      77,
+      28
+    ],
+    "focus" : [
+      "AXWindow",
+      "Lightbox"
+    ],
+    "front" : "owner",
+    "input" : "click",
+    "status" : [
+      1088,
+      4.5,
+      71,
+      24
+    ],
+    "step" : "panel",
+    "window" : [
+      524,
+      331,
+      680,
+      489
+    ]
+  },
+  {
+    "Capture" : [
+      1029,
+      375,
+      77,
+      28
+    ],
+    "focus" : [
+      "AXWindow",
+      "Lightbox"
+    ],
+    "front" : "owner",
+    "input" : "tab",
+    "status" : [
+      1088,
+      4.5,
+      71,
+      24
+    ],
+    "step" : "advance",
+    "window" : [
+      524,
+      331,
+      680,
+      489
+    ]
+  },
+  {
+    "Capture" : [
+      1029,
+      375,
+      77,
+      28
+    ],
+    "focus" : [
+      "AXWindow",
+      "Lightbox"
+    ],
+    "front" : "owner",
+    "input" : "tab",
+    "status" : [
+      1088,
+      4.5,
+      71,
+      24
+    ],
+    "step" : "wrap",
+    "window" : [
+      524,
+      331,
+      680,
+      489
+    ]
+  },
+  {
+    "Capture" : [
+      1029,
+      375,
+      77,
+      28
+    ],
+    "focus" : [
+      "AXWindow",
+      "Lightbox"
+    ],
+    "front" : "owner",
+    "input" : "escape",
+    "status" : [
+      1088,
+      4.5,
+      71,
+      24
+    ],
+    "step" : "cancel-panel",
+    "window" : [
+      524,
+      331,
+      680,
+      489
+    ]
+  },
+  {
+    "Capture" : [
+      1029,
+      375,
+      77,
+      28
+    ],
+    "commands" : [
+      "Take Photo",
+      "Scan Document",
+      "Add Sketch"
+    ],
+    "enabled" : [
+      false,
+      false,
+      false
+    ],
+    "focus" : [
+      "AXMenu",
+      "Capture"
+    ],
+    "front" : "owner",
+    "input" : "click",
+    "menu" : [
+      1029,
+      406.5,
+      129,
+      82
+    ],
+    "selected" : [
+
+    ],
+    "status" : [
+      1088,
+      4.5,
+      71,
+      24
+    ],
+    "step" : "reopen",
+    "window" : [
+      524,
+      331,
+      680,
+      489
+    ]
+  }
+]
