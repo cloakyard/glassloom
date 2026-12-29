@@ -330,8 +330,14 @@ impl GlassPopover {
                         if let Some([a, b, c]) = placement.arrow {
                             let mut path = PathBuilder::fill();
                             path.move_to(a);
-                            path.line_to(b);
-                            path.line_to(c);
+                            // Rotate the same 32 × 13 pt profile as the Web
+                            // popover. Join the rim tangentially, with a soft tip.
+                            let across = (c - a) / 32.;
+                            let depth = (b - (a + c) * 0.5) / 13.;
+                            let at = |x: f32, y: f32| a + across * x + depth * y;
+                            path.cubic_bezier_to(at(14., 12.), at(5., 0.), at(6., 3.));
+                            path.curve_to(at(18., 12.), at(16., 14.));
+                            path.cubic_bezier_to(c, at(26., 3.), at(27., 0.));
                             path.close();
                             if let Ok(path) = path.build() {
                                 w.paint_path(path, arrow);
@@ -431,8 +437,16 @@ fn place(
         } else {
             (height, center.y - y)
         };
-        let arrow = (span >= px(56.)).then(|| {
-            let pos = target.clamp(px(28.), span - px(28.));
+        // A clipped trigger may no longer overlap a legal arrow tip.
+        // Omit the arrow instead of pointing at an unrelated control.
+        let inset = px(40.).min(span * 0.5);
+        let pos = target.clamp(inset, (span - inset).max(inset));
+        let anchor_span = if vertical {
+            anchor.size.width
+        } else {
+            anchor.size.height
+        };
+        let arrow = (span >= px(68.) && (pos - target).abs() <= anchor_span * 0.5).then(|| {
             let at = |across: f32, depth: Pixels| {
                 let offset = pos + px(across);
                 if vertical {
@@ -455,7 +469,7 @@ fn place(
                     )
                 }
             };
-            [at(-10., px(-1.)), at(0., gap), at(10., px(-1.))]
+            [at(-16., px(0.)), at(0., gap), at(16., px(0.))]
         });
         return Placement { panel, arrow };
     }
@@ -507,10 +521,13 @@ mod tests {
     fn clipped_anchor_keeps_arrow_off_corners_and_tiny_hosts_omit_it() {
         let extent = size(px(264.), px(216.));
         let host = rect(0., 0., 340., 460.);
-        let p = place(host, rect(0., 12., 2., 12.), extent, Bottom, LeftToRight);
+        let clipped = place(host, rect(0., 12., 2., 12.), extent, Bottom, LeftToRight);
+        assert!(clipped.arrow.is_none());
+        let p = place(host, rect(0., 12., 50., 12.), extent, Bottom, LeftToRight);
         let [left, tip, _] = p.arrow.unwrap();
         assert_eq!(p.panel.origin, point(px(8.), px(37.)));
-        assert_eq!(left.x, p.panel.left() + px(18.));
+        assert_eq!(left.x, p.panel.left() + px(24.));
+        assert_eq!(tip.x, px(48.));
         assert_eq!(tip.y, px(24.));
         let tiny = rect(11., 13., 50., 80.);
         let p = place(tiny, rect(30., 30., 10., 10.), extent, Top, RightToLeft);
