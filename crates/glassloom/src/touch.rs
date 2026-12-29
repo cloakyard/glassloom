@@ -3,6 +3,95 @@
 use gpui::{Along, App, Axis, Entity, Hitbox, Pixels, TouchDragEvent, TouchPhase, Window};
 use std::{cell::Cell, rc::Rc, time::Duration};
 
+/// Application-wide defaults for controls on a desktop with touch input.
+///
+/// Install outside rendering, for example in the application launch callback.
+/// Existing per-control overrides take priority, including explicit desktop
+/// sizes, automatic tab motion and precise slider tracking. Selecting a profile
+/// never depends on the last input event.
+///
+/// To keep a dense inspector alongside touch controls, pass
+/// [Desktop](crate::GlassRowSize::Desktop) to [list](crate::GlassList::row_size)
+/// or [table](crate::GlassTable::row_size) rows. To follow the device on
+/// individual tabs, pass [Automatic](crate::GlassTabMotion::Automatic) to
+/// [tab_motion](crate::GlassTabView::tab_motion). An explicit `false` on
+/// [navigation links](crate::GlassNavigationLink::touch_target) or
+/// [sliders](crate::GlassSlider::touch_pickup) also overrides this setting.
+///
+/// ```
+/// use glassloom::{GlassControlPresentation, gpui::App};
+///
+/// fn set_touch_layout(cx: &mut App, touch: bool) {
+///     let profile = if touch {
+///         GlassControlPresentation::Touch
+///     } else {
+///         GlassControlPresentation::Desktop
+///     };
+///     profile.apply(cx);
+/// }
+/// ```
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum GlassControlPresentation {
+    /// Keep standard row spacing, compact links and device-specific tab motion.
+    #[default]
+    Desktop,
+    /// Reserve 44 pt rows and navigation link targets, use touch tab feedback
+    /// for pointer drags and take up the initial grip on continuous touch sliders.
+    /// Keyboard, accessibility, slider momentum and tab layout remain independent.
+    Touch,
+}
+
+struct Installed(GlassControlPresentation);
+impl gpui::Global for Installed {}
+
+impl GlassControlPresentation {
+    /// Set the defaults and redraw existing windows once when the profile changes.
+    /// Choose this when the host changes layout, rather than on every press.
+    pub fn apply(self, cx: &mut App) {
+        if Self::current(cx) != self {
+            cx.set_global(Installed(self));
+            cx.refresh_windows();
+        }
+    }
+
+    /// The current GPUI application's profile. There is no process-wide state.
+    pub fn current(cx: &App) -> Self {
+        cx.try_global::<Installed>()
+            .map_or(Self::default(), |profile| profile.0)
+    }
+
+    /// Default row size for custom layout calculations and virtualized content.
+    pub fn row_size(self) -> crate::GlassRowSize {
+        match self {
+            Self::Desktop => crate::GlassRowSize::Desktop,
+            Self::Touch => crate::GlassRowSize::Touch,
+        }
+    }
+
+    /// Default lens response for the next tab press.
+    pub fn tab_motion(self) -> crate::GlassTabMotion {
+        match self {
+            Self::Desktop => crate::GlassTabMotion::Automatic,
+            Self::Touch => crate::GlassTabMotion::Touch,
+        }
+    }
+
+    pub(crate) fn resolve_rows(self, local: Option<crate::GlassRowSize>) -> crate::GlassRowSize {
+        local.unwrap_or_else(|| self.row_size())
+    }
+
+    pub(crate) fn resolve_motion(
+        self,
+        local: Option<crate::GlassTabMotion>,
+    ) -> crate::GlassTabMotion {
+        local.unwrap_or_else(|| self.tab_motion())
+    }
+
+    pub(crate) fn enabled(self, local: Option<bool>) -> bool {
+        local.unwrap_or(self == Self::Touch)
+    }
+}
+
 // Measured at the first decisive movement, not at the eventual lift.
 pub(crate) const SCROLL_HOLD: Duration = Duration::from_millis(150);
 
@@ -633,6 +722,41 @@ pub(crate) fn tap_regions(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn presentation_preserves_the_existing_desktop_defaults() {
+        let desktop = GlassControlPresentation::default();
+        assert_eq!(desktop, GlassControlPresentation::Desktop);
+        assert_eq!(desktop.resolve_rows(None).extent(32.), 32.);
+        assert_eq!(desktop.resolve_rows(None).extent(24.), 24.);
+        assert_eq!(
+            desktop.resolve_motion(None),
+            crate::GlassTabMotion::Automatic
+        );
+        assert!(!desktop.enabled(None));
+        let touch = GlassControlPresentation::Touch;
+        assert_eq!(touch.resolve_rows(None).extent(32.), 44.);
+        assert_eq!(touch.resolve_rows(None).extent(24.), 44.);
+        assert_eq!(touch.resolve_motion(None), crate::GlassTabMotion::Touch);
+        assert!(touch.enabled(None));
+    }
+
+    #[test]
+    fn explicit_overrides_survive_presentation_changes_in_both_directions() {
+        use crate::{GlassRowSize as Row, GlassTabMotion as Motion};
+        use GlassControlPresentation::{Desktop, Touch};
+
+        for profile in [Desktop, Touch, Desktop] {
+            for size in [Row::Desktop, Row::Touch] {
+                assert_eq!(profile.resolve_rows(Some(size)), size);
+            }
+            for motion in [Motion::Automatic, Motion::Touch, Motion::Pointer] {
+                assert_eq!(profile.resolve_motion(Some(motion)), motion);
+            }
+            assert!(profile.enabled(Some(true)));
+            assert!(!profile.enabled(Some(false)));
+        }
+    }
 
     #[test]
     fn returning_to_the_original_face_does_not_restore_a_cancelled_press() {

@@ -119,7 +119,7 @@ pub struct GlassTable {
     state: GlassTableState,
     width: Pixels,
     height: Pixels,
-    row_size: GlassRowSize,
+    row_size: Option<GlassRowSize>,
     focus: Option<FocusHandle>,
     multiple: bool,
     reorderable: bool,
@@ -145,7 +145,7 @@ impl GlassTable {
             state: state.clone(),
             width: px(560.),
             height: px(264.),
-            row_size: GlassRowSize::default(),
+            row_size: None,
             focus: None,
             multiple: false,
             reorderable: false,
@@ -171,8 +171,9 @@ impl GlassTable {
     }
 
     /// Set row, header and disclosure spacing without changing the table extent.
+    /// An explicit size takes priority over the application's control presentation.
     pub fn row_size(mut self, size: GlassRowSize) -> Self {
-        self.row_size = size;
+        self.row_size = Some(size);
         self
     }
 
@@ -503,7 +504,8 @@ impl View {
 impl RenderOnce for GlassTable {
     fn render(self, w: &mut Window, cx: &mut App) -> impl IntoElement {
         let width = self.width - px(LEFT + RIGHT);
-        let layout = Layout::new(self.row_size, self.height);
+        let row_size = crate::GlassControlPresentation::current(cx).resolve_rows(self.row_size);
+        let layout = Layout::new(row_size, self.height);
         let body = self.height - px(layout.header + TOP);
         let mut slots = Rc::new(self.data.fit(&self.state, width));
         let ids = self.data.visible_rows(&self.state);
@@ -647,7 +649,7 @@ impl RenderOnce for GlassTable {
         );
         // Keep at least one target's width for the last cell. The grip
         // never changes column fitting or divider positions.
-        let grips = self.row_size == GlassRowSize::Touch
+        let grips = row_size == GlassRowSize::Touch
             && on_move.is_some()
             && slots.last().is_some_and(|s| s.width >= px(2. * layout.row));
         let header_focus = live

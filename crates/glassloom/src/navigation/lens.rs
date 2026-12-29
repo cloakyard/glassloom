@@ -1425,6 +1425,7 @@ impl BarLens {
     ) -> Self {
         let configured = view.lens;
         let elasticity = view.elasticity;
+        let motion = crate::GlassControlPresentation::current(cx).resolve_motion(view.motion);
         let state = w.with_id(view.id.clone(), |w| {
             w.use_keyed_state("tab-lens", cx, |w, cx| {
                 cx.observe_window_activation(w, |s: &mut Motion, w, cx| {
@@ -1438,7 +1439,7 @@ impl BarLens {
             })
         });
         let moving = state.update(cx, |s, _| {
-            s.motion = view.motion;
+            s.motion = motion;
             if s.elasticity != elasticity {
                 if s.elasticity.edge_travel != elasticity.edge_travel {
                     s.lean = None;

@@ -421,7 +421,7 @@ pub struct GlassSlider {
     ticks: bool,
     smooth_tracking: bool,
     touch_momentum: bool,
-    touch_pickup: bool,
+    touch_pickup: Option<bool>,
     strength: f32,
     opaque: bool,
     reduce_motion: bool,
@@ -461,7 +461,7 @@ impl GlassSlider {
             ticks: cfg!(target_os = "macos"),
             smooth_tracking: false,
             touch_momentum: false,
-            touch_pickup: false,
+            touch_pickup: None,
             strength: 0.,
             opaque: false,
             reduce_motion: false,
@@ -527,8 +527,9 @@ impl GlassSlider {
     /// the value eases through the original grip on a reversal. Independent
     /// of [touch momentum](Self::touch_momentum) and visual smoothing.
     /// Rail presses, mouse input and stepped ranges keep direct tracking.
+    /// Set false to keep direct pickup under the touch presentation.
     pub fn touch_pickup(mut self, enabled: bool) -> Self {
-        self.touch_pickup = enabled;
+        self.touch_pickup = Some(enabled);
         self
     }
     /// Continue a continuous slider's value after a direct thumb drag lifts.
@@ -599,7 +600,8 @@ impl RenderOnce for GlassSlider {
         }
         let reduced = self.reduce_motion || reduced_motion(cx);
         let smooth = self.smooth_tracking && !reduced && !disabled;
-        let pickup = self.touch_pickup && scale.step_size().is_none();
+        let pickup = scale.step_size().is_none()
+            && crate::GlassControlPresentation::current(cx).enabled(self.touch_pickup);
         let momentum = self.touch_momentum && !reduced && !disabled && scale.step_size().is_none();
         let preview = window
             .touch_preview_started_at(state.entity_id())

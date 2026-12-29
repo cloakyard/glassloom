@@ -180,6 +180,7 @@ mod toolbar;
 mod toolbar_group;
 mod toolbar_highlight;
 mod touch;
+pub use touch::GlassControlPresentation;
 mod window_group;
 #[cfg(target_os = "windows")]
 mod windows_access;

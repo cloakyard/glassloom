@@ -239,7 +239,7 @@ pub struct GlassList {
     sections: Vec<GlassListSection>,
     width: Pixels,
     height: Pixels,
-    row_size: GlassRowSize,
+    row_size: Option<GlassRowSize>,
     focus: Option<FocusHandle>,
     change: Change,
     row_menu: Option<RowMenu>,
@@ -257,7 +257,7 @@ impl GlassList {
             sections: Vec::new(),
             width: px(248.),
             height: px(352.),
-            row_size: GlassRowSize::default(),
+            row_size: None,
             focus: None,
             change: Rc::new(change),
             row_menu: None,
@@ -282,8 +282,9 @@ impl GlassList {
         self
     }
     /// Set the spacing of every virtualized row, including section headings.
+    /// An explicit size takes priority over the application's control presentation.
     pub fn row_size(mut self, size: GlassRowSize) -> Self {
-        self.row_size = size;
+        self.row_size = Some(size);
         self
     }
     pub fn track_focus(mut self, focus: &FocusHandle) -> Self {
@@ -378,7 +379,8 @@ impl SidebarColors {
 
 impl RenderOnce for GlassList {
     fn render(self, w: &mut Window, cx: &mut App) -> impl IntoElement {
-        let row = self.row_size.extent(ROW);
+        let row_size = crate::GlassControlPresentation::current(cx).resolve_rows(self.row_size);
+        let row = row_size.extent(ROW);
         let row_height = px(row);
         let state = Rc::new(self.state);
         let retained = w.use_keyed_state(self.id.clone(), cx, |_, cx| Interaction {
@@ -400,7 +402,7 @@ impl RenderOnce for GlassList {
             live.state = state.clone();
             (live.focus.clone(), live.reader.clone(), live.taps.clone())
         });
-        let disclosure_width = self.row_size.extent(14.);
+        let disclosure_width = row_size.extent(14.);
         let targets = taps.clone();
         let active = focus.is_focused(w) && w.is_window_active();
         let dark = matches!(

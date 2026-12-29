@@ -764,6 +764,20 @@ impl GlassButton {
         self
     }
 
+    // Navigation links keep their intrinsic face. Measure with the same
+    // font and horizontal insets so a long title never gets a 44 pt box.
+    pub(crate) fn navigation_touch_target(mut self, window: &mut Window) -> Self {
+        let metrics = self.size.metrics();
+        let run = window.text_style().to_run(self.label.len());
+        let advance = window
+            .text_system()
+            .layout_line(&self.label, px(metrics.font), &[run], None)
+            .width;
+        let width = advance.ceil() + px(2. * metrics.padding);
+        self.touch_size = Some(gpui::size(width.max(px(44.)), px(44.)));
+        self
+    }
+
     /// Use an existing glass backplate. The button owns only its hit area, feedback and content.
     pub fn on_shared_surface(mut self, size: gpui::Size<gpui::Pixels>) -> Self {
         self.circular = false;

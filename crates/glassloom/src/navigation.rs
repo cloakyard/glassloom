@@ -65,7 +65,7 @@ impl<R> GlassNavigationStack<R> {
 
 /// A regular glass button that delivers a route on successful activation.
 #[derive(IntoElement)]
-pub struct GlassNavigationLink(GlassButton);
+pub struct GlassNavigationLink(GlassButton, Option<bool>);
 
 impl GlassNavigationLink {
     pub fn new<R: Clone + 'static>(
@@ -78,19 +78,31 @@ impl GlassNavigationLink {
             GlassButton::new(id, title, move |w, cx| open(route.clone(), w, cx))
                 .control_size(GlassButtonSize::Regular)
                 .recover_after_activation(),
+            None,
         )
     }
     pub fn disabled(self, value: bool) -> Self {
-        Self(self.0.disabled(value))
+        Self(self.0.disabled(value), self.1)
     }
     pub fn track_focus(self, focus: &FocusHandle) -> Self {
-        Self(self.0.track_focus(focus))
+        Self(self.0.track_focus(focus), self.1)
+    }
+
+    /// Reserve a 44 pt minimum target for direct taps, or keep a compact
+    /// link even under the application's touch presentation.
+    pub fn touch_target(mut self, enabled: bool) -> Self {
+        self.1 = Some(enabled);
+        self
     }
 }
 
 impl RenderOnce for GlassNavigationLink {
-    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
-        self.0
+    fn render(self, w: &mut Window, cx: &mut App) -> impl IntoElement {
+        if crate::GlassControlPresentation::current(cx).enabled(self.1) {
+            self.0.navigation_touch_target(w)
+        } else {
+            self.0
+        }
     }
 }
 
@@ -150,7 +162,7 @@ pub struct GlassTabView<K: Eq + Clone + Into<ElementId> + 'static> {
     dock: Option<dock::Dock>,
     lens: Option<GlassTabLens>,
     elasticity: GlassTabElasticity,
-    motion: GlassTabMotion,
+    motion: Option<GlassTabMotion>,
 }
 
 impl<K: Eq + Clone + Into<ElementId> + 'static> GlassTabView<K> {
@@ -167,7 +179,7 @@ impl<K: Eq + Clone + Into<ElementId> + 'static> GlassTabView<K> {
             dock: None,
             lens: None,
             elasticity: GlassTabElasticity::default(),
-            motion: GlassTabMotion::Automatic,
+            motion: None,
         }
     }
 
@@ -190,7 +202,7 @@ impl<K: Eq + Clone + Into<ElementId> + 'static> GlassTabView<K> {
     /// profile. Input routing, keyboard navigation and hit targets stay intact.
     /// Reduce Motion and an explicit zero lens duration take precedence.
     pub fn tab_motion(mut self, motion: GlassTabMotion) -> Self {
-        self.motion = motion;
+        self.motion = Some(motion);
         self
     }
 
