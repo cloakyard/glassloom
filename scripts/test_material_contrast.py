@@ -99,5 +99,41 @@ class MaterialComparison(unittest.TestCase):
             STUDY["WEB"]["increased"]("light", {**self.group, "contrast-return": changed})
 
 
+class ProtectedMaterial(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.study = runpy.run_path(
+            str(Path(__file__).with_name("verify-material-text.py"))
+        )
+        cls.reference = STUDY["references"]()["dark"]
+        path = cls.study["root"] / "mac/dark"
+        cls.group = {
+            row["step"]: rgb(path / row["image"])
+            for row in STUDY["read"](path / "states.json")
+        }
+
+    def test_live_text_needs_both_ink_roles_on_a_changing_face(self):
+        for fail in ("washed-out", "indistinguishable", "frozen"):
+            group = dict(self.group)
+            shifted = group["protected-shift"].copy()
+            if fail == "frozen":
+                shifted = group["protected"]
+            else:
+                # Change only the secondary swatch. Leave the material intact.
+                y = STUDY["ROWS"][0]
+                shifted[2 * (y + 10) : 2 * (y + 18), 420:448] = self.study["values"](
+                    shifted
+                )[0, int(fail == "indistinguishable")]
+            group["protected-shift"] = shifted
+            with self.subTest(fail=fail), self.assertRaises(AssertionError):
+                self.study["check_pair"]("dark", group, self.reference, True)
+
+    def test_protection_must_not_override_increased_contrast_or_survive_reset(self):
+        for key in ("contrast-protected", "default", "protected-return"):
+            group = {**self.group, key: self.group["protected-shift"]}
+            with self.subTest(key=key), self.assertRaises(AssertionError):
+                self.study["check_pair"]("dark", group, self.reference, True)
+
+
 if __name__ == "__main__":
     unittest.main()

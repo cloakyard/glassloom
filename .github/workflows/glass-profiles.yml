@@ -231,7 +231,9 @@ on:
       - 'crates/glassloom/examples/studio/**'
       - 'evidence/verification/material-contrast/**'
       - 'evidence/verification/material-finish/**'
+      - 'evidence/verification/material-text/**'
       - 'scripts/verify-material-contrast.py'
+      - 'scripts/verify-material-text.py'
       - 'scripts/test_material_contrast.py'
       - 'reference/interaction/MaterialReplay.rs'
       - 'crates/glassloom/examples/material.rs'
@@ -496,6 +498,8 @@ on:
       - 'site/scripts/test-surface-lifetime.mjs'
       - 'evidence/performance/path-scene/**'
       - 'evidence/performance/slider-moves/**'
+      - 'evidence/performance/drag_replay.py'
+      - 'evidence/performance/switch-moves/**'
       - 'scripts/verify-inherited-corners.py'
       - 'scripts/capture-inherited-corners.py'
       - 'scripts/test_inherited_corners.py'
@@ -1095,6 +1099,7 @@ jobs:
             evidence/verification/inherited-corners
             evidence/performance/path-scene
             evidence/performance/slider-moves
+            evidence/performance/switch-moves
             evidence/verification/ellipse-stroke
             evidence/verification/shape-actions
             evidence/verification/async-image/swiftui
@@ -1162,6 +1167,7 @@ jobs:
             evidence/verification/document-scenes
             evidence/verification/material-contrast
             evidence/verification/material-finish
+            evidence/verification/material-text
             evidence/verification/notebook-layout
             crates/glassloom/examples/quill
             evidence/verification/atlas-desktop
@@ -1246,6 +1252,7 @@ jobs:
           diff -u evidence/verification/document-scenes/results.json "$RUNNER_TEMP/document-scenes.json"
           /usr/bin/python3 scripts/verify-material-contrast.py
           /usr/bin/python3 scripts/verify-material-contrast.py --finish
+          /usr/bin/python3 scripts/verify-material-text.py
           /usr/bin/python3 -m unittest scripts.test_share_preview
           /usr/bin/python3 scripts/verify-share-preview.py
           /usr/bin/python3 -m unittest scripts.test_library_settings_link scripts.test_postcard scripts.test_postcard_preview
@@ -1259,6 +1266,7 @@ jobs:
           /usr/bin/python3 scripts/capture-inherited-corners.py --check-recorded
           /usr/bin/python3 evidence/performance/path-scene/measure.py > /dev/null
           /usr/bin/python3 evidence/performance/slider-moves/replay.py --check > /dev/null
+          /usr/bin/python3 evidence/performance/switch-moves/replay.py --check > /dev/null
           stroke=evidence/verification/ellipse-stroke
           /usr/bin/python3 scripts/verify-ellipse-stroke.py --capture "$stroke/current" --check-recorded "$stroke/results.json" > /dev/null
           /usr/bin/python3 scripts/verify-ellipse-stroke.py --baseline "$stroke/current" --capture "$stroke/tighter" --check-recorded "$stroke/test.json" > /dev/null

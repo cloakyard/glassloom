@@ -20,6 +20,7 @@ export const sources = [
   { path: "evidence/verification/ellipse-stroke/README.md", file: "ellipse-stroke", label: "Windows ellipse borders" },
   { path: "evidence/performance/slider-moves/README.md", file: "slider-drag-work", label: "Slider motion and repeated input" },
   { path: "evidence/performance/tab-lens/web-grip/README.md", file: "web-tab-grip", label: "Tab holds and diagonal lifts on the Web" },
+  { path: "evidence/verification/material-text/README.md", file: "material-text", label: "Small text on live and solid materials" },
   { path: "evidence/verification/material-finish/README.md", file: "material-finish", label: "Standard material blur and foreground contrast" },
   { path: "evidence/performance/path-scene/README.md", file: "path-scene-replay", label: "Desktop path preparation and replay" },
   { path: "evidence/performance/surface-lifetime/README.md", file: "surface-lifetime", label: "Web capsule lifetime and layer reordering" },

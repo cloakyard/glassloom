@@ -1,0 +1,74 @@
+[
+  {
+    "step": "dark-contrast-protected",
+    "image": "dark-contrast-protected.png"
+  },
+  {
+    "step": "dark-contrast",
+    "image": "dark-contrast-protected.png"
+  },
+  {
+    "step": "dark-default",
+    "image": "dark-default.png"
+  },
+  {
+    "step": "dark-normal",
+    "image": "dark-default.png"
+  },
+  {
+    "step": "dark-opaque",
+    "image": "dark-opaque.png"
+  },
+  {
+    "step": "dark-plain-opaque",
+    "image": "dark-opaque.png"
+  },
+  {
+    "step": "dark-protected-return",
+    "image": "dark-protected-return.png"
+  },
+  {
+    "step": "dark-protected-shift",
+    "image": "dark-protected-shift.png"
+  },
+  {
+    "step": "dark-protected",
+    "image": "dark-protected-return.png"
+  },
+  {
+    "step": "light-contrast-protected",
+    "image": "light-contrast-protected.png"
+  },
+  {
+    "step": "light-contrast",
+    "image": "light-contrast-protected.png"
+  },
+  {
+    "step": "light-default",
+    "image": "light-default.png"
+  },
+  {
+    "step": "light-normal",
+    "image": "light-default.png"
+  },
+  {
+    "step": "light-opaque",
+    "image": "light-opaque.png"
+  },
+  {
+    "step": "light-plain-opaque",
+    "image": "light-plain-opaque.png"
+  },
+  {
+    "step": "light-protected-return",
+    "image": "light-protected-return.png"
+  },
+  {
+    "step": "light-protected-shift",
+    "image": "light-protected-shift.png"
+  },
+  {
+    "step": "light-protected",
+    "image": "light-protected-return.png"
+  }
+]

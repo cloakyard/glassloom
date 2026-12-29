@@ -17,6 +17,7 @@ python=${PYTHON:-python3}
 "$python" scripts/verify-document-scenes.py | diff -u evidence/verification/document-scenes/results.json -
 "$python" scripts/verify-material-contrast.py
 "$python" scripts/verify-material-contrast.py --finish
+"$python" scripts/verify-material-text.py
 "$python" scripts/verify-notebook-layout.py | diff -u evidence/verification/notebook-layout/results.json -
 node site/scripts/test-profiles.mjs
 node site/scripts/test-window-visibility.mjs
@@ -33,6 +34,7 @@ node site/scripts/test-window-visibility.mjs
 "$python" scripts/capture-inherited-corners.py --check-recorded
 "$python" evidence/performance/path-scene/measure.py > /dev/null
 "$python" evidence/performance/slider-moves/replay.py --check > /dev/null
+"$python" evidence/performance/switch-moves/replay.py --check > /dev/null
 stroke=evidence/verification/ellipse-stroke
 "$python" scripts/verify-ellipse-stroke.py --capture "$stroke/current" --check-recorded "$stroke/results.json" > /dev/null
 "$python" scripts/verify-ellipse-stroke.py --baseline "$stroke/current" --capture "$stroke/tighter" --check-recorded "$stroke/test.json" > /dev/null
