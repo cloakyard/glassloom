@@ -18,6 +18,7 @@ on:
       - 'scripts/compare-touch'
       - 'scripts/compare-tabs'
       - 'scripts/ci-xcode.py'
+      - 'scripts/test_ci_xcode.py'
       - '.github/actions/web-toolchain/**'
       - 'site/.node-version'
       - 'rust-toolchain.toml'
@@ -54,7 +55,7 @@ jobs:
       fail-fast: false
       matrix:
         family: [iPhone, iPad]
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 22
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -73,6 +74,7 @@ jobs:
           xcodebuild -version
           xcrun simctl list runtimes
           command -v xcodegen || brew install xcodegen
+          python3 scripts/ci-xcode.py --devices "${{ matrix.family }}"
           mode="--$STUDY"
           if [[ "$STUDY" = controls ]]; then mode=--study; fi
           scripts/compare-touch "$mode" "${{ matrix.family }}"
@@ -284,7 +286,7 @@ jobs:
           "$RUNNER_TEMP/touch/bin/python" scripts/test_touch_motion.py
 
   spring:
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -303,6 +305,7 @@ jobs:
         run: |
           rustup update stable --no-self-update
           rustc --version
+          python3 scripts/test_ci_xcode.py
           python3 scripts/ci-xcode.py >> "$GITHUB_ENV"
       - name: Record the host and available simulator runtimes
         id: apple
@@ -310,21 +313,8 @@ jobs:
           sw_vers
           xcodebuild -version
           xcrun simctl list runtimes
-          python3 - <<'PY' >> "$GITHUB_OUTPUT"
-          import json, subprocess
-          devices = json.loads(subprocess.check_output(
-              ["xcrun", "simctl", "list", "devices", "available", "--json"]))["devices"]
-          runtimes = sorted((r for r in devices if ".SimRuntime.iOS-27-" in r),
-                            key=lambda r: tuple(map(int, r.split("iOS-")[1].split("-"))), reverse=True)
-          for family in ("iPhone", "iPad"):
-              # Use only a disposable runner's idle device. A 26.x SDK check
-              # alone must never show up as a passing phone or tablet replay.
-              device = next((d for r in runtimes for d in devices[r]
-                             if d["state"] == "Shutdown" and
-                             (".SimDeviceType."+family+"-") in d.get("deviceTypeIdentifier", "")), None)
-              if device:
-                  print(f'{family}={device["udid"]}')
-          PY
+          # Missing simulators must fail the check, never skip the two replays.
+          python3 scripts/ci-xcode.py --devices iPhone iPad >> "$GITHUB_OUTPUT"
       - name: Compare Rust and Web position and velocity with SwiftUI
         run: scripts/check-springs
       - name: Build the touch fixture and XCTest bundle with the installed simulator SDK
@@ -337,7 +327,6 @@ jobs:
           xcodebuild -quiet build-for-testing -scheme TouchFixture \
             -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/touch-build"
       - name: Compare springs on an iOS 27 simulator
-        if: steps.apple.outputs.iPhone != ''
         env:
           DEVICE: ${{ steps.apple.outputs.iPhone }}
         run: |
@@ -345,7 +334,6 @@ jobs:
           xcrun simctl bootstatus "$DEVICE" -b
           scripts/check-springs "$DEVICE"
       - name: Compare springs on an iPadOS 27 simulator
-        if: steps.apple.outputs.iPad != ''
         env:
           DEVICE: ${{ steps.apple.outputs.iPad }}
         run: |
