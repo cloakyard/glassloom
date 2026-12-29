@@ -2,6 +2,8 @@
 
 The largest optical difference is in the inner 2 pt of the capsule. The straight edges run darker than SwiftUI while the rounded ends run brighter. In both captures, Glassloom's window stream also lagged SwiftUI in the dark 120 Hz sweep. Keep both findings open for 0.3.
 
+The [subsequent shader replay](rolloff/README.md) reduced the rim difference at the same 1,387 positions. The timing below still describes the original live capture.
+
 ## Registration and input
 
 On December 29, 2026 an Apple M2 Max running macOS 27.3.1 (26C91) and Xcode 27.3 (27C47) recorded SwiftUI and the Glassloom Metal layer in separate focused 2× windows. Each of eight processes handled local wheel events at a requested 60 or 120 Hz. Each event moved the striped chart by one point beneath a fixed 92 × 28 pt button. The release probe at `728c1cd46` had SHA-256 `4cfa0ef9e7a9673f798e20ec7f6cfd060695fd9f5fae9bd2fd427646e723a146`. Other work was running on this Mac. These are individual trials with different system load.

@@ -1,0 +1,38 @@
+{
+  "light/stripes": {
+    "frames": 385,
+    "mean": 0.0758,
+    "worst": 0.3676,
+    "offset": 249
+  },
+  "light/camera": {
+    "frames": 49,
+    "mean": 0.2234,
+    "worst": 0.273,
+    "offset": 12
+  },
+  "light/brick": {
+    "frames": 49,
+    "mean": 0.2341,
+    "worst": 0.604,
+    "offset": 43
+  },
+  "dark/stripes": {
+    "frames": 385,
+    "mean": 0.0936,
+    "worst": 1.1052,
+    "offset": 349
+  },
+  "dark/camera": {
+    "frames": 49,
+    "mean": 0.2801,
+    "worst": 0.3611,
+    "offset": 5
+  },
+  "dark/brick": {
+    "frames": 49,
+    "mean": 0.1722,
+    "worst": 0.5307,
+    "offset": 43
+  }
+}

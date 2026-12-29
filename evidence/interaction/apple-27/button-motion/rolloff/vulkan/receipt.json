@@ -1,0 +1,48 @@
+{
+  "shader_sha256": "681042c13e0912343d69ccbf4138ef0f9f44834d0c88959801aaac895b26acac",
+  "raw_sha256": "8550e47d1ae5f0307c8006ed7af606a9ddb77086df9a53639b2aa1d1369fe1aa",
+  "guest": {
+    "info": {
+      "vendor": "llvmpipe",
+      "architecture": "",
+      "device": "llvmpipe (LLVM 22.1.8, 128 bits)",
+      "description": "Mesa 26.2.4-1ubuntu1 (LLVM 22.1.8)",
+      "stackgroup_min_size": 4,
+      "stackgroup_max_size": 128,
+      "vendor_id": 65541,
+      "device_id": 0,
+      "adapter_type": "CPU",
+      "backend_type": "Vulkan"
+    },
+    "shader": "681042c13e0912343d69ccbf4138ef0f9f44834d0c88959801aaac895b26acac",
+    "version": "0.33.0",
+    "frames": 982
+  },
+  "scale_checks": {
+    "1": {
+      "1": [
+        62,
+        44,
+        27
+      ],
+      "-1": [
+        62,
+        44,
+        27
+      ]
+    },
+    "2": {
+      "1": [
+        66,
+        45,
+        25
+      ],
+      "-1": [
+        66,
+        45,
+        25
+      ]
+    }
+  },
+  "motion_frames": 966
+}
