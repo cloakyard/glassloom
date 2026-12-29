@@ -1,0 +1,119 @@
+[
+  {
+    "Calendar help" : [
+      1172,
+      219,
+      24,
+      24
+    ],
+    "focus" : [
+      "AXWindow",
+      "Almanac"
+    ],
+    "step" : "start"
+  },
+  {
+    "Calendar help" : [
+      1172,
+      219,
+      24,
+      24
+    ],
+    "Done" : [
+      1156,
+      399,
+      56,
+      24
+    ],
+    "focus" : [
+      "AXWindow",
+      "Almanac"
+    ],
+    "step" : "press"
+  },
+  {
+    "Calendar help" : [
+      1172,
+      219,
+      24,
+      24
+    ],
+    "focus" : [
+      "AXWindow",
+      "Almanac"
+    ],
+    "step" : "press-done"
+  },
+  {
+    "Calendar help" : [
+      1172,
+      219,
+      24,
+      24
+    ],
+    "Done" : [
+      1156,
+      399,
+      56,
+      24
+    ],
+    "focus" : [
+      "AXWindow",
+      "Almanac"
+    ],
+    "hit" : [
+      "AXButton",
+      "Calendar help"
+    ],
+    "step" : "click"
+  },
+  {
+    "Calendar help" : [
+      1172,
+      219,
+      24,
+      24
+    ],
+    "focus" : [
+      "AXWindow",
+      "Almanac"
+    ],
+    "step" : "escape"
+  },
+  {
+    "Calendar help" : [
+      1172,
+      219,
+      24,
+      24
+    ],
+    "Done" : [
+      1156,
+      399,
+      56,
+      24
+    ],
+    "focus" : [
+      "AXWindow",
+      "Almanac"
+    ],
+    "hit" : [
+      "AXButton",
+      "Calendar help"
+    ],
+    "step" : "click"
+  },
+  {
+    "Calendar help" : [
+      1172,
+      219,
+      24,
+      24
+    ],
+    "focus" : [
+      "AXWindow",
+      "Almanac"
+    ],
+    "step" : "press-done"
+  }
+]

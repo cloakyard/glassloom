@@ -1,0 +1,119 @@
+[
+  {
+    "Calendar help" : [
+      1176,
+      361.5,
+      28,
+      28
+    ],
+    "focus" : [
+      "AXMenuButton",
+      "Winter studio"
+    ],
+    "step" : "start"
+  },
+  {
+    "Calendar help" : [
+      1176,
+      361.5,
+      28,
+      28
+    ],
+    "Done" : [
+      912,
+      578.5,
+      270,
+      28
+    ],
+    "focus" : [
+      "AXButton",
+      "Done"
+    ],
+    "step" : "press"
+  },
+  {
+    "Calendar help" : [
+      1176,
+      361.5,
+      28,
+      28
+    ],
+    "focus" : [
+      "AXButton",
+      "Calendar help"
+    ],
+    "step" : "press-done"
+  },
+  {
+    "Calendar help" : [
+      1176,
+      361.5,
+      28,
+      28
+    ],
+    "Done" : [
+      912,
+      578.5,
+      270,
+      28
+    ],
+    "focus" : [
+      "AXButton",
+      "Done"
+    ],
+    "hit" : [
+      "AXWindow",
+      "Almanac"
+    ],
+    "step" : "click"
+  },
+  {
+    "Calendar help" : [
+      1176,
+      361.5,
+      28,
+      28
+    ],
+    "focus" : [
+      "AXButton",
+      "Calendar help"
+    ],
+    "step" : "escape"
+  },
+  {
+    "Calendar help" : [
+      1176,
+      361.5,
+      28,
+      28
+    ],
+    "Done" : [
+      912,
+      578.5,
+      270,
+      28
+    ],
+    "focus" : [
+      "AXButton",
+      "Done"
+    ],
+    "hit" : [
+      "AXWindow",
+      "Almanac"
+    ],
+    "step" : "click"
+  },
+  {
+    "Calendar help" : [
+      1176,
+      361.5,
+      28,
+      28
+    ],
+    "focus" : [
+      "AXButton",
+      "Calendar help"
+    ],
+    "step" : "press-done"
+  }
+]
