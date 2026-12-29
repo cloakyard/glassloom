@@ -6,6 +6,14 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 **0.3.0-dev.1** · [Try Glassloom 0.3 from source](docs/integration.md#try-glassloom-03) · [Open release checks](docs/roadmap.md#release-milestones)
 
+[Fast swipes](evidence/verification/swipe-motion/paired/README.md) now carry motion through lift on Web rows with full swipe enabled. They keep the chosen action visible during the return. Return and clicks on exposed buttons ignore commands that changed while the row was open.
+
+[Search suggestions](evidence/verification/search-handoff/README.md) keep their record when reordered. Arrow keys skip unavailable choices. Clearing Search respects a transfer to a new editor and leaves the surrounding form unsubmitted.
+
+[Headless touch input](docs/agent-protocol.md#interrupt-a-swipe-with-a-second-finger) supports up to five simultaneous contacts in Chromium. Inspect each finger’s events, lift contacts in either order and check for stale callbacks after cancellation.
+
+[Short moving rows on Metal](evidence/performance/metal/plan/dependencies/groups/compact/README.md) use less temporary storage when recalculating a transfer plan. In M2 Max tests, planning a moving pair took 18.8–19.6% less CPU time and a moving triple took 11.7–13.4% less.
+
 **Changed touch default.** On Web rows that opt into [full swipe](evidence/verification/swipe-motion/full/README.md), touch now arms the action at 52.5% of the row after pickup. Pass `fullThreshold: 0.65` to retain the previous distance. The row resists extra travel and springs back after activation. A replacement callback cannot inherit the previous action’s swipe.
 
 The [headless inspector](docs/agent-protocol.md#drive-a-touch-gesture) now supports timed strokes and individual touch events. Agents can see when a browser takes over scrolling and compare delivered motion with the row position.

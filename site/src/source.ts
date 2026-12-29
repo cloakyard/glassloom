@@ -1,4 +1,7 @@
 export const sources = [
+  { path: "evidence/verification/swipe-motion/paired/README.md", file: "swipe-paired", label: "Fast swipes with two actions" },
+  { path: "evidence/verification/search-handoff/README.md", file: "search-handoff", label: "Search suggestions and editor focus" },
+  { path: "evidence/performance/metal/plan/dependencies/groups/compact/README.md", file: "compact-rows", label: "Planning short moving rows on Metal" },
   { path: "evidence/verification/swipe-motion/full/README.md", file: "swipe-full", label: "Full swipe activation and return" },
   { path: "evidence/verification/window-handoff/README.md", file: "window-handoff", label: "Modeless alerts and editor focus" },
   { path: "evidence/performance/metal/plan/dependencies/groups/rows/README.md", file: "equal-rows", label: "Two Metal rows with the same number of lenses" },
