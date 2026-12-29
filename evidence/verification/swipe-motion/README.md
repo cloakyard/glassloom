@@ -2,6 +2,8 @@
 
 A list row now settles into its open or closed position with the same [spring sampler](../../../ports/web/menu-motion.mjs) used for presentations. The [controller](../../../ports/web/swipe.mjs) moves the row and clips the action tray together. A new press catches the visible edge, even halfway through a return. Keyboard focus on an action completes the reveal immediately. A closing tray cannot run an action. Reduce Motion and a zero duration skip the spring.
 
+See the [extended comparison](travel/README.md) for the revised short-pull threshold, resistance at both stops and release timing after a hold.
+
 ## Compare with SwiftUI
 
 On December 29, 2026, XCTest dragged a [SwiftUI List](../../../reference/search-web/Swipe.swift) and the [packaged Web row](../../../reference/search-web/SwipeRow.html) on iPhone 17 and iPad A16 simulators running 27.3 on macOS 27.3.1. Both used one trailing action with full swipe disabled. Each [native drag](../../../reference/search-web/SwipeTests.swift) and [Web drag](../../../reference/search-web/SwipeRowTests.swift) began at x = 206 pt, moved slowly and held for 450 ms before release.
