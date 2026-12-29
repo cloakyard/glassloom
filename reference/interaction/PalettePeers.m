@@ -1,0 +1,33 @@
+// In-process only. Query AppKit accessibility outside the GPUI app borrow.
+static void palette_peers(NSView *node, NSMutableArray *peers) {
+    if (node.hidden) return;
+    if ([node isKindOfClass:[GPGGlassButtonPeer class]] ||
+        [node isKindOfClass:NSClassFromString(@"GPGGlassSliderPeer")]) [peers addObject:node];
+    for (NSView *child in node.subviews) palette_peers(child, peers);
+}
+
+const char *glassloom_palette(const char *action) {
+    NSMutableArray *peers = [NSMutableArray array];
+    for (NSWindow *w in NSApp.windows) palette_peers(w.contentView, peers);
+    NSMutableArray *items = [NSMutableArray array];
+    for (NSView *node in peers) {
+        if (action && [node.accessibilityLabel isEqualToString:@(action)]) {
+            BOOL performed = [node.accessibilityRole isEqualToString:NSAccessibilitySliderRole]
+                ? node.accessibilityPerformIncrement : node.accessibilityPerformPress;
+            return performed ? "true" : "false";
+        }
+        NSRect b = [node.window convertRectFromScreen:node.accessibilityFrame];
+        NSRect content = [node.window.contentView convertRect:b fromView:nil];
+        CGFloat y = node.window.contentView.isFlipped ? NSMinY(content) :
+            NSHeight(node.window.contentView.bounds) - NSMaxY(content);
+        [items addObject:@{@"label":node.accessibilityLabel ?: @"", @"role":node.accessibilityRole,
+            @"value":node.accessibilityValue ?: NSNull.null, @"enabled":@(node.isAccessibilityEnabled),
+            @"focused":@(node.isAccessibilityFocused),
+            @"frame":@[@(NSMinX(content)), @(y), @(NSWidth(content)), @(NSHeight(content))]}];
+    }
+    if (action) return "false";
+    NSData *data = [NSJSONSerialization dataWithJSONObject:items options:NSJSONWritingSortedKeys error:nil];
+    static NSString *report;
+    report = [[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding];
+    return report.UTF8String;
+}

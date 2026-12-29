@@ -1,0 +1,154 @@
+{
+  "light": {
+    "frames": 56,
+    "device": "Apple M2 Max",
+    "placements": {
+      "below": [
+        248,
+        121
+      ],
+      "moved": [
+        338,
+        121
+      ],
+      "above": [
+        248,
+        203
+      ],
+      "right": [
+        217,
+        162
+      ],
+      "left": [
+        279,
+        162
+      ],
+      "mirrored": [
+        279,
+        162
+      ],
+      "ltr": [
+        279,
+        162
+      ],
+      "flip": [
+        248,
+        203
+      ],
+      "corner": [
+        8,
+        121
+      ],
+      "again": [
+        248,
+        121
+      ],
+      "reopened": [
+        248,
+        121
+      ]
+    },
+    "swatches": {
+      "start": {
+        "max": 0,
+        "medianMax": 0.0
+      },
+      "red": {
+        "max": 1,
+        "medianMax": 1.0
+      },
+      "clear": {
+        "max": 1,
+        "medianMax": 0.0
+      },
+      "half": {
+        "max": 2,
+        "medianMax": 1.0
+      }
+    }
+  },
+  "dark": {
+    "frames": 56,
+    "device": "Apple M2 Max",
+    "placements": {
+      "below": [
+        248,
+        121
+      ],
+      "moved": [
+        338,
+        121
+      ],
+      "above": [
+        248,
+        203
+      ],
+      "right": [
+        217,
+        162
+      ],
+      "left": [
+        279,
+        162
+      ],
+      "mirrored": [
+        279,
+        162
+      ],
+      "ltr": [
+        279,
+        162
+      ],
+      "flip": [
+        248,
+        203
+      ],
+      "corner": [
+        8,
+        121
+      ],
+      "again": [
+        248,
+        121
+      ],
+      "reopened": [
+        248,
+        121
+      ]
+    },
+    "swatches": {
+      "start": {
+        "max": 0,
+        "medianMax": 0.0
+      },
+      "red": {
+        "max": 1,
+        "medianMax": 1.0
+      },
+      "clear": {
+        "max": 1,
+        "medianMax": 0.0
+      },
+      "half": {
+        "max": 2,
+        "medianMax": 1.0
+      }
+    },
+    "arrowWidthMAE": {
+      "below": 0.909,
+      "above": 1.091,
+      "right": 0.955,
+      "left": 0.955,
+      "corner": 0.909,
+      "edit": 1.091
+    },
+    "beforeWidthMAE": {
+      "below": 5.364,
+      "above": 5.5,
+      "right": 5.227,
+      "left": 5.364,
+      "corner": 5.364,
+      "edit": 5.5
+    }
+  }
+}

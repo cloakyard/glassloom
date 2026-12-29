@@ -36,8 +36,9 @@ def frame(path):
         return np.asarray(image.convert("RGB"))
 
 
-def preview(image, scale, step):
-    rgba = COLORS.get(step, START)
+def preview(image, scale, step, rgba=None):
+    if rgba is None:
+        rgba = COLORS.get(step, START)
     pixels = []
     for x, backing in ((310, 255), (450, 0)):
         expected = np.rint((np.array(rgba[:3])*rgba[3] + backing*(255-rgba[3]))/255)

@@ -45,6 +45,49 @@ private struct Palette: View {
     }
 }
 
+#if PALETTE_OFFSCREEN
+// Reuse the exact SwiftUI view at the physical backing scale without
+// showing the system picker or changing the user's shared NSColorPanel.
+@main private enum PaletteSwatches {
+    @MainActor static func main() throws {
+        let app = NSApplication.shared
+        app.setActivationPolicy(.prohibited)
+        app.finishLaunching()
+        let out = URL(fileURLWithPath: CommandLine.arguments[1], isDirectory: true)
+        try FileManager.default.createDirectory(at: out, withIntermediateDirectories: false)
+        var rows = [[String: Any]]()
+        for dark in [false, true] {
+            let model = Model()
+            let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 760, height: 540),
+                styleMask: [.borderless], backing: .buffered, defer: false)
+            window.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
+            let view = NSHostingView(rootView: Palette(model: model).environment(\.colorScheme, dark ? .dark : .light))
+            window.contentView = view
+            for (name, red, alpha) in [("start", 34, 255), ("red", 255, 255), ("half", 255, 128), ("clear", 255, 0)] {
+                model.color = Color(.sRGB, red: Double(red)/255, green: 126/255, blue: 146/255,
+                    opacity: Double(alpha)/255)
+                view.layoutSubtreeIfNeeded()
+                RunLoop.main.run(until: Date().addingTimeInterval(0.15))
+                precondition(!window.isVisible && !window.isKeyWindow)
+                let key = (dark ? "dark-" : "light-") + name
+                let bitmap = view.bitmapImageRepForCachingDisplay(in: view.bounds)!
+                view.cacheDisplay(in: view.bounds, to: bitmap)
+                let srgb = bitmap.converting(to: .sRGB, renderingIntent: .relativeColorimetric)!
+                try srgb.representation(using: .png, properties: [:])!
+                    .write(to: out.appendingPathComponent(key + ".png"))
+                rows.append(["name": key, "scale": window.backingScaleFactor,
+                    "rgba": [red,126,146,alpha], "appearance": window.effectiveAppearance.name.rawValue])
+            }
+        }
+        let report: [String: Any] = ["os": ProcessInfo.processInfo.operatingSystemVersionString,
+            "contrast": NSWorkspace.shared.accessibilityDisplayShouldIncreaseContrast,
+            "reduceTransparency": NSWorkspace.shared.accessibilityDisplayShouldReduceTransparency,
+            "reduceMotion": NSWorkspace.shared.accessibilityDisplayShouldReduceMotion, "states": rows]
+        try JSONSerialization.data(withJSONObject: report, options: [.prettyPrinted, .sortedKeys])
+            .write(to: out.appendingPathComponent("states.json"))
+    }
+}
+#else
 private final class PaletteWindow: NSWindow {
     override var canBecomeKey: Bool { true }
 }
@@ -137,3 +180,4 @@ private final class PaletteWindow: NSWindow {
         app.run()
     }
 }
+#endif
