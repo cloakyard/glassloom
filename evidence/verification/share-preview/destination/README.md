@@ -1,6 +1,6 @@
 # Web Share through the system Files destination
 
-On December 30, 2026, the Web control completed a local handoff and recovered from both kinds of cancellation on an [iPhone 17](iPhone-17.json) and an [iPad A16](iPad-A16.json). XCTest used simulated touch in disposable iOS and iPadOS 27.3 simulators on macOS 27.3.1 with Xcode 27.3. The WKWebView host loaded the same module as the extracted 0.3 development package, `glassloom-67ec106dc39ec3c7`, over loopback.
+On December 30, 2026, the Web control completed a local handoff and recovered from both kinds of cancellation on an [iPhone 17](iPhone-17.json) and an [iPad A16](iPad-A16.json). XCTest used simulated touch in disposable iOS and iPadOS 27.3 simulators on macOS 27.3.1 with Xcode 27.3. The WKWebView host loaded the same module as the extracted 0.3 development package, `glassloom-a629ee335e17194d`, over loopback.
 
 ## What the system received
 

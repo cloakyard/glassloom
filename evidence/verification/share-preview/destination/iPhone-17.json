@@ -1,7 +1,7 @@
 {
   "model": "iPhone-17",
   "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-3",
-  "module": "glassloom-67ec106dc39ec3c7",
+  "module": "glassloom-a629ee335e17194d",
   "web": {
     "policy": {
       "active": true,

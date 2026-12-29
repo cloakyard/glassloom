@@ -11,7 +11,7 @@ from pathlib import Path
 from webkit_fixture import MODELS, RUNTIME, SOURCE, capture, host, sim, stage_module
 
 SAVED = SOURCE.parents[1] / "evidence/verification/share-preview/destination"
-MODULE = "glassloom-67ec106dc39ec3c7"
+MODULE = "glassloom-a629ee335e17194d"
 
 
 def read_destination(device):
