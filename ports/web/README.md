@@ -1464,7 +1464,11 @@ const swipe = mountSwipeActions(row, {
 });
 ```
 
-Give the grip an accessible name. On touch devices its target is at least 44 CSS pixels tall. Sheet heights clamp to the visual viewport. Up and Down step through the stops. Page Up and Page Down move the scroll content. The wheel changes height at a scroll boundary. Escape during a drag restores the committed height. Use a second dialog with class `gl-cover`, a focus target and a close button to open a nested viewport cover. Use `sheet.open(button)` to name the return target. If your app moves focus to an editor during dismissal, [the editor keeps focus](../../evidence/verification/modal-handoff/README.md). `onDismiss` runs once per session, even when a form with `method="dialog"` closes the sheet and you reopen it immediately.
+Give the grip an accessible name. On touch devices its target is at least 44 CSS pixels tall. Sheet heights clamp to the visual viewport. Up and Down step through the stops. Page Up and Page Down move the scroll content. The wheel changes height at a scroll boundary. Escape during a drag restores the committed height.
+
+Pass the element with `overflow-y: auto` as `scroller` to let a [fresh swipe at the edge](../../evidence/verification/sheet-web/handoff/README.md) resize the sheet. Scroll to the bottom, lift, then swipe up to expand. At the top, pull down to shrink. A scroll already in progress stays with the browser. Start on plain content or the grip. Buttons, links, editors and nested scroll areas keep their gestures. Add `data-no-pull` to a custom control or its container to exclude it from touch resizing.
+
+Use a second dialog with class `gl-cover`, a focus target and a close button to open a nested viewport cover. The cover keeps wheel and keyboard input out of the sheet beneath it. Use `sheet.open(button)` to name the return target. If your app moves focus to an editor during dismissal, [the editor keeps focus](../../evidence/verification/modal-handoff/README.md). `onDismiss` runs once per session, even when a form with `method="dialog"` closes the sheet and you reopen it immediately.
 
 A managed sheet uses an 8 px `margin` and a maximum width of 580 px. Put a short title inside the grip to make the whole heading draggable. Keep action buttons outside it.
 
