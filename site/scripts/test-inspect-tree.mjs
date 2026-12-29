@@ -522,6 +522,31 @@ test("only unique explicit aliases and trusted controls resolve, including after
   await hr.dispose();
 });
 
+test("named handles skip unrelated rows without losing duplicate detection",async t=>{
+  const page = await fixture(t,`
+    <main>${Array.from({length:256},(_,i)=>`<button data-gl-inspect="row.${i}"></button>`).join("")}</main>
+    <div data-gl-search-field><button></button></div>
+    <button data-gl-inspect="search-open"></button>
+    <button id="edit"></button><button data-gl-inspect="edit"></button>`);
+  await page.evaluate(()=>{
+    const get = Element.prototype.getAttribute;
+    window.reads = [];
+    Element.prototype.getAttribute = function(name) {
+      const value = get.call(this,name);
+      if (name==="data-gl-inspect" && value?.startsWith("row.")) reads.push(value);
+      return value;
+    };
+  });
+  for (const id of ["search-open","edit","row.256"]) assert.equal(await targetHandle(page,id),null);
+  const handle = await targetHandle(page,"row.255");
+  assert(await handle.evaluate(el=>el===document.querySelector("main").lastElementChild));
+  await handle.dispose();
+  assert.deepEqual(await page.evaluate(()=>reads),["row.255"]);
+  await page.evaluate(()=>document.body.dataset.glInspect="row.255");
+  assert.equal(await targetHandle(page,"row.255"),null);
+  assert.equal(await targetHandle(page,'row.255"],[id="edit'),null);
+});
+
 test("indexed IDs still detect duplicates and follow replacement on a named document",async t=>{
   const page = await fixture(t,`
     <form name="getElementById"></form>
