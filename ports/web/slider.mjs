@@ -9,6 +9,7 @@ const MAX_TRAVEL = 48;
 const LAST_WEIGHT = 0.2;
 const LIFT_WINDOW_MS = 1;
 const LAUNCH = 0.25;
+const RETURN_LAUNCH = 0.9;
 const COMMIT_MS = 450;
 const MIN_EXCURSION = 0.01;
 // END shared slider defaults
@@ -33,11 +34,13 @@ function momentum(settings) {
     velocityWindow=32,duration=COMMIT_MS,
     sampling="smoothed",lastWeight=LAST_WEIGHT,liftWindow=LIFT_WINDOW_MS,lateInput="precise",
     launch=sampling==="delivered" ? LAUNCH : 1,
-    response=sampling==="delivered" ? .8*duration : duration} = settings;
+    // Omit the period for the shared smooth response. Custom delivered
+    // edit clocks retain their proportional period unless overridden.
+    response=sampling!=="delivered" ? duration : duration===COMMIT_MS ? undefined : .8*duration} = settings;
   if (!["smoothed","delivered"].includes(sampling) || lastWeight>1 || launch>1 ||
       (lateInput!=="precise" && !(lateInput==="settle" && sampling==="delivered")) ||
-      response>duration || (duration && !response) ||
-      ![projection,minSpeed,maxTravel,velocityWindow,duration,lastWeight,liftWindow,launch,response].every(n=>Number.isFinite(n) && n>=0))
+      (response!==undefined && (!Number.isFinite(response) || response<0 || response>duration || (duration && !response))) ||
+      ![projection,minSpeed,maxTravel,velocityWindow,duration,lastWeight,liftWindow,launch].every(n=>Number.isFinite(n) && n>=0))
     throw new RangeError("Invalid slider momentum");
   if (!duration || !velocityWindow || !maxTravel) return;
   const curve = createSpring({duration});
@@ -362,7 +365,8 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
     // run ahead of SwiftUI. Soften the launch without changing the
     // projected landing, the slow return or the commit deadline.
     const curve = projected ? glide.flight : glide.curve;
-    const initial = projected ? Math.abs(speed)*glide.launch : Math.abs(speed);
+    const gain = projected ? glide.launch : glide.delivered ? RETURN_LAUNCH : 1;
+    const initial = Math.abs(speed)*gain;
     const velocity = Math.sign(speed)*Math.min(initial,bound*curve.omega);
     if (!travel && Math.abs(velocity)/curve.omega<MIN_EXCURSION) return false;
     const target = Math.min(high,Math.max(low,from+travel*scale));

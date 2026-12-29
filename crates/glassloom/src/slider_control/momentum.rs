@@ -5,7 +5,7 @@ use crate::GlassSpring;
 use std::time::Duration;
 
 // The browser's delivered profile shares the projection, launch and
-// commit clock. Its configurable response period remains independent.
+// commit clock. Web callers can still set a custom response.
 // BEGIN shared slider defaults
 const PROJECTION_MS: u64 = 99;
 const MIN_SPEED: f64 = 100.;
@@ -13,6 +13,7 @@ const MAX_TRAVEL: f64 = 48.;
 const LAST_WEIGHT: f64 = 0.2;
 const LIFT_WINDOW_MS: u64 = 1;
 const LAUNCH: f64 = 0.25;
+const RETURN_LAUNCH: f64 = 0.9;
 const COMMIT_MS: u64 = 450;
 const MIN_EXCURSION: f64 = 0.01;
 // END shared slider defaults
@@ -124,7 +125,9 @@ impl Tracker {
             )
         } else {
             // At low speed the binding moves briefly and returns to lift.
-            (0., limit, speed, Flight::DURATION)
+            // Full finger speed overshoots recorded binding writes. Attenuate
+            // the excursion without changing the threshold or edit deadline.
+            (0., limit, speed * RETURN_LAUNCH, Flight::DURATION)
         };
         let curve = GlassSpring::smooth(response);
         let velocity = curve.launch(bound.copysign(speed), launch, 0.);
@@ -266,6 +269,9 @@ mod tests {
                 .unwrap()
         };
         let slow = release(-1.99, 0.5);
+        // Retain 90% of either sign until the raw speed reaches 100 pt/s.
+        close(slow.velocity, -89.55);
+        close(release(1.99, 0.5).velocity, 89.55);
         assert!(slow.sample(D::from_millis(70)).0 < 0.5);
         assert_eq!(slow.sample(Flight::DURATION), (0.5, true));
         close((release(2., 0.5).target() - 0.5) * RAIL, 9.9);

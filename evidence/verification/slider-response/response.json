@@ -1,0 +1,175 @@
+{
+  "recordings": {
+    "original": {
+      "after100": {
+        "meanAbsolutePt": 0.249087,
+        "maximumPt": 1.234452
+      },
+      "violations": []
+    },
+    "repeat": {
+      "after100": {
+        "meanAbsolutePt": 0.148137,
+        "maximumPt": 0.419908
+      },
+      "violations": []
+    },
+    "study": {
+      "after100": {
+        "meanAbsolutePt": 0.259164,
+        "maximumPt": 0.821731
+      },
+      "violations": []
+    },
+    "validation": {
+      "after100": {
+        "meanAbsolutePt": 0.398854,
+        "maximumPt": 2.09754
+      },
+      "violations": []
+    },
+    "dispatch": {
+      "after100": {
+        "meanAbsolutePt": 0.105002,
+        "maximumPt": 0.2789
+      },
+      "violations": []
+    },
+    "cadence-1": {
+      "after100": {
+        "meanAbsolutePt": 1.033554,
+        "maximumPt": 13.925384
+      },
+      "violations": [
+        {
+          "label": "iPad light slider-repeat-return after100",
+          "check": "maximumPt",
+          "actual": 13.925383680498095,
+          "limit": 2.1
+        },
+        {
+          "label": "after100",
+          "check": "meanAbsolutePt",
+          "actual": 1.0335541084854754,
+          "limit": 0.8
+        }
+      ]
+    },
+    "cadence-2": {
+      "after100": {
+        "meanAbsolutePt": 0.121108,
+        "maximumPt": 0.237318
+      },
+      "violations": []
+    },
+    "cadence-3": {
+      "after100": {
+        "meanAbsolutePt": 0.168472,
+        "maximumPt": 0.533085
+      },
+      "violations": []
+    },
+    "cadence-4": {
+      "after100": {
+        "meanAbsolutePt": 0.130525,
+        "maximumPt": 0.329357
+      },
+      "violations": []
+    }
+  },
+  "summary": {
+    "strokes": 144,
+    "landingsWithinHalfPt": 144,
+    "grips": {
+      "direct": 55,
+      "rust": 144
+    },
+    "down": {
+      "direct": {
+        "meanAbsolutePt": 9.50919,
+        "maximumPt": 23.999999
+      },
+      "rust": {
+        "meanAbsolutePt": 1e-06,
+        "maximumPt": 7e-06
+      }
+    },
+    "lift": {
+      "direct": {
+        "meanAbsolutePt": 18.540596,
+        "maximumPt": 37.000002
+      },
+      "rust": {
+        "meanAbsolutePt": 0.569445,
+        "maximumPt": 4.999999
+      }
+    },
+    "after100": {
+      "direct": {
+        "meanAbsolutePt": 13.330912,
+        "maximumPt": 34.121383
+      },
+      "rust": {
+        "meanAbsolutePt": 0.290434,
+        "maximumPt": 13.925384
+      },
+      "editingMatches": 144
+    },
+    "after600": {
+      "direct": {
+        "meanAbsolutePt": 11.230923,
+        "maximumPt": 23.999999
+      },
+      "rust": {
+        "meanAbsolutePt": 1e-06,
+        "maximumPt": 7e-06
+      },
+      "editingMatches": 144
+    },
+    "moves": 3153,
+    "previousMoveMisses": 72,
+    "firstPickupMisses": 72,
+    "sameMove": {
+      "meanAbsolutePt": 2.462419,
+      "maximumPt": 12.5
+    },
+    "previousMove": {
+      "meanAbsolutePt": 0.06724,
+      "maximumPt": 5.000007
+    }
+  },
+  "after100": {
+    "120": {
+      "count": 72,
+      "meanAbsolutePt": 0.084244,
+      "maximumPt": 2.09754
+    },
+    "320": {
+      "count": 72,
+      "meanAbsolutePt": 0.496624,
+      "maximumPt": 13.925384
+    }
+  },
+  "cadence": {
+    "120 writes": {
+      "count": 687,
+      "meanAbsolutePt": 0.082698,
+      "maximumPt": 0.521971
+    },
+    "320 writes": {
+      "count": 803,
+      "meanAbsolutePt": 0.291902,
+      "maximumPt": 1.290989
+    },
+    "320 callbacks": {
+      "count": 1086,
+      "meanAbsolutePt": 0.372896,
+      "maximumPt": 13.874157
+    },
+    "120 callbacks": {
+      "count": 1102,
+      "meanAbsolutePt": 0.108291,
+      "maximumPt": 1.594317
+    }
+  }
+}

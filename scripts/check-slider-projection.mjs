@@ -98,6 +98,9 @@ async function replay({strokes,frames}) {
   return {
     defaults:strokes.map(s=>run(s.points,{})),
     matched:strokes.map(s=>run(s.points,{response:350})),
+    override:run(strokes[0].points,{response:360}),
+    scaled:run(strokes[0].points,{duration:300}),
+    explicit:run(strokes[0].points,{duration:300,response:240}),
     interrupted:["pointercancel","lostpointercapture"].map(type=>run(strokes[0].points,{},type)),
     custom:run(strokes[0].points,{projection:40,maxTravel:3}),
   };
@@ -123,6 +126,9 @@ for (const engine of [chromium,firefox,webkit]) {
     for (const samples of result.interrupted)
       for(const frame of samples) assert.deepEqual(frame,{value:63,active:false});
     assert.equal(result.custom.at(-1).value,91);
+    assert.deepEqual(result.scaled,result.explicit);
+    assert.notEqual(result.override[frames.indexOf(100)].value,result.defaults[0][frames.indexOf(100)].value);
+    assert.deepEqual(result.override.at(-1),result.defaults[0].at(-1));
     let maxDefault = 0, maxMatched = 0, maxLanding = 0;
     const failures = {};
     for (const [i,stroke] of strokes.entries()) for (const [j,expected] of reference[i].entries()) {
@@ -131,7 +137,7 @@ for (const engine of [chromium,firefox,webkit]) {
       const difference = Math.abs(matched.value-expected.value);
       const landing = j===frames.length-1;
       if (ordinary.active!==expected.active || matched.active!==expected.active ||
-          !(difference<0.001 && error<(landing ? 0.001 : 1))) {
+          !(difference<0.001 && error<0.001)) {
         // Retain the first divergence plus the final commit for each stroke.
         failures[stroke.name] ??= {ms:frames[j],ordinary,matched,expected,
           landed:result.defaults[i].at(-1).value};
