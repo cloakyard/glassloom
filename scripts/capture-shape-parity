@@ -1,0 +1,9 @@
+#!/bin/bash
+set -eu
+cd "$(dirname "$0")/.."
+if [ "$#" -ne 1 ]; then echo "Pass a new destination directory" >&2; exit 2; fi
+mkdir "$1"
+run=$(mktemp -d "${TMPDIR:-/tmp}/shape-parity.XXXXXX")
+trap 'rm -f "$run/native"; rmdir "$run"' EXIT
+xcrun swiftc -parse-as-library reference/interaction/ShapeParity.swift -o "$run/native"
+"$run/native" "$1"
