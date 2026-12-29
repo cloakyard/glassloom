@@ -360,7 +360,7 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
       const release = {from:offset,held,edge:drag?.edge || Math.sign(offset)};
       // The finger chooses the stop. Start the animation where the
       // follower is, even if the finger already crossed either stop.
-      if (drag?.track && drag.elastic && !held && !armed) {
+      if (drag?.track && drag.elastic && !armed) {
         const {value,velocity} = sample(drag.track,event.timeStamp);
         const edge = release.edge || Math.sign(value);
         const size = span(edge,drag.width);
@@ -370,13 +370,16 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
           // A pull through rest can only stretch a closing face.
           release.from = travel>=0 ? edge*distanceAt(travel,size,drag.width) :
             opened && edge*offset<=0 ? -edge*distanceAt(-travel,0,drag.width) : 0;
-          release.width = drag.width;
-          release.blend = Math.min(1,drag.track.blend*2);
-          release.pickup = Math.abs(value-drag.from)<.75 && Math.abs(velocity)<90;
-          // At lift, suppress the part of the velocity that developed
-          // before the visible face had a chance to move.
-          const pick = Math.min(1,Math.abs(value-drag.from)/16);
-          release.velocity = velocity*(offset-drag.from)>0 ? velocity*(1-release.blend*(1-pick)*.7) : 0;
+          // A pause changes the return timing, never the launch position.
+          // After a burst the follower can still trail the finger at 100 ms.
+          if (!held) {
+            release.width = drag.width;
+            release.blend = Math.min(1,drag.track.blend*2);
+            release.pickup = Math.abs(value-drag.from)<.75 && Math.abs(velocity)<90;
+            // Suppress velocity acquired before the face became visible.
+            const pick = Math.min(1,Math.abs(value-drag.from)/16);
+            release.velocity = velocity*(offset-drag.from)>0 ? velocity*(1-release.blend*(1-pick)*.7) : 0;
+          }
         }
       }
       stopTracking();

@@ -6,7 +6,7 @@ The [Web controller](../../../ports/web/share.mjs) now completes dismissal befor
 
 ## Results
 
-The [replay](../../../site/scripts/test-share-handoff.mjs) used the earlier Web preview `glassloom-2e454ccb88680dbd` and the revision `glassloom-1889d6776f3aee89`. Each row counts cases that met every expectation, including the requested data, callbacks, focus, dialog, form and busy state.
+The [replay](../../../site/scripts/test-share-handoff.mjs) used the earlier Web preview `glassloom-2e454ccb88680dbd` and the revision `glassloom-44341177cfcad398`. Each row counts cases that met every expectation, including the requested data, callbacks, focus, dialog, form and busy state.
 
 | Expected behavior | [Before](before.jsonl) | [After](after.jsonl) |
 | --- | ---: | ---: |
