@@ -1,8 +1,17 @@
-# Glassloom
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="site/public/brand/glassloom-dark-108.png">
+    <img src="site/public/brand/glassloom-108.png" width="72" height="72" alt="">
+  </picture>
+</p>
 
-**Liquid Glass for Rust apps.**
+<h1 align="center">Glassloom</h1>
 
-[Website](https://glassloom.cloakyard.com/) · [Get started](#getting-started) · [Changelog](CHANGELOG.md) · [Support](https://ko-fi.com/sumitsahoo21)
+<p align="center">Liquid Glass controls for Rust and the Web</p>
+
+<p align="center">
+  <a href="#getting-started">Get started</a> · <a href="docs/aperture.md">Run Aperture</a> · <a href="https://glassloom.cloakyard.com/">Website</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="https://ko-fi.com/sumitsahoo21">Support</a>
+</p>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-yellow.svg" alt="MIT license"></a>
@@ -11,10 +20,12 @@
 </p>
 
 <p align="center">
-  <a href="https://glassloom.cloakyard.com/#film">
-    <img src="site/public/media/glassloom-0.2-poster.webp" alt="Watch Orbit play First Light beside a sunlit tent, with the forest visible through the glass controls." width="800" height="450">
+  <a href="docs/aperture.md">
+    <img src="artwork/aperture-web.webp" width="1024" alt="Aperture on the Web. A circular Clear lens bends the breaking surf in Whitewater. Glass controls select the scene, material and shape.">
   </a>
 </p>
+
+[Run Aperture](docs/aperture.md) on macOS, Windows, Linux or the Web. Drag the lens across the surf. Switch from **Clear** to **Regular** to **Frosted** and watch the foam soften inside the circle.
 
 ## Overview
 
@@ -22,11 +33,7 @@ Glassloom is a Rust UI library for GPUI. A glass surface samples the content beh
 
 **0.3.0-dev.1 is the current development build.** [Try it from source](docs/integration.md#try-glassloom-03) for adaptive label contrast, field styling, touch menus, adjustable tab motion and [slider pickup and momentum](docs/integration.md#add-a-glass-slider). The [development Web package](docs/integration.md#get-the-development-web-package) includes [Coastline’s expanding Search](docs/integration.md#expand-search-from-the-tab-bar), Field Notes and a [React 19 starter](ports/web/README.md#try-the-react-editor).
 
-[Try Aperture](docs/aperture.md) to drag a glass lens across three scenes on macOS, Windows, Linux or the Web.
-
-**0.2 is the published version.** [Install with Cargo](#start-a-desktop-app) or [download the Web preview](docs/integration.md#run-the-packaged-slider). If you share glass profiles between versions, [keep the original file](docs/integration.md#share-profiles-between-02-and-03).
-
-[Play Orbit offline](site/orbit/README.md) · [Watch the 44-second film](https://glassloom.cloakyard.com/#film) · [18-second vertical cut](https://github.com/cloakyard/glassloom/raw/refs/heads/dev/artwork/film/vertical.mp4) · [Compare materials](https://glassloom.cloakyard.com/#compare) · [Documentation](https://glassloom.cloakyard.com/docs/)
+[Browse the controls](docs/controls.md) · [Compare materials](https://glassloom.cloakyard.com/#compare) · [Read the integration guide](docs/integration.md)
 
 The [top priority for 0.3](docs/roadmap.md#interaction-convergence-for-03) is consistent movement and feedback across touch, pen, mouse and keyboard.
 
@@ -114,7 +121,7 @@ Open [Coastline](http://127.0.0.1:8080/explore.html), try [Field Notes](http://1
 
 ### Start a desktop app
 
-The commands below install the **published 0.2** crate.
+The commands below install the published crate. For the 0.3 preview, [run from this checkout](#run-03-from-this-checkout).
 
 [Glassloom on crates.io](https://crates.io/crates/glassloom) installs the renderer for your desktop. Check the [platform prerequisites](docs/integration.md#start-a-standalone-app) and create a Rust app.
 
@@ -139,7 +146,7 @@ For an existing app, run the same `cargo add` command in the package that owns t
 
 ### Try it in a browser
 
-[Move a lens over a glass panel](https://glassloom.cloakyard.com/showcase/interaction/) or [check GPU support](https://glassloom.cloakyard.com/check-gpu/). To run locally, [serve the 0.2 Web ZIP](docs/integration.md#run-the-packaged-slider) or [build 0.3 from source](docs/integration.md#get-the-development-web-package) with Node.js LTS. The Web preview runs without Rust.
+[Move a lens over a glass panel](https://glassloom.cloakyard.com/showcase/interaction/) or [check GPU support](https://glassloom.cloakyard.com/check-gpu/). To run locally, [serve the published Web ZIP](docs/integration.md#run-the-packaged-slider) or [build 0.3 from source](docs/integration.md#get-the-development-web-package) with Node.js LTS. The Web preview runs without Rust.
 
 ## Development
 
