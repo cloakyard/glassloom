@@ -177,6 +177,7 @@ on:
       - 'evidence/verification/table-reflow/package/**'
       - 'evidence/verification/command-scopes/package/**'
       - 'evidence/verification/inspector-replay/package/**'
+      - 'evidence/verification/sheet-web/handoff/package/**'
       - 'evidence/interaction/scroll-bars/standard/matched/**'
       - 'evidence/interaction/table/columns.json'
       - 'evidence/interaction/table/groups.json'
@@ -269,6 +270,7 @@ on:
       - 'site/scripts/test-thumb-lift.mjs'
       - 'site/scripts/test-sheet-interruptions.mjs'
       - 'site/scripts/test-sheet-edges.mjs'
+      - 'site/scripts/test-detent-handoff.mjs'
       - 'site/scripts/test-collection-scroll.mjs'
       - 'site/scripts/test-lazy-grid.mjs'
       - 'site/scripts/test-stack-reader.mjs'
@@ -862,6 +864,7 @@ jobs:
             evidence/verification/table-reflow/package
             evidence/verification/command-scopes/package
             evidence/verification/inspector-replay/package
+            evidence/verification/sheet-web/handoff/package
             evidence/interaction/scroll-bars/standard/matched
             evidence/verification/moving-optics/samples
             evidence/interaction/apple-27/catalog/0.3/sequence
@@ -1114,6 +1117,7 @@ jobs:
           node site/scripts/check-apple-gpu.mjs evidence/verification/table-reflow/package --validation-only
           node site/scripts/check-apple-gpu.mjs evidence/verification/command-scopes/package --validation-only
           node site/scripts/check-apple-gpu.mjs evidence/verification/inspector-replay/package --validation-only
+          node site/scripts/check-apple-gpu.mjs evidence/verification/sheet-web/handoff/package --validation-only
           node site/scripts/check-apple-gpu.mjs evidence/verification/picker/package --validation-only
           node site/scripts/check-apple-gpu.mjs evidence/verification/dock-feedback/package --validation-only
           node site/scripts/check-apple-gpu.mjs evidence/verification/control-updates/package --validation-only
@@ -1213,6 +1217,7 @@ jobs:
           node site/scripts/test-search-scale.mjs "${modules[0]}" > "$RUNNER_TEMP/search-scale.json"
           node site/scripts/test-sheet-interruptions.mjs "${modules[0]}" > "$RUNNER_TEMP/sheet-interruptions.json"
           node site/scripts/test-sheet-edges.mjs "${modules[0]}" > "$RUNNER_TEMP/sheet-edges.json"
+          node site/scripts/test-detent-handoff.mjs "${modules[0]}" > "$RUNNER_TEMP/detent-handoff.jsonl"
           node site/scripts/test-button-ownership.mjs "${modules[0]}" > "$RUNNER_TEMP/button-ownership.json"
           node site/scripts/test-button-tint.mjs "${modules[0]}" > "$RUNNER_TEMP/button-tint.jsonl"
           node site/scripts/test-row-action-parity.mjs "${modules[0]}" > "$RUNNER_TEMP/row-actions.json"

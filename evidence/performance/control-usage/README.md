@@ -48,9 +48,10 @@ On December 29, 2026 we traced the files loaded during a clean ES module import 
 | After Clear groups and table fixes, glassloom-637edd3e098190bf | 58 | 899,053 |
 | After touch edges and nested commands, glassloom-0247bec956d5e72f | 58 | 901,756 |
 | After inspector sizing and touch grip fixes, glassloom-e1819de68c1c0fd7 | 58 | 902,717 |
+| After sheet boundary swipes and full-screen cover routing, glassloom-6f0ab540f1976755 | 58 | 907,556 |
 | Surface, shader loader, button, slider, switch and picker | 20 | 387,266 |
 
-The default entry now loads 10,119 fewer bytes of JavaScript. Direct imports avoid another 515,451 bytes for the illustrated form. These measurements exclude compression, CSS, shaders, lazy loading, bundler optimizations and runtime timing.
+The default entry now loads 5,280 fewer bytes of JavaScript. Direct imports avoid another 520,290 bytes for the illustrated form. These measurements exclude compression, CSS, shaders, lazy loading, bundler optimizations and runtime timing.
 
 ## Checks after removing the presets
 
@@ -119,6 +120,14 @@ Regrading edited copies rejected all 70 invalid cases. We moved each of the 14 r
 On macOS the [inspector suite](../../../scripts/test_inspect_macos.py) passed 57 tests, including the 447 scripted scenarios across 16 scenes with frame capture. The Web inspector passed 45 tests. These exercises use simulated contacts and clocks for motion studies. They do not measure physical touch latency.
 
 ### Web
+
+Four builds with the [sheet and cover changes](../../verification/sheet-web/handoff/README.md) produced byte-identical 488,814-byte ZIPs. SHA-256 was `e96c7c88143b62f89db07a6dce18483f257ccd92725fa9c10e7cfc8efcd7b75c`. All 86 checksums passed. The default entry added 4,839 raw JavaScript bytes and the archive grew by 1,278 bytes. The illustrated form stayed at 387,266 bytes.
+
+The [standalone consumer](../../web/consumer.json) passed on Chromium, Firefox and WebKit with both source and extracted modules. The extracted build matched all 24 new [sheet and cover traces](../../verification/sheet-web/handoff/after.jsonl). Of 3,848 earlier interaction cases, 3,844 matched the previous ZIP after accounting for the build ID. Twelve edge coordinates across four routed swipes moved at most 0.16 CSS px. Actions and final states matched. All eleven archive reports matched, as did the separate inspector, commands, edge visibility, badge, spacer, table and toolbar reports. The 24 selection traces differed only in the module ID.
+
+On the M2 Max, [Chromium](../../verification/sheet-web/handoff/package/chromium-validation.json) and [WebKit](../../verification/sheet-web/handoff/package/webkit-validation.json) each passed 1,000 GPU restores on the extracted package. These runs test recovery and exclude frame timing.
+
+#### Inspector sizing and touch grip
 
 Three builds with the [inspector sizing and touch grip fixes](../../verification/inspector-replay/README.md) produced byte-identical 487,536-byte ZIPs. SHA-256 was `e56719f308a7e38e5d3da1980ba946af64abd668a0500b06d1ef634bcdf5920c`. All 86 checksums passed. The archive grew by 218 bytes and the default entry added 961 raw JavaScript bytes. The illustrated form stayed at 387,266 bytes.
 
