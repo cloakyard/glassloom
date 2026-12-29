@@ -222,15 +222,29 @@ function snapshot({mode,id,point,targets,edges}) {
       checked:el.matches("input[type=checkbox],input[type=radio]") ? (el.indeterminate ? "mixed" : el.checked) : state(el,"checked"),
       selected:tag==="option" ? el.selected : state(el,"selected"),pressed:state(el,"pressed"),expanded:state(el,"expanded"),actions};
   }
+  // Playwright would otherwise encode each property of every node as
+  // a separate protocol value. Only pack the redacted snapshot, never DOM
+  // objects. Use the original transfer if JSON could change the result.
+  function transfer(result) {
+    if ("toJSON" in Object.prototype || "toJSON" in Array.prototype) return result;
+    let exact = true;
+    const packed = JSON.stringify(result,(_,value)=>{
+      if (value===undefined || typeof value==="number" && (!Number.isFinite(value) || Object.is(value,-0)))
+        exact = false;
+      return value;
+    });
+    return exact ? packed : result;
+  }
+
   // Geometry and every requested hit are collected in one browser task.
   const nodes = mode==="hit" ? null : elements.map(describe);
   const tree = {viewport,nodes};
   if (composition.surfaces.length) tree.composition = composition;
-  if (mode==="tree") return tree;
+  if (mode==="tree") return transfer(tree);
   const lookup = new Map(nodes?.map(n=>[n.id,n]));
   if (mode==="hit") return hit(id);
   const hits = edges ? targets.flatMap(edgeHits) : targets.map(name=>hit(name));
-  return {tree,hits,passed:hits.every(h=>h.reachable)};
+  return transfer({tree,hits,passed:hits.every(h=>h.reachable)});
 
   function edgeHits(id) {
     const center = hit(id);
@@ -293,8 +307,13 @@ function snapshot({mode,id,point,targets,edges}) {
   }
 }
 
+async function readSnapshot(page,request) {
+  const result = await page.evaluate(snapshot,request);
+  return typeof result==="string" ? JSON.parse(result) : result;
+}
+
 export async function inspectTree(page) {
-  return page.evaluate(snapshot,{mode:"tree"});
+  return readSnapshot(page,{mode:"tree"});
 }
 
 export async function diagnoseHit(page,id,point) {
@@ -321,7 +340,7 @@ export async function verifyTargets(page,targets,point,{edges=false}={}) {
     throw new TypeError("Edge checks require a boolean flag and no explicit point");
   if (point!==undefined && (targets.length!==1 || !Number.isFinite(point?.x) || !Number.isFinite(point?.y)))
     throw new TypeError("A viewport point requires a single ID and two finite coordinates");
-  return page.evaluate(snapshot,{mode:"verify",targets:[...new Set(targets)],edges,point:point && {x:point.x,y:point.y}});
+  return readSnapshot(page,{mode:"verify",targets:[...new Set(targets)],edges,point:point && {x:point.x,y:point.y}});
 }
 
 // Follow the same nodes through an action, even if a rerender assigns

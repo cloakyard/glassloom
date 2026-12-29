@@ -82,6 +82,45 @@ async function modalReport(page,expected) {
   return {nodes,composition:tree.composition};
 }
 
+test("batched tree transfers preserve geometry, redaction and exceptional numeric values",async t=>{
+  const page = await fixture(t,`
+    <button data-gl-inspect="buy" style="width:74.5px;height:40px">private-label</button>
+    <input id="private-id" value="private-value">
+    <div hidden>${"<p>private-text</p>".repeat(256)}</div>`);
+  const transfers = [];
+  const observed = {evaluate:async (...args)=>{
+    const raw = await page.evaluate(...args);
+    transfers.push(typeof raw);
+    if (typeof raw==="string") assert.doesNotMatch(raw,/private-/);
+    return raw;
+  }};
+  const tree = await inspectTree(observed);
+  const check = await verifyTargets(observed,["buy"],undefined,{edges:true});
+  assert.deepEqual(check.tree,tree);
+  assert.equal(tree.nodes.length,260);
+  assert.equal(tree.nodes[1].rect.width,74.5);
+  assert.equal(check.hits.length,5);
+  assert.deepEqual(transfers,["string","string"]);
+
+  // JSON would turn an explicit -0 into 0. The original transport
+  // preserves the exact point, including its sign.
+  const hit = await verifyTargets(observed,["buy"],{x:-0,y:10});
+  assert.equal(hit.hits[0].point.x,-0);
+  assert.deepEqual(hit.tree,tree);
+  assert.equal(transfers.at(-1),"object");
+  // A synthetic measuring adapter can produce a non-finite rectangle.
+  await page.evaluate(()=>{
+    const button = document.querySelector("button");
+    button.getBoundingClientRect = ()=>({x:NaN,y:0,width:100,height:40});
+  });
+  const invalid = await inspectTree(observed);
+  assert(Number.isNaN(invalid.nodes[1].rect.x));
+  assert.equal(transfers.at(-1),"object");
+  await page.locator("button").evaluate(el=>{ delete el.getBoundingClientRect; });
+  assert.deepEqual(await inspectTree(observed),tree);
+  assert.equal(transfers.at(-1),"string");
+});
+
 test("a native modal escapes the wrapper but keeps its own clipping, inertness and glass",async t=>{
   const page = await fixture(t,`
     <style>
