@@ -60,6 +60,27 @@ const server = createServer((req, res) => {
   res.end(stale && wgsl ? Buffer.concat([data, Buffer.from("\n")]) : data);
 });
 
+// Reload between imports to give each entry a fresh browser module map.
+// The standalone app must be able to use either Library controller alone.
+async function checkEntryIsolation(page, base) {
+  const entries = new Map([
+    ["index.mjs", []],
+    ["library.mjs", ["mountLibrary"]],
+    ["library-settings.mjs", ["mountLibrarySettings"]],
+  ]);
+  const appExports = ["mountLibrary","mountLibrarySettings","mountPreferences","importFromDevices"];
+  for (const [entry, expected] of entries) {
+    reads.length = 0;
+    const names = await page.evaluate(async src => Object.keys(await import(src)), base + entry);
+    assert.deepEqual(appExports.filter(name => names.includes(name)), expected, entry);
+    const fetched = new Set(reads.map(path => path.split("?")[0]));
+    for (const file of [...entries.keys(), "preferences.mjs"]) {
+      assert.equal(fetched.has(base + file), file === entry, entry + " loading " + file);
+    }
+    await page.reload();
+  }
+}
+
 try {
   const build = folder => execFileSync(process.execPath, [builder, folder], {cwd: scratch, encoding: "utf8"}).trim();
   const version = build("first");
@@ -130,6 +151,7 @@ try {
           body:'<!doctype html><link rel="stylesheet" href="./'+version+'/layout.css"><body></body>'}));
         await tools.goto(new URL("tools.html",url).href);
         const base = "/demo/"+version+"/";
+        await checkEntryIsolation(tools,base);
         await checkLibraryReturn(tools,[base+"library.mjs",base+"library-settings.mjs"]);
         await checkTouchMenus(tools,"/demo/"+version+"/index.mjs");
         await checkMediaSlider(tools,"/demo/"+version+"/index.mjs");
