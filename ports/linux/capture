@@ -86,22 +86,38 @@ width=$((1024 * quarters / 4))
 height=$((720 * quarters / 4))
 appearance=${GLASS_APPEARANCE:-light}
 [[ $appearance == light || $appearance == dark ]]
+if [[ -n ${GLASS_EDIT_COMMANDS:-} ]]; then
+    [[ $backend == x11 && $scale == 1 && $appearance == light ]] || {
+        echo "Edit shortcuts require a private light 1× X11 session" >&2
+        exit 2
+    }
+    case "$GLASS_EDIT_COMMANDS" in
+        library) title="Place Library" ;;
+        search) title="Glass search" ;;
+        touch_edit) title="Trail notes" ;;
+        *) echo "Expected library, search or touch_edit" >&2; exit 2 ;;
+    esac
+fi
 mkdir -p "$out"
 export XDG_RUNTIME_DIR
 XDG_RUNTIME_DIR=$(mktemp -d)
-display_pid= manager_pid= app_pid= companion_pid= portal_pid=
+display_pid= manager_pid= app_pid= companion_pid= portal_pid= registry_pid=
 cleanup() {
     if [[ -n $portal_pid ]]; then kill -CONT "$portal_pid" 2>/dev/null || true; fi
-    for pid in "$companion_pid" "$app_pid" "$manager_pid" "$display_pid"; do
+    for pid in "$companion_pid" "$app_pid" "$registry_pid" "$manager_pid" "$display_pid"; do
         if [[ -n $pid ]]; then kill "$pid" 2>/dev/null || true; fi
     done
     # Wait for our X server to release its socket and lock before the next scale starts.
     if [[ $backend == x11 && -n $display_pid ]]; then wait "$display_pid" 2>/dev/null || true; fi
     # The desktop portal can still have a FUSE mount in this session's
     # private runtime directory when the last editor window disappears.
-    if mountpoint -q "$XDG_RUNTIME_DIR/doc" && command -v fusermount3 >/dev/null; then
-        fusermount3 -uz "$XDG_RUNTIME_DIR/doc" || true
-    fi
+    for mount in "$XDG_RUNTIME_DIR/doc" "$XDG_RUNTIME_DIR/gvfs"; do
+        if mountpoint -q "$mount" && command -v fusermount3 >/dev/null; then
+            fusermount3 -uz "$mount" || true
+        fi
+        # Never descend into a guest's live FUSE mount.
+        if mountpoint -q "$mount"; then return; fi
+    done
     rm -rf "$XDG_RUNTIME_DIR"
 }
 trap cleanup EXIT
@@ -280,10 +296,32 @@ set_appearance() {
     echo "The desktop settings portal did not report $1" >&2
     return 1
 }
-if [[ -n ${GLASS_PANE_LAYOUT:-} || ${GLASS_EDIT_IME:-0} != 0 || ${GLASS_STUDIO:-0} == 1 || ${GLASS_PALETTE:-0} == 1 || ${GLASS_NOTEBOOK:-0} == 1 || ${GLASS_SCROLL_BARS:-0} == 1 || ${GLASS_ADAPTIVE_TOOLBAR:-0} == 1 || ${GLASS_TABLE:-0} == 1 || ${GLASS_WAYPOINTS:-0} == 1 || -n ${GLASS_PREFERENCES:-} || ${GLASS_LIBRARY:-0} == 1 || ${GLASS_SCROLL_GLASS:-0} == 1 || ${GLASS_SHAPES:-0} == 1 || ${GLASS_SIDEBAR:-0} == 1 || ${GLASS_COLLECTIONS:-0} == 1 || ${GLASS_FIELDS:-0} == 1 || ${GLASS_SEARCH:-0} == 1 || ${GLASS_NAVIGATION:-0} == 1 || ${GLASS_FORMS:-0} == 1 || ${GLASS_SPLITS:-0} == 1 || ${GLASS_IMAGES:-0} == 1 || ${GLASS_GRADIENTS:-0} == 1 || ${GLASS_PATHS:-0} == 1 || ${GLASS_ADAPTIVE:-0} == 1 || ${GLASS_STACKS:-0} == 1 || ${GLASS_CHECKBOX:-0} == 1 || ${GLASS_INDICATORS:-0} == 1 || ${GLASS_STEPPER:-0} == 1 || ${GLASS_OPAQUE_BUTTON:-0} == 1 || ${GLASS_SLIDER:-0} == 1 || ${GLASS_BUTTON_SIZES:-0} == 1 || ${GLASS_SHEET:-0} == 1 || -n ${GLASS_PREPARATION:-} || ${GLASS_GROUP_PROBE:-0} == 1 || ${GLASS_MENU:-0} == 1 || ${GLASS_TOOLBAR:-0} == 1 || ${GLASS_SWITCH:-0} == 1 ]]; then
+if [[ -n ${GLASS_EDIT_COMMANDS:-} || -n ${GLASS_PANE_LAYOUT:-} || ${GLASS_EDIT_IME:-0} != 0 || ${GLASS_STUDIO:-0} == 1 || ${GLASS_PALETTE:-0} == 1 || ${GLASS_NOTEBOOK:-0} == 1 || ${GLASS_SCROLL_BARS:-0} == 1 || ${GLASS_ADAPTIVE_TOOLBAR:-0} == 1 || ${GLASS_TABLE:-0} == 1 || ${GLASS_WAYPOINTS:-0} == 1 || -n ${GLASS_PREFERENCES:-} || ${GLASS_LIBRARY:-0} == 1 || ${GLASS_SCROLL_GLASS:-0} == 1 || ${GLASS_SHAPES:-0} == 1 || ${GLASS_SIDEBAR:-0} == 1 || ${GLASS_COLLECTIONS:-0} == 1 || ${GLASS_FIELDS:-0} == 1 || ${GLASS_SEARCH:-0} == 1 || ${GLASS_NAVIGATION:-0} == 1 || ${GLASS_FORMS:-0} == 1 || ${GLASS_SPLITS:-0} == 1 || ${GLASS_IMAGES:-0} == 1 || ${GLASS_GRADIENTS:-0} == 1 || ${GLASS_PATHS:-0} == 1 || ${GLASS_ADAPTIVE:-0} == 1 || ${GLASS_STACKS:-0} == 1 || ${GLASS_CHECKBOX:-0} == 1 || ${GLASS_INDICATORS:-0} == 1 || ${GLASS_STEPPER:-0} == 1 || ${GLASS_OPAQUE_BUTTON:-0} == 1 || ${GLASS_SLIDER:-0} == 1 || ${GLASS_BUTTON_SIZES:-0} == 1 || ${GLASS_SHEET:-0} == 1 || -n ${GLASS_PREPARATION:-} || ${GLASS_GROUP_PROBE:-0} == 1 || ${GLASS_MENU:-0} == 1 || ${GLASS_TOOLBAR:-0} == 1 || ${GLASS_SWITCH:-0} == 1 ]]; then
     set_appearance "$appearance"
     gsettings set org.gnome.desktop.interface toolkit-accessibility true
-    gdbus call --session --dest org.a11y.Bus --object-path /org/a11y/bus --method org.freedesktop.DBus.Properties.Set org.a11y.Status ScreenReaderEnabled '<true>' >/dev/null
+    bus=(--session --dest org.a11y.Bus --object-path /org/a11y/bus)
+    properties=$(gdbus introspect "${bus[@]}" --xml)
+    if [[ $properties == *'name="ScreenReaderEnabled"'* ]]; then
+        property=ScreenReaderEnabled
+    elif [[ $properties == *'name="IsEnabled"'* ]]; then
+        property=IsEnabled
+    else
+        echo "No supported AT-SPI activation property" >&2
+        exit 1
+    fi
+    gdbus call "${bus[@]}" --method org.freedesktop.DBus.Properties.Set org.a11y.Status "$property" '<true>' >/dev/null
+    # Ubuntu's private bus may rely on a user systemd session for registry activation.
+    if [[ $property == IsEnabled ]]; then
+        AT_SPI_BUS_ADDRESS=$(gdbus call "${bus[@]}" --method org.a11y.Bus.GetAddress |
+            python3 -c 'import ast, sys; print(ast.literal_eval(sys.stdin.read())[0])')
+        export AT_SPI_BUS_ADDRESS
+        if ! gdbus wait --address "$AT_SPI_BUS_ADDRESS" --timeout 1 org.a11y.atspi.Registry; then
+            registry=$(dpkg-query -L at-spi2-core | grep '/at-spi2-registryd$')
+            "$registry" >"$out/registry.log" 2>&1 &
+            registry_pid=$!
+            gdbus wait --address "$AT_SPI_BUS_ADDRESS" --timeout 8 org.a11y.atspi.Registry
+        fi
+    fi
 else
     set_appearance light
 fi
@@ -306,6 +344,7 @@ if [[ ${GLASS_TOOLBAR_RESIZE:-0} == 1 ]]; then
     exit
 fi
 options=()
+if [[ ${GLASS_EDIT_COMMANDS:-} == touch_edit ]]; then options+=(--study); fi
 if [[ ${GLASS_TOOLBAR_EDGE:-0} == 1 ]]; then
     options+=(--edge-study)
 elif [[ ${GLASS_TOOLBAR_SEARCH:-0} == 1 ]]; then
@@ -399,6 +438,10 @@ for ((i=0; i<polls; i++)); do
     sleep "$pause"
 done
 focus_fixture
+if [[ -n ${GLASS_EDIT_COMMANDS:-} ]]; then
+    "${ATSPI_PYTHON:-python3}" "$(dirname "$0")/edit_shortcuts.py" "$GLASS_EDIT_COMMANDS" "$out" --capture "$app_pid" "$wid"
+    exit
+fi
 if [[ -n ${GLASS_CLEAR_INTERRUPT:-} ]]; then
     if [[ $backend == x11 ]]; then geometry="$wid"; else geometry=$(rect); fi
     python3 /study/ports/linux/clear-timing.py "$backend" "$scale" "$geometry" "$out"

@@ -162,6 +162,7 @@ if preferences_focus:
 
 
 history = []
+previous_windows = set()
 geometry = None
 reader = (announcements(backend, out, key, executable=os.getenv("GLASS_PREFERENCES_ORCA"))
           if preferences_focus else nullcontext())
@@ -224,10 +225,17 @@ with fixture_pointer(backend, scale, lambda: geometry) as pointer, reader as sta
         print(step, active, found, flush=True)
         assert len(found) == int(count) and found.get(active, ("",))[0] == expected, (step, active, found)
         title, geometry = found[active]
-        # A newly mapped surface can have focus before its first frame.
-        if backend == "wayland":
+        # Focus can precede a child window's first paint. Xvfb may still show
+        # the parent through a new XID, which a black-frame test cannot detect.
+        # Keep the mapped sample and wait once, independently of the expected pixels.
+        if backend == "x11" and previous_windows and active not in previous_windows:
+            visible_snapshot(backend, geometry, out / (step + "-mapped.png"))
+            time.sleep(.75)
+            assert windows()[0] == active, step
+        elif backend == "wayland":
             time.sleep(.35)
             assert windows()[0] == active, step
+        previous_windows = set(found)
         frame = out / (step + ".png")
         for retry in range(10):
             visible_snapshot(backend, geometry, frame)
