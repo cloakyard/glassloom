@@ -460,7 +460,9 @@ export async function checkOverlay(page, src, backend) {
       if (await compare(true) || copied !== partial) throw Error("Excess copy on blur growth: "+copied);
       const regularCopy = copied;
       Object.assign(first.style,{left:"112px",top:"150px",width:"60px",height:"24px"});
-      finish = {standard:{thickness:"regular"}};
+      // A 10-point blur crosses the next mip threshold. The 8-point
+      // regular material reuses the previous levels and never grows.
+      finish = {standard:{thickness:"thick"}};
       if (await compare() || copied < partial || copied >= full) throw Error("Excess copy on material growth: "+copied);
       const deeperCopy = copied;
       Object.assign(first.style,{left:"97.5px",top:"143px",width:"90px",height:"38px"});
@@ -540,7 +542,7 @@ export async function checkOverlay(page, src, backend) {
       first.style.left = "97.5px";
       first.style.top = "143px";
       await compare();
-      finish = {standard:{thickness:"thin"}};
+      finish = {standard:{thickness:"regular"}};
       revision++;
       const material = await compare();
       if (!material || material >= full/4 || blitPixels) throw Error("Excess material work "+material);
