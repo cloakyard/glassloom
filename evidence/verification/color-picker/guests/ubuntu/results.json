@@ -1,0 +1,95 @@
+{
+  "host": {
+    "os": "Ubuntu 26.10",
+    "machine": "aarch64",
+    "kernel": "7.3.0-23-generic",
+    "input": "xdotool",
+    "backend": "x11",
+    "display": "Xvfb",
+    "scale": 1,
+    "driver": "/usr/share/vulkan/icd.d/lvp_icd.json"
+  },
+  "frames": 56,
+  "placements": {
+    "below": [
+      276.0,
+      162.0,
+      208.0,
+      70.0
+    ],
+    "moved": [
+      366.0,
+      162.0,
+      208.0,
+      70.0
+    ],
+    "above": [
+      276.0,
+      244.0,
+      208.0,
+      70.0
+    ],
+    "right": [
+      245.0,
+      203.0,
+      208.0,
+      70.0
+    ],
+    "left": [
+      307.0,
+      203.0,
+      208.0,
+      70.0
+    ],
+    "mirrored": [
+      307.0,
+      203.0,
+      208.0,
+      70.0
+    ],
+    "ltr": [
+      307.0,
+      203.0,
+      208.0,
+      70.0
+    ],
+    "flip": [
+      276.0,
+      244.0,
+      208.0,
+      70.0
+    ],
+    "corner": [
+      36.0,
+      162.0,
+      208.0,
+      70.0
+    ],
+    "again": [
+      276.0,
+      162.0,
+      208.0,
+      70.0
+    ],
+    "reopened": [
+      276.0,
+      162.0,
+      208.0,
+      70.0
+    ]
+  },
+  "arrowWidthMAE": {
+    "below": 2.0,
+    "above": 2.0,
+    "right": 1.818,
+    "left": 1.818,
+    "corner": 1.818,
+    "edit": 1.545
+  },
+  "pairedPixelPeak": {
+    "start": 0,
+    "red": 1,
+    "clear": 1,
+    "half": 2
+  }
+}

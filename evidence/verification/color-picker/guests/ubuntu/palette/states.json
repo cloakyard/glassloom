@@ -1,0 +1,6424 @@
+[
+  {
+    "step": "start",
+    "status": {
+      "preview": [
+        34,
+        126,
+        146,
+        255
+      ],
+      "selection": [
+        34,
+        126,
+        146,
+        255
+      ],
+      "commits": 0,
+      "resets": 0,
+      "presented": false,
+      "details": false,
+      "rgbOnly": false
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          345,
+          76,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Tint",
+        "bounds": [
+          56,
+          436,
+          87,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          629,
+          436,
+          62,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "below",
+    "status": {
+      "preview": [
+        34,
+        126,
+        146,
+        255
+      ],
+      "selection": [
+        34,
+        126,
+        146,
+        255
+      ],
+      "commits": 0,
+      "resets": 0,
+      "presented": false,
+      "details": true,
+      "rgbOnly": false
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          345,
+          76,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Tint",
+        "bounds": [
+          56,
+          436,
+          87,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          629,
+          436,
+          62,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "dialog",
+        "name": "Tint details",
+        "bounds": [
+          248,
+          121,
+          264,
+          216
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "slider",
+        "name": "Glass strength",
+        "bounds": [
+          262,
+          264,
+          236,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 0.5
+      },
+      {
+        "role": "button",
+        "name": "Done",
+        "bounds": [
+          350,
+          295,
+          60,
+          28
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "moved",
+    "status": {
+      "preview": [
+        34,
+        126,
+        146,
+        255
+      ],
+      "selection": [
+        34,
+        126,
+        146,
+        255
+      ],
+      "commits": 0,
+      "resets": 0,
+      "presented": false,
+      "details": true,
+      "rgbOnly": false
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          435,
+          76,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Tint",
+        "bounds": [
+          56,
+          436,
+          87,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          629,
+          436,
+          62,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "dialog",
+        "name": "Tint details",
+        "bounds": [
+          338,
+          121,
+          264,
+          216
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "slider",
+        "name": "Glass strength",
+        "bounds": [
+          352,
+          264,
+          236,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 0.5
+      },
+      {
+        "role": "button",
+        "name": "Done",
+        "bounds": [
+          440,
+          295,
+          60,
+          28
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "above",
+    "status": {
+      "preview": [
+        34,
+        126,
+        146,
+        255
+      ],
+      "selection": [
+        34,
+        126,
+        146,
+        255
+      ],
+      "commits": 0,
+      "resets": 0,
+      "presented": false,
+      "details": true,
+      "rgbOnly": false
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          345,
+          436,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Tint",
+        "bounds": [
+          56,
+          436,
+          87,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          629,
+          436,
+          62,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "dialog",
+        "name": "Tint details",
+        "bounds": [
+          248,
+          203,
+          264,
+          216
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "slider",
+        "name": "Glass strength",
+        "bounds": [
+          262,
+          346,
+          236,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 0.5
+      },
+      {
+        "role": "button",
+        "name": "Done",
+        "bounds": [
+          350,
+          377,
+          60,
+          28
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "right",
+    "status": {
+      "preview": [
+        34,
+        126,
+        146,
+        255
+      ],
+      "selection": [
+        34,
+        126,
+        146,
+        255
+      ],
+      "commits": 0,
+      "resets": 0,
+      "presented": false,
+      "details": true,
+      "rgbOnly": false
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          125,
+          256,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Tint",
+        "bounds": [
+          56,
+          436,
+          87,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          629,
+          436,
+          62,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "dialog",
+        "name": "Tint details",
+        "bounds": [
+          217,
+          162,
+          264,
+          216
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "slider",
+        "name": "Glass strength",
+        "bounds": [
+          231,
+          305,
+          236,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 0.5
+      },
+      {
+        "role": "button",
+        "name": "Done",
+        "bounds": [
+          319,
+          336,
+          60,
+          28
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "left",
+    "status": {
+      "preview": [
+        34,
+        126,
+        146,
+        255
+      ],
+      "selection": [
+        34,
+        126,
+        146,
+        255
+      ],
+      "commits": 0,
+      "resets": 0,
+      "presented": false,
+      "details": true,
+      "rgbOnly": false
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          565,
+          256,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Tint",
+        "bounds": [
+          56,
+          436,
+          87,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          629,
+          436,
+          62,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "dialog",
+        "name": "Tint details",
+        "bounds": [
+          279,
+          162,
+          264,
+          216
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "slider",
+        "name": "Glass strength",
+        "bounds": [
+          293,
+          305,
+          236,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 0.5
+      },
+      {
+        "role": "button",
+        "name": "Done",
+        "bounds": [
+          381,
+          336,
+          60,
+          28
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "mirrored",
+    "status": {
+      "preview": [
+        34,
+        126,
+        146,
+        255
+      ],
+      "selection": [
+        34,
+        126,
+        146,
+        255
+      ],
+      "commits": 0,
+      "resets": 0,
+      "presented": false,
+      "details": true,
+      "rgbOnly": false
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          565,
+          256,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Tint",
+        "bounds": [
+          56,
+          436,
+          87,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          629,
+          436,
+          62,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "dialog",
+        "name": "Tint details",
+        "bounds": [
+          279,
+          162,
+          264,
+          216
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "slider",
+        "name": "Glass strength",
+        "bounds": [
+          293,
+          305,
+          236,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 0.5
+      },
+      {
+        "role": "button",
+        "name": "Done",
+        "bounds": [
+          381,
+          336,
+          60,
+          28
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "ltr",
+    "status": {
+      "preview": [
+        34,
+        126,
+        146,
+        255
+      ],
+      "selection": [
+        34,
+        126,
+        146,
+        255
+      ],
+      "commits": 0,
+      "resets": 0,
+      "presented": false,
+      "details": true,
+      "rgbOnly": false
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          565,
+          256,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Tint",
+        "bounds": [
+          56,
+          436,
+          87,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          629,
+          436,
+          62,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "dialog",
+        "name": "Tint details",
+        "bounds": [
+          279,
+          162,
+          264,
+          216
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "slider",
+        "name": "Glass strength",
+        "bounds": [
+          293,
+          305,
+          236,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 0.5
+      },
+      {
+        "role": "button",
+        "name": "Done",
+        "bounds": [
+          381,
+          336,
+          60,
+          28
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "flip",
+    "status": {
+      "preview": [
+        34,
+        126,
+        146,
+        255
+      ],
+      "selection": [
+        34,
+        126,
+        146,
+        255
+      ],
+      "commits": 0,
+      "resets": 0,
+      "presented": false,
+      "details": true,
+      "rgbOnly": false
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          345,
+          436,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Tint",
+        "bounds": [
+          56,
+          436,
+          87,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          629,
+          436,
+          62,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "dialog",
+        "name": "Tint details",
+        "bounds": [
+          248,
+          203,
+          264,
+          216
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "slider",
+        "name": "Glass strength",
+        "bounds": [
+          262,
+          346,
+          236,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 0.5
+      },
+      {
+        "role": "button",
+        "name": "Done",
+        "bounds": [
+          350,
+          377,
+          60,
+          28
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "corner",
+    "status": {
+      "preview": [
+        34,
+        126,
+        146,
+        255
+      ],
+      "selection": [
+        34,
+        126,
+        146,
+        255
+      ],
+      "commits": 0,
+      "resets": 0,
+      "presented": false,
+      "details": true,
+      "rgbOnly": false
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          17,
+          76,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Tint",
+        "bounds": [
+          56,
+          436,
+          87,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          629,
+          436,
+          62,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "dialog",
+        "name": "Tint details",
+        "bounds": [
+          8,
+          121,
+          264,
+          216
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "slider",
+        "name": "Glass strength",
+        "bounds": [
+          22,
+          264,
+          236,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 0.5
+      },
+      {
+        "role": "button",
+        "name": "Done",
+        "bounds": [
+          110,
+          295,
+          60,
+          28
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "dismiss",
+    "status": {
+      "preview": [
+        34,
+        126,
+        146,
+        255
+      ],
+      "selection": [
+        34,
+        126,
+        146,
+        255
+      ],
+      "commits": 0,
+      "resets": 0,
+      "presented": false,
+      "details": false,
+      "rgbOnly": false
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          17,
+          76,
+          69,
+          28
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Tint",
+        "bounds": [
+          56,
+          436,
+          87,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          629,
+          436,
+          62,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "origin",
+    "status": {
+      "preview": [
+        34,
+        126,
+        146,
+        255
+      ],
+      "selection": [
+        34,
+        126,
+        146,
+        255
+      ],
+      "commits": 0,
+      "resets": 0,
+      "presented": false,
+      "details": false,
+      "rgbOnly": false
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          345,
+          76,
+          69,
+          28
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Tint",
+        "bounds": [
+          56,
+          436,
+          87,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          629,
+          436,
+          62,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "again",
+    "status": {
+      "preview": [
+        34,
+        126,
+        146,
+        255
+      ],
+      "selection": [
+        34,
+        126,
+        146,
+        255
+      ],
+      "commits": 0,
+      "resets": 0,
+      "presented": false,
+      "details": true,
+      "rgbOnly": false
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          345,
+          76,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Tint",
+        "bounds": [
+          56,
+          436,
+          87,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          629,
+          436,
+          62,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "dialog",
+        "name": "Tint details",
+        "bounds": [
+          248,
+          121,
+          264,
+          216
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "slider",
+        "name": "Glass strength",
+        "bounds": [
+          262,
+          264,
+          236,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 0.5
+      },
+      {
+        "role": "button",
+        "name": "Done",
+        "bounds": [
+          350,
+          295,
+          60,
+          28
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "outside",
+    "status": {
+      "preview": [
+        34,
+        126,
+        146,
+        255
+      ],
+      "selection": [
+        34,
+        126,
+        146,
+        255
+      ],
+      "commits": 0,
+      "resets": 0,
+      "presented": false,
+      "details": false,
+      "rgbOnly": false
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          345,
+          76,
+          69,
+          28
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Tint",
+        "bounds": [
+          56,
+          436,
+          87,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          629,
+          436,
+          62,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "reopened",
+    "status": {
+      "preview": [
+        34,
+        126,
+        146,
+        255
+      ],
+      "selection": [
+        34,
+        126,
+        146,
+        255
+      ],
+      "commits": 0,
+      "resets": 0,
+      "presented": false,
+      "details": true,
+      "rgbOnly": false
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          345,
+          76,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Tint",
+        "bounds": [
+          56,
+          436,
+          87,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          629,
+          436,
+          62,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "dialog",
+        "name": "Tint details",
+        "bounds": [
+          248,
+          121,
+          264,
+          216
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "slider",
+        "name": "Glass strength",
+        "bounds": [
+          262,
+          264,
+          236,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 0.5
+      },
+      {
+        "role": "button",
+        "name": "Done",
+        "bounds": [
+          350,
+          295,
+          60,
+          28
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "removed",
+    "status": {
+      "preview": [
+        34,
+        126,
+        146,
+        255
+      ],
+      "selection": [
+        34,
+        126,
+        146,
+        255
+      ],
+      "commits": 0,
+      "resets": 0,
+      "presented": false,
+      "details": false,
+      "rgbOnly": false
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "Tint",
+        "bounds": [
+          56,
+          436,
+          87,
+          28
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          629,
+          436,
+          62,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "restore",
+    "status": {
+      "preview": [
+        34,
+        126,
+        146,
+        255
+      ],
+      "selection": [
+        34,
+        126,
+        146,
+        255
+      ],
+      "commits": 0,
+      "resets": 0,
+      "presented": false,
+      "details": false,
+      "rgbOnly": false
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          345,
+          76,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Tint",
+        "bounds": [
+          56,
+          436,
+          87,
+          28
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          629,
+          436,
+          62,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "edit",
+    "status": {
+      "preview": [
+        34,
+        126,
+        146,
+        255
+      ],
+      "selection": [
+        34,
+        126,
+        146,
+        255
+      ],
+      "commits": 0,
+      "resets": 0,
+      "presented": true,
+      "details": false,
+      "rgbOnly": false
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          345,
+          76,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Tint",
+        "bounds": [
+          56,
+          436,
+          87,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          629,
+          436,
+          62,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "dialog",
+        "name": "Tint",
+        "bounds": [
+          8,
+          207,
+          264,
+          216
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "slider",
+        "name": "Red",
+        "bounds": [
+          74,
+          249,
+          156,
+          26
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": 34.0
+      },
+      {
+        "role": "slider",
+        "name": "Green",
+        "bounds": [
+          74,
+          282,
+          156,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 126.0
+      },
+      {
+        "role": "slider",
+        "name": "Blue",
+        "bounds": [
+          74,
+          315,
+          156,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 146.0
+      },
+      {
+        "role": "slider",
+        "name": "Opacity",
+        "bounds": [
+          74,
+          348,
+          156,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 255.0
+      },
+      {
+        "role": "button",
+        "name": "Cancel",
+        "bounds": [
+          123,
+          381,
+          67,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Done",
+        "bounds": [
+          198,
+          381,
+          60,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "wrap-back",
+    "status": {
+      "preview": [
+        34,
+        126,
+        146,
+        255
+      ],
+      "selection": [
+        34,
+        126,
+        146,
+        255
+      ],
+      "commits": 0,
+      "resets": 0,
+      "presented": true,
+      "details": false,
+      "rgbOnly": false
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          345,
+          76,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Tint",
+        "bounds": [
+          56,
+          436,
+          87,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          629,
+          436,
+          62,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "dialog",
+        "name": "Tint",
+        "bounds": [
+          8,
+          207,
+          264,
+          216
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "slider",
+        "name": "Red",
+        "bounds": [
+          74,
+          249,
+          156,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 34.0
+      },
+      {
+        "role": "slider",
+        "name": "Green",
+        "bounds": [
+          74,
+          282,
+          156,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 126.0
+      },
+      {
+        "role": "slider",
+        "name": "Blue",
+        "bounds": [
+          74,
+          315,
+          156,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 146.0
+      },
+      {
+        "role": "slider",
+        "name": "Opacity",
+        "bounds": [
+          74,
+          348,
+          156,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 255.0
+      },
+      {
+        "role": "button",
+        "name": "Cancel",
+        "bounds": [
+          123,
+          381,
+          67,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Done",
+        "bounds": [
+          198,
+          381,
+          60,
+          28
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "wrap",
+    "status": {
+      "preview": [
+        34,
+        126,
+        146,
+        255
+      ],
+      "selection": [
+        34,
+        126,
+        146,
+        255
+      ],
+      "commits": 0,
+      "resets": 0,
+      "presented": true,
+      "details": false,
+      "rgbOnly": false
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          345,
+          76,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Tint",
+        "bounds": [
+          56,
+          436,
+          87,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          629,
+          436,
+          62,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "dialog",
+        "name": "Tint",
+        "bounds": [
+          8,
+          207,
+          264,
+          216
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "slider",
+        "name": "Red",
+        "bounds": [
+          74,
+          249,
+          156,
+          26
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": 34.0
+      },
+      {
+        "role": "slider",
+        "name": "Green",
+        "bounds": [
+          74,
+          282,
+          156,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 126.0
+      },
+      {
+        "role": "slider",
+        "name": "Blue",
+        "bounds": [
+          74,
+          315,
+          156,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 146.0
+      },
+      {
+        "role": "slider",
+        "name": "Opacity",
+        "bounds": [
+          74,
+          348,
+          156,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 255.0
+      },
+      {
+        "role": "button",
+        "name": "Cancel",
+        "bounds": [
+          123,
+          381,
+          67,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Done",
+        "bounds": [
+          198,
+          381,
+          60,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "red",
+    "status": {
+      "preview": [
+        255,
+        126,
+        146,
+        255
+      ],
+      "selection": [
+        255,
+        126,
+        146,
+        255
+      ],
+      "commits": 0,
+      "resets": 0,
+      "presented": true,
+      "details": false,
+      "rgbOnly": false
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          345,
+          76,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Tint",
+        "bounds": [
+          56,
+          436,
+          87,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          629,
+          436,
+          62,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "dialog",
+        "name": "Tint",
+        "bounds": [
+          8,
+          207,
+          264,
+          216
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "slider",
+        "name": "Red",
+        "bounds": [
+          74,
+          249,
+          156,
+          26
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": 255.0
+      },
+      {
+        "role": "slider",
+        "name": "Green",
+        "bounds": [
+          74,
+          282,
+          156,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 126.0
+      },
+      {
+        "role": "slider",
+        "name": "Blue",
+        "bounds": [
+          74,
+          315,
+          156,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 146.0
+      },
+      {
+        "role": "slider",
+        "name": "Opacity",
+        "bounds": [
+          74,
+          348,
+          156,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 255.0
+      },
+      {
+        "role": "button",
+        "name": "Cancel",
+        "bounds": [
+          123,
+          381,
+          67,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Done",
+        "bounds": [
+          198,
+          381,
+          60,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "green",
+    "status": {
+      "preview": [
+        255,
+        126,
+        146,
+        255
+      ],
+      "selection": [
+        255,
+        126,
+        146,
+        255
+      ],
+      "commits": 0,
+      "resets": 0,
+      "presented": true,
+      "details": false,
+      "rgbOnly": false
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          345,
+          76,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Tint",
+        "bounds": [
+          56,
+          436,
+          87,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          629,
+          436,
+          62,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "dialog",
+        "name": "Tint",
+        "bounds": [
+          8,
+          207,
+          264,
+          216
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "slider",
+        "name": "Red",
+        "bounds": [
+          74,
+          249,
+          156,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 255.0
+      },
+      {
+        "role": "slider",
+        "name": "Green",
+        "bounds": [
+          74,
+          282,
+          156,
+          26
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": 126.0
+      },
+      {
+        "role": "slider",
+        "name": "Blue",
+        "bounds": [
+          74,
+          315,
+          156,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 146.0
+      },
+      {
+        "role": "slider",
+        "name": "Opacity",
+        "bounds": [
+          74,
+          348,
+          156,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 255.0
+      },
+      {
+        "role": "button",
+        "name": "Cancel",
+        "bounds": [
+          123,
+          381,
+          67,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Done",
+        "bounds": [
+          198,
+          381,
+          60,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "blue",
+    "status": {
+      "preview": [
+        255,
+        126,
+        146,
+        255
+      ],
+      "selection": [
+        255,
+        126,
+        146,
+        255
+      ],
+      "commits": 0,
+      "resets": 0,
+      "presented": true,
+      "details": false,
+      "rgbOnly": false
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          345,
+          76,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Tint",
+        "bounds": [
+          56,
+          436,
+          87,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          629,
+          436,
+          62,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "dialog",
+        "name": "Tint",
+        "bounds": [
+          8,
+          207,
+          264,
+          216
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "slider",
+        "name": "Red",
+        "bounds": [
+          74,
+          249,
+          156,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 255.0
+      },
+      {
+        "role": "slider",
+        "name": "Green",
+        "bounds": [
+          74,
+          282,
+          156,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 126.0
+      },
+      {
+        "role": "slider",
+        "name": "Blue",
+        "bounds": [
+          74,
+          315,
+          156,
+          26
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": 146.0
+      },
+      {
+        "role": "slider",
+        "name": "Opacity",
+        "bounds": [
+          74,
+          348,
+          156,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 255.0
+      },
+      {
+        "role": "button",
+        "name": "Cancel",
+        "bounds": [
+          123,
+          381,
+          67,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Done",
+        "bounds": [
+          198,
+          381,
+          60,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "opacity",
+    "status": {
+      "preview": [
+        255,
+        126,
+        146,
+        255
+      ],
+      "selection": [
+        255,
+        126,
+        146,
+        255
+      ],
+      "commits": 0,
+      "resets": 0,
+      "presented": true,
+      "details": false,
+      "rgbOnly": false
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          345,
+          76,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Tint",
+        "bounds": [
+          56,
+          436,
+          87,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          629,
+          436,
+          62,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "dialog",
+        "name": "Tint",
+        "bounds": [
+          8,
+          207,
+          264,
+          216
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "slider",
+        "name": "Red",
+        "bounds": [
+          74,
+          249,
+          156,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 255.0
+      },
+      {
+        "role": "slider",
+        "name": "Green",
+        "bounds": [
+          74,
+          282,
+          156,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 126.0
+      },
+      {
+        "role": "slider",
+        "name": "Blue",
+        "bounds": [
+          74,
+          315,
+          156,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 146.0
+      },
+      {
+        "role": "slider",
+        "name": "Opacity",
+        "bounds": [
+          74,
+          348,
+          156,
+          26
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": 255.0
+      },
+      {
+        "role": "button",
+        "name": "Cancel",
+        "bounds": [
+          123,
+          381,
+          67,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Done",
+        "bounds": [
+          198,
+          381,
+          60,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "clear",
+    "status": {
+      "preview": [
+        255,
+        126,
+        146,
+        0
+      ],
+      "selection": [
+        255,
+        126,
+        146,
+        0
+      ],
+      "commits": 0,
+      "resets": 0,
+      "presented": true,
+      "details": false,
+      "rgbOnly": false
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          345,
+          76,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Tint",
+        "bounds": [
+          56,
+          436,
+          87,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          629,
+          436,
+          62,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "dialog",
+        "name": "Tint",
+        "bounds": [
+          8,
+          207,
+          264,
+          216
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "slider",
+        "name": "Red",
+        "bounds": [
+          74,
+          249,
+          156,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 255.0
+      },
+      {
+        "role": "slider",
+        "name": "Green",
+        "bounds": [
+          74,
+          282,
+          156,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 126.0
+      },
+      {
+        "role": "slider",
+        "name": "Blue",
+        "bounds": [
+          74,
+          315,
+          156,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 146.0
+      },
+      {
+        "role": "slider",
+        "name": "Opacity",
+        "bounds": [
+          74,
+          348,
+          156,
+          26
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": 0.0
+      },
+      {
+        "role": "button",
+        "name": "Cancel",
+        "bounds": [
+          123,
+          381,
+          67,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Done",
+        "bounds": [
+          198,
+          381,
+          60,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "half",
+    "status": {
+      "preview": [
+        255,
+        126,
+        146,
+        128
+      ],
+      "selection": [
+        255,
+        126,
+        146,
+        128
+      ],
+      "commits": 0,
+      "resets": 0,
+      "presented": true,
+      "details": false,
+      "rgbOnly": false
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          345,
+          76,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Tint",
+        "bounds": [
+          56,
+          436,
+          87,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          629,
+          436,
+          62,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "dialog",
+        "name": "Tint",
+        "bounds": [
+          8,
+          207,
+          264,
+          216
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "slider",
+        "name": "Red",
+        "bounds": [
+          74,
+          249,
+          156,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 255.0
+      },
+      {
+        "role": "slider",
+        "name": "Green",
+        "bounds": [
+          74,
+          282,
+          156,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 126.0
+      },
+      {
+        "role": "slider",
+        "name": "Blue",
+        "bounds": [
+          74,
+          315,
+          156,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 146.0
+      },
+      {
+        "role": "slider",
+        "name": "Opacity",
+        "bounds": [
+          74,
+          348,
+          156,
+          26
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": 128.0
+      },
+      {
+        "role": "button",
+        "name": "Cancel",
+        "bounds": [
+          123,
+          381,
+          67,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Done",
+        "bounds": [
+          198,
+          381,
+          60,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "cancel",
+    "status": {
+      "preview": [
+        34,
+        126,
+        146,
+        255
+      ],
+      "selection": [
+        34,
+        126,
+        146,
+        255
+      ],
+      "commits": 0,
+      "resets": 0,
+      "presented": false,
+      "details": false,
+      "rgbOnly": false
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          345,
+          76,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Tint",
+        "bounds": [
+          56,
+          436,
+          87,
+          28
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          629,
+          436,
+          62,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "reopen",
+    "status": {
+      "preview": [
+        34,
+        126,
+        146,
+        255
+      ],
+      "selection": [
+        34,
+        126,
+        146,
+        255
+      ],
+      "commits": 0,
+      "resets": 0,
+      "presented": true,
+      "details": false,
+      "rgbOnly": false
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          345,
+          76,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Tint",
+        "bounds": [
+          56,
+          436,
+          87,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          629,
+          436,
+          62,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "dialog",
+        "name": "Tint",
+        "bounds": [
+          8,
+          207,
+          264,
+          216
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "slider",
+        "name": "Red",
+        "bounds": [
+          74,
+          249,
+          156,
+          26
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": 34.0
+      },
+      {
+        "role": "slider",
+        "name": "Green",
+        "bounds": [
+          74,
+          282,
+          156,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 126.0
+      },
+      {
+        "role": "slider",
+        "name": "Blue",
+        "bounds": [
+          74,
+          315,
+          156,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 146.0
+      },
+      {
+        "role": "slider",
+        "name": "Opacity",
+        "bounds": [
+          74,
+          348,
+          156,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 255.0
+      },
+      {
+        "role": "button",
+        "name": "Cancel",
+        "bounds": [
+          123,
+          381,
+          67,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Done",
+        "bounds": [
+          198,
+          381,
+          60,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "red-again",
+    "status": {
+      "preview": [
+        255,
+        126,
+        146,
+        255
+      ],
+      "selection": [
+        255,
+        126,
+        146,
+        255
+      ],
+      "commits": 0,
+      "resets": 0,
+      "presented": true,
+      "details": false,
+      "rgbOnly": false
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          345,
+          76,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Tint",
+        "bounds": [
+          56,
+          436,
+          87,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          629,
+          436,
+          62,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "dialog",
+        "name": "Tint",
+        "bounds": [
+          8,
+          207,
+          264,
+          216
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "slider",
+        "name": "Red",
+        "bounds": [
+          74,
+          249,
+          156,
+          26
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": 255.0
+      },
+      {
+        "role": "slider",
+        "name": "Green",
+        "bounds": [
+          74,
+          282,
+          156,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 126.0
+      },
+      {
+        "role": "slider",
+        "name": "Blue",
+        "bounds": [
+          74,
+          315,
+          156,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 146.0
+      },
+      {
+        "role": "slider",
+        "name": "Opacity",
+        "bounds": [
+          74,
+          348,
+          156,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 255.0
+      },
+      {
+        "role": "button",
+        "name": "Cancel",
+        "bounds": [
+          123,
+          381,
+          67,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Done",
+        "bounds": [
+          198,
+          381,
+          60,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "accept",
+    "status": {
+      "preview": [
+        255,
+        126,
+        146,
+        255
+      ],
+      "selection": [
+        255,
+        126,
+        146,
+        255
+      ],
+      "commits": 1,
+      "resets": 0,
+      "presented": false,
+      "details": false,
+      "rgbOnly": false
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          345,
+          76,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Tint",
+        "bounds": [
+          56,
+          436,
+          87,
+          28
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          629,
+          436,
+          62,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "saved",
+    "status": {
+      "preview": [
+        255,
+        126,
+        146,
+        255
+      ],
+      "selection": [
+        255,
+        126,
+        146,
+        255
+      ],
+      "commits": 1,
+      "resets": 0,
+      "presented": true,
+      "details": false,
+      "rgbOnly": false
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          345,
+          76,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Tint",
+        "bounds": [
+          56,
+          436,
+          87,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          629,
+          436,
+          62,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "dialog",
+        "name": "Tint",
+        "bounds": [
+          8,
+          207,
+          264,
+          216
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "slider",
+        "name": "Red",
+        "bounds": [
+          74,
+          249,
+          156,
+          26
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": 255.0
+      },
+      {
+        "role": "slider",
+        "name": "Green",
+        "bounds": [
+          74,
+          282,
+          156,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 126.0
+      },
+      {
+        "role": "slider",
+        "name": "Blue",
+        "bounds": [
+          74,
+          315,
+          156,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 146.0
+      },
+      {
+        "role": "slider",
+        "name": "Opacity",
+        "bounds": [
+          74,
+          348,
+          156,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 255.0
+      },
+      {
+        "role": "button",
+        "name": "Cancel",
+        "bounds": [
+          123,
+          381,
+          67,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Done",
+        "bounds": [
+          198,
+          381,
+          60,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "undo",
+    "status": {
+      "preview": [
+        0,
+        126,
+        146,
+        255
+      ],
+      "selection": [
+        0,
+        126,
+        146,
+        255
+      ],
+      "commits": 1,
+      "resets": 0,
+      "presented": true,
+      "details": false,
+      "rgbOnly": false
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          345,
+          76,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Tint",
+        "bounds": [
+          56,
+          436,
+          87,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          629,
+          436,
+          62,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "dialog",
+        "name": "Tint",
+        "bounds": [
+          8,
+          207,
+          264,
+          216
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "slider",
+        "name": "Red",
+        "bounds": [
+          74,
+          249,
+          156,
+          26
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": 0.0
+      },
+      {
+        "role": "slider",
+        "name": "Green",
+        "bounds": [
+          74,
+          282,
+          156,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 126.0
+      },
+      {
+        "role": "slider",
+        "name": "Blue",
+        "bounds": [
+          74,
+          315,
+          156,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 146.0
+      },
+      {
+        "role": "slider",
+        "name": "Opacity",
+        "bounds": [
+          74,
+          348,
+          156,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 255.0
+      },
+      {
+        "role": "button",
+        "name": "Cancel",
+        "bounds": [
+          123,
+          381,
+          67,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Done",
+        "bounds": [
+          198,
+          381,
+          60,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "rollback",
+    "status": {
+      "preview": [
+        255,
+        126,
+        146,
+        255
+      ],
+      "selection": [
+        255,
+        126,
+        146,
+        255
+      ],
+      "commits": 1,
+      "resets": 0,
+      "presented": false,
+      "details": false,
+      "rgbOnly": false
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          345,
+          76,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Tint",
+        "bounds": [
+          56,
+          436,
+          87,
+          28
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          629,
+          436,
+          62,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "cancel-open",
+    "status": {
+      "preview": [
+        255,
+        126,
+        146,
+        255
+      ],
+      "selection": [
+        255,
+        126,
+        146,
+        255
+      ],
+      "commits": 1,
+      "resets": 0,
+      "presented": true,
+      "details": false,
+      "rgbOnly": false
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          345,
+          76,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Tint",
+        "bounds": [
+          56,
+          436,
+          87,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          629,
+          436,
+          62,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "dialog",
+        "name": "Tint",
+        "bounds": [
+          8,
+          207,
+          264,
+          216
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "slider",
+        "name": "Red",
+        "bounds": [
+          74,
+          249,
+          156,
+          26
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": 255.0
+      },
+      {
+        "role": "slider",
+        "name": "Green",
+        "bounds": [
+          74,
+          282,
+          156,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 126.0
+      },
+      {
+        "role": "slider",
+        "name": "Blue",
+        "bounds": [
+          74,
+          315,
+          156,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 146.0
+      },
+      {
+        "role": "slider",
+        "name": "Opacity",
+        "bounds": [
+          74,
+          348,
+          156,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 255.0
+      },
+      {
+        "role": "button",
+        "name": "Cancel",
+        "bounds": [
+          123,
+          381,
+          67,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Done",
+        "bounds": [
+          198,
+          381,
+          60,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "cancel-edit",
+    "status": {
+      "preview": [
+        0,
+        126,
+        146,
+        255
+      ],
+      "selection": [
+        0,
+        126,
+        146,
+        255
+      ],
+      "commits": 1,
+      "resets": 0,
+      "presented": true,
+      "details": false,
+      "rgbOnly": false
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          345,
+          76,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Tint",
+        "bounds": [
+          56,
+          436,
+          87,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          629,
+          436,
+          62,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "dialog",
+        "name": "Tint",
+        "bounds": [
+          8,
+          207,
+          264,
+          216
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "slider",
+        "name": "Red",
+        "bounds": [
+          74,
+          249,
+          156,
+          26
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": 0.0
+      },
+      {
+        "role": "slider",
+        "name": "Green",
+        "bounds": [
+          74,
+          282,
+          156,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 126.0
+      },
+      {
+        "role": "slider",
+        "name": "Blue",
+        "bounds": [
+          74,
+          315,
+          156,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 146.0
+      },
+      {
+        "role": "slider",
+        "name": "Opacity",
+        "bounds": [
+          74,
+          348,
+          156,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 255.0
+      },
+      {
+        "role": "button",
+        "name": "Cancel",
+        "bounds": [
+          123,
+          381,
+          67,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Done",
+        "bounds": [
+          198,
+          381,
+          60,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "cancel-button",
+    "status": {
+      "preview": [
+        255,
+        126,
+        146,
+        255
+      ],
+      "selection": [
+        255,
+        126,
+        146,
+        255
+      ],
+      "commits": 1,
+      "resets": 0,
+      "presented": false,
+      "details": false,
+      "rgbOnly": false
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          345,
+          76,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Tint",
+        "bounds": [
+          56,
+          436,
+          87,
+          28
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          629,
+          436,
+          62,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "reset",
+    "status": {
+      "preview": [
+        34,
+        126,
+        146,
+        255
+      ],
+      "selection": [
+        34,
+        126,
+        146,
+        255
+      ],
+      "commits": 1,
+      "resets": 1,
+      "presented": false,
+      "details": false,
+      "rgbOnly": false
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          345,
+          76,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Tint",
+        "bounds": [
+          56,
+          436,
+          87,
+          28
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          629,
+          436,
+          62,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "rgb-mode",
+    "status": {
+      "preview": [
+        34,
+        126,
+        146,
+        255
+      ],
+      "selection": [
+        34,
+        126,
+        146,
+        255
+      ],
+      "commits": 1,
+      "resets": 1,
+      "presented": false,
+      "details": false,
+      "rgbOnly": true
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          345,
+          76,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Tint",
+        "bounds": [
+          56,
+          436,
+          87,
+          28
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          629,
+          436,
+          62,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "rgb",
+    "status": {
+      "preview": [
+        34,
+        126,
+        146,
+        255
+      ],
+      "selection": [
+        34,
+        126,
+        146,
+        255
+      ],
+      "commits": 1,
+      "resets": 1,
+      "presented": true,
+      "details": false,
+      "rgbOnly": true
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          345,
+          76,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Tint",
+        "bounds": [
+          56,
+          436,
+          87,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          629,
+          436,
+          62,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "dialog",
+        "name": "Tint",
+        "bounds": [
+          8,
+          207,
+          264,
+          216
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "slider",
+        "name": "Red",
+        "bounds": [
+          74,
+          257,
+          156,
+          26
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": 34.0
+      },
+      {
+        "role": "slider",
+        "name": "Green",
+        "bounds": [
+          74,
+          298,
+          156,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 126.0
+      },
+      {
+        "role": "slider",
+        "name": "Blue",
+        "bounds": [
+          74,
+          340,
+          156,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 146.0
+      },
+      {
+        "role": "button",
+        "name": "Cancel",
+        "bounds": [
+          123,
+          381,
+          67,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Done",
+        "bounds": [
+          198,
+          381,
+          60,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "closed",
+    "status": {
+      "preview": [
+        34,
+        126,
+        146,
+        255
+      ],
+      "selection": [
+        34,
+        126,
+        146,
+        255
+      ],
+      "commits": 1,
+      "resets": 1,
+      "presented": false,
+      "details": false,
+      "rgbOnly": true
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          345,
+          76,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Tint",
+        "bounds": [
+          56,
+          436,
+          87,
+          28
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          629,
+          436,
+          62,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "open-ax",
+    "status": {
+      "preview": [
+        34,
+        126,
+        146,
+        255
+      ],
+      "selection": [
+        34,
+        126,
+        146,
+        255
+      ],
+      "commits": 1,
+      "resets": 1,
+      "presented": true,
+      "details": false,
+      "rgbOnly": true
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          345,
+          76,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Tint",
+        "bounds": [
+          56,
+          436,
+          87,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          629,
+          436,
+          62,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "dialog",
+        "name": "Tint",
+        "bounds": [
+          8,
+          207,
+          264,
+          216
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "slider",
+        "name": "Red",
+        "bounds": [
+          74,
+          257,
+          156,
+          26
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": 34.0
+      },
+      {
+        "role": "slider",
+        "name": "Green",
+        "bounds": [
+          74,
+          298,
+          156,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 126.0
+      },
+      {
+        "role": "slider",
+        "name": "Blue",
+        "bounds": [
+          74,
+          340,
+          156,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 146.0
+      },
+      {
+        "role": "button",
+        "name": "Cancel",
+        "bounds": [
+          123,
+          381,
+          67,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Done",
+        "bounds": [
+          198,
+          381,
+          60,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "red-edit",
+    "status": {
+      "preview": [
+        255,
+        126,
+        146,
+        255
+      ],
+      "selection": [
+        255,
+        126,
+        146,
+        255
+      ],
+      "commits": 1,
+      "resets": 1,
+      "presented": true,
+      "details": false,
+      "rgbOnly": true
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          345,
+          76,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Tint",
+        "bounds": [
+          56,
+          436,
+          87,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          629,
+          436,
+          62,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "dialog",
+        "name": "Tint",
+        "bounds": [
+          8,
+          207,
+          264,
+          216
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "slider",
+        "name": "Red",
+        "bounds": [
+          74,
+          257,
+          156,
+          26
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": 255.0
+      },
+      {
+        "role": "slider",
+        "name": "Green",
+        "bounds": [
+          74,
+          298,
+          156,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 126.0
+      },
+      {
+        "role": "slider",
+        "name": "Blue",
+        "bounds": [
+          74,
+          340,
+          156,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 146.0
+      },
+      {
+        "role": "button",
+        "name": "Cancel",
+        "bounds": [
+          123,
+          381,
+          67,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Done",
+        "bounds": [
+          198,
+          381,
+          60,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "host",
+    "status": {
+      "preview": [
+        10,
+        80,
+        50,
+        120
+      ],
+      "selection": [
+        10,
+        80,
+        50,
+        120
+      ],
+      "commits": 1,
+      "resets": 1,
+      "presented": true,
+      "details": false,
+      "rgbOnly": true
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          345,
+          76,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Tint",
+        "bounds": [
+          56,
+          436,
+          87,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          629,
+          436,
+          62,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "dialog",
+        "name": "Tint",
+        "bounds": [
+          8,
+          207,
+          264,
+          216
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "slider",
+        "name": "Red",
+        "bounds": [
+          74,
+          257,
+          156,
+          26
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": 10.0
+      },
+      {
+        "role": "slider",
+        "name": "Green",
+        "bounds": [
+          74,
+          298,
+          156,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 80.0
+      },
+      {
+        "role": "slider",
+        "name": "Blue",
+        "bounds": [
+          74,
+          340,
+          156,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 50.0
+      },
+      {
+        "role": "button",
+        "name": "Cancel",
+        "bounds": [
+          123,
+          381,
+          67,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Done",
+        "bounds": [
+          198,
+          381,
+          60,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "adjust",
+    "status": {
+      "preview": [
+        0,
+        80,
+        50,
+        120
+      ],
+      "selection": [
+        0,
+        80,
+        50,
+        120
+      ],
+      "commits": 1,
+      "resets": 1,
+      "presented": true,
+      "details": false,
+      "rgbOnly": true
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          345,
+          76,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Tint",
+        "bounds": [
+          56,
+          436,
+          87,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          629,
+          436,
+          62,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "dialog",
+        "name": "Tint",
+        "bounds": [
+          8,
+          207,
+          264,
+          216
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "slider",
+        "name": "Red",
+        "bounds": [
+          74,
+          257,
+          156,
+          26
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": 0.0
+      },
+      {
+        "role": "slider",
+        "name": "Green",
+        "bounds": [
+          74,
+          298,
+          156,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 80.0
+      },
+      {
+        "role": "slider",
+        "name": "Blue",
+        "bounds": [
+          74,
+          340,
+          156,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 50.0
+      },
+      {
+        "role": "button",
+        "name": "Cancel",
+        "bounds": [
+          123,
+          381,
+          67,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Done",
+        "bounds": [
+          198,
+          381,
+          60,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "host-cancel",
+    "status": {
+      "preview": [
+        10,
+        80,
+        50,
+        120
+      ],
+      "selection": [
+        10,
+        80,
+        50,
+        120
+      ],
+      "commits": 1,
+      "resets": 1,
+      "presented": false,
+      "details": false,
+      "rgbOnly": true
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          345,
+          76,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Tint",
+        "bounds": [
+          56,
+          436,
+          87,
+          28
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          629,
+          436,
+          62,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "again-ax",
+    "status": {
+      "preview": [
+        10,
+        80,
+        50,
+        120
+      ],
+      "selection": [
+        10,
+        80,
+        50,
+        120
+      ],
+      "commits": 1,
+      "resets": 1,
+      "presented": true,
+      "details": false,
+      "rgbOnly": true
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          345,
+          76,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Tint",
+        "bounds": [
+          56,
+          436,
+          87,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          629,
+          436,
+          62,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "dialog",
+        "name": "Tint",
+        "bounds": [
+          8,
+          207,
+          264,
+          216
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "slider",
+        "name": "Red",
+        "bounds": [
+          74,
+          257,
+          156,
+          26
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": 10.0
+      },
+      {
+        "role": "slider",
+        "name": "Green",
+        "bounds": [
+          74,
+          298,
+          156,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 80.0
+      },
+      {
+        "role": "slider",
+        "name": "Blue",
+        "bounds": [
+          74,
+          340,
+          156,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 50.0
+      },
+      {
+        "role": "button",
+        "name": "Cancel",
+        "bounds": [
+          123,
+          381,
+          67,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Done",
+        "bounds": [
+          198,
+          381,
+          60,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "red-max",
+    "status": {
+      "preview": [
+        255,
+        80,
+        50,
+        120
+      ],
+      "selection": [
+        255,
+        80,
+        50,
+        120
+      ],
+      "commits": 1,
+      "resets": 1,
+      "presented": true,
+      "details": false,
+      "rgbOnly": true
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          345,
+          76,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Tint",
+        "bounds": [
+          56,
+          436,
+          87,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          629,
+          436,
+          62,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "dialog",
+        "name": "Tint",
+        "bounds": [
+          8,
+          207,
+          264,
+          216
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "slider",
+        "name": "Red",
+        "bounds": [
+          74,
+          257,
+          156,
+          26
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": 255.0
+      },
+      {
+        "role": "slider",
+        "name": "Green",
+        "bounds": [
+          74,
+          298,
+          156,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 80.0
+      },
+      {
+        "role": "slider",
+        "name": "Blue",
+        "bounds": [
+          74,
+          340,
+          156,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 50.0
+      },
+      {
+        "role": "button",
+        "name": "Cancel",
+        "bounds": [
+          123,
+          381,
+          67,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Done",
+        "bounds": [
+          198,
+          381,
+          60,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "accept-ax",
+    "status": {
+      "preview": [
+        255,
+        80,
+        50,
+        120
+      ],
+      "selection": [
+        255,
+        80,
+        50,
+        120
+      ],
+      "commits": 2,
+      "resets": 1,
+      "presented": false,
+      "details": false,
+      "rgbOnly": true
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          345,
+          76,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Tint",
+        "bounds": [
+          56,
+          436,
+          87,
+          28
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          629,
+          436,
+          62,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "restore-alpha",
+    "status": {
+      "preview": [
+        255,
+        80,
+        50,
+        120
+      ],
+      "selection": [
+        255,
+        80,
+        50,
+        120
+      ],
+      "commits": 2,
+      "resets": 1,
+      "presented": false,
+      "details": false,
+      "rgbOnly": false
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          345,
+          76,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Tint",
+        "bounds": [
+          56,
+          436,
+          87,
+          28
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          629,
+          436,
+          62,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "alpha-open",
+    "status": {
+      "preview": [
+        255,
+        80,
+        50,
+        120
+      ],
+      "selection": [
+        255,
+        80,
+        50,
+        120
+      ],
+      "commits": 2,
+      "resets": 1,
+      "presented": true,
+      "details": false,
+      "rgbOnly": false
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          345,
+          76,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Tint",
+        "bounds": [
+          56,
+          436,
+          87,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          629,
+          436,
+          62,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "dialog",
+        "name": "Tint",
+        "bounds": [
+          8,
+          207,
+          264,
+          216
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "slider",
+        "name": "Red",
+        "bounds": [
+          74,
+          249,
+          156,
+          26
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": 255.0
+      },
+      {
+        "role": "slider",
+        "name": "Green",
+        "bounds": [
+          74,
+          282,
+          156,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 80.0
+      },
+      {
+        "role": "slider",
+        "name": "Blue",
+        "bounds": [
+          74,
+          315,
+          156,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 50.0
+      },
+      {
+        "role": "slider",
+        "name": "Opacity",
+        "bounds": [
+          74,
+          348,
+          156,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 120.0
+      },
+      {
+        "role": "button",
+        "name": "Cancel",
+        "bounds": [
+          123,
+          381,
+          67,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Done",
+        "bounds": [
+          198,
+          381,
+          60,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "tab-green",
+    "status": {
+      "preview": [
+        255,
+        80,
+        50,
+        120
+      ],
+      "selection": [
+        255,
+        80,
+        50,
+        120
+      ],
+      "commits": 2,
+      "resets": 1,
+      "presented": true,
+      "details": false,
+      "rgbOnly": false
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          345,
+          76,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Tint",
+        "bounds": [
+          56,
+          436,
+          87,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          629,
+          436,
+          62,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "dialog",
+        "name": "Tint",
+        "bounds": [
+          8,
+          207,
+          264,
+          216
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "slider",
+        "name": "Red",
+        "bounds": [
+          74,
+          249,
+          156,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 255.0
+      },
+      {
+        "role": "slider",
+        "name": "Green",
+        "bounds": [
+          74,
+          282,
+          156,
+          26
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": 80.0
+      },
+      {
+        "role": "slider",
+        "name": "Blue",
+        "bounds": [
+          74,
+          315,
+          156,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 50.0
+      },
+      {
+        "role": "slider",
+        "name": "Opacity",
+        "bounds": [
+          74,
+          348,
+          156,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 120.0
+      },
+      {
+        "role": "button",
+        "name": "Cancel",
+        "bounds": [
+          123,
+          381,
+          67,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Done",
+        "bounds": [
+          198,
+          381,
+          60,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "tab-blue",
+    "status": {
+      "preview": [
+        255,
+        80,
+        50,
+        120
+      ],
+      "selection": [
+        255,
+        80,
+        50,
+        120
+      ],
+      "commits": 2,
+      "resets": 1,
+      "presented": true,
+      "details": false,
+      "rgbOnly": false
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          345,
+          76,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Tint",
+        "bounds": [
+          56,
+          436,
+          87,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          629,
+          436,
+          62,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "dialog",
+        "name": "Tint",
+        "bounds": [
+          8,
+          207,
+          264,
+          216
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "slider",
+        "name": "Red",
+        "bounds": [
+          74,
+          249,
+          156,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 255.0
+      },
+      {
+        "role": "slider",
+        "name": "Green",
+        "bounds": [
+          74,
+          282,
+          156,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 80.0
+      },
+      {
+        "role": "slider",
+        "name": "Blue",
+        "bounds": [
+          74,
+          315,
+          156,
+          26
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": 50.0
+      },
+      {
+        "role": "slider",
+        "name": "Opacity",
+        "bounds": [
+          74,
+          348,
+          156,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 120.0
+      },
+      {
+        "role": "button",
+        "name": "Cancel",
+        "bounds": [
+          123,
+          381,
+          67,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Done",
+        "bounds": [
+          198,
+          381,
+          60,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "tab-alpha",
+    "status": {
+      "preview": [
+        255,
+        80,
+        50,
+        120
+      ],
+      "selection": [
+        255,
+        80,
+        50,
+        120
+      ],
+      "commits": 2,
+      "resets": 1,
+      "presented": true,
+      "details": false,
+      "rgbOnly": false
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          345,
+          76,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Tint",
+        "bounds": [
+          56,
+          436,
+          87,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          629,
+          436,
+          62,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "dialog",
+        "name": "Tint",
+        "bounds": [
+          8,
+          207,
+          264,
+          216
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "slider",
+        "name": "Red",
+        "bounds": [
+          74,
+          249,
+          156,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 255.0
+      },
+      {
+        "role": "slider",
+        "name": "Green",
+        "bounds": [
+          74,
+          282,
+          156,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 80.0
+      },
+      {
+        "role": "slider",
+        "name": "Blue",
+        "bounds": [
+          74,
+          315,
+          156,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 50.0
+      },
+      {
+        "role": "slider",
+        "name": "Opacity",
+        "bounds": [
+          74,
+          348,
+          156,
+          26
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": 120.0
+      },
+      {
+        "role": "button",
+        "name": "Cancel",
+        "bounds": [
+          123,
+          381,
+          67,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Done",
+        "bounds": [
+          198,
+          381,
+          60,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "opaque",
+    "status": {
+      "preview": [
+        255,
+        80,
+        50,
+        255
+      ],
+      "selection": [
+        255,
+        80,
+        50,
+        255
+      ],
+      "commits": 2,
+      "resets": 1,
+      "presented": true,
+      "details": false,
+      "rgbOnly": false
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          345,
+          76,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Tint",
+        "bounds": [
+          56,
+          436,
+          87,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          629,
+          436,
+          62,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "dialog",
+        "name": "Tint",
+        "bounds": [
+          8,
+          207,
+          264,
+          216
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "slider",
+        "name": "Red",
+        "bounds": [
+          74,
+          249,
+          156,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 255.0
+      },
+      {
+        "role": "slider",
+        "name": "Green",
+        "bounds": [
+          74,
+          282,
+          156,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 80.0
+      },
+      {
+        "role": "slider",
+        "name": "Blue",
+        "bounds": [
+          74,
+          315,
+          156,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": 50.0
+      },
+      {
+        "role": "slider",
+        "name": "Opacity",
+        "bounds": [
+          74,
+          348,
+          156,
+          26
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": 255.0
+      },
+      {
+        "role": "button",
+        "name": "Cancel",
+        "bounds": [
+          123,
+          381,
+          67,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Done",
+        "bounds": [
+          198,
+          381,
+          60,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "escape",
+    "status": {
+      "preview": [
+        255,
+        80,
+        50,
+        120
+      ],
+      "selection": [
+        255,
+        80,
+        50,
+        120
+      ],
+      "commits": 2,
+      "resets": 1,
+      "presented": false,
+      "details": false,
+      "rgbOnly": false
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          345,
+          76,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Tint",
+        "bounds": [
+          56,
+          436,
+          87,
+          28
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          629,
+          436,
+          62,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "recovered",
+    "status": {
+      "preview": [
+        34,
+        126,
+        146,
+        255
+      ],
+      "selection": [
+        34,
+        126,
+        146,
+        255
+      ],
+      "commits": 2,
+      "resets": 2,
+      "presented": false,
+      "details": false,
+      "rgbOnly": false
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          345,
+          76,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Tint",
+        "bounds": [
+          56,
+          436,
+          87,
+          28
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          629,
+          436,
+          62,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  }
+]
