@@ -832,17 +832,9 @@ impl RenderOnce for Resolved {
                 crate::label::accessible_text(line, title).into_any_element()
             }
         };
-        let container = div().size_full().flex();
-        #[cfg(target_os = "windows")]
-        let container = {
-            use crate::windows_access::*;
-            let mut node = Node::new(Role::Toolbar);
-            node.set_orientation(gpui::windows_accesskit::Orientation::Horizontal);
-            container
-                .relative()
-                .child(control(Some(toolbar_id), None, node, None, |_, _, _| {}))
-        };
-        container
+        let container = div()
+            .size_full()
+            .flex()
             .items_center()
             .when(rtl, |el| el.flex_row_reverse())
             .pl(left)
@@ -860,8 +852,19 @@ impl RenderOnce for Resolved {
                         el.overflow_hidden().when(rtl, |el| el.text_right())
                     })
                     .child(leading),
-            )
-            .child(tools)
+            );
+        // The title, search editor or custom leading view publishes its own
+        // peers. Keep it before the command group in UIA traversal order.
+        #[cfg(target_os = "windows")]
+        let container = {
+            use crate::windows_access::*;
+            let mut node = Node::new(Role::Toolbar);
+            node.set_orientation(gpui::windows_accesskit::Orientation::Horizontal);
+            container
+                .relative()
+                .child(control(Some(toolbar_id), None, node, None, |_, _, _| {}))
+        };
+        container.child(tools)
     }
 }
 

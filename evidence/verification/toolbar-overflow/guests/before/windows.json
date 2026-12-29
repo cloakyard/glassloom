@@ -1,0 +1,112 @@
+{
+  "host": {
+    "os": "Windows 11",
+    "build": "26300.10251",
+    "dpi": 96,
+    "input": "SendKeys, UI Automation and pointer"
+  },
+  "groups": {
+    "native-ltr": [
+      {
+        "step": "width-0",
+        "status": {
+          "width": 640,
+          "calls": []
+        },
+        "peers": [
+          {
+            "role": "Text",
+            "name": "Places",
+            "focused": false,
+            "enabled": true,
+            "selected": false,
+            "bounds": [
+              12,
+              14,
+              335,
+              24
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Previous",
+            "focused": false,
+            "enabled": true,
+            "selected": false,
+            "bounds": [
+              359,
+              8,
+              36,
+              36
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Next",
+            "focused": false,
+            "enabled": true,
+            "selected": false,
+            "bounds": [
+              404,
+              8,
+              36,
+              36
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Pin",
+            "focused": false,
+            "enabled": true,
+            "selected": false,
+            "bounds": [
+              454,
+              8,
+              36,
+              36
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Copy",
+            "focused": false,
+            "enabled": false,
+            "selected": false,
+            "bounds": [
+              499,
+              8,
+              36,
+              36
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Share",
+            "focused": false,
+            "enabled": true,
+            "selected": false,
+            "bounds": [
+              544,
+              8,
+              36,
+              36
+            ]
+          },
+          {
+            "role": "Button",
+            "name": "Add",
+            "focused": false,
+            "enabled": true,
+            "selected": false,
+            "bounds": [
+              596,
+              8,
+              36,
+              36
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

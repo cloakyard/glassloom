@@ -1,0 +1,1810 @@
+[
+  {
+    "step": "wide",
+    "status": {
+      "width": 460,
+      "calls": []
+    },
+    "peers": [
+      {
+        "role": "ToolBar",
+        "name": "",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          0,
+          0,
+          460,
+          52
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "Save",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          52,
+          8,
+          36,
+          36
+        ],
+        "parent": "ToolBar"
+      },
+      {
+        "role": "Button",
+        "name": "More",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          8,
+          8,
+          36,
+          36
+        ],
+        "parent": "ToolBar"
+      }
+    ]
+  },
+  {
+    "step": "selected",
+    "status": {
+      "width": 460,
+      "calls": []
+    },
+    "peers": [
+      {
+        "role": "ToolBar",
+        "name": "",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          0,
+          0,
+          460,
+          52
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "Save",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          52,
+          8,
+          36,
+          36
+        ],
+        "parent": "ToolBar"
+      },
+      {
+        "role": "Button",
+        "name": "More",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          8,
+          8,
+          36,
+          36
+        ],
+        "parent": "ToolBar"
+      }
+    ]
+  },
+  {
+    "step": "fit",
+    "status": {
+      "width": 232,
+      "calls": []
+    },
+    "peers": [
+      {
+        "role": "ToolBar",
+        "name": "",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          0,
+          0,
+          232,
+          52
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "Save",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          52,
+          8,
+          36,
+          36
+        ],
+        "parent": "ToolBar"
+      },
+      {
+        "role": "Button",
+        "name": "More",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          8,
+          8,
+          36,
+          36
+        ],
+        "parent": "ToolBar"
+      }
+    ]
+  },
+  {
+    "step": "lost",
+    "status": {
+      "width": 231,
+      "calls": []
+    },
+    "peers": [
+      {
+        "role": "ToolBar",
+        "name": "",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          0,
+          0,
+          231,
+          52
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "More",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          8,
+          8,
+          36,
+          36
+        ],
+        "parent": "ToolBar"
+      }
+    ]
+  },
+  {
+    "step": "threshold",
+    "status": {
+      "width": 243,
+      "calls": []
+    },
+    "peers": [
+      {
+        "role": "ToolBar",
+        "name": "",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          0,
+          0,
+          243,
+          52
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "More",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          8,
+          8,
+          36,
+          36
+        ],
+        "parent": "ToolBar"
+      }
+    ]
+  },
+  {
+    "step": "restore",
+    "status": {
+      "width": 244,
+      "calls": []
+    },
+    "peers": [
+      {
+        "role": "ToolBar",
+        "name": "",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          0,
+          0,
+          244,
+          52
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "Save",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          52,
+          8,
+          36,
+          36
+        ],
+        "parent": "ToolBar"
+      },
+      {
+        "role": "Button",
+        "name": "More",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          8,
+          8,
+          36,
+          36
+        ],
+        "parent": "ToolBar"
+      }
+    ]
+  },
+  {
+    "step": "menu",
+    "status": {
+      "width": 244,
+      "calls": []
+    },
+    "peers": [
+      {
+        "role": "ToolBar",
+        "name": "",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          0,
+          0,
+          244,
+          52
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "Save",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          52,
+          8,
+          36,
+          36
+        ],
+        "parent": "ToolBar"
+      },
+      {
+        "role": "Button",
+        "name": "More",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          8,
+          8,
+          36,
+          36
+        ],
+        "parent": "ToolBar"
+      }
+    ]
+  },
+  {
+    "step": "begin",
+    "status": {
+      "width": 244,
+      "calls": []
+    },
+    "peers": [
+      {
+        "role": "Menu",
+        "name": "More",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          4,
+          47,
+          141,
+          58
+        ]
+      },
+      {
+        "role": "MenuItem",
+        "name": "Duplicate trip",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          9,
+          52,
+          131,
+          24
+        ]
+      },
+      {
+        "role": "MenuItem",
+        "name": "Organize",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          9,
+          76,
+          131,
+          24
+        ]
+      }
+    ]
+  },
+  {
+    "step": "duplicate",
+    "status": {
+      "width": 244,
+      "calls": [
+        "Duplicate trip"
+      ]
+    },
+    "peers": [
+      {
+        "role": "ToolBar",
+        "name": "",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          0,
+          0,
+          244,
+          52
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "Save",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          52,
+          8,
+          36,
+          36
+        ],
+        "parent": "ToolBar"
+      },
+      {
+        "role": "Button",
+        "name": "More",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          8,
+          8,
+          36,
+          36
+        ],
+        "parent": "ToolBar"
+      }
+    ]
+  },
+  {
+    "step": "again",
+    "status": {
+      "width": 244,
+      "calls": [
+        "Duplicate trip"
+      ]
+    },
+    "peers": [
+      {
+        "role": "Menu",
+        "name": "More",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          4,
+          47,
+          141,
+          58
+        ]
+      },
+      {
+        "role": "MenuItem",
+        "name": "Duplicate trip",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          9,
+          52,
+          131,
+          24
+        ]
+      },
+      {
+        "role": "MenuItem",
+        "name": "Organize",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          9,
+          76,
+          131,
+          24
+        ]
+      },
+      {
+        "role": "Menu",
+        "name": "Organize",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          140,
+          71,
+          65,
+          82
+        ]
+      },
+      {
+        "role": "MenuItem",
+        "name": "Pin",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          145,
+          76,
+          55,
+          24
+        ]
+      },
+      {
+        "role": "MenuItem",
+        "name": "Copy",
+        "focused": false,
+        "enabled": false,
+        "selected": false,
+        "bounds": [
+          145,
+          100,
+          55,
+          24
+        ]
+      },
+      {
+        "role": "MenuItem",
+        "name": "Share",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          145,
+          124,
+          55,
+          24
+        ]
+      }
+    ]
+  },
+  {
+    "step": "submenu",
+    "status": {
+      "width": 244,
+      "calls": [
+        "Duplicate trip"
+      ]
+    },
+    "peers": [
+      {
+        "role": "Menu",
+        "name": "More",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          4,
+          47,
+          141,
+          58
+        ]
+      },
+      {
+        "role": "MenuItem",
+        "name": "Duplicate trip",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          9,
+          52,
+          131,
+          24
+        ]
+      },
+      {
+        "role": "MenuItem",
+        "name": "Organize",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          9,
+          76,
+          131,
+          24
+        ]
+      },
+      {
+        "role": "Menu",
+        "name": "Organize",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          140,
+          71,
+          65,
+          82
+        ]
+      },
+      {
+        "role": "MenuItem",
+        "name": "Pin",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          145,
+          76,
+          55,
+          24
+        ]
+      },
+      {
+        "role": "MenuItem",
+        "name": "Copy",
+        "focused": false,
+        "enabled": false,
+        "selected": false,
+        "bounds": [
+          145,
+          100,
+          55,
+          24
+        ]
+      },
+      {
+        "role": "MenuItem",
+        "name": "Share",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          145,
+          124,
+          55,
+          24
+        ]
+      }
+    ]
+  },
+  {
+    "step": "shown-submenu",
+    "status": {
+      "width": 244,
+      "calls": [
+        "Duplicate trip"
+      ]
+    },
+    "peers": [
+      {
+        "role": "Menu",
+        "name": "More",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          4,
+          47,
+          141,
+          58
+        ]
+      },
+      {
+        "role": "MenuItem",
+        "name": "Duplicate trip",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          9,
+          52,
+          131,
+          24
+        ]
+      },
+      {
+        "role": "MenuItem",
+        "name": "Organize",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          9,
+          76,
+          131,
+          24
+        ]
+      },
+      {
+        "role": "Menu",
+        "name": "Organize",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          140,
+          71,
+          65,
+          82
+        ]
+      },
+      {
+        "role": "MenuItem",
+        "name": "Pin",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          145,
+          76,
+          55,
+          24
+        ]
+      },
+      {
+        "role": "MenuItem",
+        "name": "Copy",
+        "focused": false,
+        "enabled": false,
+        "selected": false,
+        "bounds": [
+          145,
+          100,
+          55,
+          24
+        ]
+      },
+      {
+        "role": "MenuItem",
+        "name": "Share",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          145,
+          124,
+          55,
+          24
+        ]
+      }
+    ]
+  },
+  {
+    "step": "skip",
+    "status": {
+      "width": 244,
+      "calls": [
+        "Duplicate trip"
+      ]
+    },
+    "peers": [
+      {
+        "role": "Menu",
+        "name": "More",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          4,
+          47,
+          141,
+          58
+        ]
+      },
+      {
+        "role": "MenuItem",
+        "name": "Duplicate trip",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          9,
+          52,
+          131,
+          24
+        ]
+      },
+      {
+        "role": "MenuItem",
+        "name": "Organize",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          9,
+          76,
+          131,
+          24
+        ]
+      },
+      {
+        "role": "Menu",
+        "name": "Organize",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          140,
+          71,
+          65,
+          82
+        ]
+      },
+      {
+        "role": "MenuItem",
+        "name": "Pin",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          145,
+          76,
+          55,
+          24
+        ]
+      },
+      {
+        "role": "MenuItem",
+        "name": "Copy",
+        "focused": false,
+        "enabled": false,
+        "selected": false,
+        "bounds": [
+          145,
+          100,
+          55,
+          24
+        ]
+      },
+      {
+        "role": "MenuItem",
+        "name": "Share",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          145,
+          124,
+          55,
+          24
+        ]
+      }
+    ]
+  },
+  {
+    "step": "choose",
+    "status": {
+      "width": 244,
+      "calls": [
+        "Duplicate trip",
+        "Share"
+      ]
+    },
+    "peers": [
+      {
+        "role": "ToolBar",
+        "name": "",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          0,
+          0,
+          244,
+          52
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "Save",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          52,
+          8,
+          36,
+          36
+        ],
+        "parent": "ToolBar"
+      },
+      {
+        "role": "Button",
+        "name": "More",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          8,
+          8,
+          36,
+          36
+        ],
+        "parent": "ToolBar"
+      }
+    ]
+  },
+  {
+    "step": "compact",
+    "status": {
+      "width": 180,
+      "calls": [
+        "Duplicate trip",
+        "Share"
+      ]
+    },
+    "peers": [
+      {
+        "role": "ToolBar",
+        "name": "",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          0,
+          0,
+          180,
+          52
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "More",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          8,
+          8,
+          36,
+          36
+        ],
+        "parent": "ToolBar"
+      }
+    ]
+  },
+  {
+    "step": "save",
+    "status": {
+      "width": 180,
+      "calls": [
+        "Duplicate trip",
+        "Share"
+      ]
+    },
+    "peers": [
+      {
+        "role": "Menu",
+        "name": "More",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          4,
+          47,
+          141,
+          82
+        ]
+      },
+      {
+        "role": "MenuItem",
+        "name": "Save",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          9,
+          52,
+          131,
+          24
+        ]
+      },
+      {
+        "role": "MenuItem",
+        "name": "Duplicate trip",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          9,
+          76,
+          131,
+          24
+        ]
+      },
+      {
+        "role": "MenuItem",
+        "name": "Organize",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          9,
+          100,
+          131,
+          24
+        ]
+      }
+    ]
+  },
+  {
+    "step": "wide-again",
+    "status": {
+      "width": 460,
+      "calls": [
+        "Duplicate trip",
+        "Share"
+      ]
+    },
+    "peers": [
+      {
+        "role": "ToolBar",
+        "name": "",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          0,
+          0,
+          460,
+          52
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "Save",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          52,
+          8,
+          36,
+          36
+        ],
+        "parent": "ToolBar"
+      },
+      {
+        "role": "Button",
+        "name": "More",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          8,
+          8,
+          36,
+          36
+        ],
+        "parent": "ToolBar"
+      }
+    ]
+  },
+  {
+    "step": "inline",
+    "status": {
+      "width": 460,
+      "calls": [
+        "Duplicate trip",
+        "Share",
+        "Save"
+      ]
+    },
+    "peers": [
+      {
+        "role": "ToolBar",
+        "name": "",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          0,
+          0,
+          460,
+          52
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "Save",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          52,
+          8,
+          36,
+          36
+        ],
+        "parent": "ToolBar"
+      },
+      {
+        "role": "Button",
+        "name": "More",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          8,
+          8,
+          36,
+          36
+        ],
+        "parent": "ToolBar"
+      }
+    ]
+  },
+  {
+    "step": "access",
+    "status": {
+      "width": 460,
+      "calls": [
+        "Duplicate trip",
+        "Share",
+        "Save"
+      ]
+    },
+    "peers": [
+      {
+        "role": "Menu",
+        "name": "More",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          4,
+          47,
+          141,
+          58
+        ]
+      },
+      {
+        "role": "MenuItem",
+        "name": "Duplicate trip",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          9,
+          52,
+          131,
+          24
+        ]
+      },
+      {
+        "role": "MenuItem",
+        "name": "Organize",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          9,
+          76,
+          131,
+          24
+        ]
+      }
+    ]
+  },
+  {
+    "step": "access-row",
+    "status": {
+      "width": 460,
+      "calls": [
+        "Duplicate trip",
+        "Share",
+        "Save",
+        "Duplicate trip"
+      ]
+    },
+    "peers": [
+      {
+        "role": "ToolBar",
+        "name": "",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          0,
+          0,
+          460,
+          52
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "Save",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          52,
+          8,
+          36,
+          36
+        ],
+        "parent": "ToolBar"
+      },
+      {
+        "role": "Button",
+        "name": "More",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          8,
+          8,
+          36,
+          36
+        ],
+        "parent": "ToolBar"
+      }
+    ]
+  },
+  {
+    "step": "mouse",
+    "status": {
+      "width": 460,
+      "calls": [
+        "Duplicate trip",
+        "Share",
+        "Save",
+        "Duplicate trip"
+      ]
+    },
+    "peers": [
+      {
+        "role": "Menu",
+        "name": "More",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          4,
+          47,
+          141,
+          58
+        ]
+      },
+      {
+        "role": "MenuItem",
+        "name": "Duplicate trip",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          9,
+          52,
+          131,
+          24
+        ]
+      },
+      {
+        "role": "MenuItem",
+        "name": "Organize",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          9,
+          76,
+          131,
+          24
+        ]
+      }
+    ]
+  },
+  {
+    "step": "choose-row",
+    "status": {
+      "width": 460,
+      "calls": [
+        "Duplicate trip",
+        "Share",
+        "Save",
+        "Duplicate trip",
+        "Duplicate trip"
+      ]
+    },
+    "peers": [
+      {
+        "role": "ToolBar",
+        "name": "",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          0,
+          0,
+          460,
+          52
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "Save",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          52,
+          8,
+          36,
+          36
+        ],
+        "parent": "ToolBar"
+      },
+      {
+        "role": "Button",
+        "name": "More",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          8,
+          8,
+          36,
+          36
+        ],
+        "parent": "ToolBar"
+      }
+    ]
+  },
+  {
+    "step": "to-menu",
+    "status": {
+      "width": 460,
+      "calls": [
+        "Duplicate trip",
+        "Share",
+        "Save",
+        "Duplicate trip",
+        "Duplicate trip"
+      ]
+    },
+    "peers": [
+      {
+        "role": "ToolBar",
+        "name": "",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          0,
+          0,
+          460,
+          52
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "Save",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          52,
+          8,
+          36,
+          36
+        ],
+        "parent": "ToolBar"
+      },
+      {
+        "role": "Button",
+        "name": "More",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          8,
+          8,
+          36,
+          36
+        ],
+        "parent": "ToolBar"
+      }
+    ]
+  },
+  {
+    "step": "enter-row",
+    "status": {
+      "width": 460,
+      "calls": [
+        "Duplicate trip",
+        "Share",
+        "Save",
+        "Duplicate trip",
+        "Duplicate trip"
+      ]
+    },
+    "peers": [
+      {
+        "role": "Menu",
+        "name": "More",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          4,
+          47,
+          141,
+          58
+        ]
+      },
+      {
+        "role": "MenuItem",
+        "name": "Duplicate trip",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          9,
+          52,
+          131,
+          24
+        ]
+      },
+      {
+        "role": "MenuItem",
+        "name": "Organize",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          9,
+          76,
+          131,
+          24
+        ]
+      }
+    ]
+  },
+  {
+    "step": "hold",
+    "status": {
+      "width": 460,
+      "calls": [
+        "Duplicate trip",
+        "Share",
+        "Save",
+        "Duplicate trip",
+        "Duplicate trip"
+      ]
+    },
+    "peers": [
+      {
+        "role": "Menu",
+        "name": "More",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          4,
+          47,
+          141,
+          58
+        ]
+      },
+      {
+        "role": "MenuItem",
+        "name": "Duplicate trip",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          9,
+          52,
+          131,
+          24
+        ]
+      },
+      {
+        "role": "MenuItem",
+        "name": "Organize",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          9,
+          76,
+          131,
+          24
+        ]
+      }
+    ]
+  },
+  {
+    "step": "conflict",
+    "status": {
+      "width": 180,
+      "calls": [
+        "Duplicate trip",
+        "Share",
+        "Save",
+        "Duplicate trip",
+        "Duplicate trip"
+      ]
+    },
+    "peers": [
+      {
+        "role": "ToolBar",
+        "name": "",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          0,
+          0,
+          180,
+          52
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "More",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          8,
+          8,
+          36,
+          36
+        ],
+        "parent": "ToolBar"
+      }
+    ]
+  },
+  {
+    "step": "late",
+    "status": {
+      "width": 180,
+      "calls": [
+        "Duplicate trip",
+        "Share",
+        "Save",
+        "Duplicate trip",
+        "Duplicate trip"
+      ]
+    },
+    "peers": [
+      {
+        "role": "ToolBar",
+        "name": "",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          0,
+          0,
+          180,
+          52
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "More",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          8,
+          8,
+          36,
+          36
+        ],
+        "parent": "ToolBar"
+      }
+    ]
+  },
+  {
+    "step": "again-wide",
+    "status": {
+      "width": 460,
+      "calls": [
+        "Duplicate trip",
+        "Share",
+        "Save",
+        "Duplicate trip",
+        "Duplicate trip"
+      ]
+    },
+    "peers": [
+      {
+        "role": "ToolBar",
+        "name": "",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          0,
+          0,
+          460,
+          52
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "Save",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          52,
+          8,
+          36,
+          36
+        ],
+        "parent": "ToolBar"
+      },
+      {
+        "role": "Button",
+        "name": "More",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          8,
+          8,
+          36,
+          36
+        ],
+        "parent": "ToolBar"
+      }
+    ]
+  },
+  {
+    "step": "trigger",
+    "status": {
+      "width": 460,
+      "calls": [
+        "Duplicate trip",
+        "Share",
+        "Save",
+        "Duplicate trip",
+        "Duplicate trip"
+      ]
+    },
+    "peers": [
+      {
+        "role": "ToolBar",
+        "name": "",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          0,
+          0,
+          460,
+          52
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "Save",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          52,
+          8,
+          36,
+          36
+        ],
+        "parent": "ToolBar"
+      },
+      {
+        "role": "Button",
+        "name": "More",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          8,
+          8,
+          36,
+          36
+        ],
+        "parent": "ToolBar"
+      }
+    ]
+  },
+  {
+    "step": "last",
+    "status": {
+      "width": 460,
+      "calls": [
+        "Duplicate trip",
+        "Share",
+        "Save",
+        "Duplicate trip",
+        "Duplicate trip"
+      ]
+    },
+    "peers": [
+      {
+        "role": "Menu",
+        "name": "More",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          4,
+          47,
+          141,
+          58
+        ]
+      },
+      {
+        "role": "MenuItem",
+        "name": "Duplicate trip",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          9,
+          52,
+          131,
+          24
+        ]
+      },
+      {
+        "role": "MenuItem",
+        "name": "Organize",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          9,
+          76,
+          131,
+          24
+        ]
+      }
+    ]
+  },
+  {
+    "step": "remove",
+    "status": {
+      "width": 460,
+      "calls": [
+        "Duplicate trip",
+        "Share",
+        "Save",
+        "Duplicate trip",
+        "Duplicate trip"
+      ]
+    },
+    "peers": [
+      {
+        "role": "ToolBar",
+        "name": "",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          0,
+          0,
+          460,
+          52
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "Save",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          8,
+          8,
+          36,
+          36
+        ],
+        "parent": "ToolBar"
+      }
+    ]
+  },
+  {
+    "step": "call",
+    "status": {
+      "width": 460,
+      "calls": [
+        "Duplicate trip",
+        "Share",
+        "Save",
+        "Duplicate trip",
+        "Duplicate trip",
+        "Save"
+      ]
+    },
+    "peers": [
+      {
+        "role": "ToolBar",
+        "name": "",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          0,
+          0,
+          460,
+          52
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "Save",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          8,
+          8,
+          36,
+          36
+        ],
+        "parent": "ToolBar"
+      }
+    ]
+  }
+]

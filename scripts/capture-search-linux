@@ -1,17 +1,28 @@
 #!/bin/bash
-# Run the public search example against its own X11, accessibility bus and software Vulkan device.
+# Run a public desktop example against its own X11, accessibility bus and software Vulkan device.
 set -euo pipefail
+plan=
+if [[ ${1:-} == --toolbar ]]; then
+    plan=${2:?Expected a toolbar plan from scripts/verify-toolbar-guests.py}
+    shift 2
+fi
 if (( $# < 1 || $# > 2 )); then
-    echo "Usage: $0 unused-output-directory [search executable]" >&2
+    echo "Usage: $0 [--toolbar plan.json] unused-output-directory [executable]" >&2
     exit 2
 fi
 root=$(cd "$(dirname "$0")/.." && pwd)
-binary=${2:-$root/ports/linux/target/debug/examples/search}
+example=search
+if [[ -n "$plan" ]]; then example=adaptive_toolbar; fi
+binary=${2:-$root/ports/linux/target/debug/examples/$example}
 [[ -f "$binary" && -x "$binary" ]] || { echo "Missing executable $binary" >&2; exit 1; }
 binary=$(realpath -- "$binary")
 mkdir -- "$1"
 out=$(cd "$1" && pwd)
-python3 "$root/scripts/verify-search-guests.py" --plan "$out/plan.json"
+if [[ -n "$plan" ]]; then
+    cp -- "$plan" "$out/plan.json"
+else
+    python3 "$root/scripts/verify-search-guests.py" --plan "$out/plan.json"
+fi
 
 runtime=$(mktemp -d)
 trap 'rm -rf -- "$runtime"' EXIT
@@ -23,4 +34,4 @@ export LP_NUM_THREADS=3 LC_ALL=C.UTF-8
 xvfb-run -a -s '-screen 0 1024x720x24 -nolisten tcp' dbus-run-session -- \
     "$root/scripts/ubuntu-software-vulkan" /usr/bin/python3 -Bu "$root/ports/linux/search_panel.py" \
     "$binary" "$out" "$out/plan.json" > "$out/session.log" 2>&1 || { tail -n 24 "$out/session.log" >&2; exit 1; }
-echo "Captured search and recovery in $out"
+echo "Captured $example in $out"

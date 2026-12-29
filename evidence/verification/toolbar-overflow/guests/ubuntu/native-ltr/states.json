@@ -1,0 +1,916 @@
+[
+  {
+    "step": "width-0",
+    "status": {
+      "width": 640.0,
+      "calls": []
+    },
+    "peers": [
+      {
+        "role": "tool bar",
+        "name": "",
+        "bounds": [
+          0,
+          0,
+          640,
+          52
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "Places",
+        "bounds": [
+          12,
+          14,
+          335,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Previous",
+        "bounds": [
+          359,
+          8,
+          36,
+          36
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Next",
+        "bounds": [
+          404,
+          8,
+          36,
+          36
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Pin",
+        "bounds": [
+          454,
+          8,
+          36,
+          36
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Copy",
+        "bounds": [
+          499,
+          8,
+          36,
+          36
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": false
+      },
+      {
+        "role": "button",
+        "name": "Share",
+        "bounds": [
+          544,
+          8,
+          36,
+          36
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Add",
+        "bounds": [
+          596,
+          8,
+          36,
+          36
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "width-1",
+    "status": {
+      "width": 560.0,
+      "calls": []
+    },
+    "peers": [
+      {
+        "role": "tool bar",
+        "name": "",
+        "bounds": [
+          0,
+          0,
+          560,
+          52
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "Places",
+        "bounds": [
+          12,
+          14,
+          255,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Previous",
+        "bounds": [
+          279,
+          8,
+          36,
+          36
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Next",
+        "bounds": [
+          324,
+          8,
+          36,
+          36
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Pin",
+        "bounds": [
+          374,
+          8,
+          36,
+          36
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Copy",
+        "bounds": [
+          419,
+          8,
+          36,
+          36
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": false
+      },
+      {
+        "role": "button",
+        "name": "Share",
+        "bounds": [
+          464,
+          8,
+          36,
+          36
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Add",
+        "bounds": [
+          516,
+          8,
+          36,
+          36
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "width-2",
+    "status": {
+      "width": 540.0,
+      "calls": []
+    },
+    "peers": [
+      {
+        "role": "tool bar",
+        "name": "",
+        "bounds": [
+          0,
+          0,
+          540,
+          52
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "Places",
+        "bounds": [
+          12,
+          14,
+          235,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Previous",
+        "bounds": [
+          259,
+          8,
+          36,
+          36
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Next",
+        "bounds": [
+          304,
+          8,
+          36,
+          36
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Pin",
+        "bounds": [
+          354,
+          8,
+          36,
+          36
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Copy",
+        "bounds": [
+          399,
+          8,
+          36,
+          36
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": false
+      },
+      {
+        "role": "button",
+        "name": "Share",
+        "bounds": [
+          444,
+          8,
+          36,
+          36
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Add",
+        "bounds": [
+          496,
+          8,
+          36,
+          36
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "width-3",
+    "status": {
+      "width": 520.0,
+      "calls": []
+    },
+    "peers": [
+      {
+        "role": "tool bar",
+        "name": "",
+        "bounds": [
+          0,
+          0,
+          520,
+          52
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "Places",
+        "bounds": [
+          12,
+          14,
+          232,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Previous",
+        "bounds": [
+          256,
+          8,
+          36,
+          36
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Next",
+        "bounds": [
+          301,
+          8,
+          36,
+          36
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "More",
+        "bounds": [
+          476,
+          8,
+          36,
+          36
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "width-4",
+    "status": {
+      "width": 440.0,
+      "calls": []
+    },
+    "peers": [
+      {
+        "role": "tool bar",
+        "name": "",
+        "bounds": [
+          0,
+          0,
+          440,
+          52
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "Places",
+        "bounds": [
+          12,
+          14,
+          232,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Previous",
+        "bounds": [
+          256,
+          8,
+          36,
+          36
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Next",
+        "bounds": [
+          301,
+          8,
+          36,
+          36
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "More",
+        "bounds": [
+          396,
+          8,
+          36,
+          36
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "width-5",
+    "status": {
+      "width": 400.0,
+      "calls": []
+    },
+    "peers": [
+      {
+        "role": "tool bar",
+        "name": "",
+        "bounds": [
+          0,
+          0,
+          400,
+          52
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "Places",
+        "bounds": [
+          12,
+          14,
+          232,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Previous",
+        "bounds": [
+          256,
+          8,
+          36,
+          36
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Next",
+        "bounds": [
+          301,
+          8,
+          36,
+          36
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "More",
+        "bounds": [
+          356,
+          8,
+          36,
+          36
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "width-6",
+    "status": {
+      "width": 360.0,
+      "calls": []
+    },
+    "peers": [
+      {
+        "role": "tool bar",
+        "name": "",
+        "bounds": [
+          0,
+          0,
+          360,
+          52
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "Places",
+        "bounds": [
+          12,
+          14,
+          232,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "More",
+        "bounds": [
+          316,
+          8,
+          36,
+          36
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "width-7",
+    "status": {
+      "width": 320.0,
+      "calls": []
+    },
+    "peers": [
+      {
+        "role": "tool bar",
+        "name": "",
+        "bounds": [
+          0,
+          0,
+          320,
+          52
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "Places",
+        "bounds": [
+          12,
+          14,
+          232,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "More",
+        "bounds": [
+          276,
+          8,
+          36,
+          36
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "width-8",
+    "status": {
+      "width": 280.0,
+      "calls": []
+    },
+    "peers": [
+      {
+        "role": "tool bar",
+        "name": "",
+        "bounds": [
+          0,
+          0,
+          280,
+          52
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "Places",
+        "bounds": [
+          12,
+          14,
+          212,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "More",
+        "bounds": [
+          236,
+          8,
+          36,
+          36
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "width-9",
+    "status": {
+      "width": 240.0,
+      "calls": []
+    },
+    "peers": [
+      {
+        "role": "tool bar",
+        "name": "",
+        "bounds": [
+          0,
+          0,
+          240,
+          52
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "Places",
+        "bounds": [
+          12,
+          14,
+          172,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "More",
+        "bounds": [
+          196,
+          8,
+          36,
+          36
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "width-10",
+    "status": {
+      "width": 200.0,
+      "calls": []
+    },
+    "peers": [
+      {
+        "role": "tool bar",
+        "name": "",
+        "bounds": [
+          0,
+          0,
+          200,
+          52
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "Places",
+        "bounds": [
+          12,
+          14,
+          132,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "More",
+        "bounds": [
+          156,
+          8,
+          36,
+          36
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "width-11",
+    "status": {
+      "width": 640.0,
+      "calls": []
+    },
+    "peers": [
+      {
+        "role": "tool bar",
+        "name": "",
+        "bounds": [
+          0,
+          0,
+          640,
+          52
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "Places",
+        "bounds": [
+          12,
+          14,
+          335,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Previous",
+        "bounds": [
+          359,
+          8,
+          36,
+          36
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Next",
+        "bounds": [
+          404,
+          8,
+          36,
+          36
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Pin",
+        "bounds": [
+          454,
+          8,
+          36,
+          36
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Copy",
+        "bounds": [
+          499,
+          8,
+          36,
+          36
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": false
+      },
+      {
+        "role": "button",
+        "name": "Share",
+        "bounds": [
+          544,
+          8,
+          36,
+          36
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Add",
+        "bounds": [
+          596,
+          8,
+          36,
+          36
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  }
+]

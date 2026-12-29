@@ -1,4 +1,4 @@
-# Drive only the foreground search window on a disposable Windows desktop at 96 dpi.
+# Drive only the foreground search or toolbar window on a disposable Windows desktop at 96 dpi.
 param([Parameter(Mandatory=$true)][string]$Executable,
       [Parameter(Mandatory=$true)][string]$Plan,
       [Parameter(Mandatory=$true)][string]$OutputDirectory)
@@ -7,7 +7,7 @@ Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes,System.Windows.Forms
 Add-Type -TypeDefinition @'
 using System;
 using System.Runtime.InteropServices;
-public static class SearchWindow {
+public static class StudyWindow {
     [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
     [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
     [DllImport("user32.dll")] public static extern uint GetDpiForWindow(IntPtr h);
@@ -17,18 +17,18 @@ public static class SearchWindow {
     [DllImport("user32.dll")] public static extern void mouse_event(uint flags, uint dx, uint dy, uint buttons, UIntPtr info);
 }
 '@
-$null = [SearchWindow]::SetThreadDpiAwarenessContext([IntPtr](-4))
+$null = [StudyWindow]::SetThreadDpiAwarenessContext([IntPtr](-4))
 $null = New-Item -ItemType Directory -Path $OutputDirectory
 $os = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion'
 function Confirm-Focus {
-    if ([SearchWindow]::GetForegroundWindow() -ne $handle) {throw 'Search lost focus'}
+    if ([StudyWindow]::GetForegroundWindow() -ne $handle) {throw 'Example lost focus'}
 }
 function Move-Pointer([int]$X,[int]$Y) {
     Confirm-Focus
-    if (![SearchWindow]::SetCursorPos(($left+$X),($top+$Y))) {throw 'Cursor failed'}
+    if (![StudyWindow]::SetCursorPos(($left+$X),($top+$Y))) {throw 'Cursor failed'}
 }
 function Press-Button([uint32]$Flags) {
-    [SearchWindow]::mouse_event($Flags,0,0,0,[UIntPtr]::Zero)
+    [StudyWindow]::mouse_event($Flags,0,0,0,[UIntPtr]::Zero)
 }
 $env:GLASS_TRACE_FIXTURE = '1'
 [ordered]@{os="Windows 11";build="$($os.CurrentBuild).$($os.UBR)";dpi=96;input='SendKeys, UI Automation and pointer'} |
@@ -43,11 +43,15 @@ function Read-Peers {
     foreach ($node in Get-Peers) {
         $item = $node.Current
         $role = $item.ControlType.ProgrammaticName -replace '^ControlType\.', ''
-        if ($role -notin @('Edit','Text','Button','RadioButton','ListItem')) {continue}
+        if ($role -notin @('Edit','Text','Button','RadioButton','ListItem','Menu','MenuItem','SplitButton','ToolBar')) {continue}
         $box=$item.BoundingRectangle
         if ($box.IsEmpty) {continue}
         $record=[ordered]@{role=$role;name=$item.Name;focused=$item.HasKeyboardFocus;enabled=$item.IsEnabled;
             selected=$false;bounds=@(($box.X-$left),($box.Y-$top),$box.Width,$box.Height)}
+        if ($case.toolbar -and $role -eq 'Button') {
+            $parent=[Windows.Automation.TreeWalker]::RawViewWalker.GetParent($node)
+            $record.parent=$parent.Current.ControlType.ProgrammaticName -replace '^ControlType\.', ''
+        }
         $pattern=$null
         if ($node.TryGetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern,[ref]$pattern)) {
             $record.selected=$pattern.Current.IsSelected
@@ -66,7 +70,8 @@ function Click-Point([int]$X,[int]$Y) {
 }
 
 $keys=@{down='{DOWN}';up='{UP}';escape='{ESC}';enter='{ENTER}';Tab='{TAB}';space=' ';backspace='{BACKSPACE}';
-        'ctrl-Page_Down'='^{PGDN}';'ctrl-Page_Up'='^{PGUP}';F2='{F2}';F3='{F3}';F4='{F4}'}
+        'ctrl-Page_Down'='^{PGDN}';'ctrl-Page_Up'='^{PGUP}';F2='{F2}';F3='{F3}';F4='{F4}';F5='{F5}';F6='{F6}';
+        left='{LEFT}';right='{RIGHT}';'shift-Tab'='+{TAB}'}
 foreach ($case in (Get-Content -Raw $Plan | ConvertFrom-Json)) {
     $mode = $case.mode
     $folder = Join-Path $OutputDirectory $mode
@@ -74,6 +79,7 @@ foreach ($case in (Get-Content -Raw $Plan | ConvertFrom-Json)) {
     $launch = @{FilePath=$Executable;PassThru=$true;RedirectStandardOutput=(Join-Path $folder 'app.log');
                 RedirectStandardError=(Join-Path $folder 'app.err')}
     if ($mode -eq 'water') {$launch.ArgumentList = '--water'}
+    if ($case.toolbar) {$launch.ArgumentList = '--overflow-study ' + ($case.toolbar -join ' ')}
     if ($case.text) {
         $labels = Join-Path $folder 'labels.json'
         [IO.File]::WriteAllText($labels,($case.text | ConvertTo-Json),[Text.UTF8Encoding]::new($false))
@@ -86,17 +92,17 @@ foreach ($case in (Get-Content -Raw $Plan | ConvertFrom-Json)) {
         for ($i=0;$i -lt 80;$i++) {
             Start-Sleep -Milliseconds 150
             $app.Refresh()
-            if ($app.HasExited) {throw 'Search exited early'}
+            if ($app.HasExited) {throw 'Example exited early'}
             $handle = $app.MainWindowHandle
             if ($handle -ne [IntPtr]::Zero) {break}
         }
-        if ($handle -eq [IntPtr]::Zero) {throw 'Missing search window'}
-        $null = [SearchWindow]::SetForegroundWindow($handle)
+        if ($handle -eq [IntPtr]::Zero) {throw 'Missing example window'}
+        $null = [StudyWindow]::SetForegroundWindow($handle)
         Start-Sleep -Milliseconds 600
         Confirm-Focus
-        if ([SearchWindow]::GetDpiForWindow($handle) -ne 96) {throw 'Expected 96 DPI'}
+        if ([StudyWindow]::GetDpiForWindow($handle) -ne 96) {throw 'Expected 96 DPI'}
         [long]$origin=0
-        if (![SearchWindow]::ClientToScreen($handle,[ref]$origin)) {throw 'Missing client origin'}
+        if (![StudyWindow]::ClientToScreen($handle,[ref]$origin)) {throw 'Missing client origin'}
         $left=[BitConverter]::ToInt32([BitConverter]::GetBytes($origin),0)
         $top=[BitConverter]::ToInt32([BitConverter]::GetBytes($origin),4)
         # A foreground HWND and the first UIA tree can precede the D3D frame.
@@ -111,7 +117,7 @@ foreach ($case in (Get-Content -Raw $Plan | ConvertFrom-Json)) {
                 if ($pixel.R -gt 12 -or $pixel.G -gt 12 -or $pixel.B -gt 12) {break}
                 Start-Sleep -Milliseconds 100
             }
-            if ($i -eq 150) {throw "No rendered search in $mode"}
+            if ($i -eq 150) {throw "No content in $mode"}
         } finally {
             $dc.Dispose()
             $probe.Dispose()
@@ -121,13 +127,23 @@ foreach ($case in (Get-Content -Raw $Plan | ConvertFrom-Json)) {
             Write-Output "$mode $line"
             $name,$action,$one,$two=$line -split ' '
             Confirm-Focus
-            if ($action -in @('invoke','click')) {
-                $label=if ($action -eq 'click' -or $one -eq 'action') {$case.text[2]} else {$one}
-                $peer=Get-Peers | Where-Object {$_.Current.Name -eq $label} | Select-Object -First 1
+            if ($action -in @('invoke','click','hold-item')) {
+                $label=if ($case.toolbar) {$one.Replace('_',' ')} elseif ($action -eq 'click' -or $one -eq 'action') {$case.text[2]} else {$one}
+                $peer=Get-Peers | Where-Object {
+                    $_.Current.Name -eq $label -and $_.Current.ControlType.ProgrammaticName -ne 'ControlType.Menu'
+                } | Select-Object -First 1
                 if (!$peer) {throw "Missing accessible $label"}
-                if ($action -eq 'click') {
+                if ($action -ne 'invoke') {
                     $box=$peer.Current.BoundingRectangle
-                    Click-Point ($box.X-$left+$box.Width/2) ($box.Y-$top+$box.Height/2)
+                    $x=$box.X-$left+$box.Width/2
+                    $y=$box.Y-$top+$box.Height/2
+                    if ($action -eq 'click') {
+                        Click-Point $x $y
+                    } else {
+                        Move-Pointer $x $y
+                        Press-Button 2
+                        $held=$true
+                    }
                 } else {
                     $pattern=$null
                     if ($peer.TryGetCurrentPattern([Windows.Automation.InvokePattern]::Pattern,[ref]$pattern)) {
@@ -138,7 +154,7 @@ foreach ($case in (Get-Content -Raw $Plan | ConvertFrom-Json)) {
                 }
             } elseif ($action -eq 'wheel') {
                 Move-Pointer 150 80
-                [SearchWindow]::mouse_event(2048,0,0,4294966096,[UIntPtr]::Zero)
+                [StudyWindow]::mouse_event(2048,0,0,4294966096,[UIntPtr]::Zero)
             } elseif ($action -eq 'hold') {
                 Move-Pointer $one $two
                 Press-Button 2
@@ -152,12 +168,25 @@ foreach ($case in (Get-Content -Raw $Plan | ConvertFrom-Json)) {
                 $key=if ($keys.ContainsKey($action)) {$keys[$action]} else {$action}
                 [Windows.Forms.SendKeys]::SendWait($key)
             }
-            Start-Sleep -Milliseconds 300
+            if ($case.toolbar -and $case.toolbar[0] -eq 'custom') {
+                Start-Sleep -Milliseconds 510
+            } else {
+                Start-Sleep -Milliseconds 300
+            }
             Confirm-Focus
             $peers=@(Read-Peers)
-            $status=Get-Content (Join-Path $folder 'app.log') | Where-Object {$_ -match '^(search state |recovery calls )'} | Select-Object -Last 1
-            if (!$status) {throw "Missing host state at $name"}
-            $null=$states.Add([ordered]@{step=$name;status=[string]$status;peers=$peers})
+            $log=Get-Content (Join-Path $folder 'app.log')
+            if ($case.toolbar) {
+                $pane=$log | Where-Object {$_ -match '^toolbar pane '} | Select-Object -Last 1
+                if (!$pane) {throw "Missing toolbar state at $name"}
+                $calls=@($log | Where-Object {$_ -match '^toolbar action '} | ForEach-Object {$_ -replace '^toolbar action ',''})
+                $status=[ordered]@{width=[double]($pane -replace '^toolbar pane ','');calls=$calls}
+            } else {
+                # Strip the FileSystem provider metadata before serializing each line.
+                $status=[string]($log | Where-Object {$_ -match '^(search state |recovery calls )'} | Select-Object -Last 1)
+                if (!$status) {throw "Missing host state at $name"}
+            }
+            $null=$states.Add([ordered]@{step=$name;status=$status;peers=$peers})
             $states | ConvertTo-Json -Depth 5 | Set-Content -Encoding UTF8 (Join-Path $folder 'states.json')
             $bitmap = [Drawing.Bitmap]::new($case.width,$case.height)
             $graphics = [Drawing.Graphics]::FromImage($bitmap)

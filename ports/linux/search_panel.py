@@ -1,4 +1,4 @@
-"""Exercise the public search example through X11 and AT-SPI."""
+"""Exercise the search and toolbar examples through X11 and AT-SPI."""
 from contextlib import ExitStack
 import json
 import os
@@ -36,9 +36,9 @@ def nodes(app):
 def send(wid, app, args, label):
     if not args:
         return
-    if args[0] in ("click", "invoke"):
-        target = label if len(args) == 1 or args[1] == "action" else args[1]
-        node = next(n for n in descendants(app) if n.get_name() == target)
+    if args[0] in ("click", "invoke", "hold-item"):
+        target = label if len(args) == 1 or args[1] == "action" else args[1].replace("_", " ")
+        node = next(n for n in descendants(app) if n.get_name() == target and n.get_role_name() != "menu")
         if args[0] == "invoke":
             action = node.get_action_iface()
             index = next(i for i in range(action.get_n_actions()) if action.get_action_name(i) == "click")
@@ -46,7 +46,8 @@ def send(wid, app, args, label):
                 raise RuntimeError(f"Cannot invoke {target}")
             return
         box = node.get_component_iface().get_extents(Atspi.CoordType.WINDOW)
-        args = [box.x + box.width // 2, box.y + box.height // 2]
+        prefix = ["hold"] if args[0] == "hold-item" else []
+        args = prefix + [box.x + box.width // 2, box.y + box.height // 2]
     if args[0] == "wheel":
         panel.command("xdotool", "mousemove", "--window", wid, 150, 80, "click", "--repeat", 9, "--delay", 22, 5)
     elif args[0] == "release":
@@ -58,7 +59,7 @@ def send(wid, app, args, label):
     else:
         key = args[0]
         name = {"enter":"Return", "backspace":"BackSpace", "escape":"Escape",
-                "down":"Down", "up":"Up"}.get(key, key.replace("-", "+"))
+                "down":"Down", "up":"Up", "left":"Left", "right":"Right"}.get(key, key.replace("-", "+"))
         panel.command("xdotool", "key", "--delay", 35, panel.keycode(name))
 
 
@@ -79,6 +80,9 @@ def study(binary, output, case):
     label = None
     title = "Glass search"
     args = ["--water"] if case["mode"] == "water" else []
+    if "toolbar" in case:
+        title = "Toolbar overflow"
+        args = ["--overflow-study", *case["toolbar"]]
     if "text" in case:
         labels = folder / "labels.json"
         labels.write_text(json.dumps(case["text"]))
@@ -99,14 +103,21 @@ def study(binary, output, case):
                 name, *action = line.split()
                 print(case["mode"], name)
                 send(wid, app, action, label)
-                time.sleep(.27 if action else .65)
+                if "toolbar" in case:
+                    time.sleep(.50 if case["toolbar"][0] == "custom" else .21)
+                else:
+                    time.sleep(.27 if action else .65)
                 peers = read_snapshot(lambda: nodes(app))
                 # The first AT-SPI tree can arrive before Vulkan presents a frame.
                 path = folder / f"{name}.png"
                 before = (folder / "initial.png").read_bytes() if name == "below" else None
                 eventually(lambda: rendered(wid, path, before), f"No new rendered content in {path}")
                 log = (folder / "app.log").read_text().splitlines()
-                state = next(l for l in reversed(log) if l.startswith(("search state ", "recovery calls ")))
+                if "toolbar" in case:
+                    state = dict(width=float(next(l.split()[-1] for l in reversed(log) if l.startswith("toolbar pane "))),
+                                 calls=[l.removeprefix("toolbar action ") for l in log if l.startswith("toolbar action ")])
+                else:
+                    state = next(l for l in reversed(log) if l.startswith(("search state ", "recovery calls ")))
                 history.append(dict(step=name, status=state, peers=peers))
                 (folder / "states.json").write_text(json.dumps(history, indent=2) + "\n")
         finally:
