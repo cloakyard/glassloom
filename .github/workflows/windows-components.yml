@@ -27,6 +27,12 @@ on:
       - 'ports/windows/touch_input.py'
       - 'ports/windows/field_provider.py'
       - 'ports/windows/direction_access.py'
+      - 'ports/windows/edit_commands.py'
+      - 'scripts/edit_replay.py'
+      - 'crates/glassloom/examples/library.rs'
+      - 'crates/glassloom/examples/library/**'
+      - 'crates/glassloom/examples/search.rs'
+      - 'crates/glassloom/examples/search/**'
       - 'ports/windows/edit_ime.py'
       - 'ports/windows/edit_pinyin.py'
       - 'scripts/candidate_panels.py'
@@ -126,7 +132,7 @@ jobs:
         shell: bash
         run: |
           ./scripts/prepare
-          cargo build --locked -p glassloom --features windows-glass --example collections --example adaptive --example paths --example splits --example scroll_bars --example waypoints --example switch --example menu --example calendar --example rows --example touch_targets --example touch_edit --example stepper --example slider
+          cargo build --locked -p glassloom --features windows-glass --example collections --example adaptive --example paths --example splits --example scroll_bars --example waypoints --example switch --example menu --example calendar --example rows --example touch_targets --example touch_edit --example library --example search --example stepper --example slider
       - name: Prepare the Windows recording
         shell: pwsh
         run: |
@@ -150,6 +156,9 @@ jobs:
             target/components/pen
             target/components/environment.json
           if-no-files-found: warn
+      - name: Check standalone editing shortcuts, clipboard and masked exports
+        if: ${{ !cancelled() }}
+        run: python ports/windows/edit_commands.py target/debug/examples target/components/edit-commands
       - name: Replay Windows composition, cancellation and candidate placement
         if: ${{ !cancelled() }}
         run: |
