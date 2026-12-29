@@ -69,15 +69,43 @@ export function createContainerShape(bounds, radius, {direction = "ltr", style =
   return {radiusIn, radiiIn, relative, concentric};
 }
 
+const blends = new Set(["normal", "multiply", "screen", "overlay", "darken", "lighten",
+  "color-dodge", "color-burn", "hard-light", "soft-light", "difference", "exclusion",
+  "hue", "saturation", "color", "luminosity"]);
+
 // Register hit regions while painting. A region retains the transform, fill
 // rule and complete clip stack from its own draw, even after a later restore.
 export function mountCanvas(canvas, {width, height, draw, minRasterScale = 1}) {
   if (![width, height].every(v => Number.isFinite(v) && v > 0)) throw new RangeError("Invalid canvas size");
   if (![1,2,4].includes(minRasterScale)) throw new RangeError("Expected a 1×, 2× or 4× sample grid");
-  const raster = minRasterScale === 1 ? canvas : document.createElement("canvas");
+  const doc = canvas.ownerDocument, win = doc.defaultView ?? window;
+  const raster = minRasterScale === 1 ? canvas : doc.createElement("canvas");
   const ctx = raster.getContext("2d");
   const clips = [], regions = [];
-  let disposed = false, container;
+  let disposed = false, container, painted = false, symbols = new WeakMap();
+  // One isolated raster per live symbol per scene. Translation, reflection,
+  // opacity and blend are properties of a stamp, not of the original art.
+  function resolve(symbol) {
+    const {width: w, height: h, paint, version} = symbol;
+    const old = symbols.get(symbol);
+    if (old && old.paint === paint && old.version === version && old.w === w && old.h === h
+        && old.rasterWidth === raster.width && old.rasterHeight === raster.height) return old;
+    const rw = Math.max(1, Math.round(w * raster.width / width));
+    const rh = Math.max(1, Math.round(h * raster.height / height));
+    if (![w, h].every(v => v > 0 && Number.isFinite(v)) || typeof paint !== "function"
+        || !Number.isSafeInteger(rw) || !Number.isSafeInteger(rh)) throw new TypeError("Invalid canvas symbol");
+    const image = doc.createElement("canvas");
+    image.width = rw;
+    image.height = rh;
+    const layer = image.getContext("2d");
+    layer.setTransform(rw / w, 0, 0, rh / h, 0, 0);
+    paint(layer);
+    const bounds = new Path2D();
+    bounds.rect(0, 0, w, h);
+    const entry = {image, bounds, paint, version, w, h, rasterWidth: raster.width, rasterHeight: raster.height};
+    symbols.set(symbol, entry);
+    return entry;
+  }
   function contour(path, rule) {
     const fixed = new Path2D();
     fixed.addPath(path, ctx.getTransform());
@@ -99,6 +127,30 @@ export function mountCanvas(canvas, {width, height, draw, minRasterScale = 1}) {
   }
   const drawing = {
     context: ctx,
+    symbol(symbol, x, y, {opacity = 1, blendMode = "normal", id} = {}) {
+      if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(opacity)
+          || opacity < 0 || opacity > 1 || !blends.has(blendMode)) {
+        throw new RangeError("Invalid symbol position, opacity or blend mode");
+      }
+      if (!opacity || !ctx.globalAlpha) return;
+      const {image, bounds, w, h} = resolve(symbol);
+      if (id === undefined && opacity === 1 && blendMode === "normal" && ctx.globalCompositeOperation === "source-over") {
+        ctx.drawImage(image, x, y, w, h);
+        return;
+      }
+      ctx.save();
+      try {
+        ctx.translate(x, y);
+        ctx.globalAlpha *= opacity;
+        ctx.globalCompositeOperation = blendMode === "normal" ? "source-over" : blendMode;
+        ctx.drawImage(image, 0, 0, w, h);
+        if (id !== undefined) {
+          const shapes = [...clips, contour(bounds, "nonzero")];
+          if (symbol.hitPath) shapes.push(contour(symbol.hitPath, "nonzero"));
+          regions.push({id, shapes});
+        }
+      } finally { ctx.restore(); }
+    },
     fill(path, color, {rule = "nonzero", id} = {}) {
       ctx.fillStyle = color;
       ctx.fill(path, rule);
@@ -150,21 +202,30 @@ export function mountCanvas(canvas, {width, height, draw, minRasterScale = 1}) {
     },
     translated(x, y, paint) { scoped(() => ctx.translate(x, y), paint); },
   };
-  function redraw() {
+  function render(resize) {
     if (disposed) return;
     const bounds = canvas.getBoundingClientRect();
-    regions.length = 0;
-    if (!bounds.width || !bounds.height) return;
+    if (!bounds.width || !bounds.height) {
+      regions.length = 0;
+      painted = false;
+      return;
+    }
     // Match the shared surface's backing size. Supersampling changes only
     // the intermediate raster, including after zoom or a display change.
-    const scale = Math.min(devicePixelRatio, 3);
+    const scale = Math.min(win.devicePixelRatio, 3);
     const w = Math.max(1, Math.round(bounds.width * scale));
     const h = Math.max(1, Math.round(bounds.height * scale));
+    const rw = raster === canvas ? w : Math.max(w, Math.round(bounds.width * minRasterScale));
+    const rh = raster === canvas ? h : Math.max(h, Math.round(bounds.height * minRasterScale));
+    // The first observer delivery and a window resize can describe exactly
+    // the frame already on screen. A caller's explicit redraw always paints.
+    if (resize && painted && canvas.width === w && canvas.height === h
+        && raster.width === rw && raster.height === rh) return;
+    painted = false;
+    regions.length = 0;
     if (w !== canvas.width) canvas.width = w;
     if (h !== canvas.height) canvas.height = h;
     if (raster !== canvas) {
-      const rw = Math.max(w, Math.round(bounds.width * minRasterScale));
-      const rh = Math.max(h, Math.round(bounds.height * minRasterScale));
       if (raster.width !== rw) raster.width = rw;
       if (raster.height !== rh) raster.height = rh;
     }
@@ -176,6 +237,7 @@ export function mountCanvas(canvas, {width, height, draw, minRasterScale = 1}) {
       output.imageSmoothingQuality = "high";
       output.drawImage(raster, 0, 0, w, h);
     }
+    painted = true;
   }
   function hitTest(clientX, clientY) {
     const bounds = canvas.getBoundingClientRect();
@@ -196,14 +258,17 @@ export function mountCanvas(canvas, {width, height, draw, minRasterScale = 1}) {
     }
     return null;
   }
-  const observer = new ResizeObserver(redraw);
-  observer.observe(canvas);
-  window.addEventListener("resize", redraw);
+  const redraw = () => render(false);
+  const resize = () => render(true);
+  const observer = new win.ResizeObserver(resize);
   redraw();
+  observer.observe(canvas);
+  win.addEventListener("resize", resize);
   return {redraw, hitTest, destroy() {
     disposed = true;
     regions.length = 0;
-    window.removeEventListener("resize", redraw);
+    symbols = new WeakMap();
+    win.removeEventListener("resize", resize);
     observer.disconnect();
   }};
 }
