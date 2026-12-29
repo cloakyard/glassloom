@@ -25,18 +25,35 @@ Both implementations repeated the last four steps 32 times, cleared the plates, 
 
 The main document and its iframe kept separate settings. Repeating the same setting triggered no additional callback. Removing the plates restored the original attributes and respected a later host edit.
 
-The [live surface replay](../../../site/scripts/test-adaptive-material.mjs) passed in Chromium with WebGPU and WebGL 2 using software rendering. Hiding, restoring and hiding the source again kept the shader and presentation callbacks in agreement on the first rendered update. It also checked document, surface and layer overrides, contrast, forced colors, opaque fallback and revocation. Input consisted of scripted canvas paints, layer changes and simulated browser preferences. These checks do not cover physical display latency, speech, device GPU performance or native mobile input. Rust rejects an invalid sample set. The Web sampler ignores nonopaque points when other usable points remain. The paired color sequence uses opaque inputs throughout.
+The [live surface replay](../../../site/scripts/test-adaptive-material.mjs) passed in Chromium with WebGPU and WebGL 2 using software rendering. Hiding, restoring and hiding the source again kept the shader and presentation callbacks in agreement on the first rendered update. It also checked document, surface and layer overrides, contrast, forced colors, opaque fallback and revocation. Input consisted of scripted canvas paints, layer changes and simulated browser preferences. These checks do not cover physical display latency, speech, device GPU performance or native mobile input.
+
+## Partial artwork and missing samples
+
+An equal-area sample needs a known color at every point. A single translucent point now clears that control's decision and restores its host appearance in both Rust and Web. Composite artwork against a known background before sampling when its intended color is available. A neighboring control keeps its own history. The first complete set after a gap starts at the 0.101 midpoint again.
+
+On the same Mac, the [sample replay](../../../site/scripts/test-material-samples.mjs) changed one of 11 points at a time to red with alpha 0, 128 or 254 out of 255. Both initial tones and both host preferences were exercised. The Rust test used the same sRGB samples and separately rejected out-of-range and nonfinite channels. Web used real canvas reads in Chromium, Firefox and WebKit with light and dark preferences.
+
+| Across six browser runs | [Before](samples-before.json) | [After](samples.json) |
+| --- | ---: | ---: |
+| Host appearance missed when one sample was incomplete | 792 of 792 | 0 of 792 |
+| Wrong tone on returning to fully opaque gray near the midpoint | 396 of 396 | 0 of 396 |
+| Obsolete provisional ink returned before the current plate was resolved | 6 of 6 | 0 of 6 |
+| Canvas reads per run over 120 draws of unchanged fully transparent art | 120 | 1 |
+| Fresh reads when an opaque painting replaced the transparent one | 1 | 1 |
+
+The mounted Chromium replay also moved both plates across a hole in the painting and checked host styling, shader tone and presentation on software WebGPU and WebGL 2. These checks cover sampled pixels only. A small transparent detail between sample points can still go undetected. The read counts measure operations and do not establish presentation speed.
 
 ## Repeat
 
-From the prepared checkout with site dependencies and Playwright browsers installed, run the following commands. The browser history replay also accepts an extracted Web module directory as its first argument.
+From the prepared checkout with site dependencies and Playwright browsers installed, run the following commands. The history and sample replays also accept an extracted Web module directory as its first argument.
 
 ```sh
 cargo test --locked -p glassloom --lib adaptive_material
 node site/scripts/test-material-history.mjs
+node site/scripts/test-material-samples.mjs
 node site/scripts/test-adaptive-material.mjs
 node site/scripts/test-adaptive-reuse.mjs
 node --test site/scripts/test-luminance-preview.mjs
 ```
 
-To repeat the earlier behavior, place `ports/web/luminance.mjs` from commit `e03525f30` in a separate folder. Pass that folder followed by `--before` to the browser history replay.
+For the earlier history replay, place `ports/web/luminance.mjs` from commit `e03525f30` in a separate folder. For the earlier sample replay, use commit `030beab08`. Pass the matching folder followed by `--before` to the corresponding script.

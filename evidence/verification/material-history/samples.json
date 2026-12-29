@@ -1,0 +1,63 @@
+{
+  "os": "26C91",
+  "before": false,
+  "engines": {
+    "chromium": {
+      "version": "161.0.8219.4",
+      "light": {
+        "mixed": 132,
+        "missedFallbacks": 0,
+        "staleRecoveries": 0,
+        "transparentReads": 1,
+        "recoveryReads": 1,
+        "stalePreview": false
+      },
+      "dark": {
+        "mixed": 132,
+        "missedFallbacks": 0,
+        "staleRecoveries": 0,
+        "transparentReads": 1,
+        "recoveryReads": 1,
+        "stalePreview": false
+      }
+    },
+    "firefox": {
+      "version": "162.0.1",
+      "light": {
+        "mixed": 132,
+        "missedFallbacks": 0,
+        "staleRecoveries": 0,
+        "transparentReads": 1,
+        "recoveryReads": 1,
+        "stalePreview": false
+      },
+      "dark": {
+        "mixed": 132,
+        "missedFallbacks": 0,
+        "staleRecoveries": 0,
+        "transparentReads": 1,
+        "recoveryReads": 1,
+        "stalePreview": false
+      }
+    },
+    "webkit": {
+      "version": "27.2",
+      "light": {
+        "mixed": 132,
+        "missedFallbacks": 0,
+        "staleRecoveries": 0,
+        "transparentReads": 1,
+        "recoveryReads": 1,
+        "stalePreview": false
+      },
+      "dark": {
+        "mixed": 132,
+        "missedFallbacks": 0,
+        "staleRecoveries": 0,
+        "transparentReads": 1,
+        "recoveryReads": 1,
+        "stalePreview": false
+      }
+    }
+  }
+}
