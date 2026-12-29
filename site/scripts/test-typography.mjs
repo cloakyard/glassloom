@@ -9,7 +9,10 @@ import {chromium, firefox, webkit} from "playwright";
 const root = process.argv[2] || fileURLToPath(new URL("../../ports/web", import.meta.url));
 const baseline = process.argv[3] === "--baseline";
 const html = await readFile(new URL("../../reference/typography/index.html", import.meta.url), "utf8");
-const {outputFiles} = await build({entryPoints:[resolve(root,"picker.mjs")],
+const {outputFiles} = await build({stdin:{resolveDir:resolve(root),contents:`
+  export {mountPicker} from "./picker.mjs";
+  export {mountGlassButton} from "./button.mjs";
+`},
   bundle:true,write:false,format:"iife",globalName:"controls",loader:{".wgsl":"text"}});
 
 // Use a real press so the regression is checked while the lens owns the ink.
@@ -79,6 +82,17 @@ for (const engine of [chromium, firefox, webkit]) {
       return route.abort();
     });
     await page.goto("http://localhost/");
+    await page.addScriptTag({content:outputFiles[0].text});
+    // The simulator loads static HTML and CSS. Check its Share action against
+    // the mounted control and keep that live control for the layout sweep.
+    const sameAction = await page.evaluate(() => {
+      const send = document.getElementById("send");
+      const fixture = send.cloneNode(true);
+      send.classList.remove("gl-button");
+      window.sendControl = controls.mountGlassButton(send);
+      return send.isEqualNode(fixture);
+    });
+    assert.ok(sameAction,"The simulator fixture must match the mounted Share action");
     for (const width of [320,402,820]) {
       await page.setViewportSize({width,height:800});
       for (const dir of ["ltr","rtl"]) {
@@ -97,12 +111,13 @@ for (const engine of [chromium, firefox, webkit]) {
           if (!baseline) {
             assert.equal(row.width,width);
             assert.ok(row.sizes.body>=17*scale && row.sizes.headline>=row.sizes.message, JSON.stringify(result));
+            assert.ok(row.sizes.send>=15*scale, JSON.stringify(result));
             assert.deepEqual([...row.overflow, ...row.short, ...row.mismatch, ...failed], [], JSON.stringify(result));
           }
         }
       }
     }
-    await page.addScriptTag({content:outputFiles[0].text});
+    await page.evaluate(() => sendControl.destroy());
     for (const dir of ["ltr","rtl"]) pickers.push({engine:engine.name(),...await heldPicker(page,dir)});
   } finally { await browser.close(); }
 }
