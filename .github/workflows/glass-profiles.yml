@@ -171,21 +171,34 @@ on:
       - 'site/scripts/test-table-type.mjs'
       - 'site/scripts/test-table-scroll.mjs'
       - 'site/scripts/test-table-reflow.mjs'
+      - 'crates/glassloom/src/table/model.rs'
+      - 'crates/glassloom/src/table/model/**'
+      - 'evidence/performance/table-moves/**'
       - 'evidence/verification/table-reflow/package/**'
       - 'evidence/verification/command-scopes/package/**'
+      - 'evidence/verification/inspector-replay/package/**'
+      - 'evidence/interaction/scroll-bars/standard/matched/**'
       - 'evidence/interaction/table/columns.json'
       - 'evidence/interaction/table/groups.json'
+      - 'evidence/interaction/table/mac/light/swiftui/states.json'
       - 'scripts/verify-desktop-reader.py'
+      - 'scripts/verify-reader-guests.py'
+      - 'scripts/verify-desktop-search.py'
       - 'scripts/verify-desktop-table.py'
+      - 'scripts/verify-table-drops.py'
       - 'scripts/verify-edge-visibility.py'
       - 'evidence/interaction/notebook/swiftui/**'
       - 'evidence/verification/safe-area/visibility/**'
       - 'evidence/verification/table-reflow/mac/**'
+      - 'evidence/verification/table-reflow/guests/**'
       - 'reference/edge-study/**'
       - 'scripts/capture-edge-study'
       - 'ports/table*.steps'
+      - 'ports/table_replay.py'
+      - 'reference/interaction/table.steps'
       - 'reference/interaction/StackReader.rs'
       - 'evidence/verification/stack-reader/mac/**'
+      - 'evidence/verification/stack-reader/guests/**'
       - 'evidence/verification/moving-optics/clear-groups/**'
       - 'site/scripts/test-swipe-motion.mjs'
       - 'site/scripts/test-swipe-appearance.mjs'
@@ -209,6 +222,8 @@ on:
       - 'evidence/verification/disclosure/swiftui/**'
       - 'evidence/verification/safe-area/edges/swiftui/**'
       - 'evidence/verification/search-comparison/native/**'
+      - 'evidence/verification/search-comparison/mac/**'
+      - 'evidence/verification/unavailable/swiftui.json'
       - 'site/scripts/test-swipe-late-lift.mjs'
       - 'site/scripts/test-swipe-late-move.mjs'
       - 'site/scripts/test-swipe-contact.mjs'
@@ -283,6 +298,7 @@ on:
       - 'site/scripts/test-menu-focus.mjs'
       - 'site/scripts/test-menu-switch.mjs'
       - 'site/scripts/test-command-scopes.mjs'
+      - 'site/scripts/test-inspector-replay.mjs'
       - 'site/scripts/test-menu-pair.mjs'
       - 'site/scripts/test-menu-selection.mjs'
       - 'site/scripts/test-indicator-parity.mjs'
@@ -779,13 +795,18 @@ jobs:
             evidence/verification/disclosure/swiftui
             evidence/verification/safe-area/edges/swiftui
             evidence/verification/search-comparison/native
+            evidence/verification/search-comparison/mac
+            evidence/verification/unavailable
             evidence/verification/lazy-grid/swiftui
             evidence/verification/lazy-grid/mobile
             evidence/verification/stack-reader/swiftui
             evidence/verification/stack-reader/mac
+            evidence/verification/stack-reader/guests
             evidence/verification/moving-optics/clear-groups
             evidence/interaction/table
             evidence/verification/table-reflow/mac
+            evidence/verification/table-reflow/guests
+            evidence/performance/table-moves
             evidence/interaction/notebook/swiftui
             evidence/verification/safe-area/visibility
             evidence/verification/canvas/swiftui
@@ -821,6 +842,8 @@ jobs:
             evidence/verification/toolbar-overflow/package
             evidence/verification/table-reflow/package
             evidence/verification/command-scopes/package
+            evidence/verification/inspector-replay/package
+            evidence/interaction/scroll-bars/standard/matched
             evidence/verification/moving-optics/samples
             evidence/interaction/apple-27/catalog/0.3/sequence
             reference/interaction
@@ -862,16 +885,27 @@ jobs:
       - name: Compare moving SwiftUI, Metal and WGSL toolbar frames in the offline viewer
         run: |
           /usr/bin/python3 scripts/view-moving-toolbar.py "$RUNNER_TEMP/Glassloom-Toolbar.html"
-          /usr/bin/python3 scripts/verify-desktop-reader.py
-          /usr/bin/python3 scripts/verify-desktop-table.py
-          /usr/bin/python3 scripts/verify-edge-visibility.py
           node site/scripts/test-moving-toolbar.mjs "$RUNNER_TEMP/Glassloom-Toolbar.html"
-      - name: Compare saved Windows and Ubuntu grids with SwiftUI
+      - name: Regrade desktop reader, search, table and edge captures
+        run: |
+          /usr/bin/python3 scripts/verify-desktop-reader.py
+          /usr/bin/python3 scripts/verify-desktop-search.py > "$RUNNER_TEMP/desktop-search.json"
+          diff -u evidence/verification/search-comparison/mac/results.json "$RUNNER_TEMP/desktop-search.json"
+          /usr/bin/python3 scripts/verify-desktop-table.py
+          /usr/bin/python3 evidence/performance/table-moves/run.py
+          /usr/bin/python3 scripts/verify-edge-visibility.py
+      - name: Compare saved Windows and Ubuntu grids, readers and table drops with SwiftUI
         run: |
           for guest in windows ubuntu; do
             folder="evidence/verification/grid/guests/$guest"
             /usr/bin/python3 scripts/verify-grid-guests.py --captures "$folder" > "$RUNNER_TEMP/grid-$guest.json"
             diff -u "$folder/results.json" "$RUNNER_TEMP/grid-$guest.json"
+            folder="evidence/verification/stack-reader/guests/$guest"
+            /usr/bin/python3 scripts/verify-reader-guests.py --captures "$folder" > "$RUNNER_TEMP/reader-$guest.json"
+            diff -u "$folder/results.json" "$RUNNER_TEMP/reader-$guest.json"
+            folder="evidence/verification/table-reflow/guests/$guest"
+            /usr/bin/python3 scripts/verify-table-drops.py --captures "$folder" > "$RUNNER_TEMP/table-$guest.json"
+            diff -u "$folder/results.json" "$RUNNER_TEMP/table-$guest.json"
           done
       - name: Check adaptive layouts, rejected builders and focus across reflow
         run: |
@@ -1056,6 +1090,7 @@ jobs:
           node site/scripts/check-apple-gpu.mjs evidence/verification/toolbar-overflow/package --validation-only
           node site/scripts/check-apple-gpu.mjs evidence/verification/table-reflow/package --validation-only
           node site/scripts/check-apple-gpu.mjs evidence/verification/command-scopes/package --validation-only
+          node site/scripts/check-apple-gpu.mjs evidence/verification/inspector-replay/package --validation-only
           node site/scripts/check-apple-gpu.mjs evidence/verification/picker/package --validation-only
           node site/scripts/check-apple-gpu.mjs evidence/verification/dock-feedback/package --validation-only
           node site/scripts/check-apple-gpu.mjs evidence/verification/control-updates/package --validation-only
@@ -1166,6 +1201,7 @@ jobs:
           node site/scripts/test-menu-focus.mjs "${modules[0]}" > "$RUNNER_TEMP/menu-focus.jsonl"
           node site/scripts/test-menu-switch.mjs "${modules[0]}" > "$RUNNER_TEMP/menu-switch.jsonl"
           node site/scripts/test-command-scopes.mjs "${modules[0]}" > "$RUNNER_TEMP/command-scopes.json"
+          node site/scripts/test-inspector-replay.mjs "${modules[0]}" > "$RUNNER_TEMP/inspector-replay.json"
           node site/scripts/test-menu-pair.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/menu-pair.jsonl"
           node site/scripts/test-menu-selection.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/menu-selection.jsonl"
           node site/scripts/test-indicator-parity.mjs "$RUNNER_TEMP/indicators" "${modules[0]}"

@@ -5,7 +5,15 @@ cd "$(dirname "$0")/.."
 python=${PYTHON:-python3}
 "$python" scripts/progress.py
 "$python" scripts/verify-desktop-reader.py
+"$python" scripts/verify-desktop-search.py | diff -u evidence/verification/search-comparison/mac/results.json -
 "$python" scripts/verify-desktop-table.py
+for guest in windows ubuntu; do
+    folder="evidence/verification/stack-reader/guests/$guest"
+    "$python" scripts/verify-reader-guests.py --captures "$folder" | diff -u "$folder/results.json" -
+    folder="evidence/verification/table-reflow/guests/$guest"
+    "$python" scripts/verify-table-drops.py --captures "$folder" | diff -u "$folder/results.json" -
+done
+"$python" evidence/performance/table-moves/run.py
 "$python" scripts/verify-edge-visibility.py
 "$python" evidence/performance/metal/clear-groups/dense.py
 "$python" scripts/moving_toolbar.py --check-recorded
