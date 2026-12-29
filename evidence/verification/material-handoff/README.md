@@ -26,3 +26,11 @@ With the site dependencies and Playwright browsers installed, run the first comm
 node site/scripts/test-adaptive-material.mjs
 node site/scripts/test-adaptive-material.mjs --apple-gpu
 ```
+
+## Moving text after the change
+
+A separate replay of [the moving backdrop study](../material-motion/README.md) on this same package captured 128 WebGPU and 128 WebGL 2 frames on the M2 Max. In [2,560 protected labels](apple/results.json) the lowest live contrast was 4.6299∶1 and the lowest solid contrast was 4.5823∶1. The graded counts and minima matched the [earlier Apple report](../material-motion/apple/results.json) exactly. These frames exercise ongoing motion and emulated preference changes. The layer swaps above are checked separately.
+
+```sh
+python3 scripts/verify-material-motion.py --apple-gpu --folder evidence/verification/material-handoff/apple
+```
