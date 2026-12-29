@@ -956,6 +956,7 @@ fieldset.gl-box > .gl-box-body {
   inset-block-start: auto;
 }
 [data-gl-arrangement] > :last-child { z-index: 1; }
+[data-gl-arrangement="primary"] > :last-child { display: none !important; }
 
 /* Keep the badge on the button's logical trailing shoulder, above the
    lens and out of its hit test. Long text stays complete in the description. */

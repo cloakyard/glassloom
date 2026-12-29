@@ -63,13 +63,20 @@ export function mountTable(root, {label, columns: specs, items, selection = [], 
       columnOrder: [...order], columns: slots.map(({id, width}) => ({id, width}))};
   }
   const changed = () => onChange(value());
+  // Keep the selected ID through collapse. Expose the same visible ancestor
+  // to assistive technology that keyboard navigation will start from.
+  function visibleCursor() {
+    let current = model?.byId.get(cursor);
+    while (current?.start < 0) current = model.byId.get(current.parent);
+    return current;
+  }
   function syncSelection() {
     if (!reader) return;
     for (const row of body.firstElementChild.children) {
       const value = String(selected.has(row.dataset.key));
       if (row.getAttribute("aria-selected") !== value) row.setAttribute("aria-selected", value);
     }
-    const active = reader.get(cursor);
+    const active = reader.get(visibleCursor()?.id);
     if (!active) grid.removeAttribute("aria-activedescendant");
     else if (grid.getAttribute("aria-activedescendant") !== active.id) grid.setAttribute("aria-activedescendant", active.id);
   }
@@ -433,8 +440,7 @@ export function mountTable(root, {label, columns: specs, items, selection = [], 
     if (reorderableColumns) headerKey(event);
     if (event.defaultPrevented || event.target !== grid || !reader.count) return;
     const {key} = event;
-    let current = model.byId.get(cursor);
-    while (current?.start < 0) current = model.byId.get(current.parent);
+    const current = visibleCursor();
     if (event.altKey) {
       const position = selectionPlan?.range.current;
       if (!position) return;

@@ -1138,7 +1138,7 @@ const title = {
 };
 ```
 
-`table.ids` returns every expanded ID in display order. `table.value` reports selection, cursor, expanded IDs, sort and fitted columns. Use `onChange(state)` for user changes. Shift extends a range and Control or Command toggles a row in multiple selection mode. A collapsed child remains selected. Replacing the data drops deleted IDs.
+`table.ids` returns every expanded ID in display order. `table.value` reports selection, cursor, expanded IDs, sort and fitted columns. Use `onChange(state)` for user changes. Shift extends a range and Control or Command toggles a row in multiple selection mode. A collapsed child remains selected. The grid exposes the nearest visible parent as its active descendant until you expand the branch or move the cursor. Replacing the data drops deleted IDs.
 
 `create(item)` builds a custom cell element and `patch(element, item)` updates it. A mounted cell keeps its element across moves. [Scrolling](../../evidence/web/selection/table.md) runs `patch` only for rows entering the viewport, preserving unfinished edits in rows that remain visible. Call `table.update(items)` after a data or label change, even if the same objects remain in the array. Sorting, disclosure and column changes can also run `patch` again. Keep drafts in the app if they must survive these updates or scrolling out of view.
 
@@ -1225,7 +1225,7 @@ const layout = mountArrangement(chart, {
 });
 ```
 
-The dock keeps `tabs.selection` when a section is hidden. `tabs.value` gives the visible tab. An explicit choice replaces the remembered key. Ordering applies within each section. Unknown IDs are ignored and unlisted tabs keep their relative order. Use `order: []` to restore the original order. Arrow keys wrap across sections. The host controls minimization. Set `--gl-tab-height`, `--gl-tab-gap`, `--gl-header-height` and `--gl-accessory-height` on the dock to adjust spacing.
+The dock keeps `tabs.selection` when a section is hidden. If hiding every section would strand focus on a tab or its panel, the dock moves focus to the accessory when present. `tabs.value` gives the visible tab. An explicit choice replaces the remembered key. Ordering applies within each section. Unknown IDs are ignored and unlisted tabs keep their relative order. Use `order: []` to restore the original order. Arrow keys wrap across sections. The host controls minimization. Set `--gl-tab-height`, `--gl-tab-gap`, `--gl-header-height` and `--gl-accessory-height` on the dock to adjust spacing.
 
 ### Update badges without moving focus
 
@@ -1248,7 +1248,11 @@ Include `layout.css`. Tab badges use the button's trailing side and preserve its
 
 ### Arrange two panes
 
-For a bounded pair of children, `layout.frames` reports the two local rectangles and placement. When both splits fit, the longer axis wins. If neither fits, the secondary pane overlays the trailing or bottom edge. Set `dir="rtl"` to mirror the horizontal placement. Use `layout.update({overlay: true})` to force an overlay. Call `arrangementFrames({width, height}, options)` to query the layout before mounting. Destroy the dock and each arrangement when removing the view.
+For a bounded pair of children, `layout.frames` reports the two local rectangles and placement. When both splits fit, the longer axis wins. If neither fits, the secondary pane overlays the trailing or bottom edge. Set `dir="rtl"` to mirror the horizontal placement. Use `layout.update({overlay: true})` to force an overlay. Pin the split with `axis: "horizontal"` or `axis: "vertical"` to keep that direction even when an overlay is necessary. Use `axis: "auto"` to restore automatic placement.
+
+To present only the primary pane, call `layout.update({compact: true})`. The companion stays mounted with its edits intact and leaves the focus order. If focus was inside it, focus moves to the primary pane. Call `layout.update({compact: false})` to bring it back. The layout reports `placement: "primary"` and a zero companion rectangle while compact. `onChange` reports initial geometry and subsequent changes to the rectangles or placement. Repeating an unchanged update does no style writes.
+
+Call `arrangementFrames({width, height}, options)` to query the layout before mounting. Destroy the dock and each arrangement when removing the view.
 
 The [Atlas comparison](../../evidence/web/atlas.json) uses desktop Glassloom recordings for tab positions, chart boundaries and the four placements. The [Orca run](../../evidence/web/atlas-access.json) checks generated speech for grouped navigation and the accessory in a separate session per browser.
 

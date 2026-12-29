@@ -189,7 +189,12 @@ def accessibility(row, shown, selected, widths, scale, windows, web=False):
                                 for i in shown], (name, row["cells"])
         button = "Collapse Albums" if name in OPEN | REVEALED else "Expand Albums"
         assert row["buttons"] == ([button] if 1 in shown else []), name
-        target = row_name(row["selection"]) if row["selection"] in shown else None
+        # The cursor keeps the hidden child, while the accessibility focus
+        # follows keyboard navigation to its visible, collapsed parent.
+        active = row["selection"]
+        if active in (14, 15) and name not in OPEN | REVEALED:
+            active = 1
+        target = row_name(active) if active in shown else None
         assert row["active"] == target, (name, row["active"], target)
         focus = "menu" if name in POPUP else "treegrid" if name != "initial" else None
         assert row["focus"] == focus, (name, row["focus"])

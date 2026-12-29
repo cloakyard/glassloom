@@ -1,7 +1,7 @@
 import {availableTab, bindEditorDock, dockOptions} from "./editor-dock.mjs";
 import {setTabBadge} from "./badge.mjs";
 import {tabNavigation} from "./editor-space.mjs";
-import {bindDivider, paneSpan} from "./panes.mjs";
+import {bindDivider, focusPane, paneSpan} from "./panes.mjs";
 import {disabledRegion, preventReturnRepeat, trackComposition} from "./contact.mjs";
 
 // Controls report user changes. Hosts can restore a snapshot with update()
@@ -28,7 +28,7 @@ function canRestoreFocus(group, previous) {
   return group.getRootNode().activeElement===previous || !doc.activeElement || doc.activeElement===doc.body;
 }
 
-function bindTabs(group, onChange, showTogether) {
+function bindTabs(group, onChange, showTogether, accessory) {
   const events = new AbortController();
   const {signal} = events;
   const composing = trackComposition(group, signal);
@@ -62,7 +62,10 @@ function bindTabs(group, onChange, showTogether) {
       const hidden = joined ? !group.contains(tab) || !availableTab(tab) : !selected;
       if (panels[i].hidden !== hidden) panels[i].hidden = hidden;
     });
-    if (refocus && !signal.aborted && active===next && canRestoreFocus(group,focused)) next?.focus();
+    if (refocus && !signal.aborted && active===next && canRestoreFocus(group,focused)) {
+      if (next) next.focus();
+      else focusPane(accessory);
+    }
     return changed;
   }
   function choose(tab) {
@@ -151,7 +154,7 @@ export function mountTabDock(root, {selection, hiddenSections = [], order = [], 
     editor?.sync();
     onChange(key);
   }
-  const tabs = bindTabs(root, select, () => joined);
+  const tabs = bindTabs(root, select, () => joined, accessory);
   // Explicitly choosing the temporary fallback replaces a hidden key.
   function reselect(event) {
     if (event.defaultPrevented || tabNavigation.get(event) !== root) return;
@@ -205,7 +208,8 @@ export function mountTabDock(root, {selection, hiddenSections = [], order = [], 
     editor?.sync();
     if (refocus && !destroyed && canRestoreFocus(root,focused)) {
       const current = root.querySelector('[role="tab"][aria-selected="true"]');
-      (current || accessory?.querySelector("button, a, input, [tabindex]"))?.focus({preventScroll: true});
+      if (current) current.focus({preventScroll: true});
+      else focusPane(accessory);
     }
   }
   update({order});

@@ -315,13 +315,17 @@ export function mountSplitPanes(root, {axis = "horizontal", min = 0, secondMin =
 // Match GlassArrangementView::frames. Pick the long axis when both
 // splits fit, and cover only the trailing or bottom edge when neither fits.
 export function arrangementFrames({width, height}, {primary = {width: 280, height: 160},
-  secondary = {width: 160, height: 96}, fraction = 1 / 3, gap = 0, overlay = false, rtl = false} = {}) {
+  secondary = {width: 160, height: 96}, fraction = 1 / 3, gap = 0, overlay = false, rtl = false,
+  compact = false, axis = "auto"} = {}) {
+  if (!["auto", "horizontal", "vertical"].includes(axis)) throw new RangeError("Invalid arrangement axis");
   if (![width, height, primary.width, primary.height, secondary.width, secondary.height, gap].every(extent)
       || !Number.isFinite(fraction)) throw new RangeError("Invalid arrangement dimensions");
-  const columns = width >= primary.width + secondary.width + gap && height >= Math.max(primary.height, secondary.height);
-  const rows = height >= primary.height + secondary.height + gap && width >= Math.max(primary.width, secondary.width);
+  if (compact) return {placement: "primary", primary: {x: 0, y: 0, width, height},
+    secondary: {x: 0, y: 0, width: 0, height: 0}};
+  const columns = axis !== "vertical" && width >= primary.width + secondary.width + gap && height >= Math.max(primary.height, secondary.height);
+  const rows = axis !== "horizontal" && height >= primary.height + secondary.height + gap && width >= Math.max(primary.width, secondary.width);
   const cover = overlay || !(columns || rows);
-  const horizontal = cover || (columns && rows) ? width >= height : columns;
+  const horizontal = axis === "horizontal" || (axis === "auto" && (cover || (columns && rows) ? width >= height : columns));
   const key = horizontal ? "width" : "height";
   const length = horizontal ? width : height;
   const available = cover ? length : length - gap;
@@ -336,18 +340,47 @@ export function arrangementFrames({width, height}, {primary = {width: 280, heigh
     primary: frame(0, rest), secondary: frame(length - share, share)};
 }
 
+// Keep keyboard focus in a surviving pane when its companion disappears.
+// Exclude disabled or hidden controls and preserve authored tab order.
+export function focusPane(pane) {
+  if (!pane || disabledRegion(pane)) return;
+  const scope = pane.getRootNode();
+  for (const child of pane.querySelectorAll("button, a[href], input, select, textarea, [tabindex], [contenteditable]")) {
+    if (child.tabIndex < 0 || child.matches(":disabled") || disabledRegion(child)) continue;
+    const previous = scope.activeElement;
+    child.focus({preventScroll: true});
+    if (scope.activeElement !== previous || scope.activeElement === child) return;
+  }
+  const temporary = !pane.hasAttribute("tabindex");
+  if (temporary) pane.tabIndex = -1;
+  pane.focus({preventScroll: true});
+  if (temporary && pane.getAttribute("tabindex") === "-1") pane.removeAttribute("tabindex");
+}
+
+function sameFrame(a, b) {
+  return a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height;
+}
+
 export function mountArrangement(root, {onChange = () => {}, ...options} = {}) {
   if (root.childElementCount !== 2 || root.hasAttribute("data-gl-arrangement")) {
     throw new TypeError("Expected a primary and secondary pane");
   }
   let space = {width: root.clientWidth, height: root.clientHeight}, active = true;
   const frames = () => arrangementFrames(space, {...options, rtl: root.matches(":dir(rtl)")});
+  let applied;
   function layout(next) {
+    if (applied?.placement === next.placement && sameFrame(applied.primary, next.primary) &&
+        sameFrame(applied.secondary, next.secondary)) return;
+    applied = next;
+    const scope = root.getRootNode(), focused = scope.activeElement;
+    const refocus = next.placement === "primary" && root.lastElementChild.contains(focused);
     root.dataset.glArrangement = next.placement;
     const axis = ["beside", "trailing overlay"].includes(next.placement) ? "width" : "height";
     root.style.setProperty("--gl-primary", next.primary[axis] + "px");
     root.style.setProperty("--gl-secondary", next.secondary[axis] + "px");
-    onChange(next);
+    onChange({placement: next.placement, primary: {...next.primary}, secondary: {...next.secondary}});
+    if (refocus && active && applied === next && (scope.activeElement === focused ||
+        !scope.activeElement || scope.activeElement === root.ownerDocument.body)) focusPane(root.firstElementChild);
   }
   layout(frames());
   const observer = new ResizeObserver(([entry]) => {
