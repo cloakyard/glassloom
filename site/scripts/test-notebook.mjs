@@ -6,6 +6,7 @@ import {waitForPresentation} from "./presentation-ready.mjs";
 const url = new URL("/showcase/notebook/", process.env.SITE_URL || "http://localhost:4321");
 const file = path => readFile(new URL("../../"+path, import.meta.url),"utf8");
 const steps = (await file("ports/notebook.steps")).trim().split("\n").map(line => line.split(":"));
+const canonical = name => ["Hide Sidebar","Show Sidebar"].includes(name) ? "Toggle Sidebar" : name;
 const actions = (await file("ports/notebook-mac.steps")).trim().split("\n").map(line => line.split(":"));
 const linux = JSON.parse(await file("evidence/interaction/notebook/linux/x11/1/tree.json"));
 const mac = JSON.parse(await file("evidence/interaction/notebook/mac/results.json")).light;
@@ -53,8 +54,8 @@ async function replay(page, live) {
     const controls = linux[i].controls;
     const actual = await page.evaluate(observe);
     const has = name => controls.some(c => c.name === name);
-    assert.equal(actual.focus,controls.find(c => c.focused).name,step + " focus");
-    assert.deepEqual(actual.menu,controls.filter(c => c.role === "menu item").map(c => [c.name,c.enabled]),step);
+    assert.equal(canonical(actual.focus),controls.find(c => c.focused).name,step + " focus");
+    assert.deepEqual(actual.menu.map(([name,active]) => [canonical(name),active]),controls.filter(c => c.role === "menu item").map(c => [c.name,c.enabled]),step);
     const fields = controls.filter(c => ["Title","Location"].includes(c.name));
     assert.deepEqual(actual.fields,fields.map(c => [c.value,c.selection ?? null]),step + " selections");
     assert.deepEqual([actual.shelf,actual.inspector,actual.tools,actual.custom],
@@ -84,13 +85,16 @@ async function replay(page, live) {
       }
       await page.keyboard.press("Escape");
     }
-    assert.deepEqual(enabled,mac.nativeAvailable[step],step);
+    assert.deepEqual(enabled.map(canonical),mac.nativeAvailable[step],step);
     available[step] = enabled.length;
-    assert(owner);
+    assert(owner,step+" missing "+label);
     if (enabled.includes(label)) {
       await trigger(owner).click();
       await page.getByRole("menuitem",{name:label,exact:true}).click();
     } else await page.keyboard.press("ControlOrMeta+Shift+k");
+    if (canonical(label)==="Toggle Sidebar") {
+      assert.equal(await page.locator("#shelf").isVisible(),label==="Show Sidebar");
+    }
   }
   assert.equal(await page.locator("#archive").innerText(),"Archive · 3");
   assert.equal(await page.locator("#location").inputValue(),"North");
@@ -105,7 +109,10 @@ async function replay(page, live) {
 }
 
 async function touch(page) {
-  await page.setViewportSize({width:375,height:812});
+  await page.goto(url.href);
+  await page.locator("#notebook").waitFor();
+  await page.locator("#pin").tap();
+  assert.equal(await page.locator("#pin").innerText(),"Unpin");
   await page.locator("#entry").tap();
   // Tap the actual centers on the narrow command bar. Waiting for a
   // locator to become reachable would hide an overlapping command row.
@@ -124,8 +131,8 @@ async function touch(page) {
       points.every(([x,y],j)=>buttons[j].contains(document.elementFromPoint(x,y))),points));
   }
   await page.getByRole("menuitem",{name:"Toggle Inspector"}).tap();
-  assert(await page.locator("#desk").evaluate(el => el.hasAttribute("data-stacked")));
-  // A narrow desk is stacked even when the inspector never opened.
+  assert(await page.locator("#desk").evaluate(el => el.hasAttribute("data-gl-inspector-only")));
+  assert(!await page.locator("#main-note").isVisible());
   // Verify focus from the touch before exercising the range by keyboard.
   assert(await page.locator("#tune").evaluate(el => document.activeElement === el));
   await page.keyboard.press("End");
@@ -137,20 +144,26 @@ async function touch(page) {
   assert.equal((await page.evaluate(observe)).focus,"Archive Copy");
   await page.keyboard.press("Escape");
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth+1));
-  return {stacked:true, typeahead:true, restored:"Title"};
+  return {inspectorOnly:true, typeahead:true, restored:"Title"};
 }
 
 export async function checkNotebook(browser,accelerated) {
   const result = {version:browser.version()}, errors = [];
   for (const colorScheme of ["light","dark"]) {
     const live = accelerated && colorScheme === "light";
-    const page = await browser.newPage({viewport:{width:1150,height:960},colorScheme,hasTouch:true});
+    const page = await browser.newPage({viewport:{width:1150,height:960},colorScheme,hasTouch:false});
     try {
       page.setDefaultTimeout(6000);
       page.on("pageerror", error => errors.push(error.message));
       if (!live) await page.addInitScript(disableGlassAPIs);
       result[colorScheme] = await replay(page,live);
-      if (live) result.touch = await touch(page);
+      if (live) {
+        const phone = await browser.newPage({viewport:{width:375,height:812},colorScheme,hasTouch:true});
+        phone.setDefaultTimeout(6000);
+        phone.on("pageerror", error => errors.push(error.message));
+        try { result.touch = await touch(phone); }
+        finally { await phone.close(); }
+      }
       console.log(browser.browserType().name(),colorScheme,"Field Notes passed");
     } finally { await page.close(); }
   }

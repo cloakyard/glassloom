@@ -13,6 +13,7 @@ import SwiftUI
         print("App windows", NSApp.windows.map(\.title), "menus", NSApp.mainMenu?.items.map(\.title) ?? [])
         NSApp.activate(ignoringOtherApps: true)
         try await Task.sleep(for: .seconds(1))
+        let layoutOnly = CommandLine.arguments.contains("--layout-study")
         let root = URL(fileURLWithPath: ProcessInfo.processInfo.environment["STUDY_OUT"]!)
         if NSApp.mainWindow == nil, let file = NSApp.mainMenu?.item(withTitle: "File")?.submenu {
             file.update()
@@ -77,10 +78,32 @@ import SwiftUI
             frames.append(frame)
             try JSONSerialization.data(withJSONObject: frames, options: [.prettyPrinted, .sortedKeys])
                 .write(to: root.appendingPathComponent("frames.json"))
+            if layoutOnly { return }
             let host = try await ControlRecording(windowID: window.windowNumber, scale: window.backingScaleFactor)
             try await host.capture(to: root.appendingPathComponent(name + ".png"))
         }
         try await sample("start")
+        if layoutOnly {
+            // Keep the user's pasteboard untouched in the layout study.
+            for (name, command) in [("bare", "Toolbar"), ("tools", "Toolbar")] {
+                try perform("View", [command])
+                try await sample(name)
+            }
+            // Some hosts leave Show Inspector disabled until a presentation.
+            // Distinguish direct binding changes from real menu actions.
+            for (name, shown) in [("inspect", true), ("close", false)] {
+                let view = menus().first(where: { $0.title == "View" })
+                view?.update()
+                if view?.items.contains(where: { $0.title.contains("Inspector") && !$0.isHidden && $0.isEnabled }) == true {
+                    try perform("View", ["Inspector"])
+                    try await sample(name)
+                } else {
+                    inspector = shown
+                    try await sample(name + "Binding")
+                }
+            }
+            return
+        }
         for (name, menu, target) in [
             ("pinned", "Notebook", "Pin Note"), ("sent", "Notebook", "Archive Copy"),
             ("insert", "File", "Mark Draft"), ("replace", "File", "Save Snapshot"),

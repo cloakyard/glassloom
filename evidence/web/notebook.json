@@ -41,7 +41,7 @@
       }
     },
     "touch": {
-      "stacked": true,
+      "inspectorOnly": true,
       "typeahead": true,
       "restored": "Title"
     },
