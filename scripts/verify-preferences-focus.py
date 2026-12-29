@@ -3,8 +3,8 @@
 from functools import partial
 import os
 
-from preferences_access import (SLIDER, STEPPER, SWITCH, check_events, check_focus, check_values,
-                                observations)
+from preferences_access import (ORDER, SLIDER, SOUND, STEPPER, SWITCH, check_events, check_focus,
+                                check_values, observations)
 from studio_capture import ROOT, changes_at, load, run, step_list
 
 ARCHIVE = ROOT / "evidence/interaction/preferences-focus"
@@ -25,24 +25,24 @@ def replay(folder, host):
                          ("reverse", "Drop"), ("previous", STEPPER), ("return", SWITCH))
         snapshot = row.get("automation", row)
         controls = snapshot["controls"]
-        clipped = STEPS.index(step) >= STEPS.index("pane")
+        # AX and UIA remove fully clipped controls. Tab reveals the next row
+        # while the preceding or following one can remain partially visible.
+        visible = until(step, ("open", ORDER), ("pane", (*SOUND, SLIDER)),
+                        ("first", (SWITCH, STEPPER)), ("third", SOUND), ("fourth", (*SOUND, SLIDER)),
+                        ("reverse", SOUND), ("previous", (STEPPER,)), ("return", (SWITCH, STEPPER)))
+        pane = until(step, ("open", None), ("pane", (64, 256)), ("short", (64, 172)))
         previews = until(step, ("open", True), ("off", False), ("on", True))
-        peers = check_values(host, step, controls, clipped=clipped, previews=previews,
+        peers = check_values(host, step, controls, visible=visible, previews=previews,
                              selected=until(step, ("open", "Bell"), ("drop", "Drop")),
                              repeats=until(step, ("open", 1), ("twice", 2)),
                              volume=until(step, ("open", 0.5), ("louder", 0.6), ("set-volume", 0.8)))
-        check_focus(host, row, peers, expected)
-        if host == "windows" and clipped:
-            assert row["dpi"] == 96 and row["size"] == [640, 536]
-            x, y, width, height = snapshot["focused"]["rect"]
-            assert 0 <= x < x+width <= 640 and 64 <= y < y+height <= until(
-                step, ("pane", 256), ("short", 172)), (step, snapshot["focused"])
+        check_focus(host, row, peers, expected, pane=pane)
         if step != "open":
             moved = expected != previous
             moves += moved
             if host != "windows":
                 change = {"on": True, "off": False, "twice": 2, "louder": 0.6, "set-volume": 0.8}
-                check_events(host, step, row["events"], expected, moved,
+                check_events(host, step, row["events"], peers, expected, moved,
                              selection=("Bell", "Drop") if step == "drop" else None,
                              value_change=change.get(step))
         focus[step] = previous = expected

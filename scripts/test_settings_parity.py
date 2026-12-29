@@ -1,7 +1,10 @@
 """Reject lost keyboard ownership, leaked selection and stale settings edits."""
+from contextlib import contextmanager
 from copy import deepcopy
+import json
 from pathlib import Path
 import runpy
+from tempfile import TemporaryDirectory
 import unittest
 
 grade = runpy.run_path(str(Path(__file__).with_name("verify-settings-parity.py")))
@@ -65,6 +68,64 @@ class SettingsParityTests(unittest.TestCase):
         focus["tab-1"] = focus["tab-3"]
         with self.assertRaises(AssertionError):
             grade["check_tab_order"](focus)
+
+
+class PreferencesAccessTests(unittest.TestCase):
+    @contextmanager
+    def reject_change(self, host, step, study="focus"):
+        """Change one external observation and replay the real desktop grader."""
+        check = runpy.run_path(str(Path(__file__).with_name(f"verify-preferences-{study}.py")))
+        folder = check["ARCHIVE"] / host
+        if host == "linux":
+            folder /= "wayland/2"
+        data = read(folder / "observations.json")
+        rows = data["states"] if host == "windows" else data
+        row, = [frame for frame in rows if frame["state"] == step]
+        yield row.get("automation", row)
+        with TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            (out / "observations.json").write_text(json.dumps(data))
+            if host == "mac":
+                (out / "keyboard-navigation.txt").write_text("on")
+            with self.assertRaises(AssertionError, msg=(host, study, step)):
+                check["replay"](out, host)
+
+    def test_reversed_reading_order_fails_even_with_correct_tab_focus(self):
+        for host in ("mac", "windows", "linux"):
+            with self.subTest(host=host), self.reject_change(host, "lock-sound", "availability") as row:
+                row["controls"].reverse()
+
+    def test_partial_stepper_remains_accessible_after_reverse_tab(self):
+        for host in ("mac", "windows"):
+            with self.subTest(host=host), self.reject_change(host, "return") as row:
+                row["controls"].pop()
+
+    def test_events_describe_the_current_target(self):
+        for host in ("mac", "linux"):
+            with self.subTest(host=host), self.reject_change(host, "next") as row:
+                row["events"][0]["role"] = "slider"
+        with self.reject_change("mac", "louder") as row:
+            row["events"][0]["value"] = 0.5
+
+    def test_open_focus_is_on_the_window(self):
+        for host in ("mac", "windows"):
+            with self.subTest(host=host), self.reject_change(host, "open") as row:
+                row["focused"]["role"] = "Button"
+        with self.reject_change("linux", "open") as row:
+            row["events"] = [dict(name="Bell", role="radio button", event="object:state-changed:focused", detail=1)]
+
+    def test_uia_range_limits_and_increments_match_the_keyboard(self):
+        for key in ("min", "max", "step", "page"):
+            with self.subTest(key=key), self.reject_change("windows", "section-lock", "availability") as row:
+                row["controls"][1]["range"][key] = 10
+        with self.reject_change("windows", "repeat") as row:
+            row["controls"][-1]["range"]["step"] = 1
+
+    def test_uia_visible_siblings_stay_inside_the_pane_and_group(self):
+        with self.subTest("pane"), self.reject_change("windows", "return") as row:
+            row["controls"][1]["rect"][3] += 1
+        with self.subTest("group"), self.reject_change("windows", "mirror") as row:
+            row["controls"][2]["rect"][0] += 10
 
 
 if __name__ == "__main__":

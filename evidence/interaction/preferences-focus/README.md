@@ -11,6 +11,14 @@ Run `python3 scripts/verify-preferences-focus.py` from the checkout to grade the
 
 The app used revision `3c289638` on all platforms. Each client observed 16 moves. After wrapping from the slider to the switch and back, the client focused each directly and set the volume to 0.8. The slider retained focus as the form scrolled, narrowed, enlarged its text, shrank and mirrored. Mac and Linux emitted no further focus gains in those five steps. Tab and Shift-Tab then visited the switch, stepper, selected sound and slider in both directions. The committed sound changed only on Space.
 
+## Control order and clipped bounds
+
+The [shared grader](../../../scripts/preferences_access.py) checks the order of controls returned by each accessibility client separately from keyboard focus. The [SwiftUI form on macOS 27.3.1](../../verification/forms/swiftui.json) exposes previews, repeats, the sound group with Bell, Drop and Ping, then volume. The Linux probe reads each option directly and keeps scrolled controls in its list. AX and UI Automation omit controls that scroll completely out of view. On the final Shift-Tab, previews regains focus and the partially visible stepper remains accessible. Its Windows rectangle ends at the pane boundary at y = 172 px.
+
+The 28 keyboard and assistive steps and [42 availability steps](../preferences-availability/README.md) passed on all six archived configurations. We also regraded the two [desktop CI recordings at `44751701`](https://github.com/cloakyard/glassloom/actions/runs/52495816865) on macOS 26 with Keyboard Navigation on and Windows Server 2022 at 96 DPI. Across those 560 snapshots the grader checked 3,464 control entries. AX notification targets matched the settled control values and focus flags. AT-SPI events matched the control roles. On Windows, 250 stepper and slider observations exposed the expected limits, increments and read-only status. Each of the 130 visible sound groups had three adjacent option rectangles covering the group.
+
+Run `python3 scripts/verify-preferences-availability.py` alongside the focus check. The [regression tests](../../../scripts/test_settings_parity.py) reject 18 changes to copies of the recordings, including reversed lists, missing siblings, stale events and bounds outside the pane. These checks measure the external clients' observations. Spoken traversal with VoiceOver and Narrator remains open.
+
 ## What changed
 
 The [initial Mac client](before/mac/observations.json) saw the window as the focused element even while individual controls reported focus. After the renderer began asking the visible control peers, the external focus, flags and notifications agreed. The picker now exposes its keyboard cursor independently of its selected option.

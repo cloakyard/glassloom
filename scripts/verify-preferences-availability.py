@@ -48,7 +48,7 @@ def replay(folder, host):
             moved = target != previous
             moves += moved
             if host != "windows":
-                check_events(host, step, row["events"], target, moved, selection=commits.get(step))
+                check_events(host, step, row["events"], peers, target, moved, selection=commits.get(step))
         focus[step] = previous = target
     print(f"{host} · {len(rows)} states, {moves} focus moves, two commits and both cancellations passed")
     return dict(focus=focus, moves=moves, commits={step: new for step, (_, new) in commits.items()})
