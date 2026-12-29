@@ -557,6 +557,46 @@ For measured performance, see the [native inspection study](../evidence/performa
 
 See the [six checkbox and picker cases](../evidence/macos/inspection/selection/README.md), the [original 36 control replays](../evidence/macos/inspection/controls/README.md), the [11 additional slider, switch and button scenarios](../evidence/macos/inspection/contacts/README.md) and the [SwiftUI simulator references](../evidence/macos/inspection/README.md#swiftui-references).
 
+## Compare editing on Windows and Ubuntu
+
+Use this replay when a shortcut changes the wrong field, the selection disappears after Paste or Undo restores the text without repainting it. The [same sequence](../scripts/edit_replay.py) drives Library, standalone Search and Trail Notes. It covers empty Paste, mixed line endings, two redo shortcuts, three-line selections and a masked field. These are fixed examples with synthetic data. Use a test desktop because the Windows replay takes foreground focus and replaces the system clipboard.
+
+### Record on Windows
+
+From the checkout root, use a 96 DPI desktop at 100% scale. After the [Windows setup](integration.md#try-windows-d3d11), prepare GPUI with `./scripts/prepare` in Git Bash. Run the following in PowerShell with Python 3.
+
+```powershell
+python -m pip install -r ports/windows/requirements.txt
+cargo build --locked -p glassloom --features windows-glass --example library --example search --example touch_edit
+python ports/windows/edit_commands.py target/debug/examples target/edit-windows
+```
+
+For the [ARM64 guest](integration.md#validate-on-windows-11-arm64), build with `scripts/build-windows-arm64 library search touch_edit` on the Mac. Substitute the folder containing the three extracted executables for `target/debug/examples` in the Python command. Keep the repository's `ports/windows` and `scripts` folders together. The recording checks UI Automation text ranges against the actual selection paint.
+
+### Record on Ubuntu
+
+Follow the [Linux build setup](integration.md#linux-build-packages). The fixture creates a private X11 display and a D-Bus session for each application. Install the extra tools in the test guest, then run the rest as an ordinary user from the repository root. The [recorder](../scripts/record-edit-commands-linux) grades the screenshots and AT-SPI observations after each application exits.
+
+```sh
+sudo apt-get install -y xvfb openbox xdotool imagemagick dbus-x11 at-spi2-core python3-gi \
+  gir1.2-atspi-2.0 gir1.2-gtk-3.0 python3-numpy python3-pil fonts-noto-core mesa-vulkan-drivers \
+  xdg-desktop-portal xdg-desktop-portal-gtk gsettings-desktop-schemas dconf-gsettings-backend libglib2.0-bin
+./scripts/prepare-linux
+cargo build --locked --manifest-path ports/linux/Cargo.toml --target-dir target/ubuntu \
+  --jobs 1 --example library --example search --example touch_edit
+scripts/record-edit-commands-linux target/ubuntu/debug/examples target/edit-linux
+```
+
+### Compare saved frames without either desktop
+
+Copy the two output directories into the same checkout. With Python, NumPy and Pillow installed, run the comparison on any host.
+
+```sh
+python3 scripts/compare-edit-commands target/edit-windows target/edit-linux target/edit-report.json
+```
+
+The command regrades the captures before writing JSON. Check the application and stage in the first failure, then inspect the matching PNG and `ranges.json`. The [example report](../evidence/performance/control-usage/editor-parity.json) groups stages by focus owner. The clipboard section separates normal operations that published a selection from protected operations that preserved the previous clipboard. Read `selectionXYWH` as x, y, width and height in client pixels. The four values in `maxAbsDeltaXYWH` give the largest absolute differences for each app. Rendering and font metrics can vary by host, so these measurements are separate from the exact text and focus checks. The masked example exposes no password text. Neither accessibility API verifies spoken announcements.
+
 ## Inspect motion
 
 The [player](../site/scripts/inspect/fixtures/player.mjs) mounts three controls from the current Web build on one surface. These commands capture the glass at the same points in each gesture.

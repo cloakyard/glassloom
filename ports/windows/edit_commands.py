@@ -13,14 +13,22 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 from edit_replay import MIXED, PROTECTED, SCENES, check_restored_paint, sequence
 
 
-def prepare_clipboard(mixed):
+def prepare_clipboard(text):
     # The recording runs in an isolated test desktop. Supply known data and
     # verify the clipboard did not rewrite the line endings before pasting.
-    setup = "[Windows.Forms.Clipboard]::SetText($env:GLASS_MIXED)" if mixed else "[Windows.Forms.Clipboard]::Clear()"
-    check = "[Windows.Forms.Clipboard]::GetText() -cne $env:GLASS_MIXED" if mixed else "[Windows.Forms.Clipboard]::ContainsText()"
-    script = f"$ErrorActionPreference='Stop'; Add-Type -AssemblyName System.Windows.Forms; {setup}; if ({check}) {{exit 1}}"
+    script = """
+        $ErrorActionPreference = 'Stop'
+        Add-Type -AssemblyName System.Windows.Forms
+        if ($env:GLASS_TEST_TEXT) {
+            [Windows.Forms.Clipboard]::SetText($env:GLASS_TEST_TEXT)
+            if ([Windows.Forms.Clipboard]::GetText() -cne $env:GLASS_TEST_TEXT) { exit 1 }
+        } else {
+            [Windows.Forms.Clipboard]::Clear()
+            if ([Windows.Forms.Clipboard]::ContainsText()) { exit 1 }
+        }
+    """
     subprocess.run(["powershell.exe", "-Sta", "-NoProfile", "-NonInteractive", "-Command", script],
-                   check=True, timeout=10, env={**os.environ, "GLASS_MIXED": MIXED},
+                   check=True, timeout=10, env={**os.environ, "GLASS_TEST_TEXT": text},
                    creationflags=subprocess.CREATE_NO_WINDOW)
 
 
@@ -53,14 +61,18 @@ def replay(app, executable, folder):
             if stage == "masked":
                 click(hwnd, 220, 276)
             if stage == "empty-paste":
-                prepare_clipboard(False)
+                prepare_clipboard("")
+            elif stage == "cut":
+                # Deleting the selection without publishing it must fail even
+                # when the preceding Copy exported precisely the same text.
+                prepare_clipboard("before-cut")
             elif stage.endswith("-mixed"):
                 single = stage == "field-mixed"
                 click(hwnd, 210, 84 if single else 146)
                 label = "Trail name" if single else "Route"
                 field = FieldProvider(hwnd, label, "Gate code")
                 key(hwnd, ord("A"), ctrl=True)
-                prepare_clipboard(True)
+                prepare_clipboard(MIXED)
             elif chord == "Ctrl+V":
                 check_clipboard()
             if chord:
@@ -77,9 +89,10 @@ def replay(app, executable, folder):
                 lines = (folder / "app.log").read_text(encoding="utf-8").splitlines()
                 row["status"] = next(line.removeprefix("search state ") for line in reversed(lines)
                                      if line.startswith("search state "))
-            (folder / "ranges.json").write_text(json.dumps(rows, indent=2) + "\n")
             if chord in ("Ctrl+C", "Ctrl+X"):
                 check_clipboard()
+                row["systemClipboardIsP"] = True
+            (folder / "ranges.json").write_text(json.dumps(rows, indent=2) + "\n")
 
 
 def check_selection(stage, pixels, boxes, lines):
@@ -111,12 +124,14 @@ def check(app, folder):
         assert image.size == size
     field = "Trail name" if app == "touch_edit" else "Find places"
     crops = {}
-    for stage, _, value, selected in sequence(app):
+    for stage, chord, value, selected in sequence(app):
         if stage == "field-mixed":
             field, bounds = "Trail name", SCENES[app][3]
         if stage in ("all-lines", "document-mixed"):
             field, bounds = "Route", (21, 129, 375, 231)
         row = rows[stage]
+        if chord in ("Ctrl+C", "Ctrl+X"):
+            assert row["systemClipboardIsP"], stage
         focus = "Gate code" if stage in PROTECTED else field
         assert (row["field"], row["focus"], row["value"]) == (field, focus, value), (stage, row)
         start = 0 if selected else len(value.encode("utf-16-le")) // 2

@@ -86,6 +86,20 @@ The [Linux capture summary](linux-captures.json) records the build and digests o
 
 The [Windows Daybreak run](https://github.com/cloakyard/glassloom/actions/runs/52489807409/job/162384823176) failed a separate comparison of the midway and rising frames. The readback lost pixels 64 through 703 on row 15 of the midway frame. The recorder now retries a long black gap at the edge of an isolated scanline. The regression check flagged the three known damaged captures among 3,997 images and retained ten legitimate resize strips. The original failed run stays failed. A fresh Daybreak replay must pass the unchanged pixel limits.
 
+### Editing on both guests
+
+The [shared replay](../../../docs/agent-inspection.md#compare-editing-on-windows-and-ubuntu) passed all 51 keyboard and focus states in each VM. The [comparison report](editor-parity.json) uses 54 frames per guest, including three initial captures. Windows UI Automation and Linux AT-SPI agreed on the focused control, exposed text and selected text at every applicable step. The Linux fixture offered raw UTF-8 to prevent GTK from rewriting CRLF before Paste. The single-line field received two spaces for CRLF and the document received one newline. Undo restored the previous selection in both.
+
+| App | States | Visible selections | Largest difference in x, y, width, height (px) |
+| --- | ---: | ---: | --- |
+| Library | 13 | 5 | 0, 1, 0, 0 |
+| Search | 13 | 5 | 0, 1, 0, 0 |
+| Trail Notes | 25 | 13 | 0, 1, 2, 0 |
+
+Copy and Cut each had to publish the selected character. Before Cut, the recorder wrote a different clipboard value so the earlier Copy could not mask a missing write. The two protected operations preserved the clipboard and the painted selection. Neither accessibility provider exposed a text interface for the protected field. The comparison rejected four altered recordings with incorrect focus or clipboard results. Spoken output and interactive input method candidate panels remain unverified by these tests.
+
+On macOS the [inspector suite](../../../scripts/test_inspect_macos.py) passed 57 tests, including the 447 scripted scenarios across 16 scenes with frame capture. The Web inspector passed 45 tests. These exercises use simulated contacts and clocks for motion studies. They do not measure physical touch latency.
+
 ### Web
 
 The [Web consumer](../../web/consumer.json) passed from source and from the extracted ZIP in Chromium 161, Firefox 162 and WebKit 27.2. Both reports matched byte for byte. Two builds produced the same 481,103-byte ZIP with SHA-256 `3f5b7f3d3c2bdd64197bb5e84e05c18d09625683894403badbc8a8b2242edec3`. All 85 manifest checks passed. Separate imports from the extracted ZIP tested the default entry and both optional Library controllers. A previous test that restored only the direct device preset in a temporary module failed as expected.

@@ -1,0 +1,83 @@
+#!/usr/bin/env python3
+"""Regrade both desktop captures, then compare focus, selection and rendered bounds at 1×."""
+import argparse
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+import numpy as np
+from PIL import Image
+
+from edit_replay import PROTECTED, SCENES, sequence
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def highlight(frame, bounds):
+    # Measure selected ink in client pixels, independently of either accessibility API.
+    with Image.open(frame) as image:
+        rgb = np.asarray(image.crop(bounds).convert("RGB"), dtype=np.int16)
+    y, x = np.nonzero(np.max(abs(rgb - (186, 214, 251)), axis=2) <= 2)
+    if not len(x):
+        raise ValueError(f"No visible selection in {frame}")
+    return [int(x.min()) + bounds[0], int(y.min()) + bounds[1],
+            int(x.max() - x.min() + 1), int(y.max() - y.min() + 1)]
+
+
+def compare(app, win, linux):
+    rows = [json.loads((folder / "ranges.json").read_text(encoding="utf-8")) for folder in (win, linux)]
+    highlights, focus = {}, {}
+    clipboard = {"published": [], "preserved": []}
+    for stage, chord, _, selected in sequence(app):
+        a, b = (data[stage] for data in rows)
+        assert a["focus"] == b["focus"], (app, stage, "focus")
+        focus.setdefault(a["focus"], []).append(stage)
+        if chord in ("Ctrl+C", "Ctrl+X"):
+            assert all(row.get("systemClipboardIsP") is True for row in (a, b)), (app, stage, "clipboard")
+            clipboard["preserved" if stage in PROTECTED else "published"].append(stage)
+        if stage in PROTECTED:
+            # UIA deliberately reads the other editor while the masked field has focus.
+            # Compare the protected range's pixels without requesting its text.
+            box = (21, 265, 375, 287)
+        else:
+            assert a["value"] == b["value"], (app, stage, "value")
+            ranges = b["selection"]
+            text = "".join(b["value"][lo:hi] for lo, hi in ranges)
+            assert a["selected"] == text, (app, stage, "selection")
+            if not selected:
+                continue
+            box = (21, 129, 375, 231) if a["focus"] == "Route" else SCENES[app][3]
+        w, l = (highlight(folder / f"{stage}.png", box) for folder in (win, linux))
+        highlights[stage] = {"windows": w, "linux": l}
+    # Character widths and vertical placement depend on the host. Report
+    # these deltas independently from the exact text and focus assertions.
+    maximum = [max(abs(box["windows"][i] - box["linux"][i]) for box in highlights.values())
+               for i in range(4)]
+    return {"checks": len(rows[0]), "focus": focus, "systemClipboard": clipboard,
+            "maxAbsDeltaXYWH": maximum, "selectionXYWH": highlights}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("windows", type=Path, help="edit_commands.py output directory")
+    parser.add_argument("linux", type=Path, help="parent of library-1, search-1 and touch_edit-1")
+    parser.add_argument("output", type=Path)
+    args = parser.parse_args()
+    if not __debug__:
+        parser.error("checks require Python assertions")
+    subprocess.run([sys.executable, ROOT / "ports/windows/edit_commands.py",
+                    "--check-recorded", args.windows], check=True)
+    result = {}
+    for app in SCENES:
+        folder = args.linux / f"{app}-1"
+        subprocess.run([sys.executable, ROOT / "ports/linux/edit_shortcuts.py", app, folder], check=True)
+        result[app] = compare(app, args.windows / app, folder)
+    args.output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    checks = sum(row["checks"] for row in result.values())
+    bounds = sum(len(row["selectionXYWH"]) for row in result.values())
+    print(f"{checks} matching edit states and {bounds} measured selections across both desktops")
+
+
+if __name__ == "__main__":
+    main()
