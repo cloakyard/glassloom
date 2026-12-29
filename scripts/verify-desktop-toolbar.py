@@ -115,7 +115,8 @@ def capture(out):
     with (cache / "lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         example = "crates/glassloom/examples/toolbar_replay.rs"
-        _, files = inspector["sources"]({example: native / "ToolbarReplay.rs"})
+        shared = "crates/glassloom/examples/adaptive_toolbar/overflow.rs"
+        _, files = inspector["sources"]({example: native / "ToolbarReplay.rs", shared: ROOT / shared})
         for name in ["EdgeAppearance.m", "ToolbarPeers.m"]:
             files["crates/glassloom/src/button_access.m"] += b"\n" + (native / name).read_bytes()
         inspector["prepare"](files, sys.stderr)

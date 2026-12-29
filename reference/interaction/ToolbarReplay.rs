@@ -1,101 +1,15 @@
 //! Replay adaptive toolbar placements and custom More commands without showing a window.
-use glassloom::{
-    GlassControlGroup, GlassLayoutDirection, GlassToolbar, GlassToolbarAction,
-    GlassToolbarSpacer::{Fixed, Flexible},
-    gpui::{
-        self, App, Application, Bounds, Context, FocusHandle, KeyDownEvent, KeyUpEvent, Keystroke,
-        MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, PlatformInput, Window,
-        WindowBounds, WindowOptions, div, point, prelude::*, px, rgb, size,
-    },
+// The external keyboard driver runs only in the visible example.
+#[allow(dead_code)]
+#[path = "adaptive_toolbar/overflow.rs"]
+mod overflow;
+use glassloom::gpui::{
+    self, App, Application, Bounds, KeyDownEvent, KeyUpEvent, Keystroke, MouseButton,
+    MouseDownEvent, MouseMoveEvent, MouseUpEvent, PlatformInput, Window, WindowBounds,
+    WindowOptions, point, prelude::*, px, size,
 };
+use overflow::Scene;
 use serde_json::{Value, json};
-use std::{cell::RefCell, rc::Rc};
-
-struct Scene {
-    dark: bool,
-    mode: String,
-    rtl: bool,
-    width: f32,
-    pin: FocusHandle,
-    save: FocusHandle,
-    more: FocusHandle,
-    custom: bool,
-    calls: Rc<RefCell<Vec<&'static str>>>,
-}
-
-impl Scene {
-    fn group(&self, id: &'static str, labels: &[&'static str]) -> GlassControlGroup {
-        let mut group = GlassControlGroup::new(id);
-        for &label in labels {
-            let calls = self.calls.clone();
-            // A uniform painted marker makes the center measurable across glyphs.
-            let marker = div()
-                .size(px(10.))
-                .bg(rgb(if self.dark { 0xffffff } else { 0x101010 }));
-            let action = GlassToolbarAction::new(label, label, marker, move |_, _| {
-                calls.borrow_mut().push(label);
-            })
-            .disabled(label == "Copy");
-            group = group.action(match label {
-                "Pin" => action.track_focus(&self.pin),
-                "Save" => action.track_focus(&self.save),
-                _ => action,
-            });
-        }
-        group
-    }
-}
-
-impl Render for Scene {
-    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
-        let direction = if self.rtl {
-            GlassLayoutDirection::RightToLeft
-        } else {
-            GlassLayoutDirection::LeftToRight
-        };
-        let bar = match self.mode.as_str() {
-            "native" => GlassToolbar::titled("tools", "Places")
-                .trailing()
-                .group(self.group("nav", &["Previous", "Next"]))
-                .spacer(Flexible)
-                .group(self.group("organize", &["Pin", "Copy", "Share"]))
-                .spacer(Fixed(px(16.)))
-                .group(self.group("create", &["Add"])),
-            "custom" | "touch" => {
-                let bar = GlassToolbar::adaptive("tools", div(), px(120.))
-                    .trailing()
-                    .group(self.group("write", &["Save"]));
-                if self.custom {
-                    bar.overflow_group(self.group("trip", &["Duplicate trip"]))
-                        .overflow_group(
-                            self.group("items", &["Pin", "Copy", "Share"])
-                                .overflow_label("Organize"),
-                        )
-                } else {
-                    bar
-                }
-            }
-            "flex" => GlassToolbar::adaptive("tools", div(), px(80.))
-                .group(self.group("nav", &["Previous"]))
-                .spacer(Flexible)
-                .group(self.group("center", &["Pin"]).priority(-1))
-                .spacer(Flexible)
-                .group(self.group("end", &["Next"])),
-            "fixed" => GlassToolbar::adaptive("tools", div(), px(80.))
-                .group(self.group("nav", &["Previous"]).priority(-1))
-                .spacer(Fixed(px(10.5)))
-                .group(self.group("center", &["Pin", "Copy", "Share"])),
-            _ => unreachable!(),
-        }
-        .layout_direction(direction)
-        .track_overflow_focus(&self.more);
-        div()
-            .size_full()
-            .when(self.mode == "flex", |el| el.pt(px(228.)))
-            .bg(rgb(if self.dark { 0x222226 } else { 0xffffff }))
-            .child(div().w(px(self.width)).child(bar))
-    }
-}
 
 unsafe extern "C" {
     fn glassloom_edge_appearance(dark: bool);
@@ -324,19 +238,7 @@ fn main() {
                     titlebar: None,
                     ..Default::default()
                 },
-                |_, cx| {
-                    cx.new(|cx| Scene {
-                        dark,
-                        mode: mode.clone(),
-                        rtl,
-                        width: 640.,
-                        custom: true,
-                        pin: cx.focus_handle(),
-                        save: cx.focus_handle(),
-                        more: cx.focus_handle(),
-                        calls: Rc::default(),
-                    })
-                },
+                |_, cx| cx.new(|cx| Scene::new(mode.clone(), dark, rtl, cx)),
             )
             .unwrap();
         cx.spawn(async move |cx| run(app, &mode, cx).await).detach();

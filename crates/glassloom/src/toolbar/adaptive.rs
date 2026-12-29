@@ -624,6 +624,10 @@ impl RenderOnce for Resolved {
             .flex_none()
             .flex()
             .items_center()
+            // The enclosing pane may itself track focus. A press on a disabled
+            // command or a spacer must not move the keyboard away from the
+            // current command. Enabled children handle their own presses first.
+            .on_mouse_down(gpui::MouseButton::Left, |_, w, _| w.prevent_default())
             .when(rtl, |el| el.flex_row_reverse());
         #[cfg(target_os = "macos")]
         if !bar.slots.is_empty() || !bar.overflow.is_empty() {
