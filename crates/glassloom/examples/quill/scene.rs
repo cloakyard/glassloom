@@ -3,8 +3,8 @@ use glassloom::{
     GlassTextField, GlassTextFormattingCommand as Command, GlassTextInputBorderShape as Shape,
     GlassWindow,
     gpui::{
-        App, Bounds, Context, Div, Entity, Focusable, Render, TextAlign, Window, WindowBounds,
-        WindowOptions, div, point, prelude::*, px, rgb, size,
+        App, Bounds, Context, Div, Entity, Focusable, Render, TextAlign, Window, WindowAppearance,
+        WindowBounds, WindowOptions, div, point, prelude::*, px, rgb, size,
     },
 };
 
@@ -175,6 +175,15 @@ impl Render for Quill {
                 })
             );
         }
+        let dark = matches!(
+            w.appearance(),
+            WindowAppearance::Dark | WindowAppearance::VibrantDark
+        );
+        let sky = if dark {
+            [0x074844, 0x16283f, 0x382639, 0x672e28]
+        } else {
+            [0x95d5df, 0xd7dafa, 0xf6d1e4, 0xf8bf92]
+        };
         let count = body.text().split_whitespace().count();
         let lines = body.text().split('\n').count();
         let note = if selection.is_empty() {
@@ -281,8 +290,8 @@ impl Render for Quill {
             .flex_col()
             .items_center()
             .justify_center()
-            .bg(rgb(0xf2f4f5))
-            .text_color(rgb(0x233850))
+            .bg(rgb(if dark { 0x0e1a27 } else { 0xf2f4f5 }))
+            .text_color(rgb(if dark { 0xe3f2ff } else { 0x233850 }))
             .text_size(px(14.))
             .on_key_down(GlassButton::handle_tab)
             .child(
@@ -295,10 +304,10 @@ impl Render for Quill {
                         point(0., 0.1),
                         point(1., 0.84),
                         [
-                            (0., GlassColor::rgb(0x95d5df)),
-                            (0.43, GlassColor::rgb(0xd7dafa)),
-                            (0.74, GlassColor::rgb(0xf6d1e4)),
-                            (1., GlassColor::rgb(0xf8bf92)),
+                            (0., GlassColor::rgb(sky[0])),
+                            (0.43, GlassColor::rgb(sky[1])),
+                            (0.74, GlassColor::rgb(sky[2])),
+                            (1., GlassColor::rgb(sky[3])),
                         ],
                     )),
             )
