@@ -72,11 +72,14 @@ export function mountLazyCollection(root, {items, create, patch = () => {}, axis
   let data = [], byId = new Map(), range = {start: 0, end: 0, lanes: 1};
   let pending, extent = 0, inset = 0, available = 0;
   const rowAt = index => ({id: data[index].id, item: data[index], index});
-  const cells = keyedChildren(content, row => create(row.item, row.index), (node, {item, index}) => {
+  function position(node, index) {
     const track = inset + Math.floor(index / range.lanes) * stride;
     const lane = range.lanes === 1 ? 0 : index % range.lanes * (cross + gap);
     node.style.insetInlineStart = (horizontal ? track : lane) + "px";
     node.style.top = (horizontal ? lane : track) + "px";
+  }
+  const cells = keyedChildren(content, row => create(row.item, row.index), (node, {item, index}) => {
+    position(node, index);
     node.dataset.glIndex = index;
     patch(node, item, index);
   });
@@ -100,7 +103,28 @@ export function mountLazyCollection(root, {items, create, patch = () => {}, axis
     return offset();
   }
 
-  function render(changed = false, origin) {
+  // Resolve focus against the old tracks before unmounting any of them.
+  // Listboxes keep DOM focus on the viewport and point at their active cell.
+  function focusedItem() {
+    const tree = root.getRootNode();
+    let node = tree.activeElement;
+    if (node === root) {
+      const id = root.getAttribute("aria-activedescendant");
+      node = id && tree.getElementById?.(id);
+    }
+    if (!node || !content.contains(node) || node === content) return;
+    while (node.parentElement !== content) node = node.parentElement;
+    const item = data[node.dataset.glIndex];
+    if (item && cells.get(item.id) === node) return item.id;
+  }
+
+  // A cell may be larger than the viewport. Clamp to either ordering of
+  // the two endpoints so a cell covering the viewport stays in place.
+  function nearestOffset(pos, start, end) {
+    return Math.max(Math.min(start, end), Math.min(Math.max(start, end), pos));
+  }
+
+  function render(changed = false, origin, resized = false) {
     if (events.signal.aborted) return;
     const lengthPx = length();
     const breadth = horizontal ? root.clientHeight : root.clientWidth;
@@ -119,8 +143,16 @@ export function mountLazyCollection(root, {items, create, patch = () => {}, axis
     const dimension = horizontal ? "offsetWidth" : "offsetHeight";
     const startInset = Math.min(lengthPx, startBar?.[dimension] ?? 0);
     const endInset = Math.min(lengthPx - startInset, endBar?.[dimension] ?? 0);
-    available = lengthPx - startInset - endInset;
-    changed ||= inset !== startInset + paddingStart;
+    const nextAvailable = lengthPx - startInset - endInset;
+    // Preserve the leading key whenever possible. On a narrower viewport
+    // also keep the editor in view, even when it moved several tracks away.
+    // An explicit jump or a normal pan is free to scroll it out of view.
+    const reflow = !changed && !pending && visible && nextAvailable > 0 &&
+      (tracks !== range.lanes || nextAvailable < available);
+    const focused = reflow ? focusedItem() : undefined;
+    if (focused && !origin) origin = leading();
+    available = nextAvailable;
+    resized ||= tracks !== range.lanes || inset !== startInset + paddingStart;
     inset = startInset + paddingStart;
     const total = inset + paddingEnd + Math.max(0, Math.ceil(data.length / tracks) * stride - gap) + endInset;
     if (extent !== total) {
@@ -138,12 +170,13 @@ export function mountLazyCollection(root, {items, create, patch = () => {}, axis
       if (index !== undefined) {
         const start = paddingStart + Math.floor(index / tracks) * stride;
         const end = start + size - available;
-        // Nearest leaves a fully visible item (or an oversized item covering
-        // the entire viewport) where it is.
-        const nearest = Math.max(Math.min(start, end), Math.min(Math.max(start, end), pos));
-        const target = request.anchor === "nearest" ? nearest
+        let target = request.anchor === "nearest" ? nearestOffset(pos, start, end)
           : request.anchor === "center" ? (start + end) / 2
           : request.anchor === "end" ? end : start + (request.inset ?? 0);
+        if (focused) {
+          const first = paddingStart + Math.floor(byId.get(focused) / tracks) * stride;
+          target = nearestOffset(target, first, first + size - available);
+        }
         pos = scroll(Math.max(0, Math.min(limit, target)));
       }
     }
@@ -152,18 +185,23 @@ export function mountLazyCollection(root, {items, create, patch = () => {}, axis
     if (visible) lastOffset = pos;
     const start = visible ? Math.min(data.length, Math.max(0, Math.floor((pos - inset + gap) / stride)) * tracks) : 0;
     const end = visible ? Math.min(data.length, Math.max(0, Math.ceil((pos - inset + lengthPx) / stride)) * tracks) : 0;
-    if (!changed && start === range.start && end === range.end && tracks === range.lanes) return;
+    if (!changed && !resized && start === range.start && end === range.end) return;
     const previous = range;
     range = {start, end, lanes: tracks};
     const active = root.getRootNode().activeElement;
     const restore = content.contains(active);
-    if (changed || tracks !== previous.lanes || start >= previous.end || end <= previous.start) {
+    if (changed || start >= previous.end || end <= previous.start) {
       cells.update(Array.from({length: end - start}, (_, i) => rowAt(start + i)));
     } else {
-      // A scroll only changes the two ends of an already validated run.
-      // Leave retained editors alone, including their uncommitted text.
+      // The overlap is still the same ordered run. Reposition its cells
+      // after a layout change without patching away uncommitted edits.
       for (let i = previous.start; i < start; i++) cells.remove(data[i].id);
       for (let i = end; i < previous.end; i++) cells.remove(data[i].id);
+      if (resized) {
+        for (let i = Math.max(start, previous.start); i < Math.min(end, previous.end); i++) {
+          position(cells.get(data[i].id), i);
+        }
+      }
       const first = content.firstElementChild;
       for (let i = start; i < previous.start; i++) cells.place(rowAt(i), first);
       for (let i = previous.end; i < end; i++) cells.place(rowAt(i), null);
@@ -201,9 +239,7 @@ export function mountLazyCollection(root, {items, create, patch = () => {}, axis
     }
     if (events.signal.aborted || (next === size && across === cross)) return;
     const origin = leading();
-    const active = root.getRootNode().activeElement;
-    let focused = content.contains(active) ? active : null;
-    while (focused && focused.parentElement !== content) focused = focused.parentElement;
+    const focused = focusedItem();
     if (origin.inset > 0) origin.inset *= (next + gap) / stride;
     size = next;
     cross = across;
@@ -211,8 +247,8 @@ export function mountLazyCollection(root, {items, create, patch = () => {}, axis
     content.style.setProperty(horizontal ? "--gl-cell-width" : "--gl-cell-height",size+"px");
     content.style.setProperty(horizontal ? "--gl-cell-height" : "--gl-cell-width",cross === "fill" ? "100%" : cross+"px");
     // A focused embedded control takes precedence over a scroll anchor.
-    if (focused) pending = {id:data[focused.dataset.glIndex]?.id,anchor:"nearest"};
-    render(true, origin);
+    if (focused && !pending) pending = {id:focused,anchor:"nearest"};
+    render(false, origin, true);
   }
   function scrollTo(id, anchor = "nearest") {
     if (!["start", "center", "end", "nearest"].includes(anchor)) throw new RangeError("Unknown scroll anchor");
