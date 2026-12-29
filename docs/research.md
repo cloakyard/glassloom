@@ -4087,9 +4087,11 @@ The Mac and Windows runs registered native status items and activated the contro
 
 ### Sharing in Postcard
 
-The [Postcard study](../evidence/interaction/postcard/README.md) uses two payloads across four preview styles. A landscape fills a 68 pt square when both image and icon are available. Removing the image leaves a 40 pt icon. With no custom preview, the row uses a text or URL marker and shows the actual value. The same text and URL each survived six clipboard round trips, including the bullet, ampersand, query parameters and fragment.
+The [original Postcard study](../evidence/interaction/postcard/README.md) used a 68 pt image when both artwork choices were present and a 40 pt icon when only the icon was supplied. The same message and URL each survived six clipboard round trips, including the bullet, ampersand, query parameters and fragment.
 
-The 29 steps on each host include keyboard traversal in both directions, Escape, a click outside the sheet and a failed choice followed by a retry. On Linux, AT-SPI reported the Share button again after every completion. The recordings use a test destination for deterministic outcomes. A separate private D-Bus test checks the Linux portal request. We still need native picker recordings, installed service tests and a SwiftUI preview comparison.
+In the [SwiftUI comparison](../evidence/verification/share-preview/README.md), iOS and iPadOS 27.3 both preferred the icon. Postcard now uses a 64 pt slot for both assets. Photo supplies only the landscape. Icon supplies the square icon first and the landscape last. The [desktop replay](../scripts/verify-postcard.py) checks the size and a 4 × 4 pt patch near the lower left. The square source shows dark shoreline there. The landscape crop shows open water. This detects a reversed choice even when both previews occupy the same area. For items without artwork, the text and URL marks use white plates measuring 64 and 58 pt respectively.
+
+The original 29 steps on each host included keyboard traversal in both directions, Escape, a click outside the sheet and a failed choice followed by a retry. On Linux, AT-SPI reported the Share button again after every completion. These recordings used a local test destination. A separate private D-Bus test checked the Linux portal request. The SwiftUI runs dismissed the share sheet without choosing a recipient. Installed destinations and recovery from a real service failure remain open.
 
 ### Swipe actions and sheets in Dispatch
 

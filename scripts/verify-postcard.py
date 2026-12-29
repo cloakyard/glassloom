@@ -2,7 +2,7 @@
 """Check review artwork and text, focus, exact clipboard reads and destination outcomes."""
 import numpy as np
 
-from studio_capture import ROOT, changes_at, read_rows, rgb, run, step_list
+from studio_capture import ROOT, ClientFrames, changes_at, read_rows, run, step_list
 
 ARCHIVE = ROOT / "evidence/interaction/postcard"
 STEPS = step_list("postcard")
@@ -39,9 +39,36 @@ def check_access(row, panel):
     return role + " · " + target
 
 
-def replay(folder, host, scale):
-    print(host, scale, flush=True)
+def artwork_area(tile, name, scale, *, archived=False):
+    # The sample includes the original 68 pt tile, starting at (24, 333).
+    palette = [(250, 144, 108), (255, 178, 125), (255, 243, 192), (196, 123, 112),
+               (57, 105, 133), (18, 56, 81), (18, 84, 99), (23, 147, 152), (57, 181, 179)]
+    mask = np.logical_or.reduce([abs(tile-color).max(2) < 9 for color in palette])
+    area = float(mask.sum()) / scale**2
+    if name in ("text", "url"):
+        assert area <= 15, (name, area)
+    elif archived:
+        low, high = {"image": (3400, 4700), "icon": (1120, 1660)}[name]
+        assert low <= area <= high, (name, area)
+    else:
+        assert 3200 <= area <= 64**2, (name, area)
+        y, x = np.where(mask)
+        bounds = (x.min(), y.min(), x.max()+1, y.max()+1)
+        assert all(abs(pos/scale-goal) <= 1 for pos, goal in zip(bounds, (0, 2, 64, 66))), (name, bounds)
+        # At (28, 387) the square icon includes the dark left shoreline.
+        # A centered crop of the wide image shows open water here. Both
+        # have the same footprint, so area alone misses a priority reversal.
+        water = tile[54*scale:58*scale, 4*scale:8*scale]
+        color = {"image": (23, 147, 152), "icon": (18, 84, 99)}[name]
+        assert (abs(water-color).max(2) < 9).mean() >= 0.9, (name, water.mean((0, 1)))
+    return area
+
+
+def replay(folder, host, scale, *, archived=False):
     rows, conditions = read_rows(folder, host, STEPS)
+    captures = ClientFrames(folder, host, scale, conditions=conditions)
+    scale = captures.scale
+    print(host, scale, flush=True)
     lines = (folder/"actions.tsv").read_text(encoding="utf-8").splitlines()
     assert [line.rstrip("\t") for line in lines] == [f"{mode}\t{outcome}\t{value}".rstrip("\t") for mode, outcome, value in ACTIONS.values()], lines
     frames, focus = {}, {}
@@ -49,15 +76,11 @@ def replay(folder, host, scale):
         step = row["state"]
         panel = step.startswith("panel-")
         assert row["title"] == "Postcard" and row["windows"] == 1
-        if host == "mac":
-            info = conditions[step+".png"]
-            assert info["applicationActive"] and info["keyWindow"] and info["scale"] == scale
-        elif host == "windows":
+        if host == "windows":
             assert row["size"] == [640, 480] and row["dpi"] == 96
-        else:
+        elif host != "mac":
             focus[step] = check_access(row, panel)
-        frame = rgb(folder/(step+".png"))[32 if host == "mac" else 0:]
-        assert frame.shape == (480*scale, 640*scale, 3), (step, frame.shape)
+        frame = captures.read(step, 640, 480)
         frames[step] = frame
         # Distinguish a modal from a status change in the host.
         corner = frame[12*scale:24*scale, :14*scale].mean()
@@ -70,15 +93,8 @@ def replay(folder, host, scale):
         status = region(name, 480, 350, 614, 401)
         area = (abs(status-STATUS[outcome]).max(2) < 9).sum()/scale**2
         assert area > 860, (name, area)
-    artwork = {}
-    # Count the original postcard palette, excluding subpixel glyph edges.
-    palette = [(250, 144, 108), (255, 178, 125), (255, 243, 192), (196, 123, 112),
-               (57, 105, 133), (18, 56, 81), (18, 84, 99), (23, 147, 152), (57, 181, 179)]
-    for name, low, high in [("image", 3400, 4700), ("icon", 1120, 1660), ("text", 0, 15), ("url", 0, 15)]:
-        tile = region("panel-"+name, 24, 333, 92, 401)
-        area = float(np.logical_or.reduce([abs(tile-color).max(2) < 9 for color in palette]).sum())/scale**2
-        assert low <= area <= high, (name, area)
-        artwork[name] = area
+    artwork = {name: artwork_area(region("panel-"+name, 24, 333, 92, 401), name, scale, archived=archived)
+               for name in ("image", "icon", "text", "url")}
 
     def changed(a, b, box):
         diff = abs(region(a, *box)-region(b, *box)).max(2)
@@ -98,10 +114,13 @@ def replay(folder, host, scale):
 
 
 def verify(folder, host):
+    # Only the checked-in recording predates the 64 pt share tile. Never
+    # reinterpret a failed current capture as an older run based on its pixels.
+    archived = folder.resolve() == (ARCHIVE / host).resolve()
     if host == "linux":
-        return {f"{name}/{scale}": replay(folder/name/str(scale), name, scale)
+        return {f"{name}/{scale}": replay(folder/name/str(scale), name, scale, archived=archived)
                 for name in ("x11", "wayland") for scale in (1, 2)}
-    return replay(folder, host, 1)
+    return replay(folder, host, None if host == "mac" else 1, archived=archived)
 
 
 if __name__ == "__main__":
