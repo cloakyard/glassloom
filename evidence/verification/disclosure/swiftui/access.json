@@ -1,0 +1,148 @@
+[
+  [
+    {
+      "bounds" : [
+        0,
+        0,
+        304,
+        224
+      ],
+      "enabled" : false,
+      "expanded" : null,
+      "name" : "",
+      "parent" : -1,
+      "role" : "AXWindow",
+      "value" : -1
+    },
+    {
+      "bounds" : [
+        0,
+        0,
+        304,
+        224
+      ],
+      "enabled" : false,
+      "expanded" : null,
+      "name" : "",
+      "parent" : 0,
+      "role" : "AXGroup",
+      "value" : -1
+    },
+    {
+      "bounds" : [
+        -2.5,
+        32,
+        79,
+        16
+      ],
+      "enabled" : true,
+      "expanded" : null,
+      "name" : "Folders",
+      "parent" : 1,
+      "role" : "AXDisclosureTriangle",
+      "value" : false
+    }
+  ],
+  [
+    {
+      "bounds" : [
+        0,
+        0,
+        304,
+        224
+      ],
+      "enabled" : false,
+      "expanded" : null,
+      "name" : "",
+      "parent" : -1,
+      "role" : "AXWindow",
+      "value" : -1
+    },
+    {
+      "bounds" : [
+        0,
+        0,
+        304,
+        224
+      ],
+      "enabled" : false,
+      "expanded" : null,
+      "name" : "",
+      "parent" : 0,
+      "role" : "AXGroup",
+      "value" : -1
+    },
+    {
+      "bounds" : [
+        -2.5,
+        32,
+        79,
+        16
+      ],
+      "enabled" : true,
+      "expanded" : null,
+      "name" : "Folders",
+      "parent" : 1,
+      "role" : "AXDisclosureTriangle",
+      "value" : true
+    },
+    {
+      "bounds" : [
+        62,
+        60,
+        180,
+        96
+      ],
+      "enabled" : true,
+      "expanded" : null,
+      "name" : "Folder contents",
+      "parent" : 1,
+      "role" : "AXUnknown",
+      "value" : -1
+    }
+  ],
+  [
+    {
+      "bounds" : [
+        0,
+        0,
+        304,
+        224
+      ],
+      "enabled" : false,
+      "expanded" : null,
+      "name" : "",
+      "parent" : -1,
+      "role" : "AXWindow",
+      "value" : -1
+    },
+    {
+      "bounds" : [
+        0,
+        0,
+        304,
+        224
+      ],
+      "enabled" : false,
+      "expanded" : null,
+      "name" : "",
+      "parent" : 0,
+      "role" : "AXGroup",
+      "value" : -1
+    },
+    {
+      "bounds" : [
+        -2.5,
+        32,
+        79,
+        16
+      ],
+      "enabled" : true,
+      "expanded" : null,
+      "name" : "Folders",
+      "parent" : 1,
+      "role" : "AXDisclosureTriangle",
+      "value" : false
+    }
+  ]
+]

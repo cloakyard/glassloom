@@ -27,18 +27,31 @@ private struct Sidebar: View {
             Text(folder.title)
         }.badge(folder.count).tag(folder.id)
     }
+    private var deepFolders: [Folder] {
+        var result = [Folder(id: 7, title:"Leaf", count:0)]
+        for id in (1...6).reversed() {
+            result = [Folder(id:id, title:"Level \(id)", count:0, children:result)]
+        }
+        return result + [Folder(id:8, title:"Notes", count:0)]
+    }
     var body: some View {
         HStack(spacing: 0) {
             List(selection: $model.selection) {
-                Section("Favorites") {
-                    ForEach(model.favorites) { folder in row(folder) }
-                }
-                Section("Library") {
-                    DisclosureGroup(isExpanded: $model.expanded) {
-                        row(Folder(id: 4, title: "Recent", count: 5))
-                        row(Folder(id: 5, title: "Archive", count: 0))
-                    } label: { row(Folder(id: 3, title: "Local", count: 0)) }
-                    OutlineGroup(model.folders, children: \.children) { folder in row(folder) }
+                if CommandLine.arguments.contains("--deep") {
+                    Section("Library") {
+                        OutlineGroup(deepFolders, children: \.children) { folder in row(folder) }
+                    }
+                } else {
+                    Section("Favorites") {
+                        ForEach(model.favorites) { folder in row(folder) }
+                    }
+                    Section("Library") {
+                        DisclosureGroup(isExpanded: $model.expanded) {
+                            row(Folder(id: 4, title: "Recent", count: 5))
+                            row(Folder(id: 5, title: "Archive", count: 0))
+                        } label: { row(Folder(id: 3, title: "Local", count: 0)) }
+                        OutlineGroup(model.folders, children: \.children) { folder in row(folder) }
+                    }
                 }
             }.listStyle(.sidebar).frame(width: 248)
             Color(.sRGB, red: 0.10, green: 0.22, blue: 0.32)

@@ -1,0 +1,260 @@
+[
+  {
+    "engine": "chromium",
+    "version": "161.0.8219.4",
+    "theme": "light",
+    "tree": {
+      "steps": 19,
+      "dx": 2,
+      "dy": 0,
+      "overflow": 16
+    },
+    "normal": {
+      "start": 60,
+      "samples": 231,
+      "mean": 22.987,
+      "peak": 96,
+      "frames": 0,
+      "rest": 60,
+      "idle": 0,
+      "stages": [
+        156,
+        60,
+        156,
+        60
+      ],
+      "height": 96
+    },
+    "reduced": {
+      "start": 60,
+      "samples": 231,
+      "mean": 22.987,
+      "peak": 96,
+      "frames": 0,
+      "rest": 60,
+      "idle": 0,
+      "stages": [
+        156,
+        60,
+        156,
+        60
+      ],
+      "height": 96
+    }
+  },
+  {
+    "engine": "chromium",
+    "version": "161.0.8219.4",
+    "theme": "dark",
+    "tree": {
+      "steps": 19,
+      "dx": 2,
+      "dy": 0,
+      "overflow": 16
+    },
+    "normal": {
+      "start": 60,
+      "samples": 237,
+      "mean": 22.525,
+      "peak": 96,
+      "frames": 0,
+      "rest": 60,
+      "idle": 0,
+      "stages": [
+        156,
+        60,
+        156,
+        60
+      ],
+      "height": 96
+    },
+    "reduced": {
+      "start": 60,
+      "samples": 237,
+      "mean": 22.525,
+      "peak": 96,
+      "frames": 0,
+      "rest": 60,
+      "idle": 0,
+      "stages": [
+        156,
+        60,
+        156,
+        60
+      ],
+      "height": 96
+    }
+  },
+  {
+    "engine": "webkit",
+    "version": "27.2",
+    "theme": "light",
+    "tree": {
+      "steps": 19,
+      "dx": 2,
+      "dy": 0,
+      "overflow": 16
+    },
+    "normal": {
+      "start": 60,
+      "samples": 231,
+      "mean": 22.987,
+      "peak": 96,
+      "frames": 0,
+      "rest": 60,
+      "idle": 0,
+      "stages": [
+        156,
+        60,
+        156,
+        60
+      ],
+      "height": 96
+    },
+    "reduced": {
+      "start": 60,
+      "samples": 231,
+      "mean": 22.987,
+      "peak": 96,
+      "frames": 0,
+      "rest": 60,
+      "idle": 0,
+      "stages": [
+        156,
+        60,
+        156,
+        60
+      ],
+      "height": 96
+    }
+  },
+  {
+    "engine": "webkit",
+    "version": "27.2",
+    "theme": "dark",
+    "tree": {
+      "steps": 19,
+      "dx": 2,
+      "dy": 0,
+      "overflow": 16
+    },
+    "normal": {
+      "start": 60,
+      "samples": 237,
+      "mean": 22.525,
+      "peak": 96,
+      "frames": 0,
+      "rest": 60,
+      "idle": 0,
+      "stages": [
+        156,
+        60,
+        156,
+        60
+      ],
+      "height": 96
+    },
+    "reduced": {
+      "start": 60,
+      "samples": 237,
+      "mean": 22.525,
+      "peak": 96,
+      "frames": 0,
+      "rest": 60,
+      "idle": 0,
+      "stages": [
+        156,
+        60,
+        156,
+        60
+      ],
+      "height": 96
+    }
+  },
+  {
+    "engine": "firefox",
+    "version": "162.0.1",
+    "theme": "light",
+    "tree": {
+      "steps": 19,
+      "dx": 2,
+      "dy": 0,
+      "overflow": 16
+    },
+    "normal": {
+      "start": 60,
+      "samples": 231,
+      "mean": 22.987,
+      "peak": 96,
+      "frames": 0,
+      "rest": 60,
+      "idle": 0,
+      "stages": [
+        156,
+        60,
+        156,
+        60
+      ],
+      "height": 96
+    },
+    "reduced": {
+      "start": 60,
+      "samples": 231,
+      "mean": 22.987,
+      "peak": 96,
+      "frames": 0,
+      "rest": 60,
+      "idle": 0,
+      "stages": [
+        156,
+        60,
+        156,
+        60
+      ],
+      "height": 96
+    }
+  },
+  {
+    "engine": "firefox",
+    "version": "162.0.1",
+    "theme": "dark",
+    "tree": {
+      "steps": 19,
+      "dx": 2,
+      "dy": 0,
+      "overflow": 16
+    },
+    "normal": {
+      "start": 60,
+      "samples": 237,
+      "mean": 22.525,
+      "peak": 96,
+      "frames": 0,
+      "rest": 60,
+      "idle": 0,
+      "stages": [
+        156,
+        60,
+        156,
+        60
+      ],
+      "height": 96
+    },
+    "reduced": {
+      "start": 60,
+      "samples": 237,
+      "mean": 22.525,
+      "peak": 96,
+      "frames": 0,
+      "rest": 60,
+      "idle": 0,
+      "stages": [
+        156,
+        60,
+        156,
+        60
+      ],
+      "height": 96
+    }
+  }
+]

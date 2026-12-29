@@ -1,0 +1,26 @@
+#!/bin/bash
+# Run the SwiftUI and accessibility fixtures in a 2× Mac session.
+set -eu
+cd "$(dirname "$0")/.."
+if [ "$#" -ne 1 ]; then echo "Pass a new output directory" >&2; exit 2; fi
+mkdir "$1"
+run=$(mktemp -d "${TMPDIR:-/tmp}/disclosure.XXXXXX")
+trap 'if [ -n "${pid:-}" ]; then kill "$pid" 2>/dev/null || true; fi
+      rm -f "$run/native" "$run/client" "$run/sidebar"
+      rmdir "$run"' EXIT
+for pair in DisclosureStudy:native SidebarReference:sidebar; do
+    xcrun swiftc reference/interaction/ControlRecording.swift "reference/interaction/${pair%:*}.swift" \
+        -target "$(uname -m)-apple-macos27.0" -o "$run/${pair#*:}"
+done
+xcrun swiftc reference/interaction/DisclosureStudyAX.swift -o "$run/client"
+"$run/native" light "$1" --access &
+pid=$!
+sleep 1
+"$run/client" "$pid" > "$1/access.json"
+kill "$pid"
+pid=
+for theme in light dark; do
+    "$run/native" "$theme" "$1"
+    mkdir "$1/$theme"
+    "$run/sidebar" "$1/$theme" "$theme" reference/interaction/sidebar-deep.steps --height=192 --deep
+done
