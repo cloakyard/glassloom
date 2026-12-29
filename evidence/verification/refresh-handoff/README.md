@@ -6,7 +6,7 @@ The [controller](../../../ports/web/refresh.mjs) keeps the original gesture obse
 
 ## Results
 
-The [baseline](before.json) used Web module `glassloom-8c471841db215c12`. The [revision](after.json) used `glassloom-8271cd534f1c7f6d`. The [replay](../../../site/scripts/test-refresh-handoff.mjs) ran on December 29, 2026 on an Apple M2 Max with macOS 27.3.1 (26C91). It used Playwright mouse input in Chromium 161.0.8219.4, WebKit 27.2 and Firefox 162.0.1 plus Chromium emulated touch through the browser input queue. The viewport was 390 × 844 at 2×.
+The [baseline](before.json) used Web module `glassloom-8c471841db215c12`. The [revision](after.json) used `glassloom-6aea22b6140638f7`. The [replay](../../../site/scripts/test-refresh-handoff.mjs) ran on December 29, 2026 on an Apple M2 Max with macOS 27.3.1 (26C91). It used Playwright mouse input in Chromium 161.0.8219.4, WebKit 27.2 and Firefox 162.0.1 plus Chromium emulated touch through the browser input queue. The viewport was 390 × 844 at 2×.
 
 | Matched mouse checks | Baseline | Revision |
 | --- | ---: | ---: |

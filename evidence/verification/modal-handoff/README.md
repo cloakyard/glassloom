@@ -8,7 +8,7 @@ A second problem occurred when the same dialog reopened before the browser deliv
 
 ## Browser results
 
-The [replay](../../../site/scripts/test-modal-handoff.mjs) compares the extracted Web module `glassloom-8c471841db215c12` with `glassloom-8271cd534f1c7f6d`. It uses the exported controllers and the package’s sheet CSS, a two-height grip and a native form. A successful case requires the expected focus, visible dialog state, dismissal count and popover expansion state. Each writing case also checks a typed “Q”. The replacement dialog must still dismiss exactly once on Escape.
+The [replay](../../../site/scripts/test-modal-handoff.mjs) compares the extracted Web module `glassloom-8c471841db215c12` with `glassloom-6aea22b6140638f7`. It uses the exported controllers and the package’s sheet CSS, a two-height grip and a native form. A successful case requires the expected focus, visible dialog state, dismissal count and popover expansion state. Each writing case also checks a typed “Q”. The replacement dialog must still dismiss exactly once on Escape.
 
 | Behavior | [Before](before.jsonl) | [After](after.jsonl) |
 | --- | ---: | ---: |
@@ -25,7 +25,7 @@ Playwright ran headlessly on macOS 27.3.1 (26C91) in Chromium 161.0.8219.4, Fire
 
 The focused role and name in Chromium’s accessibility tree matched the expected text field or button in all 132 cases. Firefox and WebKit checks use DOM focus and input results. Screen reader speech, physical input and a matched SwiftUI recording remain unverified.
 
-The local module `glassloom-4738a98aba4c7dd3` also passed [six compact sheet edge cases](sheet-edges.json) and [24 sheet interruption cases](sheet-interruptions.json) at phone and tablet sizes. These include grip focus, pressure release, viewport changes, retargeting and reduced motion.
+The same module also passed [six compact sheet edge cases](sheet-edges.json) and [24 sheet interruption cases](sheet-interruptions.json) at phone and tablet sizes. These include grip focus, pressure release, viewport changes, retargeting and reduced motion.
 
 ## Repeat
 
