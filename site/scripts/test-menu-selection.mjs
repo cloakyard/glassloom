@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import {readdir} from "node:fs/promises";
 import {join} from "node:path";
+import {isDeepStrictEqual} from "node:util";
 import {chromium,firefox,webkit} from "playwright";
 
 const folder = process.argv[2];
@@ -101,6 +102,98 @@ async function replay(page,params) {
   } finally { await page.evaluate(()=>trial.clear()); }
 }
 
+// The app shares its clipboard across editors. A single-line destination
+// must convert line breaks before the history entry and caret are stored.
+async function checkMixedEditors(page,closed,apple) {
+  const text = "North\r\n🌊\tShore";
+  const fixture = await page.evaluateHandle(async ({closed,apple,text}) => {
+    const {createTextDocument,mountTextEditor,mountCommands,textEditingCommands} = await import("/index.mjs");
+    const host = document.createElement("article");
+    document.body.replaceChildren(host);
+    const scope = closed ? host.attachShadow({mode:"closed"}) : host;
+    scope.innerHTML = "<section><nav></nav><div><textarea></textarea></div><div><input></div></section>";
+    const root = scope.querySelector("section"), bar = root.querySelector("nav");
+    function mount(tag,value) {
+      const element = root.querySelector(tag), model = createTextDocument(value);
+      return {element,model,editor:mountTextEditor(element,model)};
+    }
+    const note = mount("textarea",text), title = mount("input","a_b");
+    const menu = mountCommands(root,{bar,apple,menus:[{label:"Edit",groups:textEditingCommands()}],
+      context:()=>[note,title].find(({element})=>element.getRootNode().activeElement===element)});
+    function state({element,model}) {
+      return [element.value,model.text,element.selectionStart,element.selectionEnd,
+        model.selection.start,model.selection.end,model.canUndo];
+    }
+    function key(field,init,cancel = false) {
+      const event = new KeyboardEvent("keydown",{bubbles:true,cancelable:true,...init});
+      if (cancel) event.preventDefault();
+      return field.dispatchEvent(event);
+    }
+    return {
+      marked() {
+        const field = note.element;
+        field.focus();
+        menu.invoke("undo");
+        menu.invoke("select");
+        // At composition boundaries the only signal can be keyCode 229.
+        // The field also owns formatting shortcuts outside the command set.
+        const modifier = apple ? {metaKey:true} : {ctrlKey:true};
+        const format = key(field,{key:"b",...modifier,keyCode:229});
+        key(field,{key:"i",...modifier},true);
+        const cut = key(field,{key:"x",...modifier,keyCode:229});
+        field.dispatchEvent(new CompositionEvent("compositionstart",{bubbles:true}));
+        const during = key(field,{key:"v",...modifier});
+        field.dispatchEvent(new CompositionEvent("compositionend",{bubbles:true}));
+        const down = key(menu.triggers[0],{key:"ArrowDown",keyCode:229});
+        return {format,cut,during,down,state:state(note),expanded:menu.triggers[0].getAttribute("aria-expanded")};
+      },
+      paste() {
+        note.element.focus();
+        menu.invoke("select");
+        menu.invoke("copy");
+        title.element.focus();
+        title.element.setSelectionRange(1,2,"backward");
+        menu.invoke("paste");
+        return state(title);
+      },
+      title(id) {
+        if (id) menu.invoke(id);
+        return state(title);
+      },
+      append() {
+        note.element.focus();
+        note.element.setSelectionRange(note.model.text.length,note.model.text.length);
+        menu.invoke("paste");
+        return state(note);
+      },
+      clear() {
+        menu.destroy();
+        note.editor.destroy();
+        title.editor.destroy();
+        host.remove();
+      },
+    };
+  },{closed,apple,text});
+  const lines = text.replace("\r\n","\n"), flat = lines.replace(/[\n\t]/g," ");
+  const expected = (value,start,end=start,undo=true) => [value,value,start,end,start,end,undo];
+  const caret = flat.length+1, inserted = expected("a"+flat+"b",caret);
+  try {
+    const pasted = await fixture.evaluate(t=>t.paste());
+    await page.keyboard.type("X");
+    const result = await fixture.evaluate(t=>({typed:t.title(),undoTyping:t.title("undo"),
+      undoPaste:t.title("undo"),redo:t.title("redo"),append:t.append(),ime:t.marked()}));
+    const actual = {pasted,...result};
+    const wanted = {pasted:inserted,typed:expected("a"+flat+"Xb",caret+1),undoTyping:inserted,
+      undoPaste:expected("a_b",1,2,false),redo:inserted,append:expected(lines+lines,2*lines.length),
+      ime:{format:true,cut:true,during:true,down:true,state:expected(lines,0,lines.length,false),expanded:"false"}};
+    const failures = Object.keys(wanted).filter(key=>!isDeepStrictEqual(actual[key],wanted[key]));
+    return {actual,failures};
+  } finally {
+    await fixture.evaluate(t=>t.clear());
+    await fixture.dispose();
+  }
+}
+
 let failures = 0;
 for (const engine of [chromium,firefox,webkit]) {
   const browser = await engine.launch();
@@ -112,6 +205,11 @@ for (const engine of [chromium,firefox,webkit]) {
       return route.fulfill({path:join(folder,version,path)});
     });
     await page.goto("http://localhost/");
+    for (const closed of [false,true]) for (const apple of [false,true]) {
+      const result = await checkMixedEditors(page,closed,apple);
+      failures += result.failures.length;
+      console.log(JSON.stringify({version,engine:engine.name(),browser:browser.version(),kind:"mixed",closed,apple,...result}));
+    }
     for (const kind of ["input","textarea"]) for (const closed of [false,true]) {
       const results = {};
       for (const mode of ["cut-all","cut-range","copy-range","cut-revoke","copy-revoke"]) {

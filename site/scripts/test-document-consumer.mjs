@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 
 export async function checkDocumentConsumer(page, src) {
   const result = await page.evaluate(async src => {
-    const {createDocumentLibrary, createDocumentGroup, mountTextEditor} = await import(src);
+    const {createDocumentLibrary, createDocumentGroup, createTextDocument, mountTextEditor} = await import(src);
     const library = createDocumentLibrary();
     const saved = library.exportCopy(library.draft("Café.txt","North"));
     const other = library.exportCopy(library.draft("Lake.txt","South"));
@@ -25,6 +25,26 @@ export async function checkDocumentConsumer(page, src) {
     const copy = library.exportCopy(saved, "Lake.txt");
     await rejects("move collision", () => library.move(copy.path, "Archive"));
 
+    // These literal matches span multiple styles. A replacement that
+    // normalizes to the query must leave both history stacks intact.
+    const unchanged = ["x\n","x\r\n","x\r"].map(value=>{
+      const doc = createTextDocument("x\nx\n");
+      doc.select(0,1);
+      doc.format("bold");
+      doc.select(1,3);
+      doc.format("italic");
+      doc.save();
+      doc.select(1,3,"backward");
+      doc.replace("🌊");
+      doc.undo();
+      const state = () => [doc.text,doc.runs(),doc.selection,doc.dirty,doc.canUndo,doc.canRedo];
+      const before = state(), count = doc.replaceAll("x\n",value), after = state();
+      doc.redo();
+      const redo = doc.text;
+      doc.undo();
+      doc.undo();
+      return {before,count,after,redo,undo:doc.runs()};
+    });
     const group = createDocumentGroup(), note = group.open("A", "Blue 🌊 Blue");
     const host = document.body.appendChild(document.createElement("div"));
     const input = host.appendChild(document.createElement("textarea"));
@@ -83,7 +103,7 @@ export async function checkDocumentConsumer(page, src) {
         node.remove();
       }
     }
-    return {rejected, files:library.files.map(file => [file.path, file.text]), refused, clean, same, replaced, redo, restored, caret, switched};
+    return {rejected, files:library.files.map(file => [file.path, file.text]), refused, clean, same, replaced, redo, restored, caret, switched, unchanged};
   }, src);
   assert.deepEqual(result.rejected, ["normalized conflict","traversal","batch collision","size","cancel","move collision"]);
   assert.deepEqual(result.files, [["Shelf/Café.txt","North"],["Archive/Lake.txt","South"],["Shelf/Lake.txt","North"]]);
@@ -93,10 +113,17 @@ export async function checkDocumentConsumer(page, src) {
   assert.deepEqual(result.replaced.spans, [{start:0,end:9,bold:true,italic:false,underline:false}]);
   assert.deepEqual(result.restored, ["Blue 🌊 Blue",false,4,false]);
   assert.deepEqual(result.caret, [0, 0]);
+  for (const {before,count,after,redo,undo} of result.unchanged) {
+    assert.equal(count,0);
+    assert.deepEqual(after,before,"Unchanged replacement modified the document or selection");
+    assert.equal(redo,"x🌊\n");
+    assert.deepEqual(undo,[{start:0,end:1,bold:true,italic:false,underline:false}]);
+  }
   for (const [tag, synchronous, ...actual] of result.switched) {
     assert.deepEqual(actual, ["Old", false, "Green trail", "Blue trail", 0, 4], tag+" blur completion "+synchronous);
   }
   return {rejected:result.rejected, independentHistory:true, restoredFormatting:true,
+    unchangedReplacements:result.unchanged.length,
     interruptedComposition:result.switched.length, insertionPoints:await checkTextDirection(page, src)};
 }
 

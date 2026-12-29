@@ -1309,6 +1309,8 @@ You can mount the command root inside an open or closed shadow tree, including n
 
 Pass `context` to return the active target. Each command can define `enabled(target)` and `run(target)`. With the menu closed, a shortcut or `commands.invoke(id)` reads the target once and passes that same object to both callbacks. The menu saves its target while it holds focus and rechecks availability after focus returns. A disabled shortcut stays available to the browser. Repeated keydowns never run the command again. The optional `element` on the target receives focus on dismissal. For `textEditingCommands()`, also supply `model` and `editor` from the editing example below. The group owns its clipboard. Use one group per application. Call `commands.destroy()` when unmounting.
 
+You can share one Edit menu between a title input and a note textarea. Pasting into a title replaces each line break and tab with a space. The private clipboard retains the original text for the next paste into a note. The editor exposes `editor.singleLine` for commands that need the same distinction. While the input method owns the marked text, the menu leaves keyboard shortcuts to it.
+
 [Lightbox](../../site/src/lightbox.ts) passes its own Capture group to `mountMenuExtra`. Each command checks the current source in `enabled` and reads the handler again in `run`. If focus restoration disconnects the source, the menu skips the action. Lightbox uses local sample images and requests no hardware access.
 
 To offer your own actions, supply a group and a function that returns the current provider. Keep unavailable actions in the group so the menu can show them as disabled.
@@ -1521,6 +1523,8 @@ editor.setDocument(drafts.open("first"));
 ```
 
 For one document, use `createTextDocument(text, {historyLimit: 80})`. Line endings normalize to LF. Selections use UTF-16 offsets with an exclusive end, like a text area. Use `editor.run` to update the model and restore focus. Commands include `format` (bold, italic, underline or plain), document-wide `align`, literal `find` and `replaceAll`, `undo`, `redo`, `save` and `reset`. Pass `{onChange: doc => …}` as the third argument to `mountTextEditor` to update controls on selection or text changes. Call `editor.destroy()` when removing the editor.
+
+`replaceAll(query, replacement)` returns the number of changed matches. If the replacement equals the query after line endings normalize, the count is zero. Formatting, selection and undo and redo history stay intact.
 
 Switching keys keeps separate selections and undo histories. Calling `editor.setDocument(next)` during composition discards the uncommitted preview. The new draft accepts edits immediately even if the browser delays `compositionend`. Let the input method commit before switching if the current draft should keep that text. `drafts.close(key)` returns false on unsaved changes. After confirming with the user, pass `{discard: true}` to close and restore the last save. Reopening a closed document starts a fresh history. Quill's Save lasts until reload. Download exports plain text. Cut and Paste buttons use app-local text, while the browser handles native clipboard shortcuts.
 

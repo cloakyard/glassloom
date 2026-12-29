@@ -141,7 +141,8 @@ export function mountTextEditor(field, model, {onChange = () => {}} = {}) {
   });
   listen(field, "input", input);
   listen(field, "keydown", event => {
-    if (composing || event.isComposing || event.altKey || !(event.ctrlKey || event.metaKey)) return;
+    if (event.defaultPrevented || composing || event.isComposing || event.keyCode === 229 ||
+        event.altKey || !(event.ctrlKey || event.metaKey)) return;
     const key = event.key.toLowerCase();
     const style = {b:"bold", i:"italic", u:"underline"}[key];
     if (key === "z" || key === "y") {
@@ -185,6 +186,7 @@ export function mountTextEditor(field, model, {onChange = () => {}} = {}) {
   }
   render(false);
   return {
+    singleLine,
     run,
     setDocument(next) {
       if (composing) {

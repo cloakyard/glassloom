@@ -1,4 +1,4 @@
-import {disabledRegion,touchActivation} from "./contact.mjs";
+import {disabledRegion,touchActivation,trackComposition} from "./contact.mjs";
 import {menuAnchor,menuMotion,touchMenuPosition,watchMenuExit} from "./menu-motion.mjs";
 
 // Compose menus without mutating the host's original groups.
@@ -23,7 +23,7 @@ export function textEditingCommands() {
   function command(id, label, shortcut, available, action) {
     return {id, label, shortcut,
       enabled: target => !!target?.model && available(target.model),
-      run: target => target.editor.run(action)};
+      run: target => target.editor.run(model => action(model,target.editor.singleLine))};
   }
   return [
     {id:"history", items:[
@@ -33,7 +33,12 @@ export function textEditingCommands() {
     {id:"selection", items:[
       command("cut","Cut","Ctrl+X", selected, m => { copy(m); m.replace(""); }),
       command("copy","Copy","Ctrl+C", selected, copy),
-      command("paste","Paste","Ctrl+V", () => true, m => { if (clipboard) m.replace(clipboard); }),
+      command("paste","Paste","Ctrl+V", () => true, (m,singleLine) => {
+        // Match the native single-line editor before recording history.
+        // Assigning line breaks to an input silently strips them, moving
+        // its caret away from the model. Keep the original for text areas.
+        if (clipboard) m.replace(singleLine ? clipboard.replace(/[\r\n\t]/g," ") : clipboard);
+      }),
       command("select","Select All","Ctrl+A", m => !!m.text, m => m.select(0,m.text.length)),
     ]},
   ];
@@ -99,6 +104,7 @@ export function mountCommands(root, {bar, menus, context = () => null, touchPlac
   }
 
   const events = new AbortController();
+  const composing = trackComposition(root,events.signal);
   const listen = (node, name, handler, capture = false) =>
     node.addEventListener(name, handler, {signal:events.signal, capture});
   const popup = document.createElement("div");
@@ -262,7 +268,7 @@ export function mountCommands(root, {bar, menus, context = () => null, touchPlac
     listen(button,"click",event => open(index,touched(event)));
     motion.attach(button,() => open(index,true),close);
     listen(button,"keydown",e => {
-      if (e.key === "ArrowDown") {
+      if (e.key === "ArrowDown" && !e.defaultPrevented && !composing(e)) {
         e.preventDefault();
         open(index);
         choices()[0]?.focus();
@@ -272,7 +278,7 @@ export function mountCommands(root, {bar, menus, context = () => null, touchPlac
     bar.append(button);
   }
   listen(root, "keydown", event => {
-    if (event.isComposing || event.defaultPrevented) return;
+    if (event.defaultPrevented || composing(event)) return;
     const id = keys.get(chord(event));
     if (id) return dispatch(id,event);
     if (!trigger || event.ctrlKey || event.metaKey || event.altKey) return;

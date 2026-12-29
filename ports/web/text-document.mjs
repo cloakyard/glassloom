@@ -84,9 +84,13 @@ export function createTextDocument(initial = "", {historyLimit = 80} = {}) {
     return true;
   }
   function replaceAll(query, replacement) {
+    // Recording an unchanged hit would collapse its individual styles
+    // to the first character's style and discard the user's redo stack.
+    const insert = normalize(replacement);
+    if (query === insert) return 0;
     const hits = matches(query);
     if (!hits.length) return 0;
-    const insert = normalize(replacement), {text, styles} = revision;
+    const {text, styles} = revision;
     const next = text.replaceAll(query, () => insert);
     const colors = new Uint8Array(next.length);
     let src = 0, dst = 0;
