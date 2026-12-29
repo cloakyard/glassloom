@@ -110,17 +110,26 @@ export function rowMenu(host, {body, selector, itemFor, actions, signal, exclude
   menu.tabIndex = -1;
   host.after(menu);
   const motion = menuMotion(menu,signal);
-  let anchor;
+  let anchor, revision = 0;
   function close(restore = true) {
+    const closing = ++revision;
     if (!anchor) return;
-    anchor.guard.abort();
-    const anchored = anchor.node.isConnected && sameBox(anchor.box,anchor.node.getBoundingClientRect());
+    const {node, box, guard, check} = anchor;
+    const anchored = node.isConnected && sameBox(box,node.getBoundingClientRect());
     anchor = undefined;
-    motion.stop(anchored ? undefined : "anchorHidden");
-    if (menu.matches(":popover-open")) menu.hidePopover();
-    menu.replaceChildren();
-    delete host.dataset.popup;
-    if (restore) host.focus({preventScroll: true});
+    try {
+      motion.stop(anchored ? undefined : "anchorHidden");
+      if (menu.matches(":popover-open")) menu.hidePopover();
+      menu.replaceChildren();
+      delete host.dataset.popup;
+      if (restore) host.focus({preventScroll: true});
+      // Focus handlers can replace the data, reopen a menu or briefly
+      // lock the panel. Keep watching the original row until they return.
+      check();
+      return closing === revision && !guard.signal.aborted;
+    } finally {
+      guard.abort();
+    }
   }
   function open(node, x, y, touch = false) {
     if (!node.isConnected || disabledRegion(node)) return false;
@@ -142,8 +151,7 @@ export function rowMenu(host, {body, selector, itemFor, actions, signal, exclude
         // Retiring a menu also retires its commands, even on the same row.
         anchor?.check();
         if (!menu.contains(button) || !active()) return;
-        close();
-        if (!signal.aborted && !disabledRegion(node)) run();
+        if (close() && !signal.aborted && node.isConnected && itemFor(key) === item && !disabledRegion(node)) run();
       };
       menu.append(button);
     }
@@ -154,7 +162,11 @@ export function rowMenu(host, {body, selector, itemFor, actions, signal, exclude
     menu.setAttribute("aria-label", item.label ?? item.name ?? key);
     host.dataset.popup = "";
     const guard = new AbortController();
-    anchor = {node, box: node.getBoundingClientRect(), guard, check:watchGesture(node,guard.signal,close)};
+    const check = watchGesture(node,guard.signal,()=>{
+      guard.abort();
+      if (anchor?.guard === guard) close();
+    });
+    anchor = {node, box: node.getBoundingClientRect(), guard, check};
     menu.showPopover();
     menu.style.left = clamp(inset, x, doc.documentElement.clientWidth - menu.offsetWidth - inset) + "px";
     menu.style.top = clamp(inset, y, doc.documentElement.clientHeight - menu.offsetHeight - inset) + "px";
