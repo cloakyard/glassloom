@@ -14,14 +14,14 @@ mod field_cards;
 #[cfg(target_os = "macos")]
 mod fields_study;
 #[cfg(target_os = "macos")]
-mod grid_study;
-#[cfg(target_os = "macos")]
 mod form_study;
 #[cfg(all(target_os = "macos", feature = "presentation-trace"))]
 mod frame_study;
 #[cfg(target_os = "macos")]
 #[path = "../crates/glassloom/examples/gradients/scene.rs"]
 mod gradient_scene;
+#[cfg(target_os = "macos")]
+mod grid_study;
 #[cfg(target_os = "macos")]
 mod group_study;
 #[cfg(target_os = "macos")]
