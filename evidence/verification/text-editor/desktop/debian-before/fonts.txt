@@ -1,0 +1,5 @@
+DejaVuSans.ttf: "DejaVu Sans" "Book"
+DejaVuSans.ttf: "DejaVu Sans" "Book"
+DejaVu Sans:style=Bold
+DejaVu Sans:style=Book
+fonts-dejavu-core	2.37-8

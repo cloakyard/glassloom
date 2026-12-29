@@ -1,0 +1,729 @@
+{
+  "swiftUI": {
+    "iPhone/light": {
+      "os": "Version 27.3 (Build 24C64)",
+      "input": "XCTest simulated touch and typing",
+      "cornerPeak": {
+        "Capsule": 0,
+        "Rounded": 255
+      },
+      "fittedRadiusPt": {
+        "Capsule": [
+          50.0,
+          50.0,
+          50.0,
+          50.0
+        ],
+        "Rounded": [
+          18.5,
+          18.5,
+          18.5,
+          18.5
+        ]
+      }
+    },
+    "iPhone/dark": {
+      "os": "Version 27.3 (Build 24C64)",
+      "input": "XCTest simulated touch and typing",
+      "cornerPeak": {
+        "Capsule": 0,
+        "Rounded": 255
+      },
+      "fittedRadiusPt": {
+        "Capsule": [
+          50.0,
+          50.0,
+          50.0,
+          50.0
+        ],
+        "Rounded": [
+          18.5,
+          18.5,
+          18.5,
+          18.5
+        ]
+      }
+    },
+    "iPad/light": {
+      "os": "Version 27.3 (Build 24C64)",
+      "input": "XCTest simulated touch and typing",
+      "cornerPeak": {
+        "Capsule": 0,
+        "Rounded": 255
+      },
+      "fittedRadiusPt": {
+        "Capsule": [
+          50.0,
+          50.0,
+          50.0,
+          50.0
+        ],
+        "Rounded": [
+          18.75,
+          18.75,
+          18.75,
+          18.75
+        ]
+      }
+    },
+    "iPad/dark": {
+      "os": "Version 27.3 (Build 24C64)",
+      "input": "XCTest simulated touch and typing",
+      "cornerPeak": {
+        "Capsule": 0,
+        "Rounded": 255
+      },
+      "fittedRadiusPt": {
+        "Capsule": [
+          50.0,
+          50.0,
+          50.0,
+          50.0
+        ],
+        "Rounded": [
+          18.75,
+          18.75,
+          18.75,
+          18.75
+        ]
+      }
+    }
+  },
+  "priorDarkContrast": {
+    "heading": 10.86,
+    "title": 2.52,
+    "paragraph": 2.5,
+    "find": 2.5,
+    "replace": 2.45,
+    "search": 2.45,
+    "reset": 2.5,
+    "footer": 10.86
+  },
+  "quill": {
+    "os": "Version 26.7.3 (Build 25G342)",
+    "states": [
+      "start",
+      "title",
+      "lineend",
+      "newline",
+      "typex",
+      "typexy",
+      "two",
+      "cut"
+    ],
+    "titleBoundsPt": [
+      4,
+      0,
+      66,
+      17
+    ]
+  },
+  "mac/light": {
+    "states": 89,
+    "scale": 2,
+    "swiftUIQuillMatches": 8,
+    "fieldBoundsPt": [
+      [
+        32,
+        341,
+        128,
+        22
+      ],
+      [
+        180,
+        341,
+        128,
+        22
+      ]
+    ],
+    "secondVisualLineUTF16": [
+      147,
+      230
+    ],
+    "changedAreaPt2": {
+      "italic": 468.0,
+      "bold": 485.5,
+      "extendBold": 382.75,
+      "underline": 124.5,
+      "newline": 10247.5,
+      "typing": 84.25,
+      "replace": 1811.0,
+      "drag": 2914.5,
+      "emoji": 400.0,
+      "crossWrap": 54.0,
+      "editorGlass": 13917.0,
+      "findGlass": 343.0,
+      "replacementGlass": 133.25,
+      "pasted": 11090.25,
+      "selectionUnderline": 36.0,
+      "replaceSelection": 704.5,
+      "fieldUndo": 66.0,
+      "fieldRedo": 66.0,
+      "find-round": [
+        69.25,
+        69.0
+      ],
+      "replace-round": [
+        28.0,
+        28.5
+      ],
+      "find-capsule": [
+        212.25,
+        146.0
+      ],
+      "replace-capsule": [
+        90.0,
+        64.5
+      ]
+    },
+    "firstGlyphXPt": {
+      "left": 1.0,
+      "center": 247.5,
+      "right": 494.0
+    },
+    "titleBoundsPt": [
+      11.0,
+      8.0,
+      65.0,
+      20.0
+    ],
+    "fittedRadiusPt": {
+      "square": {
+        "ring": [
+          2.75,
+          2.75,
+          2.75,
+          2.75
+        ],
+        "field": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "round": {
+        "ring": [
+          8.5,
+          8.5,
+          8.5,
+          8.5
+        ],
+        "field": [
+          5.75,
+          5.75,
+          5.75,
+          5.75
+        ]
+      },
+      "capsule": {
+        "ring": [
+          14.5,
+          14.75,
+          14.5,
+          14.75
+        ],
+        "field": [
+          11.75,
+          11.75,
+          11.75,
+          11.5
+        ]
+      },
+      "clear": {
+        "ring": [
+          14.5,
+          14.75,
+          14.5,
+          14.75
+        ],
+        "field": [
+          11.75,
+          11.75,
+          11.75,
+          11.5
+        ]
+      },
+      "frost": {
+        "ring": [
+          14.5,
+          14.75,
+          14.5,
+          14.75
+        ],
+        "field": [
+          11.75,
+          11.75,
+          11.75,
+          11.5
+        ]
+      }
+    },
+    "contrast": {
+      "heading": 10.86,
+      "title": 17.28,
+      "paragraph": 18.28,
+      "find": 17.74,
+      "replace": 18.36,
+      "search": 17.59,
+      "reset": 16.79,
+      "footer": 10.86
+    }
+  },
+  "mac/dark": {
+    "states": 89,
+    "scale": 2,
+    "swiftUIQuillMatches": 8,
+    "fieldBoundsPt": [
+      [
+        32,
+        341,
+        128,
+        22
+      ],
+      [
+        180,
+        341,
+        128,
+        22
+      ]
+    ],
+    "secondVisualLineUTF16": [
+      147,
+      230
+    ],
+    "changedAreaPt2": {
+      "italic": 450.0,
+      "bold": 477.25,
+      "extendBold": 377.0,
+      "underline": 124.5,
+      "newline": 10103.75,
+      "typing": 84.0,
+      "replace": 1804.75,
+      "drag": 2988.75,
+      "emoji": 400.0,
+      "crossWrap": 54.0,
+      "editorGlass": 98806.5,
+      "findGlass": 2215.0,
+      "replacementGlass": 2619.25,
+      "pasted": 10941.25,
+      "selectionUnderline": 36.0,
+      "replaceSelection": 708.25,
+      "fieldUndo": 65.75,
+      "fieldRedo": 65.75,
+      "find-round": [
+        69.5,
+        69.0
+      ],
+      "replace-round": [
+        29.25,
+        27.75
+      ],
+      "find-capsule": [
+        196.5,
+        129.75
+      ],
+      "replace-capsule": [
+        75.0,
+        50.5
+      ]
+    },
+    "firstGlyphXPt": {
+      "left": 1.0,
+      "center": 247.5,
+      "right": 494.0
+    },
+    "titleBoundsPt": [
+      11.0,
+      8.0,
+      65.0,
+      20.0
+    ],
+    "fittedRadiusPt": {
+      "square": {
+        "ring": [
+          2.75,
+          2.75,
+          2.75,
+          2.75
+        ],
+        "field": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "round": {
+        "ring": [
+          8.5,
+          8.5,
+          8.5,
+          8.5
+        ],
+        "field": [
+          5.75,
+          5.75,
+          5.75,
+          5.75
+        ]
+      },
+      "capsule": {
+        "ring": [
+          14.5,
+          14.5,
+          14.5,
+          14.5
+        ],
+        "field": [
+          11.75,
+          11.75,
+          11.75,
+          11.5
+        ]
+      },
+      "clear": {
+        "ring": [
+          14.5,
+          14.5,
+          14.5,
+          14.5
+        ],
+        "field": [
+          11.75,
+          11.75,
+          11.75,
+          11.5
+        ]
+      },
+      "frost": {
+        "ring": [
+          14.5,
+          14.5,
+          14.5,
+          14.5
+        ],
+        "field": [
+          11.75,
+          11.75,
+          11.75,
+          11.5
+        ]
+      }
+    },
+    "contrast": {
+      "heading": 15.4,
+      "title": 8.05,
+      "paragraph": 9.88,
+      "find": 8.6,
+      "replace": 9.8,
+      "search": 13.68,
+      "reset": 7.96,
+      "footer": 15.4
+    }
+  },
+  "windows": {
+    "states": 89,
+    "scale": 1,
+    "swiftUIQuillMatches": 8,
+    "fieldBoundsPt": [
+      [
+        32,
+        341,
+        128,
+        22
+      ],
+      [
+        180,
+        341,
+        128,
+        22
+      ]
+    ],
+    "secondVisualLineUTF16": [
+      154,
+      230
+    ],
+    "changedAreaPt2": {
+      "italic": 581.0,
+      "bold": 512.0,
+      "extendBold": 393.0,
+      "underline": 122.0,
+      "newline": 9074.0,
+      "typing": 98.0,
+      "replace": 1658.0,
+      "drag": 2939.0,
+      "emoji": 380.0,
+      "crossWrap": 36.0,
+      "editorGlass": 14693.0,
+      "findGlass": 341.0,
+      "replacementGlass": 112.0,
+      "pasted": 9873.0,
+      "selectionUnderline": 34.0,
+      "replaceSelection": 676.0,
+      "fieldUndo": 51.0,
+      "fieldRedo": 51.0,
+      "find-round": [
+        69.0,
+        76.0
+      ],
+      "replace-round": [
+        28.0,
+        28.0
+      ],
+      "find-capsule": [
+        225.0,
+        152.0
+      ],
+      "replace-capsule": [
+        85.0,
+        62.0
+      ]
+    },
+    "firstGlyphXPt": {
+      "left": 1.0,
+      "center": 249.0,
+      "right": 497.0
+    },
+    "titleBoundsPt": [
+      11,
+      8,
+      64,
+      20
+    ],
+    "fittedRadiusPt": {
+      "square": {
+        "ring": [
+          2.25,
+          2.25,
+          2.25,
+          2.25
+        ],
+        "field": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "round": {
+        "ring": [
+          7.5,
+          8.25,
+          7.5,
+          8.25
+        ],
+        "field": [
+          5.5,
+          5.5,
+          5.5,
+          5.5
+        ]
+      },
+      "capsule": {
+        "ring": [
+          14.0,
+          14.0,
+          14.0,
+          14.0
+        ],
+        "field": [
+          11.25,
+          11.25,
+          11.25,
+          11.25
+        ]
+      },
+      "clear": {
+        "ring": [
+          14.0,
+          14.0,
+          14.0,
+          14.0
+        ],
+        "field": [
+          11.25,
+          11.25,
+          11.25,
+          11.25
+        ]
+      },
+      "frost": {
+        "ring": [
+          14.0,
+          14.0,
+          14.0,
+          14.0
+        ],
+        "field": [
+          11.25,
+          11.25,
+          11.25,
+          11.25
+        ]
+      }
+    },
+    "contrast": {
+      "heading": 10.86,
+      "title": 17.28,
+      "paragraph": 18.28,
+      "find": 17.74,
+      "replace": 18.32,
+      "search": 17.33,
+      "reset": 16.79,
+      "footer": 10.86
+    }
+  },
+  "ubuntu": {
+    "states": 89,
+    "scale": 1,
+    "swiftUIQuillMatches": 8,
+    "fieldBoundsPt": [
+      [
+        31,
+        340,
+        130,
+        24
+      ],
+      [
+        179,
+        340,
+        130,
+        24
+      ]
+    ],
+    "secondVisualLineUTF16": [
+      147,
+      230
+    ],
+    "changedAreaPt2": {
+      "italic": 1160.0,
+      "bold": 638.0,
+      "extendBold": 483.0,
+      "underline": 122.0,
+      "newline": 13118.0,
+      "typing": 98.0,
+      "replace": 2046.0,
+      "drag": 3108.0,
+      "emoji": 360.0,
+      "crossWrap": 54.0,
+      "editorGlass": 13530.0,
+      "findGlass": 327.0,
+      "replacementGlass": 145.0,
+      "pasted": 14319.0,
+      "selectionUnderline": 37.0,
+      "replaceSelection": 740.0,
+      "fieldUndo": 73.0,
+      "fieldRedo": 73.0,
+      "find-round": [
+        69.0,
+        76.0
+      ],
+      "replace-round": [
+        28.0,
+        29.0
+      ],
+      "find-capsule": [
+        226.0,
+        156.0
+      ],
+      "replace-capsule": [
+        101.0,
+        62.0
+      ]
+    },
+    "firstGlyphXPt": {
+      "left": 1.0,
+      "center": 249.0,
+      "right": 496.0
+    },
+    "titleBoundsPt": [
+      11,
+      8,
+      68,
+      20
+    ],
+    "fittedRadiusPt": {
+      "square": {
+        "ring": [
+          2.25,
+          2.25,
+          2.25,
+          2.25
+        ],
+        "field": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "round": {
+        "ring": [
+          7.5,
+          8.25,
+          7.5,
+          8.25
+        ],
+        "field": [
+          5.5,
+          5.5,
+          5.5,
+          5.5
+        ]
+      },
+      "capsule": {
+        "ring": [
+          14.0,
+          14.0,
+          14.0,
+          14.0
+        ],
+        "field": [
+          11.25,
+          11.25,
+          11.25,
+          11.25
+        ]
+      },
+      "clear": {
+        "ring": [
+          14.0,
+          14.0,
+          14.0,
+          14.0
+        ],
+        "field": [
+          11.25,
+          11.25,
+          11.25,
+          11.25
+        ]
+      },
+      "frost": {
+        "ring": [
+          14.0,
+          14.0,
+          14.0,
+          14.0
+        ],
+        "field": [
+          11.25,
+          11.25,
+          11.25,
+          11.25
+        ]
+      }
+    },
+    "contrast": {
+      "heading": 10.82,
+      "title": 16.07,
+      "paragraph": 17.23,
+      "find": 11.67,
+      "replace": 11.47,
+      "search": 9.26,
+      "reset": 11.02,
+      "footer": 8.03
+    }
+  }
+}

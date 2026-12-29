@@ -27,7 +27,14 @@ def expected(step):
 
 def check_edits(folder):
     records = [line.split("\t") for line in (folder / "edits.tsv").read_text(encoding="utf-8").splitlines()]
-    assert [r[0] for r in records] == STEPS
+    return check_records(records)
+
+
+def check_records(records, *, mounted=False):
+    # Hidden Metal does not receive wheel deltas. Keep the complete wheel
+    # sequence and original wrap expectations for the foreground fixtures.
+    steps = [s for s in STEPS if not mounted or s not in ("wheel", "backwheel")]
+    assert [r[0] for r in records] == steps
     selections = {}
     for step, a, b, undo, redo, align, spans, data in records:
         assert bytes.fromhex(data).decode() == expected(step), (step, "text")
@@ -49,6 +56,9 @@ def check_edits(folder):
     wrap = selections["wrapend"][0]
     page = selections["page"][0]
     assert 61 < wrap < 230 and 0 < page < 253, (wrap, page)
+    # The second visual line may end at a word break on a wider font.
+    end = selections["wrapselect"][1] if mounted else 230
+    assert wrap < end <= 230 and (end == 230 or NOTE[end - 2].isspace()), (wrap, end)
     for step, actual in selections.items():
         target = until(step, ("start", 0), ("title", (0, 10)), ("mixed", (0, 19)),
                        ("restart", 0), ("lineend", 10), ("newline", 11), ("typex", 12),
@@ -60,7 +70,7 @@ def check_edits(folder):
                        ("rereplace", 257), ("last", 303), ("lastline", (295, 303)), ("page", page),
                        ("begin", 0), ("drag", (0, 26)), ("unicode", 46), ("emoji", 60),
                        ("grapheme", (58, 60)), ("removeemoji", 58), ("undoemoji", (58, 60)),
-                       ("paragraph", 61), ("wrapend", wrap), ("wrapselect", (wrap, 230)), ("finish", 0))
+                       ("paragraph", 61), ("wrapend", wrap), ("wrapselect", (wrap, end)), ("finish", 0))
         if isinstance(target, int):
             target = (target, target)
         assert actual == target, (step, actual, target)
