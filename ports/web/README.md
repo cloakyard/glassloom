@@ -1310,7 +1310,11 @@ Open the [tint studio](../../site/src/pages/showcase/palette.astro) at `/showcas
 
 Use `top`, `leading`, `trailing` or `center` for other placements. A centered dialog follows the visible viewport and any keyboard bounds the browser reports. If `edge` is a callback, call `reposition()` when its result changes. Use `open({returnFocus: field})` for a shortcut that should return to a specific element. Plain `open()` returns to the opener. Supply `fallbackFocus` if the opener can disappear, become disabled or move inside an inert container. A [focus change made by your app](../../evidence/verification/modal-handoff/README.md) during dismissal takes precedence. Call `dismiss()` to close. The optional `onClose` receives the reason.
 
-Use `adaptive: true` for a searchable panel that should stay open when zoom or a keyboard covers its opener. The panel can move into a wider space beside a floating keyboard when the browser reports its bounds. Without a custom boundary, it follows the opener through browser layout notifications. Removing the opener still dismisses the panel. The editor sidebar enables this automatically.
+A 13 px arrow joins the panel to the button. It follows the button, scroll and boundary changes without polling on each frame. Centered panels, menus and narrow or clipped edges with no safe attachment omit the arrow. Use `arrow: false` for a detached panel, including hosts that block embedded SVG images. Set `--gl-panel` on the dialog to give the panel and arrow one opaque color.
+
+A touch reveals the attached panel from its arrow using the same spring as the other presentations. Pass `spring` with the [menu timing options](menu-motion.mjs) to tune it. Mouse, keyboard and Reduce Motion open immediately. Turning on Reduce Motion during the reveal finishes the transition. An outside tap dismisses and consumes the tap. A pan across the backdrop leaves the panel open.
+
+Use `adaptive: true` for a searchable panel that should stay open when zoom or a keyboard covers its opener. The panel can move into a wider space beside a floating keyboard when the browser reports its bounds. Adaptive panels omit the arrow by default. Pass `arrow: true` to show it when there is room. Removing the opener still dismisses the panel. The editor sidebar enables adaptive placement automatically.
 
 ```js
 const picker = mountColorPicker({
@@ -1322,7 +1326,7 @@ const picker = mountColorPicker({
 
 Each array holds red, green, blue and opacity as integer bytes. `picker.value` returns a copy of the saved color. Pass `supportsOpacity: false` for RGB only. Escape, Cancel, an outside click or loss of the opener rolls back a live preview. The outside click is consumed. `picker.setValue(bytes)` replaces the saved color and closes an open dialog. It ends any slider preview silently, so an old color cannot reach `onChange` or `onCommit` during focus return. Use `destroy()` on either controller when removing the view.
 
-The [40-state replay](../../evidence/web/palette.json) measures content rectangles, focus, sliders, commit counts and pixels over black and white. The browser uses an in-page dialog. Native color panels, arrow rendering, animation and wide-gamut color still need comparison.
+The [40-state replay](../../evidence/web/palette.json) measures content rectangles, focus, sliders, commit counts and pixels over black and white. The [attachment replay](../../evidence/verification/popover-attachment/README.md) compares all four placements, touch interruption and the settled upper arrow against recorded SwiftUI geometry. Live native animation, wide-gamut color and system color panels still need comparison.
 
 ## Route commands and customize tools
 
