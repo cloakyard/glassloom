@@ -108,10 +108,10 @@ private final class PaletteWindow: NSWindow {
         Task { @MainActor in
             do {
                 var rows = [[String: Any]]()
-                func pause(_ ms: Int = 520) async throws {
+                @MainActor func pause(_ ms: Int = 520) async throws {
                     try await Task.sleep(for: .milliseconds(ms))
                 }
-                func record(_ name: String) async throws {
+                @MainActor func record(_ name: String) async throws {
                     try await pause()
                     let scale = window.backingScaleFactor
                     let host = try await ControlRecording(windowID: window.windowNumber, scale: scale)
