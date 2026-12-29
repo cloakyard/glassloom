@@ -864,6 +864,16 @@ The outer insets respond to the bar’s own width, including in a split pane. Se
 
 Label each icon button with `aria-label` and attach its action to the original button. More uses that button and the group’s name for its submenu. Left and Right change levels, reversed under `dir="rtl"`. Escape returns to the parent or closes the menu. When a highlighted action returns inline during resize, it regains focus.
 
+For actions that belong in **More** at every width, add a group with `data-overflow-only` before the More button. Keep the group hidden in your HTML so its contents stay out of the tab order before mount. Register the click handler on the source button as usual.
+
+```html
+<div class="gl-control-group" data-overflow-only hidden role="group" aria-label="Copies">
+  <button type="button" id="duplicate">Duplicate trip</button>
+</div>
+```
+
+One button adds a row directly. Multiple buttons add a submenu named for the group. Custom groups and commands that collapse on resize follow document order. With More focused, Down opens at the first available row and Up opens at the last. To withdraw a custom action, hide its button and call `toolbar.refresh()`. If no commands need More, the trigger disappears. [Compare the phone and tablet behavior](../../evidence/verification/toolbar-overflow/README.md).
+
 Menus open at full size with a mouse or keyboard, including Shift+F10 on a row. With touch, the menu expands over its button and opens upward when there’s more room above. Row menus expand from the contact point. Tap to open, or hold and slide to an enabled item. Lift to choose it. Sliding past the rows and lifting clears the preview and keeps the menu open. Tap outside to dismiss. Short lists also support sliding after opening. Longer lists keep native scrolling.
 
 Hold a toolbar or command button to see it brighten and lift. After 200 ms the menu opens from the button’s resting bounds. Sliding can open it sooner. The button eases back to its original size over the first 40 ms of the reveal. Reduce Motion skips the lift and reveal animations. Press an arrow key to reveal the focused command immediately. Closing midway reverses the visible outline. On an elongated button, the far edge trails the near corner on the way back. Press again during that return to reopen from the visible shape. Tree and table menus return to the original contact point if the row is still there.
