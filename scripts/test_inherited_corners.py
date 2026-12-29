@@ -103,25 +103,32 @@ class InheritedCorners(unittest.TestCase):
             )
 
     def test_mac_reversal_with_tessellated_and_analytic_edges(self):
-        # Replay the original two captures in the otherwise identical Mac run.
-        # Only the outer solid corner at 4 → 5 should fail the change check.
+        self.check_reversal("mac", "outer", 1172 / 1312)
+
+    def test_windows_reversal_with_tessellated_and_analytic_edges(self):
+        self.check_reversal("windows", "rtl", 384 / 432)
+
+    def check_reversal(self, host, case, original):
+        # Replay the original two captures in the otherwise identical run.
+        # Only the affected solid corner at 4 → 5 should fail the change check.
         archive = VERIFY["STUDY"]
-        current = archive / "mac"
+        current = archive / host
+        column = VERIFY["COLUMNS"].index(case)
         with tempfile.TemporaryDirectory() as directory:
             replay = Path(directory)
             shutil.copyfile(current / "host.json", replay / "host.json")
             shutil.copyfile(current / "restore.png", replay / "restore.png")
             for index in range(len(VERIFY["DELTAS"])):
-                source = archive / "before/mac" if index in (4, 5) else current
+                source = archive / "before" / host if index in (4, 5) else current
                 frame = f"frame{index}.png"
                 shutil.copyfile(source / frame, replay / frame)
             with self.assertRaisesRegex(AssertionError, "changed region") as failure:
-                VERIFY["grade"](replay, "mac")
+                VERIFY["grade"](replay, host)
             _, changes = failure.exception.args[0]
-            self.assertEqual(np.argwhere(changes < 0.9).tolist(), [[4, 0]])
-            self.assertAlmostEqual(changes[4, 0], 1172 / 1312)
-        after = VERIFY["grade"](current, "mac")["solid"]
-        self.assertGreaterEqual(after["minimumDecisiveChangeOverlap"]["outer"], 0.9)
+            self.assertEqual(np.argwhere(changes < 0.9).tolist(), [[4, column]])
+            self.assertAlmostEqual(changes[4, column], original)
+        after = VERIFY["grade"](current, host)["solid"]
+        self.assertGreaterEqual(after["minimumDecisiveChangeOverlap"][case], 0.9)
 
     def test_dim_interior_above_the_binary_cutoff(self):
         self.sample[3, 0, 45:75, 45:75] = 200
