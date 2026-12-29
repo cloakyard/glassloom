@@ -66,7 +66,7 @@ def measure(trace, width, mode, hz):
     return dict(**row, window_open_ms=opened, branches=dict(branches), extra_draws=extras)
 
 
-def capture(root, binary, smoke=False):
+def capture(root, binary, smoke=False, display_start=False):
     if "GLASS_BUTTON_DEFER_REPEATS" in os.environ:
         raise ValueError("Unset GLASS_BUTTON_DEFER_REPEATS before measuring normal startup")
     binary = binary.resolve(strict=True)
@@ -76,14 +76,14 @@ def capture(root, binary, smoke=False):
     for name, _, width, mode, hz in sequence(smoke):
         print("Capturing", name, flush=True)
         path = root / name
-        capture_case(path, binary, width, 24, mode, hz, schedule=True)
+        capture_case(path, binary, width, 24, mode, hz, schedule=True, display_start=display_start)
         check_focus(path)
         manifest.append(receipt(path, digest))
     assert digest == sha256(binary.read_bytes()).hexdigest(), "Probe changed during capture"
     (root / "captures.json").write_text(json.dumps(manifest, indent=2) + "\n")
 
 
-def capture_pair(root, before, after):
+def capture_pair(root, before, after, display_start=False):
     """Alternate probes for every scene, then reverse both probes and scenes."""
     if "GLASS_BUTTON_DEFER_REPEATS" in os.environ:
         raise ValueError("Unset GLASS_BUTTON_DEFER_REPEATS before measuring normal startup")
@@ -96,7 +96,7 @@ def capture_pair(root, before, after):
     for name, _, width, mode, hz, build in paired_sequence():
         path = root / build / name.replace(f"-{build}.json", ".json")
         print("Capturing", name, flush=True)
-        capture_case(path, probes[build], width, 24, mode, hz, schedule=True)
+        capture_case(path, probes[build], width, 24, mode, hz, schedule=True, display_start=display_start)
         check_focus(path)
         manifests[build].append(receipt(path, hashes[build]))
     assert hashes == probe_hashes(probes), "Probe changed during capture"
@@ -104,12 +104,15 @@ def capture_pair(root, before, after):
     for build, manifest in manifests.items():
         folder = root / build
         (folder / "captures.json").write_text(json.dumps(manifest, indent=2) + "\n")
-        reports[build] = verify(folder)
+    # Keep both manifests even if the first window fails the strict gate.
+    for build in probes:
+        folder = root / build
+        reports[build] = verify(folder, display_start=display_start)
         (folder / "results.json").write_text(json.dumps(reports[build], indent=2) + "\n")
     compare(reports["before"], reports["after"])
 
 
-def verify(root, smoke=False):
+def verify(root, smoke=False, display_start=False):
     manifest = json.loads((root / "captures.json").read_text())
     digest = manifest[0]["probe_sha256"]
     assert len(digest) == 64 and len(bytes.fromhex(digest)) == 32
@@ -118,11 +121,16 @@ def verify(root, smoke=False):
         path = root / name
         assert item == receipt(path, digest), f"Probe, trace or launch order changed at {name}"
         trace = json.loads(path.read_text())
+        assert trace.get("display_start", False) is display_start, "Mixed or unexpected animation starts"
         conditions = conditions or environment(trace)
         assert conditions == environment(trace) and trace["max_hz"] == 120, "Expected one 120 Hz display"
         row = measure(trace, width, mode, hz)
         cost = row["lenses"], row["copies"], row["pixels_per_draw"]
         assert costs.setdefault((width, mode), cost) == cost, "Draw workload changed"
+        if display_start:
+            row["display_start"] = True
+            row["short_receipts"] = sum(d["scheduler_receipt"] for d in trace["drawables"]
+                                         if d["schedule"] == "short_animation")
         rows.append(dict(order=order, **row))
     return dict(conditions=conditions, probe_sha256=digest, smoke=smoke, runs=rows)
 
@@ -146,11 +154,14 @@ def compare(before, after):
     assert before["probe_sha256"] != after["probe_sha256"], "Expected different probes"
     same = ("order", "width", "height", "mode", "target_hz", "controls", "lenses", "copies", "pixels_per_draw")
     for old, new in zip(before["runs"], after["runs"], strict=True):
+        assert old.get("display_start", False) == new.get("display_start", False), "Different animation starts"
         assert all(old[k] == new[k] for k in same), "Different draw workload or order"
         assert not old["branches"].get("short_animation") and new["branches"].get("short_animation"), (
             "Missing policy change")
         assert all(d["original_age_ns"] >= 950_000_000 for d in new["extra_draws"]
                    if d["original"] == "retry_reserve"), "Early reserve repeat"
+    if after["runs"][0].get("display_start"):
+        assert any(row["short_receipts"] for row in after["runs"]), "No short animation receipt"
     for hz in (60, 120):
         for label, report in (("before", before), ("after", after)):
             group = [r for r in report["runs"] if r["target_hz"] == hz]
@@ -163,6 +174,8 @@ def main():
         parser.error("Run without -O to verify the traces")
     parser.add_argument("root", type=Path)
     parser.add_argument("--smoke", action="store_true", help="one 60 Hz independent window at 1920 × 1080")
+    parser.add_argument("--display-start", action="store_true",
+                        help="start step one on a display callback and require the probe's marker")
     action = parser.add_mutually_exclusive_group()
     action.add_argument("--capture", type=Path, metavar="PROBE")
     action.add_argument("--check-recorded", action="store_true")
@@ -174,19 +187,19 @@ def main():
     if args.capture_pair:
         if args.smoke or args.against:
             parser.error("--capture-pair takes both full probes")
-        return capture_pair(args.root, *args.capture_pair)
+        return capture_pair(args.root, *args.capture_pair, display_start=args.display_start)
     if args.against and args.smoke:
         parser.error("Use full captures when comparing schedulers")
     if args.capture:
-        capture(args.root, args.capture, args.smoke)
-    report = verify(args.root, args.smoke)
+        capture(args.root, args.capture, args.smoke, args.display_start)
+    report = verify(args.root, args.smoke, args.display_start)
     dest = args.root / "results.json"
     if args.check_recorded:
         assert report == json.loads(dest.read_text()), "Startup evidence changed"
     else:
         dest.write_text(json.dumps(report, indent=2) + "\n")
     if args.against:
-        baseline = verify(args.against)
+        baseline = verify(args.against, display_start=args.display_start)
         assert baseline == json.loads((args.against / "results.json").read_text()), "Baseline changed"
         compare(baseline, report)
     for hz in sorted({r["target_hz"] for r in report["runs"]}):

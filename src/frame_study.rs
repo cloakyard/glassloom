@@ -24,6 +24,7 @@ unsafe extern "C" {
     fn probe_frame_restart(milliseconds: u32);
     fn probe_frame_wheel_queued(frame: u32);
     fn probe_frame_start(frame: u32, active: bool);
+    fn probe_frame_display_start();
     fn probe_frame_schedule(reason: *const c_char, elapsed_ns: u64, has_input: bool);
     fn probe_frame_receipt(requested: bool);
     fn probe_frame_wait(milliseconds: f64, confirmed: bool);
@@ -120,10 +121,14 @@ impl Study {
 
     fn schedule(&self, w: &Window, cx: &Context<Self>) {
         let view = cx.weak_entity();
+        let first = self.frame == 0;
         // Check reentry on the first warm-up tick, outside timing.
         let check_reentry =
             self.frame == 1 && self.layer_request && gpui::GLASS_REUSE_LINK.get().is_none();
         w.on_next_frame(move |w, cx| {
+            if first {
+                unsafe { probe_frame_display_start() };
+            }
             if check_reentry {
                 assert!(
                     !glassloom::request_glass_frame(w),
@@ -318,13 +323,17 @@ pub fn run(path: PathBuf, width: u32, count: usize, mode: &str, hz: u32) {
         Duration::from_millis(ms.into())
     });
     let opaque = mode == "opaque";
-    match std::env::var("GLASS_FRAME_SCHEDULE").as_deref() {
-        Err(std::env::VarError::NotPresent) | Ok("0") => {}
-        Ok("1") => gpui::GLASS_SCHEDULE_TRACE
-            .set(probe_frame_schedule)
-            .unwrap(),
-        _ => panic!("GLASS_FRAME_SCHEDULE must be 0 or 1"),
-    }
+    let display_start = match std::env::var("GLASS_FRAME_SCHEDULE").as_deref() {
+        Err(std::env::VarError::NotPresent) | Ok("0") => false,
+        Ok(mode @ ("1" | "display")) => {
+            assert!(!wheel && pacing == GlassFramePacing::Standard);
+            gpui::GLASS_SCHEDULE_TRACE
+                .set(probe_frame_schedule)
+                .unwrap();
+            mode == "display"
+        }
+        _ => panic!("GLASS_FRAME_SCHEDULE must be 0, 1 or display"),
+    };
     gpui::GLASS_RECEIPT_TRACE.set(probe_frame_receipt).unwrap();
     gpui::GLASS_DRAWABLE_WAIT_TRACE
         .set(probe_frame_wait)
@@ -394,7 +403,18 @@ pub fn run(path: PathBuf, width: u32, count: usize, mode: &str, hz: u32) {
             cx.background_executor()
                 .timer(Duration::from_millis(450))
                 .await;
-            handle.update(cx, |v, w, cx| v.advance(w, cx)).unwrap();
+            handle
+                .update(cx, |v, w, cx| {
+                    // A free-running timer can post step one just before a
+                    // display callback posts step two, before either renders.
+                    // Keep that path available for the original stress study.
+                    if display_start {
+                        v.schedule(w, cx);
+                    } else {
+                        v.advance(w, cx);
+                    }
+                })
+                .unwrap();
             if let Some(duration) = pause
                 && paused.await.is_ok()
             {

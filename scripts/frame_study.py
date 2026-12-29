@@ -25,12 +25,14 @@ def environment(trace):
 
 
 def capture_case(path, binary, width, count, mode, hz, pacing="standard", *, wheel=False,
-                 link=0, layer="0", limit=3, restart_ms=None, schedule=False):
+                 link=0, layer="0", limit=3, restart_ms=None, schedule=False, display_start=False):
     env = os.environ.copy()
     # Extra scheduler observations must not change the cost of an ordinary study.
     env.pop("GLASS_FRAME_SCHEDULE", None)
+    if display_start and (not schedule or wheel or link or pacing != "standard"):
+        raise ValueError("Display start requires a standard animation scheduling trace")
     if schedule:
-        env["GLASS_FRAME_SCHEDULE"] = "1"
+        env["GLASS_FRAME_SCHEDULE"] = "display" if display_start else "1"
     env.pop("GLASS_FRAME_RESTART_MS", None)
     if restart_ms is not None:
         env["GLASS_FRAME_RESTART_MS"] = str(restart_ms)
@@ -42,6 +44,8 @@ def capture_case(path, binary, width, count, mode, hz, pacing="standard", *, whe
     trace = json.loads(path.read_text())
     if wheel and trace == {"interrupted": True}:
         raise InterruptedError(f"Unrelated wheel input or focus loss in {path.name}")
+    if trace.get("display_start", False) is not display_start:
+        raise ValueError("Probe did not record the requested animation start")
     trace["case"] = dict(width=width, count=count, mode=mode, hz=hz)
     path.write_text(json.dumps(trace, separators=(",", ":"))+"\n")
 

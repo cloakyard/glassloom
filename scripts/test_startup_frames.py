@@ -114,7 +114,7 @@ class StartupFrames(unittest.TestCase):
         for change in ({"smoke": True}, {"conditions": {"scale": 1}}, {"probe_sha256": "a"}):
             with self.subTest(change=change), self.assertRaises(AssertionError):
                 compare(before, {**after, **change})
-        for change in ({"order":"reverse"}, {"pixels_per_draw": -1}, {"branches": {}},
+        for change in ({"display_start": True}, {"order": "reverse"}, {"pixels_per_draw": -1}, {"branches": {}},
                        {"extra_draws": [dict(original="retry_reserve", original_age_ns=949_999_999)]}):
             with self.subTest(change=change), self.assertRaises(AssertionError):
                 compare(before, dict(after, runs=[{**row, **change}]))
@@ -127,6 +127,8 @@ class StartupFrames(unittest.TestCase):
             flags.append(env.get("GLASS_FRAME_SCHEDULE"))
             self.assertEqual((width, count, mode, hz), ("1920", "24", "independent", "60"))
             trace = scheduled() if flags[-1] else sample()
+            if flags[-1] == "display":
+                trace["display_start"] = True
             path.write_text(json.dumps(trace))
 
         with TemporaryDirectory() as temp, patch("frame_study.subprocess.run", probe), \
@@ -135,13 +137,31 @@ class StartupFrames(unittest.TestCase):
             binary = Path(__file__)
             capture_case(Path(temp) / "normal.json", binary, 1920, 24, "independent", 60)
             capture(root, binary, smoke=True)
-            self.assertEqual(flags, [None, "1"])
+            aligned = Path(temp) / "display"
+            capture(aligned, binary, smoke=True, display_start=True)
+            self.assertEqual(flags, [None, "1", "display"])
+            self.assertTrue(verify(aligned, smoke=True, display_start=True)["runs"][0]["display_start"])
+            for folder, mode in [(root, True), (aligned, False)]:
+                with self.assertRaisesRegex(AssertionError, "animation starts"):
+                    verify(folder, smoke=True, display_start=mode)
             self.assertEqual(len(verify(root, smoke=True)["runs"]), 1)
             with self.assertRaises(ValueError):
                 verify(root)
             (root / next(sequence())[0]).write_text("{}")
             with self.assertRaisesRegex(AssertionError, "trace or launch order"):
                 verify(root, smoke=True)
+
+    def test_display_start_requires_confirmation_from_an_animation_probe(self):
+        for options in ({}, {"schedule": True, "wheel": True}, {"schedule": True, "link": 1},
+                        {"schedule": True, "pacing": "confirmed"}):
+            with self.subTest(options=options), self.assertRaisesRegex(ValueError, "standard animation"):
+                capture_case(None, None, 1920, 24, "independent", 60, display_start=True, **options)
+        with TemporaryDirectory() as temp, patch("frame_study.subprocess.run"):
+            path = Path(temp) / "trace.json"
+            path.write_text(json.dumps(scheduled()))
+            with self.assertRaisesRegex(ValueError, "Probe did not record"):
+                capture_case(path, Path(__file__), 1920, 24, "independent", 60, schedule=True,
+                             display_start=True)
 
     def test_full_study_reverses_every_workload_and_rejects_overrides(self):
         cases = list(sequence())

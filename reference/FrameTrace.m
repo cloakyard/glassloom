@@ -108,6 +108,10 @@ static uint32_t restartMs;
 // Optional. GPUI supplies static C strings and the exact elapsed duration
 // used at the scheduling branch, before drawable acquisition and encoding.
 static CFTimeInterval windowOpened;
+static bool displayStart;
+void probe_frame_display_start(void) {
+    displayStart = true;
+}
 static _Thread_local const char *scheduleBranch;
 static _Thread_local uint64_t scheduleElapsed;
 static _Thread_local bool scheduleInput;
@@ -233,6 +237,7 @@ bool probe_frame_finish(void *host, const char *path) {
         if (windowOpened) {
             NSMutableDictionary *info = [trace mutableCopy];
             info[@"window_open_ms"] = @((windowOpened - epoch) * 1000);
+            if (displayStart) info[@"display_start"] = @YES;
             trace = info;
         }
         if (requestedLatency) {
