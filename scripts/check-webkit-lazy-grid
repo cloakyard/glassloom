@@ -1,0 +1,38 @@
+#!/usr/bin/env python3
+"""Check editing across adaptive lane changes using a packaged Web grid and XCTest."""
+from webkit_fixture import MODELS, RUNTIME, run_fixture
+
+
+def verify(report, model):
+    assert report["model"] == model and report["runtime"] == RUNTIME
+    width, height, scale = (402, 874, 3) if model == MODELS[0] else (820, 1180, 2)
+    assert len(report["records"]) == 6
+    for index, row in enumerate(report["records"]):
+        step = index % 3
+        vertical = index < 3
+        assert row["axis"] == ("vertical" if vertical else "horizontal")
+        # Keyboard accessory bars change the layout height during editing.
+        # The full grid must fit below its 124 pt header in either orientation.
+        w, h, dpr = row["viewport"]
+        assert w == width and dpr == scale and 124 + 376 <= h <= height
+        assert not row["faults"]
+        assert row["trusted"] and row["contact"] == {"kind": "touch", "trusted": True}
+        assert row["focus"] == (0 if step < 2 else 1)
+        assert row["range"]["lanes"] == (2 if step < 2 else 4)
+        assert row["range"]["start"] <= 12 and row["range"]["end"] > 13
+        assert len(row["cells"]) == 2
+        for i, cell in enumerate(row["cells"]):
+            assert cell["name"] == ["Name", "City"][i]
+            assert cell["value"] == [["a", ""], ["ab", ""], ["ab", "c"]][step][i]
+            x, y, w, h = cell["box"]
+            along, across, size, breadth = (y, x, h, w) if vertical else (x, y, w, h)
+            assert size == 44 and breadth == 88 and across == i * 96 and 0 <= along <= 156
+            assert abs(along + row["offset"] - (312 if step < 2 else 156)) < 1
+    print(model, "six trusted edits with both fields visible across four lane changes")
+
+
+if __name__ == "__main__":
+    if not __debug__:
+        raise SystemExit("Run without -O to check every edit")
+    run_fixture(__doc__, "Lazy Grid", "evidence/verification/lazy-grid/mobile",
+                "glassloom-fc7b7401e524eb8c", verify)

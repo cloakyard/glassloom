@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Editing adaptive tracks</title>
+<link rel="stylesheet" href="./current/layout.css">
+<style>
+  body { margin:0; font:17px system-ui; color-scheme:light dark }
+  header, main { position:fixed; left:12px }
+  header { top:66px; display:flex; gap:12px; align-items:center }
+  main { top:124px; scrollbar-width:none }
+  input,button { min-height:44px; box-sizing:border-box; font:inherit }
+  input { width:100%; height:100% }
+</style>
+<header><span>Preparing</span><button>Next grid</button></header>
+<main tabindex="-1" aria-label="Records"></main>
+<script type="module">
+  import {mountLazyCollection} from "./current/collections.mjs";
+  const root=document.querySelector("main"), marker=document.querySelector("span");
+  const records=[], faults=[];
+  window.addEventListener("error",e=>faults.push(e.message));
+  let reader;
+  function install(axis) {
+    reader?.destroy();
+    const horizontal=axis==="horizontal";
+    const breadth=horizontal?"height":"width";
+    root.style[horizontal?"width":"height"]="200px";
+    root.style[breadth]="376px";
+    const fields=[];
+    reader=mountLazyCollection(root,{
+      items:Array.from({length:10000},(_,i)=>({id:"tile / "+i})),
+      axis,cellWidth:horizontal?44:88,cellHeight:horizontal?88:44,gap:8,lanes:"auto",
+      create(item,i){
+        const node=document.createElement("div");
+        if (i!==12 && i!==13) return node;
+        const field=node.appendChild(document.createElement("input"));
+        fields.push(field);
+        field.ariaLabel=i===12?"Name":"City";
+        field.autocapitalize="none";
+        field.setAttribute("autocorrect","off");
+        field.spellcheck=false;
+        let contact;
+        field.onpointerdown=e=>contact={kind:e.pointerType,trusted:e.isTrusted && e.isPrimary};
+        field.oninput=async e=>{
+          root.style[breadth]=i===12?"184px":"376px";
+          for(let tick=0;tick<3;tick++) await new Promise(requestAnimationFrame);
+          const box=root.getBoundingClientRect(), cells=fields.map(f=>{
+            const b=f.getBoundingClientRect();
+            return {name:f.ariaLabel,value:f.value,box:[b.x-box.x,b.y-box.y,b.width,b.height]};
+          });
+          const index=records.push({axis,viewport:[innerWidth,innerHeight,devicePixelRatio],contact,
+            trusted:e.isTrusted,focus:fields.indexOf(document.activeElement),cells,
+            range:reader.visibleRange,offset:horizontal?root.scrollLeft:root.scrollTop,faults:[...faults]});
+          const result=await fetch("/trace",{method:"POST",body:JSON.stringify({records,index})});
+          if (result.ok) marker.textContent="Edit "+index;
+        };
+        return node;
+      }
+    });
+    marker.textContent=axis+" ready";
+  }
+  document.querySelector("button").onclick=()=>install("horizontal");
+  install("vertical");
+</script>
+</html>

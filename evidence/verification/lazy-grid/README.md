@@ -22,6 +22,8 @@ The callback drop of 73.3% is a count of work avoided. Frame time was not measur
 
 The active native test window received an accessibility focus action, A, Tab, B and Shift-Tab through a process-specific client. [Vertical](swiftui/vertical.json) and [horizontal](swiftui/horizontal.json) recordings include field names, bounds, enabled state, values, focus and system settings. All 72 browser checkpoints matched the two native fields after mirroring the horizontal coordinates in right-to-left layouts. All 96 full grid images matched SwiftUI's sRGB pixels exactly. Offscreen SwiftUI and the browser used 15 colored tiles at four, two, three and four lanes, with a ragged final track. The browser routed 192 mouse clicks in light appearance and 192 simulated taps in dark appearance with reduced motion.
 
+The [iPhone and iPad simulator runs](mobile/README.md) also kept both drafts across 12 edits with the software keyboard open. Each axis received a second character without another tap on the field.
+
 The [collection showcase](../../web/collections.json) separately covers clipped tracks, scrolling and wheel reversal. These results cover equal-size tracks and explicit focus recovery. Mixed item sizes, pinned section transitions, physical touch latency and screen reader speech remain open.
 
 ## Reproduce

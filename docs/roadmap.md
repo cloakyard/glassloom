@@ -104,7 +104,7 @@ For each control, keep a reference recording, the input path, timestamps, measur
 
 | Area | Verified this run | Next check |
 | --- | --- | --- |
-| Adaptive grids | [All 96 images](../evidence/verification/lazy-grid/README.md) matched SwiftUI. All 12 first edits retained focus after reflow and application patches fell from 720 to 192. | Compare pinned sections, mixed cell sizes and physical input. |
+| Adaptive grids | [All 96 images](../evidence/verification/lazy-grid/README.md) matched SwiftUI. All 12 first edits retained focus after reflow and application patches fell from 720 to 192. [iPhone and iPad simulators](../evidence/verification/lazy-grid/mobile/README.md) kept both fields hittable through eight lane changes. | Compare pinned sections, mixed cell sizes and physical input. |
 | Adaptive layout | [252 localized layouts](../evidence/verification/adaptive-layout/README.md) and 126 transform samples passed. All 36 missed scroll updates and 36 failed focus transfers now pass. | Check slot reassignment and physical device insets. |
 | Field labels | [162 Web comparisons](../evidence/verification/labeled/web/README.md) put title and editor text within 0.5 pt of the native relative alignment. | Check the remaining Arabic width and vertical differences, plus spoken hints. |
 | Image loading | [All 30 cancellations](../evidence/verification/async-image/README.md) settled, up from four. The three browsers matched SwiftUI in 36 image comparisons. | Check custom transitions, wide-gamut images and physical touch. |

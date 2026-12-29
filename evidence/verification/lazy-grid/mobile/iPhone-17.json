@@ -1,0 +1,265 @@
+{
+  "model": "iPhone-17",
+  "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-3",
+  "module": "glassloom-fc7b7401e524eb8c",
+  "records": [
+    {
+      "axis": "vertical",
+      "viewport": [
+        402,
+        811,
+        3
+      ],
+      "contact": {
+        "kind": "touch",
+        "trusted": true
+      },
+      "trusted": true,
+      "focus": 0,
+      "cells": [
+        {
+          "name": "Name",
+          "value": "a",
+          "box": [
+            0,
+            156,
+            88,
+            44
+          ]
+        },
+        {
+          "name": "City",
+          "value": "",
+          "box": [
+            96,
+            156,
+            88,
+            44
+          ]
+        }
+      ],
+      "range": {
+        "start": 6,
+        "end": 14,
+        "lanes": 2
+      },
+      "offset": 156,
+      "faults": []
+    },
+    {
+      "axis": "vertical",
+      "viewport": [
+        402,
+        811,
+        3
+      ],
+      "contact": {
+        "kind": "touch",
+        "trusted": true
+      },
+      "trusted": true,
+      "focus": 0,
+      "cells": [
+        {
+          "name": "Name",
+          "value": "ab",
+          "box": [
+            0,
+            156,
+            88,
+            44
+          ]
+        },
+        {
+          "name": "City",
+          "value": "",
+          "box": [
+            96,
+            156,
+            88,
+            44
+          ]
+        }
+      ],
+      "range": {
+        "start": 6,
+        "end": 14,
+        "lanes": 2
+      },
+      "offset": 156,
+      "faults": []
+    },
+    {
+      "axis": "vertical",
+      "viewport": [
+        402,
+        811,
+        3
+      ],
+      "contact": {
+        "kind": "touch",
+        "trusted": true
+      },
+      "trusted": true,
+      "focus": 1,
+      "cells": [
+        {
+          "name": "Name",
+          "value": "ab",
+          "box": [
+            0,
+            104,
+            88,
+            44
+          ]
+        },
+        {
+          "name": "City",
+          "value": "c",
+          "box": [
+            96,
+            104,
+            88,
+            44
+          ]
+        }
+      ],
+      "range": {
+        "start": 4,
+        "end": 20,
+        "lanes": 4
+      },
+      "offset": 52,
+      "faults": []
+    },
+    {
+      "axis": "horizontal",
+      "viewport": [
+        402,
+        874,
+        3
+      ],
+      "contact": {
+        "kind": "touch",
+        "trusted": true
+      },
+      "trusted": true,
+      "focus": 0,
+      "cells": [
+        {
+          "name": "Name",
+          "value": "a",
+          "box": [
+            156,
+            0,
+            44,
+            88
+          ]
+        },
+        {
+          "name": "City",
+          "value": "",
+          "box": [
+            156,
+            96,
+            44,
+            88
+          ]
+        }
+      ],
+      "range": {
+        "start": 6,
+        "end": 14,
+        "lanes": 2
+      },
+      "offset": 156,
+      "faults": []
+    },
+    {
+      "axis": "horizontal",
+      "viewport": [
+        402,
+        874,
+        3
+      ],
+      "contact": {
+        "kind": "touch",
+        "trusted": true
+      },
+      "trusted": true,
+      "focus": 0,
+      "cells": [
+        {
+          "name": "Name",
+          "value": "ab",
+          "box": [
+            156,
+            0,
+            44,
+            88
+          ]
+        },
+        {
+          "name": "City",
+          "value": "",
+          "box": [
+            156,
+            96,
+            44,
+            88
+          ]
+        }
+      ],
+      "range": {
+        "start": 6,
+        "end": 14,
+        "lanes": 2
+      },
+      "offset": 156,
+      "faults": []
+    },
+    {
+      "axis": "horizontal",
+      "viewport": [
+        402,
+        849,
+        3
+      ],
+      "contact": {
+        "kind": "touch",
+        "trusted": true
+      },
+      "trusted": true,
+      "focus": 1,
+      "cells": [
+        {
+          "name": "Name",
+          "value": "ab",
+          "box": [
+            104,
+            0,
+            44,
+            88
+          ]
+        },
+        {
+          "name": "City",
+          "value": "c",
+          "box": [
+            104,
+            96,
+            44,
+            88
+          ]
+        }
+      ],
+      "range": {
+        "start": 4,
+        "end": 20,
+        "lanes": 4
+      },
+      "offset": 52,
+      "faults": []
+    }
+  ]
+}

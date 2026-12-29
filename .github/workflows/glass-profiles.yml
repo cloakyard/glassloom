@@ -141,6 +141,7 @@ on:
       - 'site/scripts/test-lazy-grid.mjs'
       - 'site/scripts/test-async-image.mjs'
       - 'evidence/verification/lazy-grid/swiftui/**'
+      - 'evidence/verification/lazy-grid/mobile/**'
       - 'evidence/verification/async-image/swiftui/**'
       - 'site/scripts/test-control-rebinding.mjs'
       - 'site/scripts/test-slider-ownership.mjs'
@@ -257,6 +258,8 @@ on:
       - 'evidence/verification/shapes/scroll/**'
       - 'scripts/test_webkit_swipe_speed.py'
       - 'scripts/check-webkit-refresh'
+      - 'scripts/check-webkit-lazy-grid'
+      - 'reference/search-web/LazyGrid*'
       - 'reference/search-web/RefreshPull*'
       - 'evidence/verification/refresh-handoff/**'
       - 'evidence/verification/modal-handoff/**'
@@ -607,6 +610,7 @@ jobs:
             evidence/verification/swipe-motion
             evidence/verification/grid/web/swiftui
             evidence/verification/lazy-grid/swiftui
+            evidence/verification/lazy-grid/mobile
             evidence/verification/async-image/swiftui
             evidence/verification/shapes/scroll
             evidence/verification/refresh-handoff
@@ -737,6 +741,7 @@ jobs:
           /usr/bin/python3 scripts/check-swipe-motion --contact-sweep --check-recorded
           /usr/bin/python3 -m unittest scripts.test_webkit_swipe_speed
           /usr/bin/python3 scripts/check-webkit-refresh --check-recorded
+          /usr/bin/python3 scripts/check-webkit-lazy-grid --check-recorded
           /usr/bin/python3 -m unittest scripts.test_webkit_menu_switch
           /usr/bin/python3 scripts/check-webkit-menu-shadow --check-recorded
           /usr/bin/python3 scripts/check-webkit-button --check-recorded
