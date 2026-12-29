@@ -238,6 +238,12 @@ on:
       - 'reference/interaction/StatusReference.swift'
       - 'reference/interaction/StatusReplay.swift'
       - 'scripts/verify-status-mac.py'
+      - 'scripts/verify-status-web.py'
+      - 'site/scripts/test-status-web.mjs'
+      - 'site/scripts/test-help-web.mjs'
+      - 'evidence/verification/status-web/**'
+      - 'evidence/verification/help-web/**'
+      - 'evidence/verification/material-footprint/**'
       - 'scripts/test_status_mac.py'
       - 'scripts/verify-material-motion.py'
       - 'scripts/test_material_motion.py'
@@ -462,6 +468,11 @@ on:
       - 'crates/glassloom/tests/share_items.rs'
       - 'scripts/verify-help-routing.py'
       - 'scripts/verify-share-mac.py'
+      - 'scripts/check-share-linux'
+      - 'scripts/verify-share-linux.py'
+      - 'ports/linux/share_portal.py'
+      - 'ports/linux/share_receiver.py'
+      - 'evidence/verification/share-linux/**'
       - 'reference/interaction/ShareBridge.m'
       - 'evidence/verification/share-mac/**'
       - 'site/scripts/test-help-routing.mjs'
@@ -1192,7 +1203,9 @@ jobs:
             evidence/verification/window-visibility
             evidence/verification/share-preview
             evidence/verification/help-routing
+            evidence/verification/help-web
             evidence/verification/share-mac
+            evidence/verification/share-linux
             evidence/verification/shapes/coarse-rim
             evidence/verification/settings-link
             evidence/verification/postcard-preview
@@ -1208,6 +1221,8 @@ jobs:
             evidence/verification/material-balance
             evidence/verification/material-motion
             evidence/verification/status-mac
+            evidence/verification/status-web
+            evidence/verification/material-footprint
             evidence/verification/notebook-layout
             crates/glassloom/examples/quill
             evidence/verification/atlas-desktop
@@ -1297,8 +1312,10 @@ jobs:
           /usr/bin/python3 scripts/verify-material-photos.py
           /usr/bin/python3 scripts/verify-material-motion.py
           /usr/bin/python3 scripts/verify-material-motion.py --apple-gpu
+          /usr/bin/python3 evidence/verification/material-footprint/verify.py > /dev/null
           /usr/bin/python3 scripts/test_material_motion.py
           /usr/bin/python3 scripts/verify-status-mac.py
+          /usr/bin/python3 scripts/verify-status-web.py
           /usr/bin/python3 scripts/test_status_mac.py
           /usr/bin/python3 -m unittest scripts.test_share_preview
           /usr/bin/python3 scripts/verify-share-preview.py
@@ -1306,6 +1323,7 @@ jobs:
           /usr/bin/python3 scripts/test_share_destination.py
           /usr/bin/python3 scripts/verify-help-routing.py
           /usr/bin/python3 scripts/verify-share-mac.py
+          /usr/bin/python3 scripts/verify-share-linux.py
           /usr/bin/python3 evidence/verification/shapes/coarse-rim/verify.py > /dev/null
           /usr/bin/python3 -m unittest scripts.test_library_settings_link scripts.test_postcard scripts.test_postcard_preview
           /usr/bin/python3 scripts/verify-library-settings-link.py --check-recorded
@@ -1663,6 +1681,10 @@ jobs:
           node site/scripts/test-share-items.mjs "$RUNNER_TEMP/unpacked/glassloom-web"
           node site/scripts/test-help-routing.mjs "$RUNNER_TEMP/unpacked/glassloom-web" "$RUNNER_TEMP/help.json"
           /usr/bin/python3 scripts/verify-help-routing.py --web "$RUNNER_TEMP/help.json"
+          node site/scripts/test-help-web.mjs "$RUNNER_TEMP/unpacked/glassloom-web" "$RUNNER_TEMP/help-web.json"
+          env -u SITE_URL node site/scripts/test-status-web.mjs "$RUNNER_TEMP/unpacked/glassloom-web" "$RUNNER_TEMP/status-web.json"
+          /usr/bin/python3 scripts/verify-status-web.py --package "$RUNNER_TEMP/status-web.json"
+          node evidence/verification/status-web/nested.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/status-nested.json"
           node site/scripts/test-share-preview.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/share-preview.jsonl"
           /usr/bin/python3 scripts/verify-share-preview.py --web "$RUNNER_TEMP/share-preview.jsonl"
           node site/scripts/test-calendar-handoff.mjs "${modules[0]}" > "$RUNNER_TEMP/calendar-handoff.json"
