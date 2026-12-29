@@ -26,7 +26,7 @@ import "../../../../ports/web/layout.css";
               </svg>
             </button>
           </div>
-          <div data-scopes hidden role="radiogroup" aria-label="Search scope">
+          <div class="gl-search-scopes" data-scopes hidden role="radiogroup" aria-label="Search scope">
             {["All", "Water"].map((label, i) => <label><input type="radio" name="scope" aria-label={label} checked={i === 0}/><span>{label}</span></label>)}
           </div>
         </div>
@@ -100,12 +100,32 @@ import "../../../../ports/web/layout.css";
   const restored = get("#restored");
   let pending = 0;
   let summary = "";
+  // One source raster per landscape, even while the result set changes.
+  const previews = new Map<number, HTMLCanvasElement>();
   const search = mountSearch(get(".workspace"), {
     matches(query: string, scope: number) {
       const term = query.toLowerCase();
       const prefix = collection.selectedIndex === 1;
       return (prefix ? toolbar : library).filter(({name}, i) =>
         (!scope || i < 2) && (prefix ? name.toLowerCase().startsWith(term) : name.toLowerCase().includes(term)));
+    },
+    renderSuggestion(place: Place, doc: Document) {
+      const line = doc.createElement("span");
+      const thumbnail = doc.createElement("canvas");
+      thumbnail.width = 64;
+      thumbnail.height = 48;
+      thumbnail.setAttribute("aria-hidden", "true");
+      let source = previews.get(place.index);
+      if (!source) {
+        source = doc.createElement("canvas");
+        source.width = thumbnail.width;
+        source.height = thumbnail.height;
+        landscape(source, place.index, false);
+        previews.set(place.index, source);
+      }
+      thumbnail.getContext("2d")!.drawImage(source, 0, 0);
+      line.append(thumbnail, place.name);
+      return line;
     },
     onChange({query, scope, results}: {query: string, scope: number, results: Place[]}) {
       get("#clear").hidden = !query;
@@ -147,7 +167,7 @@ import "../../../../ports/web/layout.css";
     position: relative; isolation: isolate; background: #16466e; min-height: 450px;
     padding: clamp(12px, 3vw, 36px); display: flex; align-items: center; flex-direction: column; gap: 8px;
   }
-  .scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+  .scene > canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
   .panel, #suggestions {
     width: min(100%, 420px); flex: none; border-radius: 24px;
     box-shadow: 0 8px 30px #02172c35, inset 0 0 0 1px #ffffff48;
@@ -156,7 +176,7 @@ import "../../../../ports/web/layout.css";
   .editor { display: flex; align-items: center; padding: 4px 8px 4px 12px; gap: 8px; background: var(--site-surface); border-radius: 22px; }
   canvas:not([hidden]) + .panel .editor { background: light-dark(#ffffff68, #07102445); }
   .editor svg { flex: none; }
-  .editor:focus-within, label:focus-within { outline: 2px solid var(--site-accent); }
+  .editor:focus-within { outline: 2px solid var(--site-accent); }
   input, button, select { font: inherit; color: inherit; min-width: 0; }
   #query { flex: 1; width: 0; padding: 0; border: none; font-size: 1rem; height: 2.25em; background: transparent; outline: none; }
   #query::placeholder { color: var(--site-ink-secondary); }
@@ -166,13 +186,18 @@ import "../../../../ports/web/layout.css";
   }
   select, button { max-width: 100%; padding: 8px 12px; border-radius: 18px; cursor: pointer; background: var(--site-surface-soft); border: 1px solid var(--site-line); }
   #clear { line-height: 0; padding: 4px; border: none; border-radius: 50%; }
-  [data-scopes]:not([hidden]) { display: flex; gap: 6px; margin-top: 8px; }
-  label {
-    display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer;
-    flex: 1; min-width: 0; padding: 6px 4px; border-radius: 16px;
+  .gl-search-scopes { padding-bottom: 0; }
+  #suggestions :global([role=option] > span) {
+    display: flex;
+    align-items: center;
+    gap: .5em;
   }
-  label input { margin: 0; accent-color: var(--site-accent); cursor: pointer; flex: none; }
-  label:has(input:checked) { background: var(--site-surface); color: var(--site-ink); }
+  #suggestions :global([role=option] canvas) {
+    width: 1.54em;
+    height: 1.15em;
+    border-radius: .25em;
+    flex: none;
+  }
   #restore { color: var(--site-on-action); background: var(--site-action); }
   .library { min-width: 0; padding: clamp(14px, 2vw, 24px); }
   .bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }

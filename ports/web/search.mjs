@@ -3,7 +3,9 @@ import {disabledRegion,preventReturnRepeat} from "./contact.mjs";
 
 // A native editor owns selection, undo and marked text. The host supplies
 // synchronous {id, name, ...} matches in display order and renders the results.
-export function mountSearch(root, {matches, onChange = () => {}, onHighlight = () => {}, onSubmit = () => {}}) {
+// renderSuggestion(item, document) may return fresh, noninteractive content.
+// The control still owns identity, completion and the accessible option name.
+export function mountSearch(root, {matches, renderSuggestion, onChange = () => {}, onHighlight = () => {}, onSubmit = () => {}}) {
   const input = root.querySelector("input[role=combobox]");
   const list = root.querySelector("[role=listbox]");
   const group = root.querySelector("[data-scopes]");
@@ -17,7 +19,7 @@ export function mountSearch(root, {matches, onChange = () => {}, onHighlight = (
   const available = node => root.contains(node) && !node.matches(":disabled") &&
     !node.closest("[hidden]") && !disabledRegion(node);
   let query = input.value, scope = Math.max(0, scopes.findIndex(node => node.checked));
-  let composing = false, cursor, results = [], serial = 0;
+  let composing = false, cursor, results = [], serial = 0, revision = 0;
   // Keep the displayed record with its own option. A host may reorder
   // results or insert a stale node while the popup is still visible.
   const items = new Map();
@@ -54,26 +56,38 @@ export function mountSearch(root, {matches, onChange = () => {}, onHighlight = (
   }
 
   function close() {
+    revision++;
     highlight();
     replaceOptions();
   }
 
   function suggest() {
+    const run = ++revision;
     highlight();
+    if (run !== revision) return;
     if (events.signal.aborted || composing || active() !== input || !query || !results.length || !available(input))
       return replaceOptions();
     // Detach the old nodes on refresh. A delayed activation of option 2
     // must never submit a new occupant of the same slot.
     items.clear();
-    const options = results.slice(0, 8).map(item => {
+    const options = [];
+    for (const item of results.slice(0, 8)) {
       const option = root.ownerDocument.createElement("div");
       option.id = list.id + "-" + ++serial;
       option.setAttribute("role", "option");
       option.setAttribute("aria-selected", "false");
-      option.textContent = item.name;
+      const content = renderSuggestion?.(item, root.ownerDocument);
+      // A renderer can synchronously refresh results, blur or tear down
+      // this view. Never publish stale options into the replacement list.
+      if (run !== revision) return;
+      if (content == null) option.textContent = item.name;
+      else {
+        option.append(content);
+        option.setAttribute("aria-label", item.name);
+      }
       items.set(option, item);
-      return option;
-    });
+      options.push(option);
+    }
     replaceOptions(options);
   }
 
@@ -221,13 +235,15 @@ export function mountSearch(root, {matches, onChange = () => {}, onHighlight = (
       if (!scopes.includes(radio)) return;
       if (!available(radio)) return event.preventDefault();
       if (!event.detail) return;
+      const before = active(), outer = input.ownerDocument.activeElement;
       if (radio !== event.target) {
         // A forwarded label click in WebKit has the same detail as a
         // keyboard click. Forward once here so arrows keep radio focus.
         event.preventDefault();
         radio.click();
       }
-      input.focus({preventScroll: true});
+      // Selecting a scope can replace the search view or open a new editor.
+      restoreEditor(before, outer);
     });
   }
   scopes.forEach((radio, index) => {

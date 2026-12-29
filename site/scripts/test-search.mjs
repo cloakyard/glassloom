@@ -39,7 +39,7 @@ function snapshot() {
 
 async function library(page, accelerated) {
   const highlights = {};
-  const sky = () => page.locator(".scene canvas").first().evaluate(async canvas => {
+  const sky = () => page.locator(".scene > canvas").first().evaluate(async canvas => {
     // Wait for the coalesced surface draw before sampling the source art.
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     return [...canvas.getContext("2d").getImageData(2, 2, 1, 1).data];
@@ -49,7 +49,7 @@ async function library(page, accelerated) {
   for (const [i, line] of librarySteps.entries()) {
     const [step, key] = line.split(" ");
     if (["focus", "refocus"].includes(step)) await page.locator("#query").click();
-    else if (step === "water") await page.locator("label").getByText("Water", {exact: true}).click();
+    else if (step === "water") await page.locator("label").filter({hasText:"Water"}).click();
     else if (step === "clear") await page.getByRole("button", {name: "Clear search"}).click();
     else if (key) await page.keyboard.press(keys[key] ?? key);
     const shot = await page.evaluate(snapshot);
@@ -92,7 +92,7 @@ async function adaptive(page) {
       // A viewport change can finish before the surface paints. Check each
       // backing store at the new size before sampling focus or clicking again.
       await page.waitForFunction(width => innerWidth === width &&
-        [...document.querySelectorAll(".scene canvas:not([hidden])")].every(canvas => {
+        [...document.querySelectorAll(".scene > canvas:not([hidden])")].every(canvas => {
           const rect = canvas.getBoundingClientRect();
           return canvas.width === Math.round(rect.width * devicePixelRatio) &&
             canvas.height === Math.round(rect.height * devicePixelRatio);
@@ -158,7 +158,7 @@ export async function checkSearch(browser, accelerated) {
     const recovered = await page.evaluate(snapshot);
     assert(recovered.active && !recovered.empty && recovered.query === "");
     assert.equal(await page.locator("#results li").count(), 8);
-    assert.equal(await page.locator(".scene canvas").last().isVisible(), accelerated);
+    assert.equal(await page.locator(".scene > canvas").last().isVisible(), accelerated);
     assert.deepEqual(errors, []);
     console.log(browser.browserType().name(), "search passed", report.library.states, report.toolbar.compared);
     return {...report, touch, recovery: "320px dark, 200% text, mixed scripts and literal markup, restore focus and all eight results"};
@@ -174,7 +174,7 @@ async function touchSearch(browser) {
     const input = page.getByRole("combobox", {name: "Find places"});
     await input.tap();
     await page.keyboard.insertText("l");
-    await page.locator("label").getByText("Water", {exact: true}).tap();
+    await page.locator("label").filter({hasText:"Water"}).tap();
     const filtered = await page.evaluate(snapshot);
     assert(filtered.active && filtered.scope === 1 && filtered.query === "l");
     assert.deepEqual(filtered.options, ["Lake", "Lagoon"]);
