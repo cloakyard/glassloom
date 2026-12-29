@@ -3,7 +3,9 @@ import SwiftUI
 
 @MainActor private final class Model: ObservableObject {
     @Published var query = ""
-    @Published var scope = 0
+    // Launch on Water independently of switching scope during an active search.
+    @Published var scope = ProcessInfo.processInfo.environment["STUDY_WATER"] == "1" ? 1 : 0
+    let withSymbols = ProcessInfo.processInfo.environment["STUDY_SYMBOLS"] == "1"
     @Published var submits = 0
     @Published var presented = false
     let items = ["Lake", "Lagoon", "Larch", "Pine"]
@@ -47,7 +49,11 @@ private struct SearchStudy: View {
                 .searchSuggestions {
                     if !model.query.isEmpty {
                         ForEach(model.matches, id: \.self) { item in
-                            Text(item).searchCompletion(item)
+                            if model.withSymbols {
+                                Label(item, systemImage: "drop").searchCompletion(item)
+                            } else {
+                                Text(item).searchCompletion(item)
+                            }
                         }
                     }
                 }
