@@ -123,31 +123,44 @@ impl GlassMaterialThickness {
         )
     }
 
-    fn protect_ink(self, dark: bool, lens: &mut GlassLens) {
-        // Maximum channel distance from black (dark) or white (light)
-        // at 4.5:1 for both live ink roles, including rounding. Limiting
-        // each channel bounds their weighted sum even on saturated art.
-        let limit = if dark {
+    // Maximum neutral distance from black (dark) or white (light) in
+    // 8-bit sRGB. Both ink roles share the secondary ink's constraint.
+    fn ink_limit(self, dark: bool) -> f32 {
+        let levels = if dark {
             [99., 96., 92., 83., 75.]
         } else {
-            [104., 92., 80., 62., 47.]
-        }[self as usize]
-            / 255.;
-        // The shader saturates before tinting, then clips. Bound that
-        // intermediate too. Rescale the mix once, retaining blur and chroma.
-        let offset = lens.strength
-            * if dark {
-                lens.brightness
-            } else {
-                1. - lens.brightness
-            };
-        let span = offset + (1. - lens.strength) * lens.finish.saturation.max(1.);
-        if span > limit {
-            let gain = limit / span;
-            lens.strength = 1. - (1. - lens.strength) * gain;
-            let distance = offset * gain / lens.strength;
-            lens.brightness = if dark { distance } else { 1. - distance };
+            [104., 91., 79., 61., 45.]
+        };
+        levels[self as usize] / 255.
+    }
+
+    fn protect_ink(self, dark: bool, lens: &mut GlassLens) {
+        // Saturation preserves the weighted channel mean but scales
+        // variance by s². Bound those two quantities separately instead
+        // of treating every channel as the brightest saturated one.
+        // See evidence/verification/material-balance for the derivation.
+        let limit = self.ink_limit(dark);
+        let weight = 1. - lens.strength;
+        let tone = if dark {
+            lens.brightness
+        } else {
+            1. - lens.brightness
+        };
+        let span = weight + lens.strength * tone;
+        let s = lens.finish.saturation.max(1.);
+        let spread = if dark { s.max(0.75 * s * s) } else { s };
+        if span <= limit && weight * spread <= limit {
+            return;
         }
+        let balanced = if span > limit {
+            weight * (limit / span)
+        } else {
+            weight
+        };
+        let live = balanced.min(limit / spread);
+        lens.strength = 1. - live;
+        let distance = ((span.min(limit) - live) / lens.strength).clamp(0., 1.);
+        lens.brightness = if dark { distance } else { 1. - distance };
     }
 }
 
@@ -282,11 +295,6 @@ mod tests {
     use crate::{Environment, Lens};
 
     fn check_live_ink(t: GlassMaterialThickness, dark: bool, profile: &GlassCalibration) {
-        let ink = t.live_ink(dark);
-        // Check every quantized channel in the reachable interval. If the
-        // lighter value + .05 is >= 4.5 times the darker + .05 separately
-        // for R, G and B, it is also true for their weighted sum.
-        let light = |v: f32| crate::calibration::luminance(rgb(v as u32 * 0x010101)) + 0.05;
         let mut lens = t.lens(dark, px(12.), profile);
         let before = (lens.frost, lens.finish.saturation);
         t.protect_ink(dark, &mut lens);
@@ -294,23 +302,65 @@ mod tests {
         assert!((0. ..=1.).contains(&lens.brightness));
         assert!((0. ..=1.).contains(&lens.strength));
         assert_eq!(lens.strength < 1., profile.value(MaterialTintScale) < 2.);
-        let spill = (lens.finish.saturation - 1.).max(0.);
-        let channel = |v: f32| {
-            let value = lens.strength * lens.brightness + (1. - lens.strength) * v;
-            (255. * value.clamp(0., 1.)).round() as i32
+        let limit = t.ink_limit(dark);
+        let weight = 1. - lens.strength;
+        let tone = if dark {
+            lens.brightness
+        } else {
+            1. - lens.brightness
         };
-        for n in channel(-spill)..=channel(1. + spill) {
-            let face = n as f32;
-            for role in [ink.primary, ink.secondary] {
-                let text = face + (255. * role.r - face) * role.a;
-                // Allow a two-level error in the 8-bit composite.
-                let worst = if dark {
-                    text.round() - 2.
-                } else {
-                    text.round() + 2.
-                };
-                let ratio = light(worst) / light(face);
-                assert!(ratio.max(ratio.recip()) >= 4.5, "{t:?} {face} {worst}");
+        let s = lens.finish.saturation;
+        let k = if dark { 0.75 } else { 0.5 };
+        assert!(weight + tone * lens.strength <= limit + 1e-6);
+        assert!(weight * s <= limit + 1e-6);
+        assert!(weight * k * s * s <= limit + 1e-6);
+    }
+
+    #[test]
+    fn channel_margin_bounds_both_roles_after_compositing_and_rounding() {
+        // For a channel at distance n from the safe endpoint, the test
+        // proves a lower bound on its contribution to the 4.5:1 margin.
+        // The weighted sum of these bounds is nonnegative for every RGB
+        // backdrop under the three lens constraints above. The positive
+        // multiplier is common to all three channels of a given material.
+        let light = |level: f32| {
+            let x = level / 255.;
+            crate::calibration::luminance(Rgba {
+                r: x,
+                g: x,
+                b: x,
+                a: 1.,
+            }) + 0.05
+        };
+        for dark in [true, false] {
+            let k = if dark { 0.75_f32 } else { 0.5 };
+            let scale = if dark {
+                [1.07, 0.97, 0.87, 0.65, 0.50]
+            } else {
+                [0.30, 0.25, 0.21, 0.155, 0.108]
+            };
+            for t in GlassMaterialThickness::ALL {
+                let ink = t.live_ink(dark);
+                let limit = (255. * t.ink_limit(dark)).round();
+                for n in 0..=(1.5 * limit).ceil() as i32 {
+                    let n = n as f32;
+                    let face = if dark { n } else { 255. - n };
+                    // Maximize the quadratic for every possible pre-rounding
+                    // value, allowing half a level plus float tolerance.
+                    let d = (1. - (n - 0.51) / limit).min(0.5 / k);
+                    let bound = scale[t as usize] * d * (1. - k * d);
+                    for role in [ink.primary, ink.secondary] {
+                        let text = face + (255. * role.r - face) * role.a;
+                        // Half a level to quantize and two adverse levels
+                        // for the composited text, including saturated colors.
+                        let margin = if dark {
+                            light(text - 2.5) - 4.5 * light(face)
+                        } else {
+                            light(face) - 4.5 * light(text + 2.5)
+                        };
+                        assert!(margin >= bound, "{t:?} {face} {margin} < {bound}");
+                    }
+                }
             }
         }
     }
@@ -332,7 +382,7 @@ mod tests {
     }
 
     #[test]
-    fn protected_ink_covers_every_srgb_channel_after_profile_edits() {
+    fn protected_ink_bounds_span_and_variance_after_profile_edits() {
         for brightness in [-64., 0., 64.] {
             for tint in [0., 0.5, 1., 2.] {
                 for saturation in [0., 1.3, 2.] {

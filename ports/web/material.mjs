@@ -31,10 +31,10 @@ function indexOf(thickness) {
   return index;
 }
 
-// Maximum channel distance from black (dark) or white (light) for both
+// Maximum neutral distance from black (dark) or white (light) for both
 // live ink roles at 4.5:1, including rounding. Match material.rs.
 const darkRange = [99, 96, 92, 83, 75];
-const lightRange = [104, 92, 80, 62, 47];
+const lightRange = [104, 91, 79, 61, 45];
 const protectedSolidInk = [95, 101, 104, 108, 112];
 
 export function standardFinish({thickness, blurScale = 1, tintScale = 1, brightness = 0, saturation = 1.3, protectText = false},
@@ -54,15 +54,17 @@ export function standardFinish({thickness, blurScale = 1, tintScale = 1, brightn
     tone: Math.max(0, Math.min(255, tone)) / 255,
     saturation: Math.min(2 - (2 - saturation) * (.15 / .7), saturation * (1.85 / 1.3))};
   if (protectText === true) {
-    // Bound the saturated backdrop before the shader clips it. Scale the
-    // whole mix toward the safe endpoint without a per-pixel branch.
+    // Match material.rs. Keep the neutral span and the saturated
+    // backdrop variance within the two ink roles' contrast bounds.
     const limit = (dark ? darkRange : lightRange)[index] / 255;
-    const offset = finish.tint * (dark ? finish.tone : 1 - finish.tone);
-    const span = offset + (1 - finish.tint) * Math.max(1, finish.saturation);
-    if (span > limit) {
-      const gain = limit / span;
-      finish.tint = 1 - (1 - finish.tint) * gain;
-      const distance = offset * gain / finish.tint;
+    const weight = 1 - finish.tint;
+    const span = weight + finish.tint * (dark ? finish.tone : 1 - finish.tone);
+    const s = Math.max(1, finish.saturation);
+    const spread = dark ? Math.max(s, .75 * s * s) : s;
+    if (span > limit || weight * spread > limit) {
+      const live = Math.min(span > limit ? weight * (limit / span) : weight, limit / spread);
+      finish.tint = 1 - live;
+      const distance = Math.max(0, Math.min(1, (Math.min(span, limit) - live) / finish.tint));
       finish.tone = dark ? distance : 1 - distance;
     }
   }

@@ -131,6 +131,14 @@ const finishes = [
   ["thick",    11, .89, .89, 215, 60],
   ["ultraThick", 13.5, .93, .93, 222, 54],
 ];
+// A neutral ramp plus saturated colors. The saturation multiplier
+// preserves the weighted mean, so test channels together in sRGB.
+const luma = ([r,g,b]) => .2126 * r + .7152 * g + .0722 * b;
+const levels = [0, 1, 16, 64, 128, 192, 239, 254, 255];
+const backdrops = Array.from({length: 256}, (_, n) => [n,n,n]);
+for (const r of levels) for (const g of levels) for (const b of levels) {
+  if (r !== g || g !== b) backdrops.push([r,g,b]);
+}
 for (const [index, [thickness, blur, lightTint, darkTint, lightTone, darkTone]] of finishes.entries()) {
   for (const dark of [false, true]) {
     const lens = {...box, dark, profiles: tuned, standard: {thickness}};
@@ -172,16 +180,22 @@ for (const [index, [thickness, blur, lightTint, darkTint, lightTone, darkTone]] 
       for (const tintScale of [0, 1, 2]) for (const saturation of [0, 1.3, 2]) for (const brightness of [-64, 0, 64]) {
         const standard = {thickness, protectText: true, tintScale, saturation, brightness};
         const p = lensParameters({...box, dark, profiles, standard});
-        const spill = Math.max(0, p[24] - 1);
-        const channel = value => Math.round(255 * Math.min(1, Math.max(0, p[8] * p[12] + (1 - p[8]) * value)));
         assert(p[8] > 0 && p[8] <= 1 && p[12] >= 0 && p[12] <= 1);
         assert.equal(p[8] < 1, tintScale < 2);
+        const limit = (dark ? [99,96,92,83,75] : [104,91,79,61,45])[index] / 255;
+        const weight = 1 - p[8];
+        assert(weight + p[8] * (dark ? p[12] : 1 - p[12]) <= limit + 1e-6);
+        assert(weight * p[24] <= limit + 1e-6);
+        assert(weight * (dark ? .75 : .5) * p[24] ** 2 <= limit + 1e-6);
         for (const role of ["primary", "secondary"]) {
           const [, ink, alpha] = colors.get("--gl-material-" + role).match(/^rgb\((\d+) \d+ \d+ \/ ([\d.]+)\)$/);
-          for (let n = channel(-spill); n <= channel(1 + spill); n++) {
-            const text = n + (Number(ink) - n) * Number(alpha);
-            const ratio = light(Math.round(text) + (dark ? -2 : 2)) / light(n);
-            assert(Math.max(ratio, 1 / ratio) >= 4.5, [dark, thickness, role, n, text].join(" "));
+          const composite = n => Math.round(n + (Number(ink) - n) * Number(alpha)) + (dark ? -2 : 2);
+          for (const rgb of backdrops) {
+            const gray = luma(rgb);
+            const face = rgb.map(n => Math.round(Math.min(255, Math.max(0,
+              p[8] * p[12] * 255 + weight * (gray + (n - gray) * p[24])))));
+            const ratio = luma(face.map(n => light(composite(n)))) / luma(face.map(light));
+            if (!((dark ? ratio : 1 / ratio) >= 4.5)) assert.fail([dark, thickness, role, rgb, face, ratio].join(" "));
           }
         }
       }
