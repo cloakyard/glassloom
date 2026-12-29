@@ -19,29 +19,50 @@ async function checkComponentReports(page) {
   await page.goto("/components/");
   const filter = page.locator("#component-status");
   const rows = page.locator(".component-row:visible");
-  await filter.selectOption("Verified");
-  const links = await rows.evaluateAll(items => items.map(row => ({
-    name: row.querySelector("dt a").textContent,
-    proofs: Array.from(row.querySelectorAll(".component-evidence a"), a => [a.pathname, a.textContent]),
-  })));
-  assert.deepEqual(links.map(row => row.name), verified.map(item => item.name));
+  const platform = page.locator("#component-platform");
+  const names = () => rows.locator("dt a").allTextContents();
   const sources = new Map();
-  for (const [index, { name, proofs }] of links.entries()) {
-    assert.deepEqual(proofs.map(([, text]) => text), platforms.map(p => p + " · Verified"), name);
-    for (const [i, [url]] of proofs.entries()) {
+  let checked = 0;
+  for (const [i, p] of platforms.entries()) {
+    await platform.selectOption(String(i));
+    await filter.selectOption("");
+    const links = await rows.evaluateAll((items, index) => items.map(row => {
+      const anchor = row.querySelectorAll(".component-evidence > :is(span,a)")[index];
+      return {
+        name: row.querySelector("dt a").textContent,
+        status: row.querySelector("dt span").textContent,
+        label: anchor.textContent, url: anchor.pathname,
+      };
+    }), i);
+    assert.deepEqual(links.map(row => row.name), targets.map(item => item.name), p);
+    for (const [index, {name, status, label, url}] of links.entries()) {
+      const entry = targets[index][p];
+      assert.equal(status, p + " · " + (entry?.status ?? "Planned"), name);
+      assert.equal(label, status, name);
+      if (!entry) {
+        assert.equal(url, undefined, name);
+        continue;
+      }
       assert(url.startsWith("/source/"), name);
       if (!sources.has(url)) {
         const response = await page.request.get(url);
         assert.equal(response.status(), 200, url);
         sources.set(url, await response.body());
       }
-      const path = verified[index][platforms[i]].evidence;
-      assert(sources.get(url).equals(await readFile(new URL(path, root))), name + " " + path);
+      assert(sources.get(url).equals(await readFile(new URL(entry.evidence, root))), name + " " + entry.evidence);
+      checked++;
     }
+    await filter.selectOption("Verified");
+    assert.deepEqual(await names(), targets.filter(item => item[p]?.status === "Verified").map(item => item.name), p);
+    await filter.selectOption("open");
+    assert.deepEqual(await names(), targets.filter(item => item[p]?.status !== "Verified").map(item => item.name), p);
   }
-  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
-  await filter.selectOption("open");
+  await platform.selectOption("");
   assert.equal(await rows.count(), targets.length - verified.length);
+  await filter.selectOption("Verified");
+  assert.deepEqual(await names(), verified.map(item => item.name));
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+  return checked;
 }
 
 for (const engine of [chromium, webkit, firefox]) {
@@ -152,8 +173,8 @@ for (const engine of [chromium, webkit, firefox]) {
       assert.equal(await staticPage.locator("#" + anchor).count(), 1, anchor);
       await staticPage.goBack();
     }
-    await checkComponentReports(page);
-    console.log(`${engine.name()} passed docs search, navigation, mobile code, no-script and ${verified.length * platforms.length} component evidence links.`);
+    const checked = await checkComponentReports(page);
+    console.log(`${engine.name()} passed docs search, navigation, mobile code, no-script and ${checked} component evidence links.`);
   } finally {
     await browser.close();
   }
