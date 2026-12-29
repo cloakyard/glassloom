@@ -1,0 +1,296 @@
+{
+  "frames": [
+    0,
+    50,
+    100,
+    250,
+    449,
+    450
+  ],
+  "strokes": [
+    {
+      "name": "hold",
+      "target": 101.86
+    },
+    {
+      "name": "lift",
+      "target": 98.86
+    },
+    {
+      "name": "near",
+      "target": 98.86
+    },
+    {
+      "name": "separate",
+      "target": 101.86
+    },
+    {
+      "name": "reverse",
+      "target": 67.12
+    },
+    {
+      "name": "reverse-on-up",
+      "target": 67.12
+    },
+    {
+      "name": "slow",
+      "target": 80
+    },
+    {
+      "name": "threshold",
+      "target": 91.9
+    },
+    {
+      "name": "limit",
+      "target": 145
+    },
+    {
+      "name": "end",
+      "target": 252
+    },
+    {
+      "name": "tie",
+      "target": 88
+    },
+    {
+      "name": "stale-up",
+      "target": 88
+    },
+    {
+      "name": "stale-move",
+      "target": 91
+    },
+    {
+      "name": "missing-time",
+      "target": 91
+    },
+    {
+      "name": "recovery",
+      "target": 108.375
+    }
+  ],
+  "engines": {
+    "chromium": {
+      "version": "161.0.8219.4",
+      "maxDefault": 13.86,
+      "maxMatched": 13.86,
+      "maxLanding": 13.86,
+      "interruptions": 2,
+      "customLanding": 91,
+      "failures": {
+        "stale-up": {
+          "ms": 0,
+          "ordinary": {
+            "value": 88,
+            "active": true
+          },
+          "matched": {
+            "value": 88,
+            "active": true
+          },
+          "expected": {
+            "value": 88,
+            "active": false
+          },
+          "landed": 101.86
+        },
+        "stale-move": {
+          "ms": 0,
+          "ordinary": {
+            "value": 91,
+            "active": true
+          },
+          "matched": {
+            "value": 91,
+            "active": true
+          },
+          "expected": {
+            "value": 91.00000000000001,
+            "active": false
+          },
+          "landed": 91
+        },
+        "missing-time": {
+          "ms": 0,
+          "ordinary": {
+            "value": 91,
+            "active": true
+          },
+          "matched": {
+            "value": 91,
+            "active": true
+          },
+          "expected": {
+            "value": 91.00000000000001,
+            "active": false
+          },
+          "landed": 91
+        },
+        "recovery": {
+          "ms": 50,
+          "ordinary": {
+            "value": 96.9730787374155,
+            "active": true
+          },
+          "matched": {
+            "value": 96.9730787374155,
+            "active": true
+          },
+          "expected": {
+            "value": 99.44144812538914,
+            "active": true
+          },
+          "landed": 96
+        }
+      }
+    },
+    "firefox": {
+      "version": "162.0.1",
+      "maxDefault": 13.86,
+      "maxMatched": 13.86,
+      "maxLanding": 13.86,
+      "interruptions": 2,
+      "customLanding": 91,
+      "failures": {
+        "stale-up": {
+          "ms": 0,
+          "ordinary": {
+            "value": 88,
+            "active": true
+          },
+          "matched": {
+            "value": 88,
+            "active": true
+          },
+          "expected": {
+            "value": 88,
+            "active": false
+          },
+          "landed": 101.86
+        },
+        "stale-move": {
+          "ms": 0,
+          "ordinary": {
+            "value": 91,
+            "active": true
+          },
+          "matched": {
+            "value": 91,
+            "active": true
+          },
+          "expected": {
+            "value": 91.00000000000001,
+            "active": false
+          },
+          "landed": 91
+        },
+        "missing-time": {
+          "ms": 0,
+          "ordinary": {
+            "value": 91,
+            "active": true
+          },
+          "matched": {
+            "value": 91,
+            "active": true
+          },
+          "expected": {
+            "value": 91.00000000000001,
+            "active": false
+          },
+          "landed": 91
+        },
+        "recovery": {
+          "ms": 50,
+          "ordinary": {
+            "value": 96.9730787374155,
+            "active": true
+          },
+          "matched": {
+            "value": 96.9730787374155,
+            "active": true
+          },
+          "expected": {
+            "value": 99.44144812538914,
+            "active": true
+          },
+          "landed": 96
+        }
+      }
+    },
+    "webkit": {
+      "version": "27.2",
+      "maxDefault": 13.86,
+      "maxMatched": 13.86,
+      "maxLanding": 13.86,
+      "interruptions": 2,
+      "customLanding": 91,
+      "failures": {
+        "stale-up": {
+          "ms": 0,
+          "ordinary": {
+            "value": 88,
+            "active": true
+          },
+          "matched": {
+            "value": 88,
+            "active": true
+          },
+          "expected": {
+            "value": 88,
+            "active": false
+          },
+          "landed": 101.86
+        },
+        "stale-move": {
+          "ms": 0,
+          "ordinary": {
+            "value": 91,
+            "active": true
+          },
+          "matched": {
+            "value": 91,
+            "active": true
+          },
+          "expected": {
+            "value": 91.00000000000001,
+            "active": false
+          },
+          "landed": 91
+        },
+        "missing-time": {
+          "ms": 0,
+          "ordinary": {
+            "value": 91,
+            "active": true
+          },
+          "matched": {
+            "value": 91,
+            "active": true
+          },
+          "expected": {
+            "value": 91.00000000000001,
+            "active": false
+          },
+          "landed": 91
+        },
+        "recovery": {
+          "ms": 50,
+          "ordinary": {
+            "value": 96.9730787374155,
+            "active": true
+          },
+          "matched": {
+            "value": 96.9730787374155,
+            "active": true
+          },
+          "expected": {
+            "value": 99.44144812538914,
+            "active": true
+          },
+          "landed": 96
+        }
+      }
+    }
+  }
+}
