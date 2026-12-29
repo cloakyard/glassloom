@@ -5,7 +5,7 @@ import {basename,join,relative} from "node:path";
 import {after,before,test} from "node:test";
 import {fileURLToPath,pathToFileURL} from "node:url";
 import {chromium} from "playwright";
-import {diagnoseHit,inspectTree,targetHandle,traceBounds,verifyTargets} from "./inspect/tree.mjs";
+import {diagnoseHit,inspectTree,preflightInput,targetHandle,traceBounds,verifyTargets} from "./inspect/tree.mjs";
 import {motionReport} from "./inspect/motion.mjs";
 import {renderInspection} from "./view-inspection.mjs";
 
@@ -71,6 +71,8 @@ async function modalReport(page,expected) {
     const node = nodes.get(hit.target), reason = expected[hit.target];
     assert.equal(hit.reason,reason,hit.target);
     assert.deepEqual(await diagnoseHit(page,hit.target),hit);
+    assert.deepEqual(await preflightInput(page,hit.target),hit.reachable ?
+      {passed:true,hits:[hit]} : {passed:false,hits:[hit],tree});
     assert.equal(hit.reachable,reason==="hit");
     if (reason==="inert") {
       assert(node.inert);
@@ -119,6 +121,33 @@ test("batched tree transfers preserve geometry, redaction and exceptional numeri
   await page.locator("button").evaluate(el=>{ delete el.getBoundingClientRect; });
   assert.deepEqual(await inspectTree(observed),tree);
   assert.equal(transfers.at(-1),"string");
+});
+
+test("a fresh hover blocker returns the complete diagnostic in one page call",async t=>{
+  const page = await fixture(t,`
+    <style>button,aside{position:absolute;left:10px;top:10px;width:90px;height:52px}</style>
+    <button data-gl-inspect="buy">Buy</button>`);
+  await page.locator("button").evaluate(el=>el.addEventListener("pointerenter",()=>{
+    document.body.append(document.createElement("aside"));
+  },{once:true}));
+  const first = await preflightInput(page,"buy");
+  assert(first.passed && !first.tree);
+  const point = first.hits[0].point;
+  await page.mouse.move(point.x,point.y);
+  await page.evaluate(()=>{
+    window.hitTests = 0;
+    const original = document.elementsFromPoint.bind(document);
+    document.elementsFromPoint = (...args)=>{ window.hitTests++; return original(...args); };
+  });
+  let calls = 0;
+  const observed = {evaluate:(...args)=>{ calls++; return page.evaluate(...args); }};
+  const blocked = await preflightInput(observed,"buy",point);
+  assert.equal(calls,1);
+  assert.equal(await page.evaluate(()=>window.hitTests),1);
+  assert.deepEqual(blocked,await verifyTargets(page,["buy"],point));
+  assert.equal(blocked.hits[0].reason,"intercepted");
+  assert.equal(blocked.tree.nodes.find(n=>n.id===blocked.hits[0].actual).tag,"aside");
+  assert.deepEqual(await preflightInput(page,"missing"),await verifyTargets(page,["missing"]));
 });
 
 test("a native modal escapes the wrapper but keeps its own clipping, inertness and glass",async t=>{
@@ -402,6 +431,8 @@ test("targeted probes retain tree IDs across anonymous overlays, duplicate names
       await handle.dispose();
       const check = await verifyTargets(page,[node.id]);
       assert.deepEqual(await diagnoseHit(page,node.id),check.hits[0]);
+      assert.deepEqual(await preflightInput(page,node.id),check.passed ?
+        {passed:true,hits:check.hits} : check);
     }
     await page.evaluate(()=>{
       document.querySelector("aside")?.remove();

@@ -32,6 +32,13 @@ for (const engine of [chromium,webkit,firefox]) {
       assert.doesNotMatch(JSON.stringify(tree),/private-|Details|Buy/);
       const cases = {
         tree:api=>api.inspectTree(page),
+        // Drive only consumes the hit and status before a successful action.
+        preflight:async api=>{
+          const {passed,hits} = api.preflightInput ? await api.preflightInput(page,"buy") :
+            await api.verifyTargets(page,["buy"]);
+          assert(passed);
+          return {passed,hits};
+        },
         edges:api=>api.verifyTargets(page,["buy","n3"],undefined,{edges:true})
       };
       for (const [operation,run] of Object.entries(cases)) {

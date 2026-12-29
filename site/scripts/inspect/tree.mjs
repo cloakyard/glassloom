@@ -7,7 +7,8 @@ function snapshot({mode,id,point,targets,edges}) {
   const body = document.body;
   // A named target only needs the alias candidates. Anonymous IDs and
   // full snapshots still use body order. Never carry IDs across edits.
-  const partial = mode==="handle" || mode==="handles" || mode==="hit";
+  const single = mode==="hit" || mode==="preflight";
+  const partial = mode==="handle" || mode==="handles" || single;
   let order;
   const ordered = ()=>order ??= body?.querySelectorAll("*") ?? [];
   let selector = "[data-gl-inspect],button[data-gl-search-back],button[data-gl-search-close],[data-gl-search-field] button";
@@ -237,12 +238,21 @@ function snapshot({mode,id,point,targets,edges}) {
   }
 
   // Geometry and every requested hit are collected in one browser task.
-  const nodes = mode==="hit" ? null : elements.map(describe);
+  const nodes = single ? null : elements.map(describe);
   const tree = {viewport,nodes};
   if (composition.surfaces.length) tree.composition = composition;
   if (mode==="tree") return transfer(tree);
+  if (mode==="diagnostic") return tree;
   const lookup = new Map(nodes?.map(n=>[n.id,n]));
-  if (mode==="hit") return hit(id);
+  if (single) {
+    const probe = hit(id);
+    if (mode==="hit") return probe;
+    // Drive will collect the resulting tree after input. A blocked action
+    // still needs the complete diagnostic snapshot in this same page task.
+    if (probe.reachable) return {passed:true,hits:[probe]};
+    // Keep the original rejection, even if the layout changes on a read.
+    return transfer({tree:snapshot({mode:"diagnostic"}),hits:[probe],passed:false});
+  }
   const hits = edges ? targets.flatMap(edgeHits) : targets.map(name=>hit(name));
   return transfer({tree,hits,passed:hits.every(h=>h.reachable)});
 
@@ -316,11 +326,21 @@ export async function inspectTree(page) {
   return readSnapshot(page,{mode:"tree"});
 }
 
-export async function diagnoseHit(page,id,point) {
+function pointRequest(mode,id,point) {
   if (typeof id!=="string") throw new TypeError("Expected a node ID");
   if (point!==undefined && (!Number.isFinite(point?.x) || !Number.isFinite(point?.y)))
     throw new TypeError("Expected a finite viewport point");
-  return page.evaluate(snapshot,{mode:"hit",id,point:point && {x:point.x,y:point.y}});
+  return {mode,id,point:point && {x:point.x,y:point.y}};
+}
+
+export async function diagnoseHit(page,id,point) {
+  return page.evaluate(snapshot,pointRequest("hit",id,point));
+}
+
+// For the drive command only. Explicit verification always returns a tree.
+export async function preflightInput(page,id,point) {
+  if (typeof id!=="string" || !/^[A-Za-z][\w.-]{0,63}$/.test(id)) throw new TypeError("Expected a target ID");
+  return readSnapshot(page,pointRequest("preflight",id,point));
 }
 
 export async function targetHandle(page,id) {

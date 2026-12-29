@@ -10,7 +10,7 @@ import {verifyAdapter} from "./adapter.mjs";
 import {openTouch} from "./contact.mjs";
 import {sources,build} from "./package.mjs";
 import {failure,saveImages} from "./session.mjs";
-import {diagnoseHit,inspectTree,targetHandle,traceBounds,verifyTargets} from "./tree.mjs";
+import {diagnoseHit,inspectTree,preflightInput,targetHandle,traceBounds,verifyTargets} from "./tree.mjs";
 
 const token = value => typeof value==="string" && /^[A-Za-z][\w.-]{0,63}$/.test(value);
 const keys = new Set(["Tab","Shift+Tab","Enter","Escape","Space","Backspace","Delete",
@@ -185,7 +185,7 @@ export async function drive(root,command,options,emit,signal) {
         const p = point(req);
         if (op==="probe") return {hit:{...await diagnoseHit(page,target,p),target}};
         if (held || (touch && op!=="touchAdd")) reject("already-pressed");
-        const check = await verifyTargets(page,[target],p);
+        const check = await preflightInput(page,target,p);
         if (!check.passed) return check;
         const [hit] = check.hits;
         const {x,y} = hit.point;
@@ -221,7 +221,7 @@ export async function drive(root,command,options,emit,signal) {
         else if (op==="click" || op==="down") {
           // Hover itself can reveal a blocker or move the intended target.
           await page.mouse.move(x,y);
-          const hovered = await verifyTargets(page,[target],{x,y});
+          const hovered = await preflightInput(page,target,{x,y});
           if (!hovered.passed) return hovered;
           await page.mouse.down();
           if (op==="click") await page.mouse.up();
