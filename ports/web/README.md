@@ -19,6 +19,21 @@ To integrate Glassloom, copy the generated `glassloom-<hash>` folder beside your
 
 [The host](surface.mjs) accepts separate background and output canvases, a DOM target, a drawing function and a material function. Pass `shader: loadShader` to load the file only after acquiring a rendering context. A material supplies at least a radius in CSS pixels. Call `invalidate()` after a backdrop, position or finish change and `destroy()` when removing the view. Size and appearance changes update automatically. The host keeps the output hidden on failure. Give the foreground an opaque default fill.
 
+## Load only the controls a page uses
+
+For a small form served directly as ES modules, import each control from its own file. The following imports share one renderer and the same input and motion code as the full entry. Use the path of your generated directory in place of `./glassloom/` and load its `layout.css`.
+
+```js
+import {mountSurface, shapeLayer} from "./glassloom/surface.mjs";
+import {loadShader} from "./glassloom/shader.mjs";
+import {mountTouchSlider} from "./glassloom/slider.mjs";
+import {mountGlassButton} from "./glassloom/button.mjs";
+import {mountSwitch} from "./glassloom/switch.mjs";
+import {mountPicker} from "./glassloom/picker.mjs";
+```
+
+This combination loads [19 JavaScript modules](../../evidence/performance/control-usage/web.json) before interaction. Importing the full `index.mjs` loads 57. A bundler may eliminate unused exports. Keep the rest of the directory available for lazy loading, including the WebGL fallback.
+
 ## Content-sized grids
 
 For a small form with shared column widths, load `layout.css` and give the host a bounded size. Keep each row in logical reading order. If the WebAssembly file cannot load, the ordinary CSS grid remains usable.
@@ -1796,7 +1811,7 @@ Provide your own `setMaterial` and declare `let surface` before mounting. Includ
 
 ## Navigate Settings
 
-[Preferences](preferences.mjs) coordinates the switch, number field, sound picker and volume range. [Library settings](library-settings.mjs) uses the same picker and switch. To use them separately, load `layout.css` from the Web package and import `mountPicker` and `mountSwitch` from its `index.mjs`.
+[Preferences](../../site/src/preferences.mjs) coordinates the switch, number field, sound picker and volume range. [Library settings](library-settings.mjs) uses the same picker and switch. To use them separately, load `layout.css` from the Web package and import `mountPicker` and `mountSwitch` from its `index.mjs`.
 
 ```html
 <div class="gl-segmented" role="radiogroup" aria-label="View">
@@ -2052,9 +2067,13 @@ The [results](../../evidence/web/library.json) cover light at 1.5× and dark at 
 
 Open **Settings** with the button or use Control+comma or Command+comma with focus in the Library if the browser passes the shortcut through. Edit Profile, hide the previews, change the label size and drag Glass strength. The toolbar uses the same surface host as the other Web examples. During a strength drag or label size preview, the first Escape cancels that edit. Press Escape again or choose Done to close Settings. Opening from search returns focus to the results list so the next key leaves the filter intact.
 
-The [controller](library-settings.mjs) takes a Library root and an optional channel name and change listener. Use the [showcase markup](../../site/src/pages/showcase/library.astro) for the labelled dialog and segmented picker. The standalone package exports the controller.
+The [controller](library-settings.mjs) takes a Library root and an optional channel name and change listener. Use the [showcase markup](../../site/src/pages/showcase/library.astro) for the labelled dialog and segmented picker. Both Library controllers ship as opt-in modules. From the versioned directory, import the modules that your page needs.
 
 ```js
+import {mountLibrary} from "./library.mjs";
+import {mountLibrarySettings} from "./library-settings.mjs";
+
+const library = mountLibrary(root);
 const settings = mountLibrarySettings(root, {
   channelName: "places:settings:v1",
   onChange(value) {
@@ -2062,7 +2081,7 @@ const settings = mountLibrarySettings(root, {
     surface.invalidate();
   },
 });
-// Call settings.destroy() when removing the Library.
+// Call settings.destroy() and library.destroy() when removing the Library.
 ```
 
 The glass responds locally as the thumb moves. Other tabs receive the strength only on commit. If a newer strength arrives during a pen or touch drag, that edit wins. For Profile, other tabs see the committed text after composition. Cancelling an input method edit restores any profile received in the meantime.

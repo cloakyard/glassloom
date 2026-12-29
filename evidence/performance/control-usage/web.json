@@ -1,0 +1,652 @@
+{
+  "scope": "Static named value imports from the Web entry or its defining modules in site/src and ports/web/example. Counts are files, not customers.",
+  "entry": {
+    "exports": 90,
+    "eagerModules": 57,
+    "rawBytes": 889216
+  },
+  "commonImports": {
+    "files": [
+      "surface.mjs",
+      "slider.mjs",
+      "button.mjs",
+      "picker.mjs",
+      "switch.mjs",
+      "shader.mjs"
+    ],
+    "eagerModules": 19,
+    "rawBytes": 383129
+  },
+  "repeated": 24,
+  "single": 58,
+  "unmatched": 8,
+  "direct": {
+    "GlassProfiles": {
+      "module": "profiles.mjs",
+      "files": [
+        "site/src/aperture/app.mjs",
+        "site/src/calibration.ts"
+      ]
+    },
+    "arrangementFrames": {
+      "module": "panes.mjs",
+      "files": []
+    },
+    "createAsyncImage": {
+      "module": "async-image.mjs",
+      "files": [
+        "site/src/daybreak.ts",
+        "ports/web/example/editor.mjs"
+      ]
+    },
+    "createContainerShape": {
+      "module": "canvas.mjs",
+      "files": [
+        "site/src/pages/showcase/paths.astro"
+      ]
+    },
+    "createDocumentGroup": {
+      "module": "text-document.mjs",
+      "files": [
+        "site/src/quill.ts"
+      ]
+    },
+    "createDocumentLibrary": {
+      "module": "documents.mjs",
+      "files": [
+        "site/src/pages/showcase/folio.astro"
+      ]
+    },
+    "createGlassMorph": {
+      "module": "spring.mjs",
+      "files": [
+        "site/src/aperture/app.mjs"
+      ]
+    },
+    "createGlassRenderer": {
+      "module": "glass.mjs",
+      "files": []
+    },
+    "createGradient": {
+      "module": "drawing.mjs",
+      "files": [
+        "site/src/pages/showcase/drawing.astro"
+      ]
+    },
+    "createKeyframes": {
+      "module": "animation.mjs",
+      "files": [
+        "site/src/daybreak.ts"
+      ]
+    },
+    "createMeshGradient": {
+      "module": "drawing.mjs",
+      "files": [
+        "site/src/daybreak.ts"
+      ]
+    },
+    "createPhases": {
+      "module": "animation.mjs",
+      "files": [
+        "site/src/daybreak.ts"
+      ]
+    },
+    "createSpring": {
+      "module": "spring.mjs",
+      "files": [
+        "site/src/aperture/app.mjs",
+        "ports/web/example/editor.mjs"
+      ]
+    },
+    "createTextDocument": {
+      "module": "text-document.mjs",
+      "files": [
+        "site/src/notebook.ts",
+        "site/src/studio.ts"
+      ]
+    },
+    "createTimeline": {
+      "module": "animation.mjs",
+      "files": [
+        "site/src/daybreak.ts"
+      ]
+    },
+    "createWindowGroup": {
+      "module": "windows.mjs",
+      "files": [
+        "site/src/studio.ts"
+      ]
+    },
+    "defaultGlassLayer": {
+      "module": "surface.mjs",
+      "files": [
+        "site/src/document-scene.ts",
+        "site/src/pages/showcase/shapes.astro"
+      ]
+    },
+    "downloadDocument": {
+      "module": "documents.mjs",
+      "files": [
+        "site/src/quill.ts"
+      ]
+    },
+    "drawBitmap": {
+      "module": "drawing.mjs",
+      "files": [
+        "site/src/pages/showcase/drawing.astro"
+      ]
+    },
+    "editorDefaults": {
+      "module": "editor-space.mjs",
+      "files": []
+    },
+    "editorLayer": {
+      "module": "surface.mjs",
+      "files": [
+        "site/src/aperture/app.mjs",
+        "site/src/luminance/app.mjs",
+        "ports/web/example/editor.mjs"
+      ]
+    },
+    "glassParameters": {
+      "module": "parameters.mjs",
+      "files": [
+        "site/src/pages/showcase/calibration.astro"
+      ]
+    },
+    "importFromDevices": {
+      "module": "extra.mjs",
+      "files": [
+        "site/src/lightbox.ts"
+      ]
+    },
+    "lensParameters": {
+      "module": "glass.mjs",
+      "files": []
+    },
+    "loadIntrinsicGrid": {
+      "module": "intrinsic-grid.mjs",
+      "files": []
+    },
+    "loadShader": {
+      "module": "shader.mjs",
+      "files": [
+        "ports/web/example/app.mjs",
+        "ports/web/example/editor.mjs"
+      ]
+    },
+    "materialLayer": {
+      "module": "surface.mjs",
+      "files": [
+        "site/src/pages/showcase/adaptive.astro",
+        "site/src/pages/showcase/collections.astro",
+        "site/src/pages/showcase/folders.astro",
+        "site/src/pages/showcase/materials.astro",
+        "site/src/pages/showcase/search.astro",
+        "site/src/pages/showcase/splits.astro",
+        "site/src/pages/showcase/toolbar.astro"
+      ]
+    },
+    "menuCurves": {
+      "module": "menu-motion.mjs",
+      "files": [
+        "site/src/layouts/Frame.astro"
+      ]
+    },
+    "menuTiming": {
+      "module": "menu-motion.mjs",
+      "files": [
+        "site/src/layouts/Frame.astro"
+      ]
+    },
+    "mountArrangement": {
+      "module": "panes.mjs",
+      "files": [
+        "site/src/pages/showcase/atlas.astro"
+      ]
+    },
+    "mountCanvas": {
+      "module": "canvas.mjs",
+      "files": [
+        "site/src/pages/showcase/paths.astro"
+      ]
+    },
+    "mountColorPicker": {
+      "module": "popover.mjs",
+      "files": [
+        "site/src/pages/showcase/palette.astro"
+      ]
+    },
+    "mountCommands": {
+      "module": "commands.mjs",
+      "files": [
+        "site/src/notebook.ts",
+        "ports/web/example/explore.mjs"
+      ]
+    },
+    "mountConfirmation": {
+      "module": "controls.mjs",
+      "files": [
+        "site/src/pages/showcase/folders.astro"
+      ]
+    },
+    "mountDatePicker": {
+      "module": "calendar.mjs",
+      "files": [
+        "site/src/pages/showcase/almanac.astro"
+      ]
+    },
+    "mountDisclosure": {
+      "module": "collections.mjs",
+      "files": []
+    },
+    "mountDocumentLaunchView": {
+      "module": "launch-view.mjs",
+      "files": [
+        "site/src/pages/showcase/folio.astro"
+      ]
+    },
+    "mountEditorLayout": {
+      "module": "editor.mjs",
+      "files": [
+        "ports/web/example/editor.mjs"
+      ]
+    },
+    "mountForEach": {
+      "module": "collections.mjs",
+      "files": [
+        "site/src/pages/showcase/folders.astro",
+        "site/src/pages/showcase/search.astro"
+      ]
+    },
+    "mountGeometryReader": {
+      "module": "adaptive.mjs",
+      "files": [
+        "site/src/pages/showcase/adaptive.astro"
+      ]
+    },
+    "mountGlassButton": {
+      "module": "button.mjs",
+      "files": [
+        "site/src/aperture/app.mjs",
+        "site/src/luminance/app.mjs",
+        "site/src/pages/showcase/library.astro",
+        "site/src/pages/showcase/navigation.astro"
+      ]
+    },
+    "mountHelpLink": {
+      "module": "popover.mjs",
+      "files": [
+        "site/src/pages/showcase/almanac.astro"
+      ]
+    },
+    "mountIconRail": {
+      "module": "icon-rail.mjs",
+      "files": [
+        "ports/web/example/editor.mjs"
+      ]
+    },
+    "mountInspector": {
+      "module": "navigation.mjs",
+      "files": [
+        "site/src/notebook.ts",
+        "site/src/pages/showcase/scroll-bars.astro"
+      ]
+    },
+    "mountLazyCollection": {
+      "module": "collections.mjs",
+      "files": []
+    },
+    "mountLazyPicker": {
+      "module": "collections.mjs",
+      "files": [
+        "site/src/pages/showcase/collections.astro",
+        "site/src/pages/showcase/scroll-bars.astro"
+      ]
+    },
+    "mountMediaSlider": {
+      "module": "media-slider.mjs",
+      "files": [
+        "site/src/aperture/app.mjs"
+      ]
+    },
+    "mountMenuExtra": {
+      "module": "extra.mjs",
+      "files": [
+        "site/src/lightbox.ts"
+      ]
+    },
+    "mountMultiDatePicker": {
+      "module": "calendar.mjs",
+      "files": [
+        "site/src/pages/showcase/almanac.astro"
+      ]
+    },
+    "mountNavigationColumns": {
+      "module": "navigation-columns.mjs",
+      "files": [
+        "site/src/pages/showcase/waypoints.astro"
+      ]
+    },
+    "mountNavigationStack": {
+      "module": "navigation.mjs",
+      "files": [
+        "site/src/pages/showcase/navigation.astro"
+      ]
+    },
+    "mountPicker": {
+      "module": "picker.mjs",
+      "files": [
+        "site/src/aperture/app.mjs",
+        "site/src/luminance/app.mjs",
+        "site/src/pages/showcase/postcard.astro",
+        "site/src/pages/showcase/shapes.astro",
+        "site/src/preferences.mjs"
+      ]
+    },
+    "mountPopover": {
+      "module": "popover.mjs",
+      "files": [
+        "site/src/aperture/app.mjs",
+        "site/src/pages/showcase/palette.astro"
+      ]
+    },
+    "mountPrecisionField": {
+      "module": "editor.mjs",
+      "files": [
+        "ports/web/example/editor.mjs"
+      ]
+    },
+    "mountPresentation": {
+      "module": "presentation.mjs",
+      "files": [
+        "site/src/dispatch.ts"
+      ]
+    },
+    "mountRefreshable": {
+      "module": "refresh.mjs",
+      "files": [
+        "site/src/daybreak.ts"
+      ]
+    },
+    "mountSearch": {
+      "module": "search.mjs",
+      "files": [
+        "site/src/pages/showcase/search.astro"
+      ]
+    },
+    "mountSecureField": {
+      "module": "controls.mjs",
+      "files": [
+        "site/src/pages/showcase/folders.astro"
+      ]
+    },
+    "mountShareLink": {
+      "module": "share.mjs",
+      "files": [
+        "site/src/pages/showcase/postcard.astro"
+      ]
+    },
+    "mountSplitPanes": {
+      "module": "panes.mjs",
+      "files": [
+        "site/src/pages/showcase/splits.astro"
+      ]
+    },
+    "mountSplitView": {
+      "module": "navigation.mjs",
+      "files": [
+        "site/src/pages/showcase/navigation.astro"
+      ]
+    },
+    "mountStepper": {
+      "module": "stepper.mjs",
+      "files": []
+    },
+    "mountSurface": {
+      "module": "surface.mjs",
+      "files": [
+        "site/src/aperture/app.mjs",
+        "site/src/calibration.ts",
+        "site/src/daybreak.ts",
+        "site/src/document-scene.ts",
+        "site/src/layers.ts",
+        "site/src/luminance/app.mjs",
+        "site/src/pages/showcase/adaptive.astro",
+        "site/src/pages/showcase/almanac.astro",
+        "site/src/pages/showcase/atlas.astro",
+        "site/src/pages/showcase/collections.astro",
+        "site/src/pages/showcase/drawing.astro",
+        "site/src/pages/showcase/folders.astro",
+        "site/src/pages/showcase/interaction.astro",
+        "site/src/pages/showcase/layout.astro",
+        "site/src/pages/showcase/library.astro",
+        "site/src/pages/showcase/materials.astro",
+        "site/src/pages/showcase/navigation.astro",
+        "site/src/pages/showcase/palette.astro",
+        "site/src/pages/showcase/paths.astro",
+        "site/src/pages/showcase/scroll-bars.astro",
+        "site/src/pages/showcase/search.astro",
+        "site/src/pages/showcase/shapes.astro",
+        "site/src/pages/showcase/splits.astro",
+        "site/src/pages/showcase/table.astro",
+        "site/src/pages/showcase/toolbar.astro",
+        "site/src/web-scene.ts",
+        "ports/web/example/app.mjs",
+        "ports/web/example/editor.mjs",
+        "ports/web/example/explore.mjs"
+      ]
+    },
+    "mountSwipeActions": {
+      "module": "swipe.mjs",
+      "files": [
+        "site/src/dispatch.ts"
+      ]
+    },
+    "mountSwitch": {
+      "module": "switch.mjs",
+      "files": [
+        "site/src/aperture/app.mjs",
+        "site/src/luminance/app.mjs",
+        "site/src/pages/showcase/interaction.astro",
+        "site/src/preferences.mjs"
+      ]
+    },
+    "mountTabDock": {
+      "module": "navigation.mjs",
+      "files": [
+        "site/src/aperture/app.mjs",
+        "site/src/pages/showcase/atlas.astro",
+        "ports/web/example/editor.mjs",
+        "ports/web/example/explore.mjs"
+      ]
+    },
+    "mountTabSearch": {
+      "module": "tab-search.mjs",
+      "files": [
+        "ports/web/example/explore.mjs"
+      ]
+    },
+    "mountTable": {
+      "module": "table.mjs",
+      "files": [
+        "site/src/pages/showcase/table.astro"
+      ]
+    },
+    "mountTabs": {
+      "module": "navigation.mjs",
+      "files": [
+        "site/src/pages/showcase/navigation.astro"
+      ]
+    },
+    "mountTextEditor": {
+      "module": "text-editor.mjs",
+      "files": [
+        "site/src/notebook.ts",
+        "site/src/quill.ts",
+        "site/src/studio.ts"
+      ]
+    },
+    "mountToolbar": {
+      "module": "toolbar.mjs",
+      "files": [
+        "site/src/pages/showcase/toolbar.astro"
+      ]
+    },
+    "mountToolbarTitleMenu": {
+      "module": "toolbar.mjs",
+      "files": [
+        "site/src/pages/showcase/almanac.astro"
+      ]
+    },
+    "mountTouchSlider": {
+      "module": "slider.mjs",
+      "files": [
+        "site/src/daybreak.ts",
+        "site/src/document-scene.ts",
+        "site/src/pages/showcase/adaptive.astro",
+        "site/src/pages/showcase/almanac.astro",
+        "site/src/pages/showcase/drawing.astro",
+        "site/src/pages/showcase/folders.astro",
+        "site/src/pages/showcase/interaction.astro",
+        "site/src/pages/showcase/layers.astro",
+        "site/src/pages/showcase/layout.astro",
+        "site/src/pages/showcase/materials.astro",
+        "site/src/pages/showcase/palette.astro",
+        "site/src/pages/showcase/paths.astro",
+        "site/src/pages/showcase/scroll-bars.astro",
+        "site/src/pages/showcase/shapes.astro",
+        "site/src/pages/showcase/table.astro",
+        "site/src/pages/showcase/toolbar.astro",
+        "site/src/preferences.mjs",
+        "site/src/studio.ts",
+        "site/src/web-scene.ts",
+        "ports/web/example/app.mjs"
+      ]
+    },
+    "mountTree": {
+      "module": "collections.mjs",
+      "files": [
+        "site/src/pages/showcase/folders.astro"
+      ]
+    },
+    "mountViewThatFits": {
+      "module": "adaptive.mjs",
+      "files": [
+        "site/src/pages/showcase/adaptive.astro"
+      ]
+    },
+    "moveTableRow": {
+      "module": "table.mjs",
+      "files": [
+        "site/src/pages/showcase/table.astro"
+      ]
+    },
+    "moveTableRows": {
+      "module": "table.mjs",
+      "files": [
+        "site/src/pages/showcase/table.astro"
+      ]
+    },
+    "placeCommandGroup": {
+      "module": "commands.mjs",
+      "files": [
+        "site/src/notebook.ts"
+      ]
+    },
+    "readGeometry": {
+      "module": "adaptive.mjs",
+      "files": [
+        "site/src/pages/showcase/adaptive.astro"
+      ]
+    },
+    "scrollEdgeLayer": {
+      "module": "surface.mjs",
+      "files": [
+        "site/src/pages/showcase/scroll-bars.astro"
+      ]
+    },
+    "setAdaptiveMaterial": {
+      "module": "surface.mjs",
+      "files": [
+        "site/src/aperture/app.mjs",
+        "site/src/luminance/app.mjs"
+      ]
+    },
+    "setIndicator": {
+      "module": "controls.mjs",
+      "files": [
+        "site/src/pages/showcase/folders.astro"
+      ]
+    },
+    "setLinkDestination": {
+      "module": "link.mjs",
+      "files": [
+        "site/src/pages/showcase/layout.astro"
+      ]
+    },
+    "shapeLayer": {
+      "module": "surface.mjs",
+      "files": [
+        "site/src/daybreak.ts",
+        "site/src/document-scene.ts",
+        "site/src/pages/showcase/adaptive.astro",
+        "site/src/pages/showcase/atlas.astro",
+        "site/src/pages/showcase/collections.astro",
+        "site/src/pages/showcase/drawing.astro",
+        "site/src/pages/showcase/folders.astro",
+        "site/src/pages/showcase/interaction.astro",
+        "site/src/pages/showcase/layout.astro",
+        "site/src/pages/showcase/library.astro",
+        "site/src/pages/showcase/navigation.astro",
+        "site/src/pages/showcase/palette.astro",
+        "site/src/pages/showcase/paths.astro",
+        "site/src/pages/showcase/scroll-bars.astro",
+        "site/src/pages/showcase/search.astro",
+        "site/src/pages/showcase/shapes.astro",
+        "site/src/pages/showcase/table.astro",
+        "site/src/pages/showcase/toolbar.astro",
+        "ports/web/example/app.mjs"
+      ]
+    },
+    "showAlert": {
+      "module": "windows.mjs",
+      "files": [
+        "site/src/studio.ts"
+      ]
+    },
+    "tabDockLayers": {
+      "module": "dock-lens.mjs",
+      "files": [
+        "site/src/aperture/app.mjs",
+        "site/src/pages/showcase/atlas.astro",
+        "ports/web/example/editor.mjs"
+      ]
+    },
+    "textEditingCommands": {
+      "module": "commands.mjs",
+      "files": [
+        "site/src/notebook.ts",
+        "site/src/studio.ts"
+      ]
+    },
+    "thicknesses": {
+      "module": "material.mjs",
+      "files": [
+        "site/src/pages/showcase/materials.astro"
+      ]
+    },
+    "tintBitmap": {
+      "module": "drawing.mjs",
+      "files": [
+        "site/src/pages/showcase/drawing.astro"
+      ]
+    },
+    "toolbarDefault": {
+      "module": "extra.mjs",
+      "files": [
+        "site/src/lightbox.ts"
+      ]
+    }
+  }
+}

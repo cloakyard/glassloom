@@ -1,6 +1,6 @@
-import {mountTouchSlider} from "./slider.mjs";
-import {mountPicker} from "./picker.mjs";
-import {mountSwitch} from "./switch.mjs";
+import {mountTouchSlider} from "../../ports/web/slider.mjs";
+import {mountPicker} from "../../ports/web/picker.mjs";
+import {mountSwitch} from "../../ports/web/switch.mjs";
 
 // Native controls keep browser editing, zoom, label association and tab traversal.
 export function mountPreferences(form, changed) {

@@ -27,7 +27,10 @@ const [before,after] = versions;
 assert.deepEqual(assets.get("/"+before+"/layout.css"),assets.get("/"+after+"/layout.css"));
 
 async function setup(versions) {
-  const packages = await Promise.all(versions.map(v=>import("/"+v+"/index.mjs")));
+  const packages = await Promise.all(versions.map(async v=>({
+    ...await import("/"+v+"/index.mjs"),
+    ...await import("/"+v+"/library.mjs"),
+  })));
   const rows = Array.from({length:512},(_,i)=>({id:"r"+i,name:(i%3?"North ":"Lake ")+i}));
   const folders = Array.from({length:16},(_,i)=>({...rows[32*i],children:rows.slice(32*i+1,32*i+32)}));
   const keys = [...Array(12).fill("ArrowDown"),"End",...Array(6).fill("ArrowUp"),"Home"];

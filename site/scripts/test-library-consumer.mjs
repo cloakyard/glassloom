@@ -66,8 +66,9 @@ async function checkFindComposition(page, search, list) {
 // The first bare key after Settings closes must leave Pine selected.
 export async function checkLibraryReturn(page, src, {baseline = false} = {}) {
   const original = page.viewportSize();
-  const fixture = await page.evaluateHandle(async src => {
-    const {mountLibrary,mountLibrarySettings} = await import(src);
+  const fixture = await page.evaluateHandle(async ([libraryURL, settingsURL]) => {
+    const {mountLibrary} = await import(libraryURL);
+    const {mountLibrarySettings} = await import(settingsURL);
     const root = document.body.appendChild(document.createElement("section"));
     root.id = "library-return";
     root.style.cssText = "position:fixed;inset:0;z-index:1000;background:Canvas";
@@ -94,7 +95,7 @@ export async function checkLibraryReturn(page, src, {baseline = false} = {}) {
       </form></dialog>`;
     const library = mountLibrary(root), settings = mountLibrarySettings(root);
     return () => { settings.destroy(); library.destroy(); root.remove(); };
-  },src);
+  },Array.isArray(src) ? src : [src,src]);
   try {
     const host = page.locator("#library-return"), search = host.getByRole("searchbox");
     const list = host.getByRole("listbox"), profile = host.getByRole("textbox");

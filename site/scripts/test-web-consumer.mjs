@@ -129,7 +129,8 @@ try {
         await tools.route("**/tools.html",route => route.fulfill({contentType:"text/html",
           body:'<!doctype html><link rel="stylesheet" href="./'+version+'/layout.css"><body></body>'}));
         await tools.goto(new URL("tools.html",url).href);
-        await checkLibraryReturn(tools,"/demo/"+version+"/index.mjs");
+        const base = "/demo/"+version+"/";
+        await checkLibraryReturn(tools,[base+"library.mjs",base+"library-settings.mjs"]);
         await checkTouchMenus(tools,"/demo/"+version+"/index.mjs");
         await checkMediaSlider(tools,"/demo/"+version+"/index.mjs");
         await checkSwitchAndPicker(tools,"/demo/"+version+"/index.mjs");
