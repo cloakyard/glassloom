@@ -202,6 +202,39 @@ async function compareFields(page) {
   return states;
 }
 
+// An optional module may be missing or blocked. Keep the CSS form interactive,
+// allow a retry and reuse a successful instance on subsequent mounts.
+async function checkRecovery(page) {
+  await page.setContent(shell("ltr",2,
+    '<main class="gl-grid" style="width:400px;height:120px"><div class="gl-grid-row">' +
+    '<label for="city">City</label><input id="city"></div></main>'));
+  let requests = 0;
+  const wasm = "https://grid.test/grid-core.wasm";
+  const interrupt = route => ++requests === 1 ? route.fulfill({status:503}) : route.fallback();
+  await page.route(wasm,interrupt);
+  try {
+    await page.evaluate(async () => {
+      const mod = await import("https://grid.test/intrinsic-grid.mjs");
+      window.load = mod.loadIntrinsicGrid;
+    });
+    assert.equal(requests,0);
+    assert(await page.evaluate(() => window.load().then(()=>false,()=>true)));
+    await page.getByLabel("City").fill("Paris");
+    const result = await page.evaluate(async () => {
+      const host = document.querySelector("main");
+      for (let n=0; n<2; n++) {
+        const mount = await window.load();
+        mount(host,{columns:2}).destroy();
+      }
+      return [document.activeElement.id,document.querySelector("input").value];
+    });
+    assert.deepEqual(result,["city","Paris"]);
+    assert.equal(requests,2);
+  } finally {
+    await page.unroute(wasm,interrupt);
+  }
+}
+
 async function checkLifecycle(page) {
   await page.setContent(shell("ltr", 2,
     '<main style="width:300px;height:120px"><div><b></b><b></b></div></main>' +
@@ -265,6 +298,7 @@ for (const engine of [chromium,firefox,webkit]) {
             body:await readFile(source)});
         });
         await page.goto("https://grid.test/");
+        await checkRecovery(page);
       }
       const study = result.cases[colorScheme+"-"+reducedMotion] = {};
       for (const dir of ["ltr","rtl"]) for (const mode of ["center","overhang","centered-overhang"])
