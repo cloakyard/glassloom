@@ -114,9 +114,11 @@ On macOS the [inspector suite](../../../scripts/test_inspect_macos.py) passed 57
 
 ### Web
 
-Two builds following the [slider reversal and lift fixes](../../verification/slider-response/README.md#fast-reversal-and-a-second-grip) produced the same 481,823-byte preview ZIP. Its SHA-256 is `551940cc3d6a2075bdd0b260bf025ca3a0b08e153fe1d526c4166b42ef879165`. All 85 manifest entries passed and covered every payload file. The module counts and JavaScript sizes in the extracted ZIP matched the source inventory above.
+Three builds following the [slider reversal and lift fixes](../../verification/slider-response/README.md#fast-reversal-and-a-second-grip) produced the same 481,823-byte preview ZIP. Its SHA-256 is `551940cc3d6a2075bdd0b260bf025ca3a0b08e153fe1d526c4166b42ef879165`. All 85 manifest entries passed and covered every payload file. The module counts and JavaScript sizes in the extracted ZIP matched the source inventory above.
 
 The [standalone consumer](../../web/consumer.json) passed from source and from the extracted ZIP in Chromium 161, Firefox 162 and WebKit 27.2. The package reproduced both slider reports byte for byte. Each browser passed [34 release paths and 18 interruptions by a fresh grip](../../verification/slider-response/projection.json), plus [64 recorded strokes in each delivery mode](../../verification/slider-response/cadence-web.json). The replay uses synthetic touch events and a virtual clock.
+
+The extracted package also passed 3,848 interaction cases. Comparing with the slow pickup build below, 3,844 traces matched after normalizing the module name. Eleven edge coordinates in four [Chromium swipe traces](../../verification/swipe-motion/interrupt/routed.mjs) differed by at most 0.18 CSS px. Five additional runs per build covered both reading directions and both sides. All 40 cases agreed on every event, target, label and action. The largest shift in a median edge coordinate was 0.02 CSS px. Ten other reports matched the previous build byte for byte and the expanded slider projection matched the new saved report.
 
 #### Slow slider pickup and search rotation build
 
