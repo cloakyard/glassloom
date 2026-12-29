@@ -6,6 +6,8 @@ The [planner](../../../../../../patches/glass_region.rs) can now reuse a group�
 
 The reference is `011afca60e8a57327597e9b866ecc604f69de728`. The [isolated motion check](check.rs) matched **405,504 groups**. Every position in groups of 1 through 32 moved individually in 128 quarter-pixel steps forward and back. The check used circular profiles at 1920 × 1080 and 1918 × 1078 and disabled circular sharing at 640 × 480. It compared old and revised caches with their respective fresh plans and required the same sequence of masks, mip counts, texture and blit rectangles. Each [benchmark](../bench.rs) run also checked 14,976 groups. The Rust regression test checks actual reuse, invalidation at a transfer boundary and a one-pixel crossing into a neighbor’s read in both directions.
 
+The [offscreen Metal replay](../../../../../../scripts/replay-metal) on the M2 Max at `d0b661fec` matched all 1,584 ordered draws across two appearances and three foregrounds. The parsed [reference results](../offscreen/) for margins, circles, uploads, regions, batches and travel were unchanged after excluding the per-run GPU timings in the batch report. This checks the rendered output separately from planning time.
+
 ## CPU time
 
 Apple M2 Max, macOS 27.3.1 (26C91), December 29, 2026, Rust 1.101.0, synthetic input. The [timing method](../README.md#cpu-timings) rotates the old cache, new cache and fresh revised planner. Each column shows median paired reductions for 12 rounds of 4,096 plans at 1920 × 1080. Negative numbers indicate extra time.
