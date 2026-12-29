@@ -31,7 +31,7 @@ Small groups that move together still spend extra time switching slots. In the t
 
 All 28 Rust tests passed in debug and optimized modes. The new case checks touching rows, first-lens movement, a changing tail, a viewport switch and eviction. Each capture compared **500,064 batch visits** with fresh planning in both revisions. This includes 67,584 [mixed visits](../../prefix/check.rs), 405,504 [isolated changes](../../coverage/check.rs), 14,976 [motion visits](../../bench.rs), the original 6,240 alternating visits and 5,760 additional visits at six equal sizes. Masks, draw order, mip counts and both rectangles had to match.
 
-The [Metal replay](metal.json) matched all 1,584 ordered draws and the [saved reports](../../offscreen/) after excluding batch GPU timings. This offscreen path verifies the uncached plan and render output. The Rust tests exercise cache selection. The replay used the working tree before commit and the previous build's verified, unchanged Metal shader and bindings. The report records the revised planner digest.
+The [Metal replay](metal.json) matched all 1,584 ordered draws and the [saved reports](../../offscreen/) after excluding batch GPU timings. The [replay bridge](../../../../../../../reference/interaction/MetalRegion.rs) retains the plan cache between images. The Rust tests independently exercise cache selection. The replay used the working tree before commit and the previous build's verified, unchanged Metal shader and bindings. The report records the revised planner digest.
 
 ## Repeat
 

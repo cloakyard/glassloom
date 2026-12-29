@@ -1,0 +1,33 @@
+{
+  "device": "Apple M2 Max",
+  "shader_sha256": "9f730d9d0c8488e5021d773c906f4c820a7b1115fe1634c0bf7e71182d9b5c6e",
+  "os": "27.3.1",
+  "revision": "0d12bb6179784a55515f08bdd146da561fde0a16",
+  "planner_sha256": "b122d2617e802d366b8d57c923a5cfb29cf9aefc409fd5d7c08cf90fabbec9f1",
+  "matched": {
+    "batches": {
+      "count": 30,
+      "sha256": "202fb38178b133dd4e777e1a85cf9c6dbfc3ba766927aee02f3211092884738a"
+    },
+    "circles": {
+      "count": 156,
+      "sha256": "6964e5e13004e369afb063a185176fcafb11a22a02c91db7ae2170b7de3381be"
+    },
+    "margins": {
+      "count": 41,
+      "sha256": "d0acf766db0747b9c4dab34c94047571573352c63a9280d94a29e2b34279bdea"
+    },
+    "regions": {
+      "count": 30,
+      "sha256": "b8909611b45f8d7dc79b723bceed7d762bd00db4fdafe9d220da571f49936824"
+    },
+    "travel": {
+      "count": 2,
+      "sha256": "9f37f86e352c97ce6d21a81ad3c08380d92ad304078dfab72710d2813c480935"
+    },
+    "uploads": {
+      "count": 7,
+      "sha256": "8e40c1082a59de33c457664b71b849dc5ecf8b2437a006c7797bc2e93ed92190"
+    }
+  }
+}
