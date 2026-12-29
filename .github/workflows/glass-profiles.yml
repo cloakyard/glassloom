@@ -221,6 +221,7 @@ on:
       - 'evidence/performance/editor-words/**'
       - 'scripts/verify-palette.py'
       - 'scripts/verify-desktop-palette.py'
+      - 'scripts/test_desktop_palette.py'
       - 'scripts/verify-palette-guests.py'
       - 'scripts/test_palette_guests.py'
       - 'ports/palette.steps'
@@ -996,6 +997,7 @@ jobs:
           diff -u evidence/verification/commands/mac/results.json "$RUNNER_TEMP/desktop-commands.json"
           /usr/bin/python3 scripts/verify-desktop-palette.py > "$RUNNER_TEMP/desktop-palette.json"
           diff -u evidence/verification/color-picker/mac/results.json "$RUNNER_TEMP/desktop-palette.json"
+          /usr/bin/python3 -m unittest scripts.test_desktop_palette
           /usr/bin/python3 evidence/performance/editor-offsets/run.py
           /usr/bin/python3 evidence/performance/editor-words/run.py
           /usr/bin/python3 evidence/performance/sidebar-keys/check.py
