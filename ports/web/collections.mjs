@@ -1,3 +1,4 @@
+import {badgeNotice, badgeText} from "./badge.mjs";
 import {rowMenu, rowTouch} from "./row-input.mjs";
 import {bindContact, disabledRegion, sameBox, trackComposition} from "./contact.mjs";
 import {verticalScale} from "./editing-viewport.mjs";
@@ -730,7 +731,7 @@ export function mountTree(root, {sections, selection, expanded = [], branchLabel
   }
   function patchLabel(node, row) {
     const {id, name, badge, branch} = row;
-    const value = badge == null || badge === 0 ? "" : String(badge);
+    const value = badgeText(badge);
     const label = branch && branchLabel
       ? branchLabel({id, name, expanded: row.expanded, count: row.children.filter(child => child.matches).length})
       : name;
@@ -752,8 +753,11 @@ export function mountTree(root, {sections, selection, expanded = [], branchLabel
     if (branch) node.setAttribute("aria-expanded", String(row.expanded));
     else node.removeAttribute("aria-expanded");
     const [, title, count] = node.children;
-    const value = patchLabel(node, row);
     if (title.textContent !== name) title.textContent = name;
+    paintBadge(node, row, count);
+  }
+  function paintBadge(node, row, count) {
+    const value = patchLabel(node, row);
     if (count.textContent !== value) count.textContent = value;
     count.hidden = !value;
   }
@@ -788,7 +792,7 @@ export function mountTree(root, {sections, selection, expanded = [], branchLabel
       let position = 0;
       for (const item of items) {
         const branch = !!item.children.length;
-        const row = {...item, parent, level, branch, shown: shown && item.matches,
+        const row = {...item, source: item, parent, level, branch, shown: shown && item.matches,
           position: item.matches ? ++position : 0, size: siblings.length,
           expanded: branch && (query ? item.children.some(child => child.matches) : open.has(item.id))};
         rows.set(row.id, row);
@@ -970,6 +974,17 @@ export function mountTree(root, {sections, selection, expanded = [], branchLabel
   }, {signal});
   return {
     update, get value() { return value(); },
+    setBadge(id, badge, notice) {
+      const row = rows.get(id);
+      if (!row || badgeText(row.badge) === badgeText(badge)) return false;
+      const announce = badgeNotice(notice);
+      // Patch the private snapshot too. Reopening a branch must preserve
+      // a live count without mutating the caller's item or dropping focus.
+      row.badge = row.source.badge = badge;
+      paintBadge(row.node, row, row.node.lastElementChild);
+      announce?.();
+      return true;
+    },
     destroy() {
       if (events.signal.aborted) return;
       events.abort();

@@ -933,6 +933,48 @@ fieldset.gl-box > .gl-box-body {
 }
 [data-gl-arrangement] > :last-child { z-index: 1; }
 
+/* Keep the badge on the button's logical trailing shoulder, above the
+   lens and out of its hit test. Long text stays complete in the description. */
+button[role=tab]:has(> .gl-badge) { position: relative; }
+button[role=tab] > .gl-badge {
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-start: 0;
+  z-index: 1;
+  pointer-events: none;
+  box-sizing: border-box;
+  min-inline-size: 1.5em;
+  max-inline-size: 50%;
+  padding-inline: .25em;
+  border-radius: 999px;
+  font: 400 clamp(12px,.75rem,13px)/1.5 var(--gl-font, system-ui, sans-serif);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: normal;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: #d92330;
+  color: white;
+  -webkit-text-fill-color: currentColor;
+}
+button[role=tab] > .gl-badge[data-gl-text] {
+  --gl-badge-offset: 7px;
+  padding-inline: .35em;
+}
+.gl-destinations:is([data-gl-space=tablet],[data-gl-space=wide]) button[role=tab] > .gl-badge {
+  inset-block-start: -3px;
+}
+.gl-destinations:is([data-gl-space=phone],[data-gl-space=short]) button[role=tab] > .gl-badge {
+  inset-block-start: 2px;
+  inset-inline-start: min(50% + var(--gl-badge-offset, 11px), 100% - 1.5em);
+  inset-inline-end: auto;
+  max-inline-size: max(1.5em, 50% - var(--gl-badge-offset, 11px));
+}
+@media (forced-colors: active) {
+  button[role=tab] > .gl-badge { background: Canvas; color: CanvasText; border: 1px solid; }
+}
+
 /* Keep one live accessory, including its focus, in either placement. */
 [data-gl-dock]:not([hidden]) {
   display: flex;

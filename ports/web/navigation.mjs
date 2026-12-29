@@ -1,4 +1,5 @@
 import {availableTab, bindEditorDock, dockOptions} from "./editor-dock.mjs";
+import {setTabBadge} from "./badge.mjs";
 import {tabNavigation} from "./editor-space.mjs";
 import {bindDivider} from "./panes.mjs";
 import {disabledRegion, preventReturnRepeat, trackComposition} from "./contact.mjs";
@@ -118,10 +119,17 @@ function bindTabs(group, onChange, showTogether) {
     choose(choices[index]);
   }, {signal});
   return {get value() { return active?.id; }, update,
+    setBadge(id, value, notice) {
+      const tab = !signal.aborted && tabs.find(item => item.id === id);
+      return !!tab && group.contains(tab) && setTabBadge(tab, value, notice);
+    },
     refresh(key = active?.id) {
       activate(choice(key) ?? enabled()[0]);
     },
-    destroy: () => events.abort()};
+    destroy() {
+      events.abort();
+      for (const tab of tabs) setTabBadge(tab, null);
+    }};
 }
 
 // Selection belongs to the host. A temporarily hidden destination falls
@@ -205,7 +213,7 @@ export function mountTabDock(root, {selection, hiddenSections = [], order = [], 
     joined = together;
     update(changes,true);
   },adaptive);
-  return {indicator:editor?.marker, get value() { return tabs.value; }, get selection() { return selection; },
+  return {indicator:editor?.marker, setBadge:tabs.setBadge, get value() { return tabs.value; }, get selection() { return selection; },
     get pressurePending() { return editor?.pending ?? false; },
     get lift() { return editor?.lift ?? 0; },
     get verticalLift() { return editor?.verticalLift ?? 0; },

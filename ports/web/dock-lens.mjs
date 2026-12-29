@@ -1,4 +1,5 @@
 import {editorLayer,usesArtwork} from "./surface.mjs";
+import {tabTitle} from "./badge.mjs";
 import {alternateInkWidth} from "./glass.mjs";
 import {GlassProfiles} from "./profiles.mjs";
 import {availableTab,dockScale,spaciousDock,tabGlideLift,tabTransit} from "./editor-space.mjs";
@@ -198,7 +199,7 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
     const boxes = tabs.map(tab=>tab.getBoundingClientRect());
     const grid = x=>Math.round(x*64);
     const key = JSON.stringify([color,wash,fill,accent,dark,touch,trim,faceInset,px,py,!!slot,muted,type,
-      style.direction,bar.dataset.glSpace,boxes.map((b,i)=>[tabs[i].id,tabs[i].textContent,
+      style.direction,bar.dataset.glSpace,boxes.map((b,i)=>[tabs[i].id,tabTitle(tabs[i]),
         grid(b.x-box.x),grid(b.y-box.y),grid(b.width),grid(b.height)])]);
     const pressed = bar.hasAttribute("data-gl-pressed");
     const animation = !reduced.matches && !pressed && marker.getAnimations()[0];
@@ -239,7 +240,7 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
         const graphic = paintIcon && tab.querySelector("svg")?.getBoundingClientRect();
         // An unwrapped label is an anonymous flex item. Measuring the
         // button's contents would include the symbol in its baseline.
-        const text = tab.querySelector("span") ?? (graphic &&
+        const text = tab.querySelector("span") ?? ((graphic || tab.lastElementChild?.classList.contains("gl-badge")) &&
           [...tab.childNodes].find(node=>node.nodeType===3 && node.textContent.trim()));
         range.selectNodeContents(text || tab);
         const label = range.getBoundingClientRect();
@@ -283,7 +284,7 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
         const stacked = touch && !top && graphic?.height;
         const y = top ? b.height/(2*py)+baseline : (label.y-b.y+label.height/2)/py+
           (stacked ? .12*parseFloat(font.fontSize) : 0);
-        const text = tab.textContent.trim();
+        const text = tabTitle(tab).trim();
         // Give the active title a little more weight without changing
         // advance widths at the handoff or emboldening an already bold face.
         if ((top || stacked) && selected && Number(font.fontWeight)<=500) {

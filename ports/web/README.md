@@ -1203,6 +1203,27 @@ const layout = mountArrangement(chart, {
 
 The dock keeps `tabs.selection` when a section is hidden. `tabs.value` gives the visible tab. An explicit choice replaces the remembered key. Ordering applies within each section. Unknown IDs are ignored and unlisted tabs keep their relative order. Use `order: []` to restore the original order. Arrow keys wrap across sections. The host controls minimization. Set `--gl-tab-height`, `--gl-tab-gap`, `--gl-header-height` and `--gl-accessory-height` on the dock to adjust spacing.
 
+### Update badges without moving focus
+
+Use `setBadge(id, value)` on a [tree](#keep-folders-and-edits-together), tab list or tab dock. A number of zero, an empty string or `null` clears the badge. Pass the string `"0"` to display a literal zero. The call returns `false` when the value is unchanged, the ID is missing or the controller has been destroyed. It does not select a destination or invoke `onChange`.
+
+Mount a polite status element outside the controls before updates arrive. Pass the localized announcement only when the change needs to be spoken. A duplicate update leaves the status alone.
+
+```html
+<div id="updates" role="status" aria-atomic="true"></div>
+```
+
+```js
+const status = document.getElementById("updates");
+tabs.setBadge("route", 7, {status, message: "Seven routes need review"});
+tabs.setBadge("notes", "New");
+tabs.setBadge("notes", null);
+```
+
+Include `layout.css`. Tab badges use the button's trailing side and preserve its accessible name and existing descriptions. Tree rows keep the count in the row name. A tree badge update survives collapsing and reopening its parent. The next `tree.update(sections)` uses the badges from your new data, so also keep the count in application state.
+
+### Arrange two panes
+
 For a bounded pair of children, `layout.frames` reports the two local rectangles and placement. When both splits fit, the longer axis wins. If neither fits, the secondary pane overlays the trailing or bottom edge. Set `dir="rtl"` to mirror the horizontal placement. Use `layout.update({overlay: true})` to force an overlay. Call `arrangementFrames({width, height}, options)` to query the layout before mounting. Destroy the dock and each arrangement when removing the view.
 
 The [Atlas comparison](../../evidence/web/atlas.json) uses desktop Glassloom recordings for tab positions, chart boundaries and the four placements. The [Orca run](../../evidence/web/atlas-access.json) checks generated speech for grouped navigation and the accessory in a separate session per browser.
