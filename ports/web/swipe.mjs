@@ -54,6 +54,19 @@ function distanceAt(travel,limit,width,held=0,elastic=true) {
   return Math.min(travel,Math.max(limit,held));
 }
 
+// For a full swipe, the free stroke extends to the trigger, beyond the
+// ordinary open stop. Carry velocity through that stop. Once the drag
+// stretches, attenuate speed by the same exponent as the displacement.
+// A committed row continues out briefly before reversing. Bound that
+// extra launch by both the measured speed and the spring's return speed,
+// so a stationary release never creates an outward impulse.
+function fullVelocity(velocity,overpull,from,committed) {
+  const carry = velocity*Math.pow(1+overpull,-.3);
+  if (!committed || velocity*from<=0) return carry;
+  const extra = Math.min(Math.abs(velocity),omega*Math.abs(from)/5);
+  return carry+Math.sign(from)*extra;
+}
+
 // Action zero is the outside action on either edge. An opened row can
 // slide shut without arming an action on the opposite edge.
 export function mountSwipeActions(root, {button, leading = [], trailing = [], activate,
@@ -75,6 +88,8 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
   let trayLength, slotWidth, trayState, preview, previewRun, primary;
   const actions = sign => (sign > 0) !== rtl ? leading : trailing;
   const span = (sign,width = root.clientWidth) => Math.min(width * .8, actions(sign).length * actionWidth);
+  const threshold = (size,width,touch) =>
+    Math.max(size,width*(fullThreshold ?? (touch ? touchTrigger : .65)));
   const mirrored = () => getComputedStyle(root).direction === "rtl";
   const available = () => !signal.aborted && root.isConnected && root.contains(button) &&
     !button.matches(":disabled") && !disabledRegion(button);
@@ -87,7 +102,8 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
     if (available() && button.getRootNode().activeElement === button &&
         choices[index]===action && action.run===run) action.run();
   }
-  function draw(x, {from = 0, edge = 0, elastic = false, touch = false, width = root.clientWidth} = {}) {
+  function draw(x, {from = 0, edge = 0, elastic = false, touch = false, width = root.clientWidth,
+                    intent,returning = false} = {}) {
     const sign = Math.sign(x);
     // A pull through the closed stop can stretch the face but must
     // never reveal or arm actions on the opposite edge.
@@ -95,14 +111,14 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
     const choices = actions(sign), size = pastRest ? 0 : span(sign,width);
     const full = !opened && choices[0]?.fullSwipe;
     const travel = Math.abs(x), held = Math.max(0,sign*from);
-    const trigger = full && size ? Math.max(size,width*(fullThreshold ?? (touch ? touchTrigger : .65))) : 0;
+    const trigger = full && size ? threshold(size,width,touch) : 0;
     const limit = trigger ? (touch && fullThreshold===undefined ? trigger : width) : size;
     const distance = distanceAt(travel,limit,width,held,elastic);
     const length = size ? distance : 0;
     const next = sign * (pastRest ? distance : length);
     if (next!==offset || trayLength==null) button.style.transform = "translateX(" + next + "px)";
     offset = next;
-    armed = !!trigger && length>=trigger;
+    armed = !!trigger && (returning || (intent ?? x)*sign>=trigger);
     if (length!==trayLength) {
       trayLength = length;
       area.style.width = length + "px";
@@ -133,7 +149,7 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
     area.style.flexDirection = sign > 0 ? "row" : "row-reverse";
     // The innermost action touches the row. Continue its color across
     // elastic travel instead of revealing a strip of the opposite color.
-    area.style.backgroundColor = (full ? choices[0] : choices.at(-1)).color;
+    area.style.backgroundColor = (armed ? choices[0] : choices.at(-1)).color;
     for (const [index,action] of (armed ? choices.slice(0,1) : choices).entries()) {
       const item = document.createElement("button");
       item.type = "button";
@@ -168,17 +184,21 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
     stop();
     draw(opened*span(opened));
   }
-  function slide(to,{from,held,velocity,blend,pickup,width,committed,edge = Math.sign(from)}) {
+  function slide(to,{from,held,velocity,blend,pickup,width,committed,full,edge = Math.sign(from)}) {
     if (!timing.duration || reduced.matches || !button.animate) return draw(to);
     let curve = held && !spring ? heldReturn : timing, turn;
     if (pickup) curve = pickupReturn;
     else if (velocity) {
-      const gap = to-from, toward = Math.sign(gap);
-      const speed = toward*Math.min(12*Math.abs(gap),Math.max(0,toward*velocity-1.7*Math.abs(gap)));
-      // Fade from free travel to edge resistance across the stop.
-      const free = Math.min(1,Math.max(0,.5+3*omega*gap/velocity));
-      const carry = velocity*(.5+.73*free);
-      const v = speed+(carry-speed)*blend;
+      const gap = to-from;
+      let v = velocity;
+      if (!full) {
+        const toward = Math.sign(gap);
+        const speed = toward*Math.min(12*Math.abs(gap),Math.max(0,toward*velocity-1.7*Math.abs(gap)));
+        // Fade from free travel to edge resistance across the stop.
+        const free = Math.min(1,Math.max(0,.5+3*omega*gap/velocity));
+        const carry = velocity*(.5+.73*free);
+        v = speed+(carry-speed)*blend;
+      }
       if (v) turn = excursion(from,to,v,width);
       if (!turn && gap) curve = launch(v/gap);
     }
@@ -189,7 +209,7 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
     // the row so the browser need not resize the flex container per frame.
     let wide = Math.abs(from)>Math.abs(to) ? from : to;
     if (turn && edge*turn.x>edge*wide) wide = turn.x;
-    draw(wide,{from:wide,edge,touch:committed});
+    draw(wide,{from:wide,edge,touch:committed,returning:committed});
     const clip = x => {
       const inset = Math.abs(wide)-Math.sign(wide)*x;
       return wide>0 ? "inset(0px "+inset+"px 0px 0px)" : "inset(0px 0px 0px "+inset+"px)";
@@ -334,10 +354,32 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
     drag.touch = touch;
     drag.elastic = touch && !reduced.matches && timing.duration>0;
     const x = drag.from+delta;
-    // A full swipe must show the exact arming threshold. A re-grip
-    // already owns the visible row and follows the finger directly.
-    if (!up && drag.elastic && !drag.caught && !spring &&
-        (opened || !actions(Math.sign(x))[0]?.fullSwipe)) return follow(x,time,Math.sign(dx));
+    // A re-grip already owns the visible row and follows the finger directly.
+    if (!up && drag.elastic && !drag.caught && !spring) {
+      const sign = Math.sign(x);
+      const full = !opened && actions(sign)[0]?.fullSwipe;
+      if (!full || fullThreshold===undefined) {
+        // SwiftUI commits at the finger threshold even while the moving
+        // face trails the finger. Update the outside command selection
+        // synchronously so a lift never arms a previously unseen command.
+        const trigger = full && threshold(span(sign,drag.width),drag.width,true);
+        const crossing = trigger && Math.abs(x)>=trigger;
+        drag.intent = x;
+        follow(x,time,Math.sign(dx));
+        if (crossing && (!armed || sign*offset<=0)) {
+          const {value} = sample(drag.track,time);
+          if (sign*value>0) draw(value,drag);
+          else {
+            // A single packet can jump from rest across the entire tray.
+            // Show that command immediately, without a jump back at lift.
+            if (drag.frame!=null) win.cancelAnimationFrame(drag.frame);
+            drag.frame = drag.track = undefined;
+            follow(x,time,sign);
+          }
+        } else if (armed && !crossing) draw(sample(drag.track,time).value,drag);
+        return;
+      }
+    }
     if (!up && drag.track) {
       if (drag.frame!=null) win.cancelAnimationFrame(drag.frame);
       drag.frame = drag.track = undefined;
@@ -348,13 +390,13 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
       drag.previewRun = previewRun;
       drag.previewEdge = Math.sign(offset);
     }
+    drag.intent = x;
     draw(x,drag);
     if (drag.committed) {
       // The returning face may already be beyond the trigger. Count only
       // the new contact's own travel, both on the last move and at lift.
-      const threshold = Math.max(span(drag.edge,drag.width),
-        drag.width*(fullThreshold ?? (touch ? touchTrigger : .65)));
-      const fresh = drag.edge*dx >= threshold+(touch ? touchPickup : 0);
+      const trigger = threshold(span(drag.edge,drag.width),drag.width,touch);
+      const fresh = drag.edge*dx >= trigger+(touch ? touchPickup : 0);
       drag.retry = fresh && (!up || drag.retry);
     }
   }
@@ -395,15 +437,17 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
       const release = {from:offset,held,edge:drag?.edge || Math.sign(offset)};
       // The finger chooses the stop. Start the animation where the
       // follower is, even if the finger already crossed either stop.
-      if (drag?.track && drag.elastic && !armed) {
+      if (drag?.track && drag.elastic) {
         const {value,velocity} = sample(drag.track,event.timeStamp);
         const edge = release.edge || Math.sign(value);
         const size = span(edge,drag.width);
-        if (size && (opened || !actions(edge)[0]?.fullSwipe)) {
+        if (size) {
+          const full = !opened && actions(edge)[0]?.fullSwipe;
+          const limit = full ? threshold(size,drag.width,true) : size;
           release.edge = edge;
           const travel = edge*value;
           // A pull through rest can only stretch a closing face.
-          release.from = travel>=0 ? edge*distanceAt(travel,size,drag.width) :
+          release.from = travel>=0 ? edge*distanceAt(travel,limit,drag.width) :
             opened && edge*offset<=0 ? -edge*distanceAt(-travel,0,drag.width) : 0;
           // A pause changes the return timing, never the launch position.
           // After a burst the follower can still trail the finger at 100 ms.
@@ -414,6 +458,11 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
             // Suppress velocity acquired before the face became visible.
             const pick = Math.min(1,Math.abs(value-drag.from)/16);
             release.velocity = velocity*(offset-drag.from)>0 ? velocity*(1-release.blend*(1-pick)*.7) : 0;
+            if (full) {
+              release.full = true;
+              const pull = Math.max(0,Math.abs(drag.track.target)-limit);
+              release.velocity = fullVelocity(release.velocity,pull,release.from,armed);
+            }
           }
         }
       }
