@@ -226,6 +226,8 @@ on:
       - 'scripts/test_palette_guests.py'
       - 'ports/palette.steps'
       - 'reference/interaction/Palette*'
+      - 'reference/interaction/ControlReplay.rs'
+      - 'reference/interaction/ControlPeers.m'
       - 'crates/glassloom/src/color_picker.rs'
       - 'crates/glassloom/src/popover.rs'
       - 'crates/glassloom/examples/palette.rs'
@@ -251,6 +253,22 @@ on:
       - 'crates/glassloom/src/button_access.m'
       - 'evidence/interaction/adaptive-toolbar/swiftui/**'
       - 'scripts/verify-sidebar.py'
+      - 'scripts/verify-sidebar-guests.py'
+      - 'scripts/test_sidebar_guests.py'
+      - 'scripts/verify-desktop-sidebar.py'
+      - 'scripts/test_desktop_sidebar.py'
+      - 'scripts/verify-windows-layouts.py'
+      - 'scripts/verify-forms.py'
+      - 'scripts/verify-field-cards.py'
+      - 'ports/windows/sidebar-descriptions.cpp'
+      - 'reference/interaction/Sidebar*'
+      - 'crates/glassloom/examples/sidebar.rs'
+      - 'crates/glassloom/examples/sidebar/**'
+      - 'crates/glassloom/src/outline_access.*'
+      - 'evidence/interaction/sidebar/light/swiftui/**'
+      - 'evidence/interaction/sidebar/scroll-215/light/swiftui/**'
+      - 'evidence/verification/sidebar/mac/**'
+      - 'evidence/verification/sidebar/guests/**'
       - 'scripts/verify-outline-navigation.py'
       - 'scripts/verify-outlines.py'
       - 'scripts/verify-table.py'
@@ -340,6 +358,21 @@ on:
       - 'reference/interaction/GroupBoxStudy*.swift'
       - 'reference/interaction/SafeArea.swift'
       - 'reference/interaction/CanvasSymbols.swift'
+      - 'reference/interaction/CanvasReplay.rs'
+      - 'reference/interaction/CanvasReference.swift'
+      - 'reference/interaction/PathReference.swift'
+      - 'crates/glassloom/examples/paths.rs'
+      - 'crates/glassloom/examples/paths/**'
+      - 'crates/glassloom/src/drawing.rs'
+      - 'scripts/verify-paths.py'
+      - 'scripts/verify-desktop-canvas.py'
+      - 'scripts/verify-canvas-guests.py'
+      - 'scripts/test_desktop_canvas.py'
+      - 'scripts/test_canvas_guests.py'
+      - 'evidence/interaction/paths/light/swiftui/**'
+      - 'evidence/verification/canvas/mac/**'
+      - 'evidence/verification/canvas/guests/**'
+      - 'evidence/performance/path-hits/**'
       - 'evidence/verification/canvas/swiftui/**'
       - 'evidence/verification/group-box/swiftui/**'
       - 'evidence/verification/safe-area/swiftui/**'
@@ -884,9 +917,17 @@ jobs:
             evidence/verification/table-reflow/guests
             evidence/performance/table-moves
             evidence/performance/sidebar-keys
+            evidence/interaction/sidebar/light/swiftui
+            evidence/interaction/sidebar/scroll-215/light/swiftui
+            evidence/verification/sidebar/mac
+            evidence/verification/sidebar/guests
             evidence/interaction/notebook/swiftui
             evidence/verification/safe-area/visibility
             evidence/verification/canvas/swiftui
+            evidence/verification/canvas/mac
+            evidence/verification/canvas/guests
+            evidence/interaction/paths/light/swiftui
+            evidence/performance/path-hits
             evidence/verification/group-box/swiftui
             evidence/verification/safe-area/swiftui
             evidence/verification/shape-parity/swiftui
@@ -998,6 +1039,12 @@ jobs:
           /usr/bin/python3 scripts/verify-desktop-palette.py > "$RUNNER_TEMP/desktop-palette.json"
           diff -u evidence/verification/color-picker/mac/results.json "$RUNNER_TEMP/desktop-palette.json"
           /usr/bin/python3 -m unittest scripts.test_desktop_palette
+          /usr/bin/python3 -m unittest scripts.test_desktop_sidebar scripts.test_desktop_canvas
+          for study in sidebar canvas; do
+            /usr/bin/python3 "scripts/verify-desktop-$study.py" > "$RUNNER_TEMP/desktop-$study.json"
+            diff -u "evidence/verification/$study/mac/results.json" "$RUNNER_TEMP/desktop-$study.json"
+          done
+          /usr/bin/python3 evidence/performance/path-hits/run.py
           /usr/bin/python3 evidence/performance/editor-offsets/run.py
           /usr/bin/python3 evidence/performance/editor-words/run.py
           /usr/bin/python3 evidence/performance/sidebar-keys/check.py
@@ -1008,6 +1055,7 @@ jobs:
         run: |
           /usr/bin/python3 -m unittest scripts.test_search_guests scripts.test_toolbar_guests scripts.test_form_guests
           /usr/bin/python3 -m unittest scripts.test_command_guests scripts.test_palette_guests
+          /usr/bin/python3 -m unittest scripts.test_sidebar_guests scripts.test_canvas_guests
           for guest in windows ubuntu; do
             folder="evidence/verification/grid/guests/$guest"
             /usr/bin/python3 scripts/verify-grid-guests.py --captures "$folder" > "$RUNNER_TEMP/grid-$guest.json"
@@ -1030,6 +1078,11 @@ jobs:
             folder="evidence/verification/color-picker/guests/$guest"
             /usr/bin/python3 scripts/verify-palette-guests.py --captures "$folder" > "$RUNNER_TEMP/palette-$guest.json"
             diff -u "$folder/results.json" "$RUNNER_TEMP/palette-$guest.json"
+            for study in sidebar canvas; do
+              folder="evidence/verification/$study/guests/$guest"
+              /usr/bin/python3 "scripts/verify-$study-guests.py" --captures "$folder" > "$RUNNER_TEMP/$study-$guest.json"
+              diff -u "$folder/results.json" "$RUNNER_TEMP/$study-$guest.json"
+            done
             folder="evidence/verification/table-reflow/guests/$guest"
             /usr/bin/python3 scripts/verify-table-drops.py --captures "$folder" > "$RUNNER_TEMP/table-$guest.json"
             diff -u "$folder/results.json" "$RUNNER_TEMP/table-$guest.json"
