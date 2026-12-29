@@ -9,6 +9,17 @@ use std::{
 };
 use zbus::{Connection, OwnedObjectPath, OwnedVariant, connection::Builder, message::Header};
 
+#[test]
+fn x11_portal_uses_the_initiating_window() {
+    use raw_window_handle::{XcbWindowHandle, XlibWindowHandle};
+    let xlib = XlibWindowHandle::new(0xa7);
+    let xcb = XcbWindowHandle::new(std::num::NonZeroU32::new(0xa7).unwrap());
+    for handle in [RawWindowHandle::Xlib(xlib), RawWindowHandle::Xcb(xcb)] {
+        assert_eq!(parent(handle).unwrap().to_string(), "x11:a7");
+    }
+    assert!(parent(RawWindowHandle::Xlib(XlibWindowHandle::new(0))).is_none());
+}
+
 struct Bus(Child);
 
 impl Drop for Bus {

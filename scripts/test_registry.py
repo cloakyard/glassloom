@@ -87,6 +87,7 @@ class RegistryTests(unittest.TestCase):
         self.assertEqual(mac_win["gpui"]["package"], desktop)
         self.assertNotIn("ashpd", mac_win)
         linux_deps = parsed["target"][check["LINUX_TARGET"]]["dependencies"]
+        self.assertEqual(linux_deps["raw-window-handle"], mac_win["raw-window-handle"])
         self.assertEqual(linux_deps["ashpd"], tomllib.loads(port)["dependencies"]["ashpd"])
         self.assertEqual(linux_deps["gpui_modern"]["package"], core)
 

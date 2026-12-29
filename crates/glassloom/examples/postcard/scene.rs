@@ -134,6 +134,11 @@ impl Postcard {
         }
         link.on_finish(move |outcome, w, cx| {
             last.set(Some(outcome));
+            // Observe real system handoffs without installing the test
+            // destination or logging the contents of a reviewed item.
+            if report.is_none() && std::env::var_os("GLASS_POSTCARD_TRACE").is_some() {
+                println!("postcard {mode} {outcome:?}");
+            }
             if let Some(path) = report.clone() {
                 let expected = item.value().to_owned();
                 // Wayland announces the new clipboard offer asynchronously.

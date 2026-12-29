@@ -372,7 +372,7 @@ impl GlassShareLink {
 fn system(item: &GlassShareItem, w: &mut Window, cx: &mut App) -> Task<GlassShareResult> {
     #[cfg(gpui_accesskit)]
     {
-        linux::share(item, cx)
+        linux::share(item, w, cx)
     }
     #[cfg(target_os = "macos")]
     {

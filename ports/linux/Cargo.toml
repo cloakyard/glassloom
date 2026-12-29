@@ -22,6 +22,7 @@ zbus = { version = "6", default-features = false, features = ["default-rt", "ser
 url = "2.5"
 ashpd = { version = "0.14", default-features = false, features = ["async-io", "open_uri"] }
 image = { version = "0.25", default-features = false }
+raw-window-handle = "0.6"
 read-fonts = "0.47"
 unicode-bidi = "0.3.18"
 unicode-linebreak = "0.1.5"
@@ -43,7 +44,6 @@ wayland-client = "0.31"
 wayland-protocols-misc = { version = "0.3", features = ["client"] }
 wayland-protocols-wlr = { version = "0.3", features = ["client"] }
 xkbcommon = "0.9"
-raw-window-handle = "0.6"
 x11rb = { version = "0.14", features = ["xinput"] }
 
 [profile.dev]
