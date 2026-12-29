@@ -22,13 +22,21 @@ function relative(box,frame,initial) {
   return [(box[0]-frame[0])*sx,(box[1]-frame[1])*sy,box[2]*sx,box[3]*sy];
 }
 
-function step(a,b) {
-  const delta = b.map((v,i)=>v-a[i]);
-  const [x,y,w,h] = delta;
+function recordStep(track,a,b,sample,delayed,limit) {
+  const x = b[0]-a[0], y = b[1]-a[1], w = b[2]-a[2], h = b[3]-a[3];
   // The most displaced pair of corresponding corners also catches
   // changes in width/height when the center doesn't move.
-  return {delta:delta.map(round),stepPx:round(Math.hypot(
-    Math.max(Math.abs(x),Math.abs(x+w)),Math.max(Math.abs(y),Math.abs(y+h))))};
+  const stepPx = round(Math.hypot(
+    Math.max(Math.abs(x),Math.abs(x+w)),Math.max(Math.abs(y),Math.abs(y+h))));
+  track.steps++;
+  if (stepPx>limit) track.overLimit++;
+  // Only the first crossing and largest step publish signed deltas.
+  const first = stepPx>limit && !track.first;
+  const largest = !track.max || stepPx>track.max.stepPx;
+  if (!first && !largest) return;
+  const delta = [round(x),round(y),round(w),round(h)];
+  if (first) track.first = {...sample,delayed,delta,stepPx};
+  if (largest) track.max = {...sample,delayed,delta,stepPx};
 }
 
 // Project the center onto the requested physical direction. A widening
@@ -76,6 +84,8 @@ export function motionReport({targets,rows,truncated=false},motion,events,events
     if (!bounds || (!bounds[2] && !bounds[3])) return null;
     return ref<0 ? bounds : relative(bounds,row.bounds[ref],rows[0].bounds[ref]);
   };
+  // Reuse the preceding normalized bounds, including missing samples.
+  const previous = rows.length ? tracks.map((track,i)=>track && box(rows[0],i)) : [];
   // The final explicit read after a capped recording can be seconds
   // later. Never treat the unobserved tail as one step.
   for (let row=1;row<rows.length-Number(truncated);row++) {
@@ -92,18 +102,14 @@ export function motionReport({targets,rows,truncated=false},motion,events,events
         gaps.first ??= sample;
       }
     }
-    for (const [i,track] of tracks.entries()) {
+    for (let i=0;i<tracks.length;i++) {
+      const track = tracks[i];
       if (!track) continue;
-      const a = box(before,i), b = box(after,i);
+      const a = previous[i], b = box(after,i);
+      previous[i] = b;
       if (!a || !b) continue;
-      const change = step(a,b);
+      recordStep(track,a,b,sample,delayed,motion.stepPx);
       if (reverse) reverse[i](a,b,sample,delayed);
-      track.steps++;
-      if (!track.max || change.stepPx>track.max.stepPx) track.max = {...sample,delayed,...change};
-      if (change.stepPx>motion.stepPx) {
-        track.overLimit++;
-        track.first ??= {...sample,delayed,...change};
-      }
     }
   }
   return {...motion,...(reverse && {reversePx}),gaps,targets:tracks.filter(Boolean),events,eventsTruncated};

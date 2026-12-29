@@ -550,6 +550,32 @@ test("motion never joins across missing boxes or grades endpoint waits as callba
   assert.deepEqual(inspect(true),capped,"a display:none box has no observed trajectory");
 });
 
+test("a scaled multi-target trace keeps each target’s first crossing and earliest maximum",()=>{
+  const rows = [0,16,56,72,88,150].map((ms,i)=>{
+    const sx = i%2 ? 2 : 1, sy = i%3 ? 1.5 : 1;
+    const box = (x,w)=>[i*10+x*sx,i*5,w*sx,20*sy];
+    const width = [8,12,0,8,10,10][i];
+    return {ms,bounds:[
+      box([0,1,4,2,-3,2][i],10),box(0,120),width ? box(9-width/2,width) : null
+    ]};
+  });
+  const trace = {targets:["face","panel","lens"],rows};
+  const original = structuredClone(trace);
+  const {targets:[face,lens]} = motionReport(trace,
+    {hz:60,stepPx:2,relativeTo:"panel",direction:"right"},[],false);
+  assert.equal(face.steps,5);
+  assert.equal(face.overLimit,3);
+  assert.deepEqual(face.first,{row:2,ms:56,gapMs:40,delayed:true,delta:[3,0,0,0],stepPx:3});
+  assert.deepEqual(face.max,{row:4,ms:88,gapMs:16,delayed:false,delta:[-5,0,0,0],stepPx:5});
+  assert.deepEqual(face.reverse.excursion,{fromRow:2,row:4,reversePx:7});
+  assert.equal(lens.steps,3);
+  assert.equal(lens.overLimit,0);
+  assert.equal(lens.first,null);
+  assert.deepEqual(lens.max,{row:1,ms:16,gapMs:16,delayed:null,delta:[-2,0,4,0],stepPx:2});
+  assert.equal(lens.reverse.count,0);
+  assert.deepEqual(trace,original,"normalization must preserve the captured viewport bounds");
+});
+
 test("direction separates a backwards center step from edge growth and callback delays",()=>{
   const rows = [
     [0,0,0,10],[16,10,10,10],[48,8,9.5,10],[64,5,9,10],[80,2,9.5,16],[96,10,14,16]
