@@ -480,28 +480,80 @@ fieldset.gl-box > .gl-box-body {
   .gl-ring::before { forced-color-adjust: none; background: conic-gradient(Highlight var(--gl-progress, 0%), GrayText 0); }
 }
 
+/* Keep the selected scope on the radio's checked state through focus changes.
+   Match the compact toolbar in points at a 16px root, then grow with text. */
+.gl-search-scopes:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 2px;
+  padding: .5rem;
+  font: 500 .6875rem/1.272727 system-ui, sans-serif;
+}
+.gl-search-scopes label {
+  display: flex;
+  position: relative;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  padding: .1875rem .625rem;
+  border-radius: .3125rem;
+  color: light-dark(#666, #aaa);
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.gl-search-scopes input[type=radio] {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: inherit;
+}
+.gl-search-scopes label:has(:checked) {
+  background: light-dark(#0002, #ffffff20);
+  color: light-dark(#222, #ddd);
+}
+.gl-search-scopes label:has(:focus-visible) { outline: 2px solid currentColor; outline-offset: 1px; }
+.gl-search-scopes label:has(:disabled, [aria-disabled="true" i]) { opacity: .5; cursor: default; }
 .gl-suggestions {
+  font: 500 .8125rem/1.230769 system-ui, sans-serif;
   max-block-size: 10em;
   overflow-y: auto;
   overscroll-behavior: contain;
   background: var(--gl-material-face, var(--gl-panel, Canvas));
   color: var(--gl-material-primary, var(--gl-ink, CanvasText));
-  padding: .25em;
-  border-radius: 1em;
+  padding: .3125rem;
+  border-radius: .8125rem;
   box-shadow: 0 6px 20px #0002;
 }
 .gl-suggestions [role=option] {
-  padding: .45em .75em;
-  border-radius: .75em;
-  line-height: 1.4;
+  padding: .25rem .5625rem;
+  border-radius: .5rem;
   overflow-wrap: anywhere;
   cursor: pointer;
 }
 .gl-suggestions [role=option]:hover { background: light-dark(#0001, #fff2); }
 .gl-suggestions [aria-selected=true], .gl-suggestions [aria-selected=true]:hover {
-  background: Highlight;
-  color: HighlightText;
+  background: #0071e3;
+  color: white;
   outline: 1px solid transparent;
+}
+@media (any-pointer: coarse) {
+  .gl-search-scopes, .gl-suggestions { font-size: 1rem; }
+  .gl-search-scopes label { min-inline-size: 44px; min-block-size: 44px; }
+  .gl-suggestions [role=option] { border-radius: .8125rem; }
+}
+@media (forced-colors: active) {
+  .gl-search-scopes label:has(:checked) { outline: 2px solid Highlight; outline-offset: -2px; }
+  .gl-search-scopes label:has(:focus-visible) { outline: 2px dashed CanvasText; outline-offset: 1px; }
+  .gl-suggestions [aria-selected=true], .gl-suggestions [aria-selected=true]:hover {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
 }
 .gl-unavailable:not([hidden]) {
   display: grid;
