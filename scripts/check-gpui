@@ -75,6 +75,51 @@ def apply_layers(tree):
         shutil.copyfile(ROOT / "ports/linux/renderer" / src, adapter / dest)
 
 
+def prepare_native_metal(tree):
+    """Exercise the native Apple encoder with the same material and pixels as wgpu."""
+    apple = tree / "crates/gpui_platform_apple/src"
+    subprocess.run(["git", "apply", "--whitespace=error", PORT / "native-metal.patch"],
+                   cwd=tree, check=True)
+    shutil.copyfile(ROOT / "patches/glass_sampling.rs", apple / "glass_sampling.rs")
+    shutil.copyfile(PORT / "native_glass.rs", apple / "native_glass.rs")
+
+    # Borrow the portable renderer's actual 28-float wire format and paint extent.
+    portable = (ROOT / "ports/linux/renderer/liquid_glass.rs").read_text()
+    params = []
+    for name in ("paint_outset", "material"):
+        start = portable.index(f"fn {name}(")
+        params.append(portable[start:portable.index("\n}", start) + 3])
+    (apple / "glass_params.rs").write_text("".join(params))
+
+    # Naga CLI emits placeholder attributes when no Metal binding map is supplied.
+    # A constexpr sampler matches the portable renderer's linear clamp sampler.
+    shader = apple / "glass.metal"
+    subprocess.run(["naga", ROOT / "shaders/glass.wgsl", shader], check=True)
+    msl = shader.read_text()
+    for original, replacement in (
+        ("backdrop [[user(fake0)]]", "backdrop [[texture(0)]]"),
+        (", metal::sampler filtering [[user(fake0)]]\n", ""),
+        ("material [[user(fake0)]]\n) {", "material [[buffer(0)]]\n) {\n"
+         "  constexpr metal::sampler filtering(metal::filter::linear, "
+         "metal::mip_filter::linear, metal::address::clamp_to_edge);"),
+    ):
+        if msl.count(original) != 1:
+            raise SystemExit(f"Review generated Metal binding {original!r}")
+        msl = msl.replace(original, replacement)
+    shader.write_text(msl)
+
+    # Keep upstream helpers, the full scene, assertions and PNG export in sync.
+    renderer = (tree / "crates/gpui_renderer_wgpu/src/wgpu_renderer.rs").read_text()
+    helpers = renderer[renderer.index("    fn device_size(width:"):
+                       renderer.index('    #[cfg(target_os = "linux")]\n    const BLACK:')]
+    fixture = (PORT / "glass_test.rs").read_text()
+    start = fixture.index("    let mut renderer = WgpuHeadlessRenderer::new()?")
+    end = fixture.index("    let mut scene", start)
+    native = fixture[:start] + "    let mut renderer = MetalHeadlessRenderer::new()?;\n" + fixture[end:]
+    cases = (PORT / "native_cases.rs").read_text()
+    (apple / "native_test.rs").write_text(helpers + native + cases)
+
+
 def prepare(work, requested):
     index = work / "index"
     download("https://index.crates.io/gp/ui/gpui", index)
@@ -212,16 +257,24 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--renderer-only", action="store_true",
                       help="run the ordered glass pixel checks without the Linux desktop build")
+    mode.add_argument("--native-metal", action="store_true",
+                      help="test the standalone Apple Metal encoder and build the macOS backend")
     mode.add_argument("--desktop", action="store_true",
                       help="check live preferences, simulated contacts and Wayland text composition")
     mode.add_argument("--prepare", type=Path, help="leave a patched tree at a new path instead of running tests")
     args = parser.parse_args()
+    if args.native_metal and sys.platform != "darwin":
+        parser.error("--native-metal requires macOS and Naga")
     if args.prepare and (args.prepare.exists() or args.prepare.is_symlink()):
         parser.error("choose an unused destination")
     with tempfile.TemporaryDirectory(dir=args.prepare.parent if args.prepare else None) as name:
         work = Path(name)
         tree = prepare(work, args.version)
-        if not args.renderer_only:
+        package = "gpui_renderer_wgpu"
+        if args.native_metal:
+            prepare_native_metal(tree)
+            package = "gpui_platform_apple"
+        elif not args.renderer_only:
             controls = prepare_controls(tree)
         if args.prepare:
             tree.rename(args.prepare)
@@ -230,7 +283,7 @@ def main():
         captures.mkdir()
         # A shared target can reuse another checkout's unpatched test binary
         # when the upstream package version and file timestamps are identical.
-        subprocess.run(["cargo", "+stable", "test", "--locked", "-p", "gpui_renderer_wgpu",
+        subprocess.run(["cargo", "+stable", "test", "--locked", "-p", package,
                         "--target-dir", work / "target", "--lib", "--", "--test-threads=1"],
                        cwd=tree, check=True,
                        env=dict(os.environ, GLASSLOOM_CAPTURE_DIR=str(captures)))
@@ -240,6 +293,11 @@ def main():
             raise SystemExit("Incomplete glass captures")
         if dest := os.getenv("GLASSLOOM_CAPTURE_DIR"):
             shutil.copytree(captures, dest, dirs_exist_ok=True)
+        if args.native_metal:
+            subprocess.run(["cargo", "+stable", "build", "--locked", "-p", "gpui_platform_macos",
+                            "--target-dir", work / "target", "--lib"], cwd=tree, check=True)
+            print("Verified six native Metal captures and built the standalone macOS backend.")
+            return
         if args.renderer_only:
             print("Verified six ordered glass captures on the standalone wgpu renderer.")
             return

@@ -1,0 +1,236 @@
+diff --git a/crates/gpui/src/window.rs b/crates/gpui/src/window.rs
+index f9dc289..a796722 100644
+--- a/crates/gpui/src/window.rs
++++ b/crates/gpui/src/window.rs
+@@ -5717,7 +5717,7 @@ impl Window {
+             finish,
+             group_edge,
+         } = lens;
+-        if !cfg!(target_os = "linux") {
++        if !cfg!(any(target_os = "linux", target_os = "macos")) {
+             return false;
+         }
+         self.invalidator.debug_assert_paint();
+diff --git a/crates/gpui_platform_apple/src/metal_renderer.rs b/crates/gpui_platform_apple/src/metal_renderer.rs
+index 8a33412..a6ed98b 100644
+--- a/crates/gpui_platform_apple/src/metal_renderer.rs
++++ b/crates/gpui_platform_apple/src/metal_renderer.rs
+@@ -1,3 +1,5 @@
++#[path = "native_glass.rs"]
++mod native_glass;
+ use crate::metal_atlas::MetalAtlas;
+ use anyhow::{Context as _, Result};
+ use block2::RcBlock;
+@@ -118,6 +120,7 @@ impl InstanceBufferPool {
+ }
+ 
+ pub struct MetalRenderer {
++    glass: Option<native_glass::Glass>,
+     device: Retained<ProtocolObject<dyn MTLDevice>>,
+     layer: Option<Retained<CAMetalLayer>>,
+     is_apple_gpu: bool,
+@@ -197,10 +200,7 @@ impl MetalRenderer {
+         // https://developer.apple.com/documentation/metal/managing-your-game-window-for-metal-in-macos
+         layer.setOpaque(!transparent);
+         layer.setMaximumDrawableCount(3);
+-        // Allow texture reading for visual tests and UI automation screenshots
+-        // (captures without ScreenCaptureKit). Only debug builds pay the
+-        // presentation cost, even when `test-support` is compiled in.
+-        #[cfg(all(feature = "test-support", debug_assertions))]
++        // The standalone probe copies the drawable at each glass boundary.
+         layer.setFramebufferOnly(false);
+         layer.setNeedsDisplayOnBoundsChange(true);
+         // UIKit sizes a view's backing layer itself; only AppKit-hosted
+@@ -389,6 +389,7 @@ impl MetalRenderer {
+         Ok(Self {
+             device,
+             layer,
++            glass: None,
+             presents_with_transaction: false,
+             is_apple_gpu,
+             is_unified_memory,
+@@ -718,37 +719,74 @@ impl MetalRenderer {
+         let alpha = if self.opaque { 1. } else { 0. };
+         let depth_texture = self.depth_texture_matching(texture)?;
+ 
+-        let command_encoder = new_command_encoder_for_texture(
+-            &command_buffer,
+-            texture,
+-            &depth_texture,
+-            viewport_size,
+-            MTLClearColor {
+-                red: 0.,
+-                green: 0.,
+-                blue: 0.,
+-                alpha,
+-            },
+-        )?;
+-        let depth_scale = quad_depth_scale(scene.quads.len());
+-        // SAFETY: Metal copies both values, which match every vertex shader's
+-        // `GlobalInputIndex_ViewportSize` and `GlobalInputIndex_DepthScale` arguments.
+-        unsafe {
+-            command_encoder.setVertexBytes_length_atIndex(
+-                ptr::NonNull::from(&viewport_size).cast(),
+-                mem::size_of_val(&viewport_size),
+-                GlobalInputIndex::ViewportSize as usize,
+-            );
+-            command_encoder.setVertexBytes_length_atIndex(
+-                ptr::NonNull::from(&depth_scale).cast(),
+-                mem::size_of_val(&depth_scale),
+-                GlobalInputIndex::DepthScale as usize,
+-            );
++        if !scene.backdrops.is_empty() {
++            native_glass::Glass::prepare(&mut self.glass, &self.device, texture)?;
+         }
+-
+-        self.draw_opaque_quads(scene.quads.len(), instance_bindings, &command_encoder);
+-        command_encoder.setDepthStencilState(Some(&self.depth_test_state));
+-
++        let depth_scale = quad_depth_scale(scene.quads.len());
++        // Keep the reverse opaque prepass inside the current paint interval.
++        // The next pass reloads color but starts with fresh memoryless depth.
++        let mut scan = scene.batches();
++        let mut begin =
++            |renderer: &Self, start: usize, lenses: &[gpui::GlassBackdrop]| -> Result<_> {
++                let mut end = scene.quads.len();
++                if !scene.backdrops.is_empty() {
++                    end = start;
++                    for batch in scan.by_ref() {
++                        match batch {
++                            PrimitiveBatch::Quads(range) => end = range.end,
++                            PrimitiveBatch::Backdrops(_) => break,
++                            _ => {}
++                        }
++                    }
++                }
++                let open = |load| {
++                    new_command_encoder_for_texture(
++                        &command_buffer,
++                        texture,
++                        &depth_texture,
++                        viewport_size,
++                        MTLClearColor {
++                            red: 0.,
++                            green: 0.,
++                            blue: 0.,
++                            alpha,
++                        },
++                        load,
++                    )
++                };
++                let encoder = if let Some((first, rest)) = lenses.split_first() {
++                    let glass = renderer.glass.as_ref().context("glass snapshot missing")?;
++                    glass.copy(&command_buffer, texture)?;
++                    let mut pass = open(MTLLoadAction::Load)?;
++                    glass.draw(&pass, first);
++                    for lens in rest {
++                        pass.endEncoding();
++                        glass.copy(&command_buffer, texture)?;
++                        pass = open(MTLLoadAction::Load)?;
++                        glass.draw(&pass, lens);
++                    }
++                    pass
++                } else {
++                    open(MTLLoadAction::Clear)?
++                };
++                // SAFETY: Metal copies the two GlobalInputIndex uniforms.
++                unsafe {
++                    encoder.setVertexBytes_length_atIndex(
++                        ptr::NonNull::from(&viewport_size).cast(),
++                        mem::size_of_val(&viewport_size),
++                        GlobalInputIndex::ViewportSize as usize,
++                    );
++                    encoder.setVertexBytes_length_atIndex(
++                        ptr::NonNull::from(&depth_scale).cast(),
++                        mem::size_of_val(&depth_scale),
++                        GlobalInputIndex::DepthScale as usize,
++                    );
++                }
++                renderer.draw_opaque_quads(start..end, instance_bindings, &encoder);
++                encoder.setDepthStencilState(Some(&renderer.depth_test_state));
++                Ok(encoder)
++            };
++        let mut command_encoder = begin(self, 0, &[])?;
+         let mut quad_cursor: u32 = 0;
+         let mut path_tile_cursor = 0;
+         for batch in scene.batches() {
+@@ -822,7 +860,10 @@ impl MetalRenderer {
+                     self.draw_native_views(range, instance_bindings, &command_encoder)
+                 }
+                 PrimitiveBatch::SubpixelSprites { .. } => unreachable!(),
+-                PrimitiveBatch::Backdrops(_) => unreachable!("glass painting requires Linux wgpu"),
++                PrimitiveBatch::Backdrops(range) => {
++                    command_encoder.endEncoding();
++                    command_encoder = begin(self, quad_cursor as usize, &scene.backdrops[range])?;
++                }
+             }
+         }
+ 
+@@ -866,14 +907,14 @@ impl MetalRenderer {
+ 
+     fn draw_opaque_quads(
+         &self,
+-        quad_count: usize,
++        quads: Range<usize>,
+         instance_bindings: &InstanceBindings,
+         command_encoder: &ProtocolObject<dyn MTLRenderCommandEncoder>,
+     ) {
+-        if quad_count == 0 {
++        if quads.is_empty() {
+             return;
+         }
+-        let quad_count_value = quad_count as u32;
++        let quad_count_value = quads.end as u32;
+ 
+         command_encoder.setRenderPipelineState(&self.opaque_quads_pipeline_state);
+         command_encoder.setDepthStencilState(Some(&self.depth_write_state));
+@@ -894,7 +935,7 @@ impl MetalRenderer {
+                 MTLPrimitiveType::TriangleStrip,
+                 0,
+                 4,
+-                quad_count,
++                quads.len(),
+                 0,
+             );
+         }
+@@ -1292,6 +1333,7 @@ fn new_command_encoder_for_texture(
+     depth_texture: &ProtocolObject<dyn MTLTexture>,
+     viewport_size: Size<DevicePixels>,
+     clear_color: MTLClearColor,
++    load: MTLLoadAction,
+ ) -> Result<Retained<ProtocolObject<dyn MTLRenderCommandEncoder>>> {
+     let render_pass_descriptor = MTLRenderPassDescriptor::new();
+     // SAFETY: Index zero is within the render pass's color attachment array.
+@@ -1302,7 +1344,7 @@ fn new_command_encoder_for_texture(
+     };
+     color_attachment.setTexture(Some(texture));
+     color_attachment.setStoreAction(MTLStoreAction::Store);
+-    color_attachment.setLoadAction(MTLLoadAction::Clear);
++    color_attachment.setLoadAction(load);
+     color_attachment.setClearColor(clear_color);
+ 
+     let depth_attachment = render_pass_descriptor.depthAttachment();
+@@ -1388,6 +1430,12 @@ fn build_pipeline_state(
+     color_attachment.setSourceAlphaBlendFactor(MTLBlendFactor::One);
+     color_attachment.setDestinationRGBBlendFactor(MTLBlendFactor::OneMinusSourceAlpha);
+     color_attachment.setDestinationAlphaBlendFactor(MTLBlendFactor::OneMinusSourceAlpha);
++    if label == "glass" {
++        color_attachment.setSourceRGBBlendFactor(MTLBlendFactor::BlendAlpha);
++        color_attachment.setSourceAlphaBlendFactor(MTLBlendFactor::BlendAlpha);
++        color_attachment.setDestinationRGBBlendFactor(MTLBlendFactor::OneMinusBlendAlpha);
++        color_attachment.setDestinationAlphaBlendFactor(MTLBlendFactor::OneMinusBlendAlpha);
++    }
+     descriptor.setDepthAttachmentPixelFormat(MTLPixelFormat::Depth32Float);
+ 
+     device
+@@ -1745,7 +1793,9 @@ impl gpui::PlatformHeadlessRenderer for MetalHeadlessRenderer {
+ #[cfg(test)]
+ mod tests {
+     use super::*;
+-    use gpui::Point;
++    use gpui::{BorderStyle, Corners, Edges, Hsla, PlatformHeadlessRenderer, Point, Quad};
++
++    include!("native_test.rs");
+     use objc2_core_foundation::{CFDictionary, CFType};
+     use objc2_core_video::{
+         CVPixelBufferCreate, CVPixelBufferGetBaseAddressOfPlane,
