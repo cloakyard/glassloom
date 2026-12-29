@@ -1,5 +1,5 @@
 import {followEditingViewport, revealItem} from "./editing-viewport.mjs";
-import {disabledRegion} from "./contact.mjs";
+import {disabledRegion,preventReturnRepeat} from "./contact.mjs";
 
 // A native editor owns selection, undo and marked text. The host supplies
 // synchronous {id, name, ...} matches in display order and renders the results.
@@ -17,54 +17,61 @@ export function mountSearch(root, {matches, onChange = () => {}, onHighlight = (
   const available = node => root.contains(node) && !node.matches(":disabled") &&
     !node.closest("[hidden]") && !disabledRegion(node);
   let query = input.value, scope = Math.max(0, scopes.findIndex(node => node.checked));
-  let composing = false, cursor = -1, results = [], serial = 0;
+  let composing = false, cursor, results = [], serial = 0;
+  // Keep the displayed record with its own option. A host may reorder
+  // results or insert a stale node while the popup is still visible.
+  const items = new Map();
+  const current = node => items.has(node) && node.parentElement === list && available(node) &&
+    node.getClientRects().length && getComputedStyle(node).visibility === "visible";
   input.setAttribute("aria-controls", list.id);
   input.setAttribute("aria-autocomplete", "list");
 
-  function highlight(index) {
+  function highlight(node) {
     const previous = cursor;
-    list.children[cursor]?.setAttribute("aria-selected", "false");
-    cursor = index;
-    const node = list.children[index];
+    previous?.setAttribute("aria-selected", "false");
+    cursor = node;
     if (!node) {
       input.removeAttribute("aria-activedescendant");
       if (!list.hidden) list.scrollTop = 0;
-      if (previous !== -1) onHighlight(null);
+      if (previous) onHighlight(null);
       return;
     }
     node.setAttribute("aria-selected", "true");
     input.setAttribute("aria-activedescendant", node.id);
     // Scroll the popup only. Keep the page and the caret in place.
     revealItem(list, node);
-    if (previous !== index) onHighlight(results[index]);
+    if (previous !== node) onHighlight(items.get(node));
   }
 
   // Keep an open list expanded across edits. Swap the options in one
   // mutation so an assistive client never sees an intermediate collapse.
   function replaceOptions(options = []) {
     const open = options.length > 0;
+    if (!open) items.clear();
     if (open || list.hasChildNodes()) list.replaceChildren(...options);
     if (list.hidden === open) list.hidden = !open;
     if (input.getAttribute("aria-expanded") !== String(open)) input.setAttribute("aria-expanded", String(open));
   }
 
   function close() {
-    highlight(-1);
+    highlight();
     replaceOptions();
   }
 
   function suggest() {
-    highlight(-1);
+    highlight();
     if (events.signal.aborted || composing || active() !== input || !query || !results.length || !available(input))
       return replaceOptions();
     // Detach the old nodes on refresh. A delayed activation of option 2
     // must never submit a new occupant of the same slot.
+    items.clear();
     const options = results.slice(0, 8).map(item => {
       const option = root.ownerDocument.createElement("div");
       option.id = list.id + "-" + ++serial;
       option.setAttribute("role", "option");
       option.setAttribute("aria-selected", "false");
       option.textContent = item.name;
+      items.set(option, item);
       return option;
     });
     replaceOptions(options);
@@ -98,19 +105,34 @@ export function mountSearch(root, {matches, onChange = () => {}, onHighlight = (
     }
   }
 
-  function submit(index) {
-    const item = index < 0 ? undefined : results[index];
+  function step(backward) {
+    const start = cursor?.parentElement === list ? cursor : null;
+    let node = start ? (backward ? start.previousElementSibling : start.nextElementSibling)
+      : (backward ? list.lastElementChild : list.firstElementChild);
+    while (node && !current(node)) node = backward ? node.previousElementSibling : node.nextElementSibling;
+    // Down stops on the final suggestion. Up past the first goes back
+    // to the original query, preserving the native editor selection.
+    if (!node && !backward && current(start)) return;
+    highlight(node);
+  }
+
+  function submit(node) {
+    const item = items.get(node);
     if (item) input.value = query = item.name;
     input.select();
     refresh(false);
-    onSubmit({query, scope, item});
+    if (!events.signal.aborted) onSubmit({query, scope, item});
   }
 
   function clear() {
-    if (composing) return;
+    if (events.signal.aborted || composing) return;
+    const doc = input.ownerDocument, before = active(), outer = doc.activeElement;
     input.value = query = "";
     refresh();
-    input.focus({preventScroll: true});
+    // Clearing can remove its own button or move focus to a new editor.
+    if (events.signal.aborted || !available(input)) return;
+    const unchanged = active() === before && doc.activeElement === outer;
+    if (unchanged || doc.activeElement === doc.body) input.focus({preventScroll: true});
   }
 
   const editing = node => node === input || group?.contains(node) || node?.matches?.("[data-clear]");
@@ -140,21 +162,27 @@ export function mountSearch(root, {matches, onChange = () => {}, onHighlight = (
   listen(input, "input", event => { if (!composing && !event.isComposing) edit(); });
   listen(input, "keydown", event => {
     if (event.defaultPrevented || composing || event.isComposing || event.keyCode === 229 ||
-        event.metaKey || event.altKey || !available(input)) return;
+        event.metaKey || event.altKey) return;
     const key = event.key;
+    // A capture handler can move focus before this key reaches the field.
+    if (active() !== input || !available(input)) {
+      if (key === "Enter") event.preventDefault();
+      return;
+    }
     if (event.ctrlKey && !event.shiftKey && scopes.length && (key === "PageUp" || key === "PageDown")) {
       stepScope(key === "PageUp" ? -1 : 1);
     } else if (key === "ArrowLeft" || key === "ArrowRight" || (event.ctrlKey && key === "a")) {
-      highlight(-1);
+      highlight();
       return;
     } else if (event.ctrlKey || event.shiftKey) return;
     else if (key === "ArrowDown" || key === "ArrowUp") {
       if (list.hidden) suggest();
       if (list.hidden) return;
-      const last = list.childElementCount - 1;
-      highlight(key === "ArrowDown" ? Math.min(last, cursor + 1) : cursor < 0 ? last : cursor - 1);
+      step(key === "ArrowUp");
     } else if (key === "Enter") {
-      if (!event.repeat) submit(cursor);
+      // A revoked preview must not turn Return into a different submission.
+      if (cursor && !current(cursor)) close();
+      else if (!event.repeat) submit(cursor);
     } else if (key === "Escape") {
       if (!list.hidden) close();
       else { clear(); input.blur(); }
@@ -163,9 +191,9 @@ export function mountSearch(root, {matches, onChange = () => {}, onHighlight = (
   });
   listen(list, "pointerdown", event => event.preventDefault());
   listen(list, "click", event => {
-    if (event.defaultPrevented || composing || active() !== input || !available(input) || !available(list)) return;
-    const index = Array.prototype.indexOf.call(list.children, event.target);
-    if (index !== -1) submit(index);
+    if (event.defaultPrevented || composing || active() !== input || !available(input)) return;
+    const option = event.target.closest('[role="option"]');
+    if (current(option)) submit(option);
   });
   // Clicking the text of a label can blur the editor before the browser
   // forwards its click to the radio. Keep the whole strip mounted.
@@ -191,9 +219,14 @@ export function mountSearch(root, {matches, onChange = () => {}, onHighlight = (
   scopes.forEach((radio, index) => {
     listen(radio, "change", () => { if (radio.checked && available(radio)) selectScope(index); });
   });
-  for (const button of root.querySelectorAll("[data-clear]")) listen(button, "click", event => {
-    if (!event.defaultPrevented && available(button) && available(input)) clear();
-  });
+  for (const button of root.querySelectorAll("[data-clear]")) {
+    listen(button, "keydown", preventReturnRepeat);
+    listen(button, "click", event => {
+      if (event.defaultPrevented) return;
+      event.preventDefault();
+      if (available(button) && available(input)) clear();
+    });
+  }
   if (scopes.length) scopes[scope].checked = true;
   if (group) group.hidden = !editing(active());
   refresh();
