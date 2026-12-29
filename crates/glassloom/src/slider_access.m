@@ -62,6 +62,7 @@ typedef void (*SliderAction)(void *, int, double);
 }
 - (BOOL)send:(int)operation value:(double)value {
     if (!self.available || self.hidden || !self.bridge) return NO;
+    glass_request_accessibility_display(self);
     self.bridge(self.context, operation, value);
     return YES;
 }

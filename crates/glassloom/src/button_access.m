@@ -177,13 +177,15 @@ void gpg_menu_peer_drop(void *ptr) {
 - (id)accessibilityValue { return self.toggle ? @(self.checked) : nil; }
 - (NSString *)accessibilityLabel { return self.name; }
 - (BOOL)isAccessibilityEnabled { return self.available; }
-- (BOOL)accessibilityPerformPress {
+- (BOOL)sendFocusOnly:(BOOL)focusOnly {
     if (!self.available || self.hidden || !self.bridge) return NO;
-    self.bridge(self.context, false);
+    glass_request_accessibility_display(self.menuItem ? self.superview : self);
+    self.bridge(self.context, focusOnly);
     return YES;
 }
+- (BOOL)accessibilityPerformPress { return [self sendFocusOnly:NO]; }
 - (void)setAccessibilityFocused:(BOOL)focused {
-    if (focused && self.available && !self.hidden && self.bridge) self.bridge(self.context, true);
+    if (focused) [self sendFocusOnly:YES];
 }
 @end
 

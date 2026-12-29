@@ -1,4 +1,4 @@
-#import <AppKit/AppKit.h>
+#import "focus_access.h"
 
 // Keep this layout in sync with outline_access.rs. The strings are borrowed
 // for the duration of one update. No node retains a Rust pointer.
@@ -85,6 +85,7 @@ typedef bool (*OutlineFetch)(void *, void *, NSUInteger, NSUInteger, bool);
 - (BOOL)send:(uint8_t)event {
     GlassOutline *outline = self.outline;
     if (!self.isAccessibilityElement || !outline.action) return NO;
+    glass_request_accessibility_display(outline);
     outline.action(outline.context, event, _record.kind == Column ? _record.source : _record.row, _record.index,
                    NSMidX(_record.bounds), NSMidY(_record.bounds));
     return YES;
@@ -201,7 +202,9 @@ typedef bool (*OutlineFetch)(void *, void *, NSUInteger, NSUInteger, bool);
     return self.active && !self.hidden ? ((id)self.cursor ?: self) : nil;
 }
 - (void)setAccessibilityFocused:(BOOL)focused {
-    if (focused && !self.hidden && !self.active && self.action) self.action(self.context, Focus, 0, 0, 0, 0);
+    if (!focused || self.hidden || self.active || !self.action) return;
+    glass_request_accessibility_display(self);
+    self.action(self.context, Focus, 0, 0, 0, 0);
 }
 @end
 

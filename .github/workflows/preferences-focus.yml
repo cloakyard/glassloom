@@ -29,7 +29,7 @@ on:
       - 'crates/glassloom/src/*access.*'
       - 'crates/glassloom/src/form/**'
       - 'crates/glassloom/src/focus.rs'
-      - 'crates/glassloom/src/search/mac.m'
+      - 'crates/glassloom/src/editor/mac.m'
       - 'crates/glassloom/src/picker.rs'
       - 'crates/glassloom/src/slider_control.rs'
       - 'crates/glassloom/src/stepper.rs'

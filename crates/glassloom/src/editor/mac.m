@@ -170,25 +170,31 @@ typedef void (*TextAction)(void *, uint8_t, const uint8_t *, size_t, size_t);
     return NSMakeRange(NSNotFound, 0);
 }
 - (void)setAccessibilityFocused:(BOOL)focused {
-    if (focused && self.action && !self.hidden) self.action(self.context, 0, NULL, 0, 0);
+    if (!focused || !self.action || self.hidden) return;
+    glass_request_accessibility_display(self);
+    self.action(self.context, 0, NULL, 0, 0);
 }
 - (BOOL)accessibilityPerformPress {
     if (!self.action || self.hidden) return NO;
+    glass_request_accessibility_display(self);
     self.action(self.context, 1, NULL, 0, 0);
     return YES;
 }
 - (void)setAccessibilityValue:(id)value {
     if (!self.hasText || !self.action || self.hidden || ![value isKindOfClass:NSString.class]) return;
+    glass_request_accessibility_display(self);
     self.action(self.context, 2, (const uint8_t *)[value UTF8String],
                 [value lengthOfBytesUsingEncoding:NSUTF8StringEncoding], 0);
 }
 - (void)setAccessibilitySelectedText:(NSString *)value {
     if (!self.hasText || !self.action || self.hidden || ![value isKindOfClass:NSString.class]) return;
+    glass_request_accessibility_display(self);
     self.action(self.context, 4, (const uint8_t *)value.UTF8String,
                 [value lengthOfBytesUsingEncoding:NSUTF8StringEncoding], 0);
 }
 - (void)setAccessibilitySelectedTextRange:(NSRange)range {
     if (![self validRange:range] || !self.action || self.hidden) return;
+    glass_request_accessibility_display(self);
     self.action(self.context, 3, NULL, range.location, NSMaxRange(range));
 }
 @end

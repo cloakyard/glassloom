@@ -17,6 +17,7 @@ on:
       - 'crates/glassloom/src/table/**'
       - 'crates/glassloom/src/list.rs'
       - 'crates/glassloom/src/outline_access.*'
+      - 'crates/glassloom/src/focus_access.h'
       - 'crates/glassloom/src/button_access.*'
       - 'crates/glassloom/src/menu.rs'
       - 'crates/glassloom/src/menu/**'

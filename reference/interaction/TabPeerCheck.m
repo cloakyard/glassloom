@@ -4,6 +4,17 @@
 #include <assert.h>
 #define ABSENT NSUIntegerMax
 #define REPORT(label) NSLog(@"%@ passed", @#label)
+// Count explicit invalidations without waiting for an unshown window to draw.
+@interface HostLayer : CALayer
+@property(nonatomic) NSUInteger requests;
+@end
+@implementation HostLayer
+- (void)setNeedsDisplay {
+    ++_requests;
+    [super setNeedsDisplay];
+}
+@end
+
 static NSUInteger priorIndex;
 static NSUInteger count;
 static bool pressCheck(void *context, NSUInteger index) {
@@ -19,6 +30,9 @@ int main(void) {
         NSWindow *w = [[NSWindow alloc] initWithContentRect:NSMakeRect(10, 30, 640, 400)
             styleMask:NSWindowStyleMaskBorderless backing:NSBackingStoreBuffered defer:NO];
         NSView *host = w.contentView;
+        HostLayer *layer = [HostLayer layer];
+        host.layer = layer;
+        host.wantsLayer = YES;
         void *handle = glass_tabs_new((__bridge void*)host, &count, pressCheck);
         GlassFlatTabGroup *group = (__bridge GlassFlatTabGroup*)handle;
         GlassTabRecord before[] = {
@@ -45,7 +59,11 @@ int main(void) {
         assert(![group accessibilityHitTest:NSMakePoint(NSMidX(outer), NSMidY(outer))]);
         assert([host hitTest:NSMakePoint(90, 370)] == host);
         REPORT(screen_frames_and_hit_testing);
+        // An external client can act without pointer input to wake GPUI.
+        layer.requests = 0;
         assert([b accessibilityPerformPress] && priorIndex == 1 && count == 1);
+        assert(layer.requests == 1);
+        REPORT(idle_host_repaint);
         REPORT(identity_and_bounds);
 
         GlassTabRecord after[] = {
@@ -66,7 +84,9 @@ int main(void) {
         glass_tabs_update(handle, NSMakeRect(110, 20, 80, 100), after, 2, ABSENT, NULL, 0, false);
         assert(!group.accessibilityLabel && !a.isAccessibilityFocused);
         assert(group.accessibilityTabs.count == 1 && group.accessibilitySelectedChildren.count == 0);
+        layer.requests = 0;
         assert(![c accessibilityPerformPress] && count == 2);
+        assert(layer.requests == 0);
         assert([a.accessibilityValue isEqual:@NO]);
         assert(NSEqualRects(a.frame, NSMakeRect(0, 5, 80, 21)));
         REPORT(clipping_and_no_selection);

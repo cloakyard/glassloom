@@ -31,6 +31,8 @@ on:
       - 'scripts/compare-split-access'
       - 'reference/interaction/SplitAX.swift'
       - 'reference/interaction/TextAX.swift'
+      - 'reference/interaction/TabPeerCheck.m'
+      - 'scripts/check-tab-access'
       - 'reference/interaction/TextInput.m'
       - 'reference/interaction/TextCandidates.m'
       - 'scripts/candidate_panels.py'
@@ -71,6 +73,8 @@ jobs:
       - uses: ./.github/actions/rust-toolchain
         with:
           desktop: 'true'
+      - name: Check tab identity and repaint requests from an idle accessibility client
+        run: scripts/check-tab-access --peer
       - name: Replay direct contact samples in the AppKit control windows
         run: scripts/compare-touch-appkit
       - name: Compare AppKit text input ranges and screen coordinates with Accessibility

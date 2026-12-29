@@ -12,7 +12,7 @@ mkdir -p target
 out=$(mktemp -d "$PWD/target/tab-access.XXXXXX")
 echo "Tab observations: $out"
 if [[ $subject == --peer ]]; then
-    xcrun clang -Wall -Wextra -Werror -fobjc-arc -framework AppKit -Icrates/glassloom/src \
+    xcrun clang -Wall -Wextra -Werror -fobjc-arc -framework AppKit -framework QuartzCore -Icrates/glassloom/src \
         reference/interaction/TabPeerCheck.m -o "$out/tab-peer"
     exec "$out/tab-peer"
 fi

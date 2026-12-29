@@ -19,7 +19,9 @@ typedef void (*PickerAction)(void *, NSUInteger);
 - (NSString *)accessibilityRole { return NSAccessibilityRadioGroupRole; }
 - (BOOL)isAccessibilityEnabled { return self.enabled; }
 - (void)setAccessibilityFocused:(BOOL)value {
-    if (value && self.enabled && !self.hidden && self.action) self.action(self.context, NSUIntegerMax);
+    if (!value || !self.enabled || self.hidden || !self.action) return;
+    glass_request_accessibility_display(self);
+    self.action(self.context, NSUIntegerMax);
 }
 @end
 
@@ -33,7 +35,10 @@ typedef void (*PickerAction)(void *, NSUInteger);
 - (BOOL)accessibilityPerformPress {
     GPGPickerGroup *group = self.group;
     if (!self.isAccessibilityElement || !self.isAccessibilityEnabled || !group.action) return NO;
-    if (group.selected != self.index) group.action(group.context, self.index);
+    if (group.selected != self.index) {
+        glass_request_accessibility_display(group);
+        group.action(group.context, self.index);
+    }
     return YES;
 }
 @end

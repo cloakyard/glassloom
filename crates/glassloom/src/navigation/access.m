@@ -1,4 +1,4 @@
-#import <AppKit/AppKit.h>
+#import "../focus_access.h"
 
 // Matches Tab in access.rs. Strings are borrowed only during glass_tabs_update.
 typedef struct {
@@ -55,6 +55,7 @@ typedef bool (*GlassTabPress)(void *, NSUInteger);
 - (BOOL)accessibilityPerformPress {
     GlassFlatTabGroup *group = self.group;
     if (!self.isAccessibilityElement || !group.press) return NO;
+    glass_request_accessibility_display(group);
     return group.press(group.context, self.index);
 }
 @end
