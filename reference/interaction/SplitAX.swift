@@ -87,6 +87,25 @@ func replay() throws {
         }
     }
     guard let window = first else { throw NSError(domain: "No accessible example window", code: 3) }
+    // AppKit can round a centered origin and the opposite edge separately.
+    // Set the fixture's client height before observing events. A spare point
+    // changes the midpoint and the maximum of the nested vertical split.
+    let heights: [String: CGFloat] = ["splits": 480, "scroll_bars": 400, "waypoints": 440]
+    if let height = heights[URL(fileURLWithPath: args[1]).lastPathComponent] {
+        var size = try frame(window).size
+        let content = NSRect(x: 0, y: 0, width: size.width, height: height)
+        let desired = NSWindow.frameRect(forContentRect: content,
+                                        styleMask: [.titled, .closable, .miniaturizable, .resizable])
+        if abs(size.height - desired.height) > 0.5 {
+            size.height = desired.height
+            let status = AXUIElementSetAttributeValue(window, kAXSizeAttribute as CFString,
+                                                      AXValueCreate(.cgSize, &size)!)
+            try require(status == .success, "Could not size the split fixture")
+            pause(0.4)
+            let actual = try frame(window).size
+            try require(actual == size, "Unexpected split fixture size")
+        }
+    }
     let events = Notifications()
     var observer: AXObserver?
     let result = AXObserverCreate(pid, { _, target, event, context in

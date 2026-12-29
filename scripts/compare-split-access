@@ -275,7 +275,8 @@ def main():
         if panes.exists():
             verify_panes(panes)
         return
-    out = ROOT / "target/split-access"
+    target_dir = Path(os.environ.get("CARGO_TARGET_DIR", ROOT / "target")).resolve()
+    out = target_dir / "split-access"
     out.mkdir(parents=True, exist_ok=True)
     subprocess.run(["scripts/prepare"], check=True)
     subprocess.run(["cargo", "build", "--locked", "-p", "glassloom", "--example", "splits",
@@ -290,7 +291,7 @@ def main():
 
         def launch(name, cases, path):
             plan.write_text(json.dumps([item for item, _, _ in cases]))
-            subprocess.run([client, f"target/debug/examples/{name}", plan, path],
+            subprocess.run([client, target_dir / "debug/examples" / name, plan, path],
                            check=True, timeout=60, env=env)
 
         for name, cases in CASES.items():
