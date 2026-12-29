@@ -20,13 +20,17 @@ async function exercise(page,engine,dir,input) {
     #face{width:100%;height:82px;border:0}</style>
     <input id="before"><div class="gl-swipe"><button id="face">Message</button></div><input id="after"></html>`);
   await page.addScriptTag({content:outputFiles[0].text});
-  const [x,y] = await page.evaluate(()=>{
+  const [x,y] = await page.evaluate(async()=>{
     const face = document.querySelector("#face");
     const calls = [], contacts = [];
     const row = swipe.mountSwipeActions(face.parentElement,{button:face,actionWidth:70.375,
       activate:()=>calls.push("read"),trailing:[{label:"Later",color:"#0765bc",run:()=>calls.push("later")}]});
     face.addEventListener("pointerdown",e=>{if (e.isTrusted) contacts.push(e.pointerType);});
     window.study = {face,row,calls,contacts};
+    // The new page can receive a press before its first layout settles.
+    // A resize during contact intentionally cancels the row's activation.
+    await document.fonts.ready;
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
     const box = face.getBoundingClientRect();
     return [box.x+box.width/2,box.y+box.height/2];
   });
@@ -72,6 +76,11 @@ async function exercise(page,engine,dir,input) {
   else await page.mouse.click(x,y);
   await page.evaluate(async()=>{await Promise.all(document.getAnimations().map(a=>a.finished.catch(()=>{})))});
   await check("released","face",false,drag);
+  // A touchend can precede its compatibility click. Finish that one
+  // activation before revealing a tray that would change what a click does.
+  if (input==="touch") await page.waitForFunction(()=>study.calls.length>0,null,{timeout:3000})
+    .catch(error=>{throw new Error(engine+" "+dir+" touch did not activate the row",{cause:error});});
+  assert.deepEqual(await page.evaluate(()=>study.calls),drag?[]:["read"],engine+" "+dir+" "+input+" first release");
   const open = reverse ? "ArrowLeft" : "ArrowRight";
   await page.keyboard.press(drag ? "Escape" : open);
   await check("keyboard-after-pointer","face",true,!drag);
@@ -123,7 +132,8 @@ async function exercise(page,engine,dir,input) {
   });
   const pointer = input==="swipe" ? "touch" : input==="mouse-drag" ? "mouse" : input;
   assert.deepEqual(contacts,[pointer,"touch"]);
-  assert.deepEqual(calls,drag ? ["later","later","later","read"] : ["read","later","later","later","read"]);
+  assert.deepEqual(calls,drag ? ["later","later","later","read"] : ["read","later","later","later","read"],
+    engine+" "+dir+" "+input+" command sequence");
   assert(clean,"Destroy must remove the focus listener, marker, tray and transform");
   if (misses.length) failures.push({engine,dir,input,misses});
   return {dir,input,tab,contacts,calls,clean,observations,misses};
