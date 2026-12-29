@@ -24,7 +24,7 @@ SHARED = (
     "touch-momentum", "touch-route", "touch-clock", "touch-preview", "glass-thumb",
     "glyph-definition", "text-advance", "glass-button-tones", "wayland-hidden-cursor",
     "appearance-startup", "system-motion", "system-contrast", "parallel-preferences",
-    "live-preferences",
+    "live-preferences", "scene-minimize",
     "wayland-touch", "wayland-keyboard", "wayland-anchor", "x11-touch", "touch-sample",
     "xim", "xim-position",
 )
