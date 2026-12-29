@@ -1,4 +1,4 @@
-"""Exercise the search, toolbar, form and command examples through X11 and AT-SPI."""
+"""Exercise the search, toolbar, form, palette and command examples through X11 and AT-SPI."""
 from contextlib import ExitStack
 import json
 import os
@@ -27,7 +27,9 @@ def nodes(app):
                     focused=states.contains(Atspi.StateType.FOCUSED),
                     selected=states.contains(Atspi.StateType.SELECTED) or states.contains(Atspi.StateType.CHECKED),
                     enabled=states.contains(Atspi.StateType.ENABLED))
-        if node.get_text_iface():
+        if role == "slider" and (value := node.get_value_iface()):
+            peer["value"] = value.get_current_value()
+        elif node.get_text_iface():
             peer['value'] = Atspi.Text.get_text(node.get_text_iface(), 0, -1)
         peers.append(peer)
     return peers
@@ -87,6 +89,9 @@ def study(binary, output, case):
     if "toolbar" in case:
         title = "Toolbar overflow"
         args = ["--overflow-study", *case["toolbar"]]
+    if case.get("palette"):
+        title = "Tint studio"
+        args = ["--palette-study"]
     if case.get("commands"):
         title = "Field Notes"
         args = ["--command-study"]
@@ -115,7 +120,7 @@ def study(binary, output, case):
                 name, *action = line.split()
                 print(case["mode"], name)
                 send(wid, app, action, label)
-                if case.get("commands"):
+                if case.get("commands") or case.get("palette"):
                     time.sleep(.5)
                 elif "toolbar" in case:
                     time.sleep(.50 if case["toolbar"][0] == "custom" else .21)
@@ -124,11 +129,11 @@ def study(binary, output, case):
                 peers = read_snapshot(lambda: nodes(app))
                 # The first AT-SPI tree can arrive before Vulkan presents a frame.
                 path = folder / f"{name}.png"
-                before = (folder / "initial.png").read_bytes() if name == "below" else None
+                before = (folder / "initial.png").read_bytes() if name == "below" and not case.get("palette") else None
                 eventually(lambda: rendered(wid, path, before), f"No new rendered content in {path}")
                 log = (folder / "app.log").read_text().splitlines()
-                if case.get("commands"):
-                    prefix = "notebook state "
+                if case.get("commands") or case.get("palette"):
+                    prefix = case["mode"] + " state "
                     state = json.loads(next(l for l in reversed(log) if l.startswith(prefix))[len(prefix):])
                 elif "form" in case:
                     width, rtl, large = next(l for l in reversed(log) if l.startswith("form pane ")).split()[2:]

@@ -5,6 +5,7 @@ plan=
 example=search
 case ${1:-} in
     --toolbar) example=adaptive_toolbar ;;
+    --palette) example=palette ;;
     --forms) example=forms ;;
     --commands) example=notebook ;;
 esac
@@ -13,7 +14,7 @@ if [[ $example != search ]]; then
     shift 2
 fi
 if (( $# < 1 || $# > 2 )); then
-    echo "Usage: $0 [--toolbar plan.json | --forms plan.json | --commands plan.json] unused-output-directory [executable]" >&2
+    echo "Usage: $0 [--toolbar plan.json | --forms plan.json | --commands plan.json | --palette plan.json] unused-output-directory [executable]" >&2
     exit 2
 fi
 root=$(cd "$(dirname "$0")/.." && pwd)

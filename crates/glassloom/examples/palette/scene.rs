@@ -22,6 +22,7 @@ pub struct Palette {
     position: char,
     rtl: bool,
     rgb_only: bool,
+    pub record: Option<fn(&Self)>,
 }
 
 impl Palette {
@@ -59,6 +60,7 @@ impl Palette {
             position: 'b',
             rtl: false,
             rgb_only: false,
+            record: None,
         }
     }
 
@@ -111,6 +113,9 @@ impl Palette {
 impl Render for Palette {
     fn render(&mut self, w: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         use GlassPopoverEdge::*;
+        if let Some(record) = self.record {
+            record(self);
+        }
         let edge = match self.position {
             't' => Top,
             'l' => Leading,
@@ -232,8 +237,19 @@ impl Render for Palette {
             .bg(GlassColor::adaptive(0xf2f3f5, 0x202124).resolve(w))
             .text_color(GlassColor::adaptive(0x1f2329, 0xf4f4f6).resolve(w))
             .on_key_down(GlassButton::handle_tab)
-            .on_key_down(cx.listener(|s, e: &KeyDownEvent, _, cx| {
-                if e.keystroke.modifiers != Default::default() || s.tint.is_presented() {
+            .on_key_down(cx.listener(|s, e: &KeyDownEvent, w, cx| {
+                if e.keystroke.modifiers != Default::default() {
+                    return;
+                }
+                // Exercise a host update during an edit without dismissing the panel.
+                if s.record.is_some() && e.keystroke.key == "f5" {
+                    s.preview = rgb(0x0a5032);
+                    s.preview.a = 120. / 255.;
+                    s.tint.set_color(s.preview, w);
+                    cx.notify();
+                    return;
+                }
+                if s.tint.is_presented() {
                     return;
                 }
                 match e.keystroke.key.as_str() {
