@@ -9,6 +9,7 @@ func replaySettings(app: AXUIElement, library: AXUIElement, running: NSRunningAp
   let pid = running.processIdentifier
   let assistive = mode == "--settings-access"
   let fastClose = mode == "--settings-fast-close"
+  let linkTest = mode == "--settings-link"
   func windows() -> [AXUIElement] { attribute(app, kAXWindowsAttribute) as? [AXUIElement] ?? [] }
   func settings() async throws -> AXUIElement {
     for _ in 0..<40 {
@@ -45,7 +46,7 @@ func replaySettings(app: AXUIElement, library: AXUIElement, running: NSRunningAp
     try mouse(p, .leftMouseUp)
     try await pause()
   }
-  let cursor = fastClose ? nil : CGEvent(source: nil)?.location
+  let cursor = fastClose || linkTest ? nil : CGEvent(source: nil)?.location
   defer { if let cursor { CGWarpMouseCursorPosition(cursor) } }
   var states = [[String: Any]]()
   var secondLinkAction = "pending"
@@ -84,13 +85,19 @@ func replaySettings(app: AXUIElement, library: AXUIElement, running: NSRunningAp
       "state": state, "window": win.windowID, "title": win.title ?? "", "windows": windows().count,
       "focusedRole": focus, "labels": labels, "scale": filter.pointPixelScale,
     ]
-    if fastClose {
+    if fastClose || linkTest {
       let fields = tree(w).filter { role($0) == "AXTextField" }
       guard fields.count == 1, let value = attribute(fields[0], kAXValueAttribute) as? String else {
         throw Failure("Expected a single text field at " + state)
       }
       row["entry"] = value
       row["size"] = [bounds.width, bounds.height]
+    }
+    if linkTest && CFEqual(w, library) {
+      let link = try find(w) { role($0) == "AXButton" && names($0).contains("Open Settings") }
+      let rect = try frame(link)
+      row["link"] = ["role": role(link), "enabled": attribute(link, kAXEnabledAttribute) as? Bool == true,
+                     "rect": [rect.minX - bounds.minX, rect.minY - bounds.minY, rect.width, rect.height]]
     }
     if assistive {
       if let active = attribute(app, kAXFocusedUIElementAttribute) {
@@ -124,6 +131,50 @@ func replaySettings(app: AXUIElement, library: AXUIElement, running: NSRunningAp
       ],
       options: [.prettyPrinted, .sortedKeys]
     ).write(to: out.appendingPathComponent("observations.json"))
+  }
+  if linkTest {
+    // The existing window must be raised by the link, not the replay.
+    // Keep the small panel off the center of the display, where a system
+    // alert can completely occlude it and suspend presentation.
+    func place(_ window: AXUIElement, _ x: CGFloat, _ y: CGFloat) throws {
+      var position = CGPoint(x: x, y: y)
+      guard AXUIElementSetAttributeValue(window, kAXPositionAttribute as CFString,
+                                          AXValueCreate(.cgPoint, &position)!) == .success
+      else { throw Failure("Could not place test window") }
+    }
+    func invokeLink() throws {
+      try press(find(library) { role($0) == "AXButton" && names($0).contains("Open Settings") })
+    }
+    try place(library, 20, 50)
+    key(pid, 3, .maskCommand)
+    try await pause()
+    key(pid, 35) // p
+    try await snap("filtered", library)
+    try invokeLink()
+    let panel = try await settings()
+    try place(panel, 72, 130)
+    try await snap("linked", panel)
+    key(pid, 0, .maskCommand)
+    for code: CGKeyCode in [0, 17, 37, 0, 1] { key(pid, code) } // atlas
+    try await snap("edited", panel)
+    let status = AXUIElementSetAttributeValue(library, kAXMainAttribute as CFString, kCFBooleanTrue)
+    guard status == .success else {
+      throw Failure("Could not make library main (AX status \(status.rawValue))")
+    }
+    try await snap("owner", library)
+    try invokeLink()
+    try await snap("reused", panel)
+    key(pid, 13, .maskCommand)
+    try await snap("returned", library)
+    key(pid, 6) // z must not reach Find
+    try await snap("guard", library)
+    try invokeLink()
+    let reopened = try await settings()
+    try place(reopened, 72, 130)
+    try await snap("reopened", reopened)
+    key(pid, 13, .maskCommand)
+    try await snap("closed", library)
+    return
   }
   if fastClose {
     // Send keys only to this process. AXPress changes no pointer position.

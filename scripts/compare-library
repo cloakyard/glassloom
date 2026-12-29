@@ -3,7 +3,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 study=windows
-case "${1:-}" in --actions|--settings|--settings-return|--settings-fast-close|--toolbar-drag|--toolbar-motion|--toolbar-hit) study=${1#--}; shift ;; esac
+case "${1:-}" in --actions|--settings|--settings-return|--settings-fast-close|--settings-link|--toolbar-drag|--toolbar-motion|--toolbar-hit) study=${1#--}; shift ;; esac
 ./scripts/prepare
 cargo build --locked -p glassloom --example library
 cargo build --locked -p glassloom-probe
@@ -15,7 +15,7 @@ xcrun swiftc -parse-as-library reference/interaction/LibraryReference.swift -o "
 xcrun swiftc -parse-as-library reference/interaction/LibraryReplay.swift reference/interaction/LibraryActions.swift reference/interaction/LibrarySettingsReplay.swift reference/interaction/LibraryToolbarDrag.swift reference/interaction/ControlRecording.swift -o "$run/replay"
 reader=LibraryReadback
 if [ "$study" != windows ]; then reader=LibraryActionReadback; fi
-if [ "$study" != settings-fast-close ]; then
+if [ "$study" != settings-fast-close ] && [ "$study" != settings-link ]; then
     xcrun swiftc "reference/interaction/$reader.swift" -o "$run/read-library-text"
 fi
 pid=
@@ -36,7 +36,7 @@ for theme in light dark; do
         pid=
         if [ "$study" = actions ] && [ "$app" = gpui ] && [ "$theme" = light ]; then
             "$run/read-library-text" "$dir" --detail
-        elif [ "$study" != settings-fast-close ]; then
+        elif [ "$study" != settings-fast-close ] && [ "$study" != settings-link ]; then
             "$run/read-library-text" "$dir"
         fi
     done

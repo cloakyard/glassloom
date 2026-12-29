@@ -59,7 +59,7 @@ func pause(_ ms: Int = 280) async throws { try await Task.sleep(for: .millisecon
             return
         }
         let mode = CommandLine.arguments.dropFirst(3).first
-        if let mode, ["--settings", "--settings-access", "--settings-return", "--settings-fast-close"].contains(mode) {
+        if let mode, ["--settings", "--settings-access", "--settings-return", "--settings-fast-close", "--settings-link"].contains(mode) {
             try await replaySettings(app: app, library: original, running: running, out: out, mode: mode)
             return
         }
