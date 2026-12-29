@@ -1,0 +1,54 @@
+{
+  "light": {
+    "states": {
+      "core": 24,
+      "columns": 21,
+      "groups": 8,
+      "single": 2,
+      "pair": 3,
+      "reversed": 3,
+      "reject": 3,
+      "reject-edge": 4,
+      "escape": 4,
+      "change": 5,
+      "replaced": 5
+    },
+    "peerChecks": 82,
+    "beforeHeightPt": {
+      "single": 15.012,
+      "pair": 15.008,
+      "reversed": 15.011
+    },
+    "dropHeightPt": {
+      "single": 24,
+      "pair": 24,
+      "reversed": 24
+    }
+  },
+  "dark": {
+    "states": {
+      "core": 24,
+      "columns": 21,
+      "groups": 8,
+      "single": 2,
+      "pair": 3,
+      "reversed": 3,
+      "reject": 3,
+      "reject-edge": 4,
+      "escape": 4,
+      "change": 5,
+      "replaced": 5
+    },
+    "peerChecks": 82,
+    "beforeHeightPt": {
+      "single": 15.017,
+      "pair": 15.011,
+      "reversed": 15.03
+    },
+    "dropHeightPt": {
+      "single": 24,
+      "pair": 24,
+      "reversed": 24
+    }
+  }
+}
