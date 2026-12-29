@@ -36,6 +36,12 @@ Apple M2 Max, macOS 27.3.1 (26C91), Rust 1.101.0, December 29, 2026. Input was s
 
 This measures CPU planning in isolation. It does not measure draw time, presentation latency, physical input, Windows performance or parity with SwiftUI. The Windows D3D11 renderer shares the fresh planning path.
 
+## Offscreen Metal validation
+
+The [M2 Max replay](offscreen/environment.json) used the revised planner at `795f1b2a7` on macOS 27.3.1. The [41 margin cases](offscreen/margins.json), [156 circle layouts](offscreen/circles.json) and [seven upload cases](offscreen/uploads.json) produced byte-identical reports to the [earlier margin and circle study](../offscreen/) and [upload study](../../uploads/uploads.json).
+
+All 30 [grouped draws](offscreen/batches.json) matched the [prior report](../../circles/offscreen/batches.json) after excluding GPU timings. Across those cases and the [individual regions](offscreen/regions.json), the largest error against full-frame rendering was one channel level. The [layer motion test](offscreen/travel.json) compared 1,584 ordered draws with the staged return, including light and dark backgrounds with and without shadows. Every pixel matched. The replay ran alongside other checks, so its GPU times are unsuitable for a latency comparison.
+
 ## Reproduce
 
 Run from the repository root. Capturing new data requires the baseline commit in the local history and a new output filename.
@@ -48,4 +54,6 @@ tmp=$(mktemp -d)
 rustc --edition=2024 --test patches/glass_region.rs -o "$tmp/tests"
 "$tmp/tests"
 python3 "$study/measure.py" --capture "$tmp/timings.csv"
+# On a Mac with the renderer dependencies installed
+./scripts/replay-metal "$tmp/offscreen"
 ```
