@@ -1,4 +1,4 @@
-"""Exercise the search, toolbar and form examples through X11 and AT-SPI."""
+"""Exercise the search, toolbar, form and command examples through X11 and AT-SPI."""
 from contextlib import ExitStack
 import json
 import os
@@ -63,7 +63,7 @@ def send(wid, app, args, label):
     else:
         key = args[0]
         name = {"enter":"Return", "backspace":"BackSpace", "escape":"Escape",
-                "down":"Down", "up":"Up", "left":"Left", "right":"Right"}.get(key, key.replace("-", "+"))
+                "home":"Home", "end":"End", "down":"Down", "up":"Up", "left":"Left", "right":"Right"}.get(key, key.replace("-", "+"))
         panel.command("xdotool", "key", "--delay", 35, panel.keycode(name))
 
 
@@ -87,6 +87,9 @@ def study(binary, output, case):
     if "toolbar" in case:
         title = "Toolbar overflow"
         args = ["--overflow-study", *case["toolbar"]]
+    if case.get("commands"):
+        title = "Field Notes"
+        args = ["--command-study"]
     if "form" in case:
         title = "Form comparison"
         args = ["--form-study", case["mode"], case["form"]]
@@ -112,7 +115,9 @@ def study(binary, output, case):
                 name, *action = line.split()
                 print(case["mode"], name)
                 send(wid, app, action, label)
-                if "toolbar" in case:
+                if case.get("commands"):
+                    time.sleep(.5)
+                elif "toolbar" in case:
                     time.sleep(.50 if case["toolbar"][0] == "custom" else .21)
                 else:
                     time.sleep(.27 if action else .65)
@@ -122,7 +127,10 @@ def study(binary, output, case):
                 before = (folder / "initial.png").read_bytes() if name == "below" else None
                 eventually(lambda: rendered(wid, path, before), f"No new rendered content in {path}")
                 log = (folder / "app.log").read_text().splitlines()
-                if "form" in case:
+                if case.get("commands"):
+                    prefix = "notebook state "
+                    state = json.loads(next(l for l in reversed(log) if l.startswith(prefix))[len(prefix):])
+                elif "form" in case:
                     width, rtl, large = next(l for l in reversed(log) if l.startswith("form pane ")).split()[2:]
                     state = dict(width=int(width), rtl=rtl == "true", large=large == "true",
                                  hits=[int(l.split()[-1]) for l in log if l.startswith("group hit ")])

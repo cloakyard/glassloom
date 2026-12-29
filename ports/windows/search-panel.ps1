@@ -1,4 +1,4 @@
-# Drive only the foreground search, toolbar or form window on a disposable Windows desktop at 96 dpi.
+# Drive only the foreground search, toolbar, form or command window on a disposable Windows desktop at 96 dpi.
 param([Parameter(Mandatory=$true)][string]$Executable,
       [Parameter(Mandatory=$true)][string]$Plan,
       [Parameter(Mandatory=$true)][string]$OutputDirectory)
@@ -71,6 +71,7 @@ function Click-Point([int]$X,[int]$Y) {
 
 $keys=@{down='{DOWN}';up='{UP}';escape='{ESC}';enter='{ENTER}';Tab='{TAB}';space=' ';backspace='{BACKSPACE}';
         'ctrl-Page_Down'='^{PGDN}';'ctrl-Page_Up'='^{PGUP}';F2='{F2}';F3='{F3}';F4='{F4}';F5='{F5}';F6='{F6}';
+        home='{HOME}';end='{END}';'ctrl-p'='^p';'ctrl-shift-p'='^+p';'ctrl-shift-k'='^+k';'ctrl-shift-s'='^+s';
         left='{LEFT}';right='{RIGHT}';'ctrl-z'='^z';'shift-Tab'='+{TAB}'}
 foreach ($case in (Get-Content -Raw $Plan | ConvertFrom-Json)) {
     $mode = $case.mode
@@ -80,6 +81,7 @@ foreach ($case in (Get-Content -Raw $Plan | ConvertFrom-Json)) {
                 RedirectStandardError=(Join-Path $folder 'app.err')}
     if ($mode -eq 'water') {$launch.ArgumentList = '--water'}
     if ($case.toolbar) {$launch.ArgumentList = '--overflow-study ' + ($case.toolbar -join ' ')}
+    if ($case.commands) {$launch.ArgumentList = '--command-study'}
     if ($case.form) {$launch.ArgumentList = "--form-study $mode " + $case.form}
     if ($case.text) {
         $labels = Join-Path $folder 'labels.json'
@@ -129,7 +131,7 @@ foreach ($case in (Get-Content -Raw $Plan | ConvertFrom-Json)) {
             $name,$action,$one,$two=$line -split ' '
             Confirm-Focus
             if ($action -in @('invoke','click','hold-item')) {
-                $label=if ($case.toolbar) {$one.Replace('_',' ')} elseif ($action -eq 'click' -or $one -eq 'action') {$case.text[2]} else {$one}
+                $label=if ($case.toolbar -or $case.commands) {$one.Replace('_',' ')} elseif ($action -eq 'click' -or $one -eq 'action') {$case.text[2]} else {$one}
                 $peer=Get-Peers | Where-Object {
                     $_.Current.Name -eq $label -and $_.Current.ControlType.ProgrammaticName -ne 'ControlType.Menu'
                 } | Select-Object -First 1
@@ -173,7 +175,7 @@ foreach ($case in (Get-Content -Raw $Plan | ConvertFrom-Json)) {
                 $key=if ($keys.ContainsKey($action)) {$keys[$action]} else {$action}
                 [Windows.Forms.SendKeys]::SendWait($key)
             }
-            if ($case.toolbar -and $case.toolbar[0] -eq 'custom') {
+            if ($case.commands -or ($case.toolbar -and $case.toolbar[0] -eq 'custom')) {
                 Start-Sleep -Milliseconds 510
             } else {
                 Start-Sleep -Milliseconds 300
@@ -181,7 +183,11 @@ foreach ($case in (Get-Content -Raw $Plan | ConvertFrom-Json)) {
             Confirm-Focus
             $peers=@(Read-Peers)
             $log=Get-Content (Join-Path $folder 'app.log')
-            if ($case.form) {
+            if ($case.commands) {
+                $message=$log | Where-Object {$_ -match '^notebook state '} | Select-Object -Last 1
+                if (!$message) {throw "Missing notebook state at $name"}
+                $status=$message.Substring('notebook state '.Length) | ConvertFrom-Json
+            } elseif ($case.form) {
                 $pane=$log | Where-Object {$_ -match '^form pane '} | Select-Object -Last 1
                 if (!$pane) {throw "Missing form state at $name"}
                 $fields=$pane -split ' '
