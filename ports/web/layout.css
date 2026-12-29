@@ -187,6 +187,27 @@
   box-shadow: 0 6px 16px #0002;
 }
 .gl-popover::backdrop { background: transparent; }
+/* Draw the arrow behind the panel in its own top-layer backdrop. The arrow
+   stays fixed while the content scrolls. Only the paint is masked so the
+   complete backdrop still consumes outside taps. */
+.gl-popover.gl-anchored {
+  --gl-popover-fill: var(--gl-panel, light-dark(#fbfbfb, #282828));
+  border-radius: 24px;
+  border-color: transparent;
+  /* Leave a break in the rim where the arrow joins the panel. */
+  background:
+    linear-gradient(var(--gl-popover-fill) 0 0) padding-box,
+    radial-gradient(circle 16px at var(--gl-anchor), transparent 86%, light-dark(#0002, #fff3) 100%) border-box,
+    var(--gl-popover-fill) border-box;
+  transform-origin: var(--gl-anchor);
+}
+@supports (mask-image: url("")) {
+  .gl-popover.gl-anchored::backdrop {
+    background: var(--gl-popover-fill) var(--gl-arrow-line) var(--gl-arrow) no-repeat;
+    mask: var(--gl-arrow-mask) var(--gl-arrow) no-repeat;
+  }
+}
+
 .gl-color-picker { width: max(264px, 16rem); font-size: .875rem; }
 .gl-color-picker label:not([hidden]) {
   margin-block: 8px;

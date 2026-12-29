@@ -1,7 +1,7 @@
 import {availableArea, intersect} from "./editing-viewport.mjs";
 import {bindBackdropTap,dialogNavigation,disabledRegion,preventReturnRepeat,touchActivation} from "./contact.mjs";
 import {menuAnchor,touchMenuPosition} from "./menu-motion.mjs";
-import {modalFocusReturn} from "./presentation.mjs";
+import {modalFocusReturn,presentationMotion} from "./presentation.mjs";
 import {mountTouchSlider} from "./slider.mjs";
 
 // Match GlassPopover's logical edges, gap and fallback order. Use viewport
@@ -30,6 +30,38 @@ function place(anchor, width, height, box, edge, rtl) {
   return {side: "center", left: x, top: y};
 }
 
+// The 13px gap fits one rounded arrow. Keep its shoulders on the straight
+// edge even if the panel shifts against a window corner. A clipped anchor
+// must still overlap the tip. Never point at a neighboring control.
+function arrowPosition(panel,anchor,width,height) {
+  const {side,left,top} = panel;
+  if (!anchor || side==="center") return;
+  const vertical = side==="top" || side==="bottom";
+  const length = vertical ? width : height;
+  if (length<68) return;
+  const start = vertical ? anchor.left-left : anchor.top-top;
+  const end = vertical ? anchor.right-left : anchor.bottom-top;
+  const inset = Math.min(40,length/2);
+  const center = Math.max(inset,Math.min(length-inset,(start+end)/2));
+  if (center<start || center>end) return;
+  const x = vertical ? center : side==="left" ? width : 0;
+  const y = vertical ? side==="top" ? height : 0 : center;
+  return {origin:x+"px "+y+"px",position:
+    (left+x-(vertical ? 16 : side==="right" ? 13 : 0))+"px "+
+    (top+y-(vertical ? side==="bottom" ? 13 : 0 : 16))+"px"};
+}
+
+// One profile, rotated to the panel edge. Keep the mask and rim separate
+// so custom panel colors carry through the arrow in both appearances.
+function paintArrow(style,side) {
+  const vertical = side==="top" || side==="bottom";
+  const transform = {top:"",bottom:"translate(32 13) rotate(180)",
+    left:"translate(0 32) rotate(-90)",right:"translate(13 0) rotate(90)"}[side];
+  const image = attrs => `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='${vertical?32:13}' height='${vertical?13:32}'%3E%3Cpath transform='${transform}' d='M0 0C5 0 6 3 14 12Q16 14 18 12C26 3 27 0 32 0' ${attrs}/%3E%3C/svg%3E")`;
+  style.setProperty("--gl-arrow-mask",image(""));
+  style.setProperty("--gl-arrow-line",image("fill='none' stroke='%23888' stroke-opacity='.4' stroke-width='1.4'"));
+}
+
 // A proxy can be visible while its source group is collapsed. Check the
 // command itself and explicit availability on its ancestors, not its size.
 export function commandAvailable(command) {
@@ -46,21 +78,26 @@ const transfers = new WeakSet();
 export const openingPopoverFrom = field => transfers.has(field);
 
 export function mountPopover({opener, dialog, boundary, initial, fallbackFocus, edge = "bottom",
-  adaptive = false, preserveFocus, onOpen, onShow, onClose}) {
+  adaptive = false, arrow = !adaptive, spring, preserveFocus, onOpen, onShow, onClose}) {
   const events = new AbortController();
   const options = {signal: events.signal};
   const win = opener.ownerDocument.defaultView;
-  let frame = 0, active = false, source, returnFocus, tracking, movement;
+  let frame = 0, active = false, source, returnFocus, tracking, motion, paintedSide;
+  const movement = new Map();
+  function unwatch() {
+    for (const observer of movement.values()) observer.disconnect();
+    movement.clear();
+  }
   function dismiss(reason = "action") {
     if (!active) return;
     active = false;
     resetBackdrop();
+    motion?.stop();
     win.cancelAnimationFrame(frame);
     frame = 0;
     tracking?.abort();
     tracking = undefined;
-    movement?.disconnect();
-    movement = undefined;
+    unwatch();
     visibility.disconnect();
     const previous = source, restore = returnFocus;
     source = returnFocus = undefined;
@@ -91,18 +128,19 @@ export function mountPopover({opener, dialog, boundary, initial, fallbackFocus, 
   // A ResizeObserver misses translation and layout shifts that preserve
   // the launcher's size. Trim the observation root to the last launcher
   // box so moving out of it requests a new placement, even without scroll.
-  function watchPosition(rect) {
+  function watchPosition(node,rect) {
     const page = opener.ownerDocument.documentElement;
     const margins = [rect.top, page.clientWidth - rect.right, page.clientHeight - rect.bottom, rect.left];
     const rootMargin = margins.map(value => -Math.floor(value)+"px").join(" ");
-    movement = new win.IntersectionObserver((entries, observer) => {
-      if (movement !== observer) return;
+    const observer = new win.IntersectionObserver(entries => {
+      if (movement.get(node) !== observer) return;
       // The initial notification can already be clipped by a scroll
       // container. Compare actual edges rather than rearming indefinitely.
       const next = entries.at(-1).boundingClientRect;
       if (["left","right","top","bottom"].some(edge => Math.abs(next[edge]-rect[edge]) >= 1)) schedule();
     }, {rootMargin, threshold:positionThresholds});
-    movement.observe(opener);
+    movement.set(node,observer);
+    observer.observe(node);
   }
   function watchSpace() {
     if (tracking) return;
@@ -110,15 +148,15 @@ export function mountPopover({opener, dialog, boundary, initial, fallbackFocus, 
     const {signal} = tracking;
     const size = new win.ResizeObserver(schedule);
     size.observe(dialog);
-    if (adaptive) {
-      size.observe(opener);
-      const direction = new win.MutationObserver(schedule);
-      for (let node = opener; node; node = node.parentElement ?? node.getRootNode().host) {
-        direction.observe(node,{attributes:true,attributeFilter:["dir"]});
-      }
-      signal.addEventListener("abort", () => direction.disconnect(), {once:true});
+    size.observe(opener);
+    if (boundary) size.observe(boundary);
+    const direction = new win.MutationObserver(schedule);
+    for (let node = opener; node; node = node.parentElement ?? node.getRootNode().host) {
+      direction.observe(node,{attributes:true,attributeFilter:["dir"]});
     }
+    signal.addEventListener("abort", () => direction.disconnect(), {once:true});
     signal.addEventListener("abort", () => size.disconnect(), {once:true});
+    win.addEventListener("scroll",schedule,{signal,capture:true,passive:true});
     win.addEventListener("resize", schedule, {signal});
     win.visualViewport?.addEventListener("resize", schedule, {signal});
     win.visualViewport?.addEventListener("scroll", schedule, {signal});
@@ -126,18 +164,15 @@ export function mountPopover({opener, dialog, boundary, initial, fallbackFocus, 
   }
   function followAnchor() {
     if (!dialog.open || !dialog.isConnected) return dismiss("closed");
-    const area = availableArea(win,boundary?.getBoundingClientRect(),adaptive);
+    const limit = boundary?.getBoundingClientRect();
+    const area = availableArea(win,limit,adaptive);
     const preferred = typeof edge === "function" ? edge() : edge;
     const centered = preferred === "center";
-    if ((centered || adaptive) && !boundary) watchSpace();
-    else if (tracking) {
-      tracking.abort();
-      tracking = undefined;
-    }
-    movement?.disconnect();
-    movement = undefined;
+    watchSpace();
+    unwatch();
     const rect = centered ? null : menuAnchor(opener);
-    if (rect && tracking) watchPosition(rect);
+    if (rect) watchPosition(opener,rect);
+    if (limit && boundary!==opener) watchPosition(boundary,limit);
     let anchor = rect && intersect(area, rect);
     if (anchor && (anchor.left >= anchor.right || anchor.top >= anchor.bottom)) {
       // Zoom or a keyboard can cover the launcher without removing it.
@@ -155,7 +190,15 @@ export function mountPopover({opener, dialog, boundary, initial, fallbackFocus, 
     };
     set("maxWidth", box.right - box.left);
     set("maxHeight", box.bottom - box.top);
-    const {width, height} = dialog.getBoundingClientRect();
+    // A touch reveal scales around the attachment. Measure its settled
+    // border box so a viewport change cannot feed that scale into layout.
+    let width, height;
+    if (motion && dialog.classList.contains("gl-anchored")) {
+      const style = win.getComputedStyle(dialog);
+      width = parseFloat(style.width);
+      height = parseFloat(style.height);
+    }
+    if (!width || !height) ({width,height} = dialog.getBoundingClientRect());
     const touchMenu = anchor && dialog.hasAttribute("data-gl-touch") && opener.hasAttribute("data-gl-menu-trigger");
     const panel = touchMenu ? touchMenuPosition(anchor,width,height,box) : anchor
       ? place(anchor, width, height, box, preferred, win.getComputedStyle(opener).direction === "rtl")
@@ -163,8 +206,16 @@ export function mountPopover({opener, dialog, boundary, initial, fallbackFocus, 
     set("left", panel.left);
     set("top", panel.top);
     if (dialog.dataset.side !== panel.side) dialog.dataset.side = panel.side;
-    // A custom boundary can move independently of the opener.
-    if (!tracking) schedule();
+    const tip = arrow && !opener.hasAttribute("data-gl-menu-trigger") && arrowPosition(panel,anchor,width,height);
+    dialog.classList.toggle("gl-anchored",!!tip);
+    if (tip) {
+      if (paintedSide !== panel.side) {
+        paintArrow(dialog.style,panel.side);
+        paintedSide = panel.side;
+      }
+      dialog.style.setProperty("--gl-arrow",tip.position);
+      dialog.style.setProperty("--gl-anchor",tip.origin);
+    } else motion?.stop();
   }
   const touched = touchActivation(opener, events.signal);
   // A launcher can temporarily borrow focus from a draft, like a
@@ -199,6 +250,10 @@ export function mountPopover({opener, dialog, boundary, initial, fallbackFocus, 
     opener.setAttribute("aria-expanded", "true");
     visibility.observe(opener);
     position();
+    if (active && dialog.hasAttribute("data-gl-touch") && dialog.classList.contains("gl-anchored")) {
+      motion ??= presentationMotion(dialog,events.signal,spring);
+      motion.enter();
+    }
     if (active) onShow?.(menuAnchor(opener),opener);
     if (active) initial?.focus({preventScroll: true});
   }
@@ -240,7 +295,8 @@ export function mountPopover({opener, dialog, boundary, initial, fallbackFocus, 
     events.abort();
     dismiss("destroy");
     dialog.removeAttribute("data-gl-touch");
-    dialog.classList.remove("gl-popover");
+    dialog.classList.remove("gl-popover","gl-anchored");
+    for (const name of ["--gl-anchor","--gl-arrow","--gl-arrow-mask","--gl-arrow-line"]) dialog.style.removeProperty(name);
     for (const [name, value] of attributes) {
       if (value === null) opener.removeAttribute(name);
       else opener.setAttribute(name, value);
