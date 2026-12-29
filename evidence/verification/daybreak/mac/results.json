@@ -1,0 +1,387 @@
+{
+  "os": "Version 27.3.1 (Build 26C91)",
+  "references": {
+    "os": "Version 27.3.1 (Build 26C91)",
+    "imageStates": 14,
+    "pulls": {
+      "iPhone-17": {
+        "pulls": 17,
+        "requests": 11
+      },
+      "iPad-A16": {
+        "pulls": 17,
+        "requests": 8
+      }
+    }
+  },
+  "light": {
+    "daybreak": {
+      "states": 31,
+      "buttons": 496,
+      "progress": {
+        "partial": 352.0,
+        "armed": 704.0,
+        "retreat": 242.0,
+        "ready": 704.0
+      },
+      "mesh": {
+        "dawn": {
+          "center": [
+            112.0,
+            158.0
+          ],
+          "reference": [
+            112.0,
+            158.0
+          ],
+          "mean": 1.408,
+          "p95": 3.75,
+          "maximum": 6.0,
+          "edge": 2.5
+        },
+        "rising": {
+          "center": [
+            232.0,
+            119.0
+          ],
+          "reference": [
+            232.0,
+            119.0
+          ],
+          "mean": 0.787,
+          "p95": 1.75,
+          "maximum": 3.25,
+          "edge": 2.75
+        },
+        "noon": {
+          "center": [
+            352.0,
+            80.0
+          ],
+          "reference": [
+            352.0,
+            80.01
+          ],
+          "mean": 1.559,
+          "p95": 6.5,
+          "maximum": 11.5,
+          "edge": 2.5
+        },
+        "falling": {
+          "center": [
+            471.99,
+            119.0
+          ],
+          "reference": [
+            472.0,
+            119.0
+          ],
+          "mean": 0.862,
+          "p95": 2.0,
+          "maximum": 3.75,
+          "edge": 2.5
+        },
+        "dusk": {
+          "center": [
+            592.0,
+            158.0
+          ],
+          "reference": [
+            591.99,
+            158.01
+          ],
+          "mean": 1.701,
+          "p95": 4.5,
+          "maximum": 7.5,
+          "edge": 2.5
+        }
+      },
+      "changes": {
+        "landscape": 64532.5,
+        "firstLoad": 61879.8,
+        "mesh": 6523.8,
+        "label": 333.8,
+        "strength": 4644.2
+      },
+      "unchangedBackdropPixelsDiffering": 0
+    },
+    "elastic": {
+      "states": 30,
+      "buttons": 480,
+      "progress": {
+        "pickup": 73.0,
+        "direct": 350.0,
+        "below": 700.5,
+        "trigger": 704.0,
+        "extra": 704.0,
+        "reverse": 277.0,
+        "repeat": 704.0,
+        "reduced": 704.0
+      },
+      "travel": {
+        "first": 0.0,
+        "second": 0.0,
+        "pending": 0.0,
+        "nil": 0.0,
+        "failAgain": 0.0,
+        "restored": 0.0,
+        "side": 0.0,
+        "drift": 0.0,
+        "ignored": 0.0,
+        "released": 0.0,
+        "start": 0.0,
+        "pickup": 0.0,
+        "direct": 38.0,
+        "below": 73.5,
+        "trigger": 74.0,
+        "extra": 101.0,
+        "reverse": 28.0,
+        "repeat": 74.0,
+        "lift": 64.5,
+        "rest": 0.0,
+        "reduce": 0.0,
+        "startReduced": 0.0,
+        "reduced": 81.5,
+        "settled": 0.0,
+        "loading": 0.0
+      }
+    },
+    "clock": {
+      "elapsed": {
+        "dawn": 0,
+        "play": 248,
+        "paused": 647,
+        "held": 647,
+        "resume": 893,
+        "settled": 1200,
+        "restart": 255,
+        "reduce": 1200,
+        "manual": 600
+      },
+      "centers": {
+        "dawn": [
+          112.0,
+          158.0
+        ],
+        "play": [
+          201.5,
+          129.0
+        ],
+        "paused": [
+          356.5,
+          81.5
+        ],
+        "held": [
+          356.5,
+          81.5
+        ],
+        "resume": [
+          467.99,
+          117.5
+        ],
+        "settled": [
+          592.0,
+          158.0
+        ],
+        "restart": [
+          205.5,
+          127.5
+        ],
+        "reduce": [
+          592.0,
+          158.0
+        ],
+        "manual": [
+          352.0,
+          80.0
+        ]
+      },
+      "buttons": 144
+    }
+  },
+  "dark": {
+    "daybreak": {
+      "states": 31,
+      "buttons": 496,
+      "progress": {
+        "partial": 352.0,
+        "armed": 704.0,
+        "retreat": 242.0,
+        "ready": 704.0
+      },
+      "mesh": {
+        "dawn": {
+          "center": [
+            112.0,
+            158.0
+          ],
+          "reference": [
+            112.0,
+            158.0
+          ],
+          "mean": 1.413,
+          "p95": 3.75,
+          "maximum": 6.0,
+          "edge": 2.25
+        },
+        "rising": {
+          "center": [
+            232.0,
+            119.0
+          ],
+          "reference": [
+            232.0,
+            119.0
+          ],
+          "mean": 0.776,
+          "p95": 1.75,
+          "maximum": 3.0,
+          "edge": 2.75
+        },
+        "noon": {
+          "center": [
+            352.0,
+            80.0
+          ],
+          "reference": [
+            352.0,
+            80.01
+          ],
+          "mean": 1.548,
+          "p95": 6.5,
+          "maximum": 11.75,
+          "edge": 2.5
+        },
+        "falling": {
+          "center": [
+            471.99,
+            119.0
+          ],
+          "reference": [
+            472.0,
+            119.0
+          ],
+          "mean": 0.863,
+          "p95": 2.0,
+          "maximum": 3.75,
+          "edge": 2.75
+        },
+        "dusk": {
+          "center": [
+            592.0,
+            158.0
+          ],
+          "reference": [
+            591.99,
+            158.01
+          ],
+          "mean": 1.701,
+          "p95": 4.5,
+          "maximum": 7.5,
+          "edge": 2.5
+        }
+      },
+      "changes": {
+        "landscape": 64532.5,
+        "firstLoad": 61879.8,
+        "mesh": 6523.8,
+        "label": 326.0,
+        "strength": 4638.5
+      },
+      "unchangedBackdropPixelsDiffering": 0
+    },
+    "elastic": {
+      "states": 30,
+      "buttons": 480,
+      "progress": {
+        "pickup": 73.0,
+        "direct": 350.0,
+        "below": 700.5,
+        "trigger": 704.0,
+        "extra": 704.0,
+        "reverse": 277.0,
+        "repeat": 704.0,
+        "reduced": 704.0
+      },
+      "travel": {
+        "first": 0.0,
+        "second": 0.0,
+        "pending": 0.0,
+        "nil": 0.0,
+        "failAgain": 0.0,
+        "restored": 0.0,
+        "side": 0.0,
+        "drift": 0.0,
+        "ignored": 0.0,
+        "released": 0.0,
+        "start": 0.0,
+        "pickup": 0.0,
+        "direct": 38.0,
+        "below": 73.5,
+        "trigger": 74.0,
+        "extra": 101.0,
+        "reverse": 28.0,
+        "repeat": 74.0,
+        "lift": 66.5,
+        "rest": 0.0,
+        "reduce": 0.0,
+        "startReduced": 0.0,
+        "reduced": 81.5,
+        "settled": 0.0,
+        "loading": 0.0
+      }
+    },
+    "clock": {
+      "elapsed": {
+        "dawn": 0,
+        "play": 248,
+        "paused": 643,
+        "held": 643,
+        "resume": 904,
+        "settled": 1200,
+        "restart": 245,
+        "reduce": 1200,
+        "manual": 600
+      },
+      "centers": {
+        "dawn": [
+          112.0,
+          158.0
+        ],
+        "play": [
+          201.5,
+          129.0
+        ],
+        "paused": [
+          355.5,
+          81.0
+        ],
+        "held": [
+          355.5,
+          81.0
+        ],
+        "resume": [
+          474.49,
+          120.0
+        ],
+        "settled": [
+          592.0,
+          158.0
+        ],
+        "restart": [
+          199.5,
+          129.5
+        ],
+        "reduce": [
+          592.0,
+          158.0
+        ],
+        "manual": [
+          352.0,
+          80.0
+        ]
+      },
+      "buttons": 144
+    }
+  }
+}

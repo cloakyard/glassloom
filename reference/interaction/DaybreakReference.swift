@@ -34,6 +34,52 @@ private struct Daybreak: View {
     }
 }
 
+#if DAYBREAK_OFFSCREEN
+@main private enum DaybreakStudy {
+    @MainActor static func main() throws {
+        let app = NSApplication.shared
+        app.setActivationPolicy(.prohibited)
+        app.finishLaunching()
+        let output = URL(fileURLWithPath: CommandLine.arguments[1], isDirectory: true)
+        try FileManager.default.createDirectory(at: output, withIntermediateDirectories: false)
+        for dark in [false, true] {
+            for (index, name) in ["dawn", "rising", "noon", "falling", "dusk"].enumerated() {
+                let view = Daybreak(time: Double(index) * 0.3)
+                    .environment(\.colorScheme, dark ? .dark : .light)
+                let renderer = ImageRenderer(content: view)
+                renderer.scale = 2
+                let image = NSBitmapImageRep(cgImage: renderer.cgImage!)
+                let file = (dark ? "dark-" : "light-") + name + ".png"
+                try image.representation(using: .png, properties: [:])!.write(to: output.appendingPathComponent(file))
+            }
+        }
+        let motion = Daybreak(time: 0).motion
+        let from = Date(timeIntervalSinceReferenceDate: 0)
+        let schedule = PeriodicTimelineSchedule(from: from, by: 0.05)
+        let ticks = schedule.entries(from: from, mode: .normal).prefix(25)
+        let independent = KeyframeTimeline(initialValue: 0.0) {
+            LinearKeyframe(1.0, duration: 0.3)
+            LinearKeyframe(1.0, duration: 0.45)
+            CubicKeyframe(-1.0, duration: 0.45, startVelocity: 0.0, endVelocity: 0.0)
+        }
+        let values: [[Double]] = (0...1200).map { ms in
+            let time = Double(ms) / 1000
+            return [motion.value(time: time), independent.value(time: time)]
+        }
+        let details: [String: Any] = [
+            "os": ProcessInfo.processInfo.operatingSystemVersionString,
+            "scale": 2,
+            "reduceTransparency": NSWorkspace.shared.accessibilityDisplayShouldReduceTransparency,
+            "increaseContrast": NSWorkspace.shared.accessibilityDisplayShouldIncreaseContrast,
+            "reduceMotion": NSWorkspace.shared.accessibilityDisplayShouldReduceMotion,
+            "ticks": ticks.map { Int(($0.timeIntervalSince(from) * 1000).rounded()) },
+            "samples": values
+        ]
+        try JSONSerialization.data(withJSONObject: details, options: [.sortedKeys])
+            .write(to: output.appendingPathComponent("motion.json"))
+    }
+}
+#else
 private final class StudyWindow: NSWindow {
     override var canBecomeKey: Bool { true }
 }
@@ -75,3 +121,4 @@ private final class StudyWindow: NSWindow {
         app.run()
     }
 }
+#endif

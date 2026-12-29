@@ -3,6 +3,7 @@
 import argparse
 import io
 import json
+import os
 from pathlib import Path
 
 import numpy as np
@@ -114,17 +115,20 @@ def replay(folder, platform, scale):
                 accessibilityTrees=len(rows) if "controls" in rows[0] else 0)
 
 
-def check_frames(frames, sun, scale, glass):
+def check_frames(frames, sun, scale, glass, *, realtime=True):
     # Exclude the badge and title bar when measuring the geometric track.
     stops = {**{s: s for s in SUN}, "center": "noon", "reverse": "noon", "midway": "rising",
-             "returned": "dawn", "settled": "dusk", "reset": "dawn", "reduce": "dawn",
+             "returned": "dawn", "reduce": "dawn",
              "jump": "dusk", **{s: "noon" for s in STEPS[STEPS.index("manual"):]}}
+    if realtime:
+        stops.update(settled="dusk", reset="dawn")
     for step, target in stops.items():
         assert np.max(np.abs(np.subtract(sun[step], SUN[target]))) < .8, (step, sun[step])
-    assert sun["paused"] == sun["held"], sun
-    for step in ("playing", "paused", "resume"):
-        x, y = sun[step]
-        assert 111 <= x <= 593 and abs(y - 80 - abs(x-352)*78/240) < 1.5, (step, x, y)
+    if realtime:
+        assert sun["paused"] == sun["held"], sun
+        for step in ("playing", "paused", "resume"):
+            x, y = sun[step]
+            assert 111 <= x <= 593 and abs(y - 80 - abs(x-352)*78/240) < 1.5, (step, x, y)
 
     def delta(first, second, box):
         x, y, right, bottom = (v*scale for v in box)
@@ -136,8 +140,10 @@ def check_frames(frames, sun, scale, glass):
     # The Wayland pointer can remain visible at (440, 176) during a held
     # drag. Grade the full-width band below its tip and the progress bar above.
     land = (0, 202, 704, 304)
-    for a, b in [("paused", "held"), ("reverse", "noon"), ("midway", "rising"),
-                 ("returned", "dawn"), ("settled", "dusk"), ("jump", "dusk")]:
+    pairs = [("reverse", "noon"), ("midway", "rising"), ("returned", "dawn"), ("jump", "dusk")]
+    if realtime:
+        pairs.extend([("paused", "held"), ("settled", "dusk")])
+    for a, b in pairs:
         assert delta(a, b, sky) < 4, (a, b, delta(a, b, sky))
     for a in ("loading", "cancelled", "broken", "pulled", "clear", "frost"):
         assert delta("coast", a, land) < 4, a
@@ -154,6 +160,49 @@ def check_frames(frames, sun, scale, glass):
     return changes
 
 
+def compare_sky(frame, name, theme, scale, native_dir, *, rounded_window=False):
+    ref = pixels(native_dir / f"{theme}-{name}.png", 2, swift=True)
+    actual = center(frame, scale, name)
+    native = center(ref, 2, name)
+    assert max(abs(x - y) for x, y in zip(actual, native)) < 0.8, (actual, native)
+    logical = frame[: 304 * scale].reshape(304, scale, 704, scale, 3).mean((1, 3))
+    target = ref.reshape(304, 2, 704, 2, 3).mean((1, 3))
+    row, col = np.ogrid[:304, :704]
+    x, y = SUN[name]
+    visible = ((col - x) ** 2 + (row - y) ** 2 > 32**2) & ((col >= 188) | (row >= 86))
+    # Windows 11 composites an 8 px rounded window corner over each
+    # end of the top edge. Measure the rendered mesh below that cutout.
+    if rounded_window:
+        visible &= (row >= 8) | ((col >= 8) & (col < 696))
+    edge = (row < 4) | (row >= 300) | (col < 4) | (col >= 700)
+    i = list(SUN).index(name)
+    vertex = logical[
+        round(304 * (0.36 + 0.11 * abs(i - 2))), round(704 * (0.34 + 0.08 * i))
+    ]
+    assert abs(vertex - [255, 218, 140]).max() <= 3, vertex
+    delta = abs(target - logical).max(2)
+    mean, p95, maximum = (
+        delta[visible].mean(),
+        np.percentile(delta[visible], 95),
+        delta[visible].max(),
+    )
+    outside = delta[visible & edge].max()
+    assert mean < 2.5 and p95 < 9 and maximum <= 15 and outside <= 6, (
+        mean,
+        p95,
+        maximum,
+        outside,
+    )
+    return {
+        "center": actual,
+        "reference": native,
+        "mean": round(float(mean), 3),
+        "p95": float(p95),
+        "maximum": float(maximum),
+        "edge": float(outside),
+    }
+
+
 def web(folder, scale, live):
     frames, sun, native = {}, {}, {}
     for step in STEPS:
@@ -162,6 +211,9 @@ def web(folder, scale, live):
             frame = frames[step] = np.asarray(image.convert("RGB"))
         sun[step] = center(frame, scale, step)
         if step not in SUN:
+            continue
+        if reference_dir := os.environ.get("DAYBREAK_SWIFTUI"):
+            native[step] = compare_sky(frame, step, "light", scale, Path(reference_dir))
             continue
         reference = pixels(ARCHIVE/"mac/swiftui"/(step+".png"), 1, swift=True)
         expected = center(reference, 1, step)
