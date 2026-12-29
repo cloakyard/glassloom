@@ -283,15 +283,21 @@ fn resolve(viewport: [u32; 2], (lens, circular): (Lens, bool)) -> Resolved {
     Resolved { footprint, radial }
 }
 
-// A moving background often leaves the same group of controls on screen.
-// Remember only the last group's copy geometry. Each pass still snapshots
-// the current drawable at its original position in paint order.
 #[derive(Default)]
-pub struct PlanCache {
+struct Group {
     viewport: [u32; 2],
     inputs: Vec<(Lens, bool)>,
     resolved: Vec<Resolved>,
     passes: Vec<Pass>,
+}
+
+// A frame can visit different batches in sequence. Retain geometry for
+// the two most recent batch sizes, never textures or drawable contents.
+// A size match only selects the inputs to check, not a reusable plan.
+#[derive(Default)]
+pub struct PlanCache {
+    current: Group,
+    previous: Option<Box<Group>>,
     single: Pass,
     #[cfg(test)]
     rebuilds: usize,
@@ -325,25 +331,49 @@ impl PlanCache {
             return std::slice::from_ref(&self.single);
         }
 
-        assert!(profiles.len() <= WINDOW);
-        if self.viewport != viewport || self.inputs.len() != profiles.len() {
-            self.viewport = viewport;
-            self.inputs.clear();
-            self.inputs.extend(profiles);
-            self.resolved.clear();
-            self.resolved
-                .extend(self.inputs.iter().map(|&p| resolve(viewport, p)));
+        let len = profiles.len();
+        if len == 0 {
+            return &[];
+        }
+        assert!(len <= WINDOW);
+        let swapped = len != self.current.inputs.len() && !self.current.inputs.is_empty();
+        if swapped {
+            // Reuse the older slot on a miss. Allocate it only when there
+            // are at least two distinct multi-lens sizes.
+            let older = self.previous.get_or_insert_with(Box::<Group>::default);
+            std::mem::swap(&mut self.current, older);
+        }
+        let group = &mut self.current;
+        // A different first draw on a size switch often means a different
+        // layout or the entire batch is moving. Rebuild directly on this
+        // miss. A matching head still requires checking every other draw.
+        let head = swapped.then(|| profiles.next().unwrap());
+        if group.viewport != viewport
+            || group.inputs.len() != len
+            || head.is_some_and(|next| next != group.inputs[0])
+        {
+            group.viewport = viewport;
+            group.inputs.clear();
+            if let Some(profile) = head {
+                group.inputs.push(profile);
+            }
+            group.inputs.extend(profiles);
+            group.resolved.clear();
+            group
+                .resolved
+                .extend(group.inputs.iter().map(|&p| resolve(viewport, p)));
         } else {
-            let dirty = self
+            let dirty = group
                 .inputs
                 .iter_mut()
-                .zip(profiles)
                 .enumerate()
-                .filter(|(_, (old, next))| **old != *next);
+                .skip(usize::from(swapped))
+                .zip(profiles)
+                .filter(|((_, old), next)| **old != *next);
             let mut moved_write = None;
             let mut changed = false;
-            for (index, (old, next)) in dirty {
-                let bounds = &mut self.resolved[index];
+            for ((index, old), next) in dirty {
+                let bounds = &mut group.resolved[index];
                 *old = next;
                 // Subpixel movement can leave every sampling bound and
                 // covered pixel unchanged. Compare until the first changed
@@ -362,24 +392,24 @@ impl PlanCache {
                 }
             }
             if !changed {
-                return &self.passes;
+                return &group.passes;
             }
             // All other reads and writes stayed fixed. When neither the old
             // nor new write can touch another lens, every pairwise dependency
             // and merge barrier is unchanged. Use one conservative envelope.
             if let Some((index, write)) = moved_write {
-                let next = self.resolved[index].footprint.write;
+                let next = group.resolved[index].footprint.write;
                 let swept = [
                     write[0].min(next[0]),
                     write[1].min(next[1]),
                     write[2].max(next[2]),
                     write[3].max(next[3]),
                 ];
-                if self.resolved.iter().enumerate().all(|(i, other)| {
+                if group.resolved.iter().enumerate().all(|(i, other)| {
                     let fp = other.footprint;
                     i == index || (!intersects(swept, fp.read) && !intersects(swept, fp.write))
                 }) {
-                    return &self.passes;
+                    return &group.passes;
                 }
             }
         }
@@ -388,10 +418,11 @@ impl PlanCache {
         {
             self.rebuilds += 1;
         }
-        self.passes.clear();
-        self.passes
-            .extend(plan_resolved(&self.resolved, self.resolved.len()));
-        &self.passes
+        group.passes.clear();
+        group
+            .passes
+            .extend(plan_resolved(&group.resolved, group.resolved.len()));
+        &group.passes
     }
 }
 
@@ -730,7 +761,7 @@ mod tests {
             let fresh = plan_tagged(viewport, group.into_iter()).collect::<Vec<_>>();
             assert_eq!(cache.prepare(viewport, group.into_iter()), fresh);
             assert_eq!(cache.rebuilds, rebuilds, "x={x}, neighbor={neighbor}");
-            assert!(cache.resolved[1] == resolve(viewport, group[1]));
+            assert!(cache.current.resolved[1] == resolve(viewport, group[1]));
         };
         check(528., 800., 1);
         check(529., 800., 1);
@@ -757,17 +788,17 @@ mod tests {
                         (circle(x, y), true)
                     })
                     .collect::<Vec<_>>();
-                let same = cache.viewport == size
+                let same = cache.current.viewport == size
                     && row
                         .iter()
-                        .zip(&cache.resolved)
+                        .zip(&cache.current.resolved)
                         .all(|(&p, old)| resolve(size, p) == *old);
                 let expected = plan_tagged(size, row.iter().copied()).collect::<Vec<_>>();
-                let moved = cache.inputs != row;
+                let moved = cache.current.inputs != row;
                 let rebuilds = cache.rebuilds;
                 assert_eq!(cache.prepare(size, row.iter().copied()), expected);
                 assert_eq!(cache.rebuilds - rebuilds, usize::from(!same));
-                assert!(cache.inputs == row);
+                assert!(cache.current.inputs == row);
                 if same {
                     stable += usize::from(moved);
                 } else {
@@ -807,6 +838,7 @@ mod tests {
                 assert_eq!(cache.prepare(size, group.iter().copied()), expected);
                 assert!(
                     cache
+                        .current
                         .resolved
                         .iter()
                         .zip(group)
@@ -825,17 +857,45 @@ mod tests {
         cache.prepare(viewport, [(a, true)].into_iter());
         assert_eq!(
             (
-                cache.inputs.capacity(),
-                cache.resolved.capacity(),
-                cache.passes.capacity()
+                cache.current.inputs.capacity(),
+                cache.current.resolved.capacity(),
+                cache.current.passes.capacity()
             ),
             (0, 0, 0)
         );
         cache.prepare(viewport, [(a, true), (b, true)].into_iter());
         cache.prepare(viewport, [(b, false)].into_iter());
-        assert!(cache.inputs == [(a, true), (b, true)]);
-        assert_eq!(cache.resolved.len(), 2);
-        assert_eq!(cache.passes.len(), 1);
+        assert!(cache.current.inputs == [(a, true), (b, true)]);
+        assert_eq!(cache.current.resolved.len(), 2);
+        assert_eq!(cache.current.passes.len(), 1);
+    }
+
+    #[test]
+    fn alternating_sizes_validate_both_slots_and_evict_the_older_group() {
+        let mut cache = PlanCache::default();
+        let mut check = |count, width, shift, rebuilds| {
+            let view = [width, 1080];
+            let group = (0..count)
+                .map(|i| {
+                    let dx = if i == count - 1 { shift } else { 0. };
+                    (circle(64. + 112. * i as f32 + dx, 128.), true)
+                })
+                .collect::<Vec<_>>();
+            let expected = plan_tagged(view, group.iter().copied()).collect::<Vec<_>>();
+            assert_eq!(cache.prepare(view, group.iter().copied()), expected);
+            assert_eq!(cache.rebuilds, rebuilds);
+        };
+        check(3, 1920, 0., 1);
+        check(8, 1920, 0., 2);
+        check(1, 1920, 0., 2);
+        check(0, 1920, 0., 2);
+        check(3, 1920, 0., 2);
+        check(8, 1920, 32., 3);
+        check(3, 1918, 0., 4);
+        check(8, 1920, 32., 4);
+        check(5, 1920, 0., 5);
+        check(8, 1920, 32., 5);
+        check(3, 1918, 0., 6);
     }
 
     #[test]
