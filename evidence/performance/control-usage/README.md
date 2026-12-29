@@ -51,9 +51,10 @@ On December 29, 2026 we traced the files loaded during a clean ES module import 
 | After sheet boundary swipes and full-screen cover routing, glassloom-6f0ab540f1976755 | 58 | 907,556 |
 | After popover attachment and anchor tracking, glassloom-68be0c32cde1475e | 58 | 910,705 |
 | After sharing slider and button feedback in the color picker, glassloom-faa2aa551b19b516 | 58 | 911,882 |
+| After Web editor undo, plain draft and mixed direction changes, glassloom-abcd77bdad9aa63f | 58 | 912,952 |
 | Surface, shader loader, button, slider, switch and picker | 20 | 387,266 |
 
-The default entry now loads 954 fewer bytes of JavaScript than before removal. Direct imports avoid another 524,616 bytes for the illustrated form. These measurements exclude compression, CSS, shaders, lazy loading, bundler optimizations and runtime timing.
+The default entry now loads 116 more bytes of JavaScript than before removal. Direct imports save 525,686 bytes for the illustrated form. These measurements exclude compression, CSS, shaders, lazy loading, bundler optimizations and runtime timing.
 
 ## Checks after removing the presets
 
@@ -122,6 +123,16 @@ Regrading edited copies rejected all 70 invalid cases. We moved each of the 14 r
 On macOS the [inspector suite](../../../scripts/test_inspect_macos.py) passed 57 tests, including the 447 scripted scenarios across 16 scenes with frame capture. The Web inspector passed 45 tests. These exercises use simulated contacts and clocks for motion studies. They do not measure physical touch latency.
 
 ### Web
+
+Four builds with the [Web editor changes](../../verification/text-editor/web/README.md) produced identical 491,003-byte ZIPs. SHA-256 was `109dd99c74c67448285bd8e794e712de23702aa7e6677727671021f4dc9184e0`. All 86 checksums passed in each archive. The default entry gained 1,070 raw JavaScript bytes and the ZIP grew by 346 bytes. The illustrated form stayed at 387,266 bytes.
+
+The [standalone consumer](../../web/consumer.json) passed Chromium, Firefox and WebKit with both source and extracted modules. The [packaged editor replay](../../verification/text-editor/web/package.jsonl) matched 120 SwiftUI text and selection states. All 72 pointer placements reached the expected insertion offsets. The [model benchmark](../../verification/text-editor/web/README.md#plain-note-cost) found that the cost of editing a plain 65,536-unit note and querying style runs fell from about 72 µs to 15 µs. A note with one bold run showed no consistent gain.
+
+The package reproduced 18 color picker, 18 popover and 24 sheet and cover records after accounting for the module ID. All 3,848 earlier interaction cases passed. Of those, 3,844 matched the preceding ZIP exactly after the same adjustment. Nine edge coordinates across four routed swipes moved at most 0.05 CSS px. Actions and final states matched. All eleven archive reports matched. Separate replays for menu selection, badges, spacing, command scopes, edge visibility, inspectors, tables and overflow agreed with the preceding ZIP after normalizing the module ID.
+
+On the M2 Max, [Chromium](../../verification/text-editor/web/package/chromium-validation.json) and [WebKit](../../verification/text-editor/web/package/webkit-validation.json) each passed 1,000 GPU restores using hardware WebGPU and WebGL 2. The recovery check excludes frame timing.
+
+#### Shared color picker controls
 
 Four builds with the [shared color picker controls](../../verification/color-picker/web/README.md) produced identical 490,657-byte ZIPs. SHA-256 was `122f69e34ff427dfaece0030638212c7ffacd6417bebf699e08a8e4cb20ca09b`. All 86 checksums passed. The default entry gained 1,177 raw JavaScript bytes and the ZIP grew by 441 bytes. The illustrated form stayed at 387,266 bytes.
 
