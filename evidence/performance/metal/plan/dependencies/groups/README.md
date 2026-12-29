@@ -10,24 +10,30 @@ Apple M2 Max, macOS 27.3.1 (26C91), Rust 1.101.0, December 29, 2026. The [optimi
 
 Each round starts cold and includes the renderer’s cache handoff. The table shows median paired savings over 12 alternating-order rounds of 3,072 planner calls after two warmup rounds. Negative values indicate extra time. The middle and first lens move ¼ px per frame, whole groups move 1 px and resizing alternates between 1920 × 1080 and 1918 × 1078.
 
-| Batches | Motion | [First](first.csv) | [Repeat](repeat.csv) |
-| --- | --- | ---: | ---: |
-| 3 + 8 | Still | 84.6% | 84.6% |
-| 8 + 24 | Still | 89.4% | 94.3% |
-| 8 + 32 | Still | 93.5% | 90.1% |
-| 24 + 32 | Still | 90.5% | 90.4% |
-| 3 + 8 | Middle lens | 65.2% | 70.1% |
-| 8 + 24 | Middle lens | 77.4% | 76.4% |
-| 8 + 32 | Middle lens | 78.3% | 76.6% |
-| 24 + 32 | Middle lens | 82.5% | 84.1% |
-| 3 + 8 | First lens | −6.5% | −7.2% |
-| 3 + 8 | All moving | −6.7% | −5.7% |
-| 8 + 24 | All moving | −0.1% | −48.4% |
-| 8 + 32 | Resizing | −54.4% | −35.8% |
-| 8 + 8 | Still | 19.8% | −5.4% |
-| 3 + 8 + 24 | Still | 1.9% | −3.0% |
+| Batches | Motion | [First](first.csv) | [Repeat](repeat.csv) | [Quiet](third.csv) | [Quiet repeat](fourth.csv) |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 3 + 8 | Still | 84.6% | 84.6% | 84.0% (12/12) | 84.7% (12/12) |
+| 8 + 24 | Still | 89.4% | 94.3% | 89.3% (12/12) | 89.5% (12/12) |
+| 8 + 32 | Still | 93.5% | 90.1% | 90.5% (12/12) | 90.6% (12/12) |
+| 24 + 32 | Still | 90.5% | 90.4% | 90.4% (12/12) | 90.5% (12/12) |
+| 3 + 8 | Middle lens | 65.2% | 70.1% | 65.2% (12/12) | 66.1% (12/12) |
+| 8 + 24 | Middle lens | 77.4% | 76.4% | 79.7% (12/12) | 79.5% (12/12) |
+| 8 + 32 | Middle lens | 78.3% | 76.6% | 80.4% (12/12) | 80.8% (12/12) |
+| 24 + 32 | Middle lens | 82.5% | 84.1% | 82.5% (12/12) | 82.7% (12/12) |
+| 3 + 8 | First lens | −6.5% | −7.2% | −6.3% ( 0/12) | −6.1% ( 1/12) |
+| 3 + 8 | All moving | −6.7% | −5.7% | −5.0% ( 0/12) | −5.8% ( 0/12) |
+| 8 + 24 | All moving | −0.1% | −48.4% | −0.5% ( 4/12) | −1.6% ( 3/12) |
+| 8 + 32 | Resizing | −54.4% | −35.8% | −0.5% ( 4/12) | −4.9% ( 3/12) |
+| 8 + 8 | Still | 19.8% | −5.4% | −2.2% ( 3/12) | −3.9% ( 2/12) |
+| 3 + 8 + 24 | Still | 1.9% | −3.0% | −2.1% ( 4/12) | −3.4% ( 2/12) |
 
-**The consistent gains apply to two recurring, distinct sizes with stable or partially moving inputs.** All 24 pairs in each of those eight cases favored the revised planner. A change to the first lens, continuous resizing or eviction can cost more. Both runs overlapped other simulator activity on the Mac. Large variation in the full-motion and resize controls warrants a quiet repeat before estimating these costs. These CPU timings exclude the GPU and presentation, and do not establish a Windows speedup.
+**Two recurring sizes benefit most when their geometry is stable or only the middle lens moves.** The first two captures overlapped simulator activity. In the next two, the simulators, VMs and browser tests were stopped. Median planning time in those repeats fell by 84.0–90.6% for stationary groups and 65.2–82.7% with the middle lens moving. All 24 paired rounds per case favored the new planner in these eight scenarios.
+
+When the whole 3 + 8 layout moved, the planner used 5.0–5.8% more time. Changing the first lens added 6.1–6.3% and resizing added 5.6–6.2% for that pair. The 8 + 32 resize penalty was 0.5–4.9% with the other tests stopped. Equal sizes and three rotating sizes can still cost extra. These timings measure planner CPU on one Mac. GPU time, end-to-end frame latency and Windows performance need separate measurements.
+
+## Rendering
+
+On [the revised renderer](environment.json), 1,584 ordered offscreen Metal draws matched the staged return across three symbols and two appearances. The parsed results matched the earlier [margin](../offscreen/margins.json), [circle](../offscreen/circles.json), [region](../offscreen/regions.json), [travel](../offscreen/travel.json) and [upload](../offscreen/uploads.json) reports. All 30 [batch results](../offscreen/batches.json) matched after excluding GPU timings. The shader digest was unchanged.
 
 ## Reproduce
 
@@ -37,5 +43,9 @@ From the repository root, use the saved data or capture a fresh run with the bas
 study=evidence/performance/metal/plan/dependencies/groups
 python3 "$study/measure.py" "$study/first.csv"
 python3 "$study/measure.py" "$study/repeat.csv"
-python3 "$study/measure.py" --capture "$(mktemp -d)/new.csv"
+python3 "$study/measure.py" "$study/third.csv"
+python3 "$study/measure.py" "$study/fourth.csv"
+tmp=$(mktemp -d)
+python3 "$study/measure.py" --capture "$tmp/new.csv"
+./scripts/replay-metal "$tmp/offscreen"
 ```
