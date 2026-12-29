@@ -18,6 +18,7 @@ python=${PYTHON:-python3}
 "$python" scripts/verify-material-contrast.py
 "$python" scripts/verify-notebook-layout.py | diff -u evidence/verification/notebook-layout/results.json -
 node site/scripts/test-window-visibility.mjs
+"$python" scripts/verify-share-preview.py
 "$python" -m unittest scripts.test_atlas_desktop scripts.test_quill_desktop scripts.test_disclosure_table
 "$python" scripts/verify-atlas-desktop.py | diff -u evidence/verification/atlas-desktop/results.json -
 "$python" scripts/verify-quill-desktop.py | diff -u evidence/verification/text-editor/desktop/results.json -

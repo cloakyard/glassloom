@@ -425,6 +425,9 @@ on:
       - 'site/scripts/test-calendar-handoff.mjs'
       - 'site/scripts/test-confirmation-handoff.mjs'
       - 'site/scripts/test-share-handoff.mjs'
+      - 'site/scripts/test-share-preview.mjs'
+      - 'scripts/verify-share-preview.py'
+      - 'evidence/verification/share-preview/**'
       - 'site/scripts/test-modal-handoff.mjs'
       - 'site/scripts/test-refresh-handoff.mjs'
       - 'site/scripts/test-column-focus.mjs'
@@ -1101,6 +1104,7 @@ jobs:
             evidence/verification/dispatch-replay
             evidence/verification/folio
             evidence/verification/window-visibility
+            evidence/verification/share-preview
             evidence/interaction/material/swiftui
             evidence/interaction/apple-27/catalog/windows
             evidence/verification/window-scenes
@@ -1189,6 +1193,7 @@ jobs:
           /usr/bin/python3 scripts/verify-document-scenes.py > "$RUNNER_TEMP/document-scenes.json"
           diff -u evidence/verification/document-scenes/results.json "$RUNNER_TEMP/document-scenes.json"
           /usr/bin/python3 scripts/verify-material-contrast.py
+          /usr/bin/python3 scripts/verify-share-preview.py
           /usr/bin/python3 scripts/verify-notebook-layout.py > "$RUNNER_TEMP/notebook-layout.json"
           diff -u evidence/verification/notebook-layout/results.json "$RUNNER_TEMP/notebook-layout.json"
           /usr/bin/python3 -m unittest scripts.test_atlas_desktop scripts.test_quill_desktop scripts.test_disclosure_table
@@ -1522,6 +1527,8 @@ jobs:
           node site/scripts/test-lazy-picker-handoff.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/lazy-picker-handoff.jsonl"
           node site/scripts/test-confirmation-handoff.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/confirmation-handoff.jsonl"
           node site/scripts/test-share-handoff.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/share-handoff.jsonl"
+          node site/scripts/test-share-preview.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/share-preview.jsonl"
+          /usr/bin/python3 scripts/verify-share-preview.py --web "$RUNNER_TEMP/share-preview.jsonl"
           node site/scripts/test-calendar-handoff.mjs "${modules[0]}" > "$RUNNER_TEMP/calendar-handoff.json"
           node site/scripts/test-modal-handoff.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/modal-handoff.jsonl"
           node site/scripts/test-refresh-handoff.mjs "${modules[0]}" > "$RUNNER_TEMP/refresh-handoff.json"
