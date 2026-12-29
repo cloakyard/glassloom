@@ -209,7 +209,7 @@
   }
 }
 
-.gl-color-picker { width: max(264px, 16rem); font-size: .875rem; }
+.gl-color-picker { container-type: inline-size; width: max(264px, 16rem); font-size: .875rem; }
 .gl-color-picker label:not([hidden]) {
   margin-block: 8px;
   display: grid;
@@ -217,22 +217,24 @@
   align-items: center;
   gap: .4em;
 }
-.gl-color-picker span { text-align: end; font-variant-numeric: tabular-nums; }
-.gl-color-picker input { width: 100%; min-width: 0; height: 24px; margin: 0; }
+.gl-color-picker label > span:last-child { text-align: end; font-variant-numeric: tabular-nums; }
+.gl-color-picker .gl-media-slider { min-width: 0; height: 24px; color: light-dark(#007aff,#0a84ff); }
+.gl-color-picker .gl-media-thumb { color: var(--gl-media-thumb,white); }
 .gl-color-picker > div { display: flex; justify-content: end; flex-wrap: wrap; gap: .5em; }
-.gl-color-picker button {
-  padding: 6px 14px;
-  font: inherit;
-  color: inherit;
-  background: light-dark(#0001, #fff2);
-  border-radius: 15px;
-  border: 1px solid transparent;
-  cursor: pointer;
+.gl-color-picker button.gl-button > span { min-height: 32px; padding: 6px 14px; }
+.gl-color-picker button.gl-button:last-child > span {
+  color: white;
+  background: color-mix(in srgb,#185aca,black calc(20% * var(--gl-pressure,0)));
 }
-.gl-color-picker button:last-child { color: white; background: #185aca; }
+/* A pane can be narrow even when the tablet is wide. Keep the rail
+   usable when the channel name and digits grow with the type size. */
+@container (max-width: 13em) {
+  .gl-color-picker label:not([hidden]) { grid-template-columns: 1fr auto; }
+  .gl-color-picker .gl-media-slider { grid-column: 1 / -1; grid-row: 2; }
+}
 @media (max-width: 32rem) {
   .gl-color-picker label:not([hidden]) { grid-template-columns: 1fr auto; }
-  .gl-color-picker input { grid-column: 1 / -1; grid-row: 2; }
+  .gl-color-picker .gl-media-slider { grid-column: 1 / -1; grid-row: 2; }
 }
 
 /* Logical axes follow the host's writing mode and text direction. */
@@ -765,7 +767,7 @@ fieldset.gl-box > .gl-box-body {
   color: inherit; font: inherit; cursor: pointer;
 }
 .gl-overflow[data-gl-touch] button[role^=menuitem] { min-height: 44px; }
-.gl-color-picker[data-gl-touch] :is(input,button) { min-height: 44px; }
+.gl-color-picker[data-gl-touch] :is(.gl-media-slider,button.gl-button > span) { min-height: 44px; }
 .gl-overflow [role^=menuitem]:disabled { color: GrayText; cursor: default; }
 .gl-overflow [role^=menuitem]:enabled:is(:hover, :focus) { background: Highlight; color: HighlightText; }
 /* The menu item already announces the state through aria-checked. */

@@ -1324,9 +1324,13 @@ const picker = mountColorPicker({
 });
 ```
 
-Each array holds red, green, blue and opacity as integer bytes. `picker.value` returns a copy of the saved color. Pass `supportsOpacity: false` for RGB only. Escape, Cancel, an outside click or loss of the opener rolls back a live preview. The outside click is consumed. `picker.setValue(bytes)` replaces the saved color and closes an open dialog. It ends any slider preview silently, so an old color cannot reach `onChange` or `onCommit` during focus return. Use `destroy()` on either controller when removing the view.
+Each array holds red, green, blue and opacity as integer bytes from 0 to 255. `picker.value` returns a copy of the saved color. The picker uses the shared media sliders and glass buttons. Each range exposes its channel name and byte value and supports the browser’s arrow keys, Home and End. On touch the hit regions are at least 44 px high. Inside a narrow panel the name and number move above the rail.
 
-The [40-state replay](../../evidence/web/palette.json) measures content rectangles, focus, sliders, commit counts and pixels over black and white. The [attachment replay](../../evidence/verification/popover-attachment/README.md) compares all four placements, touch interruption and the settled upper arrow against recorded SwiftUI geometry. Live native animation, wide-gamut color and system color panels still need comparison.
+Pass `supportsOpacity: false` for RGB only, or supply a function to choose the mode each time the picker opens. RGB mode hides Opacity and previews an opaque color. Only Done saves it. When a focus handler opens the same picker again, the previous edit finishes before the next draft begins.
+
+Escape, Cancel, an outside click or loss of the opener rolls back a live preview. The outside click is consumed. `picker.setValue(bytes)` replaces the saved color and closes an open dialog. It ends any slider preview silently, so an old color cannot reach `onChange` or `onCommit` during focus return. Use `destroy()` on either controller when removing the view.
+
+The [40-state replay](../../evidence/web/palette.json) measures content rectangles, focus, sliders, commit counts and pixels over black and white. The [color picker replay](../../evidence/verification/color-picker/web/README.md) tests focus handoff, touch interruption, host replacement and channel values. The [attachment replay](../../evidence/verification/popover-attachment/README.md) compares all four placements, touch interruption and the settled upper arrow against recorded SwiftUI geometry. Live native animation, wide-gamut color and system color panels still need comparison.
 
 ## Route commands and customize tools
 

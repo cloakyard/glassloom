@@ -108,7 +108,10 @@ import "../../../../ports/web/layout.css";
   });
   const panel = mountPopover({opener: details, dialog: get("dialog"), initial: get("#done"), boundary: board, fallbackFocus: get("#edit"),
     edge: () => ({above: "top", left: "leading", right: "trailing"}[anchor.value] ?? "bottom")});
-  anchor.addEventListener("change", () => { board.dataset.anchor = anchor.value; });
+  anchor.addEventListener("change", () => {
+    board.dataset.anchor = anchor.value;
+    panel.reposition();
+  });
   get("#done").addEventListener("click", () => panel.dismiss());
   glass.addEventListener("change", () => { lens.hidden = !glass.checked; surface.invalidate(); });
   strength.addEventListener("input", () => surface.invalidate());

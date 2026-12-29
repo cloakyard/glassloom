@@ -2,7 +2,8 @@ import {availableArea, intersect} from "./editing-viewport.mjs";
 import {bindBackdropTap,dialogNavigation,disabledRegion,preventReturnRepeat,touchActivation} from "./contact.mjs";
 import {menuAnchor,touchMenuPosition} from "./menu-motion.mjs";
 import {modalFocusReturn,presentationMotion} from "./presentation.mjs";
-import {mountTouchSlider} from "./slider.mjs";
+import {mountMediaSlider} from "./media-slider.mjs";
+import {mountGlassButton} from "./button.mjs";
 
 // Match GlassPopover's logical edges, gap and fallback order. Use viewport
 // coordinates throughout so a native top-layer dialog escapes clipped parents.
@@ -82,7 +83,7 @@ export function mountPopover({opener, dialog, boundary, initial, fallbackFocus, 
   const events = new AbortController();
   const options = {signal: events.signal};
   const win = opener.ownerDocument.defaultView;
-  let frame = 0, active = false, source, returnFocus, tracking, motion, paintedSide;
+  let frame = 0, active = false, closing = false, reopen, source, returnFocus, tracking, motion, paintedSide;
   const movement = new Map();
   function unwatch() {
     for (const observer of movement.values()) observer.disconnect();
@@ -104,11 +105,21 @@ export function mountPopover({opener, dialog, boundary, initial, fallbackFocus, 
     // Native close can synchronously restore focus and replace this
     // controller. Do not overwrite the next owner's accessibility state.
     opener.setAttribute("aria-expanded", "false");
-    if (dialog.open) dialog.close(reason);
-    const target = reason === "anchorHidden" || !commandAvailable(opener) || !opener.getClientRects().length
-      ? fallbackFocus : opener;
-    restore(previous && commandAvailable(previous) && previous.getClientRects().length ? previous : target);
-    onClose?.(reason);
+    // Focus callbacks can reopen the *same* popover synchronously. Finish
+    // the old draft before the next onOpen initializes its replacement.
+    closing = true;
+    try {
+      if (dialog.open) dialog.close(reason);
+      const target = reason === "anchorHidden" || !commandAvailable(opener) || !opener.getClientRects().length
+        ? fallbackFocus : opener;
+      restore(previous && commandAvailable(previous) && previous.getClientRects().length ? previous : target);
+      onClose?.(reason);
+    } finally {
+      closing = false;
+      const next = reopen;
+      reopen = undefined;
+      next?.();
+    }
   }
   const visibility = new win.IntersectionObserver(entries => {
     if (!entries.at(-1).isIntersecting) dismiss("anchorHidden");
@@ -230,6 +241,7 @@ export function mountPopover({opener, dialog, boundary, initial, fallbackFocus, 
     if (event.button === 0 && editing()) event.preventDefault();
   },options);
   function open(event) {
+    if (closing) { reopen = () => open(event); return; }
     // A native form can close the previous session before its queued
     // close event arrives. Finish it without losing the new activation.
     if (active && !dialog.open) dismiss("closed");
@@ -326,6 +338,7 @@ export function mountColorPicker({opener, label, value, supportsOpacity = true, 
   dialog.className = "gl-color-picker";
   dialog.setAttribute("aria-label", label);
   dialog.append(element("strong", label));
+  opener.ownerDocument.body.append(dialog);
   const channels = ["Red", "Green", "Blue", "Opacity"].map((name, index) => {
     const row = element("label", name);
     const slider = element("input");
@@ -334,25 +347,40 @@ export function mountColorPicker({opener, label, value, supportsOpacity = true, 
     slider.setAttribute("aria-label", name);
     const number = element("span");
     number.setAttribute("aria-hidden", "true");
-    row.append(slider, number);
+    const track = element("span");
+    track.append(slider);
+    row.append(track, number);
     dialog.append(row);
-    slider.addEventListener("input", () => {
-      draft[index] = slider.valueAsNumber;
+    const control = mountMediaSlider(slider);
+    function readout() {
+      if (number.textContent === slider.value) return;
       number.textContent = slider.value;
+      slider.setAttribute("aria-valuetext",slider.value+" of 255");
+    }
+    slider.addEventListener("input", () => {
+      if (!dialog.open || row.hidden) return;
+      draft[index] = slider.valueAsNumber;
+      readout();
       onChange?.([...draft]);
     });
-    return {row, slider, number, touch:mountTouchSlider(slider)};
+    return {row, slider, control, readout};
   });
   function displayDraft() {
-    channels.forEach(({touch, number}, i) => {
-      touch.setValue(draft[i]);
-      number.textContent = String(draft[i]);
+    channels.forEach(({control, readout}, i) => {
+      control.setValue(draft[i]);
+      readout();
     });
   }
-  const actions = element("div"), cancel = element("button", "Cancel"), done = element("button", "Done");
-  actions.append(cancel, done);
+  const actions = element("div");
   dialog.append(actions);
-  opener.ownerDocument.body.append(dialog);
+  const buttons = ["Cancel","Done"].map((text,index) => {
+    const button = element("button");
+    button.append(element("span",text));
+    actions.append(button);
+    const control = mountGlassButton(button,{escapeOwner:dialog});
+    button.addEventListener("click", () => panel.dismiss(index ? "commit" : "cancel"));
+    return control;
+  });
   const panel = mountPopover({...placement, opener, dialog, initial: channels[0].slider,
     onOpen() {
       draft = [...saved];
@@ -360,10 +388,16 @@ export function mountColorPicker({opener, label, value, supportsOpacity = true, 
       channels[3].row.hidden = !alpha;
       if (!alpha) draft[3] = 255;
       displayDraft();
+    },
+    onShow(...args) {
+      // A host reacting to an RGB-only preview can call setValue or
+      // cancel synchronously. The panel must already own this edit.
       if (draft[3] !== saved[3]) onChange?.([...draft]);
+      if (dialog.open) placement.onShow?.(...args);
     },
     onClose(reason) {
-      for (const channel of channels) channel.touch.cancel();
+      for (const channel of channels) channel.control.cancel();
+      for (const button of buttons) button.cancel();
       if (reason === "commit") {
         saved = [...draft];
         onCommit?.([...saved]);
@@ -373,8 +407,6 @@ export function mountColorPicker({opener, label, value, supportsOpacity = true, 
       }
     },
   });
-  done.addEventListener("click", () => panel.dismiss("commit"));
-  cancel.addEventListener("click", () => panel.dismiss("cancel"));
   return {open: panel.open, cancel: () => panel.dismiss("cancel"), get value() { return [...saved]; },
     setValue(next) {
       saved = rgba(next);
@@ -384,7 +416,12 @@ export function mountColorPicker({opener, label, value, supportsOpacity = true, 
       displayDraft();
       panel.dismiss("reset");
     },
-    destroy() { panel.destroy(); for (const channel of channels) channel.touch.destroy(); dialog.remove(); }};
+    destroy() {
+      panel.destroy();
+      for (const channel of channels) channel.control.destroy();
+      for (const button of buttons) button.destroy();
+      dialog.remove();
+    }};
 }
 
 // A named help button opens the caller's content. Share placement, focus
