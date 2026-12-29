@@ -86,9 +86,9 @@
 .gl-paper strong { font-size: 1.375rem; line-height: 1.3; }
 .gl-paper p { margin: 0; white-space: pre-wrap; max-height: 4.5em; overflow: auto; }
 .gl-launch-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 5em), 1fr)); }
-/* Six actions share one row on a tablet. Keep room for the whole label
-   inside each flexible column without narrowing the touch target. */
-.gl-launch-actions button { padding-inline: 6px; }
+/* A 5em tablet column can be just 70px. Reserve 60px for wider system
+   labels without shrinking the target. Long translations may still wrap. */
+.gl-launch-actions button { padding-inline: 4px; }
 .gl-file-status { padding: 12px 20px; background: light-dark(#18585f,#183841); color: white; overflow-wrap: anywhere; }
 .gl-file-status[data-kind=error] { background: #963f2d; }
 .gl-library { padding: 14px 20px; background: var(--paper); }
