@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
 import {mkdir, readFile, readdir, writeFile} from "node:fs/promises";
 import {basename, join, resolve} from "node:path";
-import {fileURLToPath} from "node:url";
+import {fileURLToPath, pathToFileURL} from "node:url";
 import sharp from "sharp";
 import {chromium, firefox, webkit} from "playwright";
 import {tabKey} from "./tab-key.mjs";
@@ -17,6 +17,22 @@ const source = fixture || fileURLToPath(new URL("../../evidence/verification/gla
 const {os, samples} = JSON.parse(await readFile(join(source, "samples.json")));
 assert.equal(samples.length, 16);
 assert.match(os, /Version 27\./);
+// Reject conflicting shape modes before recording any GPU work. Verify
+// clockwise packing without relying on one visually symmetric sample.
+const {lensParameters} = await import(pathToFileURL(join(root,"glass.mjs")));
+const lens = {x:0,y:0,width:120,height:96,scale:2};
+const outline = radii => lensParameters({...lens,radii});
+const readCorners = p => [20,25,26,27].map(i => p[i]);
+assert.deepEqual(readCorners(outline([8,12,16,4])),[16,24,32,8]);
+assert.deepEqual(readCorners(outline([64,4,50,3])),[128,8,100,6]);
+assert.deepEqual(readCorners(outline([64,60,8,3])),[96,96,16,6]);
+assert.deepEqual(readCorners(lensParameters({...lens,radius:12})),[0,0,0,0]);
+for (const invalid of [{radii:[1,2,3]}, {radii:[NaN,0,0,0]}, {radii:[1,2,-1,3]},
+    {ellipse:true,radius:24}, {ellipse:true,continuous:true}, {ellipse:true,group:{}},
+    {ellipse:true,role:"slider",controlBevel:"track"}, {ellipse:true,standard:{thickness:"thin"}},
+    {ellipse:true,radii:[2,4,6,8]}]) {
+  assert.throws(() => lensParameters({...lens,...invalid}), RangeError);
+}
 await mkdir(output, {recursive:true});
 const html = `<!doctype html><link rel="stylesheet" href="/layout.css">
 <style>body{margin:0}main{position:relative;width:480px;height:160px;background:black}
@@ -56,6 +72,16 @@ async function setup({backend, samples, scale}) {
     test.continuous = continuous;
   }
   const finish = () => test.shift === null ? {brightness:1, rim:0, highlight:0, halo:0} : {strength:test.strength};
+  // Logical radii must be resolved afresh after a direction change.
+  const sample = shapeLayer(uneven);
+  const boundsForProbe = {width:120,height:96};
+  uneven.style.setProperty("--gl-top-leading","24px");
+  for (const dir of ["ltr","rtl"]) {
+    uneven.dir = dir;
+    const values = sample.material(boundsForProbe,scale,false).radii;
+    if (values[dir === "rtl" ? 1 : 0] !== 24) throw new Error("Missing logical corner");
+  }
+  uneven.style.removeProperty("--gl-top-leading");
   const layers = [shapeLayer(ellipse,finish), shapeLayer(uneven,() => ({...finish(),continuous:test.continuous})),
     shapeLayer(concentric,() => ({...finish(),continuous:true}))];
   set(0);

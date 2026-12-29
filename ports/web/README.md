@@ -917,7 +917,11 @@ panel.style.borderRadius = "1.5rem";
 surface.invalidate();
 ```
 
-[shapeLayer](surface.mjs) reads the computed CSS radius on each draw, clamps it to half the shorter side and passes the finish to the shared renderer. It works with any element with a uniform circular radius specified as a length. The shader supports one radius per lens. Keep ellipses and uneven corners in CSS. An unsupported radius triggers the surface’s opaque fallback. Changes to the radius alone need `invalidate()`. The library and photo browser use this helper for their controls.
+[shapeLayer](surface.mjs) reads the computed physical radii after layout on every draw. Use a CSS length for each corner or set all corners to `50%` to fill an ellipse. Logical corners follow the element’s writing direction. Set `continuous: true` for continuous rectangular corners. Leave it off for ellipses. Other percentages and two-axis corner lengths trigger the opaque fallback. Call `surface.invalidate()` when changing the radius or direction without resizing.
+
+For a custom renderer pass `ellipse: true` or `radii: [topLeft, topRight, bottomRight, bottomLeft]` in CSS pixels in place of `radius`. Use these outlines on individual glass lenses. Standard materials, joined groups and control bevels keep their existing outlines. An uneven circular corner may extend past the midpoint if its neighbors leave space. For oversized radii, CSS scales overlapping arcs proportionally. To use SwiftUI’s independent limits, apply `createContainerShape(frame, corners).radiiIn(frame)` to the element’s border radius first.
+
+The [Web mask comparison](../../evidence/verification/glass-shape-masks/README.md) covers both live renderers on Apple Silicon and software rendering, plus fallback controls in three browser engines. The HTML button owns focus, taps and its accessible name. CSS fallback edges remain circular when the glass uses continuous corners.
 
 The [2× replay](../../evidence/web/layout.json) checks stack masks, divider contrast, clipped hits, 21 shape clicks, text baselines, link routing and the accessible text of all three labels. Across both appearances and three engines, the lowest SwiftUI silhouette overlap was 99.7% for fills and 95.5% for inside borders. Chromium rounded some painted edges by half a CSS pixel. The two measured lines matched SwiftUI heights, with width differences up to 5.5 CSS pixels. These comparisons use system fonts and browser accessibility snapshots. Spoken labels and hardware WebGPU remain open.
 
@@ -1721,7 +1725,20 @@ const scene = mountCanvas(canvas, {width: 160, height: 128, draw(layer) {
 canvas.onclick = e => select(scene.hitTest(e.clientX, e.clientY));
 ```
 
-For a rounded rectangle, `relative(child)` subtracts the smallest edge gap from each radius and clamps to the child size. Pass a number for equal radii or an object with `topLeading`, `topTrailing`, `bottomLeading` and `bottomTrailing`. The third argument to `createContainerShape` accepts `{direction: "rtl", style: "continuous"}` for mirrored continuous corners. Defaults are left to right and circular. Use `{shape: "circle"}` or `{shape: "capsule"}` for a shape sized from the child. Both ignore the radius argument. The explicit `concentric(child)` method always makes a continuous rounded rectangle.
+For a rounded rectangle, `relative(child)` subtracts the smallest edge gap from each radius and clamps to the child size. Pass a number for equal radii or an object with `topLeading`, `topTrailing`, `bottomLeading` and `bottomTrailing`. The third argument to `createContainerShape` accepts `{direction: "rtl", style: "continuous"}` for mirrored continuous corners. Defaults are left to right and circular. Use `{shape: "circle"}` or `{shape: "capsule"}` for a shape sized from the child. Both ignore the radius argument. The explicit `concentric(child, minimum)` method makes a continuous rounded rectangle. Each corner uses the larger adjacent inset. Supply a nonnegative minimum radius, which defaults to zero. The shorter side of the child limits the result.
+
+For a glass child, use the same four values on the host and the renderer. Both rectangles below are measured in the same viewport coordinates. Refresh the radii whenever either rectangle moves or resizes.
+
+```js
+const container = createContainerShape(parent.getBoundingClientRect(), 38, {
+  direction: getComputedStyle(parent).direction,
+});
+const corners = container.concentricRadiiIn(child.getBoundingClientRect(), 12);
+child.style.borderRadius = corners.map(r => r + "px").join(" ");
+const layer = shapeLayer(child, () => ({continuous: true}));
+```
+
+Add `layer` to the surface’s layer array. The page supplies the container bounds and radius. The browser cannot infer the operating system’s window corners.
 
 To inherit the nearest container, wrap a group in `layer.container(parent, group => ...)` and call `group.relative(child)` inside it. Keep parent and child frames in the same drawing space. Wrap the whole group in `translated(x, y, paint)`, `transformed([a,b,c,d,tx,ty], paint)` or `clipped(path, paint)` to position or mask it.
 
