@@ -199,6 +199,36 @@ on:
       - 'scripts/verify-folio-desktop.py'
       - 'scripts/test_folio_desktop.py'
       - 'reference/interaction/FolioReplay.rs'
+      - 'scripts/verify-material.py'
+      - 'scripts/verify-web-material.py'
+      - 'ports/studio.steps'
+      - 'ports/material.steps'
+      - 'reference/interaction/NotebookCommands.swift'
+      - 'site/scripts/test-material-package.mjs'
+      - 'site/scripts/test-window-visibility.mjs'
+      - 'evidence/verification/window-visibility/**'
+      - 'site/scripts/test-notebook-layout.mjs'
+      - 'site/src/notebook.ts'
+      - 'site/src/pages/showcase/notebook.astro'
+      - 'site/scripts/test-notebook.mjs'
+      - 'evidence/interaction/material/swiftui/**'
+      - 'evidence/verification/document-scenes/**'
+      - 'scripts/verify-document-scenes.py'
+      - 'scripts/test_document_scenes.py'
+      - 'reference/interaction/StudioReplay.rs'
+      - 'crates/glassloom/examples/studio.rs'
+      - 'crates/glassloom/examples/studio/**'
+      - 'evidence/verification/material-contrast/**'
+      - 'scripts/verify-material-contrast.py'
+      - 'scripts/test_material_contrast.py'
+      - 'reference/interaction/MaterialReplay.rs'
+      - 'crates/glassloom/examples/material.rs'
+      - 'crates/glassloom/examples/material/**'
+      - 'evidence/verification/notebook-layout/**'
+      - 'scripts/verify-notebook-layout.py'
+      - 'scripts/test_notebook_layout.py'
+      - 'reference/interaction/DeskReplay.rs'
+      - 'crates/glassloom/examples/notebook/**'
       - 'scripts/verify-atlas.py'
       - 'scripts/verify-quill.py'
       - 'ports/quill.steps'
@@ -1066,6 +1096,13 @@ jobs:
             evidence/verification/almanac
             evidence/verification/dispatch-replay
             evidence/verification/folio
+            evidence/verification/window-visibility
+            evidence/interaction/material/swiftui
+            evidence/interaction/apple-27/catalog/windows
+            evidence/verification/window-scenes
+            evidence/verification/document-scenes
+            evidence/verification/material-contrast
+            evidence/verification/notebook-layout
             crates/glassloom/examples/quill
             evidence/verification/atlas-desktop
             evidence/verification/text-editor/desktop
@@ -1143,6 +1180,13 @@ jobs:
           diff -u evidence/verification/dispatch-replay/results.json "$RUNNER_TEMP/dispatch-layout.json"
           /usr/bin/python3 scripts/verify-folio-desktop.py > "$RUNNER_TEMP/folio-desktop.json"
           diff -u evidence/verification/folio/desktop/results.json "$RUNNER_TEMP/folio-desktop.json"
+          /usr/bin/python3 -m unittest scripts.test_document_scenes scripts.test_notebook_layout
+          /usr/bin/python3 scripts/test_material_contrast.py
+          /usr/bin/python3 scripts/verify-document-scenes.py > "$RUNNER_TEMP/document-scenes.json"
+          diff -u evidence/verification/document-scenes/results.json "$RUNNER_TEMP/document-scenes.json"
+          /usr/bin/python3 scripts/verify-material-contrast.py
+          /usr/bin/python3 scripts/verify-notebook-layout.py > "$RUNNER_TEMP/notebook-layout.json"
+          diff -u evidence/verification/notebook-layout/results.json "$RUNNER_TEMP/notebook-layout.json"
           /usr/bin/python3 -m unittest scripts.test_atlas_desktop scripts.test_quill_desktop scripts.test_disclosure_table
           /usr/bin/python3 scripts/verify-atlas-desktop.py > "$RUNNER_TEMP/atlas-desktop.json"
           diff -u evidence/verification/atlas-desktop/results.json "$RUNNER_TEMP/atlas-desktop.json"
@@ -1468,6 +1512,7 @@ jobs:
           node site/scripts/test-search-handoff.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/search-handoff.jsonl"
           node site/scripts/test-window-handoff.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/window-handoff.jsonl"
           node site/scripts/test-window-scenes.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/window-scenes.jsonl"
+          node site/scripts/test-window-visibility.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/window-visibility.jsonl"
           node site/scripts/test-tree-handoff.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/tree-handoff.jsonl"
           node site/scripts/test-lazy-picker-handoff.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/lazy-picker-handoff.jsonl"
           node site/scripts/test-confirmation-handoff.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/confirmation-handoff.jsonl"
