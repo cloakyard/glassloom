@@ -2024,7 +2024,9 @@ const scrubber = mountMediaSlider(field, {
 });
 ```
 
-If the initial press is already one `duration` late, the control ignores it. During a drag it skips expired previews. If the last move and lift both arrive late with timestamps within `liftWindow`, a fast drag can commit the projected position immediately. The control uses the two most recent positions and skips the expired animation. Fresh movement resumes tracking. Cancellation or a replacement value still takes precedence.
+If the initial press is already one `duration` late, the control ignores it. During a drag it skips expired previews. When the final move and lift both arrive late with timestamps within `liftWindow`, a fast drag can commit the projected position immediately. The control uses the same distance calculation as a live release. It subtracts the last move's change in value before applying `maxTravel` to the remaining throw. This keeps a quick reversal moving in the intended direction even with a short travel limit.
+
+A drag that returns to the initial grip restores the starting value without committing a seek. Fresh movement resumes tracking. Cancellation or a replacement value still takes precedence. Keep the default `lateInput: "precise"` to stop at the lift position after a stall.
 
 ## Search a collection
 

@@ -50,19 +50,23 @@ function momentum(settings) {
     delivered:sampling==="delivered",settle:lateInput==="settle",lastWeight,liftWindow,launch};
 }
 
-// The display can stall after the grip is established. A move and lift
-// delivered together after the spring has expired have never been painted.
-// Project once from the preceding binding, without showing the stale move
-// or starting an animation. A real hold or a fresh up keeps normal tracking.
+// Account for travel already applied to the binding before limiting
+// the remaining throw. A capped throw must never rewind a quick move.
+function projectionDistance(speed,projection,covered,limit) {
+  return Math.min(limit,Math.max(0,Math.abs(speed)*projection/1000-covered));
+}
+
+// A move and lift can arrive together after the entire flight expired.
+// Recover the same landing directly, without painting a stale preview.
 function settledValue(active,glide,value,released) {
   const {kinetic:k,low,high,reversed,length} = active;
   const gap = released-k.time;
-  if (!k.pending || !k.advance || !active.scrubbing || gap<0 || gap>glide.liftWindow ||
+  if (k.pending==null || !k.advance || !active.scrubbing || gap<0 || gap>glide.liftWindow ||
       value<=low || value>=high || !glide.projection || Math.abs(k.speed)<glide.minSpeed)
     return value;
-  const distance = Math.min(glide.maxTravel,Math.abs(k.speed)*glide.projection/1000);
+  const distance = projectionDistance(k.speed,glide.projection,k.advance,glide.maxTravel);
   const direction = Math.sign(k.speed)*(reversed ? -1 : 1);
-  return Math.max(low,Math.min(high,k.pending.from+direction*distance*(high-low)/length));
+  return Math.max(low,Math.min(high,value+direction*distance*(high-low)/length));
 }
 
 // The native range retains labels, focus, keyboard and ordinary mouse handling.
@@ -258,7 +262,7 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
       // Finger velocity determines the throw. Only subtract travel
       // already applied to the binding. During pickup, reversal and
       // near an end stop those distances can differ.
-      const from = k.pending?.value ?? field.valueAsNumber;
+      const from = k.pending ?? field.valueAsNumber;
       k.advance = point.type==="pointermove"
         ? Math.abs(value-from)*track.length/(track.high-track.low) : 0;
     } else if (k.time!=null) {
@@ -359,7 +363,7 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
     // Compare input times, independent of dispatch or frame rate.
     const gap = released-kinetic.time;
     const covered = glide.delivered && gap>=0 && gap<=glide.liftWindow ? kinetic.advance : 0;
-    const distance = Math.min(limit,Math.max(0,Math.abs(speed)*projected/1000-covered));
+    const distance = projectionDistance(speed,projected,covered,limit);
     const travel = Math.sign(speed)*distance;
     const bound = glide.delivered && projected ? distance : limit;
     // Keeping all the measured finger speed made the first 125 ms
@@ -615,22 +619,17 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
       if (k) sampleSpeed(event,value);
       if (late) {
         if (event.type==="pointermove") {
-          // The next event can still cancel, resume normal tracking or
-          // replace this packet. Keep only the last two positions.
-          const pending = k.pending ??= {value:field.valueAsNumber};
-          if (k.at!==pending.at) {
-            pending.from = pending.value;
-            pending.at = k.at;
-          }
-          pending.value = Number(value);
+          // The next interval starts here even though the native field
+          // still shows the last live sample. Zero is a valid position.
+          k.pending = Number(value);
         } else {
           // Still inside bindContact's interruption guards. A synchronous
           // input handler can revoke this release before change is sent.
-          write(settledValue(active,glide,value,event.timeStamp));
+          write(value===start ? start : settledValue(active,glide,value,event.timeStamp));
         }
         return;
       }
-      if (k?.pending) k.pending = undefined;
+      if (k?.pending!=null) k.pending = undefined;
       const previous = preview;
       write(value);
       if (track===active && (previous!==preview || path))

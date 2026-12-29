@@ -34,7 +34,7 @@ The iPad Light callback at +287.497 ms and poll at +293.425 ms both held the +45
 
 ## Browser checks
 
-December 29, 2026 on macOS 27.3.1 ARM64 with Rust 1.101.0 and Node 26.15.1. The [cross-runtime probe](projection.json) sent synthetic touch events to mounted ranges in headless Chromium 161, Firefox 162 and WebKit 27.2. At all six times on each of 34 strokes, default Web and Rust values agreed within 0.001 pt and editing states matched. An explicit 360 ms override changed the intermediate value while preserving the landing. A custom 300 ms deadline matched an explicit 240 ms response.
+December 29, 2026 on macOS 27.3.1 ARM64 with Rust 1.101.0 and Node 26.15.1. The [cross-runtime probe](projection.json) sent synthetic touch events to mounted ranges in headless Chromium 161, Firefox 162 and WebKit 27.2. At all six times on each of 40 strokes, default Web and Rust values agreed within 0.001 pt and editing states matched. An explicit 360 ms override changed the intermediate value while preserving the landing. A custom 300 ms deadline matched an explicit 240 ms response.
 
 The [recorded browser replay](../../interaction/apple-27/sliders/README.md) passed 32 of 32 delivered landings per engine. With delivered pickup the mean absolute release error fell from 0.154 to 0.125 pt. Mean lift error remained 0.500 pt and mean rest error stayed below 0.000002 pt.
 
@@ -57,6 +57,21 @@ On wide screens, delivered pickup could keep absorbing movement after the finger
 
 The second-grip checks depend on the fast throw above. The earlier slider never launched it. At 50, 100 or 449 ms, the test presses the moving thumb, reverses during the new pickup and invokes a queued callback from the first drag. The new preview must survive. Releasing commits once, while cancellation and lost capture restore the value at the second press. Both directions passed. The first flight uses Rust as the reference. The subsequent interruption checks exercise browser ownership only. These cases do not establish SwiftUI behavior on physical hardware.
 
+### Delayed delivery after a fast drag
+
+The [delayed input probe](../../../scripts/check-slider-projection.mjs) withholds the last one or two moves until 600 ms after lift. It preserves the input timestamps. Thirteen paths run in both reading directions, including a reversal after crossing zero and a return to the original grip. Each row covers 52 cases per browser.
+
+| Late input option | Reference | Passed before | Passed after |
+| --- | --- | ---: | ---: |
+| Precise seek, the default | Rust lift value | 52 | 52 |
+| Settle | Rust landing value | 20 | 52 |
+| Settle with 3 px maximum travel | Live Web landing with that limit | 0 | 52 |
+| Settle with 5 ms projection | Live Web landing with that projection | 8 | 52 |
+
+The earlier recovery path capped the throw from the previous position. In the largest mismatch the binding moved from 151 to 89 pt, then settled at 103 pt after a stall. Live Web and Rust continued to 41 pt. Returning to the initial 63 pt grip could also commit an unintended seek to 45 pt.
+
+[Live and delayed releases](../../../ports/web/slider.mjs) now subtract the final binding movement before limiting the remaining throw. Delayed tracking keeps one numeric position instead of allocating an extra object per stall. In all three browsers, all 208 cases finished within 0.001 pt of the expected value. Settling skipped stale previews and animation. Returning to the grip produced the return callback without a commit. The stall is synthetic and does not resolve the iPad callback discrepancy above.
+
 ## Repeat
 
 Run from the repository root with Python 3.10+, Rust and the site's Playwright browsers installed. The response report retains failures as data. The separate 64-stroke check enforces the original limits.
@@ -74,6 +89,13 @@ done
 ```
 
 To reproduce the independent pickup failure, extract `ports/web` from `3944a6f65` and pass that directory as the second argument to the cadence check. The check prints the results before failing.
+
+To reproduce the 128 delayed delivery failures per browser, run the current projection check against the earlier module.
+
+```sh
+git archive 6271bdbb7 ports/web | tar -x -C "$study"
+node scripts/check-slider-projection.mjs "$study/ports/web"
+```
 
 To reproduce the wide reversal and second-grip failures, use the current script with the previous Web module. This command prints the comparison and exits with a failed assertion.
 

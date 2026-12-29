@@ -89,6 +89,22 @@
       "target": 37.36
     },
     {
+      "name": "long-jump",
+      "target": 197
+    },
+    {
+      "name": "long-return",
+      "target": 41
+    },
+    {
+      "name": "return-from-zero",
+      "target": 69
+    },
+    {
+      "name": "back-to-grip",
+      "target": 63
+    },
+    {
       "name": "wide-reverse-left",
       "target": 55.5
     },
@@ -98,6 +114,10 @@
     },
     {
       "name": "wide-jump-left",
+      "target": 1.5
+    },
+    {
+      "name": "wide-fast-lift-left",
       "target": 1.5
     },
     {
@@ -129,6 +149,10 @@
       "target": 124.5
     },
     {
+      "name": "wide-fast-lift-right",
+      "target": 124.5
+    },
+    {
       "name": "wide-hold-right",
       "target": 70.5
     },
@@ -155,6 +179,9 @@
       "editFailures": [],
       "regrips": 18,
       "regripFailures": [],
+      "stalled": 208,
+      "worstStall": 1.4210854715202004e-14,
+      "stalledFailures": [],
       "customLanding": 91,
       "failures": {}
     },
@@ -167,6 +194,9 @@
       "editFailures": [],
       "regrips": 18,
       "regripFailures": [],
+      "stalled": 208,
+      "worstStall": 1.4210854715202004e-14,
+      "stalledFailures": [],
       "customLanding": 91,
       "failures": {}
     },
@@ -179,6 +209,9 @@
       "editFailures": [],
       "regrips": 18,
       "regripFailures": [],
+      "stalled": 208,
+      "worstStall": 1.4210854715202004e-14,
+      "stalledFailures": [],
       "customLanding": 91,
       "failures": {}
     }
