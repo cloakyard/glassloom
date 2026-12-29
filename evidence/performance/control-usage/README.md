@@ -59,9 +59,10 @@ On December 29 and 30, 2026 we traced the files loaded during a clean ES module 
 | After window and launcher changes, glassloom-e8241688b221d687 | 58 | 925,679 |
 | After shape masks and share previews, glassloom-46f9f90a4b18f93a | 58 | 931,493 |
 | After automatic concentric corners, glassloom-72e228b518c2b1e8 | 58 | 937,418 |
+| After wrapper motion and observer reuse, glassloom-e46deeb8134aaced | 58 | 938,569 |
 | Surface, shader loader, button, slider, switch and picker | 20 | 390,475 |
 
-The default entry now loads 24,582 more bytes of JavaScript than before removal. Direct imports save 546,943 bytes for the illustrated form. These measurements exclude compression, CSS, shaders, lazy loading, bundler optimizations and runtime timing.
+The default entry now loads 25,733 more bytes of JavaScript than before removal. Direct imports save 548,094 bytes for the illustrated form. These measurements exclude compression, CSS, shaders, lazy loading, bundler optimizations and runtime timing.
 
 ## Checks after removing the presets
 
@@ -131,11 +132,15 @@ On macOS the [inspector suite](../../../scripts/test_inspect_macos.py) passed 57
 
 ### Web
 
-On December 30, 2026 three builds with [automatic concentric corners](../../verification/concentric-web/README.md) produced identical 501,871-byte ZIPs with SHA-256 `b511f3bddb8f492b87325ee16a594ad41e5fe3993037e1e6c7d2132b63d111f0`. All 86 manifest checks passed. The extracted module graph and all 90 exports matched the [Web inventory](web.json). The ZIP grew by 1,908 bytes. The full entry added 5,925 raw JavaScript bytes and the illustrated form added 348. Both module counts stayed the same.
+On December 30, 2026 three builds with [wrapper motion and observer reuse](../../verification/concentric-web/README.md) produced identical 502,272-byte ZIPs with SHA-256 `2b163ab47e6753fdb4ffc2c6ce6ef8f73731066ced18ebce91c66c752950e909`. All 86 manifest checks passed. The extracted module graph and all 90 exports matched the [Web inventory](web.json). The ZIP grew by 401 bytes and the full entry added 1,151 raw JavaScript bytes. The illustrated form stayed at 20 modules and 390,475 bytes. Across 32 changes to the same frame, repeated observer registrations fell from 128 to zero in each browser.
 
 The [packaged consumer](../../web/consumer.json) passed 24 test groups in Chromium 161 and 13 each in Firefox 162 and WebKit 27.2 on macOS 27.3.1. The [React app](../../../site/scripts/test-react-consumer.mjs) passed solid rendering in all three browsers. Chromium also passed strict development mode, backdrop revocation and retry, and four panel swaps on both WebGPU and WebGL 2.
 
 The [window replay](../../verification/window-scenes/README.md) covered 18 browser profiles, 144 handoffs and 24 Settings open and return cycles. All [90 visibility states](../../verification/window-visibility/README.md) matched the previous build. These checks used keyboard and pointer input, emulated taps and scripted actions. The [typography probe](../../../site/scripts/test-typography.mjs) matched the recorded sizes across all 36 browser profiles with a mounted Share button and passed six held picker checks. These browser runs do not measure physical touch latency.
+
+#### Previous automatic corner build
+
+On December 30, 2026 three builds with [automatic concentric corners](../../verification/concentric-web/README.md) produced identical 501,871-byte ZIPs with SHA-256 `b511f3bddb8f492b87325ee16a594ad41e5fe3993037e1e6c7d2132b63d111f0`. All 86 manifest checks passed. The extracted module graph and all 90 exports matched the Web inventory for that build. The ZIP grew by 1,908 bytes. The full entry added 5,925 raw JavaScript bytes and the illustrated form added 348. Both module counts stayed the same.
 
 #### Previous shape and share build
 

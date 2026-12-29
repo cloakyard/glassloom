@@ -62,7 +62,9 @@ scripts/check-webkit-type "target/type-review/$module"
 scripts/check-webkit-type --dense "target/type-review/$module"
 ```
 
-The latest preview archive rebuilt twice with SHA-256 `091151e18e9d38cd259b41504026e0b3997c004a324d231d3e4ff0357e4c9493`. All 84 checksums passed. The extracted module passed the original type checks, 960 calendar layouts and 12 table configurations across Chromium, Firefox and WebKit. The [standalone consumer](../../web/consumer.json) passed in each engine. Chromium and WebKit each passed 1,000 graphics recovery operations without a timing claim. The adaptive material sweep recorded 105,192 samples with zero failures and no label below its threshold in 144 checks.
+On December 30, 2026, the [updated Web preview](../../performance/control-usage/README.md#web), `Glassloom-Web-dev-2b163ab47e67.zip`, passed all three browser scripts above on macOS 27.3.1. The extracted module matched all 16 [recorded sizes](web.csv) across 36 browser profiles and passed six held picker checks. Chromium 161, Firefox 162 and WebKit 27.2 together passed 960 calendar layouts with mouse and emulated touch, right-to-left keyboard navigation and 12 table configurations. The simulator captures above are from the earlier typography review.
+
+The preview archive from that earlier review rebuilt twice with SHA-256 `091151e18e9d38cd259b41504026e0b3997c004a324d231d3e4ff0357e4c9493`. All 84 checksums passed. The extracted module passed the original type checks, 960 calendar layouts and 12 table configurations across Chromium, Firefox and WebKit. The [standalone consumer](../../web/consumer.json) passed in each engine. Chromium and WebKit each passed 1,000 graphics recovery operations without a timing claim. The adaptive material sweep recorded 105,192 samples with zero failures and no label below its threshold in 144 checks.
 
 The [desktop](native/README.md), [website](site/README.md) and [Aperture](aperture/README.md) studies have their own reproduction steps.
 
