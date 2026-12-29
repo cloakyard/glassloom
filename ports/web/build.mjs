@@ -44,7 +44,7 @@ export {createDocumentLibrary, downloadDocument} from "./documents.mjs";
 export {mountDocumentLaunchView} from "./launch-view.mjs";
 export {createTextDocument, createDocumentGroup} from "./text-document.mjs";
 export {placeCommandGroup, textEditingCommands, mountCommands} from "./commands.mjs";
-export {mountMenuExtra, importFromDevices, toolbarDefault} from "./extra.mjs";
+export {mountMenuExtra, toolbarDefault} from "./extra.mjs";
 export {mountSwipeActions} from "./swipe.mjs";
 export {mountPresentation} from "./presentation.mjs";
 export {mountShareLink} from "./share.mjs";

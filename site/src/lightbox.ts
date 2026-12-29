@@ -1,5 +1,8 @@
-import {importFromDevices, mountMenuExtra, toolbarDefault} from "../../ports/web/extra.mjs";
+import {mountMenuExtra, toolbarDefault} from "../../ports/web/extra.mjs";
 import {documentScene} from "./document-scene";
+
+const capture = [["photo","Take Photo"],["scan","Scan Document"],["sketch","Add Sketch"]] as const;
+type Source = Partial<Record<(typeof capture)[number][0], () => void>>;
 
 // The same two generated sample pages as the desktop fixture.
 function paint(canvas: HTMLCanvasElement, sketch: boolean) {
@@ -42,8 +45,14 @@ export function mountLightbox(root:HTMLElement) {
     get("total").textContent = String(count);
   }
   const photo = () => show(0);
-  const sources = [{scan:() => show(1)},{photo,sketch:() => show(2)},{},{photo}];
-  const group = importFromDevices(() => sources[device]);
+  const sources: Source[] = [{scan:() => show(1)},{photo,sketch:() => show(2)},{},{photo}];
+  // A source can change while Capture is open or when the opener regains focus.
+  // Keep the provider live for both the menu and the panel.
+  const provider = () => sources[device];
+  const group = {id:"devices",items:capture.map(([id,label]) => ({
+    id,label,enabled:() => typeof provider()?.[id] === "function",
+    run:() => provider()?.[id]?.(),
+  }))};
   const extra = mountMenuExtra(root,{bar:get("extra"),label:"Capture",groups:[group],
     dialog:get("panel"),initial:get("next")});
   extra.opener.setAttribute("data-gl-lens","");

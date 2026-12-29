@@ -139,6 +139,20 @@ async function replay(page,name,live) {
   } else {
     await waitForPresentation(page.getByRole("menu"));
     await page.getByRole("menuitem",{name:"Take Photo"}).tap();
+    assert.equal(await page.locator("#total").innerText(),"3");
+    // Simulate the camera going offline while the shared command menu
+    // returns focus. The old action must not import a fourth image.
+    await entry.press("ArrowDown");
+    const photo = page.getByRole("menuitem",{name:"Take Photo"});
+    assert(await photo.evaluate(el => el === document.activeElement && !el.disabled));
+    await page.getByRole("button",{name:"Offline"}).evaluate(offline => {
+      document.querySelector("#extra button").addEventListener("focus", () => offline.click(), {once:true});
+    });
+    await page.keyboard.press("Enter");
+    assert.equal(await page.locator("#device").textContent(),"Offline");
+    assert.equal(await page.locator("#available").textContent(),"No device available");
+    assert.equal(await page.locator("#total").innerText(),"3");
+    assert.equal(await entry.getAttribute("aria-expanded"),"false");
   }
   assert(await entry.evaluate(el => el === document.activeElement));
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth+1));

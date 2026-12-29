@@ -1309,7 +1309,21 @@ You can mount the command root inside an open or closed shadow tree, including n
 
 Pass `context` to return the active target. Each command can define `enabled(target)` and `run(target)`. The menu saves this target while it holds focus and rechecks availability before acting. The optional `element` on the target receives focus on dismissal. For `textEditingCommands()`, also supply `model` and `editor` from the editing example below. The group owns its clipboard. Use one group per application. Call `commands.destroy()` when unmounting.
 
-[Lightbox](../../site/src/lightbox.ts) adds a browser-local Capture menu with `mountMenuExtra`. Its `setPanel(true)` switches the same trigger to a popover. `importFromDevices(provider)` reads optional photo, scan and sketch callbacks from the current source. The sample supplies local images without requesting hardware access. `toolbarDefault(item, {leading, trailing})` accepts two slot elements. Call `place("trailing")`, `place("hidden")`, `place("replace", otherButton)` or `place("leading")` to rearrange the actual control.
+[Lightbox](../../site/src/lightbox.ts) passes its own Capture group to `mountMenuExtra`. Each command checks the current source in `enabled` and reads the handler again in `run`. If focus restoration disconnects the source, the menu skips the action. Lightbox uses local sample images and requests no hardware access.
+
+To offer your own actions, supply a group and a function that returns the current provider. Keep unavailable actions in the group so the menu can show them as disabled.
+
+```js
+function exportGroup(provider) {
+  return {id: "output", items: [{
+    id: "export", label: "Export",
+    enabled: () => typeof provider()?.export === "function",
+    run: () => provider()?.export?.(),
+  }]};
+}
+```
+
+Call `setPanel(true)` on the menu extra to reuse its trigger for a popover. For a movable toolbar item, `toolbarDefault(item, {leading, trailing})` accepts two slot elements. Call `place("trailing")`, `place("hidden")`, `place("replace", otherButton)` or `place("leading")` to rearrange the actual control.
 
 ## Show progress or a gauge
 

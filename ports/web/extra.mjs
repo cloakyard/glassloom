@@ -1,14 +1,6 @@
 import {mountCommands} from "./commands.mjs";
 import {mountPopover} from "./popover.mjs";
 
-// Only handlers supplied by the current source are available. Resolve
-// again at activation, since a device can disappear with the menu open.
-export function importFromDevices(provider) {
-  return {id:"devices",items:[["photo","Take Photo"],["scan","Scan Document"],["sketch","Add Sketch"]]
-    .map(([id,label]) => ({id,label,enabled:() => typeof provider()?.[id] === "function",
-      run:() => provider()[id]()}))};
-}
-
 // A browser menu-bar extra lives in the application, with one trigger and
 // one focus destination regardless of whether it shows commands or a panel.
 export function mountMenuExtra(root,{bar,label,groups,dialog,initial}) {

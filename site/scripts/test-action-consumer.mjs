@@ -331,17 +331,22 @@ async function checkMenuSlides(page,src) {
 export async function checkActionConsumer(page,src) {
   await checkMenuSlides(page,src);
   const result = await page.evaluate(async src => {
-    const {mountCommands,placeCommandGroup,importFromDevices,mountShareLink,mountSwipeActions} = await import(src);
+    const api = await import(src);
+    if ("importFromDevices" in api) throw Error("Capture policy leaked into the shared Web entry");
+    const {mountCommands,placeCommandGroup,mountShareLink,mountSwipeActions} = api;
     const root = document.body.appendChild(document.createElement("div"));
     const bar = root.appendChild(document.createElement("div"));
     const target = root.appendChild(document.createElement("button"));
     const other = document.body.appendChild(document.createElement("button"));
     const actions = [];
-    let source = {scan:() => actions.push("scan")};
-    const group = importFromDevices(() => source);
+    let source = {export:() => actions.push("stale")};
+    const group = {id:"document",items:[
+      {id:"export",label:"Export",enabled:() => !!source?.export,run:() => source.export()},
+      {id:"archive",label:"Archive",enabled:() => false,run:() => actions.push("disabled")},
+    ]};
     const before = {id:"before",items:[{id:"mark",label:"Mark",shortcut:"Ctrl+M",run:() => actions.push("mark")}]};
-    const groups = placeCommandGroup([group],"devices","before",before);
-    const commands = mountCommands(root,{bar,menus:[{label:"File",groups}],apple:false});
+    const groups = placeCommandGroup([group],"document","before",before);
+    const commands = mountCommands(root,{bar,menus:[{label:"File",groups}],apple:false,context:() => ({element:target})});
     const press = el => el.dispatchEvent(new KeyboardEvent("keydown",{key:"m",ctrlKey:true,bubbles:true,cancelable:true}));
     const scoped = [press(other),press(target)];
     // A desktop command list is fully available on the first paint.
@@ -386,9 +391,19 @@ export async function checkActionConsumer(page,src) {
     } else if (reveal || commands.triggers[0].hasAttribute("data-gl-menu-covered")) {
       throw Error("Reduced motion should show commands immediately");
     }
-    const order = [...root.querySelectorAll('[role="menuitem"]')].map(el => el.getAttribute("aria-label"));
-    source = {};
-    const stale = commands.invoke("scan");
+    const rows = [...root.querySelectorAll('[role="menuitem"]')];
+    const order = rows.map(el => el.getAttribute("aria-label"));
+    if (!rows[2].disabled || commands.invoke("archive")) throw Error("Disabled command invoked");
+    source = null;
+    const stale = commands.invoke("export");
+    // Replacing a provider must use the new handler. A provider lost as
+    // focus returns to the owner must never run, even from a live row.
+    source = {export:() => actions.push("export")};
+    rows[1].click();
+    commands.triggers[0].click();
+    target.addEventListener("focus",() => { source = null; },{once:true});
+    const revoked = commands.invoke("export");
+    if (source || document.activeElement !== target) throw Error("Command did not restore its owner");
     commands.destroy();
     if (reveal && reveal.playState !== "idle") throw new Error("Detached menu kept animating");
     scoped.push(press(target));
@@ -420,9 +435,9 @@ export async function checkActionConsumer(page,src) {
     link.destroy();
     root.remove();
     other.remove();
-    return {scoped,order,stale,actions,results,locked,returned};
+    return {scoped,order,stale,revoked,actions,results,locked,returned};
   },src);
-  assert.deepEqual(result,{scoped:[true,false,true],order:["Mark","Take Photo","Scan Document","Add Sketch"],
-    stale:false,actions:["mark","pin","choose"],results:["HandedOff","Failed"],locked:true,returned:true});
+  assert.deepEqual(result,{scoped:[true,false,true],order:["Mark","Export","Archive"],
+    stale:false,revoked:false,actions:["mark","export","pin","choose"],results:["HandedOff","Failed"],locked:true,returned:true});
   return result;
 }
