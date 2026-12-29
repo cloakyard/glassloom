@@ -1,0 +1,1325 @@
+[
+  {
+    "step": "masks0",
+    "status": {
+      "title": "Shapes",
+      "window": 131918,
+      "windows": 1
+    },
+    "peers": [
+      {
+        "role": "Button",
+        "name": "Ellipse 0",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          95,
+          658,
+          75,
+          28
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "Uneven 0",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          186,
+          658,
+          83,
+          28
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "Concentric 0",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          285,
+          658,
+          100,
+          28
+        ]
+      }
+    ]
+  },
+  {
+    "step": "masks1",
+    "status": {
+      "title": "Shapes",
+      "window": 131918,
+      "windows": 1
+    },
+    "peers": [
+      {
+        "role": "Button",
+        "name": "Ellipse 0",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          95,
+          658,
+          75,
+          28
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "Uneven 0",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          186,
+          658,
+          83,
+          28
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "Concentric 0",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          285,
+          658,
+          100,
+          28
+        ]
+      }
+    ]
+  },
+  {
+    "step": "masks2",
+    "status": {
+      "title": "Shapes",
+      "window": 131918,
+      "windows": 1
+    },
+    "peers": [
+      {
+        "role": "Button",
+        "name": "Ellipse 0",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          95,
+          658,
+          75,
+          28
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "Uneven 0",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          186,
+          658,
+          83,
+          28
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "Concentric 0",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          285,
+          658,
+          100,
+          28
+        ]
+      }
+    ]
+  },
+  {
+    "step": "masks3",
+    "status": {
+      "title": "Shapes",
+      "window": 131918,
+      "windows": 1
+    },
+    "peers": [
+      {
+        "role": "Button",
+        "name": "Ellipse 0",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          95,
+          658,
+          75,
+          28
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "Uneven 0",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          186,
+          658,
+          83,
+          28
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "Concentric 0",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          285,
+          658,
+          100,
+          28
+        ]
+      }
+    ]
+  },
+  {
+    "step": "opaque0",
+    "status": {
+      "title": "Shapes",
+      "window": 131918,
+      "windows": 1
+    },
+    "peers": [
+      {
+        "role": "Button",
+        "name": "Ellipse 0",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          95,
+          658,
+          75,
+          28
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "Uneven 0",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          186,
+          658,
+          83,
+          28
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "Concentric 0",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          285,
+          658,
+          100,
+          28
+        ]
+      }
+    ]
+  },
+  {
+    "step": "opaque1",
+    "status": {
+      "title": "Shapes",
+      "window": 131918,
+      "windows": 1
+    },
+    "peers": [
+      {
+        "role": "Button",
+        "name": "Ellipse 0",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          95,
+          658,
+          75,
+          28
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "Uneven 0",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          186,
+          658,
+          83,
+          28
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "Concentric 0",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          285,
+          658,
+          100,
+          28
+        ]
+      }
+    ]
+  },
+  {
+    "step": "opaque2",
+    "status": {
+      "title": "Shapes",
+      "window": 131918,
+      "windows": 1
+    },
+    "peers": [
+      {
+        "role": "Button",
+        "name": "Ellipse 0",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          95,
+          658,
+          75,
+          28
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "Uneven 0",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          186,
+          658,
+          83,
+          28
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "Concentric 0",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          285,
+          658,
+          100,
+          28
+        ]
+      }
+    ]
+  },
+  {
+    "step": "opaque3",
+    "status": {
+      "title": "Shapes",
+      "window": 131918,
+      "windows": 1
+    },
+    "peers": [
+      {
+        "role": "Button",
+        "name": "Ellipse 0",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          95,
+          658,
+          75,
+          28
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "Uneven 0",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          186,
+          658,
+          83,
+          28
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "Concentric 0",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          285,
+          658,
+          100,
+          28
+        ]
+      }
+    ]
+  },
+  {
+    "step": "stripes0",
+    "status": {
+      "title": "Shapes",
+      "window": 131918,
+      "windows": 1
+    },
+    "peers": [
+      {
+        "role": "Button",
+        "name": "Ellipse 0",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          95,
+          658,
+          75,
+          28
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "Uneven 0",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          186,
+          658,
+          83,
+          28
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "Concentric 0",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          285,
+          658,
+          100,
+          28
+        ]
+      }
+    ]
+  },
+  {
+    "step": "stripes8",
+    "status": {
+      "title": "Shapes",
+      "window": 131918,
+      "windows": 1
+    },
+    "peers": [
+      {
+        "role": "Button",
+        "name": "Ellipse 0",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          95,
+          658,
+          75,
+          28
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "Uneven 0",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          186,
+          658,
+          83,
+          28
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "Concentric 0",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          285,
+          658,
+          100,
+          28
+        ]
+      }
+    ]
+  },
+  {
+    "step": "restore",
+    "status": {
+      "title": "Shapes",
+      "window": 131918,
+      "windows": 1
+    },
+    "peers": [
+      {
+        "role": "Button",
+        "name": "Ellipse 0",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          95,
+          658,
+          75,
+          28
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "Uneven 0",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          186,
+          658,
+          83,
+          28
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "Concentric 0",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          285,
+          658,
+          100,
+          28
+        ]
+      }
+    ]
+  },
+  {
+    "step": "ellipseOutside",
+    "status": {
+      "title": "Shapes",
+      "window": 131918,
+      "windows": 1
+    },
+    "peers": [
+      {
+        "role": "Button",
+        "name": "Ellipse 0",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          95,
+          658,
+          75,
+          28
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "Uneven 0",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          186,
+          658,
+          83,
+          28
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "Concentric 0",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          285,
+          658,
+          100,
+          28
+        ]
+      }
+    ]
+  },
+  {
+    "step": "ellipseInside",
+    "status": {
+      "title": "Shapes",
+      "window": 131918,
+      "windows": 1
+    },
+    "peers": [
+      {
+        "role": "Button",
+        "name": "Ellipse 1",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          95,
+          658,
+          75,
+          28
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "Uneven 0",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          186,
+          658,
+          83,
+          28
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "Concentric 0",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          285,
+          658,
+          100,
+          28
+        ]
+      }
+    ]
+  },
+  {
+    "step": "ellipseSpace",
+    "status": {
+      "title": "Shapes",
+      "window": 131918,
+      "windows": 1
+    },
+    "peers": [
+      {
+        "role": "Button",
+        "name": "Ellipse 2",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          95,
+          658,
+          75,
+          28
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "Uneven 0",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          186,
+          658,
+          83,
+          28
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "Concentric 0",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          285,
+          658,
+          100,
+          28
+        ]
+      }
+    ]
+  },
+  {
+    "step": "unevenOutside",
+    "status": {
+      "title": "Shapes",
+      "window": 131918,
+      "windows": 1
+    },
+    "peers": [
+      {
+        "role": "Button",
+        "name": "Ellipse 2",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          95,
+          658,
+          75,
+          28
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "Uneven 0",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          186,
+          658,
+          83,
+          28
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "Concentric 0",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          285,
+          658,
+          100,
+          28
+        ]
+      }
+    ]
+  },
+  {
+    "step": "unevenTop",
+    "status": {
+      "title": "Shapes",
+      "window": 131918,
+      "windows": 1
+    },
+    "peers": [
+      {
+        "role": "Button",
+        "name": "Ellipse 2",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          95,
+          658,
+          75,
+          28
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "Uneven 1",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          186,
+          658,
+          83,
+          28
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "Concentric 0",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          285,
+          658,
+          100,
+          28
+        ]
+      }
+    ]
+  },
+  {
+    "step": "unevenBottom",
+    "status": {
+      "title": "Shapes",
+      "window": 131918,
+      "windows": 1
+    },
+    "peers": [
+      {
+        "role": "Button",
+        "name": "Ellipse 2",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          95,
+          658,
+          75,
+          28
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "Uneven 2",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          186,
+          658,
+          83,
+          28
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "Concentric 0",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          285,
+          658,
+          100,
+          28
+        ]
+      }
+    ]
+  },
+  {
+    "step": "unevenOpposite",
+    "status": {
+      "title": "Shapes",
+      "window": 131918,
+      "windows": 1
+    },
+    "peers": [
+      {
+        "role": "Button",
+        "name": "Ellipse 2",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          95,
+          658,
+          75,
+          28
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "Uneven 2",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          186,
+          658,
+          83,
+          28
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "Concentric 0",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          285,
+          658,
+          100,
+          28
+        ]
+      }
+    ]
+  },
+  {
+    "step": "unevenSpace",
+    "status": {
+      "title": "Shapes",
+      "window": 131918,
+      "windows": 1
+    },
+    "peers": [
+      {
+        "role": "Button",
+        "name": "Ellipse 2",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          95,
+          658,
+          75,
+          28
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "Uneven 3",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          186,
+          658,
+          83,
+          28
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "Concentric 0",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          285,
+          658,
+          100,
+          28
+        ]
+      }
+    ]
+  },
+  {
+    "step": "concentricOutside",
+    "status": {
+      "title": "Shapes",
+      "window": 131918,
+      "windows": 1
+    },
+    "peers": [
+      {
+        "role": "Button",
+        "name": "Ellipse 2",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          95,
+          658,
+          75,
+          28
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "Uneven 3",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          186,
+          658,
+          83,
+          28
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "Concentric 0",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          285,
+          658,
+          100,
+          28
+        ]
+      }
+    ]
+  },
+  {
+    "step": "concentricInside",
+    "status": {
+      "title": "Shapes",
+      "window": 131918,
+      "windows": 1
+    },
+    "peers": [
+      {
+        "role": "Button",
+        "name": "Ellipse 2",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          95,
+          658,
+          75,
+          28
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "Uneven 3",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          186,
+          658,
+          83,
+          28
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "Concentric 1",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          285,
+          658,
+          100,
+          28
+        ]
+      }
+    ]
+  },
+  {
+    "step": "concentricSpace",
+    "status": {
+      "title": "Shapes",
+      "window": 131918,
+      "windows": 1
+    },
+    "peers": [
+      {
+        "role": "Button",
+        "name": "Ellipse 2",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          95,
+          658,
+          75,
+          28
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "Uneven 3",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          186,
+          658,
+          83,
+          28
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "Concentric 2",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          285,
+          658,
+          100,
+          28
+        ]
+      }
+    ]
+  },
+  {
+    "step": "press",
+    "status": {
+      "title": "Shapes",
+      "window": 131918,
+      "windows": 1
+    },
+    "peers": [
+      {
+        "role": "Button",
+        "name": "Ellipse 2",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          95,
+          658,
+          75,
+          28
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "Uneven 3",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          186,
+          658,
+          83,
+          28
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "Concentric 2",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          285,
+          658,
+          100,
+          28
+        ]
+      }
+    ]
+  },
+  {
+    "step": "leave",
+    "status": {
+      "title": "Shapes",
+      "window": 131918,
+      "windows": 1
+    },
+    "peers": [
+      {
+        "role": "Button",
+        "name": "Ellipse 2",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          95,
+          658,
+          75,
+          28
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "Uneven 3",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          186,
+          658,
+          83,
+          28
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "Concentric 2",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          285,
+          658,
+          100,
+          28
+        ]
+      }
+    ]
+  },
+  {
+    "step": "cancel",
+    "status": {
+      "title": "Shapes",
+      "window": 131918,
+      "windows": 1
+    },
+    "peers": [
+      {
+        "role": "Button",
+        "name": "Ellipse 2",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          95,
+          658,
+          75,
+          28
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "Uneven 3",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          186,
+          658,
+          83,
+          28
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "Concentric 2",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          285,
+          658,
+          100,
+          28
+        ]
+      }
+    ]
+  },
+  {
+    "step": "tab",
+    "status": {
+      "title": "Shapes",
+      "window": 131918,
+      "windows": 1
+    },
+    "peers": [
+      {
+        "role": "Button",
+        "name": "Ellipse 2",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          95,
+          658,
+          75,
+          28
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "Uneven 3",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          186,
+          658,
+          83,
+          28
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "Concentric 2",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          285,
+          658,
+          100,
+          28
+        ]
+      }
+    ]
+  },
+  {
+    "step": "activate",
+    "status": {
+      "title": "Shapes",
+      "window": 131918,
+      "windows": 1
+    },
+    "peers": [
+      {
+        "role": "Button",
+        "name": "Ellipse 3",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          95,
+          658,
+          75,
+          28
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "Uneven 3",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          186,
+          658,
+          83,
+          28
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "Concentric 2",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          285,
+          658,
+          100,
+          28
+        ]
+      }
+    ]
+  }
+]

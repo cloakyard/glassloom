@@ -10,7 +10,7 @@ case ${1:-} in
     --sidebar) example=sidebar ;;
     --paths) example=paths ;;
     --daybreak) example=daybreak ;;
-    --almanac|--dispatch|--folio|--quill|--atlas|--table|--studio|--material|--postcard) example=${1#--} ;;
+    --almanac|--dispatch|--folio|--quill|--atlas|--table|--studio|--material|--postcard|--shapes) example=${1#--} ;;
     --inspector) example=scroll_bars ;;
     --forms) example=forms ;;
     --desk) example=notebook ;;
@@ -23,7 +23,7 @@ elif [[ $example != search ]]; then
     shift 2
 fi
 if (( $# < 1 || $# > 2 )); then
-    echo "Usage: $0 [--settings-link | --toolbar plan.json | --forms plan.json | --commands plan.json | --palette plan.json | --sidebar plan.json | --paths plan.json | --daybreak plan.json | --inspector plan.json | --almanac plan.json | --dispatch plan.json | --folio plan.json | --quill plan.json | --atlas plan.json | --table plan.json | --studio plan.json | --postcard plan.json | --desk plan.json | --material plan.json] unused-output-directory [executable]" >&2
+    echo "Usage: $0 [--settings-link | --toolbar plan.json | --forms plan.json | --commands plan.json | --palette plan.json | --sidebar plan.json | --paths plan.json | --daybreak plan.json | --inspector plan.json | --almanac plan.json | --dispatch plan.json | --folio plan.json | --quill plan.json | --atlas plan.json | --table plan.json | --studio plan.json | --postcard plan.json | --shapes plan.json | --desk plan.json | --material plan.json] unused-output-directory [executable]" >&2
     exit 2
 fi
 root=$(cd "$(dirname "$0")/.." && pwd)

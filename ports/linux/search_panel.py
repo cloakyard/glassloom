@@ -73,6 +73,8 @@ def send(wid, app, args, label):
         time.sleep(int(args[1]) / 1000)
     elif args[0] == "wheel":
         panel.command("xdotool", "mousemove", "--window", wid, 150, 80, "click", "--repeat", 9, "--delay", 22, 5)
+    elif args[0] == "move":
+        panel.command("xdotool", "mousemove", "--window", wid, *args[1:])
     elif args[0] == "release":
         panel.command("xdotool", "mouseup", 1)
     elif len(args) >= 2:
@@ -112,7 +114,7 @@ def study(binary, output, case):
         args = ["--palette-study"]
     sidebar = case.get("sidebar")
     groups = any(case.get(key) for key in ("dispatch", "atlas", "table", "quill"))
-    named = ("almanac", "dispatch", "folio", "atlas", "table", "quill", "studio", "postcard", "material", "desk")
+    named = ("almanac", "dispatch", "folio", "atlas", "table", "quill", "studio", "postcard", "shapes", "material", "desk")
     trace = any(case.get(key) for key in ("commands", "palette", "sidebar", "drawing", "daybreak", "inspector",
                                         *named))
     for flag in named:
@@ -180,7 +182,7 @@ def study(binary, output, case):
                     time.sleep(.50 if case["toolbar"][0] == "custom" else .21)
                 else:
                     time.sleep(.27 if action else .65)
-                if case.get("studio") or case.get("postcard"):
+                if case.get("studio") or case.get("postcard") or case.get("shapes"):
                     expected = case["front"][name]
                     def foreground():
                         try:
@@ -204,7 +206,7 @@ def study(binary, output, case):
                 before = (folder / "initial.png").read_bytes() if name == "below" and not trace else None
                 eventually(lambda: rendered(wid, path, before), f"No new rendered content in {path}")
                 log = (folder / "app.log").read_text().splitlines()
-                if case.get("studio") or case.get("postcard"):
+                if case.get("studio") or case.get("postcard") or case.get("shapes"):
                     state = dict(title=title, window=wid, windows=count)
                 elif case.get("contours"):
                     state = dict(hits=[l.removeprefix("path hit ") for l in log if l.startswith("path hit ")])

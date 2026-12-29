@@ -90,7 +90,7 @@ def plan():
     ]
 
 
-def capture(out, *, postcard=False):
+def capture(out, *, postcard=False, shapes=None):
     import os
     import subprocess
     import tempfile
@@ -102,6 +102,8 @@ def capture(out, *, postcard=False):
         {
             src + "studio_replay.rs": native / "StudioReplay.rs",
             src + "studio/scene.rs": ROOT / src / "studio/scene.rs",
+            src + "shapes/masks.rs": ROOT / src / "shapes/masks.rs",
+            src + "shapes/masks/layout.rs": ROOT / src / "shapes/masks/layout.rs",
             src + "postcard/scene.rs": ROOT / src / "postcard/scene.rs",
         }
     )
@@ -115,6 +117,9 @@ def capture(out, *, postcard=False):
     inputs = "\n".join(f"{name}:{action.replace('ctrl-', 'cmd-')}" for name, _, _, action in steps())
     if postcard:
         inputs = "\n".join(f"{name}:{action}" for name, action in postcard_steps())
+    if shapes is not None:
+        inputs = "\n".join(f"{name}:{action}" for name, action in shapes)
+    study = "shapes" if shapes is not None else "postcard" if postcard else "studio"
     out = out.resolve()
     out.mkdir(parents=True)
     with tempfile.TemporaryDirectory() as stage:
@@ -155,7 +160,7 @@ def capture(out, *, postcard=False):
             dest.mkdir()
             env = dict(os.environ, GLASS_REPLAY_TEXT_PEERS="1", GLASS_REPLAY_KEY_WINDOW="1")
             rows = subprocess.check_output(
-                [binary, theme, inputs, "--postcard-study" if postcard else "--studio-study"], env=env, cwd=dest, timeout=140
+                [binary, theme, inputs, f"--{study}-study"], env=env, cwd=dest, timeout=140
             )
             (dest / "states.json").write_bytes(rows.splitlines()[-1] + b"\n")
 

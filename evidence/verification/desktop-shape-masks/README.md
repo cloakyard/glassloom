@@ -12,7 +12,7 @@ On December 30, 2026 we compiled [GlassShapeMasks.swift](../../../reference/inte
 
 ## Hit testing
 
-The public Rust `GlassShape::contains` predicate was sampled at every backing pixel center. The fixture also checked eight individual hits and misses at the [Web probe coordinates](../../../site/scripts/test-glass-shape-masks.mjs). These are mathematical point tests. The separate desktop input replay exercises the window and keyboard controls.
+The public Rust `GlassShape::contains` predicate was sampled at every backing pixel center. The fixture also checked eight individual hits and misses at the [Web probe coordinates](../../../site/scripts/test-glass-shape-masks.mjs). These are mathematical point tests. The separate [desktop input replay](../shape-actions/README.md) exercises the window and keyboard controls.
 
 | Rust predicate | Sampled points | Different from thresholded SwiftUI | Ellipse | Uneven corners | Concentric |
 | --- | ---: | ---: | ---: | ---: | ---: |

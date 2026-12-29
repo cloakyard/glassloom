@@ -1,5 +1,7 @@
 //! Press C to rotate the frames, show borders and compare corners over a moving backdrop.
 //! Click the upper six contours to print the target in the terminal.
+#[path = "shapes/masks.rs"]
+mod masks;
 #[path = "shapes/scene.rs"]
 mod scene;
 use glassloom::gpui::{
@@ -37,6 +39,9 @@ fn main() {
     #[cfg(not(gpui_accesskit))]
     let app = Application::new();
     app.run(|cx: &mut App| {
+        if std::env::args().any(|arg| arg == "--shapes-study") {
+            return masks::install(cx);
+        }
         let bounds = Bounds::centered(None, size(px(520.), px(352.)), cx);
         let opened = cx.open_window(
             WindowOptions {

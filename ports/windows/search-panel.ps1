@@ -140,8 +140,8 @@ foreach ($case in (Get-Content -Encoding UTF8 -Raw $Plan | ConvertFrom-Json)) {
         $launch.ArgumentList = '--daybreak-study'
         if ($mode -eq 'elastic') {$launch.ArgumentList += ' --elastic'}
     }
-    $extended = $case.postcard -or $case.material -or $case.desk -or $case.studio -or $case.quill -or $case.atlas -or $case.table
-    foreach ($study in 'almanac','dispatch','folio','quill','atlas','table','studio','material') {
+    $extended = $case.shapes -or $case.postcard -or $case.material -or $case.desk -or $case.studio -or $case.quill -or $case.atlas -or $case.table
+    foreach ($study in 'almanac','dispatch','folio','quill','atlas','table','studio','shapes','material') {
         if ($case.$study) {$launch.ArgumentList = "--$study-study"}
     }
     if ($case.inspector) {$launch.ArgumentList = '--inspector-study'}
@@ -192,12 +192,15 @@ foreach ($case in (Get-Content -Encoding UTF8 -Raw $Plan | ConvertFrom-Json)) {
         $top=[BitConverter]::ToInt32([BitConverter]::GetBytes($origin),4)
         # A foreground HWND and the first UIA tree can precede the D3D frame.
         # Gate the first input on the client background.
+        # The shape chart is black outside the three lenses. Probe the
+        # center of its first ellipse so a clear framebuffer cannot pass.
+        $probeOffset = if ($case.shapes) {80} else {8}
         $probe = [Drawing.Bitmap]::new(1,1)
         $dc = [Drawing.Graphics]::FromImage($probe)
         try {
             for ($i=0;$i -lt 150;$i++) {
                 Confirm-Focus
-                $dc.CopyFromScreen(($left+8),($top+8),0,0,$probe.Size)
+                $dc.CopyFromScreen(($left+$probeOffset),($top+$probeOffset),0,0,$probe.Size)
                 $pixel = $probe.GetPixel(0,0)
                 if ($pixel.R -gt 12 -or $pixel.G -gt 12 -or $pixel.B -gt 12) {break}
                 Start-Sleep -Milliseconds 100
@@ -269,7 +272,7 @@ foreach ($case in (Get-Content -Encoding UTF8 -Raw $Plan | ConvertFrom-Json)) {
             } else {
                 Start-Sleep -Milliseconds 300
             }
-            if ($case.studio -or $case.postcard) {
+            if ($case.studio -or $case.postcard -or $case.shapes) {
                 $expected = $case.front.$name
                 $processFilter = [Windows.Automation.PropertyCondition]::new(
                     [Windows.Automation.AutomationElement]::ProcessIdProperty, [int]$app.Id)
@@ -296,7 +299,7 @@ foreach ($case in (Get-Content -Encoding UTF8 -Raw $Plan | ConvertFrom-Json)) {
             Confirm-Focus
             $peers=@(Read-Peers)
             $log=Get-Content -Encoding UTF8 (Join-Path $folder 'app.log')
-            if ($case.studio -or $case.postcard) {
+            if ($case.studio -or $case.postcard -or $case.shapes) {
                 $status=[ordered]@{title=$front.Name;window=$handle.ToInt64();windows=$count}
             } elseif ($case.contours) {
                 $events=@($log | Where-Object {$_.StartsWith('path hit ')} | ForEach-Object {$_.Substring(9)})
