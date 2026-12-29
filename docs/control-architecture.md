@@ -42,6 +42,25 @@ fn enable_touch(cx: &mut App) {
 
 Touch selects 44 pt list and table rows, enlarged navigation link targets, touch feedback on tab drags and grip pickup for continuous touch sliders. Keep dense areas with `.row_size(GlassRowSize::Desktop)`. Use `.touch_target(false)`, `.tab_motion(GlassTabMotion::Automatic)` or `.touch_pickup(false)` for individual exceptions. Tab placement, momentum, keyboard navigation and adaptive contrast remain independent. See the [runtime example](../crates/glassloom/examples/control_presentation.rs) and [live Mac results](../evidence/verification/control-presentation/README.md).
 
+## Shared control defaults
+
+Rust defines 20 values for material selection, slider momentum and pull to refresh. The [defaults checker](../scripts/check-control-defaults.py) compares the marked Web blocks with Rust. Change the Rust literals first, run `python3 scripts/check-control-defaults.py --write` and review the diff. Each host still owns event delivery and cancellation.
+
+| Behavior | How to use it | What the replay found |
+| --- | --- | --- |
+| [Adaptive material](../evidence/verification/material-history/README.md) | Call `GlassAdaptiveMaterial::Enabled.apply(cx)` or `setAdaptiveMaterial(true)`. Keep one history per plate. | The initial threshold is 0.101. Dark plates switch at 0.103 and light plates switch below 0.099. A lifted lens now falls back to the host immediately when its source disappears. |
+| [Slider momentum](../evidence/verification/slider-projection/README.md) | Opt into `.touch_momentum(true)` or use Web `touchMomentum: {sampling:"delivered", response:350}` with `touchThreshold:10` for compact pickup. | All 15 strokes landed within 0.001 pt across Rust and three browsers. A stale timestamp after a hold previously added 13.86 pt of travel. |
+| [Elastic refresh](../evidence/verification/refresh-desktop/README.md) | Use `GlassRefreshable::elastic` or pass `response:"elastic"` to `mountRefreshable`. Move the rows by the supplied offset and keep the viewport fixed. | All 68 pulls matched the reference decision. Elastic mode fires once at threshold crossing. The default release mode lets a retreat disarm the request. |
+
+From a prepared checkout with Rust, the site dependencies and Playwright browsers, run the following checks. Each Node replay also accepts the extracted Web module directory as its first argument.
+
+```sh
+python3 scripts/check-control-defaults.py
+node site/scripts/test-material-history.mjs
+node scripts/check-slider-projection.mjs
+node scripts/check-refresh-desktop.mjs
+```
+
 ## Sharing layout with Web
 
 Give the grid a bounded parent. Use a stable row key where insertion can move a field. The ordinary equal-column grid remains available. The [browser setup](../ports/web/README.md#content-sized-grids) loads the same placement code on demand.
@@ -59,15 +78,19 @@ let grid = GlassGrid::intrinsic("profile", 2)
 
 Use `.baseline(guide, child)` in place of `.cell(child)` when the first baseline is known. The guide is a distance from the top. Use `.direction(GlassLayoutDirection::RightToLeft)` for a mirrored grid. Keep logical row order unchanged. [See measured output and limitations](../evidence/verification/grid/shared/README.md).
 
+The [desktop example](../crates/glassloom/examples/intrinsic_grid.rs) and [Metal probe](../src/grid_study.rs) now share one [scene](../crates/glassloom/examples/intrinsic_grid/scene.rs). On Mac, run `cargo run --locked -p glassloom --example intrinsic_grid` and press Space to cycle through 36 layouts. Append `-- --focus-study` to edit two fields and use F2 to change the profile without replacing the editor.
+
+The [headless inspector](agent-protocol.md#register-your-own-app) includes `grid-core.wasm` in its build snapshot. Registered apps can load it through the same versioned package. Run `node --test --test-name-pattern="registered apps" site/scripts/test-inspection.mjs` to check both cell positions without a server.
+
 ## Audit on December 29, 2026
 
 Run `python3 scripts/audit_interactions.py --json` to inspect the 134 catalog entries. The static plan names 123 directed simulator targets. The other 11 include desktop windows, commands and split views. The report lists direct helper calls in production source. A wrapper can use a helper indirectly. Use [progress.py](../scripts/progress.py) for actual verification counts.
 
 On macOS 27.3.1, [the spring check](../scripts/check-springs) sampled 2,480 SwiftUI values and velocities. Maximum position error was below 0.000001 pt for Rust and Web. The Rust and Web button responses agreed within 0.000001 pt over 12,208 samples. Against recorded native button runs, mean width errors ranged from 0.536 to 1.554 pt. The holdout retap set matched 32 of 36 growth decisions above 1 pt. These measurements cannot establish display latency.
 
-### Remaining differences to address
+### Remaining differences
 
-1. Pull to refresh has a [desktop release threshold](../crates/glassloom/src/refresh.rs) and [optional Web elasticity](../ports/web/refresh.mjs). Share the travel and return function next. Keep scroll arbitration and pointer cancellation with each host.
-2. [Rust slider momentum](../crates/glassloom/src/slider_control/momentum.rs) and [Web slider momentum](../ports/web/slider.mjs) both encode a 99 ms projection and 100 units/s threshold. Replay identical contact clocks through both before moving these defaults into one profile. Include a hold, reversal and lost capture.
-3. [Desktop material history](../crates/glassloom/src/adaptive_material.rs) and [Web luminance](../ports/web/luminance.mjs) maintain separate switching thresholds. Compare alternating dark and light samples near 0.099 and 0.103 with explicit per-control overrides. Keep the history local to each surface.
-4. Repeat the new grid and profile checks on Windows and Linux. Physical touch, speech and frame presentation need separate evidence. The current desktop profile covers five control paths. Additional controls should adopt it only where the same interaction applies.
+- **Material samples** must be opaque for a direct comparison. Rust rejects an invalid set. Web skips nonopaque points if usable samples remain.
+- **Slider timing** defaults to 350 ms for the desktop fast response and 360 ms for delivered Web input. One recorded iPhone stroke still exceeds the early travel limit.
+- **Refresh insets** remain host-controlled. Against 1,261 SwiftUI return frames the mean position error was 1.098 pt and the maximum was 24.452 pt during a sequence with a changing loading inset.
+- **Input and display** still need separate evidence for physical touch, speech and frame presentation. The touch profile currently covers five desktop control paths.
