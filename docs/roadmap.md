@@ -1,9 +1,9 @@
 ## Where the project stands
 
 <!-- progress:start -->
-**[SwiftUI component parity](components.md)** · 79 of 134 verified on all 4 platforms. 55 partial and 0 planned.
+**[SwiftUI component parity](components.md)** · 85 of 134 verified on all 4 platforms. 49 partial and 0 planned.
 
-205 of 536 component–platform pairs still need verification (38.2% pending). 536 have evidence (100.0%), including 205 partial and 331 verified comparisons.
+187 of 536 component–platform pairs still need verification (34.9% pending). 536 have evidence (100.0%), including 187 partial and 349 verified comparisons.
 
 **1.0 must-haves** · 45 of 45 components verified on all 4 platforms. 180/180 pairs have evidence (100.0%). 0 pairs still need verification.
 
@@ -111,6 +111,10 @@ For each control, keep a reference recording, the input path, timestamps, measur
 | Area | Verified this run | Next check |
 | --- | --- | --- |
 | Component scope | The [0.3 catalog](controls.md) lists 104 entries. Fifteen variants and five actions share parents. Ten specialist extensions are deferred. The [usage audit](../evidence/performance/control-usage/README.md) records the removal of five Rust helpers and the Web device preset. Verification retains all 134 roles. | Recheck sample usage when adding a public control. Keep integration examples separate from evidence of external use. |
+| Mac sidebar | [150 states across both appearances](../evidence/verification/sidebar/mac/README.md) covered selection, hidden descendants, scrolling and six nesting levels. AppKit now exposes badge counts and sends value and disclosure changes. The 832 row observations include offscreen rows. | Check speech, physical input, larger text and the timing of disclosure animations. |
+| Windows and Ubuntu sidebar | [56 states per guest](../evidence/verification/sidebar/guests/README.md) covered accessible disclosure buttons, badges, edits and clipped rows. Windows now exposes counts to UI Automation. Linux uses an installed static face for small system digits where available. | Check Linux expanded state, fonts without Nimbus Sans, Wayland, dark guest appearance and speech. |
+| Desktop drawing | [112 Mac states](../evidence/verification/canvas/mac/README.md) and [104 guest states](../evidence/verification/canvas/guests/README.md) covered affine symbols, dashed curves and inherited corners. All 128 contour probes matched SwiftUI. Windows four-sample stroke overlap rose from 90.82% to 92.28% against a 92.57% grid limit. | Time the additional Windows raster work. Check fractional scaling, asymmetric padding and physical pen input. |
+| Curved path hit testing | [Two M2 Max runs](../evidence/performance/path-hits/README.md) measured about 9.7× to 13× faster point tests on the two curved paths. Both fill rules agreed on all 271,884 probes per run. Rectangle cost was similar. | Measure end-to-end interaction latency separately from this CPU benchmark. |
 | Editable forms on Windows and Ubuntu | [72 frames per guest](../evidence/verification/forms/guests/README.md) verified nested groups, label presses, typing and undo across English, German and Arabic. The largest text gap error was 1.5 pt. Returning from a 200% stacked layout kept the selected editor and its value. | Compare dark guest appearance, other display scales and spoken descriptions. |
 | Desktop popovers and color | [112 Mac states](../evidence/verification/color-picker/mac/README.md) matched 38,400 SwiftUI preview pixels within 2/255 per channel. Curved shoulders reduced mean arrow width error from 5.39 to 0.99 pt across six attachments. Arrows hide when they would miss a clipped trigger. | The Mac window was hidden. Compare live reveal timing, wide gamut and physical dragging. |
 | Windows and Ubuntu color | [112 guest states](../evidence/verification/color-picker/guests/README.md) verified all 11 placements per guest, cancellation after a host change, retained alpha and accessible actions. Preview error peaked at 2/255. | Guest pointer edits retained the focus ring. Check dark themes, fractional scale, Wayland and speech. |
