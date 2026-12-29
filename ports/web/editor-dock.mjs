@@ -1289,7 +1289,11 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
         for (const point of history) travel((point.clientX-x)/area.sx,point.timeStamp,false);
       travel(dx/area.sx,e.timeStamp,up);
       if (reduced.matches) {
-        if (drag.target) place(drag.target.box,area);
+        // Gaps, disabled tabs and excursions outside the row preview the
+        // selection. Use the same grip geometry as an in-row preview.
+        // Keep drag.target empty so an outside lift can never commit.
+        const preview = drag.target ?? items.find(item => item.node === drag.highlight);
+        if (preview) place(preview.box,area);
         else position();
       } else {
         // A final movement on pointerup can release edge resistance.

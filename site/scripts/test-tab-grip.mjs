@@ -26,16 +26,18 @@ function exercise() {
     frames.clear();
     for (const fn of batch) fn(now);
   }
-  const result={lifts:0,wrong:{},heldMoves:0,invalidations:0,rectReads:0,missedStarts:0};
+  const result={lifts:0,wrong:{},heldMoves:0,invalidations:0,rectReads:0,missedStarts:0,
+    outsideMoves:0,outsideReads:0,outsidePaints:0};
   const failed=name=>result.wrong[name]=(result.wrong[name] ?? 0)+1;
   for (const dir of ["ltr","rtl"]) for (const pointerType of ["touch","pen","mouse"]) {
-    function fixture(selected="a") {
+    function fixture(selected="a",disableFirst=false) {
       document.body.innerHTML='<nav style="width:308px" dir="'+dir+'"><div data-gl-section="views" role="tablist">'+
         ["a","b","c"].map(id=>'<button id="'+id+'" role="tab" aria-controls="p'+id+'">'+id+'</button>').join("")+
         '</div></nav><main id="pa"></main><main id="pb"></main><main id="pc"></main>';
       let paints=0;
       const changes=[];
       const bar=document.querySelector("nav"), b=bar.querySelector("#b");
+      if (disableFirst) bar.querySelector("#a").disabled=true;
       const dock=controls.mountTabDock(bar,{selection:selected,onChange:key=>changes.push(key),
         adaptive:{invalidate:()=>paints++}});
       const box=b.getBoundingClientRect();
@@ -98,6 +100,52 @@ function exercise() {
     if (changes.length || dock.value!=="b" || bar.matches("[data-gl-pressed],[data-gl-tracking]"))
       throw Error("Cancelled grip survived lift");
     dock.destroy();
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) continue;
+    // Follow a valid preview out of the row or over a disabled slot.
+    // Only re-entry onto a live, unmoved destination may commit at lift.
+    for (const exit of ["outside","disabled","reenter","shift"]) {
+      const {dock,bar,send,changes,paints}=fixture("b",true);
+      const buttons=[...bar.querySelectorAll("button")];
+      const [a,b,c]=buttons.map(el=>el.getBoundingClientRect());
+      const dx=rect=>rect.left+rect.width/2-b.left-b.width/2;
+      function check(id,expected) {
+        const rect=dock.indicator.getBoundingClientRect();
+        if (Math.abs(rect.left-expected.left)>.1 || Math.abs(rect.width-expected.width)>.1 ||
+            bar.querySelector("[data-gl-highlight]")?.id!==id || dock.value!=="b" || changes.length)
+          throw Error("Invalid reduced-motion preview on "+exit);
+      }
+      send("pointermove",dx(c));
+      check("c",c);
+      const x=exit==="disabled" ? dx(a) : dx(c), y=exit==="disabled" ? 0 : 90;
+      send("pointermove",x,y);
+      check("b",b);
+      let reads=0;
+      for (const el of [bar,...buttons]) {
+        const rect=el.getBoundingClientRect.bind(el);
+        el.getBoundingClientRect=()=>{reads++;return rect();};
+      }
+      const before=paints();
+      for (let i=0;i<60;i++) {
+        tick(8);
+        send("pointermove",x+i%5,y+i%6);
+        result.outsideMoves++;
+      }
+      result.outsideReads+=reads;
+      result.outsidePaints+=paints()-before;
+      check("b",b);
+      const reenter=exit==="reenter" || exit==="shift";
+      if (reenter) {
+        send("pointermove",dx(c));
+        check("c",c);
+      }
+      if (exit==="shift") bar.style.transform="translateX(4px)";
+      send("pointerup",reenter ? dx(c) : x,reenter ? 0 : y);
+      const commit=exit==="reenter";
+      if (dock.value!==(commit ? "c" : "b") || changes.join()!==(commit ? "c" : "") ||
+          bar.matches("[data-gl-pressed],[data-gl-tracking]") || bar.querySelector("[data-gl-highlight]"))
+        throw Error("Invalid reduced-motion lift on "+exit);
+      dock.destroy();
+    }
   }
   return result;
 }
@@ -120,6 +168,7 @@ for (const engine of [chromium,firefox,webkit]) {
       }
     }
     console.log(engine.name(),browser.version(),JSON.stringify(total));
-    if (!baseline) assert.deepEqual(total,{lifts:576,heldMoves:2880,invalidations:0,rectReads:0,missedStarts:0});
+    if (!baseline) assert.deepEqual(total,{lifts:576,heldMoves:2880,invalidations:0,rectReads:0,missedStarts:0,
+      outsideMoves:2880,outsideReads:2880,outsidePaints:0});
   } finally {await browser.close();}
 }
