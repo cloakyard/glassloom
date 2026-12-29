@@ -71,11 +71,44 @@ function sameEdges(a, b) {
   });
 }
 
-function paintEdge(art, {x,y,width,height,scaleX,scaleY,color,alpha,dx,dy,reverse}) {
+// Hard safe-area bars show a low-frequency copy of the content below
+// their tint. Bound the work to the strip and retain just a small tile.
+const edgeTiles = [new WeakMap(), new WeakMap()];
+function softenStrip(art, ctx, x, y, width, height, scaleX, scaleY, reverse, w, h) {
+  // Avoid alternating allocations when the two opposing bars differ in size.
+  const cache = edgeTiles[Number(reverse)];
+  let tile = cache.get(art);
+  if (!tile) {
+    tile = art.ownerDocument.createElement("canvas");
+    cache.set(art, tile);
+  }
+  if (tile.width !== w) tile.width = w;
+  if (tile.height !== h) tile.height = h;
+  const sample = tile.getContext("2d");
+  sample.imageSmoothingQuality = "high";
+  try {
+    sample.drawImage(art, x * scaleX, y * scaleY, width * scaleX, height * scaleY, 0, 0, w, h);
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(tile, x, y, width, height);
+  } finally {
+    // Only the empty canvas may survive a backdrop change.
+    sample.clearRect(0, 0, w, h);
+  }
+}
+
+function paintEdge(art, {x,y,width,height,scaleX,scaleY,color,alpha,dx,dy,reverse,rule,tileWidth,tileHeight}) {
   const ctx = art.getContext("2d");
   ctx.save();
   ctx.setTransform(scaleX, 0, 0, scaleY, 0, 0);
-  if (alpha === undefined) ctx.fillStyle = color;
+  if (rule) {
+    softenStrip(art, ctx, x, y, width, height, scaleX, scaleY, reverse, tileWidth, tileHeight);
+    // The rule falls outside the bar on the content side, one physical pixel.
+    const boundary = Math.round(scaleY * (reverse ? y : y + height));
+    ctx.fillStyle = rule;
+    ctx.fillRect(x, (boundary - Number(reverse)) / scaleY, width, 1 / scaleY);
+    ctx.fillStyle = color;
+    ctx.globalAlpha = alpha;
+  } else if (alpha === undefined) ctx.fillStyle = color;
   else {
     const fade = reverse ? ctx.createLinearGradient(x + dx, y + dy, x, y)
       : ctx.createLinearGradient(x, y, x + dx, y + dy);
@@ -88,8 +121,8 @@ function paintEdge(art, {x,y,width,height,scaleX,scaleY,color,alpha,dx,dy,revers
   ctx.restore();
 }
 
-// Draw a fade into the app's 2D backdrop before refraction. Hard edges
-// instead share the ordered shader pass with the controls above them.
+// Draw the fade or safe-area treatment into the backdrop before refraction.
+// A plain hard edge shares the ordered shader pass with the controls above it.
 export function scrollEdgeLayer(target, viewport, {edge, axis = "vertical", profile = () => ({})}) {
   if (!["start", "end"].includes(edge) || !["vertical", "horizontal"].includes(axis)) {
     throw new RangeError("Invalid scroll edge or axis");
@@ -106,6 +139,28 @@ export function scrollEdgeLayer(target, viewport, {edge, axis = "vertical", prof
     const limit = horizontal ? viewport.scrollWidth - viewport.clientWidth : viewport.scrollHeight - viewport.clientHeight;
     const pos = Math.min(limit, horizontal ? Math.abs(viewport.scrollLeft) : Math.max(0, viewport.scrollTop));
     const depth = edge === "start" ? pos : limit - pos;
+    // SwiftUI safeAreaBar leaves the horizontal strips untreated. On
+    // vertical strips the fade stays fixed while rows enter it. The hard
+    // boundary remains visible even with the content flush to the inset.
+    if (settings.safeArea && !opaque) {
+      if (horizontal || (depth <= 0 && style !== "hard")) return;
+      source ??= readGeometry(art);
+      const box = target.getBoundingClientRect();
+      if (!box.width || !box.height) return;
+      const length = target.offsetHeight || box.height;
+      const hardBar = style === "hard";
+      const extra = hardBar ? 0 : 10 * box.height / length;
+      const reverse = edge === "end";
+      const color = settings.background ?? (dark ? "#1e1e1e" : "#ffffff");
+      if (!/^#[0-9a-f]{6}$/i.test(color)) throw new RangeError("Expected a six-digit hex background");
+      return {x: box.x - source.frame.x, y: box.y - source.frame.y - (reverse ? extra : 0),
+        width: box.width, height: box.height + extra,
+        tileWidth: hardBar && Math.max(1, Math.round(target.offsetWidth / 12)),
+        tileHeight: hardBar && Math.max(1, Math.round(length / 12)),
+        scaleX: art.width / source.frame.width, scaleY: art.height / source.frame.height,
+        color, alpha: .7 + .3 * strength, dx: 0, dy: box.height + extra, reverse,
+        rule: hardBar ? (dark ? "#ffffff12" : "#0000001a") : undefined};
+    }
     if (depth <= 0) return;
     if (live && style === "hard" && !opaque) { hard = true; return; }
     source ??= readGeometry(art);

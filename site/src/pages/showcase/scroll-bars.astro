@@ -51,7 +51,7 @@ import "../../../../ports/web/layout.css";
       <div id="pane-size" aria-live="polite" aria-atomic="true"></div>
       <span id="renderer"></span>
     </div>
-    <p>The soft edge grows denser as rows slide behind the bar. The hard edge has a distinct boundary. Hidden leaves the controls in place.</p>
+    <p>Scroll vertically to compare the soft fade and the hard boundary. Horizontal scrolling keeps the rows clear under the glass controls.</p>
     <p>Drag the inspector divider or focus it and use Left and Right. Home and End set its minimum and maximum widths. Tap the width field or press Enter on the divider to edit the exact size. On narrow screens Details fills the palette. Choose Done to return. Escape cancels a drag or closes Details.</p>
     <div class="site-actions">
       <a href="/showcase/studies/#scroll-bars">Desktop recordings</a>
@@ -76,7 +76,7 @@ import "../../../../ports/web/layout.css";
   const colors = ["#217e92", "#d87639", "#6557a2", "#c14e75", "#328663", "#4666aa"];
   const items = Array.from({length: 48}, (_, i) => ({id: "sample-" + i, label: "Sample " + (i + 1),
     color: colors[i % colors.length]}));
-  const profile = () => ({style: (get("style") as HTMLSelectElement).value,
+  const profile = () => ({safeArea: true, style: (get("style") as HTMLSelectElement).value,
     strength: strength.valueAsNumber / 100, opaque: opaque.checked});
   const edges = () => {
     const orientation = axis.checked ? "horizontal" : "vertical";
