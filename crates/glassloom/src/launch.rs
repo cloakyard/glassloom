@@ -151,13 +151,12 @@ impl GlassFieldClipboard {
         paste: impl Fn(String, &mut Window, &mut App) + 'static,
     ) -> GlassButton {
         let clipboard = self.clone();
-        let disabled = self.text().is_none_or(|s| s.is_empty());
         GlassButton::new(id, "Paste", move |w, cx| {
             if let Some(text) = clipboard.text().filter(|s| !s.is_empty()) {
                 paste(text, w, cx);
             }
         })
-        .disabled(disabled)
+        .disabled(!self.has_text())
     }
 }
 

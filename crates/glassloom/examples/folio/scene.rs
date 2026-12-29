@@ -600,9 +600,7 @@ impl Folio {
                 })
                 .disabled(locked || self.current.text.is_empty()),
             ))
-            .child(slot(paste.disabled(
-                locked || self.board.text().is_none_or(|s| s.is_empty()),
-            )))
+            .child(slot(if locked { paste.disabled(true) } else { paste }))
             .child(slot(
                 self.action("export", "Export", cx, |s, w, cx| {
                     s.mode(Mode::Export, w, cx)

@@ -66,12 +66,25 @@ enum ClipboardContent {
     Styled(crate::GlassTextDocument),
 }
 
+impl ClipboardContent {
+    fn text(&self) -> &str {
+        match self {
+            Self::Plain(s) => s,
+            Self::Styled(doc) => doc.text(),
+        }
+    }
+}
+
 impl GlassFieldClipboard {
     pub fn text(&self) -> Option<String> {
-        self.0.borrow().as_ref().map(|item| match item {
-            ClipboardContent::Plain(s) => s.clone(),
-            ClipboardContent::Styled(doc) => doc.text().to_owned(),
-        })
+        self.0.borrow().as_ref().map(|item| item.text().to_owned())
+    }
+    /// Rendering a paste action only needs availability, even for large documents.
+    pub(crate) fn has_text(&self) -> bool {
+        self.0
+            .borrow()
+            .as_ref()
+            .is_some_and(|item| !item.text().is_empty())
     }
     pub fn set_text(&self, text: Option<String>) {
         *self.0.borrow_mut() = text.map(ClipboardContent::Plain);
