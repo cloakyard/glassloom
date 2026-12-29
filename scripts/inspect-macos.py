@@ -645,25 +645,34 @@ def number(value):
 
 
 def validate_tree(tree):
+    finite = math.isfinite
+
     def validate_rectangles(entry):
         for key in ("boundsPt", "clipPt"):
             rect = entry[key]
             # Empty elements and disjoint clips may have no visible area.
-            if not isinstance(rect, list) or len(rect) != 4 or not all(map(number, rect)):
+            if not isinstance(rect, list) or len(rect) != 4:
                 raise ValueError("invalid element rectangle")
+            # Most coordinates are JSON floats. Keep the common path in
+            # this loop, while still rejecting booleans and non-finite values.
+            for value in rect:
+                if (type(value) is not float and type(value) is not int) or not finite(value):
+                    raise ValueError("invalid element rectangle")
 
     nodes, boxes = tree["nodes"], tree["hitboxes"]
     if not isinstance(nodes, list) or not nodes or not isinstance(boxes, list):
         raise ValueError("invalid tree")
+    focused = 0
     for index, node in enumerate(nodes):
         parent = node["parent"]
         if (parent is not None and (type(parent) is not int or not 0 <= parent < index)
                 or not isinstance(node["type"], str) or not node["type"]
-                or any(type(node[k]) is not bool for k in ("focused", "tracksFocus", "reused"))
-                or node["focused"] and not node["tracksFocus"]):
+                or type(node["focused"]) is not bool or type(node["tracksFocus"]) is not bool
+                or type(node["reused"]) is not bool or node["focused"] and not node["tracksFocus"]):
             raise ValueError("invalid element")
+        focused += node["focused"]
         validate_rectangles(node)
-    if sum(node["focused"] for node in nodes) > 1:
+    if focused > 1:
         raise ValueError("ambiguous focus")
     for box in boxes:
         owner = box["node"]

@@ -110,6 +110,26 @@ class NativeQuery(unittest.TestCase):
         self.assertEqual(result["phase"], "diff")
         return result
 
+    def test_tree_validation_requires_finite_coordinates_and_boolean_focus(self):
+        tree = self.tree_case()["observations"]["checkpoints"][0]["componentTree"]
+        for group in ("nodes", "hitboxes"):
+            for key in ("boundsPt", "clipPt"):
+                entry = tree[group][0]
+                keep = entry[key]
+                for bad in (True, False, "0", None, float("inf"), float("nan")):
+                    entry[key] = [0, 0.0, 100, bad]
+                    with self.subTest(group=group, key=key, value=bad), self.assertRaises(ValueError):
+                        mac.validate_tree(tree)
+                entry[key] = keep
+        for key in ("focused", "tracksFocus", "reused"):
+            node = tree["nodes"][1]
+            keep = node[key]
+            node[key] = int(keep)
+            with self.subTest(field=key), self.assertRaises(ValueError):
+                mac.validate_tree(tree)
+            node[key] = keep
+        mac.validate_tree(tree)
+
     def test_diff_recorded_range_at_second_grip(self):
         folder = mac.ROOT / "evidence/macos/inspection/tree"
         left, right = (json.loads((folder / f"range-{side}.json").read_text())
