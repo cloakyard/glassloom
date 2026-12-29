@@ -1,0 +1,191 @@
+{
+  "version": "glassloom-67ec106dc39ec3c7",
+  "observations": [
+    {
+      "name": "base",
+      "adapter": "hardware",
+      "scale": 2,
+      "bounds": {
+        "x": 803,
+        "y": 459,
+        "width": 442,
+        "height": 282
+      },
+      "device": {
+        "vendor": "apple",
+        "architecture": "metal-3",
+        "isFallbackAdapter": false
+      },
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Max, Version 27.3.1 (Build 26C91))",
+      "browser": "161.0.8219.4"
+    },
+    {
+      "name": "base",
+      "adapter": "hardware",
+      "scale": 1,
+      "bounds": {
+        "x": 401,
+        "y": 229,
+        "width": 222,
+        "height": 142
+      },
+      "device": {
+        "vendor": "apple",
+        "architecture": "metal-3",
+        "isFallbackAdapter": false
+      },
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Max, Version 27.3.1 (Build 26C91))",
+      "browser": "161.0.8219.4"
+    },
+    {
+      "name": "taper",
+      "adapter": "hardware",
+      "scale": 2,
+      "bounds": {
+        "x": 803,
+        "y": 459,
+        "width": 442,
+        "height": 282
+      },
+      "device": {
+        "vendor": "apple",
+        "architecture": "metal-3",
+        "isFallbackAdapter": false
+      },
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Max, Version 27.3.1 (Build 26C91))",
+      "browser": "161.0.8219.4"
+    },
+    {
+      "name": "taper",
+      "adapter": "hardware",
+      "scale": 1,
+      "bounds": {
+        "x": 401,
+        "y": 229,
+        "width": 222,
+        "height": 142
+      },
+      "device": {
+        "vendor": "apple",
+        "architecture": "metal-3",
+        "isFallbackAdapter": false
+      },
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Max, Version 27.3.1 (Build 26C91))",
+      "browser": "161.0.8219.4"
+    },
+    {
+      "name": "wide",
+      "adapter": "hardware",
+      "scale": 2,
+      "bounds": {
+        "x": 673,
+        "y": 329,
+        "width": 702,
+        "height": 542
+      },
+      "device": {
+        "vendor": "apple",
+        "architecture": "metal-3",
+        "isFallbackAdapter": false
+      },
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Max, Version 27.3.1 (Build 26C91))",
+      "browser": "161.0.8219.4"
+    },
+    {
+      "name": "wide",
+      "adapter": "hardware",
+      "scale": 1,
+      "bounds": {
+        "x": 336,
+        "y": 164,
+        "width": 352,
+        "height": 272
+      },
+      "device": {
+        "vendor": "apple",
+        "architecture": "metal-3",
+        "isFallbackAdapter": false
+      },
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Max, Version 27.3.1 (Build 26C91))",
+      "browser": "161.0.8219.4"
+    },
+    {
+      "name": "base",
+      "adapter": "software",
+      "scale": 2,
+      "bounds": {
+        "x": 803,
+        "y": 459,
+        "width": 442,
+        "height": 282
+      },
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver-5.0.0)",
+      "browser": "161.0.8219.4"
+    },
+    {
+      "name": "base",
+      "adapter": "software",
+      "scale": 1,
+      "bounds": {
+        "x": 401,
+        "y": 229,
+        "width": 222,
+        "height": 142
+      },
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver-5.0.0)",
+      "browser": "161.0.8219.4"
+    },
+    {
+      "name": "taper",
+      "adapter": "software",
+      "scale": 2,
+      "bounds": {
+        "x": 803,
+        "y": 459,
+        "width": 442,
+        "height": 282
+      },
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver-5.0.0)",
+      "browser": "161.0.8219.4"
+    },
+    {
+      "name": "taper",
+      "adapter": "software",
+      "scale": 1,
+      "bounds": {
+        "x": 401,
+        "y": 229,
+        "width": 222,
+        "height": 142
+      },
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver-5.0.0)",
+      "browser": "161.0.8219.4"
+    },
+    {
+      "name": "wide",
+      "adapter": "software",
+      "scale": 2,
+      "bounds": {
+        "x": 673,
+        "y": 329,
+        "width": 702,
+        "height": 542
+      },
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver-5.0.0)",
+      "browser": "161.0.8219.4"
+    },
+    {
+      "name": "wide",
+      "adapter": "software",
+      "scale": 1,
+      "bounds": {
+        "x": 336,
+        "y": 164,
+        "width": 352,
+        "height": 272
+      },
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver-5.0.0)",
+      "browser": "161.0.8219.4"
+    }
+  ]
+}

@@ -1,0 +1,194 @@
+{
+  "hardware-base": {
+    "normal": {
+      "faceMAE": 6.6,
+      "stripMAE": 9.402,
+      "barSignalMAE": 10.795,
+      "edgeWidthMAEPt": 100.1,
+      "stripeMAE": 7.7,
+      "stripChromaMAE": 14.62,
+      "widthReversals": 0
+    },
+    "shift": {
+      "faceMAE": 8.585,
+      "stripMAE": 9.883,
+      "barSignalMAE": 10.86,
+      "edgeWidthMAEPt": 99.698,
+      "stripeMAE": 7.2,
+      "stripChromaMAE": 8.343,
+      "widthReversals": 0
+    },
+    "meanBarSignalByThickness": [
+      14.204,
+      9.788,
+      4.789,
+      0.926,
+      0.042
+    ],
+    "meanFrameDelta": 0.9141,
+    "readAreaPx": [
+      31524,
+      124644
+    ]
+  },
+  "hardware-taper": {
+    "normal": {
+      "faceMAE": 6.6,
+      "stripMAE": 9.38,
+      "barSignalMAE": 9.118,
+      "edgeWidthMAEPt": 99.782,
+      "stripeMAE": 9.15,
+      "stripChromaMAE": 14.623,
+      "widthReversals": 0
+    },
+    "shift": {
+      "faceMAE": 8.585,
+      "stripMAE": 9.823,
+      "barSignalMAE": 9.182,
+      "edgeWidthMAEPt": 99.38,
+      "stripeMAE": 8.55,
+      "stripChromaMAE": 8.35,
+      "widthReversals": 0
+    },
+    "meanBarSignalByThickness": [
+      12.169,
+      8.121,
+      4.472,
+      0.926,
+      0.042
+    ],
+    "meanFrameDelta": 0.7766,
+    "readAreaPx": [
+      31524,
+      124644
+    ]
+  },
+  "hardware-wide": {
+    "normal": {
+      "faceMAE": 6.725,
+      "stripMAE": 8.707,
+      "barSignalMAE": 7.897,
+      "edgeWidthMAEPt": 40.752,
+      "stripeMAE": 7.3,
+      "stripChromaMAE": 15.468,
+      "widthReversals": 5
+    },
+    "shift": {
+      "faceMAE": 8.242,
+      "stripMAE": 9.185,
+      "barSignalMAE": 7.97,
+      "edgeWidthMAEPt": 37.76,
+      "stripeMAE": 6.35,
+      "stripChromaMAE": 9.643,
+      "widthReversals": 1
+    },
+    "meanBarSignalByThickness": [
+      8.855,
+      7.49,
+      4.886,
+      0.632,
+      0.132
+    ],
+    "meanFrameDelta": 0.6754,
+    "readAreaPx": [
+      95744,
+      380484
+    ]
+  },
+  "software-base": {
+    "normal": {
+      "faceMAE": 6.6,
+      "stripMAE": 9.4,
+      "barSignalMAE": 10.755,
+      "edgeWidthMAEPt": 100.1,
+      "stripeMAE": 7.7,
+      "stripChromaMAE": 14.62,
+      "widthReversals": 0
+    },
+    "shift": {
+      "faceMAE": 8.585,
+      "stripMAE": 9.88,
+      "barSignalMAE": 10.82,
+      "edgeWidthMAEPt": 99.695,
+      "stripeMAE": 7.2,
+      "stripChromaMAE": 8.343,
+      "widthReversals": 0
+    },
+    "meanBarSignalByThickness": [
+      14.019,
+      9.664,
+      4.789,
+      0.909,
+      0.042
+    ],
+    "meanFrameDelta": 0.9094,
+    "readAreaPx": [
+      31524,
+      124644
+    ]
+  },
+  "software-taper": {
+    "normal": {
+      "faceMAE": 6.6,
+      "stripMAE": 9.378,
+      "barSignalMAE": 9.072,
+      "edgeWidthMAEPt": 99.778,
+      "stripeMAE": 9.15,
+      "stripChromaMAE": 14.623,
+      "widthReversals": 0
+    },
+    "shift": {
+      "faceMAE": 8.585,
+      "stripMAE": 9.823,
+      "barSignalMAE": 9.137,
+      "edgeWidthMAEPt": 99.375,
+      "stripeMAE": 8.55,
+      "stripChromaMAE": 8.35,
+      "widthReversals": 0
+    },
+    "meanBarSignalByThickness": [
+      12.041,
+      7.939,
+      4.483,
+      0.909,
+      0.042
+    ],
+    "meanFrameDelta": 0.7688,
+    "readAreaPx": [
+      31524,
+      124644
+    ]
+  },
+  "software-wide": {
+    "normal": {
+      "faceMAE": 6.727,
+      "stripMAE": 8.705,
+      "barSignalMAE": 7.885,
+      "edgeWidthMAEPt": 40.705,
+      "stripeMAE": 7.4,
+      "stripChromaMAE": 15.465,
+      "widthReversals": 5
+    },
+    "shift": {
+      "faceMAE": 8.242,
+      "stripMAE": 9.185,
+      "barSignalMAE": 7.953,
+      "edgeWidthMAEPt": 37.845,
+      "stripeMAE": 6.35,
+      "stripChromaMAE": 9.645,
+      "widthReversals": 1
+    },
+    "meanBarSignalByThickness": [
+      8.764,
+      7.452,
+      4.934,
+      0.628,
+      0.135
+    ],
+    "meanFrameDelta": 0.6704,
+    "readAreaPx": [
+      95744,
+      380484
+    ]
+  }
+}
